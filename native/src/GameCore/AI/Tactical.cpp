@@ -1,8 +1,10 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
+#include "AutoVariable/Functions.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/AiTarget.hpp"
@@ -11,6 +13,14 @@
 #include "GameCore/AI/Move.hpp"
 #include "GameCore/AI/MoveType.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/ValueHorizon.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/TacticalAiRecruiter.hpp"
@@ -37,21 +47,35 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/AI/Control/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Commands/CondemnHeretic.hpp"
+#include "GameCore/Unit/Commands/Delete.hpp"
+#include "GameCore/Unit/Commands/EnterFormation.hpp"
+#include "GameCore/Unit/Commands/Promote.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Unit/Commands/FormArmy.hpp"
 #include "GameCore/Unit/Commands/FormCorps.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
@@ -66,6 +90,7 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Unit/Operations/RangeAttack.hpp"
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
@@ -118,9 +143,11 @@ extern AiTargetType TARGET_CIVILIAN;
 extern AiTargetType TARGET_RELIGIOUS_UNIT;
 extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
 extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
+extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
 extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
 extern AiTargetType TARGET_MEDIUM_PRIORITY_UNIT;
 extern AiTargetType TARGET_LOW_PRIORITY_UNIT;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;
 }
 
 // Linux XP2 RVA 0x2196370
@@ -810,6 +837,1133 @@ void Tactical::InitArchive() {
         "Game Turn, Player, Category, Target Type, Target Info, Unit Info, Extra");
     Context::Globals::GetLogging()->SetTypeEnabled(
         AI_TACTICAL_LOGGING, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2196060
+void Tactical::OnTurnDeactivate(GameCore::AI::Control::ControlPriority) {
+    if (m_pPlayer->IsHuman()) return;
+
+    ::Types::Vector<Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> stranded;
+    stranded.reserve(m_pPlayer->GetUnits().GetCount());
+    Player::Units& playerUnits = m_pPlayer->EditUnits();
+    for (auto it = playerUnits.begin(), end = playerUnits.end(); it != end; ++it) {
+        Unit::Instance* unit = &*it;
+        if (unit->GetDefinition()->IsSpy() || unit->GetDefinition()->IsMakeTradeRoute() ||
+            unit->IsDelayedDeath() || !unit->GetPlot()) continue;
+
+        const LayeredPlotCoord location = unit->GetLayeredLocation();
+        const Map::ComponentIDFixedVector& plotUnits =
+            Context::Globals::GetMap()->GetUnits().GetUnits(location);
+        if (Unit::Placement::GetFriendlyUnitsOfTypeCount(unit, plotUnits, false) < 2) continue;
+
+        const Map::Plot::Instance* alternate = Unit::Placement::FindAlternateLocation(
+            unit, unit->GetLocation(), 10, true, {});
+        if (alternate) {
+            Unit::Placement::Set(unit->EditFormation(), alternate->GetLocation(), 1, 0);
+        } else {
+            stranded.push_back(unit);
+        }
+    }
+
+    for (::Types::Vector<Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+             stranded.begin(); it != stranded.end(); ++it) {
+        Unit::Commands::Request request;
+        request.eCommand = Unit::Commands::Delete::GetCommandType();
+        Unit::Commands::Manager::Edit().Start(*it, request);
+    }
+}
+
+// Linux XP2 RVA 0x21a0590
+void Tactical::ExecutePromotions() {
+    const Player::Units& units = m_pPlayer->GetUnits();
+    GameEffects::DatabaseUtility& databaseUtility =
+        Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const char* const modifierQuery = GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
+    const FixedPoint discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+    const int horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::SHORT);
+
+    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin(); it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = units.Find(it->GetID());
+        if (!unit) continue;
+
+        const Unit::Experience& experience = unit->GetExperience();
+        UnitPromotionTypes bestPromotion = static_cast<UnitPromotionTypes>(-1);
+        FixedPoint bestValue(0);
+        const Definition::UnitPromotionCollection& promotions = Definitions::GetUnitPromotionDefinitions();
+        for (auto promotionIt = promotions.begin();
+             promotionIt != promotions.end(); ++promotionIt) {
+            const Definition::UnitPromotion* promotion = *promotionIt;
+            const UnitPromotionTypes promotionType =
+                static_cast<UnitPromotionTypes>(promotion->GetCollectionIndex());
+            if (!experience.CanEarnPromotion(promotionType, false)) continue;
+
+            GameEffects::ModifierDefinitionReferenceList modifiers =
+                databaseUtility.GetModifierDefinitions(modifierQuery, promotion->GetUnitPromotionType());
+            ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>> modifierList;
+            modifierList.reserve(static_cast<unsigned>(modifiers.size()));
+            for (GameEffects::ModifierDefinitionReferenceList::iterator modifierIt = modifiers.begin();
+                 modifierIt != modifiers.end(); ++modifierIt) {
+                ModifierAnalyzer& analyzer = modifierList.emplace_back();
+                Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+                    .InitializeModifierAnalysis(*modifierIt, analyzer);
+            }
+
+            const FixedPoint value = ValueManager::Value(
+                promotionType, discount, 0, horizon, *unit, &modifierList);
+            if (value > bestValue) {
+                bestValue = value;
+                bestPromotion = promotionType;
+            }
+        }
+
+        if (bestPromotion == static_cast<UnitPromotionTypes>(-1)) continue;
+        Unit::Operations::Manager::Edit().Clear(unit);
+        Unit::Commands::Request request;
+        Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
+        Unit::Commands::Manager& commands = Unit::Commands::Manager::Edit();
+        if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x219d470
+void Tactical::ExecuteCampDefense(const PlotCoord& campLocation) {
+    const Player::Units& units = m_pPlayer->GetUnits();
+    const Map::Instance* map = Context::Globals::GetMap();
+
+    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator moveIt =
+             m_UnitsForMove.begin(); moveIt != m_UnitsForMove.end(); ++moveIt) {
+        TacticalUnit& tacticalUnit = *moveIt;
+        Unit::Instance* unit = units.Find(tacticalUnit.GetID());
+        if (!unit || unit->IsDelayedDeath()) continue;
+
+        const int unitRange = unit->GetRange();
+        const Planning::Instance* planner = unit->GetAiPlanner();
+        if (!planner) continue;
+        const auto& potentialTargets = planner->GetPotentialTargets();
+        int highPriorityThreats = 0;
+        bool canLeaveCamp = false;
+        for (auto targetIt = potentialTargets.begin();
+             targetIt != potentialTargets.end(); ++targetIt) {
+            const Planning::Instance::TargetInformation& target = *targetIt;
+            if (target.TargetType == TARGET_HIGH_PRIORITY_UNIT && target.NumAttackPositions > 0)
+                ++highPriorityThreats;
+            if (target.NumAttackPositions > 0 && target.ExpectedTargetReturnDamage[0] == 0)
+                canLeaveCamp = true;
+        }
+
+        Unit::Instance* victim = nullptr;
+        PlotCoord position;
+        int bestDamage = 0;
+        bool plunder = false;
+        bool condemn = false;
+        for (auto targetIt = potentialTargets.begin();
+             targetIt != potentialTargets.end(); ++targetIt) {
+            const Planning::Instance::TargetInformation& target = *targetIt;
+            if ((!highPriorityThreats || !victim) &&
+                (target.TargetType == TARGET_TRADER || target.TargetType == TARGET_RELIGIOUS_UNIT) &&
+                unit->GetLocation() == target.TargetLocation) {
+                victim = Unit::CManager::EditUnit(target.TargetId);
+                position = unit->GetLocation();
+                plunder = target.TargetType == TARGET_TRADER;
+                condemn = target.TargetType == TARGET_RELIGIOUS_UNIT;
+                continue;
+            }
+            if (target.TargetType != TARGET_HIGH_PRIORITY_UNIT || target.NumAttackPositions <= 0) continue;
+
+            for (int index = 0; index < target.NumAttackPositions; ++index) {
+                if (target.AttackTurn[index] > 2) continue;
+                const int expectedLoss = target.ExpectedSelfDamage[index] + target.ExpectedReturnDamage[index];
+                if (expectedLoss >= unit->GetMaxDamage() - unit->GetDamage()) continue;
+                const bool atCamp = target.AttackPositions[index] == campLocation;
+                if (victim && target.ExpectedDamage[index] <= bestDamage && !(canLeaveCamp && atCamp)) continue;
+
+                const bool eliminatesLastThreat = highPriorityThreats == 1 && target.IsKillAttack[index] &&
+                                                   target.AttackTurn[index] == 1;
+                if (!eliminatesLastThreat) {
+                    if (unitRange > 0) {
+                        if (!atCamp) continue;
+                    } else {
+                        if (!canLeaveCamp && !atCamp) continue;
+                        if (target.ExpectedTargetReturnDamage[index] &&
+                            target.ExpectedSelfDamage[index] > target.ExpectedReturnDamage[index]) continue;
+                    }
+                }
+
+                Unit::Instance* candidate = Unit::CManager::EditUnit(target.TargetId);
+                if (!candidate || candidate->IsDelayedDeath() || !candidate->GetLocation().IsValid()) continue;
+                victim = candidate;
+                canLeaveCamp = !atCamp;
+                bestDamage = target.ExpectedDamage[index];
+                position = target.AttackPositions[index];
+                plunder = false;
+                condemn = false;
+            }
+        }
+
+        if (!victim) {
+            ExecuteMoveToPlot(tacticalUnit.GetID(), campLocation, false);
+            continue;
+        }
+        if (unit->GetLocation() != position) ExecuteMoveToPlot(tacticalUnit.GetID(), position, true);
+        if (plunder || condemn) {
+            Unit::Commands::Request request = plunder
+                ? Unit::Commands::PlunderTradeRoute::MakeRequest()
+                : Unit::Commands::CondemnHeretic::MakeRequest();
+            Unit::Commands::Manager& commands = Unit::Commands::Manager::Edit();
+            if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
+        } else {
+            Unit::Operations::Request request;
+            if (unitRange > 0) {
+                Unit::Operations::RangeAttack::MakeRequest(victim->GetLocation(), &request);
+            } else {
+                Unit::Operations::MoveTo::MakeRequest(victim->GetLocation(), &request);
+                request.pkParameters->SetModifiers(0x10);
+            }
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21991a0
+void Tactical::PlotWanderNearCityMoves() {
+    const Map::Instance* map = Context::Globals::GetMap();
+    const Player::Units& units = m_pPlayer->GetUnits();
+    const InfluenceMap& influence = m_pPlayer->GetInfluenceMap();
+    const Map::Player::Visibility::Instance& visibility =
+        Context::Globals::GetPlayerVisibility(m_pPlayer->GetID());
+    Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    const Player::Cities& cities = m_pPlayer->GetCities();
+    if (cities.GetCount() == 0) return;
+
+    const bool major = m_pPlayer->IsMajor();
+    for (IdList::const_iterator idIt = m_CurrentTurnUnits.begin();
+         idIt != m_CurrentTurnUnits.end(); ++idIt) {
+        Unit::Instance* unit = units.Find(*idIt);
+        if (!unit || int(unit->GetAIType()) < 2) continue;
+        const bool hasMoves = unit->GetMovesRemaining() > FixedPoint(0);
+        if (major) {
+            if (!hasMoves || int(unit->GetAIType()) != 4) continue;
+        } else if (!hasMoves) {
+            continue;
+        }
+
+        PlotCoord cityLocation = cities.begin()->GetLocation();
+        bool wantsGarrison = false;
+        if (major) {
+            const City::Instance* city = cities.Find(unit->GetBarbarianTribeIndex());
+            if (!city) continue;
+            cityLocation = city->GetLocation();
+            wantsGarrison = city->GetCityBuildAI().DesiresGarrison(unit);
+        }
+
+        Utilities::WeightedVector<PlotCoord, 1> targets;
+        if (wantsGarrison) {
+            targets.push_back(cityLocation, 1);
+        } else if (const Planning::Instance* planner = unit->GetAiPlanner()) {
+            const unsigned layer = unit->GetLocationLayer();
+            const Map::UnitContainer& mapUnits = map->GetUnits();
+            for (auto moveIt = planner->begin();
+                 moveIt != planner->end(); ++moveIt) {
+                const Planning::Instance::MoveInformation& move = *moveIt;
+                if (move.NumTurns != 1 || map->GetPlotDistance(cityLocation, move.ReachablePosition) > 5)
+                    continue;
+                const Map::ComponentIDFixedVector& plotUnits =
+                    mapUnits.GetUnits(move.ReachablePosition, layer);
+                if (Unit::Placement::HasVisibleEnemyUnit(m_pPlayer->GetID(), plotUnits)) continue;
+                if (Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))
+                    continue;
+
+                int weight = influence.GetInfluence(move.ReachablePosition) == 0 ? 2 : 1;
+                if (!plotUnits.empty()) weight = 4;
+                if (visibility.IsRevealed(move.ReachablePosition) && !plotUnits.empty()) weight *= 2;
+                targets.push_back(move.ReachablePosition, weight);
+            }
+        }
+
+        PlotCoord destination;
+        if (targets.size() > 0) {
+            destination = targets.ChooseAtRandom(&random, "Wander Near City");
+            Unit::Operations::Manager::Edit().Add(
+                unit, Unit::Operations::MoveTo::MakeRequest(destination.x, destination.y, 0),
+                Unit::Operations::USE_REQUEST);
+        } else if (const Map::Plot::Instance* alternate =
+                       Unit::Placement::FindAlternateLocation(unit, cityLocation, 3, false, {})) {
+            destination = alternate->GetLocation();
+            Unit::Operations::Request request;
+            Unit::Operations::MoveTo::MakeRequest(destination, &request);
+            request.pkParameters->SetModifiers(0x1000);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        } else {
+            Unit::Operations::Manager::Edit().Add(
+                unit, Unit::Operations::Fortify::MakeRequest(), Unit::Operations::USE_REQUEST);
+            destination = cityLocation;
+        }
+
+        if (log && log->IsEnabled()) {
+            const char* const unitType = Definitions::GetUnitDefinitions().At(uint(unit->GetType()))
+                ->GetUnitType();
+            log->Message("%d, %d, %s, , , %s (%d), %d:%d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         wantsGarrison ? "Garrison" : "Wander", unitType, unit->GetID(),
+                         destination.x, destination.y);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x219ca30
+void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* plot,
+                             bool mustBeEqualAttack, bool mustSurvive) {
+    const Map::Instance* map = Context::Globals::GetMap();
+    const Player::Units& units = m_pPlayer->GetUnits();
+    const PlotCoord targetLocation = plot->GetLocation();
+    const bool defended = Combat::Manager::GetBestDefender(
+        targetLocation, PlayerTypes{-1}, m_pPlayer->GetID(), nullptr, 0) != nullptr ||
+        target.TargetType == TARGET_ENEMY_COMBAT_DISTRICT;
+
+    const bool captureCivilian = target.TargetType == TARGET_CIVILIAN ||
+                                 target.TargetType == TARGET_TRADER ||
+                                 target.TargetType == TARGET_RELIGIOUS_UNIT;
+    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin(); it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = units.Find(it->GetID());
+        if (!unit || !unit->CanMove()) continue;
+        if (captureCivilian && unit->GetLocation() != target.Location) {
+            Unit::Operations::Request request;
+            Unit::Operations::MoveTo::MakeRequest(target.Location, &request);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        }
+        if (unit->GetLocation() != target.Location) continue;
+        Unit::Commands::Manager& commands = Unit::Commands::Manager::Edit();
+        if (target.TargetType == TARGET_TRADER) {
+            Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
+            if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
+        } else if (target.TargetType == TARGET_RELIGIOUS_UNIT) {
+            Unit::Commands::Request request = Unit::Commands::CondemnHeretic::MakeRequest();
+            if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
+        }
+    }
+
+    if (defended) {
+        for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+                 m_UnitsForMove.begin(); it != m_UnitsForMove.end(); ++it) {
+            Unit::Instance* unit = units.Find(it->GetID());
+            if (!unit || !unit->CanMove()) continue;
+            if (mustSurvive && it->GetExpectedSelfDamage() * 2 + unit->GetDamage() >= unit->GetMaxDamage())
+                continue;
+            if (mustBeEqualAttack && it->GetExpectedSelfDamage() > it->GetExpectedTargetDamage()) continue;
+            if (unit->GetRangedCombat() <= 0 && unit->GetBombardCombat() <= 0) continue;
+
+            if (map->GetPlotDistance(unit->GetLocation(), targetLocation) > unit->GetRange()) {
+                const Planning::Instance* planner = unit->GetAiPlanner();
+                PlotCoord position;
+                if (planner) {
+                    const unsigned layer = unit->GetLocationLayer();
+                    const Map::UnitContainer& mapUnits = map->GetUnits();
+                    for (auto moveIt = planner->begin();
+                         moveIt != planner->end(); ++moveIt) {
+                        const Planning::Instance::MoveInformation& move = *moveIt;
+                        if (move.NumTurns != 1 ||
+                            map->GetPlotDistance(move.ReachablePosition, targetLocation) > unit->GetRange())
+                            continue;
+                        const Map::ComponentIDFixedVector& occupants =
+                            mapUnits.GetUnits(move.ReachablePosition, layer);
+                        if (Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), occupants, false) !=
+                            static_cast<uint>(move.ReachablePosition == unit->GetLocation())) continue;
+                        position = move.ReachablePosition;
+                        break;
+                    }
+                }
+                if (position.IsValid()) {
+                    Unit::Operations::Request request;
+                    Unit::Operations::MoveTo::MakeRequest(position, &request);
+                    request.pkParameters->SetModifiers(0x10);
+                    Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+                    unit->SetProcessedTurn(true);
+                }
+            }
+
+            if (map->GetPlotDistance(unit->GetLocation(), targetLocation) > unit->GetRange()) continue;
+            Unit::Operations::Request request;
+            Unit::Operations::RangeAttack::MakeRequest(targetLocation, &request);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            unit->FinishMoves();
+            unit->SetProcessedTurn(true);
+            RemoveUnitFromTurnList(unit->GetID());
+        }
+    }
+
+    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin(); it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = units.Find(it->GetID());
+        if (!unit || !unit->CanMove()) continue;
+        if (mustSurvive && it->GetExpectedSelfDamage() + unit->GetDamage() >= unit->GetMaxDamage()) continue;
+        if (mustBeEqualAttack && it->GetExpectedSelfDamage() > it->GetExpectedTargetDamage()) continue;
+        if (defended && (unit->GetRangedCombat() > 0 || unit->GetBombardCombat() > 0)) continue;
+
+        Unit::Operations::Request request;
+        Unit::Operations::MoveTo::MakeRequest(targetLocation, &request);
+        request.pkParameters->SetModifiers(0x10);
+        Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        unit->FinishMoves();
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2195820
+Tactical::Tactical()
+    : m_syncArchive(*this, "AI::Tactical", AutoVariable::GetSyncManager()),
+      m_Initialized(false), m_pPlayer(nullptr),
+      m_prioritizedMoves("m_prioritizedMoves", m_syncArchive),
+      m_controlId("m_controlId", m_syncArchive, UINT32_MAX),
+      m_callbacks(this),
+      m_controlPriority("m_controlPriority", m_syncArchive, Control::ControlPriority{1}) {}
+
+// Linux XP2 RVA 0x2195b70
+bool Tactical::Initialize(GameCore::Player::Instance* pPlayer) {
+    if (!m_Initialized) {
+        m_pPlayer = pPlayer;
+        InitArchive();
+        m_zombieType = UnitAITypes{
+            Definitions::GetUnitAiTypeDefinitions().FindIndex(0x1b7a9571)};
+        if (GlobalAi::HasAiPersonality(pPlayer)) {
+            const LeaderTypes leaderType = GlobalAi::GetLeaderType(pPlayer);
+            if (leaderType != LeaderTypes{-1}) {
+                const Definition::Leader* leader =
+                    Definitions::GetLeaderDefinitions().At(uint(leaderType));
+                m_prioritizedMoves.edit().Initialize(
+                    leader->GetLeaderType(), pPlayer->GetCivilizationType(),
+                    MoveListType::TACTICAL_MOVE_LIST, pPlayer->GetHandicap());
+            }
+            m_prioritizedMoves.edit().Update();
+        }
+        Control::Instance* controller =
+            pPlayer->GetAiControlManager().CreateController(&m_callbacks);
+        if (controller) {
+            controller->SetRunPriority(Control::ControlPriority{1});
+            m_controlId = controller->GetID();
+        }
+        m_turnActivateSignal = pPlayer->GetSignals().OnTurnActivate.Subscribe(
+            Message::Slot<Tactical, void, Control::ControlPriority, bool>(
+                this, &Tactical::DoTurnActivate));
+        m_turnSignal = pPlayer->GetSignals().OnDoTurn.Subscribe(
+            Message::Slot<Tactical, bool, Control::ControlPriority>(this, &Tactical::DoTurn));
+        m_turnEndSignal = pPlayer->GetSignals().OnDoTurnEnd.Subscribe(
+            Message::Slot<Tactical, void, Control::ControlPriority>(this, &Tactical::DoTurnEnd));
+        m_turnDeactivatedSignal = pPlayer->GetSignals().OnDoTurnDeactivate.Subscribe(
+            Message::Slot<Tactical, void, Control::ControlPriority>(
+                this, &Tactical::OnTurnDeactivate));
+        m_Initialized = true;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2195510
+void Tactical::Read(Serialization::IStream& stream) {
+    uint version;
+    int owner;
+    stream >> version;
+    stream >> owner;
+    m_pPlayer = &Context::Globals::GetPlayer(PlayerTypes{owner});
+    stream >> m_controlId;
+    if (m_controlId != GameCore::INVALID_ID) {
+        Control::Instance* controller =
+            m_pPlayer->GetAiControlManager().Find(m_controlId.get());
+        controller->Initialize(m_controlId.get(), &m_callbacks);
+    }
+    m_turnSignal = m_pPlayer->GetSignals().OnDoTurn.Subscribe(
+        Message::Slot<Tactical, bool, Control::ControlPriority>(this, &Tactical::DoTurn));
+    m_turnEndSignal = m_pPlayer->GetSignals().OnDoTurnEnd.Subscribe(
+        Message::Slot<Tactical, void, Control::ControlPriority>(this, &Tactical::DoTurnEnd));
+    m_turnDeactivatedSignal = m_pPlayer->GetSignals().OnDoTurnDeactivate.Subscribe(
+        Message::Slot<Tactical, void, Control::ControlPriority>(this, &Tactical::OnTurnDeactivate));
+    m_turnActivateSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot<Tactical, void, Control::ControlPriority, bool>(
+            this, &Tactical::DoTurnActivate));
+    stream >> m_prioritizedMoves;
+    Serialization::ReadVersioned(stream, m_zombieType, version, 2, UnitAITypes{-1});
+    m_zombieType = UnitAITypes{
+        Definitions::GetUnitAiTypeDefinitions().FindIndex(0x1b7a9571)};
+    InitArchive();
+}
+
+// Linux XP2 RVA 0x219c3c0
+bool Tactical::FindUnitsInStrikingDistance(const Map::Plot::Instance* plot, int numTurns,
+                                           bool allowRangeFire,
+                                           bool ignoreMeleeInCombatDistrict,
+                                           UnitAITypes excludedUnits) {
+    m_UnitsForMove.clear();
+    Player::Units& unitList = m_pPlayer->EditUnits();
+    const Map::Instance* map = Context::Globals::GetMap();
+    Unit::Instance* deferredDefender = nullptr;
+    for (IdList::const_iterator it = m_CurrentTurnUnits.begin();
+         it != m_CurrentTurnUnits.end(); ++it) {
+        Unit::Instance* unit = unitList.Find(*it);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (excludedUnits != UnitAITypes{-1} &&
+            UnitProduction::HasUnitAiType(unit->GetType(), m_zombieType)) continue;
+        if (!unit->IsCombat()) continue;
+        if (ignoreMeleeInCombatDistrict && unit->GetRange() == 0 &&
+            unit->GetBombardCombat() == 0) {
+            const Map::Plot::Instance* unitPlot = unit->GetPlot();
+            const DistrictTypes districtType = unitPlot->GetCityAttributes().GetDistrictType();
+            if (districtType != DistrictTypes{-1}) {
+                const auto hitPoints =
+                    Definitions::GetDistrictDefinitions().At(uint(districtType))->GetHitPoints();
+                if (hitPoints.IsValid() && hitPoints.Get() > 0) continue;
+            }
+        }
+        const Planning::Instance* planning = unit->GetAiPlanner();
+        if (!planning) continue;
+        const bool rangeFire = allowRangeFire && unit->GetRangedCombat() > 0;
+        const uint range = allowRangeFire ? uint(unit->GetRange()) : 0;
+        if (!planning->CanReach(plot->GetLocation(), uint(numTurns), rangeFire, range, nullptr))
+            continue;
+        if (unit->GetAIType() == UnitAITypes{4} && !m_UnitsForMove.size()) {
+            deferredDefender = unit;
+            continue;
+        }
+        if (deferredDefender) {
+            TacticalUnit candidate;
+            candidate.SetID(deferredDefender->GetID());
+            candidate.SetUnitType(deferredDefender->GetType());
+            candidate.SetAuxIntData(deferredDefender->GetRangedCombat());
+            candidate.SetTarget(plot);
+            m_UnitsForMove.push_back(candidate);
+            deferredDefender = nullptr;
+        }
+        TacticalUnit candidate;
+        candidate.SetID(unit->GetID());
+        candidate.SetUnitType(unit->GetType());
+        candidate.SetAuxIntData(unit->GetRangedCombat());
+        candidate.SetTarget(plot);
+        m_UnitsForMove.push_back(candidate);
+    }
+    eastl::stable_sort(m_UnitsForMove.begin(), m_UnitsForMove.end());
+    return m_UnitsForMove.size() != 0;
+}
+
+// Linux XP2 RVA 0x219c720
+bool Tactical::FindClosestUnit(const Map::Plot::Instance* pPlot, int iNumTurnsAway,
+                               UnitAITypes requiredType) {
+    const Map::Instance* map = Context::Globals::GetMap();
+    m_UnitsForMove.clear();
+    for (IdList::const_iterator it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end();
+         ++it) {
+        Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
+        if (!unit || unit->HasProcessedTurn()) continue;
+        if (requiredType != UnitAITypes{-1} && unit->GetAIType() != requiredType &&
+            !UnitProduction::HasUnitAiType(unit->GetType(), requiredType)) continue;
+        const Planning::Instance* planning = unit->GetAiPlanner();
+        int distance = 0;
+        if (planning) {
+            if (!planning->CanReach(pPlot->GetLocation(), uint(iNumTurnsAway), false, 0, nullptr))
+                continue;
+            m_UnitsForMove.clear();
+        } else {
+            const int turns = Formation::Movement::TestMoveTo(unit->EditFormation(), pPlot, 1);
+            if (!turns || turns > iNumTurnsAway) continue;
+            if (requiredType != UnitAITypes{-1}) unit->SetAIType(requiredType);
+            distance = map->GetPlotDistance(unit->GetLocation(), pPlot->GetLocation());
+        }
+        TacticalUnit candidate;
+        candidate.SetID(unit->GetID());
+        candidate.SetUnitType(unit->GetType());
+        candidate.SetMovesToTarget(distance);
+        candidate.SetAuxIntData(unit->GetCombat(false));
+        m_UnitsForMove.push_back(candidate);
+        if (planning) return true;
+    }
+    eastl::stable_sort(m_UnitsForMove.begin(), m_UnitsForMove.end());
+    return m_UnitsForMove.size() != 0;
+}
+
+// Linux XP2 RVA 0x2197290
+void Tactical::PlotCoastalRaids() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    auto it = m_pPlayer->GetTargets().begin();
+    for (; it != m_pPlayer->GetTargets().end(); ++it) {
+        if (it->TargetType != TARGET_ENEMY_IMPROVEMENT &&
+            it->TargetType != TARGET_ENEMY_PASSIVE_DISTRICT) continue;
+        const Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(it->Location);
+        if (!targetPlot->IsCoastalLand(-1)) continue;
+        Player::Units& unitList = m_pPlayer->EditUnits();
+        for (IdList::iterator unitId = m_CurrentTurnUnits.begin();
+             unitId != m_CurrentTurnUnits.end(); ++unitId) {
+            Unit::Instance* unit = unitList.Find(*unitId);
+            if (!unit || unit->IsDelayedDeath() || unit->GetDomain() != DomainTypes{0}) continue;
+            if (!unit->GetCombatModifiers().CanConductRaid()) continue;
+            PlotCoord validLocation;
+            const Planning::Instance* planning = unit->GetAiPlanner();
+            if (!planning || !planning->CanReach(targetPlot->GetLocation(), 2, false, 1,
+                                                  &validLocation)) continue;
+            TacticalUnit tacticalUnit;
+            tacticalUnit.SetID(unit->GetID());
+            tacticalUnit.SetUnitType(unit->GetType());
+            tacticalUnit.SetIntermediateLocation(validLocation);
+            tacticalUnit.SetTarget(targetPlot);
+            m_UnitsForMove.push_back(tacticalUnit);
+            if (log && log->IsEnabled()) {
+                log->Message("%d, %d, %s, %s, %s, %s (%d), Move To: %d %d",
+                             Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                             "Coastal Raid", Targets::TargetName(it->TargetType), "?",
+                             Definitions::GetUnitDefinitions().At(uint(unit->GetType()))
+                                 ->GetUnitType(),
+                             unit->GetID(), targetPlot->GetX(), targetPlot->GetY());
+            }
+        }
+    }
+    ExecuteCoastalRaids();
+}
+
+// Linux XP2 RVA 0x2197c00
+void Tactical::PlotMakeFormationMoves() {
+    m_UnitsForMove.clear();
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    for (IdList::iterator it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
+        const unsigned int unitId = *it;
+        const Unit::Instance* unit = m_pPlayer->GetUnits().Find(unitId);
+        if (!unit || unit->IsDelayedDeath() || !unit->GetPlot() || !unit->IsCombat()) continue;
+        const MilitaryFormationTypes currentFormation = unit->GetMilitaryFormation();
+        if (currentFormation == MilitaryFormationTypes{2}) continue;
+        const MilitaryFormationTypes formationToMake =
+            currentFormation == MilitaryFormationTypes{1} ? MilitaryFormationTypes{2}
+                                                          : MilitaryFormationTypes{1};
+        if (!Rules::Units::Get().CanFormMilitaryFormation(
+                m_pPlayer->GetID(), unit->GetDomain(), formationToMake, nullptr)) continue;
+        const UnitTypes unitType = unit->GetType();
+        const PlayerTypes owner = unit->GetOwner();
+        const uint layer = unit->GetLocationLayer();
+        uint targetId = UINT32_MAX;
+        const Map::Plot::Instance* plot = unit->GetPlot();
+        Context::Globals::GetMap()->IterateRing(
+            plot, 1, [&](const Map::Plot::Instance* neighbor) {
+                const Map::ComponentIDFixedVector& plotUnits =
+                    Context::Globals::GetMap()->GetUnits().GetUnits(neighbor->GetLocation(), layer);
+                for (const Player::ComponentID& component : plotUnits) {
+                    const Unit::Instance* other = Unit::CManager::GetUnit(component);
+                    if (other && targetId == UINT32_MAX && other->GetOwner() == owner &&
+                        other->GetType() == unitType &&
+                        other->GetMilitaryFormation() == MilitaryFormationTypes{0})
+                        targetId = other->GetID();
+                }
+            });
+        if (targetId == UINT32_MAX) continue;
+        TacticalUnit tacticalUnit;
+        tacticalUnit.SetID(unit->GetID());
+        tacticalUnit.SetUnitType(unitType);
+        tacticalUnit.SetAuxIntData(int(targetId));
+        m_UnitsForMove.push_back(tacticalUnit);
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %d, %s, , , %s (%d), %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         "Make Formation",
+                         Definitions::GetUnitDefinitions().At(uint(unitType))->GetUnitType(),
+                         unit->GetID(), targetId);
+        }
+    }
+    if (m_UnitsForMove.size()) ExecuteMakeFormationMoves();
+}
+
+// Linux XP2 RVA 0x219bdc0
+void Tactical::PlotZombieHordeMoves() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    const Map::Instance* map = Context::Globals::GetMap();
+    if (m_zombieType == UnitAITypes{-1}) return;
+    Player::Units& unitList = m_pPlayer->EditUnits();
+    for (IdList::const_iterator unitId = m_CurrentTurnUnits.begin();
+         unitId != m_CurrentTurnUnits.end(); ++unitId) {
+        Unit::Instance* unit = unitList.Find(*unitId);
+        if (!unit || !UnitProduction::HasUnitAiType(unit->GetType(), m_zombieType) ||
+            unit->IsDelayedDeath()) continue;
+        const AiTarget* bestTarget = nullptr;
+        int closestDistance = 0;
+        bool bestTargetHasNoAttack = true;
+        bool bestTargetHasPlan = false;
+        for (const AiTarget& target : m_pPlayer->GetTargets()) {
+            if (target.TargetType != TARGET_ENEMY_COMBAT_DISTRICT &&
+                (target.TargetType < TARGET_RELIGIOUS_UNIT ||
+                 target.TargetType > TARGET_HIGH_PRIORITY_UNIT)) continue;
+            const int distance = map->GetPlotDistance(target.Location, unit->GetLocation());
+            if (bestTargetHasPlan && closestDistance <= distance) continue;
+            const Unit::Instance* targetUnit = Unit::CManager::GetUnit(target.TargetId);
+            if (targetUnit && int(targetUnit->GetType()) == int(m_zombieType)) continue;
+            const Planning::Instance* planning = unit->GetAiPlanner();
+            const Planning::Instance::TargetInformation* targetInfo =
+                planning->TargetInfo(target.TargetId, target.TargetType);
+            if (targetInfo) {
+                if (bestTargetHasPlan && targetInfo->NumAttackPositions <= 0) continue;
+                bestTargetHasPlan = true;
+                bestTargetHasNoAttack = targetInfo->NumAttackPositions <= 0;
+            } else if (bestTargetHasPlan ||
+                       (bestTarget && closestDistance <= distance)) {
+                continue;
+            }
+            bestTarget = &target;
+            closestDistance = distance;
+        }
+        if (bestTarget) {
+            TacticalUnit tacticalUnit;
+            tacticalUnit.SetID(unit->GetID());
+            tacticalUnit.SetUnitType(unit->GetType());
+            const Map::Plot::Instance* plot = map->GetPlot(bestTarget->Location);
+            tacticalUnit.SetTarget(plot);
+            m_UnitsForMove.push_back(tacticalUnit);
+            if (log && log->IsEnabled()) {
+                log->Message("%d, %d, %s, %s, %s, %s (%d), %d:%d",
+                             Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                             "Zombie Horde", Targets::TargetName(bestTarget->TargetType), "?",
+                             Definitions::GetUnitDefinitions().At(uint(unit->GetType()))
+                                 ->GetUnitType(),
+                             unit->GetID(), bestTarget->Location.x, bestTarget->Location.y);
+            }
+            ExecuteAttack(*bestTarget, plot, false, false);
+        }
+        unit->SetProcessedTurn(true);
+    }
+}
+
+// Linux XP2 RVA 0x219b040
+void Tactical::PlotSupportFormationMoves() {
+    m_UnitsForMove.clear();
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    const Player::Units& unitList = m_pPlayer->GetUnits();
+    for (IdList::const_iterator it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
+        const Unit::Instance* unit = unitList.Find(*it);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        const bool support = unit->GetFormationClass() == FormationClassTypes{1} &&
+                             unit->GetFormation()->GetUnits().size() == 1;
+        const Planning::Instance* planning = unit->GetAiPlanner();
+        if (support) {
+            if (!planning) continue;
+            const Unit::Instance* bestUnit = nullptr;
+            const Map::Plot::Instance* bestPlot = nullptr;
+            int bestCombatValue = 0;
+            int bestDistance = 0;
+            for (auto otherIt = unitList.begin(); otherIt != unitList.end();
+                 ++otherIt) {
+                const Unit::Instance& other = *otherIt;
+                if (other.IsDelayedDeath() || !other.GetLocation().IsValid()) continue;
+                const uint controller = other.GetAiController();
+                if (controller != UINT32_MAX && controller != m_controlId.get()) continue;
+                if (other.GetDomain() != unit->GetDomain() || other.GetCombat(false) <= 0) continue;
+                if (other.GetFormation()->IncludesUnitOfClass(unit->GetFormationClass())) continue;
+                if (planning->CanReach(other.GetLocation(), 2, false, 0, nullptr)) {
+                    const int combat = other.GetCombat(false);
+                    if (bestUnit && combat <= bestCombatValue) continue;
+                    bestCombatValue = combat;
+                    bestUnit = &other;
+                    bestPlot = other.GetPlot();
+                } else {
+                    if (bestUnit && bestCombatValue != 0) continue;
+                    const int distance = Context::Globals::GetMap()->GetPlotDistance(
+                        other.GetLocation(), unit->GetLocation());
+                    if (bestUnit && distance >= bestDistance) continue;
+                    bestDistance = distance;
+                    bestUnit = &other;
+                    bestPlot = other.GetPlot();
+                }
+            }
+            if (!bestUnit) continue;
+            TacticalUnit tacticalUnit;
+            tacticalUnit.SetID(unit->GetID());
+            tacticalUnit.SetUnitType(unit->GetType());
+            tacticalUnit.SetAuxIntData(bestUnit->GetID());
+            tacticalUnit.SetTarget(bestPlot);
+            m_UnitsForMove.push_back(tacticalUnit);
+            if (log && log->IsEnabled())
+                log->Message("%d, %d, %s, , , %s (%d), %d %d",
+                             Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                             "Support Formation",
+                             Definitions::GetUnitDefinitions().At(uint(unit->GetType()))
+                                 ->GetUnitType(),
+                             unit->GetID(), bestPlot->GetX(), bestPlot->GetY());
+            continue;
+        }
+
+        if (unit->GetDomain() != DomainTypes{2} || !planning) continue;
+        const Unit::Instance* bestUnit = nullptr;
+        const Map::Plot::Instance* bestPlot = nullptr;
+        int bestCombatValue = 0;
+        int bestDistance = 0;
+        for (auto otherIt = unitList.begin(); otherIt != unitList.end();
+             ++otherIt) {
+            const Unit::Instance& other = *otherIt;
+            if (other.IsDelayedDeath() || !other.GetLocation().IsValid() ||
+                other.GetAiController() != UINT32_MAX ||
+                other.GetFormation()->GetUnitCount() != 1) continue;
+            const Definition::Unit* definition =
+                Definitions::GetUnitDefinitions().At(uint(other.GetType()));
+            const Definition::PseudoYield* pseudoYield = definition->GetPseudoYieldReference();
+            if (!pseudoYield || static_cast<PseudoYieldTypes>(pseudoYield->GetCollectionIndex()) !=
+                                    PSEUDOYIELD_UNIT_SETTLER) continue;
+            if (planning->CanReach(other.GetLocation(), 2, false, 0, nullptr)) {
+                const int combat = other.GetCombat(false);
+                if (bestUnit && combat <= bestCombatValue) continue;
+                bestCombatValue = combat;
+                bestUnit = &other;
+                bestPlot = other.GetPlot();
+            } else {
+                if (bestUnit && bestCombatValue != 0) continue;
+                const int distance = Context::Globals::GetMap()->GetPlotDistance(
+                    other.GetLocation(), unit->GetLocation());
+                if (bestUnit && distance >= bestDistance) continue;
+                bestDistance = distance;
+                bestUnit = &other;
+                bestPlot = other.GetPlot();
+            }
+        }
+        if (!bestUnit) continue;
+        TacticalUnit tacticalUnit;
+        tacticalUnit.SetID(unit->GetID());
+        tacticalUnit.SetUnitType(unit->GetType());
+        tacticalUnit.SetAuxIntData(bestUnit->GetID());
+        tacticalUnit.SetTarget(bestPlot);
+        m_UnitsForMove.push_back(tacticalUnit);
+        if (log && log->IsEnabled())
+            log->Message("%d, %d, %s, , , %s (%d), %d %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         "Support Formation",
+                         Definitions::GetUnitDefinitions().At(uint(unit->GetType()))->GetUnitType(),
+                         unit->GetID(), bestPlot->GetX(), bestPlot->GetY());
+    }
+    if (m_UnitsForMove.size()) ExecuteLeaderFormationMoves();
+}
+
+// Linux XP2 RVA 0x219f0f0
+void Tactical::ExecuteChaseTargetMoves() {
+    PlotCoord targetLocation;
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = m_pPlayer->GetUnits().Find(it->GetID());
+        if (!unit || unit->GetDomain() != DomainTypes{2}) continue;
+        targetLocation = FindNearbyTarget(unit, 8, TARGET_LOW_PRIORITY_UNIT);
+        if (!targetLocation.IsValid() ||
+            !MoveToEmptySpaceNearTarget(unit, targetLocation, false)) continue;
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %d, %s, %s, %s (%d), Chasing target at %d, %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         "Chase Target", Targets::TargetName(TARGET_LOW_PRIORITY_UNIT),
+                         Definitions::GetUnitDefinitions().At(uint(unit->GetType()))->GetUnitType(),
+                         unit->GetID(), targetLocation.x, targetLocation.y);
+        }
+        unit->FinishMoves();
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x219fa50
+void Tactical::ExecuteLeaderFormationMoves() {
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = m_pPlayer->GetUnits().Find(it->GetID());
+        if (!unit) continue;
+        const Map::Plot::Instance* targetPlot = it->GetTarget();
+        const PlotCoord targetLocation = targetPlot->GetLocation();
+        Unit::Operations::Manager::Edit().Add(
+            unit, Unit::Operations::MoveTo::MakeRequest(targetLocation.x, targetLocation.y, 0),
+            Unit::Operations::USE_REQUEST);
+        if (unit->GetPlot() == targetPlot) {
+            Unit::Commands::Request request;
+            const Player::UnitID otherId(m_pPlayer->GetID(), it->GetAuxIntData());
+            Unit::Commands::EnterFormation::MakeRequests(otherId, &request);
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
+                Unit::Commands::Manager::Edit().Start(unit, request);
+                Unit::Instance* otherUnit = m_pPlayer->GetUnits().Find(it->GetAuxIntData());
+                if (otherUnit) otherUnit->SetProcessedTurn(true);
+            }
+        }
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x219f320
+void Tactical::ExecuteCivilianAttack(const AiTarget& target) {
+    const Map::Instance* map = Context::Globals::GetMap();
+    const Player::Units& unitList = m_pPlayer->GetUnits();
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = unitList.Find(it->GetID());
+        if (!unit || !unit->CanMove()) continue;
+        Unit::Operations::Request request;
+        Unit::Operations::MoveTo::MakeRequest(target.Location, &request);
+        request.pkParameters->SetModifiers(0x10);
+        Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        if (unit->GetRangedCombat() <= 0 && unit->GetBombardCombat() <= 0) {
+            unit->FinishMoves();
+            unit->SetProcessedTurn(true);
+            RemoveUnitFromTurnList(unit->GetID());
+        }
+        const Unit::Instance* targetUnit = Unit::CManager::EditUnit(target.TargetId);
+        if (!targetUnit || targetUnit->IsDelayedDeath()) return;
+    }
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = unitList.Find(it->GetID());
+        if (!unit || !unit->CanMove() ||
+            (unit->GetRangedCombat() <= 0 && unit->GetBombardCombat() <= 0) ||
+            map->GetPlotDistance(unit->GetLocation(), target.Location) > unit->GetRange()) continue;
+        Unit::Operations::Request request;
+        Unit::Operations::RangeAttack::MakeRequest(target.Location, &request);
+        Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        unit->FinishMoves();
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x219f750
+void Tactical::ExecuteHealMoves() {
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = m_pPlayer->GetUnits().Find(it->GetID());
+        if (!unit) continue;
+        Unit::Operations::Request request;
+        if (unit->GetDomain() == DomainTypes{0} &&
+            unit->GetPlot()->GetOwner() != unit->GetOwner()) {
+            PlotCoord nearestCityLocation;
+            int nearestCityDistance = -1;
+            const Map::Instance* map = Context::Globals::GetMap();
+            const Player::Cities& cities = m_pPlayer->GetCities();
+            for (auto cityIt = cities.begin(); cityIt != cities.end();
+                 ++cityIt) {
+                const PlotCoord cityLocation = cityIt->GetLocation();
+                const int distance = map->GetPlotDistance(unit->GetLocation(), cityLocation);
+                if (nearestCityDistance >= 0 && distance >= nearestCityDistance) continue;
+                nearestCityLocation = cityIt->GetLocation();
+                nearestCityDistance = map->GetPlotDistance(unit->GetLocation(), cityIt->GetLocation());
+            }
+            const auto placement = Unit::Placement::IsValidLocation(
+                unit, nearestCityLocation, 0x10, &nearestCityLocation, INT32_MAX,
+                [](const Map::Plot::Instance*, const Unit::Instance*, const Definition::Unit*) {
+                    return true;
+                });
+            if (nearestCityLocation.IsValid() && static_cast<int>(placement) == 0) {
+                Unit::Operations::MoveTo::MakeRequest(nearestCityLocation, &request);
+            }
+        } else if (unit->IsFortifyable()) {
+            request = Unit::Operations::Fortify::MakeRequest();
+        } else {
+            request = Unit::Operations::SkipTurn::MakeRequest();
+        }
+        Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x219fff0
+void Tactical::ExecutePillage(const AiTarget& target) {
+    const Map::Instance* map = Context::Globals::GetMap();
+    const Player::Units& unitList = m_pPlayer->GetUnits();
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = unitList.Find(it->GetID());
+        if (!unit || unit->IsDelayedDeath() || unit->IsDead() || !unit->GetLocation().IsValid())
+            continue;
+        if (unit->GetLocation() != target.Location) {
+            if (unit->GetPlot()->GetImprovementType() != ImprovementTypes{-1} &&
+                target.TargetType == TARGET_ENEMY_IMPROVEMENT) continue;
+            if (unit->GetPlot()->GetCityAttributes().GetDistrictType() != DistrictTypes{-1} &&
+                target.TargetType == TARGET_ENEMY_PASSIVE_DISTRICT) continue;
+        }
+        PlotCoord alternateLocation;
+        const auto valid = Unit::Placement::IsValidLocation(
+            unit->GetFormation(), target.Location, 0, &alternateLocation, INT32_MAX,
+            [](const Map::Plot::Instance*, const Unit::Instance*, const Definition::Unit*) {
+                return true;
+            });
+        if (static_cast<int>(valid) != 0) {
+            if (unit->GetLocation() != target.Location)
+                ExecuteMoveToPlot(it->GetID(), target.Location, true);
+            if (unit->GetLocation().IsValid() && !unit->IsDelayedDeath()) {
+                Unit::Operations::Manager::Edit().Add(
+                    unit, Unit::Operations::Pillage::MakeRequest(), Unit::Operations::USE_REQUEST);
+                Unit::Operations::Manager::Edit().Add(
+                    unit, Unit::Operations::SkipTurn::MakeRequest(), Unit::Operations::USE_REQUEST);
+            }
+            RemoveUnitFromTurnList(unit->GetID());
+            unit->SetProcessedTurn(true);
+        }
+        if (unit->GetLocation() == target.Location) break;
+    }
+}
+
+// Linux XP2 RVA 0x21a0300
+void Tactical::ExecutePlunder(const AiTarget& target) {
+    const Map::Instance* map = Context::Globals::GetMap();
+    const Player::Units& unitList = m_pPlayer->GetUnits();
+    for (Types::Vector<TacticalUnit, Types::LinearAlloc::Default<1, 0>>::iterator it =
+             m_UnitsForMove.begin();
+         it != m_UnitsForMove.end(); ++it) {
+        Unit::Instance* unit = unitList.Find(it->GetID());
+        if (!unit || unit->IsDelayedDeath() || unit->IsDead() || !unit->GetLocation().IsValid())
+            continue;
+        if (!unit->CanMove()) {
+            if (unit->GetLocation() == target.Location) break;
+            continue;
+        }
+        PlotCoord alternateLocation;
+        const auto valid = Unit::Placement::IsValidLocation(
+            unit->GetFormation(), target.Location, 0, &alternateLocation, INT32_MAX,
+            [](const Map::Plot::Instance*, const Unit::Instance*, const Definition::Unit*) {
+                return true;
+            });
+        if (static_cast<int>(valid) != 0) {
+            if (unit->GetLocation() != target.Location)
+                ExecuteMoveToPlot(it->GetID(), target.Location, true);
+            if (unit->GetLocation().IsValid() && !unit->IsDelayedDeath()) {
+                Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
+                if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                    Unit::Commands::Manager::Edit().Start(unit, request);
+            }
+            RemoveUnitFromTurnList(unit->GetID());
+            unit->SetProcessedTurn(true);
+        }
+        if (unit->GetLocation() == target.Location) break;
+    }
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2196b40
+void Tactical::PlotCivilianAttackMoves() {
+    const int TURNS_TO_ATTACK = 2;
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    auto it = m_pPlayer->GetTargets().begin();
+    for (; it != m_pPlayer->GetTargets().end(); ++it) {
+        if (it->TargetType != TARGET_CIVILIAN) continue;
+        Unit::Instance* enemyCivilian = Unit::CManager::EditUnit(it->TargetId);
+        if (!enemyCivilian || enemyCivilian->IsDelayedDeath()) continue;
+        const int maxDamage = enemyCivilian->GetMaxDamage();
+        const int enemyHP = maxDamage - enemyCivilian->GetDamage();
+        (void)enemyHP;
+        if (!FindUnitsInStrikingDistance(enemyCivilian->GetPlot(), TURNS_TO_ATTACK,
+                                         false, false, UnitAITypes{-1})) continue;
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %d, %s, %s, %s (%d), %s (%d), Available Units: %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         "Attack Civilian", Targets::TargetName(TARGET_CIVILIAN),
+                         Definitions::GetUnitDefinitions().At(uint(enemyCivilian->GetType()))
+                             ->GetUnitType(), enemyCivilian->GetID(),
+                         Definitions::GetUnitDefinitions()
+                             .At(uint(m_UnitsForMove[0].GetUnitType()))->GetUnitType(),
+                         m_UnitsForMove[0].GetID(), m_UnitsForMove.size());
+        }
+        ExecuteCivilianAttack(*it);
+    }
+}
+
+// Linux XP2 RVA 0x2196d80
+void Tactical::PlotAttackUnitMoves(AiTargetType targetType, bool allowPoorOdds) {
+    const int TURNS_TO_ATTACK = 2;
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    auto it = m_pPlayer->GetTargets().begin();
+    for (; it != m_pPlayer->GetTargets().end(); ++it) {
+        if (it->TargetType != targetType) continue;
+        Unit::Instance* enemy = Unit::CManager::EditUnit(it->TargetId);
+        if (!enemy || enemy->IsDelayedDeath()) continue;
+        const int enemyHP = enemy->GetMaxDamage() - enemy->GetDamage();
+        (void)enemyHP;
+        const Map::Instance* map = Context::Globals::GetMap();
+        const PlotCoord& enemyLocation = it->Location;
+        const Map::Plot::Instance* plot = enemy->GetPlot();
+        if (!FindUnitsInStrikingDistance(plot, TURNS_TO_ATTACK, true,
+                                         targetType != TARGET_HIGH_PRIORITY_UNIT,
+                                         UnitAITypes{-1})) continue;
+
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %d, %s, %s, %s (%d), Available Units: %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         "Attack Unit", Targets::TargetName(targetType),
+                         Definitions::GetUnitDefinitions().At(uint(enemy->GetType()))->GetUnitType(),
+                         enemy->GetID(), m_UnitsForMove.size());
+        }
+        UnitList units;
+        units.reserve(m_UnitsForMove.size());
+        for (const TacticalUnit& tacticalUnit : m_UnitsForMove)
+            units.push_back(m_pPlayer->GetUnits().Find(tacticalUnit.GetID()));
+
+        TargetList nearby;
+        const TargetList& targetList = m_pPlayer->GetTargets().GetTargetList();
+        nearby.reserve(targetList.size());
+        for (AiTarget candidate : targetList) {
+            if (candidate.TargetType == it->TargetType &&
+                map->GetPlotDistance(enemyLocation, candidate.Location) < 6)
+                nearby.push_back(candidate);
+        }
+        CombatOrderVector orders;
+        PlanCombatMoves(units, nearby, orders, !allowPoorOdds, !allowPoorOdds);
+        ExecuteAttack(orders);
+    }
+}
+
+// Linux XP2 RVA 0x21984a0
+void Tactical::PlotMoveToSafety() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    m_UnitsForMove.clear();
+    for (IdList::iterator it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
+        Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
+        if (!unit || unit->HasProcessedTurn() || unit->IsDelayedDeath()) continue;
+        const Map::Plot::Instance* plot = unit->GetPlot();
+        if (!plot) continue;
+        const int dangerLevel = m_pPlayer->GetInfluenceMap().GetInfluence(plot->GetIndex());
+        if (dangerLevel <= 0) continue;
+        if (unit->IsCombat() && !unit->IsEmbarked()) {
+            const int damage = unit->GetDamage();
+            const bool barbarian = unit->IsBarbarian();
+            if (damage > 0) {
+                if (!barbarian || unit->GetDomain() != DomainTypes{0}) {
+                    if (damage * 2 < unit->GetMaxDamage()) continue;
+                    const Planning::Instance* planning = unit->GetAiPlanner();
+                    if (planning && planning->HasPotentialKill()) continue;
+                }
+            } else if (!barbarian) {
+                const int melee = unit->GetCombat(false);
+                const int ranged = unit->GetRangedCombat();
+                const int strength = melee > ranged ? melee : ranged;
+                if (dangerLevel > strength + 20) continue;
+            } else {
+                continue;
+            }
+        }
+        TacticalUnit tacticalUnit;
+        tacticalUnit.SetID(unit->GetID());
+        tacticalUnit.SetUnitType(unit->GetType());
+        tacticalUnit.SetAuxIntData(unit->GetCombat(false));
+        m_UnitsForMove.push_back(tacticalUnit);
+        if (log && log->IsEnabled())
+            log->Message("%d, %d, %s, , , %s (%d), Current Danger: %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
+                         "Move to safety",
+                         Definitions::GetUnitDefinitions().At(uint(unit->GetType()))->GetUnitType(),
+                         unit->GetID(), dangerLevel);
+    }
+    ExecuteMovesToSafety();
 }
 
 } // namespace GameCore::AI
