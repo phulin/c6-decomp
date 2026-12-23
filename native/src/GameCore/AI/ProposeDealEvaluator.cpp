@@ -143,10 +143,8 @@ void ProposeDealEvaluator::TakeAction(
         owner.GetDiplomaticAI().ClearRequestedItems();
     }
 
-    auto & ai = owner.GetDiplomaticAI();
-    const bool recheckDeal = worth > FixedPoint(0);
-    if (!ai.TryBuildDeal(
-            *deal, allowedDelta, worth, false, GameCore::PlayerTypes{-1}, recheckDeal))
+    if (!owner.GetDiplomaticAI().TryBuildDeal(
+            *deal, allowedDelta, worth, false, GameCore::PlayerTypes{-1}, worth > FixedPoint(0)))
         return;
 
     deal->Validate();
@@ -159,33 +157,28 @@ void ProposeDealEvaluator::TakeAction(
         }
 
         if (dealType == Deal::ProposalAction::DEMANDED) {
+            bool recheckDeal = true;
             if (owner.GetTargets().GetKnowledgeBase()
                     .GetWarKnowledge(GameCore::PlayerTypes{opponent.GetID()}).CurrentWarScore() <=
                 FixedPoint(-50)) {
+                recheckDeal = false;
                 deal->ClearItems();
-                dealType = Deal::ProposalAction::DEMANDED;
-            } else {
-                const int militaryStrengthDifference =
-                    static_cast<int>(static_cast<unsigned>(owner.GetStats().GetMilitaryStrength(
-                                     static_cast<GameCore::DomainTypes>(-1), false)) -
-                                     static_cast<unsigned>(opponent.GetStats().GetMilitaryStrength(
-                                     static_cast<GameCore::DomainTypes>(-1), false)));
-                if (militaryStrengthDifference <= -20) {
-                    deal->ClearItems();
-                    dealType = Deal::ProposalAction::DEMANDED;
-                } else {
-                    auto dealIt = deal->GetItems().begin();
-                    const auto dealEnd = deal->GetItems().end();
-                    dealType = Deal::ProposalAction::DEMANDED;
-                    if (dealIt != dealEnd) {
-                        while (dealIt != deal->GetItems().end()) {
-                            if ((*dealIt)->GetDuration() == 0) {
-                                deal->RemoveItem(dealIt->get());
-                                dealIt = deal->GetItems().begin();
-                            } else {
-                                ++dealIt;
-                            }
-                        }
+            } else if (static_cast<int>(
+                           static_cast<unsigned>(owner.GetStats().GetMilitaryStrength(
+                               static_cast<GameCore::DomainTypes>(-1), false)) -
+                           static_cast<unsigned>(opponent.GetStats().GetMilitaryStrength(
+                               static_cast<GameCore::DomainTypes>(-1), false))) <= -20) {
+                recheckDeal = false;
+                deal->ClearItems();
+            }
+
+            while (recheckDeal) {
+                recheckDeal = false;
+                for (auto dealIt = deal->GetItems().begin(); dealIt != deal->GetItems().end(); ++dealIt) {
+                    if ((*dealIt)->GetDuration() == 0) {
+                        deal->RemoveItem(dealIt->get());
+                        recheckDeal = true;
+                        break;
                     }
                 }
             }

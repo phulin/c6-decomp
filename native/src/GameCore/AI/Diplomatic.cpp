@@ -8,7 +8,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
-#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/Diplomatic.inl"
 #include "GameCore/AI/StateVector.inl"
 #include "GameCore/AI/ActionEvalVector.inl"
 #include "FAutoArchive.hpp"
@@ -112,11 +112,6 @@
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
 #include "Localization/Functions.hpp"
-
-// Linux XP2 RVA 0x208ea70
-void GameCore::AI::Diplomatic::SetTradeWithHuman(bool trade) {
-    this->m_tradeWithHuman = trade;
-}
 
 // Linux XP2 RVA 0x208ebe0
 bool GameCore::AI::Diplomatic::GetTradeWithHuman() const {

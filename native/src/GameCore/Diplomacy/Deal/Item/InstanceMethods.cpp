@@ -1,4 +1,4 @@
-#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
@@ -56,9 +56,6 @@ PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
 
 // Linux XP2 RVA 0x2b9c950
 int Instance::GetEnactedTurn() const { return m_iEnactTurn; }
-
-// Linux XP2 RVA 0x206f330
-int Instance::GetDuration() const { return m_iDuration; }
 
 // Linux XP2 RVA 0x2c71ff0
 void Instance::SetDuration(int iDuration) { m_iDuration = iDuration; }

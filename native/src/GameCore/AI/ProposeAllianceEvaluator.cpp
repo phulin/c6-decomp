@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/DealDirection.hpp"
-#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/Diplomatic.inl"
 #include "GameCore/AI/DiplomaticActionHandler.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -9,20 +9,21 @@
 #include "GameCore/AI/ProposeAllianceEvaluator.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Alliance.hpp"
-#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/Alliance.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DiplomaticAction.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/ActionTypes.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Item/Types.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/SecretSocietyManager.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "Data/TypedVariant.hpp"
 
 namespace GameCore {
@@ -141,10 +142,12 @@ void ProposeAllianceEvaluator::TakeAction(
         deal, owner.GetID(), opponent.GetID(), Item::Types::AGREEMENTS,
         static_cast<unsigned int>(Item::ActionTypes::ALLIANCE), agreements);
 
-    unsigned int allianceHash = static_cast<unsigned int>(-1);
-    const auto * alliance = GameCore::Definitions::GetAllianceDefinitions().At(
-        static_cast<unsigned int>(allianceType));
-    if (alliance) allianceHash = alliance->GetAllianceTypeHash();
+    bool hasAlliance = false;
+    unsigned int allianceHash = GameCore::Definitions::GetAllianceDefinitions().At(
+        static_cast<unsigned int>(allianceType))
+        ? GameCore::Definitions::GetAllianceDefinitions().At(
+            static_cast<unsigned int>(allianceType))->GetAllianceTypeHash()
+        : static_cast<unsigned int>(-1);
 
     for (auto & agreement : agreements) {
         if (static_cast<unsigned int>(agreement->GetValueType()) != allianceHash) continue;
@@ -152,21 +155,24 @@ void ProposeAllianceEvaluator::TakeAction(
         pkItem->SetValueType(Data::TypedVariant(static_cast<int>(allianceType)));
         pkItem->SetLocked(true);
         deal->Validate();
+        hasAlliance = true;
         break;
     }
 
+    if (!hasAlliance) return;
     if (opponent.IsAI()) {
         const auto * const & allianceDef = GameCore::Definitions::GetAllianceDefinitions().At(
             static_cast<unsigned int>(allianceType));
+        auto allianceAction = static_cast<DiplomaticActions>(-1);
         for (const auto * const & actionDef : allianceDef->GetActionCollection()) {
-            const auto actionIndex = actionDef->GetCollectionIndex();
-            if (actionIndex == static_cast<unsigned int>(-1)) break;
+            allianceAction = static_cast<DiplomaticActions>(actionDef->GetCollectionIndex());
+            break;
+        }
 
-            const auto & evaluators = opponent.GetDiplomaticAI().GetDiploActionEvaluators();
-            const auto & evaluator = evaluators[static_cast<int>(owner.GetID())];
-            const auto action = static_cast<GameCore::AI::DiplomaticActions>(actionIndex);
-            const auto costNeeded = evaluator.Cost(
-                action, nullptr, nullptr, GameCore::AI::DealDirection::FROM_B_TO_A);
+        if (allianceAction != static_cast<DiplomaticActions>(-1)) {
+            const auto costNeeded = opponent.GetDiplomaticAI().GetDiploActionEvaluators()
+                [static_cast<int>(owner.GetID())].Cost(
+                    allianceAction, nullptr, nullptr, GameCore::AI::DealDirection::FROM_B_TO_A);
             const auto goldValue = GameCore::AI::ValueManager::NormalizeYields(
                 GameCore::FixedPoint{1}, GameCore::YIELD_GOLD, nullptr);
             const auto goldNeeded = costNeeded / goldValue;
@@ -184,7 +190,6 @@ void ProposeAllianceEvaluator::TakeAction(
                     break;
                 }
             }
-            break;
         }
     }
 
