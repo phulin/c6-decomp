@@ -1147,6 +1147,10 @@ int RandomEvents::SpreadEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent,
         const GameCore::Map::Plot::Instance* pkPlot) {
         GameCore::Game::PossibleEvent kEvent;
         kEvent.m_eRandomEvent = eEvent;
+        kEvent.m_eRiver = GameCore::NamedRiverTypes(-1);
+        kEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
+        kEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
+        kEvent.m_iLocationPlotIndex = -1;
         kEvent.m_eSeverity = GameCore::RandomEventSeverityTypes(-2);
         if (IsPossibleEventOkayForTile(kEvent, pkPlot->GetIndex())) {
             kEvent.m_iLocationPlotIndex = pkPlot->GetIndex();

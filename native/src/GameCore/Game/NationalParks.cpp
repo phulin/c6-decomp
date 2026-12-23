@@ -526,12 +526,21 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
     }
     eastl::sort(aClosestCities.begin(), aClosestCities.end(),
         [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
-            const PlotCoord kLeftParkLocation = parkPlot->GetLocation();
-            const City::Instance * pkLeftCity = City::CManager::GetCity(kLeft);
-            const int iLeftDistance = pkMap->GetPlotDistance(kLeftParkLocation, pkLeftCity->GetLocation());
-            const PlotCoord kRightParkLocation = parkPlot->GetLocation();
-            const City::Instance * pkRightCity = City::CManager::GetCity(kRight);
-            return iLeftDistance < pkMap->GetPlotDistance(kRightParkLocation, pkRightCity->GetLocation());
+            int aDist;
+            {
+                const Map::Instance & leftMap = *pkMap;
+                const PlotCoord kLeftParkLocation = parkPlot->GetLocation();
+                const City::Instance * pkLeftCity = City::CManager::GetCity(kLeft);
+                aDist = leftMap.GetPlotDistance(kLeftParkLocation, pkLeftCity->GetLocation());
+            }
+            int bDist;
+            {
+                const Map::Instance & rightMap = *pkMap;
+                const PlotCoord kRightParkLocation = parkPlot->GetLocation();
+                const City::Instance * pkRightCity = City::CManager::GetCity(kRight);
+                bDist = rightMap.GetPlotDistance(kRightParkLocation, pkRightCity->GetLocation());
+            }
+            return aDist < bDist;
         });
 
     int iNumAwarded = 0;
@@ -615,12 +624,21 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(
     }
     eastl::sort(aClosestCities.begin(), aClosestCities.end(),
         [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
-            const PlotCoord kLeftParkLocation = parkPlot->GetLocation();
-            const City::Instance * pkLeftCity = City::CManager::GetCity(kLeft);
-            const int iLeftDistance = pkMap->GetPlotDistance(kLeftParkLocation, pkLeftCity->GetLocation());
-            const PlotCoord kRightParkLocation = parkPlot->GetLocation();
-            const City::Instance * pkRightCity = City::CManager::GetCity(kRight);
-            return iLeftDistance < pkMap->GetPlotDistance(kRightParkLocation, pkRightCity->GetLocation());
+            int aDist;
+            {
+                const Map::Instance & leftMap = *pkMap;
+                const PlotCoord kLeftParkLocation = parkPlot->GetLocation();
+                const City::Instance * pkLeftCity = City::CManager::GetCity(kLeft);
+                aDist = leftMap.GetPlotDistance(kLeftParkLocation, pkLeftCity->GetLocation());
+            }
+            int bDist;
+            {
+                const Map::Instance & rightMap = *pkMap;
+                const PlotCoord kRightParkLocation = parkPlot->GetLocation();
+                const City::Instance * pkRightCity = City::CManager::GetCity(kRight);
+                bDist = rightMap.GetPlotDistance(kRightParkLocation, pkRightCity->GetLocation());
+            }
+            return aDist < bDist;
         });
 
     int iNumAwarded = 0;
