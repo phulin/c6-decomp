@@ -5,6 +5,11 @@
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x1fcca90
+inline GameCore::AI::Control::Manager & Instance::GetAiControlManager() {
+    return *m_pkAiControlManager;
+}
+
 // Linux XP2 RVA 0x2421870
 inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
     return m_kProperties.edit();
