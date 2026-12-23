@@ -21,8 +21,6 @@
 #include "GameEffects/Effects/AttachModifierToMinorCivBonusType.hpp"
 #include "GameEffects/Effects/AttachModifierToPlayerType.hpp"
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
-#include "GameEffects/Effects/DiplomacyBaseEffect.hpp"
-#include "GameEffects/Effects/DiplomacySimpleEffect.hpp"
 #include "GameEffects/Effects/GrantRouteInRadius.hpp"
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
 #include "GameEffects/Effects/MapRemoveCliffsInDirection.hpp"
@@ -166,26 +164,6 @@ AttachUnitModifier::AttachUnitModifier() = default;
 // Linux XP2 RVA 0x2436a20
 // Linux XP2 RVA 0x2436a50
 AttachUnitModifier::~AttachUnitModifier() = default;
-
-// Linux XP2 RVA 0x2365e90
-DiplomacyBaseEffect::DiplomacyBaseEffect()
-    : m_ScoreVisibility(0), m_ReasonVisibility(1), m_ReductionValue(0), m_ReductionTurns(0),
-      m_pGameEffects(nullptr), m_modifierId(0), m_playerOwner(nullptr), m_InitialValue(0),
-      m_MaxValue(0), m_IncrementValue(0), m_IncrementTurns(0), m_AccumulationValueSet(false),
-      m_AccumulationValue(0), m_accumulates(false), m_updateWhileDead(true) {}
-
-// Linux XP2 RVA 0x2434050
-// Linux XP2 RVA 0x2434060
-DiplomacyBaseEffect::~DiplomacyBaseEffect() = default;
-
-// Linux XP2 RVA 0x2367cd0
-DiplomacySimpleEffect::DiplomacySimpleEffect()
-    : m_HasMessage(false), m_MessageThrottleTurns(20), m_MessageThreshold(0), m_modifierHash(0),
-      m_HasStatement(false), m_HiddenAgenda(false) {}
-
-// Linux XP2 RVA 0x2433e90
-// Linux XP2 RVA 0x2434220
-DiplomacySimpleEffect::~DiplomacySimpleEffect() = default;
 
 // Linux XP2 RVA 0x261fa80
 GrantRouteInRadius::GrantRouteInRadius() = default;
