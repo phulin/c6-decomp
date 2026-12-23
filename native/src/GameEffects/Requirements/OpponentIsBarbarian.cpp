@@ -42,6 +42,7 @@ void OpponentIsBarbarian::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b67b0
 bool OpponentIsBarbarian::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor arguments(parameters);
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     const auto * owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     if (!owner) {
         return false;
@@ -55,7 +56,6 @@ bool OpponentIsBarbarian::OnInitialize(const GameEffects::RequirementParameters 
         const auto * player = owner->GetPlayer();
         const auto * combat = proposedCombatInterface->GetCombat();
         const bool attacking = combat->PlayerIsAttacking(player->GetID());
-        GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
         if (attacking) {
             if (combat->DefendingDistrict &&
                 GameCore::Player::Manager::GetInstance().IsBarbarian(combat->DefendingDistrict->GetOwner())) {
@@ -94,7 +94,6 @@ bool OpponentIsBarbarian::OnInitialize(const GameEffects::RequirementParameters 
         defenderPlayer = defender->GetPlayer();
     }
 
-    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     if (attackerPlayer == player->GetID() && playerManager.IsBarbarian(defenderPlayer)) {
         state = GameEffects::RequirementState::AlwaysMet;
     } else if (defenderPlayer == player->GetID()) {

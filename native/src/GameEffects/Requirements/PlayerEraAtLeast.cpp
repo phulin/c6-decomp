@@ -14,6 +14,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include <utility>
 
 namespace GameEffects::Requirements {
 
@@ -28,11 +29,13 @@ bool PlayerEraAtLeast::OnInitialize(const RequirementParameters& parameters) {
         if (definition) m_EraChronologyIndex = definition->GetChronologyIndex();
     }
 
-    m_OnPlayerChangedEraHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
+    auto listener = [this](GameCore::PlayerTypes playerID, GameCore::EraTypes oldEra,
+                           GameCore::EraTypes eraType) {
         // Linux XP2 RVA 0x2400890
-        [this](GameCore::PlayerTypes playerID, GameCore::EraTypes oldEra, GameCore::EraTypes eraType) {
-            OnPlayerChangeEra(playerID, oldEra, eraType);
-        });
+        OnPlayerChangeEra(playerID, oldEra, eraType);
+    };
+    m_OnPlayerChangedEraHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
+        std::move(listener));
     return true;
 }
 
