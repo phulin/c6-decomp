@@ -312,9 +312,9 @@ uint32 Processor::CalcPhaseTimeLimit() {
     const auto& segmentData = currentPhase ? currentPhase->GetActiveSegment() : nullptr;
     uint32 phaseTurnTime = 0;
     if (segmentData) {
-        uint32 maxCities = 0;
-        uint32 maxUnits = 0;
         bool civicsChange = false;
+        uint32 maxUnits = 0;
+        uint32 maxCities = 0;
         for (GameCore::Player::Instance* pkLoopPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!pkLoopPlayer->IsHuman()) continue;
