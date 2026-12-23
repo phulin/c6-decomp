@@ -938,9 +938,9 @@ void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
             // Linux XP2 RVA 0x2a5b750
             auto validSpot = [pkMap, &goodLocation, &pkUnit, uiLayerID](
                                  const GameCore::Map::Plot::Instance * pkPlot) {
+                const GameCore::Map::ComponentIDFixedVector kPlotUnits =
+                    pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), uiLayerID);
                 if (!goodLocation.IsValid() && pkPlot->IsWater()) {
-                    const GameCore::Map::ComponentIDFixedVector kPlotUnits =
-                        pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), uiLayerID);
                     if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) <
                         GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
                         goodLocation = pkPlot->GetLocation();
@@ -968,7 +968,8 @@ void Cities::AddBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToR
         // Linux XP2 RVA 0x2a5b820
         [eBuildingToReplace, eBuildingOverride](const eastl::pair<GameCore::BuildingTypes,
                                                                      GameCore::BuildingTypes> & kPair) {
-            return kPair.first == eBuildingToReplace && kPair.second == eBuildingOverride;
+            if (kPair.first == eBuildingToReplace) return kPair.second != eBuildingOverride;
+            return kPair.second == eBuildingOverride;
         });
     if (pFound != overrides.end()) return;
 
