@@ -11,6 +11,9 @@
 namespace std::MSVC2012 {
 
 template<>
+struct hash<unsigned> : Detail::_Bitwise_hash<unsigned> {};
+
+template<>
 struct hash<unsigned long> : Detail::_Bitwise_hash<unsigned long> {};
 
 template<>
