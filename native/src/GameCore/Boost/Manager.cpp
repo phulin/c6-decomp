@@ -685,11 +685,12 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x2842230
 void Manager::RemoveRequirement(const GameEffects::RequirementSetReference& requirement) {
-    if (requirement && !m_RequirementSets.empty()) {
+    if (!m_RequirementSets.empty()) {
         auto& first = m_RequirementSets.front();
-        if (std::get<1>(first) == requirement) {
-            std::get<1>(first)->GetOnStateChanged().Unsubscribe(std::get<0>(first));
-            std::get<1>(first).reset();
+        auto& requirementSet = std::get<1>(first);
+        if (requirementSet == requirement) {
+            requirementSet->GetOnStateChanged().Unsubscribe(std::get<0>(first));
+            requirementSet = GameEffects::RequirementSetReference();
         }
     }
     const auto end = std::remove_if(m_RequirementSets.begin(), m_RequirementSets.end(),
