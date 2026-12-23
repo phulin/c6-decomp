@@ -71,11 +71,19 @@ bool PlayerHasDesiredLuxury::OnInitialize(const GameEffects::RequirementParamete
 
 // Linux XP2 RVA 0x23818f0
 void PlayerHasDesiredLuxury::OnLuxuriesChanged(const GameCore::Map::Plot::Instance * plot) {
-    const auto * context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    const auto * subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
-    if (context && plot && subject &&
-        (plot->GetOwner() == context->GetID() || plot->GetOwner() == subject->GetID()))
-        Invalidate();
+    const auto * playerOwner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    const auto * playerOpponent = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    if (playerOwner) {
+        if (plot) {
+            if (playerOpponent) {
+                if (plot->GetOwner() == playerOpponent->GetID()) {
+                    Invalidate();
+                    return;
+                }
+                if (plot->GetOwner() == playerOwner->GetID()) Invalidate();
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2381990

@@ -6,6 +6,7 @@
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
