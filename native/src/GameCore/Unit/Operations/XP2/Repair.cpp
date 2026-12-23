@@ -56,40 +56,50 @@ bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
         const auto & validBuildUnits = improvement->GetValidBuildUnits();
         const auto * mode = GameCore::Definitions::GetImprovement_MODEDefinitions().Find(
             static_cast<unsigned>(improvementType));
-        if (mode && (mode->IsIndustry() || mode->IsCorporation())) goto checkOwner;
-
-        auto unit = validBuildUnits.begin();
-        const auto end = validBuildUnits.end();
-        if (unit != end) {
-            ++unit;
-            do {
-                const auto * validBuildUnit = *(unit - 1);
-                if (!validBuildUnit->IsValidRepairOnly()) goto checkOwner;
-                if (validBuildUnit->GetUnitReference()->GetUnitTypeHash() ==
-                    pkUnit->GetDefinition()->GetTypeHash()) goto checkOwner;
-            } while (unit++ != end);
+        bool correctUnit = false;
+        if (mode && (mode->IsIndustry() || mode->IsCorporation())) {
+            correctUnit = true;
+        } else {
+            for (const auto & validUnit : validBuildUnits) {
+                if (validUnit->IsValidRepairOnly()) {
+                    if (validUnit->GetUnitReference()->GetUnitTypeHash() ==
+                        pkUnit->GetDefinition()->GetTypeHash()) {
+                        correctUnit = true;
+                        break;
+                    }
+                } else {
+                    correctUnit = true;
+                    break;
+                }
+            }
         }
-        if (validBuildUnits.GetCount() != 0) return false;
+        if (!correctUnit && validBuildUnits.GetCount() != 0) return false;
     }
 
-checkOwner:
     const auto owner = pkPlot->GetOwner();
-    if (owner != GameCore::PlayerTypes{-1} && owner != pkUnit->GetOwner()) {
-        if (GameCore::Context::Globals::GetPlayer(owner).GetInfluence().GetSuzerain() !=
-            pkUnit->GetOwner()) return false;
+    if (owner != GameCore::PlayerTypes{-1}) {
+        bool friendlyTerritory = false;
+        if (owner == pkUnit->GetOwner()) {
+            friendlyTerritory = true;
+        } else {
+            const auto & plotOwner = GameCore::Context::Globals::GetPlayer(owner);
+            friendlyTerritory = plotOwner.GetInfluence().GetSuzerain() == pkUnit->GetOwner();
+        }
+        if (!friendlyTerritory) return false;
     }
     if (bIsExclusionTest) return true;
 
     auto & climate = GameCore::Game::Climate::Manager::Get();
     const auto event = climate.GetDroughtModel().GetActiveDroughtTypeAtPlot(pkPlot->GetIndex());
-    if (event == GameCore::RandomEventTypes{-1}) return true;
-    if (climate.GetDroughtModel().IsDroughtRelatedImprovement(event, improvementType)) {
+    if (event != GameCore::RandomEventTypes{-1} &&
+        climate.GetDroughtModel().IsDroughtRelatedImprovement(event, improvementType)) {
         if (pkResults) {
             auto text = Localization::Lookup("LOC_UNITOPERATION_REPAIR_BLOCKED_BY_DROUGHT");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
         }
+        return false;
     }
-    return false;
+    return true;
 }
 
 } // namespace GameCore::Unit::Operations::XP2

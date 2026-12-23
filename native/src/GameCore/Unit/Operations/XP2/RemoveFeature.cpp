@@ -120,8 +120,9 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
-    pkUnit->FinishMoves();
     kCallerData.bAction = true;
 }
 
