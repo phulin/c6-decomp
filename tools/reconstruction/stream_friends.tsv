@@ -2,6 +2,8 @@
 0x1fd3340	GameCore::AI::CityBuild	Read
 0x1ffc7c0	GameCore::AI::CityKnowledge	Write
 0x1ffc970	GameCore::AI::CityKnowledge	Read
+0x1ffcfe0	GameCore::AI::BarbarianKnowledge	m_campLocation,m_turnsSinceObservation,m_guard
+0x1ffd040	GameCore::AI::BarbarianKnowledge	m_campLocation,m_turnsSinceObservation,m_guard
 0x1ffd090	GameCore::AI::PlayerKnowledge	m_playerId,m_victoryProgress
 0x1ffd0e0	GameCore::AI::PlayerKnowledge	m_playerId,m_victoryProgress
 0x1ffd120	GameCore::AI::WarKnowledge	m_currentTally,m_goalScore,m_isActive,m_opponent
@@ -30,6 +32,10 @@
 0x211e290	GameCore::AI::GrandStrategic	Read
 0x2134860	GameCore::AI::Homeland	Write
 0x21348f0	GameCore::AI::Homeland	Read
+0x215a380	GameCore::AI::Move	m_move,m_priority
+0x215a3f0	GameCore::AI::Move	m_move,m_priority
+0x215a450	GameCore::AI::MoveList	m_baseMoves,m_moves
+0x215a4a0	GameCore::AI::MoveList	m_baseMoves,m_moves
 0x2183d00	GameCore::AI::Research	Write
 0x2183e20	GameCore::AI::Research	Read
 0x2195460	GameCore::AI::Tactical	Write
