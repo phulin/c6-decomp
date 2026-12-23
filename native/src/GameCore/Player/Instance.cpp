@@ -1166,11 +1166,6 @@ int Instance::GetUnitModifiedDistrictPercent() const {
     return m_iUnitModifiedDistrictPercent.get();
 }
 
-// Linux XP2 RVA 0x27a30a0
-const GameCore::Player::NameManager & Instance::GetNameManager() const {
-    return *m_pkNameManager;
-}
-
 // Linux XP2 RVA 0x27e3600
 const GameCore::Player::CulturalIdentity & Instance::GetCulturalIdentity() const {
     return *m_pkCulturalIdentity;

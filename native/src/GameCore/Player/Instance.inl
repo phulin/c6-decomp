@@ -30,4 +30,9 @@ inline const GameCore::Player::Cities & Instance::GetCities() const {
     return *m_pkCities;
 }
 
+// Linux XP2 RVA 0x27a30a0
+inline const GameCore::Player::NameManager & Instance::GetNameManager() const {
+    return *m_pkNameManager;
+}
+
 } // namespace GameCore::Player
