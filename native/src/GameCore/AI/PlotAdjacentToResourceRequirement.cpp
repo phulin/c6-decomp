@@ -5,8 +5,7 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "HEXVec_i.hpp"
-#include "../../../../include/Hex/EnumerateNeighborhood.hpp"
+#include "Hex/EnumerateNeighborhood.inl"
 
 #include <cstring>
 

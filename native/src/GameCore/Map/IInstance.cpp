@@ -27,7 +27,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
-#include "HEXVec_i.inl"
+#include "Hex/EnumerateNeighborhood.inl"
 #include "TFGXInt2.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -143,30 +143,6 @@ bool IInstance::WriteComponents(::Serialization::OStream & saveTo) const {
     CoreComponentContainerWriter<GameCore::Map::IInstance, 1u, 256u> writer(this);
     return writer.WriteComponents(saveTo);
 }
-
-} // namespace GameCore::Map
-
-namespace Hex {
-
-// Linux XP2 RVA 0x2a44850
-template<class Visitor>
-void EnumerateNeighborhood(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
-    visit(center);
-    for (unsigned ring = 1; ring <= radius; ++ring) {
-        for (unsigned side = 0; side < 6; ++side) {
-            const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS[side] * static_cast<int>(ring);
-            visit(corner);
-            for (unsigned step = 1; step < ring; ++step) {
-                visit(corner + HEXVec_i::TRANSLATIONS[aIndex[side]] * static_cast<int>(step));
-            }
-        }
-    }
-}
-
-} // namespace Hex
-
-namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a44760
 int IInstance::GetPlotLatitude(int iX, int iY) const {

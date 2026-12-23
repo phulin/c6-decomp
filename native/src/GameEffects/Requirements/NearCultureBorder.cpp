@@ -27,8 +27,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "HEXVec_i.hpp"
-#include "../../../../include/Hex/EnumerateNeighborhood.hpp"
+#include "Hex/EnumerateNeighborhood.inl"
 
 #include <algorithm>
 

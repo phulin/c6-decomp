@@ -8,8 +8,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "HEXVec_i.hpp"
-#include "../../../../include/Hex/EnumerateNeighborhood.hpp"
+#include "Hex/EnumerateNeighborhood.inl"
 
 namespace Platform {
 long strtol(const char*, char**, int);
