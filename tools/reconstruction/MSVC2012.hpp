@@ -114,6 +114,7 @@ public:
     using _Mybase = Detail::_Hash<Detail::_Umap_traits<
         Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
     unordered_map();
+    Mapped& operator[](const Key& key);
     Mapped& operator[](Key&& key);
 };
 
