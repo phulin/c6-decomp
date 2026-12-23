@@ -152,11 +152,11 @@ void Graph::UpdatePathsFromCity(Player::CityID fromCity) {
 uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
     uint64 nConnectivityMask = 0;
     const Map::Instance * pkMap = Context::Globals::GetMap();
-    const int iMapWidth = pkMap->GetGridWidth();
-    const int iMapHeight = pkMap->GetGridHeight();
-    const bool bMapWrapX = pkMap->IsWrapX();
-    const bool bMapWrapY = pkMap->IsWrapY();
-    const int nPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kPlot);
+    int iMapWidth = pkMap->GetGridWidth();
+    int iMapHeight = pkMap->GetGridHeight();
+    bool bMapWrapX = pkMap->IsWrapX();
+    bool bMapWrapY = pkMap->IsWrapY();
+    int nPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kPlot);
 
     for (Edge * pEdge : m_kEdgeMap) {
         const PlotIndexArray & path = pEdge->m_vMostRecentPath.get();
