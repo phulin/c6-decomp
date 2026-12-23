@@ -78,6 +78,7 @@ bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
                                   ResultsType* pkResults) {
     if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
 
+    bool bValidTarget = false;
     const GameCore::PlotCoord location(pkUnit->GetLocation());
     if (!location.IsValid()) return false;
 
@@ -90,14 +91,15 @@ bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
         target = GetParameters(kRequest.pkParameters)->AsLocation();
     }
 
-    bool canStart = false;
     if (target.IsValid()) {
         const auto* plot = map->GetPlot(target);
         if (plot) {
-            canStart = true;
-            if (!PlotHasValidTarget(pkUnit, *plot)) canStart = false;
+            if (PlotHasValidTarget(pkUnit, *plot)) {
+                bValidTarget = true;
+            }
         }
-        canStart = map->GetPlotDistance(pkUnit->GetLocation(), target) <= m_iRange && canStart;
+        bValidTarget = map->GetPlotDistance(pkUnit->GetLocation(), target) <= m_iRange &&
+                       bValidTarget;
     } else {
         eastl::vector<unsigned int> targetPlots;
         targetPlots.reserve(32);
@@ -115,11 +117,11 @@ bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
         }
     }
 
-    if (pkResults && !canStart) {
+    if (pkResults && !bValidTarget) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
     }
-    return canStart || bIsExclusionTest;
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d87850
