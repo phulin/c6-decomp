@@ -68,12 +68,12 @@ bool HeroCreateRandomResource::CanStart(const GameCore::Unit::Instance* pkUnit, 
         const auto& resources = Definitions::GetResourceDefinitions();
         auto resource = resources.begin();
         const auto end = resources.end();
-        bool canStart = false;
-        while (resource != end && !canStart) {
-            canStart = ResourceIsValidAtTarget(*resource, plot);
+        bool bFoundResource = false;
+        while (resource != end && !bFoundResource) {
+            bFoundResource = ResourceIsValidAtTarget(*resource, plot);
             ++resource;
         }
-        if (canStart) return true;
+        if (bFoundResource) return true;
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_VALID_RESOURCES");
         errors.push_back(error);
     }
@@ -105,17 +105,17 @@ void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Com
     const bool restrict = GameCore::Game::Economic::Manager::Get().IsActive();
     GameCore::Utilities::WeightedVector<GameCore::ResourceTypes, 1> choices;
     const auto& resources = Definitions::GetResourceDefinitions();
-    auto resource = resources.begin();
-    const auto end = resources.end();
-    for (; resource != end; ++resource) {
-        const auto* info = *resource;
+    for (auto* const pkResourceInfo : resources) {
         if (restrict && map->GetResourceCount(
-                            static_cast<GameCore::ResourceTypes>(info->GetCollectionIndex())) <= 0) continue;
-        if (!ResourceIsValidAtTarget(info, plot)) continue;
+                            static_cast<GameCore::ResourceTypes>(pkResourceInfo->GetCollectionIndex())) <= 0) continue;
+        if (!ResourceIsValidAtTarget(pkResourceInfo, plot)) continue;
 
-        const int weight = 90 + Context::Globals::GetGame()->GetRandNum(
-                                     20, "[HeroCreateRandomResource::Start] Random Weight Variance");
-        choices.push_back(static_cast<GameCore::ResourceTypes>(info->GetCollectionIndex()), weight);
+        int iWeight = 100;
+        int iRandomVariance = Context::Globals::GetGame()->GetRandNum(
+                                  20, "[HeroCreateRandomResource::Start] Random Weight Variance") - 10;
+        iWeight += iRandomVariance;
+        choices.push_back(
+            static_cast<GameCore::ResourceTypes>(pkResourceInfo->GetCollectionIndex()), iWeight);
     }
 
     auto rndFcn = fastdelegate::MakeDelegate(Context::Globals::EditGame(),
