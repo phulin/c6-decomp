@@ -2879,13 +2879,14 @@ void Manager::ResolveDistrictICBMCombat(const Results& kResults, uint uiParentEv
     const auto* plot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
     if (!district || !plot) return;
     const auto status = kResults.GetWMDStatus();
-    if (status == WMD_FAIL_ATTACKER_LOW_HEALTH) {
-        Context::Globals::GetPlayer(district->GetOwner()).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
+    const PlayerTypes eDefendingPlayer = district->GetOwner();
+    if (status != WMD_OK) {
+        Context::Globals::GetPlayer(eDefendingPlayer).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
         auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
         Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), district->GetComponentID(),
                               plot->GetLocation(), message);
-    } else if (status == WMD_OK) {
-        DetonateWMD(district->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
+    } else {
+        DetonateWMD(eDefendingPlayer, kResults.GetWMDType(), kResults.GetLocation());
     }
 }
 
@@ -2939,18 +2940,25 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
     PopulationArray aAffectedPopulations;
     AffectedUnitArray aAffectedUnits;
     AffectedUnitArray aSavedUnits;
-    const TeamTypes eAttackerTeam = pkPlayer.GetTeam();
     for (uint i = 0; i < aAffectedPlotIDs.size(); ++i) {
         Map::Plot::Instance* pkPlot = Context::Globals::EditMap()->EditPlot(
             aAffectedPlotIDs[i]);
-        const PlayerTypes cityOwner = pkPlot->GetOwner();
-        if (cityOwner != PlayerTypes::NO_PLAYER) {
+        if (pkPlot->GetOwner() != PlayerTypes::NO_PLAYER) {
+            const PlayerTypes cityOwner = pkPlot->GetOwner();
             aAffectedCivIDs[cityOwner] = true;
-            if (pkPlot->IsCity() && cityOwner != eAttackingPlayer) {
-                const TeamTypes ownerTeam = Context::Globals::GetPlayer(cityOwner).GetTeam();
-                if (eAttackerTeam == TeamTypes::NO_TEAM || ownerTeam == TeamTypes::NO_TEAM ||
-                    ownerTeam != eAttackerTeam)
-                    pkPlayer.EditStats().ChangeWMDCityHits(1);
+            if (pkPlot->IsCity()) {
+                const PlayerTypes eCityOwner = pkPlot->GetOwner();
+                if (eCityOwner != eAttackingPlayer && eCityOwner != PlayerTypes::NO_PLAYER) {
+                    Player::Instance& pkCityPlayer = Context::Globals::GetPlayer(eCityOwner);
+                    const TeamTypes eAttackerTeam = pkPlayer.GetTeam();
+                    const TeamTypes eOwnerTeam = pkCityPlayer.GetTeam();
+                    if (eAttackerTeam != TeamTypes::NO_TEAM) {
+                        if (eOwnerTeam != eAttackerTeam) {
+                            if (eOwnerTeam != TeamTypes::NO_TEAM)
+                                pkPlayer.EditStats().ChangeWMDCityHits(1);
+                        }
+                    }
+                }
             }
         }
 
@@ -2959,7 +2967,8 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
                 City::CManager::GetAttributes(pkPlot).GetWorkingCity();
             City::Instance* pkCity = City::CManager::EditCity(workingCityID);
 
-            if (pkCity && weaponDefinition->IsAffectPopulation() &&
+            const bool bAffectPopulation = weaponDefinition->IsAffectPopulation();
+            if (pkCity && bAffectPopulation &&
                 pkPlot->IsBeingWorked() &&
                 pkCity->GetCitizens().GetPlotWorkerCapacity(pkPlot) > 0) {
                 const int numWorkers = pkCity->GetCitizens().GetPlotWorkers(pkPlot);
@@ -3002,7 +3011,8 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
                                 DefenseTypes::DISTRICT_DEFENSE_GARRISON);
                             if (iGarrisonMaxDamage > 0 && pkDistrict->IsComplete()) {
                                 pkDistrict->SetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON,
-                                    iGarrisonMaxDamage);
+                                    pkDistrict->GetMaxDamage(
+                                        DefenseTypes::DISTRICT_DEFENSE_GARRISON));
                                 pkDistrict->SetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER,
                                     pkDistrict->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER));
                             }
@@ -3103,8 +3113,11 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
             Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkLoopUnit->GetComponentID());
         }
-        if (pkLoopUnit->GetOwner() != PlayerTypes::NO_PLAYER && pkLoopUnit->IsCombat())
-            aAffectedCivIDs[pkLoopUnit->GetOwner()] = true;
+        const PlayerTypes eUnitOwner = pkLoopUnit->GetOwner();
+        if (eUnitOwner != PlayerTypes::NO_PLAYER && pkLoopUnit->IsCombat()) {
+            const PlayerTypes eCombatOwner = pkLoopUnit->GetOwner();
+            aAffectedCivIDs[eCombatOwner] = true;
+        }
     }
 
     for (auto itr = aSavedUnits.begin(); itr != aSavedUnits.end(); ++itr) {
@@ -3124,7 +3137,8 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
     Reporting::Event::Send(Reporting::Event::Type(0x9cc603a8u), kLocation,
         static_cast<int>(eAttackingPlayer), static_cast<int>(eWMD));
 
-    for (auto itr = aAffectedCivIDs.begin(); itr != aAffectedCivIDs.end(); ++itr) {
+    for (AffectedCivsMap::const_iterator itr = aAffectedCivIDs.begin();
+            itr != aAffectedCivIDs.end(); ++itr) {
         if (!itr->second || itr->first == PlayerTypes::NO_PLAYER ||
             itr->first == pkPlayer.GetID())
             continue;
@@ -5119,12 +5133,11 @@ void Manager::KillCaptureGarrisonUnits(District::Instance* pkDistrict, PlayerTyp
     const Map::ComponentIDFixedVector plotUnits(Map::GetInstance().GetUnits().GetUnits(
         pkDistrict->GetLocation(), uiLayerID));
     for (int i = static_cast<int>(plotUnits.size()) - 1; i >= 0; --i) {
-        const auto& componentID = plotUnits[static_cast<uint>(i)];
-        auto& player = Context::Globals::GetPlayer(componentID.GetOwner());
-        auto* unit = player.GetUnits().Find(componentID.GetID());
+        auto& player = Context::Globals::GetPlayer(
+            plotUnits[static_cast<uint>(i)].GetOwner());
+        auto* unit = player.GetUnits().Find(plotUnits[static_cast<uint>(i)].GetID());
         if (!unit || unit->GetOwner() != eDistrictOwner) continue;
-        const PlotCoord kUnitLocation(unit->GetLocation());
-        if (TryCaptureUnit(unit, pkCapturingUnit, PlotCoord(kUnitLocation), UnitTypes::NO_UNIT,
+        if (TryCaptureUnit(unit, pkCapturingUnit, unit->GetLocation(), UnitTypes::NO_UNIT,
                 false, kOfflimitsCity) != CaptureResultTypes::CAPTURE_RESULT_FAILED)
             continue;
 
@@ -5293,18 +5306,24 @@ void Manager::AwardPlunder(Unit::Instance* pkUnit, const PlotCoord& kLocation) {
         Localization::String szString;
         Localization::String szFloaterString;
         const PlunderTypes ePlunderType = static_cast<PlunderTypes>(i);
-        const bool bAdjustForGameSpeedAndTechProgression =
-            ePlunderType != PlunderTypes::PLUNDER_HEAL;
         int iPlunderAmount = 0;
-        if (eBasePlunderType == ePlunderType)
-            iPlunderAmount = GetPlunderAmount(pkUnit, pkPlot->GetLocation(),
-                bAdjustForGameSpeedAndTechProgression);
+        if (eBasePlunderType == ePlunderType) {
+            if (ePlunderType == PlunderTypes::PLUNDER_HEAL)
+                iPlunderAmount = GetPlunderAmount(pkUnit, pkPlot->GetLocation(), false);
+            else
+                iPlunderAmount = GetPlunderAmount(pkUnit, pkPlot->GetLocation(), true);
+        }
 
         int iJointPlunderMultiplier = 0;
         auto aPlunderPartners = kPlayer.GetDiplomacy().GetJointWarPlunderPartners(
             pkPlot->GetOwner(), iJointPlunderMultiplier);
-        const int iAdditionalPlunderAmount = GetAdditionalPlunderAmounts(pkUnit, pkPlot->GetLocation(),
-            bAdjustForGameSpeedAndTechProgression, ePlunderType);
+        int iAdditionalPlunderAmount;
+        if (ePlunderType == PlunderTypes::PLUNDER_HEAL)
+            iAdditionalPlunderAmount = GetAdditionalPlunderAmounts(pkUnit, pkPlot->GetLocation(),
+                false, ePlunderType);
+        else
+            iAdditionalPlunderAmount = GetAdditionalPlunderAmounts(pkUnit, pkPlot->GetLocation(),
+                true, ePlunderType);
         iPlunderAmount += iAdditionalPlunderAmount;
         if (iPlunderAmount <= 0) continue;
 
@@ -5407,10 +5426,11 @@ void Manager::AwardPlunder(Unit::Instance* pkUnit, const PlotCoord& kLocation) {
                 pkUnit->GetComponentID(), pkUnit->GetLocation(), szFloaterString);
         }
 
-        if (pkUnit->GetReligion().GetDistrictFaithOnPlunder() != 0 && bIsDistrict) {
+        if (bIsDistrict && pkUnit->GetReligion().GetDistrictFaithOnPlunder() != 0) {
             const int iDistrictFaithOnPlunder =
                 pkUnit->GetReligion().GetDistrictFaithOnPlunder();
-            kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iDistrictFaithOnPlunder));
+            kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(
+                pkUnit->GetReligion().GetDistrictFaithOnPlunder()));
             Localization::String szFaithString;
             Localization::String szFaithFloater;
             {
@@ -5464,25 +5484,26 @@ int Manager::GetPlunderAmount(const Unit::Instance* pkUnit, const PlotCoord& kLo
     const auto* plot = Context::Globals::GetMap()->GetPlot(kLocation);
     const auto district = plot->GetCityAttributes().GetDistrictType();
     const auto improvement = plot->GetImprovementType();
+    bool bIsDistrict;
     int amount;
     if (district != DistrictTypes::NO_DISTRICT) {
         if (bAdjustForGameSpeedAndTechProgression)
             amount = Rules::Combat::Get().CalculatePlunder(pkUnit, district);
         else
             amount = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(district))->GetPlunderAmount();
-        bAdjustForGameSpeedAndTechProgression = true;
+        bIsDistrict = true;
     } else if (improvement == ImprovementTypes::NO_IMPROVEMENT) {
-        bAdjustForGameSpeedAndTechProgression = false;
+        bIsDistrict = false;
         amount = 0;
     } else {
         if (bAdjustForGameSpeedAndTechProgression)
             amount = Rules::Combat::Get().CalculatePlunder(pkUnit, improvement);
         else
             amount = Definitions::GetImprovementDefinitions().Find(static_cast<uint>(improvement))->GetPlunderAmount();
-        bAdjustForGameSpeedAndTechProgression = false;
+        bIsDistrict = false;
     }
     auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (bAdjustForGameSpeedAndTechProgression) {
+    if (bIsDistrict) {
         if (player.GetPillageDistrictModifiers() > 0)
             amount = (100 + player.GetPillageDistrictModifiers()) * amount / 100;
     } else if (player.GetPillageImprovementModifiers() > 0) {
