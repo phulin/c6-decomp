@@ -4,6 +4,7 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/ImprovementReference.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -196,7 +197,8 @@ bool Manager::DestroyUnit(Instance* unit, bool delayDeletion) {
     auto& pairings = ObjectPairing::Manager::GetInstance();
     const eastl::vector<Player::ComponentID, eastl::allocator> children(
         pairings.GetChildren(unit->GetComponentID()));
-    for (auto itr = children.begin(); itr != children.end(); ++itr) {
+    for (eastl::vector<Player::ComponentID, eastl::allocator>::const_iterator itr = children.begin();
+         itr != children.end(); ++itr) {
         const PlayerTypes ownerID = unit->GetOwner();
         const Player::Instance& owner = Context::Globals::GetPlayer(ownerID);
         auto* childUnit = owner.GetUnits().Find(itr->GetID());
@@ -230,16 +232,16 @@ bool Manager::DoDelayedDeath(Instance* unit) {
 void Manager::ChangeOwner(Instance* unit, PlayerTypes newOwner, bool levied,
                           bool moveToValidLocation, Instance** outputUnit) {
     if (!unit) return;
-    const Player::ComponentID originalUnitId = unit->GetComponentID();
+    Player::ComponentID originalUnitId = unit->GetComponentID();
     (void)originalUnitId;
-    const auto type = unit->GetType();
-    const auto originalOwner = unit->GetOriginalOwner();
-    const bool isEmbarked = unit->IsEmbarked();
+    UnitTypes type = unit->GetType();
+    PlayerTypes originalOwner = unit->GetOriginalOwner();
+    bool isEmbarked = unit->IsEmbarked();
     (void)isEmbarked;
-    const auto buildCharges = unit->GetBuildCharges();
-    const auto damage = unit->GetDamage();
-    const PlotCoord location = unit->GetLocation();
-    const auto militaryFormation = unit->GetMilitaryFormation();
+    int buildCharges = unit->GetBuildCharges();
+    int damage = unit->GetDamage();
+    PlotCoord location = unit->GetLocation();
+    MilitaryFormationTypes militaryFormation = unit->GetMilitaryFormation();
     const int experiencePoints = unit->GetExperience().GetExperiencePoints();
     const int level = unit->GetExperience().GetLevel();
     const bool canPromote = unit->GetExperience().CanPromote();
@@ -285,8 +287,8 @@ void Manager::Heal(Instance* unit) {
 // Linux XP2 RVA 0x26af6c0
 void Manager::RestoreMovement(Instance* unit) {
     if (!unit) return;
-    const FixedPoint xMaxMoves(unit->GetMaxMoves());
-    const FixedPoint xMovesRemaining(unit->GetMovesRemaining());
+    FixedPoint xMaxMoves(unit->GetMaxMoves());
+    FixedPoint xMovesRemaining(unit->GetMovesRemaining());
     if (xMaxMoves != xMovesRemaining) {
         unit->ChangeMovesRemaining(xMaxMoves - unit->GetMovesRemaining());
         const Reporting::Event::Type eventType(0x6e8a2f93);
@@ -320,27 +322,23 @@ bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     const auto& definitions = Definitions::GetUnitDefinitions();
     const auto* first = definitions.At(static_cast<uint>(firstType));
     const auto* second = definitions.At(static_cast<uint>(secondType));
-    bool bResult = false;
     if (first && second) {
         uint firstDomain = first->GetDomainHash();
         uint secondDomain = second->GetDomainHash();
-        if (secondDomain == 0x44c22cdb) secondDomain = firstDomain;
-        if (firstDomain == 0x44c22cdb) firstDomain = secondDomain;
-        if (firstDomain == secondDomain && firstDomain != 0x5397d46f) {
+        const uint normalizedFirstDomain = firstDomain == 0x44c22cdb ? secondDomain : firstDomain;
+        const uint normalizedSecondDomain = secondDomain == 0x44c22cdb ? firstDomain : secondDomain;
+        if (normalizedFirstDomain == normalizedSecondDomain && normalizedFirstDomain != 0x5397d46f) {
             if (!first->IsMakeTradeRoute() && !second->IsMakeTradeRoute()) {
-                bResult = AreSameFormationClass(first, second);
-                if (!bResult) {
-                    bool bUnit1Combat = true;
-                    if (first->GetCombat() <= 0) bUnit1Combat = first->GetRange() > 0;
-                    bool bUnit2Combat = true;
-                    if (second->GetCombat() <= 0) bUnit2Combat = second->GetRange() > 0;
-                    if (bUnit1Combat == bUnit2Combat)
-                        bResult = AreSameFormationClass(first, second);
-                }
+                if (AreSameFormationClass(first, second)) return true;
+                bool bUnit1Combat = true;
+                if (first->GetCombat() <= 0) bUnit1Combat = first->GetRange() > 0;
+                bool bUnit2Combat = true;
+                if (second->GetCombat() <= 0) bUnit2Combat = second->GetRange() > 0;
+                if (bUnit1Combat == bUnit2Combat && AreSameFormationClass(first, second)) return true;
             }
         }
     }
-    return bResult;
+    return false;
 }
 
 // Linux XP2 RVA 0x26af9f0
@@ -360,7 +358,7 @@ bool Manager::AreSameFormationClass(Definition::UnitReference first,
 // Linux XP2 RVA 0x26afb70
 void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
     if (!unit) return;
-    const PlotCoord kUnitLocation = unit->GetLocation();
+    PlotCoord kUnitLocation = unit->GetLocation();
     if (!kUnitLocation.IsValid()) {
         unit->SetHiddenVisibility(hidden);
         return;
@@ -373,7 +371,7 @@ void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
     unit->SetHiddenVisibility(hidden);
 
     const auto& kPlayerVisibility = Context::Globals::GetPlayerVisibility(unit->GetOwner());
-    const PlayerTypes eLocalPlayer = Context::Globals::GetLocalPlayer();
+    PlayerTypes eLocalPlayer = Context::Globals::GetLocalPlayer();
     bool bNewLocalVisibility = true;
     RevealedState eNewLocalRevealedState = static_cast<RevealedState>(2);
     if (unit->GetOwner() != eLocalPlayer && !kPlayerVisibility.HasOutgoingVisibilityTo(eLocalPlayer)) {
@@ -391,9 +389,9 @@ void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
 
     const Reporting::Event::Type eventType(0xc1300ee7);
     const Reporting::Value unitValue(0xf0548bb7, unit->GetComponentID());
-    const Reporting::Value hiddenValue(0x6e05ff7, false);
     const Reporting::Value stateValue(0xd6fcf3e4, static_cast<int>(eNewLocalRevealedState));
-    Reporting::Event::Send(eventType, unitValue, hiddenValue, stateValue);
+    const Reporting::Value hiddenValue(0x6e05ff7, false);
+    Reporting::Event::Send(eventType, unitValue, stateValue, hiddenValue);
 }
 
 // Linux XP2 RVA 0x26aff80
@@ -418,10 +416,10 @@ bool Manager::GetMoveToPath(const Player::ComponentID& unitID, uint endPlotID,
             bResult = true;
             if (iTurns > 0) {
                 const auto& kRouteManager = Map::Route::Manager::Get();
-                const int iMapWidth = kMap.GetGridWidth();
-                const int iMapHeight = kMap.GetGridHeight();
-                const bool bMapWrapX = kMap.IsWrapX();
-                const bool bMapWrapY = kMap.IsWrapY();
+                int iMapWidth = kMap.GetGridWidth();
+                int iMapHeight = kMap.GetGridHeight();
+                bool bMapWrapX = kMap.IsWrapX();
+                bool bMapWrapY = kMap.IsWrapY();
                 movementNodes.resize(pathList.size());
                 iTurns = static_cast<int>(pathList.size());
                 uint uiIndex = static_cast<uint>(iTurns);
@@ -433,16 +431,17 @@ bool Manager::GetMoveToPath(const Player::ComponentID& unitID, uint endPlotID,
                     kDestNode.Copy(kSourceNode);
                     kDestNode.m_iPortalDestination = static_cast<short>(iNextNodePortalDestination);
                     const Map::Plot::Instance* pkSourcePlot = kMap.GetPlot(kSourceNode.m_iX, kSourceNode.m_iY);
-                    const bool bIsRevealed = kPlayerVis.IsRevealed(pkSourcePlot->GetIndex());
+                    bool bIsRevealed = kPlayerVis.IsRevealed(pkSourcePlot->GetIndex());
 
                     if (iTurns != 1 && pkSourcePlot->IsRiver()) {
                         const Pathfinder::ResultNode& kNextSourceNode = pathList[uiIndex - 1];
-                        const DirectionTypes direction = kMap.GetDirectionToPlot(
+                        DirectionTypes direction = kMap.GetDirectionToPlot(
                             kSourceNode.m_iX, kSourceNode.m_iY,
                             kNextSourceNode.m_iX, kNextSourceNode.m_iY);
                         if (pkSourcePlot->IsRiverCrossing(direction) &&
-                            (bIsRevealed || (kMap.IsPlot(kNextSourceNode.m_iX, kNextSourceNode.m_iY) &&
-                             kPlayerVis.IsRevealed(kMap.GetPlotIndex(kNextSourceNode.m_iX, kNextSourceNode.m_iY))))) {
+                            (kPlayerVis.IsRevealed(pkSourcePlot->GetIndex()) ||
+                             (kMap.IsPlot(kNextSourceNode.m_iX, kNextSourceNode.m_iY) &&
+                              kPlayerVis.IsRevealed(kMap.GetPlotIndex(kNextSourceNode.m_iX, kNextSourceNode.m_iY))))) {
                             obstacles.rivers.push_back(Movement::PlotEntry(
                                 kMap.GetPlotIndex(kSourceNode.m_iX, kSourceNode.m_iY)));
                         }
@@ -484,9 +483,8 @@ bool Manager::TryReBase(Instance* unit, const Map::Plot::Instance* currentBasePl
     if (locations.size() == 0) return false;
     const auto& map = Map::GetInstance();
     const auto* destination = map.GetPlot(static_cast<int>(locations.front()));
-    bool bIsRebased = false;
-    if (destination) bIsRebased = ReBaseUnit(unit, currentBasePlot->GetLocation(), destination->GetLocation(), forced);
-    return bIsRebased;
+    if (!destination) return false;
+    return ReBaseUnit(unit, currentBasePlot->GetLocation(), destination->GetLocation(), forced);
 }
 
 // Linux XP2 RVA 0x26b05c0
@@ -524,7 +522,7 @@ bool Manager::ReBaseUnit(Instance* unit, const PlotCoord& currentLocation,
         const auto itEnd = kPlotUnits.end();
         auto it = kPlotUnits.begin();
         while (it != itEnd) {
-            const Player::ComponentID& kPlotUnit = *it;
+            Player::ComponentID kPlotUnit = *it;
             const Unit::Instance* pkPlotUnit = CManager::GetUnit(kPlotUnit);
             if (pkPlotUnit && pkPlotUnit->GetOwner() == unit->GetOwner()) {
                 const Player::ComponentID& kUnitID = unit->GetComponentID();
@@ -552,16 +550,16 @@ bool Manager::ReBaseUnit(Instance* unit, const PlotCoord& currentLocation,
         const Map::Plot::Instance* plot = kMap.GetPlot(currentLocation);
         if (plot && plot->GetImprovementType() != static_cast<ImprovementTypes>(-1) &&
             plot->GetImprovementOwner() == unit->GetOwner()) {
-            const auto& improvementDef = Definitions::GetImprovementDefinitions().At(
-                static_cast<uint>(plot->GetImprovementType()));
+            const Definition::ImprovementReference& improvementDef =
+                Definitions::GetImprovementDefinitions().At(static_cast<uint>(plot->GetImprovementType()));
             const int airSlotCount = improvementDef->GetAirSlots();
             if (airSlotCount > 0) {
-                const Player::ComponentID& kImprovementID = plot->GetImprovementID();
+                Player::ComponentID kImprovementID = plot->GetImprovementID();
                 const Player::ComponentID& kUnitID = unit->GetComponentID();
                 if (kPairingMgr.GetParent(kUnitID) == kImprovementID) {
                     bIsRebased = true;
                 } else {
-                    const int childCount = kPairingMgr.GetNumChildren(kImprovementID);
+                    const int childCount = kPairingMgr.GetNumChildren(plot->GetImprovementID());
                     if (airSlotCount > childCount) {
                         const Player::ComponentID& kMoveUnitID = unit->GetComponentID();
                         kPairingMgr.MoveChild(kImprovementID, kMoveUnitID);
