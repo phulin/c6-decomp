@@ -1,6 +1,9 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityRangeStrikeEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -15,6 +18,21 @@ GameEffectAnalysis::AnalysisData* AdjustCityRangeStrikeEffect::InitializeData(co
         1716, 0x33, 0) CityRangeStrikeData;
     data->m_multiplier = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c21e0
+bool AdjustCityRangeStrikeEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const CityRangeStrikeData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City) return true;
+
+    if (analysis.City->GetDistrict().GetAttackStrength(false).AsInt() > 0) {
+        const int multiplier = data->m_multiplier;
+        analysis.ExpectedBonusValue +=
+            analysis.City->GetDistrict().GetAttackStrength(false).AsInt() * multiplier / 100;
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
