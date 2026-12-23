@@ -126,7 +126,7 @@ ACTION_STATE FindAvailableUnitNode::Update(
         }
     }
 
-    UnitPriorityList listCopy = neededUnits ? *neededUnits : UnitPriorityList();
+    UnitPriorityList listCopy = hasNeededUnits ? *neededUnits : UnitPriorityList();
     FindUnitsEvaluator evaluator(listCopy, goal, getUpgradeableUnits);
     if (!foundUnit || getUpgradeableUnits) {
         owner.GetAiControlManager().RecruitUnits(
