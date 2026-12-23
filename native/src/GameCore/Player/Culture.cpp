@@ -1419,33 +1419,39 @@ void Culture::AddTourismAtPlot(int plot, int tourism) {
 }
 
 // Linux XP2 RVA 0x2a78050
-bool Culture::HasCivicsFor(BuildingTypes type) const {
-    const auto& civics = Definitions::GetCivicDefinitions();
-    const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(type));
-    bool allowed = row != nullptr;
-    if (allowed && row->GetPrereqCivic()) {
-        const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
-        auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
-            return civic->GetTypeHash() == hash;
-        });
-        allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+bool Culture::HasCivicsFor(GameCore::BuildingTypes building) const {
+    const auto& kCivics = Definitions::GetCivicDefinitions();
+    const auto& buildingInfo =
+        Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
+    if (buildingInfo && buildingInfo->GetPrereqCivic() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(buildingInfo->GetPrereqCivic());
+        auto it = std::find_if(kCivics.begin(), kCivics.end(),
+            [&prereqHash](const Definition::Civic* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
+            });
+        if (it != kCivics.end()) {
+            return HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
+        }
     }
-    return allowed;
+    return buildingInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2a78250
-bool Culture::HasCivicsFor(DistrictTypes type) const {
-    const auto& civics = Definitions::GetCivicDefinitions();
-    const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(type));
-    bool allowed = row != nullptr;
-    if (allowed && row->GetPrereqCivic()) {
-        const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
-        auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
-            return civic->GetTypeHash() == hash;
-        });
-        allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+bool Culture::HasCivicsFor(GameCore::DistrictTypes district) const {
+    const auto& kCivics = Definitions::GetCivicDefinitions();
+    const auto& districtInfo =
+        Definitions::GetDistrictDefinitions().At(static_cast<uint>(district));
+    if (districtInfo && districtInfo->GetPrereqCivic() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(districtInfo->GetPrereqCivic());
+        auto it = std::find_if(kCivics.begin(), kCivics.end(),
+            [&prereqHash](const Definition::Civic* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
+            });
+        if (it != kCivics.end()) {
+            return HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
+        }
     }
-    return allowed;
+    return districtInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2a73140
@@ -2399,40 +2405,39 @@ void Culture::GrantRandomCivics(int iNumCivics) {
 }
 
 // Linux XP2 RVA 0x2a77f50
-bool Culture::HasCivicsFor(GameCore::UnitTypes type) const {
-    const GameCore::Definition::CivicCollection& kCivics = GameCore::Definitions::GetCivicDefinitions();
-    const GameCore::Definition::UnitReference& unitInfo = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<unsigned int>(type));
-    bool allowed = unitInfo != nullptr;
-    if (allowed && unitInfo->GetPrereqCivic()) {
-        const uint prereqHash = GameCore::Utilities::MakeHash(unitInfo->GetPrereqCivic());
-        const auto it = std::find_if(kCivics.begin(), kCivics.end(),
-            [&prereqHash](const GameCore::Definition::Civic* const& civic) {
-                return civic->GetTypeHash() == prereqHash;
+bool Culture::HasCivicsFor(GameCore::UnitTypes unit) const {
+    const auto& kCivics = Definitions::GetCivicDefinitions();
+    const auto& unitInfo =
+        Definitions::GetUnitDefinitions().At(static_cast<uint>(unit));
+    if (unitInfo && unitInfo->GetPrereqCivic() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(unitInfo->GetPrereqCivic());
+        auto it = std::find_if(kCivics.begin(), kCivics.end(),
+            [&prereqHash](const Definition::Civic* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
             });
-        allowed = it == kCivics.end()
-            || HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
+        if (it != kCivics.end()) {
+            return HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
+        }
     }
-    return allowed;
+    return unitInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2a78150
-bool Culture::HasCivicsFor(GameCore::ImprovementTypes type) const {
-    const GameCore::Definition::CivicCollection& kCivics = GameCore::Definitions::GetCivicDefinitions();
-    const GameCore::Definition::ImprovementReference& improvementInfo =
-        GameCore::Definitions::GetImprovementDefinitions().At(
-        static_cast<unsigned int>(type));
-    bool allowed = improvementInfo != nullptr;
-    if (allowed && improvementInfo->GetPrereqCivic()) {
-        const uint prereqHash = GameCore::Utilities::MakeHash(improvementInfo->GetPrereqCivic());
-        const auto it = std::find_if(kCivics.begin(), kCivics.end(),
-            [&prereqHash](const GameCore::Definition::Civic* const& civic) {
-                return civic->GetTypeHash() == prereqHash;
+bool Culture::HasCivicsFor(GameCore::ImprovementTypes improvement) const {
+    const auto& kCivics = Definitions::GetCivicDefinitions();
+    const auto& improvementInfo =
+        Definitions::GetImprovementDefinitions().At(static_cast<uint>(improvement));
+    if (improvementInfo && improvementInfo->GetPrereqCivic() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(improvementInfo->GetPrereqCivic());
+        auto it = std::find_if(kCivics.begin(), kCivics.end(),
+            [&prereqHash](const Definition::Civic* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
             });
-        allowed = it == kCivics.end()
-            || HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
+        if (it != kCivics.end()) {
+            return HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
+        }
     }
-    return allowed;
+    return improvementInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2a75230

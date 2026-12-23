@@ -478,62 +478,78 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
 
 // Linux XP2 RVA 0x2b8c840
 bool Techs::HasTechFor(GameCore::UnitTypes unit) const {
-    const auto& techs = Definitions::GetTechnologyDefinitions();
-    const auto* pkUnit = Definitions::GetUnitDefinitions().At(static_cast<uint>(unit));
-    if (!pkUnit) return false;
-    if (!pkUnit->GetPrereqTech()) return true;
-    const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkUnit->GetPrereqTech());
-    // Linux XP2 RVA 0x2b8dc70
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
-        return pkTech->GetTypeHash() == uiPrereqHash;
-    });
-    if (it == techs.end()) return false;
-    return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+    const auto& kTechs = Definitions::GetTechnologyDefinitions();
+    const auto& unitInfo =
+        Definitions::GetUnitDefinitions().At(static_cast<uint>(unit));
+    if (unitInfo && unitInfo->GetPrereqTech() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(unitInfo->GetPrereqTech());
+        // Linux XP2 RVA 0x2b8dc70
+        auto it = std::find_if(kTechs.begin(), kTechs.end(),
+            [&prereqHash](const Definition::Technology* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
+            });
+        if (it != kTechs.end()) {
+            return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+        }
+    }
+    return unitInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2b8c940
 bool Techs::HasTechFor(GameCore::BuildingTypes building) const {
-    const auto& techs = Definitions::GetTechnologyDefinitions();
-    const auto* pkBuilding = Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
-    if (!pkBuilding) return false;
-    if (!pkBuilding->GetPrereqTech()) return true;
-    const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkBuilding->GetPrereqTech());
-    // Linux XP2 RVA 0x2b8dc90
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
-        return pkTech->GetTypeHash() == uiPrereqHash;
-    });
-    if (it == techs.end()) return false;
-    return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+    const auto& kTechs = Definitions::GetTechnologyDefinitions();
+    const auto& buildingInfo =
+        Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
+    if (buildingInfo && buildingInfo->GetPrereqTech() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(buildingInfo->GetPrereqTech());
+        // Linux XP2 RVA 0x2b8dc90
+        auto it = std::find_if(kTechs.begin(), kTechs.end(),
+            [&prereqHash](const Definition::Technology* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
+            });
+        if (it != kTechs.end()) {
+            return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+        }
+    }
+    return buildingInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2b8ca40
 bool Techs::HasTechFor(GameCore::ImprovementTypes improvement) const {
-    const auto& techs = Definitions::GetTechnologyDefinitions();
-    const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(improvement));
-    if (!pkImprovement) return false;
-    if (!pkImprovement->GetPrereqTech()) return true;
-    const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkImprovement->GetPrereqTech());
-    // Linux XP2 RVA 0x2b8dcb0
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
-        return pkTech->GetTypeHash() == uiPrereqHash;
-    });
-    if (it == techs.end()) return false;
-    return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+    const auto& kTechs = Definitions::GetTechnologyDefinitions();
+    const auto& improvementInfo =
+        Definitions::GetImprovementDefinitions().At(static_cast<uint>(improvement));
+    if (improvementInfo && improvementInfo->GetPrereqTech() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(improvementInfo->GetPrereqTech());
+        // Linux XP2 RVA 0x2b8dcb0
+        auto it = std::find_if(kTechs.begin(), kTechs.end(),
+            [&prereqHash](const Definition::Technology* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
+            });
+        if (it != kTechs.end()) {
+            return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+        }
+    }
+    return improvementInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2b8cb40
 bool Techs::HasTechFor(GameCore::DistrictTypes district) const {
-    const auto& techs = Definitions::GetTechnologyDefinitions();
-    const auto* pkDistrict = Definitions::GetDistrictDefinitions().At(static_cast<uint>(district));
-    if (!pkDistrict) return false;
-    if (!pkDistrict->GetPrereqTech()) return true;
-    const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkDistrict->GetPrereqTech());
-    // Linux XP2 RVA 0x2b8dcd0
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
-        return pkTech->GetTypeHash() == uiPrereqHash;
-    });
-    if (it == techs.end()) return false;
-    return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+    const auto& kTechs = Definitions::GetTechnologyDefinitions();
+    const auto& districtInfo =
+        Definitions::GetDistrictDefinitions().At(static_cast<uint>(district));
+    if (districtInfo && districtInfo->GetPrereqTech() != nullptr) {
+        uint prereqHash = GameCore::Utilities::MakeHash(districtInfo->GetPrereqTech());
+        // Linux XP2 RVA 0x2b8dcd0
+        auto it = std::find_if(kTechs.begin(), kTechs.end(),
+            [&prereqHash](const Definition::Technology* const& prereq) {
+                return prereq->GetTypeHash() == prereqHash;
+            });
+        if (it != kTechs.end()) {
+            return HasTech(static_cast<GameCore::TechTypes>((*it)->GetCollectionIndex()));
+        }
+    }
+    return districtInfo != nullptr;
 }
 
 // Linux XP2 RVA 0x2b8aa80
