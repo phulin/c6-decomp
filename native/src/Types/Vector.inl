@@ -269,7 +269,7 @@ void Vector<T, A>::assign_impl(unsigned count, const T&, std::false_type) {
 
 // Linux XP2 RVA 0x20599c0
 template<class T, class A>
-bool Vector<T, A>::empty() const { return m_nCurrSize == 0; }
+bool Vector<T, A>::empty() const { return size() == 0; }
 
 // Linux XP2 RVA 0x2002f20
 template<class T, class A>
