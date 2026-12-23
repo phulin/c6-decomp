@@ -114,11 +114,6 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
     QueueNextTech(completedTech);
 }
 
-// Linux XP2 RVA 0x210ce40
-::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> > & Research::EditFavoredTechs() {
-    return m_favoredTechs.edit().edit();
-}
-
 // Linux XP2 RVA 0x2185090
 bool Research::Initialize(GameCore::Player::Instance * pPlayer) {
     if (!m_Initialized) {

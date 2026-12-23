@@ -10,6 +10,9 @@
 #include "GameCore/AI/BoostSupport.inl"
 #include "GameCore/AI/TriggeredTreeInfo.inl"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
@@ -24,14 +27,14 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/CultureAi.inl"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
-#include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/Research.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -114,6 +117,34 @@ bool GameCore::AI::GlobalAi::AreJobsRunning() const {
 namespace GameCore::AI {
 
 int GlobalAi::s_barbarianLeader = -1;
+
+// Linux XP2 RVA 0x20f46e0
+void MayhemTracker::Reset(GameCore::AI::GlobalAi &) {
+    m_currentMayhem = 0.0f;
+    Context::Globals::GetLogging()->SetLogFileName(
+        AI_MAYHEM_TRACKER, L"AI_MayhemTracker.csv", 0,
+        "Game Turn, Event, Attacker, Unit, Defender, Unit, Mayhem, Current Total");
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetTypeEnabled(AI_MAYHEM_TRACKER, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+// Linux XP2 RVA 0x20f50a0
+void MayhemTracker::LogNuclearLaunch(const Unit::Instance* attacker, const Map::Plot::Instance*, WMDTypes) {
+    const float amount = Context::Globals::GetParameters()->MAYHEM_NUCLEAR_LAUNCH();
+    m_currentMayhem += amount;
+    if (auto* log = Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER)) {
+        if (attacker) {
+            log->Message("%d, %s, %d, %s, , , %2.1f, %3.1f",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), "Nuclear Strike",
+                         static_cast<int>(attacker->GetOwner()),
+                         Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
+                         amount, m_currentMayhem);
+        } else {
+            log->Message("%d, %s, No Unit, No Unit, , , %2.1f, %3.1f",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), "Nuclear Strike", amount, m_currentMayhem);
+        }
+    }
+}
 
 // Linux XP2 RVA 0x20f6b10
 void GlobalAi::Initialize() {
