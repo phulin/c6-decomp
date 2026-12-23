@@ -1,3 +1,5 @@
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/PlotCoord.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Cities.inl"
@@ -162,6 +164,14 @@ bool Cities::HasCityOnContinent(ContinentTypes continent) const {
     return std::find(entries.begin(), entries.end(), continent) != entries.end();
 }
 
+// Linux XP2 RVA 0x2a5b570
+void Cities::RemoveUnassignedProductionOverflow() {
+    for (auto it = m_kCities.Begin(); it != m_kCities.End(); ++it) {
+        auto* city = Find(it->GetID());
+        if (!city->GetBuildQueue().Front()) city->EditBuildQueue().ClearOverflow();
+    }
+}
+
 // Linux XP2 RVA 0x2a59a90
 const City::Instance * Cities::GetOriginalCapitalCity() const {
     const auto owner = m_pPlayer->GetID();
@@ -266,14 +276,6 @@ int Cities::GetNumBuildings(BuildingTypes eBuilding) const {
         ++it;
     }
     return count;
-}
-
-// Linux XP2 RVA 0x2a5b570
-void Cities::RemoveUnassignedProductionOverflow() {
-    for (auto it = m_kCities.Begin(); it != m_kCities.End(); ++it) {
-        auto* city = Find(it->GetID());
-        if (!city->GetBuildQueue().Front()) city->EditBuildQueue().ClearOverflow();
-    }
 }
 
 // Linux XP2 RVA 0x2a5b640
@@ -504,9 +506,8 @@ GameCore::City::Instance * Cities::Create(
     cityBuiltInstance.Dispatch(pkCity, bCopyingCity);
     auto cityContinent = pkCity->GetPlot()->GetContinentType();
     if (m_kCities.Size() == 1) m_eHomeContinent = cityContinent;
-    const auto & settledContinents = m_aeSettledContinents.get();
-    if (std::find(settledContinents.begin(), settledContinents.end(), cityContinent) ==
-        settledContinents.end()) {
+    if (std::find(m_aeSettledContinents.get().begin(), m_aeSettledContinents.get().end(), cityContinent) ==
+        m_aeSettledContinents.get().end()) {
         m_aeSettledContinents.edit().push_back(cityContinent);
         if (!bCopyingCity) {
             GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
@@ -923,12 +924,12 @@ void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
 
     if (!toStayCity) {
         const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
+        uint uiLayerID = 0;
         const GameCore::Map::LayerUnitIDVector plotUnits =
-            pkMap->GetUnits().GetUnits(cityPlot->GetLocation(), uint(0));
+            pkMap->GetUnits().GetUnits(cityPlot->GetLocation(), uiLayerID);
         for (const auto & unitId : plotUnits) {
             auto * pkUnit = GameCore::Unit::CManager::EditUnit(unitId);
             if (!pkUnit || pkUnit->IsDelayedDeath() || pkUnit->GetDomain() != GameCore::DomainTypes(0)) continue;
-            uint uiLayerID = 0;
             GameCore::PlotCoord goodLocation;
             // Linux XP2 RVA 0x2a5b750
             auto validSpot = [pkMap, &goodLocation, &pkUnit, uiLayerID](
@@ -1017,8 +1018,7 @@ void Cities::RemoveBuildingReplacementOverride(GameCore::BuildingTypes eBuilding
     SetCanEverConstruct();
     GameCore::BuildingTypes eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
     if (eOldBuildBuilding != eNewBuildBuilding) {
-        auto it = Begin();
-        while (it != End()) {
+        for (auto it = Begin(); it != End(); it++) {
             auto & kCity = *it;
             const auto & kCityBuildings = kCity.GetBuildings();
             if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
@@ -1034,7 +1034,6 @@ void Cities::RemoveBuildingReplacementOverride(GameCore::BuildingTypes eBuilding
             } else {
                 kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
             }
-            it++;
         }
     }
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),

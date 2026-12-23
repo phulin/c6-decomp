@@ -1,3 +1,7 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/IndexList.inl"
