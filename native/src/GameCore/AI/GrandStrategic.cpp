@@ -1,3 +1,4 @@
+#include "GameCore/Message/Functions.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariable.inl"
 #include "GameCore/IndexList.inl"
@@ -5,6 +6,7 @@
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -41,6 +43,7 @@
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -50,8 +53,73 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include <utility>
 
 namespace GameCore::AI {
+extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
+extern CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21214c0
+void GrandStrategic::InitializePostLoad() {
+    m_victoryManager.edit().InitializePostLoad();
+    auto& cities = m_pPlayer->EditCities();
+    for (auto& city : cities) city.EditCityBuildAI().InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x2120740
+void GrandStrategic::Initialize(GameCore::Player::Instance* player) {
+    m_pPlayer = player;
+    InitArchive();
+    if (Context::Globals::GetParameters()) {
+        m_unitProduction.Initialize(player);
+        m_victoryManager.edit().Initialize(player);
+    }
+    m_cityPlanner.edit().Initialize(player);
+    m_cityPlanner.edit().ResetExpansionScore(
+        m_settlementValues[static_cast<long>(SETTLEMENT_MIN_VALUE_NEEDED)],
+        m_settlementValues[static_cast<long>(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)]);
+    auto& pseudoYieldAdjustments = m_pseudoYieldAdjustments;
+    FixedPointT<8> zeroPseudoYieldAdjustment(0);
+    pseudoYieldAdjustments.Initialize(zeroPseudoYieldAdjustment);
+    auto& yieldSensitivityBoost = m_yieldSensitivityBoost.edit();
+    FixedPointT<8> zeroYieldSensitivityBoost(0);
+    yieldSensitivityBoost.Initialize(zeroYieldSensitivityBoost);
+    auto& yieldSensitivity = m_yieldSensitivity;
+    FixedPointT<8> zeroYieldSensitivity(0);
+    yieldSensitivity.Initialize(zeroYieldSensitivity);
+    bool doneIslandCheck;
+    bool isOnIsland;
+    bool commemorateEra;
+    doneIslandCheck = false;
+    m_doneIslandCheck = std::move(doneIslandCheck);
+    isOnIsland = false;
+    m_isOnIsland = std::move(isOnIsland);
+    commemorateEra = false;
+    m_commemorateEra = std::move(commemorateEra);
+    InitializeSignals();
+}
+
+// Linux XP2 RVA 0x2120ea0
+void GrandStrategic::InitializeSignals() {
+    m_unitProduction.Reset();
+    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &GrandStrategic::DoTurnActivate));
+    m_startTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
+        Message::Slot(this, &GrandStrategic::BeginTurn));
+    m_offTurnSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+        Message::Slot(this, &GrandStrategic::DoOffTurn));
+    m_playerYieldBonus = m_pPlayer->GetSignals().YieldBonus.Subscribe(
+        Message::Slot(this, &GrandStrategic::DesiredYieldBonus));
+    m_cityConverted = Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Subscribe(
+        Message::Slot(this, &GrandStrategic::OnCityConverted));
+    m_eraChanged = Context::Globals::GetGame()->GetSignals().OnGameEraChanged.Subscribe(
+        Message::Slot(this, &GrandStrategic::OnEraChanged));
+    m_populationChangedHandle = Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Subscribe(
+        Message::Slot(this, &GrandStrategic::OnPopulationChanged));
+}
 
 // Linux XP2 RVA 0x1fe2950
 bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
