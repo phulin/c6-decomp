@@ -44,6 +44,10 @@
 0x2084240	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
 0x2094810	GameCore::AI::StateVector	m_isUpdated,m_states
 0x2094860	GameCore::AI::StateVector	m_isUpdated,m_states
+0x20948c0	GameCore::AI::DiplomaticTransition	m_actionsGained,m_actionsLost,m_allowedMax,m_allowedMin,m_conditionHash,m_currentScore,m_hasAllowedMax,m_hasAllowedMin,m_hasRequiredMax,m_hasRequiredMin,m_mustTransition,m_nextState,m_nextStateIndex,m_opponentPlayer,m_playerDiplomacy,m_requiredMax,m_requiredMin,m_throttleTurns,m_transitionActions,m_transitionHash,m_transitionIndex,m_transitionScore
+0x2094a10	GameCore::AI::DiplomaticTransition	m_actionsGained,m_actionsLost,m_allowedMax,m_allowedMin,m_conditionHash,m_currentScore,m_hasAllowedMax,m_hasAllowedMin,m_hasRequiredMax,m_hasRequiredMin,m_mustTransition,m_nextState,m_nextStateIndex,m_opponentPlayer,m_playerDiplomacy,m_requiredMax,m_requiredMin,m_throttleTurns,m_transitionActions,m_transitionHash,m_transitionIndex,m_transitionScore
+0x2094c40	GameCore::AI::DiplomaticState	m_allowedActions,m_desiredActions,m_diplomaticBonus,m_hasChangedState,m_isActive,m_isUpdating,m_opponent,m_owner,m_responseActions,m_stateIndex,m_stateName,m_transitions,m_triggers
+0x2094d20	GameCore::AI::DiplomaticState	m_allowedActions,m_desiredActions,m_diplomaticBonus,m_hasChangedState,m_isActive,m_isUpdating,m_opponent,m_owner,m_responseActions,m_stateIndex,m_stateName,m_transitions,m_triggers,ChangeState
 0x20a30f0	GameCore::AI::Economic	Write
 0x20a3240	GameCore::AI::Economic	Read
 0x20af660	GameCore::AI::EspionageCityAnalysis	m_actionValues,m_cityId,m_numCaptures
@@ -57,7 +61,9 @@
 0x20f41b0	GameCore::AI::GlobalAi	Write
 0x20f42b0	GameCore::AI::GlobalAi	Read
 0x2115780	GameCore::AI::GovernorAnalysis	m_cityIds,m_governor,m_player,m_values
+0x2115810	GameCore::AI::GovernorAnalysis	m_cityIds,m_governor,m_player,m_values
 0x21159c0	GameCore::AI::GovernorPromotionAnalysis	m_forGovernors,m_player,m_promotion,m_value
+0x2115a50	GameCore::AI::GovernorPromotionAnalysis	m_forGovernors,m_player,m_promotion,m_value
 0x2115ba0	GameCore::AI::Governors	m_doneOffTurn,m_governorAnalyzers,m_governorPromotionAnalyzers,m_player
 0x2115c40	GameCore::AI::Governors	m_doneOffTurn,m_governorAnalyzers,m_governorPromotionAnalyzers,m_player,InitArchive,InitializeLists
 0x211e160	GameCore::AI::GrandStrategic	Write
