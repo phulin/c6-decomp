@@ -524,7 +524,10 @@ int32 IUnit::lSetMilitaryFormation(lua_State* L) {
 // Linux XP2 RVA 0x2ce23d0
 int32 IUnit::lGetCombat(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    lua_pushinteger(L, unit->GetCombat(lua_gettop(L) >= 2 && lua_toboolean(L, 2)));
+    if (lua_gettop(L) >= 2)
+        lua_pushinteger(L, unit->GetCombat(lua_toboolean(L, 2)));
+    else
+        lua_pushinteger(L, unit->GetCombat(false));
     return 1;
 }
 
@@ -601,7 +604,10 @@ int32 IUnit::lGetExperience(lua_State* L) {
 int32 IUnit::lGetOperationType(lua_State* L) {
     auto* pkInstance = GetInstance(L, 1, true);
     const auto& queue = pkInstance->GetOperationQueue();
-    lua_pushinteger(L, queue.GetSize() ? int(Types::GetHash(queue.Front()->eOperation)) : -1);
+    if (queue.GetSize())
+        lua_pushinteger(L, int(Types::GetHash(queue.Front()->eOperation)));
+    else
+        lua_pushinteger(L, -1);
     return 1;
 }
 
