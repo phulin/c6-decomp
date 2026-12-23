@@ -3,7 +3,13 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+}
 
 namespace GameCore::AI {
 
@@ -17,6 +23,23 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * PlayerSuzerainFavorMultiplierEf
         4086, 0x33, 0) SuzerainFavorMultiplierFavorData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20cad10
+bool PlayerSuzerainFavorMultiplierEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
+    const auto* data = static_cast<const SuzerainFavorMultiplierFavorData*>(baseData);
+    if (!analysis.Player) return true;
+
+    const int numTributaries = analysis.Player->GetInfluence().CountTributaries();
+    const auto value = ValueManager::NormalizePseudoYields(
+        FixedPoint{numTributaries * data->m_amount}, PSEUDOYIELD_DIPLOMATIC_FAVOR,
+        analysis.Player, PlayerTypes{-1});
+    const auto discounted = ValueManager::DiscountTimedIncomeStream(
+        value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    return discounted.AsInt() != 0;
 }
 
 } // namespace GameCore::AI
