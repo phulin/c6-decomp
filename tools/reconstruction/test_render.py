@@ -133,6 +133,9 @@ class RenderTest(unittest.TestCase):
     def test_economic_can_manage_trade_routes(self):
         self.assertIn("friend class GameCore::AI::Economic;", self.draw(record("GameCore::AI::Trade::Player")))
 
+    def test_military_can_use_defense_type_in_search_predicates(self):
+        self.assertIn("friend class Military;", self.draw(record("GameCore::AI::MilitaryDefense")))
+
     def test_city_manager_can_run_private_city_build_turn_methods(self):
         self.assertIn("friend class CityManager;", self.draw(record("GameCore::AI::CityBuild")))
 

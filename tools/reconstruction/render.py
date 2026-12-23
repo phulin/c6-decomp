@@ -449,6 +449,8 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::AI::DiplomaticTransition": [
             ("DiplomaticSupport", "SetupFunctions 0x209c947, 0x209c983, 0x209c98f, 0x209c9cc")],
         "GameCore::AI::Military": [("GameCore::Barbarian::Manager", "0x2830e28")],
+        "GameCore::AI::MilitaryDefense": [
+            ("Military", "AnalyzeDefenses tests CITY at 0x214d442 and CHOKE at 0x214d482")],
         "GameCore::AI::Move": [("MoveList", "0x215a7b8, 0x215a7c6")],
         "GameCore::AI::CityKnowledge": [("CivKnowledge", "0x20014c0, 0x20014d4, 0x2000c46")],
         "GameCore::AI::BarbarianKnowledge": [("CivKnowledge", "0x2000920")],
