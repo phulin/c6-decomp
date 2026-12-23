@@ -171,7 +171,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # an unwind edge to Platform::Job::~Job.
         # At 0x21676d0 the OperationTeam copy keeps its FormationPairs
         # vector alive across six PlotCoord copies without cleanup edges.
+        # The two loyalty visitor constructors (0x2878100 and 0x2878140)
+        # and the Great Works and wonder closures copy a PlotCoord here.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+                                 ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
