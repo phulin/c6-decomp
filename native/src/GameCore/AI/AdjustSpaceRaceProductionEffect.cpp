@@ -1,7 +1,21 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustSpaceRaceProductionEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +30,39 @@ GameEffectAnalysis::AnalysisData* AdjustSpaceRaceProductionEffect::InitializeDat
         4448, 0x33, 0) AdjustSpaceRaceData;
     data->m_amount = float(amount) * 0.01f;
     return data;
+}
+
+// Linux XP2 RVA 0x20cc360
+bool AdjustSpaceRaceProductionEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.City) return true;
+
+    const auto& cityOwner = Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
+    const FixedPoint spaceRaceProjectValue = ValueManager::NormalizePseudoYields(
+        FixedPoint{1}, GameCore::PSEUDOYIELD_SPACE_RACE, &cityOwner, PlayerTypes{-1});
+    const auto& buildQueue = analysis.City->GetBuildQueue();
+
+    for (const auto& projectDef : Definitions::GetProjectDefinitions()) {
+        const ProjectTypes project = ProjectTypes(projectDef->GetCollectionIndex());
+        if (!projectDef->IsSpaceRace()) continue;
+
+        if (cityOwner.GetStats().GetNumProjectsAdvanced(project)) {
+            analysis.ExpectedBonusValue += spaceRaceProjectValue.AsInt();
+            continue;
+        }
+
+        const int numTurnsToComplete = buildQueue.GetTurnsLeft(project, FixedPoint{0});
+        const int numTurnsToCompleteWithMod = buildQueue.GetTurnsLeft(project, spaceRaceProjectValue);
+        if (numTurnsToCompleteWithMod < analysis.TimeHorizon) {
+            const FixedPoint discountedWithMod = ValueManager::DiscountFixedAmount(
+                spaceRaceProjectValue, FixedPoint{analysis.DiscountRate}, numTurnsToCompleteWithMod);
+            const FixedPoint discountedWithoutMod = ValueManager::DiscountFixedAmount(
+                spaceRaceProjectValue, FixedPoint{analysis.DiscountRate}, numTurnsToComplete);
+            analysis.ExpectedBonusValue += (discountedWithMod - discountedWithoutMod).AsInt();
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
