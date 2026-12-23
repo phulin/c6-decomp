@@ -1,7 +1,13 @@
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "FixedPointT.inl"
+#include "String/BasicT.inl"
 #include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "FAutoArchive.hpp"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -10,6 +16,7 @@
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/DealItemEval.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -28,6 +35,9 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -40,6 +50,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Victory.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -48,7 +59,9 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
@@ -56,10 +69,17 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/IRequirementSetDefinition.hpp"
+#include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
 
@@ -78,19 +98,219 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x205d390
 void Diplomatic::InitArchive() {
     m_syncArchive.SetID(m_pPlayer->IsParticipant()
-        ? Player::ComponentID{GetPlayerId(), 0, Player::ComponentID::AI_DIPLOMACY}.GetBits()
+        ? Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_DIPLOMACY}.GetBits()
         : UINT32_MAX);
+
+    using LogString = String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII>;
+    LogString log("Game Turn, Player, Action, ");
+    LogString player;
+    for (int i = 0; i < 64; ++i) {
+        if (Context::Globals::GetConfiguration()->GetPlayerConfiguration(i).IsParticipant()) {
+            player.Format(", %d", i);
+            log += player;
+        }
+    }
+    Context::Globals::GetLogging()->SetLogFileName(0x63048aa5u, L"AI_Diplomacy.csv", 0, log.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(
+        0x63048aa5u, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+    Context::Globals::GetLogging()->SetTypeLevel(
+        0x63048aa5u, Context::Globals::GetLogging()->GetTypeLevel(0xddb0b817u));
+}
+
+// Linux XP2 RVA 0x205e620
+void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
+    m_pPlayer = pPlayer;
+    InitArchive();
+
+    m_diplomaticScores.edit().clear();
+    m_diplomaticScores.edit().assign(64, FixedPoint{0});
+    m_baseDiploScores.edit().clear();
+    m_baseDiploScores.edit().assign(64, FixedPoint{0});
+    m_visibleScores.edit().clear();
+    m_visibleScores.edit().resize(5);
+    for (int i = 0; i < 5; ++i)
+        m_visibleScores.edit()[i].assign(64, FixedPoint{0});
+
+    m_diploActionEvaluator.edit().Initialize(64);
+    m_diplomaticStates.edit().Initialize(64);
+    m_partnerActionPreference.edit().clear();
+    m_partnerActionPreference.edit().resize(64);
+    m_partnerActionWorth.edit().clear();
+    m_partnerActionWorth.edit().resize(64);
+    m_closedPartnerAction.edit().clear();
+    m_closedPartnerAction.edit().resize(64);
+    m_favoredAlliances.Initialize(DiplomaticPreference::NEUTRAL);
+    m_numMajorsMet = 0;
+    m_playerThreats.edit().clear();
+    m_playerThreats.edit().assign(64, FixedPoint{0});
+    m_playerMajorThreats.edit().assign(64, false);
+    m_playerTrusts.edit().clear();
+    m_playerTrusts.edit().assign(64, FixedPoint{0});
+    m_requestedItems.edit().clear();
+    m_excludedItems.edit().clear();
+    m_favorTradedThisTurn = 0;
+
+    Definitions::GetDiplomaticActionDefinitions().GetCount();
+    for (int i = 0; i < 64; ++i) {
+        m_diplomaticStates.edit()[i].Initialize(m_pPlayer->GetID(), PlayerTypes{i}, true);
+        m_partnerActionPreference.edit()[i].Reset(0);
+        m_partnerActionWorth.edit()[i].Reset(FixedPoint{0});
+        m_closedPartnerAction.edit()[i].Reset(false);
+    }
+
+    if (!pPlayer->IsBarbarian() && GlobalAi::HasAiPersonality(pPlayer))
+        InitializeLists(pPlayer);
+
+    m_tradeWithHuman = false;
+    m_doneOffTurn = false;
+    m_canAcceptPeace = true;
+    m_bestPotentialFriend = PlayerTypes{-1};
+    m_minForceToNotice = FixedPoint{0};
+    m_minTroublingForce = FixedPoint{0};
+    m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
+}
+
+// Linux XP2 RVA 0x205c360
+void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
+    m_doneOffTurn = false;
+    if (!GlobalAi::HasAiPersonality(player) || player->IsBarbarian()) return;
+
+    const auto type = GlobalAi::GetLeaderType(player);
+    auto& allianceHandler = Context::Globals::GetGame()->GetGlobalAi().GetAllianceHandler();
+    auto& diploActionHandler = Context::Globals::GetGame()->GetGlobalAi().GetDiploActionHandler();
+    auto& policyListReader = Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
+    (void)policyListReader;
+
+    if (type != LeaderTypes{-1}) {
+        const auto* leader = Definitions::GetLeaderDefinitions().At(static_cast<uint>(type));
+        const char* leaderName = leader->GetLeaderType();
+        allianceHandler.ExecuteLeaderQuery(m_favoredAlliances.edit(), leaderName,
+            player->GetCivilizationType(), player->GetHandicap());
+        diploActionHandler.ExecuteLeaderQuery(m_actionPreference.edit(), leaderName,
+            player->GetCivilizationType(), player->GetHandicap());
+
+        const GameEffects::DatabaseUtility& databaseUtility =
+            Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+        const char* modifierQuery = databaseUtility.GetPlayerTraitModifiersSql();
+        const auto playerMods = databaseUtility.GetModifierDefinitions(modifierQuery, leaderName);
+        const GameEffects::RequirementSystem& requirementSystem =
+            Context::Globals::GetGame()->GetGameEffects()->GetRequirementSystem();
+        const GameCore::Tag::Repository* const tags = Context::Globals::GetTags();
+        auto& effectAnalyzer = Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
+        m_influenceModifiers.reserve(static_cast<uint>(playerMods.size()));
+        for (const auto& mod : playerMods) {
+            const auto subjectRequirementSet =
+                requirementSystem.GetRequirementSetDefinition(mod->GetSubjectRequirementSetId());
+            if (subjectRequirementSet) {
+                for (const auto& requirement : subjectRequirementSet->GetRequirements()) {
+                    const auto requirementDef = requirementSystem.GetRequirementDefinition(requirement);
+                    if (!requirementDef || !tags->HasTag(requirementDef->GetTypeId(), "INFLUENCE_REQUIREMENT"))
+                        continue;
+                    auto& analyzer = m_influenceModifiers.emplace_back();
+                    effectAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+                    break;
+                }
+            }
+        }
+    } else {
+        m_actionPreference.edit().assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), 0);
+    }
+
+    if (Context::Globals::GetContext()->GetWorldBuilder().IsActive()) return;
+
+    m_metPlayerSignal = Context::Globals::GetGame()->GetSignals().OnPlayersMet.Subscribe(
+        Message::Slot(this, &Diplomatic::OnHasMet));
+    m_warStartedSignal = Context::Globals::GetGame()->GetSignals().OnWarDeclared.Subscribe(
+        Message::Slot(this, &Diplomatic::GoToWarWith));
+    m_warEndedSignal = Context::Globals::GetGame()->GetSignals().OnPeaceDeclared.Subscribe(
+        Message::Slot(this, &Diplomatic::MakePeaceWith));
+    m_dealEnactedSignal = Context::Globals::GetGame()->GetSignals().OnDealEnacted.Subscribe(
+        Message::Slot(this, &Diplomatic::OnDealEnacted));
+    m_dealRenegedSignal = Context::Globals::GetGame()->GetSignals().OnDealItemReneged.Subscribe(
+        Message::Slot(this, &Diplomatic::OnDealReneged));
+    m_denouncementHandle = Context::Globals::GetGame()->GetSignals().OnPlayerDenounced.Subscribe(
+        Message::Slot(this, &Diplomatic::OnDenounce));
+    m_denouncementEndedHandle = Context::Globals::GetGame()->GetSignals().OnDenounceEnded.Subscribe(
+        Message::Slot(this, &Diplomatic::OnDenounceEnded));
+    m_declaredFriendHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Subscribe(
+        Message::Slot(this, &Diplomatic::OnDeclaredFriend));
+    m_declaredFriendEndedHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Subscribe(
+        Message::Slot(this, &Diplomatic::OnDeclaredFriendEnded));
+    {
+        auto allianceSlot = Message::Slot(this, &Diplomatic::OnAlliance);
+        m_allianceHandle = Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Subscribe(
+            [allianceSlot](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
+                           GameCore::AllianceTypes alliance) {
+                allianceSlot(first, second, static_cast<uint>(alliance));
+            });
+    }
+    {
+        auto allianceEndedSlot = Message::Slot(this, &Diplomatic::OnAllianceEnded);
+        m_allianceEndedHandle = Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Subscribe(
+            [allianceEndedSlot](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
+                                GameCore::AllianceTypes alliance) {
+                allianceEndedSlot(first, second, static_cast<uint>(alliance));
+            });
+    }
+    m_playerRevivedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Subscribe(
+        Message::Slot(this, &Diplomatic::ReinitializeStates));
+    m_playerIntroducedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Subscribe(
+        Message::Slot(this, &Diplomatic::OnPlayerIntroduced));
+    m_emergencyAllianceSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyAvailable.Subscribe(
+        Message::Slot(this, &Diplomatic::OnEmergencyAllianceOffered));
+    m_emergencyStartedSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyStarted.Subscribe(
+        Message::Slot(this, &Diplomatic::OnEmergencyAllianceStarted));
+    m_emergencyEndedSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyEnded.Subscribe(
+        Message::Slot(this, &Diplomatic::OnEmergencyAllianceEnded));
+
+    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &Diplomatic::DoTurnActivate));
+    m_startTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
+        // Linux XP2 RVA 0x2069a10
+        [this](const Control::ControlPriority&) {
+            m_diplomaticStates.edit().ResetTurn();
+            m_diploActionEvaluator.edit().ResetTurn();
+            m_doneOffTurn = false;
+            return true;
+        });
+    m_offTurnSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+        Message::Slot(this, &Diplomatic::DoOffTurn));
+    m_gaveInfluenceSignal = m_pPlayer->GetSignals().OnInfluenceGivenTo.Subscribe(
+        // Linux XP2 RVA 0x2069b30
+        [this](PlayerTypes other, int amount) {
+            m_baseDiploScores.edit()[static_cast<int>(other)] += FixedPoint{amount};
+        });
+    m_receivedInfluenceSignal = m_pPlayer->GetSignals().OnInfluenceReceivedFrom.Subscribe(
+        // Linux XP2 RVA 0x2069c50
+        [this](PlayerTypes other, int amount) {
+            m_baseDiploScores.edit()[static_cast<int>(other)] += FixedPoint{amount};
+        });
+    m_receivedContractSignal = m_pPlayer->GetSignals().OnReceivedNewContract.Subscribe(
+        Message::Slot(this, &Diplomatic::ReceiveContract));
+    m_changedDiplomaticStateSignal = m_pPlayer->GetSignals().ChangedDiplomaticState.Subscribe(
+        Message::Slot(this, &Diplomatic::OnChangedDiplomaticState));
+
+    Database::IDatabaseConnection1* connection =
+        Context::Globals::GetContext()->GetGameplayDatabase();
+    m_modTagQuery.reset(connection->Query(
+        "SELECT Tags.Type FROM TypeTags AS Tags INNER JOIN Types as ModifierTypes ON Tags.Type=ModifierTypes.Type "
+        "WHERE Tags.Tag='DIPLOMACY_MODIFIER' AND ModifierTypes.Hash=?", -1));
+}
+
+// Linux XP2 RVA 0x2063c40
+void Diplomatic::InitializePostLoad() {
+    for (auto& contract : m_managedContracts.edit()) contract.InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x2061fb0
 void Diplomatic::OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &) {
-    const auto self = GetPlayerId();
-    if (self == a || self == b) AdjustTrustValue(self == a ? b : a, 2);
+    if (m_pPlayer->GetID() == a || m_pPlayer->GetID() == b)
+        AdjustTrustValue(m_pPlayer->GetID() == a ? b : a, 2);
 }
 
 // Linux XP2 RVA 0x2062020
 void Diplomatic::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &) {
-    if (GetPlayerId() == b) AdjustTrustValue(a, -10);
+    if (m_pPlayer->GetID() == b) AdjustTrustValue(a, -10);
 }
 
 // Linux XP2 RVA 0x2062500
@@ -115,13 +335,13 @@ void Diplomatic::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameC
 
 // Linux XP2 RVA 0x20637c0
 void Diplomatic::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
-    auto& items = m_excludedItems.edit();
     // Linux XP2 RVA 0x2069920
     const auto matches = [=](const TradeItem& item) {
         return item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype;
     };
-    const auto tail = std::remove_if(items.begin(), items.end(), matches);
-    while (tail != items.end()) items.erase(items.end() - 1);
+    auto& items = m_excludedItems.edit();
+    const auto tail = std::remove_if(m_excludedItems.edit().begin(), m_excludedItems.edit().end(), matches);
+    items.erase(tail, m_excludedItems.edit().end());
 }
 
 // Linux XP2 RVA 0x2063bc0
@@ -132,13 +352,19 @@ void Diplomatic::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
 
 // Linux XP2 RVA 0x2067ec0
 bool Diplomatic::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) {
-    ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> requested;
-    const bool built = CanBuildDeal(deal, allowedDelta, requested, baseWorth, isEmergencyDeal, noChange, goldChangeOnly);
-    if (built && noChange == PlayerTypes{-1} && !requested.empty()) {
+    ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> requestedItems;
+    const bool canMakeDeal = CanBuildDeal(deal, allowedDelta, requestedItems, baseWorth,
+                                          isEmergencyDeal, noChange, goldChangeOnly);
+    if (canMakeDeal && noChange == PlayerTypes{-1} && requestedItems.size() != 0) {
+        auto item = requestedItems.begin();
+        const auto end = requestedItems.end();
         auto& history = m_requestedItems.edit();
-        for (const auto& item : requested) history.push_back(item);
+        while (item != end) {
+            history.push_back(*item);
+            ++item;
+        }
     }
-    return built;
+    return canMakeDeal;
 }
 
 // Linux XP2 RVA 0x206e300
