@@ -5,16 +5,6 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x20368a0
-bool GameCore::Definition::Policy_XP1::IsRequiresDarkAge() const {
-    return m_RequiresDarkAge;
-}
-
-// Linux XP2 RVA 0x20368b0
-bool GameCore::Definition::Policy_XP1::IsRequiresGoldenAge() const {
-    return m_RequiresGoldenAge;
-}
-
 // Linux XP2 RVA 0x203ec10
 uint32 GameCore::Definition::Policy_XP1::GetTypeHash() const {
     return m_PolicyTypeHash;

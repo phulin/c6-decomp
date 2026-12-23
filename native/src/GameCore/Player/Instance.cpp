@@ -836,11 +836,6 @@ bool Instance::IsParticipant() const {
     return m_bWasEverAlive.get();
 }
 
-// Linux XP2 RVA 0x2036930
-const GameCore::Player::Eras & Instance::GetEras() const {
-    return *m_pkEras;
-}
-
 // Linux XP2 RVA 0x2037910
 GameCore::Player::Culture & Instance::EditCulture() {
     return *m_pkCulture;

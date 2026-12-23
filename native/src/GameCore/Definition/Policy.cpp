@@ -24,11 +24,6 @@ int32 GameCore::Definition::Policy::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
-// Linux XP2 RVA 0x21d5fb0
-uint32 GameCore::Definition::Policy::GetPolicyTypeHash() const {
-    return m_PolicyTypeHash;
-}
-
 // Linux XP2 RVA 0x2241750
 void GameCore::Definition::Policy::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
