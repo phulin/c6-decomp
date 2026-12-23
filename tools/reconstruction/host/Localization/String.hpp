@@ -46,7 +46,7 @@ public:
     String(String&&);
     virtual ~String();
     String& operator=(const String&);
-    String& operator=(const String&&);
+    // XP2 imports copy assignment (PLT 0x1fb7c20) for temporaries too.
     String& operator=(const char*);
     // XP2 call at 0x26acd65 tests the byte result.
     bool IsEmpty() const;
