@@ -2,6 +2,7 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/ModifierObjectReferenceList.hpp"
 #include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/ObjectPool.hpp"
@@ -39,8 +40,7 @@ OStream& operator<<(OStream& saveTo, const GameEffects::Instance& readFrom) {
 
     saveTo << static_cast<unsigned int>(objects.size());
     for (auto& o : objects) {
-        int instanceId = o->GetInstanceId();
-        saveTo << instanceId;
+        saveTo << o->GetInstanceId();
         saveTo << o;
     }
 
