@@ -56,6 +56,11 @@ float GameCore::AI::Operation::OperationEvaluator::GetOdds() const {
     return m_successRate;
 }
 
+// Linux XP2 RVA 0x214f0f0
+GameCore::FixedPoint GameCore::AI::Operation::OperationEvaluator::Value() const {
+    return m_presentValue;
+}
+
 // Linux XP2 RVA 0x216fde0
 void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
 }
@@ -63,6 +68,30 @@ void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
 namespace GameCore::AI::Operation {
 
 static Data::TypedVariantManager ms_kVariantManager;
+
+// Linux XP2 RVA 0x216fe00
+OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player)
+    : Platform::Job(),
+      m_operation(nullptr),
+      m_owner(player),
+      m_enemy(nullptr),
+      m_searchPoint(),
+      m_combatStrength(-1),
+      m_operationBackupId(UINT32_MAX),
+      m_isValid(false),
+      m_successRate(0.0f),
+      m_presentValue(0),
+      m_rally(),
+      m_target() {}
+
+// Linux XP2 RVA 0x216fe90
+// Linux XP2 RVA 0x216fea0
+OperationEvaluator::~OperationEvaluator() = default;
+
+// Linux XP2 RVA 0x216fdf0
+void OperationEvaluator::ShutdownGame() {
+    ms_kVariantManager.Clear();
+}
 
 // Linux XP2 RVA 0x214eba0
 GameCore::IDType OperationEvaluator::GetRunningOperation() const {
@@ -109,19 +138,19 @@ void OperationEvaluator::Execute(uint32 threadId) {
     const GameCore::AI::CivKnowledge & knowledge = m_owner->GetTargets().GetKnowledgeBase();
     m_successRate = -1.0f;
     int targetIndex = 0;
-    int strength = 0;
-    GameCore::PlotCoord location;
+    int opponentStrength = 0;
+    GameCore::PlotCoord targetLocation;
     GameCore::FixedPoint targetValue{0};
 
     for (;;) {
-        if (!GetNextPotentialTarget(targetIndex, location, strength, targetValue)) {
+        if (!GetNextPotentialTarget(targetIndex, targetLocation, opponentStrength, targetValue)) {
             m_isValid = false;
             return;
         }
         if (m_enemy && targetValue <= GameCore::FixedPoint{0})
             continue;
 
-        const GameCore::Map::Plot::Instance * targetPlot = map->GetPlot(location);
+        const GameCore::Map::Plot::Instance * targetPlot = map->GetPlot(targetLocation);
         if (!targetPlot && m_operation->TargetType != GameCore::AI::TARGET_SCRIPT_SUPPLIED) {
             m_isValid = false;
             return;
@@ -131,7 +160,7 @@ void OperationEvaluator::Execute(uint32 threadId) {
             GameCore::PlotCoord originLocation(start);
             if (m_searchPoint.IsValid())
                 originLocation = m_searchPoint;
-            const int dist = map->GetPlotDistance(originLocation, location);
+            const int dist = map->GetPlotDistance(originLocation, targetLocation);
             if (dist == 0 && m_operation->TargetType != GameCore::AI::TARGET_MY_CITY)
                 continue;
 
@@ -157,8 +186,8 @@ void OperationEvaluator::Execute(uint32 threadId) {
 
             const int enemy = m_enemy ? std::max(1, m_enemy->GetStats().GetMaxMeleeStrengthTrained()) : 1;
             const int own = std::max(1, m_owner->GetStats().GetMaxMeleeStrengthTrained());
-            const int advantage = static_cast<int>(static_cast<unsigned>(combat) - static_cast<unsigned>(strength));
-            const int deficit = std::max(0, static_cast<int>(static_cast<unsigned>(strength) - static_cast<unsigned>(combat)));
+            const int advantage = static_cast<int>(static_cast<unsigned>(combat) - static_cast<unsigned>(opponentStrength));
+            const int deficit = std::max(0, static_cast<int>(static_cast<unsigned>(opponentStrength) - static_cast<unsigned>(combat)));
             const float base = std::min(0.9f,
                 (static_cast<float>(advantage) / static_cast<float>(std::min(own, enemy)) + 1.0f) * 0.5f);
             const int delay = static_cast<int>(static_cast<unsigned>(deficit) +
@@ -177,7 +206,7 @@ void OperationEvaluator::Execute(uint32 threadId) {
                  targetValue * GameCore::FixedPoint{odds} >= m_presentValue * GameCore::FixedPoint{m_successRate})) {
                 m_isValid = true;
                 m_successRate = odds;
-                m_target = location;
+                m_target = targetLocation;
                 m_rally = originLocation;
                 m_presentValue = targetValue;
             }
@@ -188,7 +217,8 @@ void OperationEvaluator::Execute(uint32 threadId) {
 
         if (m_operation->TargetType == GameCore::AI::TARGET_SCRIPT_SUPPLIED) {
             m_successRate = 1.0f;
-            m_target = m_rally = location;
+            m_target = targetLocation;
+            m_rally = targetLocation;
             m_presentValue = targetValue;
             m_isValid = m_target.IsValid();
         }
@@ -430,3 +460,5 @@ GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
 }
 
 } // namespace GameCore::AI::Operation
+
+#include "FixedPointT.inl"
