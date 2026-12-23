@@ -25,6 +25,11 @@ inline const GameCore::AI::InfluenceMap & Instance::GetInfluenceMap() const {
     return *m_pkInfluenceMap;
 }
 
+// Linux XP2 RVA 0x1fcccd0
+inline const GameCore::Player::Districts & Instance::GetDistricts() const {
+    return *m_pkDistricts;
+}
+
 // Linux XP2 RVA 0x1fccc70
 inline const GameCore::Player::Units & Instance::GetUnits() const {
     return *m_pkUnits;
