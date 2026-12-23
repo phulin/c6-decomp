@@ -98,42 +98,39 @@ bool MapRemoveCliffsInDirection::Apply(const GameEffects::ModifierObjectReferenc
     const int mapHeight = map.GetGridHeight();
     const bool wrapX = map.IsWrapX();
     const bool wrapY = map.IsWrapY();
-    const int radius = m_iRadius;
     const uint directionMask = m_uiDirectionMask;
+    const int radius = m_iRadius;
 
     for (int direction = 0; direction < 6; ++direction) {
         if (((directionMask >> direction) & 1u) == 0) continue;
 
         const GameCore::DirectionTypes oppositeDirection =
             GameCore::Map::Hexspace::Direction::TurnAround(direction);
-        GameCore::Map::Plot::Instance* cliffPlot = nullptr;
-        bool crossing = false;
-        int distance = 0;
-        while (distance < radius) {
-            ++distance;
-            const GameCore::PlotCoord adjacentLocation = GetAdjacentPlotAtDistance(
+        int forward = 0;
+        while (forward < radius) {
+            ++forward;
+            GameCore::PlotCoord adjacentLocation = GetAdjacentPlotAtDistance(
                 location.x, location.y, static_cast<GameCore::DirectionTypes>(direction),
-                distance, mapWidth, mapHeight, wrapX, wrapY);
-            GameCore::Map::Plot::Instance * adjacentPlot = map.EditPlot(adjacentLocation);
+                forward, mapWidth, mapHeight, wrapX, wrapY);
+            auto * adjacentPlot = map.EditPlot(adjacentLocation);
             if (adjacentPlot == nullptr) break;
-            if (adjacentPlot->IsWater()) continue;
-            cliffPlot = adjacentPlot;
-            crossing = cliffPlot->IsCliffCrossing(oppositeDirection);
-            break;
-        }
-        if (!crossing) continue;
-
-        distance = 0;
-        while (distance < radius) {
-            ++distance;
-            const GameCore::PlotCoord searchLocation = GetAdjacentPlotAtDistance(
-                location.x, location.y, oppositeDirection, distance,
-                mapWidth, mapHeight, wrapX, wrapY);
-            const GameCore::Map::Plot::Instance * searchPlot = map.EditPlot(searchLocation);
-            if (searchPlot == nullptr) break;
-            if (searchPlot->IsWater()) continue;
-            terrain.SetCliffOnEdge(cliffPlot, oppositeDirection, false);
-            break;
+            if (!adjacentPlot->IsWater()) {
+                if (adjacentPlot->IsCliffCrossing(oppositeDirection)) {
+                    int backward = 0;
+                    while (backward < radius) {
+                        ++backward;
+                        GameCore::PlotCoord searchLocation = GetAdjacentPlotAtDistance(
+                            location.x, location.y, oppositeDirection, backward,
+                            mapWidth, mapHeight, wrapX, wrapY);
+                        auto * searchPlot = map.EditPlot(searchLocation);
+                        if (searchPlot == nullptr) break;
+                        if (searchPlot->IsWater()) continue;
+                        terrain.SetCliffOnEdge(adjacentPlot, oppositeDirection, false);
+                        break;
+                    }
+                }
+                break;
+            }
         }
     }
     return true;

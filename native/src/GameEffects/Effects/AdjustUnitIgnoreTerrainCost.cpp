@@ -3,8 +3,9 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/Terrain.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -33,7 +34,7 @@ void AdjustUnitIgnoreTerrainCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitIgnoreTerrainCost::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Ignore = args.GetBooleanValue("Ignore", false);
-    const auto type = args.GetStringValue("Type", "");
+    auto type = args.GetStringValue("Type", "");
     m_IsTerrain = m_IsFeature = false;
     if (type == "ALL") m_Type = -1;
     else if (type == "FOREST") m_Type = -2;
