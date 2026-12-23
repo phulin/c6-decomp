@@ -42,11 +42,6 @@ int32 GameCore::Definition::UnitPromotion::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
-// Linux XP2 RVA 0x2bab250
-uint32 GameCore::Definition::UnitPromotion::GetPromotionClassHash() const {
-    return m_PromotionClassHash;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x20b44d0
