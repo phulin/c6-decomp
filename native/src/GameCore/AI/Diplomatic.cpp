@@ -77,6 +77,7 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -475,9 +476,9 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore {
-extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_GOLD, YIELD_CULTURE;
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
-extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY, PSEUDOYIELD_TOURISM;
 extern PseudoYieldTypes PSEUDOYIELD_RESOURCE_LUXURY;
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_BONUS;
 }
@@ -607,7 +608,7 @@ void Diplomatic::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTy
 GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
     const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer) {
     using GameCore::Diplomacy::Deal::ProposalAction;
-    int response = 1;
+    ProposalAction response = ProposalAction::ACCEPTED;
     DiplomaticActions proposedAction{-1};
     bool forceActionValidity = false;
 
@@ -627,7 +628,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
     case 0x7a5c1020u:
         switch (static_cast<uint>(kAction.GetSubType())) {
         case 0x9c55a0d8u:
-            response = 2;
+            response = ProposalAction::REJECTED;
             break;
         case 0xc298a89cu:
             proposedAction = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
@@ -672,7 +673,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
                     m_pPlayer->GetID(), kAction.GetFromPlayer(), true);
             m_diplomaticStates.edit()[static_cast<int>(kAction.GetFromPlayer())].Activate(true);
         }
-        return static_cast<ProposalAction>(2);
+        return ProposalAction::REJECTED;
     }
 
     if (proposedAction != DiplomaticActions{-1}) {
@@ -687,10 +688,10 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
         }
         if (!isValidAction || m_diploActionEvaluator.get()[static_cast<int>(kAction.GetFromPlayer())].Cost(
                 proposedAction, nullptr, nullptr, DealDirection{1}) > FixedPoint{0})
-            response = 2;
+            response = ProposalAction::REJECTED;
         ChangePartnerActionClosed(eFromPlayer, proposedAction, false);
     }
-    return static_cast<ProposalAction>(response);
+    return response;
 }
 
 // Linux XP2 RVA 0x2069740
@@ -932,7 +933,7 @@ int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
 
 // Linux XP2 RVA 0x2c70430
 void Diplomatic::TrackTradedFavor(int favorAmt) {
-    m_favorTradedThisTurn.edit() = int(unsigned(m_favorTradedThisTurn.get()) + unsigned(favorAmt));
+    m_favorTradedThisTurn = int(unsigned(m_favorTradedThisTurn.get()) + unsigned(favorAmt));
 }
 
 // Linux XP2 RVA 0x206e1c0
@@ -971,9 +972,11 @@ GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCo
 // Linux XP2 RVA 0x206d9b0
 GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
     if (action == DiplomaticActions{-1}) return DiplomaticPreference::NEUTRAL;
-    const int value = m_actionPreference.get().at(static_cast<int>(action));
-    return value > 0 ? DiplomaticPreference::FAVORED :
-           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
+    if (m_actionPreference.get().at(static_cast<int>(action)) > 0)
+        return DiplomaticPreference::FAVORED;
+    if (m_actionPreference.get().at(static_cast<int>(action)) < 0)
+        return DiplomaticPreference::DISFAVORED;
+    return DiplomaticPreference::NEUTRAL;
 }
 
 // Linux XP2 RVA 0x2063290
@@ -1877,42 +1880,54 @@ std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDipl
 // Linux XP2 RVA 0x2064fb0
 GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const {
     namespace Item = Diplomacy::Deal::Item;
+    FixedPoint base{1};
     const auto owner = m_pPlayer->GetID();
     GetTradeDiscountValue(PlayerTypes{item.GetOtherPlayer(owner)});
     const auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-    const auto pseudo = [](const char* name) {
-        return Definitions::GetPseudoYieldDefinitions().At(
-            Definitions::GetPseudoYieldDefinitions().FindIndex(name))->GetDefaultValue();
-    };
-    const auto yield = [](const char* name) {
-        const auto& rows = Definitions::GetYieldDefinitions();
-        return FixedPoint{rows.At(rows.FindIndex(name))->GetDefaultValue()};
-    };
-    FixedPoint base{1};
     switch (item.GetType()) {
-    case static_cast<uint>(Item::Types::GOLD):
-        base = ValueManager::DiscountTimedIncomeStream(yield("YIELD_GOLD") * FixedPoint{item.GetAmount()},
-                                                      discount, 0, item.GetDuration());
+    case static_cast<uint>(Item::Types::GOLD): {
+        const auto& rows = Definitions::GetYieldDefinitions();
+        const FixedPoint goldValue{rows.At(static_cast<uint>(YIELD_GOLD))->GetDefaultValue()};
+        base = ValueManager::DiscountTimedIncomeStream(
+            goldValue * FixedPoint{item.GetAmount()}, discount, 0, item.GetDuration());
         break;
-    case static_cast<uint>(Item::Types::FAVOR): base = FixedPoint{pseudo("PSEUDOYIELD_DIPLOMATIC_FAVOR")}; break;
+    }
+    case static_cast<uint>(Item::Types::FAVOR):
+        base = Definitions::GetPseudoYieldDefinitions()
+                   .At(static_cast<uint>(PSEUDOYIELD_DIPLOMATIC_FAVOR))
+                   ->GetDefaultValue();
+        break;
     case static_cast<uint>(Item::Types::RESOURCES):
         base = ValueManager::DiscountTimedIncomeStream(5, discount, 0, item.GetDuration());
         break;
     case static_cast<uint>(Item::Types::CITIES): base = 1000; break;
     case static_cast<uint>(Item::Types::AGREEMENTS): base = 100; break;
-    case static_cast<uint>(Item::Types::CAPTIVE): base = FixedPoint{pseudo("PSEUDOYIELD_UNIT_SPY") * 7.5f} + 100; break;
+    case static_cast<uint>(Item::Types::CAPTIVE): {
+        const float spyValue = Definitions::GetPseudoYieldDefinitions()
+                                   .At(static_cast<uint>(PSEUDOYIELD_UNIT_SPY))
+                                   ->GetDefaultValue() * 7.5f;
+        base = FixedPoint{spyValue} + 100;
+        break;
+    }
     case static_cast<uint>(Item::Types::GREATWORK): {
-        const auto culture = yield("YIELD_CULTURE");
-        const FixedPoint tourism{pseudo("PSEUDOYIELD_TOURISM")};
-        const auto* row = Definitions::GetGreatWorkDefinitions().At(static_cast<int>(item.GetValueType()));
+        const auto& rows = Definitions::GetYieldDefinitions();
+        const FixedPoint culture{rows.At(static_cast<uint>(YIELD_CULTURE))->GetDefaultValue()};
+        const FixedPoint tourism{Definitions::GetPseudoYieldDefinitions()
+                                     .At(static_cast<uint>(PSEUDOYIELD_TOURISM))
+                                     ->GetDefaultValue()};
+        const GameCore::GreatWorkListIndex greatWorkIndex{
+            static_cast<int>(item.GetValueType())};
+        const auto* const& row = Definitions::GetGreatWorkDefinitions().At(
+            static_cast<uint>(Game::Culture::Get().GetGreatWorks()[static_cast<uint>(greatWorkIndex)].m_eType));
         base = tourism * FixedPoint{row->GetTourism()};
-        for (auto* change : row->GetYieldChanges()) base += culture * FixedPoint{change->GetYieldChange()};
+        for (const auto* const& change : row->GetYieldChanges())
+            base += culture * FixedPoint{change->GetYieldChange()};
         base = ValueManager::DiscountTimedIncomeStream(
             base, discount, 0, Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon{1}));
         break;
     }
     }
-    if (item.GetFromPlayer() == owner) base *= FixedPoint{-1};
+    if (item.GetFromPlayer() == m_pPlayer->GetID()) base *= FixedPoint{-1};
     if (base.Abs() < 1) base = 1;
     // XP2 passes scratch slots here. Seed them from the agreement so an
     // alliance can resolve its specific action without writing back to the item.
@@ -1933,80 +1948,88 @@ GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(con
 // Linux XP2 RVA 0x2065630
 GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const {
     namespace Deal = Diplomacy::Deal;
-    auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-    bool mine = false, theirs = false, timed = false;
+    Deal::ItemArray dealItems;
+    auto discountValue = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+    bool hasItemFromOwner = false;
+    bool hasItemFromOpponent = false;
+    bool dealHasDuration = false;
     for (const auto& item : currentDeal.GetItems()) {
         if (item->GetType() == static_cast<uint>(Deal::Item::Types::GOLD)) {
             goldNeeded += EvaluateDealItem(*item, isEmergency);
             continue;
         }
-        if (item->GetFromPlayer() == owner) mine = true;
-        else if (item->GetFromPlayer() == opponent) theirs = true;
-        timed |= item->GetDuration() > 0;
+        if (item->GetFromPlayer() == owner) hasItemFromOwner = true;
+        else if (item->GetFromPlayer() == opponent) hasItemFromOpponent = true;
+        dealHasDuration |= item->GetDuration() > 0;
     }
-    Deal::ItemArray possible;
-    const auto generate = [&](PlayerTypes from, PlayerTypes to) {
-        Diplomacy::Deal::Manager::GetPossibleDealItems(
-            &currentDeal, from, to, Deal::Item::Types::GOLD, possible);
-    };
-    if (theirs && !mine) {
-        generate(owner, opponent);
+    if (hasItemFromOpponent && !hasItemFromOwner) {
+        Deal::Manager::GetPossibleDealItems(
+            &currentDeal, owner, opponent, Deal::Item::Types::GOLD, dealItems);
         goldNeeded = std::min(goldNeeded, FixedPoint{1}).Abs();
-    } else if (mine && !theirs) {
-        generate(opponent, owner);
+    } else if (hasItemFromOwner && !hasItemFromOpponent) {
+        Deal::Manager::GetPossibleDealItems(
+            &currentDeal, opponent, owner, Deal::Item::Types::GOLD, dealItems);
         goldNeeded = std::max(goldNeeded, FixedPoint{1});
     } else if (goldNeeded < 0) {
-        generate(owner, opponent);
+        Deal::Manager::GetPossibleDealItems(
+            &currentDeal, owner, opponent, Deal::Item::Types::GOLD, dealItems);
         goldNeeded *= FixedPoint{-1};
     } else if (goldNeeded > 0) {
-        generate(opponent, owner);
-        discount = GetTradeDiscountValue(opponent);
+        Deal::Manager::GetPossibleDealItems(
+            &currentDeal, opponent, owner, Deal::Item::Types::GOLD, dealItems);
+        discountValue = GetTradeDiscountValue(opponent);
     }
     goldNeeded = std::max(goldNeeded, FixedPoint{1});
-    const auto& treasury = Context::Globals::GetPlayer(owner).GetTreasury();
-    const int income = std::max(0, treasury.GetLastIncomeExcludingTrade().AsInt());
-    FixedPoint available;
-    for (const auto& item : possible) {
-        if (!isEmergency && item->GetDuration() >= 2 && item->GetAmount() > income) item->SetAmount(income);
-        available += EvaluateDealItem(*item, false);
+    const auto& treasury = m_pPlayer->GetTreasury();
+    FixedPoint maxGoldPerTurn =
+        std::max(treasury.GetLastIncomeExcludingTrade(), FixedPoint{0});
+    FixedPoint possibleValue{0};
+    for (const auto& item : dealItems) {
+        if (!isEmergency && item->GetDuration() >= 2 &&
+            item->GetAmount() > maxGoldPerTurn.AsInt())
+            item->SetAmount(maxGoldPerTurn.AsInt());
+        possibleValue += EvaluateDealItem(*item, false);
     }
-    if (available.Abs() < goldNeeded && !isEmergency) return {};
+    if (!possibleValue.IsPositive()) possibleValue *= FixedPoint{-1};
+    if (possibleValue < goldNeeded && !isEmergency) return {};
 
-    // Price the stream first, then fit the remaining value with lump gold.
-    bool adjusted = false;
-    for (bool stream : {true, false}) {
-        FixedPoint otherValue;
-        for (const auto& item : possible) {
-            if (stream == (item->GetDuration() == 0)) {
-                otherValue = EvaluateDealItem(*item, false).Abs();
+    bool hasAnyItem = false;
+    for (int i = 0; i < 2; ++i) {
+        const bool prioritizeTimedGold = i == 0;
+        FixedPoint maxOtherGoldValue{0};
+        for (const auto& item : dealItems) {
+            if (prioritizeTimedGold == (item->GetDuration() == 0)) {
+                maxOtherGoldValue = EvaluateDealItem(*item, false).Abs();
                 continue;
             }
-            if ((goldNeeded <= 5 && item->GetDuration() > 0) || (goldNeeded <= 0 && !requireItem)) {
+            if ((goldNeeded <= 5 && item->GetDuration() > 0) ||
+                (!(goldNeeded > FixedPoint{0}) && !requireItem)) {
                 item->SetAmount(0);
                 continue;
             }
             auto value = EvaluateDealItem(*item, false).Abs();
             if (value > goldNeeded) {
-                const auto gold = YieldTypes{Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD")};
+                const auto unitGold = ValueManager::NormalizeYields(1, YIELD_GOLD, m_pPlayer);
                 const auto unit = ValueManager::DiscountTimedIncomeStream(
-                    ValueManager::NormalizeYields(1, gold, m_pPlayer), discount, 0, item->GetDuration());
+                    unitGold, discountValue, 0, item->GetDuration());
                 const auto amount = goldNeeded / (unit == 0 ? FixedPoint{1} : unit);
-                if ((unit > goldNeeded && (!timed || otherValue > goldNeeded) && item->GetDuration() > 0) ||
-                    (amount.Round() <= 0 && (adjusted || !requireItem))) {
+                if ((unit > goldNeeded && (!dealHasDuration || maxOtherGoldValue > goldNeeded) &&
+                     item->GetDuration() > 0) ||
+                    (amount.Round() <= 0 && (hasAnyItem || !requireItem))) {
                     item->SetAmount(0);
                     value = 0;
                 } else {
-                    if (amount < FixedPoint{item->GetAmount()}) item->SetAmount(std::max(1, amount.Round()));
-                    value = EvaluateDealItem(*item, false).Abs();
-                    adjusted = true;
+                    if (amount < FixedPoint{item->GetAmount()})
+                        item->SetAmount(std::max(1, amount.Round()));
+                    value = EvaluateDealItem(*item, false);
+                    if (!value.IsPositive()) value *= FixedPoint{-1};
+                    hasAnyItem = true;
                 }
             }
             goldNeeded -= value;
         }
     }
-    Deal::ItemArray result;
-    for (auto& item : possible) result.push_back(std::move(item));
-    return result;
+    return dealItems;
 }
 
 // Linux XP2 RVA 0x205ef60
