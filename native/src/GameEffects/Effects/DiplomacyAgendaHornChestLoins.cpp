@@ -3,11 +3,15 @@
 #include "GameEffects/Effects/DiplomacyAgendaHornChestLoins.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+#include <algorithm>
 
 // Linux XP2 RVA 0x23ac330
 bool GameEffects::Effects::DiplomacyAgendaHornChestLoins::SupportsRemove() const {
@@ -21,6 +25,45 @@ const char * DiplomacyAgendaHornChestLoins::GetTypeName() { return "EFFECT_DIPLO
 
 // Linux XP2 RVA 0x23abeb0
 void DiplomacyAgendaHornChestLoins::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ac0e0
+bool DiplomacyAgendaHornChestLoins::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    if (2 * GetOwner()->GetStats().GetNumCorps() == -3 * GetOwner()->GetStats().GetNumArmy()) return false;
+
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        if (m_eCantBuildCivic != GameCore::CivicTypes(-1) &&
+            !object->GetCulture().HasCivic(m_eCantBuildCivic)) {
+            diploAdjustment = m_CantBuildDiploMod;
+        } else {
+            const int mainPlayerStrength =
+                2 * object->GetStats().GetNumCorps() + 3 * object->GetStats().GetNumArmy();
+            if (mainPlayerStrength != 0) {
+                int ranking = 1;
+                int numActivePlayers = 1;
+                for (const GameCore::Player::Instance * pkPlayer :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                        ++numActivePlayers;
+                        const int thisPlayerStrength =
+                            2 * pkPlayer->GetStats().GetNumCorps() + 3 * pkPlayer->GetStats().GetNumArmy();
+                        ranking += thisPlayerStrength > mainPlayerStrength;
+                    }
+                }
+                if (ranking <= std::max(1, int((1.0f - m_TopPercentage) * numActivePlayers))) {
+                    diploAdjustment = m_TopRankingDiploMod;
+                } else if (ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
+                    diploAdjustment = m_BottomRankingDiploMod;
+                }
+            } else {
+                diploAdjustment = m_BottomRankingDiploMod;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23ac320
 bool DiplomacyAgendaHornChestLoins::Remove(const GameEffects::PlayerReference &, int) {
