@@ -250,6 +250,11 @@ void Resources::SetPossibleTableItems(lua_State * L, GameCore::PlayerTypes aiPla
     lua_setfield(L, -2, "ForTypeName");
 }
 
+// Linux XP2 RVA 0x2c73690
+uint Resources::TranslateValueType(uint, uint eValueType) {
+    return static_cast<uint>(GameCore::Types::GetIndex(static_cast<ResourceTypes>(eValueType)));
+}
+
 // Linux XP2 RVA 0x2c73730
 void Resources::SetValueType(const Instance::ValueType & kValue) {
     const uint translated = TranslateValueType(
