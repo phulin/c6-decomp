@@ -19,22 +19,22 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/Map_GreatPersonClass.hpp"
 #include "GameCore/Definition/Map.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Project.hpp"
-#include "GameCore/Definition/StartEra.hpp"
+#include "GameCore/Definition/StartEra.inl"
 #include "GameCore/Context/Logging.inl"
+#include "GameCore/Context/Configuration.inl"
 #include "GameCore/Context/Instance.hpp"
-#include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/ExcludedGreatPersonClass.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/AI/AiEvent.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/Utility.hpp"
@@ -46,7 +46,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Message/Signal.inl"
@@ -67,7 +67,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/UnitID.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -191,17 +191,18 @@ bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerType
     const GameCore::GreatPersonIndividualTypes eIndividual = kPersonEntry.m_eIndividual;
     const GameCore::GreatPersonClassTypes eClass = kPersonEntry.m_eClass;
     const int iActionCharges = pIndividualInfo->GetActionCharges();
-    pUnit->EditGreatPerson().Set(eIndividual, eClass, iActionCharges);
+    pUnit->EditGreatPerson().Set(kPersonEntry.m_eIndividual, kPersonEntry.m_eClass, iActionCharges);
     GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0);
     if (kParams.bDepleteMovement) pUnit->FinishMoves();
     GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
     GameCore::AI::GameModifierAnalysis treeTrigger;
     treeTrigger.UnitList.push_back(pUnit->GetID());
+    LogPersonGrantedToPlayer(kPersonEntry);
     if (kParams.bBypassPresentTimeline) m_vPastTimeline.edit().push_back(kPersonEntry);
     else RemoveAndReplacePerson(kPersonEntry);
-    LogPersonGrantedToPlayer(kPersonEntry);
-    GameCore::Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Dispatch(
-        pUnit, kPersonEntry.m_eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
+    GameCore::Game::Signals& kGameSignals = GameCore::Context::Globals::GetGame()->GetSignals();
+    kGameSignals.OnGreatPersonCreated.Dispatch(
+        pUnit, eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
     if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
           pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
           pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
@@ -210,8 +211,8 @@ bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerType
             GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
     }
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8dfa08b7u),
-        pUnit->GetComponentID(), static_cast<int>(kPersonEntry.m_eClass),
-        static_cast<int>(kPersonEntry.m_eIndividual));
+        pUnit->GetComponentID(), static_cast<int>(eClass),
+        static_cast<int>(eIndividual));
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
     CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
     return true;

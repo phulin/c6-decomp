@@ -139,9 +139,6 @@ const char * GreatPersonClass::GetGreatPersonClassType() const { return m_GreatP
 // Linux XP2 RVA 0x28e11b0
 const char * GreatPersonClass::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x29d3d30
-const GameCore::Definition::Unit * GreatPersonClass::GetUnitReference() const { return m_UnitReference; }
-
 // Linux XP2 RVA 0x29d4110
 const GameCore::Definition::District * GreatPersonClass::GetDistrictReference() const { return m_DistrictReference; }
 

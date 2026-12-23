@@ -1,4 +1,5 @@
-#include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
+#include <algorithm>
+#include "GameCore/Definition/Unit_RockbandResult_XP2.inl"
 #include "GameCore/FixedPoint.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Rules/Tourism.hpp"
@@ -432,17 +433,15 @@ eastl::vector<int> Tourism::GetResultsArray(const Unit::Instance* band, const Pl
     const auto& results = Definitions::GetUnit_RockbandResult_XP2Definitions();
     eastl::vector<int> weights;
     weights.resize(results.GetCount(), 0);
-    int previous = 19;
-    for (auto it = results.begin(), end = results.end(); it != end; ++it) {
-        const int modifier = ComputeDieRollModifier(band, location);
-        int threshold = static_cast<int>(static_cast<uint>((*it)->GetBaseProbability()) - modifier);
-        previous -= 1;
-        const int high = previous;
-        if (threshold > high) threshold = high;
-        const int minimum = static_cast<int>(results.GetCount() + 2 - (*it)->GetCollectionIndex());
-        if (threshold < minimum) threshold = minimum;
-        previous = threshold;
-        weights[(*it)->GetCollectionIndex()] = GetNumRollsForResult(previous, high);
+    int iLastRollNeeded = 19;
+    for (const auto& kResult : results) {
+        const int iDRM = ComputeDieRollModifier(band, location);
+        int iNeededDieRoll = static_cast<int>(static_cast<uint>(kResult->GetBaseProbability()) - iDRM);
+        iNeededDieRoll = std::min(iNeededDieRoll, iLastRollNeeded - 1);
+        iNeededDieRoll = std::max(iNeededDieRoll,
+            static_cast<int>(2 + results.GetCount() - kResult->GetCollectionIndex()));
+        weights[kResult->GetCollectionIndex()] = GetNumRollsForResult(iNeededDieRoll, iLastRollNeeded - 1);
+        iLastRollNeeded = iNeededDieRoll;
     }
     return weights;
 }

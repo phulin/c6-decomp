@@ -687,11 +687,6 @@ int32 Unit::GetBuildCharges() const {
     return m_BuildCharges;
 }
 
-// Linux XP2 RVA 0x29d3d70
-bool Unit::IsFoundReligion() const {
-    return m_FoundReligion;
-}
-
 // Linux XP2 RVA 0x2c2c130
 int32 Unit::GetInitialLevel() const {
     return m_InitialLevel;

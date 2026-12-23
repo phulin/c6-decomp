@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
+#include "GameCore/Definition/Unit_RockbandResult_XP2.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -53,11 +53,6 @@ uint32 GameCore::Definition::Unit_RockbandResult_XP2::GetTypeHash() const {
     return m_ResultTypeHash;
 }
 
-// Linux XP2 RVA 0x295e1e0
-uint32 GameCore::Definition::Unit_RockbandResult_XP2::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x2bf3c70
 int32 GameCore::Definition::Unit_RockbandResult_XP2::GetAlbumSales() const {
     return m_AlbumSales;
@@ -76,11 +71,6 @@ bool GameCore::Definition::Unit_RockbandResult_XP2::IsGainsLevel() const {
 // Linux XP2 RVA 0x2bf3d40
 bool GameCore::Definition::Unit_RockbandResult_XP2::IsDies() const {
     return m_Dies;
-}
-
-// Linux XP2 RVA 0x2bf3d70
-int32 GameCore::Definition::Unit_RockbandResult_XP2::GetBaseProbability() const {
-    return m_BaseProbability;
 }
 
 // Linux XP2 RVA 0x2dca8e0

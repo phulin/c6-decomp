@@ -17,7 +17,7 @@ const GameCore::City::Instance & GameCore::City::Buildings::GetCity() const {
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/Building_GreatWork.hpp"
+#include "GameCore/Definition/Building_GreatWork.inl"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -246,12 +246,12 @@ void Buildings::AddGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
     GreatWorkBuilding kBuilding;
     kBuilding.m_eBuilding = eBuilding;
     for (uint jJ = 0; jJ < kGreatWorks.GetCount(); ++jJ) {
+        GreatWorkSlot kSlot;
         const auto* pWork = kGreatWorks.At(jJ);
         const auto eSlot = Definition::Utility::NameToGreatWorkSlotType(
             static_cast<int>(pWork->GetGreatWorkSlotTypeHash()));
-        if (eSlot != GreatWorkSlotTypes::NO_GREATWORKSLOT && pWork->GetNumSlots() > 0) {
+        if (eSlot != GreatWorkSlotTypes::NO_GREATWORKSLOT) {
             for (int iI = 0; iI < pWork->GetNumSlots(); ++iI) {
-                GreatWorkSlot kSlot;
                 kSlot.m_eSlotType = eSlot;
                 kSlot.m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
                 kBuilding.m_kSlots.push_back(kSlot);
@@ -260,8 +260,8 @@ void Buildings::AddGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
     }
     for (const auto& kExtraGreatWorkSlots : m_aExtraGreatWorks) {
         if (kExtraGreatWorkSlots.m_eBuilding != eBuilding) continue;
+        GreatWorkSlot kSlot;
         for (int iI = 0; iI < kExtraGreatWorkSlots.m_iAmount; ++iI) {
-            GreatWorkSlot kSlot;
             kSlot.m_eSlotType = kExtraGreatWorkSlots.m_eSlot;
             kSlot.m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
             kBuilding.m_kSlots.push_back(kSlot);
