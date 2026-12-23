@@ -21,8 +21,13 @@ template<class Block>
 Block DefaultStatic<Alloc>::AllocLinearBlock(const Block& old, unsigned requested, bool exact) {
     if (old.nElements == requested) return old;
     Block block;
-    if (!exact && old.nElements >= requested) return old;
-    block.nElements = exact ? requested : std::max(2u * old.nElements, requested);
+    unsigned capacity = requested;
+    if (!exact) {
+        if (old.nElements >= requested) return old;
+        const unsigned doubled = 2u * old.nElements;
+        capacity = doubled < requested ? requested : doubled;
+    }
+    block.nElements = capacity;
     using T = typename Block::type;
     const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
     block.pBlock = static_cast<T*>(Alloc::StaticAlloc(bytes, 16));
