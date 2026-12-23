@@ -7,4 +7,14 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x213ca50
 inline void HomelandUnit::SetUnitOrder(const GameCore::Unit::Operations::Request & request) { m_order = request; }
 
+// Linux XP2 RVA 0x213ca30
+inline void HomelandUnit::SetID(uint id) {
+    m_id = id;
+}
+
+// Linux XP2 RVA 0x213ca40
+inline void HomelandUnit::SetMarkComplete(bool mark) {
+    m_markComplete = mark;
+}
+
 } // namespace GameCore::AI
