@@ -6,17 +6,27 @@ namespace GameEffects::LexicalConversion {
 
 // Linux XP2 RVA 0x2326da0
 LexicalType GetLexicalType(const std::string& str) {
-    if (str.empty() || Platform::_strnicmp(str.c_str(), "NULL", 4) == 0)
+    const char * s = str.c_str();
+    const std::size_t len = str.size();
+    if (!s || len == 0 || Platform::_strnicmp(s, "NULL", 4) == 0)
         return LexicalType::Null;
 
-    const auto digit = [](char c) { return c >= '0' && c <= '9'; };
-    bool point = false;
-    for (std::size_t i = 0; i < str.size(); ++i) {
-        if ((i == 0 && str[i] == '-') || digit(str[i])) continue;
-        if (point || str[i] != '.' || !digit(str[i + 1])) return LexicalType::Text;
-        point = true;
+    bool bIsReal = false;
+    bool bIsInteger = false;
+    for (std::size_t i = 0; i < len; ++i) {
+        const char ch = s[i];
+        if (i == 0 && ch == '-') {
+            bIsInteger = true;
+        } else if (ch >= '0' && ch <= '9') {
+            bIsInteger = true;
+        } else if (!bIsReal && ch == '.' && s[i + 1] >= '0' && s[i + 1] <= '9') {
+            bIsReal = true;
+        } else {
+            return LexicalType::Text;
+        }
     }
-    return point ? LexicalType::Real : LexicalType::Integer;
+    if (bIsReal) return LexicalType::Real;
+    return bIsInteger ? LexicalType::Integer : LexicalType::Text;
 }
 
 // Linux XP2 RVA 0x2326e80
