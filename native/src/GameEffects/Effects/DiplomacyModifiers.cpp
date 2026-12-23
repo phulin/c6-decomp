@@ -92,18 +92,36 @@ int DiplomacySimpleEffect::GetMessageThrottleTurns() const {
 
 // Linux XP2 RVA 0x2368240
 const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    static constexpr const char* keys[] = {
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_FRIEND",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_FRIEND",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDHIP_With_FRIEND",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_FRIEND",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_ENEMY",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_ENEMY",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDSHIP_WITH_ENEMY",
-        "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_ENEMY",
-    };
-    const auto index = unsigned(m_eEfectType) - 1;
-    return index < std::size(keys) ? keys[index] : nullptr;
+    const char* outStr = nullptr;
+    switch (m_eEfectType) {
+    case TPET_DeclaredSurpriseWarOnFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_FRIEND";
+        break;
+    case TPET_DenoucedFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_FRIEND";
+        break;
+    case TPET_DeclaredFriendshipWithFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDHIP_With_FRIEND";
+        break;
+    case TPET_AlliedWithFriend:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_FRIEND";
+        break;
+    case TPET_DeclaredSurpriseWarOnEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_SURPRISE_WAR_ON_ENEMY";
+        break;
+    case TPET_DenouncedEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DENOUNCED_ENEMY";
+        break;
+    case TPET_DeclaredFriendshipWithEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDSHIP_WITH_ENEMY";
+        break;
+    case TPET_AlliedWithEnemy:
+        outStr = "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ALLIED_WITH_ENEMY";
+        break;
+    default:
+        break;
+    }
+    return outStr;
 }
 
 } // namespace GameEffects::Effects

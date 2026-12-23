@@ -39,9 +39,10 @@ bool DiplomacyAgendaZealot::Apply(const GameEffects::PlayerReference & object, i
     int value = 0;
     if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
         const auto founded = GetOwner()->GetReligion().GetReligionTypeCreated();
-        if (int(founded) > 0)
-            value = object->GetReligion().GetReligionInMajorityOfCities() == founded
-                ? m_TopRankingDiploMod : m_BottomRankingDiploMod;
+        if (int(founded) > 0) {
+            const auto majority = object->GetReligion().GetReligionInMajorityOfCities();
+            value = founded == majority ? m_TopRankingDiploMod : m_BottomRankingDiploMod;
+        }
     }
     SetModifierValue(value);
     DiplomacySimpleEffect::Apply(object, modifierId);

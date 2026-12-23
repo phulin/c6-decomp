@@ -128,13 +128,11 @@ bool AdjustPlayerStrengthModifier::Remove(
         const GameEffects::ModifierObjectReference & object, int) {
     const auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
     auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
-    if (!playerInterface) return true;
-    if (!proposedCombatInterface) return true;
-    int amount = 0;
-    amount -= m_AmountApplied;
+    if (!playerInterface || !proposedCombatInterface) return true;
+    const int amount = m_AmountApplied;
     const auto * player = playerInterface->GetPlayer();
     auto * combat = proposedCombatInterface->EditCombat();
-    combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
+    combat->AdjustPlayerStrengthModifier(player->GetID(), -amount);
     return true;
 }
 
