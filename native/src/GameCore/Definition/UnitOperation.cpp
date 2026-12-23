@@ -242,11 +242,6 @@ void UnitOperation::SetPrereqTechReference(const Technology * prereqTechReferenc
     m_PrereqTechReference = prereqTechReference;
 }
 
-// Linux XP2 RVA 0x20b3dd0
-const District * UnitOperation::GetTargetDistrictReference() const {
-    return m_TargetDistrictReference;
-}
-
 // Linux XP2 RVA 0x2324ed0
 void UnitOperation::SetTargetDistrictReference(const District * targetDistrictReference) {
     m_TargetDistrictReference = targetDistrictReference;

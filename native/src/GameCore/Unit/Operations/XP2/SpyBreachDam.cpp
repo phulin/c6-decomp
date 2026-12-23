@@ -12,7 +12,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
 #include "GameCore/District/Instance.inl"
@@ -142,17 +142,14 @@ bool SpyBreachDam::CanStart(const Unit::Instance *pkUnit, const Operation &,
             const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
                 static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
             if (pkDistrict) {
-                bool bCanStart = false;
-                if (HasDamToBreach(pkUnit, pkCity)) {
-                    bCanStart = true;
-                    if (pkResults) {
-                        kDestinations.push_back(
-                            static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-                        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
-                            kDestinations.size());
-                    }
+                if (!HasDamToBreach(pkUnit, pkCity)) return false;
+                if (pkResults) {
+                    kDestinations.push_back(
+                        static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
+                        kDestinations.size());
                 }
-                return bCanStart;
+                return true;
             }
         }
     }

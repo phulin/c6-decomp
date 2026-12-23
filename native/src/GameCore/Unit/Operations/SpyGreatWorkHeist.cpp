@@ -16,7 +16,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
