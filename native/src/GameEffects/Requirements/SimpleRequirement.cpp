@@ -3,6 +3,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameCore/Message/Signal.inl"
@@ -179,5 +181,22 @@ void SimpleRequirement::SetState(RequirementState state, bool dispatchIfChanged)
         m_OnStateChanged.Dispatch(this, previous, m_State);
     }
 }
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x24269d0
+// Linux XP2 RVA 0x2426a00
+template<class Interface>
+Interface* SimpleRequirement::CascadeQueryInterface() {
+    if (auto* subject = GetSubject()->TryQueryInterface<Interface>()) {
+        return subject;
+    }
+    return GetContext()->TryQueryInterface<Interface>();
+}
+
+template IUnitInterface* SimpleRequirement::CascadeQueryInterface<IUnitInterface>();
+template IPlayerInterface* SimpleRequirement::CascadeQueryInterface<IPlayerInterface>();
 
 } // namespace GameEffects::Requirements
