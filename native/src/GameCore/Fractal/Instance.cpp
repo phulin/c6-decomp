@@ -74,12 +74,12 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
     m_iXInc = (1000 << m_iFracXExp) / m_iXs;
     m_iYInc = (1000 << m_iFracYExp) / m_iYs;
 
-    const int iMinExp = std::min(m_iFracXExp, m_iFracYExp);
+    int iMinExp = std::min(m_iFracXExp, m_iFracYExp);
     int iSmooth = iMinExp - iGrain;
     if (iSmooth < 0) iSmooth = 0;
     if (iSmooth > iMinExp) iSmooth = iMinExp;
-    const int iHintsWidth = (m_iFracX >> iSmooth) + !(m_iFlags & 1);
-    const int iHintsHeight = (m_iFracY >> iSmooth) + !(m_iFlags & 2);
+    int iHintsWidth = (m_iFracX >> iSmooth) + !(m_iFlags & 1);
+    int iHintsHeight = (m_iFracY >> iSmooth) + !(m_iFlags & 2);
 
     for (int iPass = iSmooth; iPass >= 0; --iPass) {
         for (int iX = 0; iX <= m_iFracX; ++iX) {
@@ -120,18 +120,17 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
             }
         }
 
-        const int iScreen = 1 << iPass;
-        const int iSpread = 1 << (8 - iSmooth + iPass);
+        int iScreen = 1 << iPass;
         for (int iX = 0;
              iX < (m_iFracX >> iPass) + !(m_iFlags & 1); ++iX) {
-            const int iXX = iX << iPass;
+            int iXX = iX << iPass;
             for (int iY = 0;
                  iY < (m_iFracY >> iPass) + !(m_iFlags & 2); ++iY) {
-                const int iYY = iY << iPass;
+                int iYY = iY << iPass;
                 if (iPass == iSmooth) {
                     if (pbyHints) {
-                        const int iHintsI = (iY / iHintsHeight) * iHintsWidth +
-                                            iX % iHintsWidth;
+                        int iHintsI = (iY / iHintsHeight) * iHintsWidth +
+                                      iX % iHintsWidth;
                         m_aaiFrac[iXX][iYY] = pbyHints[iHintsI];
                     } else {
                         m_aaiFrac[iXX][iYY] = random.Get(256, "Fractal Gen");
@@ -143,21 +142,27 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
                                 m_aaiFrac[iXX + iScreen][iYY - iScreen] +
                                 m_aaiFrac[iXX - iScreen][iYY + iScreen] +
                                 m_aaiFrac[iXX + iScreen][iYY + iScreen]) >> 2;
-                        int iValue = iSum + random.Get(iSpread, "Fractal Gen 2") - iSpread / 2;
+                        int iValue = iSum +
+                                     random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 2") -
+                                     (1 << (8 - iSmooth + iPass)) / 2;
                         if (iValue < 0) iValue = 0;
                         if (iValue >= 256) iValue = 255;
                         m_aaiFrac[iXX][iYY] = iValue;
                     } else if (iXX & iScreen) {
                         iSum = (m_aaiFrac[iXX - iScreen][iYY] +
                                 m_aaiFrac[iXX + iScreen][iYY]) >> 1;
-                        int iValue = iSum + random.Get(iSpread, "Fractal Gen 3") - iSpread / 2;
+                        int iValue = iSum +
+                                     random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 3") -
+                                     (1 << (8 - iSmooth + iPass)) / 2;
                         if (iValue < 0) iValue = 0;
                         if (iValue >= 256) iValue = 255;
                         m_aaiFrac[iXX][iYY] = iValue;
                     } else if (iYY & iScreen) {
                         iSum = (m_aaiFrac[iXX][iYY - iScreen] +
                                 m_aaiFrac[iXX][iYY + iScreen]) >> 1;
-                        int iValue = iSum + random.Get(iSpread, "Fractal Gen 4") - iSpread / 2;
+                        int iValue = iSum +
+                                     random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 4") -
+                                     (1 << (8 - iSmooth + iPass)) / 2;
                         if (iValue < 0) iValue = 0;
                         if (iValue >= 256) iValue = 255;
                         m_aaiFrac[iXX][iYY] = iValue;
@@ -218,16 +223,16 @@ int Instance::GetHeight(int iX, int iY) {
     if (iLowY >= m_iFracY) iLowY = m_iFracY - 1;
     if (static_cast<unsigned int>(iLowX | iLowY) > 255) return 0;
 
-    const int iErrX = iScaledX - iLowX * 1000;
-    const int iErrY = iScaledY - iLowY * 1000;
-    const int iSum = (m_aaiFrac[iLowX][iLowY] * (1000 - iErrX) +
-                      m_aaiFrac[iLowX + 1][iLowY] * iErrX) * (1000 - iErrY) +
-                     (m_aaiFrac[iLowX][iLowY + 1] * (1000 - iErrX) +
-                      m_aaiFrac[iLowX + 1][iLowY + 1] * iErrX) * iErrY;
+    int iErrX = iScaledX - iLowX * 1000;
+    int iErrY = iScaledY - iLowY * 1000;
+    int iSum = (m_aaiFrac[iLowX][iLowY] * (1000 - iErrX) +
+                m_aaiFrac[iLowX + 1][iLowY] * iErrX) * (1000 - iErrY) +
+               (m_aaiFrac[iLowX][iLowY + 1] * (1000 - iErrX) +
+                m_aaiFrac[iLowX + 1][iLowY + 1] * iErrX) * iErrY;
     int iHeight = iSum / 1000000;
     if (iHeight < 0) iHeight = 0;
     if (iHeight >= 256) iHeight = 255;
-    if (m_iFlags & 4) return (iHeight * 100) >> 8;
+    if (m_iFlags & 4) iHeight = (iHeight * 100) >> 8;
     return iHeight;
 }
 
@@ -265,13 +270,12 @@ int Instance::YieldX(int iBadX) {
 void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
                             int iRidgeFlags, int iBlendRidge, int iBlendFract) {
     if (iNumVoronoiSeeds < 3) iNumVoronoiSeeds = 3;
-    const unsigned long iSeedCount = static_cast<unsigned long>(iNumVoronoiSeeds);
     using Allocator = ::Types::LinearAlloc::DefaultInline<VoronoiSeed, 256, 51, 0>;
     ::Types::Vector<VoronoiSeed, Allocator> vVoronoiSeeds;
-    vVoronoiSeeds.reserve(iSeedCount);
+    vVoronoiSeeds.reserve(iNumVoronoiSeeds);
 
     for (int iThisVoronoiSeedIndex = 0;
-         static_cast<unsigned long>(iThisVoronoiSeedIndex) < iSeedCount;
+         iThisVoronoiSeedIndex < iNumVoronoiSeeds;
          ++iThisVoronoiSeedIndex) {
         VoronoiSeed thisVoronoiSeed;
         thisVoronoiSeed.m_iHexspaceY = random.Get(m_iFracY, "Ridge Gen 1");
@@ -296,7 +300,7 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
             for (int iThatVoronoiSeedIndex = 0;
                  iThatVoronoiSeedIndex < iThisVoronoiSeedIndex;
                  ++iThatVoronoiSeedIndex) {
-                const int iDistanceBetweenVoronoiSeeds =
+                int iDistanceBetweenVoronoiSeeds =
                     GameCore::Map::Hexspace::Distance(
                         thisVoronoiSeed.m_iHexspaceX -
                             vVoronoiSeeds[iThatVoronoiSeedIndex].m_iHexspaceX,
@@ -319,11 +323,11 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
     if (iWeight <= 0) iWeight = 1;
     for (int iX = 0; iX < m_iFracX; ++iX) {
         for (int iY = 0; iY < m_iFracY; ++iY) {
-            const int iThisHexX = GameCore::Map::Hexspace::PlotXToX(iX, iY);
+            int iThisHexX = GameCore::Map::Hexspace::PlotXToX(iX, iY);
             int iClosestSeed = 0x7fffffff;
             int iNextClosestSeed = 0x7fffffff;
             for (int iThisVoronoiSeedIndex = 0;
-                 static_cast<unsigned long>(iThisVoronoiSeedIndex) < iSeedCount;
+                 iThisVoronoiSeedIndex < iNumVoronoiSeeds;
                  ++iThisVoronoiSeedIndex) {
                 int iModifiedHexspaceDistance = GameCore::Map::Hexspace::Distance(
                     iThisHexX - vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceX,
@@ -332,7 +336,7 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
                     iModifiedHexspaceDistance +=
                         vVoronoiSeeds[iThisVoronoiSeedIndex].m_iWeakness +
                         random.Get(3, "Ridge Gen 8");
-                    const GameCore::DirectionTypes eRelativeDirection =
+                    GameCore::DirectionTypes eRelativeDirection =
                         GameCore::Fractal::EstimateDirection(
                             vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceX - iThisHexX,
                             vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceY - iY);
@@ -355,7 +359,7 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
                                                 iModifiedHexspaceDistance);
                 }
             }
-            const int iRidgeHeight = iClosestSeed * 255 / iNextClosestSeed;
+            int iRidgeHeight = iClosestSeed * 255 / iNextClosestSeed;
             m_aaiFrac[iX][iY] = (iRidgeHeight * iBlendRidge +
                                  m_aaiFrac[iX][iY] * iBlendFract) / iWeight;
         }
