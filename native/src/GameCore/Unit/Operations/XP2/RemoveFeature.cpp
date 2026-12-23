@@ -87,10 +87,10 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
         yield = ObtainYield(&player, feature, pkUnit);
     }
 
-    if (yield > 0 && player.GetReligion().GetFaithHarvestModifier() > 0) {
-        const int faithModifier = player.GetReligion().GetFaithHarvestModifier();
-        const GameCore::FixedPoint faith = FixedPointT<8>(yield) *
-            (FixedPointT<8>(faithModifier) / FixedPointT<8>(100));
+    if (player.GetReligion().GetFaithHarvestModifier() > 0 && yield > 0) {
+        GameCore::FixedPoint faithModifier(player.GetReligion().GetFaithHarvestModifier());
+        GameCore::FixedPoint faith = GameCore::FixedPoint(yield) *
+            (faithModifier / GameCore::FixedPoint(100));
         player.EditReligion().ChangeFaithBalance(faith);
 
         if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
