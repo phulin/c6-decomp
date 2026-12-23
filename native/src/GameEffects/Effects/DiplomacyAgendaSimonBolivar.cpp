@@ -1,7 +1,10 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaSimonBolivar.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -19,6 +22,34 @@ const char * DiplomacyAgendaSimonBolivar::GetTypeName() { return "EFFECT_DIPLOMA
 
 // Linux XP2 RVA 0x23d9a10
 void DiplomacyAgendaSimonBolivar::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23d9ba0
+bool DiplomacyAgendaSimonBolivar::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        int mainPlayerNumPromotedUnits = 0;
+        for (const auto & unit : GetOwner()->GetUnits()) {
+            if (unit.GetExperience().GetLevel() > 1) ++mainPlayerNumPromotedUnits;
+        }
+        if (mainPlayerNumPromotedUnits >= m_MinPromotedUnits) {
+            int otherPlayerNumPromotedUnits = 0;
+            for (const auto & unit : object->GetUnits()) {
+                if (unit.GetExperience().GetLevel() > 1) ++otherPlayerNumPromotedUnits;
+            }
+            const int percentageDiffPerStep = (m_PercentageDiffPerStep * mainPlayerNumPromotedUnits).Round();
+            if (percentageDiffPerStep > 0) {
+                const int unitDelta = otherPlayerNumPromotedUnits - mainPlayerNumPromotedUnits;
+                int numSteps = std::max(
+                    unitDelta / percentageDiffPerStep, -static_cast<int>(m_NumSteps));
+                if (numSteps > static_cast<int>(m_NumSteps)) numSteps = static_cast<int>(m_NumSteps);
+                diploAdjustment = numSteps * m_ScorePerStep;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23d9da0
 bool DiplomacyAgendaSimonBolivar::Remove(const GameEffects::PlayerReference &, int) {
