@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityCorpsArmyProductionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/Utility.hpp"
@@ -11,11 +12,13 @@ GameEffectAnalysis::AnalysisData* AdjustCityCorpsArmyProductionEffect::Initializ
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<CorpsDiscountData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1143, 0x33, 0) CorpsDiscountData;
     data->m_amount = float(amount) * 0.01f;
     const auto domain = processor.GetStringValue("UnitDomain", "NO_DOMAIN");
     data->m_domain = DomainTypes(Definition::Utility::NameToDomainType(Utilities::MakeHash(domain.c_str())));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

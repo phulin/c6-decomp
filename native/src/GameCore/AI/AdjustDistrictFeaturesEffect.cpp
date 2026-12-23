@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictFeaturesEffect.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -18,10 +19,12 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictFeaturesEffect::I
     const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
     const auto feature = processor.GetDefinitionIndex("FeatureType", Definitions::GetFeatureDefinitions(), UINT32_MAX);
     if (district == UINT32_MAX || feature == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<DistrictFeatureData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5586, 0x33, 0) DistrictFeatureData;
     data->m_district = DistrictTypes(int(district));
     data->m_feature = FeatureTypes(int(feature));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

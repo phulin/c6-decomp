@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -17,11 +18,13 @@ GameEffectAnalysis::AnalysisData* AdjustCityYieldPerTerrainClassEffect::Initiali
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     const auto improvement = processor.GetDefinitionIndex("ImprovementType", Definitions::GetImprovementDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX || improvement == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<YieldTerrainClassData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        2461, 0x33, 0) YieldTerrainClassData;
     data->m_amount = amount;
     data->m_yield = YieldTypes(yield);
     data->m_improvement = ImprovementTypes(improvement);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

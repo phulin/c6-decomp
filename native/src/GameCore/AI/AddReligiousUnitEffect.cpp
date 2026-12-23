@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AddReligiousUnitEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -17,9 +18,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousUnitEffect::Initial
     const auto type = processor.GetDefinitionIndex(
         "UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<UnitData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        457, 0x33, 0) UnitData;
     data->m_religiousUnit = UnitTypes(int(type));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

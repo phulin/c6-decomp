@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustAllianceTourismEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
@@ -10,9 +11,11 @@ GameEffectAnalysis::AnalysisData* AdjustAllianceTourismEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const float amount = processor.GetNumericValue("Amount", 0).AsFloat();
     if (amount == 0.0f) return nullptr;
-    auto data = std::make_unique<AllianceTourismData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8885, 0x33, 0) AllianceTourismData;
     data->m_Amount = amount;
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

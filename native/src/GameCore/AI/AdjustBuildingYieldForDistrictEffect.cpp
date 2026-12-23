@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBuildingYieldForDistrictEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -18,11 +19,13 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldForDistrictEffect::Initiali
     if (district == UINT32_MAX || yield == UINT32_MAX) return nullptr;
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<DistrictYieldData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        780, 0x33, 0) DistrictYieldData;
     data->m_amount = float(amount) * 0.01f;
     data->m_district = DistrictTypes(int(district));
     data->m_yield = YieldTypes(int(yield));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

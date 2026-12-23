@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictCreationEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -18,14 +19,16 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictCreationEffect::InitializeData(
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX || district == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<DistrictCreationData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3152, 0x33, 0) DistrictCreationData;
     data->m_amount = amount;
     data->m_yield = YieldTypes(int(yield));
     data->m_district = DistrictTypes(int(district));
     data->m_improvement = ImprovementTypes(processor.GetDefinitionIndex("ImprovementType", Definitions::GetImprovementDefinitions(), UINT32_MAX));
     data->m_yieldFromAppeal = processor.GetBooleanValue("YieldBasedOnAppeal", true);
     data->m_replaceImprovement = processor.GetBooleanValue("MustReplaceImprovement", true);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

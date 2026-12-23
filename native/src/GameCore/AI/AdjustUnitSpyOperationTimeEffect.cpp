@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitSpyOperationTimeEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -16,10 +17,12 @@ GameEffectAnalysis::AnalysisData* AdjustUnitSpyOperationTimeEffect::InitializeDa
     const auto operation = processor.GetDefinitionIndex("OperationType",
         Definitions::GetUnitOperationDefinitions(), UINT32_MAX);
     if (!amount || operation == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<OperationData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8555, 0x33, 0) OperationData;
     data->m_Amount = amount;
     data->opType = UnitOperationTypes(operation);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

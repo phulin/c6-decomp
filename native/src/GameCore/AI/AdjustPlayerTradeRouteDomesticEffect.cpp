@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerTradeRouteDomesticEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -19,7 +20,9 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteDomesticE
     const auto yield = processor.GetDefinitionIndex(
         "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX) return nullptr;
-    auto* data = new TradeData();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8419, 0x33, 0) TradeData;
     data->m_Amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;

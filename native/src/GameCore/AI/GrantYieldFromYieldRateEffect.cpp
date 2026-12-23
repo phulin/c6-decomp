@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantYieldFromYieldRateEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -20,11 +21,13 @@ GameEffectAnalysis::AnalysisData* GrantYieldFromYieldRateEffect::InitializeData(
     const auto granted = processor.GetDefinitionIndex("YieldToGrant", yields, UINT32_MAX);
     const auto based = processor.GetDefinitionIndex("YieldToBaseOn", yields, UINT32_MAX);
     if (!amount || granted == UINT32_MAX || based == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<GrantYieldData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7312, 0x33, 0) GrantYieldData;
     data->m_multiplier = amount;
     data->m_yieldGranted = YieldTypes(granted);
     data->m_yieldBased = YieldTypes(based);
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d6980

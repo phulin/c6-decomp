@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantRandomCivicBoostEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -17,11 +18,13 @@ GameEffectAnalysis::AnalysisData* GrantRandomCivicBoostEffect::InitializeData(
     const auto start = processor.GetDefinitionIndex("StartEraType", eras, UINT32_MAX);
     const auto end = processor.GetDefinitionIndex("EndEraType", eras, UINT32_MAX);
     if (!amount || start == UINT32_MAX || end == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<BoostData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7134, 0x33, 0) BoostData;
     data->m_amount = amount;
     data->m_startEra = EraTypes(start);
     data->m_endEra = EraTypes(end);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

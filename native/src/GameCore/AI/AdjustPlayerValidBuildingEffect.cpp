@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerValidBuildingEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -16,9 +17,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerValidBuildingEffect
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     if (building == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<ValidBuildingData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6616, 0x33, 0) ValidBuildingData;
     data->m_building = BuildingTypes(int(building));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

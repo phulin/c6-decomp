@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityUnitProductionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -18,11 +19,13 @@ GameEffectAnalysis::AnalysisData* AdjustCityUnitProductionEffect::InitializeData
     const auto end = processor.GetDefinitionIndex("EndEra", eras, UINT32_MAX);
     const float multiplier = float(amount) * 0.01f;
     if (!multiplier) return nullptr;
-    auto data = std::make_unique<CityUnitsData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        891, 0x33, 0) CityUnitsData;
     data->m_amount = multiplier;
     data->m_startEra = EraTypes(int(start));
     data->m_endEra = EraTypes(int(end));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

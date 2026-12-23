@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBuildingYieldEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -21,7 +22,9 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldEffect::InitializeData(cons
     if (building == UINT32_MAX || yield == UINT32_MAX) return nullptr;
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new BuildingYieldData;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        688, 0x33, 0) BuildingYieldData;
     data->m_amount = amount;
     data->m_building = static_cast<BuildingTypes>(building);
     data->m_yield = static_cast<YieldTypes>(yield);

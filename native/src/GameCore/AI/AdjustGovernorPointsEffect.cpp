@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
@@ -10,9 +11,11 @@ GameEffectAnalysis::AnalysisData* AdjustGovernorPointsEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int delta = processor.GetNumericValue("Delta", 0).AsInt();
     if (!delta) return nullptr;
-    auto data = std::make_unique<GovernorData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3450, 0x33, 0) GovernorData;
     data->m_amount = delta;
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

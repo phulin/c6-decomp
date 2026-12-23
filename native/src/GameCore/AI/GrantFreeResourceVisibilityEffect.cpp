@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantFreeResourceVisibilityEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/Resource.hpp"
@@ -14,9 +15,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFreeResourceVisibilityEffe
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto resource = processor.GetDefinitionIndex("ResourceType", Definitions::GetResourceDefinitions(), UINT32_MAX);
     if (resource == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<FreeResourceVisbilityData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6919, 0x33, 0) FreeResourceVisbilityData;
     data->m_resource = ResourceTypes(resource);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

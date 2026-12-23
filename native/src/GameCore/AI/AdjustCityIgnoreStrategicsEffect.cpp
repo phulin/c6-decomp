@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityIgnoreStrategicsEffect.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -14,9 +15,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityIgnoreStrategicsEffec
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Ignore", false);
     if (!amount) return nullptr;
-    auto data = std::make_unique<IgnoreData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1441, 0x33, 0) IgnoreData;
     data->m_shouldIgnore = amount;
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

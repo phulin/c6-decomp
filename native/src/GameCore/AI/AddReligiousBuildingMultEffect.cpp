@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AddReligiousBuildingMultEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -14,9 +15,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingMultEffect:
     const auto type = processor.GetDefinitionIndex(
         "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<BuildingData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        432, 0x33, 0) BuildingData;
     data->m_yield = YieldTypes(int(type));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20bd990

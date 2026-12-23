@@ -1542,7 +1542,6 @@ rva	output	evidence	linkage
 0x20def40	src/GameCore/AI/Targets.cpp	accessor	_ZNK8GameCore2AI7Targets13GetTargetListEv
 0x20def50	src/GameCore/AI/TargetList.cpp	source	_ZNK8GameCore2AI10TargetList4sizeEv
 0x20def80	src/GameCore/AI/GrandStrategic.cpp	source	_ZNK8GameCore2AI14GrandStrategic17GetUnitProductionEv
-0x20df110	src/GameCore/AI/GameEffectAnalysis.cpp	native	_ZN8GameCore2AI18GameEffectAnalysis12AnalysisDataC2Ev
 0x20df190	src/GameCore/Unit/Instance.cpp	accessor	_ZNK8GameCore4Unit8Instance10IgnoresZOCEv
 0x20df1a0	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters27AI_ZONE_OF_CONTROL_DISCOUNTEv
 0x20df1d0	src/GameCore/Definition/Unit.cpp	native	_ZNK8GameCore10Definition4Unit12GetBaseMovesEv

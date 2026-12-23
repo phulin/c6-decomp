@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustAllianceResearchAgreementEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -14,7 +15,9 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceResearchAgreement
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new AllianceResearchData();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8811, 0x33, 0) AllianceResearchData;
     data->m_Amount = amount;
     return data;
 }

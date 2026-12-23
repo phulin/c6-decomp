@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCitySiegeProtectionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -16,9 +17,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySiegeProtectionEffect
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Protected", false);
     if (!amount) return nullptr;
-    auto data = std::make_unique<CitySiegeData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1784, 0x33, 0) CitySiegeData;
     data->m_protect = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c2560

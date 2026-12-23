@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPillageImprovementModEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
@@ -9,9 +10,11 @@ GameEffectAnalysis::AnalysisData* AdjustPillageImprovementModEffect::InitializeD
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<PillageModData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8491, 0x33, 0) PillageModData;
     data->m_Amount = amount;
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

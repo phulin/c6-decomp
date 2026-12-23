@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictBaseYieldEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -17,7 +18,9 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictBaseYieldEffect::
     const auto yield = processor.GetDefinitionIndex(
         "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX) return nullptr;
-    auto* data = new YieldModifierData();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        2800, 0x33, 0) YieldModifierData;
     data->m_amount = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;

@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustWmdCountEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -15,10 +16,12 @@ GameEffectAnalysis::AnalysisData* AdjustWmdCountEffect::InitializeData(
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto type = processor.GetDefinitionIndex("Type", Definitions::GetWMDDefinitions(), UINT32_MAX);
     if (!amount || type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<WmdData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5546, 0x33, 0) WmdData;
     data->m_amount = amount;
     data->m_bombType = WMDTypes(type);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

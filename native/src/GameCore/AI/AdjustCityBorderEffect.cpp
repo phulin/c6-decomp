@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityBorderEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -17,9 +18,11 @@ GameEffectAnalysis::AnalysisData* AdjustCityBorderEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<CultureYieldData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1192, 0x33, 0) CultureYieldData;
     data->m_percentIncrease = FixedPoint{float(amount) * 0.01f};
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c0550

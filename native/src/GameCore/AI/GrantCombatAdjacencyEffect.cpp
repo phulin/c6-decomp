@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantCombatAdjacencyEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -12,9 +13,11 @@ namespace GameCore::AI {
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantCombatAdjacencyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
     if (!processor.GetBooleanValue("Enable", false)) return nullptr;
-    auto data = std::make_unique<GrantAdjacencyData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6804, 0x33, 0) GrantAdjacencyData;
     data->m_enable = true;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d4f20

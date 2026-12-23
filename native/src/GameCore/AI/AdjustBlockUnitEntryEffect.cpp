@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBlockUnitEntryEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -17,9 +18,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::Ini
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<BlockUnitEntryData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        2251, 0x33, 0) BlockUnitEntryData;
     data->m_unit = UnitTypes(type);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI
