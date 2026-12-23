@@ -1,0 +1,30 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/AI/AdjustGamePropertyEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20c60f0
+GameEffectAnalysis::AnalysisData* AdjustGamePropertyEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto key = processor.GetStringValue("Key", nullptr);
+    if (!amount || key.empty()) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        2913, 0x33, 0) GamePropertyData;
+    data->m_amount = amount;
+    data->m_key = Utilities::MakeHash(key.c_str());
+    return data;
+}
+
+// Linux XP2 RVA 0x20c6250
+bool AdjustGamePropertyEffect::Analyze(
+    GameModifierAnalysis&, const AnalysisData* baseData, AiMapChanges&) const {
+    return baseData != nullptr;
+}
+
+} // namespace GameCore::AI
