@@ -117,12 +117,10 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
 
     const bool bInTerritory = GameCore::Rules::Movement::Get().GetDiplomaticTerritory(eOwner, pkUnit->GetPlot()) ==
         static_cast<GameCore::TerritoryTypes>(1);
-    if (bInTerritory || bNoResults) {
-        bCanUpgrade = bCanUpgrade && bInTerritory;
-    } else {
+    bCanUpgrade = bCanUpgrade && bInTerritory;
+    if (!bInTerritory && !bNoResults) {
         Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
-        bCanUpgrade = false;
     }
 
     const GameCore::Definition::Unit* pkUpgradeDefinition =
@@ -202,13 +200,13 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
 
     const uint iUpgradeResourceIndex = pkUpgradeResource->GetCollectionIndex();
     GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const GameCore::Player::Units* pkUnits = &kPlayer.GetUnits();
+    const GameCore::Player::Units& kPlayerUnits = kPlayer.GetUnits();
 
     if (pkSourceDefinition->GetStrategicResourceReference() &&
         iUpgradeResourceIndex == pkSourceDefinition->GetStrategicResourceReference()->GetCollectionIndex()) {
         iCost = 0;
     } else {
-        iCost = pkUnits->GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
+        iCost = kPlayerUnits.GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
     }
 
     if (pkUnit->IsLevied()) {
@@ -227,7 +225,7 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
 
     if (iCost <= 0) return 0;
 
-    const GameCore::FixedPoint xUpgradeCostModifier = pkUnits->GetUpgradeCostModifier();
+    const GameCore::FixedPoint xUpgradeCostModifier = kPlayerUnits.GetUpgradeCostModifier();
     const GameCore::FixedPoint xCost(iCost);
     const int iModifier = (xUpgradeCostModifier * xCost).AsInt();
     const int iFinalCost = iCost - iModifier;

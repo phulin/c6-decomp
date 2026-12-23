@@ -111,14 +111,11 @@ bool MoveTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData 
     if (kNode.iPushTurn == Context::Globals::GetGame()->GetCurrentGameTurn()) {
         Unit::InstanceArray aUnits;
         pkUnit->GetFormation()->GetUnits(&aUnits);
-        auto it = aUnits.begin();
-        const auto end = aUnits.end();
-        while (it != end) {
-            if (*it != pkUnit) {
-                Manager::Edit().Clear(*it);
-                Manager::Edit().SetActivityType(*it, UnitActivityTypes::ACTIVITY_AWAKE);
+        for (auto *& pkOtherUnit : aUnits) {
+            if (pkOtherUnit != pkUnit) {
+                Manager::Edit().Clear(pkOtherUnit);
+                Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
             }
-            ++it;
         }
     }
 
@@ -196,8 +193,8 @@ bool MoveTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData 
     if (!kLocation.IsValid()) {
         kCallerData.bDone = true;
     } else {
-        const auto & kUnits = Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation());
-        const uint uiFriendlyUnits = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kUnits, false);
+        const auto & kPlotUnits = Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation());
+        const uint uiFriendlyUnits = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false);
         if (uiFriendlyUnits > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
             if (kCallerData.bTeleported) {
                 kCallerData.kLastValidLocation = kLocation;
@@ -233,10 +230,9 @@ const Map::Plot::Instance * MoveTo::GetTargetPlot(Unit::Instance *, const Node &
 // Linux XP2 RVA 0x2da49d0
 int MoveTo::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int iBaseTime, int iSteps) {
     const auto * pkPlot = GetTargetPlot(pkUnit, kNode);
-    if (pkPlot && pkUnit->GetLocation() == pkPlot->GetLocation()) {
-        return iBaseTime + iSteps;
-    }
-    return std::min(iBaseTime, 2);
+    return pkPlot && pkUnit->GetLocation() == pkPlot->GetLocation()
+        ? iBaseTime + iSteps
+        : std::min(iBaseTime, 2);
 }
 
 // Linux XP2 RVA 0x2da4a50
