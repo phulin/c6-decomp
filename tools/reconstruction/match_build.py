@@ -336,6 +336,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             combat = "GameEffects/ProposedCombat.cpp"
             if "GetVersusType(" in body and combat not in includes:
                 context.extend(["-include", combat])
+            # In _GameEffects_XP2_All.cpp, Find instantiates the vector
+            # subscript before At, so the latter needs no cleanup pad.
+            # Reuse the callers from the same unit for each row type.
+            for getter, definition in (
+                    ("GetEraDefinitions()", "GameEffects/Requirements/GameEraIs.cpp"),
+                    ("GetUnitDefinitions()", "GameEffects/Effects/AdjustUnitBuildCharges.cpp")):
+                if (getter in body and ".At(" in body and definition not in includes
+                        and source.resolve() != ROOT / "native/src" / definition):
+                    context.extend(["-include", definition])
             header = tree / "include/GameEffects/Requirements" / source.with_suffix(".hpp").name
             if "GetSubject(" in body and header.is_file():
                 declaration = header.read_text()
