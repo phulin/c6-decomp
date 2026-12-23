@@ -2,7 +2,6 @@
 
 #include "GameCore/Definition/DefinitionReferenceCollection.hpp"
 
-#include <algorithm>
 #include <utility>
 
 namespace GameCore::Definition {
@@ -78,7 +77,10 @@ const T* DefinitionReferenceCollection<T>::At(uint32 index) const {
 // Linux XP2 template DefinitionReferenceCollection.Contains
 template<class T>
 bool DefinitionReferenceCollection<T>::Contains(const T* ref) const {
-    return std::find(m_Items.begin(), m_Items.end(), ref) != m_Items.end();
+    for (const auto* item : m_Items) {
+        if (item == ref) return true;
+    }
+    return false;
 }
 
 // Linux XP2 template DefinitionReferenceCollection.GetCount
