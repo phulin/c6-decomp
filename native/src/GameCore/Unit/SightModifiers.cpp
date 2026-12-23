@@ -2,11 +2,6 @@
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x20e1c00
-int SightModifiers::GetSightRange() const {
-    return m_iSightRange;
-}
-
 // Linux XP2 RVA 0x2c2c100
 void SightModifiers::SetSightRange(int iSightRange) {
     m_iSightRange = iSightRange;

@@ -851,11 +851,6 @@ const GameCore::Player::GreatPeoplePoints & Instance::GetGreatPeoplePoints() con
     return *m_pkGreatPeoplePoints;
 }
 
-// Linux XP2 RVA 0x20e0980
-const GameCore::Player::Improvements & Instance::GetImprovements() const {
-    return *m_pkImprovements;
-}
-
 // Linux XP2 RVA 0x20f31f0
 const GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() const {
     return *m_pkBehaviorMonitor;
@@ -916,11 +911,6 @@ GameCore::Player::Espionage & Instance::EditEspionage() {
     return *m_pkEspionage;
 }
 
-// Linux XP2 RVA 0x2421650
-GameCore::Player::Resources & Instance::EditResources() {
-    return *m_pkResources;
-}
-
 // Linux XP2 RVA 0x2421a10
 const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
     return m_kProperties.get();
@@ -939,11 +929,6 @@ void Instance::EditUnitModifiedWonderPercent(int iChange) {
 // Linux XP2 RVA 0x2423c00
 void Instance::SetCombatAdjacency(bool bNewValue) {
     m_bMilitaryCombatAdjacency.edit() = bNewValue;
-}
-
-// Linux XP2 RVA 0x2423e20
-GameCore::Player::Stats & Instance::EditStats() {
-    return *m_pkStats;
 }
 
 // Linux XP2 RVA 0x2428ac0

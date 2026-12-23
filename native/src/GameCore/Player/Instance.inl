@@ -140,4 +140,19 @@ inline GameCore::AI::CultureAi & Instance::GetCultureAI() {
     return *m_pkCultureAi;
 }
 
+// Linux XP2 RVA 0x20e0980
+inline const GameCore::Player::Improvements & Instance::GetImprovements() const {
+    return *m_pkImprovements;
+}
+
+// Linux XP2 RVA 0x2421650
+inline GameCore::Player::Resources & Instance::EditResources() {
+    return *m_pkResources;
+}
+
+// Linux XP2 RVA 0x2423e20
+inline GameCore::Player::Stats & Instance::EditStats() {
+    return *m_pkStats;
+}
+
 } // namespace GameCore::Player

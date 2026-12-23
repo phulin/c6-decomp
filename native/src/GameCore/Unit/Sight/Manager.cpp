@@ -1,3 +1,4 @@
+#include "GameCore/Unit/SightModifiers.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
@@ -48,76 +49,40 @@ uint Manager::GetSightPlotBufferSize(int iSightRange) {
     return count;
 }
 
-// Linux XP2 RVA 0x2c46bb0
-int Manager::GetSightDistanceModifier(PlayerTypes ePlayer, int iPlotX, int iPlotY) {
-    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
-    if (!plot) return 0;
-    int modifier = 0;
-    if (plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-        const auto& terrains = Definitions::GetTerrainDefinitions();
-        modifier = terrains.At(static_cast<uint>(plot->GetTerrainType()))->GetSightModifier();
-    }
-    const auto* district = City::CManager::GetDistrictAt(plot->GetIndex());
-    if (district) {
-        const bool bDefensible = district->IsDefensible();
-        modifier = bDefensible ? 1 : modifier;
-    }
-    return modifier;
-}
-
-// Linux XP2 RVA 0x2c46c40
-int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bIncludeFeatures, bool bIncludeTerrain) {
-    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
-    if (!plot) return 0;
-    int modifier = 0;
-    if (bIncludeTerrain && plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-        const auto& terrains = Definitions::GetTerrainDefinitions();
-        modifier = terrains.At(static_cast<uint>(plot->GetTerrainType()))->GetSightThroughModifier();
-    }
-    if (bIncludeFeatures && plot->GetFeatureType() != FeatureTypes::NO_FEATURE) {
-        const auto& features = Definitions::GetFeatureDefinitions();
-        modifier += features.At(static_cast<uint>(plot->GetFeatureType()))->GetSightThroughModifier();
-    }
-    return modifier;
-}
-
 // Linux XP2 RVA 0x2c45a30
 void Manager::UpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc, bool bAddToMap) {
     PlotArray kTempSightPlotsArray;
-    if (bAddToMap) {
+    if (!bAddToMap) {
+        if (pkInstance->m_kSightPlots.get().size() != 0) {
+            const GameCore::PlotCoord kPrevLoc = GameCore::Map::GetInstance().GetPlotXY(pkInstance->m_kSightPlots.get().front().m_uiIndex);
+            DoUpdateMap(pkInstance, kPrevLoc, pkInstance->m_kSightPlots.get(), false);
+            pkInstance->m_kSightPlots.edit().clear();
+        }
+    } else {
         int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
         if (iSightRange > 0) {
             kTempSightPlotsArray.reserve(GetSightPlotBufferSize(iSightRange));
-            GetSightPlots(pkInstance->GetOwner(), iSightRange, kLoc.x, kLoc.y,
+            PlayerTypes eOwner = pkInstance->GetOwner();
+            GetSightPlots(eOwner, iSightRange, kLoc.x, kLoc.y,
                           pkInstance->CanSeeThroughFeatures(), pkInstance->CanSeeThroughTerrain(),
                           kTempSightPlotsArray);
             DoUpdateMap(pkInstance, kLoc, kTempSightPlotsArray, true);
+        }
 
-            const PlotArray& kSightPlotsArray = pkInstance->m_kSightPlots.get();
-            if (kSightPlotsArray.size() != 0) {
-                const GameCore::PlotCoord kPrevLoc =
-                    GameCore::Map::GetInstance().GetPlotXY(kSightPlotsArray.front().m_uiIndex);
-                DoUpdateMap(pkInstance, kPrevLoc, kSightPlotsArray, false);
-            }
+        if (pkInstance->m_kSightPlots.get().size() != 0) {
+            const GameCore::PlotCoord kPrevLoc =
+                GameCore::Map::GetInstance().GetPlotXY(pkInstance->m_kSightPlots.get().front().m_uiIndex);
+            DoUpdateMap(pkInstance, kPrevLoc, pkInstance->m_kSightPlots.get(), false);
+        }
 
-            pkInstance->m_kSightPlots.edit().clear();
-            if (kTempSightPlotsArray.size() != 0) {
-                pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
-                for (const GameCore::Unit::Sight::PlotEntry& kEntry : kTempSightPlotsArray) {
-                    pkInstance->m_kSightPlots.edit().push_back(kEntry);
-                }
+        pkInstance->m_kSightPlots.edit().clear();
+        if (kTempSightPlotsArray.size() != 0) {
+            pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
+            for (const GameCore::Unit::Sight::PlotEntry& kEntry : kTempSightPlotsArray) {
+                pkInstance->m_kSightPlots.edit().push_back(kEntry);
             }
-            return;
         }
     }
-
-    const PlotArray& kSightPlotsArray = pkInstance->m_kSightPlots.get();
-    if (kSightPlotsArray.size() != 0) {
-        const GameCore::PlotCoord kPrevLoc = GameCore::Map::GetInstance().GetPlotXY(kSightPlotsArray.front().m_uiIndex);
-        DoUpdateMap(pkInstance, kPrevLoc, kSightPlotsArray, false);
-    }
-
-    pkInstance->m_kSightPlots.edit().clear();
 }
 
 // Linux XP2 RVA 0x2c45c40
@@ -168,132 +133,6 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
         GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
         pkGame->GetSignals().OnPlotRevealed.Dispatch(pkInstance, pkPlot);
     }
-}
-
-// Linux XP2 RVA 0x2c46af0
-void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc) {
-    int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
-    if (iSightRange <= 0) return;
-    if (pkInstance->m_kSightPlots.get().size() != 0) return;
-
-    pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
-    GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
-    const int iCenterX = kLoc.x;
-    const int iCenterY = kLoc.y;
-    const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
-    const bool bSeeThroughTerrain = pkInstance->CanSeeThroughTerrain();
-    GetSightPlots(eOwner, iSightRange, iCenterX, iCenterY,
-                  bSeeThroughFeatures, bSeeThroughTerrain, pkInstance->m_kSightPlots.edit());
-}
-
-// Linux XP2 RVA 0x2c47940
-bool Manager::CanSeePlot(const GameCore::Unit::Instance* pkUnit, GameCore::PlayerTypes ePlayer, int iRange,
-                         const GameCore::PlotCoord& origin, const GameCore::PlotCoord& destination) {
-    const GameCore::Map::Instance* pkMap = &GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance* pkDestination = pkMap->GetPlot(destination);
-    if (!pkDestination) return false;
-    const int desiredPlot = pkDestination->GetIndex();
-
-    if (pkUnit) {
-        if (pkUnit->GetLocation() == origin && pkUnit->GetSightRange() >= iRange) {
-            const PlotArray& sightPlots = pkUnit->GetSightPlots();
-            const auto itr = std::find_if(sightPlots.begin(), sightPlots.end(),
-                [desiredPlot](const GameCore::Unit::Sight::PlotEntry& kEntry) {
-                    return kEntry.m_uiIndex == static_cast<uint>(desiredPlot);
-                });
-            return itr != sightPlots.end();
-        }
-    }
-    int iCenterX;
-    int iCenterY;
-    bool bSeeThroughFeatures;
-    if (pkUnit) {
-        ePlayer = pkUnit->GetOwner();
-        iCenterX = origin.x;
-        iCenterY = origin.y;
-        bSeeThroughFeatures = pkUnit->CanSeeThroughFeatures();
-    } else {
-        iCenterX = origin.x;
-        iCenterY = origin.y;
-        bSeeThroughFeatures = false;
-    }
-    return IsInSightPlots(ePlayer, iRange, iCenterX, iCenterY,
-                          bSeeThroughFeatures, desiredPlot);
-}
-
-// Linux XP2 RVA 0x2c47a60
-bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes, const GameCore::Map::Plot::Instance* origin,
-                                  const GameCore::Map::Plot::Instance* destination, int dX, int dY,
-                                  bool, bool) {
-    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
-    const auto& terrains = Definitions::GetTerrainDefinitions();
-    if (!destination) return true;
-    int iHexDistanceBetweenPlots = pkMap->GetPlotDistance(origin->GetLocation(), destination->GetLocation());
-    GameCore::FixedPoint fHexDistanceBetweenPlots(iHexDistanceBetweenPlots);
-    if (iHexDistanceBetweenPlots <= 1) return true;
-
-    int fromLevel = terrains.At(static_cast<uint>(origin->GetTerrainType()))->GetSightModifier();
-    GameCore::FixedPoint fDeltaXPerStep = GameCore::FixedPoint(dX) / fHexDistanceBetweenPlots;
-    GameCore::FixedPoint fDeltaYPerStep = GameCore::FixedPoint(dY) / fHexDistanceBetweenPlots;
-    GameCore::FixedPoint absDeltaXPerStep = fDeltaXPerStep.Abs();
-    GameCore::FixedPoint absDeltaYPerStep = fDeltaYPerStep.Abs();
-    GameCore::FixedPoint epsilon;
-    epsilon.SetRaw(1);
-    bool bSpecialCaseX = absDeltaXPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
-        absDeltaXPerStep < epsilon + GameCore::FixedPoint(0.5f);
-    bool bSpecialCaseY = absDeltaYPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
-        absDeltaYPerStep < epsilon + GameCore::FixedPoint(0.5f);
-
-    GameCore::FixedPoint fThisStepX(0);
-    GameCore::FixedPoint fThisStepY(0);
-    for (int iThisStep = 1; iThisStep < iHexDistanceBetweenPlots; ++iThisStep) {
-        fThisStepX += fDeltaXPerStep;
-        fThisStepY += fDeltaYPerStep;
-        const bool bOdd = (iThisStep & 1) != 0;
-        bool bBlocked = false;
-
-        if (bOdd && bSpecialCaseX && bSpecialCaseY) {
-            const GameCore::Map::Plot::Instance* passThroughPlot =
-                pkMap->GetPlotFromDelta(origin->GetLocation(), (fThisStepX + fDeltaXPerStep).AsInt(), fThisStepY.AsInt());
-            if (!passThroughPlot) return false;
-            else {
-                const int passThroughLevel =
-                    terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
-                if (passThroughLevel > fromLevel) {
-                    const GameCore::Map::Plot::Instance* otherPassThroughPlot =
-                        pkMap->GetPlotFromDelta(origin->GetLocation(), fThisStepX.AsInt(),
-                                                (fThisStepY + fDeltaYPerStep).AsInt());
-                    if (otherPassThroughPlot) {
-                        const int otherPassThroughLevel =
-                            terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
-                        bBlocked = otherPassThroughLevel > fromLevel;
-                    }
-                    if (bBlocked) return false;
-                }
-            }
-        } else {
-            const GameCore::Map::Plot::Instance* passThroughPlot =
-                pkMap->GetPlotFromDelta(origin->GetLocation(), fThisStepX.AsInt(), fThisStepY.AsInt());
-            if (passThroughPlot) {
-                const int passThroughLevel =
-                    terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
-                if (passThroughLevel > fromLevel) continue;
-            } else {
-                bBlocked = true;
-            }
-            if (!bBlocked) continue;
-            if (!bOdd || (!bSpecialCaseX && !bSpecialCaseY)) return false;
-
-            const GameCore::Map::Plot::Instance* otherPassThroughPlot = pkMap->GetPlotFromDelta(
-                origin->GetLocation(), bSpecialCaseX ? (fThisStepX + fDeltaXPerStep).AsInt() : fThisStepX.AsInt(),
-                bSpecialCaseY ? (fThisStepY + fDeltaYPerStep).AsInt() : fThisStepY.AsInt());
-            if (!otherPassThroughPlot) return false;
-            const int otherPassThroughLevel =
-                terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
-            if (otherPassThroughLevel > fromLevel) return false;
-        }
-    }
-    return true;
 }
 
 // Linux XP2 RVA 0x2c45f70
@@ -471,6 +310,56 @@ void Manager::GetSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCent
     }
 }
 
+// Linux XP2 RVA 0x2c46af0
+void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc) {
+    int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
+    if (iSightRange <= 0) return;
+    if (pkInstance->m_kSightPlots.get().size() != 0) return;
+
+    pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
+    GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
+    const int iCenterX = kLoc.x;
+    const int iCenterY = kLoc.y;
+    const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
+    const bool bSeeThroughTerrain = pkInstance->CanSeeThroughTerrain();
+    GetSightPlots(eOwner, iSightRange, iCenterX, iCenterY,
+                  bSeeThroughFeatures, bSeeThroughTerrain, pkInstance->m_kSightPlots.edit());
+}
+
+// Linux XP2 RVA 0x2c46bb0
+int Manager::GetSightDistanceModifier(PlayerTypes ePlayer, int iPlotX, int iPlotY) {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
+    if (!plot) return 0;
+    int modifier = 0;
+    if (plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+        const auto& terrains = Definitions::GetTerrainDefinitions();
+        modifier = terrains.At(static_cast<uint>(plot->GetTerrainType()))->GetSightModifier();
+    }
+    const auto* district = City::CManager::GetDistrictAt(plot->GetIndex());
+    if (district) {
+        const bool bDefensible = district->IsDefensible();
+        modifier = bDefensible ? 1 : modifier;
+    }
+    return modifier;
+}
+
+
+// Linux XP2 RVA 0x2c46c40
+int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bIncludeFeatures, bool bIncludeTerrain) {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
+    if (!plot) return 0;
+    int modifier = 0;
+    if (bIncludeTerrain && plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+        const auto& terrains = Definitions::GetTerrainDefinitions();
+        modifier = terrains.At(static_cast<uint>(plot->GetTerrainType()))->GetSightThroughModifier();
+    }
+    if (bIncludeFeatures && plot->GetFeatureType() != FeatureTypes::NO_FEATURE) {
+        const auto& features = Definitions::GetFeatureDefinitions();
+        modifier += features.At(static_cast<uint>(plot->GetFeatureType()))->GetSightThroughModifier();
+    }
+    return modifier;
+}
+
 // Linux XP2 RVA 0x2c46cf0
 bool Manager::IsInSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCenterX, int iCenterY,
                              bool bSeeThroughFeatures, int iTargetPlot) {
@@ -644,6 +533,116 @@ bool Manager::IsInSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCen
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2c47940
+bool Manager::CanSeePlot(const GameCore::Unit::Instance* pkUnit, GameCore::PlayerTypes ePlayer, int iRange,
+                         const GameCore::PlotCoord& origin, const GameCore::PlotCoord& destination) {
+    const GameCore::Map::Instance* pkMap = &GameCore::Map::GetInstance();
+    const GameCore::Map::Plot::Instance* pkDestination = pkMap->GetPlot(destination);
+    if (!pkDestination) return false;
+    const int desiredPlot = pkDestination->GetIndex();
+
+    if (pkUnit) {
+        if (pkUnit->GetLocation() == origin && pkUnit->GetSightRange() >= iRange) {
+            const PlotArray& sightPlots = pkUnit->GetSightPlots();
+            const auto itr = std::find_if(sightPlots.begin(), sightPlots.end(),
+                [desiredPlot](const GameCore::Unit::Sight::PlotEntry& kEntry) {
+                    return kEntry.m_uiIndex == static_cast<uint>(desiredPlot);
+                });
+            return itr != sightPlots.end();
+        }
+    }
+    int iCenterX;
+    int iCenterY;
+    bool bSeeThroughFeatures;
+    if (pkUnit) {
+        ePlayer = pkUnit->GetOwner();
+        iCenterX = origin.x;
+        iCenterY = origin.y;
+        bSeeThroughFeatures = pkUnit->CanSeeThroughFeatures();
+    } else {
+        iCenterX = origin.x;
+        iCenterY = origin.y;
+        bSeeThroughFeatures = false;
+    }
+    return IsInSightPlots(ePlayer, iRange, iCenterX, iCenterY,
+                          bSeeThroughFeatures, desiredPlot);
+}
+
+// Linux XP2 RVA 0x2c47a60
+bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes, const GameCore::Map::Plot::Instance* origin,
+                                  const GameCore::Map::Plot::Instance* destination, int dX, int dY,
+                                  bool, bool) {
+    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
+    const auto& terrains = Definitions::GetTerrainDefinitions();
+    if (!destination) return true;
+    int iHexDistanceBetweenPlots = pkMap->GetPlotDistance(origin->GetLocation(), destination->GetLocation());
+    GameCore::FixedPoint fHexDistanceBetweenPlots(iHexDistanceBetweenPlots);
+    if (iHexDistanceBetweenPlots <= 1) return true;
+
+    int fromLevel = terrains.At(static_cast<uint>(origin->GetTerrainType()))->GetSightModifier();
+    GameCore::FixedPoint fDeltaXPerStep = GameCore::FixedPoint(dX) / fHexDistanceBetweenPlots;
+    GameCore::FixedPoint fDeltaYPerStep = GameCore::FixedPoint(dY) / fHexDistanceBetweenPlots;
+    GameCore::FixedPoint absDeltaXPerStep = fDeltaXPerStep.Abs();
+    GameCore::FixedPoint absDeltaYPerStep = fDeltaYPerStep.Abs();
+    GameCore::FixedPoint epsilon;
+    epsilon.SetRaw(1);
+    bool bSpecialCaseX = absDeltaXPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
+        absDeltaXPerStep < epsilon + GameCore::FixedPoint(0.5f);
+    bool bSpecialCaseY = absDeltaYPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
+        absDeltaYPerStep < epsilon + GameCore::FixedPoint(0.5f);
+
+    GameCore::FixedPoint fThisStepX(0);
+    GameCore::FixedPoint fThisStepY(0);
+    for (int iThisStep = 1; iThisStep < iHexDistanceBetweenPlots; ++iThisStep) {
+        fThisStepX += fDeltaXPerStep;
+        fThisStepY += fDeltaYPerStep;
+        const bool bOdd = (iThisStep & 1) != 0;
+        bool bBlocked = false;
+
+        if (bOdd && bSpecialCaseX && bSpecialCaseY) {
+            const GameCore::Map::Plot::Instance* passThroughPlot =
+                pkMap->GetPlotFromDelta(origin->GetLocation(), (fThisStepX + fDeltaXPerStep).AsInt(), fThisStepY.AsInt());
+            if (!passThroughPlot) return false;
+            else {
+                const int passThroughLevel =
+                    terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
+                if (passThroughLevel > fromLevel) {
+                    const GameCore::Map::Plot::Instance* otherPassThroughPlot =
+                        pkMap->GetPlotFromDelta(origin->GetLocation(), fThisStepX.AsInt(),
+                                                (fThisStepY + fDeltaYPerStep).AsInt());
+                    if (otherPassThroughPlot) {
+                        const int otherPassThroughLevel =
+                            terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
+                        bBlocked = otherPassThroughLevel > fromLevel;
+                    }
+                    if (bBlocked) return false;
+                }
+            }
+        } else {
+            const GameCore::Map::Plot::Instance* passThroughPlot =
+                pkMap->GetPlotFromDelta(origin->GetLocation(), fThisStepX.AsInt(), fThisStepY.AsInt());
+            if (passThroughPlot) {
+                const int passThroughLevel =
+                    terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
+                if (passThroughLevel > fromLevel) continue;
+            } else {
+                bBlocked = true;
+            }
+            if (!bBlocked) continue;
+            if (!bOdd || (!bSpecialCaseX && !bSpecialCaseY)) return false;
+
+            const GameCore::Map::Plot::Instance* otherPassThroughPlot = pkMap->GetPlotFromDelta(
+                origin->GetLocation(), bSpecialCaseX ? (fThisStepX + fDeltaXPerStep).AsInt() : fThisStepX.AsInt(),
+                bSpecialCaseY ? (fThisStepY + fDeltaYPerStep).AsInt() : fThisStepY.AsInt());
+            if (!otherPassThroughPlot) return false;
+            const int otherPassThroughLevel =
+                terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
+            if (otherPassThroughLevel > fromLevel) return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Unit::Sight

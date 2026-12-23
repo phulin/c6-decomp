@@ -1,3 +1,8 @@
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "Types/StaticArray.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Processor.hpp"
@@ -766,42 +771,44 @@ void Processor::GetUnitCounts(const Instance & kPlayer, Processor::UnitCounts & 
 
 // Linux XP2 RVA 0x2b5c3d0
 void Processor::DoOverstackedCheck(Instance & kPlayer) {
-    if (kPlayer.IsHuman()) return;
-    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>> kUnitIDs;
-    Units & kUnits = kPlayer.EditUnits();
-    kUnits.GetUnitIDs(kUnitIDs);
-    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>>::const_iterator itr = kUnitIDs.begin();
-    while (itr != kUnitIDs.end()) {
-        GameCore::Unit::Instance * pkUnit = kUnits.Find(*itr);
-        if (pkUnit) {
-            int iNumTurnsFortified = pkUnit->GetFortifyTurns();
-            const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
-            (void)pkPlot;
-            const GameCore::Map::UnitContainer & mapUnits = GameCore::Context::Globals::GetMap()->GetUnits();
-            const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
-                mapUnits.GetUnits(pkUnit->GetLayeredLocation());
-            bool bMoveMe = false;
-            GameCore::Map::ComponentIDFixedVector::const_iterator itrUnit = kPlotUnits.begin();
-            while (itrUnit != kPlotUnits.end()) {
-                GameCore::Unit::Instance * pkPlotUnit =
-                    GameCore::Context::Globals::GetPlayer(itrUnit->GetOwner())
-                        .GetUnits().Find(itrUnit->GetID());
-                if (pkPlotUnit && pkPlotUnit != pkUnit && pkPlotUnit->GetOwner() == pkUnit->GetOwner() &&
-                    GameCore::Unit::Placement::CanShareLocation(pkUnit, pkPlotUnit) &&
-                    GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
-                        GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT() &&
-                    pkPlotUnit->GetFortifyTurns() >= iNumTurnsFortified) {
-                    bMoveMe = true;
+    if (!kPlayer.IsHuman()) {
+        using UnitIDArray = Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>>;
+        UnitIDArray kUnitIDs;
+        Units & kUnits = kPlayer.EditUnits();
+        kUnits.GetUnitIDs(kUnitIDs);
+        for (UnitIDArray::const_iterator itr = kUnitIDs.begin(); itr != kUnitIDs.end(); ++itr) {
+            GameCore::Unit::Instance * pkUnit = kUnits.Find(*itr);
+            if (pkUnit) {
+                bool bMoveMe = false;
+                int iNumTurnsFortified = pkUnit->GetFortifyTurns();
+                const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
+                (void)pkPlot;
+                const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
+                    GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
+                for (GameCore::Map::ComponentIDFixedVector::const_iterator itrUnit = kPlotUnits.begin();
+                     itrUnit != kPlotUnits.end(); ++itrUnit) {
+                    GameCore::Unit::Instance * pkPlotUnit =
+                        GameCore::Context::Globals::GetPlayer(itrUnit->GetOwner())
+                            .GetUnits().Find(itrUnit->GetID());
+                    if (pkPlotUnit && pkUnit != pkPlotUnit) {
+                        if (pkPlotUnit->GetOwner() == pkUnit->GetOwner()) {
+                            if (GameCore::Unit::Placement::CanShareLocation(pkUnit, pkPlotUnit) &&
+                                GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
+                                    GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+                                if (pkPlotUnit->GetFortifyTurns() >= iNumTurnsFortified) {
+                                    bMoveMe = true;
+                                }
+                            }
+                        }
+                    }
                 }
-                ++itrUnit;
+                if (bMoveMe) {
+                    GameCore::Unit::Placement::ValidateRange(pkUnit, 1, true);
+                    break;
+                }
+                GameCore::Unit::Manager::Edit().DoDelayedDeath(pkUnit);
             }
-            if (bMoveMe) {
-                GameCore::Unit::Placement::ValidateRange(pkUnit, 1, true);
-                break;
-            }
-            GameCore::Unit::Manager::Edit().DoDelayedDeath(pkUnit);
         }
-        ++itr;
     }
 }
 
