@@ -1101,6 +1101,21 @@ bool Initializer::ResolveDependentValues(GameCore::Configuration::Game::Instance
     return bResult;
 }
 
+// Linux XP2 RVA 0x29f8530
+static GameCore::PlayerTypes FindMatchingPlayer(
+    const GameCore::Configuration::Game::Instance& config,
+    const GameCore::Configuration::Player::Instance& source) {
+    const auto& participants = config.GetParticipantsIDs();
+    for (const auto& id : participants) {
+        const auto& playerConfig = config.GetPlayerConfiguration(static_cast<uint>(id));
+        if (source.GetCivilizationLevelTypeID() == playerConfig.GetCivilizationLevelTypeID() &&
+            source.GetCivilizationTypeID() == playerConfig.GetCivilizationTypeID() &&
+            source.GetLeaderTypeID() == playerConfig.GetLeaderTypeID())
+            return playerConfig.GetID();
+    }
+    return static_cast<GameCore::PlayerTypes>(-1);
+}
+
 // Linux XP2 RVA 0x29f8300
 bool Initializer::ResolveScriptedValues(GameCore::Configuration::Game::Instance& kConfig) {
     bool bResult = true;
@@ -1108,6 +1123,13 @@ bool Initializer::ResolveScriptedValues(GameCore::Configuration::Game::Instance&
     GameCore::WorldBuilder::Manager& kWorldBuilder = GameCore::WorldBuilder::Manager::GetInstance();
     Database::IDatabaseConnection1* pkDatabase = kWorldBuilder.GetSerializationDatabase();
     if (!pkDatabase) return bResult;
+
+    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+    if (log) {
+        log->Message("Resolving Scripted Values for WorldBuilder map.");
+        log->Message("Current Civ/Leader State:");
+        LogParticipants(kConfig);
+    }
 
     GameCore::Configuration::Game::Instance kTempConfig;
     GameCore::WorldBuilder::Player::Serializer::ReadConfiguration(pkDatabase, kTempConfig);
@@ -1120,17 +1142,21 @@ bool Initializer::ResolveScriptedValues(GameCore::Configuration::Game::Instance&
             kTempConfig.GetPlayerConfiguration(static_cast<uint>(playerID));
         if (!kSourcePlayer.IsMinor()) continue;
 
-        GameCore::PlayerTypes eMatchingPlayer = kConfig.GetFirstAvailablePlayer();
+        GameCore::PlayerTypes eMatchingPlayer = FindMatchingPlayer(kConfig, kSourcePlayer);
         --iCityStateCount;
         if (eMatchingPlayer == static_cast<GameCore::PlayerTypes>(-1))
-            eMatchingPlayer = kConfig.GetFirstNotInUsePlayer();
+            eMatchingPlayer = kConfig.GetFirstAvailablePlayer();
         if (eMatchingPlayer == static_cast<GameCore::PlayerTypes>(-1))
             eMatchingPlayer = kConfig.GetFirstNotInUsePlayer();
         if (eMatchingPlayer != static_cast<GameCore::PlayerTypes>(-1))
-            kConfig.EditPlayerConfiguration(static_cast<uint>(eMatchingPlayer)).EditValues() =
-                kSourcePlayer.GetValues();
+            kConfig.EditPlayerConfiguration(static_cast<uint>(eMatchingPlayer)).EditValues().Copy(
+                kSourcePlayer.GetValues(), nullptr, false);
     }
     kConfig.UpdatePlayerLists();
+    if (log) {
+        log->Message("New Civ/Leader State:");
+        LogParticipants(kConfig);
+    }
     return bResult;
 }
 
