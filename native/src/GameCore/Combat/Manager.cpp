@@ -4891,22 +4891,29 @@ void Manager::AddSupportMembers(Results* pkCombatResults, uint uiOptions) {
 
 // Linux XP2 RVA 0x28ce400
 bool Manager::WMDStrikeInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation, WMDTypes eWMD) {
-    Results results;
-    results.SetLocation(kLocation);
-    results.SetUnit(MEMBER_ATTACKER, pkAttacker);
-    results.SetWMDType(eWMD);
-    CombatTypes type;
+    bool bResult = false;
+    bool bDoCombat = false;
+    Results kCombatResults;
+    kCombatResults.SetLocation(kLocation);
+    kCombatResults.SetUnit(MEMBER_ATTACKER, pkAttacker);
+    kCombatResults.SetWMDType(eWMD);
     if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR)
-        type = CombatTypes::COMBAT_AIR;
+        kCombatResults.SetType(CombatTypes::COMBAT_AIR);
     else
-        type = CombatTypes::COMBAT_ICBM;
-    results.SetType(type);
-    AddSupportMembers(&results, NO_OPTIONS);
-    if (auto* interceptor = results.GetUnit(MEMBER_INTERCEPTOR))
-        Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
-    if (!GenerateCombatResults(&results, false, true)) return false;
-    ResolveCombat(results);
-    return true;
+        kCombatResults.SetType(CombatTypes::COMBAT_ICBM);
+    AddSupportMembers(&kCombatResults, NO_OPTIONS);
+
+    auto* pkInterceptor = kCombatResults.GetUnit(MEMBER_INTERCEPTOR);
+    if (pkInterceptor)
+        Unit::Operations::Manager::Edit().SetAutomateType(pkInterceptor, UnitAutomateTypes::NO_AUTOMATE);
+
+    if (GenerateCombatResults(&kCombatResults, false, true))
+        bDoCombat = true;
+    if (bDoCombat) {
+        ResolveCombat(kCombatResults);
+        bResult = true;
+    }
+    return bResult;
 }
 
 // Linux XP2 RVA 0x28ce4f0
@@ -5721,24 +5728,27 @@ Unit::Instance* Manager::GetBestReligiousDefender(const Map::ComponentIDFixedVec
 
 // Linux XP2 RVA 0x28cecc0
 bool Manager::IsUnitVisible(PlayerTypes eAttackingPlayer, const Unit::Instance* pkUnit, uint uiOptions) {
-    if (eAttackingPlayer == PlayerTypes::NO_PLAYER) return false;
-    const auto& kAttackingPlayerVis = Context::Globals::GetPlayerVisibility(eAttackingPlayer);
-    if (!pkUnit) return false;
-    const PlotCoord kLocation = pkUnit->GetLocation();
-    if (!kLocation.IsValid()) return false;
-    if (uiOptions & CAN_SEE_PLOT) {
-        if (!pkUnit->GetDefinition()) return false;
-        const auto* pUnitDef = pkUnit->GetDefinition();
-        return !pUnitDef->IsTeamVisibility() || pkUnit->GetOwner() == eAttackingPlayer;
-    } else {
-        if (!kAttackingPlayerVis.IsVisible(kLocation)) return false;
-        if (pkUnit->GetOwner() != eAttackingPlayer && pkUnit->HasHiddenVisibility()) {
-            const auto layer = kAttackingPlayerVis.GetParent()
-                .GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0});
-            if (!kAttackingPlayerVis.IsLayerVisible(kLocation, layer)) return false;
+    if (eAttackingPlayer != PlayerTypes::NO_PLAYER) {
+        const auto& kAttackingPlayerVis = Context::Globals::GetPlayerVisibility(eAttackingPlayer);
+        if (pkUnit) {
+            PlotCoord kLocation = pkUnit->GetLocation();
+            if (kLocation.IsValid() && ((uiOptions & CAN_SEE_PLOT) || kAttackingPlayerVis.IsVisible(kLocation))) {
+                if (pkUnit->GetOwner() == eAttackingPlayer || (uiOptions & CAN_SEE_PLOT) ||
+                    !pkUnit->HasHiddenVisibility() ||
+                    kAttackingPlayerVis.IsLayerVisible(kLocation, kAttackingPlayerVis.GetParent()
+                        .GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) {
+                    const auto* pUnitDef = pkUnit->GetDefinition();
+                    if (pUnitDef) {
+                        if (pkUnit->GetDefinition()->IsTeamVisibility()) {
+                            if (pkUnit->GetOwner() != eAttackingPlayer) return false;
+                        }
+                        return true;
+                    }
+                }
+            }
         }
-        return true;
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x28cd8b0
