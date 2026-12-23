@@ -31,10 +31,21 @@ Compare migrated functions against the pinned image as described below.
 ## Current goal
 
 Match the disassembly of every in-scope function in the native tree using
-Clang 6 at `-O1`. Run waves of ten fresh `gpt-6-luna` agents at xhigh
-reasoning with `fork_turns: "none"`, one agent per .cpp in a persistent
-worktree. Each agent iterates on its file until the whole file matches or
-reports specific remaining blockers by address. Keep the C++ readable and
+Clang 6 at `-O1`. Use fresh agents with `fork_turns: "none"`, one per
+.cpp in a persistent worktree. Each agent iterates until its file matches or
+reports specific blockers by address.
+
+1. Keep ten `gpt-6-luna` agents at xhigh effort on files with missing
+   implementations. Finish the missing bodies in each file first. Check
+   whether a missing symbol belongs to a template, lambda or implicit member
+   that should be emitted by an existing caller.
+2. Keep ten Luna agents at xhigh effort on functions with only one recorded
+   attempt. Check uncertain histories before classifying them as repeated
+   failures. A rebuild alone does not establish another attempt.
+3. Once only repeated failures remain, reduce concurrency to three
+   `gpt-6.3-astra` agents at high effort to review them.
+
+Keep the C++ readable and
 faithful to DWARF. Preserve original calls, types and observable behavior.
 Do not use inline assembly, fake state or compiler tricks to force a match.
 
@@ -193,7 +204,8 @@ cargo nextest run --locked --run-ignored all --success-output immediate \
 
 ## Scoped work and integration
 
-Root coordinates integration and publication. Use fresh
+Root coordinates integration and publication. For work outside the matching
+waves above, use fresh
 `gpt-6-luna` agents at xhigh effort for mechanical tasks; use fresh
 `gpt-6.3-astra` agents at medium effort for other scoped work. Start with
 `fork_turns: "none"`.
