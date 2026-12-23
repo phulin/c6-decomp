@@ -156,8 +156,18 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # Trade::Manager (0x2c05300) sees the player constructor and
         # GetBits, but its generated CityID assignments call through
         # to the base assignment without tail-call optimization.
+        # The game component constructors likewise have no cleanup for
+        # ComponentID or GetBits before FAutoArchive::SetID (e.g. Religion
+        # at 0x2a15d60 and Techs at 0x2a2c6c0).
         if (source.resolve() in (ROOT / "native/src/GameCore/City/Placement.cpp",
                                  ROOT / "native/src/GameCore/Quests/Logic/BaseQuest.cpp",
+                                 ROOT / "native/src/GameCore/Game/Climate/ClimateData.cpp",
+                                 ROOT / "native/src/GameCore/Game/Climate/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Game/GreatPeople.cpp",
+                                 ROOT / "native/src/GameCore/Game/NameManager.cpp",
+                                 ROOT / "native/src/GameCore/Game/Religion.cpp",
+                                 ROOT / "native/src/GameCore/Game/SecretSocietyManager.cpp",
+                                 ROOT / "native/src/GameCore/Game/Techs.cpp",
                                  ROOT / "native/src/GameCore/Trade/Manager.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityOperation.cpp",
                                  ROOT / "native/src/GameCore/Map/Instance.cpp",
@@ -165,6 +175,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # The default DroughtID at 0x296a120 also sees its default
+        # base constructor. Neither needs an unwind edge.
+        drought = "GameCore/DroughtID.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Game/Climate/ClimateData.cpp"
+                and drought not in includes):
+            context.extend(["-include", drought])
         # Trade_Graph.cpp defines Edge::GetAutoArchive (0x2bf9570)
         # alongside Graph::CreateEdge (0x2bfbc80).
         edge = "GameCore/Trade/Edge.cpp"
