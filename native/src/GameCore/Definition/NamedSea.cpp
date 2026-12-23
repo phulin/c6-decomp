@@ -25,11 +25,6 @@ uint32 GameCore::Definition::NamedSea::GetTypeHash() const {
     return m_NamedSeaTypeHash;
 }
 
-// Linux XP2 RVA 0x2df2f70
-uint32 GameCore::Definition::NamedSea::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22042d0
@@ -68,11 +63,6 @@ const char * NamedSea::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227e590
 // Linux XP2 RVA 0x227e5d0
 NamedSea::~NamedSea() = default;
-
-// Linux XP2 RVA 0x2df2ff0
-const CivilizationReferenceCollection & NamedSea::GetSeaCivilizations() const {
-    return m_SeaCivilizations;
-}
 
 // Linux XP2 RVA 0x229a490
 void NamedSea::SetSeaCivilizations(CivilizationReferenceCollection && seaCivilizations) {

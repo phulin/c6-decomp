@@ -25,11 +25,6 @@ uint32 GameCore::Definition::NamedMountain::GetTypeHash() const {
     return m_NamedMountainTypeHash;
 }
 
-// Linux XP2 RVA 0x295db10
-uint32 GameCore::Definition::NamedMountain::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203be0
@@ -68,11 +63,6 @@ const char * NamedMountain::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227e380
 // Linux XP2 RVA 0x227e3c0
 NamedMountain::~NamedMountain() = default;
-
-// Linux XP2 RVA 0x2df2c30
-const CivilizationReferenceCollection & NamedMountain::GetMountainCivilizations() const {
-    return m_MountainCivilizations;
-}
 
 // Linux XP2 RVA 0x229a160
 void NamedMountain::SetMountainCivilizations(CivilizationReferenceCollection && mountainCivilizations) {

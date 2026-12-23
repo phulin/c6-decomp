@@ -25,11 +25,6 @@ uint32 GameCore::Definition::NamedLake::GetTypeHash() const {
     return m_NamedLakeTypeHash;
 }
 
-// Linux XP2 RVA 0x2df2cf0
-uint32 GameCore::Definition::NamedLake::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203990
@@ -68,11 +63,6 @@ const char * NamedLake::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227e2d0
 // Linux XP2 RVA 0x227e310
 NamedLake::~NamedLake() = default;
-
-// Linux XP2 RVA 0x2df2d70
-const CivilizationReferenceCollection & NamedLake::GetLakeCivilizations() const {
-    return m_LakeCivilizations;
-}
 
 // Linux XP2 RVA 0x229a050
 void NamedLake::SetLakeCivilizations(CivilizationReferenceCollection && lakeCivilizations) {

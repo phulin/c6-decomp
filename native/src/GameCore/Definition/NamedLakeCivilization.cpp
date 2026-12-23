@@ -47,9 +47,6 @@ void NamedLakeCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noe
 // Linux XP2 RVA 0x2df2cd0
 const char * NamedLakeCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 
-// Linux XP2 RVA 0x2df2ce0
-const GameCore::Definition::NamedLake * NamedLakeCivilization::GetNamedLakeReference() const { return m_NamedLakeReference; }
-
 // Linux XP2 RVA 0x227e330
 // Linux XP2 RVA 0x227e360
 NamedLakeCivilization::~NamedLakeCivilization() = default;

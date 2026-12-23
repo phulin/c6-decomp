@@ -47,9 +47,6 @@ void NamedOceanCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) no
 // Linux XP2 RVA 0x2df2e10
 const char * NamedOceanCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 
-// Linux XP2 RVA 0x2df2e20
-const GameCore::Definition::NamedOcean * NamedOceanCivilization::GetNamedOceanReference() const { return m_NamedOceanReference; }
-
 // Linux XP2 RVA 0x227e490
 // Linux XP2 RVA 0x227e4c0
 NamedOceanCivilization::~NamedOceanCivilization() = default;
