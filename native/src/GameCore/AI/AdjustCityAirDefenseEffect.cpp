@@ -15,13 +15,14 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20bf170
 GameEffectAnalysis::AnalysisData* AdjustCityAirDefenseEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    AirDefenseData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         851, 0x33, 0) AirDefenseData;
-    data->m_amount = FixedPoint{amount / 100};
+    data->m_amount = amount / 100;
     return data;
 }
 

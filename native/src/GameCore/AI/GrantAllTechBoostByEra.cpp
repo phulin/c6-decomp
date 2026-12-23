@@ -12,12 +12,12 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d2da0
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantAllTechBoostByEra::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    EraData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto start = processor.GetDefinitionIndex("StartEraType", eras, UINT32_MAX);
-    const auto end = processor.GetDefinitionIndex("EndEraType", eras, UINT32_MAX);
+    const auto start = processor.GetDefinitionIndex("StartEraType", Definitions::GetEraDefinitions(), UINT32_MAX);
+    const auto end = processor.GetDefinitionIndex("EndEraType", Definitions::GetEraDefinitions(), UINT32_MAX);
     if (start == UINT32_MAX || end == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         6191, 0x33, 0) EraData;
     data->m_startEra = EraTypes(start);

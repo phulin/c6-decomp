@@ -15,13 +15,13 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20d6800
 GameEffectAnalysis::AnalysisData* GrantYieldFromYieldRateEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    GrantYieldData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Multiplier", 0).AsInt();
-    const auto& yields = Definitions::GetYieldDefinitions();
-    const auto granted = processor.GetDefinitionIndex("YieldToGrant", yields, UINT32_MAX);
-    const auto based = processor.GetDefinitionIndex("YieldToBaseOn", yields, UINT32_MAX);
+    const auto granted = processor.GetDefinitionIndex("YieldToGrant", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    const auto based = processor.GetDefinitionIndex("YieldToBaseOn", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (!amount || granted == UINT32_MAX || based == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         7312, 0x33, 0) GrantYieldData;
     data->m_multiplier = amount;

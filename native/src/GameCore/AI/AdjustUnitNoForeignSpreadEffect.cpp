@@ -11,12 +11,14 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20da5d0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitNoForeignSpreadEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    ForeignSpreadData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    if (!processor.GetBooleanValue("NoSpread", false)) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    const bool value = processor.GetBooleanValue("NoSpread", false);
+    if (!value) return nullptr;
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         8371, 0x33, 0) ForeignSpreadData;
-    data->m_noSpread = true;
+    data->m_noSpread = value;
     return data;
 }
 

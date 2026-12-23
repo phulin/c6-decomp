@@ -14,11 +14,12 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd670
 GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    BuildingData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex(
         "BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         392, 0x33, 0) BuildingData;
     data->m_religiousBuilding = BuildingTypes(int(type));

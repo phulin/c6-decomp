@@ -15,10 +15,11 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c3d80
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    BlockUnitEntryData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         2251, 0x33, 0) BlockUnitEntryData;
     data->m_unit = UnitTypes(type);

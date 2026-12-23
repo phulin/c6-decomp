@@ -12,10 +12,11 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1300
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityIgnoreStrategicsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    IgnoreData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Ignore", false);
     if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         1441, 0x33, 0) IgnoreData;
     data->m_shouldIgnore = amount;

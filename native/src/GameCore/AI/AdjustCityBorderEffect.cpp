@@ -15,13 +15,14 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20c0410
 GameEffectAnalysis::AnalysisData* AdjustCityBorderEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    CultureYieldData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         1192, 0x33, 0) CultureYieldData;
-    data->m_percentIncrease = FixedPoint{float(amount) * 0.01f};
+    data->m_percentIncrease = float(amount) * 0.01f;
     return data;
 }
 
