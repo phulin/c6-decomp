@@ -26,7 +26,18 @@ ACTION_STATE MoveUnitNode::Update(NodeData & data, const GameCore::Player::Insta
     const int requiredRange = myData.Range.Get() ? *myData.Range.Get() : 0;
     GameCore::IdList myUnits;
 
-    if (!myData.Location.Get() && myData.UnitList.Get()) {
+    bool getMyUnits = false;
+    if (myData.Location.Get()) {
+        if (myData.UnitList.Get()) {
+            auto it = myData.UnitList.Get()->begin();
+            while (it != myData.UnitList.Get()->end()) {
+                myUnits.push_back(it->Item);
+                ++it;
+            }
+        } else {
+            getMyUnits = true;
+        }
+    } else if (myData.UnitList.Get()) {
         myData.ChosenUnit = UINT32_MAX;
         bool checkRelease = true;
         if (myData.Release.Get()) checkRelease = *myData.Release.Get();
@@ -38,16 +49,10 @@ ACTION_STATE MoveUnitNode::Update(NodeData & data, const GameCore::Player::Insta
                 ++it;
             }
         }
-        return ACTION_STATE::BT_SUCCESS;
-    }
-
-    if (myData.UnitList.Get()) {
-        auto it = myData.UnitList.Get()->begin();
-        while (it != myData.UnitList.Get()->end()) {
-            myUnits.push_back(it->Item);
-            ++it;
-        }
     } else {
+        getMyUnits = true;
+    }
+    if (getMyUnits) {
         owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     }
     if (myUnits.size() == 0) {
@@ -93,9 +98,10 @@ ACTION_STATE MoveUnitNode::Update(NodeData & data, const GameCore::Player::Insta
     for (unsigned int unitId : myUnits) {
         GameCore::Unit::Instance * testUnit = owner.GetUnits().Find(unitId);
         if (!testUnit || testUnit->IsDelayedDeath()) continue;
-        const GameCore::AI::Planning::Instance * unitPlanning = testUnit->GetAiPlanner();
-        if (unitPlanning && unitPlanning->CanReach(goal, 1, false, 0, nullptr)) {
-            if (!canReachAndAct && unitPlanning->CanReach(goal, 1, true, 0, nullptr)) {
+        if (testUnit->GetAiPlanner() &&
+            testUnit->GetAiPlanner()->CanReach(goal, 1, false, 0, nullptr)) {
+            if (!canReachAndAct && testUnit->GetAiPlanner() &&
+                testUnit->GetAiPlanner()->CanReach(goal, 1, true, 0, nullptr)) {
                 bestUnit = testUnit;
                 canReachAndAct = true;
             } else if (!bestUnit) {
