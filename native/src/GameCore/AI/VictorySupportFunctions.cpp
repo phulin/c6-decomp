@@ -260,10 +260,12 @@ bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance 
 // Linux XP2 RVA 0x21dbf30
 bool VictorySupportFunctions::IsInEra(const GameCore::Player::Instance & player, int, uint eraHash) {
     const auto * era = GameCore::Definitions::GetEraDefinitions().Find(eraHash);
-    if (!era || static_cast<int>(player.GetEra()) == -1) return false;
-    const int currentChronology = GameCore::Definitions::GetEraDefinitions()
-                                      .At(static_cast<uint32>(player.GetEra()))->GetChronologyIndex();
-    if (currentChronology >= era->GetChronologyIndex()) return true;
+    if (era && static_cast<int>(player.GetEra()) != -1) {
+        const int currentChronology = GameCore::Definitions::GetEraDefinitions()
+                                          .At(static_cast<uint32>(player.GetEra()))->GetChronologyIndex();
+        const int requiredChronology = era->GetChronologyIndex();
+        if (currentChronology >= requiredChronology) return true;
+    }
     return false;
 }
 
