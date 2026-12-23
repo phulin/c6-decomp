@@ -22,7 +22,7 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Map/River/Instance.hpp"
+#include "GameCore/Map/River/Instance.inl"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/ComponentID.hpp"

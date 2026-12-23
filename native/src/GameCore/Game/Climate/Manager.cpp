@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
@@ -72,8 +73,8 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/NameManager.hpp"
 #include "GameCore/Player/StartingValues.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
@@ -2062,15 +2063,14 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
 ::String::Basic Manager::GetDroughtName(int iPlotIndex) {
     ::String::Basic szReturnValue;
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-    const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
     int iBestDistance = 0x7fffffff;
     GameCore::City::Instance * pkBestCity = nullptr;
+    const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
     for (GameCore::Player::Instance * const & player : GameCore::Player::Manager::GetInstance().GetAlive()) {
         GameCore::City::Instance * pkCity =
             player->GetCities().FindClosest(pkPlot, false, static_cast<GameCore::PlayerTypes>(-1));
         if (pkCity != nullptr) {
-            const GameCore::PlotCoord kPlotLocation = pkPlot->GetLocation();
-            int iDistance = pkMap->GetPlotDistance(kPlotLocation, pkCity->GetLocation());
+            int iDistance = pkMap->GetPlotDistance(pkPlot->GetLocation(), pkCity->GetLocation());
             if (iDistance < iBestDistance) {
                 pkBestCity = pkCity;
                 iBestDistance = iDistance;

@@ -1,4 +1,4 @@
-#include "GameCore/Map/Route/Portal/Instance.hpp"
+#include "GameCore/Map/Route/Portal/Instance.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -17,11 +17,6 @@ Instance::~Instance() = default;
 } // namespace GameCore::Map::Route::Portal
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2bd0fe0
-int Route::Portal::Instance::GetEntrancePlotIndex() const {
-    return m_iEntrancePlotIndex;
-}
 
 // Linux XP2 RVA 0x2bcf3e0
 const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot() const {
