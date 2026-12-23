@@ -5,7 +5,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Tag/Repository.hpp"
@@ -57,33 +58,37 @@ void PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo& info
 
 // Linux XP2 RVA 0x238a5d0
 bool PlotAdjacentFriendlyUnitTagMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    const GameEffects::ArgumentProcessor arguments(parameters);
-    auto tag = arguments.GetStringValue("Tag", "");
-    m_bIncludeCenter = arguments.GetBooleanValue("IncludeCenter", true);
+    ArgumentProcessor args(parameters);
+    auto tag = args.GetStringValue("Tag", "");
+    m_bIncludeCenter = args.GetBooleanValue("IncludeCenter", true);
 
-    if (tag.empty()) return false;
-    const GameCore::Tag::Repository* const tags = GameCore::Context::Globals::GetTags();
-    GameEffects::IPlotInterface* plotInterface = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
-    if (!tags || !plotInterface) return false;
+    if (!tag.empty()) {
+        const auto* const tags = GameCore::Context::Globals::GetTags();
+        auto* plotInterface = GetSubject()->QueryInterface<IPlotInterface>();
+        if (tags && plotInterface) {
+            uint32_t tagId = 0;
+            if (tags->GetTagLookupId(tag.c_str(), tagId)) {
+                const auto& units = GameCore::Definitions::GetUnitDefinitions();
+                m_ValidUnitTypes.reserve(units.size());
+                for (const auto& unit : units) {
+                    bool hasTag = tags->HasTag(unit->GetTypeHash(), tagId);
+                    m_ValidUnitTypes.push_back(hasTag);
+                }
 
-    uint32_t tagId = 0;
-    if (!tags->GetTagLookupId(tag.c_str(), tagId)) return false;
-
-    const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
-    m_ValidUnitTypes.reserve(definitions.size());
-    for (const auto* const& type : definitions) {
-        m_ValidUnitTypes.push_back(tags->HasTag(type->GetTypeHash(), tagId));
+                if (!plotInterface->IsFixedLocation()) {
+                    // Linux XP2 RVA 0x2405860
+                    auto listener = [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
+                                           const GameCore::PlotCoord& to) {
+                        OnUnitMoved(unit, from, to);
+                    };
+                    auto& gameEvents = parameters.GameEffects.GetSignals();
+                    m_OnUnitMovedEventHandle = gameEvents.OnUnitMoved.Subscribe(listener);
+                }
+                return true;
+            }
+        }
     }
-
-    if (!plotInterface->IsFixedLocation()) {
-        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
-            // Linux XP2 RVA 0x2405860
-            [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
-                   const GameCore::PlotCoord& to) {
-                OnUnitMoved(unit, from, to);
-            });
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x238a8f0
