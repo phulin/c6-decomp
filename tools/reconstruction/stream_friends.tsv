@@ -40,6 +40,8 @@
 0x2028be0	GameCore::AI::RockBandAnalysis	m_baseValue,m_district,m_improvement,m_location,m_nationalPark,m_player
 0x2053dc0	GameCore::AI::CultureAi_GreatWorks	m_greatWorkValues,m_player,m_workingGreatWorkValues
 0x2053e30	GameCore::AI::CultureAi_GreatWorks	m_doneOffTurn,m_greatWorkValues,m_player,m_requests,m_workingGreatWorkValues
+0x2083de0	GameCore::AI::DiplomaticActionHandler	m_allianceValue,m_cost,m_desirability,m_isInitialized,m_opponent,m_owner,m_warValue,m_warValuePenalties
+0x2083eb0	GameCore::AI::DiplomaticActionHandler	m_allianceValue,m_cost,m_desirability,m_isInitialized,m_opponent,m_owner,m_warValue,m_warValuePenalties
 0x20841f0	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
 0x2084240	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
 0x2094810	GameCore::AI::StateVector	m_isUpdated,m_states
@@ -101,6 +103,7 @@
 0x21a7950	GameCore::AI::TargetList	m_targets
 0x21a7990	GameCore::AI::TargetList	m_targets
 0x21a79c0	GameCore::AI::Targets	m_desiredTargets,m_knowledgeBase,m_mapAreaVisibility,m_mapVisibility,m_newWarStarted,m_operationStartPoints,m_player,m_releaseTurn,m_targets
+0x21a7a80	GameCore::AI::Targets	m_Initialized,m_desiredTargets,m_knowledgeBase,m_mapAreaVisibility,m_mapVisibility,m_newWarStarted,m_operationStartPoints,m_player,m_prioritizeUnits,m_releaseTurn,m_targets,PrioritizeUnitsNearCamps,PrioritizeUnitsNearMyCities,InitializeSignals,InitArchive
 0x21b4620	GameCore::AI::Trade::City	m_city,m_curTradeRoutes,m_curTradeUnits,m_knownFailedConnections,m_tradeConnectedCities
 0x21b46a0	GameCore::AI::Trade::City	m_city,m_curTradeRoutes,m_curTradeUnits,m_knownFailedConnections,m_tradeConnectedCities
 0x21b4770	GameCore::AI::Trade::Player	m_bestTechDrivenRoad,m_controlId,m_player,m_turnsSinceRailroadTree
