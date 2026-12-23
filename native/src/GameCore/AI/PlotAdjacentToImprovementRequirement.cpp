@@ -46,34 +46,33 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::Initializ
 
 // Linux XP2 RVA 0x20edf40
 bool PlotAdjacentToImprovementRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges& changes) const {
-    if (!baseData) return false;
-    if (!analysis.Plot) return false;
-
-    const HEXVec_i hexLoc(analysis.Plot->GetX(), analysis.Plot->GetY());
-    const auto& map = Context::Globals::GetMap();
-    const auto matchingImprovement =
-        static_cast<const AdjacentImprovementData*>(baseData)->m_improvement;
-    bool hasNeighborImprovement = false;
-    const auto checkForImprovementFcn =
-        [&hasNeighborImprovement, matchingImprovement, &changes](
-            const Map::Plot::Instance* neighbor) {
-            const auto changeIt = std::find_if(
-                changes.begin(), changes.end(),
-                [neighbor](const AiMapChange& change) {
-                    return change.PlotIndex == neighbor->GetIndex();
-                });
-            if (changeIt != changes.end() &&
-                changeIt->AddedImprovement == matchingImprovement) {
-                hasNeighborImprovement = true;
-            }
-            if (neighbor->GetImprovementType() == matchingImprovement) {
-                hasNeighborImprovement = true;
-            }
-        };
-    map->IterateRing(analysis.Plot, 1, checkForImprovementFcn);
-    if (!hasNeighborImprovement) return false;
-    return true;
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const {
+    if (analysis.Plot != nullptr && data != nullptr) {
+        HEXVec_i hexLoc(analysis.Plot->GetX(), analysis.Plot->GetY());
+        const auto& map = Context::Globals::GetMap();
+        ImprovementTypes matchingImprovement =
+            static_cast<const AdjacentImprovementData*>(data)->m_improvement;
+        bool hasNeighborImprovement = false;
+        auto checkForImprovementFcn =
+            [&hasNeighborImprovement, matchingImprovement, &changes](
+                const Map::Plot::Instance* neighbor) {
+                const auto changeIt = std::find_if(
+                    changes.begin(), changes.end(),
+                    [neighbor](const AiMapChange& change) {
+                        return change.PlotIndex == neighbor->GetIndex();
+                    });
+                if (changeIt != changes.end() &&
+                    changeIt->AddedImprovement == matchingImprovement) {
+                    hasNeighborImprovement = true;
+                }
+                if (neighbor->GetImprovementType() == matchingImprovement) {
+                    hasNeighborImprovement = true;
+                }
+            };
+        map->IterateRing(analysis.Plot, 1, checkForImprovementFcn);
+        if (hasNeighborImprovement) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

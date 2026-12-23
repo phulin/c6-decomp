@@ -47,13 +47,15 @@ GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(DataPtr d
 // Linux XP2 RVA 0x20eed80
 bool CityHasGoodDistrictRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    const auto* const data = static_cast<const DistrictData*>(baseData);
-    if (!data || !analysis.City) return false;
-    const auto* const district = analysis.City->GetDistricts().GetDistrict(data->m_district, true);
-    if (!district) return false;
-    if (district->GetAdjacencyYield(data->m_yield, false) < data->m_amount) return false;
-    analysis.DistrictInstance = district;
-    return true;
+    if (analysis.City != nullptr && baseData != nullptr) {
+        const auto* const data = static_cast<const DistrictData*>(baseData);
+        const auto* const district = analysis.City->GetDistricts().GetDistrict(data->m_district, true);
+        if (district != nullptr && district->GetAdjacencyYield(data->m_yield, false) >= data->m_amount) {
+            analysis.DistrictInstance = district;
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

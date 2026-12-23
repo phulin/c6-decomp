@@ -29,13 +29,15 @@ GameRequirementAnalysis::DataPtr CityHasBuildingRequirement::InitializeData(
 // Linux XP2 RVA 0x20ee750
 bool CityHasBuildingRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    const BuildingTypeData* const classData = static_cast<const BuildingTypeData*>(data);
-    if (!classData || !analysis.City) return false;
-    const auto* building = Definitions::GetBuildingDefinitions().At(
-        static_cast<unsigned>(classData->m_buildingType));
-    if (building->IsIsWonder())
-        return analysis.City->GetComponentID() == analysis.CityId;
-    return analysis.City->GetBuildings().HasBuilding(classData->m_buildingType);
+    if (analysis.City != nullptr && data != nullptr) {
+        const auto* const classData = static_cast<const BuildingTypeData*>(data);
+        if (Definitions::GetBuildingDefinitions().At(
+                static_cast<unsigned>(classData->m_buildingType))->IsIsWonder()) {
+            return analysis.City->GetComponentID() == analysis.CityId;
+        }
+        return analysis.City->GetBuildings().HasBuilding(classData->m_buildingType);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20ee7d0

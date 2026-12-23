@@ -35,21 +35,22 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToFeatureRequirement::InitializeDat
 
 // Linux XP2 RVA 0x20edce0
 bool PlotAdjacentToFeatureRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const AdjacentFeatureData*>(baseData);
-    if (!data || !analysis.Plot) return false;
-
-    const HEXVec_i hexLoc(analysis.Plot->GetX(), analysis.Plot->GetY());
-    const auto& map = Context::Globals::GetMap();
-    bool hasNeighborFeature = false;
-    const FeatureTypes matchingFeature = data->m_feature;
-    const auto checkForFeatureFcn = [&hasNeighborFeature, matchingFeature](
-        const Map::Plot::Instance* plot) {
-        if (plot->GetFeature().GetType() == matchingFeature)
-            hasNeighborFeature = true;
-    };
-    map->IterateRing(analysis.Plot, 1, checkForFeatureFcn);
-    return hasNeighborFeature;
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Plot != nullptr && data != nullptr) {
+        HEXVec_i hexLoc(analysis.Plot->GetX(), analysis.Plot->GetY());
+        const auto& map = Context::Globals::GetMap();
+        FeatureTypes matchingFeature =
+            static_cast<const AdjacentFeatureData*>(data)->m_feature;
+        bool hasNeighborFeature = false;
+        auto checkForFeatureFcn = [&hasNeighborFeature, matchingFeature](
+            const Map::Plot::Instance* plot) {
+            if (plot->GetFeature().GetType() == matchingFeature)
+                hasNeighborFeature = true;
+        };
+        map->IterateRing(analysis.Plot, 1, checkForFeatureFcn);
+        if (hasNeighborFeature) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20eddb0
