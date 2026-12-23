@@ -63,6 +63,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -777,7 +778,8 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
 
 // Linux XP2 RVA 0x219e910
 void Tactical::ExecuteAttack(const CombatOrderVector& orders) {
-    const Map::UnitContainer& mapUnits = Context::Globals::GetMap()->GetUnits();
+    const Map::Instance* map = Context::Globals::GetMap();
+    const Map::UnitContainer& mapUnits = map->GetUnits();
     const Player::Units& unitList = m_pPlayer->GetUnits();
     for (const CombatOrders& order : orders) {
         if (order.MoveIndex < 0) continue;
@@ -1679,9 +1681,8 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
                              bool mustBeEqualAttack, bool mustSurvive) {
     const Map::Instance* map = Context::Globals::GetMap();
     const Player::Units& units = m_pPlayer->GetUnits();
-    const PlotCoord targetLocation = plot->GetLocation();
     const bool defended = Combat::Manager::GetBestDefender(
-        targetLocation, PlayerTypes{-1}, m_pPlayer->GetID(), nullptr, 0) != nullptr ||
+        plot->GetLocation(), PlayerTypes{-1}, m_pPlayer->GetID(), nullptr, 0) != nullptr ||
         target.TargetType == TARGET_ENEMY_COMBAT_DISTRICT;
 
     const bool captureCivilian = target.TargetType == TARGET_CIVILIAN ||
@@ -1696,14 +1697,16 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
             Unit::Operations::MoveTo::MakeRequest(target.Location, &request);
             Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
         }
-        if (unit->GetLocation() != target.Location) continue;
-        Unit::Commands::Manager& commands = Unit::Commands::Manager::Edit();
-        if (target.TargetType == TARGET_TRADER) {
-            Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
-            if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
-        } else if (target.TargetType == TARGET_RELIGIOUS_UNIT) {
-            Unit::Commands::Request request = Unit::Commands::CondemnHeretic::MakeRequest();
-            if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
+        if (unit->GetLocation() == target.Location) {
+            if (target.TargetType == TARGET_TRADER) {
+                Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
+                if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                    Unit::Commands::Manager::Edit().Start(unit, request);
+            } else if (target.TargetType == TARGET_RELIGIOUS_UNIT) {
+                Unit::Commands::Request request = Unit::Commands::CondemnHeretic::MakeRequest();
+                if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                    Unit::Commands::Manager::Edit().Start(unit, request);
+            }
         }
     }
 
@@ -1717,7 +1720,7 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
             if (mustBeEqualAttack && it->GetExpectedSelfDamage() > it->GetExpectedTargetDamage()) continue;
             if (unit->GetRangedCombat() <= 0 && unit->GetBombardCombat() <= 0) continue;
 
-            if (map->GetPlotDistance(unit->GetLocation(), targetLocation) > unit->GetRange()) {
+            if (map->GetPlotDistance(unit->GetLocation(), plot->GetLocation()) > unit->GetRange()) {
                 const Planning::Instance* planner = unit->GetAiPlanner();
                 PlotCoord position;
                 if (planner) {
@@ -1726,8 +1729,8 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
                     for (auto moveIt = planner->begin();
                          moveIt != planner->end(); ++moveIt) {
                         const Planning::Instance::MoveInformation& move = *moveIt;
-                        if (move.NumTurns != 1 ||
-                            map->GetPlotDistance(move.ReachablePosition, targetLocation) > unit->GetRange())
+                        if (move.NumTurns != 1 || !(move.MovesRemaining > FixedPoint(0)) ||
+                            map->GetPlotDistance(move.ReachablePosition, plot->GetLocation()) > unit->GetRange())
                             continue;
                         const Map::ComponentIDFixedVector& occupants =
                             mapUnits.GetUnits(move.ReachablePosition, layer);
@@ -1737,18 +1740,29 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
                         break;
                     }
                 }
+                if (!position.IsValid()) {
+                    const Formation::Instance* formation = unit->GetFormation();
+                    int ringRadius = unit->GetRange();
+                    if (ringRadius <= 0) ringRadius = 1;
+                    Map::GetInstance().IterateRing(
+                        plot, uint(ringRadius), [&position, formation](const Map::Plot::Instance* ringPlot) {
+                            if (position.IsValid()) return;
+                            if (Formation::Movement::TestMoveTo(
+                                    formation, ringPlot->GetLocation(), 0))
+                                position = ringPlot->GetLocation();
+                        });
+                }
                 if (position.IsValid()) {
                     Unit::Operations::Request request;
                     Unit::Operations::MoveTo::MakeRequest(position, &request);
-                    request.pkParameters->SetModifiers(0x10);
                     Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
                     unit->SetProcessedTurn(true);
                 }
             }
 
-            if (map->GetPlotDistance(unit->GetLocation(), targetLocation) > unit->GetRange()) continue;
+            if (map->GetPlotDistance(unit->GetLocation(), plot->GetLocation()) > unit->GetRange()) continue;
             Unit::Operations::Request request;
-            Unit::Operations::RangeAttack::MakeRequest(targetLocation, &request);
+            Unit::Operations::RangeAttack::MakeRequest(plot->GetLocation(), &request);
             Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
             unit->FinishMoves();
             unit->SetProcessedTurn(true);
@@ -1764,8 +1778,10 @@ void Tactical::ExecuteAttack(const AiTarget& target, const Map::Plot::Instance* 
         if (mustBeEqualAttack && it->GetExpectedSelfDamage() > it->GetExpectedTargetDamage()) continue;
         if (defended && (unit->GetRangedCombat() > 0 || unit->GetBombardCombat() > 0)) continue;
 
-        Unit::Operations::Request request;
-        Unit::Operations::MoveTo::MakeRequest(targetLocation, &request);
+        const int targetX = plot->GetLocation().x;
+        const int targetY = plot->GetLocation().y;
+        Unit::Operations::Request request =
+            Unit::Operations::MoveTo::MakeRequest(targetX, targetY, 0);
         request.pkParameters->SetModifiers(0x10);
         Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
         unit->FinishMoves();
@@ -1795,30 +1811,32 @@ bool Tactical::Initialize(GameCore::Player::Instance* pPlayer) {
         m_zombieType = UnitAITypes{
             Definitions::GetUnitAiTypeDefinitions().FindIndex(0x1b7a9571)};
         if (GlobalAi::HasAiPersonality(pPlayer)) {
-            const LeaderTypes leaderType = GlobalAi::GetLeaderType(pPlayer);
-            if (leaderType != LeaderTypes{-1}) {
+            const LeaderTypes type = GlobalAi::GetLeaderType(pPlayer);
+            if (type != LeaderTypes{-1}) {
                 const Definition::Leader* leader =
-                    Definitions::GetLeaderDefinitions().At(uint(leaderType));
-                m_prioritizedMoves.edit().Initialize(
-                    leader->GetLeaderType(), pPlayer->GetCivilizationType(),
+                    Definitions::GetLeaderDefinitions().At(uint(type));
+                const char* leaderName = leader->GetLeaderType();
+                MoveList& prioritizedMoves = m_prioritizedMoves.edit();
+                prioritizedMoves.Initialize(
+                    leaderName, pPlayer->GetCivilizationType(),
                     MoveListType::TACTICAL_MOVE_LIST, pPlayer->GetHandicap());
             }
             m_prioritizedMoves.edit().Update();
         }
         Control::Instance* controller =
-            pPlayer->GetAiControlManager().CreateController(&m_callbacks);
+            m_pPlayer->GetAiControlManager().CreateController(&m_callbacks);
         if (controller) {
             controller->SetRunPriority(Control::ControlPriority{1});
             m_controlId = controller->GetID();
         }
-        m_turnActivateSignal = pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        m_turnActivateSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
             Message::Slot<Tactical, void, Control::ControlPriority, bool>(
                 this, &Tactical::DoTurnActivate));
-        m_turnSignal = pPlayer->GetSignals().OnDoTurn.Subscribe(
+        m_turnSignal = m_pPlayer->GetSignals().OnDoTurn.Subscribe(
             Message::Slot<Tactical, bool, Control::ControlPriority>(this, &Tactical::DoTurn));
-        m_turnEndSignal = pPlayer->GetSignals().OnDoTurnEnd.Subscribe(
+        m_turnEndSignal = m_pPlayer->GetSignals().OnDoTurnEnd.Subscribe(
             Message::Slot<Tactical, void, Control::ControlPriority>(this, &Tactical::DoTurnEnd));
-        m_turnDeactivatedSignal = pPlayer->GetSignals().OnDoTurnDeactivate.Subscribe(
+        m_turnDeactivatedSignal = m_pPlayer->GetSignals().OnDoTurnDeactivate.Subscribe(
             Message::Slot<Tactical, void, Control::ControlPriority>(
                 this, &Tactical::OnTurnDeactivate));
         m_Initialized = true;
@@ -1874,11 +1892,12 @@ bool Tactical::FindUnitsInStrikingDistance(const Map::Plot::Instance* plot, int 
         if (ignoreMeleeInCombatDistrict && unit->GetRange() == 0 &&
             unit->GetBombardCombat() == 0) {
             const Map::Plot::Instance* unitPlot = unit->GetPlot();
-            const DistrictTypes districtType = unitPlot->GetCityAttributes().GetDistrictType();
+            DistrictTypes districtType = unitPlot->GetCityAttributes().GetDistrictType();
             if (districtType != DistrictTypes{-1}) {
-                const auto hitPoints =
-                    Definitions::GetDistrictDefinitions().At(uint(districtType))->GetHitPoints();
-                if (hitPoints.IsValid() && hitPoints.Get() > 0) continue;
+                if (Definitions::GetDistrictDefinitions().At(uint(districtType))
+                        ->GetHitPoints().IsValid() &&
+                    Definitions::GetDistrictDefinitions().At(uint(districtType))
+                        ->GetHitPoints().Get() > 0) continue;
             }
         }
         const Planning::Instance* planning = unit->GetAiPlanner();
@@ -1922,25 +1941,29 @@ bool Tactical::FindClosestUnit(const Map::Plot::Instance* pPlot, int iNumTurnsAw
         if (!unit || unit->HasProcessedTurn()) continue;
         if (requiredType != UnitAITypes{-1} && unit->GetAIType() != requiredType &&
             !UnitProduction::HasUnitAiType(unit->GetType(), requiredType)) continue;
-        const Planning::Instance* planning = unit->GetAiPlanner();
-        int distance = 0;
-        if (planning) {
+        if (unit->GetAiPlanner()) {
+            const Planning::Instance* planning = unit->GetAiPlanner();
             if (!planning->CanReach(pPlot->GetLocation(), uint(iNumTurnsAway), false, 0, nullptr))
                 continue;
             m_UnitsForMove.clear();
-        } else {
-            const int turns = Formation::Movement::TestMoveTo(unit->EditFormation(), pPlot, 1);
-            if (!turns || turns > iNumTurnsAway) continue;
-            if (requiredType != UnitAITypes{-1}) unit->SetAIType(requiredType);
-            distance = map->GetPlotDistance(unit->GetLocation(), pPlot->GetLocation());
+            TacticalUnit tacticalUnit;
+            tacticalUnit.SetID(unit->GetID());
+            tacticalUnit.SetUnitType(unit->GetType());
+            tacticalUnit.SetMovesToTarget(0);
+            tacticalUnit.SetAuxIntData(unit->GetCombat(false));
+            m_UnitsForMove.push_back(tacticalUnit);
+            return true;
         }
+        const int turns = Formation::Movement::TestMoveTo(unit->EditFormation(), pPlot, 1);
+        if (!turns || turns > iNumTurnsAway) continue;
+        if (requiredType != UnitAITypes{-1}) unit->SetAIType(requiredType);
+        const int distance = map->GetPlotDistance(unit->GetLocation(), pPlot->GetLocation());
         TacticalUnit candidate;
         candidate.SetID(unit->GetID());
         candidate.SetUnitType(unit->GetType());
         candidate.SetMovesToTarget(distance);
         candidate.SetAuxIntData(unit->GetCombat(false));
         m_UnitsForMove.push_back(candidate);
-        if (planning) return true;
     }
     eastl::stable_sort(m_UnitsForMove.begin(), m_UnitsForMove.end());
     return m_UnitsForMove.size() != 0;

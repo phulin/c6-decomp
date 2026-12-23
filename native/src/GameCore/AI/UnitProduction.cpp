@@ -38,6 +38,11 @@
 #include <algorithm>
 #include <functional>
 
+namespace Types {
+template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
+using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, grow, pool>>;
+}
+
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
@@ -97,29 +102,29 @@ bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,
 // Linux XP2 RVA 0x21bdf00
 void UnitProduction::CalculateBestUnits() {
     EfficiencyInfoList unitList;
-    const uint seaDomainHash = Utilities::MakeHash("DOMAIN_SEA");
-    const uint civilianFormation = Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
+    uint seaDomainHash = Utilities::MakeHash("DOMAIN_SEA");
+    uint civilianFormation = Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
     (void)civilianFormation;
     m_hasTargets = true;
     if (m_player == nullptr) return;
 
-    const auto& units = Definitions::GetUnitDefinitions();
+    const GameCore::Definition::UnitCollection& units = Definitions::GetUnitDefinitions();
     const auto& units_XP2 = Definitions::GetUnit_XP2Definitions();
     for (auto it = units.begin(); it != units.end(); ++it) {
         const GameCore::Definition::UnitReference unit = *it;
         UnitEfficiencyInfo unitInfo;
         GameCore::UnitTypes unitType = UnitTypes(unit->GetCollectionIndex());
         const GameCore::Definition::Unit_XP2 * const& unitDef_XP2 = units_XP2.Find(unsigned(unitType));
-        bool isObsolete = Rules::Units::Get().IsUnitObsolete(unitType, *m_player);
+        bool isObsoleteUnit = Rules::Units::Get().IsUnitObsolete(unitType, *m_player);
         bool hasPrereqs = m_player->GetTechs().HasTechFor(unitType) &&
             m_player->GetCulture().HasCivicsFor(unitType);
         if (!m_player->GetUnits().CanEverTrain(unitType)) continue;
-        if (isObsolete && m_player->GetUnits().GetNumUnitsOfType(unitType) <= 0) continue;
+        if (isObsoleteUnit && m_player->GetUnits().GetNumUnitsOfType(unitType) <= 0) continue;
         if (!hasPrereqs && !m_player->GetSignals().NeedsUnitEfficiency.Dispatch(unitType)) continue;
 
         unitInfo.UnitType = unitType;
         unitInfo.MaxDamage = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-        unitInfo.IsObsolete = isObsolete;
+        unitInfo.IsObsolete = isObsoleteUnit;
         unitInfo.IsRanged = unit->GetRangedCombat() > 0 || unit->GetBombard() > 0;
         unitInfo.IsNaval = unit->GetDomainHash() == seaDomainHash;
         unitInfo.HasZoneOfControl = unit->IsZoneOfControl();
@@ -154,24 +159,24 @@ void UnitProduction::CalculateBestUnits() {
         unitList.push_back(unitInfo);
     }
 
-    const uint numUnits = Definitions::GetUnitDefinitions().GetCount();
+    uint numUnits = Definitions::GetUnitDefinitions().GetCount();
     const auto& efficiencies = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
     const auto& knowledge = m_player->GetTargets().GetKnowledgeBase();
-    ::Types::Vector<int, ::Types::LinearAlloc::DefaultInline<int, 64, 1, 0>> numUnitsPerPlayer;
+    ::Types::InlineVector<int, 64> numUnitsPerPlayer;
     numUnitsPerPlayer.assign(64, 0);
-    ::Types::Vector<int, ::Types::LinearAlloc::DefaultInline<int, 64, 1, 0>> playerUnitsCounted;
+    ::Types::InlineVector<int, 64> playerUnitsCounted;
     playerUnitsCounted.assign(64, 0);
     int unitsCounted = 0;
     int enemyUnitsCounted = 0;
 
     for (uint unit = 0; unit < numUnits; ++unit) {
-        if (Definitions::GetUnitDefinitions().At(unit)->GetCombat() == 0 ||
+        if (units.At(unit)->GetCombat() == 0 ||
             Rules::Units::Get().IsUnitObsolete(UnitTypes(unit), *m_player)) continue;
 
         PseudoYieldTypes pseudoYieldType = PSEUDOYIELD_UNIT_COMBAT;
-        if (Definitions::GetUnitDefinitions().At(unit)->GetPseudoYieldReference() != nullptr)
+        if (units.At(unit)->GetPseudoYieldReference() != nullptr)
             pseudoYieldType = PseudoYieldTypes(
-                Definitions::GetUnitDefinitions().At(unit)->GetPseudoYieldReference()->GetCollectionIndex());
+                units.At(unit)->GetPseudoYieldReference()->GetCollectionIndex());
         if (pseudoYieldType != PSEUDOYIELD_UNIT_COMBAT &&
             pseudoYieldType != PSEUDOYIELD_UNIT_NAVAL_COMBAT &&
             pseudoYieldType != PSEUDOYIELD_UNIT_AIR_COMBAT) continue;
@@ -179,7 +184,7 @@ void UnitProduction::CalculateBestUnits() {
         int numTotalUnits = 0;
         int numEnemyUnits = 0;
         for (GameCore::PlayerTypes ePlayer : Player::Manager::GetInstance().GetAliveIDs()) {
-            const bool isEnemy = m_player->IsAtWarWith(ePlayer);
+            bool isEnemy = m_player->IsAtWarWith(ePlayer);
             const int numUnits = knowledge.GetNumKnownUnits(ePlayer, UnitTypes(unit));
             numTotalUnits += numUnits;
             numUnitsPerPlayer[std::size_t(int(ePlayer))] = numUnits;
@@ -192,7 +197,7 @@ void UnitProduction::CalculateBestUnits() {
         unitsCounted += numTotalUnits;
         enemyUnitsCounted += numEnemyUnits;
         for (auto it = unitList.begin(); it != unitList.end(); ++it) {
-            const auto curEfficiency = efficiencies.GetEfficiency(UnitTypes(unit), it->UnitType);
+            FixedPoint curEfficiency = efficiencies.GetEfficiency(UnitTypes(unit), it->UnitType);
             it->EfficiencyAgainstEveryone += curEfficiency * FixedPoint(numTotalUnits);
             it->EfficiencyAgainstAllEnemies += curEfficiency * FixedPoint(numEnemyUnits);
             for (uint i = 0; i < numUnitsPerPlayer.size(); ++i) {
@@ -229,8 +234,9 @@ void UnitProduction::CalculateBestUnits() {
             const auto perPlayer = [](const int& count, const FixedPoint& curEfficiency) {
                 return FixedPoint(count) / std::max(curEfficiency, FixedPoint(1));
             };
-            for (uint i = 0; i < playerUnitsCounted.size(); ++i)
-                it->EfficiencyAgainstPlayer[i] = perPlayer(playerUnitsCounted[i], it->EfficiencyAgainstPlayer[i]);
+            std::transform(playerUnitsCounted.begin(), playerUnitsCounted.end(),
+                           it->EfficiencyAgainstPlayer.begin(), it->EfficiencyAgainstPlayer.begin(),
+                           perPlayer);
         }
         if (it->CivUnique) {
             it->RawEfficiency *= FixedPoint(1.25f);
@@ -239,10 +245,10 @@ void UnitProduction::CalculateBestUnits() {
         }
         if (it->MaintenainceResource == ResourceTypes{-1}) continue;
         const auto& playerResources = m_player->GetResources();
-        const auto netResource = playerResources.GetResourceAccumulationPerTurn(it->MaintenainceResource) -
+        FixedPoint netResource = playerResources.GetResourceAccumulationPerTurn(it->MaintenainceResource) -
             playerResources.GetUnitResourceDemandPerTurn(it->MaintenainceResource);
         if (netResource < FixedPoint(it->NumResourceNeeded)) {
-            const FixedPoint divisor = -netResource + FixedPoint(it->NumResourceNeeded);
+            FixedPoint divisor = -netResource + FixedPoint(it->NumResourceNeeded);
             if (divisor > FixedPoint(1)) {
                 it->RawEfficiency /= divisor;
                 it->EfficiencyAgainstEveryone /= divisor;
@@ -253,7 +259,7 @@ void UnitProduction::CalculateBestUnits() {
 
     const auto& kPlayerUnits = m_player->GetUnits();
     for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
-        const auto type = it->GetType();
+        GameCore::UnitTypes type = it->GetType();
         for (auto infoIt = unitList.begin(); infoIt != unitList.end(); ++infoIt) {
             if (infoIt->UnitType == type) {
                 ++infoIt->NumInUse;
@@ -317,7 +323,10 @@ bool UnitProduction::HasUnitTagHashes(
                 break;
             }
         }
-        if (hasDesiredType && !hasForbiddenType) return true;
+        if (hasDesiredType) {
+            if (hasForbiddenType) continue;
+            return true;
+        }
     }
     return false;
 }
@@ -393,8 +402,8 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(
             const FixedPoint powerDemand = playerResources.GetPowerResourceDemandPerTurn(unitInfo.MaintenainceResource);
             if (supply <= unitDemand + powerDemand) continue;
         }
-        const FixedPoint efficiencyAgainstAll = unitInfo.EfficiencyAgainstEveryone;
-        const FixedPoint efficiencyAgainstEnemy = unitInfo.EfficiencyAgainstAllEnemies;
+        FixedPoint efficiencyAgainstAll = unitInfo.EfficiencyAgainstEveryone;
+        FixedPoint efficiencyAgainstEnemy = unitInfo.EfficiencyAgainstAllEnemies;
         if (bestUnitIsPreferred || !hasPreferredType) {
             if (!(efficiencyAgainstAll > bestOverallEfficiency &&
                   efficiencyAgainstEnemy > bestEnemyEfficiency)) continue;
