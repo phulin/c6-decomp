@@ -170,6 +170,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve() == ROOT / "native/src/GameCore/AI/ProposeDealEvaluator.cpp"
                 and diplomatic not in includes):
             context.extend(["-include", diplomatic])
+        # The same XP2 unit defines PeaceDealValue at 0x2086db0. Seeing
+        # the unused diplomacy argument eliminates redundant zeroing in
+        # the proposal paths at 0x20879d0 and 0x208ab70.
+        ai_functions = "GameCore/AI/Functions.cpp"
+        if (source.resolve() in (ROOT / "native/src/GameCore/AI/ProposePeaceEvaluator.cpp",
+                                 ROOT / "native/src/GameCore/AI/ProposeDealEvaluator.cpp")
+                and ai_functions not in includes):
+            context.extend(["-include", ai_functions])
         # GameEffectAnalyzers.cpp instantiates the unit lookup in Find
         # at 0x20c3e50 before the At call at 0x20cf4b8. The latter has
         # no exception cleanup in XP2.
