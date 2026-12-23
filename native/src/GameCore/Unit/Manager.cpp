@@ -1,3 +1,7 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Game/Signals.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -199,9 +203,9 @@ bool Manager::DestroyUnit(Instance* unit, bool delayDeletion) {
         pairings.GetChildren(unit->GetComponentID()));
     for (eastl::vector<Player::ComponentID, eastl::allocator>::const_iterator itr = children.begin();
          itr != children.end(); ++itr) {
-        const PlayerTypes ownerID = unit->GetOwner();
-        const Player::Instance& owner = Context::Globals::GetPlayer(ownerID);
-        auto* childUnit = owner.GetUnits().Find(itr->GetID());
+        const Player::Instance& owner = Context::Globals::GetPlayer(unit->GetOwner());
+        const auto& playerUnits = owner.GetUnits();
+        auto* childUnit = playerUnits.Find(itr->GetID());
         if (childUnit) Kill(childUnit, true, PlayerTypes::NO_PLAYER);
     }
     const Player::ComponentID parentID = pairings.GetParent(unit->GetComponentID());
@@ -261,7 +265,8 @@ void Manager::ChangeOwner(Instance* unit, PlayerTypes newOwner, bool levied,
     auto* replacement = InitUnit(&player, PlotCoord(), parameters);
     if (replacement) {
         replacement->SetOriginalOwner(originalOwner);
-        if (Placement::Set(replacement, location, 1, moveToValidLocation ? 0x10 : 0)) {
+        const uint validateOptions = moveToValidLocation ? 0x10 : 0;
+        if (Placement::Set(replacement, location, 1, validateOptions)) {
             replacement->SetLevied(levied);
             if (buildCharges > 0) replacement->ChangeBuildCharges(buildCharges - replacement->GetBuildCharges());
             replacement->SetDamage(damage);
