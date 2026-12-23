@@ -1,3 +1,4 @@
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Requirements/OpponentUnitDomainMatches.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
