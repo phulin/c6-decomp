@@ -294,7 +294,7 @@ void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer,
         ComponentID id(GetPlayer().GetID(), 0, ComponentID::PLAYER_DIPLOMACY);
         m_syncArchive.SetID(id.GetBits());
     } else {
-        m_syncArchive.SetID(static_cast<unsigned long>(-1));
+        m_syncArchive.SetID(0xffffffffu);
     }
     m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
     if (!pPlayer->IsScratch()) {
@@ -337,7 +337,7 @@ void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer,
     m_heldMessages.edit().clear();
     Reset(kParams);
     Reporting::Event::Type event(0x52e2805cu);
-    Reporting::Event::Send(event, GetPlayer().GetComponentID(), 1);
+    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), 1);
 }
 
 // Linux XP2 RVA 0x2a9db60
@@ -5078,7 +5078,8 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
     if (!CanDeclareWarOn(eTargetPlayer, warType, assumeDenouncement, false,
                          actionRef->GetDenouncementTurnsRequired(), pkResults)) return false;
 
-    const AI::DiplomaticStates eState = GetDiplomaticState(eTargetPlayer);
+    const AI::DiplomaticStates eState = static_cast<AI::DiplomaticStates>(
+        m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eTargetPlayer));
     if (static_cast<int>(eState) < 0) return false;
     const unsigned int actionTypeHash = actionRef->GetTypeHash();
     if (actionTypeHash != 0xd6c8e272u && actionTypeHash != 0x4802dde8u) {
