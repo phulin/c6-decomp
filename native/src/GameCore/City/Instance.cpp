@@ -1063,7 +1063,7 @@ TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, 
     }
     if (m_aYieldPerDistrict.get()[int(eYield)] > 0) {
         int numDistricts = GetDistricts().GetNumDistricts(true, true, false, true, true);
-        FixedPoint fromNumDistricts(numDistricts * m_aYieldPerDistrict.get()[int(eYield)]);
+        FixedPoint fromNumDistricts(m_aYieldPerDistrict.get()[int(eYield)] * numDistricts);
         tv.AddStep(fromNumDistricts, "LOC_CITY_YIELD_FROM_NUM_DISTRICTS_TOOLTIP", numDistricts);
     }
     tv.ShrinkToFit();
