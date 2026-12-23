@@ -15,7 +15,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/Trade/CityRouteInfo.hpp"
 #include "GameCore/Trade/Movement.hpp"

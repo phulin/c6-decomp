@@ -2,7 +2,7 @@
 #include "GameCore/Analysis/Manager.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GameSpeed.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -15,7 +15,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Functions.hpp"
-#include "String/BasicT.inl"
+#include "String/Basic.hpp"
 #include "Telemetry/TagData.hpp"
 
 namespace GameCore {
