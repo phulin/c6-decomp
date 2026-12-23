@@ -4,6 +4,7 @@
 #include "Data/TypedVariant.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definitions/Functions.hpp"
