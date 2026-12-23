@@ -118,18 +118,22 @@ void DiplomaticRelations::Initialize(GameCore::Game::IInstance * pkParent) {
     noPlayer.GameTurn = -1;
     m_warInitiator.edit().assign(relationshipCount, noPlayer);
     m_jointWarTarget.edit().assign(relationshipCount, noPlayer);
-    m_grievanceHolder.edit().assign(relationshipCount, noPlayer);
 
     GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> noAlliance;
     noAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
     noAlliance.GameTurn = -1;
     m_TypeofAlliance.edit().assign(relationshipCount, noAlliance);
-    m_AmountOfAlliance.edit().assign(relationshipCount, noAlliance);
+
+    GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> noAmountofAlliance;
+    noAmountofAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
+    noAmountofAlliance.GameTurn = -1;
+    m_AmountOfAlliance.edit().assign(relationshipCount, noAmountofAlliance);
 
     GameCore::Game::DiplomaticRelationship<int> noCount;
     noCount.Value = 0;
     noCount.GameTurn = -1;
     m_numGrievances.edit().assign(relationshipCount, noCount);
+    m_grievanceHolder.edit().assign(relationshipCount, noPlayer);
     m_TensionScore.edit().assign(relationshipCount, noCount);
     m_SharesSuzerain.edit().assign(relationshipCount, noRelationship);
     m_GrievanceLog.edit().clear();
@@ -856,8 +860,10 @@ void DiplomaticRelations::DoTurn() {
         for (const GameCore::PlayerTypes & b : kPlayerManager.GetAliveMajorIDs()) {
             if (a >= b || !IsAllied(a, b))
                 continue;
-            GameCore::Player::Instance & aPlayer = kPlayerManager.GetPlayer(a);
-            GameCore::Player::Instance & bPlayer = kPlayerManager.GetPlayer(b);
+            GameCore::Player::Instance & aPlayer =
+                GameCore::Player::Manager::GetInstance().GetPlayer(a);
+            GameCore::Player::Instance & bPlayer =
+                GameCore::Player::Manager::GetInstance().GetPlayer(b);
             const int points = GetAlliancePointsPerTurn(a, b, nullptr);
             const int iIntialLevelA = aPlayer.GetDiplomacy().GetAllianceLevelWithPlayer(b);
             aPlayer.EditDiplomacy().ChangeAlliancePointsWithPlayer(b, points);
@@ -867,21 +873,33 @@ void DiplomaticRelations::DoTurn() {
                 GameCore::Context::Globals::GetGame()->GetSignals().OnAllianceLeveled.Dispatch(
                     aPlayer, bPlayer, iNewLevelA);
                 Localization::String szSummary;
-                szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
-                szSummary << aPlayer.GetName();
+                {
+                    const Localization::String & lookup =
+                        Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
+                    szSummary = lookup;
+                }
+                szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
                 Localization::String szMessage;
-                szMessage = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_MESSAGE");
+                {
+                    const Localization::String & lookup =
+                        Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_MESSAGE");
+                    szMessage = lookup;
+                }
 
                 const GameCore::PlotCoord locationA = GameCore::City::CManager::GetLocation(
-                    aPlayer.GetCities().GetCapitalCity());
+                    kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity());
                 GameCore::Reporting::Notification::Send(
                     b, GameCore::Reporting::Notification::Type(0x26f5feec), locationA,
                     szMessage, szSummary);
 
-                szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
-                szSummary << bPlayer.GetName();
+                {
+                    const Localization::String & lookup =
+                        Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
+                    szSummary = lookup;
+                }
+                szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
                 const GameCore::PlotCoord locationB = GameCore::City::CManager::GetLocation(
-                    bPlayer.GetCities().GetCapitalCity());
+                    kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity());
                 GameCore::Reporting::Notification::Send(
                     a, GameCore::Reporting::Notification::Type(0x26f5feec), locationB,
                     szMessage, szSummary);
@@ -893,6 +911,8 @@ void DiplomaticRelations::DoTurn() {
     const int friendshipsExpireTurn = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
         GameCore::Context::Globals::GetParameters()->DIPLOMACY_DECLARED_FRIENDSHIP_TIME_LIMIT(),
         static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+    const int allianceCurrentTurn =
+        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     const int allianceExpireTurn = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
         GameCore::Context::Globals::GetParameters()->DIPLOMACY_ALLIANCE_TIME_LIMIT(),
         static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
@@ -906,20 +926,29 @@ void DiplomaticRelations::DoTurn() {
                     GetDeclaredFriendshipTurn(a, b) < friendshipCutoff) {
                     SetHasDeclaredFriendship(a, b, false);
                     Localization::String szSummary;
+                    {
+                        const Localization::String & lookup = Localization::Lookup(
+                            "LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
+                        szSummary = lookup;
+                    }
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
                     Localization::String szMessage;
-                    szSummary = Localization::Lookup(
-                        "LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
-                    szSummary << kPlayerManager.GetPlayer(a).GetName();
-                    szMessage = Localization::Lookup(
-                        "LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_MESSAGE");
+                    {
+                        const Localization::String & lookup = Localization::Lookup(
+                            "LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_MESSAGE");
+                        szMessage = lookup;
+                    }
                     const GameCore::PlotCoord locationA = GameCore::City::CManager::GetLocation(
                         kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity());
                     GameCore::Reporting::Notification::Send(
                         b, GameCore::Reporting::Notification::Type(0x8090125a), locationA,
                         szMessage, szSummary);
-                    szSummary = Localization::Lookup(
-                        "LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
-                    szSummary << kPlayerManager.GetPlayer(b).GetName();
+                    {
+                        const Localization::String & lookup = Localization::Lookup(
+                            "LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
+                        szSummary = lookup;
+                    }
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
                     const GameCore::PlotCoord locationB = GameCore::City::CManager::GetLocation(
                         kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity());
                     GameCore::Reporting::Notification::Send(
@@ -927,26 +956,36 @@ void DiplomaticRelations::DoTurn() {
                         szMessage, szSummary);
                 }
 
-                if (IsAllied(a, b) && GetDeclaredAllianceTurn(a, b) < currentTurn - allianceExpireTurn) {
+                if (IsAllied(a, b) &&
+                    GetDeclaredAllianceTurn(a, b) < allianceCurrentTurn - allianceExpireTurn) {
                     kPlayerManager.EditValidPlayer(a)->EditDiplomacy().SetHasAllied(
                         b, static_cast<GameCore::AllianceTypes>(-1));
                     if (!IsPermanentlyAllied(a, b))
                         SetHasDeclaredFriendship(a, b, false);
                     Localization::String szSummary;
+                    {
+                        const Localization::String & lookup = Localization::Lookup(
+                            "LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
+                        szSummary = lookup;
+                    }
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
                     Localization::String szMessage;
-                    szSummary = Localization::Lookup(
-                        "LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
-                    szSummary << kPlayerManager.GetPlayer(a).GetName();
-                    szMessage = Localization::Lookup(
-                        "LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_MESSAGE");
+                    {
+                        const Localization::String & lookup = Localization::Lookup(
+                            "LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_MESSAGE");
+                        szMessage = lookup;
+                    }
                     const GameCore::PlotCoord locationA = GameCore::City::CManager::GetLocation(
                         kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity());
                     GameCore::Reporting::Notification::Send(
                         b, GameCore::Reporting::Notification::Type(0xff0932c7), locationA,
                         szMessage, szSummary);
-                    szSummary = Localization::Lookup(
-                        "LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
-                    szSummary << kPlayerManager.GetPlayer(b).GetName();
+                    {
+                        const Localization::String & lookup = Localization::Lookup(
+                            "LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
+                        szSummary = lookup;
+                    }
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
                     const GameCore::PlotCoord locationB = GameCore::City::CManager::GetLocation(
                         kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity());
                     GameCore::Reporting::Notification::Send(
@@ -964,7 +1003,9 @@ void DiplomaticRelations::DoTurn() {
                 const int numturns = kFromPlayer.GetDiplomacy().GetAllianceResearchTurns();
                 if (numturns == 0)
                     continue;
-                const int turnssinceenact = currentTurn - GetDeclaredAllianceTurn(a, b);
+                const int turnssinceenact =
+                    GameCore::Game::GetInstance().GetCurrentGameTurn() -
+                    GetDeclaredAllianceTurn(a, b);
                 if (turnssinceenact <= 0 || turnssinceenact % numturns != 0)
                     continue;
                 const GameCore::TechTypes eTech = kFromPlayer.GetTechs().FindBestTechtoStealFromPlayer(b);
