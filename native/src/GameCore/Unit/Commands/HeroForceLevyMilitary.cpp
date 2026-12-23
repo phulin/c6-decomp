@@ -61,31 +61,27 @@ bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto* plot = map->GetPlot(location);
     if (!plot) return false;
 
-    bool canStart;
+    bool canStart = false;
     if (plot->GetOwner() == GameCore::PlayerTypes{-1}) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
         errors.push_back(error);
-        canStart = false;
     } else {
         const auto& minorPlayer = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
         if (!minorPlayer.IsMinor()) {
             Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
             errors.push_back(error);
-            canStart = false;
         } else {
             canStart = CanLevyPlayerMilitary(pkUnit->GetOwner(), minorPlayer.GetID(), pkResults);
         }
     }
 
     if (pkResults && !canStart && errors.size()) {
-        auto error = errors.begin();
-        const auto end = errors.end();
-        for (; error != end; ++error) {
-            Localization::String text(*error);
+        for (const auto& error : errors) {
+            Localization::String text(error);
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
         }
     }
-    return canStart || bIsExclusionTest;
+    return canStart | bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d861b0
@@ -115,17 +111,20 @@ bool HeroForceLevyMilitary::CanLevyPlayerMilitary(GameCore::PlayerTypes eMyPlaye
     }
 
     const auto& units = subjectPlayer.GetUnits().GetList();
-    auto unit = units.begin();
-    const auto end = units.end();
-    for (; unit != end; ++unit) {
-        if ((*unit).CanBeLevied(eSubjectPlayer)) return true;
+    bool bHasUnitsToLevy = false;
+    for (const auto& kUnit : units) {
+        if (kUnit.CanBeLevied(eSubjectPlayer)) {
+            bHasUnitsToLevy = true;
+            break;
+        }
     }
+    if (bHasUnitsToLevy) return bHasUnitsToLevy;
 
     if (pkResults) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_LEVY_AVAILABLE");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
     }
-    return false;
+    return bHasUnitsToLevy;
 }
 
 // Linux XP2 RVA 0x2d86390
