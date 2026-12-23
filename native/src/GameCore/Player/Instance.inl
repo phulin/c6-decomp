@@ -75,4 +75,9 @@ inline GameCore::Player::Cities & Instance::EditCities() {
     return *m_pkCities;
 }
 
+// Linux XP2 RVA 0x1fe4d90
+inline GameCore::Player::Units & Instance::EditUnits() {
+    return *m_pkUnits;
+}
+
 } // namespace GameCore::Player

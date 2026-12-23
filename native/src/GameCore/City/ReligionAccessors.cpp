@@ -8,11 +8,6 @@ const Instance& Religion::GetCity() const {
     return *m_pCity;
 }
 
-// Linux XP2 RVA 0x2002a80
-ReligionTypes Religion::GetMajorityReligion() const {
-    return m_eMajorityReligion;
-}
-
 // Linux XP2 RVA 0x271fac0
 ReligionTypes Religion::GetNextReligion() const {
     return m_eNextReligion;
