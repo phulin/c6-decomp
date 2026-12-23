@@ -37,10 +37,11 @@ GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const Gam
 // Linux XP2 RVA 0x20bd5d0
 bool AttachModifierEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
     if (!baseData) return false;
-    GameModifierAnalysis nested(analysis);
-    const auto& modifier = static_cast<const ModifierData*>(baseData)->m_subModifier;
-    if (!GameEffectAnalyzer::AnalyzeModifier(nested, modifier, changes)) return false;
-    analysis.ExpectedBonusValue = nested.ExpectedBonusValue;
+    const auto* data = static_cast<const ModifierData*>(baseData);
+    GameModifierAnalysis newModifierAnalysis(analysis);
+    if (!Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+            .AnalyzeModifier(newModifierAnalysis, data->m_subModifier, changes)) return false;
+    analysis.ExpectedBonusValue = newModifierAnalysis.ExpectedBonusValue;
     return true;
 }
 

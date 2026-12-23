@@ -48,11 +48,13 @@ GameEffectAnalysis::AnalysisData* GrantAbilityEffect::InitializeData(const GameE
 // Linux XP2 RVA 0x20d2cb0
 bool GrantAbilityEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    GameModifierAnalysis nested(analysis);
-    for (const auto& modifier : static_cast<const AbilityData*>(baseData)->m_subModifiers) {
+    const auto* data = static_cast<const AbilityData*>(baseData);
+    GameModifierAnalysis newModifierAnalysis(analysis);
+    GameEffectAnalyzer& kAnalyzer = Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
+    for (const auto& modifier : data->m_subModifiers) {
         AiMapChanges changes;
-        if (GameEffectAnalyzer::AnalyzeModifier(nested, modifier, changes))
-            analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(nested.ExpectedBonusValue));
+        if (kAnalyzer.AnalyzeModifier(newModifierAnalysis, modifier, changes))
+            analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(newModifierAnalysis.ExpectedBonusValue));
     }
     return true;
 }
