@@ -1,4 +1,5 @@
 #include "fastdelegate/FastDelegate2.inl"
+#include "Types/VectorCapacity.inl"
 #include "fastdelegate/FastDelegate4.inl"
 #include "fastdelegate/FastDelegate5.inl"
 #include "GameCore/Pathfinder/Instance.hpp"
