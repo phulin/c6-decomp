@@ -33,23 +33,25 @@ void DiplomaticActionHandler::Initialize(GameCore::PlayerTypes owner, GameCore::
     m_evaluators = &Context::Globals::GetGame()->GetGlobalAi().GetDiplomaticActionEvaluators();
     m_owner = owner;
     m_opponent = opponent;
-    const auto count = Definitions::GetDiplomaticActionDefinitions().GetCount();
     if (!m_isInitialized) {
-        m_desirability.assign(count, FixedPoint{0});
-        m_cost.assign(count, FixedPoint{1000});
+        m_desirability.assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), FixedPoint{0});
+        m_cost.assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), FixedPoint{1000});
     }
-    m_desirabilityEvaluators.resize(count);
-    for (unsigned i = 0; i < count; ++i)
+    m_desirabilityEvaluators.resize(Definitions::GetDiplomaticActionDefinitions().GetCount());
+    for (unsigned i = 0; i < Definitions::GetDiplomaticActionDefinitions().GetCount(); ++i)
         m_desirabilityEvaluators[i].Initialize(this, static_cast<DiplomaticActions>(i));
     m_isInitialized = true;
 }
 
 // Linux XP2 RVA 0x2085820
-DiplomaticActionHandler::DiplomaticActionHandler() {
-    m_isInitialized = false;
-    m_evaluators = nullptr;
-    m_owner = m_opponent = PlayerTypes{-1};
-}
+DiplomaticActionHandler::DiplomaticActionHandler()
+    : m_isInitialized(false),
+      m_evaluators(nullptr),
+      m_owner(PlayerTypes{-1}),
+      m_opponent(PlayerTypes{-1}),
+      m_allianceValue(0),
+      m_warValue(0),
+      m_warValuePenalties(0) {}
 
 // Linux XP2 RVA 0x20858e0
 DiplomaticActionHandler::DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs)
@@ -75,6 +77,54 @@ void DiplomaticActionHandler::Uninitialize() {
     m_evaluators = nullptr;
     m_owner = m_opponent = PlayerTypes{-1};
     m_desirabilityEvaluators.clear();
+}
+
+// Linux XP2 RVA 0x2085ad0
+void DiplomaticActionHandler::Execute(const uint32 nThreadID) {
+    if (m_owner == PlayerTypes{-1} || m_opponent == PlayerTypes{-1}) return;
+
+    const auto& owner = Context::Globals::GetPlayer(m_owner);
+    m_allianceValue = ValueManager::AllianceValue(
+        owner.GetGrandStrategicAI().GetPlayerDiscount(), 0, owner, m_opponent);
+    m_warValue = ValueManager::WarValue(
+        owner.GetGrandStrategicAI().GetPlayerDiscount(), 0, owner, m_opponent);
+    m_warValuePenalties = ValueManager::WarCost(
+        owner.GetGrandStrategicAI().GetPlayerDiscount(), 0, owner, m_opponent);
+    for (auto& evaluator : m_desirabilityEvaluators) evaluator.Evaluate();
+}
+
+// Linux XP2 RVA 0x20860c0
+GameCore::FixedPoint DiplomaticActionHandler::Desirability(
+    GameCore::AI::DiplomaticActions action, int * dealInfo, uint * secondParam,
+    GameCore::AI::DealDirection direction) const {
+    if (!IsInitialized()) return GameCore::FixedPoint{0};
+    if (!m_evaluators->MustReevaluate(action) && action != DiplomaticActions{-1})
+        return m_desirability[unsigned(action)];
+
+    const auto& owner = Context::Globals::GetPlayer(m_owner);
+    const auto& opponent = Context::Globals::GetPlayer(m_opponent);
+    int dummyVal = -1;
+    if (!dealInfo) dealInfo = &dummyVal;
+    uint otherDummy = ~uint{0};
+    if (!secondParam) secondParam = &otherDummy;
+    return m_evaluators->EvaluateDeal(action, owner, opponent, *dealInfo, *secondParam, direction);
+}
+
+// Linux XP2 RVA 0x20861a0
+GameCore::FixedPoint DiplomaticActionHandler::Cost(
+    GameCore::AI::DiplomaticActions action, int * dealInfo, uint * secondParam,
+    GameCore::AI::DealDirection direction) const {
+    if (!IsInitialized()) return GameCore::FixedPoint{0};
+    if (!m_evaluators->MustReevaluate(action) && action != DiplomaticActions{-1})
+        return m_cost[unsigned(action)];
+
+    const auto& owner = Context::Globals::GetPlayer(m_owner);
+    const auto& opponent = Context::Globals::GetPlayer(m_opponent);
+    int dummyVal = -1;
+    if (!dealInfo) dealInfo = &dummyVal;
+    uint otherDummy = ~uint{0};
+    if (!secondParam) secondParam = &otherDummy;
+    return m_evaluators->EvaluateDeal(action, owner, opponent, *dealInfo, *secondParam, direction);
 }
 
 // Linux XP2 RVA 0x2086280
@@ -121,6 +171,17 @@ GameCore::FixedPoint DiplomaticActionHandler::GetWarCost() const {
 // Linux XP2 RVA 0x208eb90
 GameCore::FixedPoint DiplomaticActionHandler::GetAllianceValue() const {
     return m_allianceValue;
+}
+
+// Linux XP2 RVA 0x2085c00
+void DiplomaticActionHandler::DesirabilityEvaluator::Evaluate() {
+    const auto& owner = Context::Globals::GetPlayer(m_parent->m_owner);
+    const auto& opponent = Context::Globals::GetPlayer(m_parent->m_opponent);
+    const auto& ownerDiplomacy = owner.GetDiplomaticAI();
+    m_parent->m_cost[unsigned(m_action)] =
+        m_parent->m_evaluators->Cost(m_action, owner, opponent, &ownerDiplomacy);
+    m_parent->m_desirability[unsigned(m_action)] =
+        m_parent->m_evaluators->Desirability(m_action, owner, opponent, &ownerDiplomacy);
 }
 
 } // namespace GameCore::AI
