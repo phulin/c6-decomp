@@ -96,8 +96,7 @@ void CauseDisaster::Start(GameCore::Unit::Instance * pkUnit,
     GameCore::Game::PossibleEventList possibleEvents =
         GameCore::Game::RandomEvents::Get().GetPossibleTriggerableEventsForTile(
             pkUnit->GetOwner(), pkUnit->GetPlot()->GetIndex());
-    GameCore::Game::PossibleEvent & chosenEvent = ChooseEvent(possibleEvents);
-    GameCore::Game::PossibleEvent event = chosenEvent;
+    GameCore::Game::PossibleEvent event = ChooseEvent(possibleEvents);
     event.m_iLocationPlotIndex = pkUnit->GetPlot()->GetIndex();
 
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
