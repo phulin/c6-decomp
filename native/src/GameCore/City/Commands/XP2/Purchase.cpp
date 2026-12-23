@@ -10,10 +10,13 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/Building_ResourceCost.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DistrictReference.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/ResourceReference.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -74,8 +77,8 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                         bool bIsExclusionTest,
                         GameCore::City::Commands::ResultsType* pkResults) {
     const auto* pkParameters = GetParameters(kRequest.pkParameters.get());
-    if (!pkParameters) return false;
     if (!pkCity) return false;
+    if (!pkParameters) return false;
 
     const auto& kQueue = pkCity->GetBuildQueue();
     const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
@@ -86,8 +89,8 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
 
     switch (pkParameters->eDirective) {
     case 0: {
-        const auto eUnit = pkParameters->eUnitType;
-        const auto eFormation = pkParameters->eMilitaryFormationType;
+        GameCore::UnitTypes eUnit = pkParameters->eUnitType;
+        GameCore::MilitaryFormationTypes eFormation = pkParameters->eMilitaryFormationType;
         if (!kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults, eFormation, false, true)) return false;
         if (bIsExclusionTest) return true;
 
@@ -100,18 +103,21 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
             bCanPurchase = false;
         }
 
-        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         GameCore::YieldTypes ePurchaseYield;
         if (pUnitInfo) {
             if (player.IsMajor() && !pkCity->GetBuildQueue().CanIgnoreStrategicResourceRequirements()) {
-                if (const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+                const GameCore::Definition::ResourceReference pResourceInfo =
+                    pUnitInfo->GetStrategicResourceReference();
+                if (pResourceInfo) {
                     const auto* unitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
                     if (unitXP2Info) {
                         const auto& kPlayerResources = player.GetResources();
-                        const auto eResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
-                        const auto iAvailableResourceAmount = player.GetResources().GetResourceAmount(
+                        ResourceTypes eResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
+                        int iAvailableResourceAmount = player.GetResources().GetResourceAmount(
                             eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-                        const auto iUnitResourceCost = pkCity->GetBuildQueue().GetUnitResourceCost(eUnit, eFormation);
+                        int iUnitResourceCost = pkCity->GetBuildQueue().GetUnitResourceCost(eUnit, eFormation);
                         if (iUnitResourceCost > iAvailableResourceAmount) {
                             if (!pkResults) return false;
                             Localization::String szString;
@@ -232,18 +238,20 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
 
     switch (pkParameters->eDirective) {
     case 0: {
-        const auto eUnit = pkParameters->eUnitType;
-        const auto eFormation = pkParameters->eMilitaryFormationType;
-        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        GameCore::UnitTypes eUnit = pkParameters->eUnitType;
+        GameCore::MilitaryFormationTypes eFormation = pkParameters->eMilitaryFormationType;
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         if (pUnitInfo) {
-            if (const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+            GameCore::Definition::ResourceReference strategicResource =
+                pUnitInfo->GetStrategicResourceReference();
+            if (strategicResource) {
                 auto& resources = player.EditResources();
-                const auto iRequiredResourceAmount = kQueue.GetUnitResourceCost(eUnit, eFormation);
-                const auto resource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
-                resources.ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
-                    -iRequiredResourceAmount);
+                const int iChange = kQueue.GetUnitResourceCost(eUnit, eFormation);
+                resources.ChangeResourceAmount(static_cast<ResourceTypes>(strategicResource->GetCollectionIndex()),
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iChange);
                 Game::Climate::Manager::Edit().ConsumeResource(player.GetID(),
-                    static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount,
+                    static_cast<ResourceTypes>(strategicResource->GetCollectionIndex()), iChange,
                     ResourceUsageType::RESOURCE_USAGE_UNIT);
             }
         }
@@ -254,21 +262,23 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
     }
     case 2: {
         if (pkParameters->eYieldType != static_cast<YieldTypes>(5)) break;
-        const auto eDistrict = pkParameters->eDistrictType;
+        GameCore::DistrictTypes eDistrict = pkParameters->eDistrictType;
         GameCore::PlotCoord location = pkParameters->AsLocation();
         auto& religion = player.EditReligion();
         if (!location.IsValid() && kQueue.HasBeenPlaced(eDistrict)) {
-            const auto plotIndex = kQueue.GetZoningPlot(eDistrict);
-            const auto* pPlot = pkMap->GetPlot(plotIndex);
-            if (pPlot) location = pPlot->GetLocation();
+            int iConstructionPlotIndex = kQueue.GetZoningPlot(eDistrict);
+            const GameCore::Map::Plot::Instance* pkConstructionPlot = pkMap->GetPlot(iConstructionPlotIndex);
+            if (pkConstructionPlot) location = pkConstructionPlot->GetLocation();
         }
         if (!location.IsValid()) break;
-        if (!Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict))) break;
-        Context::Globals::GetPlayer(pkCity->GetOwner());
-        auto* pDistrictPlot = Context::Globals::EditMap()->EditPlot(location);
-        if (!pDistrictPlot) break;
-        const auto ePurchaseYield = pkParameters->eYieldType;
-        const auto iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(ePurchaseYield, eDistrict);
+        const GameCore::Definition::DistrictReference pDistrictInfo =
+            Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
+        if (!pDistrictInfo) break;
+        GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
+        GameCore::Map::Plot::Instance* pkDistrictPlot = Context::Globals::EditMap()->EditPlot(location);
+        if (!pkDistrictPlot) break;
+        GameCore::YieldTypes ePurchaseYield = pkParameters->eYieldType;
+        int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(ePurchaseYield, eDistrict);
         religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
         kQueue.CreateDistrict(eDistrict, location, 100);
         const Reporting::Event::Type event(0x418bc436u, 0x080d3734u);
@@ -278,18 +288,19 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
         break;
     }
     case 1: {
-        const auto eBuilding = pkParameters->eBuildingType;
-        for (const auto* pResourceCost : Definitions::GetBuilding_ResourceCostDefinitions()) {
-            if (!pResourceCost) continue;
-            if (!pResourceCost->GetBuildingReference()) continue;
-            if (!pResourceCost->GetResourceReference()) continue;
-            if (pResourceCost->GetBuildingReference()->GetCollectionIndex() != static_cast<uint>(eBuilding))
+        GameCore::BuildingTypes eBuilding = pkParameters->eBuildingType;
+        for (GameCore::Definition::Building_ResourceCost* const pResourceCostInfo :
+             Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pResourceCostInfo) continue;
+            if (!pResourceCostInfo->GetBuildingReference()) continue;
+            if (!pResourceCostInfo->GetResourceReference()) continue;
+            if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != static_cast<uint>(eBuilding))
                 continue;
-            const auto eResource = static_cast<ResourceTypes>(
-                pResourceCost->GetResourceReference()->GetCollectionIndex());
+            ResourceTypes eResource = static_cast<ResourceTypes>(
+                pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
             auto& kPlayerResources = player.EditResources();
-            const auto iStartProductionCost = pResourceCost->GetStartProductionCost();
-            const auto iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+            int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
+            int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
             kPlayerResources.ChangeResourceAmount(eResource,
                 ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
             Game::Climate::Manager::Edit().ConsumeResource(player.GetID(), eResource, iRequiredResourceAmount,

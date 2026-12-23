@@ -120,7 +120,7 @@ void Manager::SetComplete(GameCore::District::Instance * pkDistrict, bool bState
 void Manager::Heal(GameCore::City::Instance * pkCity) {
     const GameCore::City::Districts & kDistricts = pkCity->GetDistricts();
     GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
-    auto itr = kDistricts.Begin();
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator itr = kDistricts.Begin();
     while (itr != kDistricts.End()) {
         GameCore::District::Instance * pkDistrict = kPlayer.GetDistricts().Find(*itr);
         if (pkDistrict) {
@@ -163,35 +163,56 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
     if (!pkCity) return nullptr;
     GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
     if (bAllowUniqueOverride) eUnitType = kPlayer.GetUnits().GetBuildUnit(eUnitType);
-    const auto * pUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnitType));
+    const GameCore::Definition::UnitReference pUnitInfo =
+        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnitType));
     if (!pUnitInfo) return nullptr;
-    const uint uiTargetUnitMapLayer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(eUnitType);
-    const GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+    GameCore::PlotCoord spawnLocation(kLocation);
+    uint uiTargetUnitMapLayer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(eUnitType);
+    GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
     const GameCore::Unit::Manager & kUnitManager = GameCore::Unit::Manager::Get();
-    GameCore::PlotCoord kSpawnLocation(kLocation);
 
     if (pUnitInfo->GetCombat() > 0) {
         const GameCore::City::Districts & kDistricts = pkCity->GetDistricts();
-        auto itr = kDistricts.Begin();
-        while (itr != kDistricts.End()) {
-            const auto * pDistrict = kDistricts.Find(*itr);
+        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it = kDistricts.Begin();
+        while (it != kDistricts.End()) {
+            GameCore::District::Instance * pDistrict = kDistricts.Find(*it);
             if (pDistrict && pDistrict->IsComplete()) {
-                const auto eDistrict = pDistrict->GetType();
+                GameCore::DistrictTypes eDistrict = pDistrict->GetType();
                 if (!kDistricts.IsOccupiedByEnemy(eDistrict) && pDistrict->GetMilitaryDomain() == eUnitDomain &&
-                    !kDistricts.IsOccupiedByEnemy(eDistrict) && !kDistricts.IsContaminated(eDistrict) &&
-                    !kDistricts.AreAllPillaged(eDistrict) && !pUnitInfo->IsStackable()) {
+                    !kDistricts.IsOccupiedByEnemy(pDistrict->GetType()) &&
+                    !kDistricts.IsContaminated(pDistrict->GetType()) &&
+                    !kDistricts.AreAllPillaged(pDistrict->GetType())) {
                     GameCore::PlotCoord districtLocation = pDistrict->GetPlot()->GetLocation();
-                    const auto * pkMap = Context::Globals::GetMap();
-                    const auto & kUnits = pkMap->GetUnits().GetUnits(districtLocation, uiTargetUnitMapLayer);
-                    bool bExistingDistrictUnit = false;
-                    for (auto unit = kUnits.begin(); unit != kUnits.end(); ++unit) {
-                        const auto * pUnit = GameCore::Unit::CManager::GetUnit(*unit);
-                        if (kUnitManager.AreTheSameType(eUnitType, pUnit->GetType())) bExistingDistrictUnit = true;
+                    if (!pUnitInfo->IsStackable()) {
+                        const auto * pkMap = Context::Globals::GetMap();
+                        const GameCore::Map::ComponentIDFixedVector & kUnits =
+                            pkMap->GetUnits().GetUnits(districtLocation, uiTargetUnitMapLayer);
+                        bool bExistingDistrictUnit = false;
+                        for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
+                             itr != kUnits.end(); ++itr) {
+                            const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                            GameCore::UnitTypes eDistrictUnit = pUnit->GetType();
+                            if (kUnitManager.AreTheSameType(eUnitType, eDistrictUnit)) bExistingDistrictUnit = true;
+                        }
+                        if (!bExistingDistrictUnit) {
+                            spawnLocation = districtLocation;
+                        } else if (pkCity->GetPlot()->IsCoastalLand(-1) ||
+                                   eUnitDomain != static_cast<GameCore::DomainTypes>(0)) {
+                            const GameCore::Map::ComponentIDFixedVector & kCityUnits =
+                                pkMap->GetUnits().GetUnits(kLocation, uiTargetUnitMapLayer);
+                            bool bExistingCityUnit = false;
+                            for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kCityUnits.begin();
+                                 itr != kCityUnits.end(); ++itr) {
+                                const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                                GameCore::UnitTypes eCityUnit = pUnit->GetType();
+                                if (kUnitManager.AreTheSameType(eUnitType, eCityUnit)) bExistingCityUnit = true;
+                            }
+                            if (!bExistingCityUnit) spawnLocation = kLocation;
+                        }
                     }
-                    if (!bExistingDistrictUnit) kSpawnLocation = districtLocation;
                 }
             }
-            ++itr;
+            ++it;
         }
     }
 
@@ -208,32 +229,37 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
     bTrySpawnAtHolySite = bTrySpawnAtHolySite ||
         GameCore::Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnitType);
     if (bTrySpawnAtHolySite) {
-        const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+        const GameCore::Definition::DistrictCollection & kDistrictDefs =
+            GameCore::Definitions::GetDistrictDefinitions();
         const auto & kDistricts = pkCity->GetDistricts();
-        auto itr = kDistricts.Begin();
-        while (itr != kDistricts.End()) {
-            const auto * pDistrict = kDistricts.Find(*itr);
+        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it = kDistricts.Begin();
+        while (it != kDistricts.End()) {
+            GameCore::District::Instance * pDistrict = kDistricts.Find(*it);
             if (pDistrict && pDistrict->IsComplete()) {
-                const auto eDistrict = pDistrict->GetType();
-                if (!kDistricts.IsOccupiedByEnemy(eDistrict) && !kDistricts.IsContaminated(eDistrict) &&
-                    !kDistricts.AreAllPillaged(eDistrict) &&
-                    kDistrictDefinitions.At(static_cast<uint>(eDistrict))->IsAllowsHolyCity() &&
+                GameCore::DistrictTypes eDistrict = pDistrict->GetType();
+                if (!kDistricts.IsOccupiedByEnemy(eDistrict) &&
+                    !kDistricts.IsContaminated(pDistrict->GetType()) &&
+                    !kDistricts.AreAllPillaged(pDistrict->GetType()) &&
+                    kDistrictDefs.At(static_cast<uint>(pDistrict->GetType()))->IsAllowsHolyCity() &&
                     !pUnitInfo->IsStackable()) {
                     GameCore::PlotCoord districtLocation = pDistrict->GetPlot()->GetLocation();
                     const auto * pkMap = Context::Globals::GetMap();
-                    const auto & kUnits = pkMap->GetUnits().GetUnits(districtLocation, uiTargetUnitMapLayer);
+                    const GameCore::Map::ComponentIDFixedVector & kUnits =
+                        pkMap->GetUnits().GetUnits(districtLocation, uiTargetUnitMapLayer);
                     bool bExistingDistrictUnit = false;
-                    for (auto unit = kUnits.begin(); unit != kUnits.end(); ++unit) {
-                        const auto * pUnit = GameCore::Unit::CManager::GetUnit(*unit);
-                        if (kUnitManager.AreTheSameType(eUnitType, pUnit->GetType())) bExistingDistrictUnit = true;
+                    for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnits.begin();
+                         itr != kUnits.end(); ++itr) {
+                        const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                        GameCore::UnitTypes eDistrictUnit = pUnit->GetType();
+                        if (kUnitManager.AreTheSameType(eUnitType, eDistrictUnit)) bExistingDistrictUnit = true;
                     }
-                    if (!bExistingDistrictUnit) kSpawnLocation = districtLocation;
+                    if (!bExistingDistrictUnit) spawnLocation = districtLocation;
                 }
             }
-            ++itr;
+            ++it;
         }
     }
-    if (!kSpawnLocation.IsValid()) return nullptr;
+    if (!spawnLocation.IsValid()) return nullptr;
 
     GameCore::Unit::InitializationParameters kUnitParams;
     kUnitParams.m_CityID = pkCity->GetComponentID();
@@ -245,33 +271,36 @@ GameCore::Unit::Instance * Manager::CreateUnit(GameCore::City::Instance * pkCity
     if (!pFirstUnit) return nullptr;
     pFirstUnit->SetMilitaryFormation(eMilitaryFormation);
 
-    if (auto * pkDistrict = CManager::GetDistrictAt(kSpawnLocation)) {
+    if (auto * pkDistrict = CManager::GetDistrictAt(spawnLocation)) {
         if (pkDistrict->IsComplete() && pFirstUnit->GetDomain() == static_cast<GameCore::DomainTypes>(1) &&
             pkDistrict->GetAirSlots() > 0) {
-            GameCore::Player::ComponentID districtID = pkDistrict->GetComponentID();
-            GameCore::Player::ComponentID unitID = pFirstUnit->GetComponentID();
+            GameCore::Player::DistrictID districtID = pkDistrict->GetComponentID();
+            GameCore::Player::UnitID unitID = pFirstUnit->GetComponentID();
             GameCore::ObjectPairing::Manager::GetInstance().AddChild(districtID, unitID);
         }
     }
     if (pUnitInfo->IsTrackReligion()) {
         pFirstUnit->EditReligion().SetReligionType(eUnitReligion);
         const int iExtraPromotions = pkCity->GetReligion().GetNumExtraPromotions();
-        if (iExtraPromotions > 0) pFirstUnit->EditExperience().ChangeStoredPromotions(iExtraPromotions);
+        if (iExtraPromotions > 0)
+            pFirstUnit->EditExperience().ChangeStoredPromotions(
+                pkCity->GetReligion().GetNumExtraPromotions());
     }
     if (pUnitInfo->IsExtractsArtifacts()) {
         pFirstUnit->EditArchaeology().SetHomeCityID(pkCity->GetID());
         const auto & kPrereqBuildings = pUnitInfo->GetPrereqBuildingCollection();
-        for (auto building = kPrereqBuildings.begin(); building != kPrereqBuildings.end(); ++building) {
-            if (*building) {
+        for (const GameCore::Definition::Building * const & prereqBuilding : kPrereqBuildings) {
+            if (prereqBuilding) {
                 pFirstUnit->EditArchaeology().SetHomeBuilding(
-                    static_cast<GameCore::BuildingTypes>((*building)->GetCollectionIndex()));
+                    static_cast<GameCore::BuildingTypes>(prereqBuilding->GetCollectionIndex()));
                 break;
             }
         }
     }
-    GameCore::Unit::Placement::Set(pFirstUnit, kSpawnLocation, 1, 0);
+    GameCore::Unit::Placement::Set(pFirstUnit, spawnLocation, 1, 0);
     const GameCore::PlayerTypes owner = pkCity->GetOwner();
-    if (owner != static_cast<GameCore::PlayerTypes>(-1) && owner <= static_cast<GameCore::PlayerTypes>(63))
+    if (owner != static_cast<GameCore::PlayerTypes>(-1) &&
+        pkCity->GetOwner() <= static_cast<GameCore::PlayerTypes>(63))
         Context::Globals::GetGame()->GetSignals().OnUnitCreatedInCity.Dispatch(pFirstUnit, pkCity);
     kPlayer.EditStats().UnitConstructed(pFirstUnit);
     kPlayer.EditUnits().RecomputeCost(eUnitType);
@@ -677,7 +706,7 @@ void Manager::FindandMovetoNewCapital(
     while (it != kPrevOwnerCities.End()) {
         const int iPopulation = it.operator->()->GetPopulation();
         if (iPopulation > iHighestPop && !it.operator->()->IsOccupied(false)) {
-            iHighestPop = iPopulation;
+            iHighestPop = it.operator->()->GetPopulation();
             pkNewCapital = &*it;
         }
         ++it;
@@ -686,11 +715,12 @@ void Manager::FindandMovetoNewCapital(
         pkNewCapital->SetAsCapital(true);
         if (pkNewCapital->IsCapital()) kPrevOwnerCities.AddPalace(pkNewCapital);
     }
-    const auto & kBuildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
-    for (const auto & kBldgWorks : kGreatWorks) {
+    const GameCore::Definition::BuildingCollection & kBuildingDefinitions =
+        GameCore::Definitions::GetBuildingDefinitions();
+    for (auto & kBldgWorks : kGreatWorks) {
         const auto * pkBuilding = kBuildingDefinitions.At(static_cast<uint>(kBldgWorks.m_eBuilding));
         if (!pkBuilding->IsCapital()) continue;
-        for (const auto & kWork : kBldgWorks.m_kSlots) {
+        for (auto & kWork : kBldgWorks.m_kSlots) {
             if (kWork.m_eGreatWorkIndex == static_cast<GameCore::GreatWorkListIndex>(-1)) continue;
             if (pkNewCapital) pkNewCapital->EditBuildings().AddGreatWork(kWork.m_eGreatWorkIndex);
             aMovedGreatWorks.push_back(kWork.m_eGreatWorkIndex);
@@ -701,15 +731,14 @@ void Manager::FindandMovetoNewCapital(
 // Linux XP2 RVA 0x28bbff0
 void Manager::MoveCapital(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkNewCapital) {
     GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
-    const auto & kBuildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
+    const GameCore::Definition::BuildingCollection & kBuildings =
+        GameCore::Definitions::GetBuildingDefinitions();
     GameCore::BuildingTypes ePalaceBuilding = static_cast<GameCore::BuildingTypes>(-1);
-    for (const auto & kBldg : kBuildingDefinitions) {
+    for (const auto & kBldg : kBuildings) {
         if (kBldg->IsCapital()) ePalaceBuilding = static_cast<GameCore::BuildingTypes>(kBldg->GetCollectionIndex());
     }
     GameCore::City::Instance * pkOldCapital = kPlayer.GetCities().GetCapitalCity();
-    if (ePalaceBuilding == static_cast<GameCore::BuildingTypes>(-1)) return;
-    if (!pkNewCapital) return;
-    if (!pkOldCapital) return;
+    if (ePalaceBuilding == static_cast<GameCore::BuildingTypes>(-1) || !pkNewCapital || !pkOldCapital) return;
 
     GameCore::City::GreatWorkBuildingArray kGreatWorks(pkOldCapital->GetBuildings().GetGreatWorkBuildings());
     pkOldCapital->EditBuildings().RemoveBuilding(ePalaceBuilding);
@@ -719,17 +748,19 @@ void Manager::MoveCapital(GameCore::PlayerTypes ePlayer, GameCore::City::Instanc
     const GameCore::Reporting::Event::Type kPalacePlaced(0x07c83dae);
     GameCore::Reporting::Event::Send(kPalacePlaced, pkNewCapital->GetLocation(), static_cast<int>(ePalaceBuilding));
 
-    for (const auto & kBldgWorks : kGreatWorks) {
+    const GameCore::Definition::BuildingCollection & kBuildingDefinitions =
+        GameCore::Definitions::GetBuildingDefinitions();
+    for (auto & kBldgWorks : kGreatWorks) {
         const auto * pkBuilding = kBuildingDefinitions.At(static_cast<uint>(kBldgWorks.m_eBuilding));
         if (!pkBuilding->IsCapital()) continue;
-        for (const auto & kWork : kBldgWorks.m_kSlots) {
+        for (auto & kWork : kBldgWorks.m_kSlots) {
             const GameCore::GreatWorkListIndex iGreatWork = kWork.m_eGreatWorkIndex;
             if (iGreatWork == static_cast<GameCore::GreatWorkListIndex>(-1)) continue;
             pkOldCapital->EditBuildings().RemoveGreatWork(iGreatWork);
             pkNewCapital->EditBuildings().AddGreatWork(iGreatWork);
             const GameCore::Reporting::Event::Type kWorkMoved(0x9648f000);
-            const GameCore::Player::ComponentID oldID = pkOldCapital->GetComponentID();
-            const GameCore::Player::ComponentID newID = pkNewCapital->GetComponentID();
+            const GameCore::Player::CityID oldID = pkOldCapital->GetComponentID();
+            const GameCore::Player::CityID newID = pkNewCapital->GetComponentID();
             GameCore::Reporting::Event::Send(kWorkMoved, oldID, newID, static_cast<int>(iGreatWork),
                                              static_cast<int>(ePalaceBuilding));
         }
@@ -740,7 +771,7 @@ void Manager::MoveCapital(GameCore::PlayerTypes ePlayer, GameCore::City::Instanc
         GameCore::Player::Governors & kGovernors = GameCore::Player::Governors::Edit(playerID);
         const GameCore::Governor::Instance * pkCityGovernor = kGovernors.GetAssignedGovernor(pkOldCapital);
         if (!pkCityGovernor) continue;
-        const GameCore::GovernorTypes eGovernor = pkCityGovernor->GetType();
+        GameCore::GovernorTypes eGovernor = pkCityGovernor->GetType();
         if (eGovernor == static_cast<GameCore::GovernorTypes>(-1)) continue;
         GameCore::Governor::Instance * pkGovernor = kGovernors.EditGovernor(eGovernor);
         if (pkGovernor) kGovernors.UnassignGovernor(pkGovernor, false, true);
