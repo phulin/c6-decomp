@@ -66,7 +66,7 @@ const GameCore::City::Instance & Culture::GetCity() const {
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Improvements/Functions.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
-#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.inl"
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
@@ -776,7 +776,8 @@ void Culture::AnnexPlot(int plotID) {
 // Linux XP2 RVA 0x28805e0
 void Culture::AnnexPlot(PlotCoord kLocation) {
     auto* pkMap = Context::Globals::EditMap();
-    const auto* pkAnnexPlot = static_cast<Map::IInstance*>(pkMap)->GetPlot(kLocation);
+    auto* pkAnnexPlot = pkMap->EditPlot(kLocation);
+    if (!pkAnnexPlot) return;
     const Player::CityID kOldCityID = pkAnnexPlot->GetCityAttributes().GetOwningCity();
     pkMap->GetCityPlots().SetPurchasedByCity(kLocation, GetCity().GetOwner(), GetCity().GetID());
     pkMap->GetCityPlots().SetWorkingCity(kLocation, GetCity().GetOwner(), GetCity().GetID());
@@ -795,7 +796,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
 
     if (pkAnnexPlot->GetUnitCount() > 0) {
         Rules::Placement::ExpelOptions kExpelOptions;
-        kExpelOptions.eOnFailureAction = Rules::Placement::ExpelOptions::FailureAction(0);
+        kExpelOptions.eMapLayer = Map::UnitLayers::PRIMARY_UNIT_LAYER_ID;
         // Linux XP2 RVA 0x2882a00
         kExpelOptions.ExpelFailedHandler = [](Unit::Instance* unit, PlotCoord location, Rules::Placement::ExpelOptions*) {
             if (unit && unit->GetDomain() == DomainTypes::DOMAIN_AIR) {
@@ -818,7 +819,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
     Reporting::Event::Send(Reporting::Event::Type(0xfb5f1edbu), GetCity().GetComponentID(), kLocation);
     auto* pGame = Context::Globals::GetGame();
     pGame->GetSignals().OnPlotAnnexed.Dispatch(
-        ePlayer, &EditCity(), const_cast<Map::Plot::Instance*>(pkAnnexPlot), kOldCityID);
+        ePlayer, &EditCity(), pkAnnexPlot, kOldCityID);
     if (!kOldCityID.IsValid()) return;
     City::Instance* pkOldCity = CManager::EditCity(kOldCityID);
     if (pkOldCity == nullptr) return;

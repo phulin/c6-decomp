@@ -220,22 +220,24 @@ void GreatPeople::RecruitPerson(GameCore::PlayerTypes ePlayer,
 // Linux XP2 RVA 0x29d00f0
 bool GreatPeople::RemoveAndReplacePerson(TimelineEntry & kPersonEntry) {
     if (!kPersonEntry.IsValid()) return false;
-    const TimelineEntry kOldEntry = kPersonEntry;
-    m_vPastTimeline.edit().push_back(kOldEntry);
-    TimelineEntry kEmptyEntry;
-    kEmptyEntry.m_eClass = kOldEntry.m_eClass;
-    m_vPresentTimeline.edit()[static_cast<uint>(kOldEntry.m_eClass)] = kEmptyEntry;
-    const GameCore::EraTypes eReplacementEra = GameCore::Rules::Era::Get().GetMaxEra(
-        CalculateNewPersonEra(), kOldEntry.m_eEra);
-    const TimelineEntry kReplacement = RollNewPerson(kOldEntry.m_eClass, eReplacementEra,
-        false, GameCore::PlayerTypes::NO_PLAYER);
-    if (kReplacement.IsValid())
-        m_vPresentTimeline.edit()[static_cast<uint>(kOldEntry.m_eClass)] = kReplacement;
+    const auto eIndividual = kPersonEntry.m_eIndividual;
+    const auto eClass = kPersonEntry.m_eClass;
+    const auto eEra = kPersonEntry.m_eEra;
+    m_vPastTimeline.edit().push_back(kPersonEntry);
+    TimelineEntry kVacantEntry;
+    kVacantEntry.m_eClass = eClass;
+    m_vPresentTimeline.edit()[static_cast<uint>(eClass)] = kVacantEntry;
+    const auto eNextPersonEra = GameCore::Rules::Era::Get().GetMaxEra(CalculateNewPersonEra(), eEra);
+    const TimelineEntry kNextPerson = RollNewPerson(eClass, eNextPersonEra, false, GameCore::PlayerTypes::NO_PLAYER);
+    if (kNextPerson.IsValid()) {
+        LogPersonAddedToPresentTimeline(kNextPerson);
+        m_vPresentTimeline.edit()[static_cast<uint>(eClass)] = kNextPerson;
+    }
     // XP2 compacts the rejections without erasing the tail.
     eastl::remove_if(m_vRejectionList.edit().begin(), m_vRejectionList.edit().end(),
         // Linux XP2 RVA 0x29d3580
-        [individual = kOldEntry.m_eIndividual](RejectionEntry& entry) {
-            return individual == entry.m_eIndividual;
+        [eIndividual](RejectionEntry& entry) {
+            return eIndividual == entry.m_eIndividual;
         });
     return true;
 }
