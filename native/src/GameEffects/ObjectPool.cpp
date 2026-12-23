@@ -6,12 +6,15 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <tuple>
 
 struct ObjectPoolComparer {
-    template<class Entry>
+    using Entry = std::tuple<int, std::weak_ptr<GameEffects::IModifierObject>>;
+
+    // Linux XP2 RVA 0x2449040
     bool operator()(const Entry& entry, int id) const { return std::get<0>(entry) < id; }
 
-    template<class Entry>
+    // Linux XP2 RVA 0x2449050
     bool operator()(int id, const Entry& entry) const { return id < std::get<0>(entry); }
 };
 
