@@ -336,20 +336,27 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
         if (!pkDefender->IsCombat()) return 0;
     }
 
-    if (pkAttacker && pkDefender &&
-        pkDefender->GetOwner() != PlayerTypes::NO_PLAYER) {
-        const Player::Instance& kAttackingPlayer =
-            Context::Globals::GetPlayer(pkAttacker->GetOwner());
-        const Player::Instance& kDefendingPlayer =
-            Context::Globals::GetPlayer(pkDefender->GetOwner());
-        const int iMaxBarbLevel =
-            Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL();
-        if (bComputeForAttacker) {
-            if (kDefendingPlayer.IsBarbarian() || kDefendingPlayer.IsFreeCities()) {
-                if (pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel) return 0;
+    if (pkAttacker) {
+        if (pkDefender) {
+            if (pkDefender->GetOwner() != PlayerTypes::NO_PLAYER) {
+                const Player::Instance& kAttackingPlayer =
+                    Context::Globals::GetPlayer(pkAttacker->GetOwner());
+                const Player::Instance& kDefendingPlayer =
+                    Context::Globals::GetPlayer(pkDefender->GetOwner());
+                const int iMaxBarbLevel =
+                    Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL();
+                const int iMaxPromotedExperienceFromBarbs =
+                    Context::Globals::GetParameters()->EXPERIENCE_BARB_SOFT_CAP();
+                if (bComputeForAttacker) {
+                    if (kDefendingPlayer.IsBarbarian() || kDefendingPlayer.IsFreeCities()) {
+                        if (pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel)
+                            return iMaxPromotedExperienceFromBarbs;
+                    }
+                } else if (kAttackingPlayer.IsBarbarian() || kAttackingPlayer.IsFreeCities()) {
+                    if (pkDefender->GetExperience().GetLevel() >= iMaxBarbLevel)
+                        return iMaxPromotedExperienceFromBarbs;
+                }
             }
-        } else if (kAttackingPlayer.IsBarbarian() || kAttackingPlayer.IsFreeCities()) {
-            if (pkDefender->GetExperience().GetLevel() >= iMaxBarbLevel) return 0;
         }
     }
 
@@ -360,21 +367,45 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
         return Context::Globals::GetParameters()->EXPERIENCE_DISTRICT_VS_UNIT();
     }
     if (eVersusType == CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT) {
-        if (!bComputeForAttacker) return 0;
-        int iBaseExperience = bDefeated
-            ? Context::Globals::GetParameters()->EXPERIENCE_CITY_CAPTURED()
-            : Context::Globals::GetParameters()->EXPERIENCE_UNIT_VS_DISTRICT_NOT_CITY_CAPTURED();
         bool bAttackingFreeCity = false;
         if (eDefendingPlayer != PlayerTypes::NO_PLAYER) {
             bAttackingFreeCity = Context::Globals::GetPlayer(eDefendingPlayer).IsFreeCities();
         }
-        if (bAttackingFreeCity &&
-            pkAttacker->GetExperience().GetLevel() >=
-                Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL()) {
-            iBaseExperience =
-                Context::Globals::GetParameters()->EXPERIENCE_BARB_SOFT_CAP();
+        int iVsDistrictXP = 0;
+        if (bDefeated) {
+            if (bAttackingFreeCity) {
+                const int iMaxBarbLevel =
+                    Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL();
+                if (pkAttacker && pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel) {
+                    iVsDistrictXP =
+                        Context::Globals::GetParameters()->EXPERIENCE_BARB_SOFT_CAP();
+                } else {
+                    iVsDistrictXP =
+                        Context::Globals::GetParameters()->EXPERIENCE_CITY_CAPTURED();
+                }
+            } else {
+                iVsDistrictXP =
+                    Context::Globals::GetParameters()->EXPERIENCE_CITY_CAPTURED();
+            }
+        } else {
+            if (bAttackingFreeCity) {
+                const int iMaxBarbLevel =
+                    Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL();
+                if (pkAttacker && pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel) {
+                    iVsDistrictXP =
+                        Context::Globals::GetParameters()->EXPERIENCE_BARB_SOFT_CAP();
+                } else {
+                    iVsDistrictXP = Context::Globals::GetParameters()
+                        ->EXPERIENCE_UNIT_VS_DISTRICT_NOT_CITY_CAPTURED();
+                }
+            } else {
+                iVsDistrictXP = Context::Globals::GetParameters()
+                    ->EXPERIENCE_UNIT_VS_DISTRICT_NOT_CITY_CAPTURED();
+            }
         }
-        return (FixedPoint(iBaseExperience) * xAttackerModifier).Ceil();
+        if (bComputeForAttacker) {
+            return (FixedPoint(iVsDistrictXP) * xAttackerModifier).Ceil();
+        }
     }
 
     if (!pkAttacker || !pkDefender) return 0;

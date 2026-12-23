@@ -434,6 +434,16 @@ void Instance::ExpelFromPlot(const GameCore::PlotCoord kLocation, ExpelOptions* 
                         }
                     }
                     if (GameCore::Unit::Manager::Edit().TryReBase(pkUnit, pkUnit->GetPlot(), true)) continue;
+                    if (!pkOptions) continue;
+                    ExpelOptions::FailureAction eAction;
+                    if (pkOptions->ExpelFailedHandler)
+                        eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
+                    else
+                        eAction = pkOptions->eOnFailureAction;
+                    if (eAction == ExpelOptions::KILL_ON_FAILURE)
+                        GameCore::Unit::Manager::Edit().Kill(
+                            pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
+                    continue;
                 } else {
                     GameCore::PlotCoord alternateLocation;
                     const auto kResult = GameCore::Unit::Placement::IsValidLocation(
