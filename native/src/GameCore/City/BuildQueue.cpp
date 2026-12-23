@@ -761,12 +761,14 @@ void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoin
     m_xProductionOverflow = 0;
     BuildProgressStatus kBuildStatus;
     const bool bCompleted = CheckIfBuildFinished(kBuildStatus);
-    if (bCompleted && bKeepOverflow) {
-        if (xMaxOverflowProgress >= xRemainingProgress && xMaxOverflowProgress < xProgress)
-            m_xProductionOverflow = xMaxOverflowProgress - xRemainingProgress;
-        else
-            m_xProductionOverflow = xProgress - xRemainingProgress;
-        if (!m_xProductionOverflow.IsPositive()) m_xProductionOverflow = 0;
+    if (bCompleted) {
+        if (bKeepOverflow) {
+            if (xMaxOverflowProgress >= xRemainingProgress && xMaxOverflowProgress < xProgress)
+                m_xProductionOverflow = xMaxOverflowProgress - xRemainingProgress;
+            else
+                m_xProductionOverflow = xProgress - xRemainingProgress;
+            if (!m_xProductionOverflow.IsPositive()) m_xProductionOverflow = 0;
+        }
     }
 
     if (auto* log = Context::Globals::GetLogging()->GetLogFile(0)) {
@@ -1723,7 +1725,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
 
     const auto & kCityBuildings = GetCity().GetBuildings();
     const auto & kCityDistricts = GetCity().GetDistricts();
-    for (const auto * sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+    for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
         if (!sharedIt) continue;
         const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
             BuildingTypes(sharedIt->GetCollectionIndex()));
@@ -1843,9 +1845,10 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
         if (iMaxWorldInstances >= 0) {
             iWorldInstances = City::Manager::GetNumBuildings(eBuilding);
             for (const auto & kCity : kPlayer.GetCities()) {
-                if (kCity.GetComponentID() == GetCity().GetComponentID()) continue;
-                if (kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) ++iWorldInstances;
-                else if (kCity.GetBuildQueue().GetConstructionPlot(eBuilding) != -1) ++iWorldInstances;
+                if (kCity.GetComponentID() != GetCity().GetComponentID()) {
+                    if (kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) ++iWorldInstances;
+                    else if (kCity.GetBuildQueue().GetConstructionPlot(eBuilding) != -1) ++iWorldInstances;
+                }
             }
             if (iWorldInstances >= iMaxWorldInstances) {
                 kResults.FullFailure = true;
@@ -1853,7 +1856,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
             }
         }
 
-        for (const auto * sharedIt : pBuildingInfo->GetMutuallyExclusiveBuildingReference()) {
+        for (const auto * const & sharedIt : pBuildingInfo->GetMutuallyExclusiveBuildingReference()) {
             if (!sharedIt) continue;
             const auto * exclusiveBuilding = sharedIt->GetMutuallyExclusiveBuildingReference();
             const auto eExclusiveBuilding = kPlayer.GetCities().GetBuildBuilding(
@@ -1866,7 +1869,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
 
         const int iConstructionPlot = GetConstructionPlot(eBuilding);
         if (iConstructionPlot != -1 && HasProductionProgress(eBuilding)) {
-            for (const auto * sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+            for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
                 if (!sharedIt) continue;
                 const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
                     BuildingTypes(sharedIt->GetCollectionIndex()));
@@ -1916,7 +1919,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     }
 
     if (pBuildingInfo->IsEnabledByReligion()) {
-        for (const auto * building : Definitions::GetBuildingDefinitions()) {
+        for (auto * const & building : Definitions::GetBuildingDefinitions()) {
             if (building && kCityBuildings.HasBuilding(BuildingTypes(building->GetCollectionIndex())) &&
                 building->IsEnabledByReligion()) {
                 kResults.FullFailure = true;
@@ -1940,7 +1943,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
 
     if (!bIgnoreBuildingPrereq) {
         uint ij = 0;
-        for (const auto * sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+        for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
             if (!sharedIt) continue;
             const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
                 BuildingTypes(sharedIt->GetCollectionIndex()));
@@ -1968,23 +1971,25 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
         const auto * pkDistrict = kCityDistricts.GetDistrict(eDistrict, false);
         if (pkDistrict && pkDistrict->IsComplete()) {
             kResults.NeededDistrict = DistrictTypes(-1);
-            if (kCityDistricts.IsPillaged(pkDistrict)) {
+            if (kCityDistricts.AreAllPillaged(eDistrict)) {
                 kResults.DistrictIsPillaged = true;
                 kResults.MeetsRequirements = false;
             }
-            if (kCityDistricts.IsContaminated(pkDistrict)) {
+            if (kCityDistricts.IsContaminated(eDistrict)) {
                 kResults.LocationIsContaminated = true;
                 kResults.MeetsRequirements = false;
             }
-            if (kCityDistricts.IsOccupiedByEnemy(pkDistrict)) {
+            if (kCityDistricts.IsOccupiedByEnemy(eDistrict)) {
                 kResults.DistrictIsOccupied = true;
                 kResults.MeetsRequirements = false;
             }
             const auto * pkDistrictPlot = pkDistrict->GetPlot();
-            if (pkDistrictPlot && pkDistrictPlot->GetIndex() >= 0 &&
-                Map::Terrain::Manager::Get().IsFlooded(pkDistrictPlot->GetIndex())) {
-                kResults.DistrictIsPillaged = true;
-                kResults.MeetsRequirements = false;
+            if (pkDistrictPlot) {
+                const int iPlotIndex = pkDistrictPlot->GetIndex();
+                if (iPlotIndex >= 0 && Map::Terrain::Manager::Get().IsFlooded(iPlotIndex)) {
+                    kResults.DistrictIsPillaged = true;
+                    kResults.MeetsRequirements = false;
+                }
             }
         } else if (kPlayer.GetDistricts().CanEverZone(eDistrict)) {
             kResults.MeetsRequirements = false;
@@ -2034,7 +2039,7 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     }
 
     if (!bIgnoreResourceRequirements) {
-        for (const auto * pkResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+        for (auto * const pkResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
             if (!pkResourceCostInfo || !pkResourceCostInfo->GetBuildingReference() ||
                 !pkResourceCostInfo->GetResourceReference() ||
                 pkResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuilding)) continue;
@@ -5024,41 +5029,38 @@ void BuildQueue::RemoveAllIncompleteBuildings() {
 void BuildQueue::Reset() {
     const uint buildingCount = Definitions::GetBuildingDefinitions().GetCount();
     m_axBuildingProgress.clear();
-    const FixedPoint zero(0);
-    m_axBuildingProgress.resize(buildingCount, zero);
+    m_axBuildingProgress.resize(buildingCount, FixedPoint(0));
     m_aiConstructionPlot.clear();
     const short noPlot = -1;
     m_aiConstructionPlot.resize(buildingCount, noPlot);
 
     const uint unitCount = Definitions::GetUnitDefinitions().GetCount();
     m_axUnitProgress.clear();
-    m_axUnitProgress.resize(unitCount, zero);
+    m_axUnitProgress.resize(unitCount, FixedPoint(0));
     const uint districtCount = Definitions::GetDistrictDefinitions().GetCount();
     m_axDistrictProgress.clear();
-    m_axDistrictProgress.resize(districtCount, zero);
+    m_axDistrictProgress.resize(districtCount, FixedPoint(0));
     const uint projectCount = Definitions::GetProjectDefinitions().GetCount();
     m_axProjectProgress.clear();
-    m_axProjectProgress.resize(projectCount, zero);
+    m_axProjectProgress.resize(projectCount, FixedPoint(0));
     m_aiZoningPlot.clear();
     m_aiZoningPlot.resize(districtCount, noPlot);
 
-    const FixedPoint one(1);
     m_axBuildingProductionMultiplier.clear();
-    m_axBuildingProductionMultiplier.resize(buildingCount, one);
+    m_axBuildingProductionMultiplier.resize(buildingCount, FixedPoint(1));
     m_axUnitProductionMultiplier.clear();
-    m_axUnitProductionMultiplier.resize(unitCount, zero);
+    m_axUnitProductionMultiplier.resize(unitCount, FixedPoint(0));
     m_axDistrictProductionMultiplier.clear();
-    m_axDistrictProductionMultiplier.resize(districtCount, one);
+    m_axDistrictProductionMultiplier.resize(districtCount, FixedPoint(1));
     m_axProjectProductionMultiplier.clear();
-    m_axProjectProductionMultiplier.resize(projectCount, one);
+    m_axProjectProductionMultiplier.resize(projectCount, FixedPoint(1));
     m_aiExtraUnitCopy.clear();
     m_aiExtraUnitCopy.resize(unitCount, 0);
 
     const uint featureCount = Definitions::GetFeatureDefinitions().GetCount();
     m_aFeatureOverrides.clear();
     m_abFeaturesValidWonders.clear();
-    const bool invalidWonder = false;
-    m_abFeaturesValidWonders.resize(featureCount, invalidWonder);
+    m_abFeaturesValidWonders.resize(featureCount, false);
     GetQueue().Clear();
 
     m_xProductionOverflow = 0;
@@ -5073,11 +5075,11 @@ void BuildQueue::Reset() {
     m_xAdjacentCityRiverBuildingProductionMultiplier = 1;
     m_xAdjacentCityRiverDistrictProductionMultiplier = 1;
     m_axDistrictAdjacentNaturalWonderProductionModifier.clear();
-    m_axDistrictAdjacentNaturalWonderProductionModifier.resize(featureCount, one);
+    m_axDistrictAdjacentNaturalWonderProductionModifier.resize(featureCount, FixedPoint(1));
     m_axWonderAdjacentNaturalWonderProductionModifier.clear();
-    m_axWonderAdjacentNaturalWonderProductionModifier.resize(featureCount, one);
+    m_axWonderAdjacentNaturalWonderProductionModifier.resize(featureCount, FixedPoint(1));
     m_axCorpsArmyDiscount.clear();
-    m_axCorpsArmyDiscount.resize(unitCount, zero);
+    m_axCorpsArmyDiscount.resize(unitCount, FixedPoint(0));
     m_uiPreviousProductionTypeHash = 0;
     m_bRequiresFrontCheck = false;
     m_bIgnoreStrategicResourceRequirements = false;
