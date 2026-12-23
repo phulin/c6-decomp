@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/MilitaryDefense.hpp"

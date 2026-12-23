@@ -1,3 +1,4 @@
+#include "FAutoVariableCopy.inl"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "Serialization/FieldStreams.inl"
 

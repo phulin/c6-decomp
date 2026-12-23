@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BeliefAnalysis.hpp"
 #include "GameCore/AI/CityReligionAnalysis.hpp"

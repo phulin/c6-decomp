@@ -12,7 +12,7 @@
 #include "RecycledIDContainer.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"

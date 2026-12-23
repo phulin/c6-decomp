@@ -2,7 +2,7 @@
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"

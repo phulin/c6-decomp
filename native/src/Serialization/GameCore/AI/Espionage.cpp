@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/AI/Espionage.hpp"

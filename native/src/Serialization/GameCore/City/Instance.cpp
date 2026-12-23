@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FixedPointT.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/IndexSerializer/Functions.inl"

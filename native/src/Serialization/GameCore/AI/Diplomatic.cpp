@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
