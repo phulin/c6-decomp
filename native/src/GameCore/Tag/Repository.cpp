@@ -99,8 +99,8 @@ Repository::Repository(::Database::IDatabaseConnection1* database) {
                 const char* szTag = qTypeTags->GetText(1);
                 if (szType && szTag) {
                     ContainerIndex type_index;
+                    ContainerIndex tag_index;
                     if (GetTypeIndex(szType, type_index)) {
-                        ContainerIndex tag_index;
                         if (GetTagIndex(szTag, tag_index)) {
                             m_TypeTags.emplace_back(type_index, tag_index);
                             m_TaggedTypes.emplace_back(tag_index, type_index);
