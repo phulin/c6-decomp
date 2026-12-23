@@ -4477,7 +4477,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
                                 bool assumeDenouncement, bool assumeCause,
                                 int denounceTurnsNeeded, Data::TypedVariantMap * pkResults) const {
     if (warType == WarTypes::SUZERAIN_WAR) {
-        if (Context::Globals::GetPlayer(eRecipient).IsFreeCities()) return false;
+        if (Manager::GetInstance().GetPlayer(eRecipient).IsFreeCities()) return false;
     } else if (IsAtWarWith(eRecipient)) {
         return false;
     }
@@ -4543,7 +4543,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
     const int earliestWarTurn =
         Context::Globals::GetParameters()->DIPLOMACY_EARLIEST_MAJOR_DOW_TURN();
     const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (earliestWarTurn > currentTurn && Context::Globals::GetPlayer(eRecipient).IsMajor()) {
+    if (earliestWarTurn > currentTurn && Manager::GetInstance().GetPlayer(eRecipient).IsMajor()) {
         if (pkResults) {
             Localization::String szString =
                 Localization::Lookup("LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_TOO_EARLY");
@@ -4608,10 +4608,10 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         return false;
     }
     if (static_cast<int>(AI::INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV) < 0 &&
-        !Context::Globals::GetPlayer(eRecipient).IsMajor()) return false;
+        !Manager::GetInstance().GetPlayer(eRecipient).IsMajor()) return false;
     if (GetBannedDiploActions(action) ||
         GetBannedDiploActionsSpecificCivilizations(
-            action, Context::Globals::GetPlayer(eRecipient).GetCivilizationType())) return false;
+            action, Manager::GetInstance().GetPlayer(eRecipient).GetCivilizationType())) return false;
 
     const int minimumPeaceTurns = Rules::Economic::Get().AdjustForGameSpeed(
         Context::Globals::GetParameters()->DIPLOMACY_PEACE_MIN_TURNS(),
@@ -4629,19 +4629,19 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         case WarTypes::SUZERAIN_WAR: {
             const PlayerTypes suzerain = GetPlayer().GetInfluence().GetSuzerain();
             meetsCause = suzerain != PlayerTypes::NO_PLAYER &&
-                         Context::Globals::GetPlayer(suzerain).IsAtWarWith(eRecipient);
+                         Manager::GetInstance().GetPlayer(suzerain).IsAtWarWith(eRecipient);
             break;
         }
         case WarTypes::HOLY_WAR:
-            meetsCause = Context::Globals::GetPlayer(eRecipient).GetDiplomacy()
+            meetsCause = Manager::GetInstance().GetPlayer(eRecipient).GetDiplomacy()
                              .HasCityConvertedBy(GetPlayer().GetID());
             break;
         case WarTypes::RECONQUEST_WAR:
-            meetsCause = Context::Globals::GetPlayer(eRecipient).GetDiplomacy()
+            meetsCause = Manager::GetInstance().GetPlayer(eRecipient).GetDiplomacy()
                              .IsOccupyingOriginalCity(GetPlayer().GetID());
             break;
         case WarTypes::LIBERATION_WAR:
-            meetsCause = Context::Globals::GetPlayer(eRecipient).GetDiplomacy()
+            meetsCause = Manager::GetInstance().GetPlayer(eRecipient).GetDiplomacy()
                              .IsOccupyingOriginalFriendCity(GetPlayer().GetID());
             break;
         case WarTypes::PROTECTORATE_WAR:
@@ -4676,7 +4676,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         case WarTypes::IDEOLOGICAL_WAR: {
             const GameCore::GovernmentTypes myGovernment = GetPlayer().GetCulture().GetCurrentGovernment();
             const GameCore::GovernmentTypes opponentGovernment =
-                Context::Globals::GetPlayer(eRecipient).GetCulture().GetCurrentGovernment();
+                Manager::GetInstance().GetPlayer(eRecipient).GetCulture().GetCurrentGovernment();
             if (myGovernment == GameCore::GovernmentTypes(-1) ||
                 opponentGovernment == GameCore::GovernmentTypes(-1) ||
                 myGovernment == opponentGovernment) {
