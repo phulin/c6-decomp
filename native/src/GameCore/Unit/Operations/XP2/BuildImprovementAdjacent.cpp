@@ -403,19 +403,19 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Node & kNode,
     GameCore::Unit::Operations::StartData & kCallerData) {
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        GameCore::Reporting::Event::Type event{0xb6b48d9cu};
-        GameCore::Reporting::Event::Send(event, pkUnit->GetX(), pkUnit->GetY());
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb6b48d9cu),
+            pkUnit->GetX(), pkUnit->GetY());
     }
 
     GameCore::Player::Instance & kPlayer =
         GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const auto * const parameters = static_cast<const ClassParameters *>(kNode.pkParameters.get());
     const GameCore::Definition::ImprovementReference pkImprovement =
-        GetImprovementReference(parameters->eImprovementType);
+        GetImprovementReference(static_cast<const ClassParameters *>(kNode.pkParameters.get())->eImprovementType);
     if (pkImprovement) {
         GameCore::ImprovementTypes eImprovement =
             static_cast<GameCore::ImprovementTypes>(pkImprovement->GetCollectionIndex());
-        const GameCore::PlotCoord & kLocation = parameters->AsLocation();
+        const GameCore::PlotCoord & kLocation =
+            static_cast<const ClassParameters *>(kNode.pkParameters.get())->AsLocation();
         GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
         GameCore::Map::Improvement::Builder & kImprovementBuilder =
             kMap.GetImprovementBuilder();
@@ -441,14 +441,14 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
             GameCore::Rules::Economic::Get().DoCultureBombAt(pkUnit->GetLocation(), bOwnedTiles);
         }
 
-        GameCore::Reporting::Event::Type started{0x3d4006f2u, GetHash()};
-        GameCore::Reporting::Event::Send(started, pkUnit->GetComponentID(),
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()),
+            pkUnit->GetComponentID(),
             static_cast<int>(eImprovement));
         const bool bVisible =
             GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit);
         if (bVisible) {
-            GameCore::Reporting::Event::Type visible{0x981a9186u, 0xe74dc69du};
-            GameCore::Reporting::Event::Send(visible, pkUnit->GetComponentID());
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x981a9186u, 0xe74dc69du),
+                pkUnit->GetComponentID());
         }
 
         const GameCore::Player::Resources & kPlayerResources = kPlayer.GetResources();
@@ -464,8 +464,8 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
                 GameCore::Unit::Instance * pkFortifiedUnit =
                     GameCore::Unit::CManager::EditUnit(*itr);
                 pkFortifiedUnit->SetFortifyTurns(pkImprovement->GetGrantFortification());
-                GameCore::Reporting::Event::Type fortified{0xf90fc0ebu};
-                GameCore::Reporting::Event::Send(fortified, pkFortifiedUnit->GetComponentID());
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xf90fc0ebu),
+                    pkFortifiedUnit->GetComponentID());
             }
         }
 
@@ -475,8 +475,8 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
             if (GameCore::City::Instance * pCity =
                     GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity())) {
                 pCity->EditCitizens().ReallocateCitizens();
-                GameCore::Reporting::Event::Type reallocated{0xe808a01eu};
-                GameCore::Reporting::Event::Send(reallocated, pCity->GetComponentID());
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe808a01eu),
+                    pCity->GetComponentID());
             }
         }
 
@@ -484,12 +484,12 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
         if (pkUnit->GetBuildCharges() > 0) {
             pkUnit->FinishMoves();
         } else if (pkUnit->IsEmbarked() || !pkUnit->IsCombat()) {
-            GameCore::Reporting::Event::Type exhausted{0xc1300ee7u};
-            GameCore::Reporting::Event::Send(exhausted, pkUnit->GetComponentID(), 0);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc1300ee7u),
+                pkUnit->GetComponentID(), 0);
             kPlayer.EditUnits().DelayedDestroy(pkUnit);
         }
+        kCallerData.bAction = true;
     }
-    kCallerData.bAction = true;
     kCallerData.bDelete = true;
 }
 
