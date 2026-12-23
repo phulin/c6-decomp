@@ -1,3 +1,6 @@
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
+#include "Types/LinearAlloc/DefaultInline.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityTradeYieldPerDestStrategicInternational.hpp"
 #include "FixedPointT.inl"

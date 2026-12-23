@@ -14,7 +14,7 @@
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "FixedPointT.inl"
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 
 #include <algorithm>
 

@@ -1,4 +1,5 @@
-#include "Types/VectorLifetime.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/AI/Trade/City.hpp"
