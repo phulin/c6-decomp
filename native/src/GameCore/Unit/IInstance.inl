@@ -20,4 +20,9 @@ inline const PlotCoord& IInstance::GetLocation() const {
     return m_kLocation.get();
 }
 
+// Linux XP2 RVA 0x20037c0
+inline Definition::UnitReference IInstance::GetDefinition() const {
+    return m_kDefinitionRef;
+}
+
 } // namespace GameCore::Unit

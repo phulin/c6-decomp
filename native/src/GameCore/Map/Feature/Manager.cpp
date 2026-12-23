@@ -1,3 +1,11 @@
+#include "GameCore/Definition/NamedVolcanoCivilization.inl"
+#include "GameCore/Definition/NamedVolcano.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Definition/Civilization.inl"
 #include "GameCore/Map/Feature/Volcano.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
@@ -365,46 +373,40 @@ GameCore::NamedVolcanoTypes Manager::ChooseVolcanoName(
     GameCore::Utilities::WeightedVector<GameCore::NamedVolcanoTypes, 1> aVolcanoCandidates;
     const auto & kVolcanoes = GameCore::Definitions::GetNamedVolcanoDefinitions();
     const auto & kVolcanoCivs = GameCore::Definitions::GetNamedVolcanoCivilizationDefinitions();
-    auto it = kVolcanoCivs.begin();
-    const auto end = kVolcanoCivs.end();
-    for (; it != end; ++it) {
+    for (const auto& kRecord : kVolcanoCivs) {
         const auto * civilization = GameCore::Definitions::GetCivilizationDefinitions().Find(
-            (*it)->GetCivilizationType());
+            kRecord->GetCivilizationType());
         if (!civilization || civilization->GetCivilizationTypeHash() !=
                 static_cast<uint>(eDiscoveringCiv)) continue;
-        if (!(*it)->GetNamedVolcanoReference()) continue;
+        if (!kRecord->GetNamedVolcanoReference()) continue;
         const GameCore::NamedVolcanoTypes eCandidate{
-            static_cast<int>((*it)->GetNamedVolcanoReference()->GetCollectionIndex())};
+            static_cast<int>(kRecord->GetNamedVolcanoReference()->GetCollectionIndex())};
         if (IsVolcanoInGame(eCandidate)) continue;
         aVolcanoCandidates.push_back(eCandidate, 1);
     }
     if (aVolcanoCandidates.size() == 0) {
         auto & playerManager = GameCore::Game::GetInstance().GetPlayerManager();
         const auto & wasEverAliveCivilizations = playerManager.GetWasEverAliveMajors();
-        auto it = kVolcanoes.begin();
-        const auto end = kVolcanoes.end();
-        for (; it != end; ++it) {
+        for (const auto& kRecord : kVolcanoes) {
             const GameCore::NamedVolcanoTypes eCandidate{
-                static_cast<int>((*it)->GetCollectionIndex())};
+                static_cast<int>(kRecord->GetCollectionIndex())};
             if (IsVolcanoInGame(eCandidate)) continue;
             bool bUsable = true;
-            const auto & kCivs = (*it)->GetVolcanoCivilizations();
-            auto kCiv = kCivs.begin();
-            const auto kCivEnd = kCivs.end();
-            for (; kCiv != kCivEnd && bUsable; ++kCiv) {
+            const auto & kCivs = kRecord->GetVolcanoCivilizations();
+            for (const auto* kCiv : kCivs) {
                 const auto * civDefinition = GameCore::Definitions::GetCivilizationDefinitions().Find(
-                    (*kCiv)->GetCivilizationType());
-                if (!civDefinition || civDefinition->GetCivilizationTypeHash() ==
-                        static_cast<uint>(eDiscoveringCiv)) continue;
-                auto aliveCiv = wasEverAliveCivilizations.begin();
-                const auto aliveCivsEnd = wasEverAliveCivilizations.end();
-                for (; aliveCiv != aliveCivsEnd; ++aliveCiv) {
-                    if (static_cast<uint>((*aliveCiv)->GetCivilizationType()) ==
-                        civDefinition->GetCivilizationTypeHash()) {
-                        bUsable = false;
-                        break;
+                    kCiv->GetCivilizationType());
+                if (civDefinition && civDefinition->GetCivilizationTypeHash() !=
+                        static_cast<uint>(eDiscoveringCiv)) {
+                    for (const auto& aliveCiv : wasEverAliveCivilizations) {
+                        if (static_cast<uint>(aliveCiv->GetCivilizationType()) ==
+                            civDefinition->GetCivilizationTypeHash()) {
+                            bUsable = false;
+                            break;
+                        }
                     }
                 }
+                if (!bUsable) break;
             }
             if (bUsable) aVolcanoCandidates.push_back(eCandidate, 1);
         }

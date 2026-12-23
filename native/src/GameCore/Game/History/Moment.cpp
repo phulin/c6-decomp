@@ -46,16 +46,6 @@ Moment::Moment(MomentTypes eTypeHash, PlayerTypes eActingPlayerID, PlotCoord kAc
       m_iTurn(-1), m_eGameEra(EraTypes::NO_ERA), m_iID(-1), m_iEraScore(0),
       m_bHasEverBeenCommemorated(false) {}
 
-// Linux XP2 RVA 0x2961170
-GameCore::MomentTypes Moment::GetType() const {
-    return m_eTypeHash;
-}
-
-// Linux XP2 RVA 0x29613e0
-GameCore::PlayerTypes Moment::GetActingPlayerID() const {
-    return m_eActingPlayerID;
-}
-
 // Linux XP2 RVA 0x2961180
 GameCore::PlotCoord Moment::GetActionPlot() const {
     return m_kActionPlot;

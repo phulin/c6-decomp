@@ -692,11 +692,6 @@ int32 Unit::GetInitialLevel() const {
     return m_InitialLevel;
 }
 
-// Linux XP2 RVA 0x200ddf0
-bool Unit::IsMakeTradeRoute() const {
-    return m_MakeTradeRoute;
-}
-
 // Linux XP2 RVA 0x281db00
 GameCore::Optional<int> Unit::GetPopulationCost() const {
     return m_PopulationCost;
@@ -715,11 +710,6 @@ GameCore::Optional<int> Unit::GetPrereqPopulation() const {
 // Linux XP2 RVA 0x22739f0
 void Unit::SetPrereqPopulation(const GameCore::Optional<int> & prereqPopulation) {
     m_PrereqPopulation = prereqPopulation;
-}
-
-// Linux XP2 RVA 0x20b4490
-bool Unit::IsSpy() const {
-    return m_Spy;
 }
 
 // Linux XP2 RVA 0x2166960
