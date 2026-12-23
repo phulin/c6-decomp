@@ -90,16 +90,22 @@ bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(
 // Linux XP2 RVA 0x23c8c40
 GameEffects::RequirementState PlotUnitCityHasDistrictSameOwner::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
-    const auto* unit = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
-    if (!unit) return GameEffects::RequirementState::NeverMet;
-    const auto owner = plot->GetOwner();
-    if (owner == GameCore::PlayerTypes(-1) || owner != unit->GetUnitComponentId().GetOwner())
-        return GameEffects::RequirementState::NotMet;
-    const auto& owningCity = plot->GetCityAttributes().GetOwningCity();
-    const auto* city = GameCore::City::CManager::GetCity(owningCity);
-    return static_cast<GameEffects::RequirementState>(
-        !city || !city->GetDistricts().HasDistrict(
-                     m_eDistrictType, m_bMustBeFunctioning, !m_bExactMatch));
+    RequirementState state = RequirementState::NotMet;
+    auto* unitInterface = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    if (unitInterface) {
+        const auto owner = plot->GetOwner();
+        if (owner != GameCore::PlayerTypes::NO_PLAYER && owner == unitInterface->GetUnitComponentId().GetOwner()) {
+            const auto* pkCity = GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+            if (pkCity) {
+                const auto& districts = pkCity->GetDistricts();
+                if (districts.HasDistrict(m_eDistrictType, m_bMustBeFunctioning, !m_bExactMatch))
+                    state = RequirementState::Met;
+            }
+        }
+    } else {
+        state = RequirementState::NeverMet;
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x23c8d10
