@@ -31,8 +31,8 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     v.m_iCurrentEraNumPlayersAsOrLessAdvanced = pkEras->GetCurrentEraNumPlayersAsOrLessAdvanced();
     v.m_iNextEraCountdown = pkEras->m_iNextEraCountdown.get();
 
-    std::size_t i;
-    const std::size_t numGoldenAges = v.m_abCurrentGoldenAges.size();
+    uint i;
+    const uint numGoldenAges = v.m_abCurrentGoldenAges.size();
     const auto& currentGoldenAges = pkEras->m_vCurrentGoldenAges.get();
     const auto numSourceGoldenAges = currentGoldenAges.size();
     for (i = 0; i < numGoldenAges; ++i) {
@@ -45,7 +45,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     for (i = 0; i < numHeroicGoldenAges; ++i)
         v.m_abCurrentHeroicGoldenAges[i] = pkEras->HasHeroicGoldenAge(static_cast<GameCore::PlayerTypes>(i));
 
-    const std::size_t numDarkAges = v.m_abCurrentDarkAges.size();
+    const uint numDarkAges = v.m_abCurrentDarkAges.size();
     const auto& currentDarkAges = pkEras->m_vCurrentDarkAges.get();
     const auto numSourceDarkAges = currentDarkAges.size();
     for (i = 0; i < numDarkAges; ++i) {
@@ -57,7 +57,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto numCurrentScores = v.m_akCurrentPlayerScores.size();
     const auto& currentScores = pkEras->m_vCurrentScores.get();
     const auto numSourceCurrentScores = currentScores.size();
-    for (std::size_t i = 0; i < numCurrentScores; ++i) {
+    for (uint i = 0; i < numCurrentScores; ++i) {
         Reflection::PlayerScores1 row;
         if (i < numSourceCurrentScores) {
             const auto& source = currentScores[i];
@@ -90,7 +90,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto numPreviousScores = v.m_akPreviousPlayerScores.size();
     const auto& previousScores = pkEras->m_vPreviousScores.get();
     const auto numSourcePreviousScores = previousScores.size();
-    for (std::size_t i = 0; i < numPreviousScores; ++i) {
+    for (uint i = 0; i < numPreviousScores; ++i) {
         Reflection::PlayerScores1 row;
         if (i < numSourcePreviousScores) {
             const auto& source = previousScores[i];
@@ -123,7 +123,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto numPreviousPreviousScores = v.m_akPreviousPreviousPlayerScores.size();
     const auto& previousPreviousScores = pkEras->m_vPreviousPreviousScores.get();
     const auto numSourcePreviousPreviousScores = previousPreviousScores.size();
-    for (std::size_t i = 0; i < numPreviousPreviousScores; ++i) {
+    for (uint i = 0; i < numPreviousPreviousScores; ++i) {
         Reflection::PlayerScores1 row;
         if (i < numSourcePreviousPreviousScores) {
             const auto& source = previousPreviousScores[i];
@@ -156,7 +156,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto numChoices = v.m_akCurrentPlayerChoices.size();
     const auto& currentChoices = pkEras->m_vCurrentChoices.get();
     const auto numSourceChoices = currentChoices.size();
-    for (std::size_t i = 0; i < numChoices; ++i) {
+    for (uint i = 0; i < numChoices; ++i) {
         Reflection::PlayerChoices1 row;
         if (i < numSourceChoices) {
             const auto& source = currentChoices[i];
@@ -171,7 +171,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto numCurrentThresholds = v.m_akCurrentPlayerThresholds.size();
     const auto& currentThresholds = pkEras->m_vCurrentThresholds.get();
     const auto numSourceCurrentThresholds = currentThresholds.size();
-    for (std::size_t i = 0; i < numCurrentThresholds; ++i) {
+    for (uint i = 0; i < numCurrentThresholds; ++i) {
         Reflection::PlayerThresholds1 row;
         if (i < numSourceCurrentThresholds) {
             const auto& source = currentThresholds[i];
@@ -188,7 +188,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto numPreviousThresholds = v.m_akPreviousPlayerThresholds.size();
     const auto& previousThresholds = pkEras->m_vPreviousThresholds.get();
     const auto numSourcePreviousThresholds = previousThresholds.size();
-    for (std::size_t i = 0; i < numPreviousThresholds; ++i) {
+    for (uint i = 0; i < numPreviousThresholds; ++i) {
         Reflection::PlayerThresholds1 row;
         if (i < numSourcePreviousThresholds) {
             const auto& source = previousThresholds[i];
@@ -202,10 +202,10 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
         v.m_akPreviousPlayerThresholds[i] = row;
     }
 
-    const std::size_t numAlwaysAllowed = v.m_abAlwaysAllowCommemorationQuest.size();
+    const uint numAlwaysAllowed = v.m_abAlwaysAllowCommemorationQuest.size();
     const auto& alwaysAllowed = pkEras->m_vAlwaysAllowCommemorationQuestCounts.get();
     const auto numSourceAlwaysAllowed = alwaysAllowed.size();
-    for (std::size_t i = 0; i < numAlwaysAllowed; ++i) {
+    for (uint i = 0; i < numAlwaysAllowed; ++i) {
         if (numSourceAlwaysAllowed > i)
             v.m_abAlwaysAllowCommemorationQuest[i] = alwaysAllowed[i] > 0;
     }
