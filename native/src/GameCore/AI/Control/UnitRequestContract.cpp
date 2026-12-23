@@ -1,28 +1,122 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Instance.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Economic.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Religious.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/SignalBase/ProtoSignal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/InvalidID.hpp"
+#include "GameCore/Requirements/Results.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x2009f70
+void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, unsigned cityId) {
+    if (m_desiredBuilding.get() == building && m_requiredCity == cityId) CompleteContract();
+}
+
+// Linux XP2 RVA 0x200a0a0
+void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, unsigned cityId) {
+    if (m_desiredDistrict.get() == district && m_requiredCity == cityId) CompleteContract();
+}
+
+// Linux XP2 RVA 0x200a210
+GameCore::AI::Control::Handle UnitRequestContract::Initialize(
+    GameCore::BuildingTypes building, GameCore::PlotCoord location, GameCore::PlayerTypes player,
+    unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue,
+    unsigned requiredCity) {
+    m_desiredUnit = GameCore::UnitTypes{-1};
+    m_desiredBuilding = building;
+    m_desiredDistrict = GameCore::DistrictTypes{-1};
+    m_desiredLocation = location;
+    m_requiredCity = requiredCity;
+    SetPresentValue(FixedPointT<8>(presentValue));
+    return InitializeBase(player, owner, static_cast<int>(priority));
+}
+
+// Linux XP2 RVA 0x200a2e0
+GameCore::AI::Control::Handle UnitRequestContract::Initialize(
+    GameCore::DistrictTypes district, GameCore::PlotCoord location, GameCore::PlayerTypes player,
+    unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue,
+    unsigned requiredCity) {
+    m_desiredUnit = GameCore::UnitTypes{-1};
+    m_desiredBuilding = GameCore::BuildingTypes{-1};
+    m_desiredDistrict = district;
+    m_desiredLocation = location;
+    m_requiredCity = requiredCity;
+    SetPresentValue(FixedPointT<8>(presentValue));
+    return InitializeBase(player, owner, static_cast<int>(priority));
+}
+
+// Linux XP2 RVA 0x2009fb0
+void UnitRequestContract::UnitCreated(GameCore::Unit::Instance* unit, unsigned cityId) {
+    if (unit->GetType() != m_desiredUnit.get()) return;
+    if (!(m_requiredCity == GameCore::INVALID_ID || m_requiredCity == cityId)) return;
+    if (GetProgress() != ContractProgress::CP_IN_PROGRESS &&
+        GetProgress() != ContractProgress::CP_ACCEPTED) return;
+    CompleteContract();
+    auto& player = Context::Globals::GetPlayer(GetPlayer());
+    auto& manager = player.GetAiControlManager();
+    auto* control = manager.Find(GetOwner());
+    if (control && m_keepControl.get() && GetOwner() == control->GetID())
+        unit->SetAiController(GetOwner());
+}
+
+// Linux XP2 RVA 0x200a0e0
+GameCore::AI::Control::Handle UnitRequestContract::Initialize(
+    GameCore::UnitTypes unit, GameCore::PlayerTypes player, unsigned owner,
+    GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity,
+    bool keepControl) {
+    m_desiredUnit = unit;
+    m_desiredBuilding = GameCore::BuildingTypes{-1};
+    m_desiredDistrict = GameCore::DistrictTypes{-1};
+    m_requiredCity = requiredCity;
+    m_keepControl = keepControl;
+    SetPresentValue(FixedPointT<8>(presentValue));
+    const auto& playerInstance = Context::Globals::GetPlayer(player);
+    int revisedPriority = static_cast<int>(static_cast<unsigned>(priority) +
+        playerInstance.GetGrandStrategicAI().GetUnitPriorityBoost(unit));
+    if (!playerInstance.GetMilitaryAI().CanConstructUnits())
+        m_desiredUnit = GameCore::UnitTypes{-1};
+    return InitializeBase(player, owner, revisedPriority);
+}
 
 // Linux XP2 RVA 0x200b7f0
 bool UnitRequestContract::Update(const GameCore::AI::Economic &) { return true; }
@@ -36,16 +130,18 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200b800
 bool UnitRequestContract::Validate(const GameCore::AI::Economic & controller) const {
-    if (GetDistrict() != DistrictTypes{-1} || !Context::Globals::GetContext() ||
-        !Context::Globals::GetDefinitions()) return false;
-    constexpr unsigned gold = 0xb761634a;
-    if (GetUnit() != UnitTypes{-1}) {
-        const auto* unit = Definitions::GetUnitDefinitions().At(unsigned(GetUnit()));
-        return unit && unit->GetPurchaseYieldHash() == gold;
+    if (m_desiredDistrict != DistrictTypes{-1}) return false;
+    if (m_desiredUnit != UnitTypes{-1}) {
+        const auto* unit = Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()));
+        return unit->GetPurchaseYieldHash() == 0xb761634a;
     }
-    if (GetBuilding() == BuildingTypes{-1}) return false;
-    const auto* building = Definitions::GetBuildingDefinitions().At(unsigned(GetBuilding()));
-    return building && !building->IsRequiresPlacement() && building->GetPurchaseYieldHash() == gold;
+    if (m_desiredBuilding != BuildingTypes{-1}) {
+        if (Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->IsRequiresPlacement())
+            return false;
+        return Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetPurchaseYieldHash() ==
+               0xb761634a;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI::Control
@@ -60,6 +156,191 @@ GameCore::BuildingTypes GameCore::AI::Control::UnitRequestContract::GetBuilding(
 GameCore::DistrictTypes GameCore::AI::Control::UnitRequestContract::GetDistrict() const { return m_desiredDistrict.get(); }
 
 namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200aa00
+bool UnitRequestContract::Update(const GameCore::AI::CityBuild& controller) {
+    if (m_desiredBuilding != GameCore::BuildingTypes{-1}) {
+        const auto presentValue = GetPresentValue();
+        const auto building = m_desiredBuilding.get();
+        const auto* plot = Context::Globals::GetMap()->GetPlot(m_desiredLocation.get());
+        const auto evaluated = controller.PresentValueOf(building, plot);
+        SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
+        SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
+            building, FixedPointT<8>(0), GameCore::FeatureTypes{-1},
+            GameCore::ResourceTypes{-1}));
+    } else if (m_desiredUnit != GameCore::UnitTypes{-1}) {
+        const auto presentValue = GetPresentValue();
+        const auto evaluated = controller.PresentValueOf(m_desiredUnit.get());
+        SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
+        SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
+            m_desiredUnit.get(), GameCore::MilitaryFormationTypes{0}, FixedPointT<8>(0)));
+    } else if (m_desiredDistrict != GameCore::DistrictTypes{-1}) {
+        const auto presentValue = GetPresentValue();
+        const auto district = m_desiredDistrict.get();
+        const auto* plot = Context::Globals::GetMap()->GetPlot(m_desiredLocation.get());
+        const auto evaluated = controller.PresentValueOf(district, plot);
+        SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
+        SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
+            district, GameCore::FeatureTypes{-1}, GameCore::ResourceTypes{-1},
+            FixedPointT<8>(0), nullptr));
+    }
+    if (m_desiredBuilding != GameCore::BuildingTypes{-1} &&
+        m_desiredBuilding != controller.GetCity()->GetBuildQueue().GetCurrentProductionBuilding()) return false;
+    if (m_desiredUnit != GameCore::UnitTypes{-1})
+        return !(m_desiredUnit != controller.GetCity()->GetBuildQueue().GetCurrentProductionUnit());
+    return true;
+}
+
+// Linux XP2 RVA 0x200a3b0
+bool UnitRequestContract::Execute(GameCore::AI::CityBuild& controller) {
+    SetStatus(ContractProgress::CP_IN_PROGRESS);
+    const auto reserved = controller.GetReservedPlot(GetOwner(), 0);
+    const bool started =
+        (m_desiredUnit != GameCore::UnitTypes{-1} &&
+         controller.BuildUnit(m_desiredUnit.get(), GetPresentValue())) ||
+        (m_desiredBuilding != GameCore::BuildingTypes{-1} &&
+         controller.BuildBuilding(m_desiredBuilding.get(), GetPresentValue(), m_desiredLocation.get())) ||
+        (m_desiredDistrict != GameCore::DistrictTypes{-1} &&
+         controller.BuildDistrict(m_desiredDistrict.get(), GetPresentValue(), reserved));
+    if (!started) {
+        SetStatus(ContractProgress::CP_FAILED);
+        return false;
+    }
+    m_requiredCity = controller.GetCity()->GetID();
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885ac);
+    if (!log) return true;
+    auto& cityOwner = Context::Globals::GetPlayer(controller.GetCity()->GetOwner());
+    auto* control = cityOwner.GetAiControlManager().Find(GetOwner());
+    if (m_desiredUnit != GameCore::UnitTypes{-1}) {
+        auto& signals = cityOwner.GetSignals();
+        m_unitCreatedHandle = signals.OnUnitCreatedInCity.Subscribe(
+            GameCore::Message::Slot(this, &UnitRequestContract::UnitCreated));
+        log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
+                     controller.GetCity()->GetName(),
+                     Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetUnitType(),
+                     control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+    } else if (m_desiredBuilding != GameCore::BuildingTypes{-1}) {
+        auto& signals = cityOwner.GetSignals();
+        m_buildingCreatedHandle = signals.OnBuildingCreatedInCity.Subscribe(
+            GameCore::Message::Slot(this, &UnitRequestContract::BuildingCreated));
+        log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
+                     controller.GetCity()->GetName(),
+                     Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetBuildingType(),
+                     control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+    } else if (m_desiredDistrict != GameCore::DistrictTypes{-1}) {
+        auto& signals = cityOwner.GetSignals();
+        m_districtCreatedHandle = signals.OnDistrictCreatedInCity.Subscribe(
+            GameCore::Message::Slot(this, &UnitRequestContract::DistrictCreated));
+        log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
+                     controller.GetCity()->GetName(),
+                     Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetDistrictType(),
+                     control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x200ad20
+bool UnitRequestContract::Validate(const GameCore::AI::CityBuild& controller) const {
+    if (m_requiredCity != GameCore::INVALID_ID) {
+        const auto cityId = controller.GetCity()->GetID();
+        if (cityId != m_requiredCity.get()) return false;
+    }
+    if (m_desiredBuilding != GameCore::BuildingTypes{-1}) {
+        if (controller.DefensiveBuildsOnly()) {
+            if (!Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetDefenseModifier() &&
+                !Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetOuterDefenseStrength())
+                return false;
+        }
+        if (GetProgress() == ContractProgress::CP_IN_PROGRESS) {
+            if (controller.GetCity()->GetBuildQueue().GetCurrentProductionBuilding() != m_desiredBuilding.get())
+                return false;
+        }
+        if (GetTimeLimit() > 0) {
+            if (controller.GetCity()->GetBuildQueue().GetTurnsLeft(
+                    m_desiredBuilding.get(), FixedPointT<8>(0), GameCore::FeatureTypes{-1},
+                    GameCore::ResourceTypes{-1}) > GetTimeLimit()) return false;
+        }
+        GameCore::Requirements::Results results;
+        controller.GetCity()->GetBuildQueue().CanConstruct(
+            m_desiredBuilding.get(), results, false, false, false, false, false);
+        if (GetProgress() == ContractProgress::CP_COMPLETED) return true;
+        if (results.FullFailure) return false;
+        return !Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->IsMustPurchase();
+    }
+    if (m_desiredDistrict != GameCore::DistrictTypes{-1}) {
+        if (controller.DefensiveBuildsOnly()) {
+            if (!Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetHitPoints().IsValid())
+                return false;
+            if (Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetHitPoints().Get() == 0)
+                return false;
+        }
+        if (GetProgress() == ContractProgress::CP_IN_PROGRESS) {
+            if (controller.GetCity()->GetBuildQueue().GetCurrentProductionDistrict() != m_desiredDistrict.get())
+                return false;
+        }
+        if (GetTimeLimit() > 0) {
+            if (controller.GetCity()->GetBuildQueue().GetTurnsLeft(
+                    m_desiredDistrict.get(), GameCore::FeatureTypes{-1}, GameCore::ResourceTypes{-1},
+                    FixedPointT<8>(0), nullptr) > GetTimeLimit()) return false;
+        }
+        GameCore::Requirements::Results results;
+        controller.GetCity()->GetBuildQueue().CanZone(
+            m_desiredDistrict.get(), m_desiredLocation.get(), results, false, false, false);
+        if (GetProgress() == ContractProgress::CP_COMPLETED) return true;
+        return !results.FullFailure && results.NeededPopulation == 0;
+    }
+    if (m_desiredUnit != GameCore::UnitTypes{-1}) {
+        if (GetProgress() == ContractProgress::CP_SUBMITTED) {
+            if (Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetCombat() == 0 &&
+                controller.GetCity()->GetBuildQueue().GetCurrentProductionUnit() == m_desiredUnit.get()) return false;
+        }
+        if (controller.DefensiveBuildsOnly()) {
+            if (Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetCombat() == 0) return false;
+            if (Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetBombard() > 0) return false;
+            if (Context::Globals::GetTags()->HasTag(
+                    Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetTypeHash(),
+                    "CLASS_RECON")) return false;
+        }
+        if (Definition::Utility::NameToDomainType(
+                Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetDomainHash()) ==
+            GameCore::DomainTypes{0}) {
+            const GameCore::PlotCoord location = controller.GetCity()->GetLocation();
+            bool hasWaterAccess = false;
+            auto checkWater = [&hasWaterAccess](const GameCore::Map::Plot::Instance* plot) {
+                if (plot->IsWater() && !plot->IsLake()) hasWaterAccess = true;
+            };
+            Context::Globals::GetMap()->IterateNeighbors(location, 1, checkWater);
+            if (!hasWaterAccess) {
+                const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+                auto& owner = Player::Manager::GetInstance().GetPlayer(controller.GetCity()->GetOwner());
+                const auto& ownerDistricts = owner.GetDistricts();
+                for (const auto districtId : controller.GetCity()->GetDistricts()) {
+                    auto* district = ownerDistricts.Find(districtId);
+                    if (!district || !district->IsComplete()) continue;
+                    if (Definition::Utility::NameToDomainType(
+                            districtDefinitions.At(unsigned(district->GetType()))->GetMilitaryDomainHash()) !=
+                        GameCore::DomainTypes{0}) continue;
+                    const auto* plot = Context::Globals::GetMap()->GetPlot(district->GetLocation());
+                    if (plot->IsWater() && !plot->IsLake()) hasWaterAccess = true;
+                }
+                if (!hasWaterAccess) return false;
+            }
+        }
+        if (GetProgress() == ContractProgress::CP_IN_PROGRESS &&
+            controller.GetCity()->GetBuildQueue().GetCurrentProductionUnit() != m_desiredUnit.get()) return false;
+        if (GetTimeLimit() > 0 &&
+            controller.GetCity()->GetBuildQueue().GetTurnsLeft(
+                m_desiredUnit.get(), GameCore::MilitaryFormationTypes{0}, FixedPointT<8>(0)) > GetTimeLimit()) return false;
+        if (GetProgress() == ContractProgress::CP_COMPLETED) return true;
+        if (Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->IsMustPurchase()) return false;
+        return controller.GetCity()->GetBuildQueue().CanTrain(
+            m_desiredUnit.get(), false, nullptr, GameCore::MilitaryFormationTypes{0}, false, false);
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x200c1a0
 void UnitRequestContract::Read(Serialization::IStream& stream) {
