@@ -955,6 +955,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     m_nationalParkSpots = nationalParks.GetPossibleParks(m_player->GetID());
     auto & parkSpots = m_nationalParkSpots.edit();
     ASL::StdLib::Sort::sort(parkSpots.begin(), parkSpots.end(),
+        // Linux XP2 RVA 0x20334b0
         [&nationalParks](int left, int right) {
             return nationalParks.GetTourismFromParkAt(left) <
                    nationalParks.GetTourismFromParkAt(right);
