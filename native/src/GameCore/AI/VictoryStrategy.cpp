@@ -6,6 +6,8 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/Lists/Handler.hpp"
+#include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/AiList.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -17,9 +19,15 @@
 #include "GameCore/Definition/Victory.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+
+#include <cstring>
 
 // Linux XP2 RVA 0x21279a0
 void GameCore::AI::VictoryStrategy::BeginTurn() {
@@ -116,6 +124,304 @@ bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
 void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
     handler.ExecuteAgendaQuery(m_extraStrategyConditions, agenda, m_player->GetHandicap());
+}
+
+// Linux XP2 RVA 0x21d8980
+// Linux XP2 RVA 0x21d8900
+VictoryStrategy::~VictoryStrategy() = default;
+
+// Linux XP2 RVA 0x21d8390
+void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player) {
+    const auto& victoryStrategies = Definitions::GetStrategyDefinitions();
+    if (GlobalAi::HasAiPersonality(player)) {
+        const GameCore::LeaderTypes leaderType = GlobalAi::GetLeaderType(player);
+        auto& strategyListReader =
+            Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
+        if (leaderType != GameCore::LeaderTypes{-1}) {
+            const auto* leader = Definitions::GetLeaderDefinitions().At(unsigned(leaderType));
+            const char* leaderName = leader->GetLeaderType();
+            strategyListReader.ExecuteLeaderQuery(m_extraStrategyConditions, leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+        } else {
+            m_extraStrategyConditions.assign(Definitions::GetStrategyDefinitions().GetCount(), 0);
+        }
+    }
+
+    m_pursuingStrategies.assign(victoryStrategies.GetCount(), false);
+    m_forbiddenStrategies.assign(victoryStrategies.GetCount(), false);
+    m_mustChangeState.assign(victoryStrategies.GetCount(), false);
+    m_meetsExclusiveCondition.assign(victoryStrategies.GetCount(), false);
+    m_nextTurnChangeAllowed.assign(victoryStrategies.GetCount(), -1);
+    m_pseudoYieldPriorities.assign(Definitions::GetPseudoYieldDefinitions().GetCount(),
+        FixedPointT<8>(0));
+    m_yieldPriorities.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
+
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetLogFileName(0x1dc59580u, L"AI_Victories.csv", 0,
+        "Game Turn, Player, Strategy, Status");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x1dc59580u,
+        Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+// Linux XP2 RVA 0x21d9960
+void VictoryStrategy::Execute(const uint32 nThreadID) {
+    const auto& victoryStrategies = Definitions::GetStrategyDefinitions();
+    std::fill(m_mustChangeState.begin(), m_mustChangeState.end(), false);
+    std::fill(m_meetsExclusiveCondition.begin(), m_meetsExclusiveCondition.end(), false);
+    GameCore::AI::VictorySupportFunctions& supportFcns =
+        Context::Globals::GetGame()->GetGlobalAi().GetVictorySupport();
+    const GameCore::Game::VictoryManager& victoryManager =
+        Context::Globals::GetGame()->GetVictoryManager();
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+
+    for (unsigned i = 0; i < victoryStrategies.GetCount(); ++i) {
+        if (m_forbiddenStrategies[i]) continue;
+
+        const GameCore::Definition::Strategy * const & strategy = victoryStrategies.At(i);
+        if (strategy->GetVictoryReference() && !victoryManager.IsVictoryEnabled(
+                static_cast<GameCore::VictoryTypes>(
+                    strategy->GetVictoryReference()->GetCollectionIndex()))) {
+            m_forbiddenStrategies[i] = true;
+            m_mustChangeState[i] = true;
+            continue;
+        }
+
+        if (static_cast<int>(unsigned(strategy->GetNumConditionsNeeded()) +
+                m_extraStrategyConditions[i]) >
+                static_cast<int>(strategy->GetConditionCollection().GetCount())) {
+            m_forbiddenStrategies[i] = true;
+            m_mustChangeState[i] = true;
+            continue;
+        }
+
+        bool hasExclusionCondition = false;
+        int numConditionsMet = 0;
+        for (const GameCore::Definition::StrategyCondition * const & cond :
+                strategy->GetConditionCollection()) {
+            if (cond && supportFcns.MeetsCondition(cond->GetConditionFunctionHash(), *m_player,
+                    cond->GetThresholdValue(), cond->GetStringValue())) {
+                if (cond->IsExclusive()) {
+                    m_meetsExclusiveCondition[i] = true;
+                } else {
+                    ++numConditionsMet;
+                }
+                if (cond->IsDisqualifier()) {
+                    m_forbiddenStrategies[i] = true;
+                    m_mustChangeState[i] = true;
+                    numConditionsMet = -1;
+                    break;
+                }
+                if (cond->IsForbidden()) hasExclusionCondition = true;
+            }
+        }
+        if (hasExclusionCondition) {
+            m_mustChangeState[i] = m_pursuingStrategies[i];
+        } else if (numConditionsMet >= 0 && currentTurn >= m_nextTurnChangeAllowed[i]) {
+            const int numConditionsNeeded = static_cast<int>(
+                unsigned(strategy->GetNumConditionsNeeded()) + m_extraStrategyConditions[i]);
+            if (numConditionsMet < numConditionsNeeded)
+                m_mustChangeState[i] = m_pursuingStrategies[i];
+            else
+                m_mustChangeState[i] = !m_pursuingStrategies[i];
+        }
+    }
+    m_isDone = true;
+}
+
+// Linux XP2 RVA 0x21d8a70
+void VictoryStrategy::StartStrategy(const GameCore::Definition::Strategy & strategy,
+                                    bool signalStart) {
+    for (const GameCore::Definition::Strategy_YieldPriority * const & yieldChangeRef :
+            strategy.GetYieldCollection()) {
+        if (!yieldChangeRef) continue;
+        if (yieldChangeRef->GetYieldReference()) {
+            const FixedPointT<8> delta(
+                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            m_yieldPriorities[yieldChangeRef->GetYieldReference()->GetCollectionIndex()] += delta;
+        }
+        if (yieldChangeRef->GetPseudoYieldReference()) {
+            const FixedPointT<8> delta(
+                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            m_pseudoYieldPriorities[
+                yieldChangeRef->GetPseudoYieldReference()->GetCollectionIndex()] += delta;
+        }
+    }
+
+    const GameCore::Definition::DefinitionCollection<GameCore::Definition::AiList>&
+        aiListDefinitions = Definitions::GetAiListDefinitions();
+    GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    for (const GameCore::Definition::Strategy_Priority * const & listRef :
+            strategy.GetPriorityCollection()) {
+        if (!listRef) continue;
+        const char* szListType = listRef->GetListType();
+        for (GameCore::Definition::AiList * const & aiList : aiListDefinitions) {
+            if (std::strcmp(szListType, aiList->GetListType()) != 0) continue;
+            const unsigned int listHash = Utilities::MakeHash(aiList->GetSystem());
+            GameCore::AI::Lists::Handler<int>* intHandler = nullptr;
+            GameCore::AI::Lists::Handler<FixedPointT<8>>* fixedPointHandler = nullptr;
+            switch (listHash) {
+            case 0x15ed6580u:
+                intHandler = &globalAi.GetDistrictsHandler();
+                break;
+            case 0x5a1a2e0du:
+                intHandler = &globalAi.GetProjectsHandler();
+                break;
+            case 0x0751ffb9u:
+                intHandler = &globalAi.GetCommemorationsHandler();
+                break;
+            case 0x7436a90fu:
+                fixedPointHandler = &globalAi.GetYieldBonusHandler();
+                break;
+            case 0xd1258a11u:
+                fixedPointHandler = &globalAi.GetYieldSensitivityHandler();
+                break;
+            case 0xe501003fu:
+            case 0x6ffd0612u:
+                intHandler = &globalAi.GetAgendaHandler();
+                break;
+            case 0x14310ae1u:
+                globalAi.GetTriggeredTreesHandler().AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), false);
+                break;
+            case 0x54ab82b5u:
+                intHandler = &globalAi.GetDiploActionHandler();
+                break;
+            case 0x51650becu:
+                intHandler = &globalAi.GetOperationsHandler();
+                break;
+            case 0xea560de1u:
+                fixedPointHandler = &globalAi.GetScoutUseHandler();
+                break;
+            case 0xe9d065dcu:
+                intHandler = &globalAi.GetCitySettlementHandler();
+                break;
+            case 0xd83be4e8u:
+                globalAi.GetCitySiteHandler().AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), false);
+                break;
+            case 0x413f7bdeu:
+                fixedPointHandler = &globalAi.GetPseudoYieldBonusHandler();
+                break;
+            case 0xab05df1fu:
+                globalAi.GetTechsHandler().AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), false);
+                break;
+            default:
+                break;
+            }
+            if (intHandler) {
+                intHandler->AddListDirectly(szListType, *m_player, m_player->GetHandicap(), false);
+            } else if (fixedPointHandler) {
+                fixedPointHandler->AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), false);
+            }
+        }
+    }
+
+    if (signalStart) {
+        m_nextTurnChangeAllowed[strategy.GetCollectionIndex()] = static_cast<int>(
+            unsigned(Context::Globals::GetGame()->GetCurrentGameTurn()) + MIN_TIME_IN_STRATEGY);
+        Context::Globals::GetGame()->GetSignals().OnAiStrategyChange.Dispatch(
+            *m_player, strategy.GetCollectionIndex(), true);
+    }
+}
+
+// Linux XP2 RVA 0x21d9210
+void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strategy,
+                                  bool signalEnd) {
+    m_nextTurnChangeAllowed[strategy.GetCollectionIndex()] = static_cast<int>(
+        unsigned(Context::Globals::GetGame()->GetCurrentGameTurn()) + MIN_TIME_IN_STRATEGY);
+
+    for (const GameCore::Definition::Strategy_YieldPriority * const & yieldChangeRef :
+            strategy.GetYieldCollection()) {
+        if (!yieldChangeRef) continue;
+        if (yieldChangeRef->GetYieldReference()) {
+            const FixedPointT<8> delta(
+                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            m_yieldPriorities[yieldChangeRef->GetYieldReference()->GetCollectionIndex()] -= delta;
+        }
+        if (yieldChangeRef->GetPseudoYieldReference()) {
+            const FixedPointT<8> delta(
+                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            m_pseudoYieldPriorities[
+                yieldChangeRef->GetPseudoYieldReference()->GetCollectionIndex()] -= delta;
+        }
+    }
+
+    const GameCore::Definition::DefinitionCollection<GameCore::Definition::AiList>&
+        aiListDefinitions = Definitions::GetAiListDefinitions();
+    GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    for (const GameCore::Definition::Strategy_Priority * const & listRef :
+            strategy.GetPriorityCollection()) {
+        if (!listRef) continue;
+        const char* szListType = listRef->GetListType();
+        for (GameCore::Definition::AiList * const & aiList : aiListDefinitions) {
+            if (std::strcmp(szListType, aiList->GetListType()) != 0) continue;
+            const unsigned int listHash = Utilities::MakeHash(aiList->GetSystem());
+            GameCore::AI::Lists::Handler<int>* intHandler = nullptr;
+            GameCore::AI::Lists::Handler<FixedPointT<8>>* fixedPointHandler = nullptr;
+            switch (listHash) {
+            case 0x15ed6580u:
+                intHandler = &globalAi.GetDistrictsHandler();
+                break;
+            case 0x5a1a2e0du:
+                intHandler = &globalAi.GetProjectsHandler();
+                break;
+            case 0x0751ffb9u:
+                intHandler = &globalAi.GetCommemorationsHandler();
+                break;
+            case 0x7436a90fu:
+                fixedPointHandler = &globalAi.GetYieldBonusHandler();
+                break;
+            case 0xd1258a11u:
+                fixedPointHandler = &globalAi.GetYieldSensitivityHandler();
+                break;
+            case 0xe501003fu:
+            case 0x6ffd0612u:
+                intHandler = &globalAi.GetAgendaHandler();
+                break;
+            case 0x14310ae1u:
+                globalAi.GetTriggeredTreesHandler().AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), true);
+                break;
+            case 0x54ab82b5u:
+                intHandler = &globalAi.GetDiploActionHandler();
+                break;
+            case 0x51650becu:
+                intHandler = &globalAi.GetOperationsHandler();
+                break;
+            case 0xea560de1u:
+                fixedPointHandler = &globalAi.GetScoutUseHandler();
+                break;
+            case 0xe9d065dcu:
+                intHandler = &globalAi.GetCitySettlementHandler();
+                break;
+            case 0xd83be4e8u:
+                globalAi.GetCitySiteHandler().AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), true);
+                break;
+            case 0x413f7bdeu:
+                fixedPointHandler = &globalAi.GetPseudoYieldBonusHandler();
+                break;
+            case 0xab05df1fu:
+                globalAi.GetTechsHandler().AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), true);
+                break;
+            default:
+                break;
+            }
+            if (intHandler) {
+                intHandler->AddListDirectly(szListType, *m_player, m_player->GetHandicap(), true);
+            } else if (fixedPointHandler) {
+                fixedPointHandler->AddListDirectly(
+                    szListType, *m_player, m_player->GetHandicap(), true);
+            }
+        }
+    }
+
+    if (signalEnd)
+        Context::Globals::GetGame()->GetSignals().OnAiStrategyChange.Dispatch(
+            *m_player, strategy.GetCollectionIndex(), false);
 }
 
 } // namespace GameCore::AI
