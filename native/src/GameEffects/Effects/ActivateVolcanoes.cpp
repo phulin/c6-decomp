@@ -32,15 +32,13 @@ bool ActivateVolcanoes::Apply(GameEffects::GameReference) {
     int active = manager.GetNumActiveVolcanoes();
     int target = volcanoes * m_Percentage / 100;
     if (target > active) {
-        int difference = target - active;
-        do {
+        for (int i = active; i < target; ++i) {
             manager.SetVolcanoActive(false);
-        } while (--difference != 0);
+        }
     } else if (target < active) {
-        int difference = active - target;
-        do {
+        for (int i = target; i < active; ++i) {
             manager.SetVolcanoInactive(false);
-        } while (--difference != 0);
+        }
     }
     return true;
 }

@@ -50,8 +50,10 @@ void DatabaseWriter::WriteEffectData() {
         WriteType(type, "KIND_EFFECT");
         TypeInfo info;
         factory->GetTypeInfo(info);
-        // XP2 calls the getter but still passes a null pointer at 0x2327607.
-        (void)factory->GetSupportsRemove();
+        // XP2 records the result in this local but passes a null pointer to
+        // WriteTypeInfo at 0x2327607.
+        bool supportsRemove = factory->GetSupportsRemove();
+        (void)supportsRemove;
         WriteTypeInfo(type, info, nullptr);
     }
 }
