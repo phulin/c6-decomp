@@ -26,6 +26,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Combat/CombatMemberTypes.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Combat/Member.inl"
 #include "GameCore/Combat/Results.inl"
 
