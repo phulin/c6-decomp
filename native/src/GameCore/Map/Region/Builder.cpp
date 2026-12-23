@@ -75,64 +75,68 @@ int Builder::RegionValid(GameCore::Pathfinder::WorkingNode * parent,
     if (!parent) return true;
 
     const GameCore::PlotCoord nodePoint(node->m_iX, node->m_iY);
-    auto childChokePoint = m_regionAnalyzer.GetChokePoints().begin();
-    const auto childSearchEnd = m_regionAnalyzer.GetChokePoints().end();
-    while (childChokePoint != childSearchEnd && !(*childChokePoint == nodePoint))
-        ++childChokePoint;
-    const auto childChokeEnd = m_regionAnalyzer.GetChokePoints().end();
-    if (m_map->GetPlotUnchecked(nodePoint)->GetRegion() == m_buildRegion) return false;
+    const bool nodeIsChoke =
+        std::find(m_regionAnalyzer.GetChokePoints().begin(),
+                  m_regionAnalyzer.GetChokePoints().end(), nodePoint) !=
+        m_regionAnalyzer.GetChokePoints().end();
+    const GameCore::Map::Region::Instance *const regionNode =
+        m_map->GetPlotUnchecked(nodePoint)->GetRegion();
+    if (regionNode == m_buildRegion) return false;
 
-    const GameCore::PlotCoord parentPoint(parent->m_iX, parent->m_iY);
-    auto parentChokePoint = m_regionAnalyzer.GetChokePoints().begin();
-    const auto parentChokeEnd = m_regionAnalyzer.GetChokePoints().end();
-    while (parentChokePoint != parentChokeEnd && !(*parentChokePoint == parentPoint))
-        ++parentChokePoint;
-    if (childChokePoint == childChokeEnd &&
-        parentChokePoint == m_regionAnalyzer.GetChokePoints().end())
-        return true;
+    const GameCore::PlotCoord parentNode(parent->m_iX, parent->m_iY);
+    const bool parentIsChoke =
+        std::find(m_regionAnalyzer.GetChokePoints().begin(),
+                  m_regionAnalyzer.GetChokePoints().end(), parentNode) !=
+        m_regionAnalyzer.GetChokePoints().end();
+    if (!nodeIsChoke && !parentIsChoke) return true;
 
     const GameCore::PlotCoord normalizedNode(
         GameCore::Map::Hexspace::PlotXToX(nodePoint), nodePoint.y);
     const GameCore::PlotCoord normalizedParent(
-        GameCore::Map::Hexspace::PlotXToX(parentPoint), parentPoint.y);
+        GameCore::Map::Hexspace::PlotXToX(parentNode), parentNode.y);
 
-    for (auto & chokepoint : m_map->EditRegions().EditChokepoints()) {
-        const bool nodeInside = childChokePoint != childChokeEnd && chokepoint.Contains(nodePoint);
-        const bool parentInside = parentChokePoint != parentChokeEnd && chokepoint.Contains(parentPoint);
-        if (!nodeInside && !parentInside) continue;
+    for (auto & chokeRegion : m_map->EditRegions().EditChokepoints()) {
+        const bool chokeContainsNode = nodeIsChoke && chokeRegion.Contains(nodePoint);
+        const bool chokeContainsParent = parentIsChoke && chokeRegion.Contains(parentNode);
+        if (!chokeContainsNode && !chokeContainsParent) continue;
 
-        if (nodeInside && parentInside) {
-            const GameCore::PlotCoord normalizedStart(
-                GameCore::Map::Hexspace::PlotXToX(chokepoint.GetStart()), chokepoint.GetStart().y);
-            const GameCore::PlotCoord normalizedEnd(
-                GameCore::Map::Hexspace::PlotXToX(chokepoint.GetEnd()), chokepoint.GetEnd().y);
+        if (chokeContainsNode && chokeContainsParent) {
+            const GameCore::PlotCoord normalEndA(
+                GameCore::Map::Hexspace::PlotXToX(chokeRegion.GetStart()), chokeRegion.GetStart().y);
+            const GameCore::PlotCoord normalEndB(
+                GameCore::Map::Hexspace::PlotXToX(chokeRegion.GetEnd()), chokeRegion.GetEnd().y);
             if (!GameCore::Map::MapAnalysis::intersects(
-                    normalizedStart, normalizedEnd, normalizedNode, normalizedParent))
+                    normalEndA, normalEndB, normalizedNode, normalizedParent))
                 return true;
-            if (!GameCore::Map::MapAnalysis::orientation(normalizedNode, normalizedStart, normalizedEnd))
-                return true;
-            if (!GameCore::Map::MapAnalysis::orientation(normalizedParent, normalizedStart, normalizedEnd))
-                return true;
-            if (chokepoint.JoinRegion(m_buildRegion->GetID()))
-                m_buildRegion->JoinTo(chokepoint.GetID());
-            return false;
+            if (GameCore::Map::MapAnalysis::orientation(normalizedNode, normalEndA, normalEndB))
+                return false;
+            if (GameCore::Map::MapAnalysis::orientation(normalizedParent, normalEndA, normalEndB))
+                return false;
+            return true;
         }
 
-        const GameCore::PlotCoord normalizedStart(
-            GameCore::Map::Hexspace::PlotXToX(chokepoint.GetStart()), chokepoint.GetStart().y);
-        const GameCore::PlotCoord normalizedEnd(
-            GameCore::Map::Hexspace::PlotXToX(chokepoint.GetEnd()), chokepoint.GetEnd().y);
-        auto * regionParent = m_map->GetPlotUnchecked(parentPoint)->GetRegion();
+        const GameCore::PlotCoord normalEndA(
+            GameCore::Map::Hexspace::PlotXToX(chokeRegion.GetStart()), chokeRegion.GetStart().y);
+        const GameCore::PlotCoord normalEndB(
+            GameCore::Map::Hexspace::PlotXToX(chokeRegion.GetEnd()), chokeRegion.GetEnd().y);
+        const GameCore::Map::Region::Instance *const regionParent =
+            m_map->GetPlotUnchecked(parentNode)->GetRegion();
         (void)regionParent;
         if (!GameCore::Map::MapAnalysis::intersects(
-                normalizedStart, normalizedEnd, normalizedNode, normalizedParent))
+                normalEndA, normalEndB, normalizedNode, normalizedParent))
             continue;
-        if (!GameCore::Map::MapAnalysis::orientation(normalizedParent, normalizedStart, normalizedEnd))
+        if (!GameCore::Map::MapAnalysis::orientation(normalizedParent, normalEndA, normalEndB))
             return false;
-        if (!GameCore::Map::MapAnalysis::orientation(normalizedNode, normalizedStart, normalizedEnd))
+        if (GameCore::Map::MapAnalysis::orientation(normalizedNode, normalEndA, normalEndB)) {
+            if (chokeRegion.JoinRegion(m_buildRegion->GetID()))
+                m_buildRegion->JoinTo(chokeRegion.GetID());
             return false;
-        if (chokepoint.JoinRegion(m_buildRegion->GetID()))
-            m_buildRegion->JoinTo(chokepoint.GetID());
+        }
+        const GameCore::Map::Region::Instance *const currentNodeRegion =
+            m_map->GetPlotUnchecked(nodePoint)->GetRegion();
+        if (currentNodeRegion == m_buildRegion) continue;
+        if (chokeRegion.JoinRegion(currentNodeRegion->GetID()))
+            m_buildRegion->JoinTo(chokeRegion.GetID());
         return !m_map->GetPlotUnchecked(nodePoint)->GetRegion();
     }
     return true;
@@ -226,7 +230,7 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
     ::Types::Vector<AreaSplits, ::Types::LinearAlloc::Default<1, 0>> areaSplits;
     int nContinents = 0;
     int nMaxPlots = 0;
-    GameCore::IDType iLargestAreaID = 0;
+    int iLargestAreaID = 0;
 
     for (const auto & area : m_map->GetAreas().GetAreas()) {
         if (area.IsWater()) continue;
@@ -251,9 +255,9 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
     while (nContinents < nDesiredContinents) {
         ++areaSplits[0].splits;
         ++nContinents;
-        for (std::size_t i = 1; i < areaSplits.size(); ++i) {
-            if (areaSplits[i - 1] < areaSplits[i]) break;
-            std::swap(areaSplits[i - 1], areaSplits[i]);
+        for (uint iPos = 1; iPos < areaSplits.size(); ++iPos) {
+            if (areaSplits[iPos - 1] < areaSplits[iPos]) break;
+            std::swap(areaSplits[iPos - 1], areaSplits[iPos]);
         }
     }
     while (nContinents > nDesiredContinents) {
@@ -290,8 +294,7 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
     }
 
     if (remaining.size() != 0) {
-        const int remainingPlotCount = m_map->GetPlotCount();
-        for (int i = 0; i < remainingPlotCount; ++i) {
+        for (int i = 0; i < m_map->GetPlotCount(); ++i) {
             const auto * plot = m_map->GetPlotUnchecked(i);
             if (!plot->GetArea()) continue;
             const GameCore::IDType areaID = plot->GetArea()->GetID();
@@ -309,18 +312,19 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
         if (remaining.size()) {
             for (uint ii = 0; ii < remaining.size(); ++ii) {
                 auto & pair = remaining[ii];
-                const int divisor = m_map->GetAreas().Get(pair.iArea)->GetPlotCount();
-                HEXVec_i centroid(pair.hiCentroid);
-                centroid.i /= divisor;
-                centroid.j /= divisor;
-                centroid.k = -(centroid.i + centroid.j);
-                pair.hiCentroid = centroid;
+                const GameCore::Map::Area::Instance *pArea =
+                    m_map->GetAreas().Get(pair.iArea);
+                const int nPlots = pArea->GetPlotCount();
+                HEXVec_i hiIn(pair.hiCentroid);
+                hiIn.i /= nPlots;
+                hiIn.j /= nPlots;
+                hiIn.k = -(hiIn.i + hiIn.j);
+                pair.hiCentroid = hiIn;
             }
         }
         splitter.AssignAreasToContinents(remaining.to_array(), continents);
 
-        const int plotCount = m_map->GetPlotCount();
-        for (int i = 0; i < plotCount; ++i) {
+        for (int i = 0; i < m_map->GetPlotCount(); ++i) {
             auto * plot = m_map->EditPlotUnchecked(i);
             if (plot->IsWater() || plot->GetContinentType() != static_cast<GameCore::ContinentTypes>(-1)) continue;
             for (const auto & pair : remaining) {

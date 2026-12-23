@@ -149,15 +149,16 @@ uint RegionSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
                 const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[direction];
                 HEXVec_i neighbor(hex.i + translation.i, hex.j + translation.j,
                                   hex.k + translation.k);
-                FGXInt2 neighborIndex = kGrid.ToIndexFromHex(neighbor);
-                if (!kGrid.IsIndexValid(neighborIndex)) continue;
-                if (kGrid.GetValueFromIndex(neighborIndex.i, neighborIndex.j).mMark == mSecondMark) {
+                FGXInt2 neighborIndex = kGrid.ToGridFromHex(neighbor);
+                if (!kGrid.IsPositionValid(neighborIndex)) continue;
+                if (kGrid.GetValue(neighborIndex).mMark == mSecondMark) {
                     bBordersSecondMark = true;
                     break;
                 }
             }
             if (!bBordersSecondMark) continue;
-            SetFloodfillSeedLocation(nStartPosition++, hex, kGrid, mMark);
+            m_aStack[nStartPosition++] = hex;
+            kGrid.GetValue(position).mMark = mMark;
         }
     }
     return nStartPosition;
@@ -172,8 +173,8 @@ void RegionSplitter::SetFloodfillSeedLocation(
 
 // Linux XP2 RVA 0x2d07b60
 uint RegionSplitter::ExecuteFloodfill(MarkGrid &kGrid, uint nSeedLocations, uint8 mOld) {
-    uint iStart = 0;
     uint iEnd = nSeedLocations;
+    uint iStart = 0;
     while (iStart < iEnd) {
         HEXVec_i hiCurr = m_aStack[iStart];
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
@@ -238,6 +239,7 @@ uint RegionSplitter::MarkPassableAreaTiles(
     const FGXInt2 i2Dims = m_pMap->GetGridDimensions();
     uint nMarked = 0;
     MarkData kPlotData;
+    kPlotData.mMark = mOutMark;
     FGXInt2 i2Curr;
     i2Curr.j = 0;
     for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
@@ -247,9 +249,8 @@ uint RegionSplitter::MarkPassableAreaTiles(
             GameCore::PlotCoord kLocation(
                 GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
             const GameCore::Map::Plot::Instance *pPlot = m_pMap->GetPlot(kLocation);
-            const GameCore::Map::Area::Instance *pArea = pPlot->GetArea();
-            if (pArea->GetID() != nAreaID || pPlot->IsWater() || pPlot->IsImpassable()) continue;
-            kPlotData.mMark = mOutMark;
+            if (pPlot->GetArea()->GetID() != nAreaID ||
+                pPlot->IsWater() || pPlot->IsImpassable()) continue;
             kGrid.SetValue(i2Curr, kPlotData);
             ++nMarked;
         }
@@ -262,7 +263,7 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
     GameCore::IDType nAreaID, MarkGrid &kGrid, uint8 mOutMark) {
     const FGXInt2 i2Dims = kGrid.GetDims();
     uint nMarked = 0;
-    int nImpassible = 0;
+    uint nImpassible = 0;
     MarkData kPlotData;
     kPlotData.mMark = mOutMark;
     FGXInt2 i2Curr;
@@ -274,8 +275,7 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
             GameCore::PlotCoord kLocation(
                 GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
             const GameCore::Map::Plot::Instance *pPlot = m_pMap->GetPlot(kLocation);
-            const GameCore::Map::Area::Instance *pArea = pPlot->GetArea();
-            if (pArea->GetID() == nAreaID) {
+            if (pPlot->GetArea()->GetID() == nAreaID) {
                 kGrid.SetValue(i2Curr, kPlotData);
                 ++nMarked;
                 continue;
@@ -293,9 +293,10 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
                     m_pMap->GetPlot(kNeighborLocation);
                 if (pNeighborPlot->GetArea()->GetID() == nAreaID) nImpassible |= 1 << i;
             }
-            if (Math::count_bits_set(static_cast<uint>(nImpassible)) <= 4) continue;
-            kGrid.SetValue(i2Curr, kPlotData);
-            ++nMarked;
+            if (Math::count_bits_set(nImpassible) > 4) {
+                kGrid.SetValue(i2Curr, kPlotData);
+                ++nMarked;
+            }
         }
     }
     return nMarked;
@@ -307,6 +308,7 @@ uint RegionSplitter::MarkContinentTiles(
     const FGXInt2 i2Dims = kGrid.GetDims();
     uint nMarked = 0;
     MarkData kPlotData;
+    kPlotData.mMark = mPassableMark;
     FGXInt2 i2Curr;
     i2Curr.j = 0;
     for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
@@ -317,7 +319,6 @@ uint RegionSplitter::MarkContinentTiles(
                 GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
             const GameCore::Map::Plot::Instance *pPlot = m_pMap->GetPlot(kLocation);
             if (pPlot->GetContinentType() != eContinent || pPlot->IsWater() || pPlot->IsImpassable()) continue;
-            kPlotData.mMark = mPassableMark;
             kGrid.SetValue(i2Curr, kPlotData);
             ++nMarked;
         }
