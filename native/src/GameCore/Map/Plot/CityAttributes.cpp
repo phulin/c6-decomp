@@ -36,13 +36,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
-namespace GameCore::Map::Plot {
-
-// Linux XP2 RVA 0x27bbbf0
-CityAttributes::CityAttributes() { Initialize(); }
-
-} // namespace GameCore::Map::Plot
-
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2bc8030
@@ -177,17 +170,6 @@ void Plot::CityAttributes::SetPlotYieldEffect(uint32 uiPlotYieldEffect) {
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x27bbc20
-void Plot::CityAttributes::Initialize() {
-    m_kValues.m_ePlayer = -1;
-    m_kValues.m_eWonderType = -1;
-    m_kValues.m_idDistrict = -1;
-    m_kValues.m_idWorkingCity = -1;
-    m_kValues.m_idOwningCity = -1;
-    m_kValues.m_uiPlotYieldEffect = 0;
-    m_kValues.m_validDomains = 0;
-}
 
 // Linux XP2 RVA 0x1fe25f0
 GameCore::BuildingTypes Plot::CityAttributes::GetWonderType() const {

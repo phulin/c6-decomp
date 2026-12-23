@@ -16,12 +16,12 @@
 #include "GameCore/Cache/Player/Districts.hpp"
 #include "GameCore/Exports/City.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
-#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/CityAttributes.inl"
 #include "GameCore/City/CManager.hpp"
 
 namespace GameCore::City {
 
-static const GameCore::Map::Plot::CityAttributes ms_empty;
+static GameCore::Map::Plot::CityAttributes ms_empty;
 
 // Linux XP2 RVA 0x286dc00
 const GameCore::City::Instance * CManager::GetCity(const GameCore::Player::ComponentID & kCityID) {
