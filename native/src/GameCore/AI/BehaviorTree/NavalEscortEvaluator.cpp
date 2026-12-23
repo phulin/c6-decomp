@@ -8,6 +8,8 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x2702db0
@@ -26,20 +28,20 @@ bool NavalEscortEvaluator::ChooseUnitsFrom(
 
     int furthestRange = 0;
     for (GameCore::Unit::Instance *const unit : availableUnits) {
-        if (unit->GetDomain() != GameCore::DomainTypes::DOMAIN_SEA) continue;
-        if (unit->GetFormation()->GetUnitCount() != 1) continue;
-        if (unit->GetFormationClass() !=
-            GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) continue;
-
-        int range = map->GetPlotDistance(unit->GetLocation(), m_opCenter);
-        if (m_range >= 0 && range >= m_range) continue;
-
-        if (desiredUnits.size() < m_escortsNeeded || range < furthestRange) {
-            desiredUnits.push_back(unit);
-            if (range >= furthestRange) furthestRange = range;
+        if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
+            unit->GetFormation()->GetUnitCount() == 1 &&
+            unit->GetFormationClass() == GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) {
+            int range = map->GetPlotDistance(unit->GetLocation(), m_opCenter);
+            if ((m_range < 0 || range < m_range) &&
+                (desiredUnits.size() < m_escortsNeeded || range < furthestRange)) {
+                desiredUnits.push_back(unit);
+                furthestRange = std::max(range, furthestRange);
+            }
         }
     }
 
+    // XP2 queries the selected count before copying, even though the result is unused.
+    (void)desiredUnits.size();
     availableUnits = desiredUnits;
     return availableUnits.size() != 0;
 }
