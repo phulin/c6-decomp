@@ -40,7 +40,6 @@ bool PlayerMeetsScoreThreshold::OnInitialize(const GameEffects::RequirementParam
 
 // Linux XP2 RVA 0x23878f0
 GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
-    GameEffects::RequirementState result = GameEffects::RequirementState::NotMet;
     auto * gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
     if (gameInterface) {
         auto * playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
@@ -59,14 +58,14 @@ GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
                 if (hasOurPlayer) {
                     const int requiredScore = GetRequiredScoreThisDifficulty(
                         playerInterface->GetPlayer()->GetHandicap());
-                    result = playerInterface->GetPlayer()->GetScore() < requiredScore
-                        ? GameEffects::RequirementState::NotMet
-                        : GameEffects::RequirementState::Met;
+                    return playerInterface->GetPlayer()->GetScore() >= requiredScore
+                        ? GameEffects::RequirementState::Met
+                        : GameEffects::RequirementState::NotMet;
                 }
             }
         }
     }
-    return result;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2387a20

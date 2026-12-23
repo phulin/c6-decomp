@@ -87,13 +87,11 @@ void PlayerHasCompStompVictory::AddStatusIcon(const char* statusName,
 
 // Linux XP2 RVA 0x23808a0
 GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
-    auto result = GameEffects::RequirementState::NotMet;
     auto* gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
     if (gameInterface) {
-        const auto& object = GetSubject();
-        auto* playerInterface = object->QueryInterface<GameEffects::IPlayerInterface>();
+        auto* playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
         if (!playerInterface)
-            playerInterface = object->QueryInterface<GameEffects::IPlayerInterface>();
+            playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
         if (playerInterface) {
             const auto playerId = playerInterface->GetPlayerId();
             const auto* game = gameInterface->GetGame();
@@ -102,7 +100,10 @@ GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
                 const bool aiPlayerAlive = std::any_of(players.begin(), players.end(),
                     // Linux XP2 RVA 0x24018b0
                     [](const GameCore::Player::Instance* player) { return player->IsAI(); });
-                const bool hasOurPlayer = !aiPlayerAlive && std::any_of(players.begin(), players.end(),
+                if (aiPlayerAlive)
+                    return GameEffects::RequirementState::NotMet;
+
+                const bool hasOurPlayer = std::any_of(players.begin(), players.end(),
                     // Linux XP2 RVA 0x24018c0
                     [&playerId](const GameCore::Player::Instance* player) {
                         return player->GetID() == playerId;
@@ -111,15 +112,16 @@ GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
                     PlayerScoreVec player_points;
                     CalculatePoints(player_points, players, GetAICitiesCaptured);
                     FilterByHighestScore(player_points);
-                    if (ContainsPlayer(player_points, playerId) && player_points.size() == 1)
-                        result = GameEffects::RequirementState::Met;
-                    else
-                        result = ScoreTieBreaker(player_points, playerId);
+                    if (ContainsPlayer(player_points, playerId)) {
+                        if (player_points.size() == 1)
+                            return GameEffects::RequirementState::Met;
+                    }
+                    return ScoreTieBreaker(player_points, playerId);
                 }
             }
         }
     }
-    return result;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380c60
