@@ -7,6 +7,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
 namespace GameCore::Configuration::Player { extern Data::VariantKey Key_IsAlive; }
@@ -21,6 +22,16 @@ const GameCore::Map::Player::Visibility::Instance & Instance::GetVisibility() co
 // Linux XP2 RVA 0x2b31f00
 GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
     return Context::Globals::EditPlayerVisibility().EditVisibility(GetID());
+}
+
+// Linux XP2 RVA 0x2b32ae0
+GameCore::AI::Espionage & Instance::GetEspionageAI() {
+    return Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager().GetEspionageAi(GetID());
+}
+
+// Linux XP2 RVA 0x2b32b20
+const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
+    return Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager().GetEspionageAi(GetID());
 }
 
 } // namespace GameCore::Player
@@ -59,6 +70,7 @@ GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Repository.hpp"
@@ -341,7 +353,8 @@ bool Instance::Initialize(const GameCore::Player::InitializationParameters& kPar
     if (m_Initialized) return true;
     m_bInUse = true;
     CopyAssignment(m_id, kParams.m_ePlayer);
-    CopyAssignment(m_eHandicap, kParams.m_eHandicap);
+    const auto& handicap = kParams.m_eHandicap;
+    CopyAssignment(m_eHandicap, handicap);
     m_bIsScratch = kParams.m_bIsScratch;
     m_bIsObserver = kParams.m_bIsObserver;
     if (!m_bIsScratch && !m_bIsObserver) {
@@ -355,9 +368,9 @@ bool Instance::Initialize(const GameCore::Player::InitializationParameters& kPar
     if (!IsParticipant() || IsScratch()) {
         syncArchive->SetID(0xffffffffu);
     } else {
-        GameCore::Player::ComponentID componentID(m_id.get(), 0,
-                                                   GameCore::Player::ComponentID::PLAYER);
-        syncArchive->SetID(componentID.GetBits());
+        syncArchive->SetID(GameCore::Player::ComponentID(
+                               m_id.get(), 0, GameCore::Player::ComponentID::PLAYER)
+                               .GetBits());
     }
 
     const auto unitCount = GameCore::Definitions::GetUnitDefinitions().GetCount();
@@ -502,15 +515,16 @@ void Instance::OnCityFoundedNewContinent(GameCore::City::Instance* city,
     if (m_iFoundForeignContinentCityAddTradeRoute.get() > 0) {
         m_pkTrade->ChangeOutgoingRouteCapacity(m_iFoundForeignContinentCityAddTradeRoute.get());
     }
-    const int unitClassCount = static_cast<int>(GetFoundForeignContinentCityAddUnitClasses().size());
-    if (unitClassCount > 0) {
-        auto unitClasses = GetFoundForeignContinentCityAddUnitClasses();
-        for (int i = 0; i < unitClassCount; ++i) {
+    const int size = static_cast<int>(GetFoundForeignContinentCityAddUnitClasses().size());
+    if (size > 0) {
+        auto aClasses = GetFoundForeignContinentCityAddUnitClasses();
+        for (int i = 0; i < size; ++i) {
             const auto& stats = GetStats();
-            const auto unitClass = unitClasses[static_cast<unsigned>(i)];
-            const auto unit = stats.GetBestUnitOfPromotionClass(unitClass);
-            GameCore::City::Manager::CreateUnit(city, unit, city->GetLocation(),
-                                                GameCore::MilitaryFormationTypes(0), false);
+            const auto unitClass = aClasses[static_cast<unsigned>(i)];
+            GameCore::UnitTypes eBestUnit = stats.GetBestUnitOfPromotionClass(unitClass);
+            GameCore::Unit::Instance* pUnit = GameCore::City::Manager::CreateUnit(
+                city, eBestUnit, city->GetLocation(), GameCore::MilitaryFormationTypes(0), false);
+            static_cast<void>(pUnit);
         }
     }
 }
@@ -1552,16 +1566,6 @@ void Instance::AddAdditionalPillaging(GameCore::PlunderTypes ePlunder, GameCore:
     m_aPillageAdditionals.edit().push_back(extra);
 }
 
-// Linux XP2 RVA 0x2b32ae0
-GameCore::AI::Espionage & Instance::GetEspionageAI() {
-    return Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager().GetEspionageAi(GetID());
-}
-
-// Linux XP2 RVA 0x2b32b20
-const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
-    return Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager().GetEspionageAi(GetID());
-}
-
 // Linux XP2 RVA 0x2b32b60
 GameCore::AI::Religious & Instance::GetReligiousAI() {
     return Context::Globals::GetGame()->GetGlobalAi().GetReligiousManager().GetReligiousAi(GetID());
@@ -1903,6 +1907,69 @@ void Instance::InitializePostLoad() {
         city.EditBuildings().InitializePostLoad();
         city.EditCitizens().InitializePostLoad();
     }
+}
+
+// Linux XP2 RVA 0x2b30de0
+void Instance::InitializeAgenda(GameCore::AgendaTypes agenda) {
+    if (!GameCore::AI::GlobalAi::IsInstanced()) return;
+    if (!GameCore::AI::GlobalAi::Get().IsInitialized()) return;
+
+    m_pkCityAIManager->AddPlayerAgenda(agenda);
+    m_pkCultureAi->AddPlayerAgenda(agenda);
+    m_pkDiplomaticAi->AddPlayerAgenda(agenda);
+    m_pkEconomicAI->AddPlayerAgenda(agenda);
+    m_pkGrandStrategicAI->AddPlayerAgenda(agenda);
+    m_pkHomelandAI->AddPlayerAgenda(agenda);
+    m_pkMilitaryAI->AddPlayerAgenda(agenda);
+    m_pkResearchAI->AddPlayerAgenda(agenda);
+    m_pkTacticalAI->AddPlayerAgenda(agenda);
+    m_pkBehaviorMonitor->AddPlayerAgenda(agenda);
+}
+
+// Linux XP2 RVA 0x2b31780
+bool Instance::IsAgendaAllowed(GameCore::AgendaTypes agenda) const {
+    for (const GameCore::AgendaTypes& currentAgenda : m_aPlayerAgendas.get()) {
+        if (currentAgenda == GameCore::AgendaTypes::NO_AGENDUM) continue;
+        const GameCore::Definition::Agenda* const& curAgendaDef =
+            GameCore::Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(currentAgenda));
+        for (const GameCore::Definition::Agenda* const& excludedAgenda : curAgendaDef->GetFirstExclusions()) {
+            if (excludedAgenda && excludedAgenda->GetCollectionIndex() == static_cast<unsigned>(agenda)) return false;
+        }
+        for (const GameCore::Definition::Agenda* const& excludedAgenda : curAgendaDef->GetSecondExclusions()) {
+            if (excludedAgenda && excludedAgenda->GetCollectionIndex() == static_cast<unsigned>(agenda)) return false;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2b318a0
+bool Instance::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisibilityTypes visibility) {
+    if (!IsAgendaAllowed(agenda)) return false;
+
+    auto currentVisibility = m_aAgendaVisibilities.edit().begin();
+    for (GameCore::AgendaTypes& currentAgenda : m_aPlayerAgendas.edit()) {
+        if (currentAgenda == agenda) return false;
+        if (currentAgenda == GameCore::AgendaTypes::NO_AGENDUM) {
+            currentAgenda = agenda;
+            *currentVisibility = visibility;
+            InitializeAgenda(agenda);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7124e66b),
+                                             static_cast<int>(GetID()), static_cast<int>(agenda));
+            auto& agendaAdded = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerAgendaAdded;
+            agendaAdded.Dispatch(this, agenda, visibility);
+            return true;
+        }
+        ++currentVisibility;
+    }
+
+    m_aPlayerAgendas.edit().push_back(agenda);
+    m_aAgendaVisibilities.edit().push_back(visibility);
+    InitializeAgenda(agenda);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7124e66b),
+                                     static_cast<int>(GetID()), static_cast<int>(agenda));
+    auto& agendaAdded = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerAgendaAdded;
+    agendaAdded.Dispatch(this, agenda, visibility);
+    return true;
 }
 
 } // namespace GameCore::Player
