@@ -31,6 +31,19 @@ void DiplomaticSupport::Uninitialize() {
     m_transitionFunctions.clear();
 }
 
+// Linux XP2 RVA 0x209c930
+void DiplomaticSupport::SetupFunctions(GameCore::AI::DiplomaticTransition & state) const {
+    state.m_condition = nullptr;
+    if (state.m_conditionHash != UINT32_MAX && m_conditionFunctions.count(state.m_conditionHash)) {
+        state.m_condition = &m_conditionFunctions.find(state.m_conditionHash)->second;
+    }
+
+    state.m_transition = nullptr;
+    if (state.m_transitionHash != UINT32_MAX && m_transitionFunctions.count(state.m_transitionHash)) {
+        state.m_transition = &m_transitionFunctions.find(state.m_transitionHash)->second;
+    }
+}
+
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
