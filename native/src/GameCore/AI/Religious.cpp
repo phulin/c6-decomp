@@ -185,7 +185,7 @@ void Religious::DoTurnActivate(Control::ControlPriority priority, bool firstActi
     const bool isHuman = m_player->IsHuman();
     if (!isHuman) {
         for (auto& handle : m_managedContracts.edit()) {
-            if (handle.get()) handle->Execute(*this);
+            handle->Execute(*this);
         }
     }
 
@@ -218,7 +218,9 @@ void Religious::DoTurnActivate(Control::ControlPriority priority, bool firstActi
 
     if (!m_player->IsBarbarian() && !m_player->IsHuman()) {
         auto& units = m_player->EditUnits();
-        for (auto it = units.Begin(); it != units.End(); ++it) {
+        auto it = units.begin();
+        const auto end = units.end();
+        for (; it != end; ++it) {
             Unit::Instance* unit = &*it;
             if (unit->GetReligion().GetReligiousStrength() > 0 &&
                 unit->GetReligion().GetReligionType() != m_favoredReligion.get()) {
