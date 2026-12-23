@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/NodeDefinition.inl"
@@ -16,6 +17,7 @@
 #include "GameCore/AI/BehaviorTree/UnitPriorityList.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -51,6 +53,161 @@ GameCore::AI::BehaviorTree::Factory * Factory::CreateComponent() {
 // Linux XP2 RVA 0x26e0d00
 void Factory::Uninitialize() {
     Reset();
+}
+
+// Linux XP2 RVA 0x26e0240
+Factory & Factory::Edit() {
+    return *static_cast<Factory *>(
+        GameCore::Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x26e0260
+void Factory::RegisterComponent(const char * pszComponentID,
+                                GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = GameCore::Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = GameCore::Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x26e0350
+Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
+}
+
+// Linux XP2 RVA 0x26e03b0
+// Linux XP2 RVA 0x26e0430
+Factory::~Factory() = default;
+
+// Linux XP2 RVA 0x26e0d10
+void Factory::Reset() {
+    m_treeCountQuery.reset();
+    m_treeNodesQuery.reset();
+    m_treeNodeDataQuery.reset();
+    delete [] m_protoypeBehaviorTrees;
+    m_protoypeBehaviorTrees = nullptr;
+}
+
+// Linux XP2 RVA 0x26e0450
+void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
+    Reset();
+    if (!GameCore::AI::GlobalAi::IsInstanced(pkParent)) return;
+    if (!GameCore::AI::GlobalAi::Get(pkParent).IsInitialized()) return;
+
+    ::Database::IDatabaseConnection1 * connection =
+        GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    m_treeCountQuery.reset(connection->Query(
+        "SELECT COUNT(*) AS NumberOfNodes FROM BehaviorTreeNodes BTN INNER JOIN BehaviorTrees BT "
+        "ON BT.TreeName = BTN.TreeName WHERE BT.TreeName = ?", -1));
+    m_treeNodesQuery.reset(connection->Query(
+        "SELECT BTN.NodeId, BTN.JumpTo, ND.NodeType, ND.ShapeId, BTN.TreeName FROM BehaviorTreeNodes BTN "
+        "INNER JOIN NodeDefinitions ND ON BTN.NodeType = ND.NodeType WHERE BTN.TreeName = ? ORDER BY BTN.NodeId", -1));
+    m_treeNodeDataQuery.reset(connection->Query(
+        "SELECT TD.DefnId, DT.DataId, TD.Tag, TD.DefaultData FROM TreeData TD "
+        "INNER JOIN BehaviorTreeNodes BTN ON BTN.NodeId = TD.NodeId AND BTN.TreeName = TD.TreeName "
+        "INNER JOIN NodeDataDefinitions NDD ON NDD.DefnId = TD.DefnId AND NDD.NodeType = BTN.NodeType "
+        "INNER JOIN DataTypes DT ON DT.TypeName = NDD.DataType WHERE TD.NodeId = ? AND TD.TreeName = ? "
+        "AND TD.ParentTag IS NULL ORDER BY TD.DefnId", -1));
+
+    const GameCore::Definition::DefinitionCollection<GameCore::Definition::BehaviorTree> & treeDefs =
+        GameCore::Definitions::GetBehaviorTreeDefinitions();
+    m_protoypeBehaviorTrees = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
+        60, 51, 0) BehaviorTree[treeDefs.GetCount()];
+    for (const auto & treeDef : treeDefs) {
+        CreateBehaviorTree(m_protoypeBehaviorTrees[treeDef->GetCollectionIndex()],
+                           treeDef->GetTreeName(), "PROTOTYPE TREE", "",
+                           m_prototypeManager, nullptr, nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x26e0750
+void Factory::CreateBehaviorTree(BehaviorTree & tree, const ::String::Basic & treeName,
+                                 const ::String::Basic & ownerName,
+                                 const ::String::Basic & parentTreeName,
+                                 Manager & treeManager, const char * parentTag,
+                                 const char * dataTag) {
+    GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+
+    ::Database::IDatabaseQuery1 * pCountQuery = m_treeCountQuery.get();
+    if (!pCountQuery) return;
+    pCountQuery->Reset();
+    pCountQuery->BindText(1, treeName.c_str(), -1);
+    pCountQuery->Step();
+    int numNodes = pCountQuery->GetInt(0);
+    pCountQuery->Reset();
+    if (numNodes <= 0) return;
+
+    ::Database::IDatabaseQuery1 * pQuery = m_treeNodesQuery.get();
+    if (!pQuery) return;
+    pQuery->Reset();
+    pQuery->BindText(1, treeName.c_str(), -1);
+    tree.Initialize(numNodes, treeManager, true);
+    CopyAssignment(tree.m_ownerName, ownerName);
+    if (parentTreeName.GetLength()) {
+        tree.m_name.edit().Assign(parentTreeName);
+        tree.m_name.edit().Append(':');
+        tree.m_name.edit().Append(treeName);
+    } else {
+        CopyAssignment(tree.m_name, treeName);
+    }
+
+    int * dataJumps = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
+        381, 51, 0) int[numNodes];
+    int * lastSibling = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
+        382, 51, 0) int[numNodes];
+
+    int jumpIndex = 0;
+    unsigned int curNode = 0;
+    unsigned int parentIndex = 0;
+    while (pQuery->Step()) {
+        FactoryNodeDefinition node(pQuery);
+        while (jumpIndex > 0 && node.NodeId >= jumpIndex) {
+            tree.m_decisionStates.edit()[parentIndex].Jump = curNode;
+            tree.m_decisionStates.edit()[parentIndex].LastChild = lastSibling[parentIndex];
+            parentIndex = tree.m_decisionStates.edit()[parentIndex].Parent;
+            jumpIndex = dataJumps[parentIndex];
+        }
+
+        tree.m_decisionStates.edit()[curNode].Parent = parentIndex;
+        lastSibling[parentIndex] = curNode;
+        if (node.NodeJump > node.NodeId) {
+            tree.m_decisionStates.edit()[curNode].FirstChild = curNode + 1;
+            tree.m_decisionStates.edit()[curNode].StartAt = curNode + 1;
+            dataJumps[curNode] = node.NodeJump;
+            parentIndex = curNode;
+            jumpIndex = node.NodeJump;
+        }
+
+        tree.m_actionStates.edit()[curNode] = ACTION_STATE::BT_READY;
+        tree.m_definitions.edit()[curNode].NodeShape = static_cast<NODE_SHAPE>(node.NodeShape);
+        tree.m_definitions.edit()[curNode].NodeType = static_cast<NODE_TYPE>(node.NodeType);
+        tree.m_definitions.edit()[curNode].NumSharedData = 0;
+
+        ::Database::IDatabaseQuery1 * pDataQuery = m_treeNodeDataQuery.get();
+        pDataQuery->Reset();
+        pDataQuery->Bind(1, node.NodeId);
+        pDataQuery->BindText(2, node.TreeName, -1);
+        if (parentTag) pDataQuery->BindText(3, parentTag, -1);
+        while (pDataQuery->Step()) {
+            FactoryNodeData data(pDataQuery);
+            InitializeData(data, tree.m_definitions.edit()[curNode],
+                           treeManager.EditBlackboard(), dataTag);
+        }
+        pDataQuery->Reset();
+        ++curNode;
+    }
+    pQuery->Reset();
+
+    while (parentIndex) {
+        tree.m_decisionStates.edit()[parentIndex].Jump = curNode;
+        tree.m_decisionStates.edit()[parentIndex].LastChild = lastSibling[parentIndex];
+        parentIndex = tree.m_decisionStates.edit()[parentIndex].Parent;
+    }
+    tree.m_decisionStates.edit()[0].Jump = curNode;
+    tree.m_decisionStates.edit()[0].LastChild = lastSibling[0];
+
+    delete [] dataJumps;
+    delete [] lastSibling;
 }
 
 // Linux XP2 RVA 0x26e0de0
