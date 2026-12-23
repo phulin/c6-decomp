@@ -165,6 +165,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/Game/Climate/ClimateData.cpp",
                                  ROOT / "native/src/GameCore/Game/Climate/Manager.cpp",
                                  ROOT / "native/src/GameCore/Game/GreatPeople.cpp",
+                                 # Culture, economic, quest, history and park
+                                 # initialization also construct the archive ID
+                                 # before entering their first cleanup range.
+                                 ROOT / "native/src/GameCore/Game/Culture.cpp",
+                                 ROOT / "native/src/GameCore/Game/Economic/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Quests/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Game/History/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Game/NationalParks.cpp",
                                  ROOT / "native/src/GameCore/Game/NameManager.cpp",
                                  ROOT / "native/src/GameCore/Game/RandomEvents.cpp",
                                  ROOT / "native/src/GameCore/Game/Religion.cpp",
@@ -263,6 +271,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  # Both expulsion paths construct their
                                  # location without a cleanup at +0xf5 / +0xed.
                                  ROOT / "native/src/GameCore/Player/Diplomacy.cpp",
+                                 # Route construction (0x2bce500) and the move
+                                 # to safety (0x219fe60) see coordinate copies.
+                                 ROOT / "native/src/GameCore/AI/Tactical.cpp",
+                                 ROOT / "native/src/GameCore/Map/Route/Builder.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
@@ -366,6 +378,16 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve() == ROOT / "native/src/Serialization/GameCore/Player/Diplomacy.cpp"
                 and "GameCore/Player/PromiseData.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/PromiseData.cpp"])
+        # _GameEffects_XP2_All.cpp exposes ModifierFlags construction
+        # at 0x23caf8d. The instance reader in that unit also sees both
+        # system accessors and ReleaseTemporaryRequirements at 0x23f6085.
+        if (source.resolve() == ROOT / "native/src/GameEffects/DatabaseUtility.cpp"
+                and "GameEffects/ModifierFlags.cpp" not in includes):
+            context.extend(["-include", "GameEffects/ModifierFlags.cpp"])
+        if source.resolve() == ROOT / "native/src/Serialization/GameEffects/Instance.cpp":
+            for path in ("GameEffects/Instance.cpp", "GameEffects/RequirementSystem.cpp"):
+                if path not in includes and path not in context:
+                    context.extend(["-include", path])
         # OnInitialize (0x23397e0) and the CollectionParameters
         # constructor share _GameEffects_XP2_All.cpp. Construction at
         # +0x1ae has no cleanup edge in that unit.
