@@ -1,3 +1,6 @@
+#include "Types/VectorLifetime.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/ActionEvalVector.hpp"
 #include "AutoVariableString.hpp"
 
@@ -36,6 +39,7 @@ void ActionEvalVector::Initialize(int numPlayers) {
 
 // Linux XP2 RVA 0x20863e0
 void ActionEvalVector::Execute(const uint32 nThreadID) {
+    Context::Globals::GetGame()->GetGlobalAi();
     for (auto& handler : m_actions)
         if (handler.IsInitialized()) handler.Execute(nThreadID);
     m_isUpdated = true;
@@ -56,6 +60,6 @@ GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[](int i) {
 }
 
 // Linux XP2 RVA 0x2086380
-ActionEvalVector::ActionEvalVector() = default;
+ActionEvalVector::ActionEvalVector() : m_isUpdated(false) {}
 
 } // namespace GameCore::AI

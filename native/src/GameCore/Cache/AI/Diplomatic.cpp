@@ -22,22 +22,22 @@ void Diplomatic::Update(const GameCore::Cache::PlayerDiplomacy::EventStream::Ent
 
 // Linux XP2 RVA 0x27061d0
 int Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.m_kVariants.m_iDiplomaticStateIndex[static_cast<unsigned int>(ePlayer)];
+    return m_kValues.m_kVariants.m_iDiplomaticStateIndex[static_cast<int>(ePlayer)];
 }
 
 // Linux XP2 RVA 0x27061f0
 int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.m_kVariants.m_iDiplomaticScore[static_cast<unsigned int>(ePlayer)];
+    return m_kValues.m_kVariants.m_iDiplomaticScore[static_cast<int>(ePlayer)];
 }
 
 // Linux XP2 RVA 0x2706280
 GameCore::AI::DiplomaticThreat Diplomatic::GetThreatFrom(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.m_kVariants.m_iKnownThreat[static_cast<unsigned int>(ePlayer)];
+    return m_kValues.m_kVariants.m_iKnownThreat[static_cast<int>(ePlayer)];
 }
 
 // Linux XP2 RVA 0x27062a0
 GameCore::AI::DiplomaticTrust Diplomatic::GetTrustFrom(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.m_kVariants.m_iKnownTrust[static_cast<unsigned int>(ePlayer)];
+    return m_kValues.m_kVariants.m_iKnownTrust[static_cast<int>(ePlayer)];
 }
 
 } // namespace GameCore::Cache::AI
