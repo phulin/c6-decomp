@@ -16,3 +16,11 @@ inline bool GameCore::Definition::RandomEvent::IsGlobal() const {
 inline int32 GameCore::Definition::RandomEvent::GetSpacing() const {
     return m_Spacing;
 }
+
+// Linux XP2 RVA 0x2752700
+inline uint32 GameCore::Definition::RandomEvent::GetEffectOperatorTypeHash() const {
+    return m_EffectOperatorTypeHash;
+}
+
+// Linux XP2 RVA 0x2a134e0
+inline const GameCore::Definition::Feature * GameCore::Definition::RandomEvent::GetNaturalWonderReference() const { return m_NaturalWonderReference; }

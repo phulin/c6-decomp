@@ -2138,11 +2138,6 @@ void Manager::Reset() {
     Manager::Initialize(m_pkParent);
 }
 
-// Linux XP2 RVA 0x213d1c0
-const GameCore::Game::Climate::StormModel & Manager::GetStormModel() const {
-    return m_kValues;
-}
-
 // Linux XP2 RVA 0x21d5d20
 const GameCore::Game::Climate::DroughtModel & Manager::GetDroughtModel() const {
     return m_kValues;

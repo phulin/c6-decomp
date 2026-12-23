@@ -117,11 +117,6 @@ uint32 GameCore::Definition::RandomEvent::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
-// Linux XP2 RVA 0x2752700
-uint32 GameCore::Definition::RandomEvent::GetEffectOperatorTypeHash() const {
-    return m_EffectOperatorTypeHash;
-}
-
 // Linux XP2 RVA 0x2752710
 int32 GameCore::Definition::RandomEvent::GetMinTurnAtRisk() const {
     return m_MinTurnAtRisk;
@@ -281,9 +276,6 @@ const char * RandomEvent::GetRandomEventType() const { return m_RandomEventType.
 
 // Linux XP2 RVA 0x295d840
 const char * RandomEvent::GetName() const { return m_Name.c_str(); }
-
-// Linux XP2 RVA 0x2a134e0
-const GameCore::Definition::Feature * RandomEvent::GetNaturalWonderReference() const { return m_NaturalWonderReference; }
 
 // Linux XP2 RVA 0x2df21d0
 const char * RandomEvent::GetLongDescription() const { return m_LongDescription.IsValid() ? m_LongDescription.Get().c_str() : nullptr; }

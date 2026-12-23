@@ -12,4 +12,9 @@ inline GameCore::Game::Climate::ClimateData & Manager::EditValues() {
     return m_kValues.EditValues();
 }
 
+// Linux XP2 RVA 0x213d1c0
+inline const StormModel & Manager::GetStormModel() const {
+    return m_kValues;
+}
+
 } // namespace GameCore::Game::Climate

@@ -687,11 +687,6 @@ bool Plot::Instance::IsOwned() const {
     return GetCityAttributes().GetOwningCity().GetOwner() != PlayerTypes{-1};
 }
 
-// Linux XP2 RVA 0x20e35a0
-GameCore::TerrainTypes Plot::Instance::GetTerrainType() const {
-    return static_cast<TerrainTypes>(m_kConstants.m_eTerrainType);
-}
-
 // Linux XP2 RVA 0x212a1c0
 int Plot::Instance::GetResourceCount() const {
     return m_kVariants.m_iResourceNum;
