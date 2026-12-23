@@ -1,7 +1,10 @@
 #include "GameCore/Player/ComponentID.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/IndexList.inl"
 #include "MSVC2012.inl"
@@ -15,15 +18,19 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Combat/Member.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Combat/Results.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/TargetType.hpp"
@@ -75,6 +82,7 @@ void GameCore::AI::Targets::InitializePostLoad() {
 
 namespace GameCore::AI {
 
+extern GameCore::AI::AiEvent AI_EVENT_UNIT_CAPTURED;
 extern GameCore::AI::AiTargetType TARGET_MY_CITY;
 extern GameCore::AI::AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
 extern GameCore::AI::AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
@@ -85,6 +93,7 @@ extern GameCore::AI::AiTargetType TARGET_RELIGIOUS_UNIT;
 extern GameCore::AI::AiTargetType TARGET_TRADER;
 extern GameCore::AI::AiTargetType TARGET_CIVILIAN;
 extern GameCore::AI::AiTargetType TARGET_LOW_PRIORITY_UNIT;
+extern GameCore::AI::AiTargetType TARGET_HIGH_PRIORITY_UNIT;
 extern GameCore::AI::AiTargetType TARGET_MEDIUM_PRIORITY_UNIT;
 extern GameCore::AI::AiTargetType TARGET_ENEMY_IMPROVEMENT;
 extern GameCore::AI::AiTargetType TARGET_GOODY_HUT;
@@ -165,6 +174,246 @@ int Targets::NumUnrevealedTiles() const {
 
 // Linux XP2 RVA 0x21a8d50
 Targets::~Targets() = default;
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21a8720
+Targets::Targets()
+    : m_syncArchive(*this, AutoVariableString("AI::Targets"), AutoVariable::GetSyncManager()),
+      m_Initialized(false),
+      m_player(nullptr),
+      m_prioritizeUnits(nullptr),
+      m_releaseTurn(AutoVariableString("m_releaseTurn"), m_syncArchive, 0, false),
+      m_newWarStarted(AutoVariableString("m_newWarStarted"), m_syncArchive, false, false),
+      m_priority(AutoVariableString("m_priority"), m_syncArchive, Control::ControlPriority(4), false),
+      m_mapVisibility(eastl::allocator("EASTL map")),
+      m_mapAreaVisibility(eastl::allocator("EASTL map")),
+      m_targets(AutoVariableString("m_targets"), m_syncArchive),
+      m_knowledgeBase(AutoVariableString("m_knowledgeBase"), m_syncArchive),
+      m_operationStartPoints(AutoVariableString("m_operationStartPoints"), m_syncArchive) {}
+
+// Linux XP2 RVA 0x21aaf20
+bool Targets::DoTurn(Control::ControlPriority) {
+    if (m_newWarStarted.get()) {
+        CollectTargets();
+        m_player->GetMilitaryAI().WarUpdateOps();
+        m_player->EditUnitPlanning().OnWarDeclared();
+        m_newWarStarted = false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x21ab510
+void Targets::UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType) {
+    m_knowledgeBase.edit().UpdateUnit(unit->GetOwner(), unit->GetType(), unit->GetLocation(),
+        unit->GetDamage(), unit->GetMilitaryFormation(), unit->GetID());
+}
+
+// Linux XP2 RVA 0x21ab5a0
+void Targets::WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b,
+                         GameCore::WarTypes war, bool) {
+    GameCore::Player::Instance * opponent;
+    if (m_player == a) {
+        opponent = b;
+    } else if (m_player == b) {
+        opponent = a;
+    } else {
+        return;
+    }
+    const GameCore::PlayerTypes opponentId = opponent->GetID();
+    if (opponentId == GameCore::PlayerTypes(-1)) return;
+    m_knowledgeBase.edit().StartWar(opponentId, war, FixedPoint(0));
+    m_newWarStarted = true;
+}
+
+// Linux XP2 RVA 0x21aaf90
+void Targets::CityDestroyed(GameCore::City::Instance * city) {
+    const GameCore::Map::Player::Visibility::Instance & visibility =
+        GameCore::Context::Globals::GetPlayerVisibility(m_player->GetID());
+    for (const GameCore::IDType & districtId : city->GetDistricts()) {
+        GameCore::District::Instance * const district = city->GetDistricts().Find(districtId);
+        if (district && visibility.IsRevealed(district->GetLocation())) {
+            m_knowledgeBase.edit().DestroyCity(city->GetComponentID());
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21ab060
+void Targets::UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger) {
+    if (!trigger) return;
+    if (aiEvent != AI_EVENT_UNIT_CAPTURED) return;
+    if (trigger->UnitList.size() == 0) return;
+
+    unsigned int capturedUnitId = trigger->UnitList.at(0);
+    GameCore::Unit::Instance * const capturedUnit = m_player->GetUnits().Find(capturedUnitId);
+    if (!capturedUnit) return;
+
+    FixedPoint unitValue(0);
+    const GameCore::Player::Cities & cities = m_player->GetCities();
+    for (const GameCore::City::Instance & city : cities) {
+        FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(capturedUnit->GetType());
+        unitValue = cityValue < unitValue ? unitValue : cityValue;
+    }
+}
+
+// Linux XP2 RVA 0x21a7c00
+void Targets::PrioritizeUnitsNearCamps() {
+    const int TURNS_TO_CAMP = GameCore::Context::Globals::GetParameters()->BARBARIAN_DEFENSE_ALL_UNITS();
+    int DISTANCE_TO_CAMP = GameCore::Context::Globals::GetParameters()->BARBARIAN_DEFENSE_RANGED_UNITS();
+    const GameCore::Map::Instance & map = GameCore::Context::Globals::GetGame()->GetMap();
+
+    for (const_iterator campIt = begin(); campIt != end(); ++campIt) {
+        if (campIt->TargetType != TARGET_BARBARIAN_CAMP) continue;
+        for (GameCore::AI::AiTarget & target : m_targets.edit()) {
+            if (target.TargetType != TARGET_LOW_PRIORITY_UNIT &&
+                target.TargetType != TARGET_MEDIUM_PRIORITY_UNIT) continue;
+            const GameCore::Unit::Instance * enemyUnit =
+                GameCore::Unit::CManager::GetUnit(target.TargetId);
+            const int plotDistance = map.GetPlotDistance(enemyUnit->GetLocation(), campIt->Location);
+            if (plotDistance <= TURNS_TO_CAMP) {
+                target.TargetType = TARGET_HIGH_PRIORITY_UNIT;
+            } else if (enemyUnit->GetRangedCombat() > 0 || enemyUnit->GetBombardCombat() > 0) {
+                if (plotDistance <= enemyUnit->GetRange() + DISTANCE_TO_CAMP)
+                    target.TargetType = TARGET_HIGH_PRIORITY_UNIT;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21a7d80
+void Targets::PrioritizeUnitsNearMyCities() {
+    const int TURNS_TO_CITY = 2;
+    const GameCore::Map::Instance & map = GameCore::Context::Globals::GetGame()->GetMap();
+
+    for (const_iterator cityIt = begin(); cityIt != end(); ++cityIt) {
+        if (cityIt->TargetType != TARGET_MY_CITY && cityIt->TargetType != TARGET_ALLY_SUPPORT) continue;
+        for (GameCore::AI::AiTarget & target : m_targets.edit()) {
+            if (target.TargetType != TARGET_LOW_PRIORITY_UNIT &&
+                target.TargetType != TARGET_MEDIUM_PRIORITY_UNIT) continue;
+            const GameCore::Unit::Instance * enemyUnit =
+                GameCore::Unit::CManager::GetUnit(target.TargetId);
+            const int plotDistance = map.GetPlotDistance(enemyUnit->GetLocation(), cityIt->Location);
+            if (enemyUnit->GetRangedCombat() > 0 || enemyUnit->GetBombardCombat() > 0) {
+                if (plotDistance > enemyUnit->GetRange()) continue;
+            } else {
+                if (plotDistance > TURNS_TO_CITY * enemyUnit->GetMaxMoves()) continue;
+                if (plotDistance >= TURNS_TO_CITY * enemyUnit->GetMaxMoves()) continue;
+            }
+            target.TargetType = cityIt->TargetType == TARGET_MY_CITY
+                ? TARGET_HIGH_PRIORITY_UNIT : TARGET_MEDIUM_PRIORITY_UNIT;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21a8f90
+void Targets::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    m_operationStartPoints.edit().clear();
+    m_targets.edit().clear();
+    m_knowledgeBase.edit().Uninitialize();
+    m_newWarStarted = false;
+    if (!m_player) return;
+
+    m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+    m_player->GetSignals().OnDoTurnDeactivate.Unsubscribe(m_turnDeactivatedSignal);
+    m_player->GetSignals().OnAiUnitEvent.Unsubscribe(m_unitCapturedSignal);
+    m_player->GetSignals().OnUnitCreatedInCity.Unsubscribe(m_unitCreatedSignal);
+    m_player->GetSignals().OnUnitDamagedBy.Unsubscribe(m_unitDamagedBySignal);
+
+    GameCore::Game::Signals & gameSignals = GameCore::Context::Globals::GetGame()->GetSignals();
+    gameSignals.OnPlotRevealed.Unsubscribe(m_plotVisibilitySignal);
+    gameSignals.OnCityDestroyed.Unsubscribe(m_cityDestroyedSignal);
+    gameSignals.OnCombatOccurred.Unsubscribe(m_unitKilledSignal);
+    gameSignals.OnPlayerDestroyed.Unsubscribe(m_playerDestroyedSignal);
+    gameSignals.OnPlayersMet.Unsubscribe(m_playerMetSignal);
+    gameSignals.OnWarDeclared.Unsubscribe(m_warStartedSignal);
+    gameSignals.OnPlayerIntroduced.Unsubscribe(m_playerIntroducedSignal);
+}
+
+// Linux XP2 RVA 0x21ab1a0
+void Targets::UnitKilled(const GameCore::Combat::Results & results) {
+    const GameCore::Unit::Instance * attackingUnit =
+        results.GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+    const GameCore::Unit::Instance * defendingUnit =
+        results.GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+    const GameCore::Unit::Instance * interceptorUnit =
+        results.GetUnit(GameCore::Combat::MEMBER_INTERCEPTOR);
+    const GameCore::District::Instance * attackingDistrict =
+        results.GetDistrict(GameCore::Combat::MEMBER_ATTACKER);
+    const GameCore::District::Instance * defendingDistrict =
+        results.GetDistrict(GameCore::Combat::MEMBER_DEFENDER);
+
+    const GameCore::PlayerTypes attacker = attackingUnit ? attackingUnit->GetOwner()
+        : attackingDistrict ? attackingDistrict->GetOwner() : GameCore::PlayerTypes(-1);
+    const GameCore::PlayerTypes defender = defendingUnit ? defendingUnit->GetOwner()
+        : defendingDistrict ? results.GetCombatMember(GameCore::Combat::MEMBER_DEFENDER)->GetPlayer()
+            : GameCore::PlayerTypes(-1);
+
+    if (attacker == m_player->GetID()) {
+        if (attacker == GameCore::PlayerTypes(-1) || defender == GameCore::PlayerTypes(-1)) return;
+    } else {
+        if (defender == GameCore::PlayerTypes(-1) || attacker == GameCore::PlayerTypes(-1)) return;
+        if (defender != m_player->GetID()) return;
+    }
+
+    if (attackingUnit && attackingUnit->IsDead()) {
+        const GameCore::PlayerTypes unitOwner = attackingUnit->GetOwner();
+        const GameCore::PlayerTypes playerId = m_player->GetID();
+        GameCore::AI::CivKnowledge & knowledge = m_knowledgeBase.edit();
+        if (unitOwner == playerId) {
+            GameCore::AI::WarKnowledge & warKnowledge = knowledge.EditWarKnowledge(defender);
+            warKnowledge.EnemyKilledMyUnit(attackingUnit);
+        } else {
+            GameCore::AI::WarKnowledge & warKnowledge = knowledge.EditWarKnowledge(attacker);
+            warKnowledge.KilledEnemyUnit(attackingUnit);
+        }
+        return;
+    }
+
+    if (defendingUnit && defendingUnit->IsDead()) {
+        const GameCore::PlayerTypes unitOwner = defendingUnit->GetOwner();
+        const GameCore::PlayerTypes playerId = m_player->GetID();
+        GameCore::AI::CivKnowledge & knowledge = m_knowledgeBase.edit();
+        if (unitOwner == playerId) {
+            GameCore::AI::WarKnowledge & warKnowledge = knowledge.EditWarKnowledge(attacker);
+            warKnowledge.EnemyKilledMyUnit(defendingUnit);
+        } else {
+            GameCore::AI::WarKnowledge & warKnowledge = knowledge.EditWarKnowledge(defender);
+            warKnowledge.KilledEnemyUnit(defendingUnit);
+        }
+        return;
+    }
+
+    if (!defendingDistrict) return;
+    GameCore::Player::CityID cityID(defender, defendingDistrict->GetCityID());
+    const GameCore::AI::CityKnowledge * const & cityKnowledge =
+        m_knowledgeBase.get().GetKnownCity(cityID);
+    if (!cityKnowledge) return;
+    const GameCore::PlayerTypes districtOwner = defendingDistrict->GetOwner();
+    const GameCore::PlayerTypes playerId = m_player->GetID();
+    if (districtOwner == playerId) {
+        GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(attacker);
+        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
+            defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
+            warKnowledge.CityAttacked(cityID, *cityKnowledge, true);
+        } else {
+            warKnowledge.LoseCity(cityID, *cityKnowledge, true);
+        }
+    } else {
+        GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(defender);
+        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
+            defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
+            warKnowledge.CityAttacked(cityID, *cityKnowledge, false);
+        } else {
+            warKnowledge.LoseCity(cityID, *cityKnowledge, false);
+        }
+    }
+}
 
 } // namespace GameCore::AI
 
