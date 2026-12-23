@@ -11,7 +11,7 @@
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/HashID.hpp"
-#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Governor/Instance.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -76,11 +76,6 @@ namespace GameCore::Governor {
 // Linux XP2 RVA 0x276d070
 const int Instance::GetID() const {
     return m_iGovernorID;
-}
-
-// Linux XP2 RVA 0x211e0d0
-const GameCore::GovernorTypes Instance::GetType() const {
-    return m_eGovernorType;
 }
 
 // Linux XP2 RVA 0x242fdd0

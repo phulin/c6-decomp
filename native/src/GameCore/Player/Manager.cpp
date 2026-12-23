@@ -1,4 +1,4 @@
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
@@ -89,9 +89,6 @@ const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs()
 
 // Linux XP2 RVA 0x206deb0
 const GameCore::Player::List & GameCore::Player::Manager::GetAliveMajors() const { return m_aAliveMajorCivs; }
-
-// Linux XP2 RVA 0x2004210
-const GameCore::Player::IDList & GameCore::Player::Manager::GetAliveMajorIDs() const { return m_aAliveMajorCivIDs; }
 
 // Linux XP2 RVA 0x2423740
 const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveMajorIDs() const { return m_aWasEverAliveMajorCivIDs; }
