@@ -1,4 +1,6 @@
 #include "GameCore/Diplomacy/Deal/Item/Cities.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Manager.hpp"
@@ -356,18 +358,18 @@ void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
         kPlayerResources.GetResourcesExtractedByCity(GetCityID(), kResources);
         if (kResources.size()) {
             for (Player::ResourceSourceSummary& kResource : kResources) {
-                if (!Resources::CanTrade(kResource.m_eResource)) continue;
-
-                GameCore::Diplomacy::Deal::ItemRef kItem =
-                    GameCore::Diplomacy::Deal::Manager::CreateDealItem(Types::RESOURCES);
-                if (kItem) {
-                    kItem->SetPlayers(GetFromPlayer(), GetToPlayer());
-                    kItem->SetLocked(true);
-                    kItem->SetParentID(GetID());
-                    static_cast<Resources&>(*kItem).SetResource(kResource.m_eResource);
-                    kItem->SetAmount(kResource.m_iResourceAmount);
-                    ValidateAssociated(*kItem);
-                    kList.push_back(GameCore::Diplomacy::Deal::ItemRef(kItem.release()));
+                if (Resources::CanTrade(kResource.m_eResource)) {
+                    GameCore::Diplomacy::Deal::ItemRef kItem =
+                        GameCore::Diplomacy::Deal::Manager::CreateDealItem(Types::RESOURCES);
+                    if (kItem) {
+                        kItem->SetPlayers(GetFromPlayer(), GetToPlayer());
+                        kItem->SetLocked(true);
+                        kItem->SetParentID(GetID());
+                        static_cast<Resources&>(*kItem).SetResource(kResource.m_eResource);
+                        kItem->SetAmount(kResource.m_iResourceAmount);
+                        ValidateAssociated(*kItem);
+                        kList.push_back(GameCore::Diplomacy::Deal::ItemRef(kItem.release()));
+                    }
                 }
             }
         }

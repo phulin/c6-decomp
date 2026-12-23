@@ -17,4 +17,22 @@ inline void Instance::SetToPlayer(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x206f330
 inline int Instance::GetDuration() const { return m_iDuration; }
 
+// Linux XP2 RVA 0x206f240
+inline PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
+
+// Linux XP2 RVA 0x206f250
+inline PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
+
+// Linux XP2 RVA 0x2c6dab0
+inline void Instance::SetPlayers(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    m_eFromPlayer = eFromPlayer;
+    m_eToPlayer = eToPlayer;
+}
+
+// Linux XP2 RVA 0x2c6a0d0
+inline uint Instance::GetID() const { return m_id; }
+
+// Linux XP2 RVA 0x2c6fe60
+inline void Instance::SetParentID(uint uiID) { m_uiParentID = uiID; }
+
 } // namespace GameCore::Diplomacy::Deal::Item
