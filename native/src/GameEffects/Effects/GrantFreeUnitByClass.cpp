@@ -47,13 +47,12 @@ bool GrantFreeUnitByClass::Initialize(const GameEffects::EffectParameters & para
 bool GrantFreeUnitByClass::Apply(GameEffects::CityReference object) {
     GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(object->GetOwner());
     const GameCore::UnitTypes eBestUnit = kPlayer.GetStats().GetBestUnitOfPromotionClass(m_eClass);
-    bool success = true;
     if (eBestUnit != GameCore::UnitTypes(-1)) {
         GameCore::Unit::Instance * pUnit = GameCore::City::Manager::CreateUnit(
             object, eBestUnit, object->GetLocation(), GameCore::MilitaryFormationTypes(0), false);
-        success = pUnit != nullptr;
+        if (!pUnit) return false;
     }
-    return success;
+    return true;
 }
 
 // Linux XP2 RVA 0x236b0e0

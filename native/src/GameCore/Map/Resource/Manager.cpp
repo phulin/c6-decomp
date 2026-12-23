@@ -338,7 +338,6 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForAmenities(
         kPlayer.GetResources().HasResource(eResource,
             GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED)) {
         if (kPlayer.GetResources().IsBannedResource(eResource) == 0) return true;
-        return false;
     }
     return false;
 }
