@@ -1,3 +1,4 @@
+#include "Types/LinearAlloc/DefaultInline.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
