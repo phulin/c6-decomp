@@ -63,8 +63,8 @@ IStream& operator>>(IStream& loadFrom, GameEffects::Instance& instance) {
     GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
     GameEffects::ModifierObjectReferenceList temporaryObjects;
     if (version >= 4) {
-        pool->Trim();
         GameEffects::ObjectPool* pool = GameEffects::GetObjectPool();
+        pool->Trim();
         uint32_t count = 0;
         loadFrom >> count;
         temporaryObjects.reserve(count);
