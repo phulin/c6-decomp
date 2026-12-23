@@ -223,11 +223,6 @@ GameCore::Map::Instance & Instance::EditMap() {
     return *m_pkMap;
 }
 
-// Linux XP2 RVA 0x2425350
-const GameCore::Map::Instance & Instance::GetMap() const {
-    return *m_pkMap;
-}
-
 // Linux XP2 RVA 0x20de950
 const GameCore::Game::GlobalParameters & Instance::GetParameters() {
     return *m_pkFixedParameters;

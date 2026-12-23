@@ -38,18 +38,22 @@ bool UnitDamageMinimum::OnInitialize(const RequirementParameters& parameters) {
     const ArgumentProcessor args(parameters);
     const auto minimumAmount = args.GetNumericValue("MinimumAmount", ArgumentNumeric(0)).AsInt();
     auto state = RequirementState::NeverMet;
-    const auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    if (!combatInterface) return false;
-    const auto* defender = combatInterface->GetCombat()->DefendingUnit;
-    if (defender) {
-        state = minimumAmount > defender->GetDamage()
-            ? RequirementState::NeverMet
-            : RequirementState::AlwaysMet;
-        SetState(state);
-        return true;
+    auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    if (combatInterface) {
+        const auto* unit = combatInterface->GetCombat()->DefendingUnit;
+        if (unit) {
+            const int damage = unit->GetDamage();
+            if (minimumAmount <= damage) {
+                state = RequirementState::AlwaysMet;
+            }
+            SetState(state);
+            return true;
+        } else {
+            SetState(state);
+            return true;
+        }
     }
-    SetState(state);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Requirements

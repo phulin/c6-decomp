@@ -2,9 +2,10 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Feature.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -25,9 +26,9 @@ bool MapHasFeature::OnInitialize(const GameEffects::RequirementParameters & para
     GameEffects::ArgumentProcessor arguments(parameters);
     const auto feature = static_cast<GameCore::FeatureTypes>(arguments.GetDefinitionIndex(
         "FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    auto * view = GetSubject()->QueryInterface<GameEffects::IGameInterface>();
     auto state = GameEffects::RequirementState::NeverMet;
-    const auto * view = GetSubject()->QueryInterface<GameEffects::IGameInterface>();
-    if (feature != GameCore::FeatureTypes::NO_FEATURE && view) {
+    if (view && feature != GameCore::FeatureTypes::NO_FEATURE) {
         const auto * game = view->GetGame();
         const int plotCount = game->GetMap().GetPlotCount();
         for (int index = 0; index < plotCount; ++index) {

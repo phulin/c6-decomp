@@ -115,9 +115,6 @@ int Member::GetDamageTo() const { return m_iDamageTo; }
 // Linux XP2 RVA 0x28e05d0
 void Member::SetDamageTo(int iDamage) { m_iDamageTo = static_cast<int16>(iDamage); }
 
-// Linux XP2 RVA 0x2429c80
-int Member::GetFinalDamageTo() const { return m_iFinalDamageTo; }
-
 // Linux XP2 RVA 0x28e05e0
 void Member::SetFinalDamageTo(int iFinalDamage) { m_iFinalDamageTo = static_cast<int16>(iFinalDamage); }
 
@@ -146,9 +143,6 @@ int Member::GetStrengthModifier() const { return m_iStrengthModifier; }
 void Member::SetStrengthModifier(int iStrengthModifier) {
     m_iStrengthModifier = static_cast<int16>(iStrengthModifier);
 }
-
-// Linux XP2 RVA 0x2429c70
-int Member::GetMaxHitPoints() const { return m_iMaxHitPoints; }
 
 // Linux XP2 RVA 0x28e1540
 void Member::SetMaxHitPoints(int iMaxHitPoints) { m_iMaxHitPoints = static_cast<int16>(iMaxHitPoints); }
