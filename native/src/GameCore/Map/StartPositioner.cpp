@@ -1,4 +1,5 @@
 #include "EASTL/sort.h"
+#include <utility>
 #include "EASTL/algorithm.h"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
@@ -319,14 +320,17 @@ int StartPositioner::GetTotalOceanStartCandidates(bool bWaterMap) const {
     eastl::vector<int> candidates;
     int count = 0;
     int run = 0;
-    for (int i = 0; i < map.GetPlotCount(); ++i) {
-        const GameCore::Map::Plot::Instance* plot = map.EditPlotUnchecked(i);
-        int nextRun = 0;
-        if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
-            nextRun = run + 1;
-            if (run >= radius * 2) ++count;
-        }
-        run = nextRun;
+    if (map.GetPlotCount() > 0) {
+        int i = 0;
+        do {
+            const GameCore::Map::Plot::Instance* plot = map.EditPlotUnchecked(i);
+            int nextRun = 0;
+            if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
+                nextRun = run + 1;
+                if (run >= radius * 2) ++count;
+            }
+            run = nextRun;
+        } while (++i < map.GetPlotCount());
     }
     return count;
 }
@@ -359,17 +363,20 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
 
     eastl::vector<int> candidates;
     int run = 0;
-    for (int i = 0; i < map.GetPlotCount(); ++i) {
-        const GameCore::Map::Plot::Instance* plot = map.EditPlotUnchecked(i);
-        int nextRun = 0;
-        if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
-            nextRun = run + 1;
-            if (run >= radius * 2) {
-                const int index = plot->GetIndex() - radius;
-                candidates.push_back(index);
+    if (map.GetPlotCount() > 0) {
+        int i = 0;
+        do {
+            const GameCore::Map::Plot::Instance* plot = map.EditPlotUnchecked(i);
+            int nextRun = 0;
+            if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
+                nextRun = run + 1;
+                if (run >= radius * 2) {
+                    const int index = plot->GetIndex() - radius;
+                    candidates.push_back(index);
+                }
             }
-        }
-        run = nextRun;
+            run = nextRun;
+        } while (++i < map.GetPlotCount());
     }
 
     eastl::vector<int> eligible;
@@ -414,7 +421,7 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
             for (int candidate : backup) eligible.push_back(candidate);
         }
     }
-    for (int candidate : chosen) m_aOceanStartTiles.push_back(candidate);
+    for (int candidate : chosen) m_aOceanStartTiles.push_back(std::move(candidate));
     return int(chosen.size());
 }
 
@@ -445,7 +452,7 @@ GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
 bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance* pkPlot,
                                              int iMajorIndex, int iTolerance) const {
     if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return false;
-    const GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
+    GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
     if (region.WasChoppedNorthEdge()) {
         int y = pkPlot->GetY();
         y += iTolerance;
@@ -472,20 +479,20 @@ bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance
 // Linux XP2 RVA 0x2d0eee0
 int StartPositioner::GetRegionEdgePenalty(const GameCore::Map::Plot::Instance* pkPlot,
                                           int iMajorIndex) const {
-    int penalty = 0;
-    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return penalty;
-    const GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
+    int iPenalty = 0;
+    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return iPenalty;
+    GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
     const int x = (region.GetBoundaries().m_iEastEdge + region.GetBoundaries().m_iWestEdge) / 2;
     const int y = (region.GetBoundaries().m_iNorthEdge + region.GetBoundaries().m_iSouthEdge) / 2;
-    const GameCore::PlotCoord center(x, y);
-    if (center.y == region.GetBoundaries().m_iNorthEdge ||
-        center.x == region.GetBoundaries().m_iEastEdge) return 100;
-    const int dy = (10 * (pkPlot->GetY() - center.y)) /
-                   (region.GetBoundaries().m_iNorthEdge - center.y);
-    const int dx = (10 * (pkPlot->GetX() - center.x)) /
-                   (region.GetBoundaries().m_iEastEdge - center.x);
-    penalty = std::abs(dy) + std::abs(dx);
-    return penalty;
+    GameCore::PlotCoord midpoint(x, y);
+    if (midpoint.y == region.GetBoundaries().m_iNorthEdge ||
+        midpoint.x == region.GetBoundaries().m_iEastEdge) return 100;
+    const int dy = (10 * (pkPlot->GetY() - midpoint.y)) /
+                   (region.GetBoundaries().m_iNorthEdge - midpoint.y);
+    const int dx = (10 * (pkPlot->GetX() - midpoint.x)) /
+                   (region.GetBoundaries().m_iEastEdge - midpoint.x);
+    iPenalty = std::abs(dy) + std::abs(dx);
+    return iPenalty;
 }
 
 // Linux XP2 RVA 0x2d0f040
@@ -495,14 +502,17 @@ int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Inst
     int maximum = 0;
     const StartPosMap& positions = GetStartPositions();
     for (const auto& start : positions) {
+        const int startIndex = start.first;
         const GameCore::Map::IInstance& map = GameCore::Map::GetInstance();
         const int plotIndex = pkPlot->GetIndex();
-        const int distance = map.GetPlotDistance(start.first, plotIndex);
+        const int distance = map.GetPlotDistance(startIndex, plotIndex);
         if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) zone /= 2;
-        if (distance == zone + 2) maximum = std::max(maximum, 25);
-        else if (distance == zone + 1) maximum = std::max(maximum, 50);
-        else if (distance == zone) maximum = std::max(maximum, 75);
+        int iThisCivPenalty = 0;
+        if (distance == zone + 2) iThisCivPenalty = 25;
+        else if (distance == zone + 1) iThisCivPenalty = 50;
+        else if (distance == zone) iThisCivPenalty = 75;
         else if (distance < zone) return 100;
+        if (iThisCivPenalty > maximum) maximum = iThisCivPenalty;
     }
     return maximum;
 }
@@ -551,7 +561,7 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
                     static_cast<uint32_t>(config.GetStartEra()));
             int bonus = 0;
             if (startEra) {
-                const int chronology = startEra->GetChronologyIndex();
+                int chronology = startEra->GetChronologyIndex();
                 if (chronology + ms_iStrategicResourceRange >= requiredEra &&
                     chronology - ms_iStrategicResourceRange <= requiredEra) {
                     bonus = ms_iStrategicResourceAdditional;
@@ -584,7 +594,7 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
         }
         if (feature != FeatureTypes{-1} &&
             GameCore::Definitions::GetFeatureDefinitions().At(
-                static_cast<uint32_t>(feature))->IsNaturalWonder()) {
+                static_cast<uint32_t>(adjacent->GetFeatureType()))->IsNaturalWonder()) {
             naturalWonder = true;
         }
         if (adjacent->IsMountain()) total += ms_iMountainAdjacentFertility;
@@ -803,7 +813,7 @@ unsigned int StartPositioner::ComputeRowFertility(GameCore::ContinentTypes eCont
     const GameCore::Map::Instance& map = GameCore::Map::GetInstance();
     if (yMin < 0) yMin = 0;
     if (yMax >= map.GetGridHeight()) yMax = map.GetGridHeight() - 1;
-    int total = 0;
+    unsigned int total = 0;
     for (int y = yMin; y <= yMax; ++y) {
         for (int x = xMin; x <= xMax; ++x) {
             const GameCore::Map::Plot::Instance* plot = map.GetPlot(x, y);
@@ -823,11 +833,11 @@ void StartPositioner::ChopIntoTwoRegions(bool bTaller,
                                          int iChopPercent) {
     kSecondRegion.SetContinentType(kFirstRegion.GetContinentType());
     kSecondRegion.SetLandmassID(kFirstRegion.GetLandmassID());
-    const unsigned int target = kFirstRegion.GetFertility() * unsigned(iChopPercent) / 100u;
-    GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
-    GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
-    unsigned int score = 0;
+    int target = kFirstRegion.GetFertility() * iChopPercent / 100;
+    int score = 0;
     if (bTaller) {
+        GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
+        GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
         int cursor = first.m_iSouthEdge;
         while (score < target && cursor < first.m_iNorthEdge) {
             score += ComputeRowFertility(kFirstRegion.GetContinentType(), kFirstRegion.GetLandmassID(),
@@ -841,6 +851,8 @@ void StartPositioner::ChopIntoTwoRegions(bool bTaller,
         kSecondRegion.SetBoundaries(second);
         kSecondRegion.SetChoppedSouthEdge(true);
     } else {
+        GameCore::Map::Area::Boundaries first = kFirstRegion.GetBoundaries();
+        GameCore::Map::Area::Boundaries second = kFirstRegion.GetBoundaries();
         int cursor = first.m_iWestEdge;
         while (score < target && cursor < first.m_iEastEdge) {
             score += ComputeRowFertility(kFirstRegion.GetContinentType(), kFirstRegion.GetLandmassID(),
