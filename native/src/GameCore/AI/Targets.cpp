@@ -43,7 +43,7 @@
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Map/Area/Container.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Region/Container.hpp"

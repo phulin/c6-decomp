@@ -9,6 +9,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/StateVector.inl"
 #include "GameCore/AI/ActionEvalVector.inl"
 #include "FAutoArchive.hpp"
 #include "Database/IDatabaseConnection1.hpp"

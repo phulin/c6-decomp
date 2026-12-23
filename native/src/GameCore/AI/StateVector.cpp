@@ -43,16 +43,6 @@ void StateVector::Execute(const uint32 nThreadID) {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x206d450
-GameCore::AI::DiplomaticState & StateVector::operator[](int i) {
-    return m_states[i];
-}
-
-// Linux XP2 RVA 0x206d930
-const GameCore::AI::DiplomaticState & StateVector::operator[](int i) const {
-    return m_states[i];
-}
-
 // Linux XP2 RVA 0x2096650
 StateVector::StateVector() : m_isUpdated(false) {}
 

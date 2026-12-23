@@ -21,4 +21,9 @@ inline const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(con
     return GetUnits(kLayeredLocation.x, kLayeredLocation.y, kLayeredLocation.hLayerID);
 }
 
+// Linux XP2 RVA 0x21ac9c0
+inline const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(const GameCore::PlotCoord & p, const GameCore::Map::SparseComponentIDGrid * layer) const {
+    return GetUnits(p.x, p.y, layer);
+}
+
 } // namespace GameCore::Map

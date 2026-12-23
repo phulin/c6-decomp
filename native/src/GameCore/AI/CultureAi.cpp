@@ -71,7 +71,7 @@
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
 #include "GameCore/Player/Congress.hpp"
-#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Culture.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"

@@ -21,11 +21,6 @@ UnitContainer::UnitContainer()
 // Linux XP2 RVA 0x2167940
 int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p) const { return GetUnitCount(p.x, p.y); }
 
-// Linux XP2 RVA 0x21ac9c0
-const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(const GameCore::PlotCoord & p, const GameCore::Map::SparseComponentIDGrid * layer) const {
-    return GetUnits(p.x, p.y, layer);
-}
-
 // Linux XP2 RVA 0x27b5c20
 int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p, uint layer) const {
     return GetUnitCount(p.x, p.y, layer);
