@@ -50,9 +50,9 @@ Instance* ChooseReligion::Create(Notifications::Types eType, PlayerTypes ePlayer
 // Linux XP2 RVA 0x2d2a120
 bool ChooseReligion::IsExpired() const {
     const auto& player = GetPlayer();
-    const auto* religion = player.GetReligion().GetReligionCreated();
-    if (player.IsHuman() && !religion && player.GetReligion().GetNumBeliefsEarned() > 0) {
-        if (int(player.GetReligion().GetReligionTypeCreated()) <= 0) return false;
+    auto* religion = player.GetReligion().GetReligionCreated();
+    if (player.IsHuman() && (religion == nullptr) && player.GetReligion().GetNumBeliefsEarned() > 0) {
+        if (player.GetReligion().GetReligionTypeCreated() <= ReligionTypes::RELIGION_PANTHEON) return false;
         const int beliefs = player.GetReligion().GetReligionCreated()->m_Beliefs.size();
         if (beliefs < player.GetReligion().GetNumBeliefsEarned()) return false;
     }

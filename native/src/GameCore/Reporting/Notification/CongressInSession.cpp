@@ -48,9 +48,12 @@ Instance* CongressInSession::Create(Notifications::Types eType, PlayerTypes ePla
 
 // Linux XP2 RVA 0x2d2ae50
 bool CongressInSession::IsExpired() const {
-    return Player::Congress::Get(GetPlayerID()).GetCongressCompletedTurn() ==
+    if (Player::Congress::Get(GetPlayerID()).GetCongressCompletedTurn() ==
             Context::Globals::GetGame()->GetCurrentGameTurn() ||
-        !Congress::Manager::Get().IsInSession();
+        !Congress::Manager::Get().IsInSession()) {
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Reporting::Notification
