@@ -4,7 +4,27 @@
 #include "Types/CustomBlockAllocator.inl"
 #include "Platform/StaticHeapAllocator.inl"
 
+#include <new>
+
 namespace Types {
+
+// Linux XP2 RVA 0x2a4f310
+template<class T>
+T* DefaultBlockAllocatorElement<T>::GetVal() {
+    return reinterpret_cast<T*>(aPayload);
+}
+
+// Linux XP2 RVA 0x2a4f390
+template<class T>
+DefaultBlockAllocatorElement<T>* DefaultBlockAllocatorElement<T>::ALLOC_GetNext() const {
+    return m_pNextElement;
+}
+
+// Linux XP2 RVA 0x2a4f2c0
+template<class T>
+void DefaultBlockAllocatorElement<T>::ALLOC_SetNext(DefaultBlockAllocatorElement* next) {
+    m_pNextElement = next;
+}
 
 // Linux XP2 RVA 0x2a4ef00
 // Linux XP2 RVA 0x2bfd430
@@ -14,5 +34,20 @@ BlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN>::BlockAllocator(mem_hook kMemH
 
 template<class T, int BLOCK_BYTES, class mem_hook, int T_ALIGN>
 BlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN>::~BlockAllocator() = default;
+
+// Linux XP2 RVA 0x2a4ecc0
+template<class T, int Bytes, class Hook, int Align>
+T* BlockAllocator<T, Bytes, Hook, Align>::Alloc() {
+    auto* slot = CustomBlockAllocator<element_type, Bytes, Hook, Align>::AllocRaw();
+    return ::new (slot->GetVal()) T;
+}
+
+// Linux XP2 RVA 0x2a4ec90
+template<class T, int Bytes, class Hook, int Align>
+void BlockAllocator<T, Bytes, Hook, Align>::Free(T* value) {
+    value->~T();
+    CustomBlockAllocator<element_type, Bytes, Hook, Align>::FreeRaw(
+        reinterpret_cast<element_type*>(value));
+}
 
 } // namespace Types

@@ -1,3 +1,4 @@
+#include "Types/BlockAllocator.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
@@ -37,7 +38,7 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4ddc0
 void SparseComponentIDGrid::Clear() {
-    auto remaining = m_uiHeight * m_uiWidth;
+    auto remaining = m_uiWidth * m_uiHeight;
     if (remaining != 0) {
         auto** entry = m_paEntries;
         do {
@@ -72,8 +73,8 @@ void SparseComponentIDGrid::Destroy() {
 
 // Linux XP2 RVA 0x2a4e010
 const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
-    if (index >= m_uiMaxIndex) return nullptr;
-    return m_paEntries[index] ? m_paEntries[index] : nullptr;
+    if (index < m_uiMaxIndex && m_paEntries[index]) return m_paEntries[index];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a4e030
