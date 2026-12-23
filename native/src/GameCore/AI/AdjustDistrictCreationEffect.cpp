@@ -1,5 +1,14 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictCreationEffect.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -30,6 +39,33 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictCreationEffect::InitializeData(
     data->m_yieldFromAppeal = processor.GetBooleanValue("YieldBasedOnAppeal", true);
     data->m_replaceImprovement = processor.GetBooleanValue("MustReplaceImprovement", true);
     return data;
+}
+
+// Linux XP2 RVA 0x20c7020
+bool AdjustDistrictCreationEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+
+    const auto* data = static_cast<const DistrictCreationData*>(baseData);
+    auto cityIt = analysis.Player->GetCities().Begin();
+    while (cityIt != analysis.Player->GetCities().End()) {
+        const auto* plot = cityIt->GetCityBuildAI().GetBestLocationFor(data->m_district, false);
+        if (plot) {
+            YieldTypes yield = YieldTypes(-1);
+            const int val = analysis.Player->GetDistricts().GetDistrictCreationYield(
+                yield, data->m_district, plot);
+            if (val > 0) {
+                const FixedPoint discounted = ValueManager::DiscountFixedAmount(
+                    ValueManager::NormalizeYields(FixedPoint{val}, yield, analysis.Player),
+                    FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+                analysis.ExpectedBonusValue += discounted.AsInt();
+            }
+        }
+        ++cityIt;
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
