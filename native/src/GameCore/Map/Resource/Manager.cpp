@@ -82,7 +82,7 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     const GameCore::Map::Plot::Instance* pkPlot, const GameCore::Player::Instance& kPlayer,
     bool bIsExclusionTest, bool bIgnoreImprovement, GameCore::Unit::Operations::ResultsType* pkResults) {
     if (!pkPlot) return false;
-    const GameCore::ResourceTypes eResource = pkPlot->GetResourceType();
+    GameCore::ResourceTypes eResource = pkPlot->GetResourceType();
     if (eResource == GameCore::ResourceTypes::NO_RESOURCE) return false;
     if (!bIgnoreImprovement && pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT)
         return false;
@@ -97,17 +97,17 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     }
     if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
         !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(kPlayer.GetID(), pkPlot->GetIndex())) return false;
-    const bool bCanHarvest = !kPlayer.GetResources().IsPreventHarvestResource();
+    bool bCanHarvest = !kPlayer.GetResources().IsPreventHarvestResource();
     if (!bCanHarvest || bIsExclusionTest) return bCanHarvest;
 
     if (pkResults) {
         const GameCore::Definition::Resource_HarvestReferenceCollection& harvests = pkResourceInfo->GetHarvests();
         for (const GameCore::Definition::Resource_Harvest* const& pkHarvest : harvests) {
-            const GameCore::YieldTypes eYield = GameCore::Definition::Utility::NameToYieldType(
+            GameCore::YieldTypes eYield = GameCore::Definition::Utility::NameToYieldType(
                 pkHarvest->GetYieldTypeHash());
-            const int iAmount = pkHarvest->GetAmount();
+            int iAmount = pkHarvest->GetAmount();
             if (iAmount <= 0) continue;
-            const int iHarvestYield = GameCore::Rules::Economic::Get().CalculateHarvestYield(
+            int iHarvestYield = GameCore::Rules::Economic::Get().CalculateHarvestYield(
                 iAmount, &kPlayer, pkPlot);
             Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT");
             szString << iHarvestYield;
@@ -116,7 +116,9 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
             GameCore::Reporting::AddString(*pkResults, 0xa3540d8d, szString);
         }
         Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_REMOVES_RESOURCE");
-        szString << pkResourceInfo->GetName();
+        const GameCore::Definition::Resource* const& pkResource =
+            GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
+        szString << pkResource->GetName();
         GameCore::Reporting::AddString(*pkResults, 0xa3540d8d, szString);
     }
 
@@ -124,7 +126,7 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     const GameCore::Definition::Technology* const preReqTech = pkHarvest->GetPrereqTechReference();
     if (!preReqTech) return true;
     const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(preReqTech->GetCollectionIndex());
-    const bool bTechOkay = kPlayer.GetTechs().HasTech(eTech);
+    bool bTechOkay = kPlayer.GetTechs().HasTech(eTech);
     if (bTechOkay) return true;
     if (pkResults) {
         Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_REQUIRES_TECH");
@@ -159,7 +161,7 @@ bool GameCore::Map::Resource::Manager::MoveHiddenResource(GameCore::Map::Plot::I
         const GameCore::Map::Plot::Instance* pkTargetPlot = GameCore::City::CityHexspace::GetPlotFromCenterLocation(
             pkPlot->GetLocation(), static_cast<int>(iPlotLoop));
         if (!pkTargetPlot) continue;
-        const int iScore = ScorePlotForResourceMove(pkPlot, pkTargetPlot, iPlotLoop);
+        int iScore = ScorePlotForResourceMove(pkPlot, pkTargetPlot, iPlotLoop);
         if (iScore > 0) {
             PotentialLocation kLoc;
             kLoc.iPlotIndex = pkTargetPlot->GetIndex();
@@ -214,7 +216,7 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitProduction(
     const GameCore::City::Instance& kProductionCity, GameCore::DomainTypes eProductionDomain,
     GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType* pkResults) {
     const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(kProductionCity.GetOwner());
-    const GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
+    GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
     const GameCore::Definition::CivilizationLevel* const pCivLevelInfo =
         GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(eCivLevel));
     if (pCivLevelInfo && pCivLevelInfo->IsIgnoresUnitStrategicResourceRequirements()) return true;
@@ -233,7 +235,7 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitProduction(
 
     const GameCore::Definition::Resource* const pResourceInfo =
         GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-    const GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
+    GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
     const GameCore::Definition::District* const pRelevantDistrictInfo =
         GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(eRelevantDistrict));
     if (!pResourceInfo || !pRelevantDistrictInfo) return false;
@@ -258,7 +260,7 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitPurchase(
     const GameCore::City::Instance& kProductionCity, GameCore::DomainTypes eProductionDomain,
     GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType* pkResults) {
     const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(kProductionCity.GetOwner());
-    const GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
+    GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
     const GameCore::Definition::CivilizationLevel* const pCivLevelInfo =
         GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(eCivLevel));
     if (pCivLevelInfo && pCivLevelInfo->IsIgnoresUnitStrategicResourceRequirements()) return true;
@@ -277,7 +279,7 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitPurchase(
 
     const GameCore::Definition::Resource* const pResourceInfo =
         GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-    const GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
+    GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
     const GameCore::Definition::District* const pRelevantDistrictInfo =
         GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(eRelevantDistrict));
     if (!pResourceInfo || !pRelevantDistrictInfo) return false;
