@@ -175,6 +175,9 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # and the Great Works and wonder closures copy a PlotCoord here.
         # CityLocationMatches (0x2377770) has no cleanup for construction
         # at +0x1a or the subsequent IsValid call at +0xcf.
+        # The XP1 spy CanStart paths (e.g. 0x2dbe290 and 0x2dc09d0)
+        # see the PlotCoord copy constructor and its base initializer.
+        # Their plot copies introduce no extra cleanup edge.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
@@ -183,6 +186,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyDisruptRocketry.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyGreatWorkHeist.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyRecruitPartisans.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpySabotageProduction.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpySiphonFunds.cpp",
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])
