@@ -20,6 +20,7 @@
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "Platform/CriticalSection.hpp"
+#include "Types/Vector.inl"
 
 #include <algorithm>
 
@@ -29,9 +30,9 @@ namespace GameCore::AI {
 inline void UnitInfluenceJob::ExecuteIndex(uint uiIndex) {
     const Unit::Instance * pkEnemyUnit = m_paUnits->at(uiIndex);
     int movesRemaining;
+    int range = pkEnemyUnit->GetRange();
     bool isReligiousCombat;
     short combatValue;
-    const int range = pkEnemyUnit->GetRange();
     movesRemaining = pkEnemyUnit->GetMaxMoves();
     (void)movesRemaining;
 
@@ -50,11 +51,14 @@ inline void UnitInfluenceJob::ExecuteIndex(uint uiIndex) {
     } else {
         combatValue = pkEnemyUnit->GetRangedCombat();
     }
-    isReligiousCombat = pkEnemyUnit->GetReligion().GetSpreadCharges() > 0;
-    if (isReligiousCombat)
+    if (pkEnemyUnit->GetReligion().GetSpreadCharges() > 0) {
         combatValue = pkEnemyUnit->GetReligion().GetReligiousStrength();
+        isReligiousCombat = true;
+    } else {
+        isReligiousCombat = false;
+    }
 
-    const int combatRange = pkEnemyUnit->GetRange();
+    int combatRange = pkEnemyUnit->GetRange();
     const PlotCoord unitLocation = pkEnemyUnit->GetLocation();
     Planning::PlotsOnly movablePlots;
     const Map::Instance & map = Map::GetInstance();

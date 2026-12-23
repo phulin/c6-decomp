@@ -4,30 +4,36 @@ namespace GameCore::GENERALIZEDASSIGNMENT_ALGORITHM {
 
 // Linux XP2 RVA 0x2d48310
 GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector generalized_assignment(uint N, uint M, GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::SetupFunction setup, GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::ProfitFunction profit, GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::LookupFunction weight, GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::CapacityFunction capacity, GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::AssignFunction assign, GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::KnapsackFunction singleKnapsack, uint maxPasses) {
-    IntVector result(N, -1), profits(N, 0), weights(N, 0), capacities(M, 0);
+    IntVector result;
+    result.assign(N, -1);
+    IntVector profits;
+    profits.assign(N, 0);
+    IntVector weights;
+    weights.assign(N, 0);
+    IntVector capacities;
+    capacities.assign(M, 0);
     setup(result);
     for (unsigned j = 0; j < M; ++j) capacities[j] = int(capacity(j));
-    bool changed = true;
-    for (unsigned pass = 0; pass < maxPasses && changed; ++pass) {
-        changed = false;
+    bool hasMadeAssignment = true;
+    for (unsigned pass = 0; pass < maxPasses && hasMadeAssignment; ++pass) {
+        hasMadeAssignment = false;
         for (unsigned j = 0; j < M; ++j) {
-            for (unsigned i = 0; i < N; ++i) {
-                const auto old = result[i];
-                if (old == -1 || old == int(j)) {
-                    profits[i] = int(profit(i, j, -1));
+            for (unsigned i0 = 0; i0 < N; ++i0) {
+                if (result[i0] == -1 || result[i0] == int(j)) {
+                    profits[i0] = int(profit(i0, j, -1));
                 } else {
-                    const auto proposed = profit(i, j, old);
-                    profits[i] = int(proposed - profit(i, old, -1));
+                    const auto proposed = profit(i0, j, result[i0]);
+                    profits[i0] = int(proposed - profit(i0, result[i0], -1));
                 }
-                weights[i] = int(weight(i, j));
+                weights[i0] = int(weight(i0, j));
             }
-            const auto selected = singleKnapsack(weights, profits, capacities[j]);
-            if (selected.size() != result.size()) return result;
-            for (unsigned i = 0; i < selected.size(); ++i) {
-                if (!selected[i] || result[i] == int(j)) continue;
-                const int displaced = assign(i, int(j), result[i], selected[i]);
-                result[i] = int(j);
-                changed = true;
+            IntVector S = singleKnapsack(weights, profits, capacities[j]);
+            if (S.size() != result.size()) return result;
+            for (unsigned i1 = 0; i1 < S.size(); ++i1) {
+                if (!S[i1] || result[i1] == int(j)) continue;
+                const int displaced = assign(i1, int(j), result[i1], S[i1]);
+                result[i1] = int(j);
+                hasMadeAssignment = true;
                 if (displaced >= 0) result[displaced] = -1;
             }
         }
