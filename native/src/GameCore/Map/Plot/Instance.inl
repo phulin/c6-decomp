@@ -4,6 +4,11 @@
 
 namespace GameCore::Map::Plot {
 
+// Linux XP2 RVA 0x1fe2410
+inline GameCore::FeatureTypes Instance::GetFeatureType() const {
+    return static_cast<FeatureTypes>(m_kVariants.m_eFeatureType);
+}
+
 // Linux XP2 RVA 0x2cc9e30
 inline bool Instance::IsOpenGround() const {
     return !IsHills() && !IsMountain() && !IsCanyon() && !m_kConstants.m_bRoughFeature;

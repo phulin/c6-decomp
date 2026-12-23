@@ -5,7 +5,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Functions.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
