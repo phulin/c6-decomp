@@ -75,54 +75,55 @@ void DatabaseUtility::PopulateModifierDefinitions(Database::IDatabaseConnection1
         "FROM Types T INNER JOIN Modifiers M ON T.Type = M.ModifierType ORDER BY T.Hash", -1));
     std::unique_ptr<Database::IDatabaseQuery1> pArgumentsQuery(pDB->Query(
         "SELECT Name, Value, Type, Extra, SecondExtra FROM ModifierArguments WHERE ModifierId = ?", -1));
-    if (!pModifierQuery || !pArgumentsQuery) {
-        Logging::ErrorLoadingModifierDefinitions();
-        return;
-    }
+    if (pModifierQuery && pArgumentsQuery) {
+        unsigned count = 0;
+        while (pModifierQuery->Step()) {
+            ModifierId id = StringOrEmpty(pModifierQuery->GetText(0));
+            ModifierTypeId typeId = static_cast<ModifierTypeId>(pModifierQuery->GetInt(1));
+            bool runOnce = pModifierQuery->GetBool(2);
+            bool permanent = pModifierQuery->GetBool(3);
+            bool newOnly = pModifierQuery->GetBool(4);
+            bool repeatable = pModifierQuery->GetBool(5);
+            RequirementSetId ownerRequirementSetId = StringOrEmpty(pModifierQuery->GetText(6));
+            RequirementSetId subjectRequirementSetId = StringOrEmpty(pModifierQuery->GetText(7));
+            int ownerStackLimit = pModifierQuery->GetInt(8);
+            int subjectStackLimit = pModifierQuery->GetInt(9);
+            if (!id.empty()) {
+                ArgumentList arguments;
+                pArgumentsQuery->BindText(1, id.c_str(), -1);
+                while (pArgumentsQuery->Step()) {
+                    std::string name = StringOrEmpty(pArgumentsQuery->GetText(0));
+                    std::string value = StringOrEmpty(pArgumentsQuery->GetText(1));
+                    std::string function = StringOrEmpty(pArgumentsQuery->GetText(2));
+                    std::string extra = StringOrEmpty(pArgumentsQuery->GetText(3));
+                    std::string secondExtra = StringOrEmpty(pArgumentsQuery->GetText(4));
+                    arguments.emplace_back(std::move(name), std::move(value), std::move(function),
+                                           std::move(extra), std::move(secondExtra));
+                }
+                pArgumentsQuery->Reset();
 
-    unsigned count = 0;
-    while (pModifierQuery->Step()) {
-        ModifierId id = StringOrEmpty(pModifierQuery->GetText(0));
-        ModifierTypeId typeId = static_cast<ModifierTypeId>(pModifierQuery->GetInt(1));
-        bool runOnce = pModifierQuery->GetBool(2);
-        bool permanent = pModifierQuery->GetBool(3);
-        bool newOnly = pModifierQuery->GetBool(4);
-        bool repeatable = pModifierQuery->GetBool(5);
-        RequirementSetId ownerRequirementSetId = StringOrEmpty(pModifierQuery->GetText(6));
-        RequirementSetId subjectRequirementSetId = StringOrEmpty(pModifierQuery->GetText(7));
-        int ownerStackLimit = pModifierQuery->GetInt(8);
-        int subjectStackLimit = pModifierQuery->GetInt(9);
-        if (id.empty()) continue;
-
-        ArgumentList arguments;
-        pArgumentsQuery->BindText(1, id.c_str(), -1);
-        while (pArgumentsQuery->Step()) {
-            std::string name = StringOrEmpty(pArgumentsQuery->GetText(0));
-            std::string value = StringOrEmpty(pArgumentsQuery->GetText(1));
-            std::string function = StringOrEmpty(pArgumentsQuery->GetText(2));
-            std::string extra = StringOrEmpty(pArgumentsQuery->GetText(3));
-            std::string secondExtra = StringOrEmpty(pArgumentsQuery->GetText(4));
-            arguments.emplace_back(std::move(name), std::move(value), std::move(function),
-                                   std::move(extra), std::move(secondExtra));
+                ModifierFlags flags;
+                flags.RunOnce = runOnce;
+                flags.Permanent = permanent;
+                flags.NewOnly = newOnly;
+                flags.Repeatable = repeatable;
+                ownerStackLimit = ownerStackLimit > 0 ? ownerStackLimit : 0;
+                subjectStackLimit = subjectStackLimit > 0 ? subjectStackLimit : 0;
+                GameEffects::Memory::Allocator<IModifierDefinition> allocator;
+                ModifierDefinitionReference definition = std::allocate_shared<SimpleModifierDefinition>(
+                    allocator, std::move(id), typeId, flags, std::move(arguments),
+                    std::move(ownerRequirementSetId), std::move(subjectRequirementSetId),
+                    static_cast<uint16_t>(ownerStackLimit),
+                    static_cast<uint16_t>(subjectStackLimit));
+                modifierSystem.AddModifierDefinition(std::move(definition));
+                ++count;
+            }
         }
-        pArgumentsQuery->Reset();
-
-        ModifierFlags flags;
-        flags.RunOnce = runOnce;
-        flags.Permanent = permanent;
-        flags.NewOnly = newOnly;
-        flags.Repeatable = repeatable;
-        GameEffects::Memory::Allocator<IModifierDefinition> allocator;
-        ModifierDefinitionReference definition = std::allocate_shared<SimpleModifierDefinition>(
-            allocator, std::move(id), typeId, flags, std::move(arguments),
-            std::move(ownerRequirementSetId), std::move(subjectRequirementSetId),
-            static_cast<uint16_t>(ownerStackLimit > 0 ? ownerStackLimit : 0),
-            static_cast<uint16_t>(subjectStackLimit > 0 ? subjectStackLimit : 0));
-        modifierSystem.AddModifierDefinition(std::move(definition));
-        ++count;
+        Logging::LoadedModifierDefinitions(count);
+        pModifierQuery->Reset();
+    } else {
+        Logging::ErrorLoadingModifierDefinitions();
     }
-    Logging::LoadedModifierDefinitions(count);
-    pModifierQuery->Reset();
 }
 
 // Linux XP2 RVA 0x23cb230

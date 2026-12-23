@@ -1,5 +1,6 @@
 #include "GameEffects/ModifierDefinitionReference.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/SimpleModifierDefinition.hpp"
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.hpp"
@@ -54,8 +55,9 @@ IStream& operator>>(IStream& loadFrom, GameEffects::ModifierDefinitionReference&
     loadFrom >> version;
 
     GameEffects::ModifierId id;
-    GameEffects::ModifierTypeId typeId;
     loadFrom >> id;
+
+    GameEffects::ModifierTypeId typeId;
     loadFrom >> typeId;
 
     bool permanent = false;
