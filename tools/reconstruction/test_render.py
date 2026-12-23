@@ -51,6 +51,12 @@ class RenderTest(unittest.TestCase):
         self.assertIn("mutable T m_Value;", body)
         self.assertIn("mutable bool m_bIsCached;", body)
 
+    def test_diplomacy_can_name_savings_account(self):
+        account = member("enum", "SAVINGS_TYPE", "enum class SAVINGS_TYPE { SLUSH_FUND };", "private")
+        infer_access([record("GameCore::AI::Economic", account)], self.problems)
+        self.assertEqual(account["access"], "public")
+        self.assertIn("0x206980d", self.problems[0]["witness"])
+
     def test_control_progress_is_named_by_stream_operators(self):
         progress = member("enum", "ContractProgress", "enum class ContractProgress { CP_INVALID };", "private")
         infer_access([record("GameCore::AI::Control::Contract", progress)], self.problems)
