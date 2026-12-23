@@ -239,10 +239,10 @@ void CityKnowledge::Update(const GameCore::District::Instance & district) {
     city->GetResources().GetLocalResourceTypes(m_ownedResources.edit(), true);
 
     if (district.GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0) return;
-    const auto matches = [&district](const DistrictDefenses & defense) {
-        return defense.DistrictId == district.GetComponentID();
-    };
-    auto * defenseInfo = std::find_if(m_cityDefenses.begin(), m_cityDefenses.end(), matches);
+    auto * defenseInfo = std::find_if(m_cityDefenses.begin(), m_cityDefenses.end(),
+        [&district](const DistrictDefenses & defense) {
+            return defense.DistrictId == district.GetComponentID();
+        });
     if (defenseInfo == m_cityDefenses.end()) {
         m_cityDefenses.push_back();
         defenseInfo = &m_cityDefenses.back();
