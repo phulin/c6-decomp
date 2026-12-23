@@ -2,9 +2,47 @@
 #include "GameCore/AI/SurpriseWarEvaluator.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include <algorithm>
 
 namespace GameCore::AI {
+
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+
+// Linux XP2 RVA 0x208b840
+GameCore::FixedPoint SurpriseWarEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo,
+    GameCore::WarTypes warType) {
+    if (other.IsMajor()) {
+        const int numCurrentWars = owner.GetDiplomacy().NumMajorCivWars();
+        if (numCurrentWars >= 2) return GameCore::FixedPoint(-1);
+    }
+
+    GameCore::AI::DiplomaticPreference actionFavorability =
+        diplo->GetActionDesirability(INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR);
+    if (actionFavorability == GameCore::AI::DiplomaticPreference::NEUTRAL) {
+        actionFavorability = diplo->GetPartnerActionPreference(
+            other.GetID(), INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR);
+    }
+    if (actionFavorability == GameCore::AI::DiplomaticPreference::DISFAVORED) {
+        return GameCore::AI::ValueManager::INVALID_PV;
+    }
+
+    GameCore::FixedPoint warValue = GameCore::AI::ValueManager::Value(
+        GameCore::WarTypes::SURPRISE_WAR,
+        owner.GetGrandStrategicAI().GetPlayerDiscount(), 5, owner, other.GetID(),
+        actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED);
+    const int opponentThreat = diplo->GetThreatRanking(other.GetID());
+    if (opponentThreat == 1 || opponentThreat <= diplo->GetNumMajorsMet() * 0.25f) {
+        warValue = std::max(warValue, GameCore::FixedPoint{5});
+    }
+    return warValue;
+}
 
 // Linux XP2 RVA 0x20925f0
 GameCore::FixedPoint SurpriseWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *, GameCore::WarTypes) {
