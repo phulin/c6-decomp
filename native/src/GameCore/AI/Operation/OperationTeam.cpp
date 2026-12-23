@@ -252,26 +252,22 @@ void OperationTeam::UpdateMovePoints() {
     const int height = map->GetGridHeight();
     const bool wrapX = map->IsWrapX();
     const bool wrapY = map->IsWrapY();
-    auto delta = [width, height, wrapX, wrapY](const GameCore::PlotCoord & from,
-                                               const GameCore::PlotCoord & to) {
-        return GameCore::Map::GetPlotDelta(from, to, width, height, wrapX, wrapY);
-    };
     auto & rally = m_opPositions[0];
     const auto & target = m_opPositions[1];
     if (!rally.IsValid()) rally = target;
-    const auto axis = delta(target, rally);
+    const auto axis = GameCore::Map::GetPlotDelta(target, rally, width, height, wrapX, wrapY);
     const double magnitude = GameCore::Map::HexMagnitudeSq(axis);
-    GameCore::PlotCoord candidate(GameCore::Map::Hexspace::PlotXToX(rally), rally.y);
+    GameCore::PlotCoord candidate(GameCore::Map::Hexspace::PlotXToX(rally.x, rally.y), rally.y);
     double best = 0.0;
     bool naval = false;
     for (auto id : m_teamMembers) {
         const auto * unit = m_player->GetUnits().Find(id);
         if (!unit || unit->IsDelayedDeath()) continue;
         naval |= unit->GetDomain() == GameCore::DomainTypes{0};
-        const auto fromRally = delta(rally, unit->GetLocation());
+        const auto fromRally = GameCore::Map::GetPlotDelta(rally, unit->GetLocation(), width, height, wrapX, wrapY);
         const double along = GameCore::Map::HexDotProduct(fromRally, axis);
         if (along > 0.0) continue;
-        const auto fromTarget = delta(target, unit->GetLocation());
+        const auto fromTarget = GameCore::Map::GetPlotDelta(target, unit->GetLocation(), width, height, wrapX, wrapY);
         const double remaining = GameCore::Map::HexDotProduct(fromTarget, axis);
         if (best > along && remaining * along <= 0.0) {
             candidate.x = candidate.x - int(axis.x * along / magnitude);
