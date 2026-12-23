@@ -79,47 +79,48 @@ bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
 
     bool bValidTarget = false;
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    if (!location.IsValid()) return false;
+    GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+    if (!kSourceLocation.IsValid()) return false;
+    const auto* pkMap = Context::Globals::GetMap();
+    if (!pkMap) return false;
+    pkMap->GetUnits();
 
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
-    map->GetUnits();
-
-    GameCore::PlotCoord target;
+    GameCore::PlotCoord kTargetLocation;
     if (kRequest.pkParameters) {
-        target = GetParameters(kRequest.pkParameters)->AsLocation();
+        kTargetLocation = GetParameters(kRequest.pkParameters)->AsLocation();
     }
 
-    if (target.IsValid()) {
-        const auto* plot = map->GetPlot(target);
-        if (plot) {
-            if (PlotHasValidTarget(pkUnit, *plot)) {
-                bValidTarget = true;
+    if (!kTargetLocation.IsValid()) {
+        eastl::vector<unsigned int> aTargetPlots;
+        aTargetPlots.reserve(32);
+
+        auto iterateLocalPlotsFcn = [pkUnit, &aTargetPlots](const GameCore::Map::Plot::Instance* plot) {
+            if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                aTargetPlots.push_back(plot->GetIndex());
             }
-        }
-        bValidTarget = map->GetPlotDistance(pkUnit->GetLocation(), target) <= m_iRange &&
-                       bValidTarget;
-    } else {
-        eastl::vector<unsigned int> targetPlots;
-        targetPlots.reserve(32);
-        map->IterateNeighbors(location, m_iRange,
-                              [pkUnit, &targetPlots](const GameCore::Map::Plot::Instance* plot) {
-                                  if (plot && PlotHasValidTarget(pkUnit, *plot)) {
-                                      targetPlots.push_back(plot->GetIndex());
-                                  }
-                              });
-        if (targetPlots.size()) {
+        };
+        pkMap->IterateNeighbors(kSourceLocation, m_iRange, iterateLocalPlotsFcn);
+
+        if (aTargetPlots.size() > 0) {
             if (pkResults) {
-                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
             }
             return true;
         }
+    } else {
+        bValidTarget = true;
+        const auto* pTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (!pTargetPlot || !PlotHasValidTarget(pkUnit, *pTargetPlot)) {
+            bValidTarget = false;
+        }
+        if (pkMap->GetPlotDistance(pkUnit->GetLocation(), kTargetLocation) > m_iRange) {
+            bValidTarget = false;
+        }
     }
 
-    if (pkResults && !bValidTarget) {
+    if (!bValidTarget && pkResults) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+        Reporting::AddString(*pkResults, 0x87150719u, error);
     }
     return bValidTarget || bIsExclusionTest;
 }
