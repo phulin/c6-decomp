@@ -13,11 +13,12 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "Localization/Functions.hpp"
@@ -94,55 +95,49 @@ bool AutomateExplore::Update(Unit::Instance * pkUnit, const Node &, ProcessingDa
 bool AutomateExplore::CanStart(const Unit::Instance * pkUnit, const Operation &,
                                const Map::Plot::Instance *, bool bIsExclusionTest,
                                ResultsType * pkResults) const {
-    if (pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_LAND_COMBAT &&
-        pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_NAVAL) {
-        return false;
-    }
-    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_LAND &&
-        pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) {
-        return false;
-    }
+    if ((pkUnit->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_LAND_COMBAT ||
+         pkUnit->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_NAVAL) &&
+        (pkUnit->GetDomain() == DomainTypes::DOMAIN_LAND ||
+         pkUnit->GetDomain() == DomainTypes::DOMAIN_SEA)) {
+        const auto & owningPlayer = Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
+        if (bIsExclusionTest) {
+            return owningPlayer.IsHuman();
+        } else {
+            uint moveFlags = 0x42;
+            ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0> > forbiddenLocations;
+            forbiddenLocations.reserve(pkUnit->GetMovesRemaining().AsInt());
+            const auto & unitOwner = Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
+            PlotCoord exploreLocation = AI::Homeland::FindExplorationPoint(
+                pkUnit, moveFlags, unitOwner, forbiddenLocations, true, nullptr);
 
-    auto & playerManager = Player::Manager::GetInstance();
-    const auto & player = playerManager.GetPlayer(pkUnit->GetOwner());
-    if (bIsExclusionTest) {
-        return player.IsHuman();
-    }
-
-    ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0> > forbiddenLocations;
-    forbiddenLocations.reserve(pkUnit->GetMovesRemaining().AsInt());
-    const auto target = AI::Homeland::FindExplorationPoint(
-        pkUnit, 0x42, Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner()),
-        forbiddenLocations, true, nullptr);
-    bool hasReportedReason = false;
-    if (pkResults) {
-        const auto * plot = Context::Globals::GetMap()->GetPlot(target);
-        if (plot && plot->IsGoodyHut()) {
-            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_NEAR_GOODY_HUT");
-            const auto * improvement = Definitions::GetImprovementDefinitions().Find(
-                static_cast<uint>(plot->GetImprovementType()));
-            text << improvement->GetName();
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-            hasReportedReason = true;
-        } else if (pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() >= 2) {
-            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_FORMATION");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-            hasReportedReason = true;
-        } else if (player.GetInfluenceMap().GetInfluence(pkUnit->GetLocation()) > 0) {
-            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_DANGER");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-            hasReportedReason = true;
-        } else if (pkUnit->GetExperience().CanPromote()) {
-            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_PROMOTION_AVAILABLE");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-            hasReportedReason = true;
+            bool canStart = true;
+            if (pkResults) {
+                const auto * const map = Context::Globals::GetMap();
+                const auto * const plot = map->GetPlot(exploreLocation);
+                if (plot && plot->IsGoodyHut()) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_NEAR_GOODY_HUT");
+                    text << Definitions::GetImprovementDefinitions().Find(
+                        static_cast<uint>(plot->GetImprovementType()))->GetName();
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                    canStart = false;
+                } else if (pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() >= 2) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_FORMATION");
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                    canStart = false;
+                } else if (owningPlayer.GetInfluenceMap().GetInfluence(pkUnit->GetLocation()) > 0) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_DANGER");
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                    canStart = false;
+                } else if (pkUnit->GetExperience().CanPromote()) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_PROMOTION_AVAILABLE");
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                    canStart = false;
+                }
+            }
+            return owningPlayer.IsHuman() && canStart && exploreLocation.IsValid();
         }
     }
-    const bool isHuman = player.IsHuman();
-    if (hasReportedReason || !isHuman) {
-        return false;
-    }
-    return target.IsValid();
+    return false;
 }
 
 // Linux XP2 RVA 0x2d963a0

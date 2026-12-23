@@ -34,7 +34,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
 #include <EASTL/fixed_vector.h>
-#include <utility>
 
 namespace GameCore::Unit::Operations::XP3 {
 
@@ -98,13 +97,10 @@ bool SacrificeUnit::CanStart(const GameCore::Unit::Instance * pkUnit,
 
     eastl::fixed_vector<int, 7> aValidPlotIndices;
     if (IsValidTile(kUnitLocation, pkUnit)) {
-        const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
-        int iPlotIndex = pkPlot->GetIndex();
         static_cast<eastl::fixed_vector<int, 7>::base_type &>(aValidPlotIndices)
-            .push_back(std::move(iPlotIndex));
+            .push_back(pkUnit->GetPlot()->GetIndex());
     }
-    const GameCore::Map::Plot::Instance * pkOriginPlot = pkMap->GetPlot(kUnitLocation);
-    pkMap->IterateRing(pkOriginPlot, 1,
+    pkMap->IterateRing(pkMap->GetPlot(kUnitLocation), 1,
         // Linux XP2 RVA 0x2dac170
         [pkUnit, &aValidPlotIndices, pkMap, this](const GameCore::Map::Plot::Instance * pkPlot) {
             if (IsValidTile(pkPlot->GetLocation(), pkUnit)) {
@@ -114,18 +110,17 @@ bool SacrificeUnit::CanStart(const GameCore::Unit::Instance * pkUnit,
         });
 
     eastl::fixed_vector<unsigned int, 7> aPlotFlags;
-    for (int i : aValidPlotIndices) {
-        unsigned int uiFlag = 0x34fec04d;
+    for (int aLocation : aValidPlotIndices) {
         static_cast<eastl::fixed_vector<unsigned int, 7>::base_type &>(aPlotFlags)
-            .push_back(std::move(uiFlag));
+            .push_back(0x34fec04du);
     }
     pkResults->SetVariant(0x7341ab55, &aValidPlotIndices.front(),
         static_cast<unsigned int>(aValidPlotIndices.size()));
     pkResults->SetVariant(0x257d8b5f, &aPlotFlags.front(),
         static_cast<unsigned int>(aPlotFlags.size()));
     if (aPlotFlags.size() == 0) {
-        GameCore::Reporting::AddString(*pkResults, 0x87150719,
-            Localization::Lookup("LOC_ACTIVATE_BLOCKER_NO_ADJACENT_VOLCANO"));
+        auto szString = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NO_ADJACENT_VOLCANO");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
     }
     return aValidPlotIndices.size() != 0;
 }
