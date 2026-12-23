@@ -348,10 +348,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             if source.stem == "AdjacentPlotRequirement" and plot not in includes:
                 context.extend(["-include", plot])
             # XP2 unit 0x0033e173 defines AttachUnitModifier before
-            # OpponentWasKilled. At 0x23b6d20 both GetOwner calls see
-            # the earlier instantiation of the unit owner read.
+            # the opponent requirements. Their GetOwner calls (0x23b6d20,
+            # 0x23b62b0) see the earlier instantiation of the owner read.
             modifier = "GameEffects/Effects/AttachUnitModifier.cpp"
-            if source.stem == "OpponentWasKilled" and modifier not in includes:
+            if (source.stem in {"OpponentWasKilled", "OpponentEraAgeMatches"}
+                    and modifier not in includes):
                 context.extend(["-include", modifier])
             # CombatVersusTypeMatches calls GetVersusType at 0x23b4c90.
             # The getter follows it in the XP2 unity build (0x23b4d70),
