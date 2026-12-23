@@ -48,7 +48,10 @@ GameRequirementAnalysis::DataPtr UnitTypeRequirement::clone(DataPtr data) const 
 
 // Linux XP2 RVA 0x20f23f0
 bool UnitTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    return data && analysis.Unit && analysis.Unit->GetType() == static_cast<const UnitTypeData*>(data)->m_unit;
+    if (!data) return false;
+    if (!analysis.Unit) return false;
+    const UnitTypes& neededUnit = static_cast<const UnitTypeData*>(data)->m_unit;
+    return analysis.Unit->GetType() == neededUnit;
 }
 
 } // namespace GameCore::AI

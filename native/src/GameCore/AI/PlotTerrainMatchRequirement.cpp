@@ -34,8 +34,10 @@ GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::clone(DataPtr data
 
 // Linux XP2 RVA 0x20f1c90
 bool PlotTerrainMatchRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const TerrainTypeData*>(baseData);
-    return data && analysis.Plot && analysis.Plot->GetTerrainType() == data->m_terrain;
+    const auto* classData = static_cast<const TerrainTypeData*>(baseData);
+    if (!classData) return false;
+    if (!analysis.Plot) return false;
+    return analysis.Plot->GetTerrainType() == classData->m_terrain;
 }
 
 } // namespace GameCore::AI
