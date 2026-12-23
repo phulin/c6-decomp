@@ -150,12 +150,23 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # then resumes cleanup coverage for FAutoArchive::SetID.
         # ExpelOptions is inline. At 0x2882f20 the XP2 LSDA starts
         # cleanup at +0x29 (Clear), after both ComponentID constructors.
+        # The same ID constructor and assignments are visible to
+        # CityOperation (0x2d21610), the trade manager (0x2c05300) and
+        # trade route removal (0x2bf9c20).
         if (source.resolve() in (ROOT / "native/src/GameCore/City/Placement.cpp",
+                                 ROOT / "native/src/GameCore/Messages/CityOperation.cpp",
+                                 ROOT / "native/src/GameCore/Trade/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Trade/Graph.cpp",
                                  ROOT / "native/src/GameCore/Map/Instance.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # Trade_Graph.cpp defines Edge::GetAutoArchive (0x2bf9570)
+        # alongside Graph::CreateEdge (0x2bfbc80).
+        edge = "GameCore/Trade/Edge.cpp"
+        if source.resolve() == ROOT / "native/src/GameCore/Trade/Graph.cpp" and edge not in includes:
+            context.extend(["-include", edge])
         # DiplomaticActions.cpp defines GetThreatValue (0x20849e0) and
         # ProposeDealEvaluator::Desirability (0x208a8b0). Clang omits the
         # unused player argument when compiling the two together.
@@ -348,6 +359,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 path = stem + ".cpp"
                 if path not in includes and (ROOT / "native/src" / path).is_file():
                     context.extend(["-include", path])
+        # _GameEffects_XP2_All.cpp instantiates the mutable ComponentID
+        # vector access used by PlotUnitFlanked (0x23901c0). The const
+        # access in CityLevyUnitsInTerritory (0x235efa0) sees its pointer
+        # conversion without an additional exception cleanup.
+        flanked = "GameEffects/Requirements/PlotUnitFlanked.cpp"
+        if (source.resolve() == ROOT / "native/src/GameEffects/Effects/CityLevyUnitsInTerritory.cpp"
+                and flanked not in includes):
+            context.extend(["-include", flanked])
         # The factories and these definitions share _GameEffects_XP2_All.cpp.
         # Seeing the getters and constructors changes exception cleanup and
         # whether the vector end pointer can be reused after the getter calls.
