@@ -85,7 +85,7 @@ RequirementState PlotNearbyFriendlyUnitTagMatches::Test() {
     const auto* context = GetContext()->QueryInterface<IPlotInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
     const auto* map = GameCore::Context::Globals::GetMap();
-    if (subject && context && map) {
+    if (map && context && subject) {
         const auto a = context->GetPlotLocation();
         const auto b = subject->GetPlotLocation();
         if (!a.IsValid() || !b.IsValid()) return RequirementState::NotMet;
