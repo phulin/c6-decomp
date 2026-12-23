@@ -33,14 +33,14 @@ GameEffectAnalysis::AnalysisData* GrantYieldFromYieldRateEffect::InitializeData(
 // Linux XP2 RVA 0x20d6980
 bool GrantYieldFromYieldRateEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const GrantYieldData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    const auto rate = analysis.Player->GetYieldRate(data->m_yieldBased);
-    const auto amount = ValueManager::NormalizeYields(rate * FixedPoint{data->m_multiplier},
-        data->m_yieldGranted, analysis.Player);
-    const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (!baseData) return false;
+    if (analysis.Player) {
+        const auto* data = static_cast<const GrantYieldData*>(baseData);
+        FixedPoint expectedAmount = analysis.Player->GetYieldRate(data->m_yieldBased) * data->m_multiplier;
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizeYields(expectedAmount, data->m_yieldGranted, analysis.Player),
+            analysis.DiscountRate, analysis.StartTurn).AsInt());
+    }
     return true;
 }
 
