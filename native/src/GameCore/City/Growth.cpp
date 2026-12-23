@@ -317,7 +317,7 @@ void Growth::DoCityGrowth() {
     }
     AddGrowth(xTurnRate);
 
-    const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (xTurnRate < GameCore::FixedPoint(0)) {
         if (iCurrentTurn >= m_iTurnLastNotifiedStarvation + 10) {
             m_iTurnLastNotifiedStarvation = iCurrentTurn;
@@ -342,8 +342,7 @@ void Growth::DoCityGrowth() {
         }
     }
 
-    const GameCore::FixedPoint xOne(1);
-    if (GetHousingGrowthModifier() < xOne &&
+    if (GetHousingGrowthModifier() < GameCore::FixedPoint(1) &&
         iCurrentTurn >= m_iTurnLastNotifiedNeedHousing + 10) {
         m_iTurnLastNotifiedNeedHousing = iCurrentTurn;
         Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_HOUSING_PREVENTING_GROWTH_MESSAGE");
@@ -576,7 +575,8 @@ int Growth::GetHousingFromWater() const {
 // Linux XP2 RVA 0x288b340
 int Growth::GetHousingFromBuildings() const {
     int iTotalBuildingHousing = 0;
-    const auto & kBuildings = GameCore::Definitions::GetBuildingDefinitions();
+    const GameCore::Definition::BuildingCollection & kBuildings =
+        GameCore::Definitions::GetBuildingDefinitions();
     if (static_cast<int>(kBuildings.GetCount()) > 0) {
         int iI = 0;
         do {
@@ -596,8 +596,9 @@ int Growth::GetHousingFromBuildings() const {
 
 // Linux XP2 RVA 0x288b3f0
 int Growth::GetHousingFromImprovements() const {
-    const auto & kImprovementInfo = GameCore::Definitions::GetImprovementDefinitions();
-    const int iNumPlotsAroundCity = GameCore::City::CityHexspace::GetNumPlots();
+    const GameCore::Definition::ImprovementCollection & kImprovementInfo =
+        GameCore::Definitions::GetImprovementDefinitions();
+    int iNumPlotsAroundCity = GameCore::City::CityHexspace::GetNumPlots();
     int iTotalImprovementHousing = 0;
     int iDivisor = -1;
     if (iNumPlotsAroundCity > 0) {
@@ -610,13 +611,13 @@ int Growth::GetHousingFromImprovements() const {
                     GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(pPlot->GetLocation());
                 if (pWorkingCity && pWorkingCity->GetID() == GetCity().GetID() &&
                     pWorkingCity->GetOwner() == GetCity().GetOwner()) {
-                    const GameCore::ImprovementTypes eImprovement = pPlot->GetImprovementType();
+                    GameCore::ImprovementTypes eImprovement = pPlot->GetImprovementType();
                     if (eImprovement != GameCore::ImprovementTypes(-1) && !pPlot->IsImprovementPillaged()) {
                         const int iImprovementHousing =
                             kImprovementInfo.At(static_cast<uint32_t>(eImprovement))->GetHousing();
                         if (iImprovementHousing > 0) {
                             iTotalImprovementHousing += iImprovementHousing;
-                            const int iTempDivisor =
+                            int iTempDivisor =
                                 kImprovementInfo.At(static_cast<uint32_t>(eImprovement))->GetTilesRequired();
                             iDivisor = iTempDivisor;
                         }
@@ -720,12 +721,13 @@ int Growth::GetAmenitiesFromLuxuries() const {
 int Growth::GetAmenitiesFromEntertainment() const {
     int iTotalEntertainment = 0;
     const auto & kPlayer = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
-    const auto & kBuildings = GameCore::Definitions::GetBuildingDefinitions();
+    const GameCore::Definition::BuildingCollection & kBuildings =
+        GameCore::Definitions::GetBuildingDefinitions();
     for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
         const int iEntertainment =
             kBuildings.At(static_cast<uint32_t>(iI))->GetEntertainment();
-        const auto & kBuildingXP2Info = GameCore::Definitions::GetBuilding_XP2Definitions();
-        const auto * pkBuildingXP2Info = kBuildingXP2Info.Find(
+        const auto * const pkBuildingXP2Info =
+            GameCore::Definitions::GetBuilding_XP2Definitions().Find(
             kBuildings.At(static_cast<uint32_t>(iI))->GetBuildingTypeHash());
         int iEntertainmentBonusWithPower = 0;
         if (pkBuildingXP2Info) iEntertainmentBonusWithPower = pkBuildingXP2Info->GetEntertainmentBonusWithPower();
@@ -742,18 +744,16 @@ int Growth::GetAmenitiesFromEntertainment() const {
                 const int iPlotIndex = city.operator->()->GetBuildings().GetBuildingLocation(eBuilding);
                 const GameCore::Map::Plot::Instance * pkPlot =
                     GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-                const auto & kDistrictID = pkPlot->GetCityAttributes().GetDistrict();
                 const GameCore::District::Instance *const pkPlotDistrict =
-                    GameCore::City::CManager::GetDistrict(kDistrictID);
+                    GameCore::City::CManager::GetDistrict(pkPlot->GetCityAttributes().GetDistrict());
                 const int iExtraRegionalRange = pkPlotDistrict ? pkPlotDistrict->GetExtraRegionalRange() : 0;
-                const GameCore::Map::IInstance * pMap = GameCore::Context::Globals::GetMap();
-                if (pMap->GetPlotDistance(
+                if (GameCore::Context::Globals::GetMap()->GetPlotDistance(
                         pkPlot->GetLocation(), GetCity().GetLocation()) > iRange + iExtraRegionalRange) continue;
 
                 int iEntertainmentFromRegional = iEntertainment;
                 if (city.operator->()->GetPower().IsFullyPowered()) iEntertainmentFromRegional += iEntertainmentBonusWithPower;
                 if (pkPlotDistrict) iEntertainmentFromRegional += pkPlotDistrict->GetExtraRegionalEntertainment();
-                iBestEntertainmentFromRegional = std::max(iBestEntertainmentFromRegional, iEntertainmentFromRegional);
+                iBestEntertainmentFromRegional = std::max(iEntertainmentFromRegional, iBestEntertainmentFromRegional);
             }
             iTotalEntertainment += iBestEntertainmentFromRegional;
         } else if (GetCity().GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(iI)) &&
@@ -764,22 +764,24 @@ int Growth::GetAmenitiesFromEntertainment() const {
         }
     }
 
-    const auto & kDistricts = GameCore::Definitions::GetDistrictDefinitions();
+    const GameCore::Definition::DistrictCollection & kDistricts =
+        GameCore::Definitions::GetDistrictDefinitions();
     for (int iI = 0; iI < static_cast<int>(kDistricts.GetCount()); ++iI) {
-        const GameCore::DistrictTypes eDistrict =
+        GameCore::DistrictTypes eDistrict =
             static_cast<GameCore::DistrictTypes>(kDistricts.At(iI)->GetCollectionIndex());
         if (!GetCity().GetDistricts().HasDistrict(eDistrict, true, false)) continue;
         if (GetCity().GetDistricts().AreAllPillaged(eDistrict)) continue;
         const GameCore::District::Instance * pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrict, false);
-        int iEntertainment = pkDistrict->GetExtraEntertainment() + iTotalEntertainment;
+        int iEntertainment = pkDistrict->GetExtraEntertainment();
+        iEntertainment += iTotalEntertainment;
         int iDistrictEntertainment = kDistricts.At(iI)->GetEntertainment();
         if (iDistrictEntertainment < 0) iDistrictEntertainment = 0;
         iTotalEntertainment = iEntertainment + iDistrictEntertainment;
     }
 
-    const GameCore::ProjectTypes eActiveProject = GetCity().GetBuildQueue().GetCurrentProductionProject();
+    GameCore::ProjectTypes eActiveProject = GetCity().GetBuildQueue().GetCurrentProductionProject();
     if (eActiveProject != GameCore::ProjectTypes(-1)) {
-        const auto * pkProjectInfo =
+        const auto * const pkProjectInfo =
             GameCore::Definitions::GetProjectDefinitions().At(static_cast<uint32_t>(eActiveProject));
         if (pkProjectInfo) {
             if (pkProjectInfo->GetAmenitiesWhileActive().IsValid()) {
@@ -809,10 +811,10 @@ int Growth::GetAmenitiesFromReligion() const {
 
 // Linux XP2 RVA 0x288c090
 void Growth::ChangeFeatureAppealModifier(GameCore::FeatureTypes eFeature, int iChange) {
-    auto it = FindUpdateFeatureAppealModifier(eFeature);
+    GameCore::City::FeatureAppealModifierArray::iterator it = FindUpdateFeatureAppealModifier(eFeature);
     const auto end = m_aFeatureAppealModifiers.end();
     if (it == end) {
-        const GameCore::City::FeatureAppealModifier kModifier{eFeature, iChange};
+        GameCore::City::FeatureAppealModifier kModifier{eFeature, iChange};
         m_aFeatureAppealModifiers.push_back(kModifier);
     } else {
         iChange += it->m_iModifier;

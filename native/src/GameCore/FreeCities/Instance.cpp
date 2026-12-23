@@ -122,7 +122,7 @@ void Instance::Initialize(GameCore::Player::Instance * player,
     m_buildableUnits.Reset(false);
     m_buildableWalls.Reset(false);
     for (const auto & unitDef : GameCore::Definitions::GetUnitDefinitions()) {
-        const GameCore::UnitTypes unit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
+        GameCore::UnitTypes unit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
         if (unitDef->IsEnabledByReligion() || unitDef->GetReligiousStrength() > 0) continue;
         if (unitDef->GetFormationClassHash() == 2 && unitDef->GetBuildCharges() == 0) continue;
         const auto * unitXP2 = GameCore::Definitions::GetUnit_XP2Definitions().Find(unitDef->GetTypeHash());
@@ -144,7 +144,7 @@ void Instance::Initialize(GameCore::Player::Instance * player,
     }
 
     for (const auto & buildingDef : GameCore::Definitions::GetBuildingDefinitions()) {
-        const GameCore::BuildingTypes building = GameCore::BuildingTypes(buildingDef->GetCollectionIndex());
+        GameCore::BuildingTypes building = GameCore::BuildingTypes(buildingDef->GetCollectionIndex());
         const auto outerDefenseHitPoints = buildingDef->GetOuterDefenseHitPoints();
         if (!outerDefenseHitPoints.IsValid()) continue;
         if (buildingDef->GetOuterDefenseHitPoints().Get() <= 0) continue;
@@ -158,9 +158,9 @@ void Instance::Initialize(GameCore::Player::Instance * player,
 
     const GameCore::Player::Instance & kPreviousOwner =
         GameCore::Context::Globals::GetPlayer(referenceCity->GetOwner());
-    const int iPreviousUrbanDefenses = kPreviousOwner.GetCities().GetCityUrbanDefenses();
+    int iPreviousUrbanDefenses = kPreviousOwner.GetCities().GetCityUrbanDefenses();
     if (iPreviousUrbanDefenses > 0) m_iUrbanDefenses = iPreviousUrbanDefenses;
-    const char * DEFENDER_CLASS = "CLASS_MELEE";
+    const char * const DEFENDER_CLASS = "CLASS_MELEE";
     CreateUnits(DEFENDER_CLASS, m_cityLocation, 3, 2);
 }
 
@@ -222,9 +222,9 @@ void Instance::OnTurnActivate() {
         }
         if (curUnits < MAX_FREE_CITIES_UNITS) {
             bool creatingUnit = false;
+            const GameCore::AI::Targets & targets = m_player->GetTargets();
             if (!builder) {
-                const GameCore::AI::Targets & targets = m_player->GetTargets();
-                const int numPlotsAroundCity = GameCore::City::CityHexspace::GetNumPlots();
+                int numPlotsAroundCity = GameCore::City::CityHexspace::GetNumPlots();
                 const GameCore::City::Instance * city = GameCore::City::CManager::GetCityAt(m_cityLocation);
                 if (city) {
                     const GameCore::Map::Instance & map = GameCore::Context::Globals::GetGame()->GetMap();
@@ -234,14 +234,16 @@ void Instance::OnTurnActivate() {
                             const GameCore::Unit::Instance * unit = GameCore::Unit::CManager::GetUnit(target.TargetId);
                             return unit && map.GetPlotDistance(unit->GetLocation(), m_cityLocation) < 6;
                         });
-                    if (validTargets.size() == 0 && numPlotsAroundCity > 0) {
-                        for (int i = 0; i < numPlotsAroundCity; ++i) {
-                            const GameCore::Map::Plot::Instance * plot =
-                                GameCore::City::CityHexspace::GetPlotFromCityIndex(city, i);
-                            if (plot && plot->GetImprovementType() != GameCore::ImprovementTypes(-1) &&
-                                plot->IsImprovementPillaged()) {
-                                creatingUnit = true;
-                                break;
+                    if (validTargets.size() == 0) {
+                        if (numPlotsAroundCity > 0) {
+                            for (int i = 0; i < numPlotsAroundCity; ++i) {
+                                const GameCore::Map::Plot::Instance * plot =
+                                    GameCore::City::CityHexspace::GetPlotFromCityIndex(city, i);
+                                if (plot && plot->GetImprovementType() != GameCore::ImprovementTypes(-1) &&
+                                    plot->IsImprovementPillaged()) {
+                                    creatingUnit = true;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -285,10 +287,10 @@ void Instance::OnTurnActivate() {
                 GameCore::City::Operations::Build::MakeRequest(
                     GameCore::DistrictTypes(district->GetCollectionIndex()), districtLocationCopy, &request);
                 const GameCore::City::Operations::Manager & manager = GameCore::City::Operations::Manager::Get();
+                repairing = true;
                 if (manager.CanStart(city, request, false, nullptr)) {
                     GameCore::City::Operations::Manager::Edit().Add(city, request,
                         GameCore::City::Operations::Request::USE_REQUEST);
-                    repairing = true;
                 }
             }
         }
@@ -350,7 +352,7 @@ Instance::CreateUnits(const char * tag, const GameCore::PlotCoord & location, in
     if (!tag) return createdUnits;
 
     for (const auto & unitDef : GameCore::Definitions::GetUnitDefinitions()) {
-        const GameCore::UnitTypes unit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
+        GameCore::UnitTypes unit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
         if (!m_buildableUnits.get()[static_cast<int>(unit)] ||
             !globalTags->HasTag(unitDef->GetTypeHash(), tag)) continue;
         if (bestUnit != GameCore::UnitTypes(-1) && unitDef->GetCombat() <= bestCombat) continue;
