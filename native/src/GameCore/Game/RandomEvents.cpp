@@ -1359,11 +1359,12 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
         if (fOccurrences <= 0.0f || eEffectOperator !=
                 GameCore::RandomEventEffectOperatorTypes::TypeHash::SEA_LEVEL)
             continue;
-        auto& kClimateManager = GameCore::Game::Climate::Manager::Get();
-        int iClimateChangeForLastSeaLevelEvent = kClimateManager.GetClimateChangeForLastSeaLevelEvent();
+        int iClimateChangeForLastSeaLevelEvent =
+            GameCore::Game::Climate::Manager::Get().GetClimateChangeForLastSeaLevelEvent();
         int iCurrentClimateChangePoints = kEvent->GetClimateChangePoints();
         if (iClimateChangeForLastSeaLevelEvent >= iCurrentClimateChangePoints ||
-            kClimateManager.GetClimateChangeLevel() < iCurrentClimateChangePoints)
+            GameCore::Game::Climate::Manager::Get().GetClimateChangeLevel() <
+                kEvent->GetClimateChangePoints())
             continue;
         m_aPossibleEvents.clear();
         m_aWeightedEvents.clear();

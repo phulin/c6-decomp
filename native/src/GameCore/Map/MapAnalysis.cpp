@@ -509,47 +509,76 @@ bool MapAnalysis::MergeCells(int removeRegion, int mergeRegion, int chokePoint) 
 bool MapAnalysis::MergeGraphRegions(GameCore::Interfaces::ILogFile1* log) {
     int biggestUnprunedChokePoint = -1;
     GameCore::FixedPoint chokePointRadius(0);
-    for (int i = 0; i < static_cast<int>(m_graph.size()); ++i) {
-        GameCore::Map::RegionCell& cell = m_graph[i];
-        if (!cell.IsChokePoint() || cell.HasBeenPruned()) continue;
-        if (biggestUnprunedChokePoint < 0 || cell.Radius() > chokePointRadius) {
+    for (uint i = 0; i < m_graph.size(); ++i) {
+        if (!m_graph[i].IsChokePoint()) continue;
+        if (m_graph[i].HasBeenPruned()) continue;
+        if (biggestUnprunedChokePoint < 0 || m_graph[i].Radius() > chokePointRadius) {
             biggestUnprunedChokePoint = i;
-            chokePointRadius = cell.Radius();
+            chokePointRadius = m_graph[i].Radius();
         }
     }
     if (biggestUnprunedChokePoint < 0) return false;
 
     m_graph[biggestUnprunedChokePoint].MarkPruned();
     if (log && log->IsEnabled()) log->Message("Choke point %d", biggestUnprunedChokePoint);
-    for (uint i = 0; i < m_graph[biggestUnprunedChokePoint].m_chokePointCells.size();) {
-        const int regionA = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i];
-        const int regionB = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i + 1];
-        const GameCore::FixedPoint regionARadius = m_graph[regionA].Radius();
-        const GameCore::FixedPoint regionBRadius = m_graph[regionB].Radius();
-        bool skip = (m_graph[regionA].IsChokePoint() && regionARadius > chokePointRadius) ||
-                    (m_graph[regionB].IsChokePoint() && regionBRadius > chokePointRadius);
-        if (regionA == biggestUnprunedChokePoint) {
-            skip |= chokePointRadius < regionBRadius *
-                GameCore::FixedPoint(regionBRadius < regionARadius ? 0.9f : 0.85f);
-        } else if (regionB == biggestUnprunedChokePoint) {
-            skip |= chokePointRadius < regionARadius *
-                GameCore::FixedPoint(regionARadius < regionBRadius ? 0.9f : 0.85f);
-        } else {
-            const GameCore::FixedPoint smaller = regionARadius < regionBRadius ? regionARadius : regionBRadius;
-            const GameCore::FixedPoint larger = regionARadius < regionBRadius ? regionBRadius : regionARadius;
-            skip |= chokePointRadius < smaller * GameCore::FixedPoint(0.9f) &&
-                    chokePointRadius < larger * GameCore::FixedPoint(0.85f);
-        }
-        if (skip) {
+    if (m_graph[biggestUnprunedChokePoint].m_chokePointCells.size()) {
+        uint i = 0;
+        do {
+            const int regionA = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i];
+            const int regionB = m_graph[biggestUnprunedChokePoint].m_chokePointCells[i + 1];
+            const GameCore::FixedPoint regionARadius = m_graph[regionA].Radius();
+            const GameCore::FixedPoint regionBRadius = m_graph[regionB].Radius();
+            if (m_graph[regionA].IsChokePoint() && regionARadius > chokePointRadius) {
+                i += 2;
+                continue;
+            }
+            if (m_graph[regionB].IsChokePoint() && regionBRadius > chokePointRadius) {
+                i += 2;
+                continue;
+            }
+            if (regionA == biggestUnprunedChokePoint) {
+                if (chokePointRadius < regionBRadius *
+                        GameCore::FixedPoint(regionBRadius < regionARadius ? 0.9f : 0.85f)) {
+                    i += 2;
+                    continue;
+                }
+            } else if (regionB == biggestUnprunedChokePoint) {
+                if (chokePointRadius < regionARadius *
+                        GameCore::FixedPoint(regionARadius < regionBRadius ? 0.9f : 0.85f)) {
+                    i += 2;
+                    continue;
+                }
+            } else {
+                const bool regionARadiusIsSmaller = regionARadius < regionBRadius;
+                const GameCore::FixedPoint& smaller =
+                    regionARadiusIsSmaller ? regionARadius : regionBRadius;
+                const GameCore::FixedPoint& larger =
+                    regionARadiusIsSmaller ? regionBRadius : regionARadius;
+                if (chokePointRadius < smaller * GameCore::FixedPoint(0.9f) &&
+                    chokePointRadius < larger * GameCore::FixedPoint(0.85f)) {
+                    i += 2;
+                    continue;
+                }
+            }
+
+            const int regionAOrder = m_graph[regionA].Order();
+            const int regionBOrder = m_graph[regionB].Order();
+            (void)regionAOrder;
+            (void)regionBOrder;
+            bool removedChokePoint;
+            if (regionARadius < regionBRadius) {
+                if (log && log->IsEnabled()) log->Message("Merging %d into %d", regionA, regionB);
+                removedChokePoint = MergeCells(regionA, regionB, biggestUnprunedChokePoint);
+                if (removedChokePoint) break;
+                if (regionA < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
+            } else {
+                if (log && log->IsEnabled()) log->Message("Merging %d into %d", regionB, regionA);
+                removedChokePoint = MergeCells(regionB, regionA, biggestUnprunedChokePoint);
+                if (removedChokePoint) break;
+                if (regionB < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
+            }
             i += 2;
-            continue;
-        }
-        const int removeRegion = regionARadius < regionBRadius ? regionA : regionB;
-        const int mergeRegion = regionARadius < regionBRadius ? regionB : regionA;
-        if (log && log->IsEnabled()) log->Message("Merging %d into %d", removeRegion, mergeRegion);
-        if (MergeCells(removeRegion, mergeRegion, biggestUnprunedChokePoint)) break;
-        if (removeRegion < biggestUnprunedChokePoint) --biggestUnprunedChokePoint;
-        i += 2;
+        } while (i < m_graph[biggestUnprunedChokePoint].m_chokePointCells.size());
     }
     return true;
 }
