@@ -284,11 +284,10 @@ uint Instance::GetHiddenPlayerCount() const {
 
 // Linux XP2 RVA 0x28e52f0
 Localization::String Instance::GetTeamName(GameCore::TeamTypes team) const {
-    if (team == GameCore::TeamTypes::NO_TEAM)
-        return Localization::Lookup("LOC_TEAM_UNKNOWN_NAME");
-
-    Localization::String name = Localization::Lookup("LOC_TEAM_GENERIC_NAME");
-    name.PushArgument(int(team));
+    Localization::String name = team == GameCore::TeamTypes::NO_TEAM
+        ? Localization::Lookup("LOC_TEAM_UNKNOWN_NAME")
+        : Localization::Lookup("LOC_TEAM_GENERIC_NAME");
+    if (team != GameCore::TeamTypes::NO_TEAM) name.PushArgument(int(team));
     return name;
 }
 
@@ -312,8 +311,8 @@ std::vector<std::pair<const char*, const char*>> Instance::GetEnabledMods() cons
                 const char* id = *idValue;
                 if (!id) continue;
 
-                const auto* titleValue = fields->FindVariant(Key_ModTitle_Loc);
                 const char* title = "";
+                const auto* titleValue = fields->FindVariant(Key_ModTitle_Loc);
                 if (titleValue && static_cast<const char*>(*titleValue)) title = *titleValue;
                 mods.emplace_back(id, title);
             }
