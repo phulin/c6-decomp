@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/AI/StateVector.hpp"
 #include "AutoVariableString.hpp"
 
@@ -44,6 +45,6 @@ const GameCore::AI::DiplomaticState & StateVector::operator[](int i) const {
 }
 
 // Linux XP2 RVA 0x2096650
-StateVector::StateVector() = default;
+StateVector::StateVector() : m_isUpdated(false) {}
 
 } // namespace GameCore::AI
