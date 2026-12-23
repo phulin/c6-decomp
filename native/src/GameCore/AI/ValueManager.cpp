@@ -737,30 +737,31 @@ GameCore::FixedPoint ValueManager::Value(
 GameCore::FixedPoint ValueManager::Value(
     GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount,
     int startTurn, int endTurn, const GameCore::Player::Instance & player) {
-    if (option != 1 && option != 2) return INVALID_PV;
+    if (static_cast<unsigned>(option) - 1u < 2u) {
+        const auto & globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
+        const auto & resolutionMod = (option == 1
+            ? globalAi.GetCongressResolutionOptionOneModifierAnalyzers()
+            : globalAi.GetCongressResolutionOptionTwoModifierAnalyzers()).at(
+                static_cast<unsigned long>(static_cast<int>(resolution)));
+        const auto & resDef = GameCore::Definitions::GetResolutionDefinitions().At(
+            static_cast<unsigned>(resolution));
 
-    const auto & globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
-    const auto & resolutionMods = option == 1
-        ? globalAi.GetCongressResolutionOptionOneModifierAnalyzers()
-        : globalAi.GetCongressResolutionOptionTwoModifierAnalyzers();
-    const auto & mods = resolutionMods.at(static_cast<unsigned long>(static_cast<int>(resolution)));
-    const auto & resolutionDef = GameCore::Definitions::GetResolutionDefinitions().At(
-        static_cast<unsigned>(resolution));
+        GameCore::AI::GameModifierAnalysis modAnalysis;
+        modAnalysis.Player = &player;
+        modAnalysis.Opponent = GameCore::PlayerTypes{player.GetID()};
+        modAnalysis.StartTurn = startTurn;
+        modAnalysis.TimeHorizon = endTurn;
+        modAnalysis.DiscountRate = discount.AsFloat();
 
-    GameCore::AI::GameModifierAnalysis modAnalysis;
-    modAnalysis.Player = &player;
-    modAnalysis.Opponent = GameCore::PlayerTypes{player.GetID()};
-    modAnalysis.StartTurn = startTurn;
-    modAnalysis.TimeHorizon = endTurn;
-    modAnalysis.DiscountRate = discount.AsFloat();
-
-    GameCore::FixedPoint resValue{0};
-    if (GameCore::Game::GetInstance().GetGlobalAi().GetCongressSupport().FindTarget(
-            resolutionDef->GetAITargetChooserHash(), player, option, modAnalysis)) {
-        GameCore::AI::AiMapChanges changes;
-        resValue += ModifierValue(modAnalysis, mods, changes);
+        GameCore::FixedPoint resValue{0};
+        if (GameCore::Game::GetInstance().GetGlobalAi().GetCongressSupport().FindTarget(
+                resDef->GetAITargetChooserHash(), player, option, modAnalysis)) {
+            GameCore::AI::AiMapChanges changes;
+            resValue += ModifierValue(modAnalysis, resolutionMod, changes);
+        }
+        return GameCore::FixedPoint{resValue};
     }
-    return resValue;
+    return INVALID_PV;
 }
 
 // Linux XP2 RVA 0x21d0b10
@@ -780,7 +781,7 @@ GameCore::FixedPoint ValueManager::Value(
 
     const auto & policyDef = GameCore::Definitions::GetPolicyDefinitions().At(
         static_cast<unsigned>(policy));
-    const auto * const policyDefXP1 =
+    const auto * const & policyDefXP1 =
         GameCore::Definitions::GetPolicy_XP1Definitions().Find(policyDef->GetPolicyTypeHash());
     if (policyDefXP1 && policyDefXP1->IsRequiresDarkAge() && player.GetEras().HasDarkAge()) {
         policyValue += GameCore::FixedPoint{250};
@@ -802,9 +803,8 @@ GameCore::FixedPoint ValueManager::Value(
     const ModList * mods) {
     if (startTurn >= endTurn) return INVALID_PV;
 
-    const auto & culture = player.GetCulture();
-    if (culture.GetGovernmentUsageCount(government) &&
-        culture.GetCurrentGovernment() != government) return INVALID_PV;
+    if (player.GetCulture().GetGovernmentUsageCount(government) &&
+        player.GetCulture().GetCurrentGovernment() != government) return INVALID_PV;
 
     const auto & governmentDef = GameCore::Definitions::GetGovernmentDefinitions().At(
         static_cast<unsigned>(government));
@@ -812,32 +812,36 @@ GameCore::FixedPoint ValueManager::Value(
         GameCore::Definitions::GetGovernment_XP2Definitions().Find(
             static_cast<unsigned>(government));
     GameCore::FixedPoint value{0};
+    GameCore::FixedPoint policyValue{0};
     for (const auto * const & slots : governmentDef->GetGovernmentSlotsReference()) {
         const int numSlotsOfType = slots->GetNumSlots();
         const bool isWildCard = slots->GetSlotReference()->IsAllowsAnyPolicy();
         const auto slotType = static_cast<GameCore::GovernmentSlotTypes>(
             slots->GetSlotReference()->GetCollectionIndex());
-        const GameCore::FixedPoint policyValue =
+        const GameCore::FixedPoint bestPolicyValue =
             player.GetCultureAI().BestPolicyValue(slotType) / GameCore::FixedPoint{10};
         for (int i = 0; i < numSlotsOfType; ++i) {
-            const int divisor = isWildCard ? std::clamp(i, 1, 3) : i + 1;
-            value += policyValue / GameCore::FixedPoint{divisor};
+            const int divisor = isWildCard ? std::min(std::max(i, 1), 3) : i + 1;
+            value += bestPolicyValue / GameCore::FixedPoint{divisor};
         }
     }
 
     if (governmentDefXP2) {
-        const auto favor = NormalizePseudoYields(
-            GameCore::FixedPoint{governmentDefXP2->GetFavor()},
-            GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, &player, GameCore::PlayerTypes{-1});
-        value += DiscountTimedIncomeStream(favor, discountRate, startTurn, endTurn);
+        value += DiscountTimedIncomeStream(
+            NormalizePseudoYields(
+                GameCore::FixedPoint{governmentDefXP2->GetFavor()},
+                GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, &player, GameCore::PlayerTypes{-1}),
+            discountRate, startTurn, endTurn);
     }
-    const auto eraScore = NormalizePseudoYields(
-        GameCore::FixedPoint{GameCore::Game::Eras::GetThresholdShiftFromGovernment(government)},
-        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, &player, GameCore::PlayerTypes{-1});
-    value += DiscountTimedIncomeStream(eraScore, discountRate, startTurn, endTurn);
+    value += DiscountTimedIncomeStream(
+        NormalizePseudoYields(
+            GameCore::FixedPoint{GameCore::Game::Eras::GetThresholdShiftFromGovernment(government)},
+            GameCore::PSEUDOYIELD_GOLDENAGE_POINT, &player, GameCore::PlayerTypes{-1}),
+        discountRate, startTurn, endTurn);
 
     GameCore::AI::GameModifierAnalysis modAnalysis;
     modAnalysis.Player = &player;
+    modAnalysis.DiscountRate = discountRate.AsFloat();
     modAnalysis.StartTurn = startTurn;
     modAnalysis.TimeHorizon = endTurn;
     modAnalysis.DiscountRate = discountRate.AsFloat();
