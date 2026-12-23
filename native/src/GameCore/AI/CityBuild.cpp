@@ -12,6 +12,7 @@
 #include "RecycledIDContainer.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
+#include "Serialization/Enum.inl"
 #include "FAutoVariableCopy.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
@@ -2195,7 +2196,7 @@ void CityBuild::Write(Serialization::OStream& stream) const {
     stream << version;
     stream << m_pCity->GetComponentID();
     stream << m_cityId;
-    stream << m_playerOwner;
+    Serialization::EnumToStream(stream, m_playerOwner);
     stream << m_cityAiID;
     stream << m_currentYields;
     stream << m_currentBaseYields;
@@ -2220,19 +2221,20 @@ void CityBuild::Write(Serialization::OStream& stream) const {
     stream << m_yieldPreferences;
     stream << m_plotEvaluations;
 
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    const auto& improvements = Definitions::GetImprovementDefinitions();
-    const int numPlots = static_cast<int>(m_buildingEvaluations.get().size() /
-        std::max(1u, buildings.GetCount()));
+    const size_t evaluationCount = m_buildingEvaluations.get().size();
+    const int buildingCount = static_cast<int>(Definitions::GetBuildingDefinitions().GetCount());
+    const int numPlots = static_cast<int>(evaluationCount / (buildingCount > 0 ? buildingCount : 1));
     stream << numPlots;
     for (int i = 0; i < numPlots; ++i) {
         Serialization::WriteIndexHashArray(stream,
-            &m_buildingEvaluations.get()[static_cast<size_t>(i) * buildings.GetCount()], buildings);
+            &m_buildingEvaluations.get().at(i * Definitions::GetBuildingDefinitions().GetCount()),
+            Definitions::GetBuildingDefinitions());
         Serialization::WriteIndexHashArray(stream,
-            &m_districtEvaluations.get()[static_cast<size_t>(i) * districts.GetCount()], districts);
+            &m_districtEvaluations.get().at(i * Definitions::GetDistrictDefinitions().GetCount()),
+            Definitions::GetDistrictDefinitions());
         Serialization::WriteIndexHashArray(stream,
-            &m_improvementEvaluations.get()[static_cast<size_t>(i) * improvements.GetCount()], improvements);
+            &m_improvementEvaluations.get().at(i * Definitions::GetImprovementDefinitions().GetCount()),
+            Definitions::GetImprovementDefinitions());
     }
     Serialization::WriteIndexHashArray(stream, m_unitEvaluations.get().data(),
                                        Definitions::GetUnitDefinitions());
@@ -2256,35 +2258,33 @@ void CityBuild::Read(Serialization::IStream& stream) {
     Initialize(m_pCity, true);
 
     stream >> m_cityId;
-    stream >> m_playerOwner;
+    Serialization::EnumFromStream(stream, m_playerOwner.edit());
     stream >> m_cityAiID;
     Serialization::ReadVersioned(stream, m_currentYields, version, 12, m_currentYields);
     Serialization::ReadVersioned(stream, m_currentBaseYields, version, 16, m_currentBaseYields);
     Serialization::ReadVersioned(stream, m_currentGpps, version, 13, m_currentGpps);
     stream >> m_bestImprovementToMake;
     stream >> m_cityThreat;
-    Serialization::ReadVersioned(stream, m_underAttack.edit(), version, 10, false);
-    Serialization::ReadVersioned(stream, m_desiredDefenders.edit(), version, 8, 0);
-    Serialization::ReadVersioned(stream, m_defendersNeeded.edit(), version, 11, 0);
+    Serialization::ReadVersioned(stream, m_underAttack, version, 10, false);
+    Serialization::ReadVersioned(stream, m_desiredDefenders, version, 8, 0);
+    Serialization::ReadVersioned(stream, m_defendersNeeded, version, 11, 0);
     stream >> m_reservations;
     stream >> m_eventTrees;
     stream >> m_managedWorkingContract;
     stream >> m_managedContracts;
     Serialization::ReadVersioned(stream, m_doneOffTurn.edit(), version, 5, false);
-    GameCore::PlotCoord defaultPlot;
-    Serialization::ReadVersioned(stream, m_bestPlotToClear.edit(), version, 5, defaultPlot);
-    Serialization::ReadVersioned(stream, m_bestPlotToBuy.edit(), version, 6, defaultPlot);
+    Serialization::ReadVersioned(stream, m_bestPlotToClear.edit(), version, 5, GameCore::PlotCoord());
+    Serialization::ReadVersioned(stream, m_bestPlotToBuy.edit(), version, 6, GameCore::PlotCoord());
     stream >> m_foodLossAmounts;
     stream >> m_foodLossTurns;
     stream >> m_foodLossPopulations;
     stream >> m_cityUnitEfficiencies;
     stream >> m_cityTrade;
-    ::Types::Vector<GameCore::FixedPoint, ::Types::LinearAlloc::Default<1, 0>> defaultYieldPreferences;
     Serialization::ReadVersioned(stream, m_yieldPreferences.edit(), version, 4,
-                                 std::move(defaultYieldPreferences));
+        ::Types::Vector<GameCore::FixedPoint, ::Types::LinearAlloc::Default<1, 0>>());
 
     if (version <= 6) {
-        const size_t numPlots = m_buildingEvaluations.get().size();
+        const uint numPlots = static_cast<uint>(m_buildingEvaluations.get().size());
         stream >> m_buildingEvaluations;
         m_buildingEvaluations.edit().resize(numPlots);
         stream >> m_districtEvaluations;
@@ -2297,33 +2297,33 @@ void CityBuild::Read(Serialization::IStream& stream) {
     if (version >= 9 && m_pCity->GetLocation().IsValid()) InitializePlotAnalyzers();
 
     int numPlots = 0;
-    Serialization::ReadVersioned(stream, numPlots, version, 7, 0);
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    const auto& improvements = Definitions::GetImprovementDefinitions();
+    Serialization::ReadVersioned(stream, numPlots, version, 7, numPlots);
     for (int i = 0; i < numPlots; ++i) {
-        const size_t buildingOffset = static_cast<size_t>(i) * buildings.GetCount();
+        const uint buildingCount = Definitions::GetBuildingDefinitions().GetCount();
+        const uint buildingOffset = static_cast<uint>(i) * buildingCount;
         Serialization::ReadIndexHashArrayVersioned(stream,
-            m_buildingEvaluations.edit().data() + buildingOffset, buildings, version, 7,
-            GameCore::FixedPoint(0.0f));
-        const size_t districtOffset = static_cast<size_t>(i) * districts.GetCount();
+            &m_buildingEvaluations.edit().at(buildingOffset), Definitions::GetBuildingDefinitions(),
+            version, 7, GameCore::FixedPoint(0));
+        const uint districtCount = Definitions::GetDistrictDefinitions().GetCount();
+        const uint districtOffset = static_cast<uint>(i) * districtCount;
         Serialization::ReadIndexHashArrayVersioned(stream,
-            m_districtEvaluations.edit().data() + districtOffset, districts, version, 7,
-            GameCore::FixedPoint(0.0f));
-        const size_t improvementOffset = static_cast<size_t>(i) * improvements.GetCount();
+            &m_districtEvaluations.edit().at(districtOffset), Definitions::GetDistrictDefinitions(),
+            version, 7, GameCore::FixedPoint(0));
+        const uint improvementCount = Definitions::GetImprovementDefinitions().GetCount();
+        const uint improvementOffset = static_cast<uint>(i) * improvementCount;
         Serialization::ReadIndexHashArrayVersioned(stream,
-            m_improvementEvaluations.edit().data() + improvementOffset, improvements, version, 7,
-            GameCore::FixedPoint(0.0f));
+            &m_improvementEvaluations.edit().at(improvementOffset), Definitions::GetImprovementDefinitions(),
+            version, 7, GameCore::FixedPoint(0));
     }
     Serialization::ReadIndexHashArrayVersioned(stream, m_unitEvaluations.edit().data(),
-        Definitions::GetUnitDefinitions(), version, 7, GameCore::FixedPoint(0.0f));
+        Definitions::GetUnitDefinitions(), version, 7, GameCore::FixedPoint(0));
     Serialization::ReadIndexHashArrayVersioned(stream, m_cachedUnitEvaluations.edit().data(),
-        Definitions::GetUnitDefinitions(), version, 17, GameCore::FixedPoint(0.0f));
+        Definitions::GetUnitDefinitions(), version, 17, GameCore::FixedPoint(0));
     Serialization::ReadIndexHashArrayVersioned(stream, m_projectEvaluations.edit().data(),
-        Definitions::GetProjectDefinitions(), version, 3, GameCore::FixedPoint(0.0f));
-    Serialization::ReadVersioned(stream, m_powerSurplus, version, 14, GameCore::FixedPoint(0.0f));
+        Definitions::GetProjectDefinitions(), version, 3, GameCore::FixedPoint(0));
+    Serialization::ReadVersioned(stream, m_powerSurplus, version, 14, GameCore::FixedPoint(0));
     Serialization::ReadVersioned(stream, m_defaultBuildPresentValue, version, 15,
-                                 GameCore::FixedPoint(0.0f));
+                                 GameCore::FixedPoint(0));
     Serialization::ReadIndexHashArrayVersioned(stream, m_unimprovedResources.edit().data(),
         Definitions::GetResourceDefinitions(), version, 2, 0);
 
