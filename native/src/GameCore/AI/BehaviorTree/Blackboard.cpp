@@ -1,11 +1,17 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/Blackboard.inl"
+#include "GameCore/AI/BehaviorTree/BuildingPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/CivicPriorityList.hpp"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
+#include "GameCore/AI/BehaviorTree/DistrictPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/IdPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/ImprovementPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/TechPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/UnitPriorityList.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Serialization/Sequence.inl"
-#include <stdexcept>
 
 namespace Serialization {
 
@@ -152,20 +158,88 @@ void Blackboard::Write(Serialization::OStream& stream) const {
 void Blackboard::Read(Serialization::IStream& stream) {
     uint version;
     stream >> version;
-    if (version != 3) throw std::runtime_error("Unsupported behavior tree blackboard version");
     stream >> m_dataStringTable;
-    stream >> m_unitsData;
-    stream >> m_techsData;
-    stream >> m_buildingData;
-    stream >> m_intData;
-    stream >> m_boolData;
-    stream >> m_plotData;
-    stream >> m_stringData;
-    stream >> m_improvementsData;
-    stream >> m_idData;
-    stream >> m_fixedPointData;
-    stream >> m_districtsData;
-    stream >> m_civicsData;
+    if (version <= 2) {
+        Types::Vector<UnitPriorityList, Types::LinearAlloc::Default<1, 0>> uplTemp;
+        stream >> uplTemp;
+        for (UnitPriorityList& data : uplTemp)
+            m_unitsData.emplace() = data;
+
+        Types::Vector<TechPriorityList, Types::LinearAlloc::Default<1, 0>> tplTemp;
+        stream >> tplTemp;
+        for (TechPriorityList& data : tplTemp)
+            m_techsData.emplace() = data;
+
+        Types::Vector<BuildingPriorityList, Types::LinearAlloc::Default<1, 0>> bplTemp;
+        stream >> bplTemp;
+        for (BuildingPriorityList& data : bplTemp)
+            m_buildingData.emplace() = data;
+
+        Types::Vector<int, Types::LinearAlloc::Default<1, 0>> iTemp;
+        stream >> iTemp;
+        for (int& data : iTemp)
+            m_intData.emplace() = data;
+
+        Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> bTemp;
+        stream >> bTemp;
+        for (bool& data : bTemp)
+            m_boolData.emplace() = data;
+
+        Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0>> pcTemp;
+        stream >> pcTemp;
+        for (GameCore::PlotCoord& data : pcTemp)
+            m_plotData.emplace() = data;
+
+        Types::Vector<String::Basic, Types::LinearAlloc::Default<1, 0>> sbTemp;
+        stream >> sbTemp;
+        for (String::Basic& data : sbTemp)
+            m_stringData.emplace() = data;
+
+        Types::Vector<ImprovementPriorityList, Types::LinearAlloc::Default<1, 0>> iplTemp;
+        stream >> iplTemp;
+        for (ImprovementPriorityList& data : iplTemp)
+            m_improvementsData.emplace() = data;
+
+        Types::Vector<IdPriorityList, Types::LinearAlloc::Default<1, 0>> idplTemp;
+        stream >> idplTemp;
+        for (IdPriorityList& data : idplTemp)
+            m_idData.emplace() = data;
+
+        Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> fpTemp;
+        Serialization::ReadVersioned(stream, fpTemp, version, 2, fpTemp);
+        for (FixedPointT<8>& data : fpTemp)
+            m_fixedPointData.emplace() = data;
+
+        if (version < 2) {
+            Types::Vector<float, Types::LinearAlloc::Default<1, 0>> tempData;
+            stream >> tempData;
+            for (float& data : tempData)
+                m_fixedPointData.emplace() = data;
+        }
+
+        Types::Vector<DistrictPriorityList, Types::LinearAlloc::Default<1, 0>> dplTemp;
+        stream >> dplTemp;
+        for (DistrictPriorityList& data : dplTemp)
+            m_districtsData.emplace() = data;
+
+        Types::Vector<CivicPriorityList, Types::LinearAlloc::Default<1, 0>> cplTemp;
+        stream >> cplTemp;
+        for (CivicPriorityList& data : cplTemp)
+            m_civicsData.emplace() = data;
+    } else {
+        stream >> m_unitsData;
+        stream >> m_techsData;
+        stream >> m_buildingData;
+        stream >> m_intData;
+        stream >> m_boolData;
+        stream >> m_plotData;
+        stream >> m_stringData;
+        stream >> m_improvementsData;
+        stream >> m_idData;
+        stream >> m_fixedPointData;
+        stream >> m_districtsData;
+        stream >> m_civicsData;
+    }
     stream >> m_jobIndex;
 }
 
