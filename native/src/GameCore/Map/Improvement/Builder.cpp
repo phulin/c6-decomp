@@ -701,7 +701,7 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
         const auto& featureDefinitions = Definitions::GetFeatureDefinitions();
         const auto featureDefinition = std::find_if(featureDefinitions.begin(), featureDefinitions.end(),
             [&featureHash](const GameCore::Definition::Feature* const& candidate) {
-                return candidate && Utilities::MakeHash(candidate->GetFeatureType()) == featureHash;
+                return candidate->GetTypeHash() == featureHash;
             });
         if (featureDefinition == featureDefinitions.end() ||
             (*featureDefinition)->GetCollectionIndex() != static_cast<unsigned int>(eFeature)) continue;
@@ -710,7 +710,7 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
         const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
         const auto improvementDefinition = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
             [&improvementHash](const GameCore::Definition::Improvement* const& candidate) {
-                return candidate && Utilities::MakeHash(candidate->GetImprovementType()) == improvementHash;
+                return candidate->GetTypeHash() == improvementHash;
             });
         if (improvementDefinition == improvementDefinitions.end() ||
             (*improvementDefinition)->GetCollectionIndex() != static_cast<unsigned int>(eImprovement)) continue;
@@ -727,7 +727,7 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
             const auto& civicDefinitions = Definitions::GetCivicDefinitions();
             const auto civicDefinition = std::find_if(civicDefinitions.begin(), civicDefinitions.end(),
                 [&civicHash](const GameCore::Definition::Civic* const& candidate) {
-                    return candidate && Utilities::MakeHash(candidate->GetCivicType()) == civicHash;
+                    return candidate->GetTypeHash() == civicHash;
                 });
             if (civicDefinition != civicDefinitions.end() && validFeature->GetPrereqCivicReference())
                 civicAllowed = player.GetCulture().HasCivic(GameCore::CivicTypes{
@@ -742,7 +742,7 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
             const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
             const auto technologyDefinition = std::find_if(technologyDefinitions.begin(), technologyDefinitions.end(),
                 [&techHash](const GameCore::Definition::Technology* const& candidate) {
-                    return candidate && Utilities::MakeHash(candidate->GetTechnologyType()) == techHash;
+                    return candidate->GetTypeHash() == techHash;
                 });
             if (technologyDefinition != technologyDefinitions.end() && validFeature->GetPrereqTechReference())
                 techAllowed = player.GetTechs().HasTech(GameCore::TechTypes{
@@ -824,7 +824,14 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
         bool found = false;
         const auto type = GameCore::ImprovementTypes{static_cast<int>(adjacentImprovement->GetCollectionIndex())};
         const auto adjacentImprovementPlot = [&found, type](const GameCore::Map::Plot::Instance* adjacent) {
-            if (adjacent && adjacent->GetImprovementType() == type) found = true;
+            if (!adjacent || found) return;
+            if (adjacent->GetOwner() == GameCore::PlayerTypes{-1}) return;
+            if (adjacent->GetImprovementType() != type) return;
+            GameCore::Player::Manager& playerManager = GameCore::Player::Manager::GetInstance();
+            GameCore::Player::Instance& player = playerManager.GetPlayer(adjacent->GetOwner());
+            if (adjacent->IsImprovementPillaged()) return;
+            if (player.GetImprovements().IsOccupiedByEnemy(adjacent->GetIndex())) return;
+            found = true;
         };
         map->IterateRing(pkPlot, 1, adjacentImprovementPlot);
         if (!found) return false;
