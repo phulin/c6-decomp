@@ -26,6 +26,8 @@ const GameCore::City::Instance & Citizens::GetCity() const {
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/YieldTypes.hpp"
 #include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Definitions/GetImprovementDefinitions.hpp"
@@ -50,7 +52,11 @@ const GameCore::City::Instance & Citizens::GetCity() const {
 
 #include <algorithm>
 
-namespace GameCore { extern int NUM_YIELD_TYPES; }
+namespace GameCore {
+extern int NUM_YIELD_TYPES;
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::City {
 
@@ -393,6 +399,45 @@ int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
 // Linux XP2 RVA 0x1fe4bd0
 const GameCore::City::Citizens & Instance::GetCitizens() const {
     return m_kCitizens.get();
+}
+
+// Linux XP2 RVA 0x286fb70
+GameCore::City::SimpleScoring SimpleScoring::operator+(
+    const GameCore::City::SimpleScoring& rhs) const {
+    SimpleScoring newScore;
+    newScore.NumFood = NumFood + rhs.NumFood;
+    newScore.NumDesiredYields = NumDesiredYields + rhs.NumDesiredYields;
+    newScore.NumOtherYields = NumOtherYields + rhs.NumOtherYields;
+    return newScore;
+}
+
+// Linux XP2 RVA 0x286fbb0
+bool SimpleScoring::operator>(const GameCore::City::SimpleScoring& rhs) const {
+    if (NumDesiredYields != rhs.NumDesiredYields)
+        return NumDesiredYields > rhs.NumDesiredYields;
+    return NumOtherYields > rhs.NumOtherYields;
+}
+
+// Linux XP2 RVA 0x286fbd0
+void SimpleScoring::Initialize(
+    const GameCore::Map::Plot::Instance* plot,
+    const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& favoredYields,
+    const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& disfavoredYields) {
+    Plot = plot;
+    const auto& yields = GameCore::Definitions::GetYieldDefinitions();
+    for (const auto* yieldDef : yields) {
+        const auto yieldType = static_cast<GameCore::YieldTypes>(yieldDef->GetCollectionIndex());
+        const int numYields = plot->GetYield(yieldType, static_cast<GameCore::PlayerTypes>(-1), false);
+        if (yieldType == GameCore::YIELD_FOOD) NumFood += numYields;
+        const auto yieldIndex = static_cast<std::size_t>(static_cast<int>(yieldType));
+        if (!disfavoredYields[yieldIndex]) {
+            const int weightedYields = numYields << (yieldType != GameCore::YIELD_GOLD);
+            if (favoredYields[yieldIndex])
+                NumDesiredYields += weightedYields;
+            else
+                NumOtherYields += weightedYields;
+        }
+    }
 }
 
 } // namespace GameCore::City
