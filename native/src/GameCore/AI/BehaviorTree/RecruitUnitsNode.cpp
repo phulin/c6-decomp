@@ -15,14 +15,14 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/ParameterMap.hpp"
@@ -32,6 +32,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/IdList.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -48,7 +49,7 @@ ACTION_STATE RecruitUnitsNode::Update(
         GameCore::IdList myUnits;
         owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
         if (int(myUnits.size()) != myData.LastNumUnits) {
-            for (unsigned int & unitId : myUnits) {
+            for (GameCore::IDType unitId : myUnits) {
                 GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
                 if (unit) operation->AssignToTeam(unit, 0);
             }
@@ -59,22 +60,10 @@ ACTION_STATE RecruitUnitsNode::Update(
         myData.UnitToMake = GameCore::UnitTypes(-1);
     }
 
-    bool allowStealing = false;
-    if (myData.AllowStealing.Get()) {
-        allowStealing = *myData.AllowStealing.Get();
-    }
-    bool ongoing = false;
-    if (myData.OperationInProgress.Get()) {
-        ongoing = *myData.OperationInProgress.Get();
-    }
-    bool allowCreation = true;
-    if (myData.AllowCreation.Get()) {
-        allowCreation = *myData.AllowCreation.Get();
-    }
-    int range = -1;
-    if (myData.AllowedRange.Get()) {
-        range = *myData.AllowedRange.Get();
-    }
+    bool allowStealing = myData.AllowStealing.Get() ? *myData.AllowStealing.Get() : false;
+    bool ongoing = myData.OperationInProgress.Get() ? *myData.OperationInProgress.Get() : false;
+    bool allowCreation = myData.AllowCreation.Get() ? *myData.AllowCreation.Get() : true;
+    int range = myData.AllowedRange.Get() ? *myData.AllowedRange.Get() : -1;
 
     GameCore::AI::BehaviorTree::OpRecruitEvaluator evaluator(*operation, ongoing, range);
     owner.GetAiControlManager().RecruitUnits(
@@ -84,7 +73,7 @@ ACTION_STATE RecruitUnitsNode::Update(
     GameCore::IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     myData.CurNumUnits = int(myUnits.size());
-    for (unsigned int & unitId : myUnits) {
+    for (GameCore::IDType unitId : myUnits) {
         GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
         if (unit) {
             unit->SetAIType(GameCore::AI::UnitProduction::DefaultUnitAi(
@@ -99,20 +88,13 @@ ACTION_STATE RecruitUnitsNode::Update(
     GameCore::Interfaces::ILogFile1 * log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
     if (log) {
-        const int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        const GameCore::PlayerTypes ownerId = owner.GetID();
-        const char * neededUnitName;
-        const GameCore::UnitTypes neededUnit = operation->GetNeededUnit();
-        if (neededUnit != GameCore::UnitTypes(-1)) {
-            neededUnitName = GameCore::Definitions::GetUnitDefinitions()
-                .At(static_cast<unsigned int>(operation->GetNeededUnit()))->GetUnitType();
-        } else {
-            neededUnitName = "NONE";
-        }
         log->Message("%d, %d, %s, Operation Recruit, %d units, Recruited %d, Contract for: %s",
-                     currentTurn, ownerId, operation->GetOpDef().OpName.c_str(),
+                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), owner.GetID(), operation->GetOpDef().OpName.c_str(),
                      myData.CurNumUnits, myData.CurNumUnits - myData.LastNumUnits,
-                     neededUnitName);
+                     operation->GetNeededUnit() != GameCore::UnitTypes(-1)
+                         ? GameCore::Definitions::GetUnitDefinitions()
+                               .At(static_cast<unsigned int>(operation->GetNeededUnit()))->GetUnitType()
+                         : "NONE");
     }
 
     if (myData.RecruitedToReady) {
@@ -145,14 +127,10 @@ ACTION_STATE RecruitUnitsNode::Update(
     if (myData.RecruitedToReady || operation->IsReady() || ongoing) {
         myData.RecruitedToReady = true;
         return ACTION_STATE::BT_SUCCESS;
+    } else if (!hasContract && (!allowCreation || myData.UnitToMake == GameCore::UnitTypes(-1))) {
+        return ACTION_STATE::BT_FAILURE;
     }
-    ACTION_STATE result = ACTION_STATE::BT_FAILURE;
-    if (hasContract) {
-        result = ACTION_STATE::BT_RUNNING;
-    } else if (allowCreation && myData.UnitToMake != GameCore::UnitTypes(-1)) {
-        result = ACTION_STATE::BT_RUNNING;
-    }
-    return result;
+    return ACTION_STATE::BT_RUNNING;
 }
 
 // Linux XP2 RVA 0x26f9ba0
@@ -162,105 +140,90 @@ void RecruitUnitsNode::Execute(
 
     if (!player.IsHuman() && myData.UnitToMake != GameCore::UnitTypes(-1) &&
         myData.UnitContract.Get()) {
-        GameCore::AI::Control::UnitRequestContract * unitContract;
-        {
-            GameCore::AI::Control::Handle existingContract = currentTree.GetContract(
-                static_cast<unsigned int>(*myData.UnitContract.Get()));
-            unitContract = existingContract.As<GameCore::AI::Control::UnitRequestContract>();
-        }
+        auto * unitContract = currentTree.GetContract(static_cast<unsigned int>(*myData.UnitContract.Get()))
+                                 .As<GameCore::AI::Control::UnitRequestContract>();
         if (unitContract) {
-            if (unitContract->GetProgress() ==
-                GameCore::AI::Control::Contract::ContractProgress::CP_ACCEPTED ||
-                unitContract->GetProgress() ==
-                GameCore::AI::Control::Contract::ContractProgress::CP_IN_PROGRESS) {
-                if (unitContract->GetUnit() == myData.UnitToMake) goto levy_units;
+            if (unitContract->GetProgress() !=
+                    GameCore::AI::Control::Contract::ContractProgress::CP_ACCEPTED &&
+                unitContract->GetProgress() !=
+                    GameCore::AI::Control::Contract::ContractProgress::CP_IN_PROGRESS) {
+                currentTree.RemoveContract(unitContract->GetId());
+                unitContract = nullptr;
+            } else if (unitContract->GetUnit() != myData.UnitToMake) {
                 unitContract->CancelContract();
+                currentTree.RemoveContract(unitContract->GetId());
+                unitContract = nullptr;
             }
-            currentTree.RemoveContract(unitContract->GetId());
         }
 
-        {
-            int value = 0;
-            if (myData.RecruitValue.Get()) value = *myData.RecruitValue.Get();
+        if (!unitContract) {
+            int value = myData.RecruitValue.Get() ? *myData.RecruitValue.Get() : 0;
             GameCore::AI::Control::Handle contract =
                 GameCore::Context::Globals::GetGame()->GetGlobalAi().GetControlFactory()
                     .CreateContract(GameCore::AI::Control::ContractType::CreateUnit);
-            GameCore::AI::Control::UnitRequestContract * request =
-                contract.As<GameCore::AI::Control::UnitRequestContract>();
-            if (request) {
-                const GameCore::UnitTypes unit = myData.UnitToMake;
-                const GameCore::Definition::Unit * definition =
-                    GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit));
-                if (definition->GetBombard() > 0) value = int(3u * unsigned(value));
+            unitContract = contract.As<GameCore::AI::Control::UnitRequestContract>();
+            if (!unitContract) return;
+            const GameCore::UnitTypes unit = myData.UnitToMake;
+            if (GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit))->GetBombard() > 0)
+                value = int(3u * unsigned(value));
 
-                contract = request->Initialize(
-                    unit, player.GetID(), currentTree.GetControlId(),
-                    currentTree.GetRequestPriority(), value, GameCore::IDType(-1), true);
-                int timeLimit;
-                if (myData.TimeLimit.Get()) {
-                    timeLimit = *myData.TimeLimit.Get();
-                } else {
-                    timeLimit = -1;
-                }
-                request->SetTimeLimit(timeLimit);
-                currentTree.ManageContract(contract);
-                player.GetAiControlManager().SubmitContract(contract);
-                *myData.UnitContract.Get() = int(contract->GetId());
+            contract = unitContract->Initialize(
+                unit, player.GetID(), currentTree.GetControlId(),
+                currentTree.GetRequestPriority(), value, GameCore::IDType(-1), true);
+            int timeLimit;
+            if (myData.TimeLimit.Get()) {
+                timeLimit = *myData.TimeLimit.Get();
+            } else {
+                timeLimit = -1;
             }
+            unitContract->SetTimeLimit(timeLimit);
+            currentTree.ManageContract(contract);
+            player.GetAiControlManager().SubmitContract(contract);
+            *myData.UnitContract.Get() = int(contract->GetId());
         }
     }
 
-levy_units:
     if (!player.IsHuman()) {
-        if (myData.AllowLevying.Get()) {
-            if (*myData.AllowLevying.Get()) {
-                GameCore::AI::Operation::Operation * operation = currentTree.EditOperation();
-                if (!operation->IsFullStrength()) {
-                    const GameCore::AI::Military & military = player.GetMilitaryAI();
-                    const auto & costs = military.GetLevyCosts();
-                    const auto & values = military.GetLevyValues();
-                    const GameCore::Player::Influence & playerInfluence = player.GetInfluence();
-                    for (unsigned int i = 0; i < costs.size(); ++i) {
-                        if (!(values[i] > GameCore::FixedPoint(0))) continue;
-                        if (!(values[i] + currentTree.GetPresentValue() > costs[i])) continue;
-                        if (!playerInfluence.CanLevyMilitary(GameCore::PlayerTypes(i))) continue;
-
-                        GameCore::Player::Operations::Request request;
-                        GameCore::Player::Operations::ParameterMap parameters;
-                        parameters.SetVariant(
-                            GameCore::Player::Operations::Parameters::PARAM_PLAYER_ONE, i);
-                        GameCore::Player::Operations::Manager::MakeRequest(
-                            player.GetID(), GameCore::Player::Operations::Types::LEVY_MILITARY,
-                            parameters, &request);
-                        if (GameCore::Player::Operations::Manager::CanStart(
-                                player.GetID(), request, false, nullptr)) {
-                            GameCore::Messages::PlayerOperation levyOperation(player.GetID(), request);
-                            levyOperation.Execute();
-                        }
-
-                        GameCore::Player::Units & units = player.EditUnits();
-                        for (GameCore::Unit::Instance & unit : units) {
-                            if (unit.IsLevied() && unit.GetOriginalOwner() == GameCore::PlayerTypes(i)) {
-                                unit.SetAiController(currentTree.GetControlId());
-                            }
-                        }
-
-                        GameCore::Interfaces::ILogFile1 * log =
-                            GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
-                        if (log) {
-                            log->Message("%d, %d, %s, Operation Recruit, LEVIED FROM %d",
-                                         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                                         player.GetID(), operation->GetOpDef().OpName.c_str(), i);
-                        }
-                        break;
+        bool allowLevying = myData.AllowLevying.Get() ? *myData.AllowLevying.Get() : false;
+        GameCore::AI::Operation::Operation * operation = currentTree.EditOperation();
+        if (allowLevying && !operation->IsFullStrength()) {
+            const GameCore::AI::Military & military = player.GetMilitaryAI();
+            const auto & costs = military.GetLevyCosts();
+            const auto & values = military.GetLevyValues();
+            const GameCore::Player::Influence & playerInfluence = player.GetInfluence();
+            for (unsigned int i = 0; i < costs.size(); ++i) {
+                if (values[i] > GameCore::FixedPoint(0) &&
+                    values[i] + currentTree.GetPresentValue() > costs[i] &&
+                    playerInfluence.CanLevyMilitary(GameCore::PlayerTypes(i))) {
+                    GameCore::Player::Operations::Request request;
+                    GameCore::Player::Operations::ParameterMap parameters;
+                    parameters.SetVariant(
+                        GameCore::Player::Operations::Parameters::PARAM_PLAYER_ONE, i);
+                    GameCore::Player::Operations::Manager::MakeRequest(
+                        player.GetID(), GameCore::Player::Operations::Types::LEVY_MILITARY,
+                        parameters, &request);
+                    if (GameCore::Player::Operations::Manager::CanStart(
+                            player.GetID(), request, false, nullptr)) {
+                        GameCore::Messages::PlayerOperation levyOperation(player.GetID(), request);
+                        levyOperation.Execute();
                     }
+
+                    for (GameCore::Unit::Instance & unit : player.EditUnits()) {
+                        if (unit.IsLevied() && unit.GetOriginalOwner() == GameCore::PlayerTypes(i)) {
+                            unit.SetAiController(currentTree.GetControlId());
+                        }
+                    }
+
+                    GameCore::Interfaces::ILogFile1 * log =
+                        GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Recruit, LEVIED FROM %d",
+                                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                                     player.GetID(), operation->GetOpDef().OpName.c_str(), i);
+                    }
+                    break;
                 }
-            } else {
-                currentTree.EditOperation();
             }
-        } else {
-            currentTree.EditOperation();
         }
     }
 

@@ -5,7 +5,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Hex/Functions.hpp"
-#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/OperationTeam.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -115,11 +115,6 @@ uint OperationTeam::size() const {
 // Linux XP2 RVA 0x26f4aa0
 const GameCore::IdList & OperationTeam::GetEndangeredMembers() const {
     return m_endangeredMembers;
-}
-
-// Linux XP2 RVA 0x26f4ab0
-int OperationTeam::GetStrengthAdvantage() const {
-    return int(unsigned(m_localTeamStrength) - unsigned(m_localEnemyStrength));
 }
 
 // Linux XP2 RVA 0x2702c40
