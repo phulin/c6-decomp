@@ -4409,6 +4409,8 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         action = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
         break;
     case WarTypes::FORMAL_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
+        break;
     case WarTypes::JOINT_WAR:
         action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
         break;
