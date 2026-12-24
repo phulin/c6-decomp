@@ -1043,8 +1043,10 @@ int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes
                 if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
                     auto& kPlotPlayer = Context::Globals::GetPlayer(
                         pkMap->GetPlot(iPlotIndex)->GetOwner());
-                    if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID()))
-                        iDamage = (100 + kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent)) * iDamage / 100;
+                    if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
+                        int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
+                        iDamage = iDamage * (100 + iModified) / 100;
+                    }
                 }
                 if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
                     iDamage = 0;
@@ -1079,8 +1081,10 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
             if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
                 auto& kPlotPlayer = Context::Globals::GetPlayer(
                     pkMap->GetPlot(iPlotIndex)->GetOwner());
-                if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID()))
-                    iDamage = (100 + kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent)) * iDamage / 100;
+                if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID())) {
+                    int iModified = kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent);
+                    iDamage = iDamage * (100 + iModified) / 100;
+                }
             }
             if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
                 iDamage = 0;
