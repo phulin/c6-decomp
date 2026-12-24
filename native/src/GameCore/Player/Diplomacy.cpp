@@ -58,7 +58,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Context/Logging.inl"
-#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Context/Instance.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Discussion.hpp"
@@ -4277,145 +4277,127 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aa3bf0
 void Diplomacy::UpdateAvailableCasusBelli() {
-    Localization::String szMessage =
-        Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_MESSAGE");
+    bool bValid = false;
+    Localization::String szMessage;
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_MESSAGE");
     Localization::String szSummary;
-    for (Instance * curPlayer : Manager::GetInstance().GetAliveMajors()) {
+    for (auto* const& curPlayer : Manager::GetInstance().GetAliveMajors()) {
         const auto & kGameConfig = Context::Globals::GetContext()->GetConfiguration();
         const LeaderTypes eLeader =
             kGameConfig.GetPlayerConfiguration(static_cast<unsigned>(curPlayer->GetID()))
                 .GetLeaderTypeID();
         const auto & kLeaders = Definitions::GetLeaderDefinitions();
         const auto * leader = kLeaders.Find(static_cast<unsigned>(eLeader));
-        const PlayerTypes eOtherPlayer = curPlayer->GetID();
-        if (!HasMet(eOtherPlayer)) continue;
+        if (!HasMet(curPlayer->GetID())) continue;
 
-        bool bValid = IsDiplomaticActionValid(
-            AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, eOtherPlayer, false, false, false,
+        bValid = IsDiplomaticActionValid(
+            AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, curPlayer->GetID(), false, false, false,
             nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bColonialWar) {
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bColonialWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_COLONIAL");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bColonialWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bColonialWar = bValid;
 
-        bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, eOtherPlayer,
+        bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, curPlayer->GetID(),
                                          false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bHolyWar) {
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bHolyWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_HOLY");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bHolyWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bHolyWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR,
-                                         eOtherPlayer, false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bLiberationWar) {
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bLiberationWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_LIBERATION");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bLiberationWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bLiberationWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR,
-                                         eOtherPlayer, false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bProtectorateWar) {
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bProtectorateWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_PROTECTORATE");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bProtectorateWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bProtectorateWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR,
-                                         eOtherPlayer, false, false, false, nullptr, true);
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bReconquestWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bReconquestWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_RECONQUEST");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bReconquestWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bReconquestWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR,
-                                         eOtherPlayer, false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bTerritorialWar) {
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bTerritorialWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_TERRITORIAL_EXPANSION");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bTerritorialWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bTerritorialWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR,
-                                         eOtherPlayer, false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bGoldenAgeWar) {
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bGoldenAgeWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_GOLDEN_AGE");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bGoldenAgeWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bGoldenAgeWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION,
-                                         eOtherPlayer, false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bRetributionWar) {
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bRetributionWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_RETRIBUTION");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bRetributionWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bRetributionWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR,
-                                         eOtherPlayer, false, false, false, nullptr, true);
-        if (bValid && !IsAtWarWith(eOtherPlayer) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bIdeologicalWar) {
+                                         curPlayer->GetID(), false, false, false, nullptr, true);
+        if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
+            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bIdeologicalWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_IDEOLOGICAL");
             szSummary << leader->GetName();
-            Reporting::Notification::Type eType(0xa31e220bu);
-            PlotCoord location;
-            Reporting::Notification::Send(GetPlayer().GetID(), eType, location, szMessage,
-                                          szSummary);
+            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+                                          PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(eOtherPlayer)].m_bIdeologicalWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bIdeologicalWar = bValid;
     }
 }
 
