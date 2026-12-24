@@ -25,8 +25,10 @@ class MatcherTest(unittest.TestCase):
         _, explicit = next(source_contexts([source], ROOT, [reader]))
         self.assertNotIn(reader, explicit)
 
-    def test_diplomatic_readers_and_river_index_context(self):
+    def test_shared_definition_contexts(self):
         for path, definition in (
+                ("GameCore/Barbarian/Instance.cpp", "GameCore/Unit/ArchivedOwner.inl"),
+                ("GameCore/Barbarian/Manager.cpp", "Types/CharPointer.inl"),
                 ("Serialization/GameCore/Game/DiplomaticRelations.cpp", "GameCore/Game/DiplomaticRelations.cpp"),
                 ("Serialization/GameCore/AI/Diplomatic.cpp", "Types/VectorInt.inl"),
                 ("GameCore/Map/River/RiverDataModel.cpp", "Types/VectorInt.inl")):

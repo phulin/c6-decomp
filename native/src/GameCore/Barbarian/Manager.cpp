@@ -90,6 +90,7 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "String/Base.inl"
 #include "String/Functions.hpp"
 #include "fastdelegate/FastDelegate2.inl"
 #include "fastdelegate/MakeDelegate.inl"

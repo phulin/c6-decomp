@@ -101,6 +101,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Game/GlobalParametersTourism.inl"
 #include "GameCore/Player/ErasAccess.inl"
 #include "GameCore/Player/ReligionAccess.inl"
+#include "Types/CharPointer.inl"
 #include "String/Base.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
@@ -224,7 +225,6 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 // GetTourismAt reads the era in the eligible-player loop at 0x2a7af31.
 // The getter and the three c_str() calls see their underlying accessors here.
 template const GameCore::EraTypes& FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>::get() const;
-template Types::ptr64<const char>::operator const char*() const;
 
 AutoVariableString& operator<<(AutoVariableString& value, const GameCore::PlayerTypes& player);
 namespace GameCore::AI { extern AiEvent AI_EVENT_GAIN_CIVIC; }

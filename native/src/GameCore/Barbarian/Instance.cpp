@@ -62,6 +62,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/AI/Control/Manager.hpp"

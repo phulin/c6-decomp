@@ -155,6 +155,14 @@ def source_contexts(sources, tree, includes=()):
             if "FAutoVariableArithmetic.inl" not in includes:
                 context.extend(["-include", "FAutoVariableArithmetic.inl"])
             context.extend(["-include", team])
+        # The Barbarian unity build sees the archived owner read before
+        # GetOwner at 0x2827d6c and the character pointer conversion before
+        # c_str at 0x2830412. This determines the exception cleanup order.
+        for consumer, accessor in (("Instance.cpp", "GameCore/Unit/ArchivedOwner.inl"),
+                                   ("Manager.cpp", "Types/CharPointer.inl")):
+            if (source.resolve() == ROOT / "native/src/GameCore/Barbarian" / consumer
+                    and accessor not in includes):
+                context.extend(["-include", accessor])
         # Unit_Instance.h:542 and :587 read archived integers. Share the
         # instantiation for the tribe index at Tactical.cpp:1628 (0x21993ab)
         # and unit damage at Combat_Manager.cpp:2044 (0x28cfd2b).
