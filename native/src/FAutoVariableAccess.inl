@@ -91,7 +91,8 @@ void CopyAssignment(Variable& variable, const T& value) {
 // Linux XP2 RVA 0x243b240
 template<class T, class Variable>
 void MoveAssignmentDo(Variable& variable, T&& value, std::true_type) {
-    variable.edit() = std::move(value);
+    if (variable.m_owner) variable.m_owner->touch(variable);
+    variable.m_value = std::move(value);
 }
 
 // Linux XP2 RVA 0x243b230

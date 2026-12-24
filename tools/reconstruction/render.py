@@ -368,9 +368,13 @@ def _render(record, records, problems, parents, anonymous):
         # calls FAutoArchive::touch directly before copying the stored value.
         problems.append(dict(name=owner, reason="inferred copy assignment friendship",
                              witness="0x2a1c670, 0x2b750d0, 0x2c2d4d0"))
+        problems.append(dict(name=owner, reason="inferred move assignment friendship",
+                             witness="0x1fd2af0, 0x2053020, 0x243b240"))
         lines.extend([
             "    template<class T, class Variable>",
             "    friend void CopyAssignmentDo(Variable&, const T&, std::true_type);",
+            "    template<class T, class Variable>",
+            "    friend void MoveAssignmentDo(Variable&, T&&, std::true_type);",
         ])
     # Both stream operators touch the container's protected free list directly.
     if owner == "RecycledIDContainer":
