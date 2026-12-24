@@ -456,29 +456,23 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
     case ProposalAction::INSPECT: {
         const int iItemCountFromPlayer1 = pkDeal->GetItemCount(pkDeal->GetPlayer1(), pkDeal->GetPlayer2(), Item::Types::ALL, UINT32_MAX);
         const int iItemCountFromPlayer2 = pkDeal->GetItemCount(pkDeal->GetPlayer2(), pkDeal->GetPlayer1(), Item::Types::ALL, UINT32_MAX);
-        bool bGift = false;
-        if (iItemCountFromPlayer1 > 0 && iItemCountFromPlayer2 == 0) {
-            bGift = pkDeal->GetPlayer1() == eThisPlayer;
-        } else if (iItemCountFromPlayer1 == 0 && iItemCountFromPlayer2 > 0) {
-            bGift = pkDeal->GetPlayer2() == eThisPlayer;
+        if ((iItemCountFromPlayer1 > 0 && iItemCountFromPlayer2 == 0 && pkDeal->GetPlayer1() == eThisPlayer) ||
+            (iItemCountFromPlayer1 == 0 && iItemCountFromPlayer2 > 0 && pkDeal->GetPlayer2() == eThisPlayer)) {
+            pkDeal->SetIsDemand(false);
+            pkDeal->SetIsGift(true);
+        } else {
+            pkDeal->SetIsDemand(false);
+            pkDeal->SetIsGift(false);
         }
-        pkDeal->SetIsDemand(false);
-        pkDeal->SetIsGift(bGift);
         break;
     }
-    case ProposalAction::EQUALIZE:
-    case ProposalAction::CLOSED:
-    case ProposalAction::PENDING:
-    case ProposalAction::EQUALIZE_FAILED:
     default:
         break;
     }
 
-    const bool bOtherIsHuman = Player::Manager::GetInstance().IsHuman(eOtherPlayer);
-    const bool bThisIsHuman = Player::Manager::GetInstance().IsHuman(eThisPlayer);
-    const bool bImmediate = eRespondingToAction == ProposalAction::EQUALIZE || eRespondingToAction == ProposalAction::INSPECT;
-    if (!bOtherIsHuman) {
-        if (!bThisIsHuman) {
+    bool bSendMessage = false;
+    if (!Player::Manager::GetInstance().IsHuman(eOtherPlayer)) {
+        if (!Player::Manager::GetInstance().IsHuman(eThisPlayer)) {
             ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, false);
             return ValidationResult::VALID;
         }
@@ -486,27 +480,17 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
             ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, true);
             return ValidationResult::VALID;
         }
-    }
-
-    bool bSendStatement = false;
-    if (bOtherIsHuman) {
-        const PlayerTypes localPlayer = Player::Manager::GetInstance().GetLocalPlayer();
-        if (bThisIsHuman) {
-            if (eThisPlayer != localPlayer) return ValidationResult::VALID;
-            const uint actionIndex = static_cast<uint>(eAction) - 1;
-            if (actionIndex >= 12) {
-                bSendStatement = false;
-            } else {
-                bSendStatement = ((0x883u >> actionIndex) & 1u) != 0;
-            }
-        } else if ((static_cast<uint>(eRespondingToAction) | 1u) != 7u && eOtherPlayer == localPlayer) {
-            const uint actionIndex = static_cast<uint>(eAction) - 1;
-            if (actionIndex >= 12) {
-                bSendStatement = false;
-            } else {
-                bSendStatement = ((0x883u >> actionIndex) & 1u) != 0;
-            }
-        }
+        bSendMessage = eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
+                       eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT;
+    } else if (!Player::Manager::GetInstance().IsHuman(eThisPlayer)) {
+        if (Player::Manager::GetInstance().GetLocalPlayer() == eOtherPlayer &&
+            eRespondingToAction != ProposalAction::EQUALIZE && eRespondingToAction != ProposalAction::INSPECT)
+            bSendMessage = eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
+                           eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT;
+    } else {
+        if (Player::Manager::GetInstance().GetLocalPlayer() != eThisPlayer) return ValidationResult::VALID;
+        bSendMessage = eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
+                       eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT;
     }
 
     for (auto i = ms_kPendingDeals.begin(); i != ms_kPendingDeals.end(); ++i) {
@@ -517,7 +501,7 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
         PendingDeal kPendingDeal(eThisPlayer, eOtherPlayer);
         ms_kPendingDeals.push_back(kPendingDeal);
     }
-    if (bSendStatement) {
+    if (bSendMessage) {
         Messages::DiplomacyDeal kMessage;
         kMessage.Init(eAction, eThisPlayer, eOtherPlayer, *pkDeal);
         Messages::Manager::BroadcastMessage(kMessage);
@@ -541,7 +525,7 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
             if (pkStatement) static_cast<Statement::MakeDeal*>(pkStatement)->SetResponse(eAction, eRespondingToAction, *pkDeal);
         }
         if (!pkStatement) return ValidationResult::VALID;
-        if (bImmediate) {
+        if (eRespondingToAction == ProposalAction::EQUALIZE || eRespondingToAction == ProposalAction::INSPECT) {
             pkStatement->SetSessionID(pkSession->GetID());
             Diplomacy::Manager::ProcessStatement(pkStatement);
         } else {
@@ -555,7 +539,7 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
         pkStatement = Statement::MakeDemand::Create(eThisPlayer, eOtherPlayer, *pkDeal, eAction, eRespondingToAction);
     else
         pkStatement = Statement::MakeDeal::Create(eThisPlayer, eOtherPlayer, *pkDeal, eAction, eRespondingToAction);
-    if (pkStatement) Diplomacy::Manager::RequestSession(pkStatement);
+    Diplomacy::Manager::RequestSession(pkStatement);
     return ValidationResult::VALID;
 }
 
@@ -665,6 +649,7 @@ bool Manager::Write(Serialization::OStream& writeTo) {
 
 // Linux XP2 RVA 0x2c757c0
 bool Manager::HasPendingDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    using Action = ::GameCore::AI::DiplomaticActions;
     for (auto i = ms_kPendingDeals.begin(); i != ms_kPendingDeals.end(); ++i) {
         if (i->GetFromPlayer() == eFromPlayer) {
             if (eToPlayer == static_cast<PlayerTypes>(-1) || i->GetToPlayer() == eToPlayer) return true;
@@ -673,15 +658,12 @@ bool Manager::HasPendingDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 
     if (Player::Manager::GetInstance().IsAlive(eFromPlayer)) {
         Player::Instance& kPlayer = Player::Manager::GetInstance().GetPlayer(eFromPlayer);
-        if (kPlayer.GetDiplomacy().HasPendingNotificationForAction(static_cast<::GameCore::AI::DiplomaticActions>(0x00eb1858u), eToPlayer) ||
-            kPlayer.GetDiplomacy().HasPendingNotificationForAction(static_cast<::GameCore::AI::DiplomaticActions>(0x03d12c08u), eToPlayer)) return true;
-        return false;
-    }
-    if (Player::Manager::GetInstance().IsAlive(eToPlayer)) {
+        if (kPlayer.GetDiplomacy().HasPendingNotificationForAction(Action::DIPLOACTION_PROPOSE_TRADE, eToPlayer)) return true;
+        if (kPlayer.GetDiplomacy().HasPendingNotificationForAction(Action::DIPLOACTION_DEMAND_TRIBUTE, eToPlayer)) return true;
+    } else if (Player::Manager::GetInstance().IsAlive(eToPlayer)) {
         Player::Instance& kPlayer = Player::Manager::GetInstance().GetPlayer(eToPlayer);
-        if (kPlayer.GetDiplomacy().HasPendingNotificationForAction(static_cast<::GameCore::AI::DiplomaticActions>(0x00eb1858u), eFromPlayer) ||
-            kPlayer.GetDiplomacy().HasPendingNotificationForAction(static_cast<::GameCore::AI::DiplomaticActions>(0x03d12c08u), eFromPlayer)) return true;
-        return false;
+        if (kPlayer.GetDiplomacy().HasPendingNotificationForAction(Action::DIPLOACTION_PROPOSE_TRADE, eFromPlayer)) return true;
+        if (kPlayer.GetDiplomacy().HasPendingNotificationForAction(Action::DIPLOACTION_DEMAND_TRIBUTE, eFromPlayer)) return true;
     }
     return false;
 }

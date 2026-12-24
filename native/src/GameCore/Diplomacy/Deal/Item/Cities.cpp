@@ -200,52 +200,48 @@ void Cities::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkForDeal
     }
 
     for (auto itr = kFromPlayer.GetCities().Begin(); itr != kFromPlayer.GetCities().End(); ++itr) {
-        if (itr.operator->()->IsDelayedDeath()) continue;
-        if (itr.operator->()->IsTransferring()) continue;
-        if (!itr.operator->()->GetDistricts().GetNumDistricts(false, false, false, false, false)) continue;
+        if (itr->IsDelayedDeath()) continue;
+        if (itr->IsTransferring()) continue;
+        if (!itr->GetDistricts().GetNumDistricts(false, false, false, false, false)) continue;
 
-        bool cityIsDamaged = itr.operator->()->GetDistrict().GetDamage(
-                                 GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0;
-        if (!cityIsDamaged)
-            cityIsDamaged = itr.operator->()->GetDistrict().GetDamage(
-                                GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0;
+        bool cityIsDamaged =
+            itr->GetDistrict().GetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0 ||
+            itr->GetDistrict().GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0;
         if (!cityIsDamaged) {
-            for (const unsigned int cityDistrictId : itr.operator->()->GetDistricts()) {
+            for (const unsigned int cityDistrictId : itr->GetDistricts()) {
                 auto* const cityDistrict = kFromPlayer.GetDistricts().Find(cityDistrictId);
                 if (!cityDistrict || cityDistrict->IsCityCenter()) continue;
                 if (cityDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0)
                     continue;
-                if (cityDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) {
-                    cityIsDamaged = true;
-                } else if (cityDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0) {
-                    cityIsDamaged = true;
-                }
+                cityIsDamaged |=
+                    cityDistrict->GetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0 ||
+                    cityDistrict->GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0;
             }
         }
 
-        if (itr.operator->()->IsCapital() &&
-            (!itr.operator->()->IsOccupied(true) || itr.operator->()->GetOwnerBeforeOccupation() != eToPlayer))
+        if (itr->IsCapital() &&
+            (!itr->IsOccupied(true) || itr->GetOwnerBeforeOccupation() != eToPlayer))
             continue;
 
-        if (((cityIsDamaged && !bIsPeaceDeal) || itr.operator->()->IsOccupied(true)) &&
-            itr.operator->()->GetOwnerBeforeOccupation() != eToPlayer)
+        if (((cityIsDamaged && !bIsPeaceDeal) || itr->IsOccupied(true)) &&
+            itr->GetOwnerBeforeOccupation() != eToPlayer)
             continue;
 
         Cities* pkItem = Create();
         pkItem->SetPlayers(eFromPlayer, eToPlayer);
-        pkItem->SetCityID(itr.operator->()->GetID());
+        pkItem->SetCityID(itr->GetID());
         pkItem->SetSubType(2);
         kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
     }
 
     const Player::Instance& kToPlayer = Player::Manager::GetInstance().GetPlayer(eToPlayer);
     for (auto itr = kToPlayer.GetCities().Begin(); itr != kToPlayer.GetCities().End(); ++itr) {
-        if (!itr.operator->()->IsOccupied(true) ||
-            itr.operator->()->GetOwnerBeforeOccupation() != eFromPlayer)
+        if (!itr->IsOccupied(true) ||
+            itr->GetOwnerBeforeOccupation() != eFromPlayer)
             continue;
         Cities* pkOccupiedCity = Create();
-        pkOccupiedCity->SetPlayers(eToPlayer, eFromPlayer);
-        pkOccupiedCity->SetCityID(itr.operator->()->GetID());
+        pkOccupiedCity->SetPlayers(eFromPlayer, eToPlayer);
+        pkOccupiedCity->SetCityID(itr->GetID());
         pkOccupiedCity->SetSubType(1);
         kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkOccupiedCity));
     }
@@ -263,42 +259,28 @@ void Cities::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes aiPlayer)
     lua_pushinteger(L, GetCityID());
     lua_setfield(L, -2, "ForType");
 
-    Localization::String szTypeNameToolTip;
     Localization::String szTypeName;
+    Localization::String szTypeNameToolTip;
     const GameCore::Player::Instance& kFromPlayer =
         Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     const GameCore::Player::Instance& kToPlayer =
         Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
     if (GetSubType() == 0 || GetSubType() == 2) {
         if (city->IsOccupied(true)) {
-            {
-                const Localization::String szString =
-                    Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
-                szTypeName = szString;
-            }
+            szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
             szTypeName << city->GetName();
-            {
-                const Localization::String szString =
-                    Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY_TOOLTIP");
-                szTypeNameToolTip = szString;
-            }
-            szTypeNameToolTip << city->GetName() << kToPlayer.GetConfiguration().GetLeaderName();
+            szTypeNameToolTip = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY_TOOLTIP");
+            szTypeNameToolTip << city->GetName();
+            szTypeNameToolTip << kToPlayer.GetConfiguration().GetLeaderName();
         } else {
             szTypeName = city->GetName();
         }
     } else if (GetSubType() == 1) {
-        {
-            const Localization::String szString =
-                Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
-            szTypeName = szString;
-        }
+        szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
         szTypeName << city->GetName();
-        {
-            const Localization::String szString =
-                Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY_TOOLTIP");
-            szTypeNameToolTip = szString;
-        }
-        szTypeNameToolTip << city->GetName() << kToPlayer.GetConfiguration().GetLeaderName();
+        szTypeNameToolTip = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY_TOOLTIP");
+        szTypeNameToolTip << city->GetName();
+        szTypeNameToolTip << kToPlayer.GetConfiguration().GetLeaderName();
     }
 
     if (szTypeName.IsEmpty()) {
