@@ -235,13 +235,15 @@ auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& v
 
 // Linux XP2 RVA 0x23268a0
 void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::string>& out) const {
-    auto start = text.find_first_not_of(",");
-    while (start != std::string::npos) {
-        const auto end = text.find_first_of(",", start);
-        auto token = text.substr(start, end - start);
+    const char* delimiter = ",";
+    auto lastPos = text.find_first_not_of(delimiter);
+    auto pos = text.find_first_of(delimiter, lastPos);
+    while (pos != std::string::npos || lastPos != std::string::npos) {
+        auto token = text.substr(lastPos, pos - lastPos);
         Trim(token);
         out.push_back(std::move(token));
-        start = text.find_first_not_of(",", end);
+        lastPos = text.find_first_not_of(delimiter, pos);
+        pos = text.find_first_of(delimiter, lastPos);
     }
 }
 
