@@ -471,32 +471,31 @@ void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::
     City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
     PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
 
-    Reporting::Event::Type killEvent(0xc1300ee7u);
-    Reporting::Event::Send(killEvent, spy->GetComponentID(), 0);
+    Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), spy->GetComponentID(), 0);
     const PlotCoord spyLocation = spy->GetLocation();
-    Context::Globals::EditPlayer(spy->GetOwner()).EditUnits().DelayedDestroy(spy);
-    Reporting::Event::Type deathEvent(0x8282be20u, 0x2abc3323u);
-    Reporting::Event::Send(deathEvent, static_cast<int>(spy->GetOwner()),
+    const PlayerTypes owner = spy->GetOwner();
+    Context::Globals::EditPlayer(owner).EditUnits().DelayedDestroy(spy);
+    Reporting::Event::Send(Reporting::Event::Type(0x8282be20u, 0x2abc3323u), static_cast<int>(owner),
                             static_cast<int>(counter ? counter->GetOwner() : PlayerTypes::NO_PLAYER));
 
     Localization::String summary;
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_SUMMARY"));
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_SUMMARY");
     summary << spy->GetName();
     const Definition::UnitOperation* operationDefinition =
         operationDefinitions.Find(static_cast<uint>(operation));
-    if (operationDefinition) summary << operationDefinition->GetDescription();
-    else summary << "";
+    if (!operationDefinition) summary << "";
+    else summary << operationDefinition->GetDescription();
     Rules::Espionage::AddCityName(summary, city);
 
     Localization::String message;
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE");
     Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x97fde83au),
                                   spyLocation, message, summary);
 
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY"));
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY");
     summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
-    if (operationDefinition) summary << operationDefinition->GetDescription();
-    else summary << "";
+    if (!operationDefinition) summary << "";
+    else summary << operationDefinition->GetDescription();
     Rules::Espionage::AddCityName(summary, city);
     Localization::String counterSpyAddendum("");
     if (counter) {
@@ -504,7 +503,7 @@ void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::
         counterSpyAddendum << counter->GetName();
     }
     summary << counterSpyAddendum;
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE");
     Reporting::Notification::Send(cityOwner, Reporting::Notification::Type(0x303db0e1u),
                                   spyLocation, message, summary);
 
@@ -586,27 +585,26 @@ void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Uni
     const PlotCoord spyLocation = spy->GetLocation();
     capturingPlayer.EditEspionage().AddCapturedSpy(spy);
     spyingPlayer.EditEspionage().MoveSpyOffMap(spy, -1, PlotCoord(-9999, -9999));
-    Reporting::Event::Type event(0x8282be20u, 0x71fac12eu);
-    Reporting::Event::Send(event, static_cast<int>(spyingPlayer.GetID()),
+    Reporting::Event::Send(Reporting::Event::Type(0x8282be20u, 0x71fac12eu), static_cast<int>(spyingPlayer.GetID()),
                            static_cast<int>(capturingPlayer.GetID()),
                            spyingPlayer.GetEspionage().GetNumSpiesOffMap() - 1);
 
     Localization::String summary;
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_SUMMARY"));
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_SUMMARY");
     summary << spy->GetName();
     const Definition::UnitOperation* definition = operationDefinitions.Find(static_cast<uint>(operation));
-    if (definition) summary << definition->GetDescription();
-    else summary << "";
+    if (!definition) summary << "";
+    else summary << definition->GetDescription();
     summary << city->GetName();
     Localization::String message;
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_MESSAGE");
     Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfbfbde2bu),
                                   spyLocation, message, summary);
 
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_SUMMARY"));
-    summary << spyingPlayer.GetCivilizationDescription();
-    if (definition) summary << definition->GetDescription();
-    else summary << "";
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_SUMMARY");
+    summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
+    if (!definition) summary << "";
+    else summary << definition->GetDescription();
     summary << city->GetName();
     Localization::String counterSpyAddendum("");
     if (counter) {
@@ -614,7 +612,7 @@ void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Uni
         counterSpyAddendum << counter->GetName();
     }
     summary << counterSpyAddendum;
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_MESSAGE");
     Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xfc87bcf9u),
                                   spyLocation, message, summary);
     Context::Globals::GetGame()->GetSignals().OnSpyCaptured.Dispatch(spy->GetOwner(), city, true);
