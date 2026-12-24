@@ -215,6 +215,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # calls into that unit requires host support and fails to link without it.
     if objects and tests:
         startup = {
+            # The event buffer constructs a host Data::TypedVariantMap at startup.
+            "reconstruction/src/GameCore/City/BuildingVisualState.o",
             "reconstruction/src/GameCore/Map/Plot/Properties.o",
             "reconstruction/src/GameCore/AI/Operation/OperationEvaluator.o",
         }
