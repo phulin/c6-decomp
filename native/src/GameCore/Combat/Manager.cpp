@@ -28,6 +28,7 @@
 #include "GameCore/Combat/Results.inl"
 #include "GameCore/Combat/ResultsFinalDamage.inl"
 #include "GameCore/Combat/ResultsDamage.inl"
+#include "GameCore/Combat/MemberDamage.inl"
 #include "GameCore/Combat/Member.inl"
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
