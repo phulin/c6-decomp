@@ -177,6 +177,11 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # National park amenity sorting sees the weak City::IInstance::GetID
+        # body at 0x1fe2720. Its two calls in 0x2a06cc0 share no cleanup.
+        if (source.resolve() == ROOT / "native/src/GameCore/Game/NationalParks.cpp"
+                and "GameCore/City/IInstance.cpp" not in includes):
+            context.extend(["-include", "GameCore/City/IInstance.cpp"])
         # CollectTargets (0x21a9160) sees the weak ID and exploration
         # constructors. Its exception table skips those calls. GetBits
         # is still opaque in Targets::InitArchive (0x21a8570).
