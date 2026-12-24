@@ -502,64 +502,42 @@ bool Manager::TryReBase(Instance* unit, const Map::Plot::Instance* currentBasePl
 // Linux XP2 RVA 0x26b05c0
 bool Manager::ReBaseUnit(Instance* unit, const PlotCoord& currentLocation,
                          const PlotCoord& targetLocation, bool forced) {
-    if (!currentLocation.IsValid()) return false;
+    if (!targetLocation.IsValid()) return false;
 
-    auto& kPairingMgr = ObjectPairing::Manager::GetInstance();
     bool bIsRebased = false;
-    if (auto* pkDistrict = City::CManager::EditDistrictAt(currentLocation)) {
-        if (pkDistrict->GetOwner() == unit->GetOwner() && pkDistrict->IsComplete() &&
-            !pkDistrict->IsPillaged() && pkDistrict->GetAirSlots() > 0) {
-            const Player::ComponentID& kUnitID = unit->GetComponentID();
-            const Player::ComponentID& kParentID = kPairingMgr.GetParent(kUnitID);
-            const Player::ComponentID& kDistrictID = pkDistrict->GetComponentID();
-            if (kParentID == kDistrictID) {
-                bIsRebased = true;
-            } else {
-                const int airSlotCount = pkDistrict->GetAirSlots();
-                const Player::ComponentID& kCountDistrictID = pkDistrict->GetComponentID();
-                const int childCount = kPairingMgr.GetNumChildren(kCountDistrictID);
-                if (airSlotCount > childCount) {
-                    const Player::ComponentID& kMoveDistrictID = pkDistrict->GetComponentID();
-                    const Player::ComponentID& kMoveUnitID = unit->GetComponentID();
-                    kPairingMgr.MoveChild(kMoveDistrictID, kMoveUnitID);
-                    bIsRebased = true;
-                }
-            }
+    auto& kPairingMgr = ObjectPairing::Manager::GetInstance();
+    auto* pkDistrict = City::CManager::EditDistrictAt(targetLocation);
+    if (pkDistrict && pkDistrict->GetOwner() == unit->GetOwner() && pkDistrict->IsComplete() &&
+        !pkDistrict->IsPillaged() && pkDistrict->GetAirSlots() > 0) {
+        if (kPairingMgr.GetParent(unit->GetComponentID()) == pkDistrict->GetComponentID()) {
+            bIsRebased = true;
+        } else if (pkDistrict->GetAirSlots() > kPairingMgr.GetNumChildren(pkDistrict->GetComponentID())) {
+            kPairingMgr.MoveChild(pkDistrict->GetComponentID(), unit->GetComponentID());
+            bIsRebased = true;
         }
     }
 
     if (!bIsRebased) {
-        const Map::Instance& kMap = Map::GetInstance();
-        const Map::ComponentIDFixedVector& kPlotUnits = kMap.GetUnits().GetUnits(currentLocation);
-        const auto itEnd = kPlotUnits.end();
-        auto it = kPlotUnits.begin();
-        while (it != itEnd) {
-            Player::ComponentID kPlotUnit = *it;
+        const Map::ComponentIDFixedVector& kPlotUnits = Map::GetInstance().GetUnits().GetUnits(targetLocation);
+        for (Player::ComponentID kPlotUnit : kPlotUnits) {
             const Unit::Instance* pkPlotUnit = CManager::GetUnit(kPlotUnit);
             if (pkPlotUnit && pkPlotUnit->GetOwner() == unit->GetOwner()) {
-                const Player::ComponentID& kUnitID = unit->GetComponentID();
-                if (kPairingMgr.GetParent(kUnitID) == kPlotUnit) {
+                if (kPairingMgr.GetParent(unit->GetComponentID()) == kPlotUnit) {
                     bIsRebased = true;
                     break;
                 }
-                if (pkPlotUnit->GetAirSlots() > 0) {
-                    const int airSlotCount = pkPlotUnit->GetAirSlots();
-                    const int childCount = kPairingMgr.GetNumChildren(kPlotUnit);
-                    if (airSlotCount > childCount) {
-                        const Player::ComponentID& kMoveUnitID = unit->GetComponentID();
-                        kPairingMgr.MoveChild(kPlotUnit, kMoveUnitID);
-                        bIsRebased = true;
-                        break;
-                    }
+                if (pkPlotUnit->GetAirSlots() > 0 &&
+                    pkPlotUnit->GetAirSlots() > kPairingMgr.GetNumChildren(kPlotUnit)) {
+                    kPairingMgr.MoveChild(kPlotUnit, unit->GetComponentID());
+                    bIsRebased = true;
+                    break;
                 }
             }
-            ++it;
         }
     }
 
     if (!bIsRebased) {
-        const Map::Instance& kMap = Map::GetInstance();
-        const Map::Plot::Instance* plot = kMap.GetPlot(currentLocation);
+        const Map::Plot::Instance* plot = Map::GetInstance().GetPlot(targetLocation);
         if (plot && plot->GetImprovementType() != static_cast<ImprovementTypes>(-1) &&
             plot->GetImprovementOwner() == unit->GetOwner()) {
             const Definition::ImprovementReference& improvementDef =
@@ -567,16 +545,11 @@ bool Manager::ReBaseUnit(Instance* unit, const PlotCoord& currentLocation,
             const int airSlotCount = improvementDef->GetAirSlots();
             if (airSlotCount > 0) {
                 Player::ComponentID kImprovementID = plot->GetImprovementID();
-                const Player::ComponentID& kUnitID = unit->GetComponentID();
-                if (kPairingMgr.GetParent(kUnitID) == kImprovementID) {
+                if (kPairingMgr.GetParent(unit->GetComponentID()) == kImprovementID) {
                     bIsRebased = true;
-                } else {
-                    const int childCount = kPairingMgr.GetNumChildren(plot->GetImprovementID());
-                    if (airSlotCount > childCount) {
-                        const Player::ComponentID& kMoveUnitID = unit->GetComponentID();
-                        kPairingMgr.MoveChild(kImprovementID, kMoveUnitID);
-                        bIsRebased = true;
-                    }
+                } else if (airSlotCount > kPairingMgr.GetNumChildren(plot->GetImprovementID())) {
+                    kPairingMgr.MoveChild(kImprovementID, unit->GetComponentID());
+                    bIsRebased = true;
                 }
             }
         }
