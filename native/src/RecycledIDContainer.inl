@@ -332,7 +332,8 @@ uint RecycledIDContainer<T, N, B>::GetIndex(const BlockEntry* entry) {
 // Linux XP2 RVA 0x2ba9780
 template<class T, unsigned N, unsigned B>
 typename RecycledIDContainer<T, N, B>::iterator RecycledIDContainer<T, N, B>::Remove(iterator& it) {
-    return iterator(it.data() ? Remove(GetIndex(it.data())) : nullptr);
+    if (it.data()) return iterator(Remove(GetIndex(it.data())));
+    return iterator(nullptr);
 }
 
 // Linux XP2 RVA 0x2ba1810

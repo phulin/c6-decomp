@@ -28,11 +28,11 @@ bool DiplomacyAgendaAmbiorixArmy::Remove(const GameEffects::PlayerReference &, i
 
 // Linux XP2 RVA 0x23600c0
 const char * DiplomacyAgendaAmbiorixArmy::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    if (int(other) == -1) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY";
-    const int curVal = GetCurrentValue(other);
+    int curVal = 0;
+    if (int(other) != -1) curVal = GetCurrentValue(other);
+    if (curVal > 0) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_POSITIVE";
     if (curVal < 0) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_NEGATIVE";
-    return curVal == 0 ? "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY"
-                       : "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_POSITIVE";
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY";
 }
 
 // Linux XP2 RVA 0x235fe30

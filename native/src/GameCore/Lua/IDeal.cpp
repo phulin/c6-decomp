@@ -419,18 +419,17 @@ int32 IDeal::lGetItemParent(lua_State* L) {
 int32 IDeal::lItemsAux(lua_State* L) {
     auto* pkInstance = GetInstance(L, 1, true);
     int it = 1;
+    GameCore::Diplomacy::Deal::Item::Instance* pkItem = nullptr;
     lua_pushvalue(L, -10003); // lua_upvalueindex(1)
     const int cursor = lua_gettop(L);
     lua_rawgeti(L, cursor, 1);
     const auto& kItems = pkInstance->GetItems();
-    GameCore::Diplomacy::Deal::Item::Instance* pkItem;
-    if (lua_type(L, -1) > 0) {
-        it = lua_tointeger(L, -1);
-        pkItem = int(kItems.size()) > it ? kItems.at(it).get() : nullptr;
-        ++it;
-    } else {
+    if (lua_type(L, -1) <= 0) {
         if (kItems.size() > 0) pkItem = kItems.at(0).get();
-        else pkItem = nullptr;
+    } else {
+        it = lua_tointeger(L, -1);
+        if (int(kItems.size()) > it) pkItem = kItems.at(it).get();
+        ++it;
     }
     int t = 1;
     lua_pop(L, 1);
