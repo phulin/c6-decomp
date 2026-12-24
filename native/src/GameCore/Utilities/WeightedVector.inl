@@ -141,7 +141,7 @@ T WeightedVector<T, N>::ChooseByWeight(Random::RandomNumberDelegate* roll, const
     for (unsigned i = 0; i < m_pItems.size(); ++i) {
         selected = m_pItems[i];
         remaining -= selected.m_iWeight;
-        if (static_cast<int>(remaining) < 0) break;
+        if (static_cast<int>(remaining) < 0) return selected.m_Element;
     }
     return selected.m_Element;
 }

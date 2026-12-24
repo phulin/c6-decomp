@@ -5498,23 +5498,19 @@ int Manager::GetPlunderAmount(const Unit::Instance* pkUnit, const PlotCoord& kLo
     const auto* plot = Context::Globals::GetMap()->GetPlot(kLocation);
     const auto district = plot->GetCityAttributes().GetDistrictType();
     const auto improvement = plot->GetImprovementType();
-    bool bIsDistrict;
-    int amount;
+    int amount = 0;
+    bool bIsDistrict = false;
     if (district != DistrictTypes::NO_DISTRICT) {
         if (bAdjustForGameSpeedAndTechProgression)
             amount = Rules::Combat::Get().CalculatePlunder(pkUnit, district);
         else
             amount = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(district))->GetPlunderAmount();
         bIsDistrict = true;
-    } else if (improvement == ImprovementTypes::NO_IMPROVEMENT) {
-        bIsDistrict = false;
-        amount = 0;
-    } else {
+    } else if (improvement != ImprovementTypes::NO_IMPROVEMENT) {
         if (bAdjustForGameSpeedAndTechProgression)
             amount = Rules::Combat::Get().CalculatePlunder(pkUnit, improvement);
         else
             amount = Definitions::GetImprovementDefinitions().Find(static_cast<uint>(improvement))->GetPlunderAmount();
-        bIsDistrict = false;
     }
     auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (bIsDistrict) {

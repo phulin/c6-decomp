@@ -316,7 +316,8 @@ bool Culture::CanChangeGovernmentAtAll() const {
 bool Culture::RequestChangeGovernment(GameCore::HashID governmentHash) const {
     const auto government = GameCore::Types::GetIndexT<GameCore::GovernmentTypes>(governmentHash);
     if (government != static_cast<GameCore::GovernmentTypes>(-1)) {
-        if (GameCore::Definitions::GetGovernmentDefinitions().At(static_cast<unsigned int>(government))) {
+        const auto governmentInfo = GameCore::Definitions::GetGovernmentDefinitions().At(static_cast<unsigned int>(government));
+        if (governmentInfo) {
             const auto player = m_pkPlayer->GetID();
             if (m_pkPlayer->IsTurnActive()) {
                 GameCore::Messages::CivicsCommand message(

@@ -324,12 +324,9 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
 // Linux XP2 RVA 0x2bbab00
 void Instance::Layer::Clear(Instance::Layer::EntryType iValue) {
     if (m_pCount) {
-        auto* count = m_pCount;
-        uint remaining = m_uiCount;
-        while (remaining != 0) {
-            *count++ = iValue;
-            --remaining;
-        }
+        EntryType* pEntry = m_pCount;
+        for (uint uiCount = m_uiCount; uiCount--; )
+            *pEntry++ = iValue;
     }
 }
 

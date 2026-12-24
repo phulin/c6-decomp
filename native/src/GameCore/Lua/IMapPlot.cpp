@@ -585,22 +585,23 @@ int32 IMapPlot::lGetContinentType(lua_State* L) {
 int32 IMapPlot::lGetYield(lua_State* L) {
     auto* plot = GetInstance(L, 1, true);
     const GameCore::YieldTypes yield = static_cast<GameCore::YieldTypes>(lua_tointeger(L, 2));
-    GameCore::PlayerTypes player;
+    const bool isCache = plot->IsKindOf(0x49ec56a8);
     bool natureOnly;
-    if (plot->IsKindOf(0x49ec56a8)) {
+    GameCore::PlayerTypes player;
+    if (isCache) {
         natureOnly = false;
         player = GameCore::Cache::Context::GetLocalObserver();
     } else {
-        player = static_cast<GameCore::PlayerTypes>(-1);
         natureOnly = true;
+        player = static_cast<GameCore::PlayerTypes>(-1);
     }
     if (lua_gettop(L) >= 3) natureOnly = lua_toboolean(L, 3);
     if (lua_gettop(L) >= 4) {
         const GameCore::PlayerTypes requestedPlayer =
             static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 4));
-        if (requestedPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
-            if (GameCore::Player::Manager::GetInstance().IsValid(requestedPlayer))
-                player = requestedPlayer;
+        if (requestedPlayer == static_cast<GameCore::PlayerTypes>(-1) ||
+            GameCore::Player::Manager::GetInstance().IsValid(requestedPlayer)) {
+            player = requestedPlayer;
         }
     }
     if (plot) lua_pushinteger(L, plot->GetYield(yield, player, natureOnly));

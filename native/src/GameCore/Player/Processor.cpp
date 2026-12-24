@@ -857,8 +857,9 @@ uint32 Processor::GetPhaseTimeLimitForPlayer(PlayerTypes playerID, bool scaleOff
 // Linux XP2 RVA 0x2b5c990
 uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool onlyCountFinishedPlayers) {
     uint32 totalPlayersWaitingOn = 0;
+    uint turnOrderIdx = 0;
     uint32 finishedPlayersWaitingOn = 0;
-    for (uint turnOrderIdx = 0; turnOrderIdx < 64; ++turnOrderIdx) {
+    for (; turnOrderIdx < 64; ++turnOrderIdx) {
         const int turnOrderPlayerID = Game::Processor::GetPlayerIDForTurnOrder(turnOrderIdx);
         Manager & players = Manager::GetInstance();
         if (!players.IsValid(static_cast<PlayerTypes>(turnOrderPlayerID))) continue;

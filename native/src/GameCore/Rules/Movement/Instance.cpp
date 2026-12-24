@@ -102,10 +102,13 @@ bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes 
         const auto* definition = GameCore::Definitions::GetImprovementDefinitions().Find(
             static_cast<uint32_t>(plot->GetImprovementType()));
         if (!definition) return;
-        const auto property_type = plot->GetLocation() == static_cast<const GameCore::PlotCoord&>(location)
-            ? 0x7d27db83u : 0x8634aa0fu;
-        const auto property = definition->FindProperty(property_type);
-        if (property && int(*property) > 0) found_improvement = true;
+        if (plot->GetLocation() == static_cast<const GameCore::PlotCoord&>(location)) {
+            const auto* property = definition->FindProperty(0x7d27db83u);
+            if (property && int(*property) > 0) found_improvement = true;
+        } else {
+            const auto* property = definition->FindProperty(0x8634aa0fu);
+            if (property && int(*property) > 0) found_improvement = true;
+        }
     };
     map.IterateNeighbors(location, 1, check_improvement);
     if (found_improvement) return true;
