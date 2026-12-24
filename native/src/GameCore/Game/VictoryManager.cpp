@@ -17,7 +17,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.inl"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/ManagerLocalPlayer.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"

@@ -20801,7 +20801,7 @@ rva	output	evidence	linkage
 0x26677f0	src/GameCore/Game/Instance.cpp	native	_ZN8GameCore4Game8Instance18EditVictoryManagerEv
 0x2667800	src/GameCore/Game/Instance.cpp	source	_ZN8GameCore4Game8Instance15EditGameSummaryEv
 0x2667830	src/GameCore/Game/Instance.cpp	native	_ZN8GameCore4Game8Instance19EditAnalysisManagerEv
-0x2667920	src/GameCore/Player/Manager.cpp	accessor	_ZNK8GameCore6Player7Manager14GetLocalPlayerEv
+0x2667920	src/GameCore/Game/VictoryManager.cpp	included	_ZNK8GameCore6Player7Manager14GetLocalPlayerEv
 0x2667930	src/GameCore/Player/Manager.cpp	native	_ZNK8GameCore6Player7Manager16GetLocalObserverEv
 0x2667940	src/GameCore/Player/Manager.cpp	source	_ZNK8GameCore6Player7Manager20ObserverCanSeePlayerENS_11PlayerTypesE
 0x2667960	src/GameCore/AI/GlobalAi.cpp	native	_ZNK8GameCore2AI8GlobalAi14IsProcessingAiEv

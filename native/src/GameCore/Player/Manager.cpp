@@ -2,6 +2,7 @@
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/ManagerLocalPlayer.inl"
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
@@ -95,9 +96,6 @@ const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() c
 
 // Linux XP2 RVA 0x24274a0
 const GameCore::Player::TeamMap & GameCore::Player::Manager::GetTeamPlayersMap() const { return m_aTeamPlayersMap; }
-
-// Linux XP2 RVA 0x2667920
-GameCore::PlayerTypes GameCore::Player::Manager::GetLocalPlayer() const { return m_eLocalPlayer; }
 
 // Linux XP2 RVA 0x2b53250
 void GameCore::Player::Manager::CreateComponents() {}
