@@ -147,7 +147,7 @@ void RockBandAnalyzer::Execute(const uint32 nThreadID) {
             const auto plotCapacity = [](unsigned int) { return 1u; };
             // Linux XP2 RVA 0x2031fe0
             const auto assign = [&rockBandUnits, this](unsigned int unitIndex, int analyzerIndex,
-                                                       int oldAnalyzerIndex, int) -> GameCore::IDType & {
+                                                       int oldAnalyzerIndex, int) {
                 const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
                 if (oldAnalyzerIndex >= 0) {
                     GameCore::AI::RockBandAnalysis & analyzerInfo =
@@ -156,7 +156,8 @@ void RockBandAnalyzer::Execute(const uint32 nThreadID) {
                 }
                 GameCore::AI::RockBandAnalysis & analyzerInfo =
                     m_analyzers->at(static_cast<unsigned long>(analyzerIndex));
-                return analyzerInfo.BestUnit() = unit->GetID();
+                analyzerInfo.BestUnit() = unit->GetID();
+                return -1;
             };
             // Linux XP2 RVA 0x2032180
             const auto singleKnapsack = [](GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector weights,
