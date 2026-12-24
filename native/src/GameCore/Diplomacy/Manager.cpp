@@ -162,16 +162,11 @@ Session::Instance * Manager::FindOpenSession(SessionID id) {
 
 // Linux XP2 RVA 0x2911670
 bool Manager::HasOpenSession(PlayerTypes ePlayer, PlayerTypes eOtherPlayer) {
-    if (eOtherPlayer != PlayerTypes::NO_PLAYER) {
+    if (eOtherPlayer != PlayerTypes::NO_PLAYER)
         return FindOpenSession(Session::MakeID(ePlayer, eOtherPlayer)) != nullptr;
-    }
-    const SessionList & sessions = ms_kOpenSessions;
-    auto itr = sessions.begin();
-    if (itr != sessions.end()) {
-        do {
-            if ((*itr)->GetFromPlayer() == ePlayer || (*itr)->GetToPlayer() == ePlayer) return true;
-            ++itr;
-        } while (itr != sessions.end());
+
+    for (SessionList::const_iterator itr = ms_kOpenSessions.begin(); itr != ms_kOpenSessions.end(); ++itr) {
+        if ((*itr)->GetFromPlayer() == ePlayer || (*itr)->GetToPlayer() == ePlayer) return true;
     }
     return false;
 }
@@ -457,28 +452,30 @@ bool Manager::RestoreSession(Statement::Instance * pkStatement) {
 // Linux XP2 RVA 0x29126f0
 bool Manager::RequestSession(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Statement::Types::Type eType,
                              const Statement::ParameterMap * pkValues) {
-    auto & players = Player::Manager::GetInstance();
-    if (!players.IsAlive(eToPlayer) || !IsDiplomacyAllowed(CURRENT_GAME) ||
-        !Context::Globals::GetPlayer(eFromPlayer).IsMajor() || !Context::Globals::GetPlayer(eToPlayer).IsMajor() ||
-        !IsValidStatementType(eType)) return false;
-    const SessionID id = Session::MakeID(eFromPlayer, eToPlayer);
-    if (HasOpenSession(id)) {
+    if (!Player::Manager::GetInstance().IsAlive(eToPlayer)) return false;
+    if (!IsDiplomacyAllowed(CURRENT_GAME)) return false;
+    if (!Context::Globals::GetPlayer(eFromPlayer).IsMajor() ||
+        !Context::Globals::GetPlayer(eToPlayer).IsMajor()) return false;
+    if (IsValidStatementType(eType)) {
+        const SessionID id = Session::MakeID(eFromPlayer, eToPlayer);
+        if (!HasOpenSession(id)) {
+            auto * session = new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x280, 0x33, 0)
+                Session::Instance();
+            session->SetID(id);
+            session->SetFromPlayer(eFromPlayer);
+            session->SetToPlayer(eToPlayer);
+            ms_kOpenSessions.push_back(SessionPtr(session));
+            auto * statement = Create(eType, eFromPlayer, eToPlayer, nullptr);
+            statement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
+            if (pkValues) statement->FromVariants(*pkValues);
+            Log(statement, "Requesting Session (A)");
+            session->Add(statement);
+            return true;
+        }
         Log(eFromPlayer, eToPlayer, "Requested Session but already had one open");
-        return false;
     }
-    auto * session = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x280, 0x33, 0)
-        Session::Instance();
-    session->SetID(id);
-    session->SetFromPlayer(eFromPlayer);
-    session->SetToPlayer(eToPlayer);
-    ms_kOpenSessions.push_back(SessionPtr(session));
-    auto * statement = Create(eType, eFromPlayer, eToPlayer, nullptr);
-    statement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
-    if (pkValues) statement->FromVariants(*pkValues);
-    Log(statement, "Requesting Session (A)");
-    session->Add(statement);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2912a20
@@ -574,16 +571,17 @@ bool Manager::ProcessPendingSessionStatement(PlayerTypes ePlayer, PlayerTypes eO
 Session::MemberTypes::Type Manager::GetSessionMemberType(SessionID id) {
     const PlayerTypes first = Session::GetPlayer1FromID(id);
     const PlayerTypes second = Session::GetPlayer2FromID(id);
-    auto & players = Player::Manager::GetInstance();
-    Session::MemberTypes::Type memberType = Session::MemberTypes::Type::INVALID;
+    const auto& players = Player::Manager::GetInstance();
     if (players.IsValid(first) && players.IsValid(second)) {
-        const bool firstHuman = players.IsHuman(first);
-        const bool secondHuman = players.IsHuman(second);
-        int value = static_cast<int>(secondHuman);
-        if (firstHuman) ++value;
-        memberType = Session::MemberTypes::Type(value);
+        if (players.IsHuman(first)) {
+            if (players.IsHuman(second)) return Session::MemberTypes::Type::HUMAN_VS_HUMAN;
+            return Session::MemberTypes::Type::AI_VS_HUMAN;
+        } else {
+            if (players.IsHuman(second)) return Session::MemberTypes::Type::AI_VS_HUMAN;
+            return Session::MemberTypes::Type::AI_VS_AI;
+        }
     }
-    return memberType;
+    return Session::MemberTypes::Type::INVALID;
 }
 
 } // namespace GameCore::Diplomacy
@@ -597,22 +595,26 @@ namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x2913d30
 bool Manager::IsActionAllowed(Action::Types::Type eActionTypeID, DiplomacyAllowedTypes eType) {
-    uint allowedType = static_cast<uint>(eType);
-    const uint actionType = static_cast<uint>(eActionTypeID);
-    auto * config = Context::Globals::GetConfiguration();
-    if (allowedType == 0) {
-        if (config->IsHotseat()) allowedType = static_cast<uint>(HOTSEAT);
-        else if (config->IsNetworkMultiplayer()) allowedType = static_cast<uint>(ASYNC_MP);
+    const auto& kConfiguration = *Context::Globals::GetConfiguration();
+    bool bAllowed = true;
+    if (eType == CURRENT_GAME) {
+        if (kConfiguration.IsHotseat()) eType = HOTSEAT;
+        else if (kConfiguration.IsNetworkMultiplayer()) eType = ASYNC_MP;
     }
-    if (actionType == 0x44001a67) return true;
-    if (actionType == 0x84e9dc8a) {
-        auto * context = Context::Globals::GetContext();
-        const bool capability = context->GetCapabilities()->HasCapability(0xd4ae9403);
-        const bool asyncAllowed = (allowedType & 2u) >> 1;
-        const bool syncAllowed = (allowedType & 4u) == 0u;
-        return (asyncAllowed | capability) & syncAllowed;
+    switch (eActionTypeID) {
+    case Action::Types::Type::MAKE_DEAL:
+        if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xd4ae9403))
+            bAllowed = false;
+        if ((eType & ASYNC_MP) && !bAllowed) bAllowed = true;
+        if (eType & SYNC_MP) bAllowed = false;
+        break;
+    case Action::Types::Type::SET_WAR_STATE:
+        break;
+    default:
+        bAllowed = !(eType & SYNC_MP);
+        break;
     }
-    return (allowedType & 4) == 0;
+    return bAllowed;
 }
 
 // Linux XP2 RVA 0x2913a20
