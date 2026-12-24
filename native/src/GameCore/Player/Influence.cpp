@@ -466,12 +466,15 @@ bool Influence::CanGiveTokensToAnyPlayer() const {
 
 // Linux XP2 RVA 0x2b21000
 bool Influence::CanGiveTokensToPlayer(PlayerTypes toPlayer) const {
-    if (!GetPlayer().IsAlive() || !Manager::GetInstance().IsAlive(toPlayer)) return false;
-    if (!CanGiveInfluence()) return false;
-    if (!Context::Globals::GetPlayer(toPlayer).GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID()))
-        return false;
-    if (!GetPlayer().GetDiplomacy().HasMet(toPlayer)) return false;
-    return true;
+    if (GetPlayer().IsAlive() && Manager::GetInstance().IsAlive(toPlayer)) {
+        if (CanGiveInfluence()) {
+            const auto& recipient = Context::Globals::GetPlayer(toPlayer);
+            if (recipient.GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID())) {
+                if (GetPlayer().GetDiplomacy().HasMet(toPlayer)) return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b21140
@@ -689,12 +692,11 @@ void Influence::SetTokensPerThreshold(int value) {
 // Linux XP2 RVA 0x2b21770
 void Influence::SetTokensToGive(int value) {
     if (value < 0) value = 0;
-    const int old = m_iTokensToGive.get();
+    const bool gainedTokens = value > m_iTokensToGive.get();
     m_iTokensToGive = value;
-    const Reporting::Event::Type event(0xd35e571du);
-    Reporting::Event::Send(event, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
     CheckSendTokenNotification();
-    if (value > old) SetGivingTokensConsidered(false);
+    if (gainedTokens) SetGivingTokensConsidered(false);
 }
 
 // Linux XP2 RVA 0x2b217f0

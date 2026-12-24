@@ -1,7 +1,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FixedPointT.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
@@ -310,16 +310,15 @@ void Congress::DoTurn() {
     const int change = static_cast<int>(static_cast<uint32_t>(
         m_pPlayer->GetStats().GetDiplomaticVictoryPoints().Value().AsInt()) -
         static_cast<uint32_t>(m_iDiploVPLastTurn.get()));
-    if (change == 0) return;
-
-    Localization::String message = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_MESSAGE");
-    Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_SUMMARY");
-    summary << change;
-    const GameCore::Reporting::Value value(0xd6fcf3e4, change);
-    GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
-        GameCore::Reporting::Notification::Type(0xbafc3368), message, summary, value);
-    m_iDiploVPLastTurn = static_cast<int>(static_cast<uint32_t>(change) +
-        static_cast<uint32_t>(m_iDiploVPLastTurn.get()));
+    if (change != 0) {
+        Localization::String message = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_MESSAGE");
+        Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_SUMMARY");
+        summary << change;
+        const GameCore::Reporting::Value value(0xd6fcf3e4, change);
+        GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
+            GameCore::Reporting::Notification::Type(0xbafc3368), message, summary, value);
+        m_iDiploVPLastTurn += change;
+    }
 }
 
 // Linux XP2 RVA 0x2a668c0
