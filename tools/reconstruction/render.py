@@ -368,6 +368,10 @@ def _render(record, records, problems, parents, anonymous):
             "        return in;",
             "    }",
         ])
+    if owner == "Types::HashTableForwardIterator":
+        problems.append(dict(name=owner, reason="inferred access to protected iterator constructor",
+                             witness="0x28e8cea, 0x28e8d4f"))
+        lines.append("    template<class> friend struct HashTable_Base;")
     if owner == "Types::HashTable":
         problems.append(dict(name=owner, reason="inferred public base operations",
                              witness="0x2bf99c0, 0x2bfa860"))
