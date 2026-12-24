@@ -620,17 +620,17 @@ bool Initializer::ResolveScriptPath(const GameCore::Configuration::Game::Instanc
 bool Initializer::OpenWorldBuilderMap(const GameCore::Configuration::Game::Instance& kConfig) {
     GameCore::WorldBuilder::Manager& kWorldBuilder = GameCore::WorldBuilder::Manager::GetInstance();
     Database::IDatabaseConnection1* pkDatabase = kWorldBuilder.GetSerializationDatabase();
-    if (pkDatabase) return true;
-
-    Path::FixedBuffer szScriptName;
-    if (!ResolveScriptPath(kConfig, szScriptName)) return false;
-
-    Path::FixedBuffer szExtension;
-    Path::GetFileExtension(szScriptName.c_str(), szExtension.GetBufferWriter(), szExtension.GetBufferSize());
-    if (szExtension.CompareNoCase(L".Civ6Map") != 0) return false;
-
-    GameCore::WorldBuilder::SerializationDatabase::ErrorCode eErrorCode;
-    pkDatabase = kWorldBuilder.OpenSerializationDatabase(szScriptName.c_str(), &eErrorCode);
+    if (!pkDatabase) {
+        Path::FixedBuffer szScriptName;
+        if (ResolveScriptPath(kConfig, szScriptName)) {
+            Path::FixedBuffer szExtension;
+            Path::GetFileExtension(szScriptName.c_str(), szExtension.GetBufferWriter(), szExtension.GetBufferSize());
+            if (szExtension.CompareNoCase(L".Civ6Map") == 0) {
+                GameCore::WorldBuilder::SerializationDatabase::ErrorCode eErrorCode;
+                pkDatabase = kWorldBuilder.OpenSerializationDatabase(szScriptName.c_str(), &eErrorCode);
+            }
+        }
+    }
     return pkDatabase != nullptr;
 }
 
