@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/District_Adjacency.hpp"
+#include "GameCore/Definition/District_Adjacency.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 
@@ -19,9 +19,6 @@ void GameCore::Definition::District_Adjacency::SetCollectionIndex(uint32 index) 
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21d5820
-const GameCore::Definition::Adjacency_YieldChange * District_Adjacency::GetYieldChangeReference() const { return m_YieldChangeReference; }
 
 // Linux XP2 RVA 0x21f5460
 void District_Adjacency::SetDistrictType(const char * type) {
