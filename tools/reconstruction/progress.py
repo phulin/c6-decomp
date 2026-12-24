@@ -123,6 +123,16 @@ def register(table, direct, original, strong, install, weak=()):
     for rva, row in rows.items():
         inline = row["evidence"] in {"inline", "source-inline"}
         marker = str(Path(row["output"]).with_suffix(".inl")) if inline else row["output"]
+        if inline and not (table.parent / marker).is_file():
+            # When only a consumer emits the symbol, the body still belongs
+            # to the generated header it includes, e.g. PlotCoord.hpp.
+            owner = Path(direct.get(rva, ""))
+            if owner.suffix != ".inl":
+                raise ValueError(f"{rva} missing inline body for {row['output']}")
+            header = owner.relative_to("src").with_suffix(".hpp")
+            if f'#include "{header}"' not in (table.parent / row["output"]).read_text().splitlines():
+                raise ValueError(f"{rva} missing inline owner {header} in {row['output']}")
+            marker = str(owner)
         if row["evidence"] == "included":
             # A consumer can emit a weak function defined in a separate,
             # explicitly included inline file, e.g. Territory/Instance.inl.

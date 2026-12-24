@@ -57,17 +57,29 @@ def inline_definitions(native):
             if row["evidence"] not in {"inline", "source-inline"}:
                 continue
             source = Path(row["output"]).relative_to("src")
-            header_path = str(source.with_suffix(".hpp"))
+            inl = source.with_suffix(".inl")
+            marker = f"// Linux XP2 RVA {row['rva']}\n"
+            caller = native / row["output"]
+            if not (native / "src" / inl).is_file():
+                # A header-only method may be emitted in a consumer even if
+                # its own source file never calls it. Require a unique body
+                # belonging to a header that the consumer includes directly.
+                headers = re.findall(r'^#include "([^"]+\.hpp)"$', caller.read_text(), re.M)
+                candidates = {Path(h).with_suffix(".inl") for h in headers}
+                owners = [path for path in candidates if (native / "src" / path).is_file()
+                          and marker in (native / "src" / path).read_text()]
+                if len(owners) != 1:
+                    raise ValueError(f"{row['rva']} expected a unique inline definition in {caller}")
+                inl, = owners
+            header_path = str(inl.with_suffix(".hpp"))
             if header_path not in result:
-                inl = source.with_suffix(".inl")
                 body = (native / "src" / inl).read_text()
                 # A separate include already supplies the definitions. Pasting
                 # them into a generated header defeats the file's pragma once.
-                caller = native / row["output"]
                 if caller.is_file() and f'#include "{inl}"' in caller.read_text().splitlines():
                     raise ValueError(f"{row['rva']} directly includes {inl}, use included evidence")
                 result[header_path] = body
-            if f"// Linux XP2 RVA {row['rva']}\n" not in result[header_path]:
+            if marker not in result[header_path]:
                 raise ValueError(f"missing inline body for {row['rva']}")
     return result
 
