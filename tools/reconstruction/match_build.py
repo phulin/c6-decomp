@@ -373,6 +373,8 @@ def source_contexts(sources, tree, includes=()):
         # in GameCoreTypes.h:2688 at both faith notification calls.
         invalid = "GameCore/PlotCoordInvalid.cpp"
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
+             # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
+             or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Player/Religion.cpp")
                 and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):
