@@ -159,6 +159,31 @@ GameCore::Map::Route::Portal::AreaInstance * Route::Manager::AddPortalAtPlot(
     return pkPortal;
 }
 
+// Linux XP2 RVA 0x2bd06c0
+void Route::Manager::RemovePortalAtPlot(
+    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kSourceLocation) {
+    auto * pkPortal = m_kMapAreaPortals.EditAt(kLocation);
+    if (!pkPortal) return;
+    if (static_cast<GameCore::Map::Route::Portal::Instance *>(pkPortal)->RemoveSourceAt(kSourceLocation))
+        RemovePortalLinks(pkPortal);
+    if (pkPortal->GetSourcePlots().empty()) m_kMapAreaPortals.RemoveAt(kLocation);
+}
+
+// Linux XP2 RVA 0x2bd07b0
+void Route::Manager::RemoveAllPortalsAtPlot(const GameCore::PlotCoord & kLocation) {
+    auto * pkPortal = m_kMapAreaPortals.EditAt(kLocation);
+    if (!pkPortal) return;
+
+    GameCore::Map::Route::Portal::Instance::SourcePlotVector aSourcePlots =
+        pkPortal->GetSourcePlots();
+    bool bRemoved = false;
+    for (int iSourcePlot : aSourcePlots) {
+        if (pkPortal->RemoveSourceAt(iSourcePlot)) bRemoved = true;
+    }
+    if (bRemoved) RemovePortalLinks(pkPortal);
+    if (pkPortal->GetSourcePlots().empty()) m_kMapAreaPortals.RemoveAt(kLocation);
+}
+
 // Linux XP2 RVA 0x2bd0590
 void Route::Manager::AddPortalLinks(
     const GameCore::PlotCoord & kNewPortalLocation,
@@ -179,16 +204,6 @@ void Route::Manager::AddPortalLinks(
     }
 }
 
-// Linux XP2 RVA 0x2bd06c0
-void Route::Manager::RemovePortalAtPlot(
-    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kSourceLocation) {
-    auto * pkPortal = m_kMapAreaPortals.EditAt(kLocation);
-    if (!pkPortal) return;
-    if (static_cast<GameCore::Map::Route::Portal::Instance *>(pkPortal)->RemoveSourceAt(kSourceLocation))
-        RemovePortalLinks(pkPortal);
-    if (pkPortal->GetSourcePlots().empty()) m_kMapAreaPortals.RemoveAt(kLocation);
-}
-
 // Linux XP2 RVA 0x2bd0730
 void Route::Manager::RemovePortalLinks(
     const GameCore::Map::Route::Portal::AreaInstance * pkPortal) {
@@ -196,21 +211,6 @@ void Route::Manager::RemovePortalLinks(
         if (&kOtherPortal != pkPortal && !kOtherPortal.LinksAnyArea(pkPortal->GetAreas()))
             kOtherPortal.RemoveExitAt(pkPortal->GetEntrancePlotIndex());
     }
-}
-
-// Linux XP2 RVA 0x2bd07b0
-void Route::Manager::RemoveAllPortalsAtPlot(const GameCore::PlotCoord & kLocation) {
-    auto * pkPortal = m_kMapAreaPortals.EditAt(kLocation);
-    if (!pkPortal) return;
-
-    GameCore::Map::Route::Portal::Instance::SourcePlotVector aSourcePlots =
-        pkPortal->GetSourcePlots();
-    bool bRemoved = false;
-    for (int iSourcePlot : aSourcePlots) {
-        if (pkPortal->RemoveSourceAt(iSourcePlot)) bRemoved = true;
-    }
-    if (bRemoved) RemovePortalLinks(pkPortal);
-    if (pkPortal->GetSourcePlots().empty()) m_kMapAreaPortals.RemoveAt(kLocation);
 }
 
 // Linux XP2 RVA 0x2bd08d0
