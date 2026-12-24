@@ -11,6 +11,8 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -49,6 +51,8 @@
 #include "GameCore/Game/Signals.inl"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/TextProvider.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -98,6 +102,78 @@ namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_GOLD; }
 namespace GameCore::AI { extern AiEvent AI_EVENT_MANAGE_GREAT_PERSON; }
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ce340
+String::Basic GreatPeople::TimelineEntry::toLogString() const {
+    String::Basic text("");
+    text.Format("%s, %s, %s, %d, %d, %d",
+        m_eIndividual == GreatPersonIndividualTypes{-1} ? "No one" :
+            Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(m_eIndividual))->GetGreatPersonIndividualType(),
+        m_eClass == GreatPersonClassTypes{-1} ? "No class" :
+            Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(m_eClass))->GetGreatPersonClassType(),
+        m_eEra == EraTypes::NO_ERA ? "Unknown era" :
+            Definitions::GetEraDefinitions().At(static_cast<uint>(m_eEra))->GetEraType(),
+        m_iCost, static_cast<int>(m_eClaimant), m_iTurnGranted);
+    return text;
+}
+
+// Linux XP2 RVA 0x29d0e10
+void GreatPeople::GetActionNameText(GreatPersonIndividualTypes eIndividual, String::Basic& sText,
+                                    bool bIncludePastGreatWorks) const {
+    sText = "";
+    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+
+    auto* game = Context::Globals::GetGame();
+    const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!game || !individual) return;
+
+    if (individual->GetActionNameTextOverride()) {
+        sText = Localization::Lookup(individual->GetActionNameTextOverride()).toUTF8();
+        return;
+    }
+    const auto* personClass = individual->GetGreatPersonClassReference();
+    if (!personClass) return;
+    const auto* unit = personClass->GetUnitReference();
+    if (!unit) return;
+
+    if (unit->IsFoundReligion()) {
+        sText = Localization::Lookup("LOC_GREATPERSON_ACTION_NAME_FOUND_RELIGION").toUTF8();
+    } else if (individual->GetGreatWorkCollection().GetCount()) {
+        if (bIncludePastGreatWorks || Culture::Get().CanAddGreatWork(eIndividual))
+            sText = Localization::Lookup("LOC_GREATPERSON_ACTION_NAME_CREATE_GREAT_WORK").toUTF8();
+    } else if (individual->GetActionCharges() > 0) {
+        sText = Localization::Lookup("LOC_GREATPERSON_ACTION_NAME_DEFAULT").toUTF8();
+    }
+}
+
+// Linux XP2 RVA 0x29d2240
+void GreatPeople::GetPassiveEffectText(GreatPersonIndividualTypes eIndividual, String::Basic& sText) const {
+    sText = "";
+    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+
+    auto* game = Context::Globals::GetGame();
+    const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!game || !individual) return;
+
+    if (individual->GetBirthEffectTextOverride()) {
+        sText = Localization::Lookup(individual->GetBirthEffectTextOverride()).toUTF8();
+        return;
+    }
+    auto* effects = game->GetGameEffects();
+    if (!effects) return;
+
+    auto& provider = effects->GetTextProvider();
+    auto& database = effects->GetDatabaseUtility();
+    const char* query = GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql();
+    auto modifiers = database.GetModifierDefinitions(query, individual->GetGreatPersonIndividualType());
+    for (const auto& modifier : modifiers) {
+        String::Basic summary(provider.GetSummary(modifier->GetId()).toUTF8());
+        if (summary.GetLength()) {
+            if (sText.GetLength()) sText += " ";
+            sText += summary;
+        }
+    }
+}
 
 // Linux XP2 RVA 0x29ceb50
 void GreatPeople::UnsubscribeFromSignals() {
