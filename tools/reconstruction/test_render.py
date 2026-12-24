@@ -32,6 +32,11 @@ class RenderTest(unittest.TestCase):
                       self.draw(record("Types::StaticBitField", words)))
         self.assertNotIn("alignas", self.draw(record("Other", words)))
 
+    def test_hash_table_can_construct_its_iterator(self):
+        iterator = self.draw(record("Types::HashTableForwardIterator", template_decl="template<class VALUE_T>"))
+        self.assertIn("template<class> friend struct HashTable_Base;", iterator)
+        self.assertNotIn("friend struct HashTable_Base;", self.draw(record("Types::ForwardIterator")))
+
     def test_hash_table_storage_starts_empty(self):
         storage = self.draw(record("Types::HashTable_Base",
                                    member("field", "m_nCapacity", "uint m_nCapacity;"),
