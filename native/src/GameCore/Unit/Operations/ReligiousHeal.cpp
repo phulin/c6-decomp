@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceCoordinates.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/ReligiousHeal.hpp"
@@ -18,6 +19,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Religion.inl"
+#include "GameCore/Unit/ReligionHealCharges.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"

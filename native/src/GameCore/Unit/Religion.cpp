@@ -53,11 +53,6 @@ int Religion::GetEvictPercent() const {
     return m_iEvictPercent;
 }
 
-// Linux XP2 RVA 0x213cfd0
-int Religion::GetReligiousHealCharges() const {
-    return m_iReligiousHealCharges;
-}
-
 // Linux XP2 RVA 0x2422840
 void Religion::ChangeEvictPercent(int iDelta) {
     m_iEvictPercent += iDelta;
