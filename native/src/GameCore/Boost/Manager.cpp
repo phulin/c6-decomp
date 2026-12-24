@@ -281,7 +281,7 @@ void Manager::Initialize(Game::IInstance* pkParent) {
             add(signals.OnAllianceDeclared.Subscribe(
                 // Linux XP2 RVA 0x2846350
                 [boost, this](const Player::Instance* first, const Player::Instance* second,
-                              AllianceTypes) {
+                              uint) {
                     OnAllianceDeclared(first, second, boost);
                 }));
             break;
