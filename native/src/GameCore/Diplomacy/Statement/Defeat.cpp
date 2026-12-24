@@ -53,4 +53,9 @@ void Defeat::Register() { Manager::Register(Types::Type::DEFEAT, &Defeat::Create
 Defeat::Defeat(Types::Type eType)
     : Instance(eType) {}
 
+// Linux XP2 RVA 0x2919330
+bool Defeat::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("DEFEAT", kMessage, kSummary);
+}
+
 } // namespace GameCore::Diplomacy::Statement

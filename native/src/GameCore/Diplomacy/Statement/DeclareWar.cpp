@@ -119,4 +119,9 @@ void DeclareWar::Register() {
 DeclareWar::DeclareWar(Types::Type eType)
     : Instance(eType) {}
 
+// Linux XP2 RVA 0x2919040
+bool DeclareWar::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("DECLARE_WAR", kMessage, kSummary);
+}
+
 } // namespace GameCore::Diplomacy::Statement

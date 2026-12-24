@@ -61,4 +61,9 @@ void Denounce::Register() { Manager::Register(Types::Type::DENOUNCE, &Denounce::
 Denounce::Denounce(Types::Type eType)
     : Instance(eType) {}
 
+// Linux XP2 RVA 0x2919820
+bool Denounce::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("DENOUNCE", kMessage, kSummary);
+}
+
 } // namespace GameCore::Diplomacy::Statement

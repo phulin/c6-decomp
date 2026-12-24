@@ -100,4 +100,9 @@ void Greeting::FromVariants(const ParameterMap& kMap) { Instance::FromVariants(k
 // Linux XP2 RVA 0x291a580
 Instance* Greeting::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Type eSubType, Instance* pkDestination) const { return Instance::MakeResponse(eResponseType, eSubType, pkDestination); }
 
+// Linux XP2 RVA 0x291a5c0
+bool Greeting::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return false;
+}
+
 } // namespace GameCore::Diplomacy::Statement
