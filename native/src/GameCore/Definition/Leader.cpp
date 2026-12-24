@@ -145,11 +145,6 @@ void Leader::SetReligionCollection(ReligionReferenceCollection && religionCollec
     m_ReligionCollection = std::move(religionCollection);
 }
 
-// Linux XP2 RVA 0x2425a40
-const TraitReferenceCollection & Leader::GetTraitCollection() const {
-    return m_TraitCollection;
-}
-
 // Linux XP2 RVA 0x22997c0
 void Leader::SetTraitCollection(TraitReferenceCollection && traitCollection) {
     m_TraitCollection = std::move(traitCollection);

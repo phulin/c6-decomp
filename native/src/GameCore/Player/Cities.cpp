@@ -1,3 +1,11 @@
+#include "GameCore/Definition/CivilizationTraits.inl"
+#include "GameCore/Definition/LeaderTraits.inl"
+#include "GameCore/Definition/BuildingReplaceAccess.inl"
+#include "GameCore/Definition/BuildingConditionAccess.inl"
+#include "GameCore/Definition/BuildingTraits.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/PlotCoord.inl"
 #include "FAutoVariableAccess.inl"
@@ -8,7 +16,7 @@
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a5c5b0
-const Instance & Cities::GetPlayer() const {
+inline const Instance & Cities::GetPlayer() const {
     return *m_pPlayer;
 }
 
@@ -99,11 +107,6 @@ bool Cities::HasEverBuiltACity() const {
 // Linux XP2 RVA 0x28bcf90
 void Cities::SetHomeContinent(ContinentTypes eNewValue) {
     m_eHomeContinent = eNewValue;
-}
-
-// Linux XP2 RVA 0x2a597e0
-City::Instance * Cities::Find(IDType id) const {
-    return m_kCities.Find(id);
 }
 
 // Linux XP2 RVA 0x2a5a1d0
@@ -553,6 +556,11 @@ GameCore::City::Instance * Cities::CreateAt(GameCore::IDType listID) {
     return m_kCities.AddAt(listID);
 }
 
+// Linux XP2 RVA 0x2a597e0
+City::Instance * Cities::Find(IDType id) const {
+    return m_kCities.Find(id);
+}
+
 // Linux XP2 RVA 0x2a597f0
 GameCore::City::Instance * Cities::FindClosest(
     const GameCore::Map::Plot::Instance * pkPlot, bool bCheckOwner,
@@ -609,24 +617,21 @@ GameCore::IDType Cities::GetNextRebelledCityID() const {
 // Linux XP2 RVA 0x2a59e30
 GameCore::IDType Cities::GetFirstRangedAttackCityID() const {
     decltype(Begin()) it;
-    it = Begin();
-    while (it != End()) {
+    for (it = Begin(); it != End(); it++) {
         const auto & kCity = *it;
-        const auto & kCityDistricts = kCity.GetDistricts();
-        if (kCityDistricts.GetDistrictAt(kCity.GetLocation())) {
-            const auto & kCityCenter = kCity.GetDistrict();
-            GameCore::City::Commands::Request kRequest;
-            const Data::TypedVariantMap kParameters;
-            if (GameCore::City::Commands::Manager::Get().MakeRequest(
-                    GameCore::City::Commands::Types::RANGE_ATTACK, kParameters, &kRequest)) {
-                if (GameCore::City::Commands::Manager::Edit().CanStart(
-                        &kCity, const_cast<GameCore::District::Instance *>(&kCityCenter),
-                        kRequest, false, nullptr)) {
-                    return kCity.GetID();
-                }
+        if (!kCity.GetDistricts().GetDistrictAt(kCity.GetLocation())) continue;
+
+        const auto & kCityCenter = kCity.GetDistrict();
+        GameCore::City::Commands::Request kRequest;
+        const Data::TypedVariantMap kParameters;
+        if (GameCore::City::Commands::Manager::Get().MakeRequest(
+                GameCore::City::Commands::Types::RANGE_ATTACK, kParameters, &kRequest)) {
+            if (GameCore::City::Commands::Manager::Edit().CanStart(
+                    &kCity, const_cast<GameCore::District::Instance *>(&kCityCenter),
+                    kRequest, false, nullptr)) {
+                return kCity.GetID();
             }
         }
-        it++;
     }
     return GameCore::IDType(-1);
 }
@@ -778,101 +783,104 @@ void Cities::SetCanEverConstruct() {
         GameCore::Definitions::GetLeaderDefinitions();
     const GameCore::Definition::LeaderReference leader =
         kLeaders.Find(static_cast<uint>(eLeader));
-    if (!civ && !leader) return;
-
-    eastl::fixed_vector<GameCore::BuildingTypes, 4, true, eastl::allocator> playerUniques;
-    for (const auto & bldgDef : buildings) {
-        bool bUnlocksFromEffect = false;
-        const auto & buildingConditions = GameCore::Definitions::GetBuildingConditionDefinitions();
-        for (const auto bldgConditionDef : buildingConditions) {
-            if (bldgConditionDef &&
-                bldgDef->GetBuildingTypeHash() == bldgConditionDef->GetBuildingTypeHash() &&
-                bldgConditionDef->IsUnlocksFromEffect()) {
-                bUnlocksFromEffect = true;
-                break;
+    if (civ || leader) {
+        eastl::fixed_vector<GameCore::BuildingTypes, 4, true, eastl::allocator> playerUniques;
+        for (const auto & bldgDef : buildings) {
+            bool bUnlocksFromEffect = false;
+            const auto & buildingConditions = GameCore::Definitions::GetBuildingConditionDefinitions();
+            for (const auto bldgConditionDef : buildingConditions) {
+                if (bldgConditionDef &&
+                    bldgDef->GetBuildingTypeHash() == bldgConditionDef->GetBuildingTypeHash() &&
+                    bldgConditionDef->IsUnlocksFromEffect()) {
+                    bUnlocksFromEffect = true;
+                    break;
+                }
             }
-        }
-        if (bUnlocksFromEffect) {
-            m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
-                GameCore::BuildingTypes(-1);
-            continue;
-        }
-
-        auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(GetPlayer().GetID());
-        bool bOsbolete = GameCore::Player::Initializer::ObsoleteWonders(
-            kGameConfig, pkPlayer,
-            static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
-        if (bOsbolete) {
-            m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
-                GameCore::BuildingTypes(-1);
-            continue;
-        }
-        if (m_buildingBuildMap.get()[static_cast<uint>(bldgDef->GetCollectionIndex())] !=
-            GameCore::BuildingTypes(-1)) continue;
-        const unsigned int buildingIndex = bldgDef->GetCollectionIndex();
-        m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
-            static_cast<GameCore::BuildingTypes>(buildingIndex);
-        if (!bldgDef->GetTraitReference()) continue;
-
-        m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
-            GameCore::BuildingTypes(-1);
-        if (civ) {
-            const auto & civTraitCollection = civ->GetTraitCollection();
-            for (const auto * const & trait : civTraitCollection) {
-                if (trait != bldgDef->GetTraitReference()) continue;
-                playerUniques.base_type::push_back(
-                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
+            if (bUnlocksFromEffect) {
                 m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
-                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
-                const auto & replaces = bldgDef->GetReplacesCollection();
-                for (const auto * const & buildingReplace : replaces) {
-                    if (!buildingReplace) continue;
-                    const auto * buildingReference = buildingReplace->GetBaseBuildingReference();
-                    if (!buildingReference) continue;
-                    const auto replacedBldg = buildingReference->GetCollectionIndex();
-                    m_buildingBuildMap.edit()[replacedBldg] = static_cast<GameCore::BuildingTypes>(buildingIndex);
-                }
+                    GameCore::BuildingTypes(-1);
+                continue;
             }
-        }
-        if (leader) {
-            const auto & leaderTraitCollection = leader->GetTraitCollection();
-            for (const auto * const & ldrTrait : leaderTraitCollection) {
-                if (ldrTrait != bldgDef->GetTraitReference()) continue;
-                playerUniques.base_type::push_back(
-                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
-                m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
-                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
-                const auto & replaces = bldgDef->GetReplacesCollection();
-                for (const auto * const & buildingReplace : replaces) {
-                    if (!buildingReplace) continue;
-                    const auto * buildingReference = buildingReplace->GetBaseBuildingReference();
-                    if (!buildingReference) continue;
-                    const auto replacedBldg = buildingReference->GetCollectionIndex();
-                    m_buildingBuildMap.edit()[replacedBldg] = static_cast<GameCore::BuildingTypes>(buildingIndex);
-                }
-            }
-        }
-    }
 
-    for (const auto & kOverridePair : m_buildingBuildOverrides.get()) {
-        m_buildingBuildMap.edit()[static_cast<uint>(kOverridePair.first)] = kOverridePair.second;
-        for (GameCore::BuildingTypes uniqueBuilding : playerUniques) {
-            const GameCore::Definition::BuildingCollection & uniqueBuildingDefinitions =
-                GameCore::Definitions::GetBuildingDefinitions();
-            const GameCore::Definition::Building * const pkUniqueBuildingInfo = uniqueBuildingDefinitions.Find(
-                static_cast<uint>(uniqueBuilding));
-            if (!pkUniqueBuildingInfo) continue;
-            const auto & replaces = pkUniqueBuildingInfo->GetReplacesCollection();
-            for (const auto * const pkReplacementInfo : replaces) {
-                if (!pkReplacementInfo) continue;
-                if (!pkReplacementInfo->GetBaseBuildingReference()) continue;
-                const auto replacedBldg = pkReplacementInfo->GetBaseBuildingReference()->GetCollectionIndex();
-                if (replacedBldg == static_cast<uint>(kOverridePair.first)) {
-                    m_buildingBuildMap.edit()[static_cast<uint>(uniqueBuilding)] = kOverridePair.second;
+            auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(GetPlayer().GetID());
+            bool bOsbolete = GameCore::Player::Initializer::ObsoleteWonders(
+                kGameConfig, pkPlayer,
+                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
+            if (bOsbolete) {
+                m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
+                    GameCore::BuildingTypes(-1);
+            } else {
+                if (m_buildingBuildMap.get()[bldgDef->GetCollectionIndex()] != GameCore::BuildingTypes(-1))
+                    continue;
+                m_buildingBuildMap.edit()[bldgDef->GetCollectionIndex()] =
+                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
+            }
+            if (bldgDef->GetTraitReference()) {
+                m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
+                    GameCore::BuildingTypes(-1);
+                if (civ) {
+                    const auto & civTraitCollection = civ->GetTraitCollection();
+                    for (const auto * const & trait : civTraitCollection) {
+                        if (trait == bldgDef->GetTraitReference()) {
+                            playerUniques.base_type::push_back(
+                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
+                            m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
+                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
+                            const auto & replaces = bldgDef->GetReplacesCollection();
+                            for (const auto * const & buildingReplace : replaces) {
+                                if (!buildingReplace) continue;
+                                const auto * buildingReference = buildingReplace->GetBaseBuildingReference();
+                                if (!buildingReference) continue;
+                                const auto replacedBldg = buildingReference->GetCollectionIndex();
+                                m_buildingBuildMap.edit()[replacedBldg] =
+                                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
+                            }
+                        }
+                    }
+                }
+                if (leader) {
+                    const auto & leaderTraitCollection = leader->GetTraitCollection();
+                    for (const auto * const & ldrTrait : leaderTraitCollection) {
+                        if (ldrTrait == bldgDef->GetTraitReference()) {
+                            playerUniques.base_type::push_back(
+                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
+                            m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
+                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
+                            const auto & replaces = bldgDef->GetReplacesCollection();
+                            for (const auto * const & buildingReplace : replaces) {
+                                if (!buildingReplace) continue;
+                                const auto * buildingReference = buildingReplace->GetBaseBuildingReference();
+                                if (!buildingReference) continue;
+                                const auto replacedBldg = buildingReference->GetCollectionIndex();
+                                m_buildingBuildMap.edit()[replacedBldg] =
+                                    static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex());
+                            }
+                        }
+                    }
                 }
             }
         }
-        m_buildingBuildMap.edit()[static_cast<uint>(kOverridePair.second)] = kOverridePair.second;
+
+        for (const auto & kOverridePair : m_buildingBuildOverrides.get()) {
+            m_buildingBuildMap.edit()[static_cast<size_t>(kOverridePair.first)] = kOverridePair.second;
+            for (GameCore::BuildingTypes uniqueBuilding : playerUniques) {
+                const GameCore::Definition::BuildingCollection & uniqueBuildingDefinitions =
+                    GameCore::Definitions::GetBuildingDefinitions();
+                const GameCore::Definition::Building * const pkUniqueBuildingInfo = uniqueBuildingDefinitions.Find(
+                    static_cast<uint>(uniqueBuilding));
+                if (!pkUniqueBuildingInfo) continue;
+                const auto & replaces = pkUniqueBuildingInfo->GetReplacesCollection();
+                for (const auto * const pkReplacementInfo : replaces) {
+                    if (!pkReplacementInfo) continue;
+                    if (!pkReplacementInfo->GetBaseBuildingReference()) continue;
+                    const auto replacedBldg = pkReplacementInfo->GetBaseBuildingReference()->GetCollectionIndex();
+                    if (replacedBldg == static_cast<uint>(kOverridePair.first)) {
+                        m_buildingBuildMap.edit()[static_cast<uint>(uniqueBuilding)] = kOverridePair.second;
+                    }
+                }
+            }
+            m_buildingBuildMap.edit()[static_cast<size_t>(kOverridePair.second)] = kOverridePair.second;
+        }
     }
 }
 
@@ -968,7 +976,7 @@ void Cities::AddBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToR
             if (kPair.first != eBuildingToReplace && kPair.second == eBuildingOverride) return true;
             return false;
         });
-    if (pFound != overrides.end()) return;
+    if (pFound && pFound != overrides.end()) return;
 
     const auto k = eastl::make_pair<GameCore::BuildingTypes, GameCore::BuildingTypes>(
         GameCore::BuildingTypes(eBuildingToReplace), GameCore::BuildingTypes(eBuildingOverride));

@@ -29,16 +29,6 @@ uint32 GameCore::Definition::BuildingCondition::GetTypeHash() const {
     return m_BuildingTypeHash;
 }
 
-// Linux XP2 RVA 0x2a5d240
-uint32 GameCore::Definition::BuildingCondition::GetBuildingTypeHash() const {
-    return m_BuildingTypeHash;
-}
-
-// Linux XP2 RVA 0x2a5d250
-bool GameCore::Definition::BuildingCondition::IsUnlocksFromEffect() const {
-    return m_UnlocksFromEffect;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed6f0

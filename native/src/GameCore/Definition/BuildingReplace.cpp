@@ -58,9 +58,6 @@ void BuildingReplace::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept 
 // Linux XP2 RVA 0x26ac1e0
 const GameCore::Definition::Building * BuildingReplace::GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }
 
-// Linux XP2 RVA 0x26ac200
-const GameCore::Definition::Building * BuildingReplace::GetBaseBuildingReference() const { return m_BaseBuildingReference; }
-
 // Linux XP2 RVA 0x2279450
 // Linux XP2 RVA 0x2279480
 BuildingReplace::~BuildingReplace() = default;

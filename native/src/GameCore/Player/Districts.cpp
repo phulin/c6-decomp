@@ -598,7 +598,7 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         district->GetCostProgressionModelHash());
     int iBaseCost = district->GetCost();
     int iParam1 = district->GetCostProgressionParam1();
-    int iUpdatedCost;
+    int iUpdatedCost = iBaseCost;
     switch (model) {
     case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
     case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
@@ -628,11 +628,10 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
         const auto xAverage = stats.GetAverageNumConstructableDistricts();
         int iData1;
-        if (xAverage.AsFloat() < static_cast<float>(iCount)) {
-            iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f +
-                                      static_cast<float>(iCount * 100));
-        } else {
+        if (static_cast<float>(iCount) <= xAverage.AsFloat()) {
             iData1 = 0;
+        } else {
+            iData1 = static_cast<int>(static_cast<float>(iCount * 100) - xAverage.AsFloat() * 100.0f);
         }
         iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
             model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
@@ -643,9 +642,9 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
         const auto xAverage = stats.GetAverageNumConstructableDistricts();
         int iData1;
-        if (xAverage.AsInt() > 0 && xAverage.AsFloat() >= static_cast<float>(iCount)) {
+        if (xAverage.AsInt() > 0 && static_cast<float>(iCount) <= xAverage.AsFloat()) {
             iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f -
-                                      static_cast<float>(iCount * 100));
+                                      static_cast<float>(iCount) * 100.0f);
         } else {
             iData1 = 0;
         }
@@ -654,17 +653,15 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
         break;
     }
     default:
-        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
-            model, iBaseCost, iParam1, iBaseCost, m_pPlayer.edit());
         break;
     }
 
     FixedPoint xDistrictProductionEraMultiplier(1);
     if (GetPlayer().GetEra() != GameCore::EraTypes::NO_ERA) {
-        const int rate = GameCore::Player::Initializer::GetDistrictProductionRate(
-            *Context::Globals::GetConfiguration());
+        const auto* const pconfig = Context::Globals::GetConfiguration();
+        FixedPoint xDistrictProductionRate(GameCore::Player::Initializer::GetDistrictProductionRate(*pconfig));
         xDistrictProductionEraMultiplier =
-            (FixedPoint(100) - FixedPoint(rate)) / FixedPoint(100);
+            (FixedPoint(100) - xDistrictProductionRate) / FixedPoint(100);
     }
     iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
     const int iCost = std::max(1, (FixedPoint(iUpdatedCost) * xDistrictProductionEraMultiplier).AsInt());
@@ -675,50 +672,59 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
 // Linux XP2 RVA 0x2ae1a10
 void Districts::AwardDistrictCreateYield(GameCore::DistrictTypes eDistrict,
     GameCore::ImprovementTypes eOldImprovement, GameCore::Map::Plot::Instance* pkPlot) {
-    const auto& entries = m_aCreationYields.get();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
-        if (it->m_eDistrict != eDistrict ||
-            (it->m_bMustReplaceImprovement && it->m_eImprovement != eOldImprovement)) continue;
-        const int scale = it->m_bYieldBasedOnAppeal ? pkPlot->GetAppeal() : 1;
-        if (scale <= 0) continue;
-        const int amount = scale * it->m_iAmount;
-        if (amount <= 0) continue;
-        EditPlayer().GrantYield(it->m_eYield, FixedPoint(amount));
-        if (Context::Globals::ObserverCanSeePlayer(GetPlayer().GetID())) {
-            Localization::String text;
-            if (it->m_eYield == GameCore::YIELD_GOLD) {
-                {
-                    const Localization::String label =
-                        Localization::Lookup("LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION");
-                    text = label;
+    for (auto it = m_aCreationYields.get().begin(); it != m_aCreationYields.get().end(); ++it) {
+        if (it->m_eDistrict == eDistrict) {
+            if (!it->m_bMustReplaceImprovement || it->m_eImprovement == eOldImprovement) {
+                int iMultiplier = 1;
+                if (it->m_bYieldBasedOnAppeal) iMultiplier = pkPlot->GetAppeal();
+
+                int iAmount = it->m_iAmount;
+                if (iMultiplier > 0) {
+                    iAmount *= iMultiplier;
+                } else {
+                    iAmount = 0;
                 }
-                text << amount;
-            } else if (it->m_eYield == GameCore::YIELD_FAITH) {
-                {
-                    const Localization::String label =
-                        Localization::Lookup("LOC_GOOYDHUT_LARGE_FAITH_DESCRIPTION");
-                    text = label;
+
+                if (iAmount > 0) {
+                    EditPlayer().GrantYield(it->m_eYield, FixedPoint(iAmount));
+                    if (Context::Globals::ObserverCanSeePlayer(GetPlayer().GetID())) {
+                        Localization::String text;
+                        if (it->m_eYield == GameCore::YIELD_GOLD) {
+                            {
+                                const Localization::String label =
+                                    Localization::Lookup("LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION");
+                                text = label;
+                            }
+                            text << iAmount;
+                        } else if (it->m_eYield == GameCore::YIELD_FAITH) {
+                            {
+                                const Localization::String label =
+                                    Localization::Lookup("LOC_GOOYDHUT_LARGE_FAITH_DESCRIPTION");
+                                text = label;
+                            }
+                            text << iAmount;
+                        } else if (it->m_eYield == GameCore::YIELD_SCIENCE) {
+                            {
+                                const Localization::String label =
+                                    Localization::Lookup("LOC_GOODYHUT_LARGE_SCIENCE_DESCRIPTION");
+                                text = label;
+                            }
+                            text << iAmount;
+                        } else if (it->m_eYield == GameCore::YIELD_CULTURE) {
+                            {
+                                const Localization::String label =
+                                    Localization::Lookup("LOC_GOODYHUT_LARGE_CULTURE_DESCRIPTION");
+                                text = label;
+                            }
+                            text << iAmount;
+                        }
+                        const auto kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();
+                        GameCore::Reporting::Event::Send(
+                            GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(it->m_eYield)),
+                            kOwningCityID, pkPlot->GetLocation(), text);
+                    }
                 }
-                text << amount;
-            } else if (it->m_eYield == GameCore::YIELD_SCIENCE) {
-                {
-                    const Localization::String label =
-                        Localization::Lookup("LOC_GOODYHUT_LARGE_SCIENCE_DESCRIPTION");
-                    text = label;
-                }
-                text << amount;
-            } else if (it->m_eYield == GameCore::YIELD_CULTURE) {
-                {
-                    const Localization::String label =
-                        Localization::Lookup("LOC_GOODYHUT_LARGE_CULTURE_DESCRIPTION");
-                    text = label;
-                }
-                text << amount;
             }
-            const GameCore::Reporting::Event::Type event(0x45b517d6u,
-                static_cast<unsigned>(it->m_eYield));
-            GameCore::Reporting::Event::Send(event, pkPlot->GetCityAttributes().GetOwningCity(),
-                pkPlot->GetLocation(), text);
         }
     }
 }
