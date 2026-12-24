@@ -85,6 +85,11 @@
 #include <climits>
 #include <cmath>
 
+template Types::ptr64<GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement>::
+    operator GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::WeightedElement*() const;
+template GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::const_iterator
+GameCore::Utilities::WeightedVector<GameCore::PlayerTypes, 1>::ItemVectorType::end() const;
+
 namespace GameCore::Utilities {
 extern template WeightedVector<PlayerTypes, 1>::const_iterator WeightedVector<PlayerTypes, 1>::begin() const;
 } // namespace GameCore::Utilities
