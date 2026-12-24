@@ -39439,7 +39439,7 @@ rva	output	evidence	linkage
 0x2de9780	src/GameCore/Map/River/Manager.cpp	native	_ZN8GameCore3Map5River7Manager23GetDefaultFloodDurationENS_24RandomEventSeverityTypesE
 0x2de9790	src/GameCore/Map/River/Manager.cpp	native	_ZN8GameCore3Map5River7Manager25OnPostWorldBuilderMapLoadEv
 0x2de9cf0	src/GameCore/Map/River/Instance.cpp	native	_ZNK8GameCore3Map5River8Instance8GetEdgesEv
-0x2de9d00	src/GameCore/Map/River/Instance.cpp	native	_ZNK8GameCore3Map5River8Instance11IsFloodableEv
+0x2de9d00	src/GameCore/Map/River/Instance.cpp	included	_ZNK8GameCore3Map5River8Instance11IsFloodableEv
 0x2de9d20	src/GameCore/Map/River/Instance.cpp	native	_ZNK8GameCore3Map5River8Instance12GetNumFloodsEv
 0x2de9d30	src/GameCore/Map/River/Instance.cpp	native	_ZNK8GameCore3Map5River8Instance15IsPlotFloodableEi
 0x2de9d90	src/GameCore/Map/River/Instance.cpp	native	_ZNK8GameCore3Map5River8Instance15GetFloodPeriodsEv

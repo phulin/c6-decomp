@@ -125,14 +125,6 @@ bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
     return true;
 }
 
-// Linux XP2 RVA 0x2de9d00
-bool Instance::IsFloodable() const {
-    bool floodable = false;
-    if (m_eRiver != NamedRiverTypes{-1})
-        floodable = m_aFloodplainIndices.size() != 0;
-    return floodable;
-}
-
 // Linux XP2 RVA 0x2de48d0
 int Instance::ValidatePlotInRiver(int iPlotIndex) const {
     auto it = m_aPlotIndices.begin();
