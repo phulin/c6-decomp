@@ -1,3 +1,4 @@
+#include "GameCore/Map/IInstance.inl"
 #include "FAutoVariableAccess.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -155,8 +156,7 @@ namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c4240
 const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
-    if (iIndex < 0 || !m_aPlots || iIndex >= int(GetPlotCount())) return nullptr;
-    return m_aPlots + iIndex;
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
 }
 
 // Linux XP2 RVA 0x27c42b0
@@ -229,8 +229,7 @@ GameCore::Map::Region::Container & Instance::EditRegions() {
 
 // Linux XP2 RVA 0x27c41f0
 GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
-    if (iIndex < 0 || !m_aPlots || iIndex >= int(GetPlotCount())) return nullptr;
-    return m_aPlots + iIndex;
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
 }
 
 // Linux XP2 RVA 0x27c4290
@@ -288,8 +287,7 @@ GameCore::Cache::Game::Instance & Instance::EditParent() {
 
 // Linux XP2 RVA 0x271c900
 const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotByIndex(int iIndex) const {
-    if (iIndex < 0 || !m_aPlots || iIndex >= int(GetPlotCount())) return nullptr;
-    return m_aPlots + iIndex;
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
 }
 
 // Linux XP2 RVA 0x2799020

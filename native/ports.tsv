@@ -2843,7 +2843,7 @@ rva	output	evidence	linkage
 0x21435d0	src/GameCore/Unit/CombatModifiers.cpp	accessor	_ZNK8GameCore4Unit15CombatModifiers14CanConductRaidEv
 0x2143600	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance21GetPlotIndexFromDeltaENS_9PlotCoordEii
 0x2143670	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance6IsPlotEii
-0x21436b0	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance12GetPlotIndexEii
+0x21436b0	src/GameCore/Map/Instance.cpp	included	_ZNK8GameCore3Map9IInstance12GetPlotIndexEii
 0x21436d0	src/GameCore/Map/IInstance.cpp	included	_ZNK8GameCore3Map9IInstance13GetGridHeightEv
 0x21449c0	src/Serialization/IStream.cpp	native	_ZN13Serialization7IStream10ReadObjectERs
 0x2144b60	src/Serialization/OStream.cpp	native	_ZN13Serialization7OStream11WriteObjectERKs

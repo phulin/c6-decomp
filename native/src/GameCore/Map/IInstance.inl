@@ -34,4 +34,9 @@ inline int IInstance::GetGridHeight() const {
     return m_kConstants.m_iGridHeight;
 }
 
+// Linux XP2 RVA 0x21436b0
+inline int IInstance::GetPlotIndex(int iX, int iY) const {
+    return iX + iY * GetGridWidth();
+}
+
 } // namespace GameCore::Map
