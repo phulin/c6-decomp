@@ -473,10 +473,8 @@ void Instance::ExpelFromCity(ExpelOptions* pkOptions) {
     const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
     kCityPlots.GetPurchasedPlots(kCityID, kPlots);
     if (kPlots.size()) {
-        GameCore::Map::CityPlotArray::iterator it = kPlots.begin();
-        const GameCore::Map::CityPlotArray::iterator itEnd = kPlots.end();
-        for (; it != itEnd; ++it) {
-            this->ExpelFromPlot(kMap.GetPlotXY(*it), pkOptions);
+        for (int iPlotIndex : kPlots) {
+            ExpelFromPlot(kMap.GetPlotXY(iPlotIndex), pkOptions);
         }
     }
 }

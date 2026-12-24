@@ -852,7 +852,7 @@ int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEvent
 
     for (const auto* pDistrictPillageDef : Definitions::GetRandomEvent_PillagedDistrictDefinitions()) {
         if (pDistrictPillageDef->GetRandomEventTypeHash() != pkEventDef->GetTypeHash() ||
-            pDistrictPillageDef->GetDistrictTypeHash() != pkDistrictDef->GetTypeHash())
+            pkDistrictDef->GetTypeHash() != pDistrictPillageDef->GetDistrictTypeHash())
             continue;
         auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (!city)
