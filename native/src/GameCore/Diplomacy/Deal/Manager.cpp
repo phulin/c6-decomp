@@ -167,13 +167,11 @@ void Manager::Initialize(GameCore::Game::Instance*) {
 
 #define REGISTER_DEAL_ITEM(ItemType, TypeHash) \
     do { \
-        { \
-            ItemCreator creator(&CreateDealItemInstance<Item::ItemType>, \
-                                &Item::ItemType::CreatePossible, &Item::ItemType::TranslateValueType); \
-            ms_aItemCreators.push_back(std::move(creator)); \
-        } \
+        ms_aItemCreators.push_back(ItemCreator(&CreateDealItemInstance<Item::ItemType>, \
+            &Item::ItemType::CreatePossible, &Item::ItemType::TranslateValueType)); \
+        const uint index = ms_uiItemCreatorCount; \
         const uint uiTypeHash = TypeHash; \
-        ms_kItemCreatorMap[uiTypeHash] = ms_uiItemCreatorCount; \
+        ms_kItemCreatorMap[uiTypeHash] = index; \
         ++ms_uiItemCreatorCount; \
     } while (false)
 
