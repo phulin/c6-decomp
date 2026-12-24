@@ -109,6 +109,10 @@
 
 #include <algorithm>
 
+// XP2 sees the vector subscript definitions before the civic and government At methods.
+template GameCore::Definition::Civic* const& std::vector<GameCore::Definition::Civic*>::operator[](size_type) const;
+template GameCore::Definition::Government* const& std::vector<GameCore::Definition::Government*>::operator[](size_type) const;
+
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_MANAGE_ARCHAEOLOGIST;
 }
