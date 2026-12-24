@@ -167,12 +167,13 @@ bool Instance::IsRiverCrossing(const GameCore::Map::Plot::Instance* from,
 // Linux XP2 RVA 0x2bed460
 bool Instance::IsBridgeBetweenPlots(const GameCore::Map::Plot::Instance* from,
         const GameCore::Map::Plot::Instance* to) {
-    bool bridge = false;
-    if (from && to && IsRiverCrossing(from, to)) {
-        if (from->IsRoute() && from->IsRouteBridged()) bridge = !from->IsRoutePillaged();
-        bridge &= to->IsRoute() && to->IsRouteBridged() && !to->IsRoutePillaged();
+    if (from && to) {
+        if (!IsRiverCrossing(from, to)) return false;
+        const bool fromSupportsBridge = from->IsRoute() && from->IsRouteBridged() && !from->IsRoutePillaged();
+        const bool toSupportsBridge = to->IsRoute() && to->IsRouteBridged() && !to->IsRoutePillaged();
+        return fromSupportsBridge && toSupportsBridge;
     }
-    return bridge;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bed4f0
@@ -211,9 +212,11 @@ void Instance::ToPlotTerrain(GameCore::Formation::MovementCost::Values& values) 
     const auto* terrain = GameCore::Definitions::GetTerrainDefinitions().At(
         static_cast<uint32_t>(values.pkToPlot->GetTerrainType()));
     if (!terrain) return;
-    const auto* formation = values.pFormation;
-    values.ChangeRegularCost(formation->GetIgnoreCost(GameCore::TerrainTypes(terrain->GetCollectionIndex()))
-        ? GameCore::FixedPoint(1) : GameCore::FixedPoint(terrain->GetMovementCost()));
+    if (values.pFormation->GetIgnoreCost(GameCore::TerrainTypes(terrain->GetCollectionIndex()))) {
+        values.ChangeRegularCost(GameCore::FixedPoint(1));
+    } else {
+        values.ChangeRegularCost(GameCore::FixedPoint(terrain->GetMovementCost()));
+    }
 }
 
 // Linux XP2 RVA 0x2bed680
@@ -314,15 +317,14 @@ void Instance::Disembarking(GameCore::Formation::MovementCost::Values& values) {
     if (!values.pFormation) return;
     if (!values.pFormation->CanEmbark()) return;
     bool bFromPlotIsWater = values.pkFromPlot->IsWater();
-    bool bDisembarking = false;
     if (bFromPlotIsWater) {
-        bDisembarking = true;
-        if (values.pkFromPlot->HasCityAttributes()) {
-            bDisembarking &= !values.pkFromPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain());
+        if (values.pkFromPlot->HasCityAttributes() &&
+            values.pkFromPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain())) {
+            bFromPlotIsWater = false;
         }
     }
-    if (!bDisembarking || values.pkToPlot->IsWater()) return;
-    {
+    const bool bDisembarking = !values.pkToPlot->IsWater() && bFromPlotIsWater;
+    if (bDisembarking) {
         const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
         const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
         bool free_embark = false;
@@ -450,16 +452,19 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
         if (plot->GetImprovementType() == GameCore::ImprovementTypes(-1)) return;
         if (plot->GetImprovementOwner() != unit->GetOwner() || plot->IsImprovementPillaged()) return;
         if (player.GetImprovements().IsOccupiedByEnemy(static_cast<int>(plot->GetImprovementType()))) return;
-        const auto* definition = GameCore::Definitions::GetImprovementDefinitions().At(
+        const auto& definition = GameCore::Definitions::GetImprovementDefinitions().At(
             static_cast<uint32_t>(plot->GetImprovementType()));
         const auto air_slots = definition->GetAirSlots();
         if (air_slots <= 0) return;
         const auto id = plot->GetImprovementID();
         if (!(id == pairing.GetParent(unit->GetComponentID())) &&
             air_slots <= pairing.GetNumChildren(id)) return;
-        if (plot->GetLocation() == unit->GetLocation() &&
-            unit->GetActivityType() != GameCore::UnitActivityTypes(0x5ff1bbdf)) return;
-        target_plots.push_back(plot->GetIndex());
+        if (plot->GetLocation() == unit->GetLocation()) {
+            if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf))
+                target_plots.push_back(plot->GetIndex());
+        } else {
+            target_plots.push_back(plot->GetIndex());
+        }
     };
     map->IterateNeighbors(current_location, range, visit);
     return target_plots.size() != 0;
