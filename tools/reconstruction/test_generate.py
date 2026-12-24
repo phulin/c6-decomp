@@ -41,6 +41,24 @@ class GenerateTest(unittest.TestCase):
         self.assertEqual(index, self.headers(*reversed(records)))
         self.assertEqual(stamp, path.stat().st_mtime_ns)
 
+    def test_inline_emitted_by_a_different_consumer(self):
+        native = self.root / "native"
+        src = native / "src/A"
+        src.mkdir(parents=True)
+        (src / "City.cpp").write_text('#include "A/Map.hpp"\n')
+        body = "// Linux XP2 RVA 0x42\ninline int A::Map::count() { return 0; }\n"
+        (src / "Map.inl").write_text(body)
+        with (native / "ports.tsv").open("a") as stream:
+            stream.write("inline\tsrc/A/City.cpp\tcount\t0x42\n")
+        self.assertEqual(generate.inline_definitions(native), {"A/Map.hpp": body})
+        (src / "Other.inl").write_text(body)
+        (src / "City.cpp").write_text('#include "A/Map.hpp"\n#include "A/Other.hpp"\n')
+        with self.assertRaisesRegex(ValueError, "unique inline definition"):
+            generate.inline_definitions(native)
+        (src / "City.cpp").write_text("")
+        with self.assertRaisesRegex(ValueError, "unique inline definition"):
+            generate.inline_definitions(native)
+
     def test_vector_map_is_local_to_its_consumers(self):
         self.headers(record("Cache", [("index", "eastl::vector_map<int, int>")]), record("City"))
         include = self.root / "include"
