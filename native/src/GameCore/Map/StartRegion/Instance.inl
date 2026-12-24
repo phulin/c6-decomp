@@ -34,4 +34,9 @@ inline void Instance::SetNumDivisions(int iNewValue) {
     m_iNumDivisions = iNewValue;
 }
 
+// Linux XP2 RVA 0x2d13020
+inline void Instance::SetLandmassID(int iID) {
+    m_iLandmassID = iID;
+}
+
 } // namespace GameCore::Map::StartRegion
