@@ -70,7 +70,7 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Reporting/Notification/Type.inl"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/CManager.hpp"
-#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/PlotCoord.inl"

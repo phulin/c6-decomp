@@ -4,7 +4,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
-#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
@@ -132,11 +132,6 @@ uint IInstance::GetLocationLayer() const {
     const Map::IInstance& map = IsKindOf(0) ? static_cast<const Map::IInstance&>(Map::GetInstance())
                                            : static_cast<const Map::IInstance&>(Cache::Map::GetInstance());
     return map.GetUnits().GetUnitLayerID(GetComponentID(), location.x, location.y);
-}
-
-// Linux XP2 RVA 0x20e82e0
-GameCore::Player::UnitID IInstance::GetComponentID() const {
-    return Player::UnitID(m_eOwner.get(), m_id.get());
 }
 
 } // namespace GameCore::Unit

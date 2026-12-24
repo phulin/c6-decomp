@@ -1,5 +1,5 @@
 #include "GameCore/Player/Scoring.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/ScoringCategory.hpp"
