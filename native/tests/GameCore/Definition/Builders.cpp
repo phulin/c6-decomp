@@ -1,3 +1,4 @@
+#include "../../Database/Connection.hpp"
 #include "GameCore/Definition/BarbarianTribeName.hpp"
 #include "GameCore/Definition/BarbarianTribeNameCollectionBuilder.hpp"
 #include "GameCore/Optional.inl"
@@ -13,9 +14,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-// The host compares all 16 bytes at 0x395dcd4. These doubles never inspect IDs.
-struct Database::GUID { unsigned char bytes[16]; };
 
 namespace {
 
@@ -84,7 +82,7 @@ struct Statement : Database::IDatabaseQuery1 {
     float GetFloat(int) override { std::abort(); }
 };
 
-struct Connection final : Database::IDatabaseConnection1 {
+struct Connection final : Test::ConnectionBase {
     int releases = 0;
     std::vector<Statement*> queries;
     std::vector<std::string> sql;
@@ -94,9 +92,7 @@ struct Connection final : Database::IDatabaseConnection1 {
         sql.emplace_back(text);
         return queries.at(sql.size() - 1);
     }
-    void* QueryInterface(Database::GUID) override { std::abort(); }
     void Destroy() override { ++releases; }
-    void Close() override { std::abort(); }
 };
 
 struct Row {

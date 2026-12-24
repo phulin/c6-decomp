@@ -6,13 +6,38 @@
 
 namespace Database {
 
+class IDatabaseLogger;
 class IDatabaseQuery1;
 
-// Linux Civ6 Connection vtable at 0x53b30a0, through Query (+0x18).
+// Linux Civ6 Connection vtable at 0x53b30a0, through LogWarning (+0xd8).
 class IDatabaseConnection1 : public IDatabaseUnknown {
 public:
     virtual void Close() = 0;
     virtual IDatabaseQuery1* Query(const char* sql, int length) = 0;
+    virtual bool Execute(const char*, int) const = 0;
+    virtual bool ExecuteMultiple(const char*, int) const = 0;
+    virtual int TotalChanges() const = 0;
+    virtual long LastInsertRowId() const = 0;
+    virtual void Analyze() const = 0;
+    virtual void Vacuum() const = 0;
+    virtual int QueryCount() const = 0;
+    virtual const char* QuerySQL(int) const = 0;
+    virtual bool SetBusyTimeout(int) = 0;
+    virtual bool BeginTransaction() = 0;
+    virtual bool BeginImmediateTransaction() = 0;
+    virtual bool BeginExclusiveTransaction() = 0;
+    virtual bool Commit() = 0;
+    virtual bool Rollback() = 0;
+    virtual bool SavePoint(const char*) = 0;
+    virtual bool ReleaseSavePoint(const char*) = 0;
+    virtual bool RollbackTo(const char*) = 0;
+    virtual bool BackupTo(IDatabaseConnection1*) const = 0;
+    virtual bool BackupTo(IDatabaseConnection1*, const char*, const char*) const = 0;
+    virtual bool RestoreFrom(IDatabaseConnection1*) = 0;
+    virtual bool RestoreFrom(IDatabaseConnection1*, const char*, const char*) = 0;
+    virtual void SetLogger(IDatabaseLogger*) = 0;
+    virtual void LogMessage(const char*) const = 0;
+    virtual void LogWarning(const char*) const = 0;
 };
 
 } // namespace Database
