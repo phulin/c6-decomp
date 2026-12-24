@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
@@ -56,8 +57,6 @@ ACTION_STATE DecodeTriggerNode::Update(
     presentValue = 0;
     const GameCore::AI::GameModifierAnalysis & trigger = currentTree.GetTrigger();
     bool addedAnything = false;
-    bool locationSet = false;
-    bool citySet = false;
     presentValue += trigger.ExpectedBonusValue;
 
     if (units) {
@@ -72,8 +71,7 @@ ACTION_STATE DecodeTriggerNode::Update(
             } else {
                 FixedPoint bestValue(0);
                 for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-                    FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(trigger.Unit1);
-                    bestValue = bestValue > cityValue
+                    bestValue = bestValue > city.GetCityBuildAI().PresentValueOf(trigger.Unit1)
                         ? bestValue : city.GetCityBuildAI().PresentValueOf(trigger.Unit1);
                 }
                 presentValue += bestValue.AsInt();
@@ -90,8 +88,7 @@ ACTION_STATE DecodeTriggerNode::Update(
             } else {
                 FixedPoint bestValue(0);
                 for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-                    FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(trigger.Unit2);
-                    bestValue = bestValue > cityValue
+                    bestValue = bestValue > city.GetCityBuildAI().PresentValueOf(trigger.Unit2)
                         ? bestValue : city.GetCityBuildAI().PresentValueOf(trigger.Unit2);
                 }
                 presentValue += bestValue.AsInt();
@@ -100,6 +97,8 @@ ACTION_STATE DecodeTriggerNode::Update(
         }
     }
 
+    bool locationSet = false;
+    bool citySet = false;
     if (buildings) {
         buildings->clear();
         if (trigger.Building != GameCore::BuildingTypes(-1)) {
@@ -146,8 +145,7 @@ ACTION_STATE DecodeTriggerNode::Update(
                     } else {
                         FixedPoint bestValue(0);
                         for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-                            FixedPoint cityValue = city.GetCityBuildAI().BestExpectedYieldFor(trigger.Building);
-                            bestValue = bestValue > cityValue
+                            bestValue = bestValue > city.GetCityBuildAI().BestExpectedYieldFor(trigger.Building)
                                 ? bestValue : city.GetCityBuildAI().BestExpectedYieldFor(trigger.Building);
                         }
                         presentValue += bestValue.AsInt();
@@ -241,9 +239,8 @@ ACTION_STATE DecodeTriggerNode::Update(
             } else {
                 FixedPoint bestValue(0);
                 for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-                    FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(
-                        trigger.District, trigger.Plot);
-                    bestValue = bestValue > cityValue
+                    bestValue = bestValue > city.GetCityBuildAI().PresentValueOf(
+                        trigger.District, trigger.Plot)
                         ? bestValue : city.GetCityBuildAI().PresentValueOf(trigger.District, trigger.Plot);
                 }
                 presentValue += bestValue.AsInt();

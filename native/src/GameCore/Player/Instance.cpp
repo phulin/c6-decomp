@@ -758,11 +758,6 @@ GameCore::PlayerTypes Instance::GetID() const {
     return m_id.get();
 }
 
-// Linux XP2 RVA 0x1fcd190
-const GameCore::Player::Resources & Instance::GetResources() const {
-    return *m_pkResources;
-}
-
 // Linux XP2 RVA 0x1fcebf0
 GameCore::AI::Research & Instance::GetResearchAI() {
     return *m_pkResearchAI;
