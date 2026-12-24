@@ -210,6 +210,11 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(result.status, "relocated")
         self.assertEqual(result.evidence[1]["entries"], 2)
         self.assertEqual(self.resolve(PC32, 0x3004).status, "unresolved")
+        # A second switch refers to its own table within the same section.
+        self.assertEqual(self.resolve(PC32, 0x3004, addend=0).status, "relocated")
+        self.assertEqual(self.resolve(PC32, 0x3000, addend=0).status, "unresolved")
+        for addend in (-8, -3, 4):
+            self.assertEqual(self.resolve(PC32, 0x3004 + addend, addend=addend).status, "unresolved")
         for invalid in (cases[:1], cases[:1] * 2,
                         [cases[0], cases[1]._replace(addend=0x18)],
                         [cases[0], cases[1]._replace(kind=PLT32)],
