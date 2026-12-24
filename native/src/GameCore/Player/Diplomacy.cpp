@@ -1279,54 +1279,53 @@ bool Diplomacy::IsJointWarTypeAllowed(WarTypes warType, PlayerTypes partner,
                                       PlayerTypes opponent) const {
     const auto* enemyPlayer = Manager::GetInstance().GetValidPlayer(opponent);
     const auto* otherPlayer = Manager::GetInstance().GetValidPlayer(partner);
-    if (!enemyPlayer || !otherPlayer) return false;
-    if (!otherPlayer->IsMajor()) return false;
-    if (!enemyPlayer->IsMajor()) return false;
-    if (!otherPlayer->IsAlive()) return false;
-    if (!enemyPlayer->IsAlive()) return false;
+    if (!enemyPlayer || !otherPlayer || !otherPlayer->IsMajor() || !enemyPlayer->IsMajor() ||
+        !otherPlayer->IsAlive() || !enemyPlayer->IsAlive()) return false;
 
-    const AI::DiplomaticActions* action;
     switch (warType) {
-        case WarTypes::PROTECTORATE_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
-            break;
-        case WarTypes::FORMAL_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
-            break;
-        case WarTypes::GOLDEN_AGE_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
-            break;
-        case WarTypes::WAR_OF_RETRIBUTION:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
-            break;
-        case WarTypes::LIBERATION_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
-            break;
-        case WarTypes::HOLY_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
-            break;
-        case WarTypes::TERRITORIAL_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
-            break;
-        case WarTypes::RECONQUEST_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
-            break;
-        case WarTypes::IDEOLOGICAL_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
-            break;
-        case WarTypes::COLONIAL_WAR:
-            action = &AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
-            break;
-        default:
-            return false;
+    case WarTypes::FORMAL_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::HOLY_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::COLONIAL_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::LIBERATION_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::PROTECTORATE_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::RECONQUEST_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::TERRITORIAL_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::GOLDEN_AGE_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent, false, false, false, nullptr);
+    case WarTypes::WAR_OF_RETRIBUTION:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent, false, false, false, nullptr);
+    case WarTypes::IDEOLOGICAL_WAR:
+        return IsDiplomaticActionValidIgnoringNotifications(AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent, false, false, false, nullptr) ||
+               otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+                   AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent, false, false, false, nullptr);
+    default:
+        return false;
     }
-
-    if (IsDiplomaticActionValidIgnoringNotifications(*action, opponent, false, false, false,
-                                                     nullptr)) {
-        return true;
-    }
-    return otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
-        *action, opponent, false, false, false, nullptr);
 }
 
 // Linux XP2 RVA 0x2aa9bb0
@@ -2186,12 +2185,10 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
             szSummary << GetPlayer().GetName();
             szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
             szMessage << GetPlayer().GetName();
-            const auto recipient = pkPlayer->GetID();
-            Reporting::Notification::Send(recipient, Reporting::Notification::Type(0x84ad28f0u), kExpelPlot, szMessage, szSummary);
+            Reporting::Notification::Send(pkPlayer->GetID(), Reporting::Notification::Type(0x84ad28f0u), kExpelPlot, szMessage, szSummary);
         }
     }
-    Reporting::Event::Type event(0x52e2805cu);
-    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), !value);
+    Reporting::Event::Send(Reporting::Event::Type(0x52e2805cu), static_cast<int>(GetPlayer().GetID()), !value);
 }
 
 // Linux XP2 RVA 0x2aaa300
@@ -2543,8 +2540,8 @@ int Diplomacy::ComputeResearchAgreementTurns(PlayerTypes player, TechTypes techn
 
     FixedPoint xReturnValue(100);
     if (xMyScience + xTheirScience > FixedPoint(0)) {
-        xReturnValue = (FixedPoint(iPercent) * (xMyScience + xTheirScience)) /
-                       (FixedPoint(100) * FixedPoint(iBoostAmount));
+        FixedPoint xDivisor = FixedPoint(iPercent) * (xMyScience + xTheirScience);
+        xReturnValue = (FixedPoint(100) * FixedPoint(iBoostAmount)) / xDivisor;
     }
     return xReturnValue.AsInt();
 }
@@ -2820,59 +2817,65 @@ int Diplomacy::AdjustAnyWarmongerByFriendship(int warmongerPoints, PlayerTypes o
 
 // Linux XP2 RVA 0x2aac690
 int Diplomacy::ComputeDOWWarmongerPoints(PlayerTypes warRecipient, WarTypes warType) const {
-    int iEraWarmongerPoints = 0;
     const Definition::DiplomaticActionCollection& kActions =
         Definitions::GetDiplomaticActionDefinitions();
-    AI::DiplomaticActions action = AI::DiplomaticActions(-1);
+    Definition::DiplomaticActionReference actionRef = nullptr;
+    int iWarmongerPercent = 0;
     switch (warType) {
     case WarTypes::SURPRISE_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
         break;
     case WarTypes::FORMAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
         break;
     case WarTypes::HOLY_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR;
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
         break;
     case WarTypes::RECONQUEST_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR;
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
         break;
     case WarTypes::LIBERATION_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR;
-        break;
-    case WarTypes::JOINT_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_JOINT_WAR;
-        break;
-    case WarTypes::COLONIAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR;
-        break;
-    case WarTypes::TERRITORIAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR;
-        break;
-    case WarTypes::GOLDEN_AGE_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
-        break;
-    case WarTypes::WAR_OF_RETRIBUTION:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
-        break;
-    case WarTypes::IDEOLOGICAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
         break;
     case WarTypes::PROTECTORATE_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
+        break;
+    case WarTypes::COLONIAL_WAR:
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
+        break;
+    case WarTypes::TERRITORIAL_WAR:
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
+        break;
+    case WarTypes::JOINT_WAR:
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_JOINT_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
+        break;
+    case WarTypes::GOLDEN_AGE_WAR:
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
+        break;
+    case WarTypes::WAR_OF_RETRIBUTION:
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
+        break;
+    case WarTypes::IDEOLOGICAL_WAR:
+        actionRef = kActions.Find(static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR));
+        if (actionRef) iWarmongerPercent = actionRef->GetWarmongerPercent();
         break;
     default:
         break;
     }
-
-    if (action != AI::DiplomaticActions(-1)) {
-        Definition::DiplomaticActionReference actionRef =
-            kActions.Find(static_cast<unsigned>(action));
-        if (actionRef) iEraWarmongerPoints = actionRef->GetWarmongerPercent();
-    }
     int iMaxWarmongerPercent = GetMaxWarmongerPercent();
-    int iFinalPoints = iEraWarmongerPoints <= iMaxWarmongerPercent
-                           ? iEraWarmongerPoints
+    int iFinalPoints = iWarmongerPercent <= iMaxWarmongerPercent
+                           ? iWarmongerPercent
                            : iMaxWarmongerPercent;
     return iFinalPoints;
 }
@@ -2902,14 +2905,13 @@ void Diplomacy::CheckIfOccupyingCities(PlayerTypes player) {
     if (player == PlayerTypes(-1)) return;
 
     Instance& kPlayer = Context::Globals::GetPlayer(player);
+    if (kPlayer.IsFreeCities() || kPlayer.IsBarbarian()) return;
     bool bIsOccupier = false;
-    if (!kPlayer.IsFreeCities() && !kPlayer.IsBarbarian()) {
-        for (auto city = GetPlayer().GetCities().Begin();
-             city != GetPlayer().GetCities().End(); ++city) {
-            if (city->IsOccupied(true) && city->GetOwnerBeforeOccupation() == player) {
-                bIsOccupier = true;
-                break;
-            }
+    for (auto city = GetPlayer().GetCities().Begin();
+         city != GetPlayer().GetCities().End(); ++city) {
+        if (city->IsOccupied(true) && city->GetOwnerBeforeOccupation() == player) {
+            bIsOccupier = true;
+            break;
         }
     }
     m_bOccupiesOriginalCity.edit()[static_cast<long>(player)] = bIsOccupier;
@@ -3333,11 +3335,11 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
                               100;
         }
 
-        if (HasAllied(declarer)) {
+        if (HasAllied(oldOwner)) {
             warmongerChange = warmongerChange *
                               Context::Globals::GetParameters()->SHARE_WAR_GRIEVANCES_ALLY() /
                               100;
-        } else if (HasDeclaredFriendship(declarer)) {
+        } else if (HasDeclaredFriendship(oldOwner)) {
             warmongerChange =
                 warmongerChange * Context::Globals::GetParameters()
                                       ->SHARE_WAR_GRIEVANCES_DECLARED_FRIENDS() /
@@ -3353,7 +3355,7 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
 
     if (!GetPlayer().IsMajor() || warmongerChange == 0) return;
     ApplyGrievancesFromPlayer(declarer, warmongerChange,
-                              "LOC_DIPLO_GRIEVANCE_LOG_CITY_OCCUPIED", city->GetName(), false);
+                              "LOC_DIPLO_GRIEVANCE_LOG_CITY_OCCUPIED", pkCity->GetName(), false);
 }
 
 // Linux XP2 RVA 0x2aa22c0

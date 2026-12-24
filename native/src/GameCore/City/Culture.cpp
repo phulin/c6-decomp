@@ -567,14 +567,12 @@ void Culture::RecordTourismFromImprovements() {
     for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
         const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
         if (pPlot == nullptr) continue;
-        const auto kPlotCityID = pPlot->GetCityAttributes().GetOwningCity();
-        if (kPlotCityID.GetOwner() != m_pCity->GetOwner()) continue;
-        const auto kWorkingCityID = pPlot->GetCityAttributes().GetOwningCity();
-        if (kWorkingCityID.GetID() != city.GetID()) continue;
+        if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() != m_pCity->GetOwner() ||
+            pPlot->GetCityAttributes().GetOwningCity().GetID() != city.GetID()) continue;
         const auto eImprovement = pPlot->GetImprovementType();
         if (eImprovement == ImprovementTypes(-1)) continue;
-        const auto* improvement = kImprovementInfo.At(static_cast<std::uint32_t>(eImprovement));
-        const auto kRef = kTourismInfo.Find(improvement->GetTypeHash());
+        const auto kRef = kTourismInfo.Find(
+            kImprovementInfo.At(static_cast<std::uint32_t>(eImprovement))->GetTypeHash());
         if (kRef == nullptr) continue;
         if (kRef->GetPrereqCivicReference() != nullptr &&
             !kPlayer.GetCulture().HasCivic(static_cast<CivicTypes>(
@@ -584,10 +582,8 @@ void Culture::RecordTourismFromImprovements() {
                 kRef->GetPrereqTechReference()->GetCollectionIndex()))) continue;
         const auto eTourismType = static_cast<GameCore::TourismSourceTypes>(
             Definition::Utility::NameToTourismSourceType(kRef->GetTourismSourceHash()));
-        const int iPlotIndex = pPlot->GetIndex();
-        const int iTourism = GetTourismFromImprovementOnPlot(eTourismType, pPlot,
-                                                             GetImprovementTourismModifier(eImprovement));
-        kPlayerCulture.AddTourismAtPlot(iPlotIndex, iTourism);
+        kPlayerCulture.AddTourismAtPlot(pPlot->GetIndex(),
+            GetTourismFromImprovementOnPlot(eTourismType, pPlot, GetImprovementTourismModifier(eImprovement)));
     }
 }
 
@@ -756,27 +752,19 @@ bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
         });
     if (!bFoundAdjacentOwned || bFoundAdjacentOtherCityCenter) return false;
 
-    if (!GameCore::Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) return false;
-    bool bCanSwap = true;
-    const auto eFinalImprovement = pkPlot->GetImprovementType();
-    if (eFinalImprovement == ImprovementTypes(-1)) {
-        bCanSwap = false;
-    } else {
-        const auto* finalImprovement = Definitions::GetImprovementDefinitions().At(
-            static_cast<std::uint32_t>(eFinalImprovement));
-        if (finalImprovement == nullptr) {
-            bCanSwap = false;
-        } else {
-            const auto mode = Definitions::GetImprovement_MODEDefinitions().Find(
-                finalImprovement->GetTypeHash());
-            if (mode == nullptr) {
-                bCanSwap = false;
-            } else if (mode->IsIndustry() || mode->IsCorporation()) {
-                bCanSwap = false;
+    if (GameCore::Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) {
+        const auto eFinalImprovement = pkPlot->GetImprovementType();
+        if (eFinalImprovement != GameCore::ImprovementTypes(-1)) {
+            const auto* finalImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
+                static_cast<std::uint32_t>(eFinalImprovement));
+            if (finalImprovement) {
+                const auto& modes = GameCore::Definitions::GetImprovement_MODEDefinitions();
+                const auto mode = modes.Find(finalImprovement->GetTypeHash());
+                if (mode && (mode->IsIndustry() || mode->IsCorporation())) return false;
             }
         }
     }
-    return bCanSwap;
+    return true;
 }
 
 // Linux XP2 RVA 0x2881d60

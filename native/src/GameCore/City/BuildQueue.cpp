@@ -4407,8 +4407,7 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
                 } else {
                     const auto* pkMap = Context::Globals::GetMap();
                     int iZoningPlot = GetZoningPlot(eDistrict);
-                    const auto kLocation = pkMap->GetPlotXY(iZoningPlot);
-                    PostCreateDistrict(*pDistrictInfo, kLocation, true);
+                    PostCreateDistrict(*pDistrictInfo, pkMap->GetPlotXY(iZoningPlot), true);
                     JustPopFront();
                     m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
                     Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),

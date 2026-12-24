@@ -603,19 +603,20 @@ int Instance::GetGameStartTurn() const {
 
 // Linux XP2 RVA 0x2661d60
 int Instance::GetGameEndTurn() const {
-    int iGameEndTurn = GetGameStartTurn();
-    iGameEndTurn = GetMaxGameTurns() + iGameEndTurn;
+    int iGameEndTurn = GetGameStartTurn() + GetMaxGameTurns();
     const GameCore::Configuration::Game::Instance * kConfig = GameCore::Context::Globals::GetConfiguration();
     if (kConfig) {
         const GameCore::TurnLimitTypes turnlimit = kConfig->GetTurnLimitType();
-        if (turnlimit == static_cast<GameCore::TurnLimitTypes>(-1)) {
+        switch (turnlimit) {
+        case GameCore::TurnLimitTypes::NO_TURNLIMIT:
+        case GameCore::TurnLimitTypes::TURNLIMIT_NONE:
             iGameEndTurn = 0;
-        } else {
-            if (turnlimit == static_cast<GameCore::TurnLimitTypes>(0xdef9f0afu)) {
-                iGameEndTurn = GetMaxGameTurns() + 1;
-            } else if (turnlimit == static_cast<GameCore::TurnLimitTypes>(0x809925deu)) {
-                iGameEndTurn = 0;
-            }
+            break;
+        case GameCore::TurnLimitTypes::TURNLIMIT_GAMESPEED:
+            iGameEndTurn = GetMaxGameTurns() + 1;
+            break;
+        default:
+            break;
         }
     }
     return iGameEndTurn;

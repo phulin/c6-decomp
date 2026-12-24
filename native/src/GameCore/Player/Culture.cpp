@@ -2723,13 +2723,12 @@ void Culture::ClearPolicies(GameCore::GovernmentSlotTypes eSlotType) {
         }
     } else {
         for (const auto& slot : activePolicies) {
-            const auto ePolicy = slot.m_ePolicyType;
-            if (ePolicy == GameCore::PolicyTypes(-1)) continue;
-            SetPolicyActive(ePolicy, false);
-            pGame->GetSignals().OnPolicyRetracted.Dispatch(m_pPlayer.edit(), ePolicy);
+            if (slot.m_ePolicyType == GameCore::PolicyTypes(-1)) continue;
+            SetPolicyActive(slot.m_ePolicyType, false);
+            pGame->GetSignals().OnPolicyRetracted.Dispatch(m_pPlayer.edit(), slot.m_ePolicyType);
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0x44855c91u), static_cast<int>(GetPlayer().GetID()),
-                static_cast<int>(ePolicy));
+                static_cast<int>(slot.m_ePolicyType));
         }
         m_aActivePolicies.edit().clear();
     }

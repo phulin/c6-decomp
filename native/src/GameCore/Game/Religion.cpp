@@ -162,12 +162,9 @@ void Religion::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief) {
 
 // Linux XP2 RVA 0x2a16480
 bool Religion::IsInSomePantheon(BeliefTypes eBelief) const {
-    const auto & players = Player::Manager::GetInstance().GetWasEverAlive();
-    for (const auto * player : players) {
-        const auto pantheon = player->GetReligion().GetPantheon();
-        if (pantheon == eBelief) {
-            if (eBelief != BeliefTypes(-1)) return true;
-        }
+    for (auto* player : Player::Manager::GetInstance().GetWasEverAlive()) {
+        const BeliefTypes pantheon = player->GetReligion().GetPantheon();
+        if (pantheon != BeliefTypes(-1) && pantheon == eBelief) return true;
     }
     return false;
 }
