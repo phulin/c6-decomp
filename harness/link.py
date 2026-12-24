@@ -1,0 +1,165 @@
+"""Link the reconstruction with the harness host, without any original binary.
+
+Template members that the archive does not define are instantiated from the
+reconstruction. Every other missing function becomes a stub that stops the
+program and prints its name. Missing data is an error, except with --partial.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+TREE = ROOT / "target/reconstruction/generated"
+BUILD = ROOT / "target/cpp"
+WORK = BUILD / "harness"
+sys.path.insert(0, str(ROOT / "tools/reconstruction"))
+from instantiate import spelling  # noqa: E402
+
+MEMBERS = (
+    "uint64 {}::GetOwnerID() const", "void {}::reset()", "void {}::clearDelta()",
+    "void {}::load(Serialization::IStream&)", "void {}::loadDelta(Serialization::IStream&)",
+    "void {}::dummyLoadDelta(Serialization::IStream&)", "void {}::save(Serialization::OStream&) const",
+    "void {}::saveDelta(Serialization::OStream&) const",
+)
+
+
+def run(command, **options):
+    return subprocess.run(command, text=True, capture_output=True, **options)
+
+
+def compiler():
+    text = (BUILD / "reconstruction.ninja").read_text()
+    return shlex.split(re.search(r"^compiler = (.*)$", text, re.M)[1])
+
+
+def compile_all(sources, jobs):
+    """Compile what changed. Depfiles name every header an object used."""
+    command = compiler()
+
+    def build(source):
+        output = WORK / (source.stem + ".o")
+        depends = output.with_suffix(".d")
+        if output.exists() and depends.exists():
+            inputs = depends.read_text().replace("\\\n", " ").split(":", 1)[1].split()
+            stamp = output.stat().st_mtime
+            if all(Path(p).exists() and Path(p).stat().st_mtime <= stamp for p in inputs):
+                return output, ""
+        done = run([*command, "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
+                    "-MD", "-MF", str(depends), "-c", str(source), "-o", str(output)])
+        if done.returncode:
+            output.unlink(missing_ok=True)
+        return output, done.stderr if done.returncode else ""
+
+    with ThreadPoolExecutor(jobs) as pool:
+        results = list(pool.map(build, sources))
+    errors = [error for _, error in results if error]
+    return [output for output, error in results if not error], errors
+
+
+def link(objects, output, *flags):
+    library = next((ROOT / "target/clang6/root").rglob("libc++.a")).parent
+    return run(["c++", "-nostdlib++", "-o", str(output), *map(str, objects), "-Wl,--gc-sections", "-Wl,--no-demangle", *flags,
+                "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive",
+                str(library / "libc++.a"), str(library / "libc++abi.a"),
+                "-l:libsqlite3.so.0", "-lpthread", "-lm", "-ldl"])
+
+
+def undefined(objects):
+    done = link(objects, WORK / "partial", "-Wl,--warn-unresolved-symbols", "-Wl,-S")
+    if done.returncode:
+        raise SystemExit(done.stderr[-4000:])
+    names = sorted(set(re.findall(r"undefined reference to `([^']+)'", done.stderr)))
+    plain = run(["c++filt"], input="\n".join(names)).stdout.splitlines()
+    return dict(zip(names, plain))
+
+
+def write(path, text):
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
+    return path
+
+
+def variable_instances(batch_size=10):
+    """FAutoVariable members are defined for every type. Instantiate them for each recorded one."""
+    with (TREE / "coverage.jsonl").open() as stream:
+        homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
+    with (TREE / "instances.jsonl").open() as stream:
+        names = sorted({spelling(r["name"]) for r in map(json.loads, stream) if r["owner"] == "FAutoVariable"})
+    for start in range(0, len(names), batch_size):
+        headers = {"GameCore/Definition/DefinitionCollectionWithTypeIndex.inl", "GameCore/Definitions/Functions.hpp",
+                   "FixedPointT.inl", "GameCore/IndexList.inl"}
+        body = []
+        for name in names[start:start + batch_size]:
+            for token in re.findall(r"(?:\w+::)+\w+", name):
+                header = homes.get(token, token.replace("::", "/") + ".hpp")
+                if (TREE / "include" / header).is_file():
+                    headers.add(header)
+            body += [f"template {signature.format(name)};" for signature in MEMBERS]
+        lines = [f'#include "{path}"' for path in sorted(headers)]
+        lines += [f'#include "{path}"' for path in (
+            "GameCore/AI/Control/Functions.hpp", "GameCore/Map/Player/Visibility/Functions.hpp",
+            "Serialization/GameContainers.inl", "Streams.hpp", "FAutoVariable.inl")]
+        yield write(WORK / f"FAutoVariable_{start // batch_size}.cpp", "\n".join(lines + [""] + body) + "\n")
+
+
+STUB = """    .globl {name}
+    .type {name}, @function
+{name}:
+    leaq .Lname{index}(%rip), %rdi
+    jmp harness_missing@PLT
+    .pushsection .rodata.str1.1,"aMS",@progbits,1
+.Lname{index}: .asciz "{plain}"
+    .popsection
+"""
+
+
+def stubs(missing):
+    text = ["    .text\n"]
+    for index, (name, plain) in enumerate(missing.items()):
+        text.append(STUB.format(name=name, index=index, plain=plain.replace("\\", "\\\\").replace('"', '\\"')))
+    text.append('    .section .note.GNU-stack,"",@progbits\n')
+    return "".join(text)
+
+
+def is_data(name, plain):
+    # Function names carry a parameter list. Everything else is data.
+    return "(" not in re.sub(r"\([^()]*\)\d+|\(anonymous namespace\)", "", plain) and name.startswith("_Z")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-j", "--jobs", type=int, default=8)
+    parser.add_argument("--partial", action="store_true", help="stub missing data too, to list what remains")
+    args = parser.parse_args()
+    WORK.mkdir(parents=True, exist_ok=True)
+    sources = sorted((ROOT / "harness").rglob("*.cpp"))
+    objects, errors = compile_all(sources, args.jobs)
+    variables, failed = compile_all(variable_instances(), args.jobs)
+    objects += variables
+    (WORK / "errors.txt").write_text("\n".join(errors + failed))
+    if errors + failed:
+        print(f"{len(errors + failed)} files do not compile, see {WORK / 'errors.txt'}")
+        if not args.partial:
+            raise SystemExit(1)
+    missing = undefined(objects)
+    missing.pop("harness_missing", None)
+    data = [plain for name, plain in missing.items() if is_data(name, plain)]
+    (WORK / "missing.txt").write_text("".join(f"{plain}\n" for plain in missing.values()))
+    print(f"{len(missing)} missing, {len(data)} of them data")
+    if data and not args.partial:
+        raise SystemExit("\n".join(data))
+    stub = write(WORK / "stubs.s", stubs(missing))
+    subprocess.run(["cc", "-c", str(stub), "-o", str(WORK / "stubs.o")], check=True)
+    done = link([*objects, WORK / "stubs.o"], WORK / "c6")
+    if done.returncode:
+        raise SystemExit(done.stderr[-4000:])
+    print(WORK / "c6")
+
+
+if __name__ == "__main__":
+    main()
