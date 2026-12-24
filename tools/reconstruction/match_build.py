@@ -604,6 +604,13 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/Game/GreatPeople.cpp"
                 and "Serialization/GameCore/Game/GreatPeople.cpp" not in includes):
             context.extend(["-include", "Serialization/GameCore/Game/GreatPeople.cpp"])
+        # Player_Treasury.cpp emits the stream operators (0x2b99260 and
+        # 0x2b99350) before the diplomatic deal loops. Keep the arithmetic
+        # overloads visible when the stream code first uses FAutoVariable.
+        if source.resolve() == ROOT / "native/src/GameCore/Player/Treasury.cpp":
+            for path in ("FAutoVariableArithmetic.inl", "Serialization/GameCore/Player/Treasury.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # The archive readers share their gameplay translation units.
         # Each initializes a record before extraction without an unwind
         # edge at the constructor (0x29ce0b0 and 0x2a9d6c5).

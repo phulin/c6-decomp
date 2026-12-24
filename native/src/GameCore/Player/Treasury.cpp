@@ -37,6 +37,7 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Game/TreasuryParameters.inl"
 #include "GameCore/Definition/UnitMaintenance.inl"
 #include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/BuildingTraits.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/Unit.hpp"
