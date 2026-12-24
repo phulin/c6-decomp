@@ -536,11 +536,6 @@ void Building::SetGreatPersonPointsReference(Building_GreatPersonPointReferenceC
     m_GreatPersonPointsReference = std::move(greatPersonPointsReference);
 }
 
-// Linux XP2 RVA 0x2059730
-const Building_GreatWorkReferenceCollection & Building::GetGreatWorkCollection() const {
-    return m_GreatWorkCollection;
-}
-
 // Linux XP2 RVA 0x2285390
 void Building::SetGreatWorkCollection(Building_GreatWorkReferenceCollection && greatWorkCollection) {
     m_GreatWorkCollection = std::move(greatWorkCollection);

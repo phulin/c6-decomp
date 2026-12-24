@@ -1,15 +1,5 @@
-#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Buildings.inl"
 #include "GameCore/ParentPtr.inl"
-
-// Linux XP2 RVA 0x2869290
-GameCore::City::Instance & GameCore::City::Buildings::EditCity() {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x28692a0
-const GameCore::City::Instance & GameCore::City::Buildings::GetCity() const {
-    return *m_pCity;
-}
 
 #include "GameCore/City/BuildingName.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -22,24 +12,24 @@ const GameCore::City::Instance & GameCore::City::Buildings::GetCity() const {
 #include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
-#include "GameCore/Definition/GreatWork.hpp"
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Definition/GreatWork_YieldChange.hpp"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit_BuildingPrereq.hpp"
 #include "GameCore/Definition/Utility.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/DomainMask.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Culture.inl"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -539,100 +529,101 @@ void Buildings::GetGreatWorks(GameCore::City::GreatWorkListIndexArray& kList,
 // Linux XP2 RVA 0x2867ae0
 bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) const {
     const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-    if (!buildingInfo) return true;
-    const auto& kPlayerCulture = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture();
-    const auto eAutoThemedBuilding = kPlayerCulture.GetAutoThemedBuilding();
-    if (eAutoThemedBuilding != BuildingTypes::NO_BUILDING && eAutoThemedBuilding == eBuilding) {
-        for (const auto& kBuilding : m_aGreatWorkBuildings) {
-            if (kBuilding.m_eBuilding != eBuilding) continue;
-            bool full = true;
-            for (const auto& kSlot : kBuilding.m_kSlots)
-                if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) full = false;
-            return full;
-        }
-    }
-
-    const auto& kBuildingGreatWorkInfo = buildingInfo->GetGreatWorkCollection();
-    int iRequiredSlots = GetExtraGreatWorkSlotsAnyType(eBuilding);
-    for (const auto* pWork : kBuildingGreatWorkInfo) iRequiredSlots += pWork->GetNumSlots();
-    const int iBuildingSlots = buildingInfo->IsIsWonder()
-        ? kPlayerCulture.GetAutoThemedWondersWithXSlots()
-        : kPlayerCulture.GetAutoThemedBuildingsWithXSlots();
-    if (iRequiredSlots >= iBuildingSlots) {
-        for (const auto& kBuilding : m_aGreatWorkBuildings) {
-            if (kBuilding.m_eBuilding != eBuilding) continue;
-            bool full = true;
-            for (const auto& kSlot : kBuilding.m_kSlots)
-                if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) full = false;
-            return full;
-        }
-    }
-
-    if (kBuildingGreatWorkInfo.GetCount() == 0) return false;
-    const auto* buildingGreatWorkInfo = kBuildingGreatWorkInfo.At(0);
-    if (buildingGreatWorkInfo->GetThemingTourismMultiplier() <= 0 &&
-        buildingGreatWorkInfo->GetThemingYieldMultiplier() <= 0) return false;
-
-    eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aWorks;
-    for (const auto& kBuilding : m_aGreatWorkBuildings) {
-        if (kBuilding.m_eBuilding != eBuilding) continue;
-        for (const auto& kSlot : kBuilding.m_kSlots) {
-            if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
-            aWorks.push_back(kSlot.m_eGreatWorkIndex);
-        }
-    }
-
-    const auto& gwList = Game::Culture::Get().GetGreatWorks();
-    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
-    if (buildingGreatWorkInfo->IsThemingUniquePerson() && aWorks.size() >= 2) {
-        for (uint i = 0; i + 1 < aWorks.size(); ++i) {
-            const auto eWorkType = gwList[static_cast<uint>(aWorks[i])].m_eType;
-            if (eWorkType == GreatWorkTypes::NO_GREATWORK) continue;
-            const auto* work = greatWorks.At(static_cast<uint>(eWorkType));
-            const char* person = work->GetGreatPersonIndividualType();
-            if (!person) continue;
-            for (uint j = i + 1; j < aWorks.size(); ++j) {
-                const auto otherType = gwList[static_cast<uint>(aWorks[j])].m_eType;
-                if (otherType == GreatWorkTypes::NO_GREATWORK) continue;
-                const auto* other = greatWorks.At(static_cast<uint>(otherType));
-                const char* otherPerson = other->GetGreatPersonIndividualType();
-                if (otherPerson && std::strcmp(person, otherPerson) == 0) return false;
+    if (buildingInfo) {
+        const auto eAutoThemedBuilding = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedBuilding();
+        if (eAutoThemedBuilding != BuildingTypes::NO_BUILDING && eAutoThemedBuilding == eBuilding) {
+            for (const auto& kBuilding : m_aGreatWorkBuildings) {
+                if (kBuilding.m_eBuilding != eBuilding) continue;
+                for (const auto& kSlot : kBuilding.m_kSlots)
+                    if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
+                return true;
             }
         }
-    }
-    if (buildingGreatWorkInfo->IsThemingUniqueCivs() && aWorks.size() >= 2) {
-        for (uint i = 0; i + 1 < aWorks.size(); ++i) {
-            const auto player = gwList[static_cast<uint>(aWorks[i])].m_ePlayer;
-            for (uint j = i + 1; j < aWorks.size(); ++j) {
-                const auto otherPlayer = gwList[static_cast<uint>(aWorks[j])].m_ePlayer;
-                if (otherPlayer != PlayerTypes::NO_PLAYER && player == otherPlayer) return false;
+
+        const auto& kBuildingGreatWorkInfo = buildingInfo->GetGreatWorkCollection();
+        const int iRequiredSlots = buildingInfo->IsIsWonder()
+            ? Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedWondersWithXSlots()
+            : Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedBuildingsWithXSlots();
+        int iBuildingSlots = GetExtraGreatWorkSlotsAnyType(eBuilding);
+        for (auto it = kBuildingGreatWorkInfo.begin(); it != kBuildingGreatWorkInfo.end(); ++it)
+            iBuildingSlots += (*it)->GetNumSlots();
+        if (iBuildingSlots >= iRequiredSlots) {
+            for (const auto& kBuilding : m_aGreatWorkBuildings) {
+                if (kBuilding.m_eBuilding != eBuilding) continue;
+                for (const auto& kSlot : kBuilding.m_kSlots)
+                    if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
+                return true;
             }
         }
-    }
-    if (buildingGreatWorkInfo->IsThemingSameObjectType() && aWorks.size() >= 2) {
-        const auto firstType = gwList[static_cast<uint>(aWorks[0])].m_eType;
-        if (firstType == GreatWorkTypes::NO_GREATWORK) return false;
-        const auto* first = greatWorks.At(static_cast<uint>(firstType));
-        const int firstObject = first->GetGreatWorkObjectReference()->GetCollectionIndex();
-        for (uint i = 1; i < aWorks.size(); ++i) {
-            const auto type = gwList[static_cast<uint>(aWorks[i])].m_eType;
-            if (type == GreatWorkTypes::NO_GREATWORK) return false;
-            if (greatWorks.At(static_cast<uint>(type))->GetGreatWorkObjectReference()->GetCollectionIndex() != firstObject)
-                return false;
+
+        if (kBuildingGreatWorkInfo.GetCount() == 0) return false;
+        if (kBuildingGreatWorkInfo.GetCount() > 1) return false;
+        if (kBuildingGreatWorkInfo.At(0)->GetThemingTourismMultiplier() <= 0 &&
+            kBuildingGreatWorkInfo.At(0)->GetThemingYieldMultiplier() <= 0) return false;
+
+        eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aWorks;
+        for (const auto& kBuilding : m_aGreatWorkBuildings) {
+            if (kBuilding.m_eBuilding != eBuilding) continue;
+            for (const auto& kSlot : kBuilding.m_kSlots) {
+                if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
+                aWorks.push_back(kSlot.m_eGreatWorkIndex);
+            }
         }
-    }
-    if (buildingGreatWorkInfo->IsThemingSameEras() && aWorks.size() >= 2) {
-        const auto firstType = gwList[static_cast<uint>(aWorks[0])].m_eType;
-        if (firstType == GreatWorkTypes::NO_GREATWORK) return false;
-        const auto* first = greatWorks.At(static_cast<uint>(firstType));
-        const auto* firstEra = first->GetEraReference();
-        if (!firstEra) return false;
-        const auto firstEraIndex = firstEra->GetCollectionIndex();
-        for (uint i = 1; i < aWorks.size(); ++i) {
-            const auto type = gwList[static_cast<uint>(aWorks[i])].m_eType;
-            const auto* era = type == GreatWorkTypes::NO_GREATWORK
-                ? nullptr : greatWorks.At(static_cast<uint>(type))->GetEraReference();
-            if (!era || era->GetCollectionIndex() != firstEraIndex) return false;
+
+        const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+        const auto& gwList = Game::Culture::Get().GetGreatWorks();
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingUniquePerson()) {
+            for (int i = 0; i < static_cast<int>(aWorks.size()) - 1; ++i) {
+                const auto eWorkType = gwList[static_cast<uint>(aWorks[i])].m_eType;
+                if (eWorkType == GreatWorkTypes::NO_GREATWORK) continue;
+                const char* person = greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType();
+                if (!person) continue;
+                for (int j = i + 1; j < static_cast<int>(aWorks.size()); ++j) {
+                    const auto otherType = gwList[static_cast<uint>(aWorks[j])].m_eType;
+                    if (otherType == GreatWorkTypes::NO_GREATWORK) continue;
+                    const char* otherPerson = greatWorks.At(static_cast<uint>(otherType))->GetGreatPersonIndividualType();
+                    if (otherPerson && std::strcmp(person, otherPerson) == 0) return false;
+                }
+            }
+        }
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingUniqueCivs()) {
+            for (int i = 0; i < static_cast<int>(aWorks.size()) - 1; ++i) {
+                const auto player = gwList[static_cast<uint>(aWorks[i])].m_ePlayer;
+                for (int j = i + 1; j < static_cast<int>(aWorks.size()); ++j) {
+                    const auto otherPlayer = gwList[static_cast<uint>(aWorks[j])].m_ePlayer;
+                    if (otherPlayer != PlayerTypes::NO_PLAYER && player == otherPlayer) return false;
+                }
+            }
+        }
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingSameObjectType()) {
+            if (aWorks.size() == 0) return false;
+            if (gwList[uint(aWorks[0])].m_eType != GreatWorkTypes::NO_GREATWORK) {
+                const auto eObjectToMatch = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
+                    ->GetGreatWorkObjectReference()->GetCollectionIndex();
+                for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
+                    if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
+                        greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                            ->GetGreatWorkObjectReference()->GetCollectionIndex() != eObjectToMatch)
+                        return false;
+                }
+            }
+        }
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingSameEras()) {
+            if (aWorks.size() == 0) return false;
+            const auto* first = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType));
+            if (!first) return false;
+            const auto eEraToMatch = first->GetEraReference()
+                ? EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex())
+                : EraTypes(-1);
+            for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
+                if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK) return false;
+                const auto* work = greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType));
+                if (!work) return false;
+                const auto eMatchingEra = work->GetEraReference()
+                    ? EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()->GetCollectionIndex())
+                    : EraTypes(-1);
+                if (eEraToMatch == EraTypes(-1) || eEraToMatch != eMatchingEra) return false;
+            }
         }
     }
     return true;
@@ -643,73 +634,65 @@ int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield,
                                                GameCore::BuildingTypes eBuilding) const {
     int iReturnValue = 0;
     const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
-    const auto& kGreatWorksList = Game::Culture::Get().GetGreatWorks();
     for (const auto& kBuilding : m_aGreatWorkBuildings) {
         if (kBuilding.m_eBuilding != eBuilding) continue;
         eastl::vector<uint, eastl::allocator> aCreatorNameHashes;
-        int iBaseYield = 0;
-        GreatWorkObjectTypes eObject = GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE;
         for (const auto& kSlot : kBuilding.m_kSlots) {
+            int iThisSlotValue = 0;
             if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
-            const auto eGWType = kGreatWorksList[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
+            const auto& kCulture = Game::Culture::Get();
+            const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
             if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
             const auto* pGWRef = greatWorks.At(static_cast<uint>(eGWType));
-            eObject = Definition::Utility::NameToGreatWorkObjectType(
+            const auto eObject = Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pGWRef->GetGreatWorkObjectTypeHash()));
             for (const auto* pYieldChangeInfo : pGWRef->GetYieldChanges()) {
                 if (!pYieldChangeInfo) continue;
                 const auto* pYield = pYieldChangeInfo->GetYieldReference();
                 if (!pYield || pYield->GetCollectionIndex() != static_cast<uint>(eYield)) continue;
-                bool repeatedCreator = false;
-                const char* pszName = pGWRef->GetGreatPersonIndividualType();
-                uint uiCreatorHash = 0;
-                if (pszName) {
-                    uiCreatorHash = Utilities::MakeHash(pszName);
-                    repeatedCreator = eastl::find(aCreatorNameHashes.begin(),
-                                                  aCreatorNameHashes.end(), uiCreatorHash) !=
-                                      aCreatorNameHashes.end();
-                }
-                if (repeatedCreator) {
-                    const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
-                    const auto& kBuildingGreatWorkInfo = buildingInfo->GetGreatWorkCollection();
-                    if (kBuildingGreatWorkInfo.GetCount() != 0)
-                        iBaseYield += kBuildingGreatWorkInfo.At(0)->GetNonUniquePersonYield();
-                    continue;
-                }
                 const auto objectIndex = static_cast<int>(pGWRef->GetGreatWorkObjectReference()->GetCollectionIndex());
-                const bool standardObject = objectIndex == static_cast<int>(GREATWORKOBJECT_RELIC) ||
+                const bool bStandardObject = objectIndex == static_cast<int>(GREATWORKOBJECT_RELIC) ||
                     objectIndex == static_cast<int>(GREATWORKOBJECT_ARTIFACT) ||
                     objectIndex == static_cast<int>(GREATWORKOBJECT_WRITING) ||
                     objectIndex == static_cast<int>(GREATWORKOBJECT_MUSIC) ||
                     objectIndex == static_cast<int>(GREATWORKOBJECT_HERO) ||
                     objectIndex == static_cast<int>(GREATWORKOBJECT_PRODUCT);
-                if (standardObject || IsBuildingThemedCorrectly(eBuilding)) {
-                    iBaseYield += pYieldChangeInfo->GetYieldChange();
-                    if (pszName) aCreatorNameHashes.push_back(uiCreatorHash);
+                if (bStandardObject || IsBuildingThemedCorrectly(eBuilding)) {
+                    iThisSlotValue += pYieldChangeInfo->GetYieldChange();
+                } else if (const char* pszName = pGWRef->GetGreatPersonIndividualType()) {
+                    uint uiCreatorHash = Utilities::MakeHash(pszName);
+                    if (eastl::find(aCreatorNameHashes.begin(), aCreatorNameHashes.end(), uiCreatorHash)
+                        != aCreatorNameHashes.end()) {
+                        const auto* const buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+                        if (buildingInfo && buildingInfo->GetGreatWorkCollection().GetCount()) {
+                            const auto& info = buildingInfo->GetGreatWorkCollection();
+                            iThisSlotValue += info.At(0)->GetNonUniquePersonYield();
+                        }
+                    } else {
+                        iThisSlotValue += pYieldChangeInfo->GetYieldChange();
+                        aCreatorNameHashes.push_back(uiCreatorHash);
+                    }
                 }
-                (void)eObject;
             }
+            iThisSlotValue += GetCity().GetCulture().GetGreatWorkYieldChange(eObject, eYield);
+            const int iModifier = GetCity().GetCulture().GetGreatWorkYieldModifier(eObject, eYield);
+            if (iModifier != 100) iThisSlotValue = iModifier * iThisSlotValue / 100;
+            iReturnValue += iThisSlotValue;
         }
 
         int iThemingModifier = 0;
         if (IsBuildingThemedCorrectly(eBuilding)) {
-            const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-            if (buildingInfo)
-                for (const auto* pWork : buildingInfo->GetGreatWorkCollection())
-                    iThemingModifier += pWork->GetThemingYieldMultiplier();
+            const auto* const buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+            if (buildingInfo) {
+                const auto& info = buildingInfo->GetGreatWorkCollection();
+                int iDefinitionModifier = 0;
+                for (auto it = info.begin(); it != info.end(); ++it)
+                    iDefinitionModifier += (*it)->GetThemingYieldMultiplier();
+                const int iPlayerReplacement = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAllGreatWorksYieldReplacement();
+                iThemingModifier = std::max(iDefinitionModifier, iPlayerReplacement);
+            }
         }
-        const auto& kCityCulture = GetCity().GetCulture();
-        const auto* playerCulture = &Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture();
-        const auto iCultureYield = kCityCulture.GetGreatWorkYieldChange(eObject, eYield);
-        const auto iYieldModifier = kCityCulture.GetGreatWorkYieldModifier(eObject, eYield);
-        int iYield = iCultureYield + iBaseYield;
-        if (iYieldModifier != 100) iYield = iYieldModifier * iYield / 100;
-        iReturnValue += iYield;
-        const int iAllGreatWorksYieldReplacement =
-            playerCulture->GetAllGreatWorksYieldReplacement();
-        if (iThemingModifier < iAllGreatWorksYieldReplacement)
-            iThemingModifier = iAllGreatWorksYieldReplacement;
-        if (iThemingModifier > 0) iReturnValue = (100 + iThemingModifier) * iReturnValue / 100;
+        if (iThemingModifier != 0) iReturnValue = (100 + iThemingModifier) * iReturnValue / 100;
     }
     return iReturnValue;
 }
@@ -719,48 +702,53 @@ int Buildings::GetBuildingTourismFromGreatWorks(bool bReligious,
                                                  GameCore::BuildingTypes eBuilding) const {
     int iReturnValue = 0;
     const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
-    auto& rules = Rules::Cities::Get();
-    const auto& kGreatWorksList = Game::Culture::Get().GetGreatWorks();
     for (const auto& kBuilding : m_aGreatWorkBuildings) {
         if (kBuilding.m_eBuilding != eBuilding) continue;
         eastl::vector<uint, eastl::allocator> aCreatorNameHashes;
         for (const auto& kSlot : kBuilding.m_kSlots) {
             if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
-            const auto eGWType = kGreatWorksList[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
+            const auto& kCulture = Game::Culture::Get();
+            const auto& kPlayerCulture = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture();
+            const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
             if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
             const auto* pGWRef = greatWorks.At(static_cast<uint>(eGWType));
             const auto eObjectType = static_cast<GreatWorkObjectTypes>(
                 pGWRef->GetGreatWorkObjectReference()->GetCollectionIndex());
-            const auto& kPlayerCulture = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture();
+            int iTourism = 0;
             if (kPlayerCulture.GetGreatWorkObjectNoTourism(eObjectType)) continue;
-            const bool bStandardObject = eObjectType == GREATWORKOBJECT_RELIC ||
+            if (eObjectType == GREATWORKOBJECT_RELIC ||
                 eObjectType == GREATWORKOBJECT_ARTIFACT || eObjectType == GREATWORKOBJECT_WRITING ||
                 eObjectType == GREATWORKOBJECT_MUSIC || eObjectType == GREATWORKOBJECT_HERO ||
-                eObjectType == GREATWORKOBJECT_PRODUCT;
-            const bool bThemed = IsBuildingThemedCorrectly(eBuilding);
-            if (!bStandardObject && !bThemed && !pGWRef->GetGreatPersonIndividualType()) continue;
-
-            int iTourism = pGWRef->GetTourism();
-            if (rules.IsGreatWorkReligious(eGWType) != bReligious) continue;
-            int iModifier = GetCity().GetCulture().GetGreatWorkTourismModifier(eObjectType) +
-                            kPlayerCulture.GetGreatWorkObjectTourismModifier(eObjectType);
-            if (bThemed) {
-                const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-                int iThemingModifier = 0;
-                if (buildingInfo)
-                    for (const auto* pWork : buildingInfo->GetGreatWorkCollection())
-                        iThemingModifier += pWork->GetThemingTourismMultiplier();
-                iModifier += std::max(iThemingModifier, kPlayerCulture.GetAllGreatWorksTourismReplacement());
+                eObjectType == GREATWORKOBJECT_PRODUCT || IsBuildingThemedCorrectly(eBuilding)) {
+                iTourism = pGWRef->GetTourism();
             } else if (const char* pszName = pGWRef->GetGreatPersonIndividualType()) {
-                const uint uiCreatorHash = Utilities::MakeHash(pszName);
-                bool alreadySeen = false;
-                for (const auto hash : aCreatorNameHashes) alreadySeen |= hash == uiCreatorHash;
-                if (alreadySeen) {
-                    const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-                    if (!buildingInfo || buildingInfo->GetGreatWorkCollection().GetCount() == 0) continue;
-                    iTourism = buildingInfo->GetGreatWorkCollection().At(0)->GetNonUniquePersonTourism();
+                uint uiCreatorHash = Utilities::MakeHash(pszName);
+                if (eastl::find(aCreatorNameHashes.begin(), aCreatorNameHashes.end(), uiCreatorHash)
+                    != aCreatorNameHashes.end()) {
+                    const auto* const buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+                    if (buildingInfo && buildingInfo->GetGreatWorkCollection().GetCount()) {
+                        const auto& info = buildingInfo->GetGreatWorkCollection();
+                        iTourism = info.At(0)->GetNonUniquePersonTourism();
+                    }
                 } else {
                     aCreatorNameHashes.push_back(uiCreatorHash);
+                    iTourism = pGWRef->GetTourism();
+                }
+            }
+            const bool bReligiousObject = Rules::Cities::Get().IsGreatWorkReligious(eGWType);
+            if (bReligiousObject != bReligious) continue;
+            int iModifier = GetCity().GetCulture().GetGreatWorkTourismModifier(eObjectType);
+            const int iPlayerModifier = kPlayerCulture.GetGreatWorkObjectTourismModifier(eObjectType);
+            iModifier += iPlayerModifier;
+            if (IsBuildingThemedCorrectly(eBuilding)) {
+                const auto* const buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+                if (buildingInfo) {
+                    const auto& info = buildingInfo->GetGreatWorkCollection();
+                    int iDefinitionModifier = 0;
+                    for (auto it = info.begin(); it != info.end(); ++it)
+                        iDefinitionModifier += (*it)->GetThemingTourismMultiplier();
+                    const int iPlayerReplacement = kPlayerCulture.GetAllGreatWorksTourismReplacement();
+                    iModifier += std::max(iDefinitionModifier, iPlayerReplacement);
                 }
             }
             if (bReligious) iModifier += GetCity().GetCulture().GetReligiousTourismModifier() - 100;

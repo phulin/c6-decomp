@@ -33,4 +33,9 @@ inline int32 GreatWork::GetTourism() const {
     return m_Tourism;
 }
 
+// Linux XP2 RVA 0x264cd00
+inline uint32 GreatWork::GetGreatWorkObjectTypeHash() const {
+    return m_GreatWorkObjectTypeHash;
+}
+
 } // namespace GameCore::Definition

@@ -44,4 +44,14 @@ inline int32 Building_GreatWork::GetThemingTourismMultiplier() const {
     return m_ThemingTourismMultiplier;
 }
 
+// Linux XP2 RVA 0x2869cc0
+inline bool Building_GreatWork::IsThemingUniqueCivs() const {
+    return m_ThemingUniqueCivs;
+}
+
+// Linux XP2 RVA 0x2869cd0
+inline bool Building_GreatWork::IsThemingSameObjectType() const {
+    return m_ThemingSameObjectType;
+}
+
 } // namespace GameCore::Definition

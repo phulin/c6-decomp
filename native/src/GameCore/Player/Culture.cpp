@@ -356,11 +356,6 @@ int Culture::GetAutoThemedBuildingsWithXSlots() const {
     return m_iAutoThemedBuildingsWithXSlots.get();
 }
 
-// Linux XP2 RVA 0x2869d60
-int Culture::GetAllGreatWorksYieldReplacement() const {
-    return m_iAllGreatWorksYieldModifier.get();
-}
-
 // Linux XP2 RVA 0x2a71e00
 void Culture::Uninitialize() {
     m_syncArchive.SetID(0xffffffffu);
@@ -616,9 +611,6 @@ int GameCore::Player::Culture::GetAnarchyEndTurn() const { return m_iAnarchyEndT
 
 // Linux XP2 RVA 0x2a75f10
 int GameCore::Player::Culture::GetEnactPolicyCost(GameCore::PolicyTypes) const { return 0; }
-
-// Linux XP2 RVA 0x2869d70
-int GameCore::Player::Culture::GetAllGreatWorksTourismReplacement() const { return m_iAllGreatWorksTourismModifier.get(); }
 
 namespace GameCore::Player {
 

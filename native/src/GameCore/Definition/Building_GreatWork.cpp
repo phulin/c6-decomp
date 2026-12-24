@@ -66,16 +66,6 @@ void GameCore::Definition::Building_GreatWork::SetCollectionIndex(uint32 index) 
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x2869cc0
-bool GameCore::Definition::Building_GreatWork::IsThemingUniqueCivs() const {
-    return m_ThemingUniqueCivs;
-}
-
-// Linux XP2 RVA 0x2869cd0
-bool GameCore::Definition::Building_GreatWork::IsThemingSameObjectType() const {
-    return m_ThemingSameObjectType;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ede30
