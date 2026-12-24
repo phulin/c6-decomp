@@ -201,6 +201,12 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # Game_EconomicManager.cpp:723,785,822 uses the weak CityID
+        # constructor from GameCore_PlayerComponentID.h:290. The same
+        # storage register reaches both CityID and GetPurchasedPlots.
+        if (source.resolve() == ROOT / "native/src/GameCore/Game/Economic/Manager.cpp"
+                and "GameCore/Player/CityID.cpp" not in includes):
+            context.extend(["-include", "GameCore/Player/CityID.cpp"])
         # National park amenity sorting sees the weak City::IInstance::GetID
         # body at 0x1fe2720. Its two calls in 0x2a06cc0 share no cleanup.
         if (source.resolve() == ROOT / "native/src/GameCore/Game/NationalParks.cpp"
