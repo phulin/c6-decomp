@@ -8,6 +8,8 @@
 #include "String/BasicT.inl"
 
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -111,11 +113,19 @@ void Influence::Initialize(GameCore::Player::Instance * pPlayer) {
         GameCore::ParentPtr<GameCore::Player::Instance> player(pPlayer);
         m_pPlayer = player;
     }
-    GameCore::Player::ComponentID id(GetPlayer().GetID(), 0, GameCore::Player::ComponentID::PLAYER_INFLUENCE);
-    m_syncArchive.SetID(id.GetBits());
+    m_syncArchive.SetID(GameCore::Player::ComponentID(
+        GetPlayer().GetID(), 0, GameCore::Player::ComponentID::PLAYER_INFLUENCE).GetBits());
     InitializeLogging();
     Reset();
     m_isInitialized = true;
+}
+
+// Linux XP2 RVA 0x2b20220
+void Influence::InitializeLogging() const {
+    ::String::Basic sLogHeader("Turn, Event, Origin Civ, Destination Civ, Total Tokens Given");
+    Context::Globals::GetLogging()->SetLogFileName(
+        GAME_INFLUENCE_LOGGING, L"Game_Influence.csv", 0, sLogHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(GAME_INFLUENCE_LOGGING, true);
 }
 
 // Linux XP2 RVA 0x2b202b0
