@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/ImprovementOwner.inl"
 #include "GameCore/Map/Plot/GeographyAccess.inl"
 #include "GameCore/Map/Plot/LandmassAccess.inl"
 #include "GameCore/Map/Plot/RouteType.inl"
@@ -391,11 +392,6 @@ bool Plot::Instance::IsAt(int x, int y) const {
 // Linux XP2 RVA 0x2bca9a0
 GameCore::TerrainClassTypes Plot::Instance::GetTerrainClassType() const {
     return Map::GetTerrainClassType(GetTerrainType());
-}
-
-// Linux XP2 RVA 0x242e6d0
-GameCore::PlayerTypes Plot::Instance::GetImprovementOwner() const {
-    return static_cast<GameCore::PlayerTypes>(m_kVariants.m_eImprovementOwner);
 }
 
 // Linux XP2 RVA 0x2cc9eb0

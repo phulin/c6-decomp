@@ -1,4 +1,5 @@
 #include "GameCore/Definition/DistrictTypeHash.inl"
+#include "GameCore/Definition/DistrictOnePerCity.inl"
 #include "GameCore/Definition/DistrictValue.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -10,11 +11,6 @@
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x1fe24f0
-bool GameCore::Definition::District::IsOnePerCity() const {
-    return m_OnePerCity;
-}
 
 // Linux XP2 RVA 0x1fe2af0
 bool GameCore::Definition::District::IsRequiresPopulation() const {
