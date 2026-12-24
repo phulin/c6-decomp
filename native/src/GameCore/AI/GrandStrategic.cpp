@@ -725,3 +725,32 @@ bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// XP2 defines this CityPlanner method in GrandStrategic.cpp at line 292.
+// Linux XP2 RVA 0x211f060
+void CityPlanner::InitializeCityPriorities(
+    const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& yieldAdvantages,
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& yieldPreferences) const {
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > yieldPriorityList;
+    yieldPriorityList.reserve(yieldAdvantages.size());
+    for (const FixedPointT<8>& curAdvantage : yieldAdvantages) {
+        int& priority = yieldPriorityList.emplace_back();
+        priority = 0;
+        for (const FixedPointT<8>& compareAdvantage : yieldAdvantages) {
+            if (compareAdvantage > curAdvantage) ++priority;
+        }
+    }
+
+    yieldPreferences.assign(yieldAdvantages.size(), FixedPointT<8>(0));
+    for (uint i = 0; i < yieldAdvantages.size(); ++i) {
+        if (yieldPriorityList[i] == 0) {
+            yieldPreferences[i] = 0.1f;
+        } else if (yieldPriorityList[i] == yieldPriorityList.size() - 1) {
+            yieldPreferences[i] = -0.1f;
+        }
+    }
+}
+
+} // namespace GameCore::AI
