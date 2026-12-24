@@ -191,92 +191,125 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
                                  GameCore::ImprovementTypes eImprovement,
                                  GameCore::PlayerTypes ePlayer,
                                  bool ignoreOwnerAndRemovableFeatures) const {
-    const auto* improvement = Definitions::GetImprovementDefinitions().Find(
+    const auto* pkImprovementDefinition = Definitions::GetImprovementDefinitions().Find(
         static_cast<unsigned int>(eImprovement));
-    if (!improvement) return false;
-    const auto* improvementDefinition = Definitions::GetImprovementDefinitions().Find(
+    if (!pkImprovementDefinition) return false;
+    const auto* improvementDef = Definitions::GetImprovementDefinitions().Find(
         static_cast<unsigned int>(eImprovement));
 
-    if (ePlayer != GameCore::PlayerTypes{-1} &&
-        !Context::Globals::GetPlayer(ePlayer).GetSpecialAllowedImprovement(eImprovement)) {
-        const auto owningCity = pkPlot->GetCityAttributes().GetOwningCity();
-        const auto* city = City::CManager::GetCity(owningCity);
-        if ((!city || !city->GetCityAllowedImprovement(eImprovement)) &&
-            !CanEverHave(eImprovement, ePlayer)) return false;
+    if (ePlayer != GameCore::PlayerTypes{-1}) {
+        auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
+        bool bFreePass = pkPlayer->GetSpecialAllowedImprovement(eImprovement);
+        if (!bFreePass) {
+            const auto* pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+            if (pkCity) bFreePass = pkCity->GetCityAllowedImprovement(eImprovement);
+        }
+        if (!bFreePass && !CanEverHave(eImprovement, ePlayer)) return false;
     }
 
     if (pkPlot->IsCity()) return false;
     if (GameCore::Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) return false;
     if (GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
 
-    if (!improvementDefinition->IsSameAdjacentValid()) {
+    if (!improvementDef->IsSameAdjacentValid()) {
         bool hasSameAdjacentImprovement = false;
+        const auto* pMap = Context::Globals::GetMap();
         // Linux XP2 RVA 0x2a3d530
         const auto sameAdjacentImprovement = [&hasSameAdjacentImprovement, eImprovement](
                 const GameCore::Map::Plot::Instance* adjacent) {
             if (adjacent) hasSameAdjacentImprovement |= adjacent->GetImprovementType() == eImprovement;
         };
-        Context::Globals::GetMap()->IterateNeighbors(pkPlot, 1, sameAdjacentImprovement);
+        pMap->IterateNeighbors(pkPlot, 1, sameAdjacentImprovement);
         if (hasSameAdjacentImprovement) return false;
     }
 
     if (ePlayer != GameCore::PlayerTypes{-1} && !ignoreOwnerAndRemovableFeatures) {
-        const auto owner = pkPlot->GetOwner();
-        bool ownedByPlayer = owner == ePlayer;
-        bool ownedBySuzerain = false;
-        const bool unowned = owner == GameCore::PlayerTypes{-1};
-        if (!ownedByPlayer && !unowned) {
-            ownedBySuzerain = Context::Globals::GetPlayer(owner).GetInfluence().GetSuzerain() == ePlayer;
+        bool bMyTerritory = false;
+        bool bNeutralTerritory = false;
+        bool bFriendlyTerritory = false;
+        if (pkPlot->GetOwner() == ePlayer) {
+            bMyTerritory = true;
+        } else if (pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
+            const auto& kPlotOwner = Context::Globals::GetPlayer(pkPlot->GetOwner());
+            if (kPlotOwner.GetInfluence().GetSuzerain() == ePlayer) bFriendlyTerritory = true;
+        } else {
+            bNeutralTerritory = true;
         }
-        if (improvementDefinition->IsCanBuildOutsideTerritory()) {
-            if (!ownedByPlayer && !unowned) return false;
-        } else if (!ownedByPlayer && !ownedBySuzerain) {
-            if (!improvementDefinition->IsOnlyOpenBorders()) return false;
-            if (owner == GameCore::PlayerTypes{-1} ||
-                !Context::Globals::GetPlayer(ePlayer).GetDiplomacy().HasOpenBordersFrom(owner)) return false;
+        if (improvementDef->IsCanBuildOutsideTerritory()) {
+            if (!bMyTerritory && !bNeutralTerritory) return false;
+        } else if (!bMyTerritory && !bFriendlyTerritory && !improvementDef->IsOnlyOpenBorders()) {
+            return false;
         }
-        if (owner == ePlayer && improvementDefinition->IsBuildOnFrontier() &&
-            !pkPlot->IsAdjacentNotOwnedByPlayer(ePlayer)) return false;
     }
 
-    if (improvementDefinition->IsBuildInLine()) {
+    if (!ignoreOwnerAndRemovableFeatures && improvementDef->IsOnlyOpenBorders()) {
+        if (pkPlot->GetOwner() != ePlayer && ePlayer != GameCore::PlayerTypes{-1} &&
+            pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
+            auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
+            if (!pkPlayer->GetDiplomacy().HasOpenBordersFrom(pkPlot->GetOwner())) return false;
+        } else {
+            return false;
+        }
+    }
+    if ((ignoreOwnerAndRemovableFeatures && pkPlot->GetOwner() == GameCore::PlayerTypes{-1}) ||
+        pkPlot->GetOwner() == ePlayer) {
+        if (improvementDef->IsBuildOnFrontier() && !pkPlot->IsAdjacentNotOwnedByPlayer(ePlayer)) return false;
+    }
+
+    if (improvementDef->IsBuildInLine()) {
         const int adjacentCount = pkPlot->GetCountImprovementsAdjacent(eImprovement);
         if (adjacentCount > 2) return false;
         if (adjacentCount > 0) {
             const auto* map = Context::Globals::GetMap();
-            const auto x = pkPlot->GetX();
-            const auto y = pkPlot->GetY();
             const GameCore::Map::Plot::Instance* firstAdjacent = nullptr;
             for (int i = 0; i < 6; ++i) {
-                const auto* adjacent = map->GetAdjacentPlot(x, y, static_cast<GameCore::DirectionTypes>(i));
-                if (!adjacent || adjacent->GetImprovementType() != eImprovement) continue;
-                if (adjacent->GetCountImprovementsAdjacent(eImprovement) > 1) return false;
-                if (firstAdjacent && firstAdjacent->IsAdjacent(adjacent)) return false;
-                firstAdjacent = adjacent;
+                const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(i));
+                if (adjacent) {
+                    if (adjacent->GetImprovementType() == eImprovement) {
+                        if (adjacent->GetCountImprovementsAdjacent(eImprovement) > 1) return false;
+                        if (firstAdjacent) {
+                            if (firstAdjacent->IsAdjacent(adjacent)) return false;
+                        } else {
+                            firstAdjacent = adjacent;
+                        }
+                    }
+                }
             }
         }
     }
 
     if (pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsCanyon()) {
         const auto* improvementXP2 = Definitions::GetImprovement_XP2Definitions().Find(
-            improvementDefinition->GetImprovementTypeHash());
-        if (!improvementXP2 || !improvementXP2->IsBuildOnAdjacentPlot()) return false;
+            improvementDef->GetImprovementTypeHash());
+        // XP2 retries this getter when its first answer is false.
+        if (!improvementXP2 || (!improvementXP2->IsBuildOnAdjacentPlot() &&
+                                !improvementXP2->IsBuildOnAdjacentPlot())) return false;
     }
     if (pkPlot->IsNaturalWonder()) return false;
     const auto& attributes = pkPlot->GetCityAttributes();
     if (attributes.GetDistrictType() != GameCore::DistrictTypes{-1}) return false;
-    if (improvementDefinition->GetRequiresRiver() && !pkPlot->IsRiver()) return false;
+    if (pkImprovementDefinition->GetRequiresRiver() && !pkPlot->IsRiver()) return false;
     const auto& cityAttributes = City::CManager::GetAttributes(pkPlot);
     if (cityAttributes.GetWonderType() != GameCore::BuildingTypes{-1} &&
         cityAttributes.IsWonderComplete()) return false;
 
-    auto minimumAppeal = improvementDefinition->GetMinimumAppeal();
-    if (minimumAppeal.IsValid() && pkPlot->GetAppeal() < minimumAppeal.Get()) return false;
-    if (improvementDefinition->IsCoast() && !pkPlot->IsCoastalLand(-1)) return false;
-    if (improvementDefinition->IsNoAdjacentSpecialtyDistrict() &&
+    if (!ignoreOwnerAndRemovableFeatures && pkPlot->GetImprovementType() == eImprovement) return false;
+    if (!ignoreOwnerAndRemovableFeatures && pkPlot->GetImprovementType() != GameCore::ImprovementTypes{-1}) {
+        const auto& kImprovementInfo = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
+        const auto& kImprovementMODEinfo = Definitions::GetImprovement_MODEDefinitions().Find(kImprovementInfo->GetTypeHash());
+        if (!kImprovementMODEinfo) return false;
+        if (!kImprovementMODEinfo->IsIndustry() && !kImprovementMODEinfo->IsCorporation()) return false;
+    }
+    if (pkImprovementDefinition->GetMinimumAppeal().IsValid()) {
+        int iMinAppeal = pkImprovementDefinition->GetMinimumAppeal().Get();
+        if (pkPlot->GetAppeal() < iMinAppeal) return false;
+    }
+    if (pkImprovementDefinition->IsCoast() && !pkPlot->IsCoastalLand(-1)) return false;
+    if (pkImprovementDefinition->IsNoAdjacentSpecialtyDistrict() &&
         pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
         bool hasAdjacentSpecialtyDistrict = false;
         const auto owner = pkPlot->GetOwner();
+        const auto* pMap = Context::Globals::GetMap();
         // Linux XP2 RVA 0x2a3d620
         const auto adjacentSpecialtyDistrict = [&hasAdjacentSpecialtyDistrict, owner](
                 const GameCore::Map::Plot::Instance* adjacent) {
@@ -286,182 +319,203 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
                     adjacent->GetCityAttributes().GetDistrictType()))
                 hasAdjacentSpecialtyDistrict = true;
         };
-        Context::Globals::GetMap()->IterateNeighbors(pkPlot, 1, adjacentSpecialtyDistrict);
+        pMap->IterateNeighbors(pkPlot, 1, adjacentSpecialtyDistrict);
         if (hasAdjacentSpecialtyDistrict) return false;
     }
 
-    const auto* mode = Definitions::GetImprovement_MODEDefinitions().Find(
-        improvementDefinition->GetTypeHash());
-    const bool isEconomicMode = mode && (mode->IsIndustry() || mode->IsCorporation());
-
-    if (!ignoreOwnerAndRemovableFeatures) {
-        const auto currentImprovement = pkPlot->GetImprovementType();
-        if (currentImprovement == eImprovement) return false;
-        if (currentImprovement != GameCore::ImprovementTypes{-1} && !isEconomicMode) return false;
+    const auto& improvementModeCollection = Definitions::GetImprovement_MODEDefinitions();
+    const auto& improvementModeDef = improvementModeCollection.Find(improvementDef->GetTypeHash());
+    bool bSkipDomainCheck = false;
+    if (improvementModeDef && GameCore::Game::Economic::Manager::Edit().IsAllowedToUse(ePlayer)) {
+        if (improvementModeDef->IsIndustry() || improvementModeDef->IsCorporation()) bSkipDomainCheck = true;
     }
-
-    if (!isEconomicMode || !GameCore::Game::Economic::Manager::Edit().IsAllowedToUse(ePlayer)) {
-        if (improvementDefinition->GetDomainHash() == Utilities::MakeHash("DOMAIN_LAND")) {
+    if (!bSkipDomainCheck) {
+        if (pkImprovementDefinition->GetDomainHash() == Utilities::MakeHash("DOMAIN_LAND")) {
             if (pkPlot->IsWater()) return false;
-        } else if (improvementDefinition->GetDomainHash() == Utilities::MakeHash("DOMAIN_SEA")) {
+        } else if (pkImprovementDefinition->GetDomainHash() == Utilities::MakeHash("DOMAIN_SEA")) {
             if (!pkPlot->IsWater()) return false;
         }
     }
-    if (improvementDefinition->IsAdjacentToLand() && !pkPlot->IsAdjacentToLand()) return false;
+    if (pkImprovementDefinition->IsAdjacentToLand() && !pkPlot->IsAdjacentToLand()) return false;
 
-    if (improvementDefinition->IsOnePerCity() && ePlayer != GameCore::PlayerTypes{-1}) {
+    if (pkImprovementDefinition->IsOnePerCity()) {
         const auto* player = GameCore::Player::Manager::Get().GetValidPlayer(ePlayer);
-        const auto owningCity = pkPlot->GetCityAttributes().GetOwningCity();
-        if (player && owningCity.IsValid() && owningCity.GetPlayer() == ePlayer) {
-            const auto* city = player->GetCities().Find(owningCity.GetID());
-            if (city) {
-                const auto* map = Context::Globals::GetMap();
-                for (const auto plotIndex : player->GetImprovements().GetImprovementPlots()) {
-                    const auto* existingPlot = map->GetPlotUnchecked(plotIndex);
-                    if (!existingPlot || existingPlot->GetImprovementType() != eImprovement) continue;
-                    if (City::CManager::GetAttributes(existingPlot).GetOwningCity() == owningCity) return false;
+        if (player) {
+            const auto owningCity = cityAttributes.GetOwningCity();
+            if (owningCity.IsValid() && owningCity.GetPlayer() == ePlayer) {
+                const auto* city = player->GetCities().Find(owningCity.GetID());
+                if (city) {
+                    const auto* map = Context::Globals::GetMap();
+                    for (const auto& plotIndex : player->GetImprovements().GetImprovementPlots()) {
+                        const auto* existingPlot = map->GetPlot(plotIndex);
+                        if (!existingPlot || existingPlot->GetImprovementType() != eImprovement) continue;
+                        if (owningCity == City::CManager::GetAttributes(existingPlot).GetOwningCity()) return false;
+                    }
                 }
             }
         }
     }
 
-    const auto& adjacentTerrains = improvementDefinition->GetValidAdjacentTerrains();
+    const auto& adjacentTerrains = pkImprovementDefinition->GetValidAdjacentTerrains();
     if (adjacentTerrains.GetCount() != 0 && !ValidAdjacentTerrain(pkPlot, eImprovement)) return false;
-    const auto& invalidAdjacentFeatures = improvementDefinition->GetInvalidAdjacentFeature();
+    const auto& invalidAdjacentFeatures = pkImprovementDefinition->GetInvalidAdjacentFeature();
     if (invalidAdjacentFeatures.GetCount() != 0 && InvalidAdjacentFeature(pkPlot, eImprovement)) return false;
 
     const auto featureType = pkPlot->GetFeatureType();
     const auto visibleResource = GameCore::Map::Resource::Manager::GetVisibleResource(ePlayer,
                                                                                        pkPlot->GetResourceType());
-    const auto& validResources = improvementDefinition->GetValidResources();
+    const auto& validResources = pkImprovementDefinition->GetValidResources();
     const auto* resource = visibleResource == GameCore::ResourceTypes{-1} ? nullptr :
         Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(visibleResource));
-    bool matchingResource = false;
     if (resource) {
         const auto* modeDefinition = Definitions::GetImprovement_MODEDefinitions().Find(
-            improvementDefinition->GetTypeHash());
+            improvementDef->GetTypeHash());
         if (modeDefinition && (modeDefinition->IsIndustry() || modeDefinition->IsCorporation())) {
             if (!GameCore::Game::Economic::Manager::Edit().IsAllowedToUse(ePlayer)) return false;
             if (modeDefinition->IsIndustry()) {
                 if (!GameCore::Game::Economic::Manager::Edit().CanCreateIndustryAt(
                         ePlayer, eImprovement, pkPlot, nullptr)) return false;
-            } else if (!GameCore::Game::Economic::Manager::Edit().CanFoundCorporationAt(
+            } else if (modeDefinition->IsCorporation() &&
+                       !GameCore::Game::Economic::Manager::Edit().CanFoundCorporationAt(
                            ePlayer, eImprovement, pkPlot, nullptr)) return false;
         }
-        for (const auto* row : validResources) {
+        for (const auto& row : validResources) {
             if (!row) continue;
             const auto* validResource = row->GetResourceReference();
             if (!validResource || validResource->GetResourceTypeHash() != resource->GetResourceTypeHash()) continue;
-            matchingResource = true;
-            if (improvementDefinition->IsEnforceTerrain()) {
-                const auto* terrain = Definitions::GetTerrainDefinitions().Find(
-                    static_cast<unsigned int>(pkPlot->GetTerrainType()));
-                if (terrain && !improvementDefinition->GetValidTerrains().Contains(terrain)) return false;
+            if (pkImprovementDefinition->IsEnforceTerrain()) {
+                const auto eTerrainType = pkPlot->GetTerrainType();
+                const auto* terrain = Definitions::GetTerrainDefinitions().Find(static_cast<unsigned int>(eTerrainType));
+                if (terrain && !pkImprovementDefinition->GetValidTerrains().Contains(terrain)) return false;
             }
-            if (featureType != GameCore::FeatureTypes{-1} && row->IsMustRemoveFeature()) {
-                if (ValidFeature(ePlayer, eImprovement, featureType)) return true;
-                if (improvementDefinition->IsBuildable()) {
-                    if (!ignoreOwnerAndRemovableFeatures) return false;
-                    const auto* feature = Definitions::GetFeatureDefinitions().Find(
-                        static_cast<unsigned int>(featureType));
-                    if (!feature || !feature->IsRemovable()) return false;
-                }
-            }
+            if (featureType == GameCore::FeatureTypes{-1}) return true;
+            if (!row->IsMustRemoveFeature()) return true;
+            if (ValidFeature(ePlayer, eImprovement, featureType)) return true;
+            if (pkImprovementDefinition->IsBuildable() &&
+                !(ignoreOwnerAndRemovableFeatures && Definitions::GetFeatureDefinitions().Find(
+                    static_cast<unsigned int>(pkPlot->GetFeatureType()))->IsRemovable())) return false;
         }
-        if (!matchingResource &&
-            (!ignoreOwnerAndRemovableFeatures || resource->GetHarvests().GetCount() != 0)) return false;
-    } else if (featureType != GameCore::FeatureTypes{-1}) {
-        const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(featureType));
-        if (feature && ValidFeature(ePlayer, eImprovement, featureType)) return true;
-        if (feature && !improvementDefinition->IsBuildable()) return false;
-        if (improvementDefinition->IsBuildable()) {
-            if (!ignoreOwnerAndRemovableFeatures) return false;
-            if (!feature || !feature->IsRemovable()) return false;
-        }
+        if (!ignoreOwnerAndRemovableFeatures || resource->GetHarvests().GetCount() == 0) return false;
     }
 
-    if (validResources.GetCount() != 0 && improvementDefinition->IsEnforceTerrain() && !matchingResource)
-        return false;
+    if (featureType != GameCore::FeatureTypes{-1}) {
+        const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(featureType));
+        if (feature) {
+            if (ValidFeature(ePlayer, eImprovement, featureType)) return true;
+            if (!pkImprovementDefinition->IsBuildable()) return false;
+        }
+        if (pkImprovementDefinition->IsBuildable() &&
+            !(ignoreOwnerAndRemovableFeatures && Definitions::GetFeatureDefinitions().At(
+                static_cast<unsigned int>(pkPlot->GetFeatureType()))->IsRemovable())) return false;
+    }
+    if (validResources.GetCount() > 0 && pkImprovementDefinition->IsEnforceTerrain()) return false;
 
     const auto terrainType = pkPlot->GetTerrainType();
     if (ePlayer != GameCore::PlayerTypes{-1} && static_cast<int>(ePlayer) <= 63) {
-        const auto owningCity = pkPlot->GetCityAttributes().GetOwningCity();
-        const auto* playerCity = Context::Globals::GetPlayer(ePlayer).GetCities().Find(owningCity.GetID());
+        auto& kPlayer = Context::Globals::GetPlayer(ePlayer);
+        const auto* playerCity = Context::Globals::GetPlayer(ePlayer).GetCities().Find(cityAttributes.GetOwningCity().GetID());
         if (playerCity && playerCity->HasCityValidTerrainImprovement(eImprovement, terrainType)) return true;
     }
 
-    const auto& terrainRules = Definitions::GetImprovement_ValidTerrainDefinitions();
-    for (const auto* terrainRule : terrainRules) {
-        if (!terrainRule) continue;
-        const auto* validTerrain = terrainRules.At(static_cast<unsigned int>(terrainRule->GetCollectionIndex()));
-        if (!validTerrain) continue;
-        const auto terrainHash = Utilities::MakeHash(validTerrain->GetTerrainType());
+    const auto& validTerrains = Definitions::GetImprovement_ValidTerrainDefinitions();
+    for (const auto& row : validTerrains) {
+        bool bCivicValid = false;
+        bool bTechValid = false;
+        const auto* validTerrain = Definitions::GetImprovement_ValidTerrainDefinitions().At(
+            static_cast<unsigned int>(row->GetCollectionIndex()));
+
         const auto& terrainDefinitions = Definitions::GetTerrainDefinitions();
-        const auto terrain = std::find_if(terrainDefinitions.begin(), terrainDefinitions.end(),
+        uint terrainHash = Utilities::MakeHash(validTerrain->GetTerrainType());
+        const auto terrainDefinition = std::find_if(terrainDefinitions.begin(), terrainDefinitions.end(),
             // Linux XP2 RVA 0x2a3d690
             [&terrainHash](const GameCore::Definition::Terrain* const& candidate) {
                 return candidate->GetTypeHash() == terrainHash;
             });
-        if (terrain == terrainDefinitions.end() ||
-            (*terrain)->GetCollectionIndex() != static_cast<unsigned int>(terrainType)) continue;
+        if (terrainDefinition != terrainDefinitions.end() &&
+            terrainType == static_cast<GameCore::TerrainTypes>((*terrainDefinition)->GetCollectionIndex())) {
 
-        const auto improvementHash = Utilities::MakeHash(validTerrain->GetImprovementType());
-        const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
-        const auto matchingImprovement = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
-            // Linux XP2 RVA 0x2a3d6b0
-            [&improvementHash](const GameCore::Definition::Improvement* const& candidate) {
-                return candidate->GetTypeHash() == improvementHash;
-            });
-        if (matchingImprovement == improvementDefinitions.end() ||
-            (*matchingImprovement)->GetCollectionIndex() != static_cast<unsigned int>(eImprovement)) continue;
+            const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
+            uint improvementHash = Utilities::MakeHash(validTerrain->GetImprovementType());
+            const auto improvementDefinition = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
+                // Linux XP2 RVA 0x2a3d6b0
+                [&improvementHash](const GameCore::Definition::Improvement* const& candidate) {
+                    return candidate->GetTypeHash() == improvementHash;
+                });
+            if (improvementDefinition != improvementDefinitions.end() &&
+                (*improvementDefinition)->GetCollectionIndex() == static_cast<unsigned int>(eImprovement)) {
 
-        const auto* civicReference = validTerrain->GetPrereqCivicReference();
-        const auto* techReference = validTerrain->GetPrereqTechReference();
-        if (civicReference || techReference) {
-            if (ePlayer == GameCore::PlayerTypes{-1}) continue;
-            auto& player = Context::Globals::GetPlayer(ePlayer);
-            bool hasCivic = civicReference == nullptr;
-            if (civicReference) {
-                const char* civicName = validTerrain->GetPrereqCivic();
-                if (civicName) {
-                    const auto civicHash = Utilities::MakeHash(civicName);
+                if (!validTerrain->GetPrereqCivicReference()) bCivicValid = true;
+                if (!validTerrain->GetPrereqTechReference()) bTechValid = true;
+                if (bCivicValid && bTechValid) {
+                    const auto& adjacentResources = pkImprovementDefinition->GetValidAdjacentResources();
+                    if (adjacentResources.GetCount() > 0 || pkImprovementDefinition->IsAdjacentSeaResource() ||
+                        pkImprovementDefinition->IsRequiresAdjacentBonusOrLuxury() ||
+                        pkImprovementDefinition->IsRequiresAdjacentLuxury()) {
+                        bool bValid = ValidAdjacentResource(pkPlot, eImprovement, ePlayer);
+                        if (bValid) return true;
+                    } else {
+                        return true;
+                    }
+                }
+
+                if (ePlayer != GameCore::PlayerTypes{-1}) {
+                    const auto& player = Context::Globals::GetPlayer(ePlayer);
                     const auto& civicDefinitions = Definitions::GetCivicDefinitions();
-                    const auto civic = std::find_if(civicDefinitions.begin(), civicDefinitions.end(),
-                        // Linux XP2 RVA 0x2a3d6d0
-                        [&civicHash](const GameCore::Definition::Civic* const& candidate) {
-                            return candidate->GetTypeHash() == civicHash;
-                        });
-                    if (civic != civicDefinitions.end() && validTerrain->GetPrereqCivicReference())
-                        hasCivic = player.GetCulture().HasCivic(GameCore::CivicTypes{
-                            static_cast<int>((*civic)->GetCollectionIndex())});
-                }
-            }
-            if (!hasCivic) continue;
-            bool hasTech = techReference == nullptr;
-            if (techReference) {
-                const char* technologyName = validTerrain->GetPrereqTech();
-                if (technologyName) {
-                    const auto technologyHash = Utilities::MakeHash(technologyName);
-                    const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
-                    const auto technology = std::find_if(technologyDefinitions.begin(), technologyDefinitions.end(),
-                        // Linux XP2 RVA 0x2a3d6f0
-                        [&technologyHash](const GameCore::Definition::Technology* const& candidate) {
-                            return candidate->GetTypeHash() == technologyHash;
-                        });
-                    if (technology != technologyDefinitions.end() && validTerrain->GetPrereqTechReference())
-                        hasTech = player.GetTechs().HasTech(GameCore::TechTypes{
-                            static_cast<int>((*technology)->GetCollectionIndex())});
-                }
-            }
-            if (!hasTech) continue;
-        }
+                    if (validTerrain->GetPrereqCivic()) {
+                        uint civicHash = Utilities::MakeHash(validTerrain->GetPrereqCivic());
+                        const auto civicDefinition = std::find_if(civicDefinitions.begin(), civicDefinitions.end(),
+                            // Linux XP2 RVA 0x2a3d6d0
+                            [&civicHash](const GameCore::Definition::Civic* const& candidate) {
+                                return candidate->GetTypeHash() == civicHash;
+                            });
+                        if (civicDefinition != civicDefinitions.end() && validTerrain->GetPrereqCivicReference() &&
+                            player.GetCulture().HasCivic(GameCore::CivicTypes{static_cast<int>((*civicDefinition)->GetCollectionIndex())})) {
+                            bCivicValid = true;
+                        } else {
+                            return false;
+                        }
+                    }
+                    if (bCivicValid && bTechValid) {
+                        const auto& adjacentResources = pkImprovementDefinition->GetValidAdjacentResources();
+                        if (adjacentResources.GetCount() > 0 || pkImprovementDefinition->IsAdjacentSeaResource() ||
+                            pkImprovementDefinition->IsRequiresAdjacentBonusOrLuxury() ||
+                            pkImprovementDefinition->IsRequiresAdjacentLuxury()) {
+                            bool bValid = ValidAdjacentResource(pkPlot, eImprovement, ePlayer);
+                            if (bValid) return true;
+                        } else {
+                            return true;
+                        }
+                    }
 
-        const auto& adjacentResources = improvementDefinition->GetValidAdjacentResources();
-        if ((adjacentResources.GetCount() != 0 || improvementDefinition->IsAdjacentSeaResource() ||
-             improvementDefinition->IsRequiresAdjacentBonusOrLuxury() ||
-             improvementDefinition->IsRequiresAdjacentLuxury()) &&
-            !ValidAdjacentResource(pkPlot, eImprovement, ePlayer)) continue;
-        return true;
+                    const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
+                    if (validTerrain->GetPrereqTech()) {
+                        uint techHash = Utilities::MakeHash(validTerrain->GetPrereqTech());
+                        const auto technologyDefinition = std::find_if(technologyDefinitions.begin(), technologyDefinitions.end(),
+                            // Linux XP2 RVA 0x2a3d6f0
+                            [&techHash](const GameCore::Definition::Technology* const& candidate) {
+                                return candidate->GetTypeHash() == techHash;
+                            });
+                        if (technologyDefinition != technologyDefinitions.end() && validTerrain->GetPrereqTechReference() &&
+                            player.GetTechs().HasTech(GameCore::TechTypes{static_cast<int>((*technologyDefinition)->GetCollectionIndex())})) {
+                            bTechValid = true;
+                        } else {
+                            return false;
+                        }
+                    }
+                    if (bCivicValid && bTechValid) {
+                        const auto& adjacentResources = pkImprovementDefinition->GetValidAdjacentResources();
+                        if (adjacentResources.GetCount() > 0 || pkImprovementDefinition->IsAdjacentSeaResource() ||
+                            pkImprovementDefinition->IsRequiresAdjacentBonusOrLuxury() ||
+                            pkImprovementDefinition->IsRequiresAdjacentLuxury()) {
+                            bool bValid = ValidAdjacentResource(pkPlot, eImprovement, ePlayer);
+                            if (bValid) return true;
+                        } else {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
     }
     return false;
 }
