@@ -34,26 +34,6 @@ void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x2974b10
-uint32 GameCore::Definition::RandomEvent_Yield::GetYieldTypeHash() const {
-    return m_YieldTypeHash;
-}
-
-// Linux XP2 RVA 0x2974b20
-int32 GameCore::Definition::RandomEvent_Yield::GetAmount() const {
-    return m_Amount;
-}
-
-// Linux XP2 RVA 0x2974df0
-bool GameCore::Definition::RandomEvent_Yield::IsReplaceFeature() const {
-    return m_ReplaceFeature;
-}
-
-// Linux XP2 RVA 0x2974e00
-uint32 GameCore::Definition::RandomEvent_Yield::GetFeatureTypeHash() const {
-    return m_FeatureTypeHash;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209c80
@@ -95,11 +75,6 @@ void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcep
 // Linux XP2 RVA 0x227f8c0
 // Linux XP2 RVA 0x227f900
 RandomEvent_Yield::~RandomEvent_Yield() = default;
-
-// Linux XP2 RVA 0x2974dd0
-GameCore::Optional<int> RandomEvent_Yield::GetTurn() const {
-    return m_Turn;
-}
 
 // Linux XP2 RVA 0x2246260
 void RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {

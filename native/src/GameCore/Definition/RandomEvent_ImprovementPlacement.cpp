@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/RandomEvent_ImprovementPlacement.hpp"
+#include "GameCore/Definition/RandomEvent_ImprovementPlacement.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -11,16 +11,6 @@ void GameCore::Definition::RandomEvent_ImprovementPlacement::SetDatabaseRowId(in
 // Linux XP2 RVA 0x22f9c40
 void GameCore::Definition::RandomEvent_ImprovementPlacement::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2974e40
-uint32 GameCore::Definition::RandomEvent_ImprovementPlacement::GetRandomEventTypeHash() const {
-    return m_RandomEventTypeHash;
-}
-
-// Linux XP2 RVA 0x2974e50
-uint32 GameCore::Definition::RandomEvent_ImprovementPlacement::GetImprovementTypeHash() const {
-    return m_ImprovementTypeHash;
 }
 
 namespace GameCore::Definition {

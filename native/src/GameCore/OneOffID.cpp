@@ -1,9 +1,1 @@
-#include "GameCore/OneOffID.hpp"
-
-namespace GameCore {
-
-// Linux XP2 RVA 0x2973d80
-OneOffID::OneOffID(uint objectID)
-    : ComponentID(PlayerTypes{-1}, objectID, GAME_ONEOFF_EVENT) {}
-
-} // namespace GameCore
+#include "GameCore/OneOffID.inl"

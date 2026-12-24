@@ -4,6 +4,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
 #include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/FeatureHash.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -148,11 +149,6 @@ void Feature::SetDatabaseRowId(int32 rowId) {
 // Linux XP2 RVA 0x22cac00
 void Feature::SetCollectionIndex(uint32 index) {
     m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x1fe7fb0
-uint32 Feature::GetTypeHash() const {
-    return m_FeatureTypeHash;
 }
 
 // Linux XP2 RVA 0x20e32b0

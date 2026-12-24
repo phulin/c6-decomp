@@ -147,11 +147,6 @@ int32 GameCore::Definition::RandomEvent::GetFertilityRemovalChance() const {
     return m_FertilityRemovalChance;
 }
 
-// Linux XP2 RVA 0x2974660
-uint32 GameCore::Definition::RandomEvent::GetRandomEventTypeHash() const {
-    return m_RandomEventTypeHash;
-}
-
 // Linux XP2 RVA 0x29746e0
 int32 GameCore::Definition::RandomEvent::GetChanceIncreasePerDegree() const {
     return m_ChanceIncreasePerDegree;
