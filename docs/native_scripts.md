@@ -68,3 +68,50 @@ Run `python3 -B tools/reconstruction/check.py --test tests/Host/Scripting/WorldC
 The test runs every handler against a synthetic game. The adapter and the
 switched methods compile, and their symbols resolve against the archive.
 No test runs them against a live game.
+
+## The Pangaea map script
+
+[Host/Scripting/Maps](../src/Host/Scripting/Maps/Pangaea.hpp)
+translates `DLC/Expansion2/Maps/Pangaea.lua` and the utility scripts it
+includes. `NativeGame.cpp` makes the same GameCore calls as the Lua bindings
+and reads the rules from the gameplay database.
+
+With `C6_NATIVE_SCRIPTS`, `Map::Generator` (`0x2d018a0`) loads no script when
+the map script is named `Pangaea.lua`, and `GenerateRandomMap` (`0x2d01c30`)
+calls the translation. The base game's script has the same name, but this
+library is the expansion ruleset. Other map scripts, including
+`SetDefaultAssignedStartingPlots.lua`, still need Lua.
+
+The game's Lua is HavokScript, and three of its habits change the map:
+
+* `table.sort` is not stable. `HavokScript.hpp` follows its algorithm, since
+  the order of equal scores decides placement.
+* `pairs` visits integer keys by hash slot.
+* `ipairs` (`LuaScriptSystem::pGlobal_ipairs`, `0x3bfe6a0` in the executable)
+  starts at index 0 when the table has one.
+
+The scripts also compare resource indices with hashes in several places. The
+translation keeps the results, which a comment at each place explains.
+
+## Comparing maps with the stock library
+
+~~~sh
+python3 -B tools/maptrace/run.py --output /new/directory --cases 16
+~~~
+
+This starts the pinned game once with an `LD_AUDIT` library. Just before map
+generation it forks a Lua child and a C++ child for each case, so both begin
+from the same state. The C++ is a separate library that calls the stock
+`libGameCore_XP2.so`, not the reconstruction. Each child records its random
+draws, the calls which change the map, and every plot at the end. The tool
+prints the first difference for each case and exits 1 if there is any. A
+crash in the C++ is reported with its offsets.
+
+The first case is the fixture's own game. The rest vary the seed and the map
+options. `--map-size` changes the size and `--only` runs named cases. A run
+takes a little over a minute, mostly spent by `benchmark.py` in
+`c6-native-arena` checking its inputs.
+
+The fixture has two major civilizations, America and Japan, and no city
+states. The comparison therefore does not cover minor civilization starts,
+ocean starts, excluded natural wonders or other civilizations' start biases.

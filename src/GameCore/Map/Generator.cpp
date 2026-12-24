@@ -11,12 +11,28 @@
 #include "GameCore/Random.hpp"
 #include "Platform/Functions.hpp"
 #include "String/Buffer.inl"
+#ifdef C6_NATIVE_SCRIPTS
+#include "Host/Scripting/Maps/Pangaea.hpp"
+#endif
 
 namespace GameCore::Map {
+
+#ifdef C6_NATIVE_SCRIPTS
+// Stands in for the Lua thread of a script that has a C++ version, so the
+// class keeps its layout.
+static char s_kNativeScript;
+static lua_State * NativeScript() { return reinterpret_cast<lua_State *>(&s_kNativeScript); }
+#endif
 
 // Linux XP2 RVA 0x2d018a0
 Generator::Generator(const Types::IOPath * szMapScriptName) {
     m_pkLuaState = nullptr;
+#ifdef C6_NATIVE_SCRIPTS
+    if (Host::Scripting::Maps::IsPangaea(szMapScriptName)) {
+        m_pkLuaState = NativeScript();
+        return;
+    }
+#endif
     auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
     m_pkLuaState = pkScriptSystem->CreateLuaThread("Map Script", false);
     if (!pkScriptSystem->LoadFile(m_pkLuaState, szMapScriptName)) {
@@ -27,6 +43,9 @@ Generator::Generator(const Types::IOPath * szMapScriptName) {
 
 // Linux XP2 RVA 0x2d01900
 Generator::~Generator() {
+#ifdef C6_NATIVE_SCRIPTS
+    if (m_pkLuaState == NativeScript()) return;
+#endif
     auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
     if (m_pkLuaState) pkScriptSystem->FreeLuaThread(m_pkLuaState);
 }
@@ -98,6 +117,10 @@ bool Generator::GetMapInitData(GameCore::Map::InitializationParameters & kData,
         kArgs.eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
     }
 
+#ifdef C6_NATIVE_SCRIPTS
+    // Pangaea.lua has no GetMapInitData.
+    if (m_pkLuaState == NativeScript()) return false;
+#endif
     auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
     kArgs.pkScriptSystem = pkScriptSystem;
     kArgs.pkMapInitData = &kData;
@@ -121,6 +144,12 @@ static int pGenerateRandomMap(lua_State * L) {
 
 // Linux XP2 RVA 0x2d01c30
 bool Generator::GenerateRandomMap() {
+#ifdef C6_NATIVE_SCRIPTS
+    if (m_pkLuaState == NativeScript()) {
+        Platform::dprintf("GenerateRandomMap: Map Seed = %d\n", GetRandom().GetSeed());
+        return Host::Scripting::Maps::GenerateNativePangaea();
+    }
+#endif
     auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
     if (!pkScriptSystem || !m_pkLuaState) return false;
 
@@ -151,6 +180,10 @@ static int pSetDefaultAssignedStartingPlots(lua_State * L) {
 
 // Linux XP2 RVA 0x2d01da0
 bool Generator::AssignStartingPositions() {
+#ifdef C6_NATIVE_SCRIPTS
+    // Pangaea.lua has no SetDefaultAssignedStartingPlots, which is an error.
+    if (m_pkLuaState == NativeScript()) return false;
+#endif
     auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
     if (!pkScriptSystem || !m_pkLuaState) return false;
 
@@ -258,6 +291,10 @@ static int pGetGameInitialItemsOverrides(lua_State * L) {
 
 // Linux XP2 RVA 0x2d01f10
 bool Generator::GetGameInitialItemsOverrides(GameCore::Game::InitialItemsOverrides & kOverrides) {
+#ifdef C6_NATIVE_SCRIPTS
+    // Pangaea.lua has no GetGameInitialItemsOverrides.
+    if (m_pkLuaState == NativeScript()) return false;
+#endif
     if (!m_pkLuaState) return false;
     auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
     GetGameInitialItemsOverridesArgs kArgs{pkScriptSystem, &kOverrides, false};
