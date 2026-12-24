@@ -1379,21 +1379,22 @@ void Manager::DoActiveOneOffs() {
     int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     for (GameCore::OneOffID kEventID : aActiveOneOffs) {
         GameCore::Game::Climate::OneOff * pOneOff = m_kValues.EditOneOffByID(kEventID);
-        if (pOneOff != nullptr) {
-            GameCore::Game::Climate::OneOff kOneOff(*pOneOff);
-            const GameCore::Definition::RandomEvent * pEventDef =
-                GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kOneOff.GetType()));
-            if (pEventDef != nullptr) {
-                if (pEventDef->GetDuration() + kOneOff.m_iStartTurn > iTurn) {
-                    int iTilesDamaged = 0;
-                    int iPopLost = 0;
-                    int iFertilityAdded = 0;
-                    int iUnitsLost = 0;
-                    ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-                    SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-                } else {
-                    m_kValues.SetOneOffInactive(kEventID);
-                }
+        if (!pOneOff)
+            continue;
+
+        GameCore::Game::Climate::OneOff kOneOff(*pOneOff);
+        const GameCore::Definition::RandomEvent * pEventDef =
+            GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kOneOff.GetType()));
+        if (pEventDef != nullptr) {
+            if (pEventDef->GetDuration() + kOneOff.m_iStartTurn <= iTurn) {
+                m_kValues.SetOneOffInactive(kEventID);
+            } else {
+                int iTilesDamaged = 0;
+                int iPopLost = 0;
+                int iFertilityAdded = 0;
+                int iUnitsLost = 0;
+                ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
+                SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
             }
         }
     }
