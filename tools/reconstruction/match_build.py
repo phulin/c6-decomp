@@ -525,6 +525,8 @@ def source_contexts(sources, tree, includes=()):
              or source.resolve() == ROOT / "native/src/GameEffects/Objects/UnitDeath.cpp"
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp"
+             # OperationAttack.cpp creates the fallback destination at 0x26f41cf.
+             or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationProtectUnits.cpp"
              # Siege planning (0x26f7690 + 0x264) constructs adjacentLocation here.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"

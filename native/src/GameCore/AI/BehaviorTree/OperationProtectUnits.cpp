@@ -4,6 +4,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/UnitPromotion.inl"
 #include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "Types/Vector.inl"
@@ -12,12 +13,12 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/BehaviorTree/OperationProtectUnitsData.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
-#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationTargetPoint.inl"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -25,7 +26,7 @@
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -56,6 +57,11 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ModifierDefinitionReference.hpp"
 #include "GameCore/AI/ValueHorizon.hpp"
+
+// OperationAttack.cpp reads the archived target before copying the
+// destination at 0x26f3bdb. GetTargetPoint has no cleanup edge there.
+template const GameCore::AI::Operation::OperationTarget&
+FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::get() const;
 
 namespace GameCore::AI::BehaviorTree {
 
