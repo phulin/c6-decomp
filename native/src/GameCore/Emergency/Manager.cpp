@@ -1103,42 +1103,49 @@ void Manager::ApplyRewards(Instance * pEmergency, bool bSuccess) {
 
 // Linux XP2 RVA 0x292d0d0
 FailureTypes Manager::ConfirmEmergency(Instance * pEmergency, bool bOngoing) const {
-    if (!pEmergency) return NO_FAILURE;
-    const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
-        static_cast<uint>(pEmergency->eEmergencyType));
-    if (!bOngoing) {
-        switch (definition->GetTriggerHash()) {
-        case 0x193aa34e:
-            if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
-                const auto* data = pEmergency->GetData(Instance::CITY_ID);
-                const auto* city = City::CManager::GetCityAt(*data);
-                if (city && city->GetOwner() != pEmergency->eTarget) return CITY_GIFTED;
+    if (pEmergency) {
+        const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
+            static_cast<uint>(pEmergency->eEmergencyType));
+        if (!bOngoing) {
+            switch (definition->GetTriggerHash()) {
+            case 0x193aa34e:
+                if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                    const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                    const auto* city = City::CManager::GetCityAt(*data);
+                    if (city && city->GetOwner() != pEmergency->eTarget) return CITY_GIFTED;
+                }
+                [[fallthrough]];
+            case 0x61a4d669:
+                if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                    const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                    const auto* city = City::CManager::GetCityAt(*data);
+                    if (city && city->GetOwner() == city->GetOriginalOwner()) return CITY_ORIGINAL_OWNER;
+                    if (city && city->GetOwner() == city->GetOwnerBeforeOccupation()) return CITY_PREVIOUS_OWNER;
+                }
+                [[fallthrough]];
+            case 0x7088855a:
+                if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                    const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                    if (!City::CManager::GetCityAt(*data)) return CITY_DESTROYED;
+                }
+                break;
+            default:
+                break;
             }
-            [[fallthrough]];
-        case 0x61a4d669:
-            if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
-                const auto* data = pEmergency->GetData(Instance::CITY_ID);
-                const auto* city = City::CManager::GetCityAt(*data);
-                if (city && city->GetOwner() == city->GetOriginalOwner()) return CITY_ORIGINAL_OWNER;
-                if (city && city->GetOwner() == city->GetOwnerBeforeOccupation()) return CITY_PREVIOUS_OWNER;
+            return NO_FAILURE;
+        } else {
+            switch (definition->GetGoalTriggerHash()) {
+            case 0x7088855a:
+            case 0xda9861cd:
+                if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                    const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                    const auto* city = City::CManager::GetCityAt(*data);
+                    if (!city) return CITY_DESTROYED;
+                }
+                break;
+            default:
+                break;
             }
-            [[fallthrough]];
-        case 0x7088855a:
-            if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
-                const auto* data = pEmergency->GetData(Instance::CITY_ID);
-                if (!City::CManager::GetCityAt(*data)) return CITY_DESTROYED;
-            }
-            break;
-        default:
-            break;
-        }
-    } else {
-        const uint goal = definition->GetGoalTriggerHash();
-        if (goal == 0x7088855a || goal == 0xda9861cd) {
-            if (pEmergency->GetData(Instance::CITY_ID) == pEmergency->GetDataEnd()) return NO_FAILURE;
-            const auto* data = pEmergency->GetData(Instance::CITY_ID);
-            const auto* city = City::CManager::GetCityAt(*data);
-            return city ? NO_FAILURE : CITY_DESTROYED;
         }
     }
     return NO_FAILURE;
@@ -1242,10 +1249,10 @@ void Manager::StartEmergency(PlayerTypes eTarget,
             for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
                 const auto memberSet = requirementSystem.GetRequirementSet(
                     emergencyObject, GameEffects::MakeObject(player), memberRequirements ? memberRequirements : "");
-                if (player->GetDiplomacy().HasMet(eTarget) &&
-                    (memberSet ? memberSet->IsMet() : !memberRequirements || !memberRequirements[0])) {
-                    if (player->GetTeam() == targetPlayer->GetTeam() && xp2Definition->IsHostile()) continue;
-                    members.push_back(player->GetID());
+                if (!player->GetDiplomacy().HasMet(eTarget)) continue;
+                if (memberSet ? memberSet->IsMet() : !memberRequirements || !memberRequirements[0]) {
+                    if (player->GetTeam() != targetPlayer->GetTeam() || !xp2Definition->IsHostile())
+                        members.push_back(player->GetID());
                 }
             }
             if (members.size() > 1) {
