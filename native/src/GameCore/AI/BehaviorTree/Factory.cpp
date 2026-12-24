@@ -118,98 +118,6 @@ void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
     }
 }
 
-// Linux XP2 RVA 0x26e0750
-void Factory::CreateBehaviorTree(BehaviorTree & tree, const ::String::Basic & treeName,
-                                 const ::String::Basic & ownerName,
-                                 const ::String::Basic & parentTreeName,
-                                 Manager & treeManager, const char * parentTag,
-                                 const char * dataTag) {
-    GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-
-    ::Database::IDatabaseQuery1 * pCountQuery = m_treeCountQuery.get();
-    if (!pCountQuery) return;
-    pCountQuery->Reset();
-    pCountQuery->BindText(1, treeName.c_str(), -1);
-    pCountQuery->Step();
-    int numNodes = pCountQuery->GetInt(0);
-    pCountQuery->Reset();
-    if (numNodes <= 0) return;
-
-    ::Database::IDatabaseQuery1 * pQuery = m_treeNodesQuery.get();
-    if (!pQuery) return;
-    pQuery->Reset();
-    pQuery->BindText(1, treeName.c_str(), -1);
-    tree.Initialize(numNodes, treeManager, true);
-    CopyAssignment(tree.m_ownerName, ownerName);
-    if (parentTreeName.GetLength()) {
-        tree.m_name.edit().Assign(parentTreeName);
-        tree.m_name.edit().Append(':');
-        tree.m_name.edit().Append(treeName);
-    } else {
-        CopyAssignment(tree.m_name, treeName);
-    }
-
-    int * dataJumps = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
-        381, 51, 0) int[numNodes];
-    int * lastSibling = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
-        382, 51, 0) int[numNodes];
-
-    int jumpIndex = 0;
-    unsigned int curNode = 0;
-    unsigned int parentIndex = 0;
-    while (pQuery->Step()) {
-        FactoryNodeDefinition node(pQuery);
-        while (jumpIndex > 0 && node.NodeId >= jumpIndex) {
-            tree.m_decisionStates.edit()[parentIndex].Jump = curNode;
-            tree.m_decisionStates.edit()[parentIndex].LastChild = lastSibling[parentIndex];
-            parentIndex = tree.m_decisionStates.edit()[parentIndex].Parent;
-            jumpIndex = dataJumps[parentIndex];
-        }
-
-        tree.m_decisionStates.edit()[curNode].Parent = parentIndex;
-        lastSibling[parentIndex] = curNode;
-        if (node.NodeJump > node.NodeId) {
-            tree.m_decisionStates.edit()[curNode].FirstChild = curNode + 1;
-            tree.m_decisionStates.edit()[curNode].StartAt = curNode + 1;
-            dataJumps[curNode] = node.NodeJump;
-            parentIndex = curNode;
-            jumpIndex = node.NodeJump;
-        }
-
-        tree.m_actionStates.edit()[curNode] = ACTION_STATE::BT_READY;
-        tree.m_definitions.edit()[curNode].NodeShape = static_cast<NODE_SHAPE>(node.NodeShape);
-        tree.m_definitions.edit()[curNode].NodeType = static_cast<NODE_TYPE>(node.NodeType);
-        tree.m_definitions.edit()[curNode].NumSharedData = 0;
-
-        ::Database::IDatabaseQuery1 * pDataQuery = m_treeNodeDataQuery.get();
-        pDataQuery->Reset();
-        pDataQuery->Bind(1, node.NodeId);
-        pDataQuery->BindText(2, node.TreeName, -1);
-        if (parentTag) pDataQuery->BindText(3, parentTag, -1);
-        while (pDataQuery->Step()) {
-            FactoryNodeData data(pDataQuery);
-            InitializeData(data, tree.m_definitions.edit()[curNode],
-                           treeManager.EditBlackboard(), dataTag);
-        }
-        pDataQuery->Reset();
-        ++curNode;
-    }
-    pQuery->Reset();
-
-    while (parentIndex) {
-        tree.m_decisionStates.edit()[parentIndex].Jump = curNode;
-        tree.m_decisionStates.edit()[parentIndex].LastChild = lastSibling[parentIndex];
-        parentIndex = tree.m_decisionStates.edit()[parentIndex].Parent;
-    }
-    tree.m_decisionStates.edit()[0].Jump = curNode;
-    tree.m_decisionStates.edit()[0].LastChild = lastSibling[0];
-
-    delete [] dataJumps;
-    delete [] lastSibling;
-}
-
 // Linux XP2 RVA 0x26e0de0
 void Factory::CopyBehaviorTree(BehaviorTree & newTree, const ::String::Basic & treeName,
                                const ::String::Basic & ownerName,
@@ -475,6 +383,96 @@ void Factory::CopyBehaviorTree(BehaviorTree & newTree, const ::String::Basic & t
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x26e0750
+void Factory::CreateBehaviorTree(BehaviorTree & tree, const ::String::Basic & treeName,
+                                 const ::String::Basic & ownerName,
+                                 const ::String::Basic & parentTreeName,
+                                 Manager & treeManager, const char * parentTag,
+                                 const char * dataTag) {
+    GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+
+    ::Database::IDatabaseQuery1 * pCountQuery = m_treeCountQuery.get();
+    if (!pCountQuery) return;
+    pCountQuery->Reset();
+    pCountQuery->BindText(1, treeName.c_str(), -1);
+    pCountQuery->Step();
+    int numNodes = pCountQuery->GetInt(0);
+    pCountQuery->Reset();
+    ::Database::IDatabaseQuery1 * pQuery = m_treeNodesQuery.get();
+    if (numNodes <= 0 || !pQuery) return;
+    pQuery->Reset();
+    pQuery->BindText(1, treeName.c_str(), -1);
+    tree.Initialize(numNodes, treeManager, true);
+    CopyAssignment(tree.m_ownerName, ownerName);
+    if (parentTreeName.GetLength()) {
+        tree.m_name.edit().Assign(parentTreeName);
+        tree.m_name.edit().Append(':');
+        tree.m_name.edit().Append(treeName);
+    } else {
+        CopyAssignment(tree.m_name, treeName);
+    }
+
+    int * dataJumps = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
+        381, 51, 0) int[numNodes];
+    int * lastSibling = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/BehaviorTree/Factory.cpp",
+        382, 51, 0) int[numNodes];
+
+    int jumpIndex = 0;
+    unsigned int curNode = 0;
+    unsigned int parentIndex = 0;
+    while (pQuery->Step()) {
+        FactoryNodeDefinition node(pQuery);
+        while (jumpIndex > 0 && node.NodeId >= jumpIndex) {
+            tree.m_decisionStates.edit()[parentIndex].Jump = curNode;
+            tree.m_decisionStates.edit()[parentIndex].LastChild = lastSibling[parentIndex];
+            parentIndex = tree.m_decisionStates.edit()[parentIndex].Parent;
+            jumpIndex = dataJumps[parentIndex];
+        }
+
+        tree.m_decisionStates.edit()[curNode].Parent = parentIndex;
+        lastSibling[parentIndex] = curNode;
+        if (node.NodeJump > node.NodeId) {
+            tree.m_decisionStates.edit()[curNode].FirstChild = curNode + 1;
+            tree.m_decisionStates.edit()[curNode].StartAt = curNode + 1;
+            dataJumps[curNode] = node.NodeJump;
+            parentIndex = curNode;
+            jumpIndex = node.NodeJump;
+        }
+
+        tree.m_actionStates.edit()[curNode] = ACTION_STATE::BT_READY;
+        tree.m_definitions.edit()[curNode].NodeType = static_cast<NODE_TYPE>(node.NodeType);
+        tree.m_definitions.edit()[curNode].NodeShape = static_cast<NODE_SHAPE>(node.NodeShape);
+        tree.m_definitions.edit()[curNode].NumSharedData = 0;
+
+        ::Database::IDatabaseQuery1 * pDataQuery = m_treeNodeDataQuery.get();
+        pDataQuery->Reset();
+        pDataQuery->Bind(1, node.NodeId);
+        pDataQuery->BindText(2, node.TreeName, -1);
+        if (parentTag) pDataQuery->BindText(3, parentTag, -1);
+        while (pDataQuery->Step()) {
+            FactoryNodeData data(pDataQuery);
+            InitializeData(data, tree.m_definitions.edit()[curNode],
+                           treeManager.EditBlackboard(), dataTag);
+        }
+        pDataQuery->Reset();
+        ++curNode;
+    }
+    pQuery->Reset();
+
+    while (parentIndex) {
+        tree.m_decisionStates.edit()[parentIndex].Jump = curNode;
+        tree.m_decisionStates.edit()[parentIndex].LastChild = lastSibling[parentIndex];
+        parentIndex = tree.m_decisionStates.edit()[parentIndex].Parent;
+    }
+    tree.m_decisionStates.edit()[0].Jump = curNode;
+    tree.m_decisionStates.edit()[0].LastChild = lastSibling[0];
+
+    delete [] dataJumps;
+    delete [] lastSibling;
 }
 
 // Linux XP2 RVA 0x26e1fe0
