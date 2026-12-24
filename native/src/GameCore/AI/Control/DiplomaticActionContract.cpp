@@ -75,8 +75,8 @@ bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic& controller
 
 // Linux XP2 RVA 0x200d250
 bool DiplomaticActionContract::Validate(const GameCore::AI::Diplomatic&) const {
-    if (m_enemy == GetPlayer()) return false;
-    return !(m_enemy == GameCore::PlayerTypes{-1});
+    if (m_enemy == GetPlayer() || m_enemy == GameCore::PlayerTypes{-1}) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x200d2a0

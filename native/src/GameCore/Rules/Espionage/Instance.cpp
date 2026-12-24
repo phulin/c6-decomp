@@ -692,9 +692,8 @@ int Instance::GetTravelTime(const Unit::Instance*, const City::Instance* city) {
         for (auto* district : districtDefinitions) {
             if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true)) {
                 const int travelTime = district->GetTravelTime();
-                int candidate = returnValue;
-                if (travelTime <= returnValue) candidate = travelTime;
-                if (travelTime >= 0) returnValue = candidate;
+                if (travelTime >= 0 && travelTime < returnValue)
+                    returnValue = travelTime;
             }
         }
     }
