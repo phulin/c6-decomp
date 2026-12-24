@@ -275,6 +275,13 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/Game/Economic/Manager.cpp"
                 and "GameCore/Player/CityID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/CityID.cpp"])
+        # GameCore_PlayerComponentID.h defines both ID constructors. While
+        # iterating purchased plots (0x2b6e4f4), XP2 sees the base constructor
+        # as well as CityID. Keep the standalone definitions for other callers.
+        if source.resolve() == ROOT / "native/src/GameCore/Player/Resources.cpp":
+            for path in ("GameCore/Player/CityID.cpp", "GameCore/Player/ComponentIDConstructors.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # CollectTargets (0x21a9160) sees the weak ID and exploration
         # constructors. Its exception table skips those calls. GetBits
         # is still opaque in Targets::InitArchive (0x21a8570).
