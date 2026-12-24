@@ -1,3 +1,4 @@
+#include "GameCore/Definition/UnitPseudoYield.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -424,9 +425,6 @@ const GameCore::Definition::Civic * Unit::GetPrereqCivicReference() const { retu
 
 // Linux XP2 RVA 0x1fe4b00
 const char * Unit::GetUnitType() const { return m_UnitType.c_str(); }
-
-// Linux XP2 RVA 0x1fe4c90
-const GameCore::Definition::PseudoYield * Unit::GetPseudoYieldReference() const { return m_PseudoYieldReference; }
 
 // Linux XP2 RVA 0x1fe5290
 const char * Unit::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
