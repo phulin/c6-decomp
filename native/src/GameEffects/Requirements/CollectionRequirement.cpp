@@ -94,27 +94,28 @@ void CollectionRequirement::UpdateRequirements() {
     ItemList additions;
     additions.reserve(pending.size());
     std::weak_ptr<CollectionRequirement> weak =
-        std::static_pointer_cast<CollectionRequirement>(weak_from_this().lock());
+        std::static_pointer_cast<CollectionRequirement>(shared_from_this());
+
+    auto listener =
+        // Linux XP2 RVA 0x23f9cf0
+        [weak](const GameEffects::IRequirementSet*, GameEffects::RequirementState,
+               GameEffects::RequirementState) {
+            if (auto self = weak.lock()) self->OnRequirementStateChanged();
+        };
 
     for (auto object : pending) {
         if (m_RequirementSetId.empty()) {
             additions.emplace_back(object, nullptr, GameCore::Message::Handle());
-            continue;
+        } else {
+            auto requirementSet = requirementSystem.GetRequirementSet(owner, object, m_RequirementSetId);
+            if (requirementSet) {
+                auto handle = requirementSet->GetOnStateChanged().Subscribe(listener);
+                additions.emplace_back(object, requirementSet, std::move(handle));
+            }
         }
-
-        auto requirementSet = requirementSystem.GetRequirementSet(owner, object, m_RequirementSetId);
-        if (!requirementSet) continue;
-
-        auto listener =
-            // Linux XP2 RVA 0x23f9cf0
-            [weak](const GameEffects::IRequirementSet*, GameEffects::RequirementState,
-                   GameEffects::RequirementState) {
-                if (auto self = weak.lock()) self->OnRequirementStateChanged();
-            };
-        auto handle = requirementSet->GetOnStateChanged().Subscribe(listener);
-        additions.emplace_back(object, requirementSet, std::move(handle));
     }
 
+    m_CollectionItemRequirements.reserve(m_CollectionItemRequirements.size() + additions.size());
     m_CollectionItemRequirements.insert(m_CollectionItemRequirements.end(),
         std::make_move_iterator(additions.begin()), std::make_move_iterator(additions.end()));
 }
