@@ -1,3 +1,8 @@
+#include "GameCore/Definition/UnitProductionTraits.inl"
+#include "GameCore/Definition/Unit_XP2Resources.inl"
+#include "GameCore/AI/GlobalAiUnitEfficiency.inl"
+#include "GameCore/Game/GlobalParametersUnitProduction.inl"
+#include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitPseudoYield.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Player/AliveIDs.inl"
@@ -29,7 +34,7 @@
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/Unit_XP2Collection.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -50,6 +55,11 @@
 #include "ASL/StdLib/Sort.inl"
 #include <algorithm>
 #include <functional>
+
+// The Unit collection lookups at 0x21be496 and 0x21be4cd have no unwind edge.
+// Instantiate the indexed vector access before At through the name lookup.
+template const GameCore::Definition::Unit*
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(const char*) const;
 
 // The final FixedPoint copy in the generated analysis records can unwind in XP2.
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
@@ -152,24 +162,20 @@ void UnitProduction::CalculateBestUnits() {
             unit->GetPseudoYieldReference() != nullptr &&
             PseudoYieldTypes(unit->GetPseudoYieldReference()->GetCollectionIndex()) != PSEUDOYIELD_UNIT_COMBAT;
 
-        if (!m_player->GetTechs().HasTechFor(unitType) || !m_player->GetCulture().HasCivicsFor(unitType)) {
-            unitInfo.CanBuild = false;
-        } else if (unit->GetStrategicResourceReference() == nullptr) {
-            unitInfo.CanBuild = true;
-        } else {
-            unitInfo.CanBuild = m_player->GetResources().GetResourceAmount(
-                ResourceTypes(unit->GetStrategicResourceReference()->GetCollectionIndex()),
-                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) > 0;
-        }
-
+        unitInfo.CanBuild = m_player->GetTechs().HasTechFor(unitType) &&
+            m_player->GetCulture().HasCivicsFor(unitType) &&
+            (unit->GetStrategicResourceReference() == nullptr ||
+             m_player->GetResources().GetResourceAmount(
+                 ResourceTypes(unit->GetStrategicResourceReference()->GetCollectionIndex()),
+                 ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) > 0);
         unitInfo.Speed = unit->GetBaseMoves();
         unitInfo.Range = unit->GetRange();
         unitInfo.MainCombatStrength = unit->GetCombat() > unit->GetRangedCombat()
             ? unit->GetCombat() : unit->GetRangedCombat();
         unitInfo.Defense = unit->GetCombat();
         unitInfo.RawEfficiency = 0;
-        unitInfo.EfficiencyAgainstAllEnemies = 0;
         unitInfo.EfficiencyAgainstEveryone = 0;
+        unitInfo.EfficiencyAgainstAllEnemies = 0;
         unitInfo.EfficiencyAgainstPlayer.assign(64, FixedPoint(0));
         if (unitDef_XP2 != nullptr && unitDef_XP2->GetResourceReference() != nullptr) {
             unitInfo.MaintenainceResource = ResourceTypes(unitDef_XP2->GetResourceReference()->GetCollectionIndex());
@@ -192,10 +198,9 @@ void UnitProduction::CalculateBestUnits() {
         if (units.At(unit)->GetCombat() == 0 ||
             Rules::Units::Get().IsUnitObsolete(UnitTypes(unit), *m_player)) continue;
 
-        PseudoYieldTypes pseudoYieldType = PSEUDOYIELD_UNIT_COMBAT;
-        if (units.At(unit)->GetPseudoYieldReference() != nullptr)
-            pseudoYieldType = PseudoYieldTypes(
-                units.At(unit)->GetPseudoYieldReference()->GetCollectionIndex());
+        PseudoYieldTypes pseudoYieldType = units.At(unit)->GetPseudoYieldReference() != nullptr
+            ? PseudoYieldTypes(units.At(unit)->GetPseudoYieldReference()->GetCollectionIndex())
+            : PSEUDOYIELD_UNIT_COMBAT;
         if (pseudoYieldType != PSEUDOYIELD_UNIT_COMBAT &&
             pseudoYieldType != PSEUDOYIELD_UNIT_NAVAL_COMBAT &&
             pseudoYieldType != PSEUDOYIELD_UNIT_AIR_COMBAT) continue;
@@ -227,14 +232,15 @@ void UnitProduction::CalculateBestUnits() {
     }
 
     if (unitsCounted == 0) {
-        enemyUnitsCounted = 1;
-        unitsCounted = 1;
+        // XP2 resets the counts per entry, leaving them alone on an empty list.
         for (auto& unitInfo : unitList) {
             unitInfo.EfficiencyAgainstEveryone = 1;
             unitInfo.EfficiencyAgainstAllEnemies = 1;
             unitInfo.EfficiencyAgainstPlayer.assign(64, FixedPoint(1));
+            unitsCounted = 1;
+            enemyUnitsCounted = 1;
+            playerUnitsCounted.assign(64, 1);
         }
-        playerUnitsCounted.assign(64, 1);
     }
 
     for (UnitEfficiencyInfo& unitInfo : unitList) {

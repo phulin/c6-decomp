@@ -5,11 +5,6 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x21c11c0
-int32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceAmount() const {
-    return m_ResourceMaintenanceAmount;
-}
-
 // Linux XP2 RVA 0x21c15e0
 uint32 GameCore::Definition::Unit_XP2::GetTypeHash() const {
     return m_UnitTypeHash;
@@ -116,9 +111,6 @@ bool GameCore::Definition::Unit_XP2::IsCanEarnExperience() const {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21c11b0
-const GameCore::Definition::Resource * Unit_XP2::GetResourceReference() const { return m_ResourceReference; }
 
 // Linux XP2 RVA 0x221e960
 void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
