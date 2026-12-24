@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
 #include "GameCore/Combat/Results.inl"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/ArchivedOwner.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -19,9 +20,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 
 #include <algorithm>
-
-// XP2 instantiates the owner read before the combat modifier paths.
-template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
 
 namespace GameEffects::Effects {
 
