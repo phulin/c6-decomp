@@ -281,10 +281,10 @@ void MayhemTracker::LogCombatEvent(const GameCore::Combat::Results & results) {
         if (defendingUnit->IsDead())
             LogDeath(attackingDistrict, defendingUnit);
         else if (attackingDistrict->HasMaxDamage())
-            LogDeath(defendingUnit, attackingDistrict, attackingDistrict->GetOwner());
+            LogDeath(defendingUnit, attackingDistrict, defendingPlayer);
     } else if (attackingUnit && defendingDistrict) {
         if (defendingDistrict->HasMaxDamage())
-            LogDeath(attackingUnit, defendingDistrict, defendingDistrict->GetOwner());
+            LogDeath(attackingUnit, defendingDistrict, defendingPlayer);
         else if (attackingUnit->IsDead())
             LogDeath(defendingDistrict, attackingUnit);
     }

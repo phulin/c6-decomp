@@ -1,3 +1,8 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/UnitCombatRange.inl"
 #include "Types/DynamicBitField.inl"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 #include "FixedPointT.inl"
@@ -39,7 +44,7 @@
 
 #include "Platform/Memory.hpp"
 #include "Platform/StaticHeapAllocator.inl"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -137,7 +142,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
 
             m_efficiencies[i * m_numUnitTypes + i] = 1.0f;
 
-            const int homeDamage =
+            const int homeAttack =
                 homeUnit->GetCombat() >
                     (homeUnit->GetRangedCombat() > homeUnit->GetBombard()
                         ? homeUnit->GetRangedCombat()
@@ -146,12 +151,11 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                     : (homeUnit->GetRangedCombat() > homeUnit->GetBombard()
                         ? homeUnit->GetRangedCombat()
                         : homeUnit->GetBombard());
-            const int homeAttack = homeUnit->GetCombat();
+            [[maybe_unused]] const int homeDefense = homeUnit->GetCombat();
             const int homeRange = homeUnit->GetRange();
             const int homeSpeed = homeUnit->GetBaseMoves();
-            const int homeDefense = homeUnit->GetAntiAirCombat();
-            const bool homeIsAntiAir = homeDefense > 0;
-            const bool homeIsCivilian = homeDamage == 0 && homeDefense <= 0;
+            const bool homeIsAntiAir = homeUnit->GetAntiAirCombat() > 0;
+            const bool homeIsCivilian = homeAttack == 0 && !homeIsAntiAir;
             const bool homeIsAir = GameCore::Definition::Utility::NameToDomainType(
                 homeUnit->GetDomainHash()) == GameCore::DomainTypes::DOMAIN_AIR;
 
@@ -164,7 +168,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
 
             for (uint j = i + 1; j < m_numUnitTypes; ++j) {
                 const GameCore::Definition::UnitReference awayUnit = units.At(j);
-                const int awayDamage =
+                const int awayAttack =
                     awayUnit->GetCombat() >
                         (awayUnit->GetRangedCombat() > awayUnit->GetBombard()
                             ? awayUnit->GetRangedCombat()
@@ -173,28 +177,24 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                         : (awayUnit->GetRangedCombat() > awayUnit->GetBombard()
                             ? awayUnit->GetRangedCombat()
                             : awayUnit->GetBombard());
-                const int awayAttack = awayUnit->GetCombat();
+                [[maybe_unused]] const int awayDefense = awayUnit->GetCombat();
                 const int awayRange = awayUnit->GetRange();
                 const int awaySpeed = awayUnit->GetBaseMoves();
-                const int awayDefense = awayUnit->GetAntiAirCombat();
-                const bool awayIsAntiAir = awayDefense > 0;
-                const bool awayIsCivilian = awayDamage == 0 && awayDefense <= 0;
+                const bool awayIsAntiAir = awayUnit->GetAntiAirCombat() > 0;
+                const bool awayIsCivilian = awayAttack == 0 && !awayIsAntiAir;
                 const bool awayIsAir = GameCore::Definition::Utility::NameToDomainType(
                     awayUnit->GetDomainHash()) == GameCore::DomainTypes::DOMAIN_AIR;
 
                 if (homeIsCivilian) {
-                    GameCore::FixedPoint& homeEfficiency =
-                        m_efficiencies[i * m_numUnitTypes + j];
                     if (awayIsCivilian) {
-                        homeEfficiency = 1.0f;
+                        m_efficiencies[i * m_numUnitTypes + j] = 1.0f;
                         m_efficiencies[j * m_numUnitTypes + i] = 1.0f;
                     } else {
-                        homeEfficiency = 0.01f;
+                        m_efficiencies[i * m_numUnitTypes + j] = 0.01f;
                         m_efficiencies[j * m_numUnitTypes + i] = 100.0f;
                     }
                     continue;
-                }
-                if (awayIsCivilian) {
+                } else if (awayIsCivilian) {
                     m_efficiencies[i * m_numUnitTypes + j] = 100.0f;
                     m_efficiencies[j * m_numUnitTypes + i] = 1.0f;
                     continue;
@@ -219,19 +219,15 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                     homeUnitOnDefense.GetDamageTo(GameCore::Combat::MEMBER_ATTACKER));
 
                 const bool isAntiAirCombat =
-                    (homeIsAir != awayIsAir) && (homeIsAntiAir != awayIsAntiAir);
-                int freeTurnsForHomeUnit = 0;
-                if (homeRange >= awaySpeed && homeRange > awayRange && !isAntiAirCombat) {
-                    freeTurnsForHomeUnit = static_cast<int>(std::ceil(
+                    (homeIsAntiAir != awayIsAntiAir) && (homeIsAir != awayIsAir);
+                const int freeTurnsForHomeUnit = homeRange > awayRange && !isAntiAirCombat && homeRange >= awaySpeed
+                    ? static_cast<int>(std::ceil(
                         (static_cast<float>(homeRange) - 1.0f) /
-                        static_cast<float>(awaySpeed)));
-                }
-                int freeTurnsForAwayUnit = 0;
-                if (awayRange >= homeSpeed && !isAntiAirCombat && !freeTurnsForHomeUnit) {
-                    freeTurnsForAwayUnit = static_cast<int>(std::ceil(
+                        static_cast<float>(awaySpeed))) : 0;
+                const int freeTurnsForAwayUnit = !isAntiAirCombat && !freeTurnsForHomeUnit && awayRange >= homeSpeed
+                    ? static_cast<int>(std::ceil(
                         (static_cast<float>(awayRange) - 1.0f) /
-                        static_cast<float>(homeSpeed)));
-                }
+                        static_cast<float>(homeSpeed))) : 0;
 
                 GameCore::FixedPoint maxdamageToAwayUnit =
                     damageToAwayUnit + damageToAwayUnitWhenAttacking;
@@ -242,32 +238,32 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                 GameCore::FixedPoint turnsForHomeToKillAway =
                     GameCore::FixedPoint(freeTurnsForAwayUnit) +
                     GameCore::FixedPoint(100) / maxdamageToAwayUnit;
-                if (turnsForHomeToKillAway <= 1) turnsForHomeToKillAway.SetRaw(1);
                 GameCore::FixedPoint turnsToAwayToKillHome =
                     GameCore::FixedPoint(freeTurnsForHomeUnit) +
                     GameCore::FixedPoint(100) / maxdamageToHomeUnit;
-                if (turnsToAwayToKillHome <= 1) turnsToAwayToKillHome.SetRaw(1);
-                GameCore::FixedPoint homeEfficiency =
-                    turnsToAwayToKillHome / turnsForHomeToKillAway;
+                if (turnsToAwayToKillHome <= 0) turnsToAwayToKillHome.SetRaw(1);
+                if (turnsForHomeToKillAway <= 0) turnsForHomeToKillAway.SetRaw(1);
                 GameCore::FixedPoint awayEfficiency =
                     turnsForHomeToKillAway / turnsToAwayToKillHome;
+                GameCore::FixedPoint homeEfficiency =
+                    turnsToAwayToKillHome / turnsForHomeToKillAway;
 
                 if (awayIsAir && homeIsAntiAir) {
-                    homeEfficiency -= std::min(
-                        homeEfficiency,
-                        GameCore::FixedPoint(0.05f) *
-                            GameCore::FixedPoint(homeUnit->GetAntiAirCombat()));
-                    awayEfficiency += std::min(
-                        awayEfficiency,
-                        GameCore::FixedPoint(0.05f) *
-                            GameCore::FixedPoint(homeUnit->GetAntiAirCombat()));
-                } else if (homeIsAir && awayIsAntiAir) {
                     awayEfficiency -= std::min(
                         awayEfficiency,
                         GameCore::FixedPoint(0.05f) *
-                            GameCore::FixedPoint(awayUnit->GetAntiAirCombat()));
-                    homeEfficiency += std::min(
+                            GameCore::FixedPoint(homeUnit->GetAntiAirCombat()));
+                    homeEfficiency += std::max(
                         homeEfficiency,
+                        GameCore::FixedPoint(0.05f) *
+                            GameCore::FixedPoint(homeUnit->GetAntiAirCombat()));
+                } else if (homeIsAir && awayIsAntiAir) {
+                    homeEfficiency -= std::min(
+                        homeEfficiency,
+                        GameCore::FixedPoint(0.05f) *
+                            GameCore::FixedPoint(awayUnit->GetAntiAirCombat()));
+                    awayEfficiency += std::max(
+                        awayEfficiency,
                         GameCore::FixedPoint(0.05f) *
                             GameCore::FixedPoint(awayUnit->GetAntiAirCombat()));
                 }
