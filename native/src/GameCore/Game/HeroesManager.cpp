@@ -188,6 +188,8 @@ void HeroesManager::DoTurn() {
         vHeroData.push_back(kNewHeroData);
     }
 
+    // XP2 uses each completed log line as the format. Localized hero names and
+    // discovery strings must contain no unescaped format directives.
     Interfaces::ILogFile1* pPlayerLog = Context::Globals::GetLogging()->GetLogFile(0x5ed607b8u);
     if (pPlayerLog) {
         for (const PlayerHeroesTrackingData kPlayerData : vPlayerData) {
@@ -199,7 +201,7 @@ void HeroesManager::DoTurn() {
                 static_cast<int>(kPlayerData.ePlayer), sControlString.c_str(),
                 kPlayerData.iNumDiscovered, kPlayerData.iNumClaimed,
                 kPlayerData.iNumRecalled, sDiscoveryOrderString.c_str());
-            pPlayerLog->MessageV("%s", sLogString.c_str());
+            pPlayerLog->MessageV(sLogString.c_str());
         }
     }
 
@@ -211,7 +213,7 @@ void HeroesManager::DoTurn() {
             String::Basic sLogString("");
             sLogString.Format("%i, %s, %i, %i", iGameTurn, Localization::Lookup(strName).toUTF8(),
                 kHeroData.iNumDiscoveries, kHeroData.iNumAppearances);
-            pHeroLog->MessageV("%s", sLogString.c_str());
+            pHeroLog->MessageV(sLogString.c_str());
         }
     }
 }
