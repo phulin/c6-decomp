@@ -80,6 +80,11 @@ def sources(root, tree):
             text = '#include "GameCore/AI/BehaviorTree/Factory.cpp"\n' + text
         elif name.startswith("ArgumentProcessor_"):
             text = definition_context(root, text)
+        elif (name.startswith(("KeyedBlockContainer_", "BlockAllocatorEventStreamNodePolicy_"))
+              and '#include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"' in text):
+            # Cache_Player_Techs.cpp emits Values and Variants1 together.
+            # Keep that visibility when event pools instantiate Values (0x27ecba0).
+            text = '#include "GameCore/PlayerTechs/Reflection/Variants1.cpp"\n' + text
         elif name.startswith("MethodWrapper_"):
             text = lua_context(root, text)
         update(path, text)
