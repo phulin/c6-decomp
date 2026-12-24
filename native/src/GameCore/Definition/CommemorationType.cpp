@@ -2,15 +2,10 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Definition/CommemorationType.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x2112850
-uint32 GameCore::Definition::CommemorationType::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x2112860
 int32 GameCore::Definition::CommemorationType::GetDatabaseRowId() const noexcept {
@@ -99,12 +94,6 @@ void CommemorationType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * CommemorationType::GetTypeName() const {
     return m_CommemorationType.c_str();
 }
-
-// Linux XP2 RVA 0x299de80
-const GameCore::Definition::Era * CommemorationType::GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
-
-// Linux XP2 RVA 0x299de90
-const GameCore::Definition::Era * CommemorationType::GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
 
 // Linux XP2 RVA 0x227a220
 // Linux XP2 RVA 0x227a2a0

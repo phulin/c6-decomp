@@ -1,4 +1,5 @@
 #include "GameCore/Definition/GreatWorkIndex.inl"
+#include "GameCore/Definition/GreatWorkHash.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -28,11 +29,6 @@ int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x22d8840
 void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x297aa30
-uint32 GameCore::Definition::GreatWork::GetGreatWorkTypeHash() const {
-    return m_GreatWorkTypeHash;
 }
 
 namespace GameCore::Definition {

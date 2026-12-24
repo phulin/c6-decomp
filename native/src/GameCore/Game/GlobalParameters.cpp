@@ -4,7 +4,7 @@
 #include "GameCore/Game/CombatParameters.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/EraParameters.inl"
 
 // Linux XP2 RVA 0x29ad530
 GameCore::Game::GlobalParameters::GlobalParameters(::Database::IDatabaseConnection1* pDB) {
@@ -986,16 +986,6 @@ int GameCore::Game::GlobalParameters::DIPLOMACY_DENOUNCE_TIME_LIMIT() const {
     return m_DIPLOMACY_DENOUNCE_TIME_LIMIT;
 }
 
-// Linux XP2 RVA 0x278e9a0
-int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE() const {
-    return m_THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE;
-}
-
-// Linux XP2 RVA 0x278e9b0
-int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_PAST_DARK_AGE() const {
-    return m_THRESHOLD_SHIFT_PER_PAST_DARK_AGE;
-}
-
 // Linux XP2 RVA 0x278e9c0
 int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_ANARCHY() const {
     return m_THRESHOLD_SHIFT_PER_ANARCHY;
@@ -1554,31 +1544,6 @@ int GameCore::Game::GlobalParameters::GRIEVANCES_POSSESS_CAPITAL_PER_TURN() cons
 // Linux XP2 RVA 0x2988a00
 int GameCore::Game::GlobalParameters::GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN() const {
     return m_GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN;
-}
-
-// Linux XP2 RVA 0x299d820
-int GameCore::Game::GlobalParameters::GOLDEN_AGE_SCORE_BASE_THRESHOLD() const {
-    return m_GOLDEN_AGE_SCORE_BASE_THRESHOLD;
-}
-
-// Linux XP2 RVA 0x299d830
-int GameCore::Game::GlobalParameters::DARK_AGE_SCORE_BASE_THRESHOLD() const {
-    return m_DARK_AGE_SCORE_BASE_THRESHOLD;
-}
-
-// Linux XP2 RVA 0x299de50
-int GameCore::Game::GlobalParameters::NEXT_ERA_TURN_COUNTDOWN() const {
-    return m_NEXT_ERA_TURN_COUNTDOWN;
-}
-
-// Linux XP2 RVA 0x299ded0
-int GameCore::Game::GlobalParameters::COMMEMORATE_BASE_CHOICES_ALLOWED() const {
-    return m_COMMEMORATE_BASE_CHOICES_ALLOWED;
-}
-
-// Linux XP2 RVA 0x299e3b0
-int GameCore::Game::GlobalParameters::COMMEMORATE_OPTIONS_MAX() const {
-    return m_COMMEMORATE_OPTIONS_MAX;
 }
 
 // Linux XP2 RVA 0x299e3f0

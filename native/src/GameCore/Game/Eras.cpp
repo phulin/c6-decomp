@@ -1,9 +1,10 @@
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
-#include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Definition/CommemorationType.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/Era_XP2.hpp"
 #include "GameCore/Definition/Era_XP1.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -17,7 +18,7 @@
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Game/Capabilities/Manager.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/EraParameters.inl"
 #include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Game/Initializer.hpp"
 #include "GameCore/Optional.inl"
@@ -34,7 +35,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/EraAccess.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
@@ -49,7 +50,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/EditGame.inl"
 #include "RecycledIDContainer.inl"
@@ -555,16 +556,6 @@ GameCore::Game::Instance * Eras::EditParent() {
     return static_cast<Game::Instance*>(m_pkParent);
 }
 
-// Linux XP2 RVA 0x20de3f0
-GameCore::EraTypes Eras::GetCurrentEra() const {
-    return m_eCurrentGameEra.get();
-}
-
-// Linux XP2 RVA 0x274c3c0
-int Eras::GetCurrentEraStartTurn() const {
-    return m_iCurrentEraStartTurn.get();
-}
-
 // Linux XP2 RVA 0x29966f0
 bool Eras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
@@ -985,16 +976,19 @@ int Eras::GetCurrentEraMinimumEndTurn() const {
 // Linux XP2 RVA 0x29964f0
 int Eras::GetCurrentEraMaximumEndTurn() const {
     if (!GetParent()) return 0x7fffffff;
-    if (GetCurrentEraStartTurn() < 0) return GetParent()->GetGameEndTurn();
-    GetParent()->GetCurrentGameTurn();
-    GetCurrentEraStartTurn();
-    const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
-    if (!era) return GetParent()->GetGameEndTurn();
-    const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
-    if (!xp1) return GetParent()->GetGameEndTurn();
-    if (!xp1->GetGameEraMaximumTurns().IsValid()) return GetParent()->GetGameEndTurn();
-    const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
-    return GetCurrentEraStartTurn() + duration;
+    if (GetCurrentEraStartTurn() >= 0) {
+        GetParent()->GetCurrentGameTurn();
+        GetCurrentEraStartTurn();
+        const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+        if (era) {
+            const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+            if (xp1 && xp1->GetGameEraMaximumTurns().IsValid()) {
+                const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
+                return GetCurrentEraStartTurn() + duration;
+            }
+        }
+    }
+    return GetParent()->GetGameEndTurn();
 }
 
 // Linux XP2 RVA 0x2998b70
@@ -1030,7 +1024,9 @@ void Eras::DoTurn() {
                 Reporting::Event::Send(Reporting::Event::Type(0xa47d34e3u), static_cast<int>(player), m_iNextEraCountdown.get());
         }
     }
-    if (m_iNextEraCountdown.get() < 0 || m_iNextEraCountdown-- > 0) return;
+    if (m_iNextEraCountdown.get() < 0) return;
+    --m_iNextEraCountdown;
+    if (m_iNextEraCountdown.get() >= 0) return;
     m_iNextEraCountdown = -1;
     const auto previous = GetCurrentEra();
     const auto next = Rules::Era::Get().GetNextEra(GetCurrentEra());
@@ -1246,19 +1242,13 @@ void Eras::DoTurn() {
          if (iScore >= GetPlayerGoldenAgeThreshold(ePlayer)) {
              SetGoldenAge(ePlayer, true);
              Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
-             if (vPreviousDarkAges[iPlayer] &&
-                 iPlayer < m_vCurrentChoices.get().size()) {
-                 int iNumAllowedCommemorations = static_cast<int>(
-                    m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size());
-                 const int iMaxCommemorations = Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX();
-                 if (iNumAllowedCommemorations < iMaxCommemorations) {
-                     iNumAllowedCommemorations = static_cast<int>(
-                        m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size());
-                 } else {
-                     iNumAllowedCommemorations =
-                        Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX();
-                 }
-                 m_vCurrentChoices.edit()[iPlayer].iNumAllowedCommemorations = iNumAllowedCommemorations;
+             if (vPreviousDarkAges[iPlayer]) {
+                 if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
+                 m_vCurrentChoices.edit()[iPlayer].iNumAllowedCommemorations =
+                     static_cast<int>(m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size()) <
+                             Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX()
+                         ? static_cast<int>(m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size())
+                         : Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX();
              }
              GameCore::Player::Instance& kPlayer = Context::Globals::EditPlayer(ePlayer);
              kPlayer.EditDynamicProperties().SetVariant(0xdee04aeeu,

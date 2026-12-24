@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Civic_XP2.hpp"
+#include "GameCore/Definition/Civic_XP2.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -26,11 +26,6 @@ void GameCore::Definition::Civic_XP2::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x22b6c00
 uint32 GameCore::Definition::Civic_XP2::GetTypeHash() const {
     return m_CivicTypeHash;
-}
-
-// Linux XP2 RVA 0x297af70
-bool GameCore::Definition::Civic_XP2::IsRandomPrereqs() const {
-    return m_RandomPrereqs;
 }
 
 // Linux XP2 RVA 0x2a81130
