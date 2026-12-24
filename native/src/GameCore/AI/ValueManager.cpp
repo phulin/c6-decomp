@@ -42,7 +42,7 @@
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAiProjectModifiers.inl"
 #include "GameCore/AI/GrandStrategicUnitProduction.inl"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -244,6 +244,10 @@ extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
 extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
 }
+
+// XP2 accesses the modifier list without a cleanup edge at 0x21cbfd0 + 0xb4a.
+using ModifierVector = ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
+template Types::ptr64<ModifierVector>::operator ModifierVector*() const;
 
 namespace GameCore::AI {
 
@@ -2163,10 +2167,10 @@ GameCore::FixedPoint ValueManager::Value(
         static_cast<unsigned>(cityOwner.GetEra()))->GetChronologyIndex();
     if (!districtDef->IsRequiresPopulation() ||
         city.GetDistricts().GetNumAllowedDistricts() > numCurrentDistricts) {
-        districtDesire += districtDesire * GameCore::FixedPoint{eraChronology} * GameCore::FixedPoint{0.5f};
+        districtDesire += baseDistrictDesire * GameCore::FixedPoint{eraChronology} * GameCore::FixedPoint{0.5f};
     }
     if (plot->GetCityAttributes().GetDistrictType() == district)
-        districtDesire += districtDesire * GameCore::FixedPoint{eraChronology};
+        districtDesire += baseDistrictDesire * GameCore::FixedPoint{eraChronology};
 
     int regionRange = 0;
     for (const auto * const & districtBldg : districtDef->GetBuildingCollectionReference()) {
@@ -2220,15 +2224,12 @@ GameCore::FixedPoint ValueManager::Value(
         bool canBuildUnitsOfDomain = city.CanBuildUnitsOfDomain(domain);
         if (!canBuildUnitsOfDomain) {
             GameCore::FixedPoint domainBonus{5};
-            switch (static_cast<int>(domain)) {
-            case 0:
+            if (domain == GameCore::DomainTypes::DOMAIN_SEA) {
                 domainBonus = NormalizePseudoYields(domainBonus, GameCore::PSEUDOYIELD_UNIT_NAVAL_COMBAT,
                     &cityOwner, GameCore::PlayerTypes{-1});
-                break;
-            case 1:
+            } else if (domain == GameCore::DomainTypes::DOMAIN_AIR) {
                 domainBonus = NormalizePseudoYields(domainBonus, GameCore::PSEUDOYIELD_UNIT_AIR_COMBAT,
                     &cityOwner, GameCore::PlayerTypes{-1});
-                break;
             }
             for (const auto & cityInDomain : cityOwner.GetCities())
                 canBuildUnitsOfDomain |= cityInDomain.CanBuildUnitsOfDomain(domain);
@@ -2436,8 +2437,8 @@ GameCore::FixedPoint ValueManager::Value(
 
     if (projectDef->IsOuterDefenseRepair() && city.GetCombat().GetHighestOuterDefenseDamage() > 0) {
         projectValue += GameCore::FixedPoint{
-            city.GetCombat().GetHighestOuterDefenseDamage() * city.GetPopulation() *
-            city.GetDistricts().GetNumDistricts(false, true, false, false, false) * 10};
+            10 * city.GetCombat().GetHighestOuterDefenseDamage() * city.GetPopulation() *
+            city.GetDistricts().GetNumDistricts(false, true, false, false, false)};
     }
 
     const GameCore::FixedPoint VALUE_PER_ERA_PER_EMERGENCY{0.5f};
@@ -2450,7 +2451,7 @@ GameCore::FixedPoint ValueManager::Value(
                 static_cast<unsigned>(player.GetEra()))->GetChronologyIndex() : 1;
         if (projectDef_XP2) {
             for (const auto * const & scoreSource : projectDef_XP2->GetEmergencyScoreCollectionReference()) {
-                if (!scoreSource) continue;
+                // CollectionPropertyBuilder stores only resolved score source rows.
                 const auto * const actualEmergency =
                     GameCore::Definitions::GetEmergencyAllianceDefinitions().Find(
                         scoreSource->GetEmergencyTypeHash());

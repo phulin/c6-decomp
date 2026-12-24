@@ -472,6 +472,9 @@ def source_contexts(sources, tree, includes=()):
         # in GameCoreTypes.h:2688 at both faith notification calls.
         invalid = "GameCore/PlotCoordInvalid.cpp"
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
+             # Project valuation constructs two invalid building locations without
+             # a cleanup edge at 0x21cbfd0 + 0x9a4 and + 0xaa4.
+             or source.resolve() == ROOT / "native/src/GameCore/AI/ValueManager.cpp"
              # UnitDeath (0x2373150) constructs m_PlotID without cleanup.
              or source.resolve() == ROOT / "native/src/GameEffects/Objects/UnitDeath.cpp"
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
