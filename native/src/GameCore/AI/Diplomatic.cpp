@@ -69,10 +69,10 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
-#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Item/Types.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -88,9 +88,10 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Player/Diplomacy.inl"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/TreasuryAccess.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
@@ -1670,41 +1671,37 @@ void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPl
 
 // Linux XP2 RVA 0x2060870
 void Diplomatic::AnalyzeDiplomaticPartners() {
+    int numFriendsNeeded = 1;
     const auto& playerDiplomacy = m_pPlayer->GetDiplomacy();
     const auto& gameDiplomacy = Game::DiplomaticRelations::Get();
-    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const int allianceTimeLimit = Rules::Economic::Get().AdjustForGameSpeed(
-        Context::Globals::GetParameters()->DIPLOMACY_ALLIANCE_TIME_LIMIT(),
-        static_cast<GameSpeed_ScalingTypes>(0xafc894aa));
-    const int expiringFriendshipTurn = (currentTurn + 1) - allianceTimeLimit;
+    int expiringFriendshipTurn = Context::Globals::GetGame()->GetCurrentGameTurn() + 1 -
+        Rules::Economic::Get().AdjustForGameSpeed(
+            Context::Globals::GetParameters()->DIPLOMACY_ALLIANCE_TIME_LIMIT(),
+            static_cast<GameSpeed_ScalingTypes>(0xafc894aa));
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> currentKnownScores;
     currentKnownScores.assign(64, -1);
-    m_bestPotentialFriend = PlayerTypes{-1};
-    int numFriendsNeeded = 1;
     int bestScore = 0;
+    m_bestPotentialFriend = PlayerTypes{-1};
     for (auto* const otherPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-        auto& other = *otherPlayer;
-        if (&other == m_pPlayer || !playerDiplomacy.HasMet(other.GetID())) continue;
-        const auto visibility = playerDiplomacy.GetVisibilityOn(other.GetID());
-        auto& partner = other.GetDiplomaticAI();
-        const int knownScore = partner.GetKnownDiplomaticScore(m_pPlayer->GetID(), visibility);
-        if (playerDiplomacy.HasDeclaredFriendship(other.GetID())) {
-            if (knownScore <= bestScore ||
-                gameDiplomacy.GetDeclaredFriendshipTurn(m_pPlayer->GetID(), other.GetID()) >
-                    expiringFriendshipTurn) {
-                numFriendsNeeded -= 2;
-                continue;
+        if (otherPlayer != m_pPlayer && playerDiplomacy.HasMet(otherPlayer->GetID())) {
+            auto diploVisibility = m_pPlayer->GetDiplomacy().GetVisibilityOn(otherPlayer->GetID());
+            int knownScore = otherPlayer->GetDiplomaticAI().GetKnownDiplomaticScore(m_pPlayer->GetID(), diploVisibility);
+            if (playerDiplomacy.HasDeclaredFriendship(otherPlayer->GetID())) {
+                if (knownScore > bestScore &&
+                    gameDiplomacy.GetDeclaredFriendshipTurn(m_pPlayer->GetID(), otherPlayer->GetID()) <= expiringFriendshipTurn) {
+                    bestScore = knownScore;
+                    m_bestPotentialFriend = otherPlayer->GetID();
+                    --numFriendsNeeded;
+                } else {
+                    numFriendsNeeded -= 2;
+                }
+            } else if (playerDiplomacy.IsAtWarWith(otherPlayer->GetID()) ||
+                       otherPlayer->GetDiplomacy().HasDenounced(m_pPlayer->GetID())) {
+                ++numFriendsNeeded;
+            } else if (knownScore > bestScore) {
+                bestScore = knownScore;
+                m_bestPotentialFriend = otherPlayer->GetID();
             }
-            m_bestPotentialFriend = other.GetID();
-            --numFriendsNeeded;
-            bestScore = knownScore;
-        } else if (playerDiplomacy.IsAtWarWith(other.GetID()) ||
-                   other.GetDiplomacy().HasDenounced(m_pPlayer->GetID())) {
-            ++numFriendsNeeded;
-        } else if (knownScore > bestScore) {
-            m_bestPotentialFriend = other.GetID();
-            bestScore = knownScore;
-            --numFriendsNeeded;
         }
     }
     if (numFriendsNeeded <= 0) m_bestPotentialFriend = PlayerTypes{-1};
@@ -1964,11 +1961,11 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
     for (const auto& item : currentDeal.GetItems()) {
         if (item->GetType() == static_cast<uint>(Deal::Item::Types::GOLD)) {
             goldNeeded += EvaluateDealItem(*item, isEmergency);
-            continue;
+        } else {
+            if (item->GetFromPlayer() == owner) hasItemFromOwner = true;
+            else if (item->GetFromPlayer() == opponent) hasItemFromOpponent = true;
+            if (item->GetDuration() > 0) dealHasDuration = true;
         }
-        if (item->GetFromPlayer() == owner) hasItemFromOwner = true;
-        else if (item->GetFromPlayer() == opponent) hasItemFromOpponent = true;
-        dealHasDuration |= item->GetDuration() > 0;
     }
     if (hasItemFromOpponent && !hasItemFromOwner) {
         Deal::Manager::GetPossibleDealItems(
@@ -1988,11 +1985,10 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
         discountValue = GetTradeDiscountValue(opponent);
     }
     goldNeeded = std::max(goldNeeded, FixedPoint{1});
-    const auto& treasury = m_pPlayer->GetTreasury();
     FixedPoint maxGoldPerTurn =
-        std::max(treasury.GetLastIncomeExcludingTrade(), FixedPoint{0});
+        std::max(m_pPlayer->GetTreasury().GetLastIncomeExcludingTrade(), FixedPoint{0});
     FixedPoint possibleValue{0};
-    for (const auto& item : dealItems) {
+    for (auto& item : dealItems) {
         if (!isEmergency && item->GetDuration() >= 2 &&
             item->GetAmount() > maxGoldPerTurn.AsInt())
             item->SetAmount(maxGoldPerTurn.AsInt());
@@ -2002,40 +1998,45 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
     if (possibleValue < goldNeeded && !isEmergency) return {};
 
     bool hasAnyItem = false;
+    bool prioritizeTimedGold = true;
     for (int i = 0; i < 2; ++i) {
-        const bool prioritizeTimedGold = i == 0;
         FixedPoint maxOtherGoldValue{0};
-        for (const auto& item : dealItems) {
+        for (auto& item : dealItems) {
             if (prioritizeTimedGold == (item->GetDuration() == 0)) {
                 maxOtherGoldValue = EvaluateDealItem(*item, false).Abs();
                 continue;
             }
-            if ((goldNeeded <= 5 && item->GetDuration() > 0) ||
-                (!(goldNeeded > FixedPoint{0}) && !requireItem)) {
+            if (goldNeeded <= 5 && item->GetDuration() > 0) {
                 item->SetAmount(0);
                 continue;
             }
-            auto value = EvaluateDealItem(*item, false).Abs();
-            if (value > goldNeeded) {
-                const auto unitGold = ValueManager::NormalizeYields(1, YIELD_GOLD, m_pPlayer);
+            if (!(goldNeeded > FixedPoint{0}) && !requireItem) {
+                item->SetAmount(0);
+                continue;
+            }
+            possibleValue = EvaluateDealItem(*item, false).Abs();
+            if (possibleValue > goldNeeded) {
                 const auto unit = ValueManager::DiscountTimedIncomeStream(
-                    unitGold, discountValue, 0, item->GetDuration());
+                    ValueManager::NormalizeYields(1, YIELD_GOLD, m_pPlayer), discountValue, 0, item->GetDuration());
                 const auto amount = goldNeeded / (unit == 0 ? FixedPoint{1} : unit);
-                if ((unit > goldNeeded && (!dealHasDuration || maxOtherGoldValue > goldNeeded) &&
-                     item->GetDuration() > 0) ||
-                    (amount.Round() <= 0 && (hasAnyItem || !requireItem))) {
+                if (unit > goldNeeded && (!dealHasDuration || maxOtherGoldValue > goldNeeded) &&
+                    item->GetDuration() > 0) {
                     item->SetAmount(0);
-                    value = 0;
-                } else {
+                    possibleValue = 0;
+                } else if (amount.Round() > 0 || (!hasAnyItem && requireItem)) {
                     if (amount < FixedPoint{item->GetAmount()})
                         item->SetAmount(std::max(1, amount.Round()));
-                    value = EvaluateDealItem(*item, false);
-                    if (!value.IsPositive()) value *= FixedPoint{-1};
+                    possibleValue = EvaluateDealItem(*item, false);
+                    if (!possibleValue.IsPositive()) possibleValue *= FixedPoint{-1};
                     hasAnyItem = true;
+                } else {
+                    item->SetAmount(0);
+                    possibleValue = 0;
                 }
             }
-            goldNeeded -= value;
+            goldNeeded -= possibleValue;
         }
+        prioritizeTimedGold = false;
     }
     return dealItems;
 }
