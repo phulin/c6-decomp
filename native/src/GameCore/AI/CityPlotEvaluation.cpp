@@ -1,4 +1,5 @@
 #include "GameCore/AI/CityPlotEvaluation.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include <algorithm>
 #include "GameCore/AI/CityEvaluationJob.hpp"
 #include "GameCore/PlotCoord.inl"

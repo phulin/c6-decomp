@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Platform/Memory.hpp"

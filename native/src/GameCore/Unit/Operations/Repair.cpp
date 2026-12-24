@@ -1,3 +1,6 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/Unit/Operations/Repair.hpp"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariant.hpp"

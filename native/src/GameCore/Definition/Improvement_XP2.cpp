@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Improvement_XP2.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definition/Improvement_XP2.hpp"
@@ -61,11 +62,6 @@ bool Improvement_XP2::IsAllowImpassableMovement() const {
 // Linux XP2 RVA 0x223d5f0
 void Improvement_XP2::SetIsAllowImpassableMovement(bool allowImpassableMovement) {
     m_AllowImpassableMovement = allowImpassableMovement;
-}
-
-// Linux XP2 RVA 0x2a3e000
-bool Improvement_XP2::IsBuildOnAdjacentPlot() const {
-    return m_BuildOnAdjacentPlot;
 }
 
 // Linux XP2 RVA 0x223d600

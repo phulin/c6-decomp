@@ -1,3 +1,6 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Improvement.hpp"

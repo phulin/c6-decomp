@@ -9,6 +9,7 @@
 #include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameAttributeModifier.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/Definition/BuildingDefense.inl"
 #include "FAutoArchivePriority.inl"
 #include "GameCore/Context/Logging.inl"

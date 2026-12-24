@@ -1,3 +1,5 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
 #include "GameCore/AI/BehaviorTree/CheckPlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"

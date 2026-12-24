@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/TPlotCoord2.inl"

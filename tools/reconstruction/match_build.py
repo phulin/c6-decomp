@@ -361,6 +361,7 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpySabotageProduction.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpySiphonFunds.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyStealTechBoost.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP2/BuildImprovementAdjacent.cpp",
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])

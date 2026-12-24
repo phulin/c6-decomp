@@ -1,3 +1,4 @@
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"

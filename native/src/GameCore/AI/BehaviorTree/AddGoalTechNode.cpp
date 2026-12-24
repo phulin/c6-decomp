@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "Types/Vector.inl"

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Player/Initializer.hpp"

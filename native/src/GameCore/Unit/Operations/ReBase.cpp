@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Unit/Operations/ReBase.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/CManager.hpp"

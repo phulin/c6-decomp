@@ -1,4 +1,8 @@
 #include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
+#include "GameCore/Definition/Improvement_XP2.inl"
+#include "GameCore/Map/Plot/RiverCrossing.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
