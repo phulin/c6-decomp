@@ -1,3 +1,4 @@
+#include "GameCore/Game/Signals.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Barbarian/Manager.inl"
@@ -935,7 +936,8 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
 
 // Linux XP2 RVA 0x2827260
 void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance * city) {
-    if (!city || m_scoutingBehaviorTree != IDType(-1) || !Player::Manager::GetInstance().IsMajor(city->GetOwner())) return;
+    if (m_scoutingBehaviorTree != IDType(-1) || !city ||
+        !Player::Manager::GetInstance().IsMajor(city->GetOwner())) return;
     Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
     AI::GameModifierAnalysis trigger;
     trigger.Unit = unit;
