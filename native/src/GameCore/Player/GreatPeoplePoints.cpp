@@ -59,7 +59,8 @@ GameCore::Player::Instance & GreatPeoplePoints::EditPlayer() {
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/CultureAccess.inl"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
@@ -473,10 +474,10 @@ void GreatPeoplePoints::OnGreatPersonCreated(GameCore::Unit::Instance * greatPer
     for (auto & kBoost : aList) {
         if (kBoost.m_bOtherPlayers && greatPerson->GetOwner() == m_pPlayer->GetID()) continue;
         if (!kBoost.m_bOtherPlayers && greatPerson->GetOwner() != m_pPlayer->GetID()) continue;
-        bool bTechBoost = kBoost.m_bTechBoost;
-        GameCore::Player::Instance * pPlayer = m_pPlayer.operator->();
-        if (bTechBoost) pPlayer->EditTechs().GrantRandomBoostGoodyHut(1, GameCore::BOOST_SOURCE_WONDER);
-        else pPlayer->EditCulture().GrantRandomBoostGoodyHut(1, GameCore::BOOST_SOURCE_WONDER);
+        if (kBoost.m_bTechBoost)
+            m_pPlayer->EditTechs().GrantRandomBoostGoodyHut(1, GameCore::BOOST_SOURCE_WONDER);
+        else
+            m_pPlayer->EditCulture().GrantRandomBoostGoodyHut(1, GameCore::BOOST_SOURCE_WONDER);
     }
 }
 

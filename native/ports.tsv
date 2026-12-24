@@ -913,7 +913,7 @@ rva	output	evidence	linkage
 0x2036a70	src/GameCore/Map/Player/Visibility/Instance.cpp	native	_ZNK8GameCore3Map6Player10Visibility8Instance10IsRevealedEj
 0x2036bb0	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units5beginEv
 0x2036bc0	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units3endEv
-0x2037910	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance11EditCultureEv
+0x2037910	src/GameCore/Player/Instance.cpp	included	_ZN8GameCore6Player8Instance11EditCultureEv
 0x2037920	src/GameCore/AI/CivicAnalysis.cpp	instructions	_ZNK8GameCore2AI13CivicAnalysis7IsOwnedEv
 0x2037930	src/GameCore/AI/CivicAnalysis.cpp	instructions	_ZNK8GameCore2AI13CivicAnalysis11TurnsNeededEv
 0x2037950	src/GameCore/AI/CivicAnalysis.cpp	source	_ZNK8GameCore2AI13CivicAnalysis15NextCivicNeededEv

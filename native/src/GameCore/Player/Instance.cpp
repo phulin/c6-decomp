@@ -3,6 +3,7 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/TreasuryAccess.inl"
+#include "GameCore/Player/CultureAccess.inl"
 #include "GameCore/AI/EspionageManager.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -815,11 +816,6 @@ GameCore::AI::Targets & Instance::EditTargets() {
 // Linux XP2 RVA 0x2020890
 bool Instance::IsParticipant() const {
     return m_bWasEverAlive.get();
-}
-
-// Linux XP2 RVA 0x2037910
-GameCore::Player::Culture & Instance::EditCulture() {
-    return *m_pkCulture;
 }
 
 // Linux XP2 RVA 0x206da80
