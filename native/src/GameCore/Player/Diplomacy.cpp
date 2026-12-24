@@ -1,6 +1,7 @@
 #include "GameCore/Player/IncursionData.inl"
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "AutoVariable/Functions.hpp"
+#include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
 #include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
@@ -54,6 +55,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -232,11 +234,11 @@ Diplomacy::Diplomacy()
       m_iJointWarExperienceRange("m_iJointWarExperienceRange", m_syncArchive),
       m_iJointWarPlunderMultiplier("m_iJointWarPlunderMultiplier", m_syncArchive),
       m_iAlliedWarWarmongerDiscount("m_iAlliedWarWarmongerDiscount", m_syncArchive),
-      m_iMaxWarmongerPercent("m_iMaxWarmongerPercent", m_syncArchive, INT32_MAX),
+      m_iMaxWarmongerPercent("m_iMaxWarmongerPercent", m_syncArchive),
       m_iAlliancePointsForModifier("m_iAlliancePointsForModifier", m_syncArchive),
       m_iAlliancePointsForTradeModifier("m_iAlliancePointsForTradeModifier", m_syncArchive),
       m_iAlliancePointsForCommonEnemyModifier("m_iAlliancePointsForCommonEnemyModifier", m_syncArchive),
-      m_xWarmongerScalingMultiplier("m_xWarmongerScalingMultiplier", m_syncArchive, FixedPointT<8>(1)),
+      m_xWarmongerScalingMultiplier("m_xWarmongerScalingMultiplier", m_syncArchive),
       m_bNoOccupationPenalties("m_bNoOccupationPenalties", m_syncArchive),
       m_bAllAlliancesProvideSharedVis("m_bAllAlliancesProvideSharedVis", m_syncArchive),
       m_iGrievanceGenerationModifier("m_iGrievanceGenerationModifier", m_syncArchive),
@@ -276,7 +278,12 @@ Diplomacy::Diplomacy()
       m_PromisesMadeMap("m_PromisesMadeMap", m_syncArchive),
       m_LastPromisesMadeMap("m_LastPromisesMadeMap", m_syncArchive),
       m_IncursionsMadeMap("m_IncursionsMadeMap", m_syncArchive),
-      m_abUnitsBlockedEntry("m_abUnitsBlockedEntry", m_syncArchive) {}
+      m_abUnitsBlockedEntry("m_abUnitsBlockedEntry", m_syncArchive) {
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xa0cff10cu, L"Player_WarWeariness.csv", 0,
+        "Player,FromPlayer,Delta,New Total Weariness,Reason");
+    Context::Globals::GetLogging()->SetTypeEnabled(0xa0cff10cu, true);
+}
 
 // Linux XP2 RVA 0x2aa0ef0
 void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer,
