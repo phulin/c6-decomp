@@ -19,9 +19,13 @@
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Game/CombatParameters.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceEditDiplomacy.inl"
+#include "GameCore/Player/InstanceEditTreasury.inl"
+#include "GameCore/Player/InstanceEditReligion.inl"
 #include "GameCore/Unit/Religion.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Combat/Results.inl"
+#include "GameCore/Combat/ResultsFinalDamage.inl"
 #include "GameCore/Combat/Member.inl"
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
@@ -637,118 +641,6 @@ Unit::Instance* Manager::GetBestReligiousDefender(const PlotCoord& kLocation, Pl
     return GetBestReligiousDefender(units, eDefendingPlayer, eAttackingPlayer, pkAttacker, uiOptions);
 }
 
-// Linux XP2 RVA 0x28ca1d0
-CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
-        Unit::Instance* pkCapturingUnit, PlotCoord kTargetLocation,
-        UnitTypes eCaptureUnitType, bool bCombatCapture, Player::CityID kOfflimitsCity) {
-    if (!pkUnit || !pkCapturingUnit || !kTargetLocation.IsValid())
-        return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-
-    if (pkUnit->GetDefinition()->IsSpy())
-        return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-
-    if (pkUnit->GetDefinition()->IsCanRetreatWhenCaptured()) {
-        const PlotCoord kBestRetreatLocation = Rules::Movement::Get().GetBestRetreatLocation(
-            pkUnit, kOfflimitsCity);
-        if (!kBestRetreatLocation.IsValid()) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-        const auto eResult = Unit::Placement::Set(pkUnit, kBestRetreatLocation, 0, 0);
-        if (eResult != 1)
-            return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-        pkUnit->FinishMoves();
-        Unit::Operations::Manager::Edit().Clear(pkUnit);
-        auto* pkGame = Context::Globals::GetGame();
-        if (pkGame) {
-            auto& kSignals = pkGame->GetSignals();
-            kSignals.OnUnitRetreated.Dispatch(pkUnit);
-        }
-        return CaptureResultTypes::CAPTURE_RESULT_RETREATED;
-    }
-
-    if (pkCapturingUnit->GetFormationUnitCount() >= 2) {
-        if (!pkCapturingUnit->GetFormation()->CanAddUnit(pkUnit))
-            return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-    }
-
-    const Player::ComponentID originalUnitId(pkUnit->GetComponentID());
-    UnitTypes eNewUnit = UnitTypes::NO_UNIT;
-    const auto& captureTypes = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()))->GetCaptureCollection();
-    for (const auto& captureType : captureTypes) {
-        const auto potentialCapture = static_cast<UnitTypes>(
-            captureType->GetBecomeUnitReference()->GetCollectionIndex());
-        eNewUnit = potentialCapture;
-        break;
-    }
-
-    if (pkUnit->IsCombat() && pkUnit->GetDomain() == pkCapturingUnit->GetDomain()) {
-        if (!pkCapturingUnit->GetCombatModifiers().CanCaptureCombatUnits() && !bCombatCapture)
-            return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-        if (pkUnit->IsBarbarian()) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-        const int iCaptureChance = Rules::Combat::Get().GetCaptureChance(pkUnit, pkCapturingUnit);
-        const int iDiceRoll = Context::Globals::GetGame()->GetRandNum(100, "Unit Capture Chance");
-        if (iCaptureChance < iDiceRoll) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-        if (eCaptureUnitType == UnitTypes::NO_UNIT) eCaptureUnitType = pkUnit->GetType();
-        eNewUnit = eCaptureUnitType;
-        const int iCombat = Definitions::GetUnitDefinitions().At(
-            static_cast<uint>(eNewUnit))->GetCombat();
-        const int iDamage = iCombat > 0
-            ? static_cast<int>(static_cast<float>(Context::Globals::GetParameters()->
-                COMBAT_MAX_HIT_POINTS()) * 0.75f) : 0;
-        pkUnit->SetDamage(iDamage);
-    }
-    if (eNewUnit == UnitTypes::NO_UNIT) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
-
-    const PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
-    (void)originalOwner;
-    const PlayerTypes ePreCaptureOwner = pkUnit->GetOwner();
-    const int iBuildCharges = pkUnit->GetBuildCharges();
-    const int iDamage = pkUnit->GetDamage();
-    const bool bEmbarked = pkUnit->IsEmbarked();
-    Game::Instance::Edit().EditGlobalAi().GetMayhemTracker().LogCapture(pkCapturingUnit, pkUnit);
-    Unit::Manager::Edit().Kill(pkUnit, true, PlayerTypes::NO_PLAYER);
-    const PlayerTypes capturingPlayer = pkCapturingUnit->GetOwner();
-    auto& player = Context::Globals::GetPlayer(capturingPlayer);
-    auto* capturedUnit = Unit::Manager::Edit().InitUnit(&player, eNewUnit, PlotCoord());
-    if (capturedUnit) {
-        capturedUnit->SetOriginalOwner(ePreCaptureOwner);
-        if (pkCapturingUnit->IsBarbarian())
-            capturedUnit->SetBarbarianTribeIndex(pkCapturingUnit->GetBarbarianTribeIndex());
-        if (Unit::Placement::IsValidLocation(capturedUnit, kTargetLocation, 0, nullptr,
-                INT_MAX, {})) {
-            Unit::Placement::Set(capturedUnit, kTargetLocation, 1, 0);
-            if (iBuildCharges > 0)
-                capturedUnit->ChangeBuildCharges(iBuildCharges - capturedUnit->GetBuildCharges());
-            capturedUnit->SetDamage(iDamage);
-            capturedUnit->SetEmbarked(bEmbarked);
-            capturedUnit->EditReligion() = pkUnit->GetReligion();
-            capturedUnit->FinishMoves();
-            capturedUnit->SetProcessedTurn(true);
-
-            AI::GameModifierAnalysis treeTrigger;
-            treeTrigger.UnitList.push_back(capturedUnit->GetID());
-            if (pkCapturingUnit->GetAiController() == UINT32_MAX || pkCapturingUnit->IsBarbarian())
-                treeTrigger.UnitList.push_back(pkCapturingUnit->GetID());
-            Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(capturedUnit, nullptr);
-            player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_UNIT_CAPTURED, &treeTrigger);
-            Reporting::Event::Send(Reporting::Event::Type(0x664a37b6u), originalUnitId,
-                static_cast<int>(ePreCaptureOwner), static_cast<int>(capturingPlayer));
-
-            Localization::String szMessage;
-            Localization::String szSummary;
-            szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_MESSAGE");
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_SUMMARY");
-            szSummary << Unit::CManager::GetTypeName(capturedUnit)
-                << Unit::CManager::GetTypeName(pkCapturingUnit)
-                << Context::Globals::GetPlayer(capturingPlayer).GetCivilizationDescription();
-            Reporting::Notification::Send(ePreCaptureOwner,
-                Reporting::Notification::Type(0x3c00afddu), kTargetLocation, szMessage, szSummary);
-        } else {
-            Unit::Manager::Edit().Kill(capturedUnit, true, PlayerTypes::NO_PLAYER);
-        }
-    }
-    return CaptureResultTypes::CAPTURE_RESULT_CAPTURED;
-}
-
 // Linux XP2 RVA 0x28ca910
 void Manager::AwardPostCombatEffects(const Results& kResults) {
     Unit::Instance* pkVictor = nullptr;
@@ -1075,6 +967,65 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x28cdef0
+bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+    if (!pkCombatResults) return false;
+    if (pkCombatResults->GetType() == CombatTypes::NO_COMBAT)
+        SetCombatTypeFromMembers(pkCombatResults);
+    bool generated = false;
+    switch (pkCombatResults->GetType()) {
+    case CombatTypes::COMBAT_MELEE:
+        generated = GenerateMeleeCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_RANGED:
+        generated = GenerateRangedCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_BOMBARD:
+        generated = GenerateBombardCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_AIR:
+        generated = GenerateAirCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_ICBM:
+        generated = GenerateICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_RELIGIOUS:
+        generated = GenerateReligiousCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    default: break;
+    }
+    CombatMemberTypes combatTypes[] = {
+        MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR
+    };
+    for (CombatMemberTypes eCombatType : combatTypes) {
+        auto* member = pkCombatResults->EditCombatMember(eCombatType);
+        if (!member || !member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
+        const auto* unit = Unit::CManager::GetUnit(member->GetUnitID());
+        if (!unit) continue;
+        const auto& retreats = Definitions::GetUnitRetreat_XP1Definitions();
+        const auto* definition = Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()));
+        if (!definition) continue;
+        for (const auto* retreat : retreats) {
+            if (retreat->GetUnitTypeHash() != definition->GetTypeHash()) continue;
+            member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
+            if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) break;
+            const int overkill = member->GetDamageTo() + unit->GetDamage() - member->GetMaxHitPoints();
+            member->SetDamageTo(member->GetDamageTo() - overkill - 1);
+            member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
+            for (CombatMemberTypes eOtherCombatType : combatTypes) {
+                if (eCombatType == eOtherCombatType ||
+                    !pkCombatResults->EditCombatMember(eOtherCombatType)->IsValid()) continue;
+                auto* source = pkCombatResults->EditCombatMember(eOtherCombatType);
+                // XP2 subtracts overkill again after reading the updated damage.
+                source->SetDamageFrom(member->GetDamageTo() - overkill - 1);
+                break;
+            }
+            break;
+        }
+    }
+    return generated;
 }
 
 // Linux XP2 RVA 0x28cbbe0
@@ -1820,63 +1771,63 @@ District::Instance* Manager::Capture(District::Instance* pkDistrict,
                     pkCapturingUnit->SetMilitaryFormation(MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
                 }
             }
-        }
 
-        pkCity->SetOwnerBeforeOccupation(eOwnerBeforeOccupation);
-        int iNumOptions = 1;
-        if (!Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
-            iNumOptions = 2;
-            if (eOwnerBeforeOccupation == eCapturingPlayer) --iNumOptions;
-            if (eOriginalOwner != eCapturingPlayer) ++iNumOptions;
-            if (Rules::Players::Get().CanRaze(pkCity, eCapturingPlayer)) ++iNumOptions;
-        }
+            pkCity->SetOwnerBeforeOccupation(eOwnerBeforeOccupation);
+            int iNumOptions = 1;
+            if (!Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
+                iNumOptions = 2;
+                if (eOwnerBeforeOccupation == eCapturingPlayer) --iNumOptions;
+                if (eOriginalOwner != eCapturingPlayer) ++iNumOptions;
+                if (Rules::Players::Get().CanRaze(pkCity, eCapturingPlayer)) ++iNumOptions;
+            }
 
-        if (Context::Globals::GetPlayer(eCapturingPlayer).IsHuman()) {
-            if (iNumOptions >= 2) {
+            if (Context::Globals::GetPlayer(eCapturingPlayer).IsHuman()) {
+                if (iNumOptions >= 2) {
+                    pkCity->SetJustConqueredFrom(eOwnerBeforeCapture);
+                    Reporting::Notification::Send(pkCity->GetOwner(),
+                        Reporting::Notification::Type(0xdac0133bu), pkCity->GetLocation());
+                } else if (Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
+                    Context::Globals::EditPlayer(pkCity->GetOwner()).EditDiplomacy().SetOccupyingOriginalCity(
+                        pkCity->GetOwnerBeforeOccupation(), true);
+                    Context::Globals::GetGame()->GetSignals().OnCityOccupied.Dispatch(
+                        pkCity->GetOwnerBeforeOccupation(), pkCity);
+                }
+            } else {
                 pkCity->SetJustConqueredFrom(eOwnerBeforeCapture);
-                Reporting::Notification::Send(pkCity->GetOwner(),
-                    Reporting::Notification::Type(0xdac0133bu), pkCity->GetLocation());
-            } else if (Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
-                Context::Globals::EditPlayer(pkCity->GetOwner()).EditDiplomacy().SetOccupyingOriginalCity(
-                    pkCity->GetOwnerBeforeOccupation(), true);
-                Context::Globals::GetGame()->GetSignals().OnCityOccupied.Dispatch(
-                    pkCity->GetOwnerBeforeOccupation(), pkCity);
+                const AI::CityDisposition aiCityDisposition =
+                    Player::Manager::GetInstance().GetPlayer(eCapturingPlayer)
+                        .GetDiplomaticAI().DisposeOfCapturedCity(pkCity);
+                switch (aiCityDisposition) {
+                case AI::CityDisposition::OCCUPY:
+                    City::Commands::Destroy::MakeRequest(
+                        City::Commands::Destroy::DirectiveTypes::KEEP, &aiCityDispositionCommand);
+                    break;
+                case AI::CityDisposition::LIBERATE_PREVIOUS_OWNER:
+                    City::Commands::Destroy::MakeRequest(
+                        City::Commands::Destroy::DirectiveTypes::LIBERATE_PREVIOUS_OWNER, &aiCityDispositionCommand);
+                    break;
+                case AI::CityDisposition::LIBERATE_ORIGINAL_OWNER:
+                    City::Commands::Destroy::MakeRequest(
+                        City::Commands::Destroy::DirectiveTypes::LIBERATE_FOUNDER, &aiCityDispositionCommand);
+                    break;
+                case AI::CityDisposition::RAZE:
+                    City::Commands::Destroy::MakeRequest(
+                        City::Commands::Destroy::DirectiveTypes::RAZE, &aiCityDispositionCommand);
+                    break;
+                default:
+                    break;
+                }
             }
-        } else {
-            pkCity->SetJustConqueredFrom(eOwnerBeforeCapture);
-            const AI::CityDisposition aiCityDisposition =
-                Player::Manager::GetInstance().GetPlayer(eCapturingPlayer)
-                    .GetDiplomaticAI().DisposeOfCapturedCity(pkCity);
-            switch (aiCityDisposition) {
-            case AI::CityDisposition::OCCUPY:
-                City::Commands::Destroy::MakeRequest(
-                    City::Commands::Destroy::DirectiveTypes::KEEP, &aiCityDispositionCommand);
-                break;
-            case AI::CityDisposition::LIBERATE_PREVIOUS_OWNER:
-                City::Commands::Destroy::MakeRequest(
-                    City::Commands::Destroy::DirectiveTypes::LIBERATE_PREVIOUS_OWNER, &aiCityDispositionCommand);
-                break;
-            case AI::CityDisposition::LIBERATE_ORIGINAL_OWNER:
-                City::Commands::Destroy::MakeRequest(
-                    City::Commands::Destroy::DirectiveTypes::LIBERATE_FOUNDER, &aiCityDispositionCommand);
-                break;
-            case AI::CityDisposition::RAZE:
-                City::Commands::Destroy::MakeRequest(
-                    City::Commands::Destroy::DirectiveTypes::RAZE, &aiCityDispositionCommand);
-                break;
-            default:
-                break;
-            }
-        }
 
-        if (bOccupiedBeforeCapture) {
-            if (eOwnerBeforeOccupation == eCapturingPlayer)
-                pkCity->SetOccupied(false);
-        } else {
-            pkCity->SetOwnerBeforeOccupation(ePreviousOwner);
+            if (bOccupiedBeforeCapture) {
+                if (eOwnerBeforeOccupation == eCapturingPlayer)
+                    pkCity->SetOccupied(false);
+            } else {
+                pkCity->SetOwnerBeforeOccupation(ePreviousOwner);
+            }
+            Context::Globals::EditPlayer(eCapturingPlayer).EditDiplomacy().CheckIfOccupyingCities(
+                eOwnerBeforeOccupation);
         }
-        Context::Globals::EditPlayer(eCapturingPlayer).EditDiplomacy().CheckIfOccupyingCities(
-            eOwnerBeforeOccupation);
 
         if (pkCity && City::Commands::Manager::Edit().CanStart(pkCity, pkDistrict,
                 aiCityDispositionCommand, false, nullptr)) {
@@ -3091,65 +3042,6 @@ void Manager::ResolveUnitICBMCombat(const Results& kResults, uint uiParentEventI
     unit->EditExperience().ChangeExperience(kResults.GetExperience(MEMBER_ATTACKER));
     Unit::Operations::Manager::Edit().Clear(unit);
     unit->SetEligibleToHeal(unit->GetHealthModifiers().CanHealAfterAction());
-}
-
-// Linux XP2 RVA 0x28cdef0
-bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    if (pkCombatResults->GetType() == CombatTypes::NO_COMBAT)
-        SetCombatTypeFromMembers(pkCombatResults);
-    bool generated = false;
-    switch (pkCombatResults->GetType()) {
-    case CombatTypes::COMBAT_MELEE:
-        generated = GenerateMeleeCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_RANGED:
-        generated = GenerateRangedCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_BOMBARD:
-        generated = GenerateBombardCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_AIR:
-        generated = GenerateAirCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_ICBM:
-        generated = GenerateICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_RELIGIOUS:
-        generated = GenerateReligiousCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    default: break;
-    }
-    CombatMemberTypes combatTypes[] = {
-        MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR
-    };
-    for (CombatMemberTypes eCombatType : combatTypes) {
-        auto* member = pkCombatResults->EditCombatMember(eCombatType);
-        if (!member || !member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
-        const auto* unit = Unit::CManager::GetUnit(member->GetUnitID());
-        if (!unit) continue;
-        const auto& retreats = Definitions::GetUnitRetreat_XP1Definitions();
-        const auto* definition = Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()));
-        if (!definition) continue;
-        for (const auto* retreat : retreats) {
-            if (retreat->GetUnitTypeHash() != definition->GetTypeHash()) continue;
-            member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
-            if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) break;
-            const int overkill = member->GetDamageTo() + unit->GetDamage() - member->GetMaxHitPoints();
-            member->SetDamageTo(member->GetDamageTo() - overkill - 1);
-            member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
-            for (CombatMemberTypes eOtherCombatType : combatTypes) {
-                if (eCombatType == eOtherCombatType ||
-                    !pkCombatResults->EditCombatMember(eOtherCombatType)->IsValid()) continue;
-                auto* source = pkCombatResults->EditCombatMember(eOtherCombatType);
-                // XP2 subtracts overkill again after reading the updated damage.
-                source->SetDamageFrom(member->GetDamageTo() - overkill - 1);
-                break;
-            }
-            break;
-        }
-    }
-    return generated;
 }
 
 // Linux XP2 RVA 0x28d4a40
@@ -4989,6 +4881,118 @@ void Manager::KillCaptureGarrisonUnits(District::Instance* pkDistrict, PlayerTyp
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x28ca1d0
+CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
+        Unit::Instance* pkCapturingUnit, PlotCoord kTargetLocation,
+        UnitTypes eCaptureUnitType, bool bCombatCapture, Player::CityID kOfflimitsCity) {
+    if (!pkUnit || !pkCapturingUnit || !kTargetLocation.IsValid())
+        return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+
+    if (pkUnit->GetDefinition()->IsSpy())
+        return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+
+    if (pkUnit->GetDefinition()->IsCanRetreatWhenCaptured()) {
+        const PlotCoord kBestRetreatLocation = Rules::Movement::Get().GetBestRetreatLocation(
+            pkUnit, kOfflimitsCity);
+        if (!kBestRetreatLocation.IsValid()) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+        const auto eResult = Unit::Placement::Set(pkUnit, kBestRetreatLocation, 0, 0);
+        if (eResult != 1)
+            return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+        pkUnit->FinishMoves();
+        Unit::Operations::Manager::Edit().Clear(pkUnit);
+        auto* pkGame = Context::Globals::GetGame();
+        if (pkGame) {
+            auto& kSignals = pkGame->GetSignals();
+            kSignals.OnUnitRetreated.Dispatch(pkUnit);
+        }
+        return CaptureResultTypes::CAPTURE_RESULT_RETREATED;
+    }
+
+    if (pkCapturingUnit->GetFormationUnitCount() >= 2) {
+        if (!pkCapturingUnit->GetFormation()->CanAddUnit(pkUnit))
+            return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+    }
+
+    const Player::ComponentID originalUnitId(pkUnit->GetComponentID());
+    UnitTypes eNewUnit = UnitTypes::NO_UNIT;
+    const auto& captureTypes = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()))->GetCaptureCollection();
+    for (const auto& captureType : captureTypes) {
+        const auto potentialCapture = static_cast<UnitTypes>(
+            captureType->GetBecomeUnitReference()->GetCollectionIndex());
+        eNewUnit = potentialCapture;
+        break;
+    }
+
+    if (pkUnit->IsCombat() && pkUnit->GetDomain() == pkCapturingUnit->GetDomain()) {
+        if (!pkCapturingUnit->GetCombatModifiers().CanCaptureCombatUnits() && !bCombatCapture)
+            return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+        if (pkUnit->IsBarbarian()) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+        const int iCaptureChance = Rules::Combat::Get().GetCaptureChance(pkUnit, pkCapturingUnit);
+        const int iDiceRoll = Context::Globals::GetGame()->GetRandNum(100, "Unit Capture Chance");
+        if (iCaptureChance < iDiceRoll) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+        if (eCaptureUnitType == UnitTypes::NO_UNIT) eCaptureUnitType = pkUnit->GetType();
+        eNewUnit = eCaptureUnitType;
+        const int iCombat = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(eNewUnit))->GetCombat();
+        const int iDamage = iCombat > 0
+            ? static_cast<int>(static_cast<float>(Context::Globals::GetParameters()->
+                COMBAT_MAX_HIT_POINTS()) * 0.75f) : 0;
+        pkUnit->SetDamage(iDamage);
+    }
+    if (eNewUnit == UnitTypes::NO_UNIT) return CaptureResultTypes::CAPTURE_RESULT_FAILED;
+
+    const PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
+    (void)originalOwner;
+    const PlayerTypes ePreCaptureOwner = pkUnit->GetOwner();
+    const int iBuildCharges = pkUnit->GetBuildCharges();
+    const int iDamage = pkUnit->GetDamage();
+    const bool bEmbarked = pkUnit->IsEmbarked();
+    Game::Instance::Edit().EditGlobalAi().GetMayhemTracker().LogCapture(pkCapturingUnit, pkUnit);
+    Unit::Manager::Edit().Kill(pkUnit, true, PlayerTypes::NO_PLAYER);
+    const PlayerTypes capturingPlayer = pkCapturingUnit->GetOwner();
+    auto& player = Context::Globals::GetPlayer(capturingPlayer);
+    auto* capturedUnit = Unit::Manager::Edit().InitUnit(&player, eNewUnit, PlotCoord());
+    if (capturedUnit) {
+        capturedUnit->SetOriginalOwner(ePreCaptureOwner);
+        if (pkCapturingUnit->IsBarbarian())
+            capturedUnit->SetBarbarianTribeIndex(pkCapturingUnit->GetBarbarianTribeIndex());
+        if (Unit::Placement::IsValidLocation(capturedUnit, kTargetLocation, 0, nullptr,
+                INT_MAX, {})) {
+            Unit::Placement::Set(capturedUnit, kTargetLocation, 1, 0);
+            if (iBuildCharges > 0)
+                capturedUnit->ChangeBuildCharges(iBuildCharges - capturedUnit->GetBuildCharges());
+            capturedUnit->SetDamage(iDamage);
+            capturedUnit->SetEmbarked(bEmbarked);
+            capturedUnit->EditReligion() = pkUnit->GetReligion();
+            capturedUnit->FinishMoves();
+            capturedUnit->SetProcessedTurn(true);
+
+            AI::GameModifierAnalysis treeTrigger;
+            treeTrigger.UnitList.push_back(capturedUnit->GetID());
+            if (pkCapturingUnit->GetAiController() == UINT32_MAX || pkCapturingUnit->IsBarbarian())
+                treeTrigger.UnitList.push_back(pkCapturingUnit->GetID());
+            Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(capturedUnit, nullptr);
+            player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_UNIT_CAPTURED, &treeTrigger);
+            Reporting::Event::Send(Reporting::Event::Type(0x664a37b6u), originalUnitId,
+                static_cast<int>(ePreCaptureOwner), static_cast<int>(capturingPlayer));
+
+            Localization::String szMessage;
+            Localization::String szSummary;
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_MESSAGE");
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_SUMMARY");
+            szSummary << Unit::CManager::GetTypeName(capturedUnit)
+                << Unit::CManager::GetTypeName(pkCapturingUnit)
+                << Context::Globals::GetPlayer(capturingPlayer).GetCivilizationDescription();
+            Reporting::Notification::Send(ePreCaptureOwner,
+                Reporting::Notification::Type(0x3c00afddu), kTargetLocation, szMessage, szSummary);
+        } else {
+            Unit::Manager::Edit().Kill(capturedUnit, true, PlayerTypes::NO_PLAYER);
+        }
+    }
+    return CaptureResultTypes::CAPTURE_RESULT_CAPTURED;
 }
 
 // Linux XP2 RVA 0x28dff70
