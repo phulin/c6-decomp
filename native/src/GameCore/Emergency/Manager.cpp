@@ -486,8 +486,8 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
         pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
     for (const auto eMember : pEmergency->m_Members) {
         auto * pMember = Player::Manager::GetInstance().EditValidPlayer(eMember);
-        if (!pMember) continue;
-        if (pMember->IsHuman()) {
+        // Every member must be a valid player. Only the human signal is guarded in XP2.
+        if (pMember && pMember->IsHuman()) {
             m_EmergencySignals.push_front(static_cast<const EmergencySignal&>(EmergencySignal(eMember, pEmergency,
                 static_cast<Events::EventTypes>(0x5a1081ff))));
         }
@@ -1190,12 +1190,10 @@ void Manager::FillEmergency(Instance * pEmergency) {
         }
         [[fallthrough]];
     case 0x6134199e: case 0xf4a7407b: {
-        // Settlement emergencies can start without a target player.
-        const auto* player = Context::Globals::GetPlayerManager().GetValidPlayer(pEmergency->eTarget);
-        const auto* capital = player ? player->GetCities().GetCapitalCity() : nullptr;
-        const auto* plot = capital ? capital->GetPlot() : nullptr;
-        if (plot) {
-            const uint index = plot->GetIndex();
+        // XP2 requires a player target for this fallback and a plot for any capital.
+        const auto* capital = Context::Globals::GetPlayer(pEmergency->eTarget).GetCities().GetCapitalCity();
+        if (capital) {
+            const uint index = capital->GetPlot()->GetIndex();
             pEmergency->m_Data.resize(1);
             pEmergency->m_Data[0] = index;
             pEmergency->m_Success.resize(1);
@@ -1225,8 +1223,8 @@ void Manager::FillEmergency(Instance * pEmergency) {
     case 0x7088855a:
         if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
             const uint plot = *pEmergency->GetData(Instance::CITY_ID);
-            const int count = std::max(0, Rules::Economic::Get().AdjustForGameSpeed(
-                definition->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa)) / 2 + 1);
+            const int count = Rules::Economic::Get().AdjustForGameSpeed(
+                definition->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa)) / 2 + 1;
             pEmergency->m_Data.resize(count);
             pEmergency->m_Success.resize(count);
             for (int i = 0; i < count; ++i) {
@@ -1244,7 +1242,8 @@ void Manager::StartEmergency(PlayerTypes eTarget,
         std::function<void (Instance *)> FUNC) {
     if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0) ||
             GetEmergency(eTarget, static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex()))) return;
-    auto& requirementSystem = EditParent()->GetGameEffects()->GetRequirementSystem();
+    auto* gameEffects = EditParent()->GetGameEffects();
+    auto& requirementSystem = gameEffects->GetRequirementSystem();
     const char * targetRequirements = kEmergency->GetTargetRequirementSet();
     if (!targetRequirements || !targetRequirements[0]) return;
 
@@ -1256,7 +1255,7 @@ void Manager::StartEmergency(PlayerTypes eTarget,
 
     const auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
         eTarget, static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex()), -1));
-    auto* targetPlayer = Context::Globals::GetPlayerManager().GetValidPlayer(eTarget);
+    const auto* const& targetPlayer = Context::Globals::GetPlayerManager().GetValidPlayer(eTarget);
     const auto* xp2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
         kEmergency->GetEmergencyTypeHash());
     if (targetPlayer && targetPlayer->IsMajor() && xp2Definition) {
@@ -1266,12 +1265,13 @@ void Manager::StartEmergency(PlayerTypes eTarget,
             ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
             const char* memberRequirements = kEmergency->GetMemberRequirementSet();
             for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+                // Targeted definitions must provide resolvable member requirements.
                 const auto memberSet = requirementSystem.GetRequirementSet(
-                    emergencyObject, GameEffects::MakeObject(player), memberRequirements ? memberRequirements : "");
-                if (!player->GetDiplomacy().HasMet(eTarget)) continue;
-                if (memberSet ? memberSet->IsMet() : !memberRequirements || !memberRequirements[0]) {
-                    if (player->GetTeam() != targetPlayer->GetTeam() || !xp2Definition->IsHostile())
-                        members.push_back(player->GetID());
+                    emergencyObject, GameEffects::MakeObject(player), memberRequirements);
+                if (player->GetDiplomacy().HasMet(eTarget) && memberSet->IsMet()) {
+                    if (player->GetTeam() == targetPlayer->GetTeam() && xp2Definition->IsHostile())
+                        continue;
+                    members.push_back(player->GetID());
                 }
             }
             if (members.size() > 1) {
@@ -1296,7 +1296,7 @@ void Manager::StartEmergency(PlayerTypes eTarget,
         if (requirementSet && requirementSet->IsMet()) {
             ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
             // Global emergencies look up the member requirements but admit all living majors.
-            kEmergency->GetMemberRequirementSet();
+            [[maybe_unused]] const char* memberRequirements = kEmergency->GetMemberRequirementSet();
             for (const auto& player : Context::Globals::GetPlayerManager().GetAliveMajors())
                 members.push_back(player->GetID());
             if (members.size() > 1) {
