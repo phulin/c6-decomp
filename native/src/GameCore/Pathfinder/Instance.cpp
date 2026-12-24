@@ -97,12 +97,6 @@ void GameCore::Pathfinder::Instance::SetAbort(bool value) { this->m_bAbort = val
 // Linux XP2 RVA 0x294a930
 void * GameCore::Pathfinder::Instance::GetScratchPointer1() { return m_pScratchPtr1; }
 
-// Linux XP2 RVA 0x2949bf0
-void GameCore::Pathfinder::Instance::SetScratchPointer1(void * value) { this->m_pScratchPtr1 = value; }
-
-// Linux XP2 RVA 0x294ab80
-void GameCore::Pathfinder::Instance::SetScratchPointer2(void * value) { this->m_pScratchPtr2 = value; }
-
 // Linux XP2 RVA 0x2949c00
 GameCore::Pathfinder::APointDelegate GameCore::Pathfinder::Instance::SetIsPathDestDelegate(
         GameCore::Pathfinder::APointDelegate value) {

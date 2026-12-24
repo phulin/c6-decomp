@@ -7,7 +7,7 @@
 #include "GameCore/Formation/MovementPathFinder.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Pathfinder/ScratchPointers.inl"
 #include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Pathfinder/WorkingNode.hpp"
