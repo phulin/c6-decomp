@@ -469,6 +469,11 @@ def instances(tree, batch_size=32):
     for key, values in groups.items():
         for value in values:
             npc = key.startswith("GameCore::Lua::") and "::AI::" in value
+            # AI/Diplomatic.cpp (0x2070af0) and AI/Governors.cpp
+            # (0x211a520) call a separately emitted fixed-point copy
+            # constructor. The city and player yield lists see its body.
+            if key == "GameCore::IndexList":
+                npc = "::AI::" in value or "GetDiplomaticActionDefinitions" in value
             batches[key, npc].add(value)
     for (key, npc), values in sorted(batches.items()):
         names = sorted(values)
@@ -509,6 +514,8 @@ def instances(tree, batch_size=32):
                     definitions.append(f"template class {signal};")
             lines = [f'#include "{path}"' for path in sorted(headers)]
             lines.extend(f'#include "{path}"' for path in FAMILIES[key])
+            if key == "GameCore::IndexList" and npc:
+                lines.append("extern template FixedPointT<8>::FixedPointT(const FixedPointT&);")
             stem = key.split("::")[-1]
             if key == "GameCore::GameSummary::AutoRegister":
                 stem = "GameSummaryAutoRegister"
