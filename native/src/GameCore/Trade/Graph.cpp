@@ -185,7 +185,7 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
                 nConnectivityMask |= static_cast<uint64>((static_cast<int>(eDirOut) + 1) & 7) << 60;
                 if (pEdge->m_bHasActiveRoute.get()) nConnectivityMask |= uint64(1) << 63;
             } else {
-                if (iPlot == 0) continue; // A one-plot path has no neighbors.
+                // XP2 assumes a matching path contains at least two plots.
                 PlotCoord kPrevCoord = pkMap->GetPlotXY(path[iPlot - 1]);
                 PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
                 DirectionTypes eDirIn = pkMap->GetDirectionToPlot(kPlot, kPrevCoord);
@@ -226,7 +226,8 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
                     const uint64 nFlag = pEdge->m_bHasActiveRoute.get() ? 1u : 3u;
                     const uint nDirInOffset = static_cast<uint>(eDirIn) * 10;
                     const uint nDirOutOffset = (static_cast<uint>(eDirOut) - (eDirIn < eDirOut)) * 2;
-                    nConnectivityMask |= nFlag << ((nDirInOffset + nDirOutOffset) & 63);
+                    // With two distinct hex directions the offset is at most 58.
+                    nConnectivityMask |= nFlag << (nDirInOffset + nDirOutOffset);
                 }
             }
         }
