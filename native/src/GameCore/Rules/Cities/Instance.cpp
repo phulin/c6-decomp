@@ -359,17 +359,19 @@ void Instance::EnumerateCityMinimumDistancePlots(
     GameCore::PlotCoord kCityLocation = pkCity->GetLocation();
     const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
     const GameCore::Map::Plot::Instance* pkCityPlot = kMap.GetPlot(kCityLocation);
-    const GameCore::Map::Landmass::Instance* pkCityLandmass = pkCityPlot->GetLandmass();
     if (!pkCityPlot) return;
+    const GameCore::Map::Landmass::Instance* pkCityLandmass = pkCityPlot->GetLandmass();
 
     for (int iDX = -iRange; iDX <= iRange; ++iDX) {
         for (int iDY = -iRange; iDY <= iRange; ++iDY) {
             const auto* pkLoopPlot = kMap.GetPlotFromDeltaWithRangeCheck(kCityLocation, iDX, iDY, iRange);
-            if (!pkLoopPlot) continue;
-            if (pkLoopPlot->GetLandmass() != pkCityLandmass &&
-                kMap.GetPlotDistance(pkLoopPlot->GetLocation(), kCityLocation) >= iRange)
-                continue;
-            FUNC(pkCity, pkLoopPlot);
+            if (pkLoopPlot) {
+                if (pkLoopPlot->GetLandmass() == pkCityLandmass) {
+                    FUNC(pkCity, pkLoopPlot);
+                } else if (kMap.GetPlotDistance(pkLoopPlot->GetLocation(), kCityLocation) < iRange) {
+                    FUNC(pkCity, pkLoopPlot);
+                }
+            }
         }
     }
 }
