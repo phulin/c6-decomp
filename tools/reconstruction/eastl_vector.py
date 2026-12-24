@@ -159,7 +159,6 @@ _MOVE_START = """template<bool Trivial, class Category>
 
 
 def _moves(root):
-    # Use libc++'s pointer category just for the XP2 move dispatch.
     _replace(root / "internal/copy_help.h", [
         ("#include <EASTL/iterator.h>",
          "#include <EASTL/iterator.h>\n#include <EASTL/internal/generic_iterator.h>\n#include <iterator>"),
@@ -369,11 +368,57 @@ def _counted_insertion(header):
         header.write_text(text)
 
 
+def _reserve(header):
+    # 0x2177560 calls DoReallocMove (0x2177fb0) before releasing the old
+    # allocation. The end pointer is rebuilt from the original element count.
+    grow = "void DoGrow(size_type n);"
+    _replace(header, [
+        (grow, grow + """
+
+        template <typename ForwardIterator>
+        pointer DoReallocMove(size_type n, ForwardIterator first, ForwardIterator last)
+        {
+            pointer data = DoAllocate(n);
+            eastl::uninitialized_move_ptr(first, last, data);
+            return data;
+        }"""),
+        ("DoGrow(n);", """{
+            pointer const data = DoReallocMove(n, mpBegin, mpEnd);
+            DoDestroyValues(mpBegin, mpEnd);
+            DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
+
+            // XP2 reads both addresses after release. Use the flat x86-64
+            // address representation to compute the byte offset.
+            const uintptr_t bytes = reinterpret_cast<uintptr_t>(mpEnd) - reinterpret_cast<uintptr_t>(mpBegin);
+            mpBegin = data;
+            mpEnd = reinterpret_cast<pointer>(reinterpret_cast<unsigned char*>(data) + bytes);
+            mpCapacity = data + n;
+        }"""),
+    ])
+
+
 def xp2_vector_helpers(include):
     root = include / "EASTL"
+    # XP2 EASTL algorithms use libc++ iterator categories, e.g.
+    # distance_impl at 0x2177660 and the move dispatch above.
+    _replace(root / "internal/config.h", [
+        ("#define EASTL_STD_ITERATOR_CATEGORY_ENABLED 0",
+         "#define EASTL_STD_ITERATOR_CATEGORY_ENABLED 1"),
+    ])
+    # This version guards its own contiguous category with the standard
+    # tags even though copy_help.h always refers to the EASTL extension.
+    anchor = "// struct iterator\n"
+    _replace(root / "iterator.h", [
+        (anchor, """#if EASTL_STD_ITERATOR_CATEGORY_ENABLED
+        struct contiguous_iterator_tag : public std::random_access_iterator_tag {};
+    #endif
+
+    """ + anchor),
+    ])
     _allocation(root)
     _moves(root)
     _insertion(root / "vector.h")
     _fixed_push_back(root)
     _copy_and_fill(root / "memory.h")
     _counted_insertion(root / "vector.h")
+    _reserve(root / "vector.h")

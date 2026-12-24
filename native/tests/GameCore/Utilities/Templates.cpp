@@ -273,6 +273,13 @@ void vectorRows() {
     eastl::vector<std::unique_ptr<int>> owned(2);
     assert(!owned[0] && !owned[1]);
     owned[1] = std::make_unique<int>(11);
+    auto* original = owned[1].get();
+    owned.reserve(9);
+    assert(owned.size() == 2 && owned.capacity() >= 9);
+    assert(!owned[0] && owned[1].get() == original);
+    auto* buffer = owned.data();
+    owned.reserve(1);
+    assert(owned.data() == buffer && owned.size() == 2);
     owned.erase(owned.begin(), owned.begin() + 1);
     assert(owned.size() == 1 && *owned[0] == 11);
 
