@@ -407,6 +407,8 @@ def source_contexts(sources, tree, includes=()):
         # in GameCoreTypes.h:2688 at both faith notification calls.
         invalid = "GameCore/PlotCoordInvalid.cpp"
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
+             # UnitDeath (0x2373150) constructs m_PlotID without cleanup.
+             or source.resolve() == ROOT / "native/src/GameEffects/Objects/UnitDeath.cpp"
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp"
              # Movement constructs the paradrop request point without a cleanup
@@ -478,13 +480,24 @@ def source_contexts(sources, tree, includes=()):
                          "GameCore/WorldBuilder/Mod/LocalizationStringTable.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # The same owner read instantiation as in OpponentWasKilled
+        # is visible to UnitDeath and Great Person action modifiers
+        # (0x23732b3, 0x23e54ae) in _GameEffects_XP2_All.cpp.
+        modifier = "GameEffects/Effects/AttachUnitModifier.cpp"
+        if (source.resolve() in {ROOT / "native/src/GameEffects/Objects/UnitDeath.cpp",
+                                 ROOT / "native/src/GameEffects/GameEventHandler.cpp"}
+                and modifier not in includes):
+            context.extend(["-include", modifier])
         # The game effects unity build also sees the Instance accessors
         # and log priority getter. Their nonthrowing bodies affect cleanup
         # at 0x23de346 and in the modifier attachment loops (0x23e2fc0).
         # At 0x262ae50 the allocator sees the nonthrowing two-string
         # ArgumentDefinition constructor and omits its exception cleanup.
         if source.resolve() == ROOT / "native/src/GameEffects/GameEventHandler.cpp":
-            for path in ("GameCore/Game/Signals.cpp", "GameEffects/ArgumentDefinition.cpp",
+            # PlotUnitFlanked iterates a copy before the const iterator
+            # at 0x23e591d reads the same component ID pointer.
+            for path in ("GameEffects/Requirements/PlotUnitFlanked.cpp",
+                         "GameCore/Game/Signals.cpp", "GameEffects/ArgumentDefinition.cpp",
                          "GameEffects/Instance.cpp",
                          "GameEffects/Logging/Functions.cpp", "GameEffects/ObjectPool.cpp"):
                 if path not in includes and path not in context:
