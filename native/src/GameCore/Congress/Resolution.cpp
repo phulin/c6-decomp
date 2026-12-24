@@ -166,10 +166,12 @@ int Resolution::GetSelectedOption(PlayerTypes player) const {
 
 // Linux XP2 RVA 0x2c583c0
 bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
-    if (static_cast<uint>(player) >= 64 || !m_target) return false;
-    ::Types::StaticArray<uint, 64> choices;
-    m_target->GetChosenTargetIndices(choices);
-    return m_target->GetFinalTargetIndex() == choices[static_cast<int>(player)];
+    if (m_target && static_cast<uint>(player) < 64) {
+        ::Types::StaticArray<uint, 64> hashes;
+        m_target->GetChosenTargetIndices(hashes);
+        return m_target->GetFinalTargetIndex() == hashes[static_cast<int>(player)];
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2907860

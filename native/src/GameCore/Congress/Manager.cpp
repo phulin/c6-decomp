@@ -339,15 +339,17 @@ bool Manager::CanCallSpecialSession() const {
 
 // Linux XP2 RVA 0x2c4e060
 int Manager::GetTurnsUntilNextNormalSession() const {
-    const uint interval = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
-    const int last = GetLastCongressTurn();
-    if (last != -1) {
-        const uint elapsed = static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - last;
-        const int current = Game::GetInstance().GetCurrentGameTurn();
-        const uint elapsedOrInterval = last == current ? interval : elapsed;
-        return std::max(0, static_cast<int>(interval - elapsedOrInterval));
+    const int turnsBetweenSessions = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
+    const int lastSessionTurn = GetLastCongressTurn();
+    if (lastSessionTurn == -1) {
+        if (turnsBetweenSessions > m_iEstablishedTurns.get())
+            return turnsBetweenSessions - m_iEstablishedTurns.get();
+        return 0;
     }
-    return std::max(0, static_cast<int>(interval) - m_iEstablishedTurns.get());
+    int currentTurnsProgressed = Game::GetInstance().GetCurrentGameTurn() - lastSessionTurn;
+    if (lastSessionTurn == Game::GetInstance().GetCurrentGameTurn())
+        currentTurnsProgressed = turnsBetweenSessions;
+    return std::max(0, turnsBetweenSessions - currentTurnsProgressed);
 }
 
 // Linux XP2 RVA 0x2c4e240
