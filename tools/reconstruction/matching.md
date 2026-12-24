@@ -129,6 +129,15 @@ including all relocations. An incomplete or inconsistent group is
 ambiguous. The report records the original method as `peer` alongside
 the emitted `linkage`. Source markers never select a candidate.
 
+A verified callback can be the only caller of a template that takes
+another lambda. The Great Works and missionary assignment callbacks
+call two such knapsack specializations at `0x2057990` and `0x2176dd0`.
+When a nested local jump needs a common text section, the catalog builds
+that translation unit again without function sections and checks the
+jump destination and callee body. Every copy of the callback must match
+before its call can identify a new specialization. The matcher then
+compares every emitted copy of that specialization independently.
+
 A local helper with a unique mangled name in XP2 can also count when
 a registered method references it through a verified relocation. The
 matcher rechecks the helper body and all its relocations in every object

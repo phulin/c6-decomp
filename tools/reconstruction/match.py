@@ -482,8 +482,14 @@ def run(args):
         report["profiles"][profile] = dict(flags=PROFILES.get(profile), summary=stats,
                                            splits=splits, results=results)
         if args.catalog:
+            def load_common(source):
+                path = ROOT / source
+                paths = build(args, [path], [profile], common_text=True)
+                return Object(paths[profile, path])
+
             detail = coverage(addresses, results, image,
-                              {src.relative_to(ROOT): obj for src, obj in compiled.items()}, aliases)
+                              {src.relative_to(ROOT): obj for src, obj in compiled.items()},
+                              aliases, load_common)
             report["profiles"][profile]["catalog"] = detail
             matched &= detail["matches"] == detail["total"]
             print(profile, "catalog", {k: detail[k] for k in ("total", "matches", "registered_outside")})
