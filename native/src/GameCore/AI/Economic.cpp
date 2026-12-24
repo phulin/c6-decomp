@@ -426,11 +426,9 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     FixedPoint grossIncome = m_player->GetTreasury().GetLastIncome();
 
     if (firstActivation) {
-        if (netIncome < FixedPoint{0}) {
-            m_turnsWithNegativeIncome = m_turnsWithNegativeIncome.get() + 1;
-        } else {
-            m_turnsWithNegativeIncome = 0;
-        }
+        m_turnsWithNegativeIncome = netIncome < FixedPoint{0}
+            ? m_turnsWithNegativeIncome + 1
+            : 0;
 
         FixedPoint amountSaved{0};
         for (int i = 0; i < 4; ++i) {
