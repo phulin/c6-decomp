@@ -656,3 +656,12 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2a06ff0
+bool GameCore::Game::NationalParks::RestoreVisualState(Component::VisualStateSequence sequence) {
+    if (sequence == Component::VisualStateSequence::PrePlayer) {
+        for (const auto& park : m_kParks.get())
+            RestoreVisualState(&park);
+    }
+    return true;
+}
