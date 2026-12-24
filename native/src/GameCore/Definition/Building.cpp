@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BuildingTypeHash.inl"
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingDefense.inl"
 #include "GameCore/Definition/BuildingRegionalRange.inl"
@@ -20,11 +21,6 @@
 // Linux XP2 RVA 0x1fe51b0
 int32 GameCore::Definition::Building::GetOuterDefenseStrength() const {
     return m_OuterDefenseStrength;
-}
-
-// Linux XP2 RVA 0x1fe5b70
-uint32 GameCore::Definition::Building::GetTypeHash() const {
-    return m_BuildingTypeHash;
 }
 
 // Linux XP2 RVA 0x200dd40
