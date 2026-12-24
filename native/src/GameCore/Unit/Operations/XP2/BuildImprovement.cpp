@@ -24,7 +24,7 @@
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/ImprovementTypeHash.inl"
 #include "GameCore/Definition/ImprovementReference.hpp"
 #include "GameCore/Definition/Improvement_MODE.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -5,7 +6,7 @@
 #include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/UnitOperationReference.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"

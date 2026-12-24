@@ -12,11 +12,6 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x1fe5b50
-uint32 GameCore::Definition::Improvement::GetImprovementTypeHash() const {
-    return m_ImprovementTypeHash;
-}
-
 // Linux XP2 RVA 0x20e09a0
 int32 GameCore::Definition::Improvement::GetPlunderAmount() const {
     return m_PlunderAmount;
