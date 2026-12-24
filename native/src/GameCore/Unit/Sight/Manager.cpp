@@ -92,6 +92,7 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     GameCore::Map::Player::Visibility::Manager& kPlayerVisibilityManager =
         Context::Globals::EditPlayerVisibility();
+    int iChange = bAddToMap ? 1 : -1;
     GameCore::HiddenVisibilityTypes eHiddenType = pkInstance->GetSightModifiers().GetSeeHiddenType();
     GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
     int iSourceCenter = pkMap->GetPlotIndex(kLoc);
@@ -101,23 +102,23 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
     GameCore::DomainTypes eDomain = pkInstance->GetDomain();
     GameCore::Player::UnitID kUnitID = pkInstance->GetComponentID();
 
-    int iChange = 2 * bAddToMap - 1;
     for (PlotArray::const_iterator itr = kSightPlotsArray.begin(); itr != kSightPlotsArray.end(); ++itr) {
         const GameCore::Unit::Sight::PlotEntry& kEntry = *itr;
         const GameCore::Map::Plot::Instance* pkPlot = pkMap->GetPlotUnchecked(static_cast<int>(kEntry.m_uiIndex));
+        const int iPlotIndex = pkPlot->GetIndex();
+        (void)iPlotIndex;
         GameCore::HiddenVisibilityTypes eHiddenVisibilityForPlot = pkPlot->IsWater()
             ? (eDomain == GameCore::DomainTypes::DOMAIN_SEA ? eHiddenType : static_cast<GameCore::HiddenVisibilityTypes>(-1))
             : (eDomain == GameCore::DomainTypes::DOMAIN_LAND ? eHiddenType : static_cast<GameCore::HiddenVisibilityTypes>(-1));
-        int iPlotIndex = pkPlot->GetIndex();
         bool bNaturalWonderRevealedBefore = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
-        bool bFirstReveal = kPlayerVisibility.IsRevealed(kEntry.m_uiIndex);
+        bool bFirstReveal = !kPlayerVisibility.IsRevealed(kEntry.m_uiIndex);
         GameCore::Map::Player::Visibility::VisibilityChangeResult eResult =
-            kPlayerVisibilityManager.ChangeVisibilityCount(eOwner, iPlotIndex, iChange,
+            kPlayerVisibilityManager.ChangeVisibilityCount(eOwner, kEntry.m_uiIndex, iChange,
                 eHiddenVisibilityForPlot, true, kEntry.m_iRing < 2, iSourceCenter, iSightRange, kUnitID);
         if (eResult != GameCore::Map::Player::Visibility::VISIBILITY_CHANGE_TO_VISIBLE) continue;
 
-        if (!bNaturalWonderRevealedBefore && !bFirstReveal &&
-            kPlayer.GetRevealedFeature(pkPlot->GetFeatureType())) {
+        bool bNaturalWonderRevealedNow = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
+        if (bFirstReveal && !bNaturalWonderRevealedBefore && bNaturalWonderRevealedNow) {
             const char* promotionClass = pkInstance->GetDefinition()->GetPromotionClass();
             if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_RECON") == 0) {
                 int iExperienceFromNatWonder =
@@ -129,7 +130,7 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
         }
 
         GameCore::Rules::Players::Get().OnPlotVisibilityChanged(
-            pkPlot, &kPlayer, kUnitID, static_cast<GameCore::PlayerTypes>(-1), !bFirstReveal);
+            pkPlot, &kPlayer, kUnitID, static_cast<GameCore::PlayerTypes>(-1), bFirstReveal);
         GameCore::Game::Instance* pkGame = Context::Globals::GetGame();
         pkGame->GetSignals().OnPlotRevealed.Dispatch(pkInstance, pkPlot);
     }
@@ -139,174 +140,217 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
 void Manager::GetSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCenterX, int iCenterY,
                             bool bSeeThroughFeatures, bool bSeeThroughTerrain, PlotArray& aPlotArray) {
     aPlotArray.clear();
-    const GameCore::PlotCoord kCenterPlot(iCenterX, iCenterY);
-    const int iCenterLevel = GetSightDistanceModifier(ePlayer, iCenterX, iCenterY);
-    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
-    const int iMapWidth = pkMap->GetGridWidth();
-    const int iMapHeight = pkMap->GetGridHeight();
-    const bool bWrapX = pkMap->IsWrapX();
-    const bool bWrapY = pkMap->IsWrapY();
-    const size_t scratchPadSize = static_cast<size_t>(iMapWidth) * static_cast<size_t>(iMapHeight) * sizeof(int);
-    int* scratchPad = static_cast<int*>(__builtin_alloca(scratchPadSize));
-    std::memset(scratchPad, 0, scratchPadSize);
-    const GameCore::FixedPoint xConstHalf(0.5f);
-    const GameCore::FixedPoint xConstCloseDelta(0.05f);
-    if (iRange < -1 || !pkMap->IsPlot(kCenterPlot)) return;
-
     const int iRangeWithOneExtraRing = iRange + 1;
-    const int iCenterIndex = iMapWidth * iCenterY + iCenterX;
-    const int INVALID_RING = -1;
-    const int HALF_BLOCKED = 0x1000000;
-    scratchPad[iCenterIndex] = 0;
-    aPlotArray.push_back(GameCore::Unit::Sight::PlotEntry(static_cast<uint>(iCenterIndex), 0));
-
+    int thisRing = 0;
+    DirectionTypes direction = DirectionTypes::DIRECTION_NORTHWEST;
+    const GameCore::PlotCoord kCenterPlot(iCenterX, iCenterY);
     int iDX = 0;
     int iDY = 0;
-    for (int thisRing = 1; thisRing <= iRangeWithOneExtraRing; ++thisRing) {
-        int eDirectionOfNextTileToCheck = 1;
-        ++iDY;
-        const int iMaxPlotNumberOnThisRing = 6 * thisRing;
-        for (int iPlotCounter = 0; iPlotCounter < iMaxPlotNumberOnThisRing; ++iPlotCounter) {
-            if (iPlotCounter != 0) {
-                if (GameCore::Map::Hexspace::Distance(
-                        iDX + GameCore::Map::Hexspace::Direction::X()[eDirectionOfNextTileToCheck],
-                        iDY + GameCore::Map::Hexspace::Direction::Y()[eDirectionOfNextTileToCheck]) > thisRing) {
-                    eDirectionOfNextTileToCheck = (eDirectionOfNextTileToCheck + 1) % 6;
+    const int iCenterLevel = GetSightDistanceModifier(ePlayer, iCenterX, iCenterY);
+    // Both counters are cumulative, including off-map steps on unwrapped edges.
+    int iPlotCounter = 0;
+    int iMaxPlotNumberOnThisRing = 0;
+    const auto* pkMap = Context::Globals::GetMap();
+    const uint iMapWidth = pkMap->GetGridWidth();
+    const uint iMapHeight = pkMap->GetGridHeight();
+    const bool bWrapX = pkMap->IsWrapX();
+    const bool bWrapY = pkMap->IsWrapY();
+    if (static_cast<uint>(iCenterX) >= iMapWidth || static_cast<uint>(iCenterY) >= iMapHeight) return;
+    const size_t scratchPadSize = size_t(iMapWidth) * iMapHeight * sizeof(int);
+    int* scratchPad = static_cast<int*>(__builtin_alloca(scratchPadSize));
+    std::memset(scratchPad, 0, scratchPadSize);
+    GameCore::PlotCoord kPlotToCheck(iCenterX, iCenterY);
+    uint kPlotToCheckIndex = iMapWidth * kPlotToCheck.y + kPlotToCheck.x;
+    const GameCore::FixedPoint xConstHalf(0.5f);
+    const GameCore::FixedPoint xConstCloseDelta(0.05f);
+
+    while (thisRing <= iRangeWithOneExtraRing) {
+        if (kPlotToCheck.IsValid()) {
+            if (thisRing != 0) {
+                GameCore::PlotCoord kFirstInwardPlot;
+                GameCore::PlotCoord kSecondInwardPlot;
+                switch (direction) {
+                    case DirectionTypes::DIRECTION_NORTHEAST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_EAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_EAST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_SOUTHEAST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_WEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_SOUTHWEST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_WEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_WEST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_NORTHWEST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_EAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    default:
+                        break;
                 }
-                iDX += GameCore::Map::Hexspace::Direction::X()[eDirectionOfNextTileToCheck];
-                iDY += GameCore::Map::Hexspace::Direction::Y()[eDirectionOfNextTileToCheck];
-            }
 
-            const int iNextDX = GameCore::Map::Hexspace::PlotXToX(kCenterPlot) + iDX;
-            const int iNextDY = iCenterY + iDY;
-            const int iPlotX = GameCore::Map::CoordRange(
-                GameCore::Map::Hexspace::XToPlotX(iNextDX, iNextDY), iMapWidth, bWrapX);
-            const int iPlotY = GameCore::Map::CoordRange(iNextDY, iMapHeight, bWrapY);
-            if (iPlotX < 0 || iPlotX >= iMapWidth || iPlotY < 0 || iPlotY >= iMapHeight) continue;
-
-            const GameCore::PlotCoord kPlotToCheck(iPlotX, iPlotY);
-            const int kPlotToCheckIndex = iMapWidth * iPlotY + iPlotX;
-            GameCore::PlotCoord kFirstInwardPlot;
-            GameCore::PlotCoord kSecondInwardPlot;
-            switch (eDirectionOfNextTileToCheck) {
-                case 0:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(1), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(2), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 1:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(3), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(2), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 2:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(3), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(4), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 3:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(4), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(5), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 4:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(5), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(0), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                default:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(0), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(1), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-            }
-
-            int iRingOfFirstInwardPlot = INVALID_RING;
-            int iRingOfSecondInwardPlot = INVALID_RING;
-            int iFirstInwardLevel = INVALID_RING;
-            int iSecondInwardLevel = INVALID_RING;
-            bool bFirstHalfBlocked = false;
-            bool bSecondHalfBlocked = false;
-            if (kFirstInwardPlot.IsValid()) {
-                iRingOfFirstInwardPlot = GameCore::Map::GetPlotDistance(
-                    kCenterPlot, kFirstInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
-                if (iRingOfFirstInwardPlot == thisRing - 1) {
-                    const int iFirstInwardIndex = iMapWidth * kFirstInwardPlot.y + kFirstInwardPlot.x;
-                    const int iStoredLevel = scratchPad[iFirstInwardIndex];
-                    bFirstHalfBlocked = iStoredLevel >= HALF_BLOCKED;
-                    iFirstInwardLevel = bFirstHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                constexpr int INVALID_RING = -1;
+                constexpr int HALF_BLOCKED = 0x1000000;
+                int iFirstInwardLevel = INVALID_RING;
+                int iSecondInwardLevel = INVALID_RING;
+                bool bFirstHalfBlocked = false;
+                bool bSecondHalfBlocked = false;
+                if (kFirstInwardPlot.IsValid()) {
+                    const int iRingOfFirstInwardPlot = GameCore::Map::GetPlotDistance(
+                        kCenterPlot, kFirstInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                    if (iRingOfFirstInwardPlot == thisRing - 1) {
+                        const uint iFirstInwardIndex = iMapWidth * kFirstInwardPlot.y + kFirstInwardPlot.x;
+                        const int iStoredLevel = scratchPad[iFirstInwardIndex];
+                        bFirstHalfBlocked = iStoredLevel >= HALF_BLOCKED;
+                        iFirstInwardLevel = bFirstHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                    }
                 }
-            }
-            if (kSecondInwardPlot.IsValid()) {
-                iRingOfSecondInwardPlot = GameCore::Map::GetPlotDistance(
-                    kCenterPlot, kSecondInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
-                if (iRingOfSecondInwardPlot == thisRing - 1) {
-                    const int iSecondInwardIndex = iMapWidth * kSecondInwardPlot.y + kSecondInwardPlot.x;
-                    const int iStoredLevel = scratchPad[iSecondInwardIndex];
-                    bSecondHalfBlocked = iStoredLevel >= HALF_BLOCKED;
-                    iSecondInwardLevel = bSecondHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                if (kSecondInwardPlot.IsValid()) {
+                    const int iRingOfSecondInwardPlot = GameCore::Map::GetPlotDistance(
+                        kCenterPlot, kSecondInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                    if (iRingOfSecondInwardPlot == thisRing - 1) {
+                        const uint iSecondInwardIndex = iMapWidth * kSecondInwardPlot.y + kSecondInwardPlot.x;
+                        const int iStoredLevel = scratchPad[iSecondInwardIndex];
+                        bSecondHalfBlocked = iStoredLevel >= HALF_BLOCKED;
+                        iSecondInwardLevel = bSecondHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                    }
                 }
-            }
 
-            const bool bIncludeFeatures = thisRing <= iRange && !bSeeThroughFeatures;
-            const bool bIncludeTerrain = thisRing <= iRange && !bSeeThroughTerrain;
-            const int iThisPlotLevel = GetSightThroughDistanceModifer(
-                iPlotX, iPlotY, bIncludeFeatures, bIncludeTerrain);
-            int iHighestLevel = iThisPlotLevel;
-            int iHighestInwardLevel = -1;
-            int iLowestInwardLevel = -1;
-            int iHighestLowestLevel = iThisPlotLevel;
-            bool bHalfBlocked = false;
-            int iObstructionLevel = INVALID_RING;
-            const bool bBothInwardPlotsValid = iFirstInwardLevel != INVALID_RING && iSecondInwardLevel != INVALID_RING;
-
-            if (bBothInwardPlotsValid && iFirstInwardLevel != iSecondInwardLevel &&
-                !bFirstHalfBlocked && !bSecondHalfBlocked) {
-                GameCore::FixedPoint fP0X(iCenterX);
-                if ((iCenterY & 1) != 0) fP0X += xConstHalf;
-                const GameCore::FixedPoint fP0Y(kCenterPlot.y);
-                GameCore::FixedPoint fP1X(iPlotX);
-                if ((iPlotY & 1) != 0) fP1X += xConstHalf;
-                const GameCore::FixedPoint fP1Y(kPlotToCheck.y);
-                const GameCore::FixedPoint a = fP0Y - fP1Y;
-                const GameCore::FixedPoint b = fP1X - fP0X;
-                const GameCore::FixedPoint c = fP0X * fP1Y - fP1X * fP0Y;
-                GameCore::FixedPoint fFirstInwardX(kFirstInwardPlot.x);
-                if ((kFirstInwardPlot.y & 1) != 0) fFirstInwardX += xConstHalf;
-                const GameCore::FixedPoint fFirstInwardY(kFirstInwardPlot.y);
-                const GameCore::FixedPoint fFirstDist =
-                    (a * fFirstInwardX + b * fFirstInwardY + c).Abs();
-                GameCore::FixedPoint fSecondInwardX(kSecondInwardPlot.x);
-                if ((kSecondInwardPlot.y & 1) != 0) fSecondInwardX += xConstHalf;
-                const GameCore::FixedPoint fSecondInwardY(kSecondInwardPlot.y);
-                const GameCore::FixedPoint fSecondDist =
-                    (a * fSecondInwardX + b * fSecondInwardY + c).Abs();
-                if (fFirstDist - fSecondDist > xConstCloseDelta) {
-                    iObstructionLevel = iSecondInwardLevel;
-                } else if (fSecondDist - fFirstDist > xConstCloseDelta) {
-                    iObstructionLevel = iFirstInwardLevel;
+                const bool bIncludeFeatures = thisRing != iRangeWithOneExtraRing && !bSeeThroughFeatures;
+                const bool bIncludeTerrain = thisRing != iRangeWithOneExtraRing && !bSeeThroughTerrain;
+                const int iThisPlotLevel = GetSightThroughDistanceModifer(
+                    kPlotToCheck.x, kPlotToCheck.y, bIncludeFeatures, bIncludeTerrain);
+                // Prefer the nearer inward plot. Near ties can leave one half of the sight line blocked.
+                if (iFirstInwardLevel != INVALID_RING && iSecondInwardLevel != INVALID_RING &&
+                    iFirstInwardLevel != iSecondInwardLevel && !bFirstHalfBlocked && !bSecondHalfBlocked) {
+                    GameCore::FixedPoint fP0X(iCenterX);
+                    const GameCore::FixedPoint fP0Y(iCenterY);
+                    GameCore::FixedPoint fP1X(kPlotToCheck.x);
+                    const GameCore::FixedPoint fP1Y(kPlotToCheck.y);
+                    if ((iCenterY & 1) != 0) fP0X += xConstHalf;
+                    if ((kPlotToCheck.y & 1) != 0) fP1X += xConstHalf;
+                    const GameCore::FixedPoint a = fP1Y - fP0Y;
+                    const GameCore::FixedPoint b = fP0X - fP1X;
+                    const GameCore::FixedPoint c = fP0Y * fP1X - fP1Y * fP0X;
+                    GameCore::FixedPoint fFirstInwardX(kFirstInwardPlot.x);
+                    const GameCore::FixedPoint fFirstInwardY(kFirstInwardPlot.y);
+                    if ((kFirstInwardPlot.y & 1) != 0) fFirstInwardX += xConstHalf;
+                    GameCore::FixedPoint fFirstDist =
+                        (a * fFirstInwardX + b * fFirstInwardY + c);
+                    fFirstDist = fFirstDist.Abs();
+                    GameCore::FixedPoint fSecondInwardX(kSecondInwardPlot.x);
+                    const GameCore::FixedPoint fSecondInwardY(kSecondInwardPlot.y);
+                    if ((kSecondInwardPlot.y & 1) != 0) fSecondInwardX += xConstHalf;
+                    GameCore::FixedPoint fSecondDist =
+                        (a * fSecondInwardX + b * fSecondInwardY + c);
+                    fSecondDist = fSecondDist.Abs();
+                    if (fFirstDist - fSecondDist > xConstCloseDelta) {
+                        scratchPad[kPlotToCheckIndex] = std::max(iSecondInwardLevel, iThisPlotLevel);
+                        if (iThisPlotLevel > iSecondInwardLevel || (thisRing <= iRange && iCenterLevel >= iSecondInwardLevel)) {
+                            aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                        }
+                    } else if (fSecondDist - fFirstDist > xConstCloseDelta) {
+                        scratchPad[kPlotToCheckIndex] = std::max(iFirstInwardLevel, iThisPlotLevel);
+                        if (iThisPlotLevel > iFirstInwardLevel || (thisRing <= iRange && iCenterLevel >= iFirstInwardLevel)) {
+                            aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                        }
+                    } else {
+                        const int iHighestInwardLevel = std::max(iFirstInwardLevel, iSecondInwardLevel);
+                        const int iLowestInwardLevel = std::min(iFirstInwardLevel, iSecondInwardLevel);
+                        const int iHighestLevel = std::max(iHighestInwardLevel, iThisPlotLevel);
+                        const int iHighestLowestLevel = std::max(iLowestInwardLevel, iThisPlotLevel);
+                        scratchPad[kPlotToCheckIndex] = iHighestLevel > iThisPlotLevel
+                            ? iHighestLowestLevel + HALF_BLOCKED : iThisPlotLevel;
+                        if (iThisPlotLevel > iLowestInwardLevel || (thisRing <= iRange && iCenterLevel >= iLowestInwardLevel)) {
+                            aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                        }
+                    }
+                } else if (iFirstInwardLevel != INVALID_RING && !bFirstHalfBlocked) {
+                    const int iHighestLevel = std::max(iFirstInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iFirstInwardLevel || (thisRing <= iRange && iCenterLevel >= iFirstInwardLevel)) {
+                        aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                    }
+                } else if (iSecondInwardLevel != INVALID_RING && !bSecondHalfBlocked) {
+                    const int iHighestLevel = std::max(iSecondInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iSecondInwardLevel || (thisRing <= iRange && iCenterLevel >= iSecondInwardLevel)) {
+                        aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                    }
+                } else if (iFirstInwardLevel != INVALID_RING) {
+                    const int iHighestLevel = std::max(iFirstInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iFirstInwardLevel || (thisRing <= iRange && iCenterLevel >= iFirstInwardLevel)) {
+                        aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                    }
+                } else if (iSecondInwardLevel != INVALID_RING) {
+                    const int iHighestLevel = std::max(iSecondInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iSecondInwardLevel || (thisRing <= iRange && iCenterLevel >= iSecondInwardLevel)) {
+                        aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                    }
                 } else {
-                    iHighestInwardLevel = std::max(iFirstInwardLevel, iSecondInwardLevel);
-                    iLowestInwardLevel = std::min(iFirstInwardLevel, iSecondInwardLevel);
-                    iHighestLevel = std::max(iHighestInwardLevel, iThisPlotLevel);
-                    iHighestLowestLevel = std::max(iLowestInwardLevel, iThisPlotLevel);
-                    bHalfBlocked = iHighestLevel > iThisPlotLevel;
-                    iObstructionLevel = iLowestInwardLevel;
+                    scratchPad[kPlotToCheckIndex] = iThisPlotLevel;
                 }
-            } else if (!bFirstHalfBlocked && iFirstInwardLevel != INVALID_RING) {
-                iObstructionLevel = iFirstInwardLevel;
-            } else if (!bSecondHalfBlocked && iSecondInwardLevel != INVALID_RING) {
-                iObstructionLevel = iSecondInwardLevel;
             } else {
-                iObstructionLevel = iFirstInwardLevel == INVALID_RING ? iSecondInwardLevel : iFirstInwardLevel;
-            }
-
-            if (iObstructionLevel == INVALID_RING) {
-                scratchPad[kPlotToCheckIndex] = iThisPlotLevel;
-                continue;
-            }
-            if (!bHalfBlocked || iHighestInwardLevel == -1) {
-                iHighestLowestLevel = std::max(iThisPlotLevel, iObstructionLevel);
-            }
-            scratchPad[kPlotToCheckIndex] = iHighestLowestLevel + (bHalfBlocked ? HALF_BLOCKED : 0);
-            if (iThisPlotLevel > iObstructionLevel || (thisRing <= iRange && iCenterLevel >= iObstructionLevel)) {
-                aPlotArray.push_back(GameCore::Unit::Sight::PlotEntry(static_cast<uint>(kPlotToCheckIndex), thisRing));
+                aPlotArray.push_back(PlotEntry(kPlotToCheckIndex, thisRing));
+                scratchPad[kPlotToCheckIndex] = 0;
             }
         }
+
+        using GameCore::Map::Hexspace::Direction;
+        int iNextDX;
+        int iNextDY;
+        if (iPlotCounter >= iMaxPlotNumberOnThisRing) {
+            iNextDX = iDX + Direction::X()[static_cast<int>(DirectionTypes::DIRECTION_NORTHEAST)];
+            iNextDY = iDY + Direction::Y()[static_cast<int>(DirectionTypes::DIRECTION_NORTHEAST)];
+            ++thisRing;
+            iMaxPlotNumberOnThisRing += 6 * thisRing;
+            direction = DirectionTypes::DIRECTION_EAST;
+        } else {
+            iNextDX = iDX + Direction::X()[static_cast<int>(direction)];
+            iNextDY = iDY + Direction::Y()[static_cast<int>(direction)];
+            if (GameCore::Map::Hexspace::Distance(iNextDX, iNextDY) > thisRing) {
+                direction = Direction::TurnRight(static_cast<int>(direction));
+                iNextDX = iDX + Direction::X()[static_cast<int>(direction)];
+                iNextDY = iDY + Direction::Y()[static_cast<int>(direction)];
+            }
+        }
+        iDX = iNextDX;
+        iDY = iNextDY;
+        if (GameCore::Map::Hexspace::Distance(iDX, iDY) <= iRangeWithOneExtraRing) {
+            const int x = GameCore::Map::Hexspace::PlotXToX(iCenterX, iCenterY) + iDX;
+            const int y = iCenterY + iDY;
+            const int plotX = GameCore::Map::CoordRange(GameCore::Map::Hexspace::XToPlotX(x, y), iMapWidth, bWrapX);
+            const int plotY = GameCore::Map::CoordRange(y, iMapHeight, bWrapY);
+            kPlotToCheck = plotX >= 0 && plotX < int(iMapWidth) && plotY >= 0 && plotY < int(iMapHeight)
+                ? GameCore::PlotCoord(plotX, plotY) : GameCore::PlotCoord();
+            kPlotToCheckIndex = iMapWidth * kPlotToCheck.y + kPlotToCheck.x;
+        } else {
+            kPlotToCheck.set(GameCore::PlotCoord::INVALID_COORD, GameCore::PlotCoord::INVALID_COORD);
+        }
+        ++iPlotCounter;
     }
 }
 
@@ -363,174 +407,217 @@ int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bInclud
 // Linux XP2 RVA 0x2c46cf0
 bool Manager::IsInSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCenterX, int iCenterY,
                              bool bSeeThroughFeatures, int iTargetPlot) {
-    const GameCore::PlotCoord kCenterPlot(iCenterX, iCenterY);
-    const int iCenterLevel = GetSightDistanceModifier(ePlayer, iCenterX, iCenterY);
-    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
-    const int iMapWidth = pkMap->GetGridWidth();
-    const int iMapHeight = pkMap->GetGridHeight();
-    const bool bWrapX = pkMap->IsWrapX();
-    const bool bWrapY = pkMap->IsWrapY();
-    const size_t scratchPadSize = static_cast<size_t>(iMapWidth) * static_cast<size_t>(iMapHeight) * sizeof(int);
-    int* scratchPad = static_cast<int*>(__builtin_alloca(scratchPadSize));
-    std::memset(scratchPad, 0, scratchPadSize);
-    const GameCore::FixedPoint xConstHalf(0.5f);
-    const GameCore::FixedPoint xConstCloseDelta(0.05f);
-    if (iRange < -1 || !pkMap->IsPlot(kCenterPlot)) return false;
-
     const int iRangeWithOneExtraRing = iRange + 1;
-    const int iCenterIndex = iMapWidth * iCenterY + iCenterX;
-    const int INVALID_RING = -1;
-    const int HALF_BLOCKED = 0x1000000;
-    scratchPad[iCenterIndex] = 0;
-    if (iCenterIndex == iTargetPlot) return true;
-
+    int thisRing = 0;
+    DirectionTypes direction = DirectionTypes::DIRECTION_NORTHWEST;
+    const GameCore::PlotCoord kCenterPlot(iCenterX, iCenterY);
     int iDX = 0;
     int iDY = 0;
-    for (int thisRing = 1; thisRing <= iRangeWithOneExtraRing; ++thisRing) {
-        int eDirectionOfNextTileToCheck = 1;
-        ++iDY;
-        const int iMaxPlotNumberOnThisRing = 6 * thisRing;
-        for (int iPlotCounter = 0; iPlotCounter < iMaxPlotNumberOnThisRing; ++iPlotCounter) {
-            if (iPlotCounter != 0) {
-                if (GameCore::Map::Hexspace::Distance(
-                        iDX + GameCore::Map::Hexspace::Direction::X()[eDirectionOfNextTileToCheck],
-                        iDY + GameCore::Map::Hexspace::Direction::Y()[eDirectionOfNextTileToCheck]) > thisRing) {
-                    eDirectionOfNextTileToCheck = (eDirectionOfNextTileToCheck + 1) % 6;
+    const int iCenterLevel = GetSightDistanceModifier(ePlayer, iCenterX, iCenterY);
+    // Both counters are cumulative, including off-map steps on unwrapped edges.
+    int iPlotCounter = 0;
+    int iMaxPlotNumberOnThisRing = 0;
+    const auto* pkMap = Context::Globals::GetMap();
+    const uint iMapWidth = pkMap->GetGridWidth();
+    const uint iMapHeight = pkMap->GetGridHeight();
+    const bool bWrapX = pkMap->IsWrapX();
+    const bool bWrapY = pkMap->IsWrapY();
+    if (static_cast<uint>(iCenterX) >= iMapWidth || static_cast<uint>(iCenterY) >= iMapHeight) return false;
+    const size_t scratchPadSize = size_t(iMapWidth) * iMapHeight * sizeof(int);
+    int* scratchPad = static_cast<int*>(__builtin_alloca(scratchPadSize));
+    std::memset(scratchPad, 0, scratchPadSize);
+    GameCore::PlotCoord kPlotToCheck(iCenterX, iCenterY);
+    uint kPlotToCheckIndex = iMapWidth * kPlotToCheck.y + kPlotToCheck.x;
+    const GameCore::FixedPoint xConstHalf(0.5f);
+    const GameCore::FixedPoint xConstCloseDelta(0.05f);
+
+    while (thisRing <= iRangeWithOneExtraRing) {
+        if (kPlotToCheck.IsValid()) {
+            if (thisRing != 0) {
+                GameCore::PlotCoord kFirstInwardPlot;
+                GameCore::PlotCoord kSecondInwardPlot;
+                switch (direction) {
+                    case DirectionTypes::DIRECTION_NORTHEAST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_EAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_EAST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_SOUTHEAST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_SOUTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_WEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_SOUTHWEST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_WEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_WEST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHWEST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    case DirectionTypes::DIRECTION_NORTHWEST:
+                        kFirstInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_EAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        kSecondInwardPlot = Map::GetAdjacentPlotCoord(
+                            kPlotToCheck, DirectionTypes::DIRECTION_NORTHEAST, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                        break;
+                    default:
+                        break;
                 }
-                iDX += GameCore::Map::Hexspace::Direction::X()[eDirectionOfNextTileToCheck];
-                iDY += GameCore::Map::Hexspace::Direction::Y()[eDirectionOfNextTileToCheck];
-            }
 
-            const int iNextDX = GameCore::Map::Hexspace::PlotXToX(kCenterPlot) + iDX;
-            const int iNextDY = iCenterY + iDY;
-            const int iPlotX = GameCore::Map::CoordRange(
-                GameCore::Map::Hexspace::XToPlotX(iNextDX, iNextDY), iMapWidth, bWrapX);
-            const int iPlotY = GameCore::Map::CoordRange(iNextDY, iMapHeight, bWrapY);
-            if (iPlotX < 0 || iPlotX >= iMapWidth || iPlotY < 0 || iPlotY >= iMapHeight) continue;
-
-            const GameCore::PlotCoord kPlotToCheck(iPlotX, iPlotY);
-            const int kPlotToCheckIndex = iMapWidth * iPlotY + iPlotX;
-            GameCore::PlotCoord kFirstInwardPlot;
-            GameCore::PlotCoord kSecondInwardPlot;
-            switch (eDirectionOfNextTileToCheck) {
-                case 0:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(1), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(2), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 1:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(3), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(2), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 2:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(3), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(4), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 3:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(4), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(5), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                case 4:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(5), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(0), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-                default:
-                    kFirstInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(0), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    kSecondInwardPlot = GameCore::Map::GetAdjacentPlotCoord(kPlotToCheck, static_cast<GameCore::DirectionTypes>(1), iMapWidth, iMapHeight, bWrapX, bWrapY);
-                    break;
-            }
-
-            int iRingOfFirstInwardPlot = INVALID_RING;
-            int iRingOfSecondInwardPlot = INVALID_RING;
-            int iFirstInwardLevel = INVALID_RING;
-            int iSecondInwardLevel = INVALID_RING;
-            bool bFirstHalfBlocked = false;
-            bool bSecondHalfBlocked = false;
-            if (kFirstInwardPlot.IsValid()) {
-                iRingOfFirstInwardPlot = GameCore::Map::GetPlotDistance(
-                    kCenterPlot, kFirstInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
-                if (iRingOfFirstInwardPlot == thisRing - 1) {
-                    const int iFirstInwardIndex = iMapWidth * kFirstInwardPlot.y + kFirstInwardPlot.x;
-                    const int iStoredLevel = scratchPad[iFirstInwardIndex];
-                    bFirstHalfBlocked = iStoredLevel >= HALF_BLOCKED;
-                    iFirstInwardLevel = bFirstHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                constexpr int INVALID_RING = -1;
+                constexpr int HALF_BLOCKED = 0x1000000;
+                int iFirstInwardLevel = INVALID_RING;
+                int iSecondInwardLevel = INVALID_RING;
+                bool bFirstHalfBlocked = false;
+                bool bSecondHalfBlocked = false;
+                if (kFirstInwardPlot.IsValid()) {
+                    const int iRingOfFirstInwardPlot = GameCore::Map::GetPlotDistance(
+                        kCenterPlot, kFirstInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                    if (iRingOfFirstInwardPlot == thisRing - 1) {
+                        const uint iFirstInwardIndex = iMapWidth * kFirstInwardPlot.y + kFirstInwardPlot.x;
+                        const int iStoredLevel = scratchPad[iFirstInwardIndex];
+                        bFirstHalfBlocked = iStoredLevel >= HALF_BLOCKED;
+                        iFirstInwardLevel = bFirstHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                    }
                 }
-            }
-            if (kSecondInwardPlot.IsValid()) {
-                iRingOfSecondInwardPlot = GameCore::Map::GetPlotDistance(
-                    kCenterPlot, kSecondInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
-                if (iRingOfSecondInwardPlot == thisRing - 1) {
-                    const int iSecondInwardIndex = iMapWidth * kSecondInwardPlot.y + kSecondInwardPlot.x;
-                    const int iStoredLevel = scratchPad[iSecondInwardIndex];
-                    bSecondHalfBlocked = iStoredLevel >= HALF_BLOCKED;
-                    iSecondInwardLevel = bSecondHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                if (kSecondInwardPlot.IsValid()) {
+                    const int iRingOfSecondInwardPlot = GameCore::Map::GetPlotDistance(
+                        kCenterPlot, kSecondInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
+                    if (iRingOfSecondInwardPlot == thisRing - 1) {
+                        const uint iSecondInwardIndex = iMapWidth * kSecondInwardPlot.y + kSecondInwardPlot.x;
+                        const int iStoredLevel = scratchPad[iSecondInwardIndex];
+                        bSecondHalfBlocked = iStoredLevel >= HALF_BLOCKED;
+                        iSecondInwardLevel = bSecondHalfBlocked ? iStoredLevel - HALF_BLOCKED : iStoredLevel;
+                    }
                 }
-            }
 
-            const bool bIncludeFeatures = thisRing <= iRange && !bSeeThroughFeatures;
-            const bool bIncludeTerrain = true;
-            const int iThisPlotLevel = GetSightThroughDistanceModifer(
-                iPlotX, iPlotY, bIncludeFeatures, bIncludeTerrain);
-            int iHighestLevel = iThisPlotLevel;
-            int iHighestInwardLevel = -1;
-            int iLowestInwardLevel = -1;
-            int iHighestLowestLevel = iThisPlotLevel;
-            bool bHalfBlocked = false;
-            int iObstructionLevel = INVALID_RING;
-            const bool bBothInwardPlotsValid = iFirstInwardLevel != INVALID_RING && iSecondInwardLevel != INVALID_RING;
-
-            if (bBothInwardPlotsValid && iFirstInwardLevel != iSecondInwardLevel &&
-                !bFirstHalfBlocked && !bSecondHalfBlocked) {
-                GameCore::FixedPoint fP0X(iCenterX);
-                if ((iCenterY & 1) != 0) fP0X += xConstHalf;
-                const GameCore::FixedPoint fP0Y(kCenterPlot.y);
-                GameCore::FixedPoint fP1X(iPlotX);
-                if ((iPlotY & 1) != 0) fP1X += xConstHalf;
-                const GameCore::FixedPoint fP1Y(kPlotToCheck.y);
-                const GameCore::FixedPoint a = fP0Y - fP1Y;
-                const GameCore::FixedPoint b = fP1X - fP0X;
-                const GameCore::FixedPoint c = fP0X * fP1Y - fP1X * fP0Y;
-                GameCore::FixedPoint fFirstInwardX(kFirstInwardPlot.x);
-                if ((kFirstInwardPlot.y & 1) != 0) fFirstInwardX += xConstHalf;
-                const GameCore::FixedPoint fFirstInwardY(kFirstInwardPlot.y);
-                const GameCore::FixedPoint fFirstDist =
-                    (a * fFirstInwardX + b * fFirstInwardY + c).Abs();
-                GameCore::FixedPoint fSecondInwardX(kSecondInwardPlot.x);
-                if ((kSecondInwardPlot.y & 1) != 0) fSecondInwardX += xConstHalf;
-                const GameCore::FixedPoint fSecondInwardY(kSecondInwardPlot.y);
-                const GameCore::FixedPoint fSecondDist =
-                    (a * fSecondInwardX + b * fSecondInwardY + c).Abs();
-                if (fFirstDist - fSecondDist > xConstCloseDelta) {
-                    iObstructionLevel = iSecondInwardLevel;
-                } else if (fSecondDist - fFirstDist > xConstCloseDelta) {
-                    iObstructionLevel = iFirstInwardLevel;
+                const bool bIncludeFeatures = thisRing != iRangeWithOneExtraRing && !bSeeThroughFeatures;
+                const bool bIncludeTerrain = true;
+                const int iThisPlotLevel = GetSightThroughDistanceModifer(
+                    kPlotToCheck.x, kPlotToCheck.y, bIncludeFeatures, bIncludeTerrain);
+                // Prefer the nearer inward plot. Near ties can leave one half of the sight line blocked.
+                if (iFirstInwardLevel != INVALID_RING && iSecondInwardLevel != INVALID_RING &&
+                    iFirstInwardLevel != iSecondInwardLevel && !bFirstHalfBlocked && !bSecondHalfBlocked) {
+                    GameCore::FixedPoint fP0X(iCenterX);
+                    const GameCore::FixedPoint fP0Y(iCenterY);
+                    GameCore::FixedPoint fP1X(kPlotToCheck.x);
+                    const GameCore::FixedPoint fP1Y(kPlotToCheck.y);
+                    if ((iCenterY & 1) != 0) fP0X += xConstHalf;
+                    if ((kPlotToCheck.y & 1) != 0) fP1X += xConstHalf;
+                    const GameCore::FixedPoint a = fP1Y - fP0Y;
+                    const GameCore::FixedPoint b = fP0X - fP1X;
+                    const GameCore::FixedPoint c = fP0Y * fP1X - fP1Y * fP0X;
+                    GameCore::FixedPoint fFirstInwardX(kFirstInwardPlot.x);
+                    const GameCore::FixedPoint fFirstInwardY(kFirstInwardPlot.y);
+                    if ((kFirstInwardPlot.y & 1) != 0) fFirstInwardX += xConstHalf;
+                    GameCore::FixedPoint fFirstDist =
+                        (a * fFirstInwardX + b * fFirstInwardY + c);
+                    fFirstDist = fFirstDist.Abs();
+                    GameCore::FixedPoint fSecondInwardX(kSecondInwardPlot.x);
+                    const GameCore::FixedPoint fSecondInwardY(kSecondInwardPlot.y);
+                    if ((kSecondInwardPlot.y & 1) != 0) fSecondInwardX += xConstHalf;
+                    GameCore::FixedPoint fSecondDist =
+                        (a * fSecondInwardX + b * fSecondInwardY + c);
+                    fSecondDist = fSecondDist.Abs();
+                    if (fFirstDist - fSecondDist > xConstCloseDelta) {
+                        scratchPad[kPlotToCheckIndex] = std::max(iSecondInwardLevel, iThisPlotLevel);
+                        if (iThisPlotLevel > iSecondInwardLevel || (thisRing <= iRange && iCenterLevel >= iSecondInwardLevel)) {
+                            if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                        }
+                    } else if (fSecondDist - fFirstDist > xConstCloseDelta) {
+                        scratchPad[kPlotToCheckIndex] = std::max(iFirstInwardLevel, iThisPlotLevel);
+                        if (iThisPlotLevel > iFirstInwardLevel || (thisRing <= iRange && iCenterLevel >= iFirstInwardLevel)) {
+                            if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                        }
+                    } else {
+                        const int iHighestInwardLevel = std::max(iFirstInwardLevel, iSecondInwardLevel);
+                        const int iLowestInwardLevel = std::min(iFirstInwardLevel, iSecondInwardLevel);
+                        const int iHighestLevel = std::max(iHighestInwardLevel, iThisPlotLevel);
+                        const int iHighestLowestLevel = std::max(iLowestInwardLevel, iThisPlotLevel);
+                        scratchPad[kPlotToCheckIndex] = iHighestLevel > iThisPlotLevel
+                            ? iHighestLowestLevel + HALF_BLOCKED : iThisPlotLevel;
+                        if (iThisPlotLevel > iLowestInwardLevel || (thisRing <= iRange && iCenterLevel >= iLowestInwardLevel)) {
+                            if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                        }
+                    }
+                } else if (iFirstInwardLevel != INVALID_RING && !bFirstHalfBlocked) {
+                    const int iHighestLevel = std::max(iFirstInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iFirstInwardLevel || (thisRing <= iRange && iCenterLevel >= iFirstInwardLevel)) {
+                        if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                    }
+                } else if (iSecondInwardLevel != INVALID_RING && !bSecondHalfBlocked) {
+                    const int iHighestLevel = std::max(iSecondInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iSecondInwardLevel || (thisRing <= iRange && iCenterLevel >= iSecondInwardLevel)) {
+                        if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                    }
+                } else if (iFirstInwardLevel != INVALID_RING) {
+                    const int iHighestLevel = std::max(iFirstInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iFirstInwardLevel || (thisRing <= iRange && iCenterLevel >= iFirstInwardLevel)) {
+                        if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                    }
+                } else if (iSecondInwardLevel != INVALID_RING) {
+                    const int iHighestLevel = std::max(iSecondInwardLevel, iThisPlotLevel);
+                    scratchPad[kPlotToCheckIndex] = iHighestLevel;
+                    if (iThisPlotLevel > iSecondInwardLevel || (thisRing <= iRange && iCenterLevel >= iSecondInwardLevel)) {
+                        if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                    }
                 } else {
-                    iHighestInwardLevel = std::max(iFirstInwardLevel, iSecondInwardLevel);
-                    iLowestInwardLevel = std::min(iFirstInwardLevel, iSecondInwardLevel);
-                    iHighestLevel = std::max(iHighestInwardLevel, iThisPlotLevel);
-                    iHighestLowestLevel = std::max(iLowestInwardLevel, iThisPlotLevel);
-                    bHalfBlocked = iHighestLevel > iThisPlotLevel;
-                    iObstructionLevel = iLowestInwardLevel;
+                    scratchPad[kPlotToCheckIndex] = iThisPlotLevel;
                 }
-            } else if (!bFirstHalfBlocked && iFirstInwardLevel != INVALID_RING) {
-                iObstructionLevel = iFirstInwardLevel;
-            } else if (!bSecondHalfBlocked && iSecondInwardLevel != INVALID_RING) {
-                iObstructionLevel = iSecondInwardLevel;
             } else {
-                iObstructionLevel = iFirstInwardLevel == INVALID_RING ? iSecondInwardLevel : iFirstInwardLevel;
-            }
-
-            if (iObstructionLevel == INVALID_RING) {
-                scratchPad[kPlotToCheckIndex] = iThisPlotLevel;
-                continue;
-            }
-            if (!bHalfBlocked || iHighestInwardLevel == -1) {
-                iHighestLowestLevel = std::max(iThisPlotLevel, iObstructionLevel);
-            }
-            scratchPad[kPlotToCheckIndex] = iHighestLowestLevel + (bHalfBlocked ? HALF_BLOCKED : 0);
-            if (iThisPlotLevel > iObstructionLevel || (thisRing <= iRange && iCenterLevel >= iObstructionLevel)) {
-                if (kPlotToCheckIndex == iTargetPlot) return true;
+                if (kPlotToCheckIndex == static_cast<uint>(iTargetPlot)) return true;
+                scratchPad[kPlotToCheckIndex] = 0;
             }
         }
+
+        using GameCore::Map::Hexspace::Direction;
+        int iNextDX;
+        int iNextDY;
+        if (iPlotCounter >= iMaxPlotNumberOnThisRing) {
+            iNextDX = iDX + Direction::X()[static_cast<int>(DirectionTypes::DIRECTION_NORTHEAST)];
+            iNextDY = iDY + Direction::Y()[static_cast<int>(DirectionTypes::DIRECTION_NORTHEAST)];
+            ++thisRing;
+            iMaxPlotNumberOnThisRing += 6 * thisRing;
+            direction = DirectionTypes::DIRECTION_EAST;
+        } else {
+            iNextDX = iDX + Direction::X()[static_cast<int>(direction)];
+            iNextDY = iDY + Direction::Y()[static_cast<int>(direction)];
+            if (GameCore::Map::Hexspace::Distance(iNextDX, iNextDY) > thisRing) {
+                direction = Direction::TurnRight(static_cast<int>(direction));
+                iNextDX = iDX + Direction::X()[static_cast<int>(direction)];
+                iNextDY = iDY + Direction::Y()[static_cast<int>(direction)];
+            }
+        }
+        iDX = iNextDX;
+        iDY = iNextDY;
+        if (GameCore::Map::Hexspace::Distance(iDX, iDY) <= iRangeWithOneExtraRing) {
+            const int x = GameCore::Map::Hexspace::PlotXToX(iCenterX, iCenterY) + iDX;
+            const int y = iCenterY + iDY;
+            const int plotX = GameCore::Map::CoordRange(GameCore::Map::Hexspace::XToPlotX(x, y), iMapWidth, bWrapX);
+            const int plotY = GameCore::Map::CoordRange(y, iMapHeight, bWrapY);
+            kPlotToCheck = plotX >= 0 && plotX < int(iMapWidth) && plotY >= 0 && plotY < int(iMapHeight)
+                ? GameCore::PlotCoord(plotX, plotY) : GameCore::PlotCoord();
+            kPlotToCheckIndex = iMapWidth * kPlotToCheck.y + kPlotToCheck.x;
+        } else {
+            kPlotToCheck.set(GameCore::PlotCoord::INVALID_COORD, GameCore::PlotCoord::INVALID_COORD);
+        }
+        ++iPlotCounter;
     }
     return false;
 }
@@ -576,70 +663,82 @@ bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes, const GameCore::Map::Pl
                                   bool, bool) {
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     const auto& terrains = Definitions::GetTerrainDefinitions();
-    if (!destination) return true;
-    int iHexDistanceBetweenPlots = pkMap->GetPlotDistance(origin->GetLocation(), destination->GetLocation());
-    GameCore::FixedPoint fHexDistanceBetweenPlots(iHexDistanceBetweenPlots);
-    if (iHexDistanceBetweenPlots <= 1) return true;
+    if (destination) {
+        int iHexDistanceBetweenPlots = pkMap->GetPlotDistance(origin->GetLocation(), destination->GetLocation());
+        GameCore::FixedPoint fHexDistanceBetweenPlots(iHexDistanceBetweenPlots);
+        if (iHexDistanceBetweenPlots <= 1) return true;
 
-    int fromLevel = terrains.At(static_cast<uint>(origin->GetTerrainType()))->GetSightModifier();
-    GameCore::FixedPoint fDeltaXPerStep = GameCore::FixedPoint(dX) / fHexDistanceBetweenPlots;
-    GameCore::FixedPoint fDeltaYPerStep = GameCore::FixedPoint(dY) / fHexDistanceBetweenPlots;
-    GameCore::FixedPoint absDeltaXPerStep = fDeltaXPerStep.Abs();
-    GameCore::FixedPoint absDeltaYPerStep = fDeltaYPerStep.Abs();
-    GameCore::FixedPoint epsilon;
-    epsilon.SetRaw(1);
-    bool bSpecialCaseX = absDeltaXPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
-        absDeltaXPerStep < epsilon + GameCore::FixedPoint(0.5f);
-    bool bSpecialCaseY = absDeltaYPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
-        absDeltaYPerStep < epsilon + GameCore::FixedPoint(0.5f);
+        int fromLevel = terrains.At(static_cast<uint>(origin->GetTerrainType()))->GetSightModifier();
+        GameCore::FixedPoint fDeltaXPerStep = GameCore::FixedPoint(dX) / fHexDistanceBetweenPlots;
+        GameCore::FixedPoint fDeltaYPerStep = GameCore::FixedPoint(dY) / fHexDistanceBetweenPlots;
+        GameCore::FixedPoint absDeltaXPerStep = fDeltaXPerStep.Abs();
+        GameCore::FixedPoint absDeltaYPerStep = fDeltaYPerStep.Abs();
+        GameCore::FixedPoint epsilon;
+        epsilon.SetRaw(1);
+        bool bSpecialCaseX = absDeltaXPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
+            absDeltaXPerStep < epsilon + GameCore::FixedPoint(0.5f);
+        bool bSpecialCaseY = absDeltaYPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
+            absDeltaYPerStep < epsilon + GameCore::FixedPoint(0.5f);
 
-    GameCore::FixedPoint fThisStepX(0);
-    GameCore::FixedPoint fThisStepY(0);
-    for (int iThisStep = 1; iThisStep < iHexDistanceBetweenPlots; ++iThisStep) {
-        fThisStepX += fDeltaXPerStep;
-        fThisStepY += fDeltaYPerStep;
-        const bool bOdd = (iThisStep & 1) != 0;
-        bool bBlocked = false;
+        GameCore::FixedPoint fThisStepX(0);
+        GameCore::FixedPoint fThisStepY(0);
+        for (int iThisStep = 1; iThisStep < iHexDistanceBetweenPlots; ++iThisStep) {
+            fThisStepX += fDeltaXPerStep;
+            fThisStepY += fDeltaYPerStep;
+            int iNextDX = fThisStepX.AsInt();
+            int iNextDY = fThisStepY.AsInt();
+            const bool bOdd = (iThisStep & 1) != 0;
+            bool bBlocked = false;
 
-        if (bOdd && bSpecialCaseX && bSpecialCaseY) {
-            const GameCore::Map::Plot::Instance* passThroughPlot =
-                pkMap->GetPlotFromDelta(origin->GetLocation(), (fThisStepX + fDeltaXPerStep).AsInt(), fThisStepY.AsInt());
-            if (!passThroughPlot) return false;
-            else {
-                const int passThroughLevel =
-                    terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
-                if (passThroughLevel > fromLevel) {
-                    const GameCore::Map::Plot::Instance* otherPassThroughPlot =
-                        pkMap->GetPlotFromDelta(origin->GetLocation(), fThisStepX.AsInt(),
-                                                (fThisStepY + fDeltaYPerStep).AsInt());
-                    if (otherPassThroughPlot) {
-                        const int otherPassThroughLevel =
-                            terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
-                        bBlocked = otherPassThroughLevel > fromLevel;
+            if (bSpecialCaseX && bSpecialCaseY && bOdd) {
+                const GameCore::Map::Plot::Instance* passThroughPlot =
+                    pkMap->GetPlotFromDelta(origin->GetLocation(), (fThisStepX + fDeltaXPerStep).AsInt(), iNextDY);
+                if (passThroughPlot) {
+                    const int passThroughLevel =
+                        terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
+                    if (fromLevel < passThroughLevel) {
+                        const auto* otherPassThroughPlot = pkMap->GetPlotFromDelta(
+                            origin->GetLocation(), iNextDX, (fThisStepY + fDeltaYPerStep).AsInt());
+                        if (otherPassThroughPlot) {
+                            const int otherPassThroughLevel =
+                                terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
+                            if (fromLevel < otherPassThroughLevel) bBlocked = true;
+                        }
                     }
-                    if (bBlocked) return false;
+                } else {
+                    bBlocked = true;
+                }
+            } else {
+                const auto* passThroughPlot = pkMap->GetPlotFromDelta(origin->GetLocation(), iNextDX, iNextDY);
+                if (passThroughPlot) {
+                    const int passThroughLevel =
+                        terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
+                    if (fromLevel < passThroughLevel) bBlocked = true;
+                } else {
+                    bBlocked = true;
+                }
+                if (bBlocked && bOdd) {
+                    if (bSpecialCaseX) {
+                        bBlocked = false;
+                        iNextDX = (fThisStepX + fDeltaXPerStep).AsInt();
+                    }
+                    if (bSpecialCaseY) {
+                        bBlocked = false;
+                        iNextDY = (fThisStepY + fDeltaYPerStep).AsInt();
+                    }
+                    if (!bBlocked) {
+                        const auto* alternate = pkMap->GetPlotFromDelta(origin->GetLocation(), iNextDX, iNextDY);
+                        if (alternate) {
+                            const int passThroughLevel =
+                                terrains.At(static_cast<uint>(alternate->GetTerrainType()))->GetSightModifier();
+                            if (fromLevel < passThroughLevel) bBlocked = true;
+                        } else {
+                            bBlocked = true;
+                        }
+                    }
                 }
             }
-        } else {
-            const GameCore::Map::Plot::Instance* passThroughPlot =
-                pkMap->GetPlotFromDelta(origin->GetLocation(), fThisStepX.AsInt(), fThisStepY.AsInt());
-            if (passThroughPlot) {
-                const int passThroughLevel =
-                    terrains.At(static_cast<uint>(passThroughPlot->GetTerrainType()))->GetSightModifier();
-                if (passThroughLevel > fromLevel) continue;
-            } else {
-                bBlocked = true;
-            }
-            if (!bBlocked) continue;
-            if (!bOdd || (!bSpecialCaseX && !bSpecialCaseY)) return false;
-
-            const GameCore::Map::Plot::Instance* otherPassThroughPlot = pkMap->GetPlotFromDelta(
-                origin->GetLocation(), bSpecialCaseX ? (fThisStepX + fDeltaXPerStep).AsInt() : fThisStepX.AsInt(),
-                bSpecialCaseY ? (fThisStepY + fDeltaYPerStep).AsInt() : fThisStepY.AsInt());
-            if (!otherPassThroughPlot) return false;
-            const int otherPassThroughLevel =
-                terrains.At(static_cast<uint>(otherPassThroughPlot->GetTerrainType()))->GetSightModifier();
-            if (otherPassThroughLevel > fromLevel) return false;
+            if (bBlocked) return false;
         }
     }
     return true;
