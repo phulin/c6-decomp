@@ -216,7 +216,7 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
                         });
                     nonVerifyingUnits.erase(
                         std::remove_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), [&](unsigned int unitId) {
-                            return std::any_of(units.begin(), units.end(), [&](const Unit::Instance * unit) {
+                            return std::any_of(units.begin(), units.end(), [unitId](const Unit::Instance * unit) {
                                 return unit->GetID() == unitId;
                             });
                         }), nonVerifyingUnits.end());
