@@ -282,13 +282,13 @@ void CulturalIdentity::RecalculateConversionTrends() {
         const FixedPoint xLoyaltyChange = CalculateLoyaltyPerTurn();
         if (xLoyaltyChange > FixedPoint(0)) {
             m_eConversionOutcome = GameCore::IdentityConversionOutcome::GAINING_LOYALTY;
-            const FixedPoint xDistanceToMax =
+            FixedPoint xDistanceToMax =
                 FixedPoint(Context::Globals::GetParameters()->LOYALTY_MAXIMUM()) - GetLoyalty();
             m_iTurnsToConversion = (xDistanceToMax / xLoyaltyChange).Abs().Ceil();
         } else if (xLoyaltyChange < FixedPoint(0)) {
             m_eConversionOutcome = GameCore::IdentityConversionOutcome::LOSING_LOYALTY;
-            const FixedPoint xDistanceToMin = GetLoyalty() / xLoyaltyChange;
-            m_iTurnsToConversion = xDistanceToMin.Abs().Ceil();
+            FixedPoint xDistanceToMin = GetLoyalty();
+            m_iTurnsToConversion = (xDistanceToMin / xLoyaltyChange).Abs().Ceil();
         } else {
             m_eConversionOutcome = GameCore::IdentityConversionOutcome::STABLE;
             m_iTurnsToConversion = -1;
@@ -356,14 +356,13 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromOccupation() const 
         const GameCore::Player::Diplomacy& diplomacy =
             Context::Globals::GetPlayer(m_pCity->GetOriginalOwner()).GetDiplomacy();
         xIdentityPerTurn = diplomacy.GetGrievancesFromPlayer(m_pCity->GetOwner());
-        const FixedPoint xMultiplier(
+        xIdentityPerTurn *= FixedPoint(
             static_cast<float>(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MULTIPLIER()) /
             1000.0f);
-        xIdentityPerTurn *= xMultiplier;
-        const FixedPoint xMinimum(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MIN());
-        if (xIdentityPerTurn < xMinimum) xIdentityPerTurn = xMinimum;
-        const FixedPoint xMaximum(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MAX());
-        if (xMaximum < xIdentityPerTurn) xIdentityPerTurn = xMaximum;
+        xIdentityPerTurn = std::max(xIdentityPerTurn,
+            FixedPoint(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MIN()));
+        xIdentityPerTurn = std::min(xIdentityPerTurn,
+            FixedPoint(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MAX()));
     }
     return -xIdentityPerTurn;
 }
