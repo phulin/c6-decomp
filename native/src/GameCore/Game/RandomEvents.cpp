@@ -1,4 +1,6 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Game/Climate/ResourceModel.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/HistoricalEvent.hpp"
 #include "String/BasicT.inl"
@@ -186,6 +188,38 @@ GameCore::RealismSettingTypes RandomEvents::GetRealism() const {
     if (m_eRealismOverride != GameCore::RealismSettingTypes::NO_REALISM_SETTING)
         return m_eRealismOverride;
     return Context::Globals::GetConfiguration()->GetRealism();
+}
+
+// Linux XP2 RVA 0x2a0f720
+void RandomEvents::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
+    auto& kFeatureManager = Map::Feature::Manager::Edit();
+    auto& kRiverManager = Map::River::Manager::Edit();
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
+    if (log) {
+        ::String::Basic logMessage;
+        const int iTotalCO2 = Climate::Manager::Get().GetTotalCO2Footprint();
+        const int iCO2Buildings = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[0];
+        const int iCO2Projects = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[1];
+        const int iCO2Routes = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[2];
+        const int iCO2Units = Climate::Manager::Get().GetResourceModel().GetCO2ByUsageTypeList()[3];
+        const int iDeforestation = Climate::Manager::Get().GetCO2FootprintModifier();
+        const int iClimateChange = Climate::Manager::Get().GetClimateChangeLevel();
+        const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
+        const int iNWVolcanoes = kFeatureManager.GetNumNaturalWonderVolcanoes();
+        const int iActiveVolcanoes = kFeatureManager.GetNumActiveVolcanoes();
+        const int iEruptions = kFeatureManager.GetNumEruptions();
+        const int iFloodableRivers = kRiverManager.GetNumFloodableRivers();
+        const int iFloods = kRiverManager.GetNumFloods();
+        const int iNaturalWonderEruptions = kFeatureManager.GetNumNaturalWondersEruptions();
+
+        logMessage.Reserve(128);
+        logMessage.Format("%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d",
+                          Context::Globals::GetGame()->GetCurrentGameTurn(), static_cast<int>(eRealism),
+                          iTotalCO2, iCO2Buildings, iCO2Projects, iCO2Routes, iCO2Units,
+                          iDeforestation, iClimateChange, iTotalVolcanoes, iNWVolcanoes,
+                          iActiveVolcanoes, iEruptions, iFloodableRivers, iFloods, iNaturalWonderEruptions);
+        log->Message(logMessage.c_str());
+    }
 }
 
 // Linux XP2 RVA 0x2a0f470
