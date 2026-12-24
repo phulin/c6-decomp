@@ -1045,13 +1045,11 @@ void Units::SetCanEverTrain() {
 
 // Linux XP2 RVA 0x2ba5590
 Unit::Instance* Units::Find(UnitTypes type) const {
-    auto matchesType = [&type](const Unit::Instance& unit) {
+    auto it = std::find_if(m_kUnits.Begin(), m_kUnits.End(), [&type](const Unit::Instance& unit) {
         return unit.GetType() == type;
-    };
-    auto found = m_kUnits.Begin();
-    auto end = m_kUnits.End();
-    for (; found != end && !matchesType(*found); ++found) {}
-    return found != m_kUnits.End() ? const_cast<Unit::Instance*>(&*found) : nullptr;
+    });
+    if (it != m_kUnits.End()) return const_cast<Unit::Instance*>(&*it);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2ba5c70

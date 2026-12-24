@@ -2651,12 +2651,13 @@ void Diplomacy::SetVisibilityOn(PlayerTypes player, DiplomaticVisibilityTypes ne
 // Linux XP2 RVA 0x2aa61d0
 void Diplomacy::SetHasDelegationAt(PlayerTypes player, bool value) {
     m_bHasDelegation.edit()[static_cast<size_t>(player)] = value;
-    auto& signals = Context::Globals::GetGame()->GetSignals();
-    auto* signal = &signals.OnDelegationEnded;
-    if (value) signal = &signals.OnDelegationEstablished;
-    const auto* owner = &Manager::GetInstance().GetPlayer(GetPlayer().GetID());
-    const auto* other = &Manager::GetInstance().GetPlayer(player);
-    signal->Dispatch(owner, other);
+    if (value) {
+        Context::Globals::GetGame()->GetSignals().OnDelegationEstablished.Dispatch(
+            &Manager::GetInstance().GetPlayer(GetPlayer().GetID()), &Manager::GetInstance().GetPlayer(player));
+    } else {
+        Context::Globals::GetGame()->GetSignals().OnDelegationEnded.Dispatch(
+            &Manager::GetInstance().GetPlayer(GetPlayer().GetID()), &Manager::GetInstance().GetPlayer(player));
+    }
 }
 
 // Linux XP2 RVA 0x2aa7440
