@@ -81,9 +81,13 @@ int main() {
     assert(combat.GetBombardStrengthModifier() == -5);
     combat.SetBypassWalls(true);
     assert(combat.IsBypassWalls());
+    assert(!combat.IsEnableWallAttack());
     combat.SetBypassWalls(false);
+    combat.SetEnableWallAttack(true);
     assert(!combat.IsBypassWalls());
+    assert(combat.IsEnableWallAttack());
     combat.Reset();
+    assert(!combat.IsEnableWallAttack());
     assert(combat.GetRaidBonus() == 0);
     assert(combat.GetBombardStrengthModifier() == 0);
 }

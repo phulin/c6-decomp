@@ -76,14 +76,8 @@ int GameCore::Unit::CombatModifiers::GetFriendlyTerritoryCombatMod() const { ret
 // Linux XP2 RVA 0x2422940
 void GameCore::Unit::CombatModifiers::ChangeFriendlyTerritoryCombatMod(int value) { this->m_iFriendlyTerritoryCombatMod += value; }
 
-// Linux XP2 RVA 0x2167880
-bool GameCore::Unit::CombatModifiers::IsBypassWalls() const { return m_bBypassWalls; }
-
 // Linux XP2 RVA 0x24225f0
 void GameCore::Unit::CombatModifiers::SetBypassWalls(bool value) { this->m_bBypassWalls = value; }
-
-// Linux XP2 RVA 0x2167890
-bool GameCore::Unit::CombatModifiers::IsEnableWallAttack() const { return m_bEnableWallAttack; }
 
 // Linux XP2 RVA 0x2422740
 void GameCore::Unit::CombatModifiers::SetEnableWallAttack(bool value) { this->m_bEnableWallAttack = value; }

@@ -32,7 +32,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/WallAttack.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
