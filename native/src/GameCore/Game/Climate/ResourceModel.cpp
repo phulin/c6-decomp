@@ -40,11 +40,6 @@ int ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, 
     return ClimateData::GetPlayerResourceCO2Footprint(ePlayer, eResource, bLastTurn);
 }
 
-// Linux XP2 RVA 0x2a13540
-const GameCore::Game::Climate::CO2ByUsageTypeList & ResourceModel::GetCO2ByUsageTypeList() const {
-    return ClimateData::GetCO2ByUsageTypeList();
-}
-
 // Linux XP2 RVA 0x2c87c60
 int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
     return ClimateData::GetPlayerCarbonSequestered(ePlayer);
