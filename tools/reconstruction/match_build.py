@@ -14,6 +14,7 @@ from eastl_flags import INCLUDE, eastl_flags
 BUILD = ROOT / "target/cpp"
 WORK = BUILD / "match"
 TREE = ROOT / "target/reconstruction/generated"
+DEFAULT_PROFILE = "O1-dwarf"
 PROFILES = {
     **{opt: [f"-{opt}"] for opt in ("O0", "O1", "O2", "O3", "Os", "Oz")},
     "O1-no-inline": ["-O1", "-fno-inline"],

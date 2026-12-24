@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 from eastl_flags import INCLUDE
-from match_build import PROFILES, ROOT, TREE, compile_sources, sample
+from match_build import DEFAULT_PROFILE, PROFILES, ROOT, TREE, compile_sources, sample
 from match_diff import difference, inline_frames
 from match_elf import (PLT32, Image, Object, abi_peer, closure_key, compare, host_symbols,
                        linked_aliases, short_tail_jump, verified_peer, verify_short_tail)
@@ -368,7 +368,7 @@ def run(args):
         addresses = catalog(ROOT)
         for source in sources(ROOT, args.tree):
             groups.setdefault(source, [])
-    profiles = args.profile or (list(PROFILES) if args.calibrate else ["O1-noalias"])
+    profiles = args.profile or (list(PROFILES) if args.calibrate else [DEFAULT_PROFILE])
     if args.object:
         profiles = ["object"]
         objects = {("object", args.object): args.object}
@@ -538,7 +538,7 @@ def main():
     parser.add_argument("--check-copies", type=Path, metavar="REPORT",
                         help="with --file, check emitted copies matched in an earlier --catalog JSON report")
     parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")
-    parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1-noalias)")
+    parser.add_argument("--profile", action="append", choices=PROFILES, help=f"repeat to compare profiles (default {DEFAULT_PROFILE})")
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument("--source", type=Path, help="compile this candidate .cpp instead of the registered file")
     candidates.add_argument("--object", type=Path, help="compare an existing x86-64 ELF object, no compilation")

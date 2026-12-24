@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from match_build import PROFILES, ROOT, TREE, compiler_options, source_contexts
+from match_build import DEFAULT_PROFILE, PROFILES, ROOT, TREE, compiler_options, source_contexts
 
 # Clang 6 accepts -print-before-all with an exact function filter. Several
 # machine passes are unavailable by individual name in this distribution.
@@ -51,6 +51,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rva", type=lambda v: hex(int(v, 0)))
     parser.add_argument("--tree", type=Path, default=TREE)
+    parser.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE,
+                        help=f"match the compiler options for this profile (default {DEFAULT_PROFILE})")
     parser.add_argument("--stage", choices=STAGES, action="append",
                         help="repeat to print multiple stages in pipeline order")
     args = parser.parse_args()
@@ -62,7 +64,7 @@ def main():
     source = ROOT / "native" / row["output"]
     stages = args.stage or ["ir", "isel", "greedy", "physical", "late"]
     _, context = next(source_contexts([source], args.tree))
-    command = [*compiler_options(args.tree), *PROFILES["O1-noalias"], *context,
+    command = [*compiler_options(args.tree), *PROFILES[args.profile], *context,
                "-mllvm", "-filter-print-funcs=" + name, "-mllvm", "-print-before-all",
                "-S", str(source), "-o", "/dev/null"]
     # Buffer selected stages until the compilation succeeds. No matcher object
