@@ -204,6 +204,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         edge = "GameCore/Trade/Edge.cpp"
         if source.resolve() == ROOT / "native/src/GameCore/Trade/Graph.cpp" and edge not in includes:
             context.extend(["-include", edge])
+        # Culture_GreatWorks.cpp contains both Execute (0x2054d10) and
+        # CanCombine (0x2054730). Its call at 0x20550ca has no unwind edge.
+        combo = "GameCore/AI/GreatWorkComboInfo.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/CultureAi_GreatWorks.cpp"
+                and combo not in includes):
+            context.extend(["-include", combo])
         # DiplomaticActions.cpp defines GetThreatValue (0x20849e0) and
         # ProposeDealEvaluator::Desirability (0x208a8b0). Clang omits the
         # unused player argument when compiling the two together.
