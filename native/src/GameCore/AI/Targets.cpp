@@ -430,9 +430,6 @@ const GameCore::AI::CivKnowledge & GameCore::AI::Targets::GetKnowledgeBase() con
 // Linux XP2 RVA 0x2171630
 const ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Targets::GetOperationStartPoints() const { return m_operationStartPoints.get(); }
 
-// Linux XP2 RVA 0x20def40
-const GameCore::AI::TargetList & GameCore::AI::Targets::GetTargetList() const { return m_targets.get(); }
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21a8570
