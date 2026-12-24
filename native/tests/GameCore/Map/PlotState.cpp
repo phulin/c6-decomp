@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "Types/SparseVector.inl"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "Types/LinearAlloc/DefaultInline.inl"
