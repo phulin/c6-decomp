@@ -555,6 +555,12 @@ def source_contexts(sources, tree, includes=()):
         # The factories and these definitions share _GameEffects_XP2_All.cpp.
         # Seeing the getters and constructors changes exception cleanup and
         # whether the vector end pointer can be reused after the getter calls.
+        # _GameEffects_XP2_All.cpp defines ArgumentDefinition (0x2325d80)
+        # before the factory allocator (0x2440250), so the two strings
+        # need no cleanup around the nonthrowing constructor call.
+        if (source.resolve() == ROOT / "native/src/GameEffects/Factories/DynamicModifierFactory.cpp"
+                and "GameEffects/ArgumentDefinition.cpp" not in includes):
+            context.extend(["-include", "GameEffects/ArgumentDefinition.cpp"])
         if source.resolve().parent == ROOT / "native/src/GameEffects/Factories":
             body = source.read_text()
             for use, definition in (("HasDefaultValue(", "TypeInfo"),
