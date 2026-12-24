@@ -39,9 +39,6 @@ uint32 GameCore::Definition::Discussion::GetEmergencyTypeHash() const {
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x2038dd0
-const GameCore::Definition::EmergencyAlliance * Discussion::GetEmergencyReference() const { return m_EmergencyReference; }
-
 // Linux XP2 RVA 0x21f45b0
 void Discussion::SetDescription(const char * description) {
     if (description) {
