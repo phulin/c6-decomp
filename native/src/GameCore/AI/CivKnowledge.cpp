@@ -541,6 +541,14 @@ void CivKnowledge::Read(Serialization::IStream & stream) {
                                                version, 5, FixedPointT<8>(0));
 }
 
+// Linux XP2 RVA 0x1fff580
+void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes, GameCore::FixedPoint goalScore) {
+    m_opponent = opponent;
+    m_goalScore = goalScore;
+    m_currentTally = 0;
+    m_isActive = true;
+}
+
 // Linux XP2 RVA 0x2001ed0
 void CivKnowledge::StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType,
                             GameCore::FixedPoint goalScore) {
