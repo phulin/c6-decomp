@@ -145,8 +145,10 @@ def source_contexts(sources, tree, includes=()):
         team = "GameCore/AI/Operation/OperationTeam.cpp"
         # Operation.cpp emits PlotXToX(PlotCoord const&) at 0x2166b00.
         # The battle line calculations at 0x21604b0 see the definition.
+        # OperationSupport.cpp also sees it at 0x26fa1d0 + 0x69a and + 0x6b7.
         hexspace = "GameCore/Map/Hexspace/Functions.cpp"
         if (source.resolve() in (ROOT / "native/src" / team,
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp")
                 and hexspace not in includes):
             context.extend(["-include", hexspace])

@@ -1,3 +1,4 @@
+#include "GameCore/AI/Operation/OperationTeamMovement.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Player/BoostSupportAccess.inl"
 #include "GameCore/Player/Instance.inl"
@@ -120,11 +121,6 @@ const GameCore::IdList & OperationTeam::GetUnitList(uint list) const {
 // Linux XP2 RVA 0x26d8160
 void OperationTeam::AddEndangeredUnit(GameCore::IDType unitId) {
     m_endangeredMembers.push_back(unitId);
-}
-
-// Linux XP2 RVA 0x26f4a70
-const GameCore::IdList & OperationTeam::GetNewUnits() const {
-    return m_newTeamMembers;
 }
 
 // Linux XP2 RVA 0x26f4a80
@@ -784,11 +780,6 @@ void OperationTeam::SetRallyPoint(const GameCore::PlotCoord & rally) {
 // Linux XP2 RVA 0x21674f0
 void OperationTeam::SetTargetPoint(const GameCore::PlotCoord & target) {
     m_opPositions[OP_TARGET_POSITION] = target;
-}
-
-// Linux XP2 RVA 0x214f360
-const GameCore::PlotCoord & OperationTeam::GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const {
-    return m_opPositions[int(point)];
 }
 
 // Linux XP2 RVA 0x2702cb0
