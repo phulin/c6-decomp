@@ -2025,7 +2025,7 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
     return dealItems;
 }
 
-// Diplomatic.cpp:514, file-local XP2 helper 0x20601d0.
+// Linux XP2 RVA 0x20601d0
 static void LogIt(Interfaces::ILogFile1* log, PlayerTypes player, const char* message) {
     if (log && log->IsEnabled()) {
         const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
