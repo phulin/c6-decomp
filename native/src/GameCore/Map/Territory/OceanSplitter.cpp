@@ -6,7 +6,7 @@
 #include "Hex/HexGridData.inl"
 #include "Hex/DynamicHexGrid.inl"
 #include "TFGXInt2.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 
 #include "GameCore/Map/Territory/OceanSplitter.hpp"
 #include "GameCore/Map/Territory/Builder.hpp"

@@ -8,7 +8,7 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/Commands/EnterFormation.hpp"
 #include "GameCore/Unit/Commands/ExitFormation.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"

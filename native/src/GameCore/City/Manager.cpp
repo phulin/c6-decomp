@@ -70,7 +70,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"

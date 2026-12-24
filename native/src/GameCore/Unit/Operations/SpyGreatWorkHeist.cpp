@@ -1,5 +1,5 @@
 #include "GameCore/Unit/Operations/SpyGreatWorkHeist.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Player/Instance.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Buildings.hpp"

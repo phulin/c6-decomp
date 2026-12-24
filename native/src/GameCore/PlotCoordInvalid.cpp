@@ -1,4 +1,4 @@
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 
 namespace GameCore {
 

@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "FAutoVariable.inl"
 #include "GameCore/IndexList.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"

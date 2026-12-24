@@ -3,7 +3,7 @@
 #include "Types/VectorInt.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/ResourceTypes.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "GameCore/AI/EspionageCityAnalysis.hpp"
 #include "GameCore/AI/EfficiencyInfoList.hpp"

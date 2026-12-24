@@ -79,7 +79,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/FormationAccess.inl"

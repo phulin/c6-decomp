@@ -2,7 +2,7 @@
 #include "GameCore/AI/CivicAnalysis.inl"
 #include "GameCore/Unit/Archaeology.inl"
 #include "GameCore/ParentPtr.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/Map/Plot/Instance.inl"

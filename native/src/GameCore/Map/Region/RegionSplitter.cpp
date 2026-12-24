@@ -1,6 +1,6 @@
 #include "HEXVecConstructors.inl"
 #include "HEXVec_i.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Region/AreaContinentPair.hpp"

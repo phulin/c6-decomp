@@ -2,7 +2,7 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/TPlotCoord2.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"

@@ -9,7 +9,7 @@
 #include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Player/Instance.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/City/IInstance.inl"
 #include "GameCore/City/IInstanceID.inl"

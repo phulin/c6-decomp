@@ -10,7 +10,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Game/History/IHistoricMomentDispatcher.inl"
 #include <array>
 

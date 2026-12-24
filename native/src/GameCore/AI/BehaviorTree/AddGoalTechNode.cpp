@@ -11,7 +11,7 @@
 #include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Definition/Improvement_ValidResource.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"

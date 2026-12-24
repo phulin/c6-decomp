@@ -1,5 +1,5 @@
 #include "GameCore/Game/History/CombatOccurredMomentDispatcher.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"

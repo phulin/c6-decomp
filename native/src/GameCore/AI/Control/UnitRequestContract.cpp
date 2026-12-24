@@ -9,7 +9,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/AI/Control/Contract.inl"

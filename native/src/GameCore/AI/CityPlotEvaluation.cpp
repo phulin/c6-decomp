@@ -2,7 +2,7 @@
 #include "GameCore/Definition/ImprovementBuild.inl"
 #include <algorithm>
 #include "GameCore/AI/CityEvaluationJob.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 #include "GameCore/AI/CityBuild.hpp"

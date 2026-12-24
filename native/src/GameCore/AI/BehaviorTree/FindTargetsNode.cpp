@@ -1,4 +1,4 @@
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "FixedPointT.inl"

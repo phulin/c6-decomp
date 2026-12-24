@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/RandomValueLessThan.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"

@@ -18,7 +18,6 @@
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/NationalParkID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/PlotCoordCopy.inl"
 #include "Localization/String.hpp"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/ComponentID.hpp"

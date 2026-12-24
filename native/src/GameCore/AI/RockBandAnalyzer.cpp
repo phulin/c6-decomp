@@ -1,4 +1,4 @@
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Player/Instance.inl"
