@@ -31,7 +31,7 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "HEXVec.hpp"
+#include "HEXVec.inl"
 
 namespace GameCore::Map {
 
