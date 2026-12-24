@@ -78,7 +78,7 @@ def collect(owners, replay=None):
         addresses = set(replay)
         installed = set()
     else:
-        installed = reserved(ROOT / "native/src")
+        installed = reserved(ROOT / "src")
         with (BASE / "progress/remaining.tsv").open() as stream:
             addresses = {r["rva"] for r in csv.DictReader(stream, delimiter="\t")
                          if r["reason"] == "simulation_dependency"}
@@ -120,7 +120,7 @@ def collect(owners, replay=None):
 
 def replay_installed():
     """Check rule reproducibility without staging, overwriting or compiling native files."""
-    with (ROOT / "native/ports.tsv").open() as stream:
+    with (ROOT / "data/ports.tsv").open() as stream:
         ports = {r["rva"]: r for r in csv.DictReader(stream, delimiter="\t") if r["evidence"] == "transform"}
     results = collect(".*", replay=ports)
     failures = {}
@@ -132,7 +132,7 @@ def replay_installed():
         if result["linkage"] != port["linkage"]:
             failures[addr] = "changed symbol"
             continue
-        source = contents(ROOT / "native" / port["output"]).decode()
+        source = contents(ROOT / port["output"]).decode()
         _, marker, site = source.partition("// Linux XP2 RVA " + addr + "\n")
         body = result["body"]
         if not marker or body[body.index("{"):] not in site.partition("// Linux XP2 RVA ")[0]:
@@ -172,7 +172,7 @@ def run(args):
     subprocess.run([sys.executable, "-B", Path(__file__).with_name("check.py"),
                     "--ports", out, "-j", str(args.j)], cwd=ROOT, check=True)
     if args.install:
-        publish(out, ROOT / "native")
+        publish(out, ROOT)
 
 
 if __name__ == "__main__":

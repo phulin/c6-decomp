@@ -1,10 +1,15 @@
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
-
-namespace GameCore::WorldBuilder::Command {
+#include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 
 // Linux XP2 RVA 0x2d5a810
-bool Instance::IsValid() const {
+bool GameCore::WorldBuilder::Command::Instance::IsValid() const {
     return true;
 }
 
-} // namespace GameCore::WorldBuilder::Command
+// Linux XP2 RVA 0x2d5cd10
+GameCore::WorldBuilder::Command::Instance::Instance() = default;
+
+// Linux XP2 RVA 0x2d5cd20
+// Linux XP2 RVA 0x2d5cd30
+GameCore::WorldBuilder::Command::Instance::~Instance() = default;

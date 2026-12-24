@@ -1,49 +1,48 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f0da0
-GameRequirementAnalysis::DataPtr PlotImprovementTypeRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    const auto found = arguments.find("ImprovementType");
-    if (found == arguments.end()) return nullptr;
-    // Linux XP2 RVA 0x20f3000
-    const auto matches = [&found](const Definition::Improvement* const& row) {
-        return found->second == row->GetImprovementType();
-    };
-    for (const auto& row : Definitions::GetImprovementDefinitions()) {
-        if (!matches(row.get())) continue;
-        auto data = std::make_unique<ImprovementTypeData>();
-        data->m_improvement = ImprovementTypes(row->GetCollectionIndex());
-        return data.release();
-    }
-    return nullptr;
+GameRequirementAnalysis::DataPtr PlotImprovementTypeRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto improvementIt = arguments.find("ImprovementType");
+    if (improvementIt == arguments.end()) return nullptr;
+
+    const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
+    const auto& improvementType = std::find_if(
+        improvementDefinitions.begin(), improvementDefinitions.end(),
+        [improvementIt](const Definition::Improvement* const& improvement) {
+            return improvementIt->second == improvement->GetImprovementType();
+        });
+    if (improvementType == improvementDefinitions.end()) return nullptr;
+
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1421, 0x33, 0) ImprovementTypeData;
+    data->m_improvement = static_cast<ImprovementTypes>(
+        (*improvementType)->GetCollectionIndex());
+    return data;
 }
 
 // Linux XP2 RVA 0x20f0ee0
 bool PlotImprovementTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
     const auto* data = static_cast<const ImprovementTypeData*>(baseData);
-    return data && analysis.Plot && analysis.Plot->GetImprovementType() != ImprovementTypes{-1} &&
+    return data && analysis.Plot && analysis.Plot->GetImprovementType() != static_cast<ImprovementTypes>(-1) &&
            analysis.Plot->GetImprovementType() == data->m_improvement;
 }
 
 // Linux XP2 RVA 0x20f0f30
 GameRequirementAnalysis::DataPtr PlotImprovementTypeRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<ImprovementTypeData>();
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1440, 0x33, 0) ImprovementTypeData;
     copy->m_improvement = static_cast<const ImprovementTypeData*>(data)->m_improvement;
-    return copy.release();
+    return copy;
 }
-
-// Linux XP2 RVA 0x20f3580
-PlotImprovementTypeRequirement::ImprovementTypeData::ImprovementTypeData() = default;
-
-// Linux XP2 RVA 0x20f3c30
-PlotImprovementTypeRequirement::ImprovementTypeData::~ImprovementTypeData() = default;
 
 } // namespace GameCore::AI

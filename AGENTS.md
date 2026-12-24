@@ -7,8 +7,8 @@
 # C++
 
 Use C++17 features supported by Clang 6 and libc++ 6 for all new code,
-generated headers and tests. Native code lives in `native/src` and tests
-in `native/tests`. See the [native setup](tools/reconstruction/README.md).
+generated headers and tests. Code lives in `src/` and tests in `tests/`.
+See the [build guide](tools/reconstruction/README.md).
 
 # Builds and tests
 
@@ -24,9 +24,9 @@ Build affected targets and run focused tests in the same checkout. Report
 results and reuse passing checks unless integration changes warrant a rerun.
 Keep optimized code generation separate from tests.
 
-For a native test, substitute its path in
-`python3 -B tools/reconstruction/check.py --test native/tests/Example.cpp`.
+For a focused test, substitute the path in
+`python3 -B tools/reconstruction/check.py --test tests/GameCore/Player/PlayerGrants.cpp`.
 
 If sources or headers change during a build, check for stale objects with
-`python3 -B tools/rebuild_cost.py` (add `--native` for native builds).
+`python3 -B tools/rebuild_cost.py --native`.
 Rebuild affected targets and rerun their tests.

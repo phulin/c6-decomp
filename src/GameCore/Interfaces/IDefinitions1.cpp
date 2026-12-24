@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/IDefinitions1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c80c10
-IDefinitions1::IDefinitions1() = default;
 
 // Linux XP2 RVA 0x2c80c50
 ::Types::GUID IDefinitions1::GetInterfaceId() {

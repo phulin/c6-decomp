@@ -1,12 +1,19 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityTourismEffect.hpp"
-
-#include "GameCore/City/Buildings/Relics.hpp"
-#include "GameCore/City/Culture.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
+#include "GameCore/Definition/Improvement.inl"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Definition/Improvement.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
@@ -14,16 +21,18 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustCityTourismEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("ScalingFactor", 0)).AsInt();
+    const int amount = processor.GetNumericValue("ScalingFactor", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<CityTourismData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1866, 0x33, 0) CityTourismData;
     data->m_multiplier = float(amount) * 0.01f;
     data->m_improvement = static_cast<ImprovementTypes>(
         processor.GetDefinitionIndex("ImprovementType", Definitions::GetImprovementDefinitions(), UINT32_MAX));
     data->m_greatWorkType = static_cast<GreatWorkObjectTypes>(
         processor.GetDefinitionIndex("GreatWorkObjectType", Definitions::GetGreatWorkObjectTypeDefinitions(), UINT32_MAX));
     data->m_effectsWonders = processor.GetBooleanValue("BoostsWonders", false);
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c2a80
@@ -32,26 +41,24 @@ bool AdjustCityTourismEffect::Analyze(
     const auto* data = static_cast<const CityTourismData*>(baseData);
     if (!data) return false;
     if (!analysis.City) return true;
-    FixedPoint amount{0};
+
+    FixedPoint extraTourism{0};
     if (data->m_greatWorkType != GreatWorkObjectTypes{-1}) {
-        const auto& rates = analysis.City->yields;
-        const auto* source = rates ? rates->great_work_source : nullptr;
-        if (!source || !source->buildings || !source->rules.great_works) return false;
-        const int count = source->buildings->GetNumGreatWorks(*source->rules.great_works, int(data->m_greatWorkType));
-        if (count > 0) amount += data->m_multiplier * FixedPoint{source->GetTourismFromGreatWorks(false) / count};
+        const auto& gwDefs = Definitions::GetGreatWorkObjectTypeDefinitions();
+        (void)gwDefs;
+        const int numGreatWorks = analysis.City->GetBuildings().GetNumGreatWorks(data->m_greatWorkType);
+        if (numGreatWorks > 0) {
+            const int baseTourism = analysis.City->GetBuildings().GetTourismFromGreatWorks(false) / numGreatWorks;
+            extraTourism += data->m_multiplier * FixedPoint{baseTourism};
+        }
     }
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_TOURISM")};
-    const auto income = ValueManager::NormalizePseudoYields(amount, yield, analysis.Player, PlayerTypes{-1});
+
+    const FixedPoint tourismBonus = ValueManager::NormalizePseudoYields(
+        extraTourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
     const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+        tourismBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20ddf20
-AdjustCityTourismEffect::CityTourismData::CityTourismData() = default;
-
-// Linux XP2 RVA 0x20e11b0
-AdjustCityTourismEffect::CityTourismData::~CityTourismData() = default;
 
 } // namespace GameCore::AI

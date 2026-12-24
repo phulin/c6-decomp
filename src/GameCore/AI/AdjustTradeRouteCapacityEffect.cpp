@@ -1,14 +1,22 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustTradeRouteCapacityEffect.hpp"
-
-#include "Simulation/YieldAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cc580
-GameEffectAnalysis::AnalysisData* AdjustTradeRouteCapacityEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &TradeData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteCapacityEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4503, 0x33, 0) TradeData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20cc670
@@ -19,14 +27,8 @@ bool AdjustTradeRouteCapacityEffect::Analyze(
     if (!analysis.Player) return true;
     const auto value = ValueManager::TradeRouteValue(analysis.Player, FixedPoint{analysis.DiscountRate},
                                                       analysis.StartTurn, analysis.TimeHorizon, data->m_amount);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20dee00
-AdjustTradeRouteCapacityEffect::TradeData::TradeData() = default;
-
-// Linux XP2 RVA 0x20e18f0
-AdjustTradeRouteCapacityEffect::TradeData::~TradeData() = default;
 
 } // namespace GameCore::AI

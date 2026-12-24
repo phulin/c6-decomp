@@ -1,7 +1,0 @@
-#include "GameCore/Lua/IMapAreaPortal.hpp"
-
-// XP2 test 0x2cca8d0 IMapAreaPortal::lGetEntrancePlotIndex
-// XP2 test 0x2cca910 IMapAreaPortal::lHasEntranceAt
-// XP2 test 0x2cca980 IMapAreaPortal::lGetExitCount
-// XP2 test 0x2cca9c0 IMapAreaPortal::lGetExitPlotIndex
-// XP2 test 0x2ccaa20 IMapAreaPortal::lHasExitAt

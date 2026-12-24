@@ -1,15 +1,17 @@
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/City/Districts/Production.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CityHasDistrictRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/DistrictReplace.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
@@ -17,43 +19,42 @@ namespace GameCore::AI {
 GameRequirementAnalysis::DataPtr CityHasDistrictRequirement::InitializeData(
     const GameEffects::Arguments&, const GameEffects::ArgumentList& newArguments) const {
     const GameEffects::ArgumentProcessor processor(newArguments, {});
-    auto data = std::make_unique<DistrictTypeData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        506, 0x33, 0) DistrictTypeData;
     data->m_districtType = DistrictTypes(processor.GetDefinitionIndex(
         "DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX));
-    return data.release();
-}
-
-// Linux XP2 RVA 0x20ee8f0
-bool CityHasDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data || !analysis.City) return false;
-    const auto type = static_cast<const DistrictTypeData*>(data)->m_districtType;
-    if (type == DistrictTypes{-1}) return false;
-    if (analysis.District == type) return true;
-    if (const auto* districts = analysis.City->GetDistricts().production) {
-        Simulation::PlotYield::CityState view{};
-        for (const auto* district : districts->districts)
-            view.districts.push_back(district ? &district->state : nullptr);
-        if (view.HasDistrict(districts->Yields().defs, int(type), true, true)) return true;
-    }
-    const auto* definition = Definitions::GetDistrictDefinitions().At(unsigned(type));
-    for (const auto* link : definition->GetReplacedByCollection()) {
-        const auto* replacement = link->GetReplacementDistrictReference();
-        if (analysis.District == DistrictTypes(replacement->GetCollectionIndex())) return true;
-    }
-    return false;
+    return data;
 }
 
 // Linux XP2 RVA 0x20ee9c0
 GameRequirementAnalysis::DataPtr CityHasDistrictRequirement::clone(DataPtr data) const {
-    auto* copy = new DistrictTypeData;
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        539, 0x33, 0) DistrictTypeData;
     copy->m_districtType = static_cast<const DistrictTypeData*>(data)->m_districtType;
     return copy;
 }
 
-// Linux XP2 RVA 0x20f3260
-CityHasDistrictRequirement::DistrictTypeData::DistrictTypeData() = default;
+// Linux XP2 RVA 0x20ee8f0
+bool CityHasDistrictRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.City != nullptr && data != nullptr) {
+        const auto* const classData = static_cast<const DistrictTypeData*>(data);
+        if (classData->m_districtType == DistrictTypes::NO_DISTRICT) return false;
 
-// Linux XP2 RVA 0x20f39c0
-CityHasDistrictRequirement::DistrictTypeData::~DistrictTypeData() = default;
+        if (analysis.District == classData->m_districtType ||
+            analysis.City->GetDistricts().HasDistrict(classData->m_districtType, true, true)) {
+            return true;
+        }
+
+        for (const auto* const& replaceDistrict : Definitions::GetDistrictDefinitions()
+                .At(static_cast<unsigned>(classData->m_districtType))->GetReplacedByCollection()) {
+            if (analysis.District == static_cast<DistrictTypes>(
+                    replaceDistrict->GetReplacementDistrictReference()->GetCollectionIndex())) return true;
+        }
+    }
+    return false;
+}
 
 } // namespace GameCore::AI

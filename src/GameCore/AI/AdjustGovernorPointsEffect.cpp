@@ -1,11 +1,15 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
-
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "FixedPointT.inl"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
 
-#include <stdexcept>
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_GOVERNOR;
+}
 
 namespace GameCore::AI {
 
@@ -13,34 +17,31 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustGovernorPointsEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int delta = FixedPoint::FromRaw(processor.GetNumericValue("Delta", 0)).AsInt();
+    const int delta = processor.GetNumericValue("Delta", 0).AsInt();
     if (!delta) return nullptr;
-    auto data = std::make_unique<GovernorData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3450, 0x33, 0) GovernorData;
     data->m_amount = delta;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c8220
 bool AdjustGovernorPointsEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
     const auto* data = static_cast<const GovernorData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    const auto* governors = Governors::Find(*analysis.Player);
-    if (!governors || !governors->boundTo(*analysis.Player))
-        throw std::logic_error("governor points require a bound governor AI");
-    const auto amount = governors->BestGovernorValue() * FixedPoint{data->m_amount};
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_GOVERNOR")};
-    const auto income = ValueManager::NormalizePseudoYields(amount, yield, analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountFixedAmount(income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    if (analysis.Player) {
+        const Governors& playerGovernors = Governors::Get(analysis.Player->GetID());
+        FixedPoint value = ValueManager::NormalizePseudoYields(
+            playerGovernors.BestGovernorValue() * FixedPoint{data->m_amount},
+            GameCore::PSEUDOYIELD_GOVERNOR, analysis.Player, PlayerTypes{-1});
+        value = ValueManager::DiscountFixedAmount(
+            value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20dea30
-AdjustGovernorPointsEffect::GovernorData::GovernorData() = default;
-
-// Linux XP2 RVA 0x20e1630
-AdjustGovernorPointsEffect::GovernorData::~GovernorData() = default;
 
 } // namespace GameCore::AI

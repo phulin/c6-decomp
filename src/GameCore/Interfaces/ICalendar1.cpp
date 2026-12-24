@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICalendar1.hpp"
+#include "Localization/String.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c79220
-ICalendar1::ICalendar1() = default;
 
 // Linux XP2 RVA 0x2c79240
 ::Types::GUID ICalendar1::GetInterfaceId() {

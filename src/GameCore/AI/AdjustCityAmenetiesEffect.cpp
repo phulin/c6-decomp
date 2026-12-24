@@ -1,55 +1,41 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityAmenetiesEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "Simulation/CityEffectAnalysis.hpp"
-#include "Simulation/YieldAnalysis.hpp"
-
-namespace Simulation::AICities {
-
-bool AddDistrictAmenity(GameCore::AI::GameModifierAnalysis& analysis) {
-    using namespace GameCore;
-    const auto* map = Context::Globals::GetMap();
-    if (!map || !analysis.DistrictInstance) return false;
-    const auto& district = *analysis.DistrictInstance;
-    if (!district.GetPlot(map->grid)) return false;
-    const auto owner = district.GetOwner(map->build.yields);
-    if (owner == -1) return false;
-    const auto* player = analysis.Player ? analysis.Player : map->game.GetPlayer(owner);
-    const auto* city = GameCore::City::CManager::GetCity(PlayerTypes{owner}, district.GetCityID(), map->build);
-    if (!player || !city) return false;
-    // Both callbacks value one amenity regardless of the stored amount.
-    const auto value = AI::ValueManager::AmenityValue(*player, *city, 1, FixedPoint{analysis.DiscountRate},
-                                                      analysis.StartTurn, analysis.TimeHorizon);
-    if (value.raw == invalid_value) return false;
-    YieldAnalysis::Accumulate(analysis, value.AsInt());
-    return true;
-}
-
-} // namespace Simulation::AICities
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bf900
-GameEffectAnalysis::AnalysisData* AdjustCityAmenetiesEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &CityAmenetiesData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityAmenetiesEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        970, 0x33, 0) CityAmenetiesData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20bf9f0
 bool AdjustCityAmenetiesEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    return baseData && Simulation::AICities::AddDistrictAmenity(analysis);
+    if (!baseData || !analysis.DistrictInstance) return false;
+    const auto* player = analysis.Player;
+    if (!player) player = &Player::Manager::GetInstance().GetPlayer(analysis.DistrictInstance->GetOwner());
+    const auto* city = analysis.DistrictInstance->GetCity();
+    const auto value = ValueManager::AmenityValue(*player, *city, 1, FixedPoint{analysis.DiscountRate},
+                                                  analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    return true;
 }
-
-// Linux XP2 RVA 0x20ddb40
-AdjustCityAmenetiesEffect::CityAmenetiesData::CityAmenetiesData() = default;
-
-// Linux XP2 RVA 0x20e0e30
-AdjustCityAmenetiesEffect::CityAmenetiesData::~CityAmenetiesData() = default;
 
 } // namespace GameCore::AI

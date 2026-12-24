@@ -1,7 +1,6 @@
 #include "GameCore/AI/HasDenouncedRequirement.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
@@ -14,9 +13,8 @@ GameRequirementAnalysis::DataPtr HasDenouncedRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20ef560
 bool HasDenouncedRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return false;
-    const auto* diplomacy = analysis.Player->GetDiplomacy();
-    return diplomacy && diplomacy->HasDenounced(int(analysis.Opponent));
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return analysis.Player->GetDiplomacy().HasDenounced(analysis.Opponent);
 }
 
 } // namespace GameCore::AI

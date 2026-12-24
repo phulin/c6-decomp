@@ -6,7 +6,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from ast_index import production
 from eastl_flags import INCLUDE as EASTL_INCLUDE
 
 
@@ -21,6 +23,19 @@ class ASTIndexTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0 if success else 1, result.stderr)
             return {file.stem: [json.loads(line) for line in file.read_text().splitlines()]
                     for file in Path(temp).glob('*.jsonl')}
+
+    def test_archive_sources_include_batches_and_exclude_tests(self):
+        build = Path('target/cpp').resolve()
+        source = Path('src/GameCore/City/Growth.cpp').resolve()
+        commands = [
+            dict(directory=str(build), file=str(source), output='reconstruction/src/GameCore/City/Growth.o'),
+            *(dict(directory=str(build), file=f'reconstruction/{name}.cpp', output=f'reconstruction/{name}.o')
+              for name in ('batch_0', 'EffectFactory_0', 'candidate_0', 'eastl/string',
+                           'test_support/Data/TypedVariant', 'tests/bin/GameCore/Player/PlayerGrants')),
+        ]
+        with patch('ast_index.subprocess.check_output', return_value=json.dumps(commands)):
+            self.assertEqual(list(production()), [source, build / 'reconstruction/batch_0.cpp',
+                                                  build / 'reconstruction/EffectFactory_0.cpp'])
 
     def test_anonymous_union(self):
         data = self.index("struct X { int tag; union { int x; unsigned y; }; int tail; };")

@@ -1,46 +1,56 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlayerUnitStrengthEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ca9d0
 GameEffectAnalysis::AnalysisData* PlayerUnitStrengthEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new UnitCombatStrengthData;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4045, 0x33, 0) UnitCombatStrengthData;
     data->m_amount = amount;
     return data;
 }
 
 // Linux XP2 RVA 0x20caac0
 bool PlayerUnitStrengthEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
+
+    const auto* data = static_cast<const UnitCombatStrengthData*>(baseData);
     if (!analysis.Unit || analysis.Unit1 == UnitTypes{-1} || analysis.Count <= 0) return true;
-    const auto* enemy = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
-    if (enemy->GetCombat() <= 0) return true;
-    const auto amount = static_cast<const UnitCombatStrengthData*>(baseData)->m_amount;
-    const float scaling = Context::Globals::GetParameters()->COMBAT_POWER_SCALING();
-    const float strength = float(analysis.Unit->health.GetCombat(false)) + float(amount) * scaling;
-    const float advantage = std::max(0.0f, strength - float(enemy->GetCombat()));
-    const int bonus = std::min(10, int(advantage * float(analysis.Count)));
-    analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue, bonus);
+
+    const auto& opposingUnit =
+        Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
+    if (opposingUnit->GetCombat() <= 0) return true;
+
+    const float count = static_cast<float>(analysis.Count);
+    const float adjustedStrength =
+        0.0f > (analysis.Unit->GetCombat(false) +
+                Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * data->m_amount -
+                opposingUnit->GetCombat())
+            ? 0.0f
+            : analysis.Unit->GetCombat(false) +
+                  Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * data->m_amount -
+                  opposingUnit->GetCombat();
+    const int currentBonus = static_cast<int>(adjustedStrength * count);
+    const int cappedBonus = currentBonus < 11 ? currentBonus : 10;
+    analysis.ExpectedBonusValue = analysis.ExpectedBonusValue >= cappedBonus
+        ? analysis.ExpectedBonusValue
+        : cappedBonus;
     return true;
 }
-
-// Linux XP2 RVA 0x20debe0
-PlayerUnitStrengthEffect::UnitCombatStrengthData::UnitCombatStrengthData() = default;
-
-// Linux XP2 RVA 0x20e17b0
-PlayerUnitStrengthEffect::UnitCombatStrengthData::~UnitCombatStrengthData() = default;
 
 } // namespace GameCore::AI

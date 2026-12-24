@@ -1,10 +1,20 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustSpyBonusEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+}
 
 namespace GameCore::AI {
 
@@ -13,36 +23,37 @@ GameEffectAnalysis::AnalysisData* AdjustSpyBonusEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool offense = processor.GetBooleanValue("Offense", true);
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<SpyBonusData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7989, 0x33, 0) SpyBonusData;
     data->m_Offense = offense;
     data->m_Amount = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d90c0
 bool AdjustSpyBonusEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
     const auto* data = static_cast<const SpyBonusData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    const auto& player = *analysis.Player;
-    const auto spy = Definitions::GetUnitDefinitions().FindIndex("UNIT_SPY");
-    if (spy == -1 || !player.GetUnits()) return false;
-    const int count = player.GetUnits()->GetNumUnitsOfType(spy);
-    const auto amount = FixedPoint{float(int(unsigned(count) * unsigned(data->m_Amount))) * 0.05f};
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_SPY")};
-    auto income = ValueManager::NormalizePseudoYields(amount, yield, &player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountFixedAmount(income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    const auto* spyID = Definitions::GetUnitDefinitions().Find(
+        Utilities::MakeHash("UNIT_SPY"));
+    if (!spyID) return false;
+
+    const int numSpies = analysis.Player->GetUnits().GetNumUnitsOfType(
+        static_cast<UnitTypes>(spyID->GetCollectionIndex()));
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizePseudoYields(
+            FixedPoint{float(numSpies * data->m_Amount) * 0.05f},
+            GameCore::PSEUDOYIELD_UNIT_SPY, analysis.Player,
+            GameCore::PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e06d0
-AdjustSpyBonusEffect::SpyBonusData::SpyBonusData() = default;
-
-// Linux XP2 RVA 0x20e28d0
-AdjustSpyBonusEffect::SpyBonusData::~SpyBonusData() = default;
 
 } // namespace GameCore::AI

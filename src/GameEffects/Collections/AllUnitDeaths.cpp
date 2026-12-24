@@ -1,9 +1,14 @@
 #include "GameEffects/Collections/AllUnitDeaths.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameEffects/Objects/UnitDeath.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/Stats.hpp"
-#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/TypeInfo.hpp"
 
 namespace GameEffects::Collections {
 
@@ -11,42 +16,31 @@ namespace GameEffects::Collections {
 const char* AllUnitDeaths::GetTypeName() { return "COLLECTION_ALL_UNIT_DEATHS"; }
 
 // Linux XP2 RVA 0x233f1a0
-void AllUnitDeaths::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x245afe0
-AllUnitDeaths::AllUnitDeaths(Simulation::Modifiers::Events::PlotEvents& data)
-    : data_(data) {}
+void AllUnitDeaths::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x233f110
 // Linux XP2 RVA 0x233f170
 AllUnitDeaths::~AllUnitDeaths() {
-    if (m_OnCombat) m_OnCombat();
+    m_OnCombat.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x233f1b0
-bool AllUnitDeaths::GetItems(Simulation::Modifiers::Objects& items) {
-    const auto* stats = data_.Stats();
-    if (!stats) return false;
-    for (std::int64_t id = 0; id <= stats->GetNumUnitsKilled(); ++id)
-        items.push_back(Simulation::Modifiers::Events::MakeObject(data_.objects, nullptr, id));
+bool AllUnitDeaths::GetItems(ModifierObjectReferenceList& items) {
+    for (int count = 0; count <= GameCore::Game::Stats::Get().GetNumUnitsKilled(); ++count)
+        items.push_back(MakeObject(static_cast<const GameCore::Combat::Results*>(nullptr), count));
     return true;
 }
 
 // Linux XP2 RVA 0x233f290
-bool AllUnitDeaths::OnInitialize() {
-    if (m_OnCombat) m_OnCombat();
-    if (!data_.Stats()) return false;
-    m_OnCombat = data_.Grants().game.GetSignals().combat_occurred.Subscribe(
+bool AllUnitDeaths::OnInitialize(const CollectionParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCombat = signals.OnCombatOccurred.Subscribe(
         // Linux XP2 RVA 0x23fa730
         [this](const GameCore::Combat::Results& results) {
-            using Simulation::RangedOperations::Slot;
-            const auto delayed = [&](Slot slot) {
-                const auto* unit = results.GetUnit(slot);
-                return unit && unit->orders.operations.IsDelayedDeath();
-            };
-            if (delayed(Slot::attacker) || delayed(Slot::defender))
-                AddItem(Simulation::Modifiers::Events::MakeObject(
-                    data_.objects, &results, data_.Stats()->GetNumUnitsKilled()));
+            using namespace GameCore::Combat;
+            if ((results.GetUnit(MEMBER_ATTACKER) && results.GetUnit(MEMBER_ATTACKER)->IsDelayedDeath()) ||
+                (results.GetUnit(MEMBER_DEFENDER) && results.GetUnit(MEMBER_DEFENDER)->IsDelayedDeath()))
+                SimpleCollection::AddItem(MakeObject(&results, GameCore::Game::Stats::Get().GetNumUnitsKilled()));
         });
     return true;
 }

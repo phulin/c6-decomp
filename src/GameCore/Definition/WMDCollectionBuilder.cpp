@@ -1,12 +1,13 @@
 #include "GameCore/Definition/WMDCollectionBuilder.hpp"
-#include "Database/Interfaces.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/WMD.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221f3d0
-WMD* WMDCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<WMD>();
+GameCore::Definition::WMD * WMDCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x22778d0
+    auto* row = new WMD();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAffectBuildings(query->GetBool(1));
     row->SetIsAffectImprovements(query->GetBool(2));
@@ -20,16 +21,16 @@ WMD* WMDCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
     row->SetMaintenance(query->GetInt(10));
     row->SetName(query->GetText(11));
     row->SetWeaponType(query->GetText(12));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221f590
-const char* WMDCollectionBuilder::GetBuilderCountSql() {
+const char * WMDCollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from WMDs";
 }
 
 // Linux XP2 RVA 0x221f5a0
-const char* WMDCollectionBuilder::GetBuilderSql() {
+const char * WMDCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, AffectBuildings, AffectImprovements, AffectPopulation, AffectResources, AffectRoutes, "
            "AffectUnits, BlastRadius, FalloutDuration, ICBMStrikeRange, Maintenance, Name, WeaponType FROM WMDs "
            "ORDER BY rowid";

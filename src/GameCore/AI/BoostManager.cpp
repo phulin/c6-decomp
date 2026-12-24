@@ -1,89 +1,54 @@
-#include "GameCore/Context/Globals.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/BoostManager.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Control/ControlPriority.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.inl"
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
-#include "GameCore/Player/Districts/Production.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Boost.inl"
 #include "GameCore/Definition/BoostName.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/District.inl"
+#include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Player/BoostSupportAccess.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoord.hpp"
+
 #include <algorithm>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+}
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fc9700
-void BoostManager::Initialize(Player::Instance* player, unsigned allowedActiveBoosts) {
-    m_player = player;
-    m_allowedActiveBoosts = allowedActiveBoosts;
-    m_managedBoosts.reserve(allowedActiveBoosts);
-    if (!GlobalAi::HasAiPersonality(player)) return;
-    const auto leader = GlobalAi::GetLeaderType(player);
-    auto& global = Context::Globals::GetGame()->GetGlobalAi();
-    if (leader != LeaderTypes{-1}) {
-        const auto* name = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader))->GetLeaderType();
-        global.GetTechBoostHandler().ExecuteLeaderQuery(m_supportFunctions, name,
-            CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
-    }
-    global.GetBoostSupport().SetUpFunctions(m_supportFunctions);
-}
-
-// XP2 pending 0x1fc9820
-AutoVariableString BoostManager::toString() const {
-    /* XP2 assembly
-    0x1fc9820: push   r14
-    0x1fc9822: push   rbx
-    0x1fc9823: push   rax
-    0x1fc9824: mov    rbx,rsi
-    0x1fc9827: mov    r14,rdi
-    0x1fc982a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x1fc982f: lea    rdi,[rbx+0x8]
-    0x1fc9833: call   1f860f0 <Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fc9838: mov    DWORD PTR [rsp+0x4],eax
-    0x1fc983c: lea    rsi,[rsp+0x4]
-    0x1fc9841: mov    rdi,r14
-    0x1fc9844: call   1e40710 <operator<<(AutoVariableString&, unsigned int const&)@plt>
-    0x1fc9849: lea    rsi,[rip+0xe31420]        # 2dfac70 <_fini+0xc9c>
-    0x1fc9850: mov    rdi,r14
-    0x1fc9853: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x1fc9858: add    rbx,0x38
-    0x1fc985c: mov    rdi,r14
-    0x1fc985f: mov    rsi,rbx
-    0x1fc9862: call   1e40710 <operator<<(AutoVariableString&, unsigned int const&)@plt>
-    0x1fc9867: lea    rsi,[rip+0xe31407]        # 2dfac75 <_fini+0xca1>
-    0x1fc986e: mov    rdi,r14
-    0x1fc9871: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x1fc9876: mov    rax,r14
-    0x1fc9879: add    rsp,0x8
-    0x1fc987d: pop    rbx
-    0x1fc987e: pop    r14
-    0x1fc9880: ret
-    0x1fc9881: jmp    1fc9883
-    0x1fc9883: mov    rbx,rax
-    0x1fc9886: mov    rdi,r14
-    0x1fc9889: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x1fc988e: mov    rdi,rbx
-    0x1fc9891: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x1fc9820);
-}
-
 // Linux XP2 RVA 0x1fc98a0
-BoostManager::BoostManager() : m_allowedActiveBoosts(0) {}
-
-bool BoostManager::boundTo(const Player::Instance& player) const { return m_player == &player; }
+BoostManager::BoostManager()
+    : m_allowedActiveBoosts(0) {}
 
 // Linux XP2 RVA 0x1fc9940
 void BoostManager::Uninitialize() {
@@ -96,150 +61,226 @@ void BoostManager::Uninitialize() {
 // Linux XP2 RVA 0x1fc9970
 void BoostManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechBoostHandler();
-    handler.ExecuteAgendaQuery(m_supportFunctions, agenda, HandicapTypes{m_player->difficulty});
+    handler.ExecuteAgendaQuery(m_supportFunctions, agenda, m_player->GetHandicap());
 }
 
-namespace {
-FixedPoint boostEraValue(Player::Instance& player, int points) {
-    const auto golden = Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_GOLDENAGE_POINT");
-    const auto income = ValueManager::NormalizePseudoYields(points, PseudoYieldTypes{golden}, &player, PlayerTypes{-1});
-    const auto discount = player.GetGrandStrategicAI().GetPlayerDiscount();
-    const auto horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD);
-    return ValueManager::DiscountTimedIncomeStream(income, discount, 0, horizon);
-}
+// Linux XP2 RVA 0x1fc9700
+void BoostManager::Initialize(GameCore::Player::Instance * player, uint allowedActiveBoosts) {
+    m_player = player;
+    m_allowedActiveBoosts = allowedActiveBoosts;
+    m_managedBoosts.reserve(allowedActiveBoosts);
+    if (!GlobalAi::HasAiPersonality(m_player)) return;
 
-const Definition::Boost* firstBoost(const std::optional<std::vector<int>>& indices) {
-    return indices && !indices->empty() ? Definitions::GetBoostDefinitions().At(indices->front()) : nullptr;
-}
-} // namespace
-
-// Linux XP2 RVA 0x1fc99c0
-void BoostManager::ManageBoosts(const ::Types::Vector<CivicTypes, ::Types::LinearAlloc::Default<1, 0>>& desiredCivics,
-                                const char* systemName) {
-    ::Types::Vector<const Definition::Boost*, ::Types::LinearAlloc::Default<1, 0>> boosts;
-    boosts.reserve(2u * desiredCivics.size());
-    for (const auto goal : desiredCivics)
-        if (const auto* boost = GetBoostPtr(goal)) boosts.push_back(boost);
-    const auto* eras = m_player->GetEras();
-    const auto era = boostEraValue(*m_player, eras ? eras->world.GetPlayerEraScorePerCivicBoost(m_player->GetID()) : 0);
-    // The generated move and copy constructors both retain this and copy the Q8 value.
-    // Linux XP2 RVA 0x1fcb2f0
-    // Linux XP2 RVA 0x1fcb310
-    // Linux XP2 RVA 0x1fcb340
-    auto valueFor = [this, era](int id) {
-        auto value = m_player->GetCultureAI().CivicValue(CivicTypes{id});
-        value *= FixedPoint{0.25f};
-        value += era;
-        return value;
-    };
-    ManageBoosts(boosts, std::move(valueFor),
-        // Linux XP2 RVA 0x1fcb4a0
-        [systemName](int id) {
-            const auto* type = Definitions::GetCivicDefinitions().At(id)->GetCivicType();
-            return String::Basic((std::string(systemName) + " " + type).c_str());
-        });
+    const GameCore::LeaderTypes leader = GlobalAi::GetLeaderType(m_player);
+    if (leader != GameCore::LeaderTypes{-1}) {
+        const GameCore::Definition::Leader * leaderDef =
+            Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+        const char * leaderName = leaderDef->GetLeaderType();
+        auto & boostHandler = Context::Globals::GetGame()->GetGlobalAi().GetTechBoostHandler();
+        boostHandler.ExecuteLeaderQuery(m_supportFunctions, leaderName,
+                                        m_player->GetCivilizationType(), m_player->GetHandicap());
+    }
+    Context::Globals::GetGame()->GetGlobalAi().GetBoostSupport().SetUpFunctions(m_supportFunctions);
 }
 
 // Linux XP2 RVA 0x1fc9ba0
-const Definition::Boost* BoostManager::GetBoostPtr(CivicTypes goal) {
-    return firstBoost(Definitions::GetCivicDefinitions().At(static_cast<unsigned>(goal))->GetBoostCollectionRef());
-}
-
-// Linux XP2 RVA 0x1fca2b0
-void BoostManager::ManageBoosts(const ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>>& desiredTechs,
-                                const char* systemName) {
-    ::Types::Vector<const Definition::Boost*, ::Types::LinearAlloc::Default<1, 0>> boosts;
-    boosts.reserve(2u * desiredTechs.size());
-    for (const auto goal : desiredTechs)
-        if (const auto* boost = GetBoostPtr(goal)) boosts.push_back(boost);
-    const auto* eras = m_player->GetEras();
-    const auto era = boostEraValue(*m_player, eras ? eras->world.GetPlayerEraScorePerTechBoost(m_player->GetID()) : 0);
-    // The generated move and copy constructors both retain this and copy the Q8 value.
-    // Linux XP2 RVA 0x1fcb600
-    // Linux XP2 RVA 0x1fcb620
-    // Linux XP2 RVA 0x1fcb650
-    auto valueFor = [this, era](int id) {
-        auto value = m_player->GetResearchAI().TechValue(TechTypes{id});
-        value *= FixedPoint{0.25f};
-        value += era;
-        return value;
-    };
-    ManageBoosts(boosts, std::move(valueFor),
-        // Linux XP2 RVA 0x1fcb7b0
-        [systemName](int id) {
-            const auto* type = Definitions::GetTechnologyDefinitions().At(id)->GetTechnologyType();
-            return String::Basic((std::string(systemName) + " " + type).c_str());
-        });
+const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTypes civic) {
+    const auto & civicBoosts =
+        Definitions::GetCivicDefinitions().At(static_cast<unsigned>(civic))->GetBoostCollectionRef();
+    return civicBoosts.GetCount() != 0 ? civicBoosts.At(0) : nullptr;
 }
 
 // Linux XP2 RVA 0x1fca490
-const Definition::Boost* BoostManager::GetBoostPtr(TechTypes goal) {
-    return firstBoost(Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(goal))->GetBoostCollectionReference());
+const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::TechTypes tech) {
+    const auto & techBoosts =
+        Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(tech))->GetBoostCollectionReference();
+    return techBoosts.GetCount() != 0 ? techBoosts.At(0) : nullptr;
+}
+
+// Linux XP2 RVA 0x1fc99c0
+void BoostManager::ManageBoosts(
+    const ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0>> & desiredCivics,
+    const char * systemName) {
+    ::Types::Vector<const GameCore::Definition::Boost *, ::Types::LinearAlloc::Default<1, 0>> desiredTriggers;
+    desiredTriggers.reserve(static_cast<unsigned>(desiredCivics.size() * 2u));
+    for (const GameCore::CivicTypes & civic : desiredCivics) {
+        const GameCore::Definition::Boost * boost = GetBoostPtr(civic);
+        if (boost) desiredTriggers.push_back(boost);
+    }
+
+    const GameCore::Game::Eras & gameEras = GameCore::Game::Eras::Get();
+    GameCore::FixedPoint timeValue = ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint{gameEras.GetPlayerEraScorePerCivicBoost(m_player->GetID())},
+        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, m_player, GameCore::PlayerTypes{-1});
+    GameCore::FixedPoint discountedValue = ValueManager::DiscountTimedIncomeStream(
+        timeValue, m_player->GetGrandStrategicAI().GetPlayerDiscount(), 0,
+        Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD));
+
+    ManageBoosts(
+        desiredTriggers,
+        // Linux XP2 RVA 0x1fcb2f0
+        // Linux XP2 RVA 0x1fcb310
+        // Linux XP2 RVA 0x1fcb340
+        [this, discountedValue](int id) {
+            return discountedValue +
+                   (m_player->GetCultureAI().CivicValue(GameCore::CivicTypes{id}) *
+                    GameCore::FixedPoint{0.25f});
+        },
+                 // Linux XP2 RVA 0x1fcb4a0
+                 [systemName](int id) {
+                     String::Basic name;
+                     const char * prefix = systemName;
+                     const char * type =
+                         Definitions::GetCivicDefinitions().At(static_cast<unsigned>(id))->GetCivicType();
+                     name.Format("%s %s", prefix, type);
+                     return name;
+                 });
+}
+
+// Linux XP2 RVA 0x1fca2b0
+void BoostManager::ManageBoosts(
+    const ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>> & desiredTechs,
+    const char * systemName) {
+    ::Types::Vector<const GameCore::Definition::Boost *, ::Types::LinearAlloc::Default<1, 0>> desiredTriggers;
+    desiredTriggers.reserve(static_cast<unsigned>(desiredTechs.size() * 2u));
+    for (const GameCore::TechTypes & tech : desiredTechs) {
+        const GameCore::Definition::Boost * boost = GetBoostPtr(tech);
+        if (boost) desiredTriggers.push_back(boost);
+    }
+
+    const GameCore::Game::Eras & gameEras = GameCore::Game::Eras::Get();
+    GameCore::FixedPoint timeValue = ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint{gameEras.GetPlayerEraScorePerTechBoost(m_player->GetID())},
+        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, m_player, GameCore::PlayerTypes{-1});
+    GameCore::FixedPoint discountedValue = ValueManager::DiscountTimedIncomeStream(
+        timeValue, m_player->GetGrandStrategicAI().GetPlayerDiscount(), 0,
+        Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD));
+
+    ManageBoosts(
+        desiredTriggers,
+        // Linux XP2 RVA 0x1fcb600
+        // Linux XP2 RVA 0x1fcb620
+        // Linux XP2 RVA 0x1fcb650
+        [this, discountedValue](int id) {
+            return discountedValue +
+                   (m_player->GetResearchAI().TechValue(GameCore::TechTypes{id}) *
+                    GameCore::FixedPoint{0.25f});
+        },
+                 // Linux XP2 RVA 0x1fcb7b0
+                 [systemName](int id) {
+                     String::Basic name;
+                     const char * prefix = systemName;
+                     const char * type =
+                         Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(id))->GetTechnologyType();
+                     name.Format("%s %s", prefix, type);
+                     return name;
+                 });
 }
 
 // Linux XP2 RVA 0x1fc9be0
 void BoostManager::ManageBoosts(
-    const ::Types::Vector<const Definition::Boost*, ::Types::LinearAlloc::Default<1, 0>>& desiredBoosts,
+    const ::Types::Vector<const GameCore::Definition::Boost *, ::Types::LinearAlloc::Default<1, 0>> & desiredBoosts,
     BoostPresentValue valueFcn, TreeSystemName nameFcn) {
-    if (!m_player || m_player->game->config.GetPlayerConfiguration(m_player->GetID()).IsHuman()) return;
-    for (auto& managed : m_managedBoosts)
-        if (!m_player->GetAiControlManager().Find(managed.BehaviorTreeControlId))
-            managed.BehaviorTreeControlId = UINT32_MAX;
-    auto* tail = std::remove_if(m_managedBoosts.begin(), m_managedBoosts.end(),
+    if (!m_player || m_player->IsHuman()) return;
+
+    for (GameCore::AI::BoostManager::BoostManagement & ongoingSupport : m_managedBoosts) {
+        if (!m_player->GetAiControlManager().Find(ongoingSupport.BehaviorTreeControlId))
+            ongoingSupport.BehaviorTreeControlId = 0xffffffff;
+    }
+    auto eraseIt = std::remove_if(
+        m_managedBoosts.begin(), m_managedBoosts.end(),
         // Linux XP2 RVA 0x1fcb820
-        [](const BoostManagement& row) { return row.BehaviorTreeControlId == UINT32_MAX; });
-    while (m_managedBoosts.end() != tail) m_managedBoosts.erase(m_managedBoosts.end() - 1);
+        [](const GameCore::AI::BoostManager::BoostManagement & ongoingSupport) {
+            return ongoingSupport.BehaviorTreeControlId == 0xffffffff;
+        });
+    m_managedBoosts.erase(eraseIt, m_managedBoosts.end());
     if (m_managedBoosts.size() >= m_allowedActiveBoosts) return;
 
-    for (const auto* boost : desiredBoosts) {
-        const auto* name = Definitions::GetBoostNameDefinitions().At(boost->GetBoostReference());
-        if (!name) continue;
-        const auto kind = static_cast<unsigned>(name->GetBoostValue());
-        // A subset gameplay database can omit the support query.
-        if (kind >= m_supportFunctions.size()) continue;
-        const auto& support = m_supportFunctions[kind];
-        if (support.BehaviorTreeName.empty() && support.OperationNameHash == UINT32_MAX) continue;
-        if (support.BoostTestFunction && support.BoostTestFunction(*boost, *m_player)) continue;
-        const int hash = static_cast<int>(support.UniquenessHash);
-        if (hash != -1 && std::ranges::find(m_managedBoosts, hash, &BoostManagement::BoostUniquenessHash)
-                              != m_managedBoosts.end()) continue;
+    for (const GameCore::Definition::Boost * const & desiredBoost : desiredBoosts) {
+        const int boostId = desiredBoost->GetBoostReference()->GetBoostValue();
+        const GameCore::AI::BoostSupport & supportInfo = m_supportFunctions[boostId];
+        if (supportInfo.BehaviorTreeName.IsEmpty() && supportInfo.OperationNameHash == 0xffffffff) continue;
+        if (supportInfo.BoostTestFunction && supportInfo.BoostTestFunction(*desiredBoost, *m_player)) continue;
 
-        GameModifierAnalysis trigger;
-        trigger.TimeHorizon = 50;
-        if (const int building = boost->GetBuildingReference(); building != -1)
-            trigger.Building = BuildingTypes{m_player->GetCities()->production->GetBuildBuilding(building)};
-        trigger.Unit1 = UnitTypes{m_player->GetUnits()->GetBuildUnit(boost->GetUnit1Reference())};
-        trigger.Unit2 = UnitTypes{m_player->GetUnits()->GetBuildUnit(boost->GetUnit2Reference())};
-        if (const int district = boost->GetDistrictReference(); district != -1)
-            trigger.District = DistrictTypes{m_player->GetDistricts()->GetBuildDistrict(district)};
-        trigger.Improvement = ImprovementTypes{boost->GetImprovementReference()};
-        trigger.Technology = TechTypes{boost->GetBoostingTechReference()};
-        int goal = boost->GetTechnologyReference();
-        if (goal == -1) goal = boost->GetCivicReference();
-        if (goal != -1) trigger.ExpectedBonusValue = valueFcn(goal).AsInt() >> 1;
-        if (!support.BehaviorTreeName.empty()) {
-            auto& trees = m_player->GetBehaviorTreeManager();
-            const auto owner = goal < 0 ? String::Basic{"UNKNOWN"} : nameFcn(goal);
-            if (auto* tree = trees.CreateOneUseBehaviorTree(support.BehaviorTreeName.c_str(), owner)) {
-                tree->AddToAiControl(*m_player, Control::ControlPriority{2});
-                if (kind == 12) trigger.BestImprovement = true;
-                tree->AssignTrigger(trigger);
-                m_managedBoosts.push_back({tree->GetControlId(), hash});
+        bool hasUniquenessAlready = false;
+        if (supportInfo.UniquenessHash != 0xffffffff) {
+            for (GameCore::AI::BoostManager::BoostManagement & ongoingSupport : m_managedBoosts) {
+                if (ongoingSupport.BoostUniquenessHash == static_cast<int>(supportInfo.UniquenessHash)) {
+                    hasUniquenessAlready = true;
+                    break;
+                }
             }
-        } else if (auto* operation = m_player->GetMilitaryAI().StartMilitaryOperation(
-                       support.OperationNameHash, GameCore::PlotCoord::Default(), true)) {
-            m_managedBoosts.push_back({operation->GetTreeControlId(), hash});
-            if (auto* tree = m_player->GetBehaviorTreeManager().FindById(operation->GetTreeManagerId()))
-                tree->AssignTrigger(trigger);
+        }
+        if (hasUniquenessAlready) continue;
+
+        GameCore::AI::GameModifierAnalysis analysis;
+        analysis.TimeHorizon = 50;
+        analysis.Building = m_player->GetCities().GetBuildBuilding(
+            desiredBoost->GetBuildingReference()
+                ? GameCore::BuildingTypes{static_cast<int>(
+                      desiredBoost->GetBuildingReference()->GetCollectionIndex())}
+                : GameCore::BuildingTypes{-1});
+        analysis.Unit1 = m_player->GetUnits().GetBuildUnit(
+            desiredBoost->GetUnit1Reference()
+                ? GameCore::UnitTypes{static_cast<int>(desiredBoost->GetUnit1Reference()->GetCollectionIndex())}
+                : GameCore::UnitTypes{-1});
+        analysis.Unit2 = m_player->GetUnits().GetBuildUnit(
+            desiredBoost->GetUnit2Reference()
+                ? GameCore::UnitTypes{static_cast<int>(desiredBoost->GetUnit2Reference()->GetCollectionIndex())}
+                : GameCore::UnitTypes{-1});
+        analysis.District = m_player->GetDistricts().GetBuildDistrict(
+            desiredBoost->GetDistrictReference()
+                ? GameCore::DistrictTypes{static_cast<int>(
+                      desiredBoost->GetDistrictReference()->GetCollectionIndex())}
+                : GameCore::DistrictTypes{-1});
+        analysis.Improvement = desiredBoost->GetImprovementReference()
+                                   ? GameCore::ImprovementTypes{static_cast<int>(
+                                         desiredBoost->GetImprovementReference()->GetCollectionIndex())}
+                                   : GameCore::ImprovementTypes{-1};
+        analysis.Technology = desiredBoost->GetBoostingTechReference()
+                                  ? GameCore::TechTypes{static_cast<int>(
+                                        desiredBoost->GetBoostingTechReference()->GetCollectionIndex())}
+                                  : GameCore::TechTypes{-1};
+
+        int desiredIndex;
+        if (desiredBoost->GetTechnologyReference()) {
+            desiredIndex = static_cast<int>(desiredBoost->GetTechnologyReference()->GetCollectionIndex());
+            analysis.ExpectedBonusValue = valueFcn(desiredIndex).AsInt() >> 1;
+        } else if (desiredBoost->GetCivicReference()) {
+            desiredIndex = static_cast<int>(desiredBoost->GetCivicReference()->GetCollectionIndex());
+            analysis.ExpectedBonusValue = valueFcn(desiredIndex).AsInt() >> 1;
+        } else {
+            desiredIndex = -1;
+        }
+
+        if (!supportInfo.BehaviorTreeName.IsEmpty()) {
+            GameCore::AI::BehaviorTree::Manager & manager = m_player->GetBehaviorTreeManager();
+            GameCore::AI::BehaviorTree::BehaviorTree * tree = manager.CreateOneUseBehaviorTree(
+                supportInfo.BehaviorTreeName.c_str(), desiredIndex >= 0 ? nameFcn(desiredIndex).c_str() : "UNKNOWN");
+            if (tree) {
+                tree->AddToAiControl(*m_player, GameCore::AI::Control::ControlPriority{2});
+                if (desiredBoost->GetBoostReference()->GetBoostValue() == 12)
+                    analysis.BestImprovement = true;
+                tree->AssignTrigger(analysis);
+                m_managedBoosts.push_back();
+                m_managedBoosts.back().BehaviorTreeControlId = tree->GetControlId();
+                m_managedBoosts.back().BoostUniquenessHash = supportInfo.UniquenessHash;
+            }
+        } else if (supportInfo.OperationNameHash != 0xffffffff) {
+            GameCore::AI::Operation::Operation * op = m_player->GetMilitaryAI().StartMilitaryOperation(
+                supportInfo.OperationNameHash, GameCore::PlotCoord{}, true);
+            if (op) {
+                m_managedBoosts.push_back();
+                m_managedBoosts.back().BehaviorTreeControlId = op->GetTreeControlId();
+                m_managedBoosts.back().BoostUniquenessHash = supportInfo.UniquenessHash;
+                const uint treeId = op->GetTreeManagerId();
+                GameCore::AI::BehaviorTree::BehaviorTree * behaviorTree =
+                    m_player->GetBehaviorTreeManager().FindById(treeId);
+                if (behaviorTree) behaviorTree->AssignTrigger(analysis);
+            }
         }
         if (m_managedBoosts.size() >= m_allowedActiveBoosts) break;
     }
 }
-
-// Linux XP2 RVA 0x2043a50
-BoostManager::~BoostManager() = default;
-
-// Linux XP2 RVA 0x2043ab0
-BoostManager& BoostManager::operator=(BoostManager&&) = default;
 
 } // namespace GameCore::AI

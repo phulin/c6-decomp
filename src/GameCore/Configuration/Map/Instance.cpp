@@ -1,229 +1,224 @@
 #include "GameCore/Configuration/Map/Instance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Configuration/Utility.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Utility.hpp"
+#include "Data/VariantKey.hpp"
+#include "Path/FixedBuffer.hpp"
+#include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
+#include "String/Buffer.hpp"
+#include "String/Buffer.inl"
 
-#include <algorithm>
-#include <codecvt>
-#include <cwctype>
-#include <cstring>
-#include <locale>
-#include <stdexcept>
-#include <utility>
+#include <cstddef>
 
-namespace Simulation::Initialization {
-namespace {
-const auto root_key = GameCore::Utilities::MakeHash("MAP_ROOT");
-const auto size_key = GameCore::Utilities::MakeHash("MAP_SIZE");
-const auto script_key = GameCore::Utilities::MakeHash("MAP_SCRIPT");
-const auto import_key = GameCore::Utilities::MakeHash("MAP_IMPORT_FILENAME");
-const auto wrap_key = GameCore::Utilities::MakeHash("MAP_WRAP_ON");
-const auto builder_key = GameCore::Utilities::MakeHash("MAP_IS_WORLD_BUILDER");
-const auto seed_key = GameCore::Utilities::MakeHash("RANDOM_SEED");
+namespace GameCore::Configuration::Map {
 
-// The Linux platform copy calls strlcpy. These accessors discard its status.
-template<class Char>
-void copy_path(Char* destination, Hash capacity, const Char* text) {
-    if (!destination || !capacity) return;
-    const auto n = std::min<std::size_t>(std::char_traits<Char>::length(text), capacity - 1);
-    std::copy_n(text, n, destination);
-    destination[n] = 0;
+// Linux XP2 RVA 0x28ea2c0
+Instance::Instance() : m_pkParent(nullptr), m_pkVariants(nullptr) { Reset(); }
+
+} // namespace GameCore::Configuration::Map
+
+namespace GameCore::Configuration::Map {
+
+constexpr const char* mapSource =
+    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Map.cpp";
+
+extern Data::VariantKey Key_IsRandomMapScript;
+extern Data::VariantKey Key_IsRandomMapSize;
+extern Data::VariantKey Key_IsWorldBuilder;
+extern Data::VariantKey Key_IsWrapOn;
+extern Data::VariantKey Key_Map;
+extern Data::VariantKey Key_MapScript;
+extern Data::VariantKey Key_MapSize;
+extern Data::VariantKey Key_MapImportFilename;
+extern Data::VariantKey Key_RandomSeed;
+
+} // namespace GameCore::Configuration::Map
+
+namespace Platform {
+int wcscpy_s(wchar_t*, std::size_t, const wchar_t*);
+namespace Details {
+template<typename T> int impl_strcpy_s(T*, std::size_t, const T*);
+}
 }
 
-std::u16string wide_path(const PlotYield::Property& value) {
-    const auto* data = static_cast<const char16_t*>(value);
-    if (!data) return {};
-    const auto count = value.bytes.empty() ? value.GetElementCount() : value.bytes.size() / sizeof(char16_t);
-    std::u16string text(count, 0);
-    std::memcpy(text.data(), data, text.size() * sizeof(char16_t));
-    text.resize(std::char_traits<char16_t>::length(text.c_str()));
-    return text;
-}
-
-bool narrow_path(const PlotYield::Property& value, char* output, Hash capacity) {
-    if (const char* narrow = value.AsString()) {
-        copy_path(output, capacity, narrow);
-    } else if (static_cast<const char16_t*>(value)) {
-        const auto translated = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
-                                    .to_bytes(wide_path(value));
-        copy_path(output, std::min(capacity, 260u), translated.c_str());
-    } else {
-        return false;
-    }
-    return true;
-}
-
-void set_path(PlotYield::PropertyMap& values, Hash key, const char16_t* path) {
-    const auto n = path && *path ? std::char_traits<char16_t>::length(path) + 1 : 0;
-    values.SetOwnedBuffer(key, Data::VariantValueType::dvt_char16, path, sizeof(char16_t), n);
-}
-} // namespace
-
+namespace Path {
+void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);
 }
 
 namespace GameCore::Configuration::Map {
 
-Simulation::PlotYield::PropertyMap& Instance::EditValues() { return *values; }
-
-// Linux XP2 RVA 0x28ea2c0
-Instance::Instance() { Reset(); }
-
 // Linux XP2 RVA 0x28ea300
-void Instance::Initialize(Simulation::PlotYield::PropertyMap& root) {
-    parent = &root;
-    auto [it, created] = parent->try_emplace(Simulation::Initialization::root_key);
-    auto& entry = it->second;
-    if (created) {
-        entry.type = 10;
-        entry.entries = std::make_shared<Simulation::PlotYield::PropertyMap>();
+void Instance::Initialize(Data::TypedVariantMap& kParent) {
+    m_pkParent = &kParent;
+    if (auto* map = m_pkParent->FindVariant(Key_Map)) {
+        m_pkVariants = *map;
+    } else {
+        m_pkVariants = new (Platform::GetMemBlockType(), mapSource, 38, 51, 0) Data::TypedVariantMap;
+        m_pkParent->SetVariant(Key_Map, m_pkVariants);
     }
-    if (!entry.AsMap()) throw std::invalid_argument("MAP_ROOT must hold a property map");
-    values = entry.entries.get();
     BindEntries();
 }
 
 // Linux XP2 RVA 0x28ea2d0
 void Instance::Reset() {
-    if (!values) return;
-    values->clear();
+    if (!m_pkVariants) return;
+    m_pkVariants->Clear(nullptr);
     BindEntries();
 }
 
-// Linux XP2 RVA 0x28ea3c0
-void Instance::BindEntries() {
-    GameCore::Configuration::Utility::SetDefaultValue(values, Simulation::Initialization::size_key, 0, false);
+// Linux XP2 RVA 0x28ea3e0
+bool Instance::IsRandomMapScript() const {
+    return m_pkVariants->GetVariant(Key_IsRandomMapScript);
 }
 
 // Linux XP2 RVA 0x28ea400
 bool Instance::HasScript() const {
-    const auto& script = values->GetVariant(Simulation::Initialization::script_key);
-    return (script.flags & 0x20000000) && script.GetElementCount() &&
-           (script.type == 5 || script.type == 6);
-}
-
-// Linux XP2 RVA 0x28ea510
-bool Instance::GetScript(wchar_t* output, Simulation::Initialization::Hash capacity) const {
-    const auto& script = values->GetVariant(Simulation::Initialization::script_key);
-    std::wstring text;
-    if (script.bytes.empty()) return false;
-    if (const auto* narrow = script.AsString()) {
-        text = std::wstring_convert<std::codecvt_utf8<wchar_t>>{}.from_bytes(narrow);
-    } else if (script.type == 6 && (script.flags & 0x20000000)) {
-        const auto* begin = script.bytes.data();
-        text = std::wstring_convert<std::codecvt_utf16<wchar_t, 0x10ffff, std::little_endian>>{}
-                   .from_bytes(begin, begin + script.bytes.size());
-        text.resize(std::char_traits<wchar_t>::length(text.c_str()));
-    } else {
-        return false;
-    }
-    if (output && capacity) {
-        const auto count = std::min<std::size_t>({text.size(), 259, capacity - 1});
-        std::copy_n(text.data(), count, output);
-        output[count] = 0;
-    }
-    return true;
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    return script.IsArray() && script.GetElementCount() &&
+           (script.GetType() == Data::VariantValueType::dvt_char8 ||
+            script.GetType() == Data::VariantValueType::dvt_char16);
 }
 
 // Linux XP2 RVA 0x28ea6e0
-void Instance::SetScript(const char* path) {
-    Simulation::PlotYield::Property script;
-    script.Set(path);
-    (*values)[Simulation::Initialization::script_key] = std::move(script);
+void Instance::SetScript(const char* pszBuffer) {
+    m_pkVariants->SetVariant(Key_MapScript, pszBuffer);
 }
-
-// Linux XP2 RVA 0x28ea800
-void Instance::SetMapWorldWrap(bool wrap) { (*values)[Simulation::Initialization::wrap_key].Set(wrap); }
-
-// Linux XP2 RVA 0x28ea9f0
-void Instance::SetMapSize(Simulation::Initialization::Id size) { (*values)[Simulation::Initialization::size_key].Set(size); }
-
-// The host supplies the seed property before map generation.
-void Instance::SetSeedInput(Simulation::Initialization::Hash seed) { (*values)[Simulation::Initialization::seed_key].Set(seed); }
 
 // Linux XP2 RVA 0x28ea7e0
-bool Instance::GetMapWorldWrap() const { return bool(values->GetVariant(Simulation::Initialization::wrap_key)); }
-
-// Linux XP2 RVA 0x28ea840
-bool Instance::IsWorldBuilder() const {
-    if (bool(values->GetVariant(Simulation::Initialization::builder_key))) return true;
-    if (!HasScript()) return false;
-    wchar_t path[260]{};
-    GetScript(path, std::size(path));
-    const std::wstring_view name(path);
-    const auto dot = name.rfind(L'.');
-    if (dot == name.npos) return false;
-    return std::ranges::equal(name.substr(dot), std::wstring_view(L".civ6map"),
-                              [](wchar_t c, wchar_t expected) { return std::towlower(c) == std::wint_t(expected); });
-}
-
-// Linux XP2 RVA 0x28ea9b0
-void Instance::SetWorldBuilder(bool state) { (*values)[Simulation::Initialization::builder_key].Set(state); }
-
-// Linux XP2 RVA 0x28ea9d0
-Simulation::Initialization::Id Instance::GetMapSize() const { return values->GetVariant(Simulation::Initialization::size_key).AsInt(); }
-
-// Linux XP2 RVA 0x28eaa10
-Simulation::Initialization::Hash Instance::GetRandomSeed() const { return values->GetVariant(Simulation::Initialization::seed_key).AsUnsigned(); }
-
-// Linux XP2 RVA 0x2973e40
-const Simulation::PlotYield::PropertyMap& Instance::GetValues() const { return *values; }
-
-} // namespace GameCore::Configuration::Map
-
-namespace Simulation::Initialization {
-
-// Linux XP2 RVA 0x28eaa30
-const GameCore::Configuration::Map::Instance& MapConfiguration::GetInstance(const GameCore::Configuration::Game::Instance& configuration) {
-    return configuration.GetMapConfiguration();
-}
-
-} // namespace Simulation::Initialization
-
-namespace GameCore::Configuration::Map {
-
-// Linux XP2 RVA 0x28ea3e0
-bool Instance::IsRandomMapScript() const {
-    return bool(values->GetVariant(GameCore::Utilities::MakeHash("IS_RANDOM_MAP_SCRIPT")));
-}
-
-// Linux XP2 RVA 0x28ea460
-bool Instance::GetScript(char16_t* output, Simulation::Initialization::Hash capacity) const {
-    const auto& value = values->GetVariant(Simulation::Initialization::script_key);
-    if (static_cast<const char16_t*>(value)) {
-        Simulation::Initialization::copy_path(output, capacity, Simulation::Initialization::wide_path(value).c_str());
-    } else if (const char* narrow = value.AsString()) {
-        const auto translated = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
-                                    .from_bytes(narrow);
-        Simulation::Initialization::copy_path(output, std::min(capacity, 260u), translated.c_str());
-    } else {
-        return false;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x28ea600
-bool Instance::GetScript(char* output, Simulation::Initialization::Hash capacity) const {
-    return Simulation::Initialization::narrow_path(values->GetVariant(Simulation::Initialization::script_key), output, capacity);
-}
-
-// Linux XP2 RVA 0x28ea6c0
-void Instance::SetScript(const char16_t* path) {
-    Simulation::Initialization::set_path(*values, Simulation::Initialization::script_key, path);
-}
-
-// Linux XP2 RVA 0x28ea700
-bool Instance::GetMapImportFilename(char* output, Simulation::Initialization::Hash capacity) const {
-    return Simulation::Initialization::narrow_path(values->GetVariant(Simulation::Initialization::import_key), output, capacity);
-}
-
-// Linux XP2 RVA 0x28ea7c0
-void Instance::SetMapImportFilename(const char16_t* path) {
-    Simulation::Initialization::set_path(*values, Simulation::Initialization::import_key, path);
+bool Instance::GetMapWorldWrap() const {
+    return m_pkVariants->GetVariant(Key_IsWrapOn);
 }
 
 // Linux XP2 RVA 0x28ea820
 bool Instance::IsRandomMapSize() const {
-    return bool(values->GetVariant(GameCore::Utilities::MakeHash("IS_RANDOM_MAP_SIZE")));
+    return m_pkVariants->GetVariant(Key_IsRandomMapSize);
+}
+
+// Linux XP2 RVA 0x28ea9b0
+void Instance::SetWorldBuilder(bool bState) {
+    m_pkVariants->SetVariant(Key_IsWorldBuilder, bState);
+}
+
+// Linux XP2 RVA 0x2973e40
+const Data::TypedVariantMap& Instance::GetValues() const {
+    return *m_pkVariants;
+}
+
+// Linux XP2 RVA 0x28ea3c0
+void Instance::BindEntries() {
+    Utility::SetDefaultValue(m_pkVariants, Key_MapSize, 0, false);
+}
+
+} // namespace GameCore::Configuration::Map
+
+namespace GameCore::Configuration::Map {
+
+// Linux XP2 RVA 0x28ea460
+bool Instance::GetScript(char16_t* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    if (const auto* wide = static_cast<const char16_t*>(script)) {
+        Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, wide);
+        return true;
+    }
+    if (const auto* narrow = static_cast<const char*>(script)) {
+        String::Buffer<260, String::UTF16> converted;
+        converted.TranslateFrom<String::UTF8>(narrow);
+        Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28ea510
+bool Instance::GetScript(wchar_t* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    if (const auto* narrow = static_cast<const char*>(script)) {
+        String::Buffer<260, String::WIDE_CHAR> converted;
+        converted.TranslateFrom<String::UTF8>(narrow);
+        Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    if (const auto* wide = static_cast<const char16_t*>(script)) {
+        String::Buffer<260, String::WIDE_CHAR> converted;
+        converted.TranslateFrom<String::UTF16>(wide);
+        Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28ea600
+bool Instance::GetScript(char* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    if (const auto* narrow = static_cast<const char*>(script)) {
+        Platform::strcpy_s(pszBuffer, uiBufferLength, narrow);
+        return true;
+    }
+    if (const auto* wide = static_cast<const char16_t*>(script)) {
+        String::Buffer<260, String::UTF8> converted;
+        converted.TranslateFrom<String::UTF16>(wide);
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28ea6c0
+void Instance::SetScript(const char16_t* pszBuffer) {
+    m_pkVariants->SetVariant(Key_MapScript, pszBuffer);
+}
+
+// Linux XP2 RVA 0x28ea700
+bool Instance::GetMapImportFilename(char* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& filename = m_pkVariants->GetVariant(Key_MapImportFilename);
+    if (const auto* narrow = static_cast<const char*>(filename)) {
+        Platform::strcpy_s(pszBuffer, uiBufferLength, narrow);
+        return true;
+    }
+    if (const auto* wide = static_cast<const char16_t*>(filename)) {
+        String::Buffer<260, String::UTF8> converted;
+        converted.TranslateFrom<String::UTF16>(wide);
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28ea7c0
+void Instance::SetMapImportFilename(const char16_t* pszBuffer) {
+    m_pkVariants->SetVariant(Key_MapImportFilename, pszBuffer);
+}
+
+// Linux XP2 RVA 0x28ea800
+void Instance::SetMapWorldWrap(bool bNewValue) {
+    m_pkVariants->SetVariant(Key_IsWrapOn, bNewValue);
+}
+
+// Linux XP2 RVA 0x28ea840
+bool Instance::IsWorldBuilder() const {
+    if (m_pkVariants->GetVariant(Key_IsWorldBuilder)) return true;
+    if (!HasScript()) return false;
+    ::Path::FixedBuffer scriptPath;
+    GetScript(scriptPath.GetBufferWriter(), scriptPath.GetBufferSize());
+    ::Path::FixedBuffer extension;
+    ::Path::GetFileExtension(scriptPath.c_str(), extension.GetBufferWriter(), extension.GetBufferSize());
+    return extension.CompareNoCase(L".Civ6Map") == 0;
+}
+
+// Linux XP2 RVA 0x28ea9d0
+GameCore::MapSizeTypes Instance::GetMapSize() const {
+    return static_cast<GameCore::MapSizeTypes>(static_cast<int>(m_pkVariants->GetVariant(Key_MapSize)));
+}
+
+// Linux XP2 RVA 0x28ea9f0
+void Instance::SetMapSize(GameCore::MapSizeTypes eMapSize) {
+    m_pkVariants->SetVariant(Key_MapSize, static_cast<int>(eMapSize));
+}
+
+// Linux XP2 RVA 0x28eaa10
+unsigned int Instance::GetRandomSeed() const {
+    return m_pkVariants->GetVariant(Key_RandomSeed);
 }
 
 } // namespace GameCore::Configuration::Map

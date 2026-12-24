@@ -1,33 +1,22 @@
 #include "GameEffects/Requirements/PlayerIsDifferentSecretSociety.hpp"
-
-#include "GameEffects/Requirements/SecretSociety.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23bf2c0
-const char* PlayerIsDifferentSecretSociety::GetTypeName() { return "REQUIREMENT_PLAYER_IS_DIFFERENT_SECRET_SOCIETY"; }
+const char * PlayerIsDifferentSecretSociety::GetTypeName() { return "REQUIREMENT_PLAYER_IS_DIFFERENT_SECRET_SOCIETY"; }
 
 // Linux XP2 RVA 0x23bf2d0
-void PlayerIsDifferentSecretSociety::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23bf2e0
-bool PlayerIsDifferentSecretSociety::OnInitialize(const Simulation::Requirements::Parameters&) {
-    auto* game = GameCore::Context::Globals::GetGame();
-    if (!game || !game->effects) return false;
-    auto& signals = game->effects->GetSignals();
-    // Handle move assignment does not release a previous subscription.
-    m_OnPlayerDiscoveredSecretSocietyHandle.Unsubscribe();
-    m_OnPlayerJoinedSecretSocietyHandle.Unsubscribe();
-    m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
-    // Linux XP2 RVA 0x2414f60
-    const auto changed = [this](int player, int society) {
-        OnSecretSocietyChanged(GameCore::PlayerTypes(player), GameCore::SecretSocietyTypes(society));
-    };
-    m_OnPlayerDiscoveredSecretSocietyHandle = signals.society_discovered.SubscribeHandle(changed);
-    m_OnPlayerJoinedSecretSocietyHandle = signals.society_joined.SubscribeHandle(changed);
-    m_OnPlayerLeftSecretSocietyHandle = signals.society_left.SubscribeHandle(changed);
-    return true;
-}
+void PlayerIsDifferentSecretSociety::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23bf460
 // Linux XP2 RVA 0x23bf510
@@ -37,28 +26,39 @@ PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety() {
     m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
 }
 
+// Linux XP2 RVA 0x23bf2e0
+bool PlayerIsDifferentSecretSociety::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x2414f60
+    const auto changed = [this](GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes eSecretSociety) {
+        OnSecretSocietyChanged(ePlayer, eSecretSociety);
+    };
+    m_OnPlayerDiscoveredSecretSocietyHandle = signals.OnPlayerDiscoveredSecretSociety.Subscribe(changed);
+    m_OnPlayerJoinedSecretSocietyHandle = signals.OnPlayerJoinedSecretSociety.Subscribe(changed);
+    m_OnPlayerLeftSecretSocietyHandle = signals.OnPlayerLeftSecretSociety.Subscribe(changed);
+    return true;
+}
+
 // Linux XP2 RVA 0x23bf530
-GameEffects::RequirementState PlayerIsDifferentSecretSociety::Test() {
-    const auto* context = Simulation::SecretSocieties::QueryPlayer(GetContext());
-    const auto* subject = Simulation::SecretSocieties::QueryPlayer(GetSubject());
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* manager = Simulation::SecretSocieties::CurrentManager();
-    if (!manager) return RequirementState::NotMet;
-    const auto first = static_cast<int>(context->GetPlayerId());
-    const auto second = static_cast<int>(subject->GetPlayerId());
-    return manager->IsKnownMemberOfDifferentSociety(first, second) ? RequirementState::Met : RequirementState::NotMet;
+RequirementState PlayerIsDifferentSecretSociety::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (owner && target) {
+        const auto& manager = GameCore::Game::SecretSocietyManager::Get();
+        const auto first = owner->GetPlayerId();
+        const auto second = target->GetPlayerId();
+        if (manager.IsKnownMemberOfDifferentSociety(first, second))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bf5b0
-void PlayerIsDifferentSecretSociety::OnSecretSocietyChanged(
-    GameCore::PlayerTypes player, GameCore::SecretSocietyTypes) {
-    const auto* context = Simulation::SecretSocieties::QueryPlayer(GetContext());
-    const auto* subject = Simulation::SecretSocieties::QueryPlayer(GetSubject());
-    if (context && subject && (context->GetPlayerId() == player || subject->GetPlayerId() == player))
+void PlayerIsDifferentSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (owner && target && (owner->GetPlayerId() == ePlayer || target->GetPlayerId() == ePlayer))
         Invalidate();
 }
-
-// Linux XP2 RVA 0x25c95e0
-PlayerIsDifferentSecretSociety::PlayerIsDifferentSecretSociety() = default;
 
 } // namespace GameEffects::Requirements

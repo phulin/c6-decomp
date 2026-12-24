@@ -1,48 +1,62 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/GovernorAppointment.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2ce90
-GovernorAppointment::GovernorAppointment() {
-    /* XP2 assembly
-    0x2d2ce90: push   rbx
-    0x2d2ce91: mov    rbx,rdi
-    0x2d2ce94: mov    esi,0x77af5297
-    0x2d2ce99: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2ce9e: mov    rax,QWORD PTR [rip+0xdeaf4b]        # 3b17df0 <vtable for GameCore::Reporting::Notification::GovernorAppointment+0x21f00>
-    0x2d2cea5: add    rax,0x10
-    0x2d2cea9: mov    QWORD PTR [rbx],rax
-    0x2d2ceac: pop    rbx
-    0x2d2cead: ret
-    */
-    xp2::unimplemented(0x2d2ce90);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2cf40
+bool GovernorAppointment::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d2cf50
-Instance GovernorAppointment::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d2ceb0
+void GovernorAppointment::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_GOVERNOR_APPOINTMENT;
 }
 
 // Linux XP2 RVA 0x2d2cf70
-void GovernorAppointment::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x77af5297});
+void GovernorAppointment::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_GOVERNOR_APPOINTMENT_AVAILABLE, &Create);
 }
 
-// XP2 pending 0x2d2d030
-GovernorAppointment::~GovernorAppointment() {
-    /* XP2 assembly
-    0x2d2d030: push   rbx
-    0x2d2d031: mov    rbx,rdi
-    0x2d2d034: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2d039: mov    rdi,rbx
-    0x2d2d03c: pop    rbx
-    0x2d2d03d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2d030);
+// Linux XP2 RVA 0x2d2cfa0
+void GovernorAppointment::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2cf50
+Instance* GovernorAppointment::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorAppointment.cpp",
+            66, 51, 0) GovernorAppointment();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d2cee0
+bool GovernorAppointment::IsExpired() const {
+    const auto& player = GetPlayer();
+    if (player.IsHuman()) {
+        const auto& governors = Player::Governors::Get(player);
+        if (governors.GetGovernorPoints() > governors.GetGovernorPointsSpent() &&
+            !governors.HasTitleBeenConsidered()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

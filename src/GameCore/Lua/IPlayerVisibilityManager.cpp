@@ -1,75 +1,16 @@
 #include "GameCore/Lua/IPlayerVisibilityManager.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "lua_State.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cdf270
-GameCore::Map::Player::Visibility::Manager * IPlayerVisibilityManager::GetInstance(lua_State *, int) {
-    /* XP2 assembly
-    0x2cdf270: push   rax
-    0x2cdf271: call   1f83ce0 <GameCore::Map::Player::Visibility::Manager::GetInstance()@plt>
-    0x2cdf276: pop    rcx
-    0x2cdf277: ret
-    */
-    xp2::unimplemented(0x2cdf270);
-}
-
 // Linux XP2 RVA 0x2cdf280
-void IPlayerVisibilityManager::RegisterMembers(lua_State* L) {
+void IPlayerVisibilityManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetPlayerVisibility, "GetPlayerVisibility");
     RegisterMethod(L, lIsVisibleToNonOwner, "IsVisibleToNonOwner");
 }
 
-// XP2 pending 0x2cdf2b0
-int32_t IPlayerVisibilityManager::lGetPlayerVisibility(lua_State * L) {
-    /* XP2 assembly
-    0x2cdf2b0: push   rbx
-    0x2cdf2b1: mov    rbx,rdi
-    0x2cdf2b4: mov    esi,0x1
-    0x2cdf2b9: call   1f91d30 <GameCore::Lua::IPlayer::GetPlayerID(lua_State*, int)@plt>
-    0x2cdf2be: mov    edi,eax
-    0x2cdf2c0: call   1ea34d0 <GameCore::Lua::IPlayer::GetPlayerReference(GameCore::PlayerTypes)@plt>
-    0x2cdf2c5: mov    rdi,rbx
-    0x2cdf2c8: mov    rsi,rax
-    0x2cdf2cb: call   1f88280 <GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>::Push(lua_State*, GameCore::Lua::PlayerReference*)@plt>
-    0x2cdf2d0: mov    eax,0x1
-    0x2cdf2d5: pop    rbx
-    0x2cdf2d6: ret
-    */
-    xp2::unimplemented(0x2cdf2b0);
-}
-
-// XP2 pending 0x2cdf2e0
-int32_t IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2cdf2e0: push   rbp
-    0x2cdf2e1: push   r14
-    0x2cdf2e3: push   rbx
-    0x2cdf2e4: mov    r14,rdi
-    0x2cdf2e7: mov    ebp,0x1
-    0x2cdf2ec: mov    esi,0x2
-    0x2cdf2f1: mov    edx,0x1
-    0x2cdf2f6: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cdf2fb: mov    rbx,rax
-    0x2cdf2fe: test   rbx,rbx
-    0x2cdf301: je     2cdf316
-    0x2cdf303: call   1ee3dd0 <GameCore::Lua::IPlayerVisibilityManager::GetInstance(lua_State*, int)@plt>
-    0x2cdf308: mov    rdi,rax
-    0x2cdf30b: mov    rsi,rbx
-    0x2cdf30e: call   1fb2540 <GameCore::Map::Player::Visibility::Manager::IsVisibleToNonOwner(GameCore::Unit::Instance const*) const@plt>
-    0x2cdf313: movzx  ebp,al
-    0x2cdf316: mov    rdi,r14
-    0x2cdf319: mov    esi,ebp
-    0x2cdf31b: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cdf320: mov    eax,0x1
-    0x2cdf325: pop    rbx
-    0x2cdf326: pop    r14
-    0x2cdf328: pop    rbp
-    0x2cdf329: ret
-    */
-    xp2::unimplemented(0x2cdf2e0);
-}
-
 // Linux XP2 RVA 0x2ce9660
-const char* IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibilityManager"; }
+const char * IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibilityManager"; }
 
 } // namespace GameCore::Lua

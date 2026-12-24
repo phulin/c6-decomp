@@ -1,49 +1,21 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaCanadianExpeditionary.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23da270
-const char* DiplomacyAgendaCanadianExpeditionary::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_CANADIAN_EXPEDITIONARY"; }
+const char * DiplomacyAgendaCanadianExpeditionary::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_CANADIAN_EXPEDITIONARY"; }
 
 // Linux XP2 RVA 0x23da280
-void DiplomacyAgendaCanadianExpeditionary::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23da290
-bool DiplomacyAgendaCanadianExpeditionary::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopPercentage = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopPercentage", 70 * 256)) * 0.01f;
-    m_BottomPercentage = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomPercentage", 30 * 256)) * 0.01f;
-    m_TopRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopRankingDiploMod", 8 * 256));
-    m_BottomRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomRankingDiploMod", -8 * 256));
-    return true;
-}
-
-// Linux XP2 RVA 0x23da420
-bool DiplomacyAgendaCanadianExpeditionary::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    int value = 0;
-    const auto& manager = object->game->GetPlayerManager();
-    if (manager.IsMajor(object->GetID())) {
-        const int ours = GetOwner()->GetStats()->GetEmergenciesJoined();
-        const int theirs = object->GetStats()->GetEmergenciesJoined();
-        int rank = 1, count = 1;
-        for (const int id : manager.GetAliveMajors()) {
-            if (id == object->GetID() || !manager.IsMajor(id)) continue;
-            ++count;
-            if (manager.GetPlayer(id)->GetStats()->GetEmergenciesJoined() > theirs) ++rank;
-        }
-        if (count > 1) {
-            if (theirs > 0) value = m_TopRankingDiploMod;
-            else if (ours > 0 && rank >= (1.0f - m_BottomPercentage) * count) value = m_BottomRankingDiploMod;
-        }
-    }
-    SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
-}
+void DiplomacyAgendaCanadianExpeditionary::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23da5b0
 bool DiplomacyAgendaCanadianExpeditionary::Remove(const GameEffects::PlayerReference &, int) { return true; }
@@ -51,6 +23,41 @@ bool DiplomacyAgendaCanadianExpeditionary::Remove(const GameEffects::PlayerRefer
 // Linux XP2 RVA 0x24388f0
 const char * DiplomacyAgendaCanadianExpeditionary::GetEffectNameTextKey(GameCore::PlayerTypes) const {
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CANADIAN_EXPEDITIONARY";
+}
+
+// Linux XP2 RVA 0x23da290
+bool DiplomacyAgendaCanadianExpeditionary::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23da420
+bool DiplomacyAgendaCanadianExpeditionary::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int mainPlayerEmergencies = GetOwner()->GetStats().GetEmergenciesJoined();
+        const int otherPlayerEmergencies = object->GetStats().GetEmergenciesJoined();
+        int ranking = 1;
+        int numActivePlayers = 1;
+        for (const GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++ranking;
+                numActivePlayers += pkPlayer->GetStats().GetEmergenciesJoined() > otherPlayerEmergencies;
+            }
+        }
+        if (ranking > 1) {
+            if (otherPlayerEmergencies > 0) diploAdjustment = m_TopRankingDiploMod;
+            else if (mainPlayerEmergencies > 0 && numActivePlayers >= (1.0f - m_BottomPercentage) * ranking)
+                diploAdjustment = m_BottomRankingDiploMod;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
 } // namespace GameEffects::Effects

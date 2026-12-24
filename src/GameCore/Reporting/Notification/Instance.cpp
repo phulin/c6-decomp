@@ -1,344 +1,460 @@
-#include "Serialization/Enums.hpp"
-#include "Serialization/NotificationStream.hpp"
-#include "Serialization/MessageStream.hpp"
-#include "Serialization/StringStream.hpp"
-#include "Serialization/PropertyStream.hpp"
-#include "GameCore/Reporting/Notification/Instance.hpp"
-#include "XP2/Types.hpp"
-#include "Simulation/PlayerDecisions.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Reporting/Notification/Instance.inl"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Notification.hpp"
+#include "GameCore/Definition/NotificationCollection.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantKeyedContainer.hpp"
+#include "Data/VariantValueType.hpp"
+#include "Localization/String.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+namespace Serialization {
+IStream& operator>>(IStream&, GameCore::Player::NotificationID&);
+OStream& operator<<(OStream&, const GameCore::Player::NotificationID&);
+IStream& operator>>(IStream&, GameCore::Notifications::Types&);
+OStream& operator<<(OStream&, const GameCore::Notifications::Types&);
+IStream& operator>>(IStream&, GameCore::Notifications::Severity::Types&);
+OStream& operator<<(OStream&, const GameCore::Notifications::Severity::Types&);
+IStream& operator>>(IStream&, GameCore::PlotCoord&);
+OStream& operator<<(OStream&, const GameCore::PlotCoord&);
+IStream& operator>>(IStream&, GameCore::Player::ComponentID&);
+OStream& operator<<(OStream&, const GameCore::Player::ComponentID&);
+IStream& operator>>(IStream&, Localization::String&);
+OStream& operator<<(OStream&, const Localization::String&);
+}
+
+namespace Data {
+Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantVectorMap&);
+}
+
+// Linux XP2 RVA 0x2d2e650
+void GameCore::Reporting::Notification::Instance::RegisterDefault() {
+}
+
+// Linux XP2 RVA 0x2cd05c0
+GameCore::Notifications::Severity::Types GameCore::Reporting::Notification::Instance::GetSeverity() const { return m_eSeverity; }
+
+// Linux XP2 RVA 0x2cd0420
+int GameCore::Reporting::Notification::Instance::GetCount() const { return m_iCount; }
+
+// Linux XP2 RVA 0x2d313c0
+bool GameCore::Reporting::Notification::Instance::HasBeenActivated() const { return m_bHasBeenActivated; }
+
+// Linux XP2 RVA 0x2cd0330
+const GameCore::Reporting::Notification::ParameterMap & GameCore::Reporting::Notification::Instance::GetParameters() const { return m_kParameters; }
+
+// Linux XP2 RVA 0x2cd02f0
+const GameCore::PlotCoord & GameCore::Reporting::Notification::Instance::GetLocation() const { return m_kLocation; }
+
+// Linux XP2 RVA 0x2cd0300
+const GameCore::Player::ComponentID & GameCore::Reporting::Notification::Instance::GetTarget() const { return m_kTarget; }
+
+// Linux XP2 RVA 0x2722dd0
+bool GameCore::Reporting::Notification::Instance::IsDismissed() const { return m_bDismissed; }
+
+// Linux XP2 RVA 0x2cd0410
+int GameCore::Reporting::Notification::Instance::GetAddedTurn() const { return m_iAddedOnTurn; }
+
+// Linux XP2 RVA 0x2d29200
+bool GameCore::Reporting::Notification::Instance::IsValidForPhase() const { return true; }
+
+// Linux XP2 RVA 0x2d2e2c0
+bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { return m_bCanUserDismiss; }
+
+// Linux XP2 RVA 0x2d2e4c0
+void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
+
+// Linux XP2 RVA 0x2d2e4b0
+void GameCore::Reporting::Notification::Instance::OnAdd() {}
 
 namespace GameCore::Reporting::Notification {
 
-// Linux XP2 RVA 0x2d2dd00
-void Instance::SetPlayerID(std::int32_t player) { owner = static_cast<std::int16_t>(player); }
+static PoolType ms_InstancePool;
+static const int CurrentVersion = 5;
 
-// Linux XP2 RVA 0x2d2e410
-void Instance::SetAddedTurn(const Simulation::PlayerDecisions& player) { added_turn = player.turn; }
+// Linux XP2 RVA 0x2d2d6a0
+Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Notifications::Severity::Types::LOW),
+      m_eGroup(Notifications::Group::Types(0xb6fa1284)), m_pkParent(nullptr),
+      m_iAddedOnTurn(-1), m_iExpireOnTurnDelta(0), m_iCount(-1), m_iLockCount(0),
+      m_bDismissed(false), m_bCanUserDismiss(true), m_bBlocksTurnAdvancement(false),
+      m_bIsExpired(false), m_bIsAutoActivate(false), m_bHasBeenActivated(false) {}
 
-// Linux XP2 RVA 0x2722dd0
-bool Instance::IsDismissed() const { return dismissed; }
+// Linux XP2 RVA 0x2d2e1e0
+const Player::Instance& Instance::GetPlayer() const {
+    return Context::Globals::GetPlayer(GetPlayerID());
+}
 
-// Linux XP2 RVA 0x2cd05c0
-std::uint32_t Instance::GetSeverity() const { return severity; }
-
-// Linux XP2 RVA 0x2d313c0
-bool Instance::HasBeenActivated() const { return activated; }
-
-// Linux XP2 RVA 0x2ab70e0
-bool Instance::IsLocked() const { return locks > 0; }
+// Linux XP2 RVA 0x2cd0560
+PlayerTypes Instance::GetPlayerID() const {
+    return m_ID.GetPlayer();
+}
 
 // Linux XP2 RVA 0x2722e10
-GameCore::Player::ComponentID Instance::GetID() const { return {GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::Type(component_type)}; }
-
-// Linux XP2 RVA 0x2722dc0
-GameCore::Notifications::Types Instance::GetType() const {
-    return GameCore::Notifications::Types(type);
+Player::NotificationID Instance::GetID() const {
+    return m_ID;
 }
 
-// XP2 pending 0x2cd0310
-Localization::String & Instance::GetMessageA() const {
-    /* XP2 assembly
-    0x2cd0310: lea    rax,[rdi+0x20]
-    0x2cd0314: ret
-    */
-    ::xp2::unimplemented(0x2cd0310);
+// Linux XP2 RVA 0x2d2e1f0
+bool Instance::IsAutoActivate() const {
+    if (m_bHasBeenActivated) return true;
+    if (!Context::Globals::GetConfiguration()->IsNetworkMultiplayer()) {
+        const auto* row = Definitions::GetNotificationDefinitions().Find(uint(m_eType));
+        if (row && !row->IsShowIconSinglePlayer()) return true;
+    }
+    return m_bIsAutoActivate;
 }
 
-// XP2 pending 0x2cd0320
-Localization::String & Instance::GetSummary() const {
-    /* XP2 assembly
-    0x2cd0320: lea    rax,[rdi+0xa0]
-    0x2cd0327: ret
-    */
-    ::xp2::unimplemented(0x2cd0320);
+// Linux XP2 RVA 0x2cd1450
+void Instance::SetMessage(const Localization::String& szMessage) {
+    m_szMessage = szMessage;
 }
 
-// XP2 pending 0x2cd0490
-int Instance::GetExpireTurn() const {
-    /* XP2 assembly
-    0x2cd0490: mov    eax,DWORD PTR [rdi+0x18c]
-    0x2cd0496: add    eax,DWORD PTR [rdi+0x188]
-    0x2cd049c: ret
-    */
-    ::xp2::unimplemented(0x2cd0490);
+// Linux XP2 RVA 0x2cd1460
+void Instance::SetSummary(const Localization::String& szSummary) {
+    m_szSummary = szSummary;
 }
 
-// XP2 pending 0x2cd04f0
-GameCore::Notifications::Group::Types Instance::GetGroup() const {
-    /* XP2 assembly
-    0x2cd04f0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2cd04f3: ret
-    */
-    ::xp2::unimplemented(0x2cd04f0);
+// Linux XP2 RVA 0x2ab70e0
+bool Instance::IsLocked() const {
+    return m_iLockCount > 0;
 }
 
-// XP2 pending 0x2cd0640
-bool Instance::IsAutoNotify() const {
-    /* XP2 assembly
-    0x2cd0640: mov    al,BYTE PTR [rdi+0x19b]
-    0x2cd0646: ret
-    */
-    ::xp2::unimplemented(0x2cd0640);
+// Linux XP2 RVA 0x2d2e4d0
+int Instance::GetLock() const {
+    return ++const_cast<Instance*>(this)->m_iLockCount;
 }
 
-// XP2 pending 0x2cd0650
-bool Instance::IsLocationValid() const {
-    /* XP2 assembly
-    0x2cd0650: add    rdi,0x120
-    0x2cd0657: jmp    1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    */
-    ::xp2::unimplemented(0x2cd0650);
+// Linux XP2 RVA 0x2d2e4e0
+int Instance::ReleaseLock() const {
+    auto& count = const_cast<Instance*>(this)->m_iLockCount;
+    count = count > 1 ? count - 1 : 0;
+    return count;
 }
 
-// XP2 pending 0x2d2d780
-// XP2 pending 0x2d2d7c0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2d2d780: push   rbx
-    0x2d2d781: mov    rbx,rdi
-    0x2d2d784: mov    rax,QWORD PTR [rip+0xdf19a5]        # 3b1f130 <vtable for GameCore::Reporting::Notification::Instance+0x28f08>
-    0x2d2d78b: add    rax,0x10
-    0x2d2d78f: mov    QWORD PTR [rbx],rax
-    0x2d2d792: lea    rdi,[rbx+0x140]
-    0x2d2d799: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2d2d79e: lea    rdi,[rbx+0xa0]
-    0x2d2d7a5: call   1e2f960 <Localization::String::~String()@plt>
-    0x2d2d7aa: add    rbx,0x20
-    0x2d2d7ae: mov    rdi,rbx
-    0x2d2d7b1: pop    rbx
-    0x2d2d7b2: jmp    1e2f960 <Localization::String::~String()@plt>
-    */
-    /* XP2 assembly
-    0x2d2d7c0: push   rbx
-    0x2d2d7c1: mov    rbx,rdi
-    0x2d2d7c4: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2d7c9: mov    rdi,rbx
-    0x2d2d7cc: pop    rbx
-    0x2d2d7cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d2d780);
+// Linux XP2 RVA 0x2d28fe0
+void Instance::SetLocation(const PlotCoord& kLocation) {
+    m_kLocation = kLocation;
+}
+
+// Linux XP2 RVA 0x2cd0660
+bool Instance::IsTargetValid() const {
+    return m_kTarget.IsValid();
+}
+
+// Linux XP2 RVA 0x2d28ff0
+void Instance::SetTarget(const Player::ComponentID& kTarget) {
+    m_kTarget = kTarget;
+}
+
+// Linux XP2 RVA 0x2d2de80
+Instance& Instance::operator=(const Instance& rhs) {
+    m_ID = rhs.m_ID;
+    m_eType = rhs.m_eType;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szMessage = rhs.m_szMessage;
+    m_szSummary = rhs.m_szSummary;
+    m_kLocation = rhs.m_kLocation;
+    m_kTarget = rhs.m_kTarget;
+    m_iAddedOnTurn = rhs.m_iAddedOnTurn;
+    m_iExpireOnTurnDelta = rhs.m_iExpireOnTurnDelta;
+    m_bDismissed = rhs.m_bDismissed;
+    m_bCanUserDismiss = rhs.m_bCanUserDismiss;
+    m_bBlocksTurnAdvancement = rhs.m_bBlocksTurnAdvancement;
+    m_bIsExpired = rhs.m_bIsExpired;
+    m_bIsAutoActivate = rhs.m_bIsAutoActivate;
+    m_bHasBeenActivated = rhs.m_bHasBeenActivated;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2d2de30
+void Instance::Release() {
+    if (m_pkParent) {
+        m_pkParent->push_back(this);
+        m_pkParent = nullptr;
+    } else {
+        delete this;
+    }
+}
+
+// Linux XP2 RVA 0x2d2e250
+bool Instance::IsExpired() const {
+    return AutoExpires() &&
+        Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAddedOnTurn + m_iExpireOnTurnDelta;
+}
+
+// Linux XP2 RVA 0x2d2e290
+bool Instance::IsNeeded() const {
+    if (m_bBlocksTurnAdvancement) {
+        if (IsExpired()) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2e2b0
+bool Instance::AutoExpires() const {
+    return m_iExpireOnTurnDelta > 0;
+}
+
+// Linux XP2 RVA 0x2d2e3b0
+EndTurnBlockingTypes Instance::GetEndTurnBlocking() const {
+    return m_bDismissed || IsExpired() ? EndTurnBlockingTypes::NO_ENDTURN_BLOCKING
+                                      : m_eDefaultEndTurnBlockingType;
+}
+
+// Linux XP2 RVA 0x2d2e2d0
+bool Instance::IsDuplicate(const Instance& kCompareTo) const {
+    if (GetType() != kCompareTo.GetType() || !(GetLocation() == kCompareTo.GetLocation()) ||
+        !(GetTarget() == kCompareTo.GetTarget())) return false;
+    const auto* unique = m_kParameters.FindVariant(0x42fc7f19);
+    if (unique && bool(*unique)) return false;
+    const auto* subtype = m_kParameters.FindVariant(0x55c7a3f8);
+    const auto* other = kCompareTo.m_kParameters.FindVariant(0x55c7a3f8);
+    if (subtype != nullptr && other != nullptr) {
+        return int(*subtype) == int(*other);
+    }
+    if (subtype == nullptr && other == nullptr) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d2dd10
+void Instance::InitializeText() {
+    const auto* row = Definitions::GetNotificationDefinitions().Find(uint(m_eType));
+    if (!row) return;
+    if (row->GetMessageA()) m_szMessage = row->GetMessageA();
+    if (row->GetSummary()) m_szSummary = row->GetSummary();
+}
+
+// Linux XP2 RVA 0x2d2dd80
+void Instance::Activate(bool bByUser) {
+    m_bHasBeenActivated = true;
+    Event::Send(Event::Type(0x25f6cfd), Value(0xeab69e5a, GetID()), Value(0x78a2f946, bByUser));
+}
+
+// Linux XP2 RVA 0x2d2e660
+void Instance::UnregisterDefault() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2e5b0
+Instance* Instance::Create(Instance *(* fnCreator)(Notifications::Types), PoolType* pkPool, Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance* entry;
+    if (pkPool->size()) {
+        entry = pkPool->back();
+        pkPool->pop_back();
+    } else {
+        entry = fnCreator(eType);
+    }
+    entry->Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    entry->SetPool(pkPool);
+    return entry;
+}
+
+// Linux XP2 RVA 0x2d2e450
+void Instance::Dismiss() {
+    m_bDismissed = true;
+    Event::Send(Event::Type(0x9ad1c020), GetID());
+}
+
+// Linux XP2 RVA 0x2d2dd00
+void Instance::SetPlayerID(PlayerTypes ePlayer) {
+    m_ID.SetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2d2e3e0
+void Instance::SetID(PlayerTypes ePlayer, uint uiID) {
+    m_ID.SetPlayer(ePlayer);
+    m_ID.SetID(uiID);
+}
+
+// Linux XP2 RVA 0x2d2e410
+void Instance::SetAddedTurn() {
+    m_iAddedOnTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+
+// Linux XP2 RVA 0x2d2d7e0
+void Instance::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAutoNotify,
+                          const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    m_eType = eType;
+    m_bIsAutoNotify = bIsAutoNotify;
+    m_eSeverity = Notifications::Severity::Types::LOW;
+    m_eGroup = Notifications::Group::Types(0xb6fa1284);
+    m_bDismissed = false;
+    m_bCanUserDismiss = true;
+    m_bBlocksTurnAdvancement = false;
+    m_iAddedOnTurn = -1;
+    m_iExpireOnTurnDelta = 0;
+    m_pkParent = nullptr;
+    m_szMessage = Localization::String::Empty;
+    m_szSummary = Localization::String::Empty;
+    m_kLocation.x = -9999;
+    m_kLocation.y = -9999;
+    m_iCount = 1;
+    m_iLockCount = 0;
+    m_bIsExpired = false;
+    m_bIsAutoActivate = false;
+    m_bHasBeenActivated = false;
+    m_kTarget.Reset();
+    m_kParameters.Clear(nullptr);
+    if (pkParameters) m_kParameters = *pkParameters;
+
+    if (const auto* location = GameCore::Utilities::FindVariant(m_kParameters, 0x8c468e3c)) {
+        if (const auto* nested = static_cast<const ::Data::TypedVariantKeyedContainer*>(*location)) {
+            PlotCoord coordinate;
+            if (const auto* x = GameCore::Utilities::FindVariant(*nested, 0x7323e97c))
+                coordinate.x = static_cast<int>(*x);
+            if (const auto* y = GameCore::Utilities::FindVariant(*nested, 0x0424d9ea))
+                coordinate.y = static_cast<int>(*y);
+            if (coordinate.IsValid()) m_kLocation = coordinate;
+        } else if (const auto* coordinate = location->GetAs<PlotCoord>()) {
+            m_kLocation = *coordinate;
+        } else {
+            if (location->GetType() == Data::VariantValueType::dvt_UInt32 ||
+                location->GetType() == Data::VariantValueType::dvt_Int32) {
+                const int index = static_cast<int>(*location);
+                m_kLocation = GameCore::Map::Get().GetPlotXY(index);
+            }
+        }
+    }
+
+    if (const auto* target = GameCore::Utilities::FindVariant(m_kParameters, 0x79677747)) {
+        if (const auto* nested = static_cast<const ::Data::TypedVariantKeyedContainer*>(*target)) {
+            GameCore::Player::ComponentID id;
+            if (const auto* player = GameCore::Utilities::FindVariant(*nested, 0x67e6859a))
+                id.SetPlayer(PlayerTypes(static_cast<int>(*player)));
+            if (const auto* type = GameCore::Utilities::FindVariant(*nested, 0x7321a8d6))
+                id.SetType(static_cast<GameCore::Player::ComponentID::Type>(static_cast<int>(*type)));
+            if (const auto* number = GameCore::Utilities::FindVariant(*nested, 0x40c698af))
+                id.SetID(static_cast<unsigned int>(*number));
+        } else if (const auto* id = target->GetAs<GameCore::Player::ComponentID>()) {
+            m_kTarget = *id;
+        }
+    }
+
+    if (ePlayer != PlayerTypes(-1)) SetPlayerID(ePlayer);
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes(0);
+
+    const auto* row = Definitions::GetNotificationDefinitions().Find(static_cast<uint>(eType));
+    if (row) {
+        if (row->GetSeverityType()) {
+            const auto severity = GetSeverityTypeFromHash(row->GetSeverityTypeHash());
+            if (severity != Notifications::Severity::Types::NO_SEVERITY) m_eSeverity = severity;
+        }
+        if (row->GetGroupType()) m_eGroup = Notifications::Group::Types(row->GetGroupTypeHash());
+        if (row->IsAutoActivate()) m_bIsAutoActivate = true;
+        if (!bIsAutoNotify) InitializeText();
+        if (row->IsExpiresEndOfTurn()) {
+            m_iExpireOnTurnDelta = 1;
+        } else if (row->IsExpiresEndOfNextTurn()) {
+            m_iExpireOnTurnDelta = 2;
+        }
+    }
+
+    const auto* autoActivate = GameCore::Utilities::FindVariant(m_kParameters, 0xf6d3eebb);
+    if (!autoActivate) autoActivate = GameCore::Utilities::FindVariant(m_kParameters, 0xc362976f);
+    if (autoActivate) m_bIsAutoActivate = static_cast<bool>(*autoActivate);
+    if (const auto* message = GameCore::Utilities::FindVariant(m_kParameters, 0xc4d568d1)) {
+        if (const auto* text = static_cast<const char*>(*message)) m_szMessage = text;
+    }
+    if (const auto* summary = GameCore::Utilities::FindVariant(m_kParameters, 0xd0aca1c8)) {
+        if (const auto* text = static_cast<const char*>(*summary)) m_szSummary = text;
+    }
+    if (const auto* group = GameCore::Utilities::FindVariant(m_kParameters, 0x9f1b74c8))
+        m_eGroup = Notifications::Group::Types(GameCore::Utilities::GetNumberOrHash(group));
+    if (const auto* severity = GameCore::Utilities::FindVariant(m_kParameters, 0x6d9142a6)) {
+        const auto type = GetSeverityTypeFromHash(GameCore::Utilities::GetNumberOrHash(severity));
+        if (type != Notifications::Severity::Types::NO_SEVERITY) m_eSeverity = type;
+    }
+    if (const auto* blocks = GameCore::Utilities::FindVariant(m_kParameters, 0x49ded3a6))
+        m_bBlocksTurnAdvancement = static_cast<bool>(*blocks);
+    if (const auto* expiry = GameCore::Utilities::FindVariant(m_kParameters, 0xe43a0cf2)) {
+        if (!expiry->IsArray()) {
+            const int delta = static_cast<int>(*expiry);
+            if (delta > 0) m_iExpireOnTurnDelta = delta;
+        }
+    }
+    if (const auto* expiresThisTurn = GameCore::Utilities::FindVariant(m_kParameters, 0x7e843212)) {
+        if (static_cast<bool>(*expiresThisTurn)) m_iExpireOnTurnDelta = 1;
+    }
+    if (const auto* expiresNextTurn = GameCore::Utilities::FindVariant(m_kParameters, 0x9595d793)) {
+        if (static_cast<bool>(*expiresNextTurn)) m_iExpireOnTurnDelta = 2;
+    }
+    if (const auto* canDismiss = GameCore::Utilities::FindVariant(m_kParameters, 0x8f15b501))
+        m_bCanUserDismiss = static_cast<bool>(*canDismiss);
+
+    if (ePlayer != PlayerTypes(-1) && m_iExpireOnTurnDelta > 0) {
+        auto& player = Player::Manager::GetInstance().GetPlayer(ePlayer);
+        if (Player::Processor::PreviouslyActiveThisTurn(player)) ++m_iExpireOnTurnDelta;
+    }
 }
 
 // Linux XP2 RVA 0x2d2df60
-bool Instance::Read(Serialization::IStream & loadFrom) {
-    namespace wire = Simulation::MessageStream;
-    auto& in = loadFrom.bytes;
+bool Instance::Read(Serialization::IStream& loadFrom) {
     int version;
-    wire::Read(in, version);
-    if (version != 5) throw std::runtime_error("unsupported notification version");
-    GameCore::Player::NotificationID identity;
-    GameCore::Notifications::Types kind;
-    GameCore::Notifications::Severity::Types level;
-    loadFrom >> identity;
-    Serialization::operator>>(in, kind);
-    Serialization::operator>>(in, level);
-    owner = static_cast<std::int16_t>(identity.GetOwner());
-    component_type = static_cast<std::int16_t>(identity.GetType());
-    id = identity.GetID();
-    type = static_cast<unsigned>(kind);
-    severity = static_cast<unsigned>(level);
-    Simulation::SavedText text;
-    wire::ReadText(in, text);
-    message = std::move(text.key);
-    message_arguments = std::move(text.arguments);
-    wire::ReadText(in, text);
-    summary = std::move(text.key);
-    summary_arguments = std::move(text.arguments);
-    wire::Read(in, location);
-    wire::Read(in, target);
-    if (promotion) promotion->SetTarget(target);
-    wire::Read(in, added_turn);
-    wire::Read(in, expire_delta);
-    wire::Read(in, dismissed);
-    wire::Read(in, can_user_dismiss);
-    wire::Read(in, blocks_turn_advancement);
-    wire::Read(in, count);
-    wire::Read(in, automatic);
-    wire::Read(in, expired);
-    wire::ReadProperties(in, parameters, wire::DefaultPropertyNames());
-    wire::Read(in, auto_activate);
-    wire::Read(in, activated);
-
-    // The simulator's decision and duplicate queries use the integer projection.
-    Simulation::NotificationParameters decoded;
-    for (const auto& [key, value] : parameters) decoded.SetInteger(key, value.AsInt());
-    integers = std::move(decoded.integers);
-    allow_duplicates = decoded.allow_duplicates;
-    duplicate_key = decoded.duplicate_key;
-    bypass_severity = decoded.bypass_severity.value_or(false);
-    defeated_player = decoded.defeated_player;
-    request_defeat_session = decoded.request_defeat_session;
+    loadFrom >> version;
+    loadFrom >> m_ID;
+    loadFrom >> m_eType;
+    loadFrom >> m_eSeverity;
+    loadFrom >> m_szMessage;
+    loadFrom >> m_szSummary;
+    loadFrom >> m_kLocation;
+    loadFrom >> m_kTarget;
+    loadFrom >> m_iAddedOnTurn;
+    loadFrom >> m_iExpireOnTurnDelta;
+    loadFrom >> m_bDismissed;
+    loadFrom >> m_bCanUserDismiss;
+    loadFrom >> m_bBlocksTurnAdvancement;
+    if (version < 2) return true;
+    loadFrom >> m_iCount;
+    if (version < 3) return true;
+    loadFrom >> m_bIsAutoNotify;
+    if (version < 4) return true;
+    loadFrom >> m_bIsExpired;
+    Data::operator>>(loadFrom, m_kParameters);
+    if (version < 5) return true;
+    loadFrom >> m_bIsAutoActivate;
+    loadFrom >> m_bHasBeenActivated;
     return true;
 }
 
 // Linux XP2 RVA 0x2d2e0b0
-bool Instance::Write(Serialization::OStream & writeTo) const {
-    namespace wire = Simulation::MessageStream;
-    auto& out = writeTo.bytes;
-    wire::Write(out, 5);
-    GameCore::Player::NotificationID identity{GameCore::PlayerTypes(owner), id};
-    identity.SetType(GameCore::Player::ComponentID::Type(component_type));
-    writeTo << identity;
-    Serialization::operator<<(out, GetType());
-    Serialization::operator<<(out, GameCore::Notifications::Severity::Types(severity));
-    wire::WriteText(out, {message, message_arguments});
-    wire::WriteText(out, {summary, summary_arguments});
-    wire::Write(out, location);
-    wire::Write(out, promotion ? promotion->GetTarget() : target);
-    wire::Write(out, added_turn);
-    wire::Write(out, expire_delta);
-    wire::Write(out, dismissed);
-    wire::Write(out, can_user_dismiss);
-    wire::Write(out, blocks_turn_advancement);
-    wire::Write(out, count);
-    wire::Write(out, automatic);
-    wire::Write(out, expired);
-    // Keep original key order and variant types when gameplay has not changed them.
-    auto values = parameters;
-    for (const auto& [key, value] : integers) {
-        const auto* existing = values.FindVariant(key);
-        if (!existing || existing->AsInt() != value) values.CreateVariant(key).Set(value);
-    }
-    wire::WriteProperties(out, values, wire::PropertyKeys::names, wire::DefaultPropertyNames());
-    wire::Write(out, auto_activate);
-    wire::Write(out, activated);
+bool Instance::Write(Serialization::OStream& writeTo) const {
+    writeTo << CurrentVersion;
+    writeTo << m_ID;
+    writeTo << m_eType;
+    writeTo << m_eSeverity;
+    writeTo << m_szMessage;
+    writeTo << m_szSummary;
+    writeTo << m_kLocation;
+    writeTo << m_kTarget;
+    writeTo << m_iAddedOnTurn;
+    writeTo << m_iExpireOnTurnDelta;
+    writeTo << m_bDismissed;
+    writeTo << m_bCanUserDismiss;
+    writeTo << m_bBlocksTurnAdvancement;
+    writeTo << m_iCount;
+    writeTo << m_bIsAutoNotify;
+    writeTo << m_bIsExpired;
+    m_kParameters.Serialize(writeTo, Data::VariantSerializationOptions(1));
+    writeTo << m_bIsAutoActivate;
+    writeTo << m_bHasBeenActivated;
     return true;
 }
-
-// XP2 pending 0x2d2e430
-void Instance::SetAddedTurn(int iTurn) {
-    /* XP2 assembly
-    0x2d2e430: mov    DWORD PTR [rdi+0x188],esi
-    0x2d2e436: ret
-    */
-    ::xp2::unimplemented(0x2d2e430);
-}
-
-// XP2 pending 0x2d2e440
-void Instance::SetExpireTurnDelta(int iTurnDelta) {
-    /* XP2 assembly
-    0x2d2e440: mov    DWORD PTR [rdi+0x18c],esi
-    0x2d2e446: ret
-    */
-    ::xp2::unimplemented(0x2d2e440);
-}
-
-// XP2 pending 0x2d2e4a0
-void Instance::SetPool(GameCore::Reporting::Notification::PoolType * pkPool) {
-    /* XP2 assembly
-    0x2d2e4a0: mov    QWORD PTR [rdi+0x138],rsi
-    0x2d2e4a7: ret
-    */
-    ::xp2::unimplemented(0x2d2e4a0);
-}
-
-// XP2 pending 0x2d2e500
-bool Instance::IsVisibleInUI() const {
-    /* XP2 assembly
-    0x2d2e500: push   rbx
-    0x2d2e501: mov    rbx,rdi
-    0x2d2e504: lea    rdi,[rbx+0x140]
-    0x2d2e50b: mov    esi,0x7c60c60f
-    0x2d2e510: call   1ec9460 <Data::TypedVariantVectorMap::FindVariant(unsigned int) const@plt>
-    0x2d2e515: test   rax,rax
-    0x2d2e518: je     2d2e523
-    0x2d2e51a: mov    rdi,rax
-    0x2d2e51d: pop    rbx
-    0x2d2e51e: jmp    1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x2d2e523: call   1e24190 <GameCore::Definitions::GetNotificationDefinitions()@plt>
-    0x2d2e528: mov    esi,DWORD PTR [rbx+0x10]
-    0x2d2e52b: mov    rdi,rax
-    0x2d2e52e: call   1ebd630 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::Find(unsigned int) const@plt>
-    0x2d2e533: test   rax,rax
-    0x2d2e536: je     2d2e541
-    0x2d2e538: mov    rdi,rax
-    0x2d2e53b: pop    rbx
-    0x2d2e53c: jmp    1eb2f00 <GameCore::Definition::Notification::IsVisibleInUI() const@plt>
-    0x2d2e541: mov    al,0x1
-    0x2d2e543: pop    rbx
-    0x2d2e544: ret
-    */
-    ::xp2::unimplemented(0x2d2e500);
-}
-
-// XP2 pending 0x2d2e550
-bool Instance::IsIconDisplayable() const {
-    /* XP2 assembly
-    0x2d2e550: push   rbx
-    0x2d2e551: mov    rbx,rdi
-    0x2d2e554: lea    rdi,[rbx+0x140]
-    0x2d2e55b: mov    esi,0xaf9f0e98
-    0x2d2e560: call   1ec9460 <Data::TypedVariantVectorMap::FindVariant(unsigned int) const@plt>
-    0x2d2e565: test   rax,rax
-    0x2d2e568: je     2d2e573
-    0x2d2e56a: mov    rdi,rax
-    0x2d2e56d: pop    rbx
-    0x2d2e56e: jmp    1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x2d2e573: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2d2e578: mov    rdi,rax
-    0x2d2e57b: call   1f4b370 <GameCore::Configuration::Game::Instance::IsNetworkMultiplayer() const@plt>
-    0x2d2e580: test   al,al
-    0x2d2e582: jne    2d2e5a2
-    0x2d2e584: call   1e24190 <GameCore::Definitions::GetNotificationDefinitions()@plt>
-    0x2d2e589: mov    esi,DWORD PTR [rbx+0x10]
-    0x2d2e58c: mov    rdi,rax
-    0x2d2e58f: call   1ebd630 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::Find(unsigned int) const@plt>
-    0x2d2e594: test   rax,rax
-    0x2d2e597: je     2d2e5a2
-    0x2d2e599: mov    rdi,rax
-    0x2d2e59c: pop    rbx
-    0x2d2e59d: jmp    1e48080 <GameCore::Definition::Notification::IsShowIconSinglePlayer() const@plt>
-    0x2d2e5a2: mov    al,0x1
-    0x2d2e5a4: pop    rbx
-    0x2d2e5a5: ret
-    */
-    ::xp2::unimplemented(0x2d2e550);
-}
-
-// XP2 pending 0x2d2e630
-GameCore::Reporting::Notification::Instance * Instance::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
-    /* XP2 assembly
-    0x2d2e630: mov    r9,rcx
-    0x2d2e633: mov    eax,edx
-    0x2d2e635: mov    ecx,esi
-    0x2d2e637: mov    edx,edi
-    0x2d2e639: lea    rdi,[rip+0x80]        # 2d2e6c0 <GameCore::Reporting::Notification::Instance::Create(GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)::$_0::__invoke(GameCore::Notifications::Types)>
-    0x2d2e640: lea    rsi,[rip+0xed91b9]        # 3c07800 <GameCore::Reporting::Notification::ms_InstancePool>
-    0x2d2e647: mov    r8d,eax
-    0x2d2e64a: jmp    1e0c320 <GameCore::Reporting::Notification::Instance::Create(GameCore::Reporting::Notification::Instance* (*)(GameCore::Notifications::Types), GameCore::Reporting::Notification::PoolType*, GameCore::Notifications::Types, GameCore::PlayerTypes, bool, Data::TypedVariantKeyedContainer const*)@plt>
-    */
-    ::xp2::unimplemented(0x2d2e630);
-}
-
-// Linux XP2 RVA 0x2d2e650
-void Instance::RegisterDefault() {}
 
 } // namespace GameCore::Reporting::Notification
-
-namespace Data {
-bool operator==(const TypedVariantVectorMap& lhs, const TypedVariantVectorMap& rhs) {
-    if (lhs.GetSize() != rhs.GetSize()) return false;
-    auto other = rhs.begin();
-    for (const auto& entry : lhs) {
-        if (entry.m_key != other->m_key || !(entry.m_kVariant == other->m_kVariant)) return false;
-        ++other;
-    }
-    return true;
-}
-} // namespace Data
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2c9ae70
-OStream& operator<<(OStream& stream, const GameCore::Player::NotificationID& value) {
-    Simulation::MessageStream::Write(stream.bytes, value);
-    return stream;
-}
-
-// Linux XP2 RVA 0x2c9aed0
-IStream& operator>>(IStream& stream, GameCore::Player::NotificationID& value) {
-    Simulation::MessageStream::Read(stream.bytes, value);
-    return stream;
-}
-
-} // namespace Serialization

@@ -352,19 +352,21 @@ class MigrationTest(unittest.TestCase):
 
     def test_explicit_entry_point(self):
         with TemporaryDirectory() as work:
-            table = Path(work) / "ports.tsv"
+            root = Path(work)
+            table = root / "data/ports.tsv"
+            table.parent.mkdir()
             table.write_text("rva\toutput\tevidence\tlinkage\n")
             direct = {"0x1": "src/A.cpp"}
             original = {"0x1": {"_ZN1AD0Ev"}}
-            self.assertEqual(register(table, direct, original, {"_ZN1AD2Ev"}, True), 0)
-            self.assertEqual(register(table, direct, original, {"_ZN1AD0Ev"}, True), 1)
+            self.assertEqual(register(root, direct, original, {"_ZN1AD2Ev"}, True), 0)
+            self.assertEqual(register(root, direct, original, {"_ZN1AD0Ev"}, True), 1)
             with self.assertRaises(ValueError):
-                register(table, direct, original, {"_ZN1AD2Ev"}, False)
+                register(root, direct, original, {"_ZN1AD2Ev"}, False)
 
     def test_publication_preserves_work_and_rejects_duplicates(self):
         with TemporaryDirectory() as work:
             root = Path(work)
-            out, dest = root / "stage", root / "native"
+            out, dest = root / "stage", root
             path = Path("src/A.cpp")
             for folder in (out, dest):
                 (folder / "src").mkdir(parents=True)
@@ -373,6 +375,7 @@ class MigrationTest(unittest.TestCase):
             item = dict(status="staged", rva="0x2", output="src/A.cpp", evidence="source", linkage="g")
             (out / "ports.jsonl").write_text(json.dumps(item) + "\n")
             publish(out, dest)
+            self.assertIn("src/A.cpp", (dest / "data/ports.tsv").read_text())
             self.assertEqual((dest / path).read_text().count('#include "A.hpp"'), 1)
             self.assertEqual(sites(root)[0], {"0x1": "src/A.cpp", "0x2": "src/A.cpp"})
             with self.assertRaises(ValueError):

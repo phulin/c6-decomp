@@ -1,522 +1,895 @@
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Player/InstanceEditDiplomacy.inl"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Unit/Operations/SpyCounterspy.hpp"
+#include "GameCore/Utilities/Queue.inl"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
-#include "Serialization/Stream.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Manager.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x2be6310
+void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
+}
 
 namespace GameCore::Rules::Espionage {
 
-// Linux XP2 RVA 0x2be6270
-Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
-    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("ESPIONAGE")));
-}
-
-// Linux XP2 RVA 0x2be6300
-void Instance::Initialize() { last_read_version = 0; }
-
-// Linux XP2 RVA 0x2be6310
-void Instance::InitializePostLoad() {}
-
-// Linux XP2 RVA 0x2be6320
-void Instance::Uninitialize() { ReleaseInstance(); }
-
-// Linux XP2 RVA 0x2bea510
-unsigned int Instance::GetID() const { return 0x34668093; }
-
 // Linux XP2 RVA 0x2be6280
-bool Instance::IsKindOf(unsigned int type) const {
-    return type == 0 || type == 0x34668093;
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0x34668093) return true;
+    if (type) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2be62a0
-bool Instance::IsFinalKindOf(unsigned int type) const {
+bool Instance::IsFinalKindOf(uint type) const {
     return type == 0x34668093;
 }
 
+// Linux XP2 RVA 0x2be62f0
+void Instance::Write(::Serialization::OStream &) {}
+
+// Linux XP2 RVA 0x2bea510
+uint Instance::GetID() const { return 0x34668093; }
+
+} // namespace GameCore::Rules::Espionage
+
+namespace GameCore::Rules::Espionage {
+
 // Linux XP2 RVA 0x2be62b0
-Instance::Instance() = default;
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+} // namespace GameCore::Rules::Espionage
+
+namespace GameCore::Rules::Espionage {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2be61f0
+IInstance* Create() {
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Espionage.cpp",
+            51, 51, 0) Instance;
+    }
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2be6270
+Instance& Get() { return *ms_pkInstance; }
 
 // Linux XP2 RVA 0x2be62e0
-void Instance::Read(Serialization::IStream& stream) {
-    stream >> last_read_version;
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2be6300
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2be6320
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2be62f0
-void Instance::Write(Serialization::OStream&) {}
+static constexpr int iThreeDieSixProb[] = {
+    0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1
+};
 
-// XP2 pending 0x2be6a80
-Localization::String Instance::BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText) {
-    /* XP2 assembly
-    0x2be6a80: push   rbp
-    0x2be6a81: push   r15
-    0x2be6a83: push   r14
-    0x2be6a85: push   r13
-    0x2be6a87: push   r12
-    0x2be6a89: push   rbx
-    0x2be6a8a: sub    rsp,0xab8
-    0x2be6a91: mov    QWORD PTR [rsp+0xb0],r8
-    0x2be6a99: mov    r14,rcx
-    0x2be6a9c: mov    ebp,edx
-    0x2be6a9e: mov    r13,rsi
-    0x2be6aa1: mov    r15,rdi
-    0x2be6aa4: call   1ebfbe0 <GameCore::Definitions::GetUnitOperationDefinitions()@plt>
-    0x2be6aa9: mov    rbx,rax
-    0x2be6aac: mov    rdi,r15
-    0x2be6aaf: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6ab4: mov    rdi,rbx
-    0x2be6ab7: mov    esi,ebp
-    0x2be6ab9: call   1e67090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::Find(unsigned int) const@plt>
-    0x2be6abe: mov    r12,rax
-    0x2be6ac1: test   r12,r12
-    0x2be6ac4: je     2be7195
-    0x2be6aca: lea    rdi,[rsp+0xb8]
-    0x2be6ad2: mov    QWORD PTR [rsp+0x8],r15
-    0x2be6ad7: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6adc: lea    rdi,[rsp+0x438]
-    0x2be6ae4: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6ae9: lea    rdi,[rsp+0x4b8]
-    0x2be6af1: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6af6: lea    rdi,[rsp+0x3b8]
-    0x2be6afe: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6b03: lea    rdi,[rsp+0x338]
-    0x2be6b0b: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6b10: lea    rdi,[rsp+0x2b8]
-    0x2be6b18: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6b1d: lea    rdi,[rsp+0x238]
-    0x2be6b25: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6b2a: lea    rdi,[rsp+0x1b8]
-    0x2be6b32: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6b37: lea    rdi,[rsp+0x138]
-    0x2be6b3f: call   1eeb740 <Localization::String::String()@plt>
-    0x2be6b44: mov    esi,ebp
-    0x2be6b46: mov    rdx,r14
-    0x2be6b49: call   1f71080 <GameCore::Rules::Espionage::Instance::GetTimeToComplete(GameCore::UnitOperationTypes, GameCore::Unit::Instance const*)@plt>
-    0x2be6b4e: mov    r15d,eax
-    0x2be6b51: mov    rdi,r14
-    0x2be6b54: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2be6b59: lea    rdi,[rsp+0x10]
-    0x2be6b5e: mov    rsi,rax
-    0x2be6b61: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2be6b66: lea    rdi,[rsp+0x90]
-    0x2be6b6e: lea    r9,[rsp+0x10]
-    0x2be6b73: xor    r8d,r8d
-    0x2be6b76: mov    rsi,r13
-    0x2be6b79: mov    edx,ebp
-    0x2be6b7b: mov    rcx,r14
-    0x2be6b7e: call   1e25210 <GameCore::Rules::Espionage::Instance::GetResultsArray(GameCore::UnitOperationTypes, GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord const&)@plt>
-    0x2be6b83: lea    rsi,[rip+0x386a06]        # 2f6d590 <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x90>
-    0x2be6b8a: lea    rdi,[rsp+0x10]
-    0x2be6b8f: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6b94: lea    rdi,[rsp+0xb8]
-    0x2be6b9c: lea    rsi,[rsp+0x10]
-    0x2be6ba1: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6ba6: lea    rdi,[rsp+0x10]
-    0x2be6bab: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6bb0: mov    rdi,r12
-    0x2be6bb3: call   1ee2310 <GameCore::Definition::UnitOperation::GetDescription() const@plt>
-    0x2be6bb8: lea    rdi,[rsp+0xa38]
-    0x2be6bc0: mov    rsi,rax
-    0x2be6bc3: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6bc8: lea    rdi,[rsp+0xb8]
-    0x2be6bd0: lea    rsi,[rsp+0xa38]
-    0x2be6bd8: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6bdd: lea    rdi,[rsp+0xa38]
-    0x2be6be5: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6bea: lea    rdi,[rsp+0xb8]
-    0x2be6bf2: mov    esi,r15d
-    0x2be6bf5: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6bfa: lea    rsi,[rip+0x3869ac]        # 2f6d5ad <typeinfo name for GameCore::Rules::Era::Shared::Instance+0xad>
-    0x2be6c01: lea    rdi,[rsp+0x10]
-    0x2be6c06: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6c0b: lea    rdi,[rsp+0x438]
-    0x2be6c13: lea    rsi,[rsp+0x10]
-    0x2be6c18: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6c1d: lea    rdi,[rsp+0x10]
-    0x2be6c22: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6c27: lea    rdi,[rsp+0x9b8]
-    0x2be6c2f: mov    rsi,QWORD PTR [rsp+0xb0]
-    0x2be6c37: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be6c3c: lea    rdi,[rsp+0x438]
-    0x2be6c44: lea    rsi,[rsp+0x9b8]
-    0x2be6c4c: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6c51: lea    rdi,[rsp+0x9b8]
-    0x2be6c59: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6c5e: lea    rsi,[rip+0x386966]        # 2f6d5cb <typeinfo name for GameCore::Rules::Era::Shared::Instance+0xcb>
-    0x2be6c65: lea    rdi,[rsp+0x10]
-    0x2be6c6a: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6c6f: lea    rdi,[rsp+0x4b8]
-    0x2be6c77: lea    rsi,[rsp+0x10]
-    0x2be6c7c: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6c81: lea    rdi,[rsp+0x10]
-    0x2be6c86: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6c8b: lea    rdi,[rsp+0x90]
-    0x2be6c93: mov    esi,0x5
-    0x2be6c98: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2be6c9d: imul   ebx,DWORD PTR [rax],0x64
-    0x2be6ca0: lea    rsi,[rip+0x386944]        # 2f6d5eb <typeinfo name for GameCore::Rules::Era::Shared::Instance+0xeb>
-    0x2be6ca7: lea    rdi,[rsp+0x10]
-    0x2be6cac: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6cb1: lea    rdi,[rsp+0x3b8]
-    0x2be6cb9: lea    rsi,[rsp+0x10]
-    0x2be6cbe: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6cc3: add    ebx,0x6c
-    0x2be6cc6: movsxd rax,ebx
-    0x2be6cc9: imul   rbx,rax,0x4bda12f7
-    0x2be6cd0: mov    rax,rbx
-    0x2be6cd3: shr    rax,0x3f
-    0x2be6cd7: sar    rbx,0x26
-    0x2be6cdb: add    ebx,eax
-    0x2be6cdd: lea    rdi,[rsp+0x10]
-    0x2be6ce2: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6ce7: lea    rdi,[rsp+0x3b8]
-    0x2be6cef: mov    esi,ebx
-    0x2be6cf1: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6cf6: lea    rdi,[rsp+0x90]
-    0x2be6cfe: mov    esi,0x4
-    0x2be6d03: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2be6d08: imul   ebx,DWORD PTR [rax],0x64
-    0x2be6d0b: lea    rsi,[rip+0x3868ef]        # 2f6d601 <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x101>
-    0x2be6d12: lea    rdi,[rsp+0x10]
-    0x2be6d17: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6d1c: lea    rdi,[rsp+0x338]
-    0x2be6d24: lea    rsi,[rsp+0x10]
-    0x2be6d29: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6d2e: add    ebx,0x6c
-    0x2be6d31: movsxd rax,ebx
-    0x2be6d34: imul   rbx,rax,0x4bda12f7
-    0x2be6d3b: mov    rax,rbx
-    0x2be6d3e: shr    rax,0x3f
-    0x2be6d42: sar    rbx,0x26
-    0x2be6d46: add    ebx,eax
-    0x2be6d48: lea    rdi,[rsp+0x10]
-    0x2be6d4d: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6d52: lea    rdi,[rsp+0x338]
-    0x2be6d5a: mov    esi,ebx
-    0x2be6d5c: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6d61: lea    rdi,[rsp+0x90]
-    0x2be6d69: mov    esi,0x3
-    0x2be6d6e: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2be6d73: imul   ebx,DWORD PTR [rax],0x64
-    0x2be6d76: lea    rsi,[rip+0x3868a1]        # 2f6d61e <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x11e>
-    0x2be6d7d: lea    rdi,[rsp+0x10]
-    0x2be6d82: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6d87: lea    rdi,[rsp+0x2b8]
-    0x2be6d8f: lea    rsi,[rsp+0x10]
-    0x2be6d94: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6d99: add    ebx,0x6c
-    0x2be6d9c: movsxd rax,ebx
-    0x2be6d9f: imul   rbx,rax,0x4bda12f7
-    0x2be6da6: mov    rax,rbx
-    0x2be6da9: shr    rax,0x3f
-    0x2be6dad: sar    rbx,0x26
-    0x2be6db1: add    ebx,eax
-    0x2be6db3: lea    rdi,[rsp+0x10]
-    0x2be6db8: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6dbd: lea    rdi,[rsp+0x2b8]
-    0x2be6dc5: mov    esi,ebx
-    0x2be6dc7: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6dcc: lea    rdi,[rsp+0x90]
-    0x2be6dd4: mov    esi,0x2
-    0x2be6dd9: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2be6dde: imul   ebx,DWORD PTR [rax],0x64
-    0x2be6de1: lea    rsi,[rip+0x38684c]        # 2f6d634 <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x134>
-    0x2be6de8: lea    rdi,[rsp+0x10]
-    0x2be6ded: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6df2: lea    rdi,[rsp+0x238]
-    0x2be6dfa: lea    rsi,[rsp+0x10]
-    0x2be6dff: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6e04: add    ebx,0x6c
-    0x2be6e07: movsxd rax,ebx
-    0x2be6e0a: imul   rbx,rax,0x4bda12f7
-    0x2be6e11: mov    rax,rbx
-    0x2be6e14: shr    rax,0x3f
-    0x2be6e18: sar    rbx,0x26
-    0x2be6e1c: add    ebx,eax
-    0x2be6e1e: lea    rdi,[rsp+0x10]
-    0x2be6e23: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6e28: lea    rdi,[rsp+0x238]
-    0x2be6e30: mov    esi,ebx
-    0x2be6e32: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6e37: lea    rdi,[rsp+0x90]
-    0x2be6e3f: mov    esi,0x1
-    0x2be6e44: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2be6e49: imul   ebx,DWORD PTR [rax],0x64
-    0x2be6e4c: lea    rsi,[rip+0x3867fe]        # 2f6d651 <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x151>
-    0x2be6e53: lea    rdi,[rsp+0x10]
-    0x2be6e58: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6e5d: lea    rdi,[rsp+0x1b8]
-    0x2be6e65: lea    rsi,[rsp+0x10]
-    0x2be6e6a: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6e6f: add    ebx,0x6c
-    0x2be6e72: movsxd rax,ebx
-    0x2be6e75: imul   rbx,rax,0x4bda12f7
-    0x2be6e7c: mov    rax,rbx
-    0x2be6e7f: shr    rax,0x3f
-    0x2be6e83: sar    rbx,0x26
-    0x2be6e87: add    ebx,eax
-    0x2be6e89: lea    rdi,[rsp+0x10]
-    0x2be6e8e: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6e93: lea    rdi,[rsp+0x1b8]
-    0x2be6e9b: mov    esi,ebx
-    0x2be6e9d: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6ea2: lea    rdi,[rsp+0x90]
-    0x2be6eaa: xor    esi,esi
-    0x2be6eac: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2be6eb1: imul   ebx,DWORD PTR [rax],0x64
-    0x2be6eb4: lea    rsi,[rip+0x3867ad]        # 2f6d668 <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x168>
-    0x2be6ebb: lea    rdi,[rsp+0x10]
-    0x2be6ec0: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6ec5: lea    rdi,[rsp+0x138]
-    0x2be6ecd: lea    rsi,[rsp+0x10]
-    0x2be6ed2: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6ed7: add    ebx,0x6c
-    0x2be6eda: movsxd rax,ebx
-    0x2be6edd: imul   rbx,rax,0x4bda12f7
-    0x2be6ee4: mov    rax,rbx
-    0x2be6ee7: shr    rax,0x3f
-    0x2be6eeb: sar    rbx,0x26
-    0x2be6eef: add    ebx,eax
-    0x2be6ef1: lea    rdi,[rsp+0x10]
-    0x2be6ef6: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6efb: lea    rdi,[rsp+0x138]
-    0x2be6f03: mov    esi,ebx
-    0x2be6f05: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2be6f0a: lea    rsi,[rip+0x38676c]        # 2f6d67d <typeinfo name for GameCore::Rules::Era::Shared::Instance+0x17d>
-    0x2be6f11: lea    rdi,[rsp+0x10]
-    0x2be6f16: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2be6f1b: lea    rsi,[rsp+0x10]
-    0x2be6f20: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2be6f25: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2be6f2a: lea    rdi,[rsp+0x10]
-    0x2be6f2f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be6f34: lea    rdi,[rsp+0x938]
-    0x2be6f3c: lea    rsi,[rsp+0xb8]
-    0x2be6f44: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be6f49: lea    rsi,[rsp+0x938]
-    0x2be6f51: mov    r15,QWORD PTR [rsp+0x8]
-    0x2be6f56: mov    rdi,r15
-    0x2be6f59: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6f5e: mov    rbx,rax
-    0x2be6f61: lea    rdi,[rsp+0x8b8]
-    0x2be6f69: lea    rsi,[rsp+0x438]
-    0x2be6f71: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be6f76: lea    rsi,[rsp+0x8b8]
-    0x2be6f7e: mov    rdi,rbx
-    0x2be6f81: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6f86: mov    rbx,rax
-    0x2be6f89: lea    rdi,[rsp+0x838]
-    0x2be6f91: lea    rsi,[rsp+0x4b8]
-    0x2be6f99: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be6f9e: lea    rsi,[rsp+0x838]
-    0x2be6fa6: mov    rdi,rbx
-    0x2be6fa9: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6fae: mov    rbx,rax
-    0x2be6fb1: lea    rdi,[rsp+0x7b8]
-    0x2be6fb9: lea    rsi,[rsp+0x3b8]
-    0x2be6fc1: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be6fc6: lea    rsi,[rsp+0x7b8]
-    0x2be6fce: mov    rdi,rbx
-    0x2be6fd1: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6fd6: mov    rbx,rax
-    0x2be6fd9: lea    rdi,[rsp+0x738]
-    0x2be6fe1: lea    rsi,[rsp+0x338]
-    0x2be6fe9: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be6fee: lea    rsi,[rsp+0x738]
-    0x2be6ff6: mov    rdi,rbx
-    0x2be6ff9: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be6ffe: mov    rbx,rax
-    0x2be7001: lea    rdi,[rsp+0x6b8]
-    0x2be7009: lea    rsi,[rsp+0x2b8]
-    0x2be7011: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be7016: lea    rsi,[rsp+0x6b8]
-    0x2be701e: mov    rdi,rbx
-    0x2be7021: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be7026: mov    rbx,rax
-    0x2be7029: lea    rdi,[rsp+0x638]
-    0x2be7031: lea    rsi,[rsp+0x238]
-    0x2be7039: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be703e: lea    rsi,[rsp+0x638]
-    0x2be7046: mov    rdi,rbx
-    0x2be7049: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be704e: mov    rbx,rax
-    0x2be7051: lea    rdi,[rsp+0x5b8]
-    0x2be7059: lea    rsi,[rsp+0x1b8]
-    0x2be7061: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be7066: lea    rsi,[rsp+0x5b8]
-    0x2be706e: mov    rdi,rbx
-    0x2be7071: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be7076: mov    rbx,rax
-    0x2be7079: lea    rdi,[rsp+0x538]
-    0x2be7081: lea    rsi,[rsp+0x138]
-    0x2be7089: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2be708e: lea    rsi,[rsp+0x538]
-    0x2be7096: mov    rdi,rbx
-    0x2be7099: call   1eb4db0 <Localization::String& operator<< <Localization::String>(Localization::String&, Localization::String)@plt>
-    0x2be709e: lea    rdi,[rsp+0x538]
-    0x2be70a6: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70ab: lea    rdi,[rsp+0x5b8]
-    0x2be70b3: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70b8: lea    rdi,[rsp+0x638]
-    0x2be70c0: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70c5: lea    rdi,[rsp+0x6b8]
-    0x2be70cd: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70d2: lea    rdi,[rsp+0x738]
-    0x2be70da: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70df: lea    rdi,[rsp+0x7b8]
-    0x2be70e7: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70ec: lea    rdi,[rsp+0x838]
-    0x2be70f4: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be70f9: lea    rdi,[rsp+0x8b8]
-    0x2be7101: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7106: lea    rdi,[rsp+0x938]
-    0x2be710e: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7113: lea    rdi,[rsp+0x90]
-    0x2be711b: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2be7120: lea    rdi,[rsp+0x138]
-    0x2be7128: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be712d: lea    rdi,[rsp+0x1b8]
-    0x2be7135: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be713a: lea    rdi,[rsp+0x238]
-    0x2be7142: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7147: lea    rdi,[rsp+0x2b8]
-    0x2be714f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7154: lea    rdi,[rsp+0x338]
-    0x2be715c: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7161: lea    rdi,[rsp+0x3b8]
-    0x2be7169: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be716e: lea    rdi,[rsp+0x4b8]
-    0x2be7176: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be717b: lea    rdi,[rsp+0x438]
-    0x2be7183: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7188: lea    rdi,[rsp+0xb8]
-    0x2be7190: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7195: mov    rax,r15
-    0x2be7198: add    rsp,0xab8
-    0x2be719f: pop    rbx
-    0x2be71a0: pop    r12
-    0x2be71a2: pop    r13
-    0x2be71a4: pop    r14
-    0x2be71a6: pop    r15
-    0x2be71a8: pop    rbp
-    0x2be71a9: ret
-    0x2be71aa: mov    r14,rax
-    0x2be71ad: lea    rdi,[rsp+0x538]
-    0x2be71b5: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be71ba: jmp    2be7290
-    0x2be71bf: jmp    2be721e
-    0x2be71c1: jmp    2be7322
-    0x2be71c6: jmp    2be721e
-    0x2be71c8: jmp    2be7322
-    0x2be71cd: jmp    2be721e
-    0x2be71cf: jmp    2be7322
-    0x2be71d4: jmp    2be721e
-    0x2be71d6: jmp    2be7322
-    0x2be71db: jmp    2be721e
-    0x2be71dd: jmp    2be7322
-    0x2be71e2: jmp    2be721e
-    0x2be71e4: jmp    2be7322
-    0x2be71e9: jmp    2be721e
-    0x2be71eb: jmp    2be7322
-    0x2be71f0: jmp    2be721e
-    0x2be71f2: jmp    2be7322
-    0x2be71f7: mov    r14,rax
-    0x2be71fa: lea    rdi,[rsp+0x9b8]
-    0x2be7202: jmp    2be7302
-    0x2be7207: jmp    2be721e
-    0x2be7209: jmp    2be7322
-    0x2be720e: mov    r14,rax
-    0x2be7211: lea    rdi,[rsp+0xa38]
-    0x2be7219: jmp    2be7302
-    0x2be721e: mov    r14,rax
-    0x2be7221: lea    rdi,[rsp+0x10]
-    0x2be7226: jmp    2be7302
-    0x2be722b: jmp    2be7322
-    0x2be7230: mov    r14,rax
-    0x2be7233: jmp    2be7332
-    0x2be7238: mov    r14,rax
-    0x2be723b: jmp    2be733f
-    0x2be7240: mov    r14,rax
-    0x2be7243: jmp    2be734c
-    0x2be7248: mov    r14,rax
-    0x2be724b: jmp    2be7359
-    0x2be7250: mov    r14,rax
-    0x2be7253: jmp    2be7366
-    0x2be7258: mov    r14,rax
-    0x2be725b: jmp    2be7373
-    0x2be7260: mov    r14,rax
-    0x2be7263: jmp    2be7380
-    0x2be7268: mov    r14,rax
-    0x2be726b: jmp    2be738d
-    0x2be7270: mov    r14,rax
-    0x2be7273: jmp    2be739a
-    0x2be7278: mov    r14,rax
-    0x2be727b: jmp    2be73a7
-    0x2be7280: mov    QWORD PTR [rsp+0x8],r15
-    0x2be7285: mov    r14,rax
-    0x2be7288: jmp    2be73a7
-    0x2be728d: mov    r14,rax
-    0x2be7290: lea    rdi,[rsp+0x5b8]
-    0x2be7298: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be729d: jmp    2be72a2
-    0x2be729f: mov    r14,rax
-    0x2be72a2: lea    rdi,[rsp+0x638]
-    0x2be72aa: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be72af: jmp    2be72b4
-    0x2be72b1: mov    r14,rax
-    0x2be72b4: lea    rdi,[rsp+0x6b8]
-    0x2be72bc: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be72c1: jmp    2be72c6
-    0x2be72c3: mov    r14,rax
-    0x2be72c6: lea    rdi,[rsp+0x738]
-    0x2be72ce: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be72d3: lea    rdi,[rsp+0x7b8]
-    0x2be72db: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be72e0: lea    rdi,[rsp+0x838]
-    0x2be72e8: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be72ed: lea    rdi,[rsp+0x8b8]
-    0x2be72f5: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be72fa: lea    rdi,[rsp+0x938]
-    0x2be7302: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7307: jmp    2be7325
-    0x2be7309: mov    r14,rax
-    0x2be730c: jmp    2be72d3
-    0x2be730e: mov    r14,rax
-    0x2be7311: jmp    2be72e0
-    0x2be7313: mov    r14,rax
-    0x2be7316: jmp    2be72ed
-    0x2be7318: mov    r14,rax
-    0x2be731b: jmp    2be72fa
-    0x2be731d: mov    r14,rax
-    0x2be7320: jmp    2be7332
-    0x2be7322: mov    r14,rax
-    0x2be7325: lea    rdi,[rsp+0x90]
-    0x2be732d: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2be7332: lea    rdi,[rsp+0x138]
-    0x2be733a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be733f: lea    rdi,[rsp+0x1b8]
-    0x2be7347: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be734c: lea    rdi,[rsp+0x238]
-    0x2be7354: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7359: lea    rdi,[rsp+0x2b8]
-    0x2be7361: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7366: lea    rdi,[rsp+0x338]
-    0x2be736e: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7373: lea    rdi,[rsp+0x3b8]
-    0x2be737b: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be7380: lea    rdi,[rsp+0x4b8]
-    0x2be7388: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be738d: lea    rdi,[rsp+0x438]
-    0x2be7395: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be739a: lea    rdi,[rsp+0xb8]
-    0x2be73a2: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be73a7: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2be73ac: call   1e2f960 <Localization::String::~String()@plt>
-    0x2be73b1: mov    rdi,r14
-    0x2be73b4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2be6a80);
+// Linux XP2 RVA 0x2be98f0
+int Instance::GetNumRollsForResult(int low, int high) {
+    int sum = 0;
+    for (int roll = low; roll <= high; ++roll) sum += iThreeDieSixProb[roll];
+    return sum;
 }
 
-// Linux XP2 RVA 0x2bea4f0
-Instance::~Instance() = default;
+// Linux XP2 RVA 0x2be6620
+FixedPoint Instance::GetResultProbability(EspionageResultTypes result, UnitOperationTypes operation,
+                                          const Unit::Instance* spy, const Unit::Instance* counter,
+                                          const PlotCoord& location) {
+    using namespace Unit::Operations::Types;
+    switch (Unit::Operations::Manager::Get().GetHandlerHash(operation)) {
+    case SPY_GAIN_SOURCES:
+    case SPY_LISTENING_POST:
+        if (result == EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED) return FixedPoint(1);
+        return FixedPoint(0);
+    case SPY_ZOMBIFY:
+    case SPY_FABRICATE_SCANDAL:
+    case SPY_FOMENT_UNREST:
+    case SPY_NEUTRALIZE_GOVERNOR:
+    case SPY_DISRUPT_ROCKETRY:
+    case SPY_RECRUIT_PARTISANS:
+    case SPY_STEAL_TECH_BOOST:
+    case SPY_BREACH_DAM:
+    case SPY_SABOTAGE_PRODUCTION:
+    case SPY_GREAT_WORK_HEIST:
+    case SPY_SIPHON_FUNDS: {
+        auto weights = GetResultsArray(operation, spy, counter, location);
+        return FixedPoint(weights[static_cast<uint>(result)] / 216.0f);
+    }
+    default:
+        return FixedPoint(1);
+    }
+}
+
+// Linux XP2 RVA 0x2be6470
+Instance::ResultsArray Instance::GetResultsArray(UnitOperationTypes operation, const Unit::Instance* spy,
+                                                const Unit::Instance* counter, const PlotCoord& location) {
+    ResultsArray weights;
+    weights.resize(6, 0);
+    const int roll = ComputeNeededDieRoll(operation, spy, counter, location);
+    int first = roll;
+    if (first > 18) first = 18;
+    if (first < 8) first = 8;
+    weights[5] = GetNumRollsForResult(first, 18);
+    int next = roll - 2;
+    if (next > 17) next = 17;
+    if (next < 7) next = 7;
+    weights[4] = GetNumRollsForResult(next, first - 1);
+    first = next;
+    next = roll - 3;
+    if (next > 16) next = 16;
+    if (next < 6) next = 6;
+    weights[3] = GetNumRollsForResult(next, first - 1);
+    first = next;
+    next = roll - 5;
+    if (next > 15) next = 15;
+    if (next < 5) next = 5;
+    weights[2] = GetNumRollsForResult(next, first - 1);
+    first = next;
+    next = roll - 7;
+    if (next > 14) next = 14;
+    if (next < 4) next = 4;
+    weights[1] = GetNumRollsForResult(next, first - 1);
+    weights[0] = GetNumRollsForResult(3, next - 1);
+    return weights;
+}
+
+// Linux XP2 RVA 0x2be74c0
+Instance::ResultsArray Instance::GetEscapeResultsArray(Unit::Instance* spy, Unit::Instance* counter, bool police) {
+    ResultsArray weights;
+    weights.resize(6, 0);
+    const int roll = ComputeEscapeNeededDieRoll(spy, counter, police);
+    weights[5] = 0;
+    weights[4] = 0;
+    weights[3] = 0;
+    weights[2] = GetNumRollsForResult(roll, 18);
+    weights[1] = GetNumRollsForResult(roll - 2, roll - 1);
+    weights[0] = GetNumRollsForResult(3, roll - 3);
+    return weights;
+}
+
+// Linux XP2 RVA 0x2be7bd0
+bool Instance::IsCityCenterContaminated(const City::Instance* city) {
+    if (city) {
+        const auto* center = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(DistrictTypes::DISTRICT_CITY_CENTER));
+        if (center && city->GetDistricts().IsContaminated(static_cast<DistrictTypes>(center->GetCollectionIndex())))
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2be7c30
+bool Instance::IsRequiredDistrictContaminated(const City::Instance* city, DistrictTypes district) {
+    if (city) {
+        const auto& owner = Context::Globals::GetPlayer(city->GetOwner());
+        const auto type = owner.GetDistricts().GetBuildDistrict(district);
+        if (city->GetDistricts().IsContaminated(type)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2be9920
+int Instance::ComputeEscapeNeededDieRoll(Unit::Instance* spy, Unit::Instance* counter, bool police) {
+    Context::Globals::GetPlayer(spy->GetOwner());
+    const int base = Context::Globals::GetParameters()->ESPIONAGE_ESCAPE_BASE_CHANCE();
+    const int level = spy->GetExperience().GetLevel() - 1;
+    int boost = level * Context::Globals::GetParameters()->ESPIONAGE_ESCAPE_LEVEL_BOOST();
+    boost += spy->GetEspionage().GetEscapeBoost();
+    if (counter) {
+        const int counterLevel = counter->GetExperience().GetLevel() - 1;
+        boost += counterLevel * Context::Globals::GetParameters()->ESPIONAGE_ESCAPE_COUNTERSPY_LEVEL_MODIFIER();
+    }
+    if (police) boost += Context::Globals::GetParameters()->ESPIONAGE_ESCAPE_POLICE_CORRECT_MODIFIER();
+    return base - boost;
+}
+
+// Linux XP2 RVA 0x2be7f20
+void Instance::ResetSpyData(Unit::Instance* spy) {
+    auto& espionage = spy->EditEspionage();
+    espionage.ChangeSiphonedGold(-espionage.GetSiphonedGold());
+    espionage.SetStolenBoost(static_cast<TechTypes>(-1));
+    espionage.SetStolenGreatWork(static_cast<GreatWorkListIndex>(-1));
+    espionage.SetOperation(static_cast<UnitOperationTypes>(-1));
+    espionage.SetOperationEndTurn(0);
+    espionage.SetOperationEndDestination(PlotCoord(-9999, -9999));
+    espionage.SetIsEscaping(false);
+    espionage.SetEscapeRoute(static_cast<DistrictTypes>(-1));
+}
+
+// Linux XP2 RVA 0x2be9b90
+void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
+    if (city && ally != PlayerTypes::NO_PLAYER)
+        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
+}
+
+// Linux XP2 RVA 0x2be9fe0
+void Instance::DisplaceSpiesOnCityDestroy(const City::Instance* city) {
+    DisplaceSpiesOnCityCapture(city);
+}
+
+// Linux XP2 RVA 0x2be9bb0
+void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTypes player,
+                                           EspionageCityDisplacementReasonTypes reason) {
+    if (!city || player == PlayerTypes::NO_PLAYER) return;
+    auto& owner = Context::Globals::EditPlayer(player);
+    auto& units = owner.EditUnits();
+    for (auto unitIterator = units.Begin(); unitIterator != units.End(); ++unitIterator) {
+        if (unitIterator->IsDelayedDeath()) continue;
+        const auto definition = unitIterator->GetDefinition();
+        if (!definition) continue;
+        if (!unitIterator->GetDefinition()->IsSpy()) continue;
+        if (!unitIterator->GetPlot()) continue;
+        const auto owningCity = unitIterator->GetPlot()->GetCityAttributes().GetOwningCity();
+        if (!(owningCity == city->GetComponentID())) continue;
+
+        auto* spy = Unit::CManager::EditUnit(unitIterator->GetComponentID());
+        Unit::Operations::Manager::Edit().Clear(spy);
+        Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+        ResetSpyData(spy);
+
+        if (auto* capital = owner.GetCities().GetCapitalCity()) {
+            const PlotCoord location = capital->GetLocation();
+            Unit::Placement::Set(spy, location, 0, 0);
+            Localization::String summary;
+            Localization::String message;
+            if (reason == EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE) {
+                summary = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_SUMMARY"));
+                message = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_MESSAGE"));
+            } else {
+                summary = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_SUMMARY"));
+                message = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_MESSAGE"));
+            }
+            summary << spy->GetName();
+            summary << city->GetName();
+            Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xb89fc9ccu),
+                                          spy->GetLocation(), message, summary);
+        } else {
+            Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2be9f80
+void Instance::DisplaceSpiesOnCityCapture(const City::Instance* city) {
+    for (auto player : Player::Manager::GetInstance().GetAliveMajorIDs())
+        DisplacePlayerSpiesFromCity(city, player, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_CITY_CAPTURED);
+}
+
+// Linux XP2 RVA 0x2be9530
+int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Instance* spy,
+                                   const Unit::Instance* counter, const PlotCoord& location) {
+    int result = 0;
+    if (spy->GetPlot()) {
+        const auto& player = Context::Globals::GetPlayer(spy->GetOwner());
+        const auto* definition = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
+        if (definition) {
+            const int base = definition->GetBaseProbability();
+            int operationBonus = spy->GetExperience().GetLevel() - 1;
+            operationBonus *= definition->GetLevelProbChange();
+            operationBonus += spy->GetEspionage().GetEspionageBonus(operation, true);
+            if (const auto* plot = Context::Globals::GetMap()->GetPlot(location)) {
+                if (player.GetEspionage().IsCityWithSources(plot->GetCityAttributes().GetOwningCity()))
+                    operationBonus += Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
+            }
+            int bonus = player.GetEspionage().GetGlobalOffenseBonus();
+            bonus += operationBonus;
+            bonus += player.GetEspionage().GetPromotionGlobalOffenseBonus();
+            if (counter) {
+                int counterLevel = counter->GetExperience().GetLevel();
+                const int adjacentBoost = counter->GetEspionage().GetCounterSpyAdjacentLevelBoost();
+                if (adjacentBoost > 0 &&
+                    Context::Globals::GetMap()->GetPlotDistance(location, counter->GetLocation()) < 2)
+                    counterLevel += adjacentBoost;
+                bonus -= definition->GetEnemyProbChange();
+                bonus -= counter->GetEspionage().GetEspionageBonus(operation, false);
+                --counterLevel;
+                bonus -= counterLevel * definition->GetEnemyLevelProbChange();
+            }
+            const auto* defender = Player::Manager::Get().GetValidPlayer(spy->GetPlot()->GetOwner());
+            if (defender) {
+                bonus -= defender->GetEspionage().GetPromotionGlobalDefenseBonus();
+                if (const auto* targetPlot = Context::Globals::GetMap()->GetPlot(location)) {
+                    const auto targetOwner = targetPlot->GetOwner();
+                    if (targetOwner != PlayerTypes::NO_PLAYER) {
+                        bonus -= Context::Globals::GetPlayer(targetOwner).GetEspionage().GetGlobalDefenseBonus();
+                        for (auto district = defender->GetDistricts().Begin();
+                             district != defender->GetDistricts().End(); ++district) {
+                            if (district.operator->()->IsComplete() && !district.operator->()->IsPillaged() &&
+                                district.operator->()->GetWithinOneHexEspionageDefenseBonus() > 0) {
+                                const auto& candidate = district.operator*();
+                                if (Context::Globals::GetMap()->GetPlotDistance(location, candidate.GetLocation()) < 2)
+                                    bonus -= candidate.GetWithinOneHexEspionageDefenseBonus();
+                            }
+                        }
+                    }
+                    const auto* city = City::CManager::GetCity(targetPlot->GetCityAttributes().GetOwningCity());
+                    if (city) bonus -= city->GetEspionageDefenseBonus();
+                }
+                result = base - bonus;
+            }
+        }
+    }
+    return result;
+}
+
+
+// Linux XP2 RVA 0x2be7fc0
+static void AddCityName(Localization::String& summary, const City::Instance* city) {
+    if (city) {
+        summary << city->GetName();
+    } else {
+        Localization::String unknownCity;
+        unknownCity = static_cast<const Localization::String&>(Localization::Lookup("LOC_UI_RELIGION_UNKNOWN_CITY"));
+        summary << unknownCity.toUTF8();
+    }
+}
+
+// Linux XP2 RVA 0x2be6350
+GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
+    UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Utilities::WeightedVector<int, 1> weightedResults;
+    ResultsArray results = GetResultsArray(operation, spy, counter, PlotCoord(spy->GetLocation()));
+    for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    return static_cast<Rules::EspionageResultTypes>(
+        weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
+}
+
+// Linux XP2 RVA 0x2be6a80
+Localization::String Instance::BuildOperationConfirmationText(UnitOperationTypes eOperation,
+    Unit::Instance* pkSpy, Localization::String szRewardText) {
+    const auto& kOperations = Definitions::GetUnitOperationDefinitions();
+    Localization::String szReturnValue;
+    const auto* rOperationDef = kOperations.Find(static_cast<uint>(eOperation));
+    if (rOperationDef) {
+        Localization::String szMissionHeader;
+        Localization::String szYield;
+        Localization::String szChancesHeader;
+        Localization::String szSuccess;
+        Localization::String szSuccessEscape;
+        Localization::String szFailure;
+        Localization::String szFailureEscape;
+        Localization::String szCaptured;
+        Localization::String szKilled;
+        int iPercent;
+
+        const int iTurns = GetTimeToComplete(eOperation, pkSpy);
+        ResultsArray aResults = GetResultsArray(eOperation, pkSpy, nullptr, PlotCoord(pkSpy->GetLocation()));
+
+        szMissionHeader = Localization::Lookup("LOC_ESPIONAGE_MISSION_HEADER");
+        szMissionHeader << Localization::Lookup(rOperationDef->GetDescription());
+        szMissionHeader << iTurns;
+        szYield = Localization::Lookup("LOC_ESPIONAGE_OPERATION_YIELD");
+        szYield << szRewardText;
+        szChancesHeader = Localization::Lookup("LOC_ESPIONAGE_OPERATION_CHANCES");
+
+        // Round each result's share of the 216 possible rolls to a whole percent.
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED)] * 100 + 108) / 216;
+        szSuccess = Localization::Lookup("LOC_ESPIONAGE_SUCCESS");
+        szSuccess << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE)] * 100 + 108) / 216;
+        szSuccessEscape = Localization::Lookup("LOC_ESPIONAGE_SUCCESS_ESCAPE");
+        szSuccessEscape << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED)] * 100 + 108) / 216;
+        szFailure = Localization::Lookup("LOC_ESPIONAGE_FAILURE");
+        szFailure << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE)] * 100 + 108) / 216;
+        szFailureEscape = Localization::Lookup("LOC_ESPIONAGE_FAILURE_ESCAPE");
+        szFailureEscape << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_CAPTURED)] * 100 + 108) / 216;
+        szCaptured = Localization::Lookup("LOC_ESPIONAGE_CAPTURED");
+        szCaptured << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_KILLED)] * 100 + 108) / 216;
+        szKilled = Localization::Lookup("LOC_ESPIONAGE_KILLED");
+        szKilled << iPercent;
+
+        szReturnValue = Localization::Lookup("LOC_ESPIONAGE_CONFIRMATION");
+        szReturnValue << szMissionHeader << szYield << szChancesHeader
+                      << szSuccess << szSuccessEscape << szFailure << szFailureEscape
+                      << szCaptured << szKilled;
+    }
+    return szReturnValue;
+}
+
+// Linux XP2 RVA 0x2be6760
+int Instance::GetTimeToComplete(UnitOperationTypes operation, const Unit::Instance* spy) {
+    const Definition::UnitOperation* definition =
+        Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
+    if (!definition) return 0;
+    int turns = definition->GetTurns();
+    int timeReduction = spy->GetEspionage().GetEspionageTimeReduction(operation);
+    const Player::Instance& player = Context::Globals::GetPlayer(spy->GetOwner());
+    const PlayerTypes targetPlayer = spy->GetPlot()->GetCityAttributes().GetPlayer();
+    if (player.GetCulture().IsDominantOver(targetPlayer))
+        timeReduction += Context::Globals::GetParameters()->ESPIONAGE_MISSION_LENGTH_REDUCTION_CULTURAL_DOMINANCE();
+    if (timeReduction > 0) turns = ((100 - timeReduction) * turns) / 100;
+    return Rules::Economic::Get().AdjustForGameSpeed(turns);
+}
+
+// Linux XP2 RVA 0x2be6850
+Unit::Instance* Instance::GetCounterSpy(PlotCoord location) {
+    const Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(location);
+    if (!targetPlot) return nullptr;
+    const PlayerTypes plotOwner = targetPlot->GetOwner();
+    if (plotOwner == PlayerTypes::NO_PLAYER) return nullptr;
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    Player::Instance& player = Context::Globals::EditPlayer(plotOwner);
+    Player::Units& units = player.EditUnits();
+    for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+        if (iterator->IsDelayedDeath()) continue;
+        if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
+        if (!iterator->GetPlot()) continue;
+        if (!iterator->HasPendingOperations()) continue;
+        if (iterator->GetOperationQueue().Front()->eOperation != Unit::Operations::SpyCounterspy::GetOperationType())
+            continue;
+        if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) < 2)
+            return &*iterator;
+        if (!iterator->GetEspionage().IsCounterspyEntireCity()) continue;
+        if (iterator->GetPlot()->GetCityAttributes().GetOwningCity() == targetPlot->GetCityAttributes().GetOwningCity())
+            return &*iterator;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2be73c0
+Rules::EspionageResultTypes Instance::GetEscapeResult(
+    Unit::Instance* spy, Unit::Instance* counter, bool police) {
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Utilities::WeightedVector<int, 1> weightedResults;
+    ResultsArray results = GetEscapeResultsArray(spy, counter, police);
+    for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    return static_cast<Rules::EspionageResultTypes>(
+        weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
+}
+
+// Linux XP2 RVA 0x2be75c0
+void Instance::JumpToCityCenter(Unit::Instance* spy, UnitOperationTypes operation) {
+    if (!spy->GetPlot()) return;
+    if (const City::Instance* city = City::CManager::GetCity(
+            spy->GetPlot()->GetCityAttributes().GetOwningCity())) {
+        const PlotCoord targetLocation = city->GetLocation();
+        Unit::Placement::Set(spy, targetLocation, 0, 0);
+    } else {
+        KillSpy(operation, spy, nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x2be7650
+void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    if (!spy->GetPlot()) return;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
+
+    Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), spy->GetComponentID(), 0);
+    const PlotCoord spyLocation = spy->GetLocation();
+    const PlayerTypes owner = spy->GetOwner();
+    Context::Globals::EditPlayer(owner).EditUnits().DelayedDestroy(spy);
+    Reporting::Event::Send(Reporting::Event::Type(0x8282be20u, 0x2abc3323u), static_cast<int>(owner),
+                            static_cast<int>(counter ? counter->GetOwner() : PlayerTypes::NO_PLAYER));
+
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_SUMMARY");
+    summary << spy->GetName();
+    const Definition::UnitOperation* operationDefinition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (!operationDefinition) summary << "";
+    else summary << operationDefinition->GetDescription();
+    Rules::Espionage::AddCityName(summary, city);
+
+    Localization::String message;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE");
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x97fde83au),
+                                  spyLocation, message, summary);
+
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY");
+    summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
+    if (!operationDefinition) summary << "";
+    else summary << operationDefinition->GetDescription();
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String counterSpyAddendum("");
+    if (counter) {
+        Localization::String counterSpyAddendum = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_ASSIST");
+        counterSpyAddendum << counter->GetName();
+    }
+    summary << counterSpyAddendum;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE");
+    Reporting::Notification::Send(cityOwner, Reporting::Notification::Type(0x303db0e1u),
+                                  spyLocation, message, summary);
+
+    if (city && Player::Manager::Get().IsValid(city->GetOwner()))
+        Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
+}
+
+// Linux XP2 RVA 0x2be7b20
+void Instance::JumpToDistrict(Unit::Instance* spy, DistrictTypes districtType) {
+    if (!spy->GetPlot()) return;
+    const City::Instance* city = City::CManager::GetCity(
+        spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    const District::Instance* district = city ? city->GetDistricts().GetDistrict(districtType, true) : nullptr;
+    if (district) {
+        const PlotCoord targetLocation = district->GetLocation();
+        Unit::Placement::Set(spy, targetLocation, 0, 0);
+    } else {
+        KillSpy(static_cast<UnitOperationTypes>(-1), spy, nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x2be7c90
+void Instance::AbortMission(UnitOperationTypes operation, Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+    Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+    ResetSpyData(spy);
+    Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), spy->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0x3b38bbc1u, 0xeed2453fu), spy->GetComponentID());
+
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_SUMMARY");
+    summary << spy->GetName();
+    const Definition::UnitOperation* definition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String message;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xc50ce99bu),
+                                  spy->GetComponentID(), message, summary);
+}
+
+// Linux XP2 RVA 0x2be8070
+void Instance::ResetFailedSpy(UnitOperationTypes operation, Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+    Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+    ResetSpyData(spy);
+    Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), spy->GetComponentID());
+
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_SUMMARY");
+    summary << spy->GetName();
+    const Definition::UnitOperation* definition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String message;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_MESSAGE");
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfb7aadb4u),
+                                  spy->GetComponentID(), message, summary);
+}
+
+// Linux XP2 RVA 0x2be82d0
+void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    if (!spy->GetPlot()) return;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+    Player::Instance& capturingPlayer = Context::Globals::GetPlayer(city->GetOwner());
+    Player::Instance& spyingPlayer = Context::Globals::GetPlayer(spy->GetOwner());
+    const PlotCoord spyLocation = spy->GetLocation();
+    capturingPlayer.EditEspionage().AddCapturedSpy(spy);
+    spyingPlayer.EditEspionage().MoveSpyOffMap(spy, -1, PlotCoord(-9999, -9999));
+    Reporting::Event::Send(Reporting::Event::Type(0x8282be20u, 0x71fac12eu), static_cast<int>(spyingPlayer.GetID()),
+                           static_cast<int>(capturingPlayer.GetID()),
+                           spyingPlayer.GetEspionage().GetNumSpiesOffMap() - 1);
+
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_SUMMARY");
+    summary << spy->GetName();
+    const Definition::UnitOperation* definition = operationDefinitions.Find(static_cast<uint>(operation));
+    if (!definition) summary << "";
+    else summary << definition->GetDescription();
+    summary << city->GetName();
+    Localization::String message;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_MESSAGE");
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfbfbde2bu),
+                                  spyLocation, message, summary);
+
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_SUMMARY");
+    summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
+    if (!definition) summary << "";
+    else summary << definition->GetDescription();
+    summary << city->GetName();
+    Localization::String counterSpyAddendum("");
+    if (counter) {
+        Localization::String counterSpyAddendum = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_ASSIST");
+        counterSpyAddendum << counter->GetName();
+    }
+    summary << counterSpyAddendum;
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_MESSAGE");
+    Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xfc87bcf9u),
+                                  spyLocation, message, summary);
+    Context::Globals::GetGame()->GetSignals().OnSpyCaptured.Dispatch(spy->GetOwner(), city, true);
+    Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
+}
+
+// Linux XP2 RVA 0x2be8800
+void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageResultTypes,
+                                Unit::Instance* counter) {
+    if (!counter->GetPlot()) return;
+    const int plotIndex = counter->GetPlot()->GetIndex();
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    City::Instance* city = City::CManager::EditCity(counter->GetPlot()->GetCityAttributes().GetOwningCity());
+    JumpToCityCenter(counter, static_cast<UnitOperationTypes>(-1));
+    LevelUpSpy(counter);
+    Unit::Operations::Manager::Edit().GetQueue(counter).PopFront();
+    ResetSpyData(counter);
+    Unit::Operations::Manager::Edit().SetActivityType(counter, UnitActivityTypes::ACTIVITY_AWAKE);
+
+    Player::Instance& player = Context::Globals::GetPlayer(counter->GetOwner());
+    const int nameIndex = player.GetNameManager().GetIndexFromCitizenName(counter->GetName());
+    const int level = counter->GetExperience().GetLevel();
+    Player::Instance& editingPlayer = Context::Globals::EditPlayer(counter->GetOwner());
+    editingPlayer.EditEspionage().AddSpyMission(nameIndex, Unit::Operations::SpyCounterspy::GetOperationType(),
+        city->GetOwner(), plotIndex, city->GetID(), static_cast<Rules::EspionageResultTypes>(5), level, -1);
+    Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), counter->GetComponentID());
+
+    Localization::String message;
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_SUMMARY");
+    const Definition::UnitOperation* definition = operationDefinitions.Find(static_cast<uint>(operation));
+    if (!definition) summary << "";
+    else summary << definition->GetDescription();
+    Rules::Espionage::AddCityName(summary, city);
+    summary << counter->GetName();
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_MESSAGE");
+    Reporting::Notification::Send(counter->GetOwner(), Reporting::Notification::Type(0xdd8850e6u),
+                                  counter->GetLocation(), message, summary);
+}
+
+// Linux XP2 RVA 0x2be8b40
+void Instance::LevelUpSpy(Unit::Instance* spy) {
+    if (spy->GetExperience().GetLevel() < Context::Globals::GetParameters()->ESPIONAGE_MAX_LEVEL()) {
+        const int experience = spy->GetExperience().GetExperienceForNextLevel();
+        spy->EditExperience().ChangeExperience(experience);
+    }
+}
+
+// Linux XP2 RVA 0x2be9ff0
+bool Instance::DoesPlayerHaveMissionUnderwayAt(PlayerTypes playerType, UnitOperationTypes operation,
+                                               PlotCoord location) {
+    Player::Instance& player = Context::Globals::GetPlayer(playerType);
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    Player::Units& units = player.EditUnits();
+    for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+        if (iterator->IsDelayedDeath()) continue;
+        if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
+        if (!iterator->GetPlot()) continue;
+        if (iterator->GetPlot()->GetLocation() == location) {
+            if (iterator->GetEspionage().GetOperation() == operation) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2be99f0
+int Instance::GetTravelTime(const Unit::Instance*, const City::Instance* city) {
+    int returnValue = 100;
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    if (city) {
+        for (auto* district : districtDefinitions) {
+            if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true)) {
+                const int travelTime = district->GetTravelTime();
+                if (travelTime >= 0 && travelTime < returnValue)
+                    returnValue = travelTime;
+            }
+        }
+    }
+    return Rules::Economic::Get().AdjustForGameSpeed(returnValue);
+}
+
+// Linux XP2 RVA 0x2be9ab0
+int Instance::GetEstablishInCityTime(const Unit::Instance* spy, const City::Instance* city) {
+    int returnValue = 0;
+    if (spy && city && spy->GetOwner() != city->GetOwner()) {
+        const UnitOperationTypes operation = static_cast<UnitOperationTypes>(0xb2cca377u);
+        const Definition::UnitOperation* definition =
+            Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
+        if (definition) {
+            int turns = definition->GetTurns();
+            int reduction = spy->GetEspionage().GetEstablishInCityTimeReduction();
+            const int maximumReduction = 100;
+            reduction = eastl::min(maximumReduction, reduction);
+            if (reduction > 0) turns = ((100 - reduction) * turns) / 100;
+            returnValue = Rules::Economic::Get().AdjustForGameSpeed(turns);
+        }
+    }
+    return returnValue;
+}
+
+// Linux XP2 RVA 0x2be90e0
+bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return false;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!city) return false;
+    const DistrictTypes spyChoice = spy->GetEspionage().GetEscapeRoute();
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    int maxTravelTime = 0;
+    for (auto* district : districtDefinitions) {
+        if (district->GetTravelTime() > maxTravelTime) maxTravelTime = district->GetTravelTime();
+    }
+    if (maxTravelTime == 0) return false;
+    ++maxTravelTime;
+    Utilities::WeightedVector<DistrictTypes, 1> escapeRouteCovered;
+    for (auto* district : districtDefinitions) {
+        if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true) &&
+            district->GetTravelTime() > 0) {
+            const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
+            escapeRouteCovered.push_back(type, maxTravelTime - district->GetTravelTime());
+        }
+    }
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    DistrictTypes ePoliceChoice = escapeRouteCovered.ChooseByWeight(&rndFcn, "Police Exit Covered");
+    return spyChoice == ePoliceChoice;
+}
+
+// Linux XP2 RVA 0x2be8ba0
+void Instance::ResolveEscape(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    Player::Instance& spyPlayer = Context::Globals::GetPlayer(spy->GetOwner());
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    spy->EditEspionage().SetIsEscaping(false);
+    const bool police = ArePoliceInPosition(spy);
+    Unit::Instance* counterSpy = nullptr;
+    Rules::EspionageResultTypes result = GetEscapeResult(spy, counterSpy, police);
+    if (spy->GetPlot()->IsCity() && Context::Globals::GetPlayer(spy->GetPlot()->GetOwner()).IsMinor() &&
+        result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
+        result = static_cast<Rules::EspionageResultTypes>(0);
+
+    if (result == Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE) {
+        AwardLoot(spy);
+        const int travelTime = districtDefinitions.At(static_cast<uint>(spy->GetEspionage().GetEscapeRoute()))->GetTravelTime();
+        Localization::String message;
+        Localization::String summary;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ESCAPED_CAPTURE_SUMMARY"));
+        summary << spy->GetName();
+        summary << travelTime;
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ESCAPED_CAPTURE_MESSAGE"));
+        Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x18051474u),
+                                      spy->GetLocation(), message, summary);
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_ESCAPED_CAPTURE_SUMMARY"));
+        summary << city->GetName();
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_ESCAPED_CAPTURE_MESSAGE"));
+        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0x18051474u),
+                                      city->GetLocation(), message, summary);
+        const int returnTurn = Context::Globals::GetGame()->GetCurrentGameTurn() + travelTime;
+        if (City::Instance * const capitalCity = spyPlayer.GetCities().GetCapitalCity()) {
+            spyPlayer.EditEspionage().MoveSpyOffMap(spy, returnTurn, capitalCity->GetLocation());
+        } else {
+            Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
+        }
+    } else if (result == Rules::EspionageResultTypes::ESPIONAGE_KILLED) {
+        Shared::Instance::AwardCounterYield(spy, city->GetOwner());
+        KillSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
+    } else if (result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED) {
+        Shared::Instance::AwardCounterYield(spy, city->GetOwner());
+        CaptureSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
+    } else {
+        JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+    }
+    Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+    if (city) {
+        const int nameIndex = Context::Globals::GetPlayer(spy->GetOwner()).GetNameManager().GetIndexFromCitizenName(spy->GetName());
+        const int newLevel = spy->GetExperience().GetLevel() + spy->GetExperience().CanPromote();
+        Context::Globals::EditPlayer(spy->GetOwner()).EditEspionage().UpdateWithEscapeResult(
+            nameIndex, spy->GetEspionage().GetOperation(), city->GetOwner(), city->GetID(), result, newLevel);
+    }
+    spy->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
+}
+
+
+// Linux XP2 RVA 0x2be92d0
+void Instance::AwardLoot(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const Unit::Espionage& espionage = spy->GetEspionage();
+    if (espionage.GetSiphonedGold() > 0) {
+        City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (!city) return;
+        Context::Globals::EditPlayer(spy->GetOwner()).EditTreasury().ChangeGoldBalance(
+            FixedPoint(espionage.GetSiphonedGold()));
+        city->EditGold().ChangeSiphonedGold(espionage.GetSiphonedGold());
+        Context::Globals::GetGame()->GetSignals().OnSpySiphonFunds.Dispatch(spy->GetOwner(), city, true);
+        LevelUpSpy(spy);
+        return;
+    }
+    if (espionage.GetStolenBoost() != -1) {
+        City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (!city) return;
+        Context::Globals::EditPlayer(spy->GetOwner()).EditTechs().TriggerBoost(static_cast<TechTypes>(espionage.GetStolenBoost()),
+                                                                                static_cast<BoostSource>(4));
+        Context::Globals::GetGame()->GetSignals().OnSpyStealTechBoost.Dispatch(spy->GetOwner(), city, true);
+        LevelUpSpy(spy);
+        return;
+    }
+    if (espionage.GetStolenGreatWork() != static_cast<GreatWorkListIndex>(-1)) {
+        City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (!city) return;
+        city->EditBuildings().RemoveGreatWork(espionage.GetStolenGreatWork());
+        Context::Globals::EditPlayer(spy->GetOwner()).EditCities().AddGreatWork(espionage.GetStolenGreatWork());
+        Context::Globals::GetGame()->GetSignals().OnSpyGreatWorkHeist.Dispatch(spy->GetOwner(), city, true);
+        LevelUpSpy(spy);
+    }
+}
 
 } // namespace GameCore::Rules::Espionage

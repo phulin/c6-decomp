@@ -1,8 +1,6 @@
 # GameEffects factory registration
 
-[Registry](../../../include/GameEffects/Registry.hpp) and
-[AutoRegister](../../../include/GameEffects/AutoRegister.hpp) come from
-`GameEffects_Registry.h` lines 16–39 in the pinned XP2 DWARF. The private
+The private
 aliases name a unique owner and a vector of these owners. Each base interface
 gets a single mutable vector, initialized on first access and destroyed at exit.
 
@@ -26,8 +24,3 @@ through the factory constructor. All paths get the vector before construction
 and append a fresh object. The slow path takes a concrete factory pointer,
 so registration passes the pointer directly to `emplace_back`. As in the
 listing, a failure to grow the vector can leave the new object unowned.
-
-[Tests](../../../tests/GameEffects/Registry.cpp) exercise the four interface
-accessors and use instrumented factories to check order, duplicate instances,
-constructor failure and destruction. Instantiation of every product and the
-order of startup calls from other translation units remain separate work.

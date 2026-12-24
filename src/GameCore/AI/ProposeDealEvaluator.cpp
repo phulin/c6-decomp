@@ -1,120 +1,218 @@
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/ProposeDealEvaluator.hpp"
-#include "GameCore/Player/Diplomacy/Contact.hpp"
-#include "Simulation/Diplomacy/DiplomacyState.hpp"
-#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/TradeItem.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Diplomacy/Deal/Direction.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Types.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
-#include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "Serialization/GameStream.hpp"
+#include "Data/TypedVariant.hpp"
+
+#include <algorithm>
+
+// Both by-value copies in IsReady have unwind edges in XP2.
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
+namespace GameCore::AI {
+extern DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x208a8b0
-GameCore::FixedPoint ProposeDealEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    namespace Item = Diplomacy::Deal::Item;
-    auto& manager = Simulation::Deals::ProposalManager(owner);
-    auto* deal = manager.GetWorkingDeal(Simulation::Deals::Direction::outgoing, owner.GetID(), other.GetID());
-    Simulation::Deals::Items items;
-    manager.GetPossibleDealItems(deal, other.GetID(), owner.GetID(), Diplomacy::Deal::Instance::any_type, items);
-    if (owner.game->IsHuman(other.GetID()) && owner.GetDiplomaticAI().GetTradeWithHuman())
-        return FixedPoint::FromRaw(-Simulation::AICities::invalid_value);
+GameCore::FixedPoint ProposeDealEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    namespace Deal = GameCore::Diplomacy::Deal;
+    namespace Item = GameCore::Diplomacy::Deal::Item;
 
-    FixedPoint value(0);
-    for (const auto& item : items) {
-        if (!item) continue;
-        const auto type = item->GetType();
-        if (type == Item::Gold::type || type == Item::Cities::type) continue;
-        if (type == Item::Resources::type) {
-            const auto* resources = owner.game->GetPlayer(other.GetID())->GetResources();
-            if (resources->GetResourceAmount(int(item->GetValueType().AsUnsigned()),
-                                              Simulation::ResourceOwnership::Owned, true) < 2) continue;
-            item->SetAmount(1);
+    Deal::ItemArray items;
+    auto * deal = Deal::Manager::GetWorkingDeal(
+        Deal::Direction::OUTGOING, owner.GetID(), other.GetID());
+    Deal::Manager::GetPossibleDealItems(
+        deal, other.GetID(), owner.GetID(), Item::Types::ALL, items);
+
+    if (other.IsHuman() && owner.GetDiplomaticAI().GetTradeWithHuman())
+        return -ValueManager::INVALID_PV;
+
+    FixedPoint bestValue(0);
+    for (const auto & item : items) {
+        FixedPoint itemValue(0);
+        if (!item)
+            continue;
+
+        switch (static_cast<Item::Types>(item->GetType())) {
+        case Item::Types::GOLD:
+        case Item::Types::CITIES:
+            break;
+        case Item::Types::RESOURCES:
+            if (GameCore::Player::Manager::GetInstance().GetPlayer(other.GetID())
+                    .GetResources().GetResourceAmount(
+                        static_cast<GameCore::ResourceTypes>(static_cast<uint>(item->GetValueType())),
+                        GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= 2) {
+                const int MAX_RESOURCE_PURCHASE_VALUE = 1;
+                item->SetAmount(MAX_RESOURCE_PURCHASE_VALUE);
+                itemValue = diplo->EvaluateDealItem(*item, false);
+            }
+            break;
+        default:
+            itemValue = diplo->EvaluateDealItem(*item, false);
+            break;
         }
-        value = std::max(value, diplo->EvaluateDealItem(*item, false));
+        bestValue = std::max(bestValue, itemValue);
     }
-    const auto action = GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE;
-    value -= DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
-    value += DiploActions::GetActionWorth(owner, other, &owner.GetDiplomaticAI(), action);
-    return value;
+
+    bestValue -= DiploActions::GetThreatValue(
+        owner, other, diplo, INDEX_DIPLOACTION_PROPOSE_TRADE,
+        DiploActions::ActionScaling::MODERATE, true);
+    return bestValue + DiploActions::GetActionWorth(
+        owner, other, &owner.GetDiplomaticAI(), INDEX_DIPLOACTION_PROPOSE_TRADE);
 }
 
 // Linux XP2 RVA 0x208ab70
-bool ProposeDealEvaluator::IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool) {
-    const auto& game = *owner.game;
-    const auto& ai = owner.GetDiplomaticAI();
-    const int target = other.GetID();
-    if (game.IsHuman(target) && ai.GetTradeWithHuman()) return true;
-    const auto worth = DiploActions::GetActionWorth(owner, other, &ai, GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE);
-    const int delay = Context::Globals::GetParameters()->AI_TURNS_BETWEEN_TRADES();
-    const int turn = game.GetCurrentGameTurn();
-    const int last = owner.GetDiplomacy()->GetLastTurnOfferedDeal(target);
-    if (int(unsigned(last) + unsigned(delay)) >= turn) return false;
-    if (game.IsHuman(target)) {
-        const int offered = DiplomaticRelationsFor(owner)->GetLastTurnPlayerWasOfferedDeal(target, game.GetAliveMajorIDs());
-        if (int(unsigned(offered) + 2u) >= turn) return false;
-    }
-    auto* deal = Simulation::Deals::ProposalManager(owner).GetWorkingDeal(
-        Simulation::Deals::Direction::outgoing, owner.GetID(), target);
+bool ProposeDealEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    bool) {
+    if (other.IsHuman() && owner.GetDiplomaticAI().GetTradeWithHuman()) return true;
+
+    FixedPoint worth = DiploActions::GetActionWorth(
+        owner, other, &owner.GetDiplomaticAI(), INDEX_DIPLOACTION_PROPOSE_TRADE);
+    const int AI_MIN_TURNS_BETWEEN_ANY_OFFERS =
+        Context::Globals::GetParameters()->AI_TURNS_BETWEEN_TRADES();
+    (void)(worth > FixedPoint(0));
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int minTurnsSinceLastDeal = owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID());
+    if (minTurnsSinceLastDeal + AI_MIN_TURNS_BETWEEN_ANY_OFFERS >= gameTurn) return false;
+
+    if (other.IsHuman() &&
+        GameCore::Game::DiplomaticRelations::Get().GetLastTurnPlayerWasOfferedDeal(other.GetID()) + 2 >= gameTurn)
+        return false;
+
+    auto * deal = GameCore::Diplomacy::Deal::Manager::GetWorkingDeal(
+        GameCore::Diplomacy::Deal::Direction::OUTGOING, owner.GetID(), other.GetID());
     if (!deal) return false;
     deal->ClearItems();
-    const int delta = game.IsHuman(target) && ai.GetTradeWithHuman() ? 5000 : 20;
-    ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> requested;
-    const bool ready = ai.CanBuildDeal(*deal, FixedPoint(delta), requested, worth, false, PlayerTypes{-1}, false);
+
+    FixedPoint allowedDelta(20);
+    if (other.IsHuman() && owner.GetDiplomaticAI().GetTradeWithHuman())
+        allowedDelta = 5000;
+
+    ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> requestedItems;
+    const bool canMakeDeal = owner.GetDiplomaticAI().CanBuildDeal(
+        *deal, allowedDelta, requestedItems, worth, false, GameCore::PlayerTypes{-1}, false);
     deal->ClearItems();
-    return ready;
+    return canMakeDeal;
 }
 
 // Linux XP2 RVA 0x208ad70
-void ProposeDealEvaluator::TakeAction(GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    using Simulation::DealMessages::Action;
-    auto& manager = Simulation::Deals::ProposalManager(owner);
-    auto* deal = manager.GetWorkingDeal(Simulation::Deals::Direction::outgoing, owner.GetID(), opponent.GetID());
+void ProposeDealEvaluator::TakeAction(
+    GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & opponent) {
+    namespace Deal = GameCore::Diplomacy::Deal;
+    auto * deal = Deal::Manager::GetWorkingDeal(
+        Deal::Direction::OUTGOING, owner.GetID(), opponent.GetID());
     if (!deal) return;
+
     deal->ClearItems();
-    auto& ai = owner.GetDiplomaticAI();
-    const auto worth = DiploActions::GetActionWorth(owner, opponent, &ai, GlobalAi::Get().indices.diplomacy.DIPLOACTION_PROPOSE_TRADE);
-    FixedPoint delta(20);
-    if (owner.game->IsHuman(opponent.GetID()) && ai.GetTradeWithHuman()) {
-        delta = 5000;
-        ai.ClearRequestedItems();
+    FixedPoint worth = DiploActions::GetActionWorth(
+        owner, opponent, &owner.GetDiplomaticAI(), INDEX_DIPLOACTION_PROPOSE_TRADE);
+    FixedPoint allowedDelta(20);
+    if (opponent.IsHuman() && owner.GetDiplomaticAI().GetTradeWithHuman()) {
+        allowedDelta = 5000;
+        owner.GetDiplomaticAI().ClearRequestedItems();
     }
-    if (!ai.TryBuildDeal(*deal, delta, worth, false, PlayerTypes{-1}, worth.raw > 0)) return;
+
+    if (!owner.GetDiplomaticAI().TryBuildDeal(
+            *deal, allowedDelta, worth, false, GameCore::PlayerTypes{-1}, worth > FixedPoint(0)))
+        return;
+
     deal->Validate();
-    auto action = Action::proposed;
-    if (worth.raw < 0) {
-        action = Action::demanded;
-        for (const auto& item : deal->GetItems())
-            if (item->GetFromPlayer() == owner.GetID()) action = Action::proposed;
-        if (action == Action::demanded) {
-            const auto score = owner.GetTargets().GetKnowledgeBase().GetWarKnowledge(
-                PlayerTypes{opponent.GetID()}).CurrentWarScore();
-            if (score.raw <= FixedPoint(-50).raw ||
-                int(unsigned(owner.GetStats()->GetMilitaryStrength(-1, false)) -
-                    unsigned(opponent.GetStats()->GetMilitaryStrength(-1, false))) <= -20) {
+    Deal::ProposalAction dealType = Deal::ProposalAction::PROPOSED;
+    if (worth < FixedPoint(0)) {
+        dealType = Deal::ProposalAction::DEMANDED;
+        for (const auto & dealItem : deal->GetItems()) {
+            if (dealItem->GetFromPlayer() == owner.GetID())
+                dealType = Deal::ProposalAction::PROPOSED;
+        }
+
+        if (dealType == Deal::ProposalAction::DEMANDED) {
+            bool recheckDeal = true;
+            if (owner.GetTargets().GetKnowledgeBase()
+                    .GetWarKnowledge(GameCore::PlayerTypes{opponent.GetID()}).CurrentWarScore() <=
+                FixedPoint(-50)) {
+                recheckDeal = false;
                 deal->ClearItems();
-            } else {
-                for (std::size_t i = 0; i < deal->GetItems().size();) {
-                    if (deal->GetItems()[i]->GetDuration() == 0) {
-                        deal->RemoveItem(i);
-                        i = 0;
-                    } else ++i;
+            } else if (static_cast<int>(
+                           static_cast<unsigned>(owner.GetStats().GetMilitaryStrength(
+                               static_cast<GameCore::DomainTypes>(-1), false)) -
+                           static_cast<unsigned>(opponent.GetStats().GetMilitaryStrength(
+                               static_cast<GameCore::DomainTypes>(-1), false))) <= -20) {
+                recheckDeal = false;
+                deal->ClearItems();
+            }
+
+            while (recheckDeal) {
+                recheckDeal = false;
+                for (auto dealIt = deal->GetItems().begin(); dealIt != deal->GetItems().end(); ++dealIt) {
+                    if ((*dealIt)->GetDuration() == 0) {
+                        deal->RemoveItem(dealIt->get());
+                        recheckDeal = true;
+                        break;
+                    }
                 }
             }
         }
-    } else if (worth.raw > 0) {
-        action = Action::gifted;
-        for (const auto& item : deal->GetItems())
-            if (item->GetFromPlayer() != owner.GetID()) action = Action::proposed;
+    } else if (worth > FixedPoint(0)) {
+        dealType = Deal::ProposalAction::GIFTED;
+        for (const auto & dealItem : deal->GetItems()) {
+            if (dealItem->GetFromPlayer() != owner.GetID())
+                dealType = Deal::ProposalAction::PROPOSED;
+        }
     }
-    if (deal->GetItemCount()) Simulation::Deals::OfferDeal(owner, opponent, manager, *deal, action);
+
+    if (deal->GetItemCount()) {
+        Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+            &owner, &opponent, dealType, *deal);
+        Deal::Manager::SendWorkingDeal(
+            dealType, owner.GetID(), opponent.GetID(), Deal::ProposalAction::NONE, nullptr);
+        owner.EditDiplomacy().SetLastTurnOfferedDeal(
+            opponent.GetID(), Context::Globals::GetGame()->GetCurrentGameTurn());
+        if (opponent.IsHuman()) owner.GetDiplomaticAI().SetTradeWithHuman(false);
+    }
+}
+
+// Linux XP2 RVA 0x2092f70
+GameCore::FixedPoint ProposeDealEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &,
+    int &,
+    unsigned int &,
+    GameCore::AI::DealDirection) {
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2092f50
@@ -125,33 +223,4 @@ GameCore::FixedPoint ProposeDealEvaluator::Cost(const GameCore::Player::Instance
 // Linux XP2 RVA 0x2092f60
 void ProposeDealEvaluator::PrepareAction(GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2092f70
-GameCore::FixedPoint ProposeDealEvaluator::EvaluateDeal(const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, int & dealData, unsigned int & secondData, GameCore::AI::DealDirection direction) {
-    return FixedPoint(0);
-}
-
 } // namespace GameCore::AI
-
-namespace Simulation::Deals {
-
-GameCore::Diplomacy::Deal::Manager& ProposalManager(const GameCore::Player::Instance& owner) {
-    const auto* state = owner.game->player_lifecycle.diplomacy;
-    if (state && state->contacts.sessions.deal_manager) return *state->contacts.sessions.deal_manager;
-    auto* context = GameCore::Context::Globals::GetContext();
-    if (!context || &context->GetStream().game != owner.game) throw std::logic_error("missing proposal manager");
-    return context->GetStream().deals;
-}
-
-void OfferDeal(GameCore::Player::Instance& owner, const GameCore::Player::Instance& opponent,
-               GameCore::Diplomacy::Deal::Manager& manager, GameCore::Diplomacy::Deal::Instance& deal,
-               DealMessages::Action action) {
-    auto* messages = manager.GetContext().messages;
-    if (!messages) throw std::logic_error("missing deal message transport");
-    auto& sessions = owner.game->player_lifecycle.diplomacy->contacts.sessions;
-    owner.game->GetSignals().deal_offered.Emit(&owner, &opponent, int(action), deal);
-    DealMessages::Requests{*messages, sessions, manager}.SendWorkingDeal(action, owner.GetID(), opponent.GetID());
-    owner.EditDiplomacy()->SetLastTurnOfferedDeal(opponent.GetID(), owner.game->GetCurrentGameTurn());
-    if (owner.game->IsHuman(opponent.GetID())) owner.GetDiplomaticAI().SetTradeWithHuman(false);
-}
-
-} // namespace Simulation::Deals

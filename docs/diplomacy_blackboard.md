@@ -8,35 +8,26 @@ and trader queries. The earlier Linux save owner index in
 tracker separately. The local inventory identifies the upkeep call from
 `0x2aa2c70`, the first-impression RNG caller and the registered effects.
 The control flow, argument defaults and arithmetic here come from the
-pinned XP2 disassembly. All tests use synthetic state. No new live or
+pinned XP2 disassembly. No new live or
 archived comparison was made.
 
 ## Player setup
 
-Call `player.EditBlackboard().Initialize(player, gameplay, flag0, flag1)`
-at the diplomacy initialization boundary. The caller controls setup order
-and supplies the first two bytes of the native diplomacy parameters as
-booleans. Their upstream names are unresolved. With both clear, the board
-draws one value from the gameplay stream with bound 100 for each of 64
-player slots, in order, including the owner and absent players. Either flag
+Either flag
 preserves existing first impressions and skips all draws. New storage starts
 at zero. No other function in these records draws gameplay randomness.
 
-Keep each initialized player at a stable address. Initialization clears
+Initialization clears
 the three typed record maps, zeroes event counts and trade values and sets
 the broken promise turns to -1. The three scalar fields between the tracker
 vector and the counters are retained with their observed initial values.
 Their use beyond serialization is unknown. The tracker vector resizes to
-64 and retains any existing rows. Uninitialize clears just this vector.
-Before initialization, counter access and empty upkeep are supported for
-fixtures populated by the host. Modifier queries need initialized rows.
+64 and retains any existing rows. Uninitialize clears just this vector. Modifier queries need initialized rows.
 
 A modifier and field hash form a signed 64-bit key with the modifier in the
 upper word. Fixed point, unsigned integer and boolean rows are independent.
 Const reads return zero for absent keys. Mutable reads and writes create
-zero-filled rows. Wire formats, save deltas, diagnostic logs and localized
-names are outside this implementation. The tracker stores the supplied
-description for inspection.
+zero-filled rows.
 
 ## Modifier lifecycle
 
@@ -47,25 +38,16 @@ an already active tracker immediately when its interval is at most one.
 Activation preserves a stronger residual of the same sign. Deactivation
 clears immediately for a nonpositive decay interval. Otherwise the residual
 still contributes to visible totals. Visibility -1 bypasses filtering.
-The sign checks use fixed-point products including the right shift, so
-small positive products can become zero.
 
-Set `EffectBindings::diplomacy` to a live `DiplomacyEffectContext` with
-relations, current turn and load and generation flags. Instance startup
+Instance startup
 registers the reconstructed diplomacy products for matching dynamic
 modifier rows. Explicit registry entries take precedence. The manager
 passes each definition and primary owner to the native effect factory.
-The product borrows the game effects instance and the owner's player.
-Keep these and the bound game state alive through the last dispatch.
 
 The owner and subjects expose `IPlayerInterface` through the modifier
-object's GUID query. Bind the players to the game roster, diplomacy
-components and [session manager](diplomacy.md). Supply definition argument
-strings to `EffectParameters`. The argument processor evaluates numeric
-values in signed Q8 before the effect converts them to whole points.
-For direct calls, pass the modifier instance id to `BeforeUpdate` before
-applying to a subject. Reads use the captured id and writes use the id
-passed to Apply. Pending agenda products remain outside startup.
+object's GUID query. The argument processor evaluates numeric
+values in signed Q8 before the effect converts them to whole points. Reads use the captured id and writes use the id
+passed to Apply.
 
 At `0x2366390` an accumulating effect with no explicit override adds the
 old whole-point value to its initial argument, then adds the old value
@@ -96,13 +78,6 @@ promise counts preserves the [retribution](war_declaration.md) turn.
 Explicit Remove only forwards for broken events. All six report false
 from SupportsRemove.
 
-Bind `Simulation::Deals::Context::change_one_sided_value` to the first argument's
-board and pass the second argument and amount to
-`ChangeOneSidedTradeValueTo` with the loaded maximum lopsided deal
-modifier. The upper cap is ten times that rule. The signed total has no
-lower clamp. The Deal test connects the existing deal manager with a
-supplied valuation. Strategy, agendas and deal valuation remain external.
-
 ## Incursions and government
 
 The virtual call at `0x235f619` allows archaeology, espionage and settlement
@@ -116,20 +91,10 @@ entries. They count only turns after zero for the score. Archaeology uses
 the usual initial value if the count is zero. Settlement sets zero and
 otherwise multiplies the negated count by the penalty. Its range and
 capital fields are initialized but unused here. Espionage adds one penalty
-per application with any qualifying history, then deactivates. The host
-still decides when each effect runs.
+per application with any qualifying history, then deactivates.
 
-For force incursion, supply two Q8 diplomatic thresholds and the regional
-strength of the subject as seen by the owner, in that order. The native
-virtual queries at offsets 0x48 and 0x50 and military query at `0x206df40`
-stay external. Half the first threshold, each threshold and twice the
+The military query is at `0x206df40`. The two virtual queries use offsets `0x48` and `0x50`. Half the first threshold, each threshold and twice the
 second threshold delimit scores from zero to -4.
-
-Bind the live policies and culture of both players in `governments` and
-supply `government_rules` including each signed intolerance. Missing
-government IDs give zero. Each side's scaled intolerance is floored
-before summing. Equal governments negate and halve the sum with signed
-truncation. Different governments add both directional modifiers.
 
 ## Impressions and trade
 
@@ -143,15 +108,12 @@ effect consumes no additional randomness.
 The one-sided trade effect reads the subject's balance toward the owner
 without clearing it. A positive balance and nonzero unsigned divisor give
 an override capped at the remaining room under the maximum. The effect
-then deactivates. For route effects, bind the trade manager to the
-relations table, including the subject's ordered unit list and exact
-`type_hash` values. Only an idle `UNIT_TRADER` whose last destination
+then deactivates. Only an idle `UNIT_TRADER` whose last destination
 belongs to the owner suppresses the penalty. Inbound-only scoring also
 requires that the subject has an outgoing route before applying a penalty.
 
 ## Third parties and grievances
 
-Keep the owner's `alive_majors` list synchronized with the player manager.
 Eight effects inspect the subject's current wars, denouncements,
 friendships and alliances with the owner's friends or enemies. The
 friend denouncement argument is spelled `DenoucedFriend` in XP2. Each

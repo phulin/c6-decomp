@@ -1,9 +1,9 @@
 #include "GameCore/Interfaces/IPlayerCulture1.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/PlayerCulture/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8ec10
-IPlayerCulture1::IPlayerCulture1() = default;
 
 // Linux XP2 RVA 0x2c8ec30
 ::Types::GUID IPlayerCulture1::GetInterfaceId() {

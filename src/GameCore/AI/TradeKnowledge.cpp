@@ -1,23 +1,39 @@
+#include "GameCore/AI/CivKnowledge.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Cities.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/AI/TradeKnowledge.hpp"
+#include "FixedPointT.inl"
+#include "Types/BufferVector.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/Trade.hpp"
-#include "Simulation/Movement/Relations.hpp"
-#include "GameCore/AI/TradeKnowledge.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/AI/Targets.hpp"
-#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/FixedPointBufferVector.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+
+// XP2 has the archived player ID accessor before it emits GetID.
+template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes,GameCore::Player::Instance>::get() const;
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fffc90
-TradeKnowledge::TradeKnowledge() : m_owner{-1} {}
-
-// Linux XP2 RVA 0x1fffcb0
-TradeKnowledge::~TradeKnowledge() = default;
+TradeKnowledge::TradeKnowledge()
+    : m_owner{-1} {}
 
 // Linux XP2 RVA 0x1fffcc0
 void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {
@@ -30,70 +46,13 @@ void TradeKnowledge::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x1fffce0
-void TradeKnowledge::IncrementTurn(const Simulation::Initialization::Initializer& game) {
-    CalculateBestTradeRouteValue(game);
-}
-
-// Linux XP2 RVA 0x1fffcf0
-void TradeKnowledge::CalculateBestTradeRouteValue(const Simulation::Initialization::Initializer& game) {
-    m_bestTradeCity.Clear();
-    if (unsigned(m_owner) > game.scratch_id) return;
-    const auto* player = game.GetPlayer(int(m_owner));
-    if (!player || !player->GetCities() || !player->external_targets) return;
-
-    const auto count = Definitions::GetYieldDefinitions().GetCount();
-    CityTradeInfo candidate;
-    for (const auto& [slot, city] : player->GetCities()->GetList()) {
-        if (!city.m_pCityBuildAI) continue;
-        const auto& paths = city.GetCityBuildAI().GetTrade();
-        const auto& knowledge = player->GetTargets().GetKnowledgeBase();
-        for (const auto& known : knowledge.GetKnownCities()) {
-            if (!paths.HasTradePathTo(known.GetId())) continue;
-            candidate.Clear();
-            const bool domestic = int(known.GetOwner()) == player->GetID();
-            if (!domestic) {
-                if (!knowledge.relations) throw std::logic_error("missing trade war relations");
-                if (knowledge.relations->IsAtWar(player->GetID(), int(known.GetOwner()))) continue;
-            }
-            const auto* active = player->active_upkeep();
-            if (!active || !active->trade) throw std::logic_error("missing trade manager");
-            auto& rules = active->trade->manager;
-            if (unsigned(rules.yield_count) != count) throw std::logic_error("trade yield definition mismatch");
-            const auto id = known.GetId();
-            const Simulation::Trade::CityID to{int(id.GetOwner()), id.GetID()};
-            const auto origin = rules.CalculateTradeRouteOriginYields(city.key, to, -1, true);
-            Simulation::Trade::Amounts destination;
-            if (domestic) destination = rules.CalculateTradeRouteDestinationYields(city.key, to, -1, true);
-
-            FixedPointT<8> bestOrigin{}, bestDestination{};
-            for (const auto& row : Definitions::GetYieldDefinitions()) {
-                const auto index = row->GetCollectionIndex();
-                const auto yield = YieldTypes(index);
-                auto score = [&](int raw, auto& values, auto& best, auto& bestYield) {
-                    const auto value = ValueManager::NormalizeYields(FixedPointT<8>::FromRaw(raw), yield, player);
-                    values[index] = value;
-                    candidate.m_xTotalValue.raw = int(unsigned(candidate.m_xTotalValue.raw) + unsigned(value.raw));
-                    if (value.raw >= best.raw) {
-                        best = value;
-                        bestYield = yield;
-                    }
-                };
-                score(origin.at(index), candidate.m_kTradeYieldValuesForOriginCity,
-                      bestOrigin, candidate.m_eBestYieldForOriginCity);
-                if (domestic)
-                    score(destination.at(index), candidate.m_kTradeYieldValuesForDestinationCity,
-                          bestDestination, candidate.m_eBestYieldForDestinationCity);
-            }
-            // XP2 moves the yield summary with both city IDs still reset.
-            if (m_bestTradeCity.m_xTotalValue.raw < candidate.m_xTotalValue.raw)
-                m_bestTradeCity = std::move(candidate);
-        }
-    }
+void TradeKnowledge::IncrementTurn() {
+    CalculateBestTradeRouteValue();
 }
 
 // Linux XP2 RVA 0x2000340
-void TradeKnowledge::DoTurnActivate(const Simulation::Initialization::Initializer& game) {
-    CalculateBestTradeRouteValue(game);
+void TradeKnowledge::DoTurnActivate() {
+    CalculateBestTradeRouteValue();
 }
 
 // Linux XP2 RVA 0x2000350
@@ -101,25 +60,95 @@ void TradeKnowledge::Reset() {
     m_bestTradeCity.Clear();
 }
 
-// XP2 pending 0x2000360
-AutoVariableString TradeKnowledge::toString() const {
-    /* XP2 assembly
-    0x2000360: push   rbx
-    0x2000361: mov    rbx,rdi
-    0x2000364: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2000369: mov    rax,rbx
-    0x200036c: pop    rbx
-    0x200036d: ret
-    */
-    xp2::unimplemented(0x2000360);
-}
-
 // Linux XP2 RVA 0x2004750
 const GameCore::AI::CityTradeInfo & TradeKnowledge::GetBestTradeCity() const {
     return m_bestTradeCity;
 }
 
-// Linux XP2 RVA 0x21b1070
-GameCore::AI::TradeKnowledge & TradeKnowledge::operator=(const GameCore::AI::TradeKnowledge &) = default;
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fffcb0
+TradeKnowledge::~TradeKnowledge() = default;
+
+// Linux XP2 RVA 0x1fffcf0
+void TradeKnowledge::CalculateBestTradeRouteValue() {
+    m_bestTradeCity.Clear();
+    const GameCore::Player::Instance* player = GameCore::Player::Manager::GetInstance().GetValidPlayer(m_owner);
+    if (!player) return;
+
+    uint uiYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
+    GameCore::FixedPointBufferVector aTradeRouteOriginYields(
+        static_cast<GameCore::FixedPoint*>(
+            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)),
+        uiYieldCount);
+    GameCore::FixedPointBufferVector aTradeRouteDestinationYields(
+        static_cast<GameCore::FixedPoint*>(
+            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)),
+        uiYieldCount);
+    GameCore::AI::CityTradeInfo kTemp;
+
+    for (const auto& city : player->GetCities().GetList()) {
+        const auto& cityTrade = city.GetCityBuildAI().GetTrade();
+        for (const auto& cityKnowledge : player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+            if (!cityTrade.HasTradePathTo(cityKnowledge.GetId())) continue;
+
+            kTemp.Clear();
+            GameCore::FixedPoint xValue{0};
+            GameCore::FixedPoint xHighestOriginValue{0};
+            GameCore::FixedPoint xHighestDestinationValue{0};
+            if (cityKnowledge.GetOwner() != player->GetID() &&
+                !player->IsAtWarWith(cityKnowledge.GetOwner())) {
+                GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
+                    static_cast<GameCore::ResourceTypes>(-1), true);
+
+                for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+                    const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
+                    xValue = GameCore::AI::ValueManager::NormalizeYields(
+                        aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
+                    kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
+                    kTemp.m_xTotalValue += xValue;
+                    if (xValue >= xHighestOriginValue) {
+                        xHighestOriginValue = xValue;
+                        kTemp.m_eBestYieldForOriginCity = yieldType;
+                    }
+                }
+            } else if (cityKnowledge.GetOwner() == player->GetID()) {
+                GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
+                    static_cast<GameCore::ResourceTypes>(-1), true);
+                GameCore::Rules::Economic::Get().CalculateTradeRouteDestinationYields(
+                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteDestinationYields,
+                    static_cast<GameCore::ResourceTypes>(-1), true);
+
+                for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+                    const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
+                    xValue = GameCore::AI::ValueManager::NormalizeYields(
+                        aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
+                    kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
+                    kTemp.m_xTotalValue += xValue;
+                    if (xValue >= xHighestOriginValue) {
+                        xHighestOriginValue = xValue;
+                        kTemp.m_eBestYieldForOriginCity = yieldType;
+                    }
+
+                    xValue = GameCore::AI::ValueManager::NormalizeYields(
+                        aTradeRouteDestinationYields[static_cast<size_t>(yieldType)], yieldType, player);
+                    kTemp.m_kTradeYieldValuesForDestinationCity[static_cast<unsigned int>(yieldType)] = xValue;
+                    kTemp.m_xTotalValue += xValue;
+                    if (xValue >= xHighestDestinationValue) {
+                        xHighestDestinationValue = xValue;
+                        kTemp.m_eBestYieldForDestinationCity = yieldType;
+                    }
+                }
+            }
+
+            if (m_bestTradeCity.m_xTotalValue < kTemp.m_xTotalValue)
+                m_bestTradeCity = std::move(kTemp);
+        }
+    }
+}
 
 } // namespace GameCore::AI

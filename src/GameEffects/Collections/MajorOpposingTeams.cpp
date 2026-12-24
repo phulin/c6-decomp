@@ -1,23 +1,18 @@
 #include "GameEffects/Collections/MajorOpposingTeams.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-
-#include "GameCore/Player/EventManager.hpp"
-#include "GameEffects/ExternalTypes.hpp"
+#include "ASL/StdLib/Sort.inl"
 
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x245dee0
-MajorOpposingTeams::MajorOpposingTeams(Simulation::Modifiers::Collections::Roster& roster)
-    : RosterCollection(roster) {}
-
-// Linux XP2 RVA 0x2340060
-// Linux XP2 RVA 0x2340100
-MajorOpposingTeams::~MajorOpposingTeams() {
-    Disconnect();
-}
 
 // Linux XP2 RVA 0x2340120
 const char* MajorOpposingTeams::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_TEAMS"; }
@@ -29,45 +24,50 @@ void MajorOpposingTeams::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::ITeamInterface>();
 }
 
+// Linux XP2 RVA 0x2340060
+// Linux XP2 RVA 0x2340100
+MajorOpposingTeams::~MajorOpposingTeams() {
+    m_OnPlayerRemovedFromGameEventHandle.Unsubscribe();
+    m_OnPlayerAddedToGameEventHandle.Unsubscribe();
+    m_OnPlayerRevivedEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x2340160
-bool MajorOpposingTeams::GetItems(Simulation::Modifiers::Objects& items) {
-    if (!data_.team_objects) return false;
-    auto& game = data_.team_objects->world.grants.game;
-    const auto& players = game.GetAliveMajors();
+bool MajorOpposingTeams::GetItems(ModifierObjectReferenceList& items) {
+    const auto& players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
     items.reserve(players.size());
-    for (const auto id : players) {
-        const auto team = game.GetTeam(id);
-        if (game.turn_state(id).IsAlive() && team != int(m_eTeam))
-            items.push_back(Simulation::Modifiers::Events::MakeObject(*data_.team_objects, team));
+    for (const auto* player : players) {
+        const auto team = player->GetTeam();
+        if (player->IsAlive()) {
+            if (team != m_eTeam) items.emplace_back(MakeObject(team));
+        }
     }
-    std::sort(items.begin(), items.end());
+    ASL::StdLib::Sort::sort(items.begin(), items.end());
     items.erase(std::unique(items.begin(), items.end()), items.end());
     return true;
 }
 
 // Linux XP2 RVA 0x2340280
-bool MajorOpposingTeams::OnInitialize() {
-    if (!data_.team_objects) return false;
+bool MajorOpposingTeams::OnInitialize(const CollectionParameters& parameters) {
     const auto owner = GetOwner();
-    IModifierObject* object = owner.get();
-    const auto* team = object ? object->QueryInterface<ITeamInterface>() : nullptr;
+    if (!owner) return false;
+    auto* team = owner->QueryInterface<ITeamInterface>();
     if (!team) return false;
     m_eTeam = team->GetTeam();
-    auto& signals = data_.team_objects->world.grants.game.GetSignals();
-    Disconnect();
+    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x23fb060
-    auto changed = [this](const GameCore::Player::Instance* player) { OnPlayerRemovedFromOrAddedToGame(player->GetID()); };
-    handles_[0] = signals.player_destroyed.Subscribe(
-        [this](Simulation::Modifiers::Id id) { OnPlayerRemovedFromOrAddedToGame(id); });
-    handles_[1] = signals.player_initialized.Subscribe(changed);
-    handles_[2] = signals.player_revived.Subscribe(changed);
+    auto changed = [this](const GameCore::Player::Instance* player) {
+        OnPlayerRemovedFromOrAddedToGame(player);
+    };
+    m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
+    m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
+    m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(changed);
     return true;
 }
 
 // Linux XP2 RVA 0x2340480
-void MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame(Simulation::Modifiers::Id id) {
-    auto& game = data_.team_objects->world.grants.game;
-    if (game.IsMajor(id) && game.GetTeam(id) != int(m_eTeam)) Invalidate();
+void MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame(const GameCore::Player::Instance* player) {
+    if (player->IsMajor() && player->GetTeam() != m_eTeam) Invalidate();
 }
 
 } // namespace GameEffects::Collections

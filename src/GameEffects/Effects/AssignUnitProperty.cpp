@@ -1,26 +1,22 @@
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Instance.hpp"
-
-#include "GameEffects/Effects/Property.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235df80
-const char* AssignUnitProperty::GetTypeName() { return "EFFECT_ASSIGN_UNIT_PROPERTY"; }
+const char * AssignUnitProperty::GetTypeName() { return "EFFECT_ASSIGN_UNIT_PROPERTY"; }
 
 // Linux XP2 RVA 0x235df90
-void AssignUnitProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x24d0750
-AssignUnitProperty::AssignUnitProperty() = default;
-
-// Linux XP2 RVA 0x2433aa0
-// Linux XP2 RVA 0x2433ad0
-AssignUnitProperty::~AssignUnitProperty() = default;
+void AssignUnitProperty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x235dfa0
-bool AssignUnitProperty::Initialize(const EffectParameters& parameters) {
+bool AssignUnitProperty::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
@@ -29,21 +25,48 @@ bool AssignUnitProperty::Initialize(const EffectParameters& parameters) {
 }
 
 // Linux XP2 RVA 0x235e1b0
-bool AssignUnitProperty::Apply(UnitReference unit) {
-    if (!unit) return false;
-    auto& properties = unit->EditDynamicProperties();
-    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
+bool AssignUnitProperty::Apply(GameEffects::UnitReference object) {
+    auto& properties = object->EditDynamicProperties();
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0.0f;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_Value.c_str());
+    } else {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x235e280
-bool AssignUnitProperty::Remove(UnitReference unit) {
-    if (!unit) return false;
-    auto& properties = unit->EditDynamicProperties();
+bool AssignUnitProperty::Remove(GameEffects::UnitReference object) {
+    auto& properties = object->EditDynamicProperties();
     if (m_RemoveValue.empty()) {
         properties.RemoveVariant(m_Key);
         return true;
     }
-    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_RemoveValue);
+
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0.0f;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_RemoveValue.c_str());
+    } else {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameEffects::Effects

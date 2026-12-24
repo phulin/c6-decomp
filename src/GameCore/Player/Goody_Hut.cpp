@@ -1,340 +1,460 @@
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Combat/Manager.hpp"
-#include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "GameCore/Game/GlobalParametersGoodyHut.inl"
+#include "GameCore/Definition/GoodyHutSubType.inl"
+#include "GameCore/Definition/GoodyHut.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FixedPointT.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/GoodyHutSubType_XP2.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Unit/Upgrade/Manager.hpp"
-
-#include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDNotEqual.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameCore/City/Training.hpp"
-#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Shared/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "fastdelegate/MakeDelegate.inl"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
-#include "Simulation/Village/Utilities.hpp"
+#include <cstring>
+#include <memory>
+#include <vector>
 
-#include <algorithm>
-#include <stdexcept>
+// GetNewType (0x2b06390) uses the goody collection without exception cleanup.
+template GameCore::Definition::GoodyHut* const& std::vector<GameCore::Definition::GoodyHut*>::operator[](size_t) const;
+// Updating the player count at 0x2b0684e can still unwind both weighted vectors.
+extern template int& Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+
+namespace GameCore {
+extern YieldTypes YIELD_FAITH;
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b061d0
-Goody_Hut::Goody_Hut(Simulation::Initialization::StartingGrants& source, Instance* player,
-                     Simulation::ArchiveSync* sync)
-    : m_syncArchive(*this, "PlayerGoodyHut", sync), m_pkParent(player),
-      grants(source), owner(player ? player->GetID() : -1) {
-    m_syncArchive.SetID(Simulation::Initialization::none);
-}
+Goody_Hut::Goody_Hut(GameCore::Player::Instance * pkParent)
+    : m_syncArchive(*this, "PlayerGoodyHut", AutoVariable::GetSyncManager()),
+      m_pkParent(pkParent),
+      m_aiPlayerGoodies("m_aiPlayerGoodies", m_syncArchive) {}
 
 // Linux XP2 RVA 0x2b06290
 Goody_Hut::~Goody_Hut() = default;
 
-const Goody_Hut::Counts& Goody_Hut::PlayerGoodies() const { return m_aiPlayerGoodies.m_value; }
-Goody_Hut::Counts& Goody_Hut::EditPlayerGoodies() { return m_aiPlayerGoodies.edit(); }
+} // namespace GameCore::Player
 
-// Binding the player stream for a save must not dirty the field.
-Goody_Hut::Counts& Goody_Hut::StreamCounts() { return m_aiPlayerGoodies.m_value; }
+namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b062b0
-void Goody_Hut::Initialize(Simulation::Village::Int player, std::optional<bool> participant) {
-    m_pkParent = player == Simulation::Initialization::Initializer::scratch_id ? &grants.game.scratch_player
-                                                                 : &grants.game.players.at(player);
-    owner = player;
-    if (!participant) participant = grants.game.config.slots.at(player).IsParticipant();
-    m_syncArchive.SetID(*participant
-        ? ComponentID{GameCore::PlayerTypes(player), 0, ComponentID::PLAYER_GOODYHUT}.GetBits()
-        : Simulation::Initialization::none);
-    Reset();
+// Linux XP2 RVA 0x2b06380
+void Goody_Hut::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
 }
 
 // Linux XP2 RVA 0x2b06320
 void Goody_Hut::Reset() {
     m_applyingGoody = false;
-    auto& counts = EditPlayerGoodies();
-    counts.clear();
-    counts.resize(types.size());
+    m_aiPlayerGoodies.edit().clear();
+    m_aiPlayerGoodies.edit().resize(Definitions::GetGoodyHutDefinitions().GetCount(), 0);
 }
 
-// Linux XP2 RVA 0x2b06380
-void Goody_Hut::Uninitialize() {
-    m_syncArchive.SetID(Simulation::Initialization::none);
-}
-
-// Linux XP2 RVA 0x2b2be60
-bool Goody_Hut::GetIgnoreGoodyHutTurn() const {
-    const auto& config = grants.game.config;
-    Simulation::Village::Hash era = config.start_era;
-    if (era >= config.eras.size()) {
-        if (era <= 0x7ff || era == Simulation::Initialization::none) return false;
-        const auto it = std::ranges::find(config.eras, era, &Simulation::Initialization::Era::type);
-        if (it == config.eras.end()) return false;
-        era = static_cast<Simulation::Village::Hash>(it - config.eras.begin());
+// Linux XP2 RVA 0x2b062b0
+void Goody_Hut::Initialize(GameCore::Player::Instance * pkPlayer) {
+    m_pkParent = pkPlayer;
+    if (pkPlayer->IsParticipant()) {
+        const ComponentID id(pkPlayer->GetID(), 0, ComponentID::PLAYER_GOODYHUT);
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
     }
-    return era < ignore_turn.size() && ignore_turn[era];
+    Reset();
 }
 
-// Linux XP2 RVA 0x2bf50f0
-Simulation::Village::Int Goody_Hut::GetUpgradeUnitTypeForGoodyHut(const Simulation::Village::Unit* unit) const {
-    if (!unit || unit->health.GetCombat(false) <= 0 || unit->health.barbarian ||
-        static_cast<Simulation::Village::Hash>(unit->type) >= grants.types.size()) return -1;
-    const auto& game = grants.game;
-    for (Simulation::Village::Int type : grants.types[unit->type].upgrades) {
-        if (type == -1) continue;
-        const auto& target = grants.types.at(type);
-        const auto& eras = game.config.eras;
-        Simulation::Village::Int chronology = 0;
-        if (target.tech != -1)
-            chronology = eras.at(grants.techs.definitions.at(target.tech).era).chronology;
-        // The civic replaces the technology chronology when both are present.
-        if (target.civic != -1)
-            chronology = eras.at(grants.civics.definitions.at(target.civic).era).chronology;
-        const Simulation::Village::Int current = eras.at(game.players.at(unit->owner).era).chronology;
-        if (static_cast<Simulation::Village::Int>(Simulation::Village::Hash(chronology) - current) < 2) return type;
+// Linux XP2 RVA 0x2b06390
+GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot,
+    GameCore::ImprovementTypes goodyHutType) {
+    int iNumGoodies = Definitions::GetGoodyHutDefinitions().GetCount();
+    const GameCore::Definition::GoodyHutCollection & kGoodyTypes = Definitions::GetGoodyHutDefinitions();
+    const GameCore::Definition::ImprovementCollection & kImprovementTypes = Definitions::GetImprovementDefinitions();
+    const int EXPECTED_NUM_GOODIES = iNumGoodies;
+    GameCore::Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    GameCore::Utilities::WeightedVector<int, 20> aHuts;
+
+    for (int iI = 0; iI < iNumGoodies; ++iI) {
+        if (kGoodyTypes.At(iI)->GetImprovementReference() != nullptr &&
+            kGoodyTypes.At(iI)->GetImprovementReference()->GetCollectionIndex() !=
+                static_cast<unsigned int>(goodyHutType)) {
+            continue;
+        }
+
+        FixedPointT<8> xWeight = FixedPointT<8>(EXPECTED_NUM_GOODIES) *
+            FixedPointT<8>(kGoodyTypes.At(iI)->GetWeight());
+        int iValid = 0;
+        int iNumSubGoodies = kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().GetCount();
+        for (int iJ = 0; iJ < iNumSubGoodies; ++iJ) {
+            int iSubWeight = kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().At(iJ)->GetWeight();
+            const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
+                kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().At(iJ);
+            if (iSubWeight > 0 && kSubType != nullptr && IsValid(kSubType, pkUnit, pkPlot)) {
+                ++iValid;
+            }
+        }
+
+        if (xWeight > FixedPointT<8>(0) && iValid > 0) {
+            for (int iJ = 0; iJ < m_aiPlayerGoodies.get()[iI]; ++iJ) {
+                if (xWeight < FixedPointT<8>(2)) {
+                    xWeight = 1;
+                } else {
+                    xWeight = xWeight / FixedPointT<8>(2);
+                }
+            }
+            aHuts.push_back(iI, xWeight.Round());
+        }
     }
-    return -1;
+
+    if (aHuts.size() > 0) {
+        int iChoice = aHuts.ChooseByWeight(&rndFcn, "Choosing a Goody Hut Type");
+        if (kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount() > 0) {
+            GameCore::Utilities::WeightedVector<int, 20> aSubTypes;
+            int iNumSubTypes = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount();
+            for (int iI = 0; iI < iNumSubTypes; ++iI) {
+                int iWeight = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI)->GetWeight();
+                const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
+                    kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI);
+                if (iWeight > 0 && kSubType != nullptr && IsValid(kSubType, pkUnit, pkPlot)) {
+                    aSubTypes.push_back(iI, iWeight);
+                }
+            }
+
+            if (aSubTypes.size() > 0) {
+                int iSubChoice = aSubTypes.ChooseByWeight(&rndFcn, "Choosing a Sub Type");
+                const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
+                    kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iSubChoice);
+                int iPreviousGoodies = m_aiPlayerGoodies.get()[iChoice];
+                int & iPlayerGoodies = m_aiPlayerGoodies.edit()[iChoice];
+                iPlayerGoodies = iPreviousGoodies + 1;
+                return kSubType;
+            }
+        }
+    }
+    return nullptr;
 }
-
-// Linux XP2 RVA 0x2bf52d0
-bool Goody_Hut::CanUpgradeUnitWithGoodyHut(const Simulation::Village::Unit* unit) const {
-    return GetUpgradeUnitTypeForGoodyHut(unit) != -1;
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Village {
-
-// Linux XP2 RVA 0x2c18b60
-bool Experience::CanEarnExperience() const {
-    return xp2_can_earn.value_or(true) && can_earn && !state.at_threshold;
-}
-
-Int Experience::GetExperienceModifier(bool attacking) const {
-    return state.GetExperienceModifier(attacking, bonuses ? bonuses->GetTotalBonus(GameCore::GovernmentBonusTypes(0xc819e0a3u)) : government_bonus);
-}
-
-}
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b068e0
-bool Goody_Hut::IsValid(const Simulation::Village::SubType& row, const Simulation::Village::Unit* unit, const Simulation::Village::Plot* plot) const {
-    if (!unit && (!plot || plot->owner == -1)) return false;
-    const auto& game = grants.game;
-    const Simulation::Village::Int player = unit ? unit->owner : plot->owner;
-    const bool ignore = GetIgnoreGoodyHutTurn();
-    if (!unit && row.requires_unit) return false;
-    if (!ignore && row.turn > 0 && game.GetCurrentGameTurn() < grants.AdjustForGameSpeed(row.turn))
-        return false;
-    if (row.min_one_city && game.players.at(player).city_order.empty()) return false;
-    if (unit) {
-        if (row.upgrade && !CanUpgradeUnitWithGoodyHut(unit)) return false;
-        if (row.experience && !experience(*unit).CanEarnExperience()) return false;
-        if (row.heal > 0 && unit->health.damage < max_hit_points / row.heal) return false;
-    }
-    // Religion and trade are queried on the component parent, even for a different actor.
-    if (row.relic) {
-        const auto location = unit ? unit->operations.location : plot->location;
-        Simulation::Village::Int building = -1, slot = -1;
-        if (!Simulation::Village::required(relics).GetNearestRelicSlot(location, building, slot)) return false;
-    }
-    if (row.trader) {
-        const auto& routes = Simulation::Village::required(trade);
-        if (routes.players.at(owner).capacity <= routes.CountOutgoingRoutes(owner)) return false;
-    }
-    if (!unit) return true;
-    if (row.city_state && !std::ranges::any_of(game.GetAliveMinorIDs(), [&](Simulation::Village::Int minor) {
-        return Simulation::Village::required(relations).player(player).HasMet(minor, *relations);
-    })) return false;
-    if (row.strategic_resources) {
-        const auto& rules = Simulation::Village::required(plots);
-        bool found = false;
-        for (std::size_t i = 0; i < rules.defs.resources.size(); ++i) {
-            if (Simulation::Village::available(*this, player, rules, static_cast<Simulation::Village::Int>(i))) found = true;
+bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & kSubType,
+                        GameCore::Unit::Instance * pkUnit,
+                        const GameCore::Map::Plot::Instance * pkPlot) {
+    if (pkUnit) {
+        GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+        const GameCore::Configuration::Game::Instance * const pconfig = Context::Globals::GetConfiguration();
+        bool bIgnore = Initializer::GetIgnoreGoodyHutTurn(*pconfig);
+
+        if (!bIgnore && kSubType->GetTurn() > 0 &&
+            pGame->GetCurrentGameTurn() < Rules::Economic::Get().AdjustForGameSpeed(kSubType->GetTurn())) {
+            return false;
         }
-        return found;
+        if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() <= 0) return false;
+        if (kSubType->IsUpgradeUnit() &&
+            !Rules::Units::Get().CanUpgradeUnitWithGoodyHut(pkUnit)) return false;
+        if (kSubType->IsExperience() && !pkUnit->GetExperience().CanEarnExperience(nullptr)) return false;
+
+        int iMax = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        if (kSubType->GetHeal() > 0 && pkUnit->GetDamage() < iMax / kSubType->GetHeal()) return false;
+
+        GameCore::PlotCoord kLocation = pkUnit->GetLocation();
+        GameCore::BuildingTypes eNearestBuilding;
+        int iNearestSlot;
+        if (kSubType->IsRelic() &&
+            !m_pkParent->GetReligion().GetNearestRelicSlot(kLocation, eNearestBuilding, iNearestSlot)) return false;
+        if (kSubType->IsTrader()) {
+            int routesAllowed = m_pkParent->GetTrade().GetOutgoingRouteCapacity();
+            int routesUsed = GameCore::Trade::Manager::Get().CountOutgoingRoutes(m_pkParent->GetID());
+            if (routesAllowed <= routesUsed) return false;
+        }
+
+        const auto * const pkGoodyXP2Info = Definitions::GetGoodyHutSubType_XP2Definitions().Find(
+            kSubType->GetSubTypeGoodyHutHash());
+        if (pkGoodyXP2Info) {
+            if (pkGoodyXP2Info->IsCityState()) {
+                bool bMetCityState = false;
+                for (const GameCore::PlayerTypes & player : Player::Manager::GetInstance().GetAliveMinorIDs()) {
+                    if (kPlayer.GetDiplomacy().HasMet(player)) {
+                        bMetCityState = true;
+                        break;
+                    }
+                }
+                if (!bMetCityState) return false;
+            }
+            if (pkGoodyXP2Info->IsStrategicResources()) {
+                const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
+                bool bValidResource = false;
+                for (GameCore::Definition::Resource * kRes : kResources) {
+                    if (kRes->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) continue;
+                    GameCore::ResourceTypes eResource =
+                        static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
+                    if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
+                    int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
+                    if (kPlayer.GetResources().GetResourceAmount(
+                            eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) < iCap) {
+                        bValidResource = true;
+                    }
+                }
+                if (!bValidResource) return false;
+            }
+        }
+        return true;
+    }
+
+    if (!pkPlot) return false;
+    if (pkPlot->GetOwner() == GameCore::PlayerTypes(-1)) return false;
+    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+    GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+    const GameCore::Configuration::Game::Instance * const pconfig = Context::Globals::GetConfiguration();
+    bool bIgnore = Initializer::GetIgnoreGoodyHutTurn(*pconfig);
+    if (kSubType->IsRequiresUnit()) return false;
+    if (!bIgnore && kSubType->GetTurn() > 0 &&
+        pGame->GetCurrentGameTurn() < Rules::Economic::Get().AdjustForGameSpeed(kSubType->GetTurn())) return false;
+    if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() <= 0) return false;
+    GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    GameCore::BuildingTypes eNearestBuilding;
+    int iNearestSlot;
+    if (kSubType->IsRelic() &&
+        !m_pkParent->GetReligion().GetNearestRelicSlot(kLocation, eNearestBuilding, iNearestSlot)) return false;
+    if (kSubType->IsTrader()) {
+        int routesAllowed = m_pkParent->GetTrade().GetOutgoingRouteCapacity();
+        int routesUsed = GameCore::Trade::Manager::Get().CountOutgoingRoutes(m_pkParent->GetID());
+        if (routesAllowed <= routesUsed) return false;
     }
     return true;
 }
 
-// Linux XP2 RVA 0x2b06390
-const Simulation::Village::SubType* Goody_Hut::GetNewType(const Simulation::Village::Unit* unit, const Simulation::Village::Plot* plot, Simulation::Village::Int improvement) {
-    std::vector<Simulation::Initialization::WeightedChoice> pool;
-    const auto eligible = [&](const Simulation::Village::SubType& row) {
-        return row.weight > 0 && IsValid(row, unit, plot);
-    };
-    for (std::size_t i = 0; i < types.size(); ++i) {
-        const auto& type = types[i];
-        if (type.improvement != -1 && type.improvement != improvement) continue;
-        // Multiply in Q8 before counting eligible references, including filtered
-        // categories in the multiplier. Only the existence of a match matters.
-        auto weight = static_cast<Simulation::Village::Int>(Simulation::Village::Hash(types.size()) * Simulation::Village::Hash(type.weight) << 8);
-        const auto count = std::ranges::count_if(type.subtypes, eligible);
-        if (count == 0 || weight <= 0) continue;
-        for (Simulation::Village::Int n = PlayerGoodies().at(i); n > 0; --n) {
-            if (weight < 512) {
-                weight = 256;
-                break;
+// Linux XP2 RVA 0x2b07300
+static void VisualizeGoodyBonus(GameCore::Player::ComponentID kComponentID,
+                                const GameCore::PlotCoord & kLocation,
+                                const GameCore::Definition::GoodyHutSubType * pkSubType,
+                                GameCore::UnitTypes eUnit, int iAmount) {
+    if (kComponentID.GetPlayer() == GameCore::PlayerTypes(-1)) return;
+    if (!Context::Globals::ObserverCanSeePlayer(kComponentID.GetPlayer())) return;
+
+    const GameCore::Definition::GoodyHutSubType_XP2 * const pkGoodyXP2Info =
+        Definitions::GetGoodyHutSubType_XP2Definitions().Find(pkSubType->GetSubTypeGoodyHutHash());
+    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(kComponentID.GetPlayer());
+    if (iAmount > 0 && pkGoodyXP2Info && pkGoodyXP2Info->IsStrategicResources()) {
+        GameCore::ResourceTypes eBestResource = static_cast<GameCore::ResourceTypes>(-1);
+        GameCore::EraTypes eBestEra = static_cast<GameCore::EraTypes>(-1);
+        const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
+        for (GameCore::Definition::Resource * kRes : kResources) {
+            if (kRes->GetResourceClassTypeHash() != 0xc163880au) continue;
+            const GameCore::ResourceTypes eResource =
+                static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
+            if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
+            const int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
+            if (kPlayer.GetResources().GetResourceAmount(
+                    eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) >= iCap) continue;
+
+            const char * const prereqTech = kRes->GetPrereqTech();
+            if (eBestResource != static_cast<GameCore::ResourceTypes>(-1)) {
+                GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
+                if (prereqTech) {
+                    const GameCore::TechTypes resTech = static_cast<GameCore::TechTypes>(
+                        kRes->GetPrereqTechReference()->GetCollectionIndex());
+                    const GameCore::Definition::Technology * const & pTech =
+                        Definitions::GetTechnologyDefinitions().Find(static_cast<unsigned int>(resTech));
+                    if (pTech) {
+                        const GameCore::Definition::Era * const pEra = pTech->GetEraReference();
+                        if (pEra) eEra = static_cast<GameCore::EraTypes>(pEra->GetEraTypeHash());
+                    }
+                }
+                const GameCore::EraTypes eMaxEra = Rules::Era::Get().GetMaxEra(eBestEra, eEra);
+                if (eMaxEra == eEra) {
+                    eBestResource = eResource;
+                    eBestEra = eEra;
+                }
+            } else {
+                eBestEra = static_cast<GameCore::EraTypes>(-1);
+                if (prereqTech) {
+                    GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
+                    const GameCore::TechTypes resTech = static_cast<GameCore::TechTypes>(
+                        kRes->GetPrereqTechReference()->GetCollectionIndex());
+                    const GameCore::Definition::Technology * const & pTech =
+                        Definitions::GetTechnologyDefinitions().Find(static_cast<unsigned int>(resTech));
+                    if (pTech) {
+                        const GameCore::Definition::Era * const pEra = pTech->GetEraReference();
+                        if (pEra) eEra = static_cast<GameCore::EraTypes>(pEra->GetEraTypeHash());
+                    }
+                    eBestEra = eEra;
+                }
+                eBestResource = eResource;
             }
-            weight /= 2;
         }
-        pool.push_back({static_cast<Simulation::Village::Int>(i), (weight >> 8) + ((weight >> 7) & 1)});
+
+        if (eBestResource != static_cast<GameCore::ResourceTypes>(-1)) {
+            const GameCore::Definition::Resource * const pkResourceInfo =
+                Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(eBestResource));
+            Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
+            szString << iAmount << pkResourceInfo->GetTypeName() << pkResourceInfo->GetName();
+            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), kComponentID,
+                                   kLocation, szString);
+        }
+    } else if (static_cast<int>(eUnit) != -1 && iAmount > 0) {
+        const GameCore::Definition::Unit * const pkDef =
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(eUnit));
+        if (!pkDef) return;
+        const char * cName = pkDef->GetName();
+        if (!cName) return;
+        Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
+        szString << iAmount << cName;
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iAmount)),
+                               kComponentID, kLocation, szString);
+    } else if (iAmount > 0) {
+        Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
+        szString << iAmount;
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iAmount)),
+                               kComponentID, kLocation, szString);
+    } else {
+        Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), kComponentID,
+                               kLocation, szString);
     }
-    if (pool.empty()) return nullptr;
-    // The int/20 specialization uses the same 16-bit draw and signed
-    // subtraction loop as StartingGrants. Even singleton pools consume RNG.
-    const Simulation::Village::Int group = grants.ChooseByWeight(pool);
-    const auto& subtypes = types.at(group).subtypes;
-    pool.clear();
-    for (std::size_t i = 0; i < subtypes.size(); ++i) {
-        if (eligible(subtypes[i])) pool.push_back({static_cast<Simulation::Village::Int>(i), subtypes[i].weight});
-    }
-    if (pool.empty()) return nullptr;
-    const auto& chosen = subtypes.at(grants.ChooseByWeight(pool));
-    auto& visits = EditPlayerGoodies().at(group);
-    visits = static_cast<Simulation::Village::Int>(Simulation::Village::Hash(visits) + 1);
-    return &chosen;
 }
 
-// The modifier argument pass preceding CompleteMovement feeds visualization only.
 // Linux XP2 RVA 0x2b06db0
-void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation::Village::Plot* plot, Simulation::Village::Int improvement) {
+void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
+                              const GameCore::Map::Plot::Instance * pkPlot,
+                              GameCore::ImprovementTypes goodyHutType) {
     if (m_applyingGoody) return;
     m_applyingGoody = true;
-    const auto* row = GetNewType(unit, plot, improvement);
-    if (!row) return; // XP2 returns before the store clearing the guard.
-    if (unit) {
-        if (complete_movement) complete_movement(*unit);
-        else unit->operations.SetNeedsMovementCompletion(false);
-        grants.game.GetSignals().unit_hut_effect.Emit(unit, GameCore::GoodyHutTypes{row->index});
-        grants.game.GetSignals().unit_trigger_goody_hut.Emit(unit, row->index);
-        if (unit_triggered) unit_triggered(*unit, *row);
-        if (grants.game.IsHuman(unit->owner)) {
-            if (recon_types.contains(unit->type)) {
-                auto& xp = experience(*unit);
-                const auto factor = xp.GetExperienceModifier(false);
-                const Simulation::Village::Int delta_q8 = static_cast<Simulation::Village::Int>(Simulation::Village::Hash(factor) * activation_experience);
-                xp.state.ChangeExperience(delta_q8 >> 8);
-            }
-            if (unit_start) unit_start->CheckPromoteNotification(unit->id);
+    GameCore::Definition::GoodyHutSubTypeReference kGoodyTypes =
+        GetNewType(pkUnit, pkPlot, goodyHutType);
+    if (!kGoodyTypes) return;
+
+    GameCore::GoodyHutTypes eGoodyChosen =
+        static_cast<GameCore::GoodyHutTypes>(kGoodyTypes->GetCollectionIndex());
+    GameEffects::DatabaseUtility & databaseUtility =
+        Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const char * modQuery = databaseUtility.GetGoodyHutSql();
+    GameEffects::ModifierDefinitionReferenceList modifiers =
+        databaseUtility.GetModifierDefinitions(modQuery, kGoodyTypes->GetSubTypeGoodyHut());
+    int iAmount = -1;
+    GameCore::YieldTypes eYield = GameCore::YieldTypes::NO_YIELD;
+    GameCore::UnitTypes eUnit = GameCore::UnitTypes::NO_UNIT;
+    for (const std::shared_ptr<GameEffects::IModifierDefinition> & mod : modifiers) {
+        GameEffects::ArgumentProcessor args(
+            mod->GetArguments(), GameEffects::ModifierObjectReference());
+        iAmount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
+        eUnit = static_cast<GameCore::UnitTypes>(args.GetDefinitionIndex(
+            "UnitType", Definitions::GetUnitDefinitions(), -1));
+        eYield = static_cast<GameCore::YieldTypes>(args.GetDefinitionIndex(
+            "YieldType", Definitions::GetYieldDefinitions(), -1));
+        if (eYield == GameCore::YIELD_FAITH || eYield == GameCore::YIELD_GOLD) {
+            iAmount = Rules::Economic::Get().AdjustForGameSpeed(iAmount);
         }
-        if (report) report({{unit->owner, unit, Simulation::Initialization::none, unit->operations.location},
-                            row->type_hash, row->subtype_hash});
-    } else if (plot && plot->owner != -1 && plot->city_id != Simulation::Initialization::none) {
-        if (const auto* city = Simulation::Village::required(plots).FindCity(plot->owner, plot->city_id)) {
-            const Simulation::Village::Subject target{city->key.owner, nullptr, city->key.id, plots->map.GetPlotXY(city->center)};
-            auto& effect = grants.game.GetSignals().plot_hut_effect;
-            if (!effect.Empty()) {
-                const auto& map = Simulation::Village::required(grants.game.GetMap());
-                effect.Emit(map.BorrowPlot(plots->map.GetPlotIndex(plot->location)), GameCore::GoodyHutTypes{row->index});
+    }
+
+    if (pkUnit) {
+        Unit::Placement::CompleteMovement(pkUnit);
+        VisualizeGoodyBonus(pkUnit->GetComponentID(), pkUnit->GetLocation(), kGoodyTypes, eUnit, iAmount);
+        auto * pGame = Context::Globals::GetGame();
+        auto & signal = pGame->GetSignals().OnUnitTriggerGoodyHut;
+        signal.Dispatch(pkUnit, eGoodyChosen);
+        if (pkUnit->IsHuman()) {
+            const char * promotionClass = pkUnit->GetDefinition()->GetPromotionClass();
+            if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_RECON") == 0) {
+                int iExperienceFromGoodyHut = Context::Globals::GetParameters()->EXPERIENCE_ACTIVATE_GOODY_HUT();
+                FixedPointT<8> xXPModifier = pkUnit->GetExperience().GetExperienceModifier(false);
+                FixedPointT<8> xModifiedXP = xXPModifier * FixedPointT<8>(iExperienceFromGoodyHut);
+                pkUnit->EditExperience().ChangeExperience(xModifiedXP.AsInt());
             }
-            grants.game.GetSignals().plot_trigger_goody_hut.Emit(plot, row->index);
-            if (plot_triggered) plot_triggered(*plot, *row);
-            if (report) report({target, row->type_hash, row->subtype_hash});
+            pkUnit->EditExperience().CheckPromoteNotification();
+        }
+        Reporting::Event::Send(Reporting::Event::Type(0xc08fc0f9), pkUnit->GetComponentID(),
+                               Utilities::MakeHash(kGoodyTypes->GetGoodyHut()),
+                               Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
+    } else if (pkPlot && pkPlot->GetOwner() != GameCore::PlayerTypes(-1)) {
+        auto & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+        if (pkPlot->GetCityAttributes().GetOwningCity() != ComponentID(nullptr)) {
+            GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+            const GameCore::City::Instance * pkCity = City::CManager::GetCity(kPlotCity);
+            if (pkCity) {
+                VisualizeGoodyBonus(pkCity->GetComponentID(), pkPlot->GetLocation(), kGoodyTypes, eUnit, iAmount);
+                auto * pGame = Context::Globals::GetGame();
+                auto & signal = pGame->GetSignals().OnPlotTriggerGoodyHut;
+                signal.Dispatch(pkPlot, eGoodyChosen);
+                Reporting::Event::Send(Reporting::Event::Type(0xc08fc0f9), pkCity->GetComponentID(),
+                                       Utilities::MakeHash(kGoodyTypes->GetGoodyHut()),
+                                       Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
+            }
         }
     }
     m_applyingGoody = false;
 }
 
-void Goody_Hut::GrantRandomTechs(Simulation::Village::Int player, Simulation::Village::Int count) {
-    auto& state = grants.State(player);
-    state.techs.GrantRandomTechs(grants.techs, count, grants.game.gameplay, state.research_effects);
-}
-
 } // namespace GameCore::Player
-
-namespace Simulation::Village {
-
-// Linux XP2 RVA 0x2c49380
-Unit* Upgrade::GoodyHutUpgradeUnit(GameCore::Player::Goody_Hut& hut, Unit* old) const {
-    if (!hut.CanUpgradeUnitWithGoodyHut(old)) return old;
-    auto& grants = hut.grants;
-    const Int owner = old->owner;
-    const Int type = hut.GetUpgradeUnitTypeForGoodyHut(old);
-    const Int damage = old->health.damage;
-    auto& prior = hut.experience(*old).state;
-    const Int points = prior.GetExperiencePoints(), level = prior.GetLevel();
-    const bool promote = prior.can_promote;
-    const Int charges = old->build_charges;
-    if (const auto* plot = required(grants.game.map).GetPlot(old->operations.location))
-        build.SetImprovementType(plot, -1, -1, -1, false);
-    auto* replacement = grants.InitUnit(owner, type, old->operations.location);
-    if (!replacement) return old;
-    lifetime.Kill(old, true, -1);
-    auto& roster = grants.players.at(owner).movement.units;
-    const bool embarked = roster.at(old->id).embarked;
-    if (set_embarked) set_embarked(*replacement, embarked);
-    else roster.at(replacement->id).embarked = replacement->health.embarked = embarked;
-    if (damage > 0) replacement->health.SetDamage(damage, required(hut.health_effects));
-    auto& xp = hut.experience(*replacement).state;
-    if (level > 0) UnitUpgrade::SetLevel(xp, level);
-    if (points > 0) xp.ChangeExperience(points);
-    if (charges > 0) Builder::ChangeBuildCharges(*replacement, charges, required(operations));
-    UnitUpgrade::ResetCanPromote(xp, promote);
-    std::vector<Int> promotions;
-    for (std::size_t i = 0; i < prior.player.definitions.size(); ++i) {
-        const auto id = static_cast<Int>(i);
-        if (prior.HasPromotion(id)) promotions.push_back(id);
-    }
-    for (Int id : promotions) xp.SetPromotion(id);
-    if (processed) processed(*replacement);
-    else replacement->processed_turn = true;
-    return replacement;
-}
-
-}
-
-
-
-namespace Simulation::Village {
-
-// Linux XP2 RVA 0x23a06f0
-bool UnitNearestOwnerCity::GetItems(const Subject& target, std::vector<CityRecord*>& items) const {
-    if (target.player == -1) return true;
-    CityRecord* city = nullptr;
-    if (target.unit) {
-        const auto* p = cities.build.yields.map.GetPlot(target.unit->operations.location);
-        if (p) city = cities.FindClosest(target.player, *p, true, target.player);
-    } else if (target.city != Initialization::none) {
-        city = cities.Find(target.player, target.city);
-    }
-    if (city) items.push_back(city);
-    return true;
-}
-
-// Local binding for a modifier whose collection resolves to at most one city.
-bool UnitNearestOwnerCity::operator()(GameCore::Player::Goody_Hut&, const Subject& target) const {
-    std::vector<CityRecord*> items;
-    GetItems(target, items);
-    return !items.empty() && apply(*items.front());
-}
-
-}
-
-
-
-namespace Simulation::Village {
-
-bool available(const GameCore::Player::Goody_Hut& hut, Int player,
-               const GameCore::Map::Improvement::Yields& rules, Int id) {
-    static const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
-    if (rules.defs.resources[id].class_hash != strategic) return false;
-    const auto& viewer = required(rules.players.GetValidPlayer(player));
-    if (!rules.IsResourceVisible(viewer, id)) return false;
-    const auto& stock = required(hut.resources.at(player));
-    const Int cap = stock.GetResourceStockpileCap(id);
-    return stock.GetResourceAmount(id, ResourceOwnership::Owned, true) < cap;
-}
-
-} // namespace Simulation::Village

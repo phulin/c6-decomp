@@ -1,1 +1,0 @@
-#include "GameCore/Definition/CivicStartingCivicCollectionPropertyBuilder.hpp"

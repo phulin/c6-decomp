@@ -2,244 +2,403 @@
 
 #include <algorithm>
 
+#include "ASL/StdLib/Lower_bound.inl"
+#include "ASL/StdLib/Sort.inl"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
 namespace GameCore::Tag {
 
 // Linux XP2 RVA 0x290dfa0
 Repository::~Repository() = default;
 
 // Linux XP2 RVA 0x2d52630
-Repository Repository::Construct(std::span<const TypeRow> types,
-    std::span<const std::string> vocabularies, std::span<const TagRow> tags, std::span<const Link> links) {
-    Repository result;
-    result.type_names.reserve(types.size());
-    result.type_details.reserve(types.size());
-    result.hash_types.reserve(types.size());
-    for (const auto& row : types) {
-        result.hash_types.emplace_back(row.hash, static_cast<Id>(result.type_names.size()));
-        result.type_names.push_back(row.name);
-        result.type_details.push_back({row.hash, row.kind});
+Repository::Repository(::Database::IDatabaseConnection1* database) {
+    Database::QueryPtr qCounts(database->Query(
+        "select count(*), count(distinct Type) from TypeTags", -1));
+    if (qCounts && qCounts->Step()) {
+        const int typetagCount = qCounts->GetInt(0);
+        const int typeCount = qCounts->GetInt(1);
+        m_TypeTags.reserve(typetagCount);
+        m_TaggedTypes.reserve(typetagCount);
+        m_Types.reserve(typeCount);
+        m_TypesByHash.reserve(typeCount);
     }
-    std::ranges::sort(result.hash_types);
-    result.vocabularies.assign(vocabularies.begin(), vocabularies.end());
-    for (const auto& row : tags) {
-        if (!row.name || !row.vocabulary) continue;
-        const auto range = std::ranges::equal_range(vocabularies, row.vocabulary);
-        if (range.empty()) continue;
-        result.tag_names.emplace_back(row.name);
-        result.tag_vocabularies.push_back(static_cast<Id>(range.begin() - vocabularies.begin()));
-    }
-    result.type_tags.reserve(links.size());
-    result.tag_types.reserve(links.size());
-    for (const auto& row : links) {
-        if (!row.type || !row.tag) continue;
-        Id type, tag;
-        if (!result.GetTypeIndex(row.type, type) || !result.GetTagIndex(row.tag, tag)) continue;
-        result.type_tags.emplace_back(type, tag);
-        result.tag_types.emplace_back(tag, type);
-    }
-    std::ranges::sort(result.type_tags);
-    std::ranges::sort(result.tag_types);
-    return result;
-}
+    qCounts.reset();
 
-// Linux XP2 RVA 0x2d52d40
-bool Repository::GetTypeIndex(const char* name, Id& index) const {
-    const auto first = std::lower_bound(type_names.begin(), type_names.end(), name,
-        // Linux XP2 RVA 0x2d53960
-        [](const std::string& row, const char* key) { return row < key; });
-    const auto last = std::upper_bound(first, type_names.end(), name,
-        // Linux XP2 RVA 0x2d53a00
-        [](const char* key, const std::string& row) { return key < row; });
-    if (first == last) return false;
-    index = static_cast<Id>(first - type_names.begin());
-    return true;
+    Database::QueryPtr qTypes(database->Query(
+        "select distinct TypeTags.Type, Types.Hash, Types.Kind from TypeTags inner join Types on TypeTags.Type = Types.Type order by TypeTags.Type",
+        -1));
+    if (qTypes) {
+        ContainerIndex typeIndex = 0;
+        while (qTypes->Step()) {
+            const char* szType = qTypes->GetText(0);
+            TypeHash typeHash = qTypes->GetInt(1);
+            const char* szKind = qTypes->GetText(2);
+            m_Types.emplace_back(szType, typeHash, szKind);
+            m_TypesByHash.emplace_back(typeHash, typeIndex);
+            ++typeIndex;
+        }
+    }
+    qTypes.reset();
+    ASL::StdLib::Sort::sort(m_TypesByHash.begin(), m_TypesByHash.end());
+
+    Database::QueryPtr qVocabularyCount(database->Query(
+        "SELECT count(*) from Vocabularies", -1));
+    if (qVocabularyCount && qVocabularyCount->Step()) {
+        int count = qVocabularyCount->GetInt(0);
+        m_Vocabulary.reserve(count);
+    }
+    qVocabularyCount.reset();
+
+    Database::QueryPtr qVocabulary(database->Query(
+        "SELECT Vocabulary from Vocabularies order by Vocabulary", -1));
+    if (qVocabulary) {
+        while (qVocabulary->Step()) {
+            const char* szVocabulary = qVocabulary->GetText(0);
+            m_Vocabulary.emplace_back(szVocabulary);
+        }
+    }
+    qVocabulary.reset();
+
+    Database::QueryPtr qTagCount(database->Query(
+        "SELECT count(*) from Tags", -1));
+    if (qTagCount && qTagCount->Step()) {
+        int count = qTagCount->GetInt(0);
+        m_Tags.reserve(count);
+    }
+    qTagCount.reset();
+
+    Database::QueryPtr qTags(database->Query(
+        "SELECT Tag, Vocabulary from Tags order by Tag", -1));
+    if (qTags) {
+        while (qTags->Step()) {
+            const char* szTag = qTags->GetText(0);
+            const char* szVocabulary = qTags->GetText(1);
+            if (szTag && szVocabulary) {
+                auto bounds = std::equal_range(
+                    m_Vocabulary.begin(), m_Vocabulary.end(), szVocabulary);
+                if (bounds.first != bounds.second) {
+                    ContainerIndex index =
+                        static_cast<ContainerIndex>(bounds.first - m_Vocabulary.begin());
+                    m_Tags.emplace_back(szTag, index);
+                }
+            }
+        }
+    }
+    qTags.reset();
+
+    Database::QueryPtr qTypeTags(database->Query(
+        "SELECT Type, Tag from TypeTags", -1));
+    if (qTypeTags) {
+        while (qTypeTags->Step()) {
+            const char* szType = qTypeTags->GetText(0);
+            const char* szTag = qTypeTags->GetText(1);
+            if (szType && szTag) {
+                ContainerIndex type_index;
+                ContainerIndex tag_index;
+                if (GetTypeIndex(szType, type_index) &&
+                    GetTagIndex(szTag, tag_index)) {
+                    m_TypeTags.emplace_back(type_index, tag_index);
+                    m_TaggedTypes.emplace_back(tag_index, type_index);
+                }
+            }
+        }
+    }
+    qTypeTags.reset();
+    ASL::StdLib::Sort::sort(m_TypeTags.begin(), m_TypeTags.end());
+    ASL::StdLib::Sort::sort(m_TaggedTypes.begin(), m_TaggedTypes.end());
 }
 
 // Linux XP2 RVA 0x2d52da0
-bool Repository::GetTagIndex(const char* name, Id& index) const {
-    const auto range = std::ranges::equal_range(tag_names, name);
-    if (range.empty()) return false;
-    index = static_cast<Id>(range.begin() - tag_names.begin());
+bool Repository::GetTagIndex(const char* szTagName, ContainerIndex& index) const {
+    const auto lower = ASL::StdLib::Lower_bound::lower_bound(
+        m_Tags.cbegin(), m_Tags.cend(), szTagName,
+        // Linux XP2 RVA 0x2d53810
+        [](const std::tuple<std::string, unsigned int>& tag, const char* name) {
+            return std::get<0>(tag) < name;
+        });
+    const auto upper = std::upper_bound(
+        lower, m_Tags.cend(), szTagName,
+        // Linux XP2 RVA 0x2d538a0
+        [](const char* name, const std::tuple<std::string, unsigned int>& tag) {
+            return name < std::get<0>(tag);
+        });
+    if (lower == upper)
+        return false;
+    index = static_cast<ContainerIndex>(lower - m_Tags.cbegin());
     return true;
 }
 
+// Linux XP2 RVA 0x2d52d40
+bool Repository::GetTypeIndex(const char* szType, ContainerIndex& index) const {
+    const auto lower = ASL::StdLib::Lower_bound::lower_bound(
+        m_Types.cbegin(), m_Types.cend(), szType,
+        // Linux XP2 RVA 0x2d53960
+        [](const std::tuple<std::string, unsigned int, std::string>& type, const char* name) {
+            return std::get<0>(type) < name;
+        });
+    const auto upper = std::upper_bound(
+        lower, m_Types.cend(), szType,
+        // Linux XP2 RVA 0x2d53a00
+        [](const char* name, const std::tuple<std::string, unsigned int, std::string>& type) {
+            return name < std::get<0>(type);
+        });
+    if (lower == upper)
+        return false;
+    index = static_cast<ContainerIndex>(lower - m_Types.cbegin());
+    return true;
+}
+
+// Linux XP2 RVA 0x2d52e00
+std::vector<unsigned int> Repository::GetTaggedTypes(TagLookupId tagId) const {
+    std::vector<unsigned int> results;
+    const auto range = GetTagTypeRange(tagId);
+    results.reserve(std::get<1>(range) - std::get<0>(range));
+    for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
+        unsigned int type_index = std::get<1>(*it);
+        results.emplace_back(std::get<1>(m_Types[type_index]));
+    }
+    return results;
+}
+
+// Linux XP2 RVA 0x2d52f10
+std::vector<unsigned int> Repository::GetTaggedTypes(const char* szTagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(szTagName, tagId))
+        return GetTaggedTypes(tagId);
+    return {};
+}
+
 // Linux XP2 RVA 0x2d52f70
-bool Repository::GetTagLookupId(const char* name, Id& index) const {
-    return GetTagIndex(name, index);
+bool Repository::GetTagLookupId(const char* szTagName, TagLookupId& tagId) const {
+    return GetTagIndex(szTagName, tagId);
+}
+
+// Linux XP2 RVA 0x2d52f80
+std::vector<unsigned int> Repository::GetTaggedTypesByKind(
+    TagLookupId tagId, const char* szKindName) const {
+    std::vector<unsigned int> results;
+    const auto range = GetTagTypeRange(tagId);
+    results.reserve(std::get<1>(range) - std::get<0>(range));
+    for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
+        unsigned int type_index = std::get<1>(*it);
+        const std::tuple<std::string, unsigned int, std::string>& t = m_Types[type_index];
+        if (std::get<2>(t) == szKindName)
+            results.emplace_back(std::get<1>(m_Types[type_index]));
+    }
+    return results;
+}
+
+// Linux XP2 RVA 0x2d530b0
+std::vector<unsigned int> Repository::GetTaggedTypesByKind(
+    const char* szTagName, const char* szKindName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(szTagName, tagId))
+        return GetTaggedTypesByKind(tagId, szKindName);
+    return {};
+}
+
+// Linux XP2 RVA 0x2d53110
+std::vector<unsigned int> Repository::GetTypeTags(TypeHash typeHash) const {
+    std::vector<unsigned int> results;
+    ContainerIndex typeIndex;
+    if (GetTypeIndex(typeHash, typeIndex)) {
+        const auto range = GetTypeTagRange(typeIndex);
+        results.reserve(std::get<1>(range) - std::get<0>(range));
+        for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
+            unsigned int tag_index = std::get<1>(*it);
+            results.emplace_back(tag_index);
+        }
+    }
+    return results;
 }
 
 // Linux XP2 RVA 0x2d531d0
-bool Repository::GetTypeIndex(Id hash, Id& index) const {
-    const auto first = std::lower_bound(hash_types.begin(), hash_types.end(), hash,
+bool Repository::GetTypeIndex(TypeHash typeHash, ContainerIndex& index) const {
+    const auto typeLower = ASL::StdLib::Lower_bound::lower_bound(
+        m_TypesByHash.cbegin(), m_TypesByHash.cend(), typeHash,
         // Linux XP2 RVA 0x2d53a90
-        [](const Pair& row, const Id& key) { return row.first < key; });
-    const auto last = std::upper_bound(first, hash_types.end(), hash,
+        [](const std::tuple<unsigned int, unsigned int>& type, const unsigned int& hash) {
+            return std::get<0>(type) < hash;
+        });
+    const auto typeUpper = std::upper_bound(
+        typeLower, m_TypesByHash.cend(), typeHash,
         // Linux XP2 RVA 0x2d53b20
-        [](const Id& key, const Pair& row) { return key < row.first; });
-    if (first == last) return false;
-    index = first->second;
+        [](const unsigned int& hash, const std::tuple<unsigned int, unsigned int>& type) {
+            return hash < std::get<0>(type);
+        });
+    if (typeLower == typeUpper)
+        return false;
+    index = std::get<1>(*typeLower);
     return true;
 }
 
 // Linux XP2 RVA 0x2d53230
-std::span<const Repository::Pair> Repository::GetTypeTagRange(Id index) const {
-    const auto first = std::lower_bound(type_tags.begin(), type_tags.end(), index,
+std::tuple<std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*>,
+           std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*> >
+Repository::GetTypeTagRange(ContainerIndex typeIndex) const {
+    const auto typeLower = ASL::StdLib::Lower_bound::lower_bound(
+        m_TypeTags.cbegin(), m_TypeTags.cend(), typeIndex,
         // Linux XP2 RVA 0x2d53ba0
-        [](const Pair& row, const Id& key) { return row.first < key; });
-    const auto last = std::upper_bound(first, type_tags.end(), index,
+        [](const std::tuple<unsigned int, unsigned int>& typeTag, const unsigned int& index) {
+            return std::get<0>(typeTag) < index;
+        });
+    const auto typeUpper = std::upper_bound(
+        typeLower, m_TypeTags.cend(), typeIndex,
         // Linux XP2 RVA 0x2d53c30
-        [](const Id& key, const Pair& row) { return key < row.first; });
-    return {first, last};
+        [](const unsigned int& index, const std::tuple<unsigned int, unsigned int>& typeTag) {
+            return index < std::get<0>(typeTag);
+        });
+    return std::make_tuple(typeLower, typeUpper);
 }
 
 // Linux XP2 RVA 0x2d52ec0
-std::span<const Repository::Pair> Repository::GetTagTypeRange(Id tag) const {
-    const auto first = std::lower_bound(tag_types.begin(), tag_types.end(), tag,
+std::tuple<std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*>,
+           std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*> >
+Repository::GetTagTypeRange(ContainerIndex tagIndex) const {
+    const auto tagLower = ASL::StdLib::Lower_bound::lower_bound(
+        m_TaggedTypes.cbegin(), m_TaggedTypes.cend(), tagIndex,
         // Linux XP2 RVA 0x2d53cb0
-        [](const Pair& row, const Id& key) { return row.first < key; });
-    const auto last = std::upper_bound(first, tag_types.end(), tag,
+        [](const std::tuple<unsigned int, unsigned int>& tag, const unsigned int& index) {
+            return std::get<0>(tag) < index;
+        });
+    const auto tagUpper = std::upper_bound(
+        tagLower, m_TaggedTypes.cend(), tagIndex,
         // Linux XP2 RVA 0x2d53d40
-        [](const Id& key, const Pair& row) { return key < row.first; });
-    return {first, last};
-}
-
-// Linux XP2 RVA 0x2d52e00
-std::vector<Repository::Id> Repository::GetTaggedTypes(Id tag) const {
-    const auto range = GetTagTypeRange(tag);
-    std::vector<Id> hashes;
-    hashes.reserve(range.size());
-    for (const auto& link : range) hashes.push_back(type_details[link.second].hash);
-    return hashes;
-}
-
-// Linux XP2 RVA 0x2d52f10
-std::vector<Repository::Id> Repository::GetTaggedTypes(const char* tag) const {
-    Id index = 0;
-    if (!GetTagLookupId(tag, index)) return {};
-    return GetTaggedTypes(index);
-}
-
-// Linux XP2 RVA 0x2d52f80
-std::vector<Repository::Id> Repository::GetTaggedTypesByKind(Id tag, const char* kind) const {
-    const auto range = GetTagTypeRange(tag);
-    std::vector<Id> hashes;
-    hashes.reserve(range.size());
-    for (const auto& link : range) {
-        const auto& type = type_details[link.second];
-        if (type.kind == kind) hashes.push_back(type.hash);
-    }
-    return hashes;
-}
-
-// Linux XP2 RVA 0x2d530b0
-std::vector<Repository::Id> Repository::GetTaggedTypesByKind(const char* tag, const char* kind) const {
-    Id index = 0;
-    if (!GetTagLookupId(tag, index)) return {};
-    return GetTaggedTypesByKind(index, kind);
-}
-
-} // namespace GameCore::Tag
-
-namespace Simulation {
-
-namespace {
-std::vector<GameCore::Tag::Repository::Id> TagIds(std::span<const GameCore::Tag::Repository::Pair> links) {
-    std::vector<GameCore::Tag::Repository::Id> tags;
-    tags.reserve(links.size());
-    for (const auto& link : links) tags.push_back(link.second);
-    return tags;
-}
-} // namespace
-
-}
-
-namespace GameCore::Tag {
-
-// Linux XP2 RVA 0x2d53110
-std::vector<Repository::Id> Repository::GetTypeTags(Id hash) const {
-    Id index;
-    if (!GetTypeIndex(hash, index)) return {};
-    return Simulation::TagIds(GetTypeTagRange(index));
+        [](const unsigned int& index, const std::tuple<unsigned int, unsigned int>& tag) {
+            return index < std::get<0>(tag);
+        });
+    return std::make_tuple(tagLower, tagUpper);
 }
 
 // Linux XP2 RVA 0x2d53280
-std::vector<Repository::Id> Repository::GetTypeTags(const char* type) const {
-    Id index = 0;
-    if (!GetTypeIndex(type, index)) return {};
-    return Simulation::TagIds(GetTypeTagRange(index));
+std::vector<unsigned int> Repository::GetTypeTags(const char* szType) const {
+    std::vector<unsigned int> results;
+    ContainerIndex typeIndex = 0;
+    if (GetTypeIndex(szType, typeIndex)) {
+        const auto range = GetTypeTagRange(typeIndex);
+        results.reserve(std::get<1>(range) - std::get<0>(range));
+        for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
+            unsigned int tag_index = std::get<1>(*it);
+            results.emplace_back(tag_index);
+        }
+    }
+    return results;
 }
 
 // Linux XP2 RVA 0x2d53350
-const char* Repository::GetTagName(Id tag) const {
-    return tag < tag_names.size() ? tag_names[tag].c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x2d53560
-std::vector<Repository::Id> Repository::GetVocabularyTags(const char* vocabulary) const {
-    const auto range = std::ranges::equal_range(vocabularies, vocabulary);
-    if (range.empty()) return {};
-    const auto index = static_cast<Id>(range.begin() - vocabularies.begin());
-    if (index == UINT32_MAX) return {};
-    std::vector<Id> tags;
-    tags.reserve(std::ranges::count(tag_vocabularies, index));
-    for (std::size_t tag = 0; tag < tag_vocabularies.size(); ++tag) {
-        if (tag_vocabularies[tag] == index) tags.push_back(static_cast<Id>(tag));
-    }
-    return tags;
-}
-
-// Linux XP2 RVA 0x2d53670
-const char* Repository::GetTagVocabulary(Id tag) const {
-    if (tag >= tag_names.size() || tag >= tag_vocabularies.size()) return nullptr;
-    const Id index = tag_vocabularies[tag];
-    return index == UINT32_MAX ? nullptr : vocabularies[index].c_str();
-}
-
-// Linux XP2 RVA 0x2d536f0
-const char* Repository::GetTagVocabulary(const char* tag) const {
-    Id index = 0;
-    if (!GetTagLookupId(tag, index)) return nullptr;
-    return GetTagVocabulary(index);
+const char* Repository::GetTagName(TagLookupId tagId) const {
+    if (tagId < m_Tags.size())
+        return std::get<0>(m_Tags[tagId]).c_str();
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d53390
-bool Repository::HasTag(Id hash, Id tag) const {
-    Id type;
-    if (!GetTypeIndex(hash, type)) return false;
-    const auto range = GetTypeTagRange(type);
-    return std::ranges::find(range, tag, &Pair::second) != range.end();
+bool Repository::HasTag(TypeHash typeHash, TagLookupId tagId) const {
+    ContainerIndex typeIndex;
+    if (!GetTypeIndex(typeHash, typeIndex))
+        return false;
+    const auto range = GetTypeTagRange(typeIndex);
+    for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
+        if (std::get<1>(*it) == tagId)
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d533e0
-bool Repository::HasTag(Id hash, const char* tag) const {
-    Id index = 0;
-    return GetTagLookupId(tag, index) && HasTag(hash, index);
+bool Repository::HasTag(TypeHash typeHash, const char* szTagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(szTagName, tagId))
+        return HasTag(typeHash, tagId);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d53420
-bool Repository::HasTag(Id hash, const std::string& tag) const {
-    Id index = 0;
-    return GetTagLookupId(tag.c_str(), index) && HasTag(hash, index);
+bool Repository::HasTag(TypeHash typeHash, const std::string& tagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(tagName.c_str(), tagId))
+        return HasTag(typeHash, tagId);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d53470
-bool Repository::HasTag(const char* type, Id tag) const {
-    Id index;
-    if (!GetTypeIndex(type, index)) return false;
-    const auto range = GetTypeTagRange(index);
-    return std::ranges::find(range, tag, &Pair::second) != range.end();
+bool Repository::HasTag(const char* szType, TagLookupId tagId) const {
+    ContainerIndex typeIndex;
+    if (!GetTypeIndex(szType, typeIndex))
+        return false;
+    const auto range = GetTypeTagRange(typeIndex);
+    for (auto it = std::get<0>(range); it != std::get<1>(range); ++it) {
+        if (std::get<1>(*it) == tagId)
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d534c0
-bool Repository::HasTag(const char* type, const char* tag) const {
-    Id index = 0;
-    return GetTagLookupId(tag, index) && HasTag(type, index);
+bool Repository::HasTag(const char* szType, const char* szTagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(szTagName, tagId))
+        return HasTag(szType, tagId);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d53510
-bool Repository::HasTag(const char* type, const std::string& tag) const {
-    Id index = 0;
-    return GetTagLookupId(tag.c_str(), index) && HasTag(type, index);
+bool Repository::HasTag(const char* szType, const std::string& tagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(tagName.c_str(), tagId))
+        return HasTag(szType, tagId);
+    return false;
+}
+
+// Linux XP2 RVA 0x2d53560
+std::vector<unsigned int> Repository::GetVocabularyTags(
+    const char* szVocabularyName) const {
+    std::vector<unsigned int> results;
+    auto bounds = std::equal_range(
+        m_Vocabulary.cbegin(), m_Vocabulary.cend(), szVocabularyName);
+    if (bounds.first == bounds.second)
+        return results;
+
+    ContainerIndex vocabIndex =
+        static_cast<ContainerIndex>(bounds.first - m_Vocabulary.cbegin());
+    if (vocabIndex == UINT32_MAX)
+        return results;
+
+    unsigned int count = 0;
+    for (const auto& tag : m_Tags)
+        count += std::get<1>(tag) == vocabIndex;
+    results.reserve(count);
+
+    auto it = m_Tags.cbegin();
+    if (it != m_Tags.cend()) {
+        do {
+            if (std::get<1>(*it) == vocabIndex)
+                results.emplace_back(static_cast<ContainerIndex>(it - m_Tags.cbegin()));
+            ++it;
+        } while (it != m_Tags.cend());
+    }
+    return results;
+}
+
+// Linux XP2 RVA 0x2d53670
+const char* Repository::GetTagVocabulary(TagLookupId tagId) const {
+    if (tagId < m_Tags.size()) {
+        const std::tuple<std::string, unsigned int> tag = m_Tags[tagId];
+        const unsigned int vocabIndex = std::get<1>(tag);
+        if (vocabIndex != UINT32_MAX)
+            return m_Vocabulary[vocabIndex].c_str();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d536f0
+const char* Repository::GetTagVocabulary(const char* szTagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(szTagName, tagId))
+        return GetTagVocabulary(tagId);
+    return nullptr;
 }
 
 } // namespace GameCore::Tag

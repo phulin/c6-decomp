@@ -13,7 +13,8 @@ class InlineTest(unittest.TestCase):
     def test_value_initialization_uses_first_declaration_and_builder_object(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
-            table = root / "ports.tsv"
+            table = root / "data/ports.tsv"
+            table.parent.mkdir()
             source = "src/Definition/OwnerCollectionBuilder.cpp"
             name = "_ZN5OwnerC2Ev"
             table.write_text("rva\toutput\tevidence\tlinkage\n"
@@ -21,7 +22,7 @@ class InlineTest(unittest.TestCase):
             body = default_members(root)["Definition/Owner.hpp"]["Owner()"]
             decl = "    // XP2 declaration 0x21\n    Owner();\n"
             self.assertEqual(apply_inline(decl, body), decl.replace("();", "() = default;"))
-            args = (table, {"0x21": source}, {"0x21": {name}})
+            args = (root, {"0x21": source}, {"0x21": {name}})
             self.assertEqual(register(*args, set(), False, {name}), 0)
             with self.assertRaises(ValueError):
                 register(*args, {name}, False)
@@ -58,7 +59,8 @@ class InlineTest(unittest.TestCase):
             (root / "src").mkdir()
             (root / "src/Owner.cpp").write_text('#include "Owner.inl"\n')
             (root / "src/Owner.inl").write_text("#pragma once\n// Linux XP2 RVA 0x1\n")
-            table = root / "ports.tsv"
+            table = root / "data/ports.tsv"
+            table.parent.mkdir()
             for evidence in ("inline", "source-inline", "included"):
                 table.write_text("rva\toutput\tevidence\tlinkage\n"
                                  f"0x1\tsrc/Owner.cpp\t{evidence}\tmethod\n")
@@ -72,12 +74,13 @@ class InlineTest(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "src").mkdir()
-            table = root / "ports.tsv"
+            table = root / "data/ports.tsv"
+            table.parent.mkdir()
             table.write_text("rva\toutput\tevidence\tlinkage\n0x1\tsrc/Owner.cpp\tinline\tmethod\n")
             source = root / "src/Owner.inl"
             source.write_text("// Linux XP2 RVA 0x1\ninline int Owner::get() { return value; }\n")
             self.assertEqual(inline_definitions(root), {"Owner.hpp": source.read_text()})
-            args = (table, {"0x1": "src/Owner.inl"}, {"0x1": {"method"}})
+            args = (root, {"0x1": "src/Owner.inl"}, {"0x1": {"method"}})
             self.assertEqual(register(*args, set(), False, {"method"}), 0)
             with self.assertRaises(ValueError):
                 register(*args, {"method"}, False)

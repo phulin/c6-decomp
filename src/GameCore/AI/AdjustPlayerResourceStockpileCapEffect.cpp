@@ -1,50 +1,61 @@
-#include "GameCore/Definition/Resource.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerResourceStockpileCapEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Resource.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d4130
 GameEffectAnalysis::AnalysisData* AdjustPlayerResourceStockpileCapEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<StockpileData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6563, 0x33, 0) StockpileData;
     data->m_amount = amount;
     data->m_resource = ResourceTypes(processor.GetDefinitionIndex("ResourceType",
         Definitions::GetResourceDefinitions(), UINT32_MAX));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d4260
-bool AdjustPlayerResourceStockpileCapEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+bool AdjustPlayerResourceStockpileCapEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const StockpileData*>(baseData);
     if (!data) return false;
     if (!analysis.Player || !analysis.City) return true;
-    if (!analysis.City->m_pCityBuildAI) return false;
-    const auto& build = analysis.City->GetCityBuildAI();
-    FixedPoint best{};
-    const auto consider = [&](const Definition::Resource& resource) {
-        for (const auto* unit : resource.GetStrategicUnitCollection())
-            best = std::max(best, FixedPoint::FromRaw(build.UnitValue(int(unit->GetCollectionIndex()))));
-    };
+
+    const auto& cityAi = analysis.City->GetCityBuildAI();
+    FixedPoint bestValue(0);
+    const ResourceTypes resourceType = data->m_resource;
     const auto& resources = Definitions::GetResourceDefinitions();
-    if (data->m_resource != ResourceTypes{-1}) consider(*resources.At(unsigned(data->m_resource)));
-    else {
-        for (const auto& resource : resources) consider(*resource);
+    if (resourceType != ResourceTypes{-1}) {
+        const auto* resource = resources.At(static_cast<uint32>(data->m_resource));
+        for (const Definition::Unit* const& unitDef : resource->GetStrategicUnitCollection()) {
+            const auto value = cityAi.PresentValueOf(static_cast<UnitTypes>(unitDef->GetCollectionIndex()));
+            bestValue = bestValue < value ? value : bestValue;
+        }
+    } else {
+        for (Definition::Resource* const& resource : resources) {
+            for (const Definition::Unit* const& unitDef : resource->GetStrategicUnitCollection()) {
+                const auto value = cityAi.PresentValueOf(static_cast<UnitTypes>(unitDef->GetCollectionIndex()));
+                bestValue = bestValue < value ? value : bestValue;
+            }
+        }
     }
-    Simulation::YieldAnalysis::Accumulate(analysis, best.AsInt());
+
+    analysis.ExpectedBonusValue += bestValue.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dfe00
-AdjustPlayerResourceStockpileCapEffect::StockpileData::StockpileData() = default;
-
-// Linux XP2 RVA 0x20e2020
-AdjustPlayerResourceStockpileCapEffect::StockpileData::~StockpileData() = default;
 
 } // namespace GameCore::AI

@@ -1,8 +1,6 @@
 # XP2 promotion requirement and city level effect
 
-The sampled paths have no identified stock rule. The checks supply definitions and
-use the existing requirement and attachment factories with live roster objects.
-No live XP2 gameplay comparison was made.
+The sampled paths have no identified stock rule.
 
 * At 0x2396fd0 the argument string at 0x2e08796 is `UnitPromotionType`.
   XP2 resolves the collection index with a default of UINT32_MAX, queries the
@@ -14,7 +12,7 @@ No live XP2 gameplay comparison was made.
   AsInt. The city dispatchers at 0x235eb40 and 0x235eb80 reach slots 0x68
   and 0x70. The typed handlers add the amount or its negative to the city's
   registered m_iMaxUnitLevel field. XP2 assigns the wrapped result through
-  FAutoVariable at +0x868. The simulator archives the value directly.
+  FAutoVariable at +0x868.
 
 ## Lifetime evidence
 
@@ -30,7 +28,4 @@ Clang 18 at -O3 with GNU objdump -drwC -Mintel showed placement construction
 callers jumping to each derived constructor. Explicit virtual destruction
 used slot 0, and deletion via BaseEffect and SimpleRequirement used slot 8.
 The emitted deleting bodies released base state then jumped to operator
-delete. The simulator uses a shared effect context and a UnitConstant
-reference to UnitConditions. These change layout and constructor arguments.
-The test exercises virtual deletion through base pointers as well as factory
-ownership and cache expiry.
+delete.

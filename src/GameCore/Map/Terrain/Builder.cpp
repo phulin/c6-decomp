@@ -1,1771 +1,1543 @@
-#include "Simulation/PlotYield/ReferenceIndices.hpp"
+#include "GameCore/Definition/FeatureRemovalTech.inl"
+#include <algorithm>
+#include "Types/ArrayWrapper.inl"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Terrain/FeatureCheckOptions.inl"
+#include "FixedPointT.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/ComponentIDFixedVector.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/FeaturePlots.hpp"
+#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/Terrain/LandmassContinentPair.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Hexspace/Direction.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Map/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/City/Resources.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/Feature_Remove.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Map/Plot/FeatureAccess.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/Continent.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Map.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/WorldBuilder/Terrain/Functions.hpp"
+#include "Platform/Functions.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/CostProgressionModels.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/CostEscalation.inl"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "Localization/Functions.hpp"
+#include "GameCore/Unit/Operations/ResultsType.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
+#include "GameCore/Map/Feature/Instance.hpp"
+#include "GameCore/Map/Region/Builder.hpp"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
-#include "Simulation/Components/Map.hpp"
-#include "GameCore/Player/CityID.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "RecycledIDContainer.hpp"
-#include "GameCore/Map/River/Manager.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/District/Pillage.hpp"
+#include "GameCore/Map/Landmass/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Terrain/LandmassContinentPair.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Utilities/ShuffleArray.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "RecycledIDContainer.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <numeric>
-#include <stdexcept>
-#include <utility>
+namespace Platform { int strcmp(const char*, const char*); }
 
-// Linux XP2 RVA 0x293b3e0
-void Simulation::Harvest::FeaturePlot::SetDirection(Id value) {
-    if (value == -1) direction.reset();
-    else direction = value;
-}
+namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_FOOD, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE; }
 
 namespace GameCore::Map::Terrain {
 
-// Linux XP2 RVA 0x2defea0
-Manager::Manager(GameCore::Map::IInstance* map)
-    : GameCore::Map::Component::IInstance(map), m_syncArchive(*this, "Terrain::Manager"),
-      m_kCoastalLowlandData(map, m_syncArchive),
-      m_aDeserts("m_aDeserts", m_syncArchive),
-      m_aMountainRanges("m_aMountainRanges", m_syncArchive),
-      m_aNamedLakes("m_aNamedLakes", m_syncArchive),
-      m_aNamedOceans("m_aNamedOceans", m_syncArchive),
-      m_aNamedSeas("m_aNamedSeas", m_syncArchive) {}
+// Linux XP2 RVA 0x2cce6d0
+Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value value)
+    : bValue(value) {}
 
-// Linux XP2 RVA 0x2df3290
-// Linux XP2 RVA 0x2df3300
-Manager::~Manager() {
-    if (climate) climate->terrain = nullptr;
-    // The host archive borrows each field until its release. Leave the
-    // first registration for the lowland model's own destructor.
-    while (m_syncArchive.variables.size() > 1) m_syncArchive.ReleaseLast();
+// Linux XP2 RVA 0x2cce6e0
+Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value value)
+    : bValue(value) {}
+
+} // namespace GameCore::Map::Terrain
+
+namespace GameCore::Map::Terrain {
+
+// Linux XP2 RVA 0x2cce660
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature & Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
 }
 
-GameCore::Game::Climate::Manager& Manager::GetClimate() const {
-    if (!climate) throw std::logic_error("terrain requires a live climate component");
-    return *climate;
-}
-
-// Linux XP2 RVA 0x2bd7ac0
-void Manager::ClearCoastalFlooding(const GameCore::City::Instance* city) {
-    GetClimate().ClearCoastalFlooding(city);
-}
-
-// Linux XP2 RVA 0x2deda20
-const Manager& Manager::Get(const Simulation::Initialization::Initializer& game) {
-    return *Simulation::Map::Get(game).TerrainManager();
-}
-
-// Linux XP2 RVA 0x2deda80
-Manager& Manager::Edit(Simulation::Initialization::Initializer& game) {
-    return *Simulation::Map::EditInstance(game).TerrainManager();
+// Linux XP2 RVA 0x2cce670
+GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled & Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool state) {
+    bValue = Value(state);
+    return *this;
 }
 
 } // namespace GameCore::Map::Terrain
 
-namespace Simulation::Terrain {
+namespace GameCore::Map {
 
-namespace {
-
-Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
-
-template<class Match>
-bool in_range(const GameCore::Map::IInstance& map, const Plot& origin, Id radius, Match match, bool strict = false) {
-    for (Id dr = -radius; dr <= radius; ++dr) {
-        for (Id dq = -radius; dq <= radius; ++dq) {
-            const auto* p = map.GetPlotFromDelta(origin.location, dq, dr);
-            if (!p || !match(*p)) continue;
-            const Id distance = map.GetPlotDistance(origin.index, p->index);
-            if (strict ? distance < radius : distance <= radius) return true;
-        }
-    }
-    return false;
+// Linux XP2 RVA 0x2d15ea0
+bool Terrain::Builder::SetFeatureType(GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Terrain::Builder::FeatureParam kFeature) {
+    return _SetFeatureType(pkPlot, kFeature, 0);
 }
 
-bool contains(const auto& rows, Id type) {
-    return type != -1 && std::ranges::find(rows, type) != rows.end();
+// Linux XP2 RVA 0x2d19ba0
+Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled, IgnoreExistingFeature ignoreExistingFeature)
+    : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(ignoreExistingFeature) {}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d14690
+GameCore::Random & Terrain::Builder::GetRandom() {
+    return Generator::GetRandom();
 }
 
-} // namespace
+// Linux XP2 RVA 0x2cce690
+Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions()
+    : eCheckMultiTiled(decltype(CheckMultiTiled::bValue)::True),
+      eIgnoreExistingFeature(decltype(IgnoreExistingFeature::bValue)::False) {}
 
-}
+// Linux XP2 RVA 0x2d73af0
+Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled)
+    : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(decltype(IgnoreExistingFeature::bValue)::False) {}
+
+// Linux XP2 RVA 0x2cce650
+Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature) : eFeature(feature), eDirection(DirectionTypes::NO_DIRECTION) {}
+
+// Linux XP2 RVA 0x2cce680
+Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature, GameCore::DirectionTypes direction) : eFeature(feature), eDirection(direction) {}
+
+} // namespace GameCore::Map
 
 namespace GameCore::Map::Terrain {
 
-// Linux XP2 RVA 0x21d5420
-const CoastalLowlandDataModel& Manager::GetCoastalLowlands() const {
-    return m_kCoastalLowlandData;
+// Linux XP2 RVA 0x2d146a0
+void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
 }
 
-// Linux XP2 RVA 0x285fc60
-CoastalLowlandDataHandler& Manager::EditCoastalLowlands() {
-    return m_kCoastalLowlandData;
+// Linux XP2 RVA 0x2d15910
+void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
 }
 
-// Linux XP2 RVA 0x2861e60
-CoastalLowlandTypes Manager::GetCoastalLowlandType(int plot) const {
-    return GetCoastalLowlands().GetCoastalLowlandType(plot);
+// Linux XP2 RVA 0x2d146e0
+void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValue) {
+    if (!_SetTerrainType(pkPlot, eNewValue)) return;
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
+    Rules::Appeal::Get().Update(pkPlot->GetLocation());
 }
 
-// Linux XP2 RVA 0x2861e80
-bool Manager::IsSubmerged(int plot) const {
-    return GetCoastalLowlands().IsSubmerged(plot);
+// Linux XP2 RVA 0x2d15950
+void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    if (!_SetTerrainType(pkPlot, eNewValue)) return;
+    SetContinentType(pkPlot, eNewContinentValue);
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
+    Rules::Appeal::Get().Update(pkPlot->GetLocation());
 }
 
-// Linux XP2 RVA 0x285fb80
-bool Manager::IsFlooded(int plot) const {
-    return GetCoastalLowlands().IsFlooded(plot);
-}
-
-// Linux XP2 RVA 0x2974540
-void Manager::FloodCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event) {
-    GetClimate().FloodCoast(type, event);
-}
-
-// Linux XP2 RVA 0x2974560
-void Manager::SubmergeCoast(Simulation::Terrain::Id type, Simulation::Terrain::Id event) {
-    GetClimate().SubmergeCoast(type, event);
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace GameCore::Map::Territory {
-
-// Linux XP2 RVA 0x2d1e380
-Container::Container(GameCore::Map::IInstance* owner) : IInstance(owner) {}
-
-const GameCore::Map::IInstance& Container::Geometry() const {
-    if (auto* registry = dynamic_cast<const Simulation::Components::Map*>(parent)) return registry->Geometry();
-    return GetParent();
-}
-
-// Linux XP2 RVA 0x2d1e1d0
-const Container& Container::Get(const Simulation::Initialization::Initializer& game) {
-    return Simulation::Map::Get(game).Territories();
-}
-
-// Linux XP2 RVA 0x2d1e1f0
-const Container& Container::Get(const GameCore::Map::Instance* parent) { return parent->Territories(); }
-
-// Linux XP2 RVA 0x2d1e210
-const Container& Container::Get(const GameCore::Map::Instance& parent) { return parent.Territories(); }
-
-// Linux XP2 RVA 0x2d1e250
-Container& Container::Edit(GameCore::Map::Instance* parent) { return parent->Territories(); }
-
-// Linux XP2 RVA 0x2d1e270
-Container& Container::Edit(GameCore::Map::Instance& parent) { return parent.Territories(); }
-
-// Linux XP2 RVA 0x2ccef60
-Simulation::Terrain::Id Container::GetCount() const { return Simulation::Terrain::Id(entries.size()); }
-
-// Linux XP2 RVA 0x2d1e430
-Simulation::Terrain::Id Container::GetLandCount() const {
-    Simulation::Terrain::Id count = 0;
-    for (const auto& [slot, t] : entries)
-        count += t.GetPrimaryTerrainClass() != Simulation::Terrain::TerrainClass::water;
-    return count;
-}
-
-// Linux XP2 RVA 0x2d1e4e0
-Simulation::Terrain::Id Container::GetCountOfSize(Simulation::Terrain::Id minimum, bool land_only) const {
-    Simulation::Terrain::Id count = 0;
-    for (const auto& [slot, t] : entries)
-        if (t.GetPlotCount() >= minimum && (!land_only || t.GetPrimaryTerrainClass() != Simulation::Terrain::TerrainClass::water))
-            ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2d1e5c0
-const Instance* Container::Get(Simulation::Terrain::Id id) const { return Find(id); }
-
-// Linux XP2 RVA 0x2d1e5d0
-Instance* Container::Get(Simulation::Terrain::Id id) { return const_cast<Instance*>(Find(id)); }
-
-// Linux XP2 RVA 0x2d1e5e0
-Instance* Container::Add() {
-    Simulation::Terrain::Id slot;
-    if (recycled.empty()) {
-        while (next_slot <= UINT16_MAX && entries.contains(next_slot)) ++next_slot;
-        if (next_slot > UINT16_MAX) throw std::overflow_error("territory slots exhausted");
-        slot = next_slot++;
-    } else {
-        slot = recycled.back();
-        recycled.pop_back();
+// Linux XP2 RVA 0x2d159f0
+void Builder::SetContinentType(Map::Plot::Instance * pkPlot, ContinentTypes eType) {
+    if (pkPlot->IsWater() && !pkPlot->IsLake()) {
+        pkPlot->m_kConstants.m_eContinentType = ContinentTypes{-1};
+        return;
     }
-    auto& t = entries.try_emplace(slot).first->second;
-    t.geometry = &Geometry();
-    t.definitions = definitions;
-    if (auto* registry = dynamic_cast<Simulation::Components::Map*>(parent); registry && registry->World())
-        t.definitions = &registry->World()->build.yields.defs;
-    serial += 0x10000u;
-    t.id = Simulation::Terrain::Id(serial | Simulation::Terrain::Hash(slot));
-    return &t;
+
+    pkPlot->m_kConstants.m_eContinentType = eType;
+    auto * pkContinent = Context::Globals::EditMap()->AddContinentInUse(eType);
+    if (!pkContinent) return;
+
+    auto boundaries = pkContinent->GetBoundaries();
+    if (boundaries.m_iWestEdge == -1 || pkPlot->GetX() < boundaries.m_iWestEdge)
+        boundaries.m_iWestEdge = pkPlot->GetX();
+    if (boundaries.m_iEastEdge == -1 || pkPlot->GetX() > boundaries.m_iEastEdge)
+        boundaries.m_iEastEdge = pkPlot->GetX();
+    if (boundaries.m_iSouthEdge == -1 || pkPlot->GetY() < boundaries.m_iSouthEdge)
+        boundaries.m_iSouthEdge = pkPlot->GetY();
+    if (boundaries.m_iNorthEdge == -1 || pkPlot->GetY() > boundaries.m_iNorthEdge)
+        boundaries.m_iNorthEdge = pkPlot->GetY();
+    pkContinent->SetBoundaries(boundaries);
 }
 
-// Linux XP2 RVA 0x2d1e610
-void Container::Remove(Simulation::Terrain::Id id) {
-    const auto slot = std::uint16_t(id);
-    if (entries.erase(slot)) recycled.push_back(slot);
+// Linux XP2 RVA 0x2d16df0
+void Builder::SendCliffChangedEvent(const Map::Plot::Instance * pkPlot, DirectionTypes eEdge, bool bAdded) {
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    const auto location = pkPlot->GetLocation();
+    const auto adjacent = Map::GetInstance().GetAdjacentPlotLocation(location, eEdge);
+    const Reporting::Event::Type event(bAdded ? 0x1ee4173au : 0xbad6985fu);
+    const int adjacentX = adjacent.x;
+    const int adjacentY = adjacent.y;
+    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacentX, adjacentY);
 }
 
-// Linux XP2 RVA 0x2d1ea50
-const Instance* Container::GetAtPlot(Simulation::Terrain::Id plot) const {
-    if (Simulation::Terrain::Hash(plot) >= by_plot.size() || by_plot[plot] == -1) return nullptr;
-    return Find(by_plot[plot]);
+// Linux XP2 RVA 0x2d16ac0
+void Builder::SendRiverChangedEvent(const Map::Plot::Instance * pkPlot, DirectionTypes eEdge, bool bAdded) {
+    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
+    const auto location = pkPlot->GetLocation();
+    const auto adjacent = Map::GetInstance().GetAdjacentPlotLocation(location, eEdge);
+    const Reporting::Event::Type event(bAdded ? 0x2d1591e5u : 0x932ee748u);
+    const int adjacentX = adjacent.x;
+    const int adjacentY = adjacent.y;
+    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacentX, adjacentY);
 }
 
-// Linux XP2 RVA 0x2d1eaa0
-const Instance* Container::GetAtPlot(const PlotCoord& p) const {
-    return GetAtPlot(Geometry().GetPlotIndex(p));
+// Linux XP2 RVA 0x2d15af0
+bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
 }
 
-// Linux XP2 RVA 0x2d1e620
-const Instance* Container::First(Simulation::Terrain::Id& cursor, bool reverse) const {
-    const auto last = entries.empty() ? 0 : Simulation::Terrain::Id(entries.rbegin()->first);
-    cursor = reverse ? std::max(last, next_slot - 1) : 0;
-    return Next(cursor, reverse);
+// Linux XP2 RVA 0x2d15b30
+bool Builder::SetFeatureType(Map::Plot::Instance * pkPlot, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    FeatureParam feature(eNewValue, eDirection);
+    return _SetFeatureType(pkPlot, feature, 0);
 }
 
-// Linux XP2 RVA 0x2d1e640
-Instance* Container::First(Simulation::Terrain::Id& cursor, bool reverse) {
-    return const_cast<Instance*>(std::as_const(*this).First(cursor, reverse));
+// Linux XP2 RVA 0x2d15e60
+bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
 }
 
-// Linux XP2 RVA 0x2d1e660
-const Instance* Container::Next(Simulation::Terrain::Id& cursor, bool reverse) const {
-    const auto last = std::max(entries.empty() ? 0 : Simulation::Terrain::Id(entries.rbegin()->first), next_slot - 1);
-    while (reverse ? cursor >= 0 : cursor <= last) {
-        const Simulation::Terrain::Id slot = cursor;
-        cursor += reverse ? -1 : 1;
-        if (const auto* t = Find(slot)) return t;
+// Linux XP2 RVA 0x2d161c0
+bool Builder::GetFeaturePlacementPlotList(int iX, int iY, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {
+    return GetFeaturePlacementPlotList(Map::Get().GetPlot(iX, iY), kFeature, kOptions, aPlots);
+}
+
+// Linux XP2 RVA 0x2d16520
+bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const {
+    return GetFeaturePlotList(Map::Get().GetPlot(iX, iY), aPlots);
+}
+
+// Linux XP2 RVA 0x2d16550
+bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
+    aPlots.clear();
+    if (pkPlot->GetFeatureType() == FeatureTypes{-1}) return false;
+    const auto feature = pkPlot->GetFeature();
+    const auto* layout = feature.GetLayout();
+    if (!layout) {
+        aPlots.push_back(pkPlot->GetIndex());
+        return true;
     }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2d1e680
-Instance* Container::Next(Simulation::Terrain::Id& cursor, bool reverse) {
-    return const_cast<Instance*>(std::as_const(*this).Next(cursor, reverse));
-}
-
-// Linux XP2 RVA 0x2d1e6a0
-const Instance* Container::FindLargest(bool water) const {
-    const Instance* largest = nullptr;
-    Simulation::Terrain::Id size = 0;
-    for (const auto& [slot, t] : entries) {
-        if ((t.GetPrimaryTerrainClass() == Simulation::Terrain::TerrainClass::water) != water) continue;
-        if (t.GetPlotCount() > size) {
-            size = t.GetPlotCount();
-            largest = &t;
-        }
-    }
-    return largest;
-}
-
-// Linux XP2 RVA 0x2d1e770
-Simulation::Terrain::Id Container::GetSizeNthSmallest(Simulation::Terrain::Id n, bool must_be_land) {
-    if (n <= 0 || n > GetCount()) return -1;
-    // XP2 keeps water when the flag is set and compares sizes with signed greater-than.
-    std::vector<Simulation::Terrain::Id> sizes;
-    sizes.reserve(entries.size());
-    for (const auto& [slot, t] : entries)
-        if (!must_be_land || t.GetPrimaryTerrainClass() == Simulation::Terrain::TerrainClass::water)
-            sizes.push_back(t.GetPlotCount());
-    if (n > Simulation::Terrain::Id(sizes.size())) return -1;
-    // Linux XP2 RVA 0x2d1f0a0
-    std::ranges::sort(sizes, [](int a, int b) { return a > b; });
-    return sizes[n - 1];
-}
-
-// Linux XP2 RVA 0x2d1e8f0
-void Container::Initialize() {
-    by_plot.assign(Geometry().GetPlotCount(), -1);
-}
-
-// Linux XP2 RVA 0x2d1e940
-void Container::Uninitialize() {
-    entries.clear();
-    recycled.clear();
-    serial = next_slot = 0;
-    by_plot.clear();
-}
-
-// Linux XP2 RVA 0x2d1e970
-void Container::Reset() {
-    by_plot.assign(Geometry().GetPlotCount(), -1);
-    entries.clear();
-    recycled.clear();
-    serial = next_slot = 0;
-}
-
-// Linux XP2 RVA 0x2d1fee0
-const GameCore::Map::IInstance& Container::GetParent() const { return *parent; }
-
-// Linux XP2 RVA 0x2d1f500
-const Instance* Container::Find(Simulation::Terrain::Id id) const {
-    if (id == -1) return nullptr;
-    const auto it = entries.find(RecycledIDContainer<Instance>::Slot(id));
-    return it == entries.end() ? nullptr : &it->second;
-}
-
-// Linux XP2 RVA 0x2d1ead0
-Instance* Container::EditAtPlot(Simulation::Terrain::Id plot) {
-    if (Simulation::Terrain::Hash(plot) >= by_plot.size() || by_plot[plot] == -1) return nullptr;
-    return Get(by_plot[plot]);
-}
-
-// Linux XP2 RVA 0x2d1eb20
-Instance* Container::EditAtPlot(const PlotCoord& location) {
-    return EditAtPlot(Geometry().GetPlotIndex(location));
-}
-
-// Linux XP2 RVA 0x2d1eb50
-void Container::SetAtPlot(Simulation::Terrain::Id plot, Instance* territory) {
-    if (Simulation::Terrain::Hash(plot) < by_plot.size()) by_plot[plot] = territory->GetID();
-}
-
-// Linux XP2 RVA 0x2d1eb90
-void Container::SetAtPlot(const PlotCoord& location, Instance* territory) {
-    SetAtPlot(Geometry().GetPlotIndex(location), territory);
-}
-
-} // namespace GameCore::Map::Territory
-
-namespace GameCore::Map::Terrain {
-
-void Manager::Initialize() { Initialize(parent); }
-
-// Linux XP2 RVA 0x2df0100
-void Manager::Initialize(GameCore::Map::IInstance* map) {
-    parent = map;
-    Reset();
-}
-
-// Linux XP2 RVA 0x2df0110
-void Manager::Uninitialize() {}
-
-// Linux XP2 RVA 0x2df2770
-const GameCore::Map::IInstance* Manager::GetParent() const { return parent; }
-
-// Linux XP2 RVA 0x2df0120
-void Manager::Reset() {
-    m_aDeserts.edit().clear();
-    m_aMountainRanges.edit().clear();
-    m_aNamedLakes.edit().clear();
-    m_aNamedOceans.edit().clear();
-    m_aNamedSeas.edit().clear();
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2df1410
-bool IsNamedTerritoryInList(std::span<const GameCore::Map::Terrain::NamedTerritory> list, Id type) {
-    return std::ranges::find(list, type, &GameCore::Map::Terrain::NamedTerritory::m_eNamedTerritory) != list.end();
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2df1220
-bool Manager::IsDesertInGame(Simulation::Terrain::Id type) const {
-    return std::ranges::find(Deserts(), NamedDesertTypes(type), &Desert::m_eDesert) != Deserts().end();
-}
-
-// Linux XP2 RVA 0x2df1380
-bool Manager::IsMountainInGame(Simulation::Terrain::Id type) const {
-    return std::ranges::find(MountainRanges(), NamedMountainTypes(type), &MountainRange::m_eMountainRange) != MountainRanges().end();
-}
-
-// Linux XP2 RVA 0x2df13e0
-bool Manager::IsLakeInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(NamedLakes(), type);
-}
-
-// Linux XP2 RVA 0x2df13f0
-bool Manager::IsOceanInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(NamedOceans(), type);
-}
-
-// Linux XP2 RVA 0x2df1400
-bool Manager::IsSeaInGame(Simulation::Terrain::Id type) const {
-    return Simulation::Terrain::IsNamedTerritoryInList(NamedSeas(), type);
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2df1280
-bool IsNameUsable(std::span<const std::optional<Hash>> links,
-                  std::span<const Hash> ever_alive_majors, Hash civilization) {
-    for (auto other : links) {
-        if (other && *other != civilization &&
-            std::ranges::find(ever_alive_majors, *other) != ever_alive_majors.end()) return false;
-    }
+    const auto& plots = layout->GetPlots();
+    for (auto plot = plots.begin(), end = plots.end(); plot != end; ++plot)
+        aPlots.push_back(static_cast<int>(*plot));
     return true;
 }
 
-namespace {
-template<class InUse>
-Id choose_name(const NamePool& pool, std::span<const Hash> majors, Hash civ, GameCore::Random& gameplay,
-               InUse in_use) {
-    std::vector<Id> choices;
-    for (const auto& link : pool.links) {
-        if (link.civilization == civ && link.type && !in_use(*link.type))
-            choices.push_back(*link.type);
-    }
-    if (choices.empty()) {
-        for (const auto& row : pool.definitions)
-            if (!in_use(row.type) && IsNameUsable(row.civilizations, majors, civ))
-                choices.push_back(row.type);
-    }
-    return choices.empty() ? -1 : choices[gameplay.Get(std::uint16_t(choices.size()))];
-}
-} // namespace
-
+// Linux XP2 RVA 0x2d16210
+bool Builder::GetFeaturePlacementPlotList(const Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {
+    aPlots.clear();
+    if (kFeature.eFeature == FeatureTypes{-1}) return false;
+    const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+    if (!feature) return false;
+    if (feature->GetTiles() >= 2) return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, aPlots);
+    aPlots.push_back(pkPlot->GetIndex());
+    return true;
 }
 
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2df0a20
-Simulation::Terrain::Id Manager::ChooseDesertName(Simulation::Terrain::Hash civ, GameCore::Random& gameplay) const {
-    return Simulation::Terrain::choose_name(desert_names, ever_alive_major_civs, civ, gameplay,
-                       [&](Simulation::Terrain::Id type) { return IsDesertInGame(type); });
+// Linux XP2 RVA 0x2d15eb0
+bool Builder::SetMultiTiledFeatureType(Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature) {
+    PlotIndexArray plots;
+    const auto* feature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(kFeature.eFeature));
+    if (!feature) return false;
+    feature->GetTiles();
+    FeatureCheckOptions options;
+    options.eIgnoreExistingFeature = true;
+    return GetMultiTileFeaturePlotList(pkPlot, kFeature, options, plots) && SetMultiTiledFeatureType(plots, kFeature);
 }
 
-// Linux XP2 RVA 0x2df0820
-Simulation::Terrain::Id Manager::ChooseMountainName(Simulation::Terrain::Hash civ, GameCore::Random& gameplay) const {
-    return Simulation::Terrain::choose_name(mountain_names, ever_alive_major_civs, civ, gameplay,
-                       [&](Simulation::Terrain::Id type) { return IsMountainInGame(type); });
+// Linux XP2 RVA 0x2d17390
+int Builder::GetFractalFlags() const {
+    const auto* map = Context::Globals::GetMap();
+    const int flags = map->IsWrapX();
+    return flags + 2 * map->IsWrapY();
 }
 
-// Linux XP2 RVA 0x2df0c20
-Simulation::Terrain::Id Manager::ChooseLakeName(Simulation::Terrain::Hash civ, GameCore::Random& gameplay) const {
-    return Simulation::Terrain::choose_name(lake_names, ever_alive_major_civs, civ, gameplay,
-                       [&](Simulation::Terrain::Id type) { return IsLakeInGame(type); });
+// Linux XP2 RVA 0x2d173c0
+void Builder::AnalyzeChokepoints() {
+    Context::Globals::EditMap()->GetRegionBuilder().Recalculate();
 }
 
-// Linux XP2 RVA 0x2df1020
-Simulation::Terrain::Id Manager::ChooseOceanName(Simulation::Terrain::Hash civ, GameCore::Random& gameplay) const {
-    return Simulation::Terrain::choose_name(ocean_names, ever_alive_major_civs, civ, gameplay,
-                       [&](Simulation::Terrain::Id type) { return IsOceanInGame(type); });
+// Linux XP2 RVA 0x2d17620
+void Builder::StampContinentsByArea(int iDesiredNumContinents, int iMinContinentSize, const ContinentTypesArray aSelectedContinentTypes) {
+    Context::Globals::EditMap()->GetRegionBuilder().BuildContinents(
+        iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
 }
 
-// Linux XP2 RVA 0x2df0e20
-Simulation::Terrain::Id Manager::ChooseSeaName(Simulation::Terrain::Hash civ, GameCore::Random& gameplay) const {
-    return Simulation::Terrain::choose_name(sea_names, ever_alive_major_civs, civ, gameplay,
-                       [&](Simulation::Terrain::Id type) { return IsSeaInGame(type); });
+// Linux XP2 RVA 0x2d17660
+bool Builder::CanHaveFeature(const Map::Plot::Instance * pkPlot, FeatureTypes eFeature) const {
+    FeatureParam feature(eFeature);
+    using Check = FeatureCheckOptions::CheckMultiTiled;
+    using Ignore = FeatureCheckOptions::IgnoreExistingFeature;
+    FeatureCheckOptions options{Check(decltype(Check::bValue)::True), Ignore(decltype(Ignore::bValue)::False)};
+    return CanHaveFeature(pkPlot, feature, options);
 }
 
-// Linux XP2 RVA 0x2df0340
-void Manager::DiscoverTerritory(Territory::Instance* territory, int, CivilizationTypes civilization, GameCore::Random& gameplay) {
-    const auto civ = unsigned(civilization);
-    if (!thresholds) return;
-    const auto discover = [&](Simulation::Terrain::Id minimum, auto choose, auto& used, const Simulation::Terrain::NamePool& names) {
-        if (territory->GetPlotCount() < minimum) return;
-        const Simulation::Terrain::Id type = (this->*choose)(civ, gameplay);
-        if (type == -1) return;
-        auto& entry = used.edit().emplace_back();
-        if constexpr (requires { entry.m_eDesert; }) entry.m_eDesert = NamedDesertTypes(type);
-        else if constexpr (requires { entry.m_eMountainRange; }) entry.m_eMountainRange = NamedMountainTypes(type);
-        else entry.m_eNamedTerritory = type;
-        entry.m_iTerritory = territory->GetID();
-        entry.m_uiDiscoveringCivHash = civ;
-        const auto row = std::ranges::find(names.definitions, type, &Simulation::Terrain::NamePool::Definition::type);
-        if (row != names.definitions.end()) territory->SetName(Localization::Lookup(row->name.c_str()));
-    };
-    switch (territory->GetPrimaryTerrainClass()) {
-    case Simulation::Terrain::TerrainClass::mountain:
-        discover(thresholds->mountain, &Manager::ChooseMountainName, m_aMountainRanges, mountain_names);
-        break;
-    case Simulation::Terrain::TerrainClass::desert:
-        discover(thresholds->desert, &Manager::ChooseDesertName, m_aDeserts, desert_names);
-        break;
-    case Simulation::Terrain::TerrainClass::water:
-        if (territory->IsLake()) discover(thresholds->lake, &Manager::ChooseLakeName, m_aNamedLakes, lake_names);
-        else if (territory->IsSea()) discover(thresholds->sea, &Manager::ChooseSeaName, m_aNamedSeas, sea_names);
-        else discover(thresholds->ocean, &Manager::ChooseOceanName, m_aNamedOceans, ocean_names);
-        break;
-    case Simulation::Terrain::TerrainClass::none:
-    case Simulation::Terrain::TerrainClass::other: break;
-    }
+// Linux XP2 RVA 0x2d17e70
+bool Builder::CanHaveMultiTiled(const Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions) const {
+    PlotIndexArray plots;
+    return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, plots);
 }
-
-// Linux XP2 RVA 0x2d14690
-GameCore::Random& Builder::GetRandom() const {
-    return Simulation::Initialization::Generator::GetRandom(world.build.game.grants.game);
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2d57e00
-void ShuffleArray(std::span<Id> values, GameCore::Random& random) {
-    for (std::size_t i = 0; i < values.size(); ++i) {
-        const auto offset = random.Get(std::uint16_t(values.size() - i));
-        if (offset) std::swap(values[i], values[i + offset]);
-    }
-}
-
-// Linux XP2 RVA 0x2d57890
-void MakeShuffledArray(std::span<Id> values, GameCore::Random& random) {
-    std::iota(values.begin(), values.end(), 0);
-    ShuffleArray(values, random);
-}
-
-}
-
-namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2d16920
-bool Builder::HasCoastAtSECorner(const Simulation::Terrain::Plot& p) const {
-    const auto& rules = world.build.yields;
-    if (rules.plots.at(p.index).IsWater(rules.defs)) return true;
-    for (Simulation::Terrain::Id d : {1, 2}) {
-        const auto* other = rules.map.GetAdjacentPlot(p.location, d);
-        if (other && rules.plots.at(other->index).IsWater(rules.defs)) return true;
+bool Builder::HasCoastAtSECorner(const Map::Plot::Instance * pkPlot) const {
+    if (pkPlot->IsWater()) return true;
+    const auto* map = Context::Globals::GetMap();
+    const auto* neighbor = map->GetAdjacentPlot(
+        pkPlot->GetX(), pkPlot->GetY(), DirectionTypes::DIRECTION_EAST);
+    if (neighbor && neighbor->IsWater()) return true;
+    neighbor = map->GetAdjacentPlot(
+        pkPlot->GetX(), pkPlot->GetY(), DirectionTypes::DIRECTION_SOUTHEAST);
+    if (neighbor && neighbor->IsWater()) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d180d0
+bool Builder::CanPlayerRemoveFeature(const Map::Plot::Instance* pkPlot, const GameCore::Player::Instance& kPlayer, bool, Unit::Operations::ResultsType* pkResults) const {
+    if (!pkPlot) return false;
+    GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+    if (eFeature == FeatureTypes{-1}) return false;
+    {
+        const auto* const pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+        if (!pkFeature || !pkFeature->IsRemovable()) return false;
+        if (Context::Globals::GetGame() && Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) return false;
+        if (Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
+            !Rules::Players::Get().IsAllowedToWorkFallout(kPlayer.GetID(), pkPlot->GetIndex())) return false;
+        if (const auto* const pkRemoveTech = pkFeature->GetRemoveTechReference()) {
+            const GameCore::TechTypes eTech =
+                static_cast<GameCore::TechTypes>(pkRemoveTech->GetCollectionIndex());
+            if (!kPlayer.GetTechs().HasTech(eTech)) {
+                if (!pkResults) return false;
+                Localization::String text = Localization::Lookup("LOC_OPERATION_HARVEST_REQUIRES_TECH");
+                text << Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eTech))->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+                return false;
+            }
+        }
+    }
+    if (kPlayer.IsChopBanned(eFeature)) {
+        if (!pkResults) return false;
+        Localization::String text;
+        text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_BANNED"));
+        Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        return false;
+    }
+    if (!pkResults) return true;
+    pkResults->SetVariant(0x947248c1u, static_cast<uint>(eFeature));
+    Localization::String text;
+    const auto* const pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    if (pkPlot->HasFeatureBeenAdded()) {
+        text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_SECOND_GROWTH"));
+        text << pkFeature->GetName();
+        Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        return true;
+    }
+
+    const auto& kFeatureRemoveCollection = pkFeature->GetFeatureRemoveCollection();
+    for (const auto* const& pkFeatureRemove : kFeatureRemoveCollection) {
+        if (!pkFeatureRemove->GetYieldReference()) continue;
+        const auto* const pYield = pkFeatureRemove->GetYieldReference();
+        int iValue = pkFeatureRemove->GetYield();
+        GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYield->GetCollectionIndex());
+        int iPercentResearched = std::max(kPlayer.GetTechs().GetPercentCompleteAllTechs(),
+            kPlayer.GetCulture().GetPercentCompleteAllCivics());
+        iValue = Rules::Economic::Get().ComputeCostEscalation(
+            CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iValue,
+            Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, &kPlayer);
+        iValue = Rules::Economic::Get().AdjustForGameSpeed(iValue);
+        auto* pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, kPlayer.GetID());
+        if (pkCity) {
+            int iBonusModifier = pkCity->GetResources().GetHarvestBonusModifier();
+            iValue = iValue * (100 + iBonusModifier) / 100;
+        }
+        if (eYield == GameCore::YIELD_CULTURE) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT"));
+            text << iValue;
+            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (eYield == GameCore::YIELD_FAITH) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT"));
+            text << iValue;
+            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (eYield == GameCore::YIELD_FOOD) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT"));
+            text << iValue;
+            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (eYield == GameCore::YIELD_GOLD) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_GOLD_AMOUNT"));
+            text << iValue;
+            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (eYield == GameCore::YIELD_PRODUCTION) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT"));
+            text << iValue;
+            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (eYield == GameCore::YIELD_SCIENCE) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_SCIENCE_AMOUNT"));
+            text << iValue;
+            text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        }
+    }
+    text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_REMOVES_FEATURE"));
+    text << Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature))->GetName();
+    Reporting::AddString(*pkResults, 0xa3540d8du, text);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d18040
+bool Builder::CanCityRemoveFeature(const Map::Plot::Instance * pkPlot, const City::Instance & kCity, bool bIgnorePlotOwner) const {
+    if (!pkPlot) return false;
+    if (!bIgnorePlotOwner && kCity.GetComponentID() != pkPlot->GetCityAttributes().GetOwningCity()) return false;
+    return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(kCity.GetOwner()), false, nullptr);
+}
+
+// Linux XP2 RVA 0x2d188e0
+bool Builder::CanUnitRemoveFeature(const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
+    if (!pkPlot || !pkUnit || pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1} ||
+        pkPlot->GetImprovementType() != ImprovementTypes{-1}) return false;
+    return CanPlayerRemoveFeature(pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+}
+
+// Linux XP2 RVA 0x2d18950
+bool Builder::CanUnitAddFeature(FeatureTypes eFeature, const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
+    if (!pkPlot || !pkUnit || pkUnit->GetOwner() != pkPlot->GetOwner() ||
+        Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
+    return CanPlayerAddFeature(eFeature, pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+}
+
+// Linux XP2 RVA 0x2d169c0
+void Builder::SetNEOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
+    auto& data = pkPlot->m_kConstants;
+    if (pkPlot->IsNEOfRiver() == bNewValue && data.m_eRiverSWFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsNEOfRiver() != bNewValue) {
+        data.m_bNEOfRiver = bNewValue;
+        pkPlot->UpdateRiverCrossing();
+        auto* map = Context::Globals::EditMap();
+        for (int i = 0; i < 6; ++i)
+            if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{i}))
+                adjacent->UpdateRiverCrossing();
+        if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsNEOfRiver() ? 1 : -1);
+        SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_SOUTHWEST, bNewValue);
+    }
+    data.m_eRiverSWFlowDirection = static_cast<char>(eRiverDir);
+}
+
+// Linux XP2 RVA 0x2d16d50
+void Builder::SetNEOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
+    if (pkPlot->IsNEOfCliff() == bNewValue) return;
+    pkPlot->m_kConstants.m_bNEOfCliff = bNewValue;
+    pkPlot->UpdateCliffCrossing();
+    auto* map = Context::Globals::EditMap();
+    constexpr auto direction = DirectionTypes::DIRECTION_SOUTHWEST;
+    if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction))
+        adjacent->UpdateCliffCrossing();
+    SendCliffChangedEvent(pkPlot, direction, bNewValue);
+}
+
+// Linux XP2 RVA 0x2d16b50
+void Builder::SetWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
+    auto& data = pkPlot->m_kConstants;
+    if (pkPlot->IsWOfRiver() == bNewValue && data.m_eRiverEFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsWOfRiver() != bNewValue) {
+        data.m_bWOfRiver = bNewValue;
+        pkPlot->UpdateRiverCrossing();
+        auto* map = Context::Globals::EditMap();
+        for (int i = 0; i < 6; ++i)
+            if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{i}))
+                adjacent->UpdateRiverCrossing();
+        if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsWOfRiver() ? 1 : -1);
+        SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_EAST, bNewValue);
+    }
+    data.m_eRiverEFlowDirection = static_cast<char>(eRiverDir);
+}
+
+// Linux XP2 RVA 0x2d16e80
+void Builder::SetWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
+    if (pkPlot->IsWOfCliff() == bNewValue) return;
+    pkPlot->m_kConstants.m_bWOfCliff = bNewValue;
+    pkPlot->UpdateCliffCrossing();
+    auto* map = Context::Globals::EditMap();
+    constexpr auto direction = DirectionTypes::DIRECTION_EAST;
+    if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction))
+        adjacent->UpdateCliffCrossing();
+    SendCliffChangedEvent(pkPlot, direction, bNewValue);
+}
+
+// Linux XP2 RVA 0x2d16c50
+void Builder::SetNWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
+    auto& data = pkPlot->m_kConstants;
+    if (pkPlot->IsNWOfRiver() == bNewValue && data.m_eRiverSEFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsNWOfRiver() != bNewValue) {
+        data.m_bNWOfRiver = bNewValue;
+        pkPlot->UpdateRiverCrossing();
+        auto* map = Context::Globals::EditMap();
+        for (int i = 0; i < 6; ++i)
+            if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{i}))
+                adjacent->UpdateRiverCrossing();
+        if (pkPlot->GetArea()) pkPlot->GetArea()->ChangeRiverEdgeCount(pkPlot->IsNWOfRiver() ? 1 : -1);
+        SendRiverChangedEvent(pkPlot, DirectionTypes::DIRECTION_SOUTHEAST, bNewValue);
+    }
+    data.m_eRiverSEFlowDirection = static_cast<char>(eRiverDir);
+}
+
+// Linux XP2 RVA 0x2d16f20
+void Builder::SetNWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
+    if (pkPlot->IsNWOfCliff() == bNewValue) return;
+    pkPlot->m_kConstants.m_bNWOfCliff = bNewValue;
+    pkPlot->UpdateCliffCrossing();
+    auto* map = Context::Globals::EditMap();
+    constexpr auto direction = DirectionTypes::DIRECTION_SOUTHEAST;
+    if (auto* adjacent = map->EditAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction))
+        adjacent->UpdateCliffCrossing();
+    SendCliffChangedEvent(pkPlot, direction, bNewValue);
+}
+
+
+// Linux XP2 RVA 0x2d19650
+static bool ContainsIndex(int iIndex, const PlotIndexArray& aPlots) {
+    for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it)
+        if (*it == iIndex) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d195a0
+static bool HasAdjacentLake(const Map::Instance* pkMap, const PlotIndexArray& aPlots) {
+    for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
+        const PlotCoord location = pkMap->GetPlotXY(*it);
+        for (int iDirection = 0; iDirection < 6; ++iDirection) {
+            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(location, DirectionTypes{iDirection});
+            if (pkAdjacentPlot && !ContainsIndex(pkAdjacentPlot->GetIndex(), aPlots) && pkAdjacentPlot->IsLake())
+                return true;
+        }
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2d16800
-const Simulation::Terrain::Plot* Builder::GetInlandCorner(const Simulation::Terrain::Plot& p) const {
-    std::array<Simulation::Terrain::Id, 4> order;
-    Simulation::Terrain::MakeShuffledArray(order, GetRandom());
-    const auto& map = world.build.yields.map;
-    constexpr Simulation::Terrain::Id directions[]{-1, 0, 5, 4};
-    for (Simulation::Terrain::Id index : order) {
-        const auto* other = index == 0 ? map.GetPlot(p.location)
-                                      : map.GetAdjacentPlot(p.location, directions[index]);
-        if (other && !HasCoastAtSECorner(*other)) return other;
+const Map::Plot::Instance* Builder::GetInlandCorner(const Map::Plot::Instance* pkPlot) {
+    int aiShuffle[4];
+    Utilities::MakeShuffledArray(aiShuffle, 4, GetRandom());
+    const auto* pkMap = Context::Globals::GetMap();
+    for (int i = 0; i < 4; ++i) {
+        const Map::Plot::Instance* pkCandidate = nullptr;
+        switch (aiShuffle[i]) {
+        case 0:
+            pkCandidate = pkMap->GetPlotCheckInvalid(pkPlot->GetX(), pkPlot->GetY());
+            break;
+        case 1:
+            pkCandidate = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{0});
+            break;
+        case 2:
+            pkCandidate = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{5});
+            break;
+        case 3:
+            pkCandidate = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{4});
+            break;
+        }
+        if (pkCandidate && !HasCoastAtSECorner(pkCandidate)) return pkCandidate;
     }
     return nullptr;
 }
 
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2cec430
-Boundaries::Boundaries() : north(-1), south(-1), east(-1), west(-1) {}
-
-}
-
-namespace GameCore::Map::Continent {
-
-// Linux XP2 RVA 0x2d01840
-void Instance::Initialize(Simulation::Terrain::Id value, bool) {
-    id = value;
-    type = GameCore::ContinentTypes{-1};
-    plots = 0;
-    fertility = 0;
-}
-
-// Linux XP2 RVA 0x2d01860
-GameCore::ContinentTypes Instance::GetContinentType() const { return type; }
-
-// Linux XP2 RVA 0x2d01870
-void Instance::SetContinentType(GameCore::ContinentTypes value) { type = value; }
-
-// Linux XP2 RVA 0x2d01880
-void Instance::ChangePlotCount(Simulation::Terrain::Id delta) {
-    if (delta) plots = Simulation::Terrain::Id(Simulation::Terrain::Hash(plots) + Simulation::Terrain::Hash(delta));
-}
-
-// Linux XP2 RVA 0x2d12ff0
-void Instance::ChangeFertility(Simulation::Terrain::Hash delta) { fertility += delta; }
-
-// Linux XP2 RVA 0x2cc4af0
-const Simulation::Terrain::Boundaries& Instance::GetBoundaries() const { return boundaries; }
-
-// Linux XP2 RVA 0x2d01890
-void Instance::SetBoundaries(const Simulation::Terrain::Boundaries& value) { boundaries = value; }
-
-} // namespace GameCore::Map::Continent
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2d159f0
-void Builder::SetContinentType(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id type) {
-    auto& rules = world.build.yields;
-    auto& plot = rules.plots.at(p.index);
-    if (plot.IsWater(rules.defs) && !land.IsLake(p)) type = -1;
-    plot.continent = type;
-    world.build.game.plots.at(p.index).continent = type;
-    if (type == -1) return;
-    if (!parent) throw std::logic_error("continent stamping requires a live map");
-    auto* continent = parent->AddContinentInUse(GameCore::ContinentTypes{type});
-    if (!continent) return;
-    auto bounds = continent->GetBoundaries();
-    const auto [x, y] = p.location;
-    if (bounds.west == -1 || x < bounds.west) bounds.west = x;
-    if (bounds.east == -1 || x > bounds.east) bounds.east = x;
-    if (bounds.south == -1 || y < bounds.south) bounds.south = y;
-    if (bounds.north == -1 || y > bounds.north) bounds.north = y;
-    continent->SetBoundaries(bounds);
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-namespace {
-Id search_radius(const GameCore::Map::IInstance& map) {
-    const Id size = std::max(map.GetGridWidth(), map.GetGridHeight());
-    return size / 2 + (size & 1);
-}
-} // namespace
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2d194c0
-Simulation::Terrain::Id Builder::FindClosestPrimaryContinent(Simulation::PlotCoord centroid,
-        std::span<const std::pair<Simulation::Terrain::Id, Simulation::Terrain::Id>> landmass_continents) const {
-    Simulation::Terrain::Id result = -1;
-    Simulation::Terrain::Id best = INT32_MAX;
-    for (const auto& [mass, continent] : landmass_continents) {
-        const auto it = landmass_centroids.find(mass);
-        if (it == landmass_centroids.end()) continue;
-        const Simulation::Terrain::Id distance = world.build.yields.map.GetPlotDistance(centroid, it->second);
-        if (distance < best) {
-            best = distance;
-            result = continent;
-        }
+// Linux XP2 RVA 0x2d16fc0
+void Builder::SetCliffOnEdge(Map::Plot::Instance* pkPlot, DirectionTypes eDirection, bool bNewValue) {
+    if (!pkPlot || eDirection == DirectionTypes{-1}) return;
+    auto* pkMap = &Map::EditInstance();
+    const DirectionTypes eOppositeDirection = Hexspace::Direction::TurnAround(static_cast<int>(eDirection));
+    auto* pkOppositePlot = pkMap->EditAdjacentPlot(pkPlot->GetLocation(), eOppositeDirection);
+    if (!pkOppositePlot) return;
+    switch (eDirection) {
+    case DirectionTypes{0}:
+        SetNEOfCliff(pkOppositePlot, bNewValue);
+        break;
+    case DirectionTypes{1}:
+        SetWOfCliff(pkPlot, bNewValue);
+        break;
+    case DirectionTypes{2}:
+        SetNWOfCliff(pkPlot, bNewValue);
+        break;
+    case DirectionTypes{3}:
+        SetNEOfCliff(pkPlot, bNewValue);
+        break;
+    case DirectionTypes{4}:
+        SetWOfCliff(pkOppositePlot, bNewValue);
+        break;
+    case DirectionTypes{5}:
+        SetNWOfCliff(pkOppositePlot, bNewValue);
+        break;
     }
-    return result;
-}
-
-// Linux XP2 RVA 0x2d19770
-void Builder::VisitContinent(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id& result) const {
-    if (result != -1) return;
-    const Simulation::Terrain::Id type = world.build.yields.plots.at(p.index).GetContinentType();
-    if (type != -1) result = type;
 }
 
 // Linux XP2 RVA 0x2d17090
-Simulation::Terrain::Id Builder::GetClosestContinentType(Simulation::PlotCoord origin) const {
-    const auto& map = world.build.yields.map;
-    const Simulation::Terrain::Id limit = Simulation::Terrain::search_radius(map);
-    Simulation::Terrain::Id result = -1;
-    for (Simulation::Terrain::Id ring = 1; ring <= limit && result == -1; ++ring)
-        map.IterateRing(origin, ring, [&](const Simulation::Terrain::Plot* p) { VisitContinent(*p, result); });
-    return result;
-}
-
-// Linux XP2 RVA 0x2d19880
-void Builder::VisitWater(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id options, Simulation::Terrain::WaterSearch& result) const {
-    const auto& rules = world.build.yields;
-    const auto& tile = rules.plots.at(p.index);
-    if (!tile.IsWater(rules.defs)) return;
-    const bool lake = land.IsLake(p);
-    auto& first = lake ? result.first_lake : result.first_sea;
-    if (!(options & (lake ? Simulation::Terrain::WaterSearch::lake : Simulation::Terrain::WaterSearch::sea)) || first) return;
-    const bool shallow = land.shallow_terrains.contains(tile.terrain);
-    if (options & (shallow ? Simulation::Terrain::WaterSearch::shallow : Simulation::Terrain::WaterSearch::deep)) first = &p;
+ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
+    const auto* pkMap = Context::Globals::GetMap();
+    const uint uiLargestDimension = pkMap->GetGridWidth() > pkMap->GetGridHeight()
+        ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
+    const uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
+    ContinentTypes eType{-1};
+    for (uint uiRing = 1; uiRing <= uiRingCount; ++uiRing) {
+        // Linux XP2 RVA 0x2d19770
+        pkMap->IterateRing(kLocation, uiRing, [&eType](const Map::Plot::Instance* pkPlot) {
+            if (eType == ContinentTypes{-1} &&
+                pkPlot->GetContinentType() != ContinentTypes{-1})
+                eType = pkPlot->GetContinentType();
+        });
+        if (eType != ContinentTypes{-1}) break;
+    }
+    return eType;
 }
 
 // Linux XP2 RVA 0x2d17170
-Simulation::PlotCoord Builder::GetClosestWater(Simulation::PlotCoord origin, Simulation::Terrain::Id options, Simulation::Terrain::Id maximum) const {
-    const auto& map = world.build.yields.map;
-    Simulation::Terrain::Id limit = Simulation::Terrain::search_radius(map);
-    if (maximum > 0) limit = std::min(limit, maximum);
-    const Simulation::Terrain::Plot* fallback = nullptr;
-    for (Simulation::Terrain::Id ring = 1; ring <= limit; ++ring) {
-        Simulation::Terrain::WaterSearch found;
-        map.IterateRing(origin, ring, [&](const Simulation::Terrain::Plot* p) { VisitWater(*p, options, found); });
-        if (found.first_sea && !(options & Simulation::Terrain::WaterSearch::skip_sea)) return found.first_sea->location;
-        // The 0x20 path also reads the lake slot at 0x2d172bd.
-        if (!found.first_lake) continue;
-        if (!(options & Simulation::Terrain::WaterSearch::defer_lake)) return found.first_lake->location;
-        if (!fallback) fallback = found.first_lake;
-    }
-    return fallback ? fallback->location : Simulation::PlotCoord::Default();
-}
+PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOptions, int iRange) const {
+    const auto* pkMap = Context::Globals::GetMap();
+    const uint uiLargestDimension = pkMap->GetGridWidth() > pkMap->GetGridHeight()
+        ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
+    uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
+    if (iRange > 0 && static_cast<uint>(iRange) < uiRingCount) uiRingCount = static_cast<uint>(iRange);
 
-} // namespace GameCore::Map::Terrain
+    const uint uiOptions = static_cast<uint>(eOptions);
+    const bool bCanBeLake = (uiOptions & 2) != 0;
+    const bool bCanBeOcean = (uiOptions & 1) != 0;
+    const bool bCanBeShallow = (uiOptions & 4) != 0;
+    const bool bCanBeDeep = (uiOptions & 8) != 0;
+    const bool bFavorOcean = (uiOptions & 16) != 0;
+    const bool bFavorLake = (uiOptions & 32) != 0;
+    const Map::Plot::Instance* pkBest = nullptr;
+    const Map::Plot::Instance* pkPossibleBest = nullptr;
 
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2cec700
-Id Areas::GetCountOfSize(Id minimum, bool land_only) const {
-    return Id(std::ranges::count_if(entries, [&](const Area& area) {
-        return area.plots >= minimum && (!land_only || !area.water);
-    }));
-}
-
-// Linux XP2 RVA 0x2cecfe0
-bool Areas::LargerFirst(Id lhs, Id rhs) { return lhs > rhs; }
-
-// Linux XP2 RVA 0x2cec970
-Id Areas::GetSizeNthSmallest(Id rank, bool land_only) const {
-    if (rank <= 0 || rank > std::ssize(entries)) return -1;
-    std::vector<Id> sizes;
-    for (const auto& area : entries)
-        if (!land_only || !area.water) sizes.push_back(area.plots);
-    if (rank > std::ssize(sizes)) return -1;
-    std::ranges::sort(sizes, LargerFirst);
-    return sizes[rank - 1];
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2d173c0
-void Builder::AnalyzeChokepoints() {
-    recalculate_regions();
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2d19af0
-void ShuffleContinents(std::span<Id> values, GameCore::Random& random) {
-    ShuffleArray(values, random);
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2d17620
-void Builder::StampContinentsByArea(Simulation::Terrain::Id count, Simulation::Terrain::Id minimum, std::span<Simulation::Terrain::Id> types) {
-    build_continents(count, minimum, types);
-}
-
-// Linux XP2 RVA 0x2d173e0
-void Builder::StampContinents(Simulation::Terrain::Id count, std::span<const Simulation::Terrain::Id> definitions) {
-    count = std::max(count, 1);
-    std::vector<Simulation::Terrain::Id> types(definitions.begin(), definitions.end());
-    Simulation::Terrain::ShuffleContinents(types, GetRandom());
-    Simulation::Terrain::Id minimum = land_plots / count / 3;
-    if (areas.GetCountOfSize(minimum, true) == 0) {
-        minimum = areas.GetSizeNthSmallest(count, true);
-        if (minimum == -1 || areas.GetCountOfSize(minimum, true) < count) return;
-    }
-    StampContinentsByArea(count, minimum, types);
-}
-
-// Linux XP2 RVA 0x2d17390
-Simulation::Terrain::Id Builder::GetFractalFlags() const {
-    const auto& map = world.build.yields.map;
-    return Simulation::Terrain::Id(map.IsWrapX()) + 2 * Simulation::Terrain::Id(map.IsWrapY());
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2cce650
-FeatureParam::FeatureParam(Id type) : type(type), direction(-1) {}
-
-// Linux XP2 RVA 0x2cce680
-FeatureParam::FeatureParam(Id type, Id direction) : type(type), direction(direction) {}
-
-} // namespace Simulation::Terrain
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2cce690
-Builder::FeatureCheckOptions::FeatureCheckOptions() : check_multi_tiled(CheckMultiTiled::Value::True), ignore_existing(IgnoreExistingFeature::Value::False) {}
-
-// Linux XP2 RVA 0x2d73af0
-Builder::FeatureCheckOptions::FeatureCheckOptions(bool check) : check_multi_tiled(CheckMultiTiled::Value(check)), ignore_existing(IgnoreExistingFeature::Value::False) {}
-
-// Linux XP2 RVA 0x2d19ba0
-Builder::FeatureCheckOptions::FeatureCheckOptions(bool check, bool ignore)
-    : check_multi_tiled(CheckMultiTiled::Value(check)), ignore_existing(IgnoreExistingFeature::Value(ignore)) {}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x26b0f80
-bool Edges::IsRiverCrossing(Id direction) const {
-    return direction != -1 && (Hash(river_crossings) & (1u << (Hash(direction) & 31)));
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2bc9e80
-bool Builder::IsRiverSide(const Simulation::Terrain::Plot& p) const {
-    const auto& map = world.build.yields.map;
-    auto it = edges.find(p.index);
-    if (it == edges.end()) return false;
-    for (Simulation::Terrain::Id d = 0; d < 6; ++d) {
-        const auto* next = map.GetAdjacentPlot(p.location, d);
-        if (next && it->second.IsRiverCrossing(map.GetDirectionToPlot(p.location, next->location)))
-            return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2bc9f10
-bool Builder::IsRiverAdjacent(const Simulation::Terrain::Plot& p) const {
-    const auto& rules = world.build.yields;
-    for (Simulation::Terrain::Id d = 0; d < 6; ++d) {
-        const auto* next = rules.map.GetAdjacentPlot(p.location, d);
-        if (next && rules.plots.at(next->index).river) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2d17d50
-bool Builder::NaturalWonderDistanceCheck(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id feature) const {
-    const Simulation::Terrain::Id radius = features.at(feature).min_distance_wonder;
-    const auto& rules = world.build.yields;
-    return radius <= 0 || !Simulation::Terrain::in_range(rules.map, p, radius, [&](const Simulation::Terrain::Plot& candidate) {
-        return rules.plots.at(candidate.index).IsNaturalWonder(rules.defs);
-    });
-}
-
-// Linux XP2 RVA 0x2d17ee0
-bool Builder::IsNearFeature(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id feature) const {
-    const auto& rules = world.build.yields;
-    const Simulation::Terrain::Id multiplier = Simulation::Terrain::Id(std::floor(avoid_feature_max_multiplier * 256));
-    const Simulation::Terrain::Id count = Simulation::Terrain::Id(rules.map.GetPlotCount() << 8);
-    const Simulation::Terrain::Id scaled = Simulation::Terrain::Id((std::int64_t{count} * multiplier) >> 8);
-    const Simulation::Terrain::Id radius = std::min(avoid_feature_max_threshold, scaled >> 8);
-    return radius > 0 && Simulation::Terrain::in_range(rules.map, p, radius, [&](const Simulation::Terrain::Plot& candidate) {
-        return candidate.index != p.index && rules.plots.at(candidate.index).feature == feature;
-    });
-}
-
-// Linux XP2 RVA 0x2d17660
-bool Builder::CanHaveFeature(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id feature) const {
-    return CanHaveFeature(p, Simulation::Terrain::FeatureParam(feature), {true, false});
-}
-
-// Linux XP2 RVA 0x2d176c0
-bool Builder::CanHaveFeature(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options) const {
-    if (param.type == -1) return true;
-    const auto& rules = world.build.yields;
-    const auto& plot = rules.plots.at(p.index);
-    if (plot.feature != -1 && !options.ignore_existing) return false;
-    if (plot.IsCity(rules.defs) || Simulation::Terrain::Hash(param.type) >= rules.defs.features.size()) return false;
-    const auto& row = rules.defs.features[param.type];
-    const auto& def = features.at(param.type);
-    const auto& config = Simulation::Initialization::MapConfiguration::GetInstance(world.build.game.grants.game.config);
-    if (!config.IsWorldBuilder() || def.follow_rules_in_wb) {
-        const bool river = plot.river || IsRiverSide(p);
-        const bool coast = world.build.game.IsCoastalLand(p, -1);
-        if (coast ? def.no_coast : def.coast) return false;
-        if (def.no_river && (plot.river || IsRiverAdjacent(p))) return false;
-        if (def.requires_river && !river) return false;
-        if (land.IsLake(p) && !def.lake) return false;
-
-        std::array<const Simulation::Terrain::Plot*, 6> adjacent{};
-        for (Simulation::Terrain::Id d = 0; d < 6; ++d) adjacent[d] = rules.map.GetAdjacentPlot(p.location, d);
-        const auto any = [&](auto matches) {
-            return std::ranges::any_of(adjacent, [&](const Simulation::Terrain::Plot* other) {
-                return other && matches(*other);
+    for (uint uiRing = 1; uiRing <= uiRingCount; ++uiRing) {
+        const Map::Plot::Instance* pkBestLake = nullptr;
+        const Map::Plot::Instance* pkBestOcean = nullptr;
+        pkMap->IterateRing(kLocation, uiRing,
+            // Linux XP2 RVA 0x2d19880
+            [bCanBeLake, bCanBeOcean, bCanBeShallow, bCanBeDeep, &pkBestLake, &pkBestOcean](const Map::Plot::Instance* pkPlot) {
+                if (!pkPlot->IsWater()) return;
+                if (pkPlot->IsLake()) {
+                    if (!bCanBeLake || pkBestLake) return;
+                    if (pkPlot->IsShallowWater()) {
+                        if (!bCanBeShallow) return;
+                    } else if (!bCanBeDeep) return;
+                    pkBestLake = pkPlot;
+                } else {
+                    if (!bCanBeOcean || pkBestOcean) return;
+                    if (pkPlot->IsShallowWater()) {
+                        if (!bCanBeShallow) return;
+                    } else if (!bCanBeDeep) return;
+                    pkBestOcean = pkPlot;
+                }
             });
-        };
-        if (def.no_adjacent_features && any([&](const Simulation::Terrain::Plot& other) {
-            return rules.plots.at(other.index).feature != -1;
-        })) return false;
-        if (def.lake && any([&](const Simulation::Terrain::Plot& other) { return land.IsLake(other); })) return false;
 
-        const auto is_land = [&](const Simulation::Terrain::Plot& other) {
-            return !rules.plots.at(other.index).IsWater(rules.defs);
-        };
-        if (def.max_distance_land > 0 && !Simulation::Terrain::in_range(rules.map, p, def.max_distance_land, is_land))
-            return false;
-        if (def.min_distance_land >= 2 && Simulation::Terrain::in_range(rules.map, p, def.min_distance_land, is_land, true))
-            return false;
-        if (!NaturalWonderDistanceCheck(p, param.type)) return false;
-        const auto matches = [&](const auto& list, auto field) {
-            return any([&](const Simulation::Terrain::Plot& other) { return Simulation::Terrain::contains(list, rules.plots.at(other.index).*field); });
-        };
-        using Simulation::PlotYield::indices;
-        const auto terrains = indices(row.GetAdjacentTerrains(), def.adjacent_terrains);
-        const auto features = indices(row.GetAdjacentFeatures(), def.adjacent_features);
-        if (!terrains.empty() && !matches(terrains, &Simulation::PlotYield::Plot::terrain)) return false;
-        if (!features.empty() && !matches(features, &Simulation::PlotYield::Plot::feature)) return false;
-        if (matches(indices(row.GetNotAdjacentTerrains(), def.not_adjacent_terrains),
-                    &Simulation::PlotYield::Plot::terrain)) return false;
-    }
-    if (def.tiles >= 2 && options.check_multi_tiled && !CanHaveMultiTiled(p, param, options))
-        return false;
-    using Simulation::PlotYield::indices;
-    for (Simulation::Terrain::Id type : indices(row.GetNotNearFeatures(), def.not_near_features))
-        if (type != -1 && IsNearFeature(p, type)) return false;
-    return Simulation::Terrain::Hash(plot.terrain) >= rules.defs.terrains.size() ||
-           Simulation::Terrain::contains(indices(row.GetValidTerrains(), def.valid_terrains), plot.terrain) ||
-           (def.lake && land.IsLake(p));
-}
-
-// Linux XP2 RVA 0x2d17e70
-bool Builder::CanHaveMultiTiled(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options) const {
-    std::vector<Simulation::Terrain::Id> plots;
-    return GetMultiTileFeaturePlotList(p, param, options, plots);
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2d19650
-bool ContainsIndex(Id index, std::span<const Id> plots) {
-    return std::ranges::find(plots, index) != plots.end();
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2d195a0
-bool Builder::HasAdjacentLake(const std::vector<Simulation::Terrain::Id>& plots) const {
-    const auto& map = world.build.yields.map;
-    for (Simulation::Terrain::Id id : plots) {
-        for (Simulation::Terrain::Id direction = 0; direction < 6; ++direction) {
-            const auto* other = map.GetAdjacentPlot(map.GetPlotXY(id), direction);
-            if (other && !Simulation::Terrain::ContainsIndex(other->index, plots) && land.IsLake(*other)) return true;
+        if (pkBestOcean) {
+            if (bFavorLake) {
+                // XP2 keeps the lake candidate as fallback even in the ocean branch.
+                if (!pkPossibleBest) pkPossibleBest = pkBestLake;
+            } else {
+                pkBest = pkBestOcean;
+                break;
+            }
+        }
+        if (pkBestLake) {
+            if (bFavorOcean) {
+                if (!pkPossibleBest) pkPossibleBest = pkBestLake;
+            } else {
+                pkBest = pkBestLake;
+                break;
+            }
         }
     }
-    return false;
+    if (pkBest) return pkBest->GetLocation();
+    if (pkPossibleBest) return pkPossibleBest->GetLocation();
+    return PlotCoord();
 }
 
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-namespace {
-
-// Each step starts at a previously accepted plot and rotates from the requested direction.
-struct Step { Id from, turn; };
-
-bool try_steps(const GameCore::Map::Terrain::Builder& builder, PlotCoord origin, FeatureParam param, FeatureCheckOptions options,
-               std::vector<Id>& out, std::initializer_list<Step> steps, bool check_lakes) {
-    const auto& map = builder.world.build.yields.map;
-    if (Hash(param.direction) >= 6) return false;
-    std::array<PlotCoord, 4> positions{origin};
-    std::array<Id, 3> indices{};
-    Id n = 0;
-    for (const auto& [from, turn] : steps) {
-        const auto* other = map.GetAdjacentPlot(positions[from], (param.direction + turn + 6) % 6);
-        if (!other || !builder.CanHaveFeature(*other, FeatureParam(param.type, -1), options)) return false;
-        indices[n++] = other->index;
-        positions[n] = other->location;
+// Linux XP2 RVA 0x2d194c0
+ContinentTypes Builder::FindClosestPrimaryContinent(
+    Map::Landmass::Instance* pkLandmass,
+    eastl::vector<LandmassContinentPair, eastl::allocator>& aLargestLandmasses) {
+    const auto* pkMap = Context::Globals::GetMap();
+    int iClosestDistance = 0x7fffffff;
+    ContinentTypes eClosestContinent{-1};
+    const PlotCoord kCentroid = pkLandmass->GetCentroid();
+    for (const auto kLandmass : aLargestLandmasses) {
+        const int iLandmassID = kLandmass.m_iLandmassID;
+        const ContinentTypes eContinentType = kLandmass.m_eContinentType;
+        const auto* pkThisLandmass = pkMap->GetLandmasses().Get(iLandmassID);
+        if (!pkThisLandmass) continue;
+        const PlotCoord kThisCentroid = pkThisLandmass->GetCentroid();
+        const int iDistance = pkMap->GetPlotDistance(kCentroid, kThisCentroid);
+        if (iDistance < iClosestDistance) {
+            eClosestContinent = eContinentType;
+            iClosestDistance = iDistance;
+        }
     }
-    out.insert(out.end(), indices.begin(), indices.begin() + n);
-    // These callers preserve success across the adjacent-lake scan.
-    if (check_lakes && builder.features.at(param.type).lake) (void)builder.HasAdjacentLake(out);
-    return true;
+    return eClosestContinent;
 }
-
-using Shape = bool (GameCore::Map::Terrain::Builder::*)(PlotCoord, FeatureParam, FeatureCheckOptions, std::vector<Id>&) const;
-
-bool try_shape(const GameCore::Map::Terrain::Builder& builder, PlotCoord origin, FeatureParam param, FeatureCheckOptions options,
-               std::vector<Id>& out, Shape shape) {
-    if (param.direction != -1) return (builder.*shape)(origin, param, options, out);
-    for (Id d = 0; d < 6; ++d)
-        if ((builder.*shape)(origin, {param.type, d}, options, out)) return true;
-    return false;
-}
-
-} // namespace
-
-}
-
-namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2d18b10
-bool Builder::TwoAdjacent(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                          std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_shape(*this, origin, param, options, out, &Builder::TryTwoAdjacent);
-}
-
-// Linux XP2 RVA 0x2d18bd0
-bool Builder::TryTwoAdjacent(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                             std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_steps(*this, origin, param, options, out, {{0, 0}}, true);
+bool Builder::GetMultiTileFeaturePlotList_Shape_TwoAdjacent(
+    PlotCoord kAnchorLocation, const Definition::FeatureReference pkFeature,
+    FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
+    const auto* pkMap = &Map::Get();
+    const bool bIsLake = pkFeature->IsLake();
+    const auto check = [kAnchorLocation, kOptions, bIsLake, pkMap, &aOutputPlots, this](
+        FeatureTypes eFeature, DirectionTypes eDirection) {
+        const auto* pkNewPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
+        if (!pkNewPlot || !CanHaveFeature(pkNewPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        aOutputPlots.push_back(pkNewPlot->GetIndex());
+        if (bIsLake) HasAdjacentLake(pkMap, aOutputPlots);
+        return true;
+    };
+    if (kFeature.eDirection != DirectionTypes{-1}) return check(kFeature.eFeature, kFeature.eDirection);
+    for (int iDirection = 0; iDirection < 6; ++iDirection)
+        if (check(kFeature.eFeature, DirectionTypes{iDirection})) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d18c70
-bool Builder::ThreeAdjacent(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                            std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_shape(*this, origin, param, options, out, &Builder::TryThreeAdjacent);
-}
-
-// Linux XP2 RVA 0x2d18d20
-bool Builder::TryThreeAdjacent(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                               std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_steps(*this, origin, param, options, out, {{0, 0}, {1, 0}}, false);
+bool Builder::GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(
+    PlotCoord kAnchorLocation, const Definition::FeatureReference,
+    FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
+    const auto* pkMap = &Map::Get();
+    const auto check = [kAnchorLocation, kOptions, pkMap, &aOutputPlots, this](
+        FeatureTypes eFeature, DirectionTypes eDirection) {
+        const auto* pkFirstPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
+        if (!pkFirstPlot || !CanHaveFeature(pkFirstPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        const auto* pkSecondPlot = pkMap->GetAdjacentPlot(pkFirstPlot->GetX(), pkFirstPlot->GetY(), eDirection);
+        if (!pkSecondPlot || !CanHaveFeature(pkSecondPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        aOutputPlots.push_back(pkFirstPlot->GetIndex());
+        aOutputPlots.push_back(pkSecondPlot->GetIndex());
+        return true;
+    };
+    if (kFeature.eDirection != DirectionTypes{-1}) return check(kFeature.eFeature, kFeature.eDirection);
+    for (int iDirection = 0; iDirection < 6; ++iDirection)
+        if (check(kFeature.eFeature, DirectionTypes{iDirection})) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d18e40
-bool Builder::ThreeTriangle(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                            std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_shape(*this, origin, param, options, out, &Builder::TryThreeTriangle);
-}
-
-// Linux XP2 RVA 0x2d18f00
-bool Builder::TryThreeTriangle(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                               std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_steps(*this, origin, param, options, out, {{0, 0}, {0, 1}}, true);
+bool Builder::GetMultiTileFeaturePlotList_Shape_ThreeTriangle(
+    PlotCoord kAnchorLocation, const Definition::FeatureReference pkFeature,
+    FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
+    const auto* pkMap = &Map::Get();
+    const bool bIsLake = pkFeature->IsLake();
+    const auto check = [kAnchorLocation, kOptions, bIsLake, pkMap, &aOutputPlots, this](
+        FeatureTypes eFeature, DirectionTypes eDirection) {
+        const auto* pkFirstPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
+        if (!pkFirstPlot || !CanHaveFeature(pkFirstPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        const DirectionTypes eTurnRight = Hexspace::Direction::TurnRight(static_cast<int>(eDirection));
+        const auto* pkSecondPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eTurnRight);
+        if (!pkSecondPlot || !CanHaveFeature(pkSecondPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        aOutputPlots.push_back(pkFirstPlot->GetIndex());
+        aOutputPlots.push_back(pkSecondPlot->GetIndex());
+        if (bIsLake) HasAdjacentLake(pkMap, aOutputPlots);
+        return true;
+    };
+    if (kFeature.eDirection != DirectionTypes{-1}) return check(kFeature.eFeature, kFeature.eDirection);
+    for (int iDirection = 0; iDirection < 6; ++iDirection)
+        if (check(kFeature.eFeature, DirectionTypes{iDirection})) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d19020
-bool Builder::FourL(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                    std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_shape(*this, origin, param, options, out, &Builder::TryFourL);
-}
-
-// Linux XP2 RVA 0x2d190d0
-bool Builder::TryFourL(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                       std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_steps(*this, origin, param, options, out, {{0, 0}, {1, 0}, {0, -1}}, false);
+bool Builder::GetMultiTileFeaturePlotList_Shape_FourL(
+    PlotCoord kAnchorLocation, const Definition::FeatureReference,
+    FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
+    const auto* pkMap = &Map::Get();
+    const auto check = [kAnchorLocation, kOptions, pkMap, &aOutputPlots, this](
+        FeatureTypes eFeature, DirectionTypes eDirection) {
+        const auto* pkFirstPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
+        if (!pkFirstPlot || !CanHaveFeature(pkFirstPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        const auto* pkSecondPlot = pkMap->GetAdjacentPlot(pkFirstPlot->GetX(), pkFirstPlot->GetY(), eDirection);
+        if (!pkSecondPlot || !CanHaveFeature(pkSecondPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        const DirectionTypes eTurnLeft = Hexspace::Direction::TurnLeft(static_cast<int>(eDirection));
+        const auto* pkThirdPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eTurnLeft);
+        if (!pkThirdPlot || !CanHaveFeature(pkThirdPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        aOutputPlots.push_back(pkFirstPlot->GetIndex());
+        aOutputPlots.push_back(pkSecondPlot->GetIndex());
+        aOutputPlots.push_back(pkThirdPlot->GetIndex());
+        return true;
+    };
+    if (kFeature.eDirection != DirectionTypes{-1}) return check(kFeature.eFeature, kFeature.eDirection);
+    for (int iDirection = 0; iDirection < 6; ++iDirection)
+        if (check(kFeature.eFeature, DirectionTypes{iDirection})) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d19260
-bool Builder::FourParallelogram(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                                std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_shape(*this, origin, param, options, out, &Builder::TryFourParallelogram);
-}
-
-// Linux XP2 RVA 0x2d19320
-bool Builder::TryFourParallelogram(Simulation::PlotCoord origin, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                                   std::vector<Simulation::Terrain::Id>& out) const {
-    return Simulation::Terrain::try_steps(*this, origin, param, options, out, {{0, 0}, {0, 1}, {2, 0}}, true);
-}
-
-// Linux XP2 RVA 0x2d161c0
-bool Builder::GetFeaturePlacementPlotList(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                                          std::vector<Simulation::Terrain::Id>& out) const {
-    const auto* p = world.build.yields.map.GetPlot(x, y);
-    if (p) return GetFeaturePlacementPlotList(*p, param, options, out);
-    out.clear();
+bool Builder::GetMultiTileFeaturePlotList_Shape_FourParallelogram(
+    PlotCoord kAnchorLocation, const Definition::FeatureReference pkFeature,
+    FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
+    const auto* pkMap = &Map::Get();
+    const bool bIsLake = pkFeature->IsLake();
+    const auto check = [kAnchorLocation, kOptions, bIsLake, pkMap, &aOutputPlots, this](
+        FeatureTypes eFeature, DirectionTypes eDirection) {
+        const auto* pkFirstPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
+        if (!pkFirstPlot || !CanHaveFeature(pkFirstPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        const DirectionTypes eTurnRight = Hexspace::Direction::TurnRight(static_cast<int>(eDirection));
+        const auto* pkSecondPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eTurnRight);
+        if (!pkSecondPlot || !CanHaveFeature(pkSecondPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        const auto* pkThirdPlot = pkMap->GetAdjacentPlot(pkSecondPlot->GetX(), pkSecondPlot->GetY(), eDirection);
+        if (!pkThirdPlot || !CanHaveFeature(pkThirdPlot, FeatureParam(eFeature, DirectionTypes{-1}), kOptions))
+            return false;
+        aOutputPlots.push_back(pkFirstPlot->GetIndex());
+        aOutputPlots.push_back(pkSecondPlot->GetIndex());
+        aOutputPlots.push_back(pkThirdPlot->GetIndex());
+        if (bIsLake) HasAdjacentLake(pkMap, aOutputPlots);
+        return true;
+    };
+    if (kFeature.eDirection != DirectionTypes{-1}) return check(kFeature.eFeature, kFeature.eDirection);
+    for (int iDirection = 0; iDirection < 6; ++iDirection)
+        if (check(kFeature.eFeature, DirectionTypes{iDirection})) return true;
     return false;
 }
 
-// Linux XP2 RVA 0x2d16210
-bool Builder::GetFeaturePlacementPlotList(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                                          std::vector<Simulation::Terrain::Id>& out) const {
-    out.clear();
-    const Simulation::Terrain::Id type = FindFeature(param.type);
-    if (type == -1) return false;
-    if (features.at(type).tiles >= 2) return GetMultiTileFeaturePlotList(p, param, options, out);
-    out.push_back(p.index);
-    return true;
-}
+} // namespace GameCore::Map::Terrain
 
-// Linux XP2 RVA 0x2d16520
-bool Builder::GetFeaturePlotList(Simulation::Terrain::Id x, Simulation::Terrain::Id y, std::vector<Simulation::Terrain::Id>& out) const {
-    const auto* p = world.build.yields.map.GetPlot(x, y);
-    if (p) return GetFeaturePlotList(*p, out);
-    out.clear();
-    return false;
-}
 
-// Linux XP2 RVA 0x2d16550
-bool Builder::GetFeaturePlotList(const Simulation::Terrain::Plot& p, std::vector<Simulation::Terrain::Id>& out) const {
-    out.clear();
-    if (world.build.yields.plots.at(p.index).feature == -1) return false;
-    const auto it = world.feature_plots.find(p.index);
-    if (it != world.feature_plots.end() && it->second.GetFeatureLayoutIndex()) {
-        if (const auto* layout = FeaturePlots::GetLayout(world.layouts, it->second.GetFeatureLayoutIndex())) {
-            const auto& plots = layout->GetPlots();
-            out.assign(plots.begin(), plots.end());
-            return true;
-        }
-    }
-    out.push_back(p.index);
-    return true;
-}
+namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2d162b0
-bool Builder::GetMultiTileFeaturePlotList(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param, Simulation::Terrain::FeatureCheckOptions options,
-                                          std::vector<Simulation::Terrain::Id>& out) const {
-    out.clear();
-    const auto& def = features.at(param.type);
-    options.check_multi_tiled = false;
-    if (!CanHaveFeature(p, param, options)) return false;
-    out.push_back(p.index);
-    const auto& placement = def.custom_placement;
-    if (param.direction == -1 && !placement.empty() &&
-        Simulation::Initialization::MapConfiguration::GetInstance(world.build.game.grants.game.config).IsWorldBuilder()) {
-        const Simulation::Terrain::Id result = custom_placement(p, param.type, placement, out);
-        if (result != 0) return result == 1;
+bool Builder::GetMultiTileFeaturePlotList(const Map::Plot::Instance* pkPlot, FeatureParam kFeature,
+                                          FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
+    aOutputPlots.clear();
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(kFeature.eFeature));
+    const int iTiles = pkFeature->GetTiles();
+    const auto* pkMap = Context::Globals::GetMap();
+    kOptions.eCheckMultiTiled = false;
+    if (!CanHaveFeature(pkPlot, kFeature, kOptions)) return false;
+    aOutputPlots.push_back(pkPlot->GetIndex());
+    const char* szCustomPlacement = pkFeature->GetCustomPlacement();
+    if (kFeature.eDirection == DirectionTypes{-1} && szCustomPlacement &&
+        Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder()) {
+        const auto eResult = WorldBuilder::Terrain::GetCustomPlacementPlots(
+            pkMap, pkPlot, kFeature.eFeature, szCustomPlacement, &aOutputPlots, nullptr);
+        if (eResult != WorldBuilder::Terrain::PlacementResult::NO_CUSTOM_PLACEMENT_RULE)
+            return eResult == WorldBuilder::Terrain::PlacementResult::CUSTOM_PLACEMENT_RULE_SUCCEEDED;
     }
-    switch (def.tiles) {
-    case 2: return TwoAdjacent(p.location, param, options, out);
-    case 3:
-        if (placement == "PLACEMENT_ZHANGYE_DANXIA") return ThreeAdjacent(p.location, param, options, out);
-        return ThreeTriangle(p.location, param, options, out);
-    case 4:
-        if (placement == "PLACEMENT_RORAIMA") return FourL(p.location, param, options, out);
-        return FourParallelogram(p.location, param, options, out);
-    default: return false;
+    const PlotCoord kThisPlotLocation = pkPlot->GetLocation();
+    if (iTiles == 2)
+        return GetMultiTileFeaturePlotList_Shape_TwoAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+    if (iTiles == 3) {
+        if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_ZHANGYE_DANXIA") == 0)
+            return GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        return GetMultiTileFeaturePlotList_Shape_ThreeTriangle(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
     }
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-namespace {
-
-bool local_edge(Id direction) { return direction >= 1 && direction <= 3; }
-
-std::uint8_t edge_bit(Id direction) {
-    return std::uint8_t(1u << (local_edge(direction) ? direction : (direction + 3) % 6));
-}
-
-} // namespace
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2bc9c10
-void Builder::UpdateRiverCrossing(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id d) {
-    if (d == -1) return;
-    auto& rules = world.build.yields;
-    const auto* other = rules.map.GetAdjacentPlot(p.location, d);
-    auto& tile = rules.plots.at(p.index);
-    auto& state = edges[p.index];
-    bool crosses = false;
-    if (!other || (!rules.plots.at(other->index).IsWater(rules.defs) && !tile.IsWater(rules.defs))) {
-        if (Simulation::Terrain::local_edge(d)) crosses = state.rivers & Simulation::Terrain::edge_bit(d);
-        else if (other) crosses = edges[other->index].rivers & Simulation::Terrain::edge_bit(d);
+    if (iTiles == 4) {
+        if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_RORAIMA") == 0)
+            return GetMultiTileFeaturePlotList_Shape_FourL(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        return GetMultiTileFeaturePlotList_Shape_FourParallelogram(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
     }
-    if (crosses != state.IsRiverCrossing(d)) {
-        state.river_crossings ^= 1 << d;
-        state.river_count = std::int8_t(state.river_count + (crosses ? 1 : -1));
-        tile.river = state.river_count > 0;
-    }
-}
-
-// Linux XP2 RVA 0x2bc9d40
-void Builder::UpdateRiverCrossing(const Simulation::Terrain::Plot& p) {
-    for (Simulation::Terrain::Id d = 0; d < 6; ++d) UpdateRiverCrossing(p, d);
-}
-
-// Linux XP2 RVA 0x2bca080
-void Builder::UpdateCliffCrossing(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id d) {
-    if (d == -1) return;
-    const auto& rules = world.build.yields;
-    const auto* other = rules.map.GetAdjacentPlot(p.location, d);
-    if (!other) return;
-    auto& state = edges[p.index];
-    const bool shore = rules.plots.at(other->index).IsWater(rules.defs) !=
-                       rules.plots.at(p.index).IsWater(rules.defs);
-    const bool crosses = shore && (edges[Simulation::Terrain::local_edge(d) ? p.index : other->index].cliffs & Simulation::Terrain::edge_bit(d));
-    if (crosses) state.cliff_crossings |= 1 << d;
-    else state.cliff_crossings &= ~(1 << d);
-}
-
-// Linux XP2 RVA 0x2bca190
-void Builder::UpdateCliffCrossing(const Simulation::Terrain::Plot& p) {
-    for (Simulation::Terrain::Id d = 0; d < 6; ++d) UpdateCliffCrossing(p, d);
-}
-
-// Linux XP2 RVA 0x2d16ac0
-void Builder::SendRiverChangedEvent(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id d, bool added) const {
-    if (world.visibility.AreVisibilityUpdateMessagesDisabled()) return;
-    const auto to = world.build.yields.map.GetAdjacentPlotLocation(p.location, d);
-    if (edge_report) edge_report(added ? 0x2d1591e5 : 0x932ee748, p.location, d, to);
-}
-
-void Builder::SetRiver(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id d, bool present, Simulation::Terrain::Id flow) {
-    auto& state = edges[p.index];
-    const auto mask = Simulation::Terrain::edge_bit(d);
-    auto& previous = state.flow[d - 1];
-    if (bool(state.rivers & mask) != present) {
-        state.rivers ^= mask;
-        UpdateRiverCrossing(p);
-        const auto& map = world.build.yields.map;
-        for (Simulation::Terrain::Id i = 0; i < 6; ++i)
-            if (const auto* other = map.GetAdjacentPlot(p.location, i)) UpdateRiverCrossing(*other);
-        const Simulation::Terrain::Id area = world.build.tiles.at(p.index).area;
-        if (area != -1) area_river_edges[area] = Simulation::Terrain::add(area_river_edges[area], present ? 1 : -1);
-        SendRiverChangedEvent(p, d, present);
-    } else if (previous == flow) return;
-    previous = std::int8_t(flow);
-}
-
-// Linux XP2 RVA 0x2d169c0
-void Builder::SetNEOfRiver(const Simulation::Terrain::Plot& p, bool present, Simulation::Terrain::Id flow) {
-    SetRiver(p, 3, present, flow);
-}
-
-// Linux XP2 RVA 0x2d16b50
-void Builder::SetWOfRiver(const Simulation::Terrain::Plot& p, bool present, Simulation::Terrain::Id flow) {
-    SetRiver(p, 1, present, flow);
-}
-
-// Linux XP2 RVA 0x2d16c50
-void Builder::SetNWOfRiver(const Simulation::Terrain::Plot& p, bool present, Simulation::Terrain::Id flow) {
-    SetRiver(p, 2, present, flow);
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-void RiverEdits::UpdateMembership(const Plot& p, MapTurn::RiverDirection d,
-                                  bool present, std::optional<Id> id) {
-    if (present) {
-        if (id && rivers.AddRiver(*id)) rivers.AddRiverEdge(p.index, d, *id);
-    } else {
-        const Id old = rivers.GetRiverIDAtEdge(p.index, d);
-        if (old != -1) rivers.RemoveRiverEdge(p.index, d, old);
-    }
-}
-
-// Linux XP2 RVA 0x2ccde60
-void RiverEdits::SetNEOfRiver(const Plot& p, bool present, Id flow, std::optional<Id> river) {
-    builder.SetNEOfRiver(p, present, flow);
-    UpdateMembership(p, MapTurn::RiverDirection::southwest, present, river);
-}
-
-// Linux XP2 RVA 0x2ccdf70
-void RiverEdits::SetWOfRiver(const Plot& p, bool present, Id flow, std::optional<Id> river) {
-    builder.SetWOfRiver(p, present, flow);
-    UpdateMembership(p, MapTurn::RiverDirection::east, present, river);
-}
-
-// Linux XP2 RVA 0x2cce080
-void RiverEdits::SetNWOfRiver(const Plot& p, bool present, Id flow, std::optional<Id> river) {
-    builder.SetNWOfRiver(p, present, flow);
-    UpdateMembership(p, MapTurn::RiverDirection::southeast, present, river);
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2d16df0
-void Builder::SendCliffChangedEvent(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id d, bool added) const {
-    if (world.visibility.AreVisibilityUpdateMessagesDisabled()) return;
-    const auto to = world.build.yields.map.GetAdjacentPlotLocation(p.location, d);
-    if (edge_report) edge_report(added ? 0x1ee4173a : 0xbad6985f, p.location, d, to);
-}
-
-void Builder::SetCliff(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id d, bool present) {
-    auto& state = edges[p.index];
-    const auto mask = Simulation::Terrain::edge_bit(d);
-    if (bool(state.cliffs & mask) == present) return;
-    state.cliffs ^= mask;
-    UpdateCliffCrossing(p);
-    if (const auto* other = world.build.yields.map.GetAdjacentPlot(p.location, d))
-        UpdateCliffCrossing(*other);
-    SendCliffChangedEvent(p, d, present);
-}
-
-// Linux XP2 RVA 0x2d16d50
-void Builder::SetNEOfCliff(const Simulation::Terrain::Plot& p, bool present) {
-    SetCliff(p, 3, present);
-}
-
-// Linux XP2 RVA 0x2d16e80
-void Builder::SetWOfCliff(const Simulation::Terrain::Plot& p, bool present) {
-    SetCliff(p, 1, present);
-}
-
-// Linux XP2 RVA 0x2d16f20
-void Builder::SetNWOfCliff(const Simulation::Terrain::Plot& p, bool present) {
-    SetCliff(p, 2, present);
-}
-
-// Linux XP2 RVA 0x2d16fc0
-void Builder::SetCliffOnEdge(const Simulation::Terrain::Plot* p, Simulation::Terrain::Id direction, bool present) {
-    if (!p || direction == -1) return;
-    const auto opposite = Simulation::Hexspace::Direction::TurnAround(direction);
-    const auto* other = world.build.yields.map.GetAdjacentPlot(p->location, opposite);
-    if (!other) return;
-    switch (direction) {
-    case 0: SetNEOfCliff(*other, present); break;
-    case 1: SetWOfCliff(*p, present); break;
-    case 2: SetNWOfCliff(*p, present); break;
-    case 3: SetNEOfCliff(*p, present); break;
-    case 4: SetWOfCliff(*other, present); break;
-    case 5: SetNWOfCliff(*other, present); break;
-    }
-}
-
-void Builder::ClearEdges(const Simulation::Terrain::Plot& p, bool rivers) {
-    const auto& map = world.build.yields.map;
-    Simulation::Terrain::Id removed = 0;
-    for (Simulation::Terrain::Id d : {3, 2, 1, 0, 5, 4}) {
-        const auto* neighbor = map.GetAdjacentPlot(p.location, d);
-        if (!neighbor) continue;
-        auto& state = edges[Simulation::Terrain::local_edge(d) ? p.index : neighbor->index];
-        auto& flags = rivers ? state.rivers : state.cliffs;
-        if (!(flags & Simulation::Terrain::edge_bit(d))) continue;
-        flags &= ~Simulation::Terrain::edge_bit(d);
-        ++removed;
-        if (edge_report) {
-            auto to = neighbor->location;
-            if (rivers && d == 0) to.y = to.x; // Two GetX calls at 0x2d14a25 and 0x2d14a2f.
-            edge_report(rivers ? 0x932ee748 : 0xbad6985f, p.location, d, to);
-        }
-    }
-    if (!rivers && !removed) return;
-    const auto refresh = [&](const Simulation::Terrain::Plot& plot) {
-        if (rivers) UpdateRiverCrossing(plot);
-        else UpdateCliffCrossing(plot);
-    };
-    refresh(p);
-    for (Simulation::Terrain::Id d = 0; d < 6; ++d)
-        if (const auto* neighbor = map.GetAdjacentPlot(p.location, d)) refresh(*neighbor);
-    const Simulation::Terrain::Id area = world.build.tiles.at(p.index).area;
-    if (rivers && area != -1) area_river_edges[area] = Simulation::Terrain::add(area_river_edges[area], -removed);
-}
-
-// Linux XP2 RVA 0x2d14770
-bool Builder::ApplyTerrainType(const Simulation::Terrain::Plot* p, Simulation::Terrain::Id key) {
-    if (!p) return false;
-    auto& rules = world.build.yields;
-    auto& plot = rules.plots.at(p->index);
-    const Simulation::Terrain::Id old = plot.terrain;
-    if (old == key) return false;
-
-    const auto& rows = rules.defs.terrains;
-    const auto lookup = [&](Simulation::Terrain::Hash hash) {
-        auto it = std::ranges::find(rows, hash, &GameCore::Definition::Terrain::hash);
-        return it == rows.end() ? -1 : Simulation::Terrain::Id(it - rows.begin());
-    };
-    Simulation::Terrain::Id type = key;
-    if (key != -1 && Simulation::Terrain::Hash(key) >= rows.size()) {
-        type = Simulation::IsHash(key) ? lookup(key) : -1;
-        if (type == -1) {
-            type = lookup(0x83e7c630);
-            if (type == -1 && !rows.empty()) type = 0;
-            if (old == type) return false;
-        }
-    }
-
-    const bool was_water = plot.IsWater(rules.defs);
-    const bool water = type != -1 && rows[type].water;
-    if (!was_water && old != -1 && water) {
-        land_plots = Simulation::Terrain::add(land_plots, -1);
-        if (!world_builder_active) {
-            if (plot.river) ClearEdges(*p, true);
-            ClearEdges(*p, false);
-        }
-    } else if (!water && (old == -1 || was_water)) {
-        land_plots = Simulation::Terrain::add(land_plots, 1);
-        if (old != -1 && !world_builder_active) ClearEdges(*p, false);
-    }
-    plot.terrain = std::int16_t(type);
-    auto& city_plot = world.build.game.plots.at(p->index);
-    city_plot.terrain = plot.terrain;
-    city_plot.water = plot.IsWater(rules.defs);
-    world.OnTerrainOrFeatureChanged(*p);
-    if (plot.resource >= 0 && !world_builder_active &&
-        !world.reveal.CanHaveResource(p, plot.resource, true, land))
-        world.SetResourceType(*p, -1, 0);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d146a0
-void Builder::SetTerrainType(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::Id terrain) {
-    SetTerrainType(world.build.yields.map.GetPlot(x, y), terrain);
-}
-
-// Linux XP2 RVA 0x2d146e0
-void Builder::SetTerrainType(const Simulation::Terrain::Plot* p, Simulation::Terrain::Id terrain) {
-    if (ApplyTerrainType(p, terrain)) ReportTerrain(*p, terrain);
-}
-
-// Linux XP2 RVA 0x2d15910
-void Builder::SetTerrainType(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::Id terrain, Simulation::Terrain::Id continent) {
-    SetTerrainType(world.build.yields.map.GetPlot(x, y), terrain, continent);
-}
-
-// Linux XP2 RVA 0x2d15950
-void Builder::SetTerrainType(const Simulation::Terrain::Plot* p, Simulation::Terrain::Id terrain, Simulation::Terrain::Id continent) {
-    if (!ApplyTerrainType(p, terrain)) return;
-    SetContinentType(*p, continent);
-    ReportTerrain(*p, terrain);
-}
-
-void Builder::ReportTerrain(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id terrain) const {
-    if (world.visibility.AreVisibilityUpdateMessagesDisabled()) return;
-    if (world.terrain_report) world.terrain_report(0x13ae3a55, p.location, terrain);
-    if (world.update_appeal) world.update_appeal(p);
-}
-
-Simulation::Terrain::Id Builder::FindFeature(Simulation::Terrain::Id key) const {
-    const auto& rows = world.build.yields.defs.features;
-    if (Simulation::Terrain::Hash(key) < rows.size() || key == -1) return key;
-    auto it = std::ranges::find(rows, Simulation::Terrain::Hash(key), &GameCore::Definition::Feature::hash);
-    return it == rows.end() ? -1 : Simulation::Terrain::Id(it - rows.begin());
-}
-
-// Linux XP2 RVA 0x2dd5ea0
-Builder::VolcanoAt Builder::GetVolcanoAt(Simulation::Terrain::Id plot) const {
-    const auto entry = volcano_by_plot.find(plot);
-    if (entry == volcano_by_plot.end()) return {};
-    if (!volcanoes) throw std::logic_error("missing volcano lists");
-    const auto [wonder, index] = entry->second;
-    if (wonder) return &volcanoes->wonders.at(index);
-    return &volcanoes->normal.at(index);
-}
-
-// Linux XP2 RVA 0x2dd5dd0
-bool Builder::IsVolcano(Simulation::Terrain::Id plot) const {
-    return !std::holds_alternative<std::monostate>(GetVolcanoAt(plot));
-}
-
-// Linux XP2 RVA 0x2dd6c30
-bool Builder::IsVolcanoInGame(Simulation::Terrain::Id type) const {
-    if (!volcanoes) return false;
-    return std::ranges::find(volcanoes->normal, NamedVolcanoTypes{type}, &GameCore::Map::Feature::Volcano::type) != volcanoes->normal.end();
-}
-
-} // namespace GameCore::Map::Terrain
-
-namespace Simulation::Terrain {
-
-// Linux XP2 RVA 0x2dd3f30
-Id Discovery::ChooseVolcanoName(Hash civ) const {
-    return choose_name(volcano_names, terrain.ever_alive_major_civs, civ,
-                       builder.world.build.game.grants.game.gameplay,
-                       [&](Id type) { return builder.IsVolcanoInGame(type); });
-}
-
-// Linux XP2 RVA 0x2dd3eb0
-void Discovery::DiscoverVolcano(Id plot, Hash civ) {
-    if (!builder.volcanoes) return;
-    for (auto& site : builder.volcanoes->normal) {
-        if (site.plot != plot) continue;
-        if (site.discovering_civ) break;
-        site.discovering_civ = civ;
-        site.type = GameCore::NamedVolcanoTypes{ChooseVolcanoName(civ)};
-    }
-}
-
-// Linux XP2 RVA 0x2bf1a80
-void Discovery::OnPlotVisibilityChanged(const Plot& p, Id player, GameCore::Player::ComponentID source, Id, bool) {
-    auto& grants = builder.world.build.game.grants;
-    auto& game = grants.game;
-    if (!game.IsMajor(player)) return;
-    const Hash civ = game.GetConfiguration(player).civilization;
-    GameCore::Unit::Instance* unit = nullptr;
-    if (source.GetType() == GameCore::Player::ComponentID::UNIT) {
-        const auto it = grants.players.find(int(source.GetOwner()));
-        if (it != grants.players.end()) unit = it->second.FindByID(source.GetID());
-    }
-    const auto send = [&](Hash event) {
-        if (report) report(event, p.location, player);
-    };
-    if (builder.IsVolcano(p.index)) {
-        DiscoverVolcano(p.index, civ);
-        if (unit && unit_volcano) unit_volcano(*unit, p.index);
-        send(0x7d35ca0c);
-    }
-
-    const auto& rules = builder.world.build.yields;
-    const auto& tile = rules.plots.at(p.index);
-    const auto matches = [&](const char* name) {
-        const auto& rows = rules.defs.features;
-        const auto it = std::ranges::find(rows, GameCore::Utilities::MakeHash(name), &GameCore::Definition::Feature::hash);
-        return it != rows.end() && tile.feature == it - rows.begin();
-    };
-    for (const char* name : {"FEATURE_FLOODPLAINS_GRASSLAND", "FEATURE_FLOODPLAINS_PLAINS",
-                             "FEATURE_FLOODPLAINS"})
-        if (matches(name)) send(0xee846031);
-    // The additional comparison at 0x2bf1cb3 against 0x52b57726 cannot
-    // match GetFeatureType's sign-extended 16-bit field.
-    if (matches("FEATURE_GEOTHERMAL_FISSURE")) send(0x8bed8ec4);
-    if (tile.river) rivers.DiscoverRiver(p.index, civ, game.gameplay);
-    auto* site = territories.EditAtPlot(p.location);
-    if (site && !site->GetName().base.length) terrain.DiscoverTerritory(site, p.index, GameCore::CivilizationTypes(civ), game.gameplay);
-}
-
-}
-
-namespace GameCore::Map::Terrain {
-
-// Linux XP2 RVA 0x2dd3dd0
-void Builder::AddVolcano(Simulation::Terrain::Id plot) {
-    if (!volcanoes) throw std::logic_error("volcano placement requires the map volcano manager");
-    if (!store_volcano_data) throw std::logic_error("missing normal volcano data binding");
-    GameCore::Map::Feature::Volcano site;
-    site.plot = plot;
-    auto& list = volcanoes->normal;
-    list.push_back(site);
-    volcano_by_plot[plot] = {false, Simulation::Terrain::Hash(list.size() - 1)};
-    store_volcano_data(list.back());
-}
-
-// Linux XP2 RVA 0x2dd6dc0
-void Builder::AddNaturalWonderVolcano(const std::vector<Simulation::Terrain::Id>& plots, Simulation::Terrain::Id feature) {
-    if (!volcanoes) throw std::logic_error("volcano placement requires the map volcano manager");
-    GameCore::Map::Feature::NaturalWonderVolcano site;
-    site.plots.assign(plots.data(), plots.data() + plots.size());
-    site.feature = FeatureTypes{feature};
-    auto& list = volcanoes->wonders;
-    list.push_back(site);
-    for (Simulation::Terrain::Id plot : plots) volcano_by_plot[plot] = {true, Simulation::Terrain::Hash(list.size() - 1)};
-}
-
-// Linux XP2 RVA 0x2dd8310
-void Builder::OnFeatureChanged(Simulation::Terrain::Id plot, Simulation::Terrain::Id feature, Simulation::Terrain::Id) {
-    const Simulation::Terrain::Id index = FindFeature(feature);
-    if (index == -1) return;
-    const auto& def = features.at(index);
-    if (def.tiles != 1 || !def.volcano) return;
-    if (world.build.yields.defs.features[index].natural_wonder)
-        AddNaturalWonderVolcano({plot}, feature);
-    else AddVolcano(plot);
-}
-
-// Linux XP2 RVA 0x2dd8400
-void Builder::OnFeatureChanged(const std::vector<Simulation::Terrain::Id>& plots, Simulation::Terrain::Id feature, Simulation::Terrain::Id) {
-    const Simulation::Terrain::Id index = FindFeature(feature);
-    if (index != -1 && features.at(index).volcano && world.build.yields.defs.features[index].natural_wonder)
-        AddNaturalWonderVolcano(plots, feature);
-}
-
-// Linux XP2 RVA 0x2d16610
-bool Builder::SetMultiTiledFeatureType(const std::vector<Simulation::Terrain::Id>& plots, Simulation::Terrain::FeatureParam param) {
-    const Simulation::Terrain::Id index = FindFeature(param.type);
-    if (index == -1) return false;
-    const auto& rules = world.build.yields;
-    const Simulation::Terrain::Id old = plots.empty() ? -1 : rules.plots.at(plots.front()).feature;
-    for (Simulation::Terrain::Id id : plots) {
-        const auto& p = *rules.map.GetPlot(id);
-        world.RemoveFeature(p, 0);
-        if (features.at(index).lake) SetTerrainType(&p, 15);
-    }
-    // Standalone terrain builders may run before the full map's InitPlots.
-    if (!world.layouts.GetAtIndex(0)) world.layouts.AddAt(0);
-    const auto slot = FeaturePlots::AllocateLayout(world.layouts);
-    auto* layout = FeaturePlots::EditLayout(world.layouts, slot);
-    bool success = true;
-    Simulation::Terrain::Hash position = 0;
-    for (Simulation::Terrain::Id id : plots) {
-        success &= ApplyFeatureType(*rules.map.GetPlot(id), param, ++position);
-        layout->Add(id);
-        world.feature_plots[id].SetFeatureLayoutIndex(slot);
-    }
-    OnFeatureChanged(plots, param.type, old);
-    return success;
-}
-
-// Linux XP2 RVA 0x2d15eb0
-bool Builder::SetMultiTiledFeatureType(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param) {
-    if (Simulation::Terrain::Hash(param.type) >= world.build.yields.defs.features.size()) return false;
-    std::vector<Simulation::Terrain::Id> plots;
-    return GetMultiTileFeaturePlotList(p, param, {true, true}, plots) &&
-           SetMultiTiledFeatureType(plots, param);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d15b60
-bool Builder::ApplyFeatureType(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param, Simulation::Terrain::Hash position) {
-    const Simulation::Terrain::Id type = FindFeature(param.type);
-    if (param.type != -1) {
-        if (type == -1) return false;
-        const auto& def = features.at(type);
-        if (!position && def.tiles >= 2) return SetMultiTiledFeatureType(p, {type, param.direction});
-        if (def.tiles == 1 && def.lake) SetTerrainType(&p, 15);
+bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature, uint uiMultiTileIndex) {
+    const Definition::Feature* pkDefinition = nullptr;
+    if (kFeature.eFeature != FeatureTypes{-1}) {
+        pkDefinition = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+        if (!pkDefinition) return false;
+        kFeature.eFeature = FeatureTypes(static_cast<int>(pkDefinition->GetCollectionIndex()));
+        if (kFeature.eFeature != FeatureTypes{-1} && pkDefinition->GetTiles() >= 2 && !uiMultiTileIndex)
+            return SetMultiTiledFeatureType(pkPlot, kFeature);
     }
+    if (kFeature.eFeature != FeatureTypes{-1} && pkDefinition->GetTiles() == 1 && pkDefinition->IsLake())
+        SetTerrainType(pkPlot, TerrainTypes{15});
 
-    auto& plot = world.build.yields.plots.at(p.index);
-    const Simulation::Terrain::Id old = plot.feature;
-    if (type == old) return true;
-    if (old != -1) world.RemoveFeature(p, 0);
-    plot.feature = std::int16_t(type);
-    world.build.game.plots.at(p.index).feature = plot.feature;
-    OnFeatureChanged(p.index, type, old);
-    if (type != -1) {
-        world.feature_plots[p.index].SetDirection(param.direction);
-        if (position <= 1 && world.build.yields.defs.features[type].natural_wonder) {
-            world.natural_wonders = Simulation::Terrain::add(world.natural_wonders, 1);
-            const Simulation::Terrain::Id area = world.build.tiles.at(p.index).area;
-            if (area != -1) world.area_wonders[area] = Simulation::Terrain::add(world.area_wonders[area], 1);
+    const FeatureTypes eOldFeature = pkPlot->GetFeatureType();
+    if (eOldFeature != kFeature.eFeature) {
+        if (eOldFeature != FeatureTypes{-1}) RemoveFeature(pkPlot, 0);
+        pkPlot->m_kVariants.m_eFeatureType = static_cast<int16>(kFeature.eFeature);
+        Feature::Manager::Edit().OnFeatureChanged(pkPlot->GetIndex(), kFeature.eFeature, eOldFeature);
+        if (kFeature.eFeature != FeatureTypes{-1}) {
+            pkPlot->EditFeature().SetDirection(kFeature.eDirection);
+            if (uiMultiTileIndex <= 1 && pkDefinition->IsNaturalWonder()) {
+                Map::EditInstance().ChangeNaturalWonderCount(1);
+                if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeNaturalWonderCount(1);
+            }
         }
-    }
-    world.OnTerrainOrFeatureChanged(p);
-    auto& signals = world.build.game.grants.game.GetSignals();
-    signals.feature_placed.Emit(&p, type);
-    if (world.feature_changed) world.feature_changed(p, type);
-    signals.feature_removed.Emit(&p, old);
-    if (world.feature_removed) world.feature_removed(p, old);
-    if (type != -1 && !world.visibility.AreVisibilityUpdateMessagesDisabled()) {
-        if (world.terrain_report) {
-            world.terrain_report(0xb39c906a, p.location, type);
-            world.terrain_report(0xf7807ff9, p.location, type);
-            const Simulation::Terrain::Id local = world.build.game.grants.game.local_observer;
-            if (world.visibility.GetVisibility(local).GetRevealedState(p.index) == Simulation::Visibility::State::visible)
-                world.terrain_report(0x878cd252, p.location, 2);
+        OnTerrainOrFeatureChanged(pkPlot);
+        Context::Globals::GetGame()->GetSignals().OnFeaturePlaced.Dispatch(pkPlot, kFeature.eFeature);
+        Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(pkPlot, eOldFeature);
+        if (!Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() &&
+            kFeature.eFeature != FeatureTypes{-1}) {
+            Reporting::Event::Send(Reporting::Event::Type(0xb39c906a), pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
+            Reporting::Event::Send(Reporting::Event::Type(0xf7807ff9), pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
+            const auto& kVisibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+            const auto eState = kVisibility.GetRevealedState(pkPlot->GetIndex());
+            if (eState == RevealedState::VISIBLE)
+                Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkPlot->GetLocation(), static_cast<int>(eState));
+            Rules::Appeal::Get().Update(pkPlot->GetLocation());
         }
-        if (world.update_appeal) world.update_appeal(p);
     }
     return true;
 }
 
-// Linux XP2 RVA 0x2d15b30
-bool Builder::SetFeatureType(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id feature, Simulation::Terrain::Id direction) {
-    return ApplyFeatureType(p, {feature, direction}, 0);
+// Linux XP2 RVA 0x2d15f60
+void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) {
+    if (pkPlot->GetFeatureType() == FeatureTypes{-1}) return;
+    const FeatureTypes eOldFeature = pkPlot->GetFeatureType();
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eOldFeature));
+    if (!pkFeature) return;
+    const auto* pkLayout = pkPlot->GetFeatureLayout();
+    if (!uiMultiTileIndex && pkLayout) {
+        const uint uiFeatureLayoutIndex = pkPlot->GetFeatureLayoutIndex();
+        uint uiPlotLayoutIndex = 1;
+        for (const auto iPlot : pkLayout->GetPlots()) {
+            if (auto* pkLoopPlot = Map::EditInstance().EditPlot(iPlot))
+                RemoveFeature(pkLoopPlot, uiPlotLayoutIndex);
+            ++uiPlotLayoutIndex;
+        }
+        Map::EditInstance().EditFeaturePlots();
+        FeaturePlots::DeallocateLayout(uiFeatureLayoutIndex);
+        return;
+    }
+    pkPlot->m_kVariants.m_eFeatureType = -1;
+    pkPlot->SetFeatureLayoutIndex(0);
+    pkPlot->EditFeature().SetDirection(DirectionTypes{-1});
+    if (uiMultiTileIndex <= 1 && pkFeature->IsNaturalWonder()) {
+        Map::EditInstance().ChangeNaturalWonderCount(-1);
+        if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeNaturalWonderCount(-1);
+    }
+    if (pkPlot->GetImprovementType() != ImprovementTypes{-1}) {
+        const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(
+            static_cast<uint>(pkPlot->GetImprovementType()));
+        if (pkImprovement->GetValidFeatures().Contains(pkFeature))
+            Map::EditInstance().GetImprovementBuilder().SetImprovementType(
+                pkPlot, ImprovementTypes{-1}, PlayerTypes{-1}, DirectionTypes{-1}, false);
+    }
+    OnTerrainOrFeatureChanged(pkPlot);
+    if (!Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+        Reporting::Event::Send(Reporting::Event::Type(0xda20b653), pkPlot->GetLocation(), static_cast<int>(eOldFeature));
+        Rules::Appeal::Get().Update(pkPlot->GetLocation());
+    }
 }
 
-// Linux XP2 RVA 0x2d15ea0
-bool Builder::SetFeatureType(const Simulation::Terrain::Plot& p, Simulation::Terrain::FeatureParam param) {
-    return ApplyFeatureType(p, param, 0);
+// Linux XP2 RVA 0x2d16610
+bool Builder::SetMultiTiledFeatureType(const PlotIndexArray& aPlots, FeatureParam kFeature) {
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+    if (!pkFeature) return false;
+    const int iTiles = pkFeature->GetTiles();
+    const int iSize = static_cast<int>(aPlots.size());
+    static_cast<void>(iTiles);
+    static_cast<void>(iSize);
+    auto& kMap = Map::EditInstance();
+    FeatureTypes eOldFeature{-1};
+    if (aPlots.size()) {
+        if (auto* pkOldPlot = kMap.EditPlot(aPlots[0]))
+            eOldFeature = pkOldPlot->GetFeatureType();
+    }
+    for (int iIndex : aPlots) {
+        auto* pkNewPlot = kMap.EditPlot(iIndex);
+        RemoveFeature(pkNewPlot, 0);
+        if (kFeature.eFeature != FeatureTypes{-1} && pkFeature->IsLake())
+            SetTerrainType(pkNewPlot, TerrainTypes{15});
+    }
+    kMap.EditFeaturePlots();
+    const uint uiFeatureLayoutIndex = FeaturePlots::AllocateLayout();
+    kMap.EditFeaturePlots();
+    auto* pkLayout = FeaturePlots::EditLayout(uiFeatureLayoutIndex);
+    bool bResult = true;
+    uint uiFeatureSectionIndex = 1;
+    for (int iIndex : aPlots) {
+        auto* pkNewPlot = kMap.EditPlot(iIndex);
+        bResult &= _SetFeatureType(pkNewPlot, kFeature, uiFeatureSectionIndex);
+        ++uiFeatureSectionIndex;
+        pkLayout->Add(iIndex);
+        pkNewPlot->SetFeatureLayoutIndex(uiFeatureLayoutIndex);
+    }
+    Feature::Manager::Edit().OnFeatureChanged(aPlots, kFeature.eFeature, eOldFeature);
+    return bResult;
 }
 
-// Linux XP2 RVA 0x2d15af0
-bool Builder::SetFeatureType(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::Id type, Simulation::Terrain::Id direction) {
-    const auto* plot = world.build.yields.map.GetPlot(x, y);
-    return plot && SetFeatureType(*plot, type, direction);
-}
-
-// Linux XP2 RVA 0x2d15e60
-bool Builder::SetFeatureType(Simulation::Terrain::Id x, Simulation::Terrain::Id y, Simulation::Terrain::FeatureParam param) {
-    const auto* plot = world.build.yields.map.GetPlot(x, y);
-    return plot && SetFeatureType(*plot, param);
+// Linux XP2 RVA 0x2d189f0
+bool Builder::CanPlayerAddFeature(FeatureTypes eFeature, const Map::Plot::Instance* pkPlot,
+                                  const GameCore::Player::Instance& kPlayer, bool, Unit::Operations::ResultsType* pkResults) const {
+    if (!pkPlot || !CanHaveFeature(pkPlot, eFeature) ||
+        pkPlot->GetFeatureType() != FeatureTypes{-1} || pkPlot->GetImprovementType() != ImprovementTypes{-1})
+        return false;
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    if (!pkFeature) return false;
+    const auto* pkAddCivic = pkFeature->GetAddCivicReference();
+    if (!pkAddCivic) return true;
+    const CivicTypes eCivic{static_cast<int>(pkAddCivic->GetCollectionIndex())};
+    if (kPlayer.GetCulture().HasCivic(eCivic) || kPlayer.GetCulture().HasFeaturesModifiedUnlock(eFeature)) return true;
+    if (!pkResults) return false;
+    Localization::String text = Localization::Lookup("LOC_OPERATION_PLANT_REQUIRES_CIVIC");
+    text << Definitions::GetCivicDefinitions().At(static_cast<uint>(eCivic))->GetName();
+    Reporting::AddString(*pkResults, 0x87150719u, text);
+    return false;
 }
 
 } // namespace GameCore::Map::Terrain
 
-namespace GameCore::Map::Continent {
-
-// Linux XP2 RVA 0x2d01810
-Instance::Instance() = default;
-
-// Linux XP2 RVA 0x2d01830
-Instance::~Instance() = default;
-
-} // namespace GameCore::Map::Continent
-
-namespace Simulation::Terrain {
-
-// XP2 pending 0x2d45630
-void FeatureParam::Construct() {
-    /* XP2 assembly
-    0x2d45630: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2d45637: ret
-    */
-    ::xp2::unimplemented(0x2d45630);
-}
-
-} // namespace Simulation::Terrain
 
 namespace GameCore::Map::Terrain {
 
-// Linux XP2 RVA 0x2cce670
-Builder::FeatureCheckOptions::CheckMultiTiled& Builder::FeatureCheckOptions::CheckMultiTiled::operator=(bool state) {
-    bValue = Value(state);
-    return *this;
-}
-
-// Linux XP2 RVA 0x2cce6d0
-Builder::FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(Value value) : bValue(value) {}
-
-// Linux XP2 RVA 0x2d19c90
-Builder::FeatureCheckOptions::CheckMultiTiled::operator bool() const { return bool(bValue); }
-
-// Linux XP2 RVA 0x2cce660
-Builder::FeatureCheckOptions::IgnoreExistingFeature& Builder::FeatureCheckOptions::IgnoreExistingFeature::operator=(bool state) {
-    bValue = Value(state);
-    return *this;
-}
-
-// Linux XP2 RVA 0x2cce6e0
-Builder::FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(Value value) : bValue(value) {}
-
-// Linux XP2 RVA 0x2d19bb0
-Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bool() const { return bool(bValue); }
-
-// Linux XP2 RVA 0x2ccea80
-void Manager::ClearCoastalFlooding(Simulation::WorkerCityID city) {
-    GetClimate().ClearCoastalFlooding(city);
-}
-
-// Linux XP2 RVA 0x2deda40
-const Manager& Manager::Get(const GameCore::Map::Instance* parent) {
-    return *parent->TerrainManager();
-}
-
-// Linux XP2 RVA 0x2deda60
-const Manager& Manager::Get(const GameCore::Map::Instance& parent) {
-    return *parent.TerrainManager();
-}
-
-// Linux XP2 RVA 0x2dedaa0
-Manager& Manager::Edit(GameCore::Map::Instance* parent) {
-    return *parent->TerrainManager();
-}
-
-// Linux XP2 RVA 0x2dedac0
-Manager& Manager::Edit(GameCore::Map::Instance& parent) {
-    return *parent.TerrainManager();
-}
-
-// Linux XP2 RVA 0x2dedae0
-void Manager::RegisterComponent(Simulation::Components::Map& map, const char* name,
-                                  Simulation::Components::MapFactory factory) {
-    map.terrain_index = map.RegisterComponent(name, factory);
-}
-
-// Linux XP2 RVA 0x2dedb50
-Manager* Manager::CreateComponent(GameCore::Map::IInstance* parent) {
-    return new Manager(parent);
-}
-
-// Linux XP2 RVA 0x2df1450
-bool Manager::FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection::CoastalLowLand1* out) const {
-    if (!out) return false;
-    const auto* tile = GetCoastalLowlands().GetCoastalLowLand(plot);
-    if (!tile) return false;
-    *out = *tile;
+// Linux XP2 RVA 0x2d17d50
+bool Builder::NaturalWonderDistanceCheck(const Map::Plot::Instance* pkPlot, FeatureTypes eFeature) const {
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    const int iMinNW = pkFeature->GetMinDistanceNW();
+    if (iMinNW <= 0) return true;
+    const auto* pkMap = Context::Globals::GetMap();
+    const PlotCoord kLocation = pkPlot->GetLocation();
+    for (int dY = -iMinNW; iMinNW >= dY; ++dY) {
+        for (int dX = -iMinNW; iMinNW >= dX; ++dX) {
+            const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
+            if (!pkNewPlot || !pkNewPlot->IsNaturalWonder()) continue;
+            const PlotCoord kNewLocation = pkNewPlot->GetLocation();
+            if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMinNW) return false;
+        }
+    }
     return true;
 }
 
-} // namespace GameCore::Map::Terrain
-
-namespace GameCore::Map::Territory {
-
-// Linux XP2 RVA 0x2d1e290
-void Container::RegisterComponent(Simulation::Components::Map& map, const char* name,
-                                  Simulation::Components::MapFactory factory) {
-    map.territories_index = map.RegisterComponent(name, factory);
+// Linux XP2 RVA 0x2d17ee0
+bool Builder::IsNearFeature(const Map::Plot::Instance* pkPlot, FeatureTypes eNearToFeature) const {
+    const auto* pkMap = Context::Globals::GetMap();
+    const FixedPointT<8> xAvoidance(Context::Globals::GetParameters()->AVOID_FEATURE_MAX_MULTIPLIER());
+    const int iMaxThreshold = Context::Globals::GetParameters()->AVOID_FEATURE_MAX_THRESHOLD();
+    int iMax = (FixedPointT<8>(pkMap->GetPlotCount()) * xAvoidance).Floor();
+    if (iMax > iMaxThreshold) iMax = iMaxThreshold;
+    const PlotCoord kLocation = pkPlot->GetLocation();
+    for (int dY = -iMax; iMax >= dY; ++dY) {
+        for (int dX = -iMax; iMax >= dX; ++dX) {
+            const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
+            if (pkNewPlot && pkNewPlot != pkPlot) {
+                if (pkNewPlot->GetFeatureType() == eNearToFeature) {
+                    if (pkMap->GetPlotDistance(kLocation, pkNewPlot->GetLocation()) <= iMax)
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
-// Linux XP2 RVA 0x2d1e300
-Container* Container::CreateComponent(GameCore::Map::IInstance* owner) {
-    return new Container(owner);
+// Linux XP2 RVA 0x2d176c0
+bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFeature,
+                             FeatureCheckOptions kOptions) const {
+    bool bIsRiver = false;
+    if (kFeature.eFeature == FeatureTypes{-1}) return true;
+    if (pkPlot->GetFeatureType() != FeatureTypes{-1} && !static_cast<bool>(kOptions.eIgnoreExistingFeature))
+        return false;
+    if (pkPlot->IsCity()) return false;
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(kFeature.eFeature));
+    if (!pkFeature) return false;
+    const bool bIsWorldBuilderMap = Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder();
+    if (!bIsWorldBuilderMap || pkFeature->IsFollowRulesInWB()) {
+        if (pkPlot->IsRiver() || pkPlot->IsRiverSide()) bIsRiver = true;
+        const bool bIsCoastalLand = pkPlot->IsCoastalLand(-1);
+        if (pkFeature->IsNoCoast() && bIsCoastalLand) return false;
+        if (pkFeature->IsCoast() && !bIsCoastalLand) return false;
+        if (pkFeature->IsNoRiver() && (pkPlot->IsRiver() || pkPlot->IsRiverAdjacent())) return false;
+        if (!bIsRiver && pkFeature->IsRequiresRiver()) return false;
+        if (pkPlot->IsLake() && !pkFeature->IsLake()) return false;
+
+        const auto* pkMap = Context::Globals::GetMap();
+        const PlotCoord kLocation = pkPlot->GetLocation();
+        const Map::Plot::Instance* aAdjacentPlots[6];
+        for (int iI = 0; iI < 6; ++iI)
+            aAdjacentPlots[iI] = pkMap->GetAdjacentPlot(kLocation, DirectionTypes{iI});
+
+        if (pkFeature->IsNoAdjacentFeatures()) {
+            for (int iI = 0; iI < 6; ++iI)
+                if (aAdjacentPlots[iI] && aAdjacentPlots[iI]->GetFeatureType() != FeatureTypes{-1})
+                    return false;
+        }
+        for (int iI = 0; iI < 6; ++iI)
+            if (aAdjacentPlots[iI] && aAdjacentPlots[iI]->IsLake() && pkFeature->IsLake()) return false;
+
+        const int iMax = pkFeature->GetMaxDistanceLand();
+        if (iMax > 0) {
+            bool bFoundValidLand = false;
+            for (int dY = -iMax; iMax >= dY && !bFoundValidLand; ++dY) {
+                for (int dX = -iMax; iMax >= dX; ++dX) {
+                    const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
+                    if (pkNewPlot) {
+                        if (!pkNewPlot->IsWater()) {
+                            const int iDistance = pkMap->GetPlotDistance(kLocation, pkNewPlot->GetLocation());
+                            if (iDistance <= iMax) {
+                                bFoundValidLand = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!bFoundValidLand) return false;
+        }
+        const int iMin = pkFeature->GetMinDistanceLand();
+        if (iMin >= 2) {
+            bool bInvalidLand = false;
+            for (int dY = -iMin; iMin >= dY && !bInvalidLand; ++dY) {
+                for (int dX = -iMin; iMin >= dX; ++dX) {
+                    const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
+                    if (pkNewPlot) {
+                        if (!pkNewPlot->IsWater()) {
+                            const int iDistance = pkMap->GetPlotDistance(pkPlot->GetLocation(), pkNewPlot->GetLocation());
+                            if (iDistance < iMin) {
+                                bInvalidLand = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (bInvalidLand) return false;
+        }
+        if (!NaturalWonderDistanceCheck(pkPlot, kFeature.eFeature)) return false;
+
+        const auto& kAdjacentTerrains = pkFeature->GetAdjacentTerrains();
+        if (kAdjacentTerrains.GetCount()) {
+            bool bHasTerrain = false;
+            for (int iI = 0; static_cast<uint>(iI) < 6u && !bHasTerrain; ++iI) {
+                const auto* pAdjacentPlot = aAdjacentPlots[iI];
+                if (pAdjacentPlot) {
+                    const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
+                    for (const auto* const& pkAdjacentTerrain : kAdjacentTerrains) {
+                        if (pkAdjacentTerrain) {
+                            const auto eTerrain = static_cast<TerrainTypes>(pkAdjacentTerrain->GetCollectionIndex());
+                            if (eTerrain == eAdjacentTerrainType) {
+                                bHasTerrain = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!bHasTerrain) return false;
+        }
+        const auto& kAdjacentFeatures = pkFeature->GetAdjacentFeatures();
+        if (kAdjacentFeatures.GetCount()) {
+            bool bHasFeature = false;
+            for (int iI = 0; static_cast<uint>(iI) < 6u && !bHasFeature; ++iI) {
+                const auto* pAdjacentPlot = aAdjacentPlots[iI];
+                if (pAdjacentPlot) {
+                    const FeatureTypes eAdjacentFeatureType = pAdjacentPlot->GetFeatureType();
+                    for (const auto* const& pkAdjacentFeature : kAdjacentFeatures) {
+                        if (pkAdjacentFeature) {
+                            const auto eFeature = static_cast<FeatureTypes>(pkAdjacentFeature->GetCollectionIndex());
+                            if (eFeature == eAdjacentFeatureType) {
+                                bHasFeature = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!bHasFeature) return false;
+        }
+        const auto& kNotAdjacentTerrains = pkFeature->GetNotAdjacentTerrains();
+        if (kNotAdjacentTerrains.GetCount()) {
+            for (int iI = 0; iI < 6; ++iI) {
+                const auto* pAdjacentPlot = aAdjacentPlots[iI];
+                if (!pAdjacentPlot) continue;
+                const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
+                for (const auto* const& pkNotAdjacentTerrain : kNotAdjacentTerrains) {
+                    if (pkNotAdjacentTerrain && pkNotAdjacentTerrain->GetCollectionIndex() == static_cast<uint>(eAdjacentTerrainType))
+                        return false;
+                }
+            }
+        }
+    }
+
+    if (pkFeature->GetTiles() >= 2 && kOptions.eCheckMultiTiled) {
+        if (!CanHaveMultiTiled(pkPlot, kFeature, kOptions)) return false;
+    }
+    const auto& kNotNearFeatures = pkFeature->GetNotNearFeatures();
+    if (kNotNearFeatures.GetCount()) {
+        for (const auto* const& pkNearFeature : kNotNearFeatures) {
+            const FeatureTypes eExclude = FeatureTypes(static_cast<int>(pkNearFeature->GetCollectionIndex()));
+            if (eExclude != FeatureTypes{-1} && IsNearFeature(pkPlot, eExclude)) return false;
+        }
+    }
+    const TerrainTypes eTerrainType = pkPlot->GetTerrainType();
+    const auto* pkDefinition = Definitions::GetTerrainDefinitions().At(static_cast<uint>(eTerrainType));
+    if (!pkDefinition) return true;
+    if (pkFeature->GetValidTerrains().Contains(pkDefinition)) return true;
+    if (pkFeature->IsLake() && pkPlot->IsLake()) return true;
+    return false;
 }
 
-// Linux XP2 RVA 0x2d1e3e0, 0x2d1e410
-Container::~Container() = default;
+// Linux XP2 RVA 0x2d173e0
+void Builder::StampContinents() {
+    auto* pkMap = Context::Globals::EditMap();
+    const int iTotalLandPlots = pkMap->GetLandPlotCount();
+    const auto* pkMapDefinition = Definitions::GetMapDefinitions().At(static_cast<uint>(pkMap->GetMapSize()));
+    int iDesiredNumContinents = std::max(1, pkMapDefinition->GetContinents());
+    eastl::fixed_vector<ContinentTypes, 100, true, eastl::allocator> aPossibleContinents;
+    const auto& kContinents = Definitions::GetContinentDefinitions();
+    aPossibleContinents.reserve(kContinents.size());
+    for (const auto& continent : kContinents)
+        aPossibleContinents.base_type::push_back(ContinentTypes(static_cast<int>(continent->GetCollectionIndex())));
+    Utilities::ShuffleArray(aPossibleContinents.data(), static_cast<int>(aPossibleContinents.size()),
+                            Generator::GetRandom());
+    int iMinContinentSize = iTotalLandPlots / iDesiredNumContinents / 3;
+    auto& kAreas = pkMap->EditAreas();
+    int iAreasDecentSize = kAreas.GetCountOfSize(iMinContinentSize, true);
+    if (iAreasDecentSize == 0) {
+        iMinContinentSize = kAreas.GetSizeNthSmallest(iDesiredNumContinents, true);
+        if (iMinContinentSize == -1) {
+            Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder();
+        } else {
+            iAreasDecentSize = kAreas.GetCountOfSize(iMinContinentSize, true);
+            if (iAreasDecentSize >= iDesiredNumContinents)
+                StampContinentsByArea(iDesiredNumContinents, iMinContinentSize,
+                                      ContinentTypesArray(aPossibleContinents.data(), aPossibleContinents.size()));
+        }
+    } else {
+        StampContinentsByArea(iDesiredNumContinents, iMinContinentSize,
+                              ContinentTypesArray(aPossibleContinents.data(), aPossibleContinents.size()));
+    }
+}
 
-} // namespace GameCore::Map::Territory
+// Linux XP2 RVA 0x2d14770
+bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValue) {
+    if (!pkPlot) return false;
+    const TerrainTypes eOldValue = pkPlot->GetTerrainType();
+    if (eOldValue == eNewValue) return false;
+    const Definition::Terrain* pkTerrain = nullptr;
+    if (eNewValue != TerrainTypes{-1}) {
+        eNewValue = Types::GetIndex(eNewValue);
+        pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(eNewValue));
+        if (!pkTerrain) {
+            pkTerrain = Definitions::GetTerrainDefinitions().Find(static_cast<uint>(TerrainTypes::HASH_TERRAIN_GRASS));
+            if (!pkTerrain && Definitions::GetTerrainDefinitions().size() > 0)
+                pkTerrain = Definitions::GetTerrainDefinitions().At(0);
+            eNewValue = pkTerrain ? TerrainTypes(static_cast<int>(pkTerrain->GetCollectionIndex())) : TerrainTypes{-1};
+            if (eOldValue == eNewValue) return false;
+        }
+    }
 
-namespace GameCore::Map::Terrain {
+    const bool bIsWater = pkPlot->IsWater();
+    const bool bGoingToBeWater = pkTerrain && pkTerrain->IsWater();
+    if (!bIsWater && eOldValue != TerrainTypes{-1} && bGoingToBeWater) {
+        auto& kMap = Map::Edit();
+        kMap.ChangeLandPlotCount(-1);
+        if (!WorldBuilder::Manager::GetInstance().IsActive()) {
+            int32 nEdgeCount = 0;
+            const PlotCoord kLocation = pkPlot->GetLocation();
+            auto* pkNWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{5});
+            auto* pkNEPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{0});
+            auto* pkWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{4});
+            const auto* pkSEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{2});
+            const auto* pkSWPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{3});
+            const auto* pkEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{1});
 
-const eastl::vector<Desert>& Manager::Deserts() const { return m_aDeserts.m_value; }
+            if (pkPlot->IsRiver()) {
+                if (pkPlot->IsNEOfRiver() && pkSWPlot) {
+                    pkPlot->m_kConstants.m_bNEOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 3,
+                                           pkSWPlot->GetX(), pkSWPlot->GetY());
+                }
+                if (pkPlot->IsNWOfRiver() && pkSEPlot) {
+                    pkPlot->m_kConstants.m_bNWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 2,
+                                           pkSEPlot->GetX(), pkSEPlot->GetY());
+                }
+                if (pkPlot->IsWOfRiver() && pkEPlot) {
+                    pkPlot->m_kConstants.m_bWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 1,
+                                           pkEPlot->GetX(), pkEPlot->GetY());
+                }
+                if (pkNEPlot && pkNEPlot->IsNEOfRiver()) {
+                    pkNEPlot->m_kConstants.m_bNEOfRiver = false;
+                    --nEdgeCount;
+                    // XP2 sends the X coordinate of the northeast plot twice.
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 0,
+                                           pkNEPlot->GetX(), pkNEPlot->GetX());
+                }
+                if (pkNWPlot && pkNWPlot->IsNWOfRiver()) {
+                    pkNWPlot->m_kConstants.m_bNWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 5,
+                                           pkNWPlot->GetX(), pkNWPlot->GetY());
+                }
+                if (pkWPlot && pkWPlot->IsWOfRiver()) {
+                    pkWPlot->m_kConstants.m_bWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 4,
+                                           pkWPlot->GetX(), pkWPlot->GetY());
+                }
+                pkPlot->UpdateRiverCrossing();
+                for (int d = 0; d < 6; ++d) {
+                    auto* pkNeighborPlot = Context::Globals::EditMap()->EditAdjacentPlot(kLocation, DirectionTypes{d});
+                    if (pkNeighborPlot) pkNeighborPlot->UpdateRiverCrossing();
+                }
+                if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeRiverEdgeCount(nEdgeCount);
+            }
 
-eastl::vector<Desert>& Manager::EditDeserts() { return m_aDeserts.edit(); }
+            bool bCliffsRemoved = false;
+            if (pkPlot->IsNEOfCliff() && pkSWPlot) {
+                pkPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 3,
+                                       pkSWPlot->GetX(), pkSWPlot->GetY());
+            }
+            if (pkPlot->IsNWOfCliff() && pkSEPlot) {
+                pkPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 2,
+                                       pkSEPlot->GetX(), pkSEPlot->GetY());
+            }
+            if (pkPlot->IsWOfCliff() && pkEPlot) {
+                pkPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 1,
+                                       pkEPlot->GetX(), pkEPlot->GetY());
+            }
+            if (pkNEPlot && pkNEPlot->IsNEOfCliff()) {
+                pkNEPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 0,
+                                       pkNEPlot->GetX(), pkNEPlot->GetY());
+            }
+            if (pkNWPlot && pkNWPlot->IsNWOfCliff()) {
+                pkNWPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 5,
+                                       pkNWPlot->GetX(), pkNWPlot->GetY());
+            }
+            if (pkWPlot && pkWPlot->IsWOfCliff()) {
+                pkWPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 4,
+                                       pkWPlot->GetX(), pkWPlot->GetY());
+            }
+            if (bCliffsRemoved) {
+                pkPlot->UpdateCliffCrossing();
+                for (int d = 0; d < 6; ++d) {
+                    auto* pkNeighborPlot = Context::Globals::EditMap()->EditAdjacentPlot(kLocation, DirectionTypes{d});
+                    if (pkNeighborPlot) pkNeighborPlot->UpdateCliffCrossing();
+                }
+            }
+        }
+    } else if ((bIsWater || eOldValue == TerrainTypes{-1}) && !bGoingToBeWater) {
+        auto& kMap = Map::Edit();
+        kMap.ChangeLandPlotCount(1);
+        if (!WorldBuilder::Manager::GetInstance().IsActive() && eOldValue != TerrainTypes{-1}) {
+            const PlotCoord kLocation = pkPlot->GetLocation();
+            auto* pkNWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{5});
+            auto* pkNEPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{0});
+            auto* pkWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{4});
+            const auto* pkSEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{2});
+            const auto* pkSWPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{3});
+            const auto* pkEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{1});
 
-const eastl::vector<MountainRange>& Manager::MountainRanges() const { return m_aMountainRanges.m_value; }
+            bool bCliffsRemoved = false;
+            if (pkPlot->IsNEOfCliff() && pkSWPlot) {
+                pkPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 3,
+                                       pkSWPlot->GetX(), pkSWPlot->GetY());
+            }
+            if (pkPlot->IsNWOfCliff() && pkSEPlot) {
+                pkPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 2,
+                                       pkSEPlot->GetX(), pkSEPlot->GetY());
+            }
+            if (pkPlot->IsWOfCliff() && pkEPlot) {
+                pkPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 1,
+                                       pkEPlot->GetX(), pkEPlot->GetY());
+            }
+            if (pkNEPlot && pkNEPlot->IsNEOfCliff()) {
+                pkNEPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 0,
+                                       pkNEPlot->GetX(), pkNEPlot->GetY());
+            }
+            if (pkNWPlot && pkNWPlot->IsNWOfCliff()) {
+                pkNWPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 5,
+                                       pkNWPlot->GetX(), pkNWPlot->GetY());
+            }
+            if (pkWPlot && pkWPlot->IsWOfCliff()) {
+                pkWPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 4,
+                                       pkWPlot->GetX(), pkWPlot->GetY());
+            }
+            if (bCliffsRemoved) {
+                pkPlot->UpdateCliffCrossing();
+                for (int d = 0; d < 6; ++d) {
+                    auto* pkNeighborPlot = Context::Globals::EditMap()->EditAdjacentPlot(kLocation, DirectionTypes{d});
+                    if (pkNeighborPlot) pkNeighborPlot->UpdateCliffCrossing();
+                }
+            }
+        }
+    }
 
-const eastl::vector<NamedTerritory>& Manager::NamedLakes() const { return m_aNamedLakes.m_value; }
+    pkPlot->m_kConstants.m_eTerrainType = static_cast<short>(eNewValue);
+    OnTerrainOrFeatureChanged(pkPlot);
+    if (static_cast<int>(pkPlot->GetResourceType()) >= 0 && !WorldBuilder::Manager::GetInstance().IsActive()) {
+        const ResourceTypes eResourceType = pkPlot->GetResourceType();
+        const auto& rMap = Map::GetInstance();
+        const bool bResIsOk = rMap.GetResourceBuilder().CanHaveResource(pkPlot, eResourceType, true);
+        if (!bResIsOk)
+            Map::EditInstance().GetResourceBuilder().SetResourceType(pkPlot, ResourceTypes{-1}, 0);
+    }
+    return true;
+}
 
-const eastl::vector<NamedTerritory>& Manager::NamedOceans() const { return m_aNamedOceans.m_value; }
+// Linux XP2 RVA 0x2d15250
+void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
+    const TerrainTypes eTerrain = pkPlot->GetTerrainType();
+    if (eTerrain == TerrainTypes{-1}) return;
+    const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(eTerrain));
+    if (!pkTerrain) return;
+    bool bIsImpassable = pkTerrain->IsImpassable();
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(pkPlot->GetFeatureType()));
+    if (pkFeature) bIsImpassable |= pkFeature->IsImpassable();
+    if (bIsImpassable == pkPlot->m_kConstants.m_bIsImpassable) return;
+    pkPlot->m_kConstants.m_bIsImpassable = bIsImpassable;
+    if (!Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
+        Reporting::Event::Send(Reporting::Event::Type(0x73d763a3), pkPlot->GetLocation(), bIsImpassable);
+    if (!bIsImpassable) return;
 
-const eastl::vector<NamedTerritory>& Manager::NamedSeas() const { return m_aNamedSeas.m_value; }
+    Game::NationalParks::Edit().RemovePark(pkPlot->GetIndex());
+    auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+    const ResourceTypes eOldResource = pkPlot->GetResourceType();
+    (void)eOldResource;
+    kResourceBuilder.SetResourceType(pkPlot, ResourceTypes{-1}, 0);
+    Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(pkPlot, RouteTypes{-1}, PlayerTypes{-1});
+    Map::Route::Manager::Edit().RemoveAllPortalsAtPlot(pkPlot->GetLocation());
+
+    auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+    if (city && pkPlot->GetDistrictType() != DistrictTypes{-1}) {
+        auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
+        if (pkDistrict) {
+            if (pkDistrict->IsCityCenter()) {
+                // XP2 keeps using city below, even though removing a city center can end its lifetime.
+                City::Manager::DestroyCityAndMoveCapital(city, false);
+            } else {
+                const DistrictTypes ePlotDistrict = pkPlot->GetDistrictType();
+                city->EditDistricts().RemoveDistrict(pkDistrict);
+                city->EditBuildQueue().RemoveDistrict(ePlotDistrict);
+            }
+        }
+        const BuildingTypes eBuildingType = city->GetBuildings().GetWonderAtLocation(pkPlot->GetIndex());
+        if (eBuildingType != BuildingTypes{-1}) city->EditBuildings().RemoveBuilding(eBuildingType);
+        if (!city->IsDelayedDeath()) {
+            City::BuildingTypeArray eBuildingsHappening;
+            city->EditBuildQueue().GetConstructionsAtLocation(pkPlot->GetIndex(), eBuildingsHappening);
+            for (const BuildingTypes eBuilding : eBuildingsHappening)
+                city->EditBuildQueue().RemoveBuilding(eBuilding);
+        }
+    }
+    if (city && !city->IsDelayedDeath()) {
+        const DistrictTypes eDistrictZoned = city->EditBuildQueue().GetDistrictZonedAtLocation(pkPlot->GetIndex());
+        if (eDistrictZoned != DistrictTypes{-1}) city->EditBuildQueue().RemoveDistrict(eDistrictZoned);
+    }
+    if (pkPlot->GetImprovementType() != ImprovementTypes{-1}) {
+        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+        kBuilder.SetImprovementType(pkPlot, ImprovementTypes{-1}, PlayerTypes{-1}, DirectionTypes{-1}, false);
+    }
+
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    const Map::ComponentIDFixedVector kPlotUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 0u);
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+    const Map::ComponentIDFixedVector kTradeUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 1u);
+    for (auto itr = kTradeUnits.begin(); itr != kTradeUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+    const Map::ComponentIDFixedVector kSpyUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 2u);
+    for (auto itr = kSpyUnits.begin(); itr != kSpyUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+    const Map::ComponentIDFixedVector kReligiousUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 3u);
+    for (auto itr = kReligiousUnits.begin(); itr != kReligiousUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+}
 
 } // namespace GameCore::Map::Terrain

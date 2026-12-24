@@ -1,148 +1,21 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/Player/Influence.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"
+#include "GameCore/Player/Influence.hpp"
+
+// Linux XP2 RVA 0x27de630
+void GameCore::Cache::Player::Influence::Uninitialize() {
+}
 
 namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27de5b0
-Influence::Influence(GameCore::Cache::Player::Instance* pkPlayer)
+Influence::Influence(GameCore::Cache::Player::Instance * pkPlayer)
     : m_pkPlayer(pkPlayer) {}
 
-// Linux XP2 RVA 0x27de5c0
-Influence::~Influence() = default;
-
-// XP2 pending 0x27de5d0
-void Influence::Initialize(const GameCore::Player::Influence * pkInfluence, bool bInitializeChildObjects) {
-    /* XP2 assembly
-    0x27de5d0: xor    edx,edx
-    0x27de5d2: xor    ecx,ecx
-    0x27de5d4: jmp    1f7a020 <GameCore::Cache::Player::Influence::Update(GameCore::Player::Influence const*, bool, bool)@plt>
-    */
-    xp2::unimplemented(0x27de5d0);
-}
-
-// XP2 pending 0x27de5e0
-void Influence::Update(const GameCore::Player::Influence * pkInfluence, bool bUpdateChildObjects, bool bSyncCheck) {
-    /* XP2 assembly
-    0x27de5e0: push   r15
-    0x27de5e2: push   r14
-    0x27de5e4: push   rbx
-    0x27de5e5: sub    rsp,0x170
-    0x27de5ec: mov    r14,rsi
-    0x27de5ef: mov    rbx,rdi
-    0x27de5f2: test   ecx,ecx
-    0x27de5f4: je     27de60c
-    0x27de5f6: mov    r15,rsp
-    0x27de5f9: mov    rdi,r15
-    0x27de5fc: call   1f53de0 <GameCore::PlayerInfluence::Reflection::Variants1::Variants1()@plt>
-    0x27de601: mov    rdi,r14
-    0x27de604: mov    rsi,r15
-    0x27de607: call   1e5b170 <GameCore::Cache::Player::Influence::Fill(GameCore::Player::Influence const*, GameCore::PlayerInfluence::Reflection::Variants1*)@plt>
-    0x27de60c: add    rbx,0x8
-    0x27de610: mov    rdi,r14
-    0x27de613: mov    rsi,rbx
-    0x27de616: call   1e5b170 <GameCore::Cache::Player::Influence::Fill(GameCore::Player::Influence const*, GameCore::PlayerInfluence::Reflection::Variants1*)@plt>
-    0x27de61b: add    rsp,0x170
-    0x27de622: pop    rbx
-    0x27de623: pop    r14
-    0x27de625: pop    r15
-    0x27de627: ret
-    */
-    xp2::unimplemented(0x27de5e0);
-}
-
-// Linux XP2 RVA 0x27de630
-void Influence::Uninitialize() {}
-
-// XP2 pending 0x27de640
-void Influence::Fill(const GameCore::Player::Influence * pkInfluence, GameCore::PlayerInfluence::Reflection::Variants1 * pkBuffer) {
-    /* XP2 assembly
-    0x27de640: push   rbp
-    0x27de641: push   r15
-    0x27de643: push   r14
-    0x27de645: push   r12
-    0x27de647: push   rbx
-    0x27de648: sub    rsp,0x10
-    0x27de64c: mov    r14,rsi
-    0x27de64f: mov    r12,rdi
-    0x27de652: call   1fb93d8 <GameCore::Player::Influence::CanGiveInfluence() const@plt>
-    0x27de657: mov    BYTE PTR [r14],al
-    0x27de65a: lea    rbx,[rsp+0x8]
-    0x27de65f: mov    rdi,rbx
-    0x27de662: mov    rsi,r12
-    0x27de665: call   1fb8a00 <GameCore::Player::Influence::GetPointsEarned() const@plt>
-    0x27de66a: lea    rdi,[r14+0x4]
-    0x27de66e: mov    rsi,rbx
-    0x27de671: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x27de676: mov    rbx,rsp
-    0x27de679: mov    rdi,rbx
-    0x27de67c: mov    rsi,r12
-    0x27de67f: call   1fb9218 <GameCore::Player::Influence::GetPointsPerTurn() const@plt>
-    0x27de684: lea    rdi,[r14+0x8]
-    0x27de688: mov    rsi,rbx
-    0x27de68b: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x27de690: mov    rdi,r12
-    0x27de693: call   1fb8b58 <GameCore::Player::Influence::GetPointsThreshold() const@plt>
-    0x27de698: mov    DWORD PTR [r14+0xc],eax
-    0x27de69c: mov    rdi,r12
-    0x27de69f: call   1fb94e0 <GameCore::Player::Influence::GetTokensPerThreshold() const@plt>
-    0x27de6a4: mov    DWORD PTR [r14+0x10],eax
-    0x27de6a8: mov    rdi,r12
-    0x27de6ab: call   1fb9628 <GameCore::Player::Influence::GetTokensToGive() const@plt>
-    0x27de6b0: mov    DWORD PTR [r14+0x14],eax
-    0x27de6b4: mov    rdi,r12
-    0x27de6b7: call   1fb8c58 <GameCore::Player::Influence::CanReceiveInfluence() const@plt>
-    0x27de6bc: mov    BYTE PTR [r14+0x1],al
-    0x27de6c0: mov    rdi,r12
-    0x27de6c3: call   1fb8c08 <GameCore::Player::Influence::GetSuzerain() const@plt>
-    0x27de6c8: mov    DWORD PTR [r14+0x18],eax
-    0x27de6cc: mov    rdi,r12
-    0x27de6cf: call   1f83250 <GameCore::Player::Influence::IsSuzerainUniqueBonusDisabled() const@plt>
-    0x27de6d4: mov    BYTE PTR [r14+0x1c],al
-    0x27de6d8: mov    rdi,r12
-    0x27de6db: call   1fb95b0 <GameCore::Player::Influence::GetMostTokensReceived() const@plt>
-    0x27de6e0: mov    DWORD PTR [r14+0x20],eax
-    0x27de6e4: mov    rdi,r12
-    0x27de6e7: call   1e66250 <GameCore::Player::Influence::GetLevyTurnCounter() const@plt>
-    0x27de6ec: mov    DWORD PTR [r14+0x24],eax
-    0x27de6f0: mov    rdi,r12
-    0x27de6f3: call   1ec58c0 <GameCore::Player::Influence::GetLevyTurnLimit() const@plt>
-    0x27de6f8: mov    DWORD PTR [r14+0x28],eax
-    0x27de6fc: lea    r15,[r14+0x2c]
-    0x27de700: add    r14,0x12c
-    0x27de707: xor    ebx,ebx
-    0x27de709: nop    DWORD PTR [rax+0x0]
-    0x27de710: mov    rdi,r12
-    0x27de713: mov    esi,ebx
-    0x27de715: call   1fb9078 <GameCore::Player::Influence::GetTokensReceived(GameCore::PlayerTypes) const@plt>
-    0x27de71a: mov    ebp,eax
-    0x27de71c: mov    rdi,r15
-    0x27de71f: mov    rsi,rbx
-    0x27de722: call   1f760e0 <Types::StaticArray<int, 64ul>::operator[](unsigned long)@plt>
-    0x27de727: mov    DWORD PTR [rax],ebp
-    0x27de729: mov    rdi,r12
-    0x27de72c: mov    esi,ebx
-    0x27de72e: call   1e52220 <GameCore::Player::Influence::CanGiveTokensToPlayer(GameCore::PlayerTypes) const@plt>
-    0x27de733: mov    ebp,eax
-    0x27de735: mov    rdi,r14
-    0x27de738: mov    rsi,rbx
-    0x27de73b: call   1f5d0b0 <Types::StaticArray<bool, 64ul>::operator[](unsigned long)@plt>
-    0x27de740: mov    BYTE PTR [rax],bpl
-    0x27de743: add    rbx,0x1
-    0x27de747: cmp    rbx,0x40
-    0x27de74b: jne    27de710
-    0x27de74d: add    rsp,0x10
-    0x27de751: pop    rbx
-    0x27de752: pop    r12
-    0x27de754: pop    r14
-    0x27de756: pop    r15
-    0x27de758: pop    rbp
-    0x27de759: ret
-    */
-    xp2::unimplemented(0x27de640);
-}
-
 // Linux XP2 RVA 0x27de760
-void Influence::Update(const GameCore::Cache::PlayerInfluence::EventStream::Entry& kEventData, bool) {
+void Influence::Update(const GameCore::Cache::PlayerInfluence::EventStream::Entry & kEventData, bool) {
     m_Variants = kEventData.m_kVariants;
 }
 
@@ -154,16 +27,6 @@ bool Influence::CanGiveInfluence() const {
 // Linux XP2 RVA 0x27de780
 bool Influence::CanGiveTokensToPlayer(GameCore::PlayerTypes eToPlayer) const {
     return m_Variants.m_abCanGiveInfluenceToPlayer[static_cast<int>(eToPlayer)];
-}
-
-// Linux XP2 RVA 0x27de7a0
-FixedPointT<8> Influence::GetPointsEarned() const {
-    return m_Variants.m_xPointsEarned;
-}
-
-// Linux XP2 RVA 0x27de7c0
-FixedPointT<8> Influence::GetPointsPerTurn() const {
-    return m_Variants.m_xPointsPerTurn;
 }
 
 // Linux XP2 RVA 0x27de7e0
@@ -179,80 +42,6 @@ int Influence::GetTokensPerThreshold() const {
 // Linux XP2 RVA 0x27de800
 int Influence::GetTokensToGive() const {
     return m_Variants.m_iTokensToGive;
-}
-
-// XP2 pending 0x27de810
-bool Influence::CanLevyMilitary(GameCore::PlayerTypes subjectPlayer) const {
-    /* XP2 assembly
-    0x27de810: push   rbx
-    0x27de811: mov    ebx,esi
-    0x27de813: mov    rdi,QWORD PTR [rdi]
-    0x27de816: call   1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    0x27de81b: mov    edi,eax
-    0x27de81d: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x27de822: mov    rdi,rax
-    0x27de825: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x27de82a: mov    rdi,rax
-    0x27de82d: mov    esi,ebx
-    0x27de82f: pop    rbx
-    0x27de830: jmp    1eaa4d0 <GameCore::Player::Influence::CanLevyMilitary(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x27de810);
-}
-
-// XP2 pending 0x27de840
-int Influence::GetLevyMilitaryCost(GameCore::PlayerTypes subjectPlayer) const {
-    /* XP2 assembly
-    0x27de840: push   rbx
-    0x27de841: mov    ebx,esi
-    0x27de843: mov    rdi,QWORD PTR [rdi]
-    0x27de846: call   1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    0x27de84b: mov    edi,eax
-    0x27de84d: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x27de852: mov    rdi,rax
-    0x27de855: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x27de85a: mov    rdi,rax
-    0x27de85d: mov    esi,ebx
-    0x27de85f: pop    rbx
-    0x27de860: jmp    1f83f80 <GameCore::Player::Influence::GetLevyMilitaryCost(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x27de840);
-}
-
-// XP2 pending 0x27de870
-bool Influence::IsGivingTokensConsidered() const {
-    /* XP2 assembly
-    0x27de870: push   rax
-    0x27de871: mov    rdi,QWORD PTR [rdi]
-    0x27de874: call   1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    0x27de879: mov    edi,eax
-    0x27de87b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x27de880: mov    rdi,rax
-    0x27de883: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x27de888: mov    rdi,rax
-    0x27de88b: pop    rax
-    0x27de88c: jmp    1e00a20 <GameCore::Player::Influence::IsGivingTokensConsidered() const@plt>
-    */
-    xp2::unimplemented(0x27de870);
-}
-
-// XP2 pending 0x27de8a0
-void Influence::SetGivingTokensConsidered(bool bConsidered) {
-    /* XP2 assembly
-    0x27de8a0: push   rbx
-    0x27de8a1: mov    ebx,esi
-    0x27de8a3: mov    rdi,QWORD PTR [rdi]
-    0x27de8a6: call   1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    0x27de8ab: mov    edi,eax
-    0x27de8ad: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x27de8b2: mov    rdi,rax
-    0x27de8b5: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x27de8ba: mov    rdi,rax
-    0x27de8bd: mov    esi,ebx
-    0x27de8bf: pop    rbx
-    0x27de8c0: jmp    1f1c510 <GameCore::Player::Influence::SetGivingTokensConsidered(bool)@plt>
-    */
-    xp2::unimplemented(0x27de8a0);
 }
 
 // Linux XP2 RVA 0x27de8d0
@@ -288,6 +77,27 @@ int Influence::GetLevyTurnCounter() const {
 // Linux XP2 RVA 0x27de940
 int Influence::GetLevyTurnLimit() const {
     return m_Variants.m_iLevyTurnLimit;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27de5c0
+Influence::~Influence() = default;
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27de7a0
+GameCore::FixedPoint Influence::GetPointsEarned() const {
+    return m_Variants.m_xPointsEarned;
+}
+
+// Linux XP2 RVA 0x27de7c0
+GameCore::FixedPoint Influence::GetPointsPerTurn() const {
+    return m_Variants.m_xPointsPerTurn;
 }
 
 } // namespace GameCore::Cache::Player

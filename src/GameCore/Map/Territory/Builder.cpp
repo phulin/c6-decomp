@@ -1,207 +1,110 @@
-#include "GameCore/Map/Territory/Builder.hpp"
-#include "GameCore/Pathfinder/Instance.hpp"
-#include "Simulation/Components/Map.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "HEXVecConstructors.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Map/Plot/LandmassAccess.inl"
+#include "GameCore/Map/Territory/Builder.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/HexPlot.inl"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#include "GameCore/Map/Landmass/Container.inl"
+#include "GameCore/Map/Landmass/Instance.inl"
+#include "GameCore/Map/Territory/Container.hpp"
+#include "GameCore/Map/Territory/Instance.inl"
+#include "GameCore/Map/Territory/OceanSplitter.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Message/Signal.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Pathfinder/InitializationParameters.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Pathfinder/WorkingNode.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "EASTL/sort.h"
+#include "fastdelegate/MakeDelegate.inl"
+#include "Hex/DynamicHexGrid.inl"
+#include "Hex/HexGridData.inl"
+#include "Hex/SquareGridIndex.inl"
+#include "Hex/SquareGridPolicyX_OptionalWrapX.inl"
+#include "Platform/DebugPrint.inl"
+#include "Platform/HeapAllocator.inl"
+#include "Platform/Memory.hpp"
+#include "Platform/SimpleTimer.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "Types/Vector.inl"
 
-#include <EASTL/sort.h>
-#include <algorithm>
-#include <limits>
-#include <stdexcept>
+// Use the existing instantiation in Platform/StaticHeapAllocator.cpp for the water region vector.
+extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
-namespace GameCore::Map::Territory {
-
-// Linux XP2 RVA 0x2d1a280
-const Builder& Builder::Get(const Simulation::Initialization::Initializer& game) {
-    return Simulation::Map::Get(game).TerritoryBuilder();
-}
-
-// Linux XP2 RVA 0x2d1a2a0
-const Builder& Builder::Get(const GameCore::Map::Instance* map) { return map->TerritoryBuilder(); }
-
-// Linux XP2 RVA 0x2d1a2c0
-const Builder& Builder::Get(const GameCore::Map::Instance& map) { return map.TerritoryBuilder(); }
-
-// Linux XP2 RVA 0x2d1a2e0
-Builder& Builder::Edit(Simulation::Initialization::Initializer& game) {
-    return Simulation::Map::EditInstance(game).TerritoryBuilder();
-}
-
-// Linux XP2 RVA 0x2d1a300
-Builder& Builder::Edit(GameCore::Map::Instance* map) { return map->TerritoryBuilder(); }
-
-// Linux XP2 RVA 0x2d1a320
-Builder& Builder::Edit(GameCore::Map::Instance& map) { return map.TerritoryBuilder(); }
-
-GameCore::Map::Instance& Builder::World() const {
-    if (world) return *world;
-    auto* registry = dynamic_cast<Simulation::Components::Map*>(parent);
-    if (!registry || !registry->World()) throw std::logic_error("territory builder requires a live map");
-    return *registry->World();
-}
-
-// Linux XP2 RVA 0x2d1bf00
-const GameCore::Map::Instance& Builder::GetParent() const { return World(); }
-
-// Linux XP2 RVA 0x2d1bf30
-GameCore::Map::Instance& Builder::EditParent() { return World(); }
-
-// Linux XP2 RVA 0x2d1a430
-Builder::Builder(GameCore::Map::IInstance* owner) : IInstance(owner) {}
-
-Builder::Builder(GameCore::Map::Instance& map) : Builder(&map.grid) { world = &map; }
-
-// Linux XP2 RVA 0x2d1a480, 0x2d1a4c0
-Builder::~Builder() {
-    finder.reset();
-    Uninitialize();
-}
-
-void Builder::Initialize(GameCore::Map::Instance& map) {
-    world = &map;
-    Initialize();
-}
-
-// Linux XP2 RVA 0x2d1a4e0
-void Builder::Initialize() {
-    auto& map = EditParent();
-    const auto& grid = GetParent().grid;
-    if (!grid.GetPlotCount()) return;
-    Simulation::Movement::Grid dimensions{grid.GetGridWidth(), grid.GetGridHeight(), grid.IsWrapX(), grid.IsWrapY()};
-    if (finder && (finder->GetWidth() != dimensions.width || finder->GetHeight() != dimensions.height))
-        finder.reset();
-    if (finder) {
-        finder->SetWrap(dimensions.wrap_x, dimensions.wrap_y);
-        finder->ForceReset();
-    } else {
-        finder = std::make_unique<GameCore::Pathfinder::TwoLayer>(dimensions, GameCore::Pathfinder::TwoLayer::Execution{}, this);
-    }
-    Uninitialize();
-    if (map.game.signals)
-        unsubscribe = map.game.GetSignals().map_generation_complete.Subscribe(
-            [this](Simulation::Map::Hash source) { OnMapGenerationComplete(source); });
-}
-
-// Linux XP2 RVA 0x2d1a8f0
-void Builder::Uninitialize() {
-    if (unsubscribe) unsubscribe();
-    unsubscribe = {};
+// Linux XP2 RVA 0x2d1a340
+void GameCore::Map::Territory::Builder::RegisterComponent(
+    const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = GameCore::Map::EditInstance().RegisterComponent(pszComponentID, kFunc);
 }
 
 // Linux XP2 RVA 0x2d1a900
-void Builder::Reset() {}
-
-// Linux XP2 RVA 0x2d1a8b0
-void Builder::OnMapGenerationComplete(Simulation::Map::Hash source) {
-    if (source != 0x19a71e52 && source != 0x1386bf43) return;
-    if (Container::Edit(EditParent()).GetCount() == 0) Recalculate();
+void GameCore::Map::Territory::Builder::Reset() {
 }
 
-// Linux XP2 RVA 0x2d1a730
-bool Builder::PathDest(Simulation::PlotCoord to) const {
-    return finder->GetDestX() == to.x && finder->GetDestY() == to.y;
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d1a3b0
+GameCore::Map::Territory::Builder * Builder::CreateComponent(GameCore::Map::IInstance * owner) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/MapGen/Territory_Builder.cpp",
+        29, 0x33, 0) Builder(owner);
 }
 
-// Linux XP2 RVA 0x2d1a770
-bool Builder::TerritoryValid(GameCore::Pathfinder::WorkingNode* from, GameCore::Pathfinder::WorkingNode& to) {
-    const auto& map = GetParent();
-    if (Container::Get(map).GetAtPlot(to.location())) return false;
-    if (!from) return true;
-    const auto type = [&](Simulation::PlotCoord p) {
-        return map.View(map.grid.GetPlotIndex(p)).GetTerrainClassType(map.terrain_classes);
-    };
-    const auto previous = type(from->location());
-    return previous == type(to.location());
+// Linux XP2 RVA 0x2d1a430
+Builder::Builder(GameCore::Map::IInstance * owner)
+    : IInstance(owner), m_pkTerritoryFinder(nullptr) {}
+
+// Linux XP2 RVA 0x2d1a480
+// Linux XP2 RVA 0x2d1a4c0
+Builder::~Builder() {
+    delete m_pkTerritoryFinder;
 }
 
-// Linux XP2 RVA 0x2d1a830
-bool Builder::JoinTerritory(GameCore::Pathfinder::WorkingNode& node, Simulation::Map::Id event) {
-    if (event == 3) AddPlotToTerritory(&Container::Edit(EditParent()), current, node.location());
-    return true;
-}
+// Linux XP2 RVA 0x2d1a4e0
+void Builder::Initialize(GameCore::Map::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    if (!GetParent().GetPlotCount()) return;
 
-// Linux XP2 RVA 0x2d1b300
-void Builder::AddPlotToTerritory(Container* sites, Instance* t, PlotCoord p) const {
-    if (sites->GetAtPlot(p)) return;
-    sites->SetAtPlot(p, t);
-    t->ChangePlotCount(1);
-    t->ChangeCentroid(p);
-    const auto& map = GetParent();
-    const auto i = map.grid.GetPlotIndex(p);
-    const auto view = map.View(i);
-    const auto& rules = map.build.yields;
-    const auto& plot = rules.plots.at(i);
-    if (map.build.game.IsCoastalLand(view.plot, -1)) {
-        t->ChangeCoastalPlotCount(1);
-        if (plot.IsHills(rules.defs) || Simulation::Stats::IsMountain(plot))
-            t->ChangeCoastalHillMountainCount(1);
-    }
-    if (view.IsNEOfRiver() || view.IsWOfRiver() || view.IsNWOfRiver())
-        t->ChangeRiverEdgeCount(1);
-    if (plot.IsNaturalWonder(rules.defs)) {
-        const auto* layout = view.GetFeatureLayout();
-        if (!layout || layout->GetLowestPlotIndex() == unsigned(i)) {
-            t->ChangeNaturalWonderCount(1);
-            t->ChangeFeatureCount(FeatureTypes(plot.feature), 1);
-        }
-    } else if (plot.feature != -1) {
-        t->ChangeFeatureCount(FeatureTypes(plot.feature), 1);
-    }
-    auto bounds = t->GetBoundaries();
-    bounds.north = std::max(bounds.north, p.y);
-    bounds.south = std::min(bounds.south, p.y);
-    bounds.east = std::max(bounds.east, p.x);
-    bounds.west = std::min(bounds.west, p.x);
-    t->SetBoundaries(bounds);
-}
-
-// Linux XP2 RVA 0x2d1abc0
-void Builder::BuildBodiesOfWater() {
-    auto& map = EditParent();
-    const auto& rules = map.build.yields;
-    Hex::DynamicHexGrid<Hex::HexGridData<CachedPlotData>> water;
-    const auto [width, height] = map.grid.GetGridDimensions();
-    water.Resize({width, height});
-    water.SetWrapX(map.grid.IsWrapX());
-    for (Simulation::Map::Id i = 0; i < Simulation::Map::Id(water.size()); ++i) {
-        const auto p = map.grid.GetPlotXY(i);
-        const FGXInt2 pos(p.x, p.y);
-        if (rules.plots.at(i).IsWater(rules.defs)) {
-            const auto* mass = map.GetLandmasses().Get(map.build.game.plots.at(i).landmass);
-            if (!mass) throw std::logic_error("water plot requires a landmass");
-            water.GetValue(pos).iLandmassID = mass->GetID();
+    if (m_pkTerritoryFinder) {
+        if (m_pkTerritoryFinder->GetWidth() != m_pkParent->GetGridWidth() ||
+            m_pkTerritoryFinder->GetHeight() != m_pkParent->GetGridHeight()) {
+            delete m_pkTerritoryFinder;
+            m_pkTerritoryFinder = nullptr;
         } else {
-            water.GetValue(pos).iLandmassID = -1;
+            m_pkTerritoryFinder->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
+            m_pkTerritoryFinder->ForceReset();
         }
     }
 
-    const auto build = [&](Simulation::Map::Id id, bool lake) {
-        auto& sites = Container::Edit(EditParent());
-        auto* t = sites.Add();
-        t->Initialize(t->GetID(), Simulation::Terrain::TerrainClass::water);
-        if (lake) t->SetIsLake(true);
-        else t->SetIsSea(true);
-        for (int y = 0; y < height; ++y)
-            for (int x = 0; x < width; ++x)
-                if (water.GetValueFromIndex(x, y).iLandmassID == id)
-                    AddPlotToTerritory(&sites, t, {x, y});
-    };
-    struct WaterRegion { Simulation::Map::Id id, plots; };
-    std::vector<WaterRegion> seas;
-    for (const auto& mass : map.GetLandmasses().GetLandmasses().entries) {
-        if (!mass || !mass->IsWater()) continue;
-        if (map.GetTerrainBuilder().land.LandmassIsLake(true, mass->GetPlotCount())) build(mass->GetID(), true);
-        else seas.push_back({mass->GetID(), mass->GetPlotCount()});
+    if (!m_pkTerritoryFinder) {
+        m_pkTerritoryFinder = new GameCore::Pathfinder::Instance;
+        GameCore::Pathfinder::InitializationParameters kParams;
+        kParams.iColumns = m_pkParent->GetGridWidth();
+        kParams.iRows = m_pkParent->GetGridHeight();
+        kParams.bWrapX = m_pkParent->IsWrapX();
+        kParams.bWrapY = m_pkParent->IsWrapY();
+        kParams.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Builder::PathDest);
+        kParams.ValidDelegate = fastdelegate::MakeDelegate(this, &Builder::TerritoryValid);
+        kParams.NotifyListDelegate = fastdelegate::MakeDelegate(this, &Builder::JoinTerritory);
+        m_pkTerritoryFinder->Initialize(kParams);
     }
-    eastl::sort(seas.begin(), seas.end(), [](const WaterRegion& a, const WaterRegion& b) {
-        return a.plots > b.plots;
-    });
-    Simulation::Map::OceanSplitter splitter(*this);
-    for (auto region : seas)
-        if (!splitter.SubdivideLandmassIntoTerritories(region.id)) build(region.id, false);
+
+    m_MapGenerationCompleteSignal.Unsubscribe();
+    m_MapGenerationCompleteSignal = EditParent().GetGame()->GetSignals().OnMapGenerationComplete.Subscribe(
+        GameCore::Message::Slot<Builder, void, GameCore::Configuration::MapSourceTypes>(
+            this, &Builder::OnMapGenerationComplete));
 }
 
 // Linux XP2 RVA 0x2d1a910
@@ -210,340 +113,286 @@ void Builder::Recalculate() {
     Calculate();
 }
 
-// Linux XP2 RVA 0x2d1a940
-void Builder::Calculate() {
-    BuildBodiesOfWater();
-    auto& map = EditParent();
-    const auto count = Simulation::Map::Id(map.grid.GetPlotCount());
-    auto delegates = Simulation::Movement::BindCallbacks(*this);
-    finder->SetValidDelegate(std::move(delegates.valid));
-    finder->SetNotifyListDelegate(std::move(delegates.notify_list));
-    auto& sites = Container::Edit(EditParent());
-    for (Simulation::Map::Id i = 0; i < count; ++i) {
-        const auto* p = map.grid.GetPlot(i);
-        if (!p) continue;
-        auto* t = sites.EditAtPlot(i);
-        if (!t) {
-            t = sites.Add();
-            const auto type = map.View(i).GetTerrainClassType(map.terrain_classes);
-            t->Initialize(t->GetID(), TerrainClassTypes(type));
-            // Already assigned when the seed closes, so it contributes no counts.
-            sites.SetAtPlot(i, t);
-            current = t;
-            finder->GenerateInstancePath(nullptr, p->location, {-1, -1}, 0, false);
-            Boundaries bounds;
-            bounds.east = bounds.west = p->GetX();
-            bounds.north = bounds.south = p->GetY();
-            t->SetBoundaries(bounds);
-        } else {
-            auto bounds = t->GetBoundaries();
-            if (p->GetX() < bounds.west) bounds.west = p->GetX();
-            else if (p->GetX() > bounds.east) bounds.east = p->GetX();
-            else if (p->GetY() < bounds.south) bounds.south = p->GetY();
-            else if (p->GetY() > bounds.north) bounds.north = p->GetY();
-            t->SetBoundaries(bounds);
-        }
-    }
-}
-
 } // namespace GameCore::Map::Territory
 
-namespace Simulation::Map {
+namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d1cf70
-OceanSplitter::MarkData::MarkData() : mark(0) {}
-
-// Linux XP2 RVA 0x2d1d090
-OceanSplitter::MarkData::MarkData(Mark value) : mark(value) {}
-
-// Linux XP2 RVA 0x2d1d050
-OceanSplitter::FloodFillNode::FloodFillNode() : axial{} {}
-
-// Linux XP2 RVA 0x2d1bfc0
-OceanSplitter::OceanSplitter(GameCore::Map::Territory::Builder& owner)
-    : builder(owner), map(owner.EditParent()) {
-    const auto [width, height] = map.grid.GetGridDimensions();
-    const bool wrap = map.grid.IsWrapX();
-    for (auto* grid : {&terrain, &temp_a, &temp_b}) {
-        grid->Resize({width, height});
-        grid->SetWrapX(wrap);
-    }
-    stack.resize(terrain.size());
-    singular_points.resize(terrain.size());
+// Linux XP2 RVA 0x2d1a8f0
+void Territory::Builder::Uninitialize() {
+    m_MapGenerationCompleteSignal.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x2d1cca0
-OceanSplitter::~OceanSplitter() = default;
-
-namespace {
-// Host HEXVec_i::TRANSLATIONS and TRANSLATIONS_CLOCKWISE in Hexspace order.
-constexpr int translations[] = {0, 4, 2, 3, 1, 5};
-constexpr int clockwise[] = {0, 5, 4, 3, 2, 1};
-
-PlotCoord step(PlotCoord h, int d) {
-    return {h.x + Hexspace::Direction::X(d), h.y + Hexspace::Direction::Y(d)};
-}
-} // namespace
-
-PlotCoord OceanSplitter::axial_at(int i) const {
-    const auto p = map.grid.GetPlotXY(i);
-    const auto hex = terrain.ToHexFromGrid({p.x, p.y});
-    return {hex.i, hex.j};
-}
-
-int OceanSplitter::index_at(PlotCoord h) const {
-    // The queue keeps the unwrapped hex. Only lookups normalize X.
-    const auto pos = terrain.ToIndexFromHex({h.x, h.y});
-    return terrain.IsIndexValid(pos) ? map.grid.GetPlotIndex(pos.i, pos.j) : -1;
-}
-
-// Linux XP2 RVA 0x2d1d0a0
-unsigned OceanSplitter::MarkLandmass(MarkGrid& grid, Mark mark, Id id) const {
-    // Linux XP2 RVA 0x2d1de30
-    const auto matches = [&](Id i) {
-        const auto* mass = map.GetLandmasses().Get(map.build.game.plots.at(i).landmass);
-        return mass && mass->GetID() == id;
-    };
-    unsigned count = 0;
-    for (Id i = 0; i < Id(grid.size()); ++i) {
-        if (!matches(i)) continue;
-        grid[i].mark = mark;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2d1dab0
-unsigned OceanSplitter::MarkImpassable(MarkGrid& grid, Mark mark) const {
-    // Linux XP2 RVA 0x2d1de90
-    const auto matches = [&](Id i) {
-        return temp_a[i].mark != 0xfe && TeleportOperations::IsImpassable(map.build.yields.plots.at(i));
-    };
-    unsigned count = 0;
-    for (Id i = 0; i < Id(grid.size()); ++i) {
-        if (!matches(i)) continue;
-        grid[i].mark = mark;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2d1d160
-void OceanSplitter::CopyMarkGrid(MarkGrid& dst, const MarkGrid& src) const {
-    std::copy_n(src.begin(), dst.size(), dst.begin());
-}
-
-// Linux XP2 RVA 0x2d1d540
-bool OceanSplitter::FindMark(PlotCoord& axial, const MarkGrid& grid, Mark mark) const {
-    const auto it = std::ranges::find(grid, mark, &MarkData::mark);
-    if (it == grid.end()) return false;
-    axial = axial_at(Id(it - grid.begin()));
-    return true;
-}
-
-// Linux XP2 RVA 0x2d1da10
-unsigned OceanSplitter::CountMark(const MarkGrid& grid, unsigned mark) const {
-    return std::ranges::count(grid, mark, &MarkData::mark);
-}
-
-// Linux XP2 RVA 0x2d1d950
-unsigned OceanSplitter::ReplaceMark(MarkGrid& grid, Mark old, Mark replacement) const {
-    unsigned count = 0;
-    for (auto& cell : grid) {
-        if (cell.mark != old) continue;
-        cell.mark = replacement;
-        ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2d1d600
-void OceanSplitter::SetFloodfillSeedLocation(unsigned pos, PlotCoord h, MarkGrid& grid, Mark mark) {
-    auto& seed = stack.at(pos);
-    seed.axial = h;
-    seed.distance = 0;
-    const HEXVec_i hex(h.x, h.y);
-    if (!grid.IsPositionValid(hex)) throw std::out_of_range("ocean seed");
-    grid.SetValue(hex, MarkData(mark));
-}
-
-// Linux XP2 RVA 0x2d1d1b0
-unsigned OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
-    unsigned start, Mark first, Mark second, MarkGrid& grid, Mark mark) {
-    for (Id i = 0; i < Id(grid.size()); ++i) {
-        if (grid[i].mark != first) continue;
-        const auto h = axial_at(i);
-        for (int d : translations) {
-            const auto j = index_at(step(h, d));
-            if (j < 0 || grid[j].mark != second) continue;
-            SetFloodfillSeedLocation(start++, h, grid, mark);
-            break;
-        }
-    }
-    return start;
-}
-
-unsigned OceanSplitter::flood(MarkGrid& grid, unsigned tail, Mark old, int range, bool collect) {
-    unsigned points = 0;
-    for (unsigned head = 0; head < tail; ++head) {
-        const auto& node = stack.at(head);
-        if (node.distance + 1 >= range) break;
-        const auto prev = tail;
-        for (int d : translations) {
-            const auto h = step(node.axial, d);
-            const auto i = index_at(h);
-            if (i < 0 || grid[i].mark != old) continue;
-            grid[i].mark = grid[index_at(node.axial)].mark;
-            auto& next = stack.at(tail++);
-            next.axial = h;
-            next.distance = node.distance + 1;
-        }
-        if (collect && tail == prev && node.distance > 0)
-            singular_points[points++] = node;
-    }
-    return collect ? points : tail;
-}
-
-// Linux XP2 RVA 0x2d1d390
-unsigned OceanSplitter::ExecuteFloodfillWithRange(MarkGrid& grid, unsigned seeds, int range, Mark old) {
-    return flood(grid, seeds, old, range, false);
-}
-
-// Linux XP2 RVA 0x2d1d660
-unsigned OceanSplitter::ExecuteFloodfill(MarkGrid& grid, unsigned seeds, Mark old) {
-    return flood(grid, seeds, old, std::numeric_limits<int>::max(), false);
-}
-
-// Linux XP2 RVA 0x2d1db60
-unsigned OceanSplitter::FindSingularPoints(MarkGrid& grid, unsigned seeds, Mark old) {
-    return flood(grid, seeds, old, std::numeric_limits<int>::max(), true);
-}
-
-// Linux XP2 RVA 0x2d1d820
-void OceanSplitter::BuildTerritoryFromMark(const MarkGrid& grid, Mark mark, bool sea) {
-    auto& sites = GameCore::Map::Territory::Container::Edit(map);
-    auto* t = sites.Add();
-    t->Initialize(t->GetID(), Terrain::TerrainClass::water);
-    t->SetIsSea(sea);
-    for (Id i = 0; i < Id(grid.size()); ++i)
-        if (grid[i].mark == mark) builder.AddPlotToTerritory(&sites, t, map.grid.GetPlotXY(i));
-}
-
-// Linux XP2 RVA 0x2d1c140
-bool OceanSplitter::SubdivideLandmassIntoTerritories(Id id) {
-    constexpr Mark water = 0xff, outside = 0xfe, fringe = 0xfd, deep = 0xfc,
-                   margin = 0xfb, shallow = 0xfa;
-    terrain.SetAll(MarkData(outside));
-    if (!MarkLandmass(terrain, water, id)) return false;
-    auto& grid = temp_a;
-    CopyMarkGrid(grid, terrain);
-
-    auto boundary = [&](Mark first, Mark second, Mark mark, unsigned start = 0) {
-        return AppendFloodfillSeedLocationsFromMarkBoundary(start, first, second, grid, mark);
-    };
-    auto paint = [&](PlotCoord h, Mark old, Mark mark) {
-        SetFloodfillSeedLocation(0, h, grid, mark);
-        return ExecuteFloodfill(grid, 1, old);
-    };
-    PlotCoord h{};
-    // Remove tiny deep pockets and expand back through the coastal fringe.
-    ExecuteFloodfillWithRange(grid, boundary(water, outside, fringe), 3, water);
-    while (FindMark(h, grid, water))
-        if (paint(h, water, deep) <= 4) paint(h, deep, fringe);
-    ExecuteFloodfillWithRange(grid, boundary(fringe, deep, margin), 3, fringe);
-    ExecuteFloodfillWithRange(grid, boundary(margin, fringe, water), 2, fringe);
-    while (FindMark(h, grid, fringe))
-        if (paint(h, fringe, shallow) <= 4) paint(h, shallow, water);
-
-    auto seeds = boundary(margin, water, margin);
-    seeds = boundary(shallow, water, shallow, seeds);
-    ExecuteFloodfill(grid, seeds, water);
-
-    // Number connected interiors first, then compete for the removed shoreline.
-    boundary(shallow, outside, fringe);
-    unsigned seas = 0;
-    while (FindMark(h, grid, shallow)) {
-        if (paint(h, shallow, Mark(seas)) <= 2) paint(h, Mark(seas), fringe);
-        else if (++seas > 0xf8) break;
-    }
-    seeds = 0;
-    for (Mark m = 0; m < seas; ++m) seeds = boundary(m, fringe, m, seeds);
-    ExecuteFloodfill(grid, seeds, fringe);
-    for (Mark m = 0; m < seas; ++m) {
-        if (!FindMark(h, grid, m)) continue;
-        BuildTerritoryFromMark(grid, m, true);
-        paint(h, m, outside);
-    }
-    while (FindMark(h, grid, fringe)) {
-        paint(h, fringe, 0);
-        BuildTerritoryFromMark(grid, 0, true);
-        paint(h, 0, outside);
-    }
-
-    ReplaceMark(grid, deep, water);
-    ReplaceMark(grid, margin, water);
-    CopyMarkGrid(terrain, grid);
-    MarkImpassable(grid, 1);
-    seeds = boundary(water, outside, 0);
-    seeds = boundary(water, 1, 0, seeds);
-    const auto points = FindSingularPoints(grid, seeds, water);
-    if (!points) {
-        BuildTerritoryFromMark(grid, 0, true);
-        return true;
-    }
-
-    // Keep distant terminal nodes as ocean centers, including impassable
-    // tiles in the restored grid for the second expansion.
-    CopyMarkGrid(grid, terrain);
-    for (unsigned i = 0; i < points; ++i) {
-        const auto& point = singular_points[i];
-        if (point.distance >= 4) grid[index_at(point.axial)].mark = 0;
-    }
-    Mark limit = 1;
-    while (FindMark(h, grid, 0)) paint(h, 0, limit++);
-    seeds = 0;
-    for (Id i = 0; i < Id(grid.size()); ++i)
-        if (grid[i].mark < limit) SetFloodfillSeedLocation(seeds++, axial_at(i), grid, grid[i].mark);
-
-    const auto ends = FindSingularPoints(grid, seeds, water);
-    // Merge adjacent labels at short dead ends in clockwise order.
-    for (unsigned i = 0; i < ends; ++i) {
-        const auto& point = singular_points[i];
-        if (point.distance > 2) break;
-        const auto mark = grid[index_at(point.axial)].mark;
-        if (mark >= limit) continue;
-        for (int d : clockwise) {
-            const auto j = index_at(step(point.axial, d));
-            if (j < 0 || grid[j].mark >= limit || grid[j].mark == mark) continue;
-            paint(point.axial, grid[j].mark, mark);
-        }
-    }
-    for (unsigned m = 1; m < limit; ++m)
-        if (CountMark(grid, m)) BuildTerritoryFromMark(grid, Mark(m), false);
-    return true;
-}
-
-} // namespace Simulation::Map
+} // namespace GameCore::Map
 
 namespace GameCore::Map::Territory {
 
-// Linux XP2 RVA 0x2d1a340
-void Builder::RegisterComponent(Simulation::Components::Map& map, const char* name,
-                                  Simulation::Components::MapFactory factory) {
-    map.territory_builder_index = map.RegisterComponent(name, factory);
+// Linux XP2 RVA 0x2d1a730
+int Builder::PathDest(int iToX, int iToY, const void *, GameCore::Pathfinder::Instance * pkFinder) {
+    if (pkFinder->GetDestX() == iToX) {
+        if (pkFinder->GetDestY() == iToY) return 1;
+    }
+    return 0;
 }
 
-// Linux XP2 RVA 0x2d1a3b0
-Builder* Builder::CreateComponent(GameCore::Map::IInstance* owner) {
-    return new Builder(owner);
+// Linux XP2 RVA 0x2d1a770
+int Builder::TerritoryValid(GameCore::Pathfinder::WorkingNode * parent,
+                            GameCore::Pathfinder::WorkingNode * node,
+                            int,
+                            const void *,
+                            GameCore::Pathfinder::Instance *) {
+    const GameCore::PlotCoord kPlotCoord(node->m_iX, node->m_iY);
+    const GameCore::Map::Territory::Container & kTerritoryContainer = Container::Get(GetParent());
+    if (kTerritoryContainer.GetAtPlot(kPlotCoord)) return 0;
+    if (!parent) return 1;
+
+    const GameCore::Map::Instance & kMap = GetParent();
+    const GameCore::TerrainClassTypes eParentType =
+        kMap.GetPlotUnchecked(parent->m_iX, parent->m_iY)->GetTerrainClassType();
+    const GameCore::TerrainClassTypes eChildType =
+        kMap.GetPlotUnchecked(node->m_iX, node->m_iY)->GetTerrainClassType();
+    return eParentType == eChildType;
 }
 
-bool Builder::PathValid(GameCore::Pathfinder::WorkingNode* from, GameCore::Pathfinder::WorkingNode& to) {
-    return TerritoryValid(from, to);
+// Linux XP2 RVA 0x2d1a830
+int Builder::JoinTerritory(GameCore::Pathfinder::WorkingNode *,
+                           GameCore::Pathfinder::WorkingNode * node,
+                           int data,
+                           const void *,
+                           GameCore::Pathfinder::Instance *) {
+    if (data == 3) {
+        const GameCore::PlotCoord kPlotCoord(node->m_iX, node->m_iY);
+        GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(EditParent());
+        AddPlotToTerritory(&kTerritoryContainer, m_pkBuildTerritory, kPlotCoord);
+    }
+    return 1;
 }
 
-bool Builder::PathNodeAdd(GameCore::Pathfinder::WorkingNode& to, Simulation::Builder::Id event) {
-    return JoinTerritory(to, event);
+// Linux XP2 RVA 0x2d1a8b0
+void Builder::OnMapGenerationComplete(GameCore::Configuration::MapSourceTypes eSourceType) {
+    if (eSourceType != static_cast<GameCore::Configuration::MapSourceTypes>(0x19a71e52) &&
+        eSourceType != static_cast<GameCore::Configuration::MapSourceTypes>(0x1386bf43)) return;
+    GameCore::Map::Territory::Container & kTerritories = Container::Edit(EditParent());
+    if (kTerritories.GetCount() == 0) Recalculate();
+}
+
+// Linux XP2 RVA 0x2d1a940
+void Builder::Calculate() {
+    {
+        Platform::SimpleTimer kTimer;
+        BuildBodiesOfWater();
+        Platform::dprintf("Territory::Builder::BuildBodiesOfWater() took %0.3fms\n", kTimer.Peek() * 1000.0);
+    }
+
+    const int iPlotCount = m_pkParent->GetPlotCount();
+    m_pkTerritoryFinder->SetValidDelegate(fastdelegate::MakeDelegate(this, &Builder::TerritoryValid));
+    m_pkTerritoryFinder->SetNotifyListDelegate(fastdelegate::MakeDelegate(this, &Builder::JoinTerritory));
+    GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(EditParent());
+
+    for (int iI = 0; iI < iPlotCount; ++iI) {
+        GameCore::Map::Plot::Instance * pLoopPlot = m_pkParent->EditPlotUnchecked(iI);
+        if (!pLoopPlot) continue;
+
+        GameCore::Map::Territory::Instance * pTerritory = kTerritoryContainer.EditAtPlot(iI);
+        if (pTerritory) {
+            GameCore::Map::Territory::Boundaries boundaries = pTerritory->GetBoundaries();
+            const int iX = pLoopPlot->GetX();
+            const int iY = pLoopPlot->GetY();
+            if (iX < boundaries.m_iWestEdge) boundaries.m_iWestEdge = iX;
+            else if (iX > boundaries.m_iEastEdge) boundaries.m_iEastEdge = iX;
+            else if (iY < boundaries.m_iSouthEdge) boundaries.m_iSouthEdge = iY;
+            else if (iY > boundaries.m_iNorthEdge) boundaries.m_iNorthEdge = iY;
+            pTerritory->SetBoundaries(boundaries);
+        } else {
+            pTerritory = kTerritoryContainer.Add();
+            pTerritory->Initialize(pTerritory->GetID(), pLoopPlot->GetTerrainClassType());
+            kTerritoryContainer.SetAtPlot(iI, pTerritory);
+            m_pkBuildTerritory = pTerritory;
+            m_pkTerritoryFinder->GeneratePath(pLoopPlot->GetX(), pLoopPlot->GetY(), -1, -1, 0, false);
+            GameCore::Map::Territory::Boundaries boundaries;
+            boundaries.m_iEastEdge = pLoopPlot->GetX();
+            boundaries.m_iWestEdge = pLoopPlot->GetX();
+            boundaries.m_iNorthEdge = pLoopPlot->GetY();
+            boundaries.m_iSouthEdge = pLoopPlot->GetY();
+            pTerritory->SetBoundaries(boundaries);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d1abc0
+void Builder::BuildBodiesOfWater() {
+    struct CachedPlotData {
+        int iLandmassID;
+    };
+    using DynamicCachedPlotGrid = Hex::DynamicHexGrid<
+        Hex::HexGridData<CachedPlotData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0>>;
+    struct WaterRegion {
+        int iLandmassID;
+        int iPlotCount;
+    };
+
+    const FGXInt2 i2Dims = m_pkParent->GetGridDimensions();
+    DynamicCachedPlotGrid kPlotCache;
+    kPlotCache.Resize(i2Dims);
+    kPlotCache.SetWrapX(m_pkParent->IsWrapX());
+
+    {
+        FGXInt2 i2Curr;
+        for (i2Curr.j = 0; i2Curr.j < i2Dims.j; ++i2Curr.j) {
+            for (i2Curr.i = 0; i2Curr.i < i2Dims.i; ++i2Curr.i) {
+                const HEXVec_i hiPos = kPlotCache.ToHexFromGrid(i2Curr);
+                const auto * pPlot = m_pkParent->GetPlot(hiPos);
+                if (pPlot->IsWater()) {
+                    const GameCore::Map::Landmass::Instance * pLandmass = pPlot->GetLandmass();
+                    CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
+                    rValue.iLandmassID = pLandmass->GetID();
+                } else {
+                    CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
+                    rValue.iLandmassID = -1;
+                }
+            }
+        }
+    }
+
+    ::Types::Vector<WaterRegion, ::Types::LinearAlloc::DefaultInline<WaterRegion, 16, 1, 0>> aWaterRegions;
+    {
+        GameCore::Map::IInstance * pMap = &EditParent();
+        const GameCore::Map::Landmass::Container & kLandmasses = pMap->GetLandmasses();
+        for (const GameCore::Map::Landmass::Instance & kLandmass : kLandmasses.GetLandmasses()) {
+            if (kLandmass.IsWater()) {
+                if (kLandmass.IsLake()) {
+                    const int iLandmassID = kLandmass.GetID();
+                    const GameCore::TerrainClassTypes eWaterClassType =
+                        GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
+                    GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(pMap);
+                    GameCore::Map::Territory::Instance * pNewTerritory = kTerritoryContainer.Add();
+                    pNewTerritory->Initialize(pNewTerritory->GetID(), eWaterClassType);
+                    pNewTerritory->SetIsLake(true);
+                    const FGXInt2 i2Dims = pMap->GetGridDimensions();
+                    for (int j = 0; j < i2Dims.j; ++j) {
+                        for (int i = 0; i < i2Dims.i; ++i) {
+                            if (kPlotCache.GetValueFromIndex(i, j).iLandmassID != iLandmassID) continue;
+                            const GameCore::PlotCoord kPlotCoord(i, j);
+                            AddPlotToTerritory(&kTerritoryContainer, pNewTerritory, kPlotCoord);
+                        }
+                    }
+                } else {
+                    WaterRegion & rNewRegion = aWaterRegions.emplace_back();
+                    rNewRegion.iLandmassID = kLandmass.GetID();
+                    rNewRegion.iPlotCount = kLandmass.GetPlotCount();
+                }
+            }
+        }
+
+        const auto kComparator = [](const WaterRegion & lhs, const WaterRegion & rhs) {
+            return lhs.iPlotCount > rhs.iPlotCount;
+        };
+        eastl::sort(aWaterRegions.begin(), aWaterRegions.end(), kComparator);
+        for (const WaterRegion & kWaterRegion : aWaterRegions)
+            Platform::dprintf("[BuildBodiesOfWater] WaterRegion %i has %i plots\n",
+                              kWaterRegion.iLandmassID, kWaterRegion.iPlotCount);
+    }
+
+    GameCore::Map::Territory::OceanSplitter kSplitter(this);
+    for (const WaterRegion & kWaterRegion : aWaterRegions) {
+        const bool bSuccess = kSplitter.SubdivideLandmassIntoTerritories(kWaterRegion.iLandmassID);
+        if (!bSuccess) {
+            GameCore::Map::IInstance * pMap = &EditParent();
+            const int iLandmassID = kWaterRegion.iLandmassID;
+            const GameCore::TerrainClassTypes eWaterClassType =
+                GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
+            GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(pMap);
+            GameCore::Map::Territory::Instance * pNewTerritory = kTerritoryContainer.Add();
+            pNewTerritory->Initialize(pNewTerritory->GetID(), eWaterClassType);
+            pNewTerritory->SetIsSea(true);
+            const FGXInt2 i2Dims = pMap->GetGridDimensions();
+            for (int j = 0; j < i2Dims.j; ++j) {
+                for (int i = 0; i < i2Dims.i; ++i) {
+                    if (kPlotCache.GetValueFromIndex(i, j).iLandmassID != iLandmassID) continue;
+                    const GameCore::PlotCoord kPlotCoord(i, j);
+                    AddPlotToTerritory(&kTerritoryContainer, pNewTerritory, kPlotCoord);
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d1b300
+void Builder::AddPlotToTerritory(GameCore::Map::Territory::Container * pContainer,
+                                 GameCore::Map::Territory::Instance * pTerritory,
+                                 GameCore::PlotCoord kPlotCoord) const {
+    if (pContainer->GetAtPlot(kPlotCoord)) return;
+    pContainer->SetAtPlot(kPlotCoord, pTerritory);
+    pTerritory->ChangePlotCount(1);
+    pTerritory->ChangeCentroid(kPlotCoord);
+
+    const GameCore::Map::Plot::Instance * pkPlot = m_pkParent->GetPlotUnchecked(kPlotCoord);
+    if (pkPlot->IsCoastalLand(-1)) {
+        pTerritory->ChangeCoastalPlotCount(1);
+        if (pkPlot->IsHills() || pkPlot->IsMountain())
+            pTerritory->ChangeCoastalHillMountainCount(1);
+    }
+    if (pkPlot->IsNEOfRiver() || pkPlot->IsWOfRiver() || pkPlot->IsNWOfRiver())
+        pTerritory->ChangeRiverEdgeCount(1);
+
+    if (pkPlot->IsNaturalWonder()) {
+        const GameCore::Map::FeatureLayout * pkFeatureLayout = pkPlot->GetFeatureLayout();
+        if (!pkFeatureLayout || pkPlot->GetIndex() == pkFeatureLayout->GetLowestPlotIndex()) {
+            pTerritory->ChangeNaturalWonderCount(1);
+            pTerritory->ChangeFeatureCount(pkPlot->GetFeatureType(), 1);
+        }
+    } else {
+        const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+        if (eFeature != GameCore::FeatureTypes::NO_FEATURE)
+            pTerritory->ChangeFeatureCount(eFeature, 1);
+    }
+
+    GameCore::Map::Territory::Boundaries kBoundaries = pTerritory->GetBoundaries();
+    kBoundaries.m_iNorthEdge = kBoundaries.m_iNorthEdge > kPlotCoord.y ? kBoundaries.m_iNorthEdge : kPlotCoord.y;
+    kBoundaries.m_iSouthEdge = kBoundaries.m_iSouthEdge < kPlotCoord.y ? kBoundaries.m_iSouthEdge : kPlotCoord.y;
+    kBoundaries.m_iEastEdge = kBoundaries.m_iEastEdge > kPlotCoord.x ? kBoundaries.m_iEastEdge : kPlotCoord.x;
+    kBoundaries.m_iWestEdge = kBoundaries.m_iWestEdge < kPlotCoord.x ? kBoundaries.m_iWestEdge : kPlotCoord.x;
+    pTerritory->SetBoundaries(kBoundaries);
 }
 
 } // namespace GameCore::Map::Territory
+
+#include "GameCore/Map/Functions.hpp"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2d1a280
+const GameCore::Map::Territory::Builder & Territory::Builder::Get() {
+    return *static_cast<const Territory::Builder*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a2a0
+const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Territory::Builder*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a2c0
+const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance & kParent) {
+    return *static_cast<const Territory::Builder*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a2e0
+GameCore::Map::Territory::Builder & Territory::Builder::Edit() {
+    return *static_cast<Territory::Builder*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a300
+GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance * pkParent) {
+    return *static_cast<Territory::Builder*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1a320
+GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance & kParent) {
+    return *static_cast<Territory::Builder*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2d1bf00
+const GameCore::Map::Instance & Territory::Builder::GetParent() const {
+    return *static_cast<Map::Instance*>(m_pkParent);
+}
+
+} // namespace GameCore::Map

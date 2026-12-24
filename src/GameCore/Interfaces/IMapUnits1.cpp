@@ -1,9 +1,9 @@
 #include "GameCore/Interfaces/IMapUnits1.hpp"
+#include "GameCore/Map/ComponentIDFixedVector.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8c250
-IMapUnits1::IMapUnits1() = default;
 
 // Linux XP2 RVA 0x2c8c270
 ::Types::GUID IMapUnits1::GetInterfaceId() {

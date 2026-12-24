@@ -16,9 +16,10 @@ class SpecialMembers(unittest.TestCase):
             (root / "docs/functions/a.tsv").write_text(
                 "rva\tstatus\n0x1\timplemented\n0x2\tpartial\n0x3\timplemented\n"
                 "0x4\timplemented\n0x5\timplemented\n0x5\timplemented\n")
-            (root / "native").mkdir()
-            (root / "native/ports.tsv").write_text("rva\n0x3\n")
-            (root / "native/manual.cpp").write_text("// Linux XP2 RVA 0x4\n")
+            (root / "data").mkdir()
+            (root / "data/ports.tsv").write_text("rva\n0x3\n")
+            (root / "src").mkdir()
+            (root / "src/manual.cpp").write_text("// Linux XP2 RVA 0x4\n")
             self.assertEqual(specials.implemented(root), {"0x1"})
 
     def test_variants(self):

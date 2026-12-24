@@ -14,12 +14,10 @@ allocator at 24 and the signed capacity at 32. Region and ocean marks
 are one byte each, initialized to 254 and 0 respectively. The local
 CachedPlotData type is visible in GDB using
 `gdb.lookup_type("CachedPlotData", gdb.block_for_pc(0x2d1ac80))`.
-Its only member is int iLandmassID at offset zero. The host names this
-type under TerritoryBuilder to let tests exercise the same specialization.
+Its only member is int iLandmassID at offset zero.
 
 Region construction at 0x2d064e0 and ocean construction at 0x2d1bfc0 resize
-and configure three grids apiece before resizing their queues. The host
-retains vector queues and two independent axial components. The water
+and configure three grids apiece before resizing their queues. The water
 cache at 0x2d1abc0 starts zeroed, then receives a landmass ID or -1 per
 plot. Resizing a grid resets the active cells even on reuse. Only growth
 or a null buffer enters the freeing and allocating branch. Detaching a
@@ -29,8 +27,3 @@ that fits signed int, and direct indices must be valid. The three cell
 types have trivial copy and destruction. Owner copies are disabled.
 
 The two external aligned heap calls use POSIX allocation and free.
-The host ignores diagnostic attribution and throws on allocation failure.
-Zero-byte pointer identity and native allocation failure are unverified.
-The allocator tests cover dispatch, null release, alignment, exact sizes
-and release order. Run the hex_grid, regions and territory_builder checks
-for the direct and integrated paths.

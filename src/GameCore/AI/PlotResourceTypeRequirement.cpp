@@ -1,56 +1,62 @@
-#include "GameCore/Definition/Resource.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/GrowthSources.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+
+#include <algorithm>
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20f18e0
-GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    const auto found = arguments.find("ResourceType");
-    if (found == arguments.end()) return nullptr;
-    auto data = std::make_unique<ResourceTypeData>();
-    // Linux XP2 RVA 0x20f3070
-    const auto matches = [&found](const Definition::Resource* const& row) {
-        return found->second == row->GetResourceType();
-    };
-    for (const auto& row : Definitions::GetResourceDefinitions()) {
-        if (!matches(row.get())) continue;
-        data->m_resource = ResourceTypes(row->GetCollectionIndex());
-        return data.release();
+GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto resourceIt = arguments.find("ResourceType");
+    if (resourceIt == arguments.end()) return nullptr;
+
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1604, 0x33, 0) ResourceTypeData;
+
+    const auto& resourceDefinitions = Definitions::GetResourceDefinitions();
+    const auto& resourceType = std::find_if(
+        resourceDefinitions.begin(), resourceDefinitions.end(),
+        // Linux XP2 RVA 0x20f3070
+        [resourceIt](const Definition::Resource* const& resource) {
+            return resourceIt->second == resource->GetResourceType();
+        });
+    if (resourceType != resourceDefinitions.end()) {
+        data->m_resource = static_cast<ResourceTypes>((*resourceType)->GetCollectionIndex());
+    } else {
+        data->m_resource = static_cast<ResourceTypes>(-1);
+        if (auto* log = Context::Globals::GetLogging()->GetLogFile(0xfb86ecbfu)) {
+            log->Message("PlotResourceTypeRequirement: Could not find definition for resource %s",
+                         resourceIt->second.c_str());
+        }
     }
-    data->m_resource = ResourceTypes{-1};
-    if (auto* logging = Context::Globals::GetLogging()) (void)logging->GetLogFile(0xfb86ecbfu);
-    return data.release();
+    return data;
+}
+
+// Linux XP2 RVA 0x20f1ac0
+GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1639, 0x33, 0) ResourceTypeData;
+    copy->m_resource = static_cast<const ResourceTypeData*>(data)->m_resource;
+    return copy;
 }
 
 // Linux XP2 RVA 0x20f1a70
 bool PlotResourceTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
     const auto* data = static_cast<const ResourceTypeData*>(baseData);
     if (!analysis.Plot) return false;
-    const int resource = Simulation::GrowthPlots::GetResourceType(analysis.Plot->tile());
-    return data && resource != -1 &&
-           Simulation::GrowthPlots::GetResourceType(analysis.Plot->tile()) == int(data->m_resource);
+    const auto resource = analysis.Plot->GetResourceType();
+    return data && resource != static_cast<ResourceTypes>(-1) &&
+           analysis.Plot->GetResourceType() == data->m_resource;
 }
-
-// Linux XP2 RVA 0x20f1ac0
-GameRequirementAnalysis::DataPtr PlotResourceTypeRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<ResourceTypeData>();
-    copy->m_resource = static_cast<const ResourceTypeData*>(data)->m_resource;
-    return copy.release();
-}
-
-// Linux XP2 RVA 0x20f3690
-PlotResourceTypeRequirement::ResourceTypeData::ResourceTypeData() = default;
-
-// Linux XP2 RVA 0x20f3d60
-PlotResourceTypeRequirement::ResourceTypeData::~ResourceTypeData() = default;
 
 } // namespace GameCore::AI

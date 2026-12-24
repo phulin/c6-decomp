@@ -1,13 +1,15 @@
-#include "Database/Interfaces.hpp"
-#include "GameCore/Definition/Terrain.hpp"
-#include <memory>
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/TerrainCollectionBuilder.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219c40
-Terrain* TerrainCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Terrain>();
+GameCore::Definition::Terrain * TerrainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2271ee0
+    auto* row = new Terrain();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAntiquityPriority(query->GetInt(1));
     row->SetAppeal(query->GetInt(2));
@@ -23,16 +25,16 @@ Terrain* TerrainCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* qu
     row->SetSightThroughModifier(query->GetInt(12));
     row->SetTerrainType(query->GetText(13));
     row->SetIsWater(query->GetBool(14));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2219e70
-const char* TerrainCollectionBuilder::GetBuilderCountSql() {
+const char * TerrainCollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from Terrains";
 }
 
 // Linux XP2 RVA 0x2219e80
-const char* TerrainCollectionBuilder::GetBuilderSql() {
+const char * TerrainCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, AntiquityPriority, Appeal, DefenseModifier, Hills, Impassable, InfluenceCost, "
            "Mountain, MovementCost, Name, ShallowWater, SightModifier, SightThroughModifier, TerrainType, Water "
            "FROM Terrains ORDER BY rowid";

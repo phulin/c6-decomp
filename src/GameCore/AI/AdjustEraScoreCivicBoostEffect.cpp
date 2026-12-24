@@ -1,29 +1,51 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustEraScoreCivicBoostEffect.hpp"
-#include "Simulation/ResearchAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d3d30
-GameEffectAnalysis::AnalysisData* AdjustEraScoreCivicBoostEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &EraScoreData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustEraScoreCivicBoostEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6465, 0x33, 0) EraScoreData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d3e20
-bool AdjustEraScoreCivicBoostEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.Player || analysis.DiscountRate != 0.0f) return true;
-    const int count = Simulation::ResearchAnalysis::CountAvailable<Game::Culture>(
-        *analysis.Player, *analysis.Player->GetCulture(), Definitions::GetCivicDefinitions());
-    Simulation::YieldAnalysis::Accumulate(analysis, count);
+bool AdjustEraScoreCivicBoostEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges &) const {
+    const EraScoreData *const data = static_cast<const EraScoreData *>(baseData);
+    if (data == nullptr) return false;
+
+    if (analysis.Player && analysis.DiscountRate == 0.0f) {
+        int numAvailable = 0;
+        const GameCore::Player::Culture & playerCivics = analysis.Player->GetCulture();
+        int curEraIndex = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<unsigned int>(GameCore::Game::Eras::Get().GetCurrentEra()))->GetChronologyIndex();
+
+        for (const auto & civic : GameCore::Definitions::GetCivicDefinitions()) {
+            GameCore::CivicTypes civ = static_cast<GameCore::CivicTypes>(civic->GetCollectionIndex());
+            if (playerCivics.HasCivic(civ)) continue;
+            if (playerCivics.HasBoostBeenTriggered(civ)) continue;
+            if (civic->GetEraReference()->GetChronologyIndex() <= curEraIndex) ++numAvailable;
+        }
+
+        analysis.ExpectedBonusValue += numAvailable;
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20dfdc0
-AdjustEraScoreCivicBoostEffect::EraScoreData::EraScoreData() = default;
-
-// Linux XP2 RVA 0x20e1fe0
-AdjustEraScoreCivicBoostEffect::EraScoreData::~EraScoreData() = default;
 
 } // namespace GameCore::AI

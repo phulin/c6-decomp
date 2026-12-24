@@ -1,7 +1,5 @@
 #include "GameCore/AI/PlayerAttackingRequirement.hpp"
 
-#include "GameCore/AI/GameModifierAnalysis.hpp"
-
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20effe0

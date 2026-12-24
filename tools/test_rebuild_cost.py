@@ -15,19 +15,23 @@ from rebuild_cost import (changed_paths, checkout_context, compilations,
 
 class RebuildCost(unittest.TestCase):
     def test_window_and_repeats_across_ninja_runs(self):
-        lib = "CMakeFiles/c6.dir/Unity/unity_1_cxx.cxx.o"
-        test = "CMakeFiles/check_city.dir/tests/City.cpp.o"
+        lib = "reconstruction/batch_1.o"
+        test = "reconstruction/tests/bin/GameCore/City/Growth.o"
         log = [
             "# ninja log v5",
             f"0\t5\t9999999999\t{lib}\ta",
             f"5\t30\t10000000000\t{lib}\tb",
-            "30\t40\t10010000000\tlibc6.a\tc",
+            "30\t40\t10010000000\tlibxp2.a\tc",
             f"1\t10\t11000000000\t{lib}\td",
             f"10\t50\t12000000000\t{test}\te",
         ]
         steps = list(compilations(log, 10))
         self.assertEqual(steps, [(25, lib), (9, lib), (40, test)])
         self.assertEqual([group(obj) for _, obj in steps], ["library", "library", "tests"])
+
+    def test_support_objects_are_excluded_from_library_costs(self):
+        self.assertEqual(group("reconstruction/test_support/Data/TypedVariant.o"), "tests")
+        self.assertEqual(group("reconstruction/src/Data/TypedVariant.o"), "library")
 
     def test_mid_compile_header_changes_are_flagged_until_object_rebuilds(self):
         obj = "CMakeFiles/c6.dir/Game/Instance.cpp.o"

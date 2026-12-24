@@ -1,48 +1,62 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/GovernorPromotionNotification.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2d3c0
-GovernorPromotionNotification::GovernorPromotionNotification() {
-    /* XP2 assembly
-    0x2d2d3c0: push   rbx
-    0x2d2d3c1: mov    rbx,rdi
-    0x2d2d3c4: mov    esi,0xe713cfb6
-    0x2d2d3c9: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2d3ce: mov    rax,QWORD PTR [rip+0xdee2a3]        # 3b1b678 <vtable for GameCore::Reporting::Notification::GovernorPromotionNotification+0x25518>
-    0x2d2d3d5: add    rax,0x10
-    0x2d2d3d9: mov    QWORD PTR [rbx],rax
-    0x2d2d3dc: pop    rbx
-    0x2d2d3dd: ret
-    */
-    xp2::unimplemented(0x2d2d3c0);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2d470
+bool GovernorPromotionNotification::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d2d480
-Instance GovernorPromotionNotification::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d2d3e0
+void GovernorPromotionNotification::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_GOVERNOR_PROMOTION;
 }
 
 // Linux XP2 RVA 0x2d2d4a0
-void GovernorPromotionNotification::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0xe713cfb6});
+void GovernorPromotionNotification::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_GOVERNOR_PROMOTION_AVAILABLE, &Create);
 }
 
-// XP2 pending 0x2d2d560
-GovernorPromotionNotification::~GovernorPromotionNotification() {
-    /* XP2 assembly
-    0x2d2d560: push   rbx
-    0x2d2d561: mov    rbx,rdi
-    0x2d2d564: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2d569: mov    rdi,rbx
-    0x2d2d56c: pop    rbx
-    0x2d2d56d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2d560);
+// Linux XP2 RVA 0x2d2d4d0
+void GovernorPromotionNotification::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2d480
+Instance* GovernorPromotionNotification::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorPromotion.cpp",
+            66, 51, 0) GovernorPromotionNotification();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d2d410
+bool GovernorPromotionNotification::IsExpired() const {
+    const auto& player = GetPlayer();
+    if (player.IsHuman()) {
+        const auto& governors = Player::Governors::Get(player);
+        if (governors.GetGovernorPoints() > governors.GetGovernorPointsSpent() &&
+            !governors.HasTitleBeenConsidered()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

@@ -1,255 +1,379 @@
-#include "GameCore/Game/ReligionData.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/City/CityReligiousPressure.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/AI/AiEvent.hpp"
+#include "FixedPointT.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/CityReligiousPressure.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
-#include "Simulation/Religion/City.hpp"
-#include "Simulation/Religion/Faith.hpp"
-#include "Simulation/Religion/Statistics.hpp"
-#include "Simulation/Religion/Types.hpp"
-#include "Simulation/Religion/Signals.hpp"
-#include "Simulation/Religion/Store.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/City/Yields.hpp"
-#include "GameEffects/ProposedCombat.hpp"
-#include "GameCore/City/BuildQueue.hpp"
-#include "GameCore/Combat/Ranged.hpp"
-#include "GameCore/Unit/Operations/ReligiousActions.hpp"
-#include "GameEffects/Requirements/SimpleRequirement.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "Platform/Memory.hpp"
+#include "String/BasicT.inl"
 
 #include <algorithm>
-#include <limits>
-#include <map>
-#include <stdexcept>
 
-
-namespace Simulation::Religion {
-namespace {
-using I32 = std::int32_t;
-using I64 = std::int64_t;
-
-I32 add(I32 a, I32 b) { return I32(I64{a} + b); }
-
-I32 subtract(I32 a, I32 b) { return I32(I64{a} - b); }
-
-Q8 whole(I32 n) { return Q8(I64{n} * 256); }
+namespace GameCore::AI {
+extern AiEvent AI_EVENT_FOUNDED_RELIGION;
 }
-}
-
-
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a16cc0
-void Religion::AddBuilding(Simulation::Religion::Id type, Simulation::Religion::Id building) {
-    if (auto* data = EditReligion(type)) data->enabled_buildings.push_back(BuildingTypes{building});
+// Linux XP2 RVA 0x2a15ff0
+void Religion::Reset() {
+    m_kReligions.edit().clear();
+    m_iMinimumFaithForNextPantheon = Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->RELIGION_PANTHEON_MIN_FAITH());
+    m_nextPantheonFounder = -1;
 }
 
-// Linux XP2 RVA 0x2a16d60
-void Religion::AddUnit(Simulation::Religion::Id type, Simulation::Religion::Id unit) {
-    if (auto* data = EditReligion(type)) data->enabled_units.push_back(UnitTypes{unit});
+// Linux XP2 RVA 0x2a16060
+void Religion::Uninitialize() {
+    m_kReligions.edit().clear();
+    m_nextPantheonFounder = -1;
+    m_iMinimumFaithForNextPantheon = 0x7fffffff;
 }
 
-// Linux XP2 RVA 0x2a17290
-bool Religion::IsUnitEnabledByThisReligion(Simulation::Religion::Id type, Simulation::Religion::Id unit) const {
-    for (const auto& row : GetReligions()) {
-        if (row.type == type && std::ranges::find(row.enabled_units, UnitTypes{unit}) != row.enabled_units.end())
-            return true;
+// Linux XP2 RVA 0x2a16e70
+bool Religion::HasBeenFounded(ReligionTypes type) const {
+    auto religion = m_kReligions.get().begin();
+    while (religion != m_kReligions.get().end()) {
+        if (religion->m_eReligion == type) return true;
+        ++religion;
     }
     return false;
 }
 
-// Linux XP2 RVA 0x2a16d90
-const ReligionData* Religion::GetReligion(Simulation::Religion::Id type) const {
-    for (const auto& row : GetReligions()) if (row.type == type) return &row;
-    return nullptr;
+uint Religion::ms_uiComponentIndex = ~0u;
+uint Religion::ms_uiComponentID = 0;
+
+// Linux XP2 RVA 0x2a15cf0
+Religion * Religion::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Religion.cpp",
+        252, 51, 0) Religion();
 }
-
-// Linux XP2 RVA 0x2a171f0
-bool Religion::IsEnabledByThisReligion(Simulation::Religion::Id type, Simulation::Religion::Id building) const {
-    for (const auto& row : GetReligions()) {
-        if (row.type == type &&
-            std::ranges::find(row.enabled_buildings, BuildingTypes{building}) != row.enabled_buildings.end()) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2a16e00
-const ReligionData* Religion::GetReligionCreatedByPlayer(Simulation::Religion::Id player) const {
-    for (const auto& row : GetReligions()) if (row.founder == player) return &row;
-    return nullptr;
-}
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
-
-Religion::Religion(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
-                   Simulation::Religion::Rules rules, Simulation::Religion::ReligionStore rows,
-                   std::span<GameCore::City::Religion* const> alive, std::span<GameCore::City::Religion* const> ever)
-    : map(map), effects(effects), rules(rules), religions(std::move(rows)), alive_cities(alive), ever_alive_cities(ever) {}
 
 // Linux XP2 RVA 0x2a15d60
-Religion::Religion(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
-                   Simulation::World::Religion& selector)
-    : map(map), effects(effects), minimum_faith_next_pantheon(std::numeric_limits<Simulation::Religion::Id>::max()),
-      world(&selector), archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_RELIGION}.GetBits()) {
-    selector.pantheon_player = Simulation::Religion::none;
+Religion::Religion()
+    : m_syncArchive(*this, AutoVariableString("Game::Religion"), AutoVariable::GetSyncManager()),
+      m_kReligions(AutoVariableString("m_kReligions"), m_syncArchive),
+      m_iMinimumFaithForNextPantheon(AutoVariableString("m_iMinimumFaithForNextPantheon"), m_syncArchive, 0x7fffffff, false),
+      m_nextPantheonFounder(AutoVariableString("m_nextPantheonFounder"), m_syncArchive, -1, false) {
+    Player::ComponentID componentID(PlayerTypes(-1), 0, Player::ComponentID::GAME_RELIGION);
+    m_syncArchive.SetID(componentID.GetBits());
 }
 
 // Linux XP2 RVA 0x2a15f30
 // Linux XP2 RVA 0x2a15f80
 Religion::~Religion() = default;
 
-// Linux XP2 RVA 0x2a15c30
-const Religion* Religion::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Religion*>(game.GetComponentByIndex(game.religion_index));
-}
-
-// Linux XP2 RVA 0x2a15c50
-Religion* Religion::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Religion*>(game.EditComponentByIndex(game.religion_index));
-}
-
-// Linux XP2 RVA 0x2a15c70
-void Religion::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                GameCore::Game::CreateComponentFunc factory) {
-    game.religion_index = game.RegisterComponent(name, std::move(factory));
-    game.religion_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2a15cf0
-std::unique_ptr<Religion> Religion::CreateComponent(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
-        Simulation::World::Religion& selector) {
-    return std::make_unique<Religion>(map, effects, selector);
-}
-
 // Linux XP2 RVA 0x2a15fa0
-void Religion::Initialize(GameCore::Game::IInstance* game) {
-    parent = game;
-    Reset();
+void Religion::Initialize(GameCore::Game::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    Religion::Reset();
+    const char * header = "Game Turn, Player, Action, Belief, City";
+    Context::Globals::GetLogging()->SetLogFileName(0xe0537466u, L"Game_Religion.csv", 0, header);
+    Context::Globals::GetLogging()->SetTypeEnabled(0xe0537466u, true);
 }
 
-// Linux XP2 RVA 0x2a160c0
-void Religion::DoTurn() {
-    const auto& game = static_cast<Simulation::Components::Game*>(parent)->state->game;
-    world->DoTurn(game.GetAliveMajors());
-}
+// Linux XP2 RVA 0x2a16230
+void Religion::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief) {
+    const auto beliefIndex = Types::GetIndex(eBelief);
+    if (ePlayer == PlayerTypes(-1) || beliefIndex == BeliefTypes(-1) ||
+        IsInSomePantheon(static_cast<BeliefTypes>(beliefIndex))) return;
 
-void Religion::Initialize(Simulation::World::Religion& selector) {
-    world = &selector;
-    Reset();
-    // The remaining calls register and enable the religion CSV log.
-}
+    auto & player = Context::Globals::EditPlayer(ePlayer);
+    if (player.GetReligion().GetPantheon() != BeliefTypes(-1)) return;
 
-// Linux XP2 RVA 0x2a15ff0
-void Religion::Reset() {
-    if (!world) throw std::logic_error("unbound world religion");
-    religions = {};
-    minimum_faith_next_pantheon = Simulation::AdjustWholeForGameSpeed(
-        Simulation::Economic{rules.speed_percent}, rules.pantheon_min_faith);
-    world->pantheon_player = Simulation::Religion::none;
-}
+    const auto belief = static_cast<BeliefTypes>(beliefIndex);
+    player.EditReligion().SetPantheon(belief);
+    auto * game = Context::Globals::GetGame();
+    game->GetSignals().OnBeliefAddedToPantheon.Dispatch(ePlayer, ReligionTypes(0), belief);
 
-// Linux XP2 RVA 0x2a16060
-void Religion::Uninitialize() {
-    if (!world) throw std::logic_error("unbound world religion");
-    religions = {};
-    world->pantheon_player = Simulation::Religion::none;
-    minimum_faith_next_pantheon = std::numeric_limits<Simulation::Religion::Id>::max();
+    player.EditReligion().ChangeFaithBalance(-GetMinimumFaithNextPantheon());
+
+    auto * signals = &game->GetSignals();
+    auto & cities = player.EditCities();
+    auto city = decltype(cities.Begin())();
+    city = cities.Begin();
+    while (city != cities.End()) {
+        signals->OnCityChangesPantheon.Dispatch(&*city, BeliefTypes(-1), belief);
+        city++;
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x565abe26u), static_cast<int>(ePlayer), static_cast<int>(belief));
+    game->GetSignals().OnPantheonFounded.Dispatch(ePlayer, belief);
+    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
+        if (log->IsEnabled()) {
+            const auto * definition = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(beliefIndex));
+            if (definition) {
+                log->Message("%d, %d, Found Pantheon, %s, N/A",
+                    Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,
+                    definition->GetBeliefType());
+            }
+        }
+    }
+    UpdatePlayerCities(ePlayer);
 }
 
 // Linux XP2 RVA 0x2a16480
-bool Religion::IsInSomePantheon(Simulation::Religion::Id belief, const Simulation::World::Religion& world) const {
-    for (const auto player : ever_alive_players) {
-        const auto current = world.players.at(player).GetPantheon();
-        if (current == belief && current != Simulation::Religion::none) return true;
+bool Religion::IsInSomePantheon(BeliefTypes eBelief) const {
+    for (auto* player : Player::Manager::GetInstance().GetWasEverAlive()) {
+        const BeliefTypes pantheon = player->GetReligion().GetPantheon();
+        if (pantheon != BeliefTypes(-1) && pantheon == eBelief) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2a164f0
-void Religion::UpdatePlayerCities(Simulation::Religion::Id player) const {
-    for (const auto* city : ever_alive_cities) {
-        if (city->parent->owner.id == player) effects.ReportReligion(*city, 0);
+void Religion::UpdatePlayerCities(PlayerTypes ePlayer) {
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u);
+    auto & player = Context::Globals::GetPlayer(ePlayer);
+    auto city = player.GetCities().Begin();
+    while (city != player.GetCities().End()) {
+        Reporting::Event::Send(Reporting::Event::Type(0x51c84cbau),
+            city.operator->()->GetComponentID(), 0);
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %d, Adopt Pantheon, N/A, %s",
+                Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,
+                city.operator->()->GetName());
+        }
+        ++city;
     }
 }
 
-// Linux XP2 RVA 0x2a16230
-void Religion::FoundPantheon(GameCore::Player::Religion& player, std::uint32_t index_or_hash,
-                                Simulation::World::Religion& world, Simulation::Religion::PantheonEffects& handlers) const {
-    const auto belief = beliefs.GetIndex(index_or_hash);
-    const auto id = player.id;
-    if (id == Simulation::Religion::none || belief == Simulation::Religion::none || IsInSomePantheon(belief, world) ||
-        world.players.at(id).GetPantheon() != Simulation::Religion::none) return;
+// Linux XP2 RVA 0x2a16650
+void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const char * szCustomName) {
+    eReligion = Types::GetIndex(eReligion);
+    if (ePlayer == PlayerTypes(-1) || eReligion == ReligionTypes(-1)) return;
 
-    player.SetPantheon(belief, world);
-    handlers.BeliefAdded(id, 0, belief);
-    player.ChangeFaithBalance(Simulation::Religion::whole(Simulation::Religion::subtract(0, GetMinimumFaithNextPantheon())), world, handlers);
-    for (auto* city : ever_alive_cities) {
-        if (city->parent->owner.id != id) continue;
-        // XP2 +0x420. Detached religion views have no live city to dispatch.
-        if (auto* live = city->parent->city.growth.parent; live && &live->faith == city && live->districts.world)
-            live->districts.world->grants.game.GetSignals().city_changes_pantheon.Emit(
-                live, Simulation::Religion::none, belief);
-        handlers.CityPantheonChanged(*city, Simulation::Religion::none, belief);
+    auto & player = Context::Globals::GetPlayer(ePlayer);
+    auto * game = Context::Globals::GetGame();
+    if (player.GetReligion().HasCreatedReligion()) return;
+
+    const auto * holyCity = player.GetReligion().GetHolyCity();
+    ReligionData data;
+    data.m_eFounder = ePlayer;
+    data.m_eReligion = eReligion;
+    if (holyCity) data.m_kHolyCityCoord = holyCity->GetLocation();
+    if (szCustomName) {
+        String::Basic customName(szCustomName);
+        data.SetCustomName(customName);
     }
-    handlers.ReportPantheon(id, belief);
-    pantheon_founded.Emit(id, belief);
-    handlers.PantheonFounded(id, belief);
-    UpdatePlayerCities(id);
+    data.m_iTurnFounded = game->GetCurrentGameTurn();
+    m_kReligions.edit().push_back(data);
+
+    auto & cities = player.EditCities();
+    for (auto city = cities.Begin(); city != cities.End(); ++city) {
+        if (city->GetReligion().HasHolySite())
+            city->EditReligion().DoReligionFounded(eReligion);
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x314df199u), static_cast<int>(ePlayer),
+        static_cast<int>(eReligion));
+    game->GetSignals().OnReligionFounded.Dispatch(ePlayer, eReligion);
+    player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u);
+    if (log && log->IsEnabled()) {
+        log->Message("%d, %d, Found Religion, %s, N/A",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,
+            Definitions::GetReligionDefinitions().At(static_cast<uint>(eReligion))->GetReligionType());
+    }
 }
 
-// Linux XP2 RVA 0x2767400
-Simulation::Religion::I32 Religion::GetMinimumFaithNextPantheon() const {
-    return minimum_faith_next_pantheon;
+// Linux XP2 RVA 0x2a16910
+void Religion::AddBelief(PlayerTypes ePlayer, BeliefTypes eBelief) {
+    const auto beliefIndex = Types::GetIndex(eBelief);
+    if (beliefIndex == BeliefTypes(-1)) return;
+    auto & player = Context::Globals::GetPlayer(ePlayer);
+    auto * religion = GetReligionCreatedByPlayer(ePlayer);
+    if (!religion || religion->HasBelief(static_cast<BeliefTypes>(beliefIndex))) return;
+
+    religion->m_Beliefs.push_back(beliefIndex);
+    auto * game = Context::Globals::GetGame();
+    game->GetSignals().OnBeliefAddedToReligion.Dispatch(ePlayer, religion->m_eReligion, beliefIndex);
+    Reporting::Event::Send(Reporting::Event::Type(0x486d648eu), static_cast<int>(ePlayer),
+        static_cast<int>(beliefIndex));
+    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
+        if (log->IsEnabled()) {
+            log->Message("%d, %d, Add belief to %s, %s, N/A",
+                Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer, religion->GetName().c_str(),
+                Definitions::GetBeliefDefinitions().At(static_cast<uint>(beliefIndex))->GetBeliefType());
+        }
+    }
+    UpdateCitiesInReligion(religion->m_eReligion);
+    player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
 }
 
-// Linux XP2 RVA 0x2a17330
-void Religion::UpdateNextReligionForCities() const {
-    for (auto* city : alive_cities) city->RecomputeNextReligion(*this);
+// Linux XP2 RVA 0x2a16ab0
+ReligionData * Religion::GetReligionCreatedByPlayer(PlayerTypes ePlayer) {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto & religion = m_kReligions.edit().at(i);
+        if (religion.m_eFounder == ePlayer) return &religion;
+    }
+    return nullptr;
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2a173f0
-void Religion::MarkNearbyCitiesDirty(Simulation::PlotCoord location) const {
-    const auto distance = Simulation::Religion::add(rules.adjacent_distance, rules.adjacent_distance);
-    for (auto* city : alive_cities) {
-        if (map.GetPlotDistance(map.GetPlotIndex(location),
-                                map.GetPlotIndex(city->parent->location)) < distance) {
-            city->SetNextReligionDirty();
+// Linux XP2 RVA 0x2a16b20
+void Religion::UpdateCitiesInReligion(ReligionTypes eReligion) {
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u);
+    const auto & players = Player::Manager::GetInstance().GetAlive();
+    for (auto * currentPlayer : players) {
+        auto city = currentPlayer->GetCities().Begin();
+        while (city != currentPlayer->GetCities().End()) {
+            Reporting::Event::Send(Reporting::Event::Type(0x51c84cbau),
+                city.operator->()->GetComponentID(), static_cast<int>(eReligion));
+            if (log && log->IsEnabled()) {
+                log->Message("%d, %d, Adopt Religion, N/A, %s",
+                    Context::Globals::GetGame()->GetCurrentGameTurn(), currentPlayer->GetID(),
+                    city.operator->()->GetName());
+            }
+            ++city;
         }
     }
 }
 
-} // namespace GameCore::Game
+// Linux XP2 RVA 0x2a16cc0
+void Religion::AddBuilding(ReligionTypes eReligion, BuildingTypes eBuilding) {
+    if (auto * religion = GetReligion(eReligion)) religion->m_BuildingsEnabled.push_back(eBuilding);
+}
 
-namespace GameCore::Game {
+// Linux XP2 RVA 0x2a16d60
+void Religion::AddUnit(ReligionTypes eReligion, UnitTypes eUnit) {
+    if (auto * religion = GetReligion(eReligion)) religion->m_UnitsEnabled.push_back(eUnit);
+}
 
-// Linux XP2 RVA 0x2a16e70
-bool Religion::HasBeenFounded(GameCore::ReligionTypes eReligion) const {
-    for (const auto& row : GetReligions())
-        if (row.type == Simulation::Religion::Id(eReligion)) return true;
+// Linux XP2 RVA 0x2a16ed0
+bool Religion::HasBeliefEachType(ReligionTypes, PlayerTypes ePlayer) const {
+    const auto & classes = Definitions::GetBeliefClassDefinitions();
+    const int earned = Context::Globals::GetPlayer(ePlayer).GetReligion().GetNumBeliefsEarned();
+    return earned + 1 >= static_cast<int>(classes.GetCount());
+}
+
+// Linux XP2 RVA 0x2a16f10
+bool Religion::IsInSomeReligion(BeliefTypes eBelief) const {
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (std::find(it->m_Beliefs.begin(), it->m_Beliefs.end(), eBelief) != it->m_Beliefs.end())
+            return true;
+    }
     return false;
+}
+
+// Linux XP2 RVA 0x2a16fa0
+bool Religion::IsNewTypeForReligion(BeliefTypes eBelief, ReligionTypes eReligion) const {
+    const auto * belief = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(eBelief));
+    if (!belief) return false;
+    return !HasBeliefOfClass(belief->GetBeliefClassTypeHash(), eReligion);
+}
+
+// Linux XP2 RVA 0x2a16fe0
+bool Religion::HasBeliefOfClass(unsigned int uiClassHash, ReligionTypes eReligion) const {
+    const auto & definitions = Definitions::GetBeliefDefinitions();
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (it->m_eReligion != eReligion) {
+            continue;
+        }
+        for (const auto belief : it->m_Beliefs) {
+            const auto * beliefReference = definitions.At(static_cast<std::uint32_t>(belief));
+            if (beliefReference && beliefReference->GetBeliefClassTypeHash() == uiClassHash) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a171f0
+bool Religion::IsEnabledByThisReligion(ReligionTypes eReligion, BuildingTypes eBuilding) const {
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (it->m_eReligion == eReligion &&
+            std::find(it->m_BuildingsEnabled.begin(), it->m_BuildingsEnabled.end(), eBuilding) !=
+                it->m_BuildingsEnabled.end()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a17290
+bool Religion::IsEnabledByThisReligion(ReligionTypes eReligion, UnitTypes eUnit) const {
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (it->m_eReligion == eReligion &&
+            std::find(it->m_UnitsEnabled.begin(), it->m_UnitsEnabled.end(), eUnit) !=
+                it->m_UnitsEnabled.end()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a17330
+void Religion::UpdateNextReligionForCities() {
+    const auto & players = Player::Manager::GetInstance().GetAlive();
+    for (auto * player : players) {
+        auto & cities = player->EditCities();
+        for (auto city = cities.Begin(); city != cities.End(); ++city) {
+            city.operator->()->EditReligion().RecomputeNextReligion();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a173f0
+void Religion::MarkNearbyCitiesDirty(PlotCoord kLocation) {
+    const int distance = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_CITY_DISTANCE();
+    const auto & map = Map::Get();
+    const auto & players = Player::Manager::GetInstance().GetAlive();
+    for (auto * player : players) {
+        auto & cities = player->EditCities();
+        for (auto city = cities.Begin(); city != cities.End(); ++city) {
+            if (map.GetPlotDistance(kLocation, city.operator->()->GetLocation()) < distance + distance)
+                city.operator->()->EditReligion().SetNextReligionDirty();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b627b0
+bool Religion::CanFoundPantheonThisTurn(PlayerTypes player) const {
+    return m_nextPantheonFounder == static_cast<int>(player);
 }
 
 // Linux XP2 RVA 0x2a170a0
@@ -262,16 +386,100 @@ bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::Rel
     return count >= classes.At(index)->GetMaxInReligion();
 }
 
-// Linux XP2 RVA 0x2a17120
-int Religion::GetNumBeliefsOfClass(unsigned int uiClassHash, GameCore::ReligionTypes eReligion) const {
-    const auto& definitions = GameCore::Definitions::GetBeliefDefinitions();
-    int count = 0;
-    for (const auto& row : GetReligions()) {
-        if (row.type != Simulation::Religion::Id(eReligion)) continue;
-        for (const auto index : row.beliefs) {
-            const auto* belief = definitions.At(std::uint32_t(index));
-            if (belief && belief->GetBeliefClassTypeHash() == uiClassHash) ++count;
+// Linux XP2 RVA 0x2a15c30
+const GameCore::Game::Religion & Religion::Get() {
+    return *static_cast<const Religion*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2a15c50
+GameCore::Game::Religion & Religion::Edit() {
+    return *static_cast<Religion*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2a15c70
+void Religion::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2a16cf0
+GameCore::Game::ReligionData * Religion::GetReligion(GameCore::ReligionTypes eReligion) {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto& religion = m_kReligions.edit().at(i);
+        if (religion.m_eReligion == eReligion) return &religion;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a16e00
+const GameCore::Game::ReligionData * Religion::GetReligionCreatedByPlayer(GameCore::PlayerTypes ePlayer) const {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto& religion = m_kReligions.get().at(i);
+        if (religion.m_eFounder == ePlayer) return &religion;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a16d90
+const GameCore::Game::ReligionData * Religion::GetReligion(GameCore::ReligionTypes eReligion) const {
+    for (uint i = 0; i < m_kReligions.get().size(); ++i) {
+        auto& religion = m_kReligions.get().at(i);
+        if (religion.m_eReligion == eReligion) return &religion;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x20a0df0
+const GameCore::Game::ReligionList & Religion::GetReligions() const {
+    return m_kReligions.get();
+}
+
+} // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2767400
+int GameCore::Game::Religion::GetMinimumFaithNextPantheon() const { return m_iMinimumFaithForNextPantheon.get(); }
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a160c0
+void Religion::DoTurn() {
+    const int previous = m_nextPantheonFounder.get();
+    m_nextPantheonFounder = -1;
+    FixedPoint best(0);
+    const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+    auto player = players.begin();
+    const auto end = players.end();
+    while (player != end) {
+        const auto& religion = (*player)->GetReligion();
+        if (religion.HasCreatedPantheon() || static_cast<int>((*player)->GetID()) == previous) {
+            ++player;
+            continue;
         }
+        const auto faith = religion.GetFaithBalance();
+        if (m_nextPantheonFounder == -1 || faith > best) {
+            m_nextPantheonFounder = static_cast<int>((*player)->GetID());
+            best = faith;
+        }
+        ++player;
+    }
+    if (m_nextPantheonFounder == -1 && previous != -1 &&
+        !Context::Globals::GetPlayer(static_cast<PlayerTypes>(previous)).GetReligion().HasCreatedPantheon())
+        m_nextPantheonFounder = previous;
+}
+
+// Linux XP2 RVA 0x2a17120
+int Religion::GetNumBeliefsOfClass(unsigned hash, ReligionTypes type) const {
+    const auto& definitions = Definitions::GetBeliefDefinitions();
+    int count = 0;
+    auto row = m_kReligions.get().begin();
+    while (row != m_kReligions.get().end()) {
+        if (row->m_eReligion == type) {
+            for (auto index : row->m_Beliefs) {
+                const auto* belief = definitions.At(static_cast<unsigned>(index));
+                if (belief && belief->GetBeliefClassTypeHash() == hash) ++count;
+            }
+        }
+        ++row;
     }
     return count;
 }

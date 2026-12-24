@@ -1,25 +1,27 @@
+#include "Types/Vector.inl"
 #include "GameCore/Cache/Unit/Ability.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x27afa10
-const ::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0>>& Ability::GetAbilities() const {
+const ::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0> > & Ability::GetAbilities() const {
     return m_kVariants.m_aAbilities;
 }
 
 // Linux XP2 RVA 0x27fb030
-Ability::Ability(GameCore::Cache::Unit::Instance* pkParent)
+Ability::Ability(GameCore::Cache::Unit::Instance * pkParent)
     : m_pkParent(pkParent) {}
 
 // Linux XP2 RVA 0x27fb040
-void Ability::Initialize(const GameCore::Unit::Instance* pkUnit, bool) {
+void Ability::Initialize(const GameCore::Unit::Instance * pkUnit, bool) {
     Update(pkUnit, false, false);
 }
 
 // Linux XP2 RVA 0x27fb050
-void Ability::Update(const GameCore::Unit::Instance* pkUnit, bool, bool bSyncCheck) {
+void Ability::Update(const GameCore::Unit::Instance * pkUnit, bool, bool bSyncCheck) {
     if (bSyncCheck) {
         decltype(m_kVariants) check;
         Fill(pkUnit, &check);
@@ -27,17 +29,14 @@ void Ability::Update(const GameCore::Unit::Instance* pkUnit, bool, bool bSyncChe
     Fill(pkUnit, &m_kVariants);
 }
 
-// Linux XP2 RVA 0x27fb0c0
-void Ability::Fill(const GameCore::Unit::Instance* pkUnit, GameCore::UnitAbility::Reflection::Variants1* pkBuffer) {
-    const auto abilities = pkUnit->veteran.GetAbilities();
-    pkBuffer->m_aAbilities.clear();
-    for (auto ability : abilities)
-        pkBuffer->m_aAbilities.push_back(static_cast<GameCore::UnitAbilityTypes>(ability));
+// Linux XP2 RVA 0x27fb110
+void Ability::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEntry, bool) {
+    m_kVariants = kEntry.m_kVariants;
 }
 
-// Linux XP2 RVA 0x27fb110
-void Ability::Update(const GameCore::Cache::UnitAbility::EventStream::Entry& kEntry, bool) {
-    m_kVariants = kEntry.m_kVariants;
+// Linux XP2 RVA 0x27fb0c0
+void Ability::Fill(const GameCore::Unit::Instance * pkUnit, GameCore::UnitAbility::Reflection::Variants1 * pkBuffer) {
+    pkBuffer->m_aAbilities = pkUnit->GetAbilities();
 }
 
 } // namespace GameCore::Cache::Unit

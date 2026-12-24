@@ -1,1 +1,0 @@
-#include "GameCore/Definition/RandomAgenda_XP2AgendaReferencePropertyBuilder.hpp"

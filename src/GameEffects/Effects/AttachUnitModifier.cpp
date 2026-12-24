@@ -1,18 +1,33 @@
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
+#include "GameCore/Combat/Results.inl"
 #include "GameCore/Unit/Experience.hpp"
-#include "GameEffects/TypeInfo.hpp"
-
-#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/Unit/ArchivedOwner.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
-#include "GameCore/Combat/Ranged.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ab6f0
-const char* AttachUnitModifier::GetTypeName() { return "EFFECT_ATTACH_UNIT_MODIFIER"; }
+const char * AttachUnitModifier::GetTypeName() { return "EFFECT_ATTACH_UNIT_MODIFIER"; }
 
 // Linux XP2 RVA 0x23ab700
-void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo& info) {
+void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.CommonName("Attach Unit Modifier");
     info.Description("Attach a modifier of the specified ID to the object.");
     info.SubjectInterface<GameEffects::IUnitInterface>();
@@ -21,64 +36,88 @@ void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// Linux XP2 RVA 0x259b510
-AttachUnitModifier::AttachUnitModifier(Simulation::Modifiers::AttachmentBindings& bindings)
-    : data_(bindings) {}
-
-// Linux XP2 RVA 0x2436a20
-// Linux XP2 RVA 0x2436a50
-AttachUnitModifier::~AttachUnitModifier() = default;
-
 // Linux XP2 RVA 0x23ab750
-bool AttachUnitModifier::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    system_ = data_.system;
-    m_Owner = context;
-    m_ModifierId = args.GetStringValue("ModifierId", "");
+bool AttachUnitModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor processor(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_Owner = parameters.Owner;
+    m_ModifierId = processor.GetStringValue("ModifierId", "");
     return true;
-}
-
-Simulation::Modifiers::Object AttachUnitModifier::Target(const Simulation::Modifiers::Object& object) const {
-    using namespace Simulation::Modifiers::Events;
-    using Simulation::RangedOperations::Slot;
-    if (const auto* view = dynamic_cast<const UnitInterface*>(object.get())) {
-        const auto* unit = view->GetUnit();
-        return unit ? data_.unit_object(*unit) : nullptr;
-    }
-    const auto* owner = dynamic_cast<const PlayerInterface*>(m_Owner.get());
-    const auto* view = object ? object->TryQueryInterface<GameEffects::ICombatResultsInterface>() : nullptr;
-    if (!owner || !view) return {};
-    const auto player = int(owner->GetPlayerId());
-    const auto* result = view->GetCombatResults();
-    if (!result) return {};
-    const auto* attacker = result->GetUnit(Slot::attacker);
-    const auto* defender = result->GetUnit(Slot::defender);
-    for (const auto* actor : {attacker, defender}) {
-        if (actor && actor->xp.state.unit.GetOwner() == player)
-            return data_.unit_object(actor->xp.state.unit);
-    }
-    return {};
 }
 
 // Linux XP2 RVA 0x23ab8a0
-bool AttachUnitModifier::Apply(const Simulation::Modifiers::Object& object) {
-    if (!system_) return false;
-    const auto target = Target(object);
-    return target && system_->AttachModifier(target, m_ModifierId, true).code == 0;
+bool AttachUnitModifier::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    if (m_pGameEffects == nullptr) {
+        return false;
+    }
+
+    GameEffects::ModifierObjectReference target;
+    const auto * unitInterface = object->TryQueryInterface<GameEffects::IUnitInterface>();
+    if (unitInterface != nullptr) {
+        target = GameEffects::MakeObject(unitInterface->GetUnit());
+    } else {
+        const auto * playerInterface = m_Owner->TryQueryInterface<GameEffects::IPlayerInterface>();
+        const auto * combatResultsInterface = object->TryQueryInterface<GameEffects::ICombatResultsInterface>();
+        if (playerInterface != nullptr && combatResultsInterface != nullptr) {
+            const GameCore::PlayerTypes owner = playerInterface->GetPlayerId();
+            const GameCore::Combat::Results * results = combatResultsInterface->GetCombatResults();
+            GameCore::Unit::Instance * unit = results->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+            GameCore::Unit::Instance * defender = results->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+            if (unit != nullptr && unit->GetOwner() == owner) {
+                target = GameEffects::MakeObject(unit);
+            } else if (defender != nullptr && defender->GetOwner() == owner) {
+                target = GameEffects::MakeObject(defender);
+            }
+        }
+    }
+
+    if (!target) {
+        return false;
+    }
+
+    const GameEffects::AttachModifierResult result =
+        m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
+    return result.Code == GameEffects::AttachModifierResultCode::Success;
 }
 
 // Linux XP2 RVA 0x23aba50
-bool AttachUnitModifier::Remove(const Simulation::Modifiers::Object& object) {
-    if (!system_) return false;
-    const auto target = Target(object);
-    if (!target) return false;
-    const auto owned = system_->GetModifiersOwnedBy(target);
-    const auto first = std::find_if(owned.begin(), owned.end(),
-        // Linux XP2 RVA 0x240ed50
-        [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == m_ModifierId; });
-    if (first == owned.end()) return false;
-    system_->ClearModifier(*first);
-    return true;
+bool AttachUnitModifier::Remove(const GameEffects::ModifierObjectReference & object, int) {
+    if (m_pGameEffects == nullptr) {
+        return false;
+    }
+
+    GameEffects::ModifierObjectReference target;
+    const auto * unitInterface = object->TryQueryInterface<GameEffects::IUnitInterface>();
+    if (unitInterface != nullptr) {
+        target = GameEffects::MakeObject(unitInterface->GetUnit());
+    } else {
+        const auto * playerInterface = m_Owner->TryQueryInterface<GameEffects::IPlayerInterface>();
+        const auto * combatResultsInterface = object->TryQueryInterface<GameEffects::ICombatResultsInterface>();
+        if (playerInterface != nullptr && combatResultsInterface != nullptr) {
+            const GameCore::PlayerTypes owner = playerInterface->GetPlayerId();
+            const GameCore::Combat::Results * results = combatResultsInterface->GetCombatResults();
+            GameCore::Unit::Instance * unit = results->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+            GameCore::Unit::Instance * defender = results->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+            if (unit != nullptr && unit->GetOwner() == owner) {
+                target = GameEffects::MakeObject(unit);
+            } else if (defender != nullptr && defender->GetOwner() == owner) {
+                target = GameEffects::MakeObject(defender);
+            }
+        }
+    }
+
+    if (target) {
+        GameEffects::ModifierReferenceList modifiers =
+            m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(target);
+        const auto modifier = std::find_if(modifiers.begin(), modifiers.end(), [this](const GameEffects::ModifierReference & candidate) {
+            return candidate->GetDefinition()->GetId() == m_ModifierId;
+        });
+        if (modifier != modifiers.end()) {
+            m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects

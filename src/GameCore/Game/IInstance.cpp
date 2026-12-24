@@ -1,5 +1,5 @@
 #include "GameCore/Game/IInstance.hpp"
-#include "Simulation/Component.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 namespace GameCore::Game {
 

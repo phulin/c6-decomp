@@ -1,10 +1,10 @@
 # Linux XP2 map geometry
 
-The dense map in `GameCore/Map/IInstance.hpp` owns one plot per rectangular cell. Plot identity and location are the only modeled fields. Coordinates, index arithmetic and axial conversions preserve 32-bit results. Indexing is row-major. Equivalent lookups return the same address during the lifetime of the map and its storage.
+The dense map in `GameCore/Map/IInstance.hpp` owns one plot per rectangular cell. Coordinates, index arithmetic and axial conversions preserve 32-bit results. Indexing is row-major. Equivalent lookups return the same address during the lifetime of the map and its storage.
 
 ## Evidence
 
-The starting points in the supplied c6-re workspace were `docs/linux-geometry.md`, `docs/native-arena-map-coordinate-lookup.md` and `docs/native-arena-map-topology-kernel.md`. The following are Linux XP2 GameCore RVAs from those notes and static inspection of the matching library (SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`). Overloads appear in the order given.
+The following are Linux XP2 GameCore RVAs from those notes and static inspection of the matching library (SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`). Overloads appear in the order given.
 
 | Map operation | RVAs |
 |---|---|
@@ -29,7 +29,7 @@ The starting points in the supplied c6-re workspace were `docs/linux-geometry.md
 
 ## Coordinates and plot storage
 
-The native constructors pass two signed components to the base constructor at 0x1fcda00. The C++ named constructors keep `PlotCoord` an aggregate. Use `PlotCoord::Default()` to obtain the native sentinel pair (-9999, -9999). Existing local `PlotCoord{}` expressions still give (0, 0). `FromXY`, `Copy` and `FromInt2` preserve every component bit, including invalid locations. `FromInt2` takes a two-element array. `SetInvalid` overwrites both components.
+The native constructors pass two signed components to the base constructor at 0x1fcda00. The C++ named constructors keep `PlotCoord` an aggregate. Existing local `PlotCoord{}` expressions still give (0, 0). `SetInvalid` overwrites both components.
 
 Native plots hold two signed 16-bit coordinates. The dense model keeps its full-width `location` field for existing consumers. Plot getters narrow each component and sign-extend it to 32 bits. `Plot::GetIndex` accepts the current map explicitly and recomputes the raw index from those components.
 
@@ -40,7 +40,7 @@ The x, y, right-turn and left-turn tables begin at 0x3c00480, 0x3c004a0, 0x3c004
 ## Different checks at map edges
 
 - Coordinate lookup rejects an exact -9999 in either component before CoordRange (0x243bb00). Lower numbers can still wrap. Negative exact multiples of an axis length range to that length, which fails IsPlot. Raw index conversions skip these checks.
-- Both delta queries convert through axial space (0x1fe6c30 and 0x1fe6c70). The pointer query uses normal lookup. The index query tests bounds directly, returning -1 across a seam. Both range checks compare the distance of the supplied delta before converting or wrapping.
+- Both delta queries convert through axial space (0x1fe6c30 and 0x1fe6c70). The pointer query uses normal lookup. The index query tests bounds directly, returning -1 across a seam.
 - GetAdjacentPlotLocation ranges the destination without checking bounds. Direction -1 copies the input unchanged. GetAdjacentPlotIndex converts even off-map locations to raw indices. GetAdjacentPlot uses checked lookup.
 - GetDirectionToPlot uses the sign of the horizontally adjusted axial difference and signed row ordering. Half-width ties survive. GetPlotDelta instead adjusts the plot x difference, converts both ends, then adjusts the reversed axial difference. Both ignore vertical wrapping.
 
@@ -48,27 +48,23 @@ The x, y, right-turn and left-turn tables begin at 0x3c00480, 0x3c004a0, 0x3c004
 
 The enumerators at 0x2a44850, 0x2a44b30 and 0x2a44de0 use step tables at 0x2f56080, 0x2f560a0 and 0x2f560c0. The matching Civ6 host (SHA-256 `106d4986567cf60aad787dfac990d089e41775e04b5f40e073f59a3a8ffe74f4`) supplies the ordinary and clockwise translation tables at ELF addresses 0x4678910 and 0x4678960. In direction numbers the ordinary corners are 0, 4, 2, 3, 1, 5 and clockwise corners are 0, 5, 4, 3, 2, 1. The host constructors at 0x2fc1940 and 0x3045d30 preserve the first two components. Only these components reach coordinate lookup in the closures at 0x2a459e0, 0x2a45a40 and 0x2a45aa0.
 
-Each ring emits the corner followed by the intermediate points for that step. A zero-radius ring emits the center. Neighbors starts with the center and emits every ordinary ring through the requested radius. Failed lookups are skipped and duplicate visits survive wrapping. The traversal itself consumes no RNG. A supplied visitor can have effects, nest another traversal or throw.
+Each ring emits the corner followed by the intermediate points for that step. A zero-radius ring emits the center. Neighbors starts with the center and emits every ordinary ring through the requested radius. Failed lookups are skipped and duplicate visits survive wrapping. The traversal itself consumes no RNG.
 
-Coordinate and plot-pointer overloads read both components before copying the supplied visitor into the integer overload. Each integer entry passes its own visitor by reference to the closure. An empty visitor throws only when lookup succeeds. A plot-pointer center must be nonnull.
+Each integer entry passes its own visitor by reference to the closure. An empty visitor throws only when lookup succeeds. A plot-pointer center must be nonnull.
 
 The neighborhood loop compares the incremented unsigned radius against the inclusive bound. At UINT32_MAX it wraps to zero, emits six coincident corners and resumes at radius one. A normally returning visitor cannot finish that traversal. Tests interrupt the initial visits by exception. The rollover itself follows static inspection of 0x2a449af through 0x2a449c4.
 
-## Checks and limits
+## Evidence
 
-The C++ CLI matched 64,785 archived native rows from the b5302ef verification run. They cover 289 validity, 24,736 stateless distance and 39,760 adjacency queries. The instance coordinate and xy methods also matched the 17,040 stateless distance results for 44×26 and 84×54 cylinders. This reuse of stateless outputs does not check the native instance receiver.
+The instance coordinate and xy methods also matched the 17,040 stateless distance results for 44×26 and 84×54 cylinders. This reuse of stateless outputs does not check the native instance receiver.
 
-A separate comparison with the C++ code at af845e2 matched lookup, delta, direction, distance, adjacency and ordered traversal results over 23,636 center cases. It used all four wrap combinations on 1×1, 2×3, 7×6, 44×26 and 84×54 maps, with every cell and 36 additional coordinate pairs per configuration, including the sentinel and both integer extremes. Traversal radii were 0 through 3. This was a local regression check. The new helper and visitor tests rely on static evidence. No original engine was run for this change.
+Traversal radii were 0 through 3.
 
-Map construction is local setup for positive dimensions and a plot count fitting signed 32 bits. Reset, serialization, plot mutations and replacement of the map during traversal are outside this model. Adjacency supports -1 through 5. Direct direction table reads require 0 through 5. The C++ implementation throws for invalid table indices and signed division faults in CoordRange.
+Adjacency supports -1 through 5. Direct direction table reads require 0 through 5.
 
 ## Map generation and edge queries
 
 The [fractal functions](functions/fractal.tsv) use an explicit Random stream.
-`Simulation::Fractal::InitializeMap` takes a live terrain builder and uses its dimensions,
-wrapping flags and map stream. The caller chooses grain and flags, provides
-any rift or hints, and applies sampled heights to terrain. Map scripts remain
-external.
 
 XP2 initializes the coarse lattice in column order, then fills midpoints at
 each finer spacing. It copies seam samples **before** each pass. The final
@@ -81,15 +77,10 @@ Ridge seeds draw Y before X and convert X to an axial coordinate. A retry
 draws X before Y and keeps X unchanged. Noise consumes one additional draw
 for every seed at every interior sample. In the 16×16 seed-2 test, three
 seeds take 28 draws, rising to 796 with noise. The direction estimate uses
-the six vectors at 0x2f87430, including the repeated last vector. The
-simulator rejects impossible retry grids instead of waiting indefinitely.
+the six vectors at 0x2f87430, including the repeated last vector.
 
 The edge visitors at 0x2a45030 through 0x2a455f0 canonicalize directions
 0, 4 and 5 through the opposite plot, then report the stored side and
 neighbor slot in native order. Water and continent searches use the live
 plot tables in `GameCore::Map::Instance`. They include the center for nonnegative
 ranges and skip missing cells.
-
-These cases use disassembly of the pinned Linux XP2 module and synthetic
-C++ tests. No live or archived engine comparisons cover the fractal, edge
-or terrain-search results described here.

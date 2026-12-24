@@ -1,9 +1,11 @@
 #include "GameCore/Interfaces/ICityBuildQueue1.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/CityBuildQueue/Reflection/Variants1.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7ac80
-ICityBuildQueue1::ICityBuildQueue1() = default;
 
 // Linux XP2 RVA 0x2c7aca0
 ::Types::GUID ICityBuildQueue1::GetInterfaceId() {

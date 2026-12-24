@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICityReligion1.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7c610
-ICityReligion1::ICityReligion1() = default;
 
 // Linux XP2 RVA 0x2c7c630
 ::Types::GUID ICityReligion1::GetInterfaceId() {

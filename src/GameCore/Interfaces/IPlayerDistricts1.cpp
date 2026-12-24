@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerDistricts1.hpp"
+#include "GameCore/Interfaces/IDistrict1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8f520
-IPlayerDistricts1::IPlayerDistricts1() = default;
 
 // Linux XP2 RVA 0x2c8f540
 ::Types::GUID IPlayerDistricts1::GetInterfaceId() {

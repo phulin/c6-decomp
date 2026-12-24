@@ -1,13 +1,13 @@
-#include "Database/Interfaces.hpp"
-#include "GameCore/Game/TeamVictory.hpp"
-#include <memory>
 #include "GameCore/Definition/ScoringLineItemCollectionBuilder.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/ScoringLineItem.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217320
-ScoringLineItem* ScoringLineItemCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<ScoringLineItem>();
+GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x226de60
+    auto* row = new ScoringLineItem();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsBuildings(query->GetBool(1));
     row->SetCategory(query->GetText(2));
@@ -32,16 +32,16 @@ ScoringLineItem* ScoringLineItemCollectionBuilder::BuildDefinition(Database::IDa
     row->SetTieBreakerPriority(query->GetInt(21));
     row->SetIsTrade(query->GetBool(22));
     row->SetIsWonders(query->GetBool(23));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2217610
-const char* ScoringLineItemCollectionBuilder::GetBuilderCountSql() {
+const char * ScoringLineItemCollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from ScoringLineItems";
 }
 
 // Linux XP2 RVA 0x2217620
-const char* ScoringLineItemCollectionBuilder::GetBuilderSql() {
+const char * ScoringLineItemCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, Buildings, Category, Cities, Civics, Converted, Districts, EraScore, GoldPerTurn, "
            "GreatPeople, LineItemType, Multiplier, Name, Pillage, Population, Religion, ScaleByCost, "
            "ScoringScenario1, ScoringScenario2, ScoringScenario3, Techs, TieBreakerPriority, Trade, Wonders FROM"

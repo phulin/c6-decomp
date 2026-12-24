@@ -1,8 +1,59 @@
 #include "GameCore/IndexSerializer/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_FAITH;
+extern YieldTypes YIELD_CULTURE;
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_PRODUCTION;
+extern YieldTypes YIELD_SCIENCE;
+extern int NUM_YIELD_TYPES;
+} // namespace GameCore
 
 namespace GameCore::IndexSerializer {
 
-template void YieldTypes_ReadArray<int>(::Serialization::IStream& readFrom, YieldIndexList<int>& writeTo, bool needsize);
-template void YieldTypes_ReadArray<FixedPointT<8>>(::Serialization::IStream& readFrom, YieldIndexList<FixedPointT<8>>& writeTo, bool needsize);
+static int serialVersion = 1;
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2d341d0
+void Initialize() {
+    serialVersion = 1;
+    YIELD_FAITH = Types::GetIndex(static_cast<YieldTypes>(0x7f0f8e76));
+    YIELD_CULTURE = Types::GetIndex(static_cast<YieldTypes>(0xeb3f55e8u));
+    YIELD_FOOD = Types::GetIndex(static_cast<YieldTypes>(0x24f057ec));
+    YIELD_GOLD = Types::GetIndex(static_cast<YieldTypes>(0xb761634au));
+    YIELD_PRODUCTION = Types::GetIndex(static_cast<YieldTypes>(0xbb19ce0au));
+    YIELD_SCIENCE = Types::GetIndex(static_cast<YieldTypes>(0x3a81f8ab));
+    NUM_YIELD_TYPES = Definitions::GetYieldDefinitions().GetCount();
+}
+
+// Linux XP2 RVA 0x2d34270
+void InitializePostLoad() {
+    serialVersion = 1;
+}
+
+// Linux XP2 RVA 0x2d34280
+void SaveVersion(::Serialization::OStream & writeTo) {
+    writeTo << CurrentVersion;
+}
+
+// Linux XP2 RVA 0x2d34290
+void LoadVersion(::Serialization::IStream & loadFrom) {
+    loadFrom >> serialVersion;
+}
+
+// Linux XP2 RVA 0x2d342a0
+void SetNoVersion() {
+    serialVersion = -1;
+}
+
+// Linux XP2 RVA 0x2d342b0
+int GetVersion() {
+    return serialVersion;
+}
 
 } // namespace GameCore::IndexSerializer

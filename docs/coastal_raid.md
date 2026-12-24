@@ -1,32 +1,19 @@
 # Coastal Raid and unit capture
 
-Register [CoastalRaid](../include/GameCore/Unit/Operations/CoastalRaid.hpp) and then
-`xp2::CoastalRaid` against the same definition, hash `0xcfb9b561`.
+The base and XP2 Coastal Raid handlers share definition hash `0xcfb9b561`.
+
 The Linux XP2 registration calls at `0x2d77dea` and `0x2d77eee` replace the
 base handler before play. Only the active handler executes raids. It inherits
-the single-location parameter factory, request helper and plot check. The
-inactive base Start and CanStart are outside the reconstruction.
+the single-location parameter factory, request helper and plot check.
 
 ## Inputs and legality
-
-Bind one live roster to [pillage](unit_pillage.md), [entry](improvement_entry.md)
-and [unit lifetime](unit_lifetime.md). Keep the construction and yield maps
-aligned, including improvement ownership, district state and city queues.
-Supply the war query in both directions. District ownership defaults to the
-plot owner and can be resolved separately. Supply the district's defensibility
-flag, the first pillageable building and production cost. Bind clan dispersal
-when the mode is enabled. The two [raid effects](../tests/GameEffects/Effects/UnitActions.cpp) use already converted arguments
-CanRaid, Bonus in Q8 and UseAdvancedCoastalRaid. Removing the first effect
-inverts the permission it set and subtracts the bonus. Advanced permission
-uses a signed count.
 
 Visibility checks stop after combat status, origin, sea domain and raid
 permission. Full moves suffice. Otherwise the unit needs the minimum of
 the ordinary cost and eligible advanced costs. The XP2 advanced raid cost
 defaults to zero. A specific target comes from the operation parameters,
 independent of the plot passed by the queue. It must be adjacent and outside
-the actor's territory. Without a target, pass a Preview to collect legal
-indices in direction order. The preview skips neutral territory before
+the actor's territory. The preview skips neutral territory before
 checking the units there.
 
 The actor must be on water next to land and the site must be passable land
@@ -48,8 +35,7 @@ healing call is absent. A non-advanced raider finishes moves even on capture
 or when the site no longer yields a reward.
 
 `Capture::TryCaptureUnit` uses the first resolved conversion row for each
-victim type. For [retreats](placement_rules.md), bind the owner's district
-list and the victim's operation manager. An explicit `best_retreat`
+victim type. An explicit `best_retreat`
 overrides district selection. The return codes are 0 for rejection, 1 for capture and 2 for
 retreat. The same-domain combat branch consumes one gameplay draw below 100
 after permission and barbarian checks. A draw equal to the chance succeeds.
@@ -62,29 +48,20 @@ Even creation or placement failure returns 1 at that point. The old owner
 becomes the replacement's original owner. Positive charges, damage, embarked
 state and religion carry over. The replacement finishes moves before the
 signal. Coastal Raid subsequently checks the **old** pointer for placement at
-the ship and sends the capture signal with that pointer. Supply the old
-unit's operation manager for movement completion if placement is legal.
+the ship and sends the capture signal with that pointer.
 The class-1 damage fallback applies to every result other than 1.
 
-## Evidence and limits
+## Evidence
 
 The [records](functions/coastal_raid.tsv) refer to the pinned Linux XP2
 library. The parameter defaults come from the base and expansion global
 parameter data. The local research note
 `c6-re/artifacts/linux-civilian-capture-water/findings.md` covers capture
-from movement and combat. The [tests](../tests/GameCore/Unit/Operations/CoastalRaid.cpp) compare
-the two owners' ordered unit IDs, types, domains, formation IDs, roster
-sizes and gameplay seed and count with the before and after component
-manifests and random records under
-`c6-re/artifacts/linux-civilian-capture/native-capture-settler-1/action`.
-That recorded order was Move To. The test calls the shared capture routine
-directly with supplied initial positions and definitions. No raid trace or
-full movement replay was used. Remaining checks use synthetic inputs.
+from movement and combat. No raid trace or
+full movement replay was used.
 
-The existing placement implementation is partial. In particular, the
+In particular, the
 post-capture placement uses its unchecked relocation path plus explicit
-movement completion for native mode 2. Supply terrain and embarkability,
-including original-owner permissions, and roster and map subscribers.
-Capture signals and notification delivery use callbacks. Built-in AI,
+movement completion for native mode 2. Built-in AI,
 localization and visual reports are excluded. Invalid or missing target
 plots and unresolved occupants are handled defensively.

@@ -1,359 +1,328 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Definition/Resource_ValidFeature.hpp"
-#include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/Player/Culture.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
 
-#include "GameCore/City/BuildQueue/Wonders.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_ValidFeature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/VisibilityMask.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Message/Signal.inl"
 
-#include <algorithm>
 #include <cstring>
-#include <stdexcept>
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x2d0cbf0
-bool Resource::IsNoRiver() const { return no_river; }
-
-// Linux XP2 RVA 0x2d0cc00
-bool Resource::IsLakeEligible() const { return lake_eligible; }
-
-// Linux XP2 RVA 0x2d0cc10
-bool Resource::IsRequiresRiver() const { return requires_river; }
-
-// Linux XP2 RVA 0x2d0cc20
-bool Resource::IsAdjacentToLand() const { return adjacent_land; }
-
-// Linux XP2 RVA 0x2d0cc30
-bool Feature::IsNoResource() const { return no_resource; }
-
-// Linux XP2 RVA 0x2d0cc60
-const char* Resource_ValidFeature::GetResourceType() const { return resource.c_str(); }
-
-// Linux XP2 RVA 0x2d0cc70
-const char* Resource_ValidFeature::GetFeatureType() const { return feature.c_str(); }
-
-} // namespace GameCore::Definition
 
 namespace GameCore::Map::Resource {
 
-Builder::Builder(Simulation::Initialization::Initializer& game, GameCore::Map::Player::Visibility::Manager& sight, GameCore::Map::Improvement::Yields& rules)
-    : game(game), sight(sight), rules(rules) {
-    rules.visibility = &sight;
+// Linux XP2 RVA 0x2d0bf00
+bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
+                              GameCore::ResourceTypes eNewType, int iAmount) {
+    const GameCore::ResourceTypes eCurrentResource = pkPlot->GetResourceType();
+    if (eNewType == eCurrentResource)
+        return SetResourceCount(pkPlot, iAmount);
+
+    auto & kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+    if (eCurrentResource != static_cast<GameCore::ResourceTypes>(-1)) {
+        if (pkPlot->GetArea())
+            pkPlot->GetArea()->ChangeResourceCount(eCurrentResource, -1);
+        Context::Globals::EditMap()->ChangeResourceCount(eCurrentResource, -1);
+        if (!pkPlot->IsWater())
+            Context::Globals::EditMap()->ChangeLandResourceCount(eCurrentResource, -1);
+    }
+
+    if (eNewType == static_cast<GameCore::ResourceTypes>(-1) &&
+        !kVisManager.AreVisibilityUpdateMessagesDisabled() &&
+        kVisManager.GetRevealedResourceType(Context::Globals::GetLocalObserver(),
+                                             pkPlot->GetIndex()) !=
+            static_cast<GameCore::ResourceTypes>(-1)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x9aea8529),
+                               pkPlot->GetLocation(), 0);
+        pkPlot->m_kVariants.m_eResourceType =
+            static_cast<GameCore::Map::Plot::PackedResourceType>(eNewType);
+        pkPlot->SetResourceCount(iAmount);
+        Reporting::Event::Send(
+            Reporting::Event::Type(0x265857f7),
+            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
+            Reporting::Value(0x74c62f28, static_cast<int>(eCurrentResource)));
+    }
+
+    pkPlot->m_kVariants.m_eResourceType =
+        static_cast<GameCore::Map::Plot::PackedResourceType>(eNewType);
+    pkPlot->SetResourceCount(iAmount);
+
+    if (eNewType != static_cast<GameCore::ResourceTypes>(-1)) {
+        if (pkPlot->GetArea())
+            pkPlot->GetArea()->ChangeResourceCount(eNewType, 1);
+        Context::Globals::EditMap()->ChangeResourceCount(eNewType, 1);
+        if (!pkPlot->IsWater())
+            Context::Globals::EditMap()->ChangeLandResourceCount(eNewType, 1);
+    } else {
+        GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+        GameCore::Message::Signal<void (GameCore::Map::Plot::Instance *,
+                                        GameCore::ResourceTypes),
+                                  GameCore::Message::SignalBase::CollectorDefault<void> > &
+            resourceHarvested = pGame->GetSignals().OnResourceHarvested;
+        resourceHarvested.Dispatch(pkPlot, eCurrentResource);
+    }
+
+    for (GameCore::PlayerTypes ePlayer :
+         GameCore::Player::Manager::GetInstance().GetAliveIDs())
+        UpdateRevealedAt(pkPlot, ePlayer);
+    UpdateRevealedAt(pkPlot, static_cast<GameCore::PlayerTypes>(1000));
+
+    if (eNewType != static_cast<GameCore::ResourceTypes>(-1) &&
+        !kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+        Reporting::Event::Send(Reporting::Event::Type(0x8c087865),
+                               pkPlot->GetLocation());
+    }
+
+    const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
+    const int iPlotIndex = pkPlot->GetIndex();
+    kVisManager.RefreshVisibility(
+        eLocalObserver, iPlotIndex,
+        kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
+            .GetRevealedState(pkPlot->GetIndex()),
+        GameCore::Map::Player::Visibility::VISIBILITY_MASK_RESOURCES);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0c230
+bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
+                               GameCore::PlayerTypes eForPlayer) {
+    if (eForPlayer == static_cast<GameCore::PlayerTypes>(-1))
+        return false;
+
+    auto & kVisManager = Context::Globals::EditPlayerVisibility();
+    if (eForPlayer != static_cast<GameCore::PlayerTypes>(1000) &&
+        !GameCore::Player::Manager::GetInstance().IsAlive(eForPlayer))
+        return false;
+
+    const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
+        Context::Globals::GetPlayerVisibility(eForPlayer);
+    const GameCore::RevealedState eVisState =
+        kPlayerVisibility.GetRevealedState(pkPlot->GetIndex());
+    if (eVisState == GameCore::RevealedState::NOT_REVEALED)
+        return false;
+
+    bool bChanged;
+    if (eForPlayer == static_cast<GameCore::PlayerTypes>(1000)) {
+        bChanged = kVisManager.SetRevealedResourceType(
+            eForPlayer, pkPlot->GetIndex(), pkPlot->GetResourceType());
+    } else {
+        GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(eForPlayer);
+        bChanged = kVisManager.SetRevealedResourceType(
+            eForPlayer, pkPlot->GetIndex(),
+            kPlayer.GetResources().GetVisibleResource(pkPlot->GetResourceType()));
+        GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+        pGame->GetSignals().OnTileResourceVisibilityChanged.Dispatch(
+            &kPlayer, pkPlot->GetResourceType());
+    }
+
+    if (Context::Globals::GetLocalObserver() != eForPlayer ||
+        kVisManager.AreVisibilityUpdateMessagesDisabled() || !bChanged)
+        return false;
+
+    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x195088c7),
+                               pkPlot->GetLocation());
+        Reporting::Event::Send(
+            Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(),
+            static_cast<int>(eVisState));
+    } else {
+        Reporting::Event::Send(
+            Reporting::Event::Type(0x265857f7),
+            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
+            Reporting::Value(0x74c62f28, -1));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0c470
+bool Builder::SetResourceCount(GameCore::Map::Plot::Instance * pkPlot,
+                               int iAmount) {
+    if (pkPlot->GetResourceType() == static_cast<GameCore::ResourceTypes>(-1))
+        iAmount = 0;
+    if (pkPlot->GetResourceCount() == iAmount)
+        return false;
+
+    pkPlot->SetResourceCount(iAmount);
+    if (Context::Globals::GetMap()->GetPlayerVisibility()
+            .AreVisibilityUpdateMessagesDisabled())
+        return true;
+
+    Reporting::Event::Send(Reporting::Event::Type(0x8c087865),
+                           pkPlot->GetLocation());
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0c500
+void Builder::ChangeResourceCount(GameCore::Map::Plot::Instance * pkPlot,
+                                  int iChange) {
+    SetResourceCount(pkPlot, pkPlot->GetResourceCount() + iChange);
+}
+
+// Linux XP2 RVA 0x2d0c530
+bool Builder::CanHaveResource(const GameCore::Map::Plot::Instance * pkPlot,
+                              GameCore::ResourceTypes eResource,
+                              bool bIgnoreExistingResource) const {
+    if (eResource == static_cast<GameCore::ResourceTypes>(-1))
+        return true;
+    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1) &&
+        !bIgnoreExistingResource)
+        return false;
+    if (pkPlot->IsCity())
+        return false;
+    if (pkPlot->IsStartingPlot())
+        return false;
+
+    const GameCore::Definition::Resource * pkResource =
+        GameCore::Definitions::GetResourceDefinitions().At(
+            static_cast<uint>(eResource));
+    if (!pkResource)
+        return false;
+    if (pkResource->IsNoRiver() && pkPlot->IsRiver())
+        return false;
+    if (!pkResource->IsLakeEligible() && pkPlot->IsLake())
+        return false;
+    if (pkResource->IsRequiresRiver() && !pkPlot->IsRiver())
+        return false;
+    if (pkResource->IsAdjacentToLand() && !pkPlot->IsAdjacentToLand())
+        return false;
+
+    const GameCore::Map::IInstance * pkMap = Context::Globals::GetMap();
+    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    const GameCore::Definition::FeatureCollection & kFeatureDefs =
+        GameCore::Definitions::GetFeatureDefinitions();
+    for (int iI = 0; iI < 6; ++iI) {
+        const GameCore::Map::Plot::Instance * pAdjacentPlot =
+            pkMap->GetAdjacentPlot(kLocation,
+                                   static_cast<GameCore::DirectionTypes>(iI));
+        if (!pAdjacentPlot)
+            continue;
+
+        const GameCore::FeatureTypes eAdjacentFeatureType =
+            pAdjacentPlot->GetFeatureType();
+        if (eAdjacentFeatureType == static_cast<GameCore::FeatureTypes>(-1))
+            continue;
+        const GameCore::Definition::Feature * const kFeatureDefinitions =
+            kFeatureDefs.At(static_cast<uint>(eAdjacentFeatureType));
+        if (kFeatureDefinitions->IsNoResource())
+            return false;
+    }
+
+    const GameCore::FeatureTypes eFeatureType = pkPlot->GetFeatureType();
+    if (eFeatureType != static_cast<GameCore::FeatureTypes>(-1)) {
+        const uint eFeatureTypeHash =
+            GameCore::Types::GetHash(pkPlot->GetFeatureType());
+        const GameCore::Definition::Resource_ValidFeatureCollection & kValidFeatures =
+            GameCore::Definitions::GetResource_ValidFeatureDefinitions();
+        auto it = kValidFeatures.begin();
+        while (it != kValidFeatures.end()) {
+            if (!std::strcmp((*it)->GetResourceType(),
+                             pkResource->GetResourceType()) &&
+                eFeatureTypeHash ==
+                    GameCore::Utilities::MakeHash((*it)->GetFeatureType()))
+                return true;
+            ++it;
+        }
+        return false;
+    }
+
+    const GameCore::TerrainTypes eTerrainType = pkPlot->GetTerrainType();
+    const GameCore::Definition::Terrain * const pkTerrainDefinition =
+        GameCore::Definitions::GetTerrainDefinitions().At(
+            static_cast<uint>(eTerrainType));
+    return pkResource->GetValidTerrains().Contains(pkTerrainDefinition);
 }
 
 // Linux XP2 RVA 0x2d0c8b0
-bool Builder::RestoreVisibility(const Simulation::ResourceReveal::Plot& plot) const {
-    if (sight.AreVisibilityUpdateMessagesDisabled() || rules.plots.at(plot.index).resource == -1)
+bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance * pkPlot) {
+    const GameCore::Map::Player::Visibility::Manager & kVisManager =
+        Context::Globals::GetPlayerVisibility();
+    if (kVisManager.AreVisibilityUpdateMessagesDisabled() ||
+        pkPlot->GetResourceType() == static_cast<GameCore::ResourceTypes>(-1))
         return true;
-    if (sight.GetRevealedResourceType(game.local_observer, plot.index) == -1) {
-        if (report) report(0x265857f7, plot.location, std::nullopt);
-    } else if (report) {
-        report(0x195088c7, plot.location, std::nullopt);
-        const auto state = sight.GetVisibility(game.local_observer).GetRevealedState(plot.index);
-        report(0x9aea8529, plot.location, static_cast<Simulation::ResourceReveal::Id>(state));
+
+    const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
+    if (kVisManager.GetRevealedResourceType(eLocalObserver, pkPlot->GetIndex()) !=
+        static_cast<GameCore::ResourceTypes>(-1)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x195088c7),
+                               pkPlot->GetLocation());
+        Reporting::Event::Send(
+            Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(),
+            static_cast<int>(kVisManager.GetVisibility(
+                Context::Globals::GetLocalObserver())
+                                 .GetRevealedState(pkPlot->GetIndex())));
+    } else {
+        Reporting::Event::Send(Reporting::Event::Type(0x265857f7),
+                               pkPlot->GetLocation());
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2d0c9c0
-bool Builder::RestoreVisibility() const {
-    for (Simulation::ResourceReveal::Hash i = 0; i < rules.map.GetPlotCount(); ++i)
-        RestoreVisibility(*rules.map.GetPlotUnchecked(Simulation::ResourceReveal::Id(i)));
+bool Builder::RestoreVisibility() {
+    const GameCore::Map::IInstance * pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI)
+        RestoreVisibility(pkMap->GetPlotUnchecked(iI));
     return true;
 }
 
 // Linux XP2 RVA 0x2d0ca10
-bool Builder::SwapVisibility(Simulation::ResourceReveal::Id previous) const {
-    if (previous == -1) return RestoreVisibility();
-    const Simulation::ResourceReveal::Id observer = game.local_observer;
-    if (observer == previous) return true;
-    const auto& current = sight.GetVisibility(observer);
-    const auto& old = sight.GetVisibility(previous);
-    for (Simulation::ResourceReveal::Hash i = 0; i < rules.map.GetPlotCount(); ++i) {
-        const Simulation::ResourceReveal::Id type = sight.GetRevealedResourceType(observer, i);
-        const Simulation::ResourceReveal::Id before = sight.GetRevealedResourceType(previous, i);
-        if (type == -1 && before == -1) continue;
-        const auto old_state = old.GetRevealedState(i);
-        const auto state = current.GetRevealedState(i);
-        if ((type != before || old_state != state) && report)
-            report(0x9aea8529, rules.map.GetPlotXY(i), static_cast<Simulation::ResourceReveal::Id>(state));
-    }
-    return true;
-}
+bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
+    if (ePrevPlayer == static_cast<GameCore::PlayerTypes>(-1))
+        return RestoreVisibility();
 
-// Linux XP2 RVA 0x2d0c230
-bool Builder::UpdateRevealedAt(const Simulation::ResourceReveal::Plot* plot, Simulation::ResourceReveal::Id player) {
-    const auto& players = game.processor.players;
-    if (player == -1 || (player != 1000 && (Simulation::ResourceReveal::Hash(player) >= players.size() ||
-        !players[player].valid || !players[player].alive))) return false;
-    const auto state = sight.GetVisibility(player).GetRevealedState(plot->index);
-    if (state == Simulation::Visibility::State::unknown) return false;
+    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::Player::Visibility::Manager & kPlayerVisManager =
+        kMap.GetPlayerVisibility();
+    const GameCore::PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
+    if (ePlayer == ePrevPlayer)
+        return true;
 
-    const auto& tile = rules.plots.at(plot->index);
-    const auto visible = rules.GetVisibleResource(player, tile.resource);
-    const bool changed = sight.SetRevealedResourceType(player, plot->index, visible);
-    if (player != 1000) {
-        const auto resource = tile.resource;
-        game.GetSignals().tile_resource_visibility_changed.Emit(game.GetPlayer(player), resource);
-        if (resource_revealed) resource_revealed(player, resource);
-    }
-    if (game.local_observer != player || sight.AreVisibilityUpdateMessagesDisabled() || !changed)
-        return false;
+    const GameCore::Map::Player::Visibility::Instance & kPlayerVis =
+        Context::Globals::GetPlayerVisibility(ePlayer);
+    const GameCore::Map::Player::Visibility::Instance & kPrevPlayerVis =
+        Context::Globals::GetPlayerVisibility(ePrevPlayer);
 
-    // Read the raw plot again after synchronous listeners. The state is the original one.
-    if (report) {
-        if (tile.resource == -1) {
-            report(0x265857f7, plot->location, -1);
-        } else {
-            report(0x195088c7, plot->location, std::nullopt);
-            report(0x9aea8529, plot->location, static_cast<Simulation::ResourceReveal::Id>(state));
+    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
+        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlotUnchecked(iI);
+        const GameCore::ResourceTypes eResource =
+            kPlayerVisManager.GetRevealedResourceType(ePlayer, iI);
+        const GameCore::ResourceTypes ePrevResource =
+            kPlayerVisManager.GetRevealedResourceType(ePrevPlayer, iI);
+        if (eResource == static_cast<GameCore::ResourceTypes>(-1) &&
+            ePrevResource == static_cast<GameCore::ResourceTypes>(-1))
+            continue;
+
+        const GameCore::RevealedState ePrevRevealedState =
+            kPrevPlayerVis.GetRevealedState(iI);
+        const GameCore::RevealedState eRevealedState =
+            kPlayerVis.GetRevealedState(iI);
+        if (eResource != ePrevResource ||
+            ePrevRevealedState != eRevealedState) {
+            Reporting::Event::Send(Reporting::Event::Type(0x9aea8529),
+                                   pkPlot->GetLocation(),
+                                   static_cast<int>(eRevealedState));
         }
     }
     return true;
-}
-
-// Linux XP2 RVA 0x2cc9eb0
-bool Builder::IsStartingPlot(const Simulation::ResourceReveal::Plot& plot) const {
-    return game.starts.starting_plots.contains(plot.index);
-}
-
-// Linux XP2 RVA 0x2d0c530
-bool Builder::CanHaveResource(const Simulation::ResourceReveal::Plot* plot, Simulation::ResourceReveal::Id resource, bool replace,
-                              const Simulation::Wonders::World& land) const {
-    if (resource == -1) return true;
-    const auto& tile = rules.plots.at(plot->index);
-    const auto& defs = rules.defs;
-    if ((tile.resource != -1 && !replace) || tile.IsCity(defs) || IsStartingPlot(*plot) ||
-        Simulation::ResourceReveal::Hash(resource) >= defs.resources.size()) return false;
-    const auto& type = defs.resources[resource];
-    if ((type.IsNoRiver() && tile.river) || (!type.IsLakeEligible() && land.IsLake(*plot)) ||
-        (type.IsRequiresRiver() && !tile.river)) return false;
-    if (type.IsAdjacentToLand()) {
-        bool adjacent = false;
-        for (Simulation::ResourceReveal::Id dir = 0; dir < 6; ++dir) {
-            const auto* other = rules.map.GetAdjacentPlot(plot->location, dir);
-            if (other && !rules.plots.at(other->index).IsWater(defs)) {
-                adjacent = true;
-                break;
-            }
-        }
-        if (!adjacent) return false;
-    }
-    for (Simulation::ResourceReveal::Id dir = 0; dir < 6; ++dir) {
-        const auto* other = rules.map.GetAdjacentPlot(plot->location, dir);
-        if (!other) continue;
-        const Simulation::ResourceReveal::Id feature = rules.plots.at(other->index).feature;
-        if (feature != -1 && defs.features.at(feature).IsNoResource()) return false;
-    }
-
-    if (tile.feature != -1) {
-        const auto hash = defs.features.at(tile.feature).hash;
-        for (const auto* row : defs.resource_features) {
-            if (!std::strcmp(row->GetResourceType(), type.GetResourceType()) &&
-                GameCore::Utilities::MakeHash(row->GetFeatureType()) == hash) return true;
-        }
-        return false;
-    }
-    const auto valid = Simulation::PlotYield::indices(type.GetValidTerrains(), type.valid_terrains);
-    return Simulation::ResourceReveal::Hash(tile.terrain) < defs.terrains.size() &&
-        std::ranges::find(valid, tile.terrain) != valid.end();
-}
-
-} // namespace GameCore::Map::Resource
-
-namespace Simulation::ResourceReveal {
-
-// Linux XP2 RVA 0x2b6c980
-void Resources::RevealResourceOnVisibleTiles(Id resource) {
-    const auto& view = reveal.sight.GetVisibility(player);
-    const auto& rules = reveal.rules;
-    const auto count = static_cast<Id>(rules.map.GetPlotCount());
-    for (Id index = 0; index < count; ++index) {
-        const auto* plot = rules.map.GetPlot(index);
-        const auto& tile = rules.plots.at(index);
-        if (tile.resource == -1 || tile.resource != resource) continue;
-        reveal.UpdateRevealedAt(plot, player);
-        const auto state = view.GetRevealedState(index);
-        if (state == Visibility::State::unknown) continue;
-        reveal.sight.RefreshVisibility(player, index, state, 4);
-        if (build.GetResourceExtractableAt(player, plot) == resource) {
-            auto& account = build.players.at(player);
-            if (!account.stock) throw std::logic_error("missing resource account for reveal");
-            account.stock->ChangeResourceAmount(resource, ResourceOwnership::Owned,
-                build.tiles.at(index).resource_count, account.effects);
-        }
-        reveal.game.GetSignals().player_resources_plot_visibility_changed.Emit(
-            reveal.game.GetPlayer(player), resource, plot);
-        if (found) found(player, resource, *plot);
-        if (tile.owner == player && Hash(resource) < rules.defs.resources.size() && notify)
-            notify(player, 0x36460f2d, plot->location, resource);
-    }
-}
-
-void Resources::unlock(Id resource) {
-    if (reveal.game.game_attached && unlocked) unlocked(player, resource);
-    RevealResourceOnVisibleTiles(resource);
-}
-
-// Linux XP2 RVA 0x2b6c8d0
-void Resources::SetFreeResourceVisibility(Id resource) {
-    if (Hash(resource) >= viewer.unlocked.size() || viewer.unlocked[resource]) return;
-    viewer.unlocked[resource] = true;
-    unlock(resource);
-}
-
-// Linux XP2 RVA 0x2b704f0
-void Resources::OnPlayerTechResearched(Id source, Id tech) {
-    if (source == -1 || source != player) return;
-    const auto& rules = reveal.rules;
-    for (Id id = 0; Hash(id) < rules.defs.resources.size(); ++id) {
-        const auto& row = rules.defs.resources[id];
-        // An index-only fixture represents both a name and its resolved reference.
-        if (!row.GetPrereqTech() && row.tech == -1) continue;
-        if (tech == -1 || row.TechIndex() != tech) continue;
-        const auto civic = row.CivicIndex();
-        if (civic != -1 && !viewer.culture->HasCivic(*rules.culture, civic)) continue;
-        unlock(id);
-    }
-}
-
-// Linux XP2 RVA 0x2b70650
-void Resources::OnPlayerCivicCulturevated(Id source, Id civic) {
-    if (source == -1 || source != player) return;
-    const auto& rules = reveal.rules;
-    for (Id id = 0; Hash(id) < rules.defs.resources.size(); ++id) {
-        const auto& row = rules.defs.resources[id];
-        if (!row.GetPrereqCivic() && row.civic == -1) continue;
-        if (civic == -1 || row.CivicIndex() != civic) continue;
-        const auto tech = row.TechIndex();
-        if (tech != -1 && !viewer.techs->HasTech(*rules.techs, tech)) continue;
-        unlock(id);
-    }
-}
-
-} // namespace Simulation::ResourceReveal
-
-namespace GameCore::Map::Resource {
-
-// XP2 pending 0x2d0c760
-bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x2d0c760: push   rbp
-    0x2d0c761: push   r15
-    0x2d0c763: push   r14
-    0x2d0c765: push   rbx
-    0x2d0c766: sub    rsp,0x18
-    0x2d0c76a: mov    rbx,rsi
-    0x2d0c76d: call   1e80330 <GameCore::Context::Globals::EditPlayerVisibility()@plt>
-    0x2d0c772: mov    r14,rax
-    0x2d0c775: mov    rdi,rbx
-    0x2d0c778: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
-    0x2d0c77d: cmp    eax,0xffffffff
-    0x2d0c780: je     2d0c7a5
-    0x2d0c782: mov    rdi,rbx
-    0x2d0c785: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2d0c78a: mov    ebp,eax
-    0x2d0c78c: mov    rdi,rbx
-    0x2d0c78f: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
-    0x2d0c794: mov    esi,0x3e8
-    0x2d0c799: mov    rdi,r14
-    0x2d0c79c: mov    edx,ebp
-    0x2d0c79e: mov    ecx,eax
-    0x2d0c7a0: call   1e3c210 <GameCore::Map::Player::Visibility::Manager::SetRevealedResourceType(GameCore::PlayerTypes, int, GameCore::ResourceTypes)@plt>
-    0x2d0c7a5: mov    rdi,r14
-    0x2d0c7a8: call   1e538a0 <GameCore::Map::Player::Visibility::Manager::AreVisibilityUpdateMessagesDisabled() const@plt>
-    0x2d0c7ad: test   al,al
-    0x2d0c7af: jne    2d0c850
-    0x2d0c7b5: call   1f6be70 <GameCore::Context::Globals::GetLocalObserver()@plt>
-    0x2d0c7ba: mov    ebp,eax
-    0x2d0c7bc: mov    rdi,rbx
-    0x2d0c7bf: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2d0c7c4: mov    rdi,r14
-    0x2d0c7c7: mov    esi,ebp
-    0x2d0c7c9: mov    edx,eax
-    0x2d0c7cb: call   1ea1080 <GameCore::Map::Player::Visibility::Manager::GetRevealedResourceType(GameCore::PlayerTypes, int) const@plt>
-    0x2d0c7d0: cmp    eax,0xffffffff
-    0x2d0c7d3: je     2d0c850
-    0x2d0c7d5: lea    rdi,[rsp+0x10]
-    0x2d0c7da: mov    esi,0x195088c7
-    0x2d0c7df: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2d0c7e4: lea    rbp,[rsp+0x8]
-    0x2d0c7e9: mov    rdi,rbp
-    0x2d0c7ec: mov    rsi,rbx
-    0x2d0c7ef: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2d0c7f4: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2d0c7f9: mov    rsi,rbp
-    0x2d0c7fc: call   1ed12f0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&)@plt>
-    0x2d0c801: mov    rdi,rsp
-    0x2d0c804: mov    esi,0x9aea8529
-    0x2d0c809: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2d0c80e: lea    r15,[rsp+0x8]
-    0x2d0c813: mov    rdi,r15
-    0x2d0c816: mov    rsi,rbx
-    0x2d0c819: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x2d0c81e: call   1f6be70 <GameCore::Context::Globals::GetLocalObserver()@plt>
-    0x2d0c823: mov    rdi,r14
-    0x2d0c826: mov    esi,eax
-    0x2d0c828: call   1fa8930 <GameCore::Map::Player::Visibility::Manager::GetVisibility(GameCore::PlayerTypes) const@plt>
-    0x2d0c82d: mov    rbp,rax
-    0x2d0c830: mov    rdi,rbx
-    0x2d0c833: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x2d0c838: mov    rdi,rbp
-    0x2d0c83b: mov    esi,eax
-    0x2d0c83d: call   1e2b620 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(unsigned int) const@plt>
-    0x2d0c842: mov    rdi,QWORD PTR [rsp]
-    0x2d0c846: mov    rsi,r15
-    0x2d0c849: mov    edx,eax
-    0x2d0c84b: call   1e09b60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&, int)@plt>
-    0x2d0c850: mov    al,0x1
-    0x2d0c852: add    rsp,0x18
-    0x2d0c856: pop    rbx
-    0x2d0c857: pop    r14
-    0x2d0c859: pop    r15
-    0x2d0c85b: pop    rbp
-    0x2d0c85c: ret
-    */
-    ::xp2::unimplemented(0x2d0c760);
-}
-
-// XP2 pending 0x2d0c860
-bool Builder::RestoreVisualState() {
-    /* XP2 assembly
-    0x2d0c860: push   rbp
-    0x2d0c861: push   rbx
-    0x2d0c862: push   rax
-    0x2d0c863: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2d0c868: mov    rbx,rax
-    0x2d0c86b: mov    rdi,rbx
-    0x2d0c86e: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x2d0c873: test   eax,eax
-    0x2d0c875: jle    2d0c8a2
-    0x2d0c877: xor    ebp,ebp
-    0x2d0c879: nop    DWORD PTR [rax+0x0]
-    0x2d0c880: mov    rax,QWORD PTR [rbx]
-    0x2d0c883: mov    rdi,rbx
-    0x2d0c886: mov    esi,ebp
-    0x2d0c888: call   QWORD PTR [rax+0x58]
-    0x2d0c88b: mov    rsi,rax
-    0x2d0c88e: call   1ed46f0 <GameCore::Map::Resource::Builder::RestoreVisualState(GameCore::Map::Plot::Instance const*)@plt>
-    0x2d0c893: add    ebp,0x1
-    0x2d0c896: mov    rdi,rbx
-    0x2d0c899: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x2d0c89e: cmp    ebp,eax
-    0x2d0c8a0: jl     2d0c880
-    0x2d0c8a2: mov    al,0x1
-    0x2d0c8a4: add    rsp,0x8
-    0x2d0c8a8: pop    rbx
-    0x2d0c8a9: pop    rbp
-    0x2d0c8aa: ret
-    */
-    ::xp2::unimplemented(0x2d0c860);
 }
 
 } // namespace GameCore::Map::Resource

@@ -1,524 +1,358 @@
-#include "Simulation/PlotYield/DistrictState.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/Unit/Operations/Manager.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
-#include "GameCore/Rules/Placement/Instance.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/Barbarian/ClansManager.hpp"
-#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Barbarian/Manager.inl"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/District/Instance.inl"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "Types/Vector.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
-#include <algorithm>
-#include <stdexcept>
-
-namespace Simulation::CoastalRaid {
-namespace {
-Id whole(Id amount) { return Id(Hash(amount) << 8); }
-
-Simulation::Movement::Unit& mover(Initialization::StartingGrants& grants, const Unit& unit) {
-    return grants.players.at(unit.owner).movement.units.at(unit.id);
-}
-
-PlotCoord destination(const ops::Operation& operation) {
-    if (!operation.parameters) return Initialization::invalid;
-    return GameCore::Unit::Operations::CoastalRaid::GetParameters(operation.parameters.get())->AsLocation();
-}
-
-bool defended(const PlotYield::Plot& tile, const GameCore::AI::ValueManager& defs) {
-    return tile.district && (tile.district->defensible || tile.IsCity(defs));
-}
-
-template<class Predicate>
-bool any_neighbor(const GameCore::Map::IInstance& map, const Plot& origin, Predicate match) {
-    for (Id d = 0; d != 6; ++d) {
-        const auto* p = map.GetAdjacentPlot(origin.location, d);
-        if (p && match(*p)) return true;
-    }
-    return false;
-}
-} // namespace
-
-// Linux XP2 RVA 0x21435d0
-bool Modifiers::CanConductRaid() const { return conduct; }
-
-// Linux XP2 RVA 0x2423050
-void Modifiers::SetConductRaid(bool value) { conduct = value; }
-
-// Linux XP2 RVA 0x2d9af40
-Id Modifiers::GetRaidBonus() const { return bonus; }
-
-// Linux XP2 RVA 0x2423060
-void Modifiers::ChangeRaidBonus(Id delta) { bonus = Id(Hash(bonus) + Hash(delta)); }
-
-// Linux XP2 RVA 0x2be25a0
-bool Modifiers::GetAdvancedCoastalRaid() const { return advanced > 0; }
-
-// Linux XP2 RVA 0x242cdd0
-void Modifiers::ChangeAdvancedCoastalRaid(Id delta) {
-    advanced = Id(Hash(advanced) + Hash(delta));
-}
-
-// Linux XP2 RVA 0x28e1430
-bool Modifiers::CanCaptureCombatUnits() const { return capture_combat; }
-
-}
-
-namespace Simulation::CoastalRaid {
-
-const Modifiers& Capture::Effects(const Unit& unit) const {
-    return unit.health.raid;
-}
-
-// Linux XP2 RVA 0x2be10c0
-Id Capture::GetCaptureChance(const Unit& victim, const Unit& attacker) const {
-    const auto& unit = mover(lifetime.world.grants, attacker);
-    const Id best = std::max({attacker.health.GetCombat(), unit.ranged_combat, unit.bombard_combat});
-    const Id difference = whole(Id(Hash(best) - Hash(victim.health.GetCombat())));
-    const Id denominator = whole(base_difference);
-    if (denominator <= 0) return 0;
-    // Q8 division truncates toward zero. AsInt after the multiply rounds down.
-    const Id ratio = Id(std::int64_t(difference) * 256 / denominator);
-    const Id change = Id(Hash(ratio) * 50u) >> 8;
-    return std::clamp(50 + change, 0, 100);
-}
-
-// Linux XP2 RVA 0x28e1450
-void Capture::AssignReligion(Unit& target, const Unit& source) const {
-    // The native assignment includes the parent pointer (0x28e1610).
-    target.religion = source.religion;
-    auto& grants = lifetime.world.grants;
-    auto& out = mover(grants, target);
-    const auto& in = mover(grants, source);
-    out.religion = in.religion;
-    out.religious_strength = in.religious_strength;
-}
-
-// Linux XP2 RVA 0x28ca1d0
-Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
-                           Id override_type, bool allow_capture, WorkerCityID city) const {
-    if (!victim || !attacker || !location.IsValid()) return 0;
-    auto& grants = lifetime.world.grants;
-    if (grants.types.at(victim->type).spy) return 0;
-    if (retreat_types.contains(victim->type)) {
-        const auto retreat = best_retreat ? best_retreat(*victim, city)
-            : GameCore::Rules::Movement::Instance::GetBestRetreatLocation(lifetime.world, victim, city);
-        if (!retreat.IsValid() || grants.Set(*victim, retreat, false) != 1) return 0;
-        grants.players.at(victim->owner).movement.FinishUnitMoves(victim->id, grants.reports);
-        operations(*victim).Clear();
-        if (retreated) retreated(*victim);
-        return 2;
-    }
-    const auto& actor = mover(grants, *attacker);
-    const auto& roster = grants.players.at(attacker->owner).movement;
-    if (actor.formation && FormationCommands::GetUnitCount(roster.formations.at(*actor.formation)) >= 2) {
-        FormationCommands::State groups{lifetime, {}, {}, {}};
-        if (!groups.CanAddUnit(attacker->owner, *actor.formation, victim)) return 0;
-    }
-    auto it = become.find(victim->type);
-    Id type = it == become.end() ? -1 : it->second;
-    const auto& source = mover(grants, *victim);
-    if (Fortify::IsCombat(source) && source.domain == actor.domain) {
-        if ((!Effects(*attacker).CanCaptureCombatUnits() && !allow_capture) ||
-            victim->IsBarbarian(grants.game)) return 0;
-        const Id chance = GetCaptureChance(*victim, *attacker);
-        if (chance < grants.game.GetRandNum(100)) return 0;
-        type = override_type == -1 ? victim->type : override_type;
-        const Id damage = grants.types.at(type).combat > 0 ? Id(float(max_hit_points) * 0.75f) : 0;
-        victim->health.SetDamage(damage, health);
-    }
-    if (type == -1) return 0;
-
-    const Id owner = victim->owner;
-    const Id charges = Builder::GetBuildCharges(*victim);
-    const Id damage = victim->health.damage;
-    const bool embarked = source.embarked;
-    // Standalone unit worlds can run without an active game's AI.
-    if (auto* game = GameCore::Context::Globals::GetGame(); game && game->HasGlobalAi())
-        game->EditGlobalAi().GetMayhemTracker().LogCapture(attacker, victim);
-    lifetime.Kill(victim, true, -1);
-    auto* next = grants.InitUnit(attacker->owner, type, Initialization::invalid);
-    // Once the victim is removed even allocation or placement failure returns 1.
-    if (!next) return 1;
-    auto& movement = mover(grants, *next);
-    movement.SetOriginalOwner(owner);
-    if (attacker->IsBarbarian(grants.game)) {
-        movement.tribe = next->barbarian_tribe = attacker->GetBarbarianTribeIndex();
-    }
-    if (!grants.IsValidLocation(*next, location, 0, nullptr, INT32_MAX)) {
-        lifetime.Kill(next, true, -1);
-        return 1;
-    }
-    grants.Set(*next, location, true);
-    if (charges > 0) {
-        Builder::ChangeBuildCharges(*next, Id(Hash(charges) - Hash(Builder::GetBuildCharges(*next))), effects);
-    }
-    next->health.SetDamage(damage, health);
-    next->health.embarked = movement.embarked = embarked;
-    AssignReligion(*next, *victim);
-    grants.players.at(next->owner).movement.FinishUnitMoves(next->id, grants.reports);
-    next->processed_turn = true;
-    // 0x28ca649..0x28ca6b4 constructs the ordered unit list before
-    // OnUnitInitialized. A controlled barbarian still escorts the captive.
-    GameCore::AI::GameModifierAnalysis analysis;
-    analysis.UnitList.push_back(next->GetID());
-    if (attacker->GetAiController() == UINT32_MAX || attacker->IsBarbarian(grants.game))
-        analysis.UnitList.push_back(attacker->GetID());
-    auto* player = grants.game.GetPlayer(next->GetOwner());
-    grants.game.GetSignals().unit_initialized.Emit(next, nullptr);
-    if (captured) captured(*next);
-    if (player && player->player_signals && GameCore::AI::GlobalAi::IsInstanced())
-        player->GetSignals().unit_event.Emit(GameCore::AI::GlobalAi::Get().indices.events.AI_EVENT_UNIT_CAPTURED, &analysis);
-    if (notify) notify(*victim, *next);
-    return 1;
-}
-
-}
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9af30
-Simulation::CoastalRaid::Hash CoastalRaid::GetOperationHash() { return 0xcfb9b561; }
-
-// Linux XP2 RVA 0x2d9a110
-CoastalRaid::CoastalRaid(Simulation::CoastalRaid::World& world) : BaseHandler(GetOperationHash()), world(world) {}
-
-// Linux XP2 RVA 0x2d9a0a0
-std::unique_ptr<CoastalRaid> CoastalRaid::Create(Simulation::CoastalRaid::World& world) {
-    return std::make_unique<CoastalRaid>(world);
-}
 
 // Linux XP2 RVA 0x2d9a070
-bool CoastalRaid::Register(Simulation::CoastalRaid::Registry& registry, Simulation::CoastalRaid::World& world) {
-    return registry.Register(Create(world));
+void CoastalRaid::Register() {
+    Manager::Edit().Register(Create());
 }
 
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// Linux XP2 RVA 0x2dc68d0
-Simulation::CoastalRaid::Hash CoastalRaid::GetOperationHash() { return 0xcfb9b561; }
-
-// Linux XP2 RVA 0x2dc5e90
-CoastalRaid::CoastalRaid(Simulation::CoastalRaid::World& world) : GameCore::Unit::Operations::CoastalRaid(world) {}
-
-// Linux XP2 RVA 0x2dc5df0
-std::unique_ptr<CoastalRaid> CoastalRaid::Create(Simulation::CoastalRaid::World& world) {
-    return std::make_unique<CoastalRaid>(world);
-}
-
-// Linux XP2 RVA 0x2dc5dc0
-bool CoastalRaid::Register(Simulation::CoastalRaid::Registry& registry, Simulation::CoastalRaid::World& world) {
-    return registry.Register(Create(world));
-}
-
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9ade0
-std::shared_ptr<Simulation::SkipTurn::Parameters> CoastalRaid::MakeParameters() const {
-    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
-}
-
-// Linux XP2 RVA 0x2d9ae70
-bool CoastalRaid::MakeRequest(const Simulation::CoastalRaid::Registry& registry, Simulation::PlotCoord at, Simulation::SkipTurn::Request& out) {
-    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
-    if (!handler) return false;
-    out.runtime_id = handler->GetType();
-    out.parameters = handler->MakeParameters();
-    EditParameters(out.parameters.get())->SetAsLocation(at.x, at.y);
-    return true;
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::CoastalRaid {
-
-Unit& World::Actor(const GameCore::Unit::Operations::Manager& manager) const {
-    if (&capture.lifetime.world != &pillage.build.game || &entry.build != &pillage.build)
-        throw std::invalid_argument("Coastal Raid requires a shared map and unit roster");
-    return pillage.Actor(manager);
-}
-
-// Linux XP2 RVA 0x2be1b80
-Id World::GetMinimumCoastalRaidMovement(const Unit& unit) const {
-    Id cost = capture.Effects(unit).GetAdvancedCoastalRaid() ? advanced_cost : INT32_MAX;
-    if (unit.GetCombatModifiers().GetAdvancedPillaging()) cost = std::min(cost, pillage.advanced_cost);
-    cost = std::min(cost, pillage.movement_cost);
-    return cost == INT32_MAX ? mover(pillage.build.game.grants, unit).GetMaxMoves() : cost;
-}
-
-}
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9ab50
-bool CoastalRaid::CanRaidPlot(const Manager& manager, const Simulation::CoastalRaid::Plot* plot) const {
-    if (!plot || !manager.context.has_plot) return false;
-    const auto& build = world.pillage.build;
-    auto& grants = build.game.grants;
-    const auto& yields = build.yields;
-    const auto* origin = yields.map.GetPlot(manager.operations.location);
-    const auto land = [&](const Simulation::CoastalRaid::Plot& p) { return !yields.plots.at(p.index).IsWater(yields.defs); };
-    const auto& tile = yields.plots.at(plot->index);
-    if (!origin || !land(*plot) || tile.impassable || land(*origin) ||
-        !Simulation::CoastalRaid::any_neighbor(yields.map, *origin, land) || Simulation::CoastalRaid::defended(tile, yields.defs)) return false;
-    const auto& unit = world.Actor(manager);
-    const auto hostile = [&](Simulation::CoastalRaid::Id owner) { return world.pillage.at_war(unit.owner, owner); };
-    bool civilian = false;
-    for (const auto& key : grants.occupants.GetUnits(plot->location, unit.layer)) {
-        const auto* other = world.capture.lifetime.EditUnit(key);
-        if (!other) continue;
-        if (!hostile(other->owner)) return false;
-        const auto& state = Simulation::CoastalRaid::mover(grants, *other);
-        if (Simulation::Fortify::IsCombat(state)) return false;
-        if (!GameCore::Unit::Religion::GetReligiousStrength(state)) civilian = true;
-    }
-    if (civilian) return true;
-    if (tile.GetImprovementType() != -1) {
-        return !tile.IsImprovementPillaged() &&
-               build.game.plots.at(plot->index).GetImprovementOwner() != unit.owner &&
-               (tile.owner == -1 || hostile(tile.owner));
-    }
-    if (!tile.district) return false;
-    const Simulation::CoastalRaid::Id owner = world.district_owner ? world.district_owner(*plot) : tile.owner;
-    return (owner == -1 || hostile(owner)) &&
-           !Simulation::CoastalRaid::defended(tile, yields.defs) && !tile.IsDistrictPillaged() && tile.IsDistrictComplete() &&
-           !yields.defs.districts.at(tile.GetDistrictType()).internal_only;
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::CoastalRaid {
-
-Id World::RaidCost(const Unit& unit, bool expansion) const {
-    return expansion ? GetMinimumCoastalRaidMovement(unit) : pillage.Cost(unit);
-}
-
-}
-
-namespace GameCore::Unit::Operations {
-
-// The separate plot argument is unused. Both handlers read the request location.
-bool CoastalRaid::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& operation,
-                            std::optional<Simulation::PlotCoord>, bool visible_only) const {
-    return CanStart(manager, operation, visible_only, nullptr);
-}
-
-// Linux XP2 RVA 0x2d9a7c0
-bool CoastalRaid::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& operation,
-                            bool visible_only, Simulation::CoastalRaid::Preview* preview) const {
-    return CheckRaid(manager, operation, visible_only, preview, false);
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// The separate plot argument is unused. Both handlers read the request location.
-bool CoastalRaid::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& operation,
-                                 std::optional<Simulation::PlotCoord>, bool visible_only) const {
-    return CanStart(manager, operation, visible_only, nullptr);
-}
-
-// Linux XP2 RVA 0x2dc6550
-bool CoastalRaid::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& operation,
-                                 bool visible_only, Simulation::CoastalRaid::Preview* preview) const {
-    return CheckRaid(manager, operation, visible_only, preview, true);
-}
-
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations {
-
-bool CoastalRaid::CheckRaid(const Manager& manager, const Simulation::SkipTurn::Operation& operation, bool visible_only,
-                            Simulation::CoastalRaid::Preview* preview, bool expansion) const {
-    const auto& yields = world.pillage.build.yields;
-    const auto& state = manager.unit;
-    const auto* origin = yields.map.GetPlot(manager.operations.location);
-    if (!Simulation::Fortify::IsCombat(state) || !manager.context.has_plot || !origin || state.domain != 0)
-        return false;
-    const auto& unit = world.Actor(manager);
-    if (!world.capture.Effects(unit).CanConductRaid()) return false;
-    if (visible_only) return true;
-    const Simulation::CoastalRaid::Id cost = world.RaidCost(unit, expansion);
-    if (state.GetMovesRemaining() < Simulation::CoastalRaid::whole(state.GetMaxMoves()) && state.GetMovesRemaining() < Simulation::CoastalRaid::whole(cost)) {
-        if (preview) preview->insufficient_moves = true;
-        return false;
-    }
-
-    const auto at = Simulation::CoastalRaid::destination(operation);
-    if (at.IsValid()) {
-        const auto* p = yields.map.GetPlot(at);
-        return p && yields.plots.at(p->index).owner != unit.owner &&
-               Simulation::CoastalRaid::any_neighbor(yields.map, *p, [&](const Simulation::CoastalRaid::Plot& neighbor) { return &neighbor == origin; }) &&
-               CanRaidPlot(manager, p);
-    }
-    if (!preview) return false;
-    std::vector<Simulation::CoastalRaid::Hash> plots;
-    for (Simulation::CoastalRaid::Id d = 0; d < 6; ++d) {
-        const auto* p = yields.map.GetAdjacentPlot(origin->location, d);
-        if (!p) continue;
-        const Simulation::CoastalRaid::Id owner = yields.plots.at(p->index).owner;
-        if (owner != -1 && (owner == unit.owner || !world.pillage.at_war(unit.owner, owner))) continue;
-        if (CanRaidPlot(manager, p)) plots.push_back(p->index);
-    }
-    if (plots.empty()) return false;
-    preview->plots = std::move(plots);
-    return true;
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::CoastalRaid {
-
-// Non-unit branch of Start. Keep the improvement identity across
-// activation, but look up the plot again for the actual plunder.
-void World::RaidSite(Unit& actor, const Plot& site, bool expansion) const {
-    auto& build = pillage.build;
-    auto& grants = build.game.grants;
-    const auto& tile = build.yields.plots.at(site.index);
-    const bool hut = tile.IsGoodyHut(build.yields.defs);
-    const Id improvement = tile.GetImprovementType();
-    Id building = -1, district = -1;
-    if (improvement != -1) {
-        if (tile.IsImprovementPillaged()) return;
-        if (pillage.IsActiveCamp(improvement)) {
-            if (!clans) throw std::logic_error("Coastal Raid requires clan dispersal for an active camp");
-            clans->ClearCamp(site.location, actor.owner, &actor);
-        } else if (!entry.UnitActivateImprovement(&actor, &site)) {
-            pillage.SetImprovementPillaged(&site, true, actor.owner);
-        }
-    } else {
-        if (!tile.district || defended(tile, build.yields.defs)) return;
-        auto* city = pillage.Owner(site);
-        auto* roster = city ? city->queue.effects.districts : nullptr;
-        auto* work = roster ? roster->EditDistrictAt(site.location) : nullptr;
-        if (!work) return;
-        building = pillage.first_pillagable_building(*city, *work);
-        if (building != -1) {
-            const Id cost = pillage.production_cost(*city, building);
-            city->buildings.SetPillaged(building, true, false, actor.owner, city->queue, cost);
-        } else {
-            if (!work->state.complete || work->IsPillaged() ||
-                build.yields.defs.districts.at(work->GetType()).internal_only) return;
-            district = work->GetType();
-            roster->SetPillaged(district, work->GetLocation(build.yields.map), true, actor.owner, -1, city->queue);
-        }
-    }
-    if (!hut) {
-        auto* stats = pillage.players.at(actor.owner).stats;
-        if (!stats) throw std::logic_error("Coastal Raid requires player stats");
-        stats->ChangeNumPillagedTiles(1);
-    }
-    const auto bonus = grants.AdjustForGameSpeed(capture.Effects(actor).GetRaidBonus());
-    auto& player = grants.players.at(actor.owner);
-    if (bonus > 0) player.treasury.ChangeGoldBalance(whole(bonus));
-    const auto delta = Id(0u - Hash(RaidCost(actor, expansion)));
-    player.movement.ChangeUnitMovesRemaining(actor.id, whole(delta), grants.reports);
-    pillage.AwardPlunder(actor, site);
-    if (pillage.on_pillage) pillage.on_pillage(actor, improvement, building, district, site.index);
-}
-
-}
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9a140
-void CoastalRaid::Start(Manager& manager, const Node& node, Simulation::SkipTurn::StartData& data) const {
-    ExecuteRaid(manager, node, data, false);
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// Linux XP2 RVA 0x2dc5ec0
-void CoastalRaid::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node& node, Simulation::SkipTurn::StartData& data) const {
-    ExecuteRaid(manager, node, data, true);
-}
-
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations {
-
-void CoastalRaid::ExecuteRaid(Manager& manager, const Node& node, Simulation::SkipTurn::StartData& data,
-                              bool expansion) const {
-    const auto at = Simulation::CoastalRaid::destination(node);
-    if (!at.IsValid()) return;
-    const auto* plot = world.pillage.build.yields.map.GetPlot(at);
-    if (!plot) return;
-    auto& actor = world.Actor(manager);
-    auto& grants = world.pillage.build.game.grants;
-    auto& capture = world.capture;
-    Simulation::CoastalRaid::Unit* victim = nullptr;
-    for (const auto& key : grants.occupants.GetUnits(at, actor.layer)) {
-        auto* other = capture.lifetime.EditUnit(key);
-        if (other && !Simulation::Fortify::IsCombat(Simulation::CoastalRaid::mover(grants, *other)) && !other->operations.IsDelayedDeath() &&
-            world.pillage.at_war(other->owner, actor.owner)) {
-            victim = other;
-            break;
-        }
-    }
-    if (!victim) {
-        world.RaidSite(actor, *plot, expansion);
-    } else if (capture.TryCaptureUnit(victim, &actor, victim->operations.location) == 1) {
-        // Both handlers continue with the old pointer, including after delayed removal.
-        if (grants.IsValidLocation(*victim, actor.operations.location, 0, nullptr, INT32_MAX) == 1) {
-            grants.Set(*victim, actor.operations.location, false);
-            capture.operations(*victim).CompleteMovement();
-        }
-        if (world.on_capture) world.on_capture(actor, *victim);
-    } else if (Simulation::Harvest::GetFormationClass(grants, *victim) == 1) {
-        Simulation::Combat::ChangeDamage(victim->health, victim->health.max_damage, actor.owner, world.pillage.health);
-    }
-    if (!expansion || !capture.Effects(actor).GetAdvancedCoastalRaid())
-        grants.players.at(actor.owner).movement.FinishUnitMoves(actor.id, grants.reports);
-    data.remove = data.action = true;
-}
-
-// Linux XP2 RVA 0x2d9b060
-GameCore::SharedParameters::SingleLocation* CoastalRaid::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
-    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
-}
-
-// Linux XP2 RVA 0x2d9b070
-const GameCore::SharedParameters::SingleLocation* CoastalRaid::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
-    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
+// Linux XP2 RVA 0x2d9a0a0
+CoastalRaid * CoastalRaid::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp",
+        41, 51, 0) CoastalRaid();
 }
 
 // Linux XP2 RVA 0x2d9a0e0
-Simulation::CoastalRaid::Id CoastalRaid::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
+UnitOperationTypes CoastalRaid::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2d9b040
-CoastalRaid::~CoastalRaid() = default;
+// Linux XP2 RVA 0x2d9a110
+CoastalRaid::CoastalRaid() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2d9a140
+void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
+                        const GameCore::Unit::Operations::Node & kNode,
+                        GameCore::Unit::Operations::StartData & kCallerData) {
+    const GameCore::PlotCoord & kTargetLocation =
+        GetParameters(kNode.pkParameters.get())->AsLocation();
+    if (!kTargetLocation.IsValid()) return;
+
+    auto * pkMap = GameCore::Context::Globals::EditMap();
+    auto * pTargetPlot = pkMap->EditPlot(kTargetLocation);
+    const auto & kPlotUnits = pkMap->GetUnits().GetUnits(
+        kTargetLocation, pkUnit->GetLocationLayer());
+    auto itr = kPlotUnits.begin();
+    for (; itr != kPlotUnits.end(); ++itr) {
+        auto * pCaptureUnit = GameCore::Unit::CManager::EditUnit(*itr);
+        if (pCaptureUnit->IsCombat()) continue;
+        if (pCaptureUnit->IsDelayedDeath()) continue;
+
+        auto & kPlayer = GameCore::Context::Globals::GetPlayer(pCaptureUnit->GetOwner());
+        if (!kPlayer.IsAtWarWith(pkUnit->GetOwner())) continue;
+
+        if (pCaptureUnit) {
+            if (GameCore::Combat::Manager::TryCaptureUnit(
+                    pCaptureUnit, pkUnit, pCaptureUnit->GetLocation(), GameCore::UnitTypes{-1}, false,
+                    GameCore::Player::CityID()) ==
+                GameCore::Combat::CaptureResultTypes::CAPTURE_RESULT_CAPTURED) {
+                if (GameCore::Unit::Placement::IsValidLocation(
+                        pCaptureUnit, pkUnit->GetLocation(), 0, nullptr, INT32_MAX, {}) == 1) {
+                    GameCore::Unit::Placement::Set(pCaptureUnit, pkUnit->GetLocation(), 2, 0);
+                    GameCore::Unit::Placement::CompleteMovement(pCaptureUnit);
+                }
+                GameCore::Context::Globals::GetGame()->GetSignals().OnCapturedUnitCoastalRaid.Dispatch(
+                    pkUnit, pCaptureUnit);
+            } else if (pCaptureUnit->GetFormationClass() == GameCore::FormationClassTypes{1}) {
+                const int iDamageToDefender = pCaptureUnit->GetMaxDamage();
+                GameCore::Unit::Manager::Edit().ChangeDamage(
+                    pCaptureUnit, iDamageToDefender, pkUnit->GetOwner());
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x754cbd1bu),
+                    pCaptureUnit->GetComponentID(), pkUnit->GetComponentID());
+            }
+            goto finish;
+        }
+        break;
+    }
+
+    {
+        const bool isGoodyHut = pTargetPlot->IsGoodyHut();
+        const GameCore::ImprovementTypes eImprovement = pTargetPlot->GetImprovementType();
+        GameCore::BuildingTypes eBuildingToPillage{-1};
+        GameCore::DistrictTypes eDistrictToPillage{-1};
+
+        if (eImprovement != GameCore::ImprovementTypes{-1}) {
+            if (pTargetPlot->IsImprovementPillaged()) goto finish;
+
+            if (GameCore::Barbarian::Manager::Get().GetClansManager().IsActive() &&
+                eImprovement == GameCore::Context::Globals::GetMap()
+                                   ->GetImprovementBuilder().GetBarbarianCampImprovement()) {
+                GameCore::Barbarian::Manager::Edit().EditClansManager().ClearCamp(
+                    kTargetLocation, pkUnit->GetOwner(), pkUnit);
+            } else if (GameCore::Rules::Improvements::Get().UnitActivateImprovement(
+                           pkUnit, pTargetPlot)) {
+                goto pillageComplete;
+            } else {
+                GameCore::Map::EditInstance().GetImprovementBuilder()
+                    .SetImprovementPillaged(pTargetPlot, true, pkUnit->GetOwner());
+            }
+        } else {
+            const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kTargetLocation);
+            if (!pkDistrict || pkDistrict->IsDefensible()) goto finish;
+
+            auto * pkDistrictEdit = GameCore::City::CManager::EditDistrictAt(pTargetPlot->GetLocation());
+            if (!pkDistrictEdit) goto finish;
+            eBuildingToPillage = pkDistrictEdit->GetFirstPillagableBuilding();
+            if (eBuildingToPillage != GameCore::BuildingTypes{-1}) {
+                pkDistrictEdit->EditCity()->EditBuildings().SetPillaged(
+                    eBuildingToPillage, true, false, pkUnit->GetOwner());
+            } else {
+                if (!pkDistrictEdit->IsComplete() || pkDistrictEdit->IsPillaged() ||
+                    pkDistrictEdit->GetDefinition()->IsInternalOnly()) goto finish;
+                eDistrictToPillage = pkDistrictEdit->GetType();
+                pkDistrictEdit->EditCity()->EditDistricts().SetPillaged(
+                    eDistrictToPillage, pkDistrictEdit->GetLocation(), true, pkUnit->GetOwner(),
+                    GameCore::CityTransferTypes::NO_TRANSFER_TYPE);
+            }
+        }
+
+pillageComplete:
+        auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        if (!isGoodyHut) kPlayer.EditStats().ChangeNumPillagedTiles(1);
+
+        const int iRaidBonus = pkUnit->GetCombatModifiers().GetRaidBonus();
+        const int iPillageMoveCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iRaidBonus);
+        if (iPillageMoveCost > 0) {
+            auto & kTreasury = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).EditTreasury();
+            kTreasury.ChangeGoldBalance(GameCore::FixedPoint(iPillageMoveCost));
+
+            auto szString = Localization::Lookup("LOC_KILL_GOLD");
+            szString << iPillageMoveCost;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(
+                    0x45b517d6u, static_cast<unsigned int>(GameCore::YIELD_GOLD)),
+                pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+        }
+
+        const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
+        const auto * parameters = GameCore::Context::Globals::GetParameters();
+        const int iMovementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+                                              : parameters->PILLAGE_MOVEMENT_COST();
+        pkUnit->ChangeMovesRemaining(GameCore::FixedPoint(-iMovementCost));
+        GameCore::Combat::Manager::AwardPlunder(pkUnit, kTargetLocation);
+        (void)GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(kTargetLocation);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPillage.Dispatch(
+            pkUnit, eImprovement, eBuildingToPillage, eDistrictToPillage, pTargetPlot->GetIndex());
+    }
+
+finish:
+    pkUnit->FinishMoves();
+    kCallerData.bDelete = true;
+    kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2d9a7c0
+bool CoastalRaid::CanStart(
+    const GameCore::Unit::Instance * pkUnit,
+    const GameCore::Unit::Operations::Operation & kRequest,
+    const GameCore::Map::Plot::Instance *, bool bIsExclusionTest,
+    GameCore::Unit::Operations::ResultsType * pkResults) const {
+    if (!pkUnit->IsCombat()) return false;
+    if (!pkUnit->GetPlot()) return false;
+    if (pkUnit->GetDomain() != GameCore::DomainTypes::DOMAIN_SEA) return false;
+
+    if (!pkUnit->GetCombatModifiers().CanConductRaid()) return false;
+    if (!bIsExclusionTest) {
+        const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
+        const auto * parameters = GameCore::Context::Globals::GetParameters();
+        int iPillageMoveCost = advancedPillaging
+            ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+            : parameters->PILLAGE_MOVEMENT_COST();
+        if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+            pkUnit->GetMovesRemaining() < iPillageMoveCost) {
+            if (pkResults) {
+                auto szString = Localization::Lookup(
+                    "LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+
+        const auto * pkMap = GameCore::Context::Globals::GetMap();
+        const GameCore::PlotCoord kLocation(pkUnit->GetLocation());
+        const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+        GameCore::PlotCoord kTargetLocation;
+        if (kRequest.pkParameters) {
+            kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
+        }
+        auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        if (!kTargetLocation.IsValid()) {
+            if (pkResults) {
+                using PlotResultArray = ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 8u, 51u, 0u>>;
+                PlotResultArray aStrikePlots;
+                for (int dir = 0; dir < 6; ++dir) {
+                    const auto * neighborPlot = pkMap->GetAdjacentPlot(
+                        kLocation, static_cast<GameCore::DirectionTypes>(dir));
+                    if (neighborPlot) {
+                        if (neighborPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+                            if (neighborPlot->GetOwner() != ePlayer) {
+                                if (attackingPlayer.IsAtWarWith(neighborPlot->GetOwner())) {
+                                    if (CanRaidPlot(pkUnit, neighborPlot))
+                                        aStrikePlots.push_back(neighborPlot->GetIndex());
+                                }
+                            }
+                        } else if (CanRaidPlot(pkUnit, neighborPlot)) {
+                            aStrikePlots.push_back(neighborPlot->GetIndex());
+                        }
+                    }
+                }
+                if (aStrikePlots.size() != 0) {
+                    pkResults->SetVariant(0x7341ab55u, &aStrikePlots.front(), aStrikePlots.size());
+                    return aStrikePlots.size() != 0;
+                }
+            }
+        } else {
+            const auto * targetPlot = pkMap->GetPlot(kTargetLocation);
+            if (targetPlot->GetOwner() == ePlayer) return false;
+            if (!targetPlot->IsAdjacent(pkUnit->GetPlot())) return false;
+            return CanRaidPlot(pkUnit, targetPlot);
+        }
+    } else {
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9ab50
+bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
+                              const GameCore::Map::Plot::Instance * pkPlot) {
+    if (!pkPlot || !pkUnit->GetPlot() || pkPlot->IsWater() || pkPlot->IsImpassable() ||
+        !pkUnit->GetPlot()->IsWater() || !pkUnit->GetPlot()->IsAdjacentToLand())
+        return false;
+
+    const auto * pkMap = GameCore::Context::Globals::GetMap();
+    const GameCore::PlotCoord & kLocation = pkPlot->GetLocation();
+    auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kLocation);
+    if (pkDistrict && pkDistrict->IsDefensible()) return false;
+
+    const auto & kPlotUnits = pkMap->GetUnits().GetUnits(
+        pkPlot->GetLocation(), pkUnit->GetLocationLayer());
+    bool bPlotHasCapturableUnit = false;
+    auto itr = kPlotUnits.begin();
+    for (; itr != kPlotUnits.end(); ++itr) {
+        const auto * pkLoopUnit = GameCore::Unit::CManager::GetUnit(*itr);
+        if (!pkLoopUnit) continue;
+        if (!attackingPlayer.IsAtWarWith(pkLoopUnit->GetOwner())) return false;
+        if (pkLoopUnit->IsCombat()) return false;
+        if (pkLoopUnit->GetReligion().GetReligiousStrength() == 0)
+            bPlotHasCapturableUnit = true;
+    }
+    if (bPlotHasCapturableUnit) return true;
+
+    const auto eImprovement = pkPlot->GetImprovementType();
+    if (eImprovement != GameCore::ImprovementTypes{-1}) {
+        if (!pkPlot->IsImprovementPillaged() && pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) {
+            if (pkPlot->GetOwner() == GameCore::PlayerTypes{-1} || attackingPlayer.IsAtWarWith(pkPlot->GetOwner()))
+                return true;
+        }
+    } else if (pkDistrict) {
+        if (pkDistrict->GetOwner() == GameCore::PlayerTypes{-1} || attackingPlayer.IsAtWarWith(pkDistrict->GetOwner())) {
+            if (!pkDistrict->IsDefensible()) {
+                if (!pkDistrict->IsPillaged() && pkDistrict->IsComplete()) {
+                    const auto& kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+                    if (!kDistrictDefinitions.At(static_cast<uint>(pkDistrict->GetType()))->IsInternalOnly())
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9ade0
+SharedParameters::InstanceRef CoastalRaid::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp",
+        446, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d9ae70
+bool CoastalRaid::MakeRequest(PlotCoord location, Request * pkRequest) {
+    const auto *handler = static_cast<const CoastalRaid *>(Manager::Get().GetHandlerFromHash(Types::COASTAL_RAID));
+    if (!handler) return false;
+    pkRequest->eOperation = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(location);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d9b060
+CoastalRaid::ClassParameters * CoastalRaid::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2d9b070
+const CoastalRaid::ClassParameters * CoastalRaid::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
 
 } // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// Linux XP2 RVA 0x2dc5e60
-Simulation::CoastalRaid::Id CoastalRaid::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2dc68e0
-CoastalRaid::~CoastalRaid() = default;
-
-} // namespace GameCore::Unit::Operations::XP2

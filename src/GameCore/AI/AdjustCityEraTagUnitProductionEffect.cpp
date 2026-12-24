@@ -1,23 +1,26 @@
-#include "Simulation/Stats/Units.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "Simulation/CityTransfer/Player.hpp"
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/City/UnitTraining.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityEraTagUnitProductionEffect.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/UnitPromotionClass.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/City/Training.hpp"
-#include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+}
 
 namespace GameCore::AI {
 
@@ -27,54 +30,48 @@ GameEffectAnalysis::AnalysisData* AdjustCityEraTagUnitProductionEffect::Initiali
     const auto promotion = processor.GetDefinitionIndex("UnitPromotionClass",
         Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX);
     const auto era = processor.GetDefinitionIndex("EraType", Definitions::GetEraDefinitions(), UINT32_MAX);
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (era == UINT32_MAX || !amount) return nullptr;
-    auto data = std::make_unique<EraTagData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8631, 0x33, 0) EraTagData;
     data->m_Amount = amount;
     data->m_ClassTag = UnitPromotionClassTypes(promotion);
     data->m_EraType = EraTypes(era);
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20db650
-bool AdjustCityEraTagUnitProductionEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+bool AdjustCityEraTagUnitProductionEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const EraTagData*>(baseData);
     if (!data) return false;
-    const auto* city = analysis.City;
-    if (!city || data->m_EraType == EraTypes{-1}) return true;
-    const auto* training = city->GetBuildQueue().effects.units;
-    if (!training || !city->m_pCityBuildAI) return false;
-    const auto& build = city->GetCityBuildAI();
-    const auto& grants = build.manager().roster().player.world.cities.grants;
-    const auto* owner = grants.game.GetPlayer(city->GetOwner());
-    if (!owner || owner->GetEra() != int(data->m_EraType) || !owner->GetStats()) return false;
-    const int best = owner->GetStats()->GetBestUnitOfPromotionClass(int(data->m_ClassTag),
-        {grants.techs, grants.civics, [training](int type) { return training->CanEverTrain(type); }});
-    const auto* unit = Definitions::GetUnitDefinitions().Find(unsigned(best));
-    if (!unit) return false;
-    const auto* manager = grants.game.components ? Unit::Manager::Get(*grants.game.components) : nullptr;
-    if (!manager) return false;
-    const auto era = manager->GetEra(unit);
-    const auto& eras = Definitions::GetEraDefinitions();
-    if (eras.At(unsigned(era))->GetChronologyIndex() < eras.At(unsigned(data->m_EraType))->GetChronologyIndex()) return false;
+    if (!analysis.City || data->m_EraType == EraTypes(-1)) return true;
 
-    const auto strength = FixedPoint{unit->GetCombat()} /
-        FixedPoint{std::max(1, owner->GetStats()->GetMaxMeleeStrengthTrained())};
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto rate = build.GetCityYield(production) / FixedPoint{std::max(1, unit->GetCost())};
-    const auto amount = (strength * rate).ScaleByPercentage(FixedPoint{data->m_Amount}, nullptr);
-    const auto combat = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT")};
-    const auto income = ValueManager::NormalizePseudoYields(amount, combat, owner, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                              analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    auto* const owningPlayer = &Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
+    if (owningPlayer->GetEra() != data->m_EraType) return false;
+
+    const auto* unitDef = Definitions::GetUnitDefinitions().Find(static_cast<unsigned int>(
+        owningPlayer->GetStats().GetBestUnitOfPromotionClass(data->m_ClassTag)));
+    if (!unitDef) return false;
+
+    const EraTypes unitEra = Unit::Manager::Get().GetEra(unitDef);
+    if (Definitions::GetEraDefinitions().At(static_cast<unsigned int>(unitEra))->GetChronologyIndex() <
+        Definitions::GetEraDefinitions().At(static_cast<unsigned int>(data->m_EraType))->GetChronologyIndex()) return false;
+
+    FixedPoint multiplier =
+        FixedPoint{unitDef->GetCombat()} /
+        FixedPoint{std::max(1, owningPlayer->GetStats().GetMaxMeleeStrengthTrained())};
+    FixedPoint unitsperturn =
+        analysis.City->GetCityBuildAI().GetCityYield(YIELD_PRODUCTION) /
+        FixedPoint{std::max(1, unitDef->GetCost())};
+    FixedPoint perTurnValue = ValueManager::NormalizePseudoYields(
+        (multiplier * unitsperturn).ScaleByPercentage(FixedPoint{data->m_Amount}, nullptr),
+        PSEUDOYIELD_UNIT_COMBAT,
+        &Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner()), PlayerTypes(-1));
+    analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+        perTurnValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e0ae0
-AdjustCityEraTagUnitProductionEffect::EraTagData::EraTagData() = default;
-
-// Linux XP2 RVA 0x20e2ab0
-AdjustCityEraTagUnitProductionEffect::EraTagData::~EraTagData() = default;
 
 } // namespace GameCore::AI

@@ -1,48 +1,60 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ClaimGreatPerson.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2a810
-ClaimGreatPerson::ClaimGreatPerson() {
-    /* XP2 assembly
-    0x2d2a810: push   rbx
-    0x2d2a811: mov    rbx,rdi
-    0x2d2a814: mov    esi,0xeb9cfe56
-    0x2d2a819: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2a81e: mov    rax,QWORD PTR [rip+0xde66a3]        # 3b10ec8 <vtable for GameCore::Reporting::Notification::ClaimGreatPerson+0x1bc08>
-    0x2d2a825: add    rax,0x10
-    0x2d2a829: mov    QWORD PTR [rbx],rax
-    0x2d2a82c: pop    rbx
-    0x2d2a82d: ret
-    */
-    xp2::unimplemented(0x2d2a810);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2a8b0
+bool ClaimGreatPerson::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d2a8c0
-Instance ClaimGreatPerson::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d2a830
+void ClaimGreatPerson::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_CLAIM_GREAT_PERSON;
 }
 
 // Linux XP2 RVA 0x2d2a8e0
-void ClaimGreatPerson::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0xeb9cfe56});
+void ClaimGreatPerson::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CLAIM_GREAT_PERSON, &Create);
 }
 
-// XP2 pending 0x2d2a9a0
-ClaimGreatPerson::~ClaimGreatPerson() {
-    /* XP2 assembly
-    0x2d2a9a0: push   rbx
-    0x2d2a9a1: mov    rbx,rdi
-    0x2d2a9a4: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2a9a9: mov    rdi,rbx
-    0x2d2a9ac: pop    rbx
-    0x2d2a9ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2a9a0);
+// Linux XP2 RVA 0x2d2a910
+void ClaimGreatPerson::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2a8c0
+Instance* ClaimGreatPerson::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ClaimGreatPerson.cpp",
+            68, 51, 0) ClaimGreatPerson();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d2a860
+bool ClaimGreatPerson::IsExpired() const {
+    const auto& player = GetPlayer();
+    if (player.IsHuman()) {
+        if (Game::GreatPeople::Get().GetNumActiveClaims(player.GetID()) > 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

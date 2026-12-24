@@ -1,13 +1,16 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBuildingYieldEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
@@ -17,12 +20,14 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldEffect::InitializeData(cons
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (building == UINT32_MAX || yield == UINT32_MAX) return nullptr;
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new BuildingYieldData;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        688, 0x33, 0) BuildingYieldData;
     data->m_amount = amount;
-    data->m_building = BuildingTypes{static_cast<int>(building)};
-    data->m_yield = YieldTypes{static_cast<int>(yield)};
+    data->m_building = static_cast<BuildingTypes>(building);
+    data->m_yield = static_cast<YieldTypes>(yield);
     return data;
 }
 
@@ -30,20 +35,15 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldEffect::InitializeData(cons
 bool AdjustBuildingYieldEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const BuildingYieldData*>(baseData);
     if (!data || !analysis.Player) return false;
-    if (!analysis.City) return true;
-    auto income = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, analysis.Player);
-    if (!analysis.City->GetBuildings().HasBuilding(int(data->m_building))) income *= FixedPoint{0.5f};
-    const FixedPoint rate{analysis.DiscountRate};
-    auto value = ValueManager::DiscountIncomeStream(income, rate, analysis.TimeHorizon);
-    value -= ValueManager::DiscountIncomeStream(income, rate, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    if (analysis.City) {
+        FixedPoint bonus = ValueManager::NormalizeYields(data->m_amount, data->m_yield, analysis.Player);
+        if (!analysis.City->GetBuildings().HasBuilding(data->m_building)) bonus *= FixedPoint{0.5f};
+        FixedPoint normalBonus =
+            ValueManager::DiscountIncomeStream(bonus, analysis.DiscountRate, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(bonus, analysis.DiscountRate, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(normalBonus.AsInt());
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20dd8a0
-AdjustBuildingYieldEffect::BuildingYieldData::BuildingYieldData() = default;
-
-// Linux XP2 RVA 0x20e0d70
-AdjustBuildingYieldEffect::BuildingYieldData::~BuildingYieldData() = default;
 
 } // namespace GameCore::AI

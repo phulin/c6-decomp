@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICityGrowth1.hpp"
+#include "GameCore/CityGrowth/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7bdf0
-ICityGrowth1::ICityGrowth1() = default;
 
 // Linux XP2 RVA 0x2c7be10
 ::Types::GUID ICityGrowth1::GetInterfaceId() {

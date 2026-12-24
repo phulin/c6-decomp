@@ -1,54 +1,47 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameEffects/Instance.hpp"
-
-#include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2355cc0
-const char* AdjustUnitCombatCapture::GetTypeName() { return "EFFECT_ADJUST_UNIT_COMBAT_CAPTURE"; }
+const char * AdjustUnitCombatCapture::GetTypeName() { return "EFFECT_ADJUST_UNIT_COMBAT_CAPTURE"; }
 
 // Linux XP2 RVA 0x2355cd0
-void AdjustUnitCombatCapture::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x24b36e0
-AdjustUnitCombatCapture::AdjustUnitCombatCapture() = default;
-
-// Linux XP2 RVA 0x2432ce0
-AdjustUnitCombatCapture::~AdjustUnitCombatCapture() = default;
+void AdjustUnitCombatCapture::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2355ce0
-bool AdjustUnitCombatCapture::Initialize(const EffectParameters& parameters) {
-    auto* services = parameters.GameEffects.units();
-    if (!services) return false;
+bool AdjustUnitCombatCapture::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_bCanCaptureCombatUnits = args.GetBooleanValue("CanCapture", false);
-    std::string type;
-    m_eCapturedUnitType = args.TryGetValue("UnitType", type) ? services->grants.FindIndex(type.c_str()) : -1;
+    m_eCapturedUnitType = GameCore::UnitTypes(args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2355d80
-bool AdjustUnitCombatCapture::Apply(UnitReference unit) {
-    auto services = unit->unit_services.lock();
-    if (!services) return false;
-    auto& modifiers = unit->EditCombatModifiers().raid;
-    Simulation::Combat::SetCaptureCombatUnits(modifiers, m_bCanCaptureCombatUnits);
-    m_eCapturedUnitType = services->grants.players.at(unit->GetOwner()).GetBuildUnit(m_eCapturedUnitType);
-    if (m_eCapturedUnitType != -1)
-        unit->EditCombatModifiers().SetCapturedCombatUnitType(m_eCapturedUnitType);
+bool AdjustUnitCombatCapture::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetCaptureCombatUnits(m_bCanCaptureCombatUnits);
+    m_eCapturedUnitType = GameCore::Context::Globals::GetPlayer(object->GetOwner()).GetUnits().GetBuildUnit(m_eCapturedUnitType);
+    if (m_eCapturedUnitType != GameCore::UnitTypes(-1))
+        object->EditCombatModifiers().SetCapturedCombatUnitType(m_eCapturedUnitType);
     return true;
 }
 
 // Linux XP2 RVA 0x2355df0
-bool AdjustUnitCombatCapture::Remove(UnitReference unit) {
-    auto services = unit->unit_services.lock();
-    if (!services) return false;
-    auto& modifiers = unit->EditCombatModifiers().raid;
-    Simulation::Combat::SetCaptureCombatUnits(modifiers, !m_bCanCaptureCombatUnits);
-    unit->EditCombatModifiers().SetCapturedCombatUnitType(-1);
+bool AdjustUnitCombatCapture::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetCaptureCombatUnits(!m_bCanCaptureCombatUnits);
+    object->EditCombatModifiers().SetCapturedCombatUnitType(GameCore::UnitTypes(-1));
     return true;
 }
 

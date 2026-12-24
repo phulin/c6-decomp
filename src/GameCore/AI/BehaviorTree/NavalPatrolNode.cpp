@@ -1,49 +1,59 @@
-#include "Simulation/CityTransfer/Roster.hpp"
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/NavalPatrolNode.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "GameCore/Game/Initialization.hpp"
 
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Unit/Operations/Movement.hpp"
+#include "GameCore/IdList.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/InsertMode.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/MoveTo.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "String/Basic.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26e9580
-ACTION_STATE NavalPatrolNode::Update(NodeData&, const Player::Instance& owner, BehaviorTree& currentTree) {
-    IdList units;
-    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), units);
-    return units.empty() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
+ACTION_STATE NavalPatrolNode::Update(NodeData &, const Player::Instance & owner,
+                                    BehaviorTree & currentTree) {
+    GameCore::IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    return myUnits.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_RUNNING;
 }
 
-// XP2 pending 0x26e9600
-const char * NavalPatrolNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26e9600: mov    rdi,rcx
-    0x26e9603: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26e9600);
+// Linux XP2 RVA 0x26e9600
+const char * NavalPatrolNode::Log(const NodeData &, ACTION_STATE,
+                                  const BehaviorTree &, ::String::Basic & output) {
+    return output.c_str();
 }
 
 // Linux XP2 RVA 0x26e9610
-void NavalPatrolNode::Execute(NodeData&, BehaviorTree& currentTree, Manager&, Player::Instance& player) {
-    const auto& config = player.game->GetConfiguration(player.GetID());
-    if (config.IsHuman() || config.IsMajor()) return;
-    IdList units;
-    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), units);
-    for (auto id : units) {
-        auto* unit = player.EditUnits()->FindByID(id);
-        Homeland::Locations forbidden;
-        if (!unit || unit->operations.IsDelayedDeath() || !unit->GetLocation().IsValid() ||
-            player.GetUnits()->movement.units.at(id).GetMovesRemaining() <= 0) continue;
-        const auto target = Homeland::FindExplorationPoint(unit, 0, player, forbidden, true, nullptr);
-        player.roster->manager.SetProcessedTurn(id, true);
-        if (!target.IsValid()) continue;
-        auto& orders = player.game->commands->worlds.formation->operations(*unit);
-        orders.Add(Unit::Operations::MoveTo::MakeRequest(orders.context, target.x, target.y, 0));
+void NavalPatrolNode::Execute(NodeData &, BehaviorTree & currentTree, Manager &,
+                              Player::Instance & player) {
+    GameCore::IdList myUnits;
+    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+
+    for (unsigned int & unitId : myUnits) {
+        GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
+        ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > usedLocations;
+        if (!unit || unit->IsDelayedDeath() || !unit->GetLocation().IsValid()) continue;
+        if (!(unit->GetMovesRemaining() > FixedPoint(0))) continue;
+
+        GameCore::PlotCoord moveLocation = GameCore::AI::Homeland::FindExplorationPoint(
+            unit, 0, player, usedLocations, true, nullptr);
+        unit->SetProcessedTurn(true);
+        if (!moveLocation.IsValid()) continue;
+
+        GameCore::Unit::Operations::Manager::Edit().Add(
+            unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                      moveLocation.x, moveLocation.y, 0),
+            GameCore::Unit::Operations::USE_REQUEST);
     }
 }
 

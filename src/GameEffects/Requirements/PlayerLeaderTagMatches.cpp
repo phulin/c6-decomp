@@ -1,13 +1,22 @@
-#include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Requirements/PlayerLeaderTagMatches.hpp"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/Requirements/Scenario.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23870d0
-const char* PlayerLeaderTagMatches::GetTypeName() { return "REQUIREMENT_PLAYER_LEADER_TAG_MATCHES"; }
+const char * PlayerLeaderTagMatches::GetTypeName() { return "REQUIREMENT_PLAYER_LEADER_TAG_MATCHES"; }
 
 // Linux XP2 RVA 0x23870e0
 void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -17,27 +26,30 @@ void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
-namespace scenario_events = Simulation::Modifiers::Events;
-
-// Linux XP2 RVA 0x2531f40
-PlayerLeaderTagMatches::PlayerLeaderTagMatches(Simulation::Requirements::Scenario& data) : data_(data) {}
-
-// Linux XP2 RVA 0x2435300
-PlayerLeaderTagMatches::~PlayerLeaderTagMatches() = default;
-
 // Linux XP2 RVA 0x2387110
-bool PlayerLeaderTagMatches::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto args = data_.Arguments(parameters);
-    const auto value = args.GetStringValue("Tag", "");
-    bool matches = false;
-    if (!value.empty()) {
-        if (auto* view = data_.Query<scenario_events::PlayerInterface>(GetSubject())) {
-            const auto& slot = data_.Game().config.GetPlayerConfiguration(int(view->GetPlayerId()));
-            const auto* leader = data_.leaders.Find(slot.GetLeaderTypeID());
-            matches = leader && data_.tags.HasTag(leader->GetLeaderTypeHash(), value.c_str());
+bool PlayerLeaderTagMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    const std::string tag = args.GetStringValue("Tag", "");
+
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
+    if (!tag.empty()) {
+        GameEffects::IPlayerInterface* playerInterface =
+            GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            const GameCore::LeaderTypes leaderType =
+                GameCore::Context::Globals::GetConfiguration()
+                    ->GetPlayerConfiguration(static_cast<unsigned>(playerInterface->GetPlayerId()))
+                    .GetLeaderTypeID();
+            const GameCore::Definition::Leader* leader =
+                GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
+            if (leader) {
+                const GameCore::Tag::Repository* tags = GameCore::Context::Globals::GetTags();
+                if (tags->HasTag(leader->GetLeaderTypeHash(), tag))
+                    state = GameEffects::RequirementState::AlwaysMet;
+            }
         }
     }
-    SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

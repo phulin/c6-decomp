@@ -1,25 +1,26 @@
 #include "GameCore/Definition/BuildingReplaceCollectionBuilder.hpp"
-#include "Database/Interfaces.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BuildingReplace.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed980
-BuildingReplace* BuildingReplaceCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<BuildingReplace>();
+GameCore::Definition::BuildingReplace * BuildingReplaceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2226c40
+    auto* row = new BuildingReplace();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivUniqueBuildingType(query->GetText(1));
     row->SetReplacesBuildingType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21eda20
-const char* BuildingReplaceCollectionBuilder::GetBuilderCountSql() {
+const char * BuildingReplaceCollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from BuildingReplaces";
 }
 
 // Linux XP2 RVA 0x21eda30
-const char* BuildingReplaceCollectionBuilder::GetBuilderSql() {
+const char * BuildingReplaceCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, CivUniqueBuildingType, ReplacesBuildingType FROM BuildingReplaces ORDER BY rowid";
 }
 

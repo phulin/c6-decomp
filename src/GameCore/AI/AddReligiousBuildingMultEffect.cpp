@@ -1,19 +1,26 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AddReligiousBuildingMultEffect.hpp"
-
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd8c0
-GameEffectAnalysis::AnalysisData* AddReligiousBuildingMultEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingMultEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    BuildingData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex(
         "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<BuildingData>();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        432, 0x33, 0) BuildingData;
     data->m_yield = YieldTypes(int(type));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20bd990
@@ -21,11 +28,5 @@ bool AddReligiousBuildingMultEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     return baseData && analysis.Player;
 }
-
-// Linux XP2 RVA 0x20dd630
-AddReligiousBuildingMultEffect::BuildingData::BuildingData() = default;
-
-// Linux XP2 RVA 0x20e0cf0
-AddReligiousBuildingMultEffect::BuildingData::~BuildingData() = default;
 
 } // namespace GameCore::AI

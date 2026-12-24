@@ -27,8 +27,8 @@ class FreeFunctionsTest(unittest.TestCase):
                     function("B::save", "_ZN1B4saveEb", 32, "bool"),
                     function("A::read", "_ZN1A4readEi", 48),
                     dict(function("load", "_Z4loadIiEvT_", 64), template=True)]
-            (root / "native").mkdir()
-            (root / "native/ports.tsv").write_text("evidence\toutput\tlinkage\trva\n")
+            (root / "data").mkdir()
+            (root / "data/ports.tsv").write_text("evidence\toutput\tlinkage\trva\n")
             with patch.object(generate, "ROOT", root):
                 tree.emit(root, rows)
             text = (root / "include/B/Functions.hpp").read_text()

@@ -1,331 +1,377 @@
-#include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definition/TechGoalPrerequisites.inl"
+#include "GameCore/Definition/HarvestPrerequisite.inl"
+#include "GameCore/Definition/FeatureRemovalTech.inl"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/BuildingPrerequisites.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Player/InstanceResources.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Definition/Improvement_ValidResource.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
+#include "Types/Vector.inl"
+#include "ASL/StdLib/Sort.inl"
+#include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
+#include "GameCore/AI/Control/Handle.inl"
 
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
+#include "GameCore/AI/BehaviorTree/AddGoalTechData.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/BuildingPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/CivicPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/ImprovementPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/BehaviorTree/TechPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/UnitPriorityList.hpp"
 #include "GameCore/AI/Control/CivicResearchContract.hpp"
+#include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/TechResearchContract.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Improvement_ValidResource.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Resource_Harvest.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-namespace {
-template<class T>
-T researchGoal(PriorityList<T>& choices) {
-    if (choices.empty()) return T{-1};
-    std::sort(choices.begin(), choices.end());
-    return choices.front().Item;
-}
-} // namespace
-
 // Linux XP2 RVA 0x26d0000
 ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& owner, BehaviorTree& tree) {
-    using enum ACTION_STATE;
-    using enum BEHAVIOR_TREE_PRIORITY;
-    using Simulation::AICities::Progress;
-    auto& state = data.get<AddGoalTechData>();
-    const auto* units = state.GoalUnits.Get();
-    const auto* buildings = state.GoalBuildings.Get();
-    const auto* improvements = state.GoalImprovements.Get();
-    const auto* point = state.GoalPlot.Get();
-    const auto* techs = state.GoalTechs.Get();
-    const auto* civics = state.GoalCivics.Get();
-    const bool all = !state.PassAll.Get() || *state.PassAll.Get();
-    state.PresentValueAlreadyIncluded = false;
-    state.ContractOwner = PlayerTypes{owner.GetID()};
-    for (auto* id : {&state.TechContract, &state.CivicContract}) {
-        auto handle = tree.GetContract(*id);
-        if (handle == nullptr) continue;
-        switch (handle->GetProgress()) {
-        case Progress::CP_INVALID: case Progress::CP_SUBMITTED: case Progress::CP_FAILED: case Progress::CP_COMPLETED:
-            tree.RemoveContract(handle->GetId());
-            handle.Release();
-            *id = 0;
-            break;
-        case Progress::CP_IN_PROGRESS: return BT_RUNNING;
-        default: break;
+    AddGoalTechData& myData = data.AddGoalTech;
+    const UnitPriorityList* neededUnits = myData.GoalUnits.Get();
+    const BuildingPriorityList* neededBuildings = myData.GoalBuildings.Get();
+    const ImprovementPriorityList* neededImprovements = myData.GoalImprovements.Get();
+    const GameCore::PlotCoord* neededPlot = myData.GoalPlot.Get();
+    const TechPriorityList* neededTechs = myData.GoalTechs.Get();
+    const CivicPriorityList* neededCivics = myData.GoalCivics.Get();
+    const bool mustPassAll = myData.PassAll.Get() != nullptr ? *myData.PassAll.Get() : true;
+
+    myData.PresentValueAlreadyIncluded = false;
+    myData.ContractOwner = owner.GetID();
+
+    using Progress = Control::Contract::ContractProgress;
+    Control::Handle contract = tree.GetContract(myData.TechContract);
+    if (contract != nullptr) {
+        const Progress progress = contract->GetProgress();
+        if (progress == Progress::CP_INVALID || progress == Progress::CP_SUBMITTED ||
+            progress == Progress::CP_FAILED || progress == Progress::CP_COMPLETED) {
+            tree.RemoveContract(contract->GetId());
+            contract.Release();
+            myData.TechContract = 0;
+        } else if (progress == Progress::CP_IN_PROGRESS) {
+            return ACTION_STATE::BT_RUNNING;
         }
     }
-    if (state.TechToResearch == TechTypes{0}) state.TechToResearch = TechTypes{-1};
-    if (state.CivicToResearch == CivicTypes{0}) state.CivicToResearch = CivicTypes{-1};
-    if (!units && !buildings && !improvements && !point && !techs) return BT_ERROR;
 
-    const auto& grants = *tree.manager().grants;
-    PriorityList<TechTypes> science;
-    PriorityList<CivicTypes> culture;
-    if (techs) for (const auto& item : *techs)
-        if (!owner.GetTechs()->HasTech(grants.techs, int(item.Item))) science.push_back(item);
-    if (civics) for (const auto& item : *civics)
-        if (!owner.GetCulture()->HasCivic(grants.civics, int(item.Item))) culture.push_back(item);
-    auto requireTech = [&](const Definition::Technology* tech, int turns, BEHAVIOR_TREE_PRIORITY priority) {
-        if (!tech || tech->GetCollectionIndex() == UINT32_MAX ||
-            owner.GetTechs()->HasTech(grants.techs, tech->GetCollectionIndex())) return false;
-        science.emplace_back(TechTypes(tech->GetCollectionIndex()), turns, priority);
-        return true;
-    };
-    auto prerequisites = [&](const auto* row, const auto& item) {
-        const bool missing = requireTech(row->GetPrereqTechReference(), item.NumTurns, item.Priority);
-        const auto* civic = row->GetPrereqCivicReference();
-        if (!civic || civic->GetCollectionIndex() == UINT32_MAX ||
-            owner.GetCulture()->HasCivic(grants.civics, civic->GetCollectionIndex())) return missing;
-        culture.emplace_back(CivicTypes(civic->GetCollectionIndex()), item.NumTurns, item.Priority);
-        return true;
-    };
-    if (units) for (const auto& item : *units)
-        if (prerequisites(Definitions::GetUnitDefinitions().At(unsigned(item.Item)), item) && !all) return BT_SUCCESS;
-    if (buildings) for (const auto& item : *buildings)
-        if (item.Item != BuildingTypes{-1} &&
-            prerequisites(Definitions::GetBuildingDefinitions().At(unsigned(item.Item)), item) && !all)
-            return BT_SUCCESS;
-
-    const Definition::Resource* resource = nullptr;
-    const Definition::Feature* feature = nullptr;
-    if (point && point->IsValid()) {
-        const auto& map = *Context::Globals::GetMap();
-        const auto* site = map.grid.GetPlot(*point);
-        if (!site) return BT_FAILURE;
-        const auto& yields = map.GetImprovementYields();
-        const auto& tile = yields.plots.at(site->index);
-        const int visible = yields.GetVisibleResource(owner.GetID(), tile.resource);
-        if (visible != -1) resource = Definitions::GetResourceDefinitions().At(visible);
-        if (tile.feature != -1) feature = Definitions::GetFeatureDefinitions().At(tile.feature);
+    contract = tree.GetContract(myData.CivicContract);
+    if (contract != nullptr) {
+        const Progress progress = contract->GetProgress();
+        if (progress == Progress::CP_INVALID || progress == Progress::CP_SUBMITTED ||
+            progress == Progress::CP_FAILED || progress == Progress::CP_COMPLETED) {
+            tree.RemoveContract(contract->GetId());
+            contract.Release();
+            myData.CivicContract = 0;
+        } else if (progress == Progress::CP_IN_PROGRESS) {
+            return ACTION_STATE::BT_RUNNING;
+        }
     }
-    if (improvements) for (const auto& item : *improvements) {
-        const auto* row = Definitions::GetImprovementDefinitions().At(unsigned(item.Item));
-        bool missing = prerequisites(row, item);
+
+    if (myData.TechToResearch == TechTypes(0)) myData.TechToResearch = TechTypes(-1);
+    if (myData.CivicToResearch == CivicTypes(0)) myData.CivicToResearch = CivicTypes(-1);
+
+    if (!neededUnits && !neededBuildings && !neededImprovements && !neededPlot && !neededTechs)
+        return ACTION_STATE::BT_ERROR;
+
+    TechPriorityList currentTechList;
+    if (neededTechs) {
+        for (const auto& tech : *neededTechs) {
+            if (!owner.GetTechs().HasTech(tech.Item)) currentTechList.push_back(tech);
+        }
+    }
+
+    CivicPriorityList currentCivicList;
+    if (neededCivics) {
+        for (const auto& civic : *neededCivics) {
+            if (!owner.GetCulture().HasCivic(civic.Item)) currentCivicList.push_back(civic);
+        }
+    }
+
+    const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
+    (void)technologyDefinitions;
+    const Player::Techs& playerTechs = owner.GetTechs();
+    const Player::Culture& playerCivics = owner.GetCulture();
+    const Player::Resources& playerResources = owner.GetResources();
+
+    if (neededUnits) {
+        for (auto unitIt = neededUnits->begin(); unitIt != neededUnits->end(); ++unitIt) {
+            const auto& unit = *unitIt;
+            const Definition::Unit* const unitRef =
+                Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit.Item));
+            bool hasPrereq = false;
+            const Definition::Technology* const prereqTechRef = unitRef->GetPrereqTechReference();
+            if (prereqTechRef) {
+                const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
+                if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
+                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                        prereqTech, unit.NumTurns, unit.Priority));
+                    hasPrereq = true;
+                }
+            }
+
+            const Definition::Civic* const prereqCivicRef = unitRef->GetPrereqCivicReference();
+            if (prereqCivicRef) {
+                const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
+                if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
+                    currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
+                        civic, unit.NumTurns, unit.Priority));
+                    hasPrereq = true;
+                }
+            }
+            if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
+        }
+    }
+
+    if (neededBuildings) {
+        for (auto buildingIt = neededBuildings->begin(); buildingIt != neededBuildings->end(); ++buildingIt) {
+            const auto& building = *buildingIt;
+            if (building.Item == BuildingTypes(-1)) continue;
+            const Definition::Building* const buildingRef =
+                Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(building.Item));
+            bool hasPrereq = false;
+            const Definition::Technology* const prereqTechRef = buildingRef->GetPrereqTechReference();
+            if (prereqTechRef) {
+                const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
+                if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
+                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                        prereqTech, building.NumTurns, building.Priority));
+                    hasPrereq = true;
+                }
+            }
+
+            const Definition::Civic* const prereqCivicRef = buildingRef->GetPrereqCivicReference();
+            if (prereqCivicRef) {
+                const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
+                if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
+                    currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
+                        civic, building.NumTurns, building.Priority));
+                    hasPrereq = true;
+                }
+            }
+            if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
+        }
+    }
+
+    if (neededImprovements) {
+        for (const auto improvement : *neededImprovements) {
+            const Definition::Improvement* const improvementRef =
+                Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvement.Item));
+            bool hasPrereq = false;
+            const Definition::Technology* const prereqTechRef = improvementRef->GetPrereqTechReference();
+            if (prereqTechRef) {
+                const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
+                if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
+                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                        prereqTech, improvement.NumTurns, improvement.Priority));
+                    hasPrereq = true;
+                }
+            }
+
+            const Definition::Civic* const prereqCivicRef = improvementRef->GetPrereqCivicReference();
+            if (prereqCivicRef) {
+                const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
+                if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
+                    currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
+                        civic, improvement.NumTurns, improvement.Priority));
+                    hasPrereq = true;
+                }
+            }
+
+            const GameCore::Map::Plot::Instance* plot = nullptr;
+            bool ignoreFeature = false;
+            if (neededPlot && neededPlot->IsValid()) {
+                plot = Context::Globals::GetMap()->GetPlot(*neededPlot);
+                const ResourceTypes resource = owner.GetResources().GetVisibleResource(plot->GetResourceType());
+                if (resource != ResourceTypes(-1)) {
+                    const Definition::Resource* const& resourceDef =
+                        Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+                    bool canBuildOnResource = false;
+                    for (const Definition::Improvement_ValidResource* const& improvementResource :
+                         improvementRef->GetValidResources()) {
+                        if (!improvementResource || improvementResource->GetResourceReference() != resourceDef) continue;
+                        canBuildOnResource = true;
+                        ignoreFeature = !improvementResource->IsMustRemoveFeature();
+                        break;
+                    }
+                    if (!canBuildOnResource) {
+                        bool canHarvest = false;
+                        for (const Definition::Resource_Harvest* const& harvest : resourceDef->GetHarvests()) {
+                            canHarvest = true;
+                            if (harvest && harvest->GetPrereqTechReference()) {
+                                const TechTypes prereqTech = static_cast<TechTypes>(
+                                    harvest->GetPrereqTechReference()->GetCollectionIndex());
+                                if (!playerTechs.HasTech(prereqTech)) {
+                                    const TechTypes missingTech = static_cast<TechTypes>(
+                                        harvest->GetPrereqTechReference()->GetCollectionIndex());
+                                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                                        missingTech, improvement.NumTurns, improvement.Priority));
+                                    hasPrereq = true;
+                                }
+                            }
+                        }
+                        if (!canHarvest) return ACTION_STATE::BT_FAILURE;
+                    }
+                }
+
+                const GameCore::FeatureTypes feature = plot->GetFeatureType();
+                if (feature != GameCore::FeatureTypes(-1) && !ignoreFeature) {
+                    const Definition::Feature* const& featureDef =
+                        Definitions::GetFeatureDefinitions().At(
+                            static_cast<unsigned int>(feature));
+                    if (!improvementRef->GetValidFeatures().Contains(featureDef)) {
+                        if (!featureDef->IsRemovable()) return ACTION_STATE::BT_FAILURE;
+                        if (featureDef->GetRemoveTechReference()) {
+                            const TechTypes removeTech = static_cast<TechTypes>(
+                                featureDef->GetRemoveTechReference()->GetCollectionIndex());
+                            if (!playerTechs.HasTech(removeTech)) {
+                                const TechTypes missingTech = static_cast<TechTypes>(
+                                    featureDef->GetRemoveTechReference()->GetCollectionIndex());
+                                currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                                    missingTech, improvement.NumTurns, improvement.Priority));
+                                hasPrereq = true;
+                            }
+                        }
+                    }
+                }
+            }
+            if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
+        }
+    }
+
+    if (neededPlot && neededPlot->IsValid()) {
+        const GameCore::Map::Plot::Instance* plot = Context::Globals::GetMap()->GetPlot(*neededPlot);
+        const ResourceTypes visibleResource = playerResources.GetVisibleResource(plot->GetResourceType());
         bool removeFeature = true;
-        if (resource) {
-            bool harvest = true;
-            for (const auto* link : row->GetValidResources()) {
-                if (!link || link->GetResourceReference() != resource) continue;
-                harvest = false;
-                removeFeature = link->IsMustRemoveFeature();
-                break;
-            }
-            if (harvest) {
-                if (resource->GetHarvests().GetCount() == 0) return BT_FAILURE;
-                for (const auto* yield : resource->GetHarvests())
-                    if (yield && requireTech(yield->GetPrereqTechReference(), item.NumTurns, item.Priority)) missing = true;
+        if (visibleResource != ResourceTypes(-1)) {
+            const Definition::Resource* const& resource =
+                Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(visibleResource));
+            for (const Definition::Improvement_ValidResource* const& improvement : resource->GetImprovementCollection()) {
+                if (improvement->GetImprovementReference()->GetPrereqTech()) {
+                    const TechTypes prereqTech = static_cast<TechTypes>(
+                        improvement->GetImprovementReference()->GetPrereqTechReference()->GetCollectionIndex());
+                    if (!playerTechs.HasTech(prereqTech)) {
+                        currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                            prereqTech, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+                    }
+                }
+                removeFeature = improvement->IsMustRemoveFeature();
             }
         }
-        if (feature && removeFeature && !row->GetValidFeatures().Contains(feature)) {
-            if (!feature->IsRemovable()) return BT_FAILURE;
-            if (requireTech(feature->GetRemoveTechReference(), item.NumTurns, item.Priority)) missing = true;
+
+        if (removeFeature && plot->GetFeatureType() != GameCore::FeatureTypes(-1)) {
+            const Definition::Feature* const featureDef =
+                Definitions::GetFeatureDefinitions().At(static_cast<unsigned int>(plot->GetFeatureType()));
+            if (featureDef->IsRemovable() && featureDef->GetRemoveTechReference()) {
+                const TechTypes removeTech = static_cast<TechTypes>(
+                    featureDef->GetRemoveTechReference()->GetCollectionIndex());
+                if (removeTech != TechTypes(-1) && !playerTechs.HasTech(removeTech)) {
+                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                        removeTech, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+                }
+            }
         }
-        if (missing && !all) return BT_SUCCESS;
     }
 
-    // The plot itself contributes goals even without an improvement list.
-    // XP2 uses the last valid resource link for this feature-removal test.
-    bool removeFeature = true;
-    if (resource) for (const auto* link : resource->GetImprovementCollection()) {
-        const auto* row = link->GetImprovementReference();
-        if (row->GetPrereqTech()) requireTech(row->GetPrereqTechReference(), -1, BTP_NO_PRIORITY);
-        removeFeature = link->IsMustRemoveFeature();
+    if (currentTechList.size() != 0) {
+        ASL::StdLib::Sort::sort(currentTechList.begin(), currentTechList.end());
+        myData.TechToResearch = currentTechList.at(0).Item;
+    } else {
+        myData.TechToResearch = TechTypes(-1);
     }
-    if (feature && removeFeature && feature->IsRemovable())
-        requireTech(feature->GetRemoveTechReference(), -1, BTP_NO_PRIORITY);
-    state.TechToResearch = researchGoal(science);
-    state.CivicToResearch = researchGoal(culture);
-    return state.TechToResearch == TechTypes{-1} && state.CivicToResearch == CivicTypes{-1} ? BT_SUCCESS : BT_RUNNING;
-}
 
-// XP2 pending 0x26d0cb0
-const char * AddGoalTechNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26d0cb0: push   r15
-    0x26d0cb2: push   r14
-    0x26d0cb4: push   r13
-    0x26d0cb6: push   r12
-    0x26d0cb8: push   rbx
-    0x26d0cb9: sub    rsp,0x10
-    0x26d0cbd: mov    r12,rcx
-    0x26d0cc0: mov    r14,rdx
-    0x26d0cc3: mov    r15,rdi
-    0x26d0cc6: mov    edx,DWORD PTR [r15+0x94]
-    0x26d0ccd: mov    rbx,rsp
-    0x26d0cd0: mov    rdi,rbx
-    0x26d0cd3: mov    rsi,r14
-    0x26d0cd6: call   1fb6410 <GameCore::AI::BehaviorTree::BehaviorTree::GetContract(unsigned int) const@plt>
-    0x26d0cdb: mov    rdi,rbx
-    0x26d0cde: call   1fb4f70 <GameCore::AI::Control::TechResearchContract const* GameCore::AI::Control::Handle::As<GameCore::AI::Control::TechResearchContract>() const@plt>
-    0x26d0ce3: mov    rbx,rax
-    0x26d0ce6: mov    rdi,rsp
-    0x26d0ce9: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26d0cee: lea    rsi,[rip+0x72c05d]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26d0cf5: mov    rdi,r12
-    0x26d0cf8: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26d0cfd: test   rbx,rbx
-    0x26d0d00: je     26d0d94
-    0x26d0d06: mov    rdi,rbx
-    0x26d0d09: call   1f69270 <GameCore::AI::Control::TechResearchContract::GetTech() const@plt>
-    0x26d0d0e: cmp    eax,0xffffffff
-    0x26d0d11: je     26d0d5c
-    0x26d0d13: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x26d0d18: mov    r13,rax
-    0x26d0d1b: mov    rdi,rbx
-    0x26d0d1e: call   1f69270 <GameCore::AI::Control::TechResearchContract::GetTech() const@plt>
-    0x26d0d23: mov    rdi,r13
-    0x26d0d26: mov    esi,eax
-    0x26d0d28: call   1f14090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::At(unsigned int) const@plt>
-    0x26d0d2d: test   rax,rax
-    0x26d0d30: je     26d0d5c
-    0x26d0d32: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x26d0d37: mov    r13,rax
-    0x26d0d3a: mov    rdi,rbx
-    0x26d0d3d: call   1f69270 <GameCore::AI::Control::TechResearchContract::GetTech() const@plt>
-    0x26d0d42: mov    rdi,r13
-    0x26d0d45: mov    esi,eax
-    0x26d0d47: call   1f14090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::At(unsigned int) const@plt>
-    0x26d0d4c: mov    rdi,rax
-    0x26d0d4f: call   1fb7a60 <GameCore::Definition::Technology::GetTechnologyType() const@plt>
-    0x26d0d54: mov    rdi,r12
-    0x26d0d57: mov    rsi,rax
-    0x26d0d5a: jmp    26d0d66
-    0x26d0d5c: lea    rsi,[rip+0x833d61]        # 2f04ac4 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x584>
-    0x26d0d63: mov    rdi,r12
-    0x26d0d66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26d0d6b: mov    rdi,rbx
-    0x26d0d6e: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x26d0d73: add    eax,0xfffffffe
-    0x26d0d76: cmp    eax,0x5
-    0x26d0d79: ja     26d0db7
-    0x26d0d7b: lea    rcx,[rip+0x833d12]        # 2f04a94 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x554>
-    0x26d0d82: movsxd rax,DWORD PTR [rcx+rax*4]
-    0x26d0d86: add    rax,rcx
-    0x26d0d89: jmp    rax
-    0x26d0d8b: lea    rsi,[rip+0x833d44]        # 2f04ad6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x596>
-    0x26d0d92: jmp    26d0dc7
-    0x26d0d94: lea    rsi,[rip+0x833d75]        # 2f04b10 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5d0>
-    0x26d0d9b: mov    rdi,r12
-    0x26d0d9e: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26d0da3: jmp    26d0dcf
-    0x26d0da5: lea    rsi,[rip+0x833d36]        # 2f04ae2 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5a2>
-    0x26d0dac: jmp    26d0dc7
-    0x26d0dae: lea    rsi,[rip+0x833d38]        # 2f04aed <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5ad>
-    0x26d0db5: jmp    26d0dc7
-    0x26d0db7: lea    rsi,[rip+0x833d41]        # 2f04aff <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5bf>
-    0x26d0dbe: jmp    26d0dc7
-    0x26d0dc0: lea    rsi,[rip+0x833d31]        # 2f04af8 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5b8>
-    0x26d0dc7: mov    rdi,r12
-    0x26d0dca: call   1f2b2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=(char const*)@plt>
-    0x26d0dcf: mov    edx,DWORD PTR [r15+0x9c]
-    0x26d0dd6: mov    rbx,rsp
-    0x26d0dd9: mov    rdi,rbx
-    0x26d0ddc: mov    rsi,r14
-    0x26d0ddf: call   1fb6410 <GameCore::AI::BehaviorTree::BehaviorTree::GetContract(unsigned int) const@plt>
-    0x26d0de4: mov    rdi,rbx
-    0x26d0de7: call   1e6b860 <GameCore::AI::Control::CivicResearchContract const* GameCore::AI::Control::Handle::As<GameCore::AI::Control::CivicResearchContract>() const@plt>
-    0x26d0dec: mov    rbx,rax
-    0x26d0def: mov    rdi,rsp
-    0x26d0df2: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26d0df7: lea    rsi,[rip+0x7c4f41]        # 2e95d3f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60f>
-    0x26d0dfe: mov    rdi,r12
-    0x26d0e01: call   1f2b2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=(char const*)@plt>
-    0x26d0e06: test   rbx,rbx
-    0x26d0e09: je     26d0e42
-    0x26d0e0b: mov    rdi,rbx
-    0x26d0e0e: call   1f90040 <GameCore::AI::Control::CivicResearchContract::GetCivic() const@plt>
-    0x26d0e13: cmp    eax,0xffffffff
-    0x26d0e16: je     26d0e4b
-    0x26d0e18: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x26d0e1d: mov    r14,rax
-    0x26d0e20: mov    rdi,rbx
-    0x26d0e23: call   1f90040 <GameCore::AI::Control::CivicResearchContract::GetCivic() const@plt>
-    0x26d0e28: mov    rdi,r14
-    0x26d0e2b: mov    esi,eax
-    0x26d0e2d: call   1ec2e70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::At(unsigned int) const@plt>
-    0x26d0e32: mov    rdi,rax
-    0x26d0e35: call   1e2ccc0 <GameCore::Definition::Civic::GetCivicType() const@plt>
-    0x26d0e3a: mov    rdi,r12
-    0x26d0e3d: mov    rsi,rax
-    0x26d0e40: jmp    26d0e55
-    0x26d0e42: lea    rsi,[rip+0x833cd9]        # 2f04b22 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5e2>
-    0x26d0e49: jmp    26d0ea5
-    0x26d0e4b: lea    rsi,[rip+0x833c72]        # 2f04ac4 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x584>
-    0x26d0e52: mov    rdi,r12
-    0x26d0e55: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26d0e5a: mov    rdi,rbx
-    0x26d0e5d: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x26d0e62: add    eax,0xfffffffe
-    0x26d0e65: cmp    eax,0x5
-    0x26d0e68: ja     26d0e95
-    0x26d0e6a: lea    rcx,[rip+0x833c3b]        # 2f04aac <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x56c>
-    0x26d0e71: movsxd rax,DWORD PTR [rcx+rax*4]
-    0x26d0e75: add    rax,rcx
-    0x26d0e78: jmp    rax
-    0x26d0e7a: lea    rsi,[rip+0x833c55]        # 2f04ad6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x596>
-    0x26d0e81: jmp    26d0ea5
-    0x26d0e83: lea    rsi,[rip+0x833c58]        # 2f04ae2 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5a2>
-    0x26d0e8a: jmp    26d0ea5
-    0x26d0e8c: lea    rsi,[rip+0x833c5a]        # 2f04aed <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5ad>
-    0x26d0e93: jmp    26d0ea5
-    0x26d0e95: lea    rsi,[rip+0x833c63]        # 2f04aff <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5bf>
-    0x26d0e9c: jmp    26d0ea5
-    0x26d0e9e: lea    rsi,[rip+0x833c53]        # 2f04af8 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x5b8>
-    0x26d0ea5: mov    rdi,r12
-    0x26d0ea8: call   1f2b2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=(char const*)@plt>
-    0x26d0ead: mov    rdi,r12
-    0x26d0eb0: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26d0eb5: add    rsp,0x10
-    0x26d0eb9: pop    rbx
-    0x26d0eba: pop    r12
-    0x26d0ebc: pop    r13
-    0x26d0ebe: pop    r14
-    0x26d0ec0: pop    r15
-    0x26d0ec2: ret
-    0x26d0ec3: jmp    26d0ec5
-    0x26d0ec5: mov    rbx,rax
-    0x26d0ec8: mov    rdi,rsp
-    0x26d0ecb: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26d0ed0: mov    rdi,rbx
-    0x26d0ed3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26d0cb0);
+    if (currentCivicList.size() != 0) {
+        ASL::StdLib::Sort::sort(currentCivicList.begin(), currentCivicList.end());
+        myData.CivicToResearch = currentCivicList.at(0).Item;
+    } else {
+        myData.CivicToResearch = CivicTypes(-1);
+    }
+
+    if (myData.TechToResearch == TechTypes(-1) && myData.CivicToResearch == CivicTypes(-1))
+        return ACTION_STATE::BT_SUCCESS;
+    return ACTION_STATE::BT_RUNNING;
 }
 
 // Linux XP2 RVA 0x26d0ee0
 void AddGoalTechNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Player::Instance& player) {
-    auto& state = data.get<AddGoalTechData>();
-    const int value = state.PresentValue.Get() ? *state.PresentValue.Get() : 0;
-    const PlayerTypes owner{player.GetID()};
-    auto submit = [&](Control::Handle& handle, IDType& id) {
-        tree.ManageContract(handle);
-        player.GetAiControlManager().SubmitContract(handle);
-        id = handle->GetId();
-        if (auto* ids = state.ContractIds.Get()) ids->emplace_back(id, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY);
-    };
-    const auto* tech = tree.GetContract(state.TechContract).As<Control::TechResearchContract>();
-    if (state.TechToResearch != TechTypes{-1} && (!tech || tech->GetTech() != state.TechToResearch)) {
-        auto& factory = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory();
-        auto handle = factory.CreateContract(Control::ContractType::ResearchTech);
-        if (auto* request = handle.As<Control::TechResearchContract>()) {
-            handle = request->Initialize(state.TechToResearch, int(tree.GetRequestPriority()), value, owner);
-            request->Claim(tree.GetControlId());
-            submit(handle, state.TechContract);
+    AddGoalTechData& myData = data.AddGoalTech;
+    Control::TechResearchContract* contract =
+        tree.GetContract(myData.TechContract).As<Control::TechResearchContract>();
+    int presentValue;
+    if (!myData.PresentValue.Get() && !myData.PresentValueAlreadyIncluded)
+        presentValue = 0;
+    else
+        presentValue = *myData.PresentValue.Get();
+
+    const TechTypes techToResearch = myData.TechToResearch;
+    if (techToResearch != TechTypes(-1) &&
+        (!contract || techToResearch != contract->GetTech())) {
+        Control::Factory& factory = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory();
+        Control::Handle contractHandle = factory.CreateContract(Control::ContractType::ResearchTech);
+        contract = contractHandle.As<Control::TechResearchContract>();
+        if (contract) {
+            contractHandle = contract->Initialize(myData.TechToResearch,
+                                                  static_cast<int>(tree.GetRequestPriority()), presentValue,
+                                                  player.GetID());
+            contract->Claim(tree.GetControlId());
+            tree.ManageContract(contractHandle);
+            player.GetAiControlManager().SubmitContract(contractHandle);
+            myData.TechContract = contractHandle->GetId();
+            if (myData.ContractIds.Get()) {
+                myData.ContractIds.Get()->push_back(BehaviorTreePriority<unsigned int>(
+                    contractHandle->GetId(), -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+            }
         }
     }
-    const auto* civic = tree.GetContract(state.CivicContract).As<Control::CivicResearchContract>();
-    if (state.CivicToResearch != CivicTypes{-1} && (!civic || civic->GetCivic() != state.CivicToResearch)) {
-        auto& factory = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory();
-        auto handle = factory.CreateContract(Control::ContractType::ResearchCivic);
-        if (auto* request = handle.As<Control::CivicResearchContract>()) {
-            handle = request->Initialize(state.CivicToResearch, int(tree.GetRequestPriority()), value, owner);
-            submit(handle, state.CivicContract);
+
+    Control::CivicResearchContract* civicContract =
+        tree.GetContract(myData.CivicContract).As<Control::CivicResearchContract>();
+    if (myData.CivicToResearch != CivicTypes(-1) &&
+        (!civicContract || myData.CivicToResearch != civicContract->GetCivic())) {
+        Control::Factory& factory = Context::Globals::GetGame()->GetGlobalAi().GetControlFactory();
+        Control::Handle contractHandle = factory.CreateContract(Control::ContractType::ResearchCivic);
+        civicContract = contractHandle.As<Control::CivicResearchContract>();
+        if (civicContract) {
+            contractHandle = civicContract->Initialize(myData.CivicToResearch,
+                                                       static_cast<int>(tree.GetRequestPriority()), presentValue,
+                                                       player.GetID());
+            tree.ManageContract(contractHandle);
+            player.GetAiControlManager().SubmitContract(contractHandle);
+            myData.CivicContract = civicContract->GetId();
+            if (myData.ContractIds.Get()) {
+                myData.ContractIds.Get()->push_back(BehaviorTreePriority<unsigned int>(
+                    civicContract->GetId(), -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+            }
         }
     }
 }

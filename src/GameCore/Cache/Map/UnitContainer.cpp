@@ -1,19 +1,36 @@
 #include "GameCore/Cache/Map/UnitContainer.hpp"
+#include "GameCore/Map/ComponentIDFixedVector.hpp"
+#include "GameCore/Map/SparseComponentIDGrid.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
 
 namespace GameCore::Cache::Map {
 
 // Linux XP2 RVA 0x27c43b0
-void UnitContainer::Initialize(int iX, int iY, const GameCore::Map::ComponentIDFixedVector& kUnits, int iLayerIndex) {
-    auto* grid = m_aLayers.at(iLayerIndex).GetGrid();
-    if (kUnits.empty()) return grid->Clear(iX, iY);
-    if (auto* cell = grid->Add(iX, iY)) *cell = kUnits;
+void UnitContainer::Initialize(int iX, int iY, const GameCore::Map::ComponentIDFixedVector & kUnits, int iLayerIndex) {
+    const auto unitCount = kUnits.size();
+    auto* grid = m_aLayers[iLayerIndex].GetGrid();
+    if (unitCount) {
+        *grid->Add(iX, iY) = kUnits;
+    } else {
+        grid->Clear(iX, iY);
+    }
 }
 
 // Linux XP2 RVA 0x27c4430
-void UnitContainer::Update(int iX, int iY, const GameCore::Map::ComponentIDFixedVector& kUnits, int iLayerIndex, bool bSyncCheck) {
-    // The sync branch reads sizes only. Even equal-sized lists are overwritten.
-    if (bSyncCheck) (void)GetUnitsByIndex(iX, iY, iLayerIndex);
-    Initialize(iX, iY, kUnits, iLayerIndex);
+void UnitContainer::Update(int iX, int iY, const GameCore::Map::ComponentIDFixedVector & kUnits, int iLayerIndex, bool bSyncCheck) {
+    if (bSyncCheck) {
+        const auto* cachedUnits = m_aLayers[iLayerIndex].GetGrid()->Get(iX, iY);
+        if (cachedUnits && cachedUnits->size() && cachedUnits->size() == kUnits.size()) {
+            for (int i = 0; i < cachedUnits->size(); ++i) {}
+        }
+    }
+    const auto unitCount = kUnits.size();
+    auto* grid = m_aLayers[iLayerIndex].GetGrid();
+    if (unitCount) {
+        *grid->Add(iX, iY) = kUnits;
+    } else {
+        grid->Clear(iX, iY);
+    }
 }
 
 } // namespace GameCore::Cache::Map

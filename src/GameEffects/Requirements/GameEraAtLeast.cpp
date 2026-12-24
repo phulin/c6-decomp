@@ -1,38 +1,91 @@
 #include "GameEffects/Requirements/GameEraAtLeast.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
+#include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x250ebd0
-GameEraAtLeast::GameEraAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
+// Linux XP2 RVA 0x237a000
+void GameEraAtLeast::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237a2c0
+GameEffects::RequirementState GameEraAtLeast::Test() {
+    return IsEraReached() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
+}
 
 // Linux XP2 RVA 0x237a240
 // Linux XP2 RVA 0x237a2a0
-GameEraAtLeast::~GameEraAtLeast() { if (m_OnPlayerChangeEraEventHandle) m_OnPlayerChangeEraEventHandle(); }
+GameEraAtLeast::~GameEraAtLeast() {
+    m_OnPlayerChangeEraEventHandle.Unsubscribe();
+}
 
-// Linux XP2 RVA 0x237a000
-void GameEraAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
+// Linux XP2 RVA 0x237a100
+bool GameEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eraDefIndex = static_cast<GameCore::EraTypes>(arguments.GetDefinitionIndex(
+        "MinGameEra", GameCore::Definitions::GetEraDefinitions(), 0xffffffff));
+    if (m_eraDefIndex == static_cast<GameCore::EraTypes>(-1)) return false;
 
-// XP2 pending 0x237a010
-void GameEraAtLeast::PushTextArguments(GameEffects::LocalizedString & str) const {
-    /* XP2 assembly
-    0x237a010: push   rbx
-    0x237a011: mov    rbx,rsi
-    0x237a014: call   1f6b350 <GameEffects::Requirements::GameEraAtLeast::IsEraReached() const@plt>
-    0x237a019: movzx  edi,al
-    0x237a01c: add    edi,edi
-    0x237a01e: call   1f95c20 <GameEffects::SubRequirementStateIcon(GameEffects::SubRequirementState)@plt>
-    0x237a023: mov    rdi,rbx
-    0x237a026: mov    rsi,rax
-    0x237a029: call   1f91940 <Localization::String::PushArgument(char const*)@plt>
-    0x237a02e: mov    rdi,rbx
-    0x237a031: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x237a036: lea    rdx,[rip+0xb23432]        # 2e9d46f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7d3f>
-    0x237a03d: mov    rdi,rbx
-    0x237a040: mov    esi,eax
-    0x237a042: pop    rbx
-    0x237a043: jmp    1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    */
-    ::xp2::unimplemented(0x237a010);
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(
+        static_cast<unsigned>(m_eraDefIndex));
+    if (era) m_minGameEraChronIndex = era->GetChronologyIndex();
+
+    m_OnPlayerChangeEraEventHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
+        // Linux XP2 RVA 0x23ffad0
+        [this](GameCore::PlayerTypes player, GameCore::EraTypes oldEra, GameCore::EraTypes era) {
+            OnPlayerChangeEra(player, oldEra, era);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2379ff0
+const char* GameEraAtLeast::GetTypeName() {
+    return "REQUIREMENT_GAME_ERA_ATLEAST";
+}
+
+// Linux XP2 RVA 0x237a2d0
+void GameEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes, GameCore::EraTypes, GameCore::EraTypes eEra) {
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+    if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) Invalidate();
+}
+
+// Linux XP2 RVA 0x237a050
+bool GameEraAtLeast::IsEraReached() const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    const auto* game = view ? view->GetGame() : nullptr;
+    if (!game) return false;
+    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+        const auto eEra = player->GetEra();
+        const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+        if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Requirements

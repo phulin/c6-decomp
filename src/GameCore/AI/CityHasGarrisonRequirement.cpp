@@ -1,5 +1,4 @@
 #include "GameCore/AI/CityHasGarrisonRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
 
@@ -14,7 +13,7 @@ GameRequirementAnalysis::DataPtr CityHasGarrisonRequirement::InitializeData(
 // Linux XP2 RVA 0x20eeb90
 bool CityHasGarrisonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
     // The AI estimate uses population even when no unit occupies the city.
-    return analysis.City && analysis.City->city.GetPopulation() > 8;
+    return analysis.City && analysis.City->GetPopulation() > 8;
 }
 
 } // namespace GameCore::AI

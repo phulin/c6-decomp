@@ -1,28 +1,23 @@
 #include "GameEffects/Effects/AssignGameProperty.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "GameEffects/Effects/Property.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/Archaeology.hpp"
-#include "GameEffects/ObjectInterfaces.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235d780
-const char* AssignGameProperty::GetTypeName() { return "EFFECT_ASSIGN_GAME_PROPERTY"; }
+const char * AssignGameProperty::GetTypeName() { return "EFFECT_ASSIGN_GAME_PROPERTY"; }
 
 // Linux XP2 RVA 0x235d790
-void AssignGameProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x24cfc50
-AssignGameProperty::AssignGameProperty() = default;
-
-// Linux XP2 RVA 0x2433a00
-// Linux XP2 RVA 0x2433a30
-AssignGameProperty::~AssignGameProperty() = default;
+void AssignGameProperty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x235d7a0
-bool AssignGameProperty::Initialize(const EffectParameters& parameters) {
+bool AssignGameProperty::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
@@ -31,23 +26,48 @@ bool AssignGameProperty::Initialize(const EffectParameters& parameters) {
 }
 
 // Linux XP2 RVA 0x235d9b0
-bool AssignGameProperty::Apply(GameReference game) {
-    auto* session = Simulation::Modifiers::GameSession(game);
-    if (!session) return false;
-    auto& properties = session->EditDynamicProperties();
-    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
+bool AssignGameProperty::Apply(GameEffects::GameReference object) {
+    auto& properties = object->EditDynamicProperties();
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_Value.c_str());
+    } else {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x235da80
-bool AssignGameProperty::Remove(GameReference game) {
-    auto* session = Simulation::Modifiers::GameSession(game);
-    if (!session) return false;
-    auto& properties = session->EditDynamicProperties();
+bool AssignGameProperty::Remove(GameEffects::GameReference object) {
+    auto& properties = object->EditDynamicProperties();
     if (m_RemoveValue.empty()) {
         properties.RemoveVariant(m_Key);
         return true;
     }
-    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_RemoveValue);
+
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_RemoveValue.c_str());
+    } else {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameEffects::Effects

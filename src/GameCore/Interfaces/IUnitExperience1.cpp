@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IUnitExperience1.hpp"
+#include "GameCore/UnitExperience/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c94090
-IUnitExperience1::IUnitExperience1() = default;
 
 // Linux XP2 RVA 0x2c940b0
 ::Types::GUID IUnitExperience1::GetInterfaceId() {

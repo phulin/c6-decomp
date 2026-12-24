@@ -1,4 +1,0 @@
-#include "GameCore/Lua/IWorldBuilderManager_Inactive.hpp"
-
-// XP2 test 0x2d411b0 IWorldBuilderManager_Inactive::GetInstance
-// XP2 test 0x2d42100 IWorldBuilderManager_Inactive::lIsActive

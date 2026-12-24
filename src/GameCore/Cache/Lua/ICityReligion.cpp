@@ -1,320 +1,47 @@
 #include "GameCore/Cache/Lua/ICityReligion.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Cache/City/Religion.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x2773e90
+const char * ICityReligion::GetTypeName() { return "CacheCityReligion"; }
+
+// Linux XP2 RVA 0x277efd0
+void ICityReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 // Linux XP2 RVA 0x277ef60
 void ICityReligion::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICityReligion>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityReligion.cpp",
+            27, 51, 0) ICityReligion());
+    }
 }
 
 // Linux XP2 RVA 0x277efe0
 void ICityReligion::PushMethods(lua_State* L, int t) {
-    GameCore::Lua::detail::setMethod(L, t, "GetCity", lGetCity);
-    GameCore::Lua::detail::setMethod(L, t, "GetMajorityReligion", lGetMajorityReligion);
-    GameCore::Lua::detail::setMethod(L, t, "GetActivePantheon", lGetActivePantheon);
-    GameCore::Lua::detail::setMethod(L, t, "GetReligionsInCity", lGetReligionsInCity);
-    GameCore::Lua::detail::setMethod(L, t, "GetReligiousPressureSources", lGetReligiousPressureSources);
-    GameCore::Lua::detail::setMethod(L, t, "GetPressureFromCity", lGetPressureFromCity);
-    GameCore::Lua::detail::setMethod(L, t, "GetTotalPressureOnCity", lGetTotalPressureOnCity);
-    GameCore::Lua::detail::setMethod(L, t, "GetNextReligion", lGetNextReligion);
-    GameCore::Lua::detail::setMethod(L, t, "GetTurnsToNextReligion", lGetTurnsToNextReligion);
+    hks_pushnamedcclosure(L, lGetCity, 0, "lGetCity", 0);
+    lua_setfield(L, t, "GetCity");
+    hks_pushnamedcclosure(L, lGetMajorityReligion, 0, "lGetMajorityReligion", 0);
+    lua_setfield(L, t, "GetMajorityReligion");
+    hks_pushnamedcclosure(L, lGetActivePantheon, 0, "lGetActivePantheon", 0);
+    lua_setfield(L, t, "GetActivePantheon");
+    hks_pushnamedcclosure(L, lGetReligionsInCity, 0, "lGetReligionsInCity", 0);
+    lua_setfield(L, t, "GetReligionsInCity");
+    hks_pushnamedcclosure(L, lGetReligiousPressureSources, 0, "lGetReligiousPressureSources", 0);
+    lua_setfield(L, t, "GetReligiousPressureSources");
+    hks_pushnamedcclosure(L, lGetPressureFromCity, 0, "lGetPressureFromCity", 0);
+    lua_setfield(L, t, "GetPressureFromCity");
+    hks_pushnamedcclosure(L, lGetTotalPressureOnCity, 0, "lGetTotalPressureOnCity", 0);
+    lua_setfield(L, t, "GetTotalPressureOnCity");
+    hks_pushnamedcclosure(L, lGetNextReligion, 0, "lGetNextReligion", 0);
+    lua_setfield(L, t, "GetNextReligion");
+    hks_pushnamedcclosure(L, lGetTurnsToNextReligion, 0, "lGetTurnsToNextReligion", 0);
+    lua_setfield(L, t, "GetTurnsToNextReligion");
 }
-
-// XP2 pending 0x277f180
-int32_t ICityReligion::lGetCity(lua_State * L) {
-    /* XP2 assembly
-    0x277f180: push   rbx
-    0x277f181: mov    rbx,rdi
-    0x277f184: mov    esi,0x1
-    0x277f189: mov    edx,0x1
-    0x277f18e: call   1e33910 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::GetInstance(lua_State*, int, bool)@plt>
-    0x277f193: mov    rdi,rax
-    0x277f196: call   1efd800 <GameCore::Cache::City::Religion::GetCity() const@plt>
-    0x277f19b: mov    rdi,rbx
-    0x277f19e: mov    rsi,rax
-    0x277f1a1: call   1e6c1d0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::Push(lua_State*, GameCore::Cache::City::Instance*)@plt>
-    0x277f1a6: mov    eax,0x1
-    0x277f1ab: pop    rbx
-    0x277f1ac: ret
-    */
-    xp2::unimplemented(0x277f180);
-}
-
-// XP2 pending 0x277f1b0
-int32_t ICityReligion::lGetReligionsInCity(lua_State * L) {
-    /* XP2 assembly
-    0x277f1b0: push   rbp
-    0x277f1b1: push   r15
-    0x277f1b3: push   r14
-    0x277f1b5: push   r13
-    0x277f1b7: push   r12
-    0x277f1b9: push   rbx
-    0x277f1ba: sub    rsp,0x28
-    0x277f1be: mov    r14,rdi
-    0x277f1c1: mov    esi,0x1
-    0x277f1c6: mov    edx,0x1
-    0x277f1cb: call   1e33910 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::GetInstance(lua_State*, int, bool)@plt>
-    0x277f1d0: mov    rbx,rax
-    0x277f1d3: lea    rbp,[rsp+0x8]
-    0x277f1d8: mov    rdi,rbp
-    0x277f1db: call   1eb3b80 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::vector()@plt>
-    0x277f1e0: mov    rdi,rbx
-    0x277f1e3: mov    rsi,rbp
-    0x277f1e6: call   1e74fa0 <GameCore::Cache::City::Religion::GetReligionsInCity(eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>&) const@plt>
-    0x277f1eb: lea    rdi,[rsp+0x8]
-    0x277f1f0: call   1f17de0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::size() const@plt>
-    0x277f1f5: xor    edx,edx
-    0x277f1f7: mov    rdi,r14
-    0x277f1fa: mov    esi,eax
-    0x277f1fc: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x277f201: lea    rbp,[rsp+0x8]
-    0x277f206: mov    rdi,rbp
-    0x277f209: call   1e718a0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::begin()@plt>
-    0x277f20e: mov    rbx,rax
-    0x277f211: mov    rdi,rbp
-    0x277f214: call   1f66ff0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::end()@plt>
-    0x277f219: mov    r15,rax
-    0x277f21c: cmp    rbx,r15
-    0x277f21f: je     277f2c7
-    0x277f225: mov    ebp,0x1
-    0x277f22a: lea    r12,[rip+0x6b4cfa]        # 2e33f2b <typeinfo name for std::__1::__function::__base<int (int, GameCore::Definition::Project const* const&)>+0x14b>
-    0x277f231: lea    r13,[rip+0x7fc474]        # 2f7b6ac <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x4c>
-    0x277f238: xor    esi,esi
-    0x277f23a: mov    edx,0x3
-    0x277f23f: mov    rdi,r14
-    0x277f242: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x277f247: mov    esi,DWORD PTR [rbx]
-    0x277f249: mov    rdi,r14
-    0x277f24c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x277f251: mov    esi,0xfffffffe
-    0x277f256: mov    rdi,r14
-    0x277f259: mov    rdx,r12
-    0x277f25c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f261: mov    esi,DWORD PTR [rbx+0x4]
-    0x277f264: mov    rdi,r14
-    0x277f267: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x277f26c: mov    esi,0xfffffffe
-    0x277f271: mov    rdi,r14
-    0x277f274: mov    rdx,r13
-    0x277f277: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f27c: add    rbx,0x8
-    0x277f280: mov    rdi,rbx
-    0x277f283: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x277f288: cvtss2sd xmm0,xmm0
-    0x277f28c: mov    rdi,r14
-    0x277f28f: call   1e24050 <lua_pushnumber(lua_State*, double)@plt>
-    0x277f294: mov    esi,0xfffffffe
-    0x277f299: mov    rdi,r14
-    0x277f29c: lea    rdx,[rip+0x67b495]        # 2dfa738 <_fini+0x764>
-    0x277f2a3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f2a8: mov    esi,0xfffffffe
-    0x277f2ad: mov    rdi,r14
-    0x277f2b0: mov    edx,ebp
-    0x277f2b2: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x277f2b7: add    ebp,0x1
-    0x277f2ba: add    rbx,0x4
-    0x277f2be: cmp    rbx,r15
-    0x277f2c1: jne    277f238
-    0x277f2c7: lea    rdi,[rsp+0x8]
-    0x277f2cc: call   1e9ebd0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::~vector()@plt>
-    0x277f2d1: mov    eax,0x1
-    0x277f2d6: add    rsp,0x28
-    0x277f2da: pop    rbx
-    0x277f2db: pop    r12
-    0x277f2dd: pop    r13
-    0x277f2df: pop    r14
-    0x277f2e1: pop    r15
-    0x277f2e3: pop    rbp
-    0x277f2e4: ret
-    0x277f2e5: jmp    277f2e7
-    0x277f2e7: mov    rbx,rax
-    0x277f2ea: lea    rdi,[rsp+0x8]
-    0x277f2ef: call   1e9ebd0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::~vector()@plt>
-    0x277f2f4: mov    rdi,rbx
-    0x277f2f7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x277f1b0);
-}
-
-// XP2 pending 0x277f300
-int32_t ICityReligion::lGetReligiousPressureSources(lua_State * L) {
-    /* XP2 assembly
-    0x277f300: push   rbp
-    0x277f301: push   r15
-    0x277f303: push   r14
-    0x277f305: push   r13
-    0x277f307: push   r12
-    0x277f309: push   rbx
-    0x277f30a: push   rax
-    0x277f30b: mov    r15,rdi
-    0x277f30e: mov    r14d,0x1
-    0x277f314: mov    esi,0x1
-    0x277f319: mov    edx,0x1
-    0x277f31e: call   1e33910 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::GetInstance(lua_State*, int, bool)@plt>
-    0x277f323: mov    rdi,rax
-    0x277f326: call   1e6fed0 <GameCore::Cache::City::Religion::GetReligiousPressureSources() const@plt>
-    0x277f32b: mov    rbp,rax
-    0x277f32e: mov    rdi,rbp
-    0x277f331: call   1e08d70 <eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator>::size() const@plt>
-    0x277f336: xor    edx,edx
-    0x277f338: mov    rdi,r15
-    0x277f33b: mov    esi,eax
-    0x277f33d: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x277f342: mov    rdi,rbp
-    0x277f345: call   1eff010 <eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator>::begin() const@plt>
-    0x277f34a: mov    rbx,rax
-    0x277f34d: mov    rdi,rbp
-    0x277f350: call   1ec65d0 <eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator>::end() const@plt>
-    0x277f355: mov    r12,rax
-    0x277f358: cmp    rbx,r12
-    0x277f35b: je     277f485
-    0x277f361: lea    rbp,[rip+0x78cda6]        # 2f0c10e <typeinfo name for GameCore::Cache::Lua::ICityPower::lGetPlotsCoveredByRegionalPower(lua_State*)::$_0+0x18e>
-    0x277f368: nop    DWORD PTR [rax+rax*1+0x0]
-    0x277f370: xor    esi,esi
-    0x277f372: mov    edx,0x6
-    0x277f377: mov    rdi,r15
-    0x277f37a: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x277f37f: mov    rdi,rbx
-    0x277f382: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x277f387: mov    rdi,r15
-    0x277f38a: mov    esi,eax
-    0x277f38c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x277f391: mov    esi,0xfffffffe
-    0x277f396: mov    rdi,r15
-    0x277f399: lea    rdx,[rip+0x78b77f]        # 2f0ab1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCitizens, GameCore::Cache::City::Citizens>+0x2af>
-    0x277f3a0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f3a5: mov    rdi,rbx
-    0x277f3a8: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x277f3ad: mov    rdi,r15
-    0x277f3b0: mov    esi,eax
-    0x277f3b2: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x277f3b7: mov    esi,0xfffffffe
-    0x277f3bc: mov    rdi,r15
-    0x277f3bf: lea    rdx,[rip+0x80a45c]        # 2f89822 <typeinfo name for std::__1::default_delete<GameCore::WorldBuilder::City::CommandCreate>+0x252>
-    0x277f3c6: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f3cb: mov    esi,DWORD PTR [rbx+0x8]
-    0x277f3ce: mov    rdi,r15
-    0x277f3d1: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x277f3d6: mov    esi,0xfffffffe
-    0x277f3db: mov    rdi,r15
-    0x277f3de: lea    rdx,[rip+0x7944d5]        # 2f138ba <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x30a>
-    0x277f3e5: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f3ea: lea    rdi,[rbx+0xc]
-    0x277f3ee: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x277f3f3: cvtss2sd xmm0,xmm0
-    0x277f3f7: mov    rdi,r15
-    0x277f3fa: call   1e24050 <lua_pushnumber(lua_State*, double)@plt>
-    0x277f3ff: mov    esi,0xfffffffe
-    0x277f404: mov    rdi,r15
-    0x277f407: lea    rdx,[rip+0x78cccf]        # 2f0c0dd <typeinfo name for GameCore::Cache::Lua::ICityPower::lGetPlotsCoveredByRegionalPower(lua_State*)::$_0+0x15d>
-    0x277f40e: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f413: lea    rdi,[rbx+0x10]
-    0x277f417: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x277f41c: cvtss2sd xmm0,xmm0
-    0x277f420: mov    rdi,r15
-    0x277f423: call   1e24050 <lua_pushnumber(lua_State*, double)@plt>
-    0x277f428: mov    esi,0xfffffffe
-    0x277f42d: mov    rdi,r15
-    0x277f430: lea    rdx,[rip+0x78ccbd]        # 2f0c0f4 <typeinfo name for GameCore::Cache::Lua::ICityPower::lGetPlotsCoveredByRegionalPower(lua_State*)::$_0+0x174>
-    0x277f437: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f43c: lea    rdi,[rbx+0x14]
-    0x277f440: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x277f445: cvtss2sd xmm0,xmm0
-    0x277f449: mov    rdi,r15
-    0x277f44c: call   1e24050 <lua_pushnumber(lua_State*, double)@plt>
-    0x277f451: mov    esi,0xfffffffe
-    0x277f456: mov    rdi,r15
-    0x277f459: mov    rdx,rbp
-    0x277f45c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f461: lea    r13d,[r14+0x1]
-    0x277f465: mov    esi,0xfffffffe
-    0x277f46a: mov    rdi,r15
-    0x277f46d: mov    edx,r14d
-    0x277f470: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x277f475: add    rbx,0x18
-    0x277f479: mov    r14d,r13d
-    0x277f47c: cmp    rbx,r12
-    0x277f47f: jne    277f370
-    0x277f485: mov    eax,0x1
-    0x277f48a: add    rsp,0x8
-    0x277f48e: pop    rbx
-    0x277f48f: pop    r12
-    0x277f491: pop    r13
-    0x277f493: pop    r14
-    0x277f495: pop    r15
-    0x277f497: pop    rbp
-    0x277f498: ret
-    */
-    xp2::unimplemented(0x277f300);
-}
-
-// Linux XP2 RVA 0x277f4a0
-ICityReligion::ICityReligion() = default;
-
-// XP2 pending 0x277f4c0
-int32_t ICityReligion::lGetMajorityReligion(lua_State * L) {
-    /* XP2 assembly
-    0x277f4c0: mov    rsi,QWORD PTR [rip+0x1390499]        # 3b0f960 <GameCore::Cache::City::Religion::GetMajorityReligion() const+0x13f0050>
-    0x277f4c7: xor    edx,edx
-    0x277f4c9: jmp    1e0b040 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::BasicLuaMethod<GameCore::ReligionTypes>(lua_State*, GameCore::ReligionTypes (GameCore::Cache::City::Religion::*)() const)@plt>
-    */
-    xp2::unimplemented(0x277f4c0);
-}
-
-// XP2 pending 0x277f4d0
-int32_t ICityReligion::lGetActivePantheon(lua_State * L) {
-    /* XP2 assembly
-    0x277f4d0: mov    rsi,QWORD PTR [rip+0x13994b1]        # 3b18988 <GameCore::Cache::City::Religion::GetActivePantheon() const+0x13f9068>
-    0x277f4d7: xor    edx,edx
-    0x277f4d9: jmp    1e11950 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::BasicLuaMethod<GameCore::BeliefTypes>(lua_State*, GameCore::BeliefTypes (GameCore::Cache::City::Religion::*)() const)@plt>
-    */
-    xp2::unimplemented(0x277f4d0);
-}
-
-// XP2 pending 0x277f4e0
-int32_t ICityReligion::lGetPressureFromCity(lua_State * L) {
-    /* XP2 assembly
-    0x277f4e0: mov    rsi,QWORD PTR [rip+0x139e2d1]        # 3b1d7b8 <GameCore::Cache::City::Religion::GetPressureFromCity() const+0x13fde78>
-    0x277f4e7: xor    edx,edx
-    0x277f4e9: jmp    1f612c0 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::BasicLuaMethod<FixedPointT<8u> >(lua_State*, FixedPointT<8u> (GameCore::Cache::City::Religion::*)() const)@plt>
-    */
-    xp2::unimplemented(0x277f4e0);
-}
-
-// XP2 pending 0x277f4f0
-int32_t ICityReligion::lGetTotalPressureOnCity(lua_State * L) {
-    /* XP2 assembly
-    0x277f4f0: mov    rsi,QWORD PTR [rip+0x13a2ac1]        # 3b21fb8 <GameCore::Cache::City::Religion::GetTotalPressureOnCity(GameCore::ReligionTypes) const+0x1402658>
-    0x277f4f7: xor    edx,edx
-    0x277f4f9: jmp    1f3d390 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::BasicLuaMethod<FixedPointT<8u>, GameCore::ReligionTypes>(lua_State*, FixedPointT<8u> (GameCore::Cache::City::Religion::*)(GameCore::ReligionTypes) const)@plt>
-    */
-    xp2::unimplemented(0x277f4f0);
-}
-
-// XP2 pending 0x277f500
-int32_t ICityReligion::lGetNextReligion(lua_State * L) {
-    /* XP2 assembly
-    0x277f500: mov    rsi,QWORD PTR [rip+0x13884c1]        # 3b079c8 <GameCore::Cache::City::Religion::GetNextReligion() const+0x13e7f78>
-    0x277f507: xor    edx,edx
-    0x277f509: jmp    1e0b040 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::BasicLuaMethod<GameCore::ReligionTypes>(lua_State*, GameCore::ReligionTypes (GameCore::Cache::City::Religion::*)() const)@plt>
-    */
-    xp2::unimplemented(0x277f500);
-}
-
-// XP2 pending 0x277f510
-int32_t ICityReligion::lGetTurnsToNextReligion(lua_State * L) {
-    /* XP2 assembly
-    0x277f510: mov    rsi,QWORD PTR [rip+0x13978b1]        # 3b16dc8 <GameCore::Cache::City::Religion::GetTurnsToNextReligion() const+0x13f7368>
-    0x277f517: xor    edx,edx
-    0x277f519: jmp    1e84e40 <int GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>::BasicLuaMethod<int>(lua_State*, int (GameCore::Cache::City::Religion::*)() const)@plt>
-    */
-    xp2::unimplemented(0x277f510);
-}
-
-// Linux XP2 RVA 0x2773e90
-const char* ICityReligion::GetTypeName() { return "CacheCityReligion"; }
-
-// Linux XP2 RVA 0x277efd0
-void ICityReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Cache::Lua

@@ -1,143 +1,229 @@
-#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/AI/TargetList.inl"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "GameCore/Rules/Players/Shared/Instance.hpp"
-#include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "RecycledIDContainer.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "Simulation/OperationActors.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/CombatOrders.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Tactical.hpp"
-#include "GameCore/AI/CombatOrders.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/City/Districts.hpp"
-#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "Hex/GridPolicy_Base.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Map/Hexspace/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "HEXVec_i.inl"
+#include "HEXVecConstructors.inl"
+#include "String/BasicT.inl"
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
+
+#include <algorithm>
+
+namespace GameCore::AI {
+extern AiTargetType TARGET_CIVILIAN;
+extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
+}
 
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26f11b0
-GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackUnits::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    using enum ACTION_STATE;
-    const auto* operation = currentTree.GetOperation();
-    if (!operation) return BT_FAILURE;
-    const auto& config = owner.game->GetConfiguration(owner.id);
-    if (!Simulation::operationNpc(config)) return BT_FAILURE;
-    if (operation->IsFinished()) return BT_SUCCESS;
+GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackUnits::Update(
+    GameCore::AI::BehaviorTree::NodeData & data,
+    const GameCore::Player::Instance & owner,
+    GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
+    const auto * op = currentTree.GetOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+    if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
 
-    auto& state = data.get<OperationAttackUnitsData>();
-    state.EnemiesNear = false;
-    for (const auto& team : *operation)
-        if (team.HasEnemiesInArea()) state.EnemiesNear = true;
-    IdList units;
-    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), units);
-    const auto* running = state.AlwaysRunning.Get();
-    if (state.EnemiesNear && units.empty()) return BT_FAILURE;
-    return running && *running ? BT_RUNNING : BT_SUCCESS;
-}
+    auto & myData = data.OperationAttackUnits;
+    myData.EnemiesNear = false;
+    for (const auto & it : *op) {
+        if (it.HasEnemiesInArea()) myData.EnemiesNear = true;
+    }
 
-// XP2 pending 0x26f12f0
-const char * OperationAttackUnits::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26f12f0: mov    rdi,rcx
-    0x26f12f3: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26f12f0);
+    GameCore::IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+
+    GameCore::AI::BehaviorTree::ACTION_STATE successValue = ACTION_STATE::BT_SUCCESS;
+    if (myData.AlwaysRunning.Get()) {
+        successValue = *myData.AlwaysRunning.Get()
+            ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_SUCCESS;
+    }
+    if (myData.EnemiesNear && myUnits.size() == 0) {
+        successValue = ACTION_STATE::BT_FAILURE;
+    }
+    return successValue;
 }
 
 // Linux XP2 RVA 0x26f1300
-void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
-    auto& state = data.get<OperationAttackUnitsData>();
-    const auto* allow = state.AllowUnequalAttacks.Get();
-    const bool allowUnequal = allow && *allow;
-    const auto* operation = currentTree.GetOperation();
-    if (!operation) return;
-    const int enemy = int(operation->GetEnemyPlayer());
-    const auto& config = player.game->GetConfiguration(player.id);
-    if (config.IsHuman() || !Simulation::operationNpc(config)) return;
+void OperationAttackUnits::Execute(
+    GameCore::AI::BehaviorTree::NodeData & data,
+    GameCore::AI::BehaviorTree::BehaviorTree & currentTree,
+    GameCore::AI::BehaviorTree::Manager &,
+    GameCore::Player::Instance & player) {
+    auto & myData = data.OperationAttackUnits;
+    const auto teamPoint = GameCore::AI::Operation::OP_BATTLE_POSITION;
+    const auto movePoint = GameCore::AI::Operation::OP_TARGET_POSITION;
+    bool allowUnequalAttacks = myData.AllowUnequalAttacks.Get()
+        ? *myData.AllowUnequalAttacks.Get() : false;
 
-    const auto& map = *player.game->map;
-    const auto& targets = player.GetTargets();
-    const auto point = operation->GetTargetPoint();
-    bool defending = false;
-    if (const auto* tile = point.IsValid() ? map.GetPlot(point) : nullptr) {
-        if (!targets.sites_) throw std::logic_error("unit attacks require live city plots");
-        const auto& yields = targets.sites_->terrain.builder.yields;
-        const auto& plot = yields.plots.at(yields.map.GetPlotIndex(tile->location));
-        defending = plot.IsCity(yields.defs) && plot.GetOwner() == player.id;
+    const auto * op = currentTree.GetOperation();
+    const auto * map = GameCore::Context::Globals::GetMap();
+    const GameCore::PlayerTypes enemyPlayer = op->GetEnemyPlayer();
+    if (player.IsHuman()) return;
+
+    const GameCore::PlotCoord targetPoint = op->GetTargetPoint();
+    bool targetIsFriendlyCity = false;
+    if (targetPoint.IsValid() && map->GetPlot(targetPoint)) {
+        const auto cityAttr = map->GetPlot(targetPoint)->GetCityAttributes();
+        targetIsFriendlyCity = cityAttr.IsCity() && cityAttr.GetPlayer() == player.GetID();
     }
-    const auto hex = [](PlotCoord p) { return HEXVec_i(Simulation::Hexspace::PlotXToX(p), p.y); };
-    const auto atWar = [&](int other) {
-        if (!targets.strength_) throw std::logic_error("unit attacks require live diplomacy");
-        const auto& placement = targets.strength_->placement;
-        return placement.players.contains(other) && placement.IsAtWarWith(player.id, other);
-    };
-    for (const auto& team : *operation) {
-        if (!team.HasEnemiesInArea() && team.GetNewUnits().empty()) continue;
-        const auto target = team.GetOpPosition(Operation::OPERATION_POINTS{1});
-        const auto end = hex(target);
-        const auto start = hex(team.GetOpPosition(Operation::OPERATION_POINTS{4}));
-        Tactical::UnitList units;
-        units.reserve(team.size());
-        const auto* roster = player.GetUnits();
-        for (auto id : team) {
-            const auto* unit = roster->units.Slots().Find(id);
-            if (!unit || unit->operations.IsDelayedDeath()) continue;
-            const auto& moving = roster->movement.units.at(unit->GetID());
-            if (!moving.CanMove()) continue;
-            const auto* formation = roster->movement.GetFormation(unit->GetID());
-            if (!formation) throw std::logic_error("unit attacks require live formations");
-            if (Simulation::FormationCommands::GetUnitCount(*formation) != 1) continue;
-            if (!moving.bombard_combat || defending || unit->ai_type == 4) units.push_back(unit);
+
+    auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    for (const auto & team : *op) {
+        if (!team.HasEnemiesInArea() && team.GetNewUnits().size() == 0) continue;
+
+        const HEXVec_i moveTo(
+            GameCore::Map::Hexspace::PlotXToX(team.GetOpPosition(movePoint)),
+            team.GetOpPosition(movePoint).y);
+        const HEXVec_i current(
+            GameCore::Map::Hexspace::PlotXToX(team.GetOpPosition(teamPoint)),
+            team.GetOpPosition(teamPoint).y);
+        const HEXVec_i direction = moveTo - current;
+        const GameCore::PlotCoord targetPosition =
+            team.GetOpPosition(movePoint);
+
+        ::Types::Vector<const GameCore::Unit::Instance *,
+            ::Types::LinearAlloc::Default<1, 0>> teamUnits;
+        teamUnits.reserve(team.size());
+        for (const auto & unitId : team) {
+            auto * unit = player.GetUnits().Find(unitId);
+            if (unit && !unit->IsDelayedDeath() && unit->CanMove() &&
+                unit->GetFormation()->GetUnitCount() == 1 &&
+                (!unit->GetBombardCombat() || targetIsFriendlyCity ||
+                 unit->GetAIType() == GameCore::UnitAITypes(4))) {
+                teamUnits.push_back(unit);
+            }
         }
 
-        // 0x26f4810 first limits the list to the inclusive unit type interval.
-        const auto& all = targets.GetTargetList();
-        TargetList selected;
-        const auto civilian = all.size() ? targets.resolve("TARGET_CIVILIAN_UNIT") : AiTargetType{-1};
-        const auto high = all.size() ? targets.resolve("TARGET_HIGH_PRIORITY_UNIT") : AiTargetType{-1};
-        selected = all.Filter([&](const AiTarget& t) {
-            return t.TargetType >= civilian && t.TargetType <= high;
-        });
-
-        if (const auto* nearby = state.NearbyUnits.Get(); !nearby || *nearby) {
-            selected = selected.Filter([&](const AiTarget& t) {
-                const int other = int(t.TargetId.GetOwner());
-                if (other == player.id || (!atWar(other) && enemy == -1)) return false;
-                if (enemy != -1 && other != enemy && t.TargetType != civilian) return false;
-                for (const auto* unit : units) {
-                    const int distance = map.GetPlotDistance(t.Location, unit->GetLocation());
-                    const int moves = roster->movement.units.at(unit->GetID()).GetMovesRemaining();
-                    if (distance <= std::max(2, FixedPointT<8>::AsInt(moves))) return true;
-                }
+        const GameCore::PlayerTypes owner = player.GetID();
+        const GameCore::Player::Diplomacy & playerDiplo = player.GetDiplomacy();
+        // Linux XP2 RVA 0x26f4810
+        auto takeAllFunc = [](const GameCore::AI::AiTarget & target) {
+            return target.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
+                   target.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT;
+        };
+        // Linux XP2 RVA 0x26f4830
+        auto closeUnitsFunc = [&teamUnits, &map, &playerDiplo, owner, enemyPlayer](
+            const GameCore::AI::AiTarget & target) {
+            if (target.TargetId.GetOwner() == owner) return false;
+            if (!playerDiplo.IsAtWarWith(target.TargetId.GetOwner()) &&
+                enemyPlayer == GameCore::PlayerTypes(-1)) {
                 return false;
-            });
-        } else if (const auto* march = state.LineOfMarch.Get(); !march || *march) {
-            selected = selected.Filter([&](const AiTarget& t) {
-                if (int(t.TargetId.GetOwner()) == player.id) return false;
-                const auto p = hex(t.Location);
-                const auto product = [](unsigned a, unsigned b, unsigned origin) {
-                    return (a - origin) * (b - origin);
-                };
-                // SETG at 0x26f49da uses the overflow flag of the final ADD.
-                const int ij = int(product(p.i, end.i, start.i) + product(p.j, end.j, start.j));
-                return std::int64_t(ij) + int(product(p.k, end.k, start.k)) > 0;
-            });
-        } else if (const auto* near = state.NearTarget.Get(); near && *near) {
-            selected = selected.Filter([&](const AiTarget& t) {
-                const int other = int(t.TargetId.GetOwner());
-                return other != player.id && atWar(other) &&
-                       map.GetPlotDistance(t.Location, target) <= int(3u + unsigned(t.TargetRange));
-            });
+            }
+            if (enemyPlayer != GameCore::PlayerTypes(-1) &&
+                target.TargetId.GetOwner() != enemyPlayer &&
+                target.TargetType != GameCore::AI::TARGET_CIVILIAN) {
+                return false;
+            }
+            for (const auto * unit : teamUnits) {
+                const int distance = map->GetPlotDistance(target.Location, unit->GetLocation());
+                if (distance <= (unit->GetMovesRemaining().AsInt() < 2
+                        ? 2 : unit->GetMovesRemaining().AsInt())) return true;
+            }
+            return false;
+        };
+        // Linux XP2 RVA 0x26f4960
+        auto alongMarchFunc = [&direction, &current, owner](
+            const GameCore::AI::AiTarget & target) {
+            if (target.TargetId.GetOwner() == owner) return false;
+            const HEXVec_i & marchDirection = direction;
+            const HEXVec_i delta =
+                HEXVec_i(GameCore::Map::Hexspace::PlotXToX(target.Location), target.Location.y) - current;
+            return marchDirection.i * delta.i + marchDirection.j * delta.j +
+                   marchDirection.k * delta.k > 0;
+        };
+        auto eitherFunc = [](const GameCore::AI::AiTarget &) { return true; };
+
+        int targetNearRange = 3;
+        // Linux XP2 RVA 0x26f49f0
+        auto nearTargetPos = [owner, targetNearRange, targetPosition, &playerDiplo, &map](
+            const GameCore::AI::AiTarget & target) {
+            if (target.TargetId.GetOwner() != owner &&
+                playerDiplo.IsAtWarWith(target.TargetId.GetOwner()) &&
+                map->GetPlotDistance(target.Location, targetPosition) <= targetNearRange + target.TargetRange)
+                return true;
+            return false;
+        };
+
+        GameCore::AI::TargetList targets;
+        targets = player.GetTargets().GetTargetList().Filter(takeAllFunc);
+        if (!myData.NearbyUnits.Get() || *myData.NearbyUnits.Get()) {
+            targets = targets.Filter(closeUnitsFunc);
+        } else if (!myData.LineOfMarch.Get() || *myData.LineOfMarch.Get()) {
+            targets = targets.Filter(alongMarchFunc);
+        } else if (myData.NearTarget.Get() && *myData.NearTarget.Get()) {
+            targets = targets.Filter(nearTargetPos);
         } else {
-            selected = selected.Filter([](const AiTarget&) { return true; });
+            targets = targets.Filter(eitherFunc);
         }
-        CombatOrderVector orders;
-        player.GetTacticalAI().PlanCombatMoves(units, selected, orders, !allowUnequal && units.size() == 1, true);
+
+        const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (targets.size() > 0 && log && log->IsEnabled()) {
+            for (uint i = 0; i < targets.size(); ++i) {
+                const auto * const targetUnit = GameCore::Unit::CManager::GetUnit(targets[i].TargetId);
+                if (targetUnit) {
+                    log->Message(
+                        "%d, %d, %s, Op Attack Units Targets, Target %d, Owner %d, %s, %d:%d",
+                        gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), i,
+                        targetUnit->GetOwner(), targetUnit->GetDefinition()->GetUnitType(),
+                        targetUnit->GetLocation().x, targetUnit->GetLocation().y);
+                } else {
+                    log->Message(
+                        "%d, %d, %s, Op Attack Units Targets, Target %d, NULL TARGET",
+                        gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), i);
+                }
+            }
+        }
+
+        GameCore::AI::CombatOrderVector orders;
+        player.GetTacticalAI().PlanCombatMoves(
+            teamUnits, targets, orders,
+            !allowUnequalAttacks && teamUnits.size() == 1, true);
+
+        for (const auto & order : orders) {
+            if (order.MoveIndex >= 0 && log) {
+                auto * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
+                if (unit) {
+                    log->Message(
+                        "%d, %d, %s, Operation Attack Units, %s, At %d:%d, Move %d:%d, Attack %d:%d",
+                        gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
+                        unit->GetDefinition()->GetUnitType(),
+                        unit->GetLocation().x, unit->GetLocation().y,
+                        order.MovePosition.x, order.MovePosition.y,
+                        order.AttackPosition.x, order.AttackPosition.y);
+                }
+            }
+        }
         player.GetTacticalAI().ExecuteAttack(orders);
     }
 }

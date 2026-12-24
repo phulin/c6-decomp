@@ -1,45 +1,21 @@
 # Linux XP2 call graph and simulation coverage
 
-## Current implementation estimate
+## Coverage
 
-At `a27670a9` the project records 20,556 implemented addresses and no
-remaining partial records. The stock walk reaches 38,487 addresses,
-including 14,891 with records. All 279 remaining stock candidates
-are closures with recorded owners. After folding closures, **zero selected
-functions lack a record** in either the stock or broader walk.
+The [XP2 comparison catalog](classification.md) gives the current scope
+and machine-code coverage. The graph answers which calls can lead to a
+function. It preserves edges through library code and records individual
+call sites, including calls through virtual tables and registered callbacks.
 
-The [function records](functions/README.md) identify tests and supplied
-dependencies. A completed caller may still rely on a host callback. For
-example, the deal tables use host localization and city archives can
-report their registrations to an external synchronization service.
+Use `python3 -B tools/graph_scope.py` to inspect the stock and broader
+walks. The [closure table](scaffold_outside.tsv) identifies known parents.
+Other closures fold into their enclosing function only when its full
+signature resolves to a unique address.
 
-Run `python3 tools/graph_scope.py` to refresh the counts in
-`target/graph/scope.json` under `implementation`. In `implementation.tsv`,
-select a mode (`stock` or `broader`), filter `owner_status` to `pending`,
-and deduplicate `owner_rva`. The table retains the original address and
-role so each folded callback can be reviewed alongside its owner.
-The [additional address table](scaffold_outside.tsv) supplies known
-parents. Other closures fold only when the entire enclosing signature
-matches one address. A match alone does not verify callback behavior.
-
-The pending count only covers functions selected by the role screen. It
-cannot establish gameplay parity. The fixture matches 873 registered
-classes and leaves out some ordinary civilization DLC. For example, the
-supplied XML exposed Maya capital distance and Bermuda Triangle teleportation
-outside both estimates. The role screen also omits tuner initialization and
-espionage confirmation text while following their outgoing calls.
-
-The walk keeps edges through `std` and `eastl` functions, but excludes their
-implementations from the pending count.
-
-These are planning estimates for external player choices and supplied
-catalog inputs. The walk filters 33,439 entries and leaves 106,516
-unvisited. The [unvisited breakdown](unvisited.md) identifies 112 larger
-behavior or access functions outside both estimates with at least one
-non-excluded caller. Neither group is proof of irrelevance. Library templates
-can share an implementation, while a single indirect call can hide
-gameplay behavior. The number of indexed addresses is not a measure
-of gameplay fidelity.
+The [unvisited breakdown](unvisited.md) and [sampling analysis](sampling.md)
+document where both walks missed original gameplay code. For example,
+XML exposed Maya capital distance and Bermuda Triangle teleportation
+outside the original estimates.
 
 ## Lua entry points
 

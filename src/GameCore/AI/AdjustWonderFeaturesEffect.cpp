@@ -1,22 +1,30 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustWonderFeaturesEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d08d0
-GameEffectAnalysis::AnalysisData* AdjustWonderFeaturesEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustWonderFeaturesEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    WonderFeatureData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto feature = processor.GetDefinitionIndex("FeatureType", Definitions::GetFeatureDefinitions(), UINT32_MAX);
     if (feature == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<WonderFeatureData>();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5630, 0x33, 0) WonderFeatureData;
     data->m_feature = FeatureTypes(int(feature));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d09a0
@@ -24,20 +32,14 @@ bool AdjustWonderFeaturesEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const WonderFeatureData*>(baseData);
     if (!data) return false;
-    if (!analysis.City || !analysis.Player || !analysis.City->m_pCityBuildAI) return true;
+    if (!analysis.City || !analysis.Player) return true;
     const auto& build = analysis.City->GetCityBuildAI();
     if (build.HasFeature(data->m_feature, false, true)) {
         const auto value = ValueManager::DiscountFixedAmount(
             FixedPoint{25}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20df660
-AdjustWonderFeaturesEffect::WonderFeatureData::WonderFeatureData() = default;
-
-// Linux XP2 RVA 0x20e1c50
-AdjustWonderFeaturesEffect::WonderFeatureData::~WonderFeatureData() = default;
 
 } // namespace GameCore::AI

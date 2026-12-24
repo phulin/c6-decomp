@@ -1,11 +1,19 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityTourismInEraEffect.hpp"
-
-#include "GameCore/City/Culture.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/CityEffectAnalysis.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
@@ -13,13 +21,15 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustCityTourismInEraEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int modifier = FixedPoint::FromRaw(processor.GetNumericValue("Modifier", 0)).AsInt();
+    const int modifier = processor.GetNumericValue("Modifier", 0).AsInt();
     if (!modifier) return nullptr;
-    auto data = std::make_unique<CityTourismData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1954, 0x33, 0) CityTourismData;
     data->m_multiplier = modifier;
     data->m_era = static_cast<EraTypes>(
         processor.GetDefinitionIndex("MinimumEra", Definitions::GetEraDefinitions(), UINT32_MAX));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c2ef0
@@ -28,24 +38,22 @@ bool AdjustCityTourismInEraEffect::Analyze(
     const auto* data = static_cast<const CityTourismData*>(baseData);
     if (!data) return false;
     if (!analysis.City || (!analysis.Player && data->m_era != EraTypes{-1})) return true;
-    const auto& rates = analysis.City->yields;
-    const auto* source = rates ? rates->great_work_source : nullptr;
-    if (!source) return false;
-    const unsigned religious = source->GetReligiousTourism();
-    const int total = int(religious + unsigned(source->GetNonreligiousTourism()));
-    FixedPoint amount{float(total) * (float(data->m_multiplier) * 0.01f)};
+
+    const int currentTourism = analysis.City->GetCulture().GetReligiousTourism() +
+        analysis.City->GetCulture().GetNonreligiousTourism();
+    FixedPoint bonus{float(data->m_multiplier) * 0.01f * float(currentTourism)};
+
+    float eraMultiplier = 1.0f;
     if (data->m_era != EraTypes{-1}) {
-        const int difference = int(data->m_era) - analysis.Player->GetEra();
-        amount *= FixedPoint{std::max(1.0f, 1.0f - float(difference) * 0.1f)};
+        const int eraDifference = int(data->m_era) - int(analysis.Player->GetEra());
+        eraMultiplier = std::max(1.0f, 1.0f - 0.1f * float(eraDifference));
     }
-    Simulation::AICities::AddTourism(analysis, amount);
+    bonus *= FixedPoint{eraMultiplier};
+    bonus = ValueManager::NormalizePseudoYields(
+        bonus, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+    analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+        bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20de160
-AdjustCityTourismInEraEffect::CityTourismData::CityTourismData() = default;
-
-// Linux XP2 RVA 0x20e11f0
-AdjustCityTourismInEraEffect::CityTourismData::~CityTourismData() = default;
 
 } // namespace GameCore::AI

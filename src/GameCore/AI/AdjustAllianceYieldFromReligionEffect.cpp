@@ -1,27 +1,36 @@
-#include "Simulation/CityTransfer/Player.hpp"
-#include "Simulation/CityTransfer/Roster.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustAllianceYieldFromReligionEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Religion.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_FAITH;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dc5e0
 GameEffectAnalysis::AnalysisData* AdjustAllianceYieldFromReligionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    AllianceYieldData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const float amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsFloat();
-    if (amount == 0.0f) return nullptr;
-    auto data = std::make_unique<AllianceYieldData>();
-    data->m_Amount = amount;
-    return data.release();
+    const float amount = processor.GetNumericValue("Amount", 0).AsFloat();
+    if (amount != 0.0f) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            8920, 0x33, 0) AllianceYieldData;
+        data->m_Amount = amount;
+    }
+    return data;
 }
 
 // Linux XP2 RVA 0x20dc710
@@ -29,32 +38,23 @@ bool AdjustAllianceYieldFromReligionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const AllianceYieldData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
-    const auto* game = analysis.Player->game;
-    const auto* ally = game ? game->GetPlayer(int(analysis.Opponent)) : nullptr;
-    const auto* religion = ally ? ally->GetReligion() : nullptr;
-    const auto* roster = analysis.Player->roster;
-    if (!religion || !roster) return false;
-    const auto* founded = religion->GetReligionCreated(roster->player.world.cities.religions);
-    if (!founded) return true;
-    FixedPoint income{0};
-    const auto* cities = analysis.Player->GetCities();
-    if (!cities) return false;
-    for (const auto& [id, city] : cities->GetList()) {
-        const int followers = city.GetReligion().GetNumFollowers(founded->type);
-        const auto yield = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_FAITH"));
-        income += ValueManager::NormalizeYields(data->m_Amount * FixedPoint{followers}, yield, analysis.Player);
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
+
+    const auto* partnerReligion =
+        Player::Manager::GetInstance().GetPlayer(analysis.Opponent).GetReligion().GetReligionCreated();
+    if (!partnerReligion) return true;
+
+    FixedPoint bonusValue{0};
+    for (const auto& city : analysis.Player->GetCities()) {
+        bonusValue += ValueManager::NormalizeYields(
+            data->m_Amount * FixedPoint{city.GetReligion().GetNumFollowers(partnerReligion->m_eReligion)},
+            YIELD_FAITH, analysis.Player);
     }
+
     const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+        bonusValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e0bd0
-AdjustAllianceYieldFromReligionEffect::AllianceYieldData::AllianceYieldData() = default;
-
-// Linux XP2 RVA 0x20e2b90
-AdjustAllianceYieldFromReligionEffect::AllianceYieldData::~AllianceYieldData() = default;
 
 } // namespace GameCore::AI

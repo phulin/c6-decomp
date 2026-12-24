@@ -1,12 +1,10 @@
 #include "GameCore/AI/BehaviorTree/SpyAtCityEvaluator.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-
-#include <cstdint>
+#include "Types/Vector.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -15,26 +13,19 @@ SpyAtCityEvaluator::SpyAtCityEvaluator(const GameCore::PlotCoord & destination)
     : m_destination(destination) {}
 
 // Linux XP2 RVA 0x2704a50
-bool SpyAtCityEvaluator::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
-    std::vector<Unit::Instance*> chosen;
-    chosen.reserve(availableUnits.size());
-    for (auto* unit : availableUnits) {
-        if (!unit) continue;
+bool SpyAtCityEvaluator::ChooseUnitsFrom(
+    ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
+    ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > chosenUnits;
+    chosenUnits.reserve(availableUnits.size());
+    for (GameCore::Unit::Instance *& unit : availableUnits) {
         if (!(unit->GetLocation() == m_destination)) continue;
-        if (unit->GetAiController() != UINT32_MAX) continue;
-        const auto* grants = unit->roster;
-        if (!grants && (Context::Globals::GetContext() || Context::Globals::GetGame())) {
-            const auto& owner = Context::Globals::GetPlayer(PlayerTypes{unit->GetOwner()});
-            grants = owner.game ? owner.game->grants : nullptr;
-        }
-        const auto* definition = grants ? unit->GetDefinition(*grants) : nullptr;
-        if (definition && Simulation::TeleportOperations::IsSpy(*definition)) {
-            chosen.push_back(unit);
-            break;
-        }
+        if (unit->GetAiController() != 0xffffffffu) continue;
+        if (!unit->GetDefinition()->IsSpy()) continue;
+        chosenUnits.push_back(unit);
+        break;
     }
-    availableUnits = chosen;
-    return !availableUnits.empty();
+    availableUnits = chosenUnits;
+    return availableUnits.size() != 0;
 }
 
 } // namespace GameCore::AI::BehaviorTree

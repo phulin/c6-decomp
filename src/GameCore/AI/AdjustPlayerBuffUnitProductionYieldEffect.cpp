@@ -1,10 +1,17 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerBuffUnitProductionYieldEffect.hpp"
-
-#include "GameCore/AI/WarEvaluation.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
@@ -12,12 +19,14 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustPlayerBuffUnitProductionYieldEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<ProductionYieldData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6402, 0x33, 0) ProductionYieldData;
     data->yieldType = YieldTypes(processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX));
     data->m_amount = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d3a20
@@ -25,45 +34,53 @@ bool AdjustPlayerBuffUnitProductionYieldEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const ProductionYieldData*>(baseData);
     if (!data) return false;
-    const auto yield = data->yieldType == YieldTypes{-1} ? analysis.Yield : data->yieldType;
-    if (yield == YieldTypes{-1}) return false;
-    const bool self = analysis.Player && analysis.Player->GetID() == int(analysis.Opponent);
-    if ((data->m_amount > 0) != self) return true;
-    const auto* target = analysis.Player;
-    if (!self) {
-        if (analysis.Player && !analysis.Player->game) return false;
-        if (unsigned(analysis.Opponent) >= 64) return false;
-        target = analysis.Player ? analysis.Player->game->GetPlayer(int(analysis.Opponent)) :
-            &Context::Globals::GetPlayer(analysis.Opponent);
+
+    auto yieldType = data->yieldType;
+    if (yieldType == static_cast<YieldTypes>(-1)) {
+        yieldType = analysis.Yield;
+        if (yieldType == static_cast<YieldTypes>(-1)) return false;
     }
-    const auto* stats = target ? target->GetStats() : nullptr;
-    if (!stats || unsigned(yield) >= stats->yields_q8.size()) return false;
-    const auto rate = FixedPoint::FromRaw(stats->GetYield(int(yield), true));
-    const auto change = rate.ScaleByPercentage(FixedPoint{data->m_amount}, nullptr);
-    auto income = ValueManager::NormalizeYields(change, yield, analysis.Player);
-    if (self) {
-        income *= FixedPoint{0.5f};
-    } else if (analysis.Player && Simulation::WarEvaluation::AtWar(*analysis.Player, int(analysis.Opponent),
-                   Simulation::WarEvaluation::Relations(*analysis.Player))) {
-        const auto* own = analysis.Player->GetStats();
-        if (!own) return false;
-        const bool gold = int(yield) != 2;
-        income *= own->GetMilitaryStrength(-1, gold) > stats->GetMilitaryStrength(-1, gold)
-            ? FixedPoint{2} : FixedPoint{0.25f};
+
+    if (data->m_amount > 0 && analysis.Player &&
+        analysis.Player->GetID() == analysis.Opponent) {
+        const FixedPoint perTurnValue = ValueManager::NormalizeYields(
+            analysis.Player->GetStats().GetYield(yieldType, true).ScaleByPercentage(
+                FixedPoint{data->m_amount}, nullptr),
+            yieldType, analysis.Player) * FixedPoint{0.5f};
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            perTurnValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+        return true;
+    }
+
+    if (data->m_amount >= 0) return true;
+    if (analysis.Player && analysis.Player->GetID() == analysis.Opponent) return true;
+
+    FixedPoint perTurnValue = ValueManager::NormalizeYields(
+        GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent)
+            .GetStats().GetYield(yieldType, true).ScaleByPercentage(
+                FixedPoint{data->m_amount}, nullptr),
+        yieldType, analysis.Player);
+
+    if (analysis.Player && analysis.Player->GetDiplomacy().IsAtWarWith(analysis.Opponent)) {
+        if (analysis.Player &&
+            analysis.Player->GetStats().GetMilitaryStrength(
+                static_cast<GameCore::DomainTypes>(-1), yieldType != static_cast<YieldTypes>(2)) >
+                GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent)
+                    .GetStats().GetMilitaryStrength(
+                        static_cast<GameCore::DomainTypes>(-1), yieldType != static_cast<YieldTypes>(2))) {
+            perTurnValue *= FixedPoint{2};
+        } else {
+            perTurnValue *= FixedPoint{0.25f};
+        }
     } else {
-        income *= FixedPoint{0.33f};
+        perTurnValue *= FixedPoint{0.33f};
     }
-    const int bonus = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-        analysis.StartTurn, analysis.TimeHorizon).AsInt();
-    if (self) Simulation::YieldAnalysis::Accumulate(analysis, bonus);
-    else if (analysis.ExpectedBonusValue < bonus) analysis.ExpectedBonusValue = bonus;
+
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        perTurnValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue, value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20dfda0
-AdjustPlayerBuffUnitProductionYieldEffect::ProductionYieldData::ProductionYieldData() = default;
-
-// Linux XP2 RVA 0x20e1fc0
-AdjustPlayerBuffUnitProductionYieldEffect::ProductionYieldData::~ProductionYieldData() = default;
 
 } // namespace GameCore::AI

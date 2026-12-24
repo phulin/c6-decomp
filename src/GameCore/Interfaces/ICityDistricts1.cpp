@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICityDistricts1.hpp"
+#include "GameCore/CityDistricts/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7b9a0
-ICityDistricts1::ICityDistricts1() = default;
 
 // Linux XP2 RVA 0x2c7b9c0
 ::Types::GUID ICityDistricts1::GetInterfaceId() {

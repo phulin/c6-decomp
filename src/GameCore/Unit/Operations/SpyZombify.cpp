@@ -1,137 +1,377 @@
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definition/UnitOperationReference.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/ProcessingData.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
+#include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "String/BasicT.inl"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
+
+#include <EASTL/vector.h>
 
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2db63b0
-bool SpyZombify::Register(Registry& registry, World& world) {
-    return registry.Register(Create(world));
+void SpyZombify::Register() {
+    Manager::Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2db63e0
-std::unique_ptr<SpyZombify> SpyZombify::Create(World& world) {
-    return std::make_unique<SpyZombify>(world);
+SpyZombify * SpyZombify::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyZombify.cpp",
+        39, 51, 0) SpyZombify();
 }
 
 // Linux XP2 RVA 0x2db6450
-int SpyZombify::GetOperationType(const Registry& registry) {
-    return registry.GetHandlerIDFromHash(static_cast<std::uint32_t>(GetOperationHash()));
+UnitOperationTypes SpyZombify::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db6480
-SpyZombify::SpyZombify(World& state) : SpyBaseHandler(state, static_cast<std::uint32_t>(GetOperationHash())) {}
-
-// XP2 pending 0x2db6940
-Localization::String SpyZombify::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
-    /* XP2 assembly
-    0x2db6940: push   rbp
-    0x2db6941: push   r15
-    0x2db6943: push   r14
-    0x2db6945: push   rbx
-    0x2db6946: sub    rsp,0x108
-    0x2db694d: mov    r14,rdx
-    0x2db6950: mov    rbp,rsi
-    0x2db6953: mov    r15,rdi
-    0x2db6956: lea    rsi,[rip+0x1e1821]        # 2f9817e <typeinfo name for GameCore::Unit::Operations::SpyListeningPost+0x9e>
-    0x2db695d: lea    rdi,[rsp+0x88]
-    0x2db6965: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2db696a: call   1f9ecd0 <GameCore::Rules::Espionage::Get()@plt>
-    0x2db696f: mov    rbx,rax
-    0x2db6972: mov    rax,QWORD PTR [rbp+0x0]
-    0x2db6976: mov    rdi,rbp
-    0x2db6979: call   QWORD PTR [rax+0x10]
-    0x2db697c: mov    ebp,eax
-    0x2db697e: lea    rdi,[rsp+0x8]
-    0x2db6983: lea    rsi,[rsp+0x88]
-    0x2db698b: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2db6990: lea    r8,[rsp+0x8]
-    0x2db6995: mov    rdi,r15
-    0x2db6998: mov    rsi,rbx
-    0x2db699b: mov    edx,ebp
-    0x2db699d: mov    rcx,r14
-    0x2db69a0: call   1f210c0 <GameCore::Rules::Espionage::Instance::BuildOperationConfirmationText(GameCore::UnitOperationTypes, GameCore::Unit::Instance*, Localization::String)@plt>
-    0x2db69a5: lea    rdi,[rsp+0x8]
-    0x2db69aa: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db69af: lea    rdi,[rsp+0x88]
-    0x2db69b7: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db69bc: mov    rax,r15
-    0x2db69bf: add    rsp,0x108
-    0x2db69c6: pop    rbx
-    0x2db69c7: pop    r14
-    0x2db69c9: pop    r15
-    0x2db69cb: pop    rbp
-    0x2db69cc: ret
-    0x2db69cd: mov    rbx,rax
-    0x2db69d0: lea    rdi,[rsp+0x8]
-    0x2db69d5: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db69da: jmp    2db69df
-    0x2db69dc: mov    rbx,rax
-    0x2db69df: lea    rdi,[rsp+0x88]
-    0x2db69e7: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db69ec: mov    rdi,rbx
-    0x2db69ef: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2db6940);
+SpyZombify::SpyZombify() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
-// XP2 pending 0x2db6a00
-Localization::String SpyZombify::GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    /* XP2 assembly
-    0x2db6a00: push   r15
-    0x2db6a02: push   r14
-    0x2db6a04: push   rbx
-    0x2db6a05: sub    rsp,0x80
-    0x2db6a0c: mov    rbx,rsi
-    0x2db6a0f: mov    r15,rdi
-    0x2db6a12: call   1ebfbe0 <GameCore::Definitions::GetUnitOperationDefinitions()@plt>
-    0x2db6a17: mov    r14,rax
-    0x2db6a1a: mov    rax,QWORD PTR [rbx]
-    0x2db6a1d: mov    rdi,rbx
-    0x2db6a20: call   QWORD PTR [rax+0x10]
-    0x2db6a23: mov    rdi,r14
-    0x2db6a26: mov    esi,eax
-    0x2db6a28: call   1e67090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::Find(unsigned int) const@plt>
-    0x2db6a2d: test   rax,rax
-    0x2db6a30: je     2db6a5e
-    0x2db6a32: mov    rdi,r15
-    0x2db6a35: call   1eeb740 <Localization::String::String()@plt>
-    0x2db6a3a: lea    rsi,[rip+0x1e1e3e]        # 2f9887f <typeinfo name for GameCore::Unit::Operations::SpyZombify+0x8f>
-    0x2db6a41: mov    rdi,rsp
-    0x2db6a44: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2db6a49: mov    rsi,rsp
-    0x2db6a4c: mov    rdi,r15
-    0x2db6a4f: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2db6a54: mov    rdi,rsp
-    0x2db6a57: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db6a5c: jmp    2db6a6d
-    0x2db6a5e: lea    rsi,[rip+0x462ed]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2db6a65: mov    rdi,r15
-    0x2db6a68: call   1f58800 <Localization::String::String(char const*)@plt>
-    0x2db6a6d: mov    rax,r15
-    0x2db6a70: add    rsp,0x80
-    0x2db6a77: pop    rbx
-    0x2db6a78: pop    r14
-    0x2db6a7a: pop    r15
-    0x2db6a7c: ret
-    0x2db6a7d: mov    r14,rax
-    0x2db6a80: mov    rdi,rsp
-    0x2db6a83: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db6a88: jmp    2db6a8d
-    0x2db6a8a: mov    r14,rax
-    0x2db6a8d: mov    rdi,r15
-    0x2db6a90: call   1e2f960 <Localization::String::~String()@plt>
-    0x2db6a95: mov    rdi,r14
-    0x2db6a98: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2db6a00);
+// Linux XP2 RVA 0x2db64b0
+bool SpyZombify::CanStart(const Unit::Instance * pkUnit, const Operation &,
+        const Map::Plot::Instance * pkPlot, bool, ResultsType * pkResults) const {
+    if (!pkUnit) return false;
+
+    const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) return false;
+    if (!pkPlot->GetLocation().IsValid()) return false;
+
+    const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    const auto * rOperationDef = kOperations.Find(GetHash());
+    if (!rOperationDef) return false;
+    const auto * pDistrict = rOperationDef->GetTargetDistrictReference();
+    if (!pDistrict) return false;
+    const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+
+    if (pkResults) {
+        using DestinationFixedArray = ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+        DestinationFixedArray kDestinations;
+        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+    }
+    return true;
 }
 
-// Linux XP2 RVA 0x2db76a0
-GameCore::Unit::Operations::Types::TypeHash SpyZombify::GetOperationHash() {
-    return Types::TypeHash::SPY_ZOMBIFY;
+// Linux XP2 RVA 0x2db6830
+bool SpyZombify::TurnStartCheck(Unit::Instance * pkUnit) {
+    if (!pkUnit) return false;
+    const auto * pkCity = City::CManager::GetCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!pkCity) return false;
+
+    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(
+            pkCity->GetOwner())) {
+        UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+        Rules::Espionage::Get().AbortMission(eOperation, pkUnit);
+    }
+    if (pkUnit->GetEspionage().GetOperationEndTurn() >
+            Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
+    ResolveOperation(pkUnit);
+    return true;
 }
 
-// Linux XP2 RVA 0x2db76b0
-SpyZombify::~SpyZombify() = default;
+// Linux XP2 RVA 0x2db6aa0
+void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
+    UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+    auto * pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
+    auto * pkCity = City::CManager::EditCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    const int iPlotIndex = pkUnit->GetPlot()->GetIndex();
+
+    if (!pkCity) {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        return;
+    }
+
+    auto eResult = Rules::Espionage::Get().GetEspionageResult(
+        eOperation, pkUnit, pkCounterSpy);
+    if (pkUnit->GetPlot()->IsCity()) {
+        const bool bMinor = Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor();
+        int iAdjustedResult = 0;
+        if (!bMinor) iAdjustedResult = static_cast<int>(eResult);
+        if (eResult != Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
+            iAdjustedResult = static_cast<int>(eResult);
+        eResult = static_cast<Rules::EspionageResultTypes>(iAdjustedResult);
+    }
+
+    switch (eResult) {
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pDistrict = kOperations.Find(static_cast<uint>(eOperation))->GetTargetDistrictReference();
+        SpawnSomeZombies(pkUnit);
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+
+        Localization::String szSummary;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_SUMMARY");
+            szSummary = text;
+        }
+        szSummary << pkUnit->GetName();
+        szSummary << pkCity->GetName();
+        Localization::String szMessage;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_MESSAGE");
+            szMessage = text;
+        }
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            Reporting::Notification::Type(0xeeb7c6d5u), pkUnit->GetComponentID(),
+            szMessage, szSummary);
+
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_SUMMARY");
+            szSummary = text;
+        }
+        szSummary << pkCity->GetName();
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_MESSAGE");
+            szMessage = text;
+        }
+        Reporting::Notification::Send(pkCity->GetOwner(),
+            Reporting::Notification::Type(0xff110dd1u), pkUnit->GetLocation(),
+            szMessage, szSummary);
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pDistrict = kOperations.Find(static_cast<uint>(eOperation))->GetTargetDistrictReference();
+        SpawnSomeZombies(pkUnit);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+
+        Localization::String szSummary;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_SUMMARY");
+            szSummary = text;
+        }
+        szSummary << pkUnit->GetName();
+        szSummary << pkCity->GetName();
+        Localization::String szMessage;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SUMMONED_ZOMBIES_MESSAGE");
+            szMessage = text;
+        }
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            Reporting::Notification::Type(0xeeb7c6d5u), pkUnit->GetComponentID(),
+            szMessage, szSummary);
+
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_SUMMARY");
+            szSummary = text;
+        }
+        szSummary << pkCity->GetName();
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SUMMONED_ZOMBIES_MESSAGE");
+            szMessage = text;
+        }
+        Reporting::Notification::Send(pkCity->GetOwner(),
+            Reporting::Notification::Type(0xff110dd1u), pkUnit->GetLocation(),
+            szMessage, szSummary);
+
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::GetPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (!pkUnit->GetEspionage().IsEscapingSpy())
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+
+    const auto eOwner = pkUnit->GetOwner();
+    auto & kNameManager = Context::Globals::GetPlayer(eOwner).GetNameManager();
+    const int iNameIndex = kNameManager.GetIndexFromCitizenName(pkUnit->GetName());
+    const int iLevel = pkUnit->GetExperience().GetLevel() +
+        pkUnit->GetExperience().CanPromote();
+    auto & kPlayerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
+    kPlayerEspionage.AddSpyMission(iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex,
+        pkCity->GetID(), eResult, iLevel, -1);
+}
+
+// Linux XP2 RVA 0x2db7340
+void SpyZombify::SpawnSomeZombies(Unit::Instance * pkUnit) {
+    if (!pkUnit) return;
+    auto * pkCity = City::CManager::EditCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!pkCity) return;
+
+    UnitOperationTypes eOperation = static_cast<UnitOperationTypes>(GetHash());
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    const Definition::UnitOperationReference pOperation =
+        kOperations.Find(static_cast<uint>(eOperation));
+    if (!pOperation) return;
+    int iChance = pOperation->GetProperty(0x1e75d8adu);
+    if (iChance <= 0) return;
+
+    const Definition::UnitReference pZombieDef =
+        Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
+    if (!pZombieDef) return;
+    if (Player::Manager::Edit().GetAliveBarbarians().size() == 0) return;
+    Player::Instance * pBarbarianPlayer = Player::Manager::Edit().GetAliveBarbarians()[0];
+    if (!pBarbarianPlayer) return;
+
+    eastl::vector<PlotCoord> plotsToCheck;
+    const int iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const auto * pPlot = City::CityHexspace::GetPlotFromCityIndex(pkCity, iI);
+        if (pPlot && pkCity->GetCitizens().IsPlotWorked(pPlot))
+            plotsToCheck.push_back(pPlot->GetLocation());
+    }
+
+    const char * pszRandReason = "Rolling for SpyZombify operation";
+    for (const PlotCoord cPlot : plotsToCheck) {
+        int iDiceRoll = Context::Globals::GetGame()->GetRandNum(
+            100, pszRandReason);
+        if (iChance > iDiceRoll) {
+            auto * pUnit = Unit::Manager::Edit().InitUnit(pBarbarianPlayer,
+                static_cast<UnitTypes>(pZombieDef->GetCollectionIndex()), cPlot);
+            if (pUnit) {
+                PlotCoord alternateLocation;
+                const auto result = Unit::Placement::IsValidLocation(pUnit->GetFormation(), cPlot,
+                    0x10, &alternateLocation, 0x7fffffff, {});
+                if (result == 2)
+                    Unit::Placement::Set(pUnit->EditFormation(), alternateLocation, 1, 0);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2db66c0
+void SpyZombify::Start(Unit::Instance *pkUnit, const Node &kNode, StartData &kCallerData) {
+    const auto &definitions = Definitions::GetUnitOperationDefinitions();
+    const auto operation = static_cast<UnitOperationTypes>(GetHash());
+    const auto *definition = definitions.Find(GetHash());
+    const auto *district = definition->GetTargetDistrictReference();
+    const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
+    pkUnit->EditEspionage().SetOperation(operation);
+    pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
+    Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(district->GetCollectionIndex()));
+    pkUnit->FinishMoves();
+    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
+    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    kCallerData.bAction = true;
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+}
+
+// Linux XP2 RVA 0x2db6800
+bool SpyZombify::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    pkUnit->FinishMoves();
+    kCallerData.bDone = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2db6820
+bool SpyZombify::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    kCallerData.bDone = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2db6910
+int SpyZombify::GetTimeToComplete(Unit::Instance * pkUnit) const {
+    const auto type = static_cast<UnitOperationTypes>(GetHash());
+    return Rules::Espionage::Get().GetTimeToComplete(type, pkUnit);
+}
+
+// Linux XP2 RVA 0x2db7620
+bool SpyZombify::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
+    if (!pkUnit->GetEspionage().IsEscapingSpy()) {
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+    }
+    return BaseHandler::Deactivate(pkUnit, kNode);
+}
 
 } // namespace GameCore::Unit::Operations

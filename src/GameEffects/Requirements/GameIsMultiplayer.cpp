@@ -1,36 +1,32 @@
 #include "GameEffects/Requirements/GameIsMultiplayer.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameEffects/Requirements/Scenario.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237a320
-const char* GameIsMultiplayer::GetTypeName() { return "REQUIREMENT_GAME_IS_MULTIPLAYER"; }
+const char * GameIsMultiplayer::GetTypeName() { return "REQUIREMENT_GAME_IS_MULTIPLAYER"; }
 
 // Linux XP2 RVA 0x237a330
-void GameIsMultiplayer::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-namespace scenario_events = Simulation::Modifiers::Events;
-
-// Linux XP2 RVA 0x250f5f0
-GameIsMultiplayer::GameIsMultiplayer(Simulation::Requirements::Scenario& data) : data_(data) {}
-
-// Linux XP2 RVA 0x237a350
-GameIsMultiplayer::~GameIsMultiplayer() = default;
+void GameIsMultiplayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x237a340
-bool GameIsMultiplayer::OnInitialize(const Simulation::Requirements::Parameters&) {
+bool GameIsMultiplayer::OnInitialize(const GameEffects::RequirementParameters &) {
     return true;
 }
 
 // Linux XP2 RVA 0x237a370
-GameEffects::RequirementState GameIsMultiplayer::Test() {
-    const auto context = data_.Resolve(GetContext());
-    const auto* interface = context ? context->QueryInterface<IGameInterface>() : nullptr;
-    const auto* view = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(interface);
-    const auto* game = view ? view->GetInitializer() : nullptr;
-    if (!game) return GameEffects::RequirementState::NotMet;
-    return game->config.IsAnyMultiplayer() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+RequirementState GameIsMultiplayer::Test() {
+    const auto* view = GetContext()->QueryInterface<IGameInterface>();
+    if (!view || !view->GetGame()) return RequirementState::NotMet;
+    return GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer()
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerGreatPeoplePoints1.hpp"
+#include "GameCore/PlayerGreatPeoplePoints/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8fbc0
-IPlayerGreatPeoplePoints1::IPlayerGreatPeoplePoints1() = default;
 
 // Linux XP2 RVA 0x2c8fbe0
 ::Types::GUID IPlayerGreatPeoplePoints1::GetInterfaceId() {

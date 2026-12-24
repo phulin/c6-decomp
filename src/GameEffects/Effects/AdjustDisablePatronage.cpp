@@ -1,53 +1,45 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameEffects/Effects/AdjustDisablePatronage.hpp"
-
-#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23a4920
+bool GameEffects::Effects::AdjustDisablePatronage::SupportsRemove() const {
+    return true;
+}
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a4810
-const char* AdjustDisablePatronage::GetTypeName() { return "EFFECT_ADJUST_DISABLE_PATRONAGE"; }
+const char * AdjustDisablePatronage::GetTypeName() { return "EFFECT_ADJUST_DISABLE_PATRONAGE"; }
 
 // Linux XP2 RVA 0x23a4820
-void AdjustDisablePatronage::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23a4830
-bool AdjustDisablePatronage::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    args.functions = data_.functions;
-    m_bDisable = args.GetBooleanValue("Disable", false);
-    m_Yield = GameCore::YieldTypes(args.GetYieldIndex("YieldType", data_.yield_types, -1));
-    return true;
-}
+void AdjustDisablePatronage::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23a48d0
-bool AdjustDisablePatronage::Apply(const Player& subject) {
-    auto* player = data_.EditSubject(subject);
-    auto* points = player ? player->EditGreatPeoplePoints() : nullptr;
-    if (!points) return false;
-    points->SetNoPatronageWith(int(m_Yield), m_bDisable);
+bool AdjustDisablePatronage::Apply(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().SetNoPatronageWith(m_Yield, m_bDisable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a48f0
-bool AdjustDisablePatronage::Remove(const Player& subject) {
-    auto* player = data_.EditSubject(subject);
-    auto* points = player ? player->EditGreatPeoplePoints() : nullptr;
-    if (!points) return false;
-    points->SetNoPatronageWith(int(m_Yield), !m_bDisable);
+bool AdjustDisablePatronage::Remove(GameEffects::PlayerReference object) {
+    object->EditGreatPeoplePoints().SetNoPatronageWith(m_Yield, !m_bDisable);
     return true;
 }
 
-// Linux XP2 RVA 0x23a4920
-bool AdjustDisablePatronage::SupportsRemove() const {
+// Linux XP2 RVA 0x23a4830
+bool AdjustDisablePatronage::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bDisable = args.GetBooleanValue("Disable", false);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
-
-// Linux XP2 RVA 0x2435da0
-AdjustDisablePatronage::~AdjustDisablePatronage() = default;
-
-// Linux XP2 RVA 0x25813d0
-AdjustDisablePatronage::AdjustDisablePatronage(Simulation::Modifiers::WorldBindings& bindings)
-    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

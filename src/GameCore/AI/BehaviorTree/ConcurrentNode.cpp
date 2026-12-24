@@ -1,37 +1,54 @@
 #include "GameCore/AI/BehaviorTree/ConcurrentNode.hpp"
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/DecisionState.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
+
+#include <algorithm>
 
 namespace GameCore::AI::BehaviorTree {
-using enum ACTION_STATE;
 
 // Linux XP2 RVA 0x26d5150
-ACTION_STATE ConcurrentNode::Update(DecisionState & decision, NodeData & data) {
-    auto& concurrent = data.get<ConcurrentNodeData>();
-    concurrent.CurrentFailures = 0;
-    concurrent.LastChildIndex = 0;
-    return BT_READY;
+ACTION_STATE ConcurrentNode::Update(DecisionState&, NodeData& data) {
+    ConcurrentNodeData& myData = data.ConcurrentNode;
+    myData.CurrentFailures = myData.LastChildIndex = 0;
+    return ACTION_STATE::BT_READY;
 }
 
 // Linux XP2 RVA 0x26d5160
-unsigned int ConcurrentNode::ParentUpdate(ACTION_STATE & currentState, ACTION_STATE childState, unsigned int childIndex, NodeData & data, DecisionState & decision, const Manager& manager) {
-    auto& concurrent = data.get<ConcurrentNodeData>();
-    const auto* limit = concurrent.MaxFailures.Get();
-    bool exit = false;
-    if (childState == BT_FAILURE) {
-        bool failed = !limit;
-        if (limit && concurrent.LastChildIndex < childIndex) {
-            concurrent.CurrentFailures = static_cast<int>(static_cast<unsigned>(concurrent.CurrentFailures) + 1);
-            failed = concurrent.CurrentFailures >= *limit;
+unsigned int ConcurrentNode::ParentUpdate(ACTION_STATE& currentState,
+                                          ACTION_STATE childState,
+                                          unsigned int childIndex,
+                                          NodeData& data,
+                                          DecisionState& decision) {
+    ConcurrentNodeData& myData = data.ConcurrentNode;
+    int* maxFailures = myData.MaxFailures.Get();
+    bool forceExit = false;
+
+    if (childState != ACTION_STATE::BT_FAILURE) {
+        myData.LastChildIndex = childIndex;
+        if (myData.ExitOnSuccess.Get() != nullptr && *myData.ExitOnSuccess.Get() &&
+            childState == ACTION_STATE::BT_SUCCESS) {
+            currentState = childState;
+            forceExit = true;
+        } else {
+            currentState = std::max(currentState, childState);
         }
-        currentState = std::max(currentState, failed ? BT_FAILURE : BT_SUCCESS);
     } else {
-        concurrent.LastChildIndex = childIndex;
-        const auto* stop = concurrent.ExitOnSuccess.Get();
-        exit = stop && *stop && childState == BT_SUCCESS;
-        currentState = exit ? BT_SUCCESS : std::max(currentState, childState);
+        if (maxFailures != nullptr &&
+            (myData.LastChildIndex >= childIndex ||
+             (myData.CurrentFailures += 1u) < *maxFailures)) {
+            currentState = std::max(currentState, ACTION_STATE::BT_SUCCESS);
+        } else {
+            currentState = std::max(currentState, ACTION_STATE::BT_FAILURE);
+        }
     }
-    if (currentState == BT_FAILURE || currentState == BT_ERROR || exit ||
-        (decision.LastChild == childIndex && childState != BT_READY)) return decision.Jump;
+
+    if (currentState == ACTION_STATE::BT_FAILURE ||
+        currentState == ACTION_STATE::BT_ERROR ||
+        (decision.LastChild == childIndex && childState != ACTION_STATE::BT_READY) ||
+        forceExit) {
+        return decision.Jump;
+    }
     return 0;
 }
 

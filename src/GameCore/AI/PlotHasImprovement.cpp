@@ -1,9 +1,7 @@
 #include "GameCore/AI/PlotHasImprovement.hpp"
-
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "Types/Vector.hpp"
 
 #include <algorithm>
 
@@ -16,12 +14,17 @@ GameRequirementAnalysis::DataPtr PlotHasImprovement::InitializeData(
 }
 
 // Linux XP2 RVA 0x20f0ac0
-bool PlotHasImprovement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges& changes) const {
+bool PlotHasImprovement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges& changes) const {
     if (!analysis.Plot) return false;
-    const auto proposal = std::find_if(changes.begin(), changes.end(),
+
+    const int plotIndex = analysis.Plot->GetIndex();
+    const auto change = std::find_if(changes.begin(), changes.end(),
         // Linux XP2 RVA 0x20f2ff0
-        [index = analysis.Plot->plot.index](const AiMapChange& change) { return change.PlotIndex == index; });
-    if (proposal != changes.end() && proposal->AddedImprovement != ImprovementTypes{-1}) return true;
+        [plotIndex](const AiMapChange& change) {
+            return change.PlotIndex == plotIndex;
+        });
+    if (change != changes.end() && change->AddedImprovement != ImprovementTypes{-1}) return true;
     return analysis.Plot->GetImprovementType() != ImprovementTypes{-1};
 }
 

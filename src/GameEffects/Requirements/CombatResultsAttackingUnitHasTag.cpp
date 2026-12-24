@@ -1,35 +1,38 @@
-#include "GameCore/Tag/Repository.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "Simulation/Initialization/UnitType.hpp"
 #include "GameEffects/Requirements/CombatResultsAttackingUnitHasTag.hpp"
-#include "GameEffects/Objects/CombatResults.hpp"
-#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2377eb0
-const char* CombatResultsAttackingUnitHasTag::GetTypeName() { return "REQUIREMENT_COMBAT_RESULTS_ATTACKING_UNIT_HAS_TAG"; }
+const char * CombatResultsAttackingUnitHasTag::GetTypeName() { return "REQUIREMENT_COMBAT_RESULTS_ATTACKING_UNIT_HAS_TAG"; }
 
 // Linux XP2 RVA 0x2377ec0
-void CombatResultsAttackingUnitHasTag::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2507100
-CombatResultsAttackingUnitHasTag::CombatResultsAttackingUnitHasTag(Simulation::Modifiers::Events::PlotEvents& data)
-    : data_(data) {}
-
-// Linux XP2 RVA 0x2435040
-CombatResultsAttackingUnitHasTag::~CombatResultsAttackingUnitHasTag() = default;
+void CombatResultsAttackingUnitHasTag::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2377ed0
-bool CombatResultsAttackingUnitHasTag::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto args = data_.Arguments(parameters);
-    const auto subject = data_.Resolve(GetSubject());
-    auto* view = subject ? subject->QueryInterface<GameEffects::ICombatResultsInterface>() : nullptr;
-    const auto* results = view ? view->GetCombatResults() : nullptr;
-    const auto* unit = results ? results->GetUnit(Simulation::RangedOperations::Slot::attacker) : nullptr;
-    const auto* def = unit ? unit->xp.state.unit.GetDefinition(data_.Grants()) : nullptr;
-    SetState(def && data_.tags.HasTag(def->hash, args.GetStringValue("Tag", "").c_str())
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+bool CombatResultsAttackingUnitHasTag::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    const auto tag = arguments.GetStringValue("Tag", "");
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
+    if (const auto * combatResults = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>()) {
+        if (const auto * attackingUnit = combatResults->GetCombatResults()->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
+            const auto unitTypeHash = GameCore::Types::GetHash(attackingUnit->GetType());
+            state = GameCore::Context::Globals::GetTags()->HasTag(unitTypeHash, tag.c_str())
+                ? GameEffects::RequirementState::AlwaysMet
+                : GameEffects::RequirementState::NeverMet;
+        }
+    }
+    SetState(state);
     return true;
 }
 

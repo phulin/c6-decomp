@@ -1,35 +1,36 @@
+#include "GameCore/Player/Instance.inl"
+#include "FixedPointT.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/IncursionsList.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "Types/Vector.inl"
 #include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/PromiseTypes.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 #include <algorithm>
-#include <limits>
+
+// Linux XP2 RVA 0x23659d0
+bool GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::SupportsRemove() const {
+    return false;
+}
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2365140
-const char* DiplomacyAgendaWithShieldOrOnIt::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_WITH_SHIELD_OR_ON_IT"; }
+const char * DiplomacyAgendaWithShieldOrOnIt::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_WITH_SHIELD_OR_ON_IT"; }
 
 // Linux XP2 RVA 0x2365150
-void DiplomacyAgendaWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2365160
-bool DiplomacyAgendaWithShieldOrOnIt::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_iWentToWarBonus = GameCore::FixedPoint::AsInt(args.GetNumericValue("WentToWarBonus", 6 * 256));
-    m_iMinWarLengthTurns = GameCore::FixedPoint::AsInt(args.GetNumericValue("MinWarLengthTuns", 11 * 256));
-    m_iAvoidedWarPenalty = GameCore::FixedPoint::AsInt(args.GetNumericValue("AvoidedWarPenalty", -4 * 256));
-    m_iturnsToRampAWP = GameCore::FixedPoint::AsInt(args.GetNumericValue("AvoidedWarPenaltyTurnsToRampUp", 15 * 256));
-    m_iPaidForPeacePenalty = GameCore::FixedPoint::AsInt(args.GetNumericValue("PaidForPeacePenalty", -8 * 256));
-    m_iturnsToFadeP4P = GameCore::FixedPoint::AsInt(args.GetNumericValue("PaidForPeacePenaltyTurnsToFadeOut", 30 * 256));
-    m_iMaxDiploMagnitude = GameCore::FixedPoint::AsInt(args.GetNumericValue("MaxDiploModifierMagnitude", 10 * 256));
-    m_iHighScoreThreshold = GameCore::FixedPoint::AsInt(args.GetNumericValue("HighThreshold", 5 * 256));
-    m_iLowScoreThreshold = GameCore::FixedPoint::AsInt(args.GetNumericValue("LowThreshold", -5 * 256));
-    return true;
-}
+void DiplomacyAgendaWithShieldOrOnIt::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2365480
 const char * DiplomacyAgendaWithShieldOrOnIt::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
@@ -41,70 +42,111 @@ const char * DiplomacyAgendaWithShieldOrOnIt::GetEffectNameTextKey(GameCore::Pla
 
 // Linux XP2 RVA 0x23654d0
 int DiplomacyAgendaWithShieldOrOnIt::CalculateScore(GameCore::PlayerTypes otherPlayer) const {
-    using GameCore::FixedPoint;
-    constexpr unsigned wentToWar = 0x84c5abf2;
-    constexpr unsigned paidForPeace = 0xc704ab6b;
-    const auto roundOut = [](FixedPoint amount) {
-        return amount >= FixedPoint(0) ? amount.Ceil() : amount.Floor();
-    };
-    const int turn = Context().turn;
-    auto* owner = GetOwner();
-    const int other = int(otherPlayer);
-    const auto& relations = Context().relations;
-    if (!owner->GetDiplomacy()->HasMet(other, relations)) return 0;
-    (void)owner->GetDiplomacy()->GetBlackboard();
-    auto* subject = owner->game->EditPlayer(other);
-    int peaceTurns = std::numeric_limits<int>::max();
-    int warTurns = 0;
-    for (const int id : owner->game->GetPlayerManager().GetWasEverAliveMajorIDs()) {
-        if (id == other) continue;
-        const bool atWar = relations.IsAtWar(other, id);
-        const int changed = subject->GetDiplomacy()->GetAtWarChangeTurn(id, relations);
-        const int elapsed = static_cast<int>(unsigned(turn) - changed);
+    int iScore = 0;
+    const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    const GameEffects::PlayerReference & owningPlayer = GetOwner();
+    if (!owningPlayer->GetDiplomacy().HasMet(otherPlayer)) return iScore;
+
+    const GameCore::Player::DiplomacyBlackboard & ownerBlackboard =
+        owningPlayer->GetDiplomacy().GetBlackboard();
+    (void)ownerBlackboard;
+    GameCore::Player::Instance & opposingPlayer =
+        GameCore::Context::Globals::EditPlayer(otherPlayer);
+    int turnsSinceLastAtWar = 0x7fffffff;
+    int turnsSinceStartOfWar = 0;
+    for (const GameCore::PlayerTypes & civID :
+         GameCore::Context::Globals::GetGame()->GetPlayerManager().GetWasEverAliveMajorIDs()) {
+        if (civID == otherPlayer) continue;
+
+        const bool atWar = opposingPlayer.GetDiplomacy().IsAtWarWith(civID);
+        const int warChangeTurn = opposingPlayer.GetDiplomacy().GetAtWarChangeTurn(civID);
+        int turnsSince = iCurrentTurn - warChangeTurn;
         if (atWar) {
-            // XP2 stops at the first current war, irrespective of later durations.
-            warTurns = elapsed;
-            peaceTurns = 0;
-            break;
+            turnsSinceStartOfWar = turnsSince;
+            goto calculateWarScore;
         }
-        peaceTurns = std::min(peaceTurns, std::min(std::max(1, elapsed), m_iturnsToRampAWP));
+
+        if (turnsSince <= 0) turnsSince = 1;
+        turnsSince = std::min(m_iturnsToRampAWP, turnsSince);
+        turnsSinceLastAtWar = std::min(turnsSinceLastAtWar, turnsSince);
     }
 
-    unsigned total = 0;
-    if (peaceTurns > 0) {
-        const auto ramp = FixedPoint(std::min(peaceTurns, m_iturnsToRampAWP)) / FixedPoint(m_iturnsToRampAWP);
-        total = roundOut(ramp * FixedPoint(m_iAvoidedWarPenalty));
-        if (owner->GetDiplomacy()->GetIncursionsSince(other, wentToWar, -1) > 0) {
-            const int bonus = roundOut(FixedPoint(m_iWentToWarBonus) * (FixedPoint(1) - ramp));
-            if (bonus <= 0) owner->EditDiplomacy()->ClearIncursionData(other, wentToWar);
-            total += bonus;
+    if (turnsSinceLastAtWar <= 0) goto calculateWarScore;
+    {
+        const int rampTurns = turnsSinceLastAtWar < m_iturnsToRampAWP
+            ? turnsSinceLastAtWar : m_iturnsToRampAWP;
+        const GameCore::FixedPoint rampPercent =
+            GameCore::FixedPoint(rampTurns) / GameCore::FixedPoint(m_iturnsToRampAWP);
+        const GameCore::FixedPoint rampedScore =
+            rampPercent * GameCore::FixedPoint(m_iAvoidedWarPenalty);
+        iScore = rampedScore >= GameCore::FixedPoint(0) ? rampedScore.Ceil() : rampedScore.Floor();
+
+        const int incursionsSinceWar = owningPlayer->GetDiplomacy().GetIncursionsSince(
+            otherPlayer,
+            GameCore::PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_AT_WAR_BONUS_APPLIED,
+            -1, nullptr);
+        if (incursionsSinceWar > 0) {
+            const GameCore::FixedPoint fadePercent = GameCore::FixedPoint(1) - rampPercent;
+            const GameCore::FixedPoint fadedScore =
+                GameCore::FixedPoint(m_iWentToWarBonus) * fadePercent;
+            const int finalFadedScore = fadedScore >= GameCore::FixedPoint(0)
+                ? fadedScore.Ceil() : fadedScore.Floor();
+            if (finalFadedScore <= 0) {
+                owningPlayer->EditDiplomacy().ClearIncursionData(
+                    otherPlayer,
+                    GameCore::PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_AT_WAR_BONUS_APPLIED);
+            }
+            iScore += finalFadedScore;
         }
-    } else if (warTurns >= m_iMinWarLengthTurns) {
-        total = m_iWentToWarBonus;
-        if (owner->GetDiplomacy()->GetIncursionsSince(other, wentToWar, -1) <= 0)
-            owner->EditDiplomacy()->AddIncursionData(other, wentToWar, turn);
+    }
+    goto finishPaidForPeace;
+
+calculateWarScore:
+    if (turnsSinceStartOfWar < m_iMinWarLengthTurns) {
+        iScore = 0;
+    } else {
+        iScore = m_iWentToWarBonus;
+        const int incursionsSinceWar = owningPlayer->GetDiplomacy().GetIncursionsSince(
+            otherPlayer,
+            GameCore::PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_AT_WAR_BONUS_APPLIED,
+            -1, nullptr);
+        if (incursionsSinceWar <= 0) {
+            owningPlayer->EditDiplomacy().AddIncursionData(
+                otherPlayer,
+                GameCore::PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_AT_WAR_BONUS_APPLIED,
+                iCurrentTurn);
+        }
     }
 
-    std::vector<GameCore::Player::IncursionData> payments;
-    if (owner->GetDiplomacy()->GetIncursionsSince(other, paidForPeace, -1, &payments) > 0) {
-        for (const auto& payment : payments) {
-            const int age = std::max(0, static_cast<int>(unsigned(turn) - payment.turn));
-            const int remaining = m_iturnsToFadeP4P - std::min(age, m_iturnsToFadeP4P);
-            const auto weight = FixedPoint(remaining) / FixedPoint(m_iturnsToFadeP4P);
-            total += roundOut(FixedPoint(m_iPaidForPeacePenalty) * weight);
-        }
+finishPaidForPeace:
+    GameCore::Player::IncursionsList Incursions;
+    const int TimesPaidForPeace = owningPlayer->GetDiplomacy().GetIncursionsSince(
+        otherPlayer,
+        GameCore::PromiseTypes::INCURSION_AGENDA_WITH_SHIELD_OR_ON_IT_PAID_FOR_PEACE,
+        -1, &Incursions);
+    if (TimesPaidForPeace > 0 && Incursions.size() > 0) {
+        uint i = 0;
+        do {
+            int turnsSince = iCurrentTurn - Incursions[i].m_TurnMade;
+            if (turnsSince < 0) turnsSince = 0;
+            turnsSince = std::min(m_iturnsToFadeP4P, turnsSince);
+            const GameCore::FixedPoint fadePercent =
+                GameCore::FixedPoint(m_iturnsToFadeP4P - turnsSince) /
+                GameCore::FixedPoint(m_iturnsToFadeP4P);
+            const GameCore::FixedPoint fadedScore =
+                GameCore::FixedPoint(m_iPaidForPeacePenalty) * fadePercent;
+            iScore += fadedScore >= GameCore::FixedPoint(0)
+                ? fadedScore.Ceil() : fadedScore.Floor();
+            ++i;
+        } while (i < Incursions.size());
     }
-    const int minimum = static_cast<int>(0u - m_iMaxDiploMagnitude);
-    const int score = std::min(m_iMaxDiploMagnitude, std::max(minimum, static_cast<int>(total)));
-    return score > m_iHighScoreThreshold || score < m_iLowScoreThreshold ? score : 0;
-}
 
-// Linux XP2 RVA 0x2365970
-bool DiplomacyAgendaWithShieldOrOnIt::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    SetModifierValue(CalculateScore(GameCore::PlayerTypes(object->GetID())));
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    DiplomacySimpleEffect::Remove(object, modifierId);
-    return true;
+    int minScore = -m_iMaxDiploMagnitude;
+    if (iScore >= minScore) minScore = iScore;
+    if (minScore > m_iMaxDiploMagnitude) minScore = m_iMaxDiploMagnitude;
+    if (minScore <= m_iHighScoreThreshold && minScore >= m_iLowScoreThreshold)
+        minScore = 0;
+    return minScore;
 }
 
 // Linux XP2 RVA 0x23659c0
@@ -113,35 +155,27 @@ bool DiplomacyAgendaWithShieldOrOnIt::Remove(const GameEffects::PlayerReference 
     return true;
 }
 
-// Linux XP2 RVA 0x23659d0
-bool DiplomacyAgendaWithShieldOrOnIt::SupportsRemove() const { return false; }
+// Linux XP2 RVA 0x2365160
+bool DiplomacyAgendaWithShieldOrOnIt::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_iWentToWarBonus = args.GetNumericValue("WentToWarBonus", 6).AsInt();
+    m_iMinWarLengthTurns = args.GetNumericValue("MinWarLengthTuns", 11).AsInt();
+    m_iAvoidedWarPenalty = args.GetNumericValue("AvoidedWarPenalty", -4).AsInt();
+    m_iturnsToRampAWP = args.GetNumericValue("AvoidedWarPenaltyTurnsToRampUp", 15).AsInt();
+    m_iPaidForPeacePenalty = args.GetNumericValue("PaidForPeacePenalty", -8).AsInt();
+    m_iturnsToFadeP4P = args.GetNumericValue("PaidForPeacePenaltyTurnsToFadeOut", 30).AsInt();
+    m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 10).AsInt();
+    m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
+    m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
+    return true;
+}
 
-// XP2 pending 0x23659e0
-void DiplomacyAgendaWithShieldOrOnIt::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x23659e0: push   rbx
-    0x23659e1: sub    rsp,0x10
-    0x23659e5: mov    rax,QWORD PTR [rcx]
-    0x23659e8: mov    QWORD PTR [rsp],rax
-    0x23659ec: mov    rax,QWORD PTR [rcx+0x8]
-    0x23659f0: mov    QWORD PTR [rsp+0x8],rax
-    0x23659f5: test   rax,rax
-    0x23659f8: je     2365a03
-    0x23659fa: lock add QWORD PTR [rax+0x8],0x1
-    0x2365a03: mov    rcx,rsp
-    0x2365a06: call   1e86ef0 <GameEffects::Effects::DiplomacySimpleEffect::PushTextArguments(Localization::String&, int, std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
-    0x2365a0b: mov    rdi,rsp
-    0x2365a0e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2365a13: add    rsp,0x10
-    0x2365a17: pop    rbx
-    0x2365a18: ret
-    0x2365a19: mov    rbx,rax
-    0x2365a1c: mov    rdi,rsp
-    0x2365a1f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2365a24: mov    rdi,rbx
-    0x2365a27: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x23659e0);
+// Linux XP2 RVA 0x2365970
+bool DiplomacyAgendaWithShieldOrOnIt::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    SetModifierValue(CalculateScore(object->GetID()));
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
 }
 
 } // namespace GameEffects::Effects

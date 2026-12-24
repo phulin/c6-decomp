@@ -1,18 +1,22 @@
 #include "GameCore/Unit/MovementNodeArray.hpp"
+#include "GameCore/Unit/MovementNode.hpp"
 
 namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x26aec30
 const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
-    for (auto i = static_cast<unsigned int>(size()); i > 0; --i) {
-        if (at(i - 1).result.data2 == iTurn && (i == 1 || at(i - 2).result.data2 > iTurn)) {
-            return &at(i - 1);
+    for (uint i = size(); i-- > 0;) {
+        const MovementNode& kNode = at(i);
+        if (i == 0) {
+            if (kNode.m_iData2 == iTurn)
+                return &kNode;
+            return nullptr;
+        } else {
+            if (kNode.m_iData2 == iTurn && at(i - 1).m_iData2 > iTurn)
+                return &kNode;
         }
     }
     return nullptr;
 }
-
-// Linux XP2 RVA 0x2ce59b0
-MovementNodeArray::MovementNodeArray() = default;
 
 } // namespace GameCore::Unit

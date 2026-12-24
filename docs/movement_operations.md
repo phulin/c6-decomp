@@ -6,23 +6,16 @@ and [unit queue](skip_turn.md).
 
 ## Setup
 
-Load the operation definitions in collection order. Give
-`Registry::RegisterAvailable` a `Worlds` with `movement` pointing to a
-`Simulation::MovementOperations::World` for Move To Unit and Swap Units. The
+The
 `WaitFor::Register(registry, world)` handler uses only the unit lookup.
 `RouteTo::Register(registry)`, Embark and Disembark require no world.
-Bind each unit's context to the registry. Keep the worlds, registry, units
-and their formation views alive.
 
 * `find` resolves a player and unit ID to a live operation manager.
 * `placement` returns the actor's [movement](movement.md) placement rules
   with ordered occupancy by layer, plot data and definition indices.
-  `edit` resolves a live occupant to its operation manager. Use the same
-  units, map, owner, formation members and placement rules as the pathfinder.
-* `city_cost` is the integer city movement cost. Set up movement services,
-  placement effects and a path cache per formation. Each member needs its
-  own operation queue. The tests bind the ordinary adjacent land profile.
-  Exceptional placements still require the full placement callback.
+  `edit` resolves a live occupant to its operation manager.
+* `city_cost` is the integer city movement cost. Each member needs its
+  own operation queue.
 
 ## Observed behavior
 
@@ -34,8 +27,7 @@ movement checks remain in placement and pathfinding.
 Move To Unit reads a player and unit through the [shared unit reader](formation_commands.md).
 CanStart checks the target's immobility and compares its location with the
 preview plot. Update returns false without moving. At `0x2da4f2b` a nonzero
-unit pointer jumps straight to the write of the completion flag. Thus a
-distant live target completes on the first check. The timer adds the step
+unit pointer jumps straight to the write of the completion flag. The timer adds the step
 count with 32-bit wrap when both locations match and otherwise caps the
 base at two. TimerComplete forwards to the always-false ChangeSelectionCycle.
 
@@ -46,15 +38,12 @@ The visibility flag and output map have no effect. CheckComplete reads the
 shared ID again. An invalid component fails the lookup without visiting a
 roster, as in GetUnit at `0x2c15810`. The missing-target branch computes
 an invalid location address at `0x2004620` and reads it in the comparison
-at `0x1fe29c0`. The simulator throws `std::invalid_argument` at these
-invalid reads and leaves completion unchanged. GetTargetPlot independently
+at `0x1fe29c0`. GetTargetPlot independently
 handles lookup failure by returning null.
 
 Route To uses the shared location payload. CanStart and Update always
 return false. CheckComplete compares the current and requested coordinates
-but discards the result and leaves the completion flag unchanged. Its
-target lookup, timer arithmetic and selection cycle use the same rules
-as Move To for a supplied location. Calling Start directly when the unit
+but discards the result and leaves the completion flag unchanged. Calling Start directly when the unit
 can move emits the started report with subtype `0x411ac6df` and argument
 zero, then report `0x4b28bc37` with just the actor. Neither report changes
 the StartData flags. Standard admission rejects this operation before Start.
@@ -68,10 +57,7 @@ fields unchanged. A movable formation can therefore reach Continue's
 to clear. On the next activation, the same target is resolved again.
 
 `WaitFor::Insert` uses the actor's bound registry. Missing registration
-leaves the queue unchanged. It records the target component, turn,
-activity and automation, pushes the new node ahead of all existing orders,
-then reports the numeric operation ID. This direct insertion bypasses Add
-and activation. The queue helpers preserve shared parameter ownership,
+leaves the queue unchanged. The queue helpers preserve shared parameter ownership,
 and removal matches the address of a slot even with duplicate values.
 
 Swap Units reads the requested location. The direct request constructor
@@ -93,13 +79,6 @@ next effect. There is no rollback.
 
 ## Automate Explore
 
-Bind `Worlds::exploration` to a live `Simulation::MovementOperations::Exploration`.
-The caller supplies `find_exploration_point` and `get_influence` for the
-owner, and `can_promote` for the live unit. Set the resolved formation class
-and domain on the movement unit. Movement uses the same formation, path
-cache and placement services as Move To. The path cost queries include
-hills and the count of adjacent unrevealed plots.
-
 Only a human owner with formation class 0 or 3 and domain 2 or 0 passes
 the visibility check. For full admission, CanStart applies the class and
 domain gates, then queries the destination with flags `0x42` and the first
@@ -107,12 +86,10 @@ point flag set. It does this even for a nonhuman owner. Admission requires
 a human owner and a valid coordinate. The handler ignores the location
 payload, modifiers and preview origin.
 
-Supply `Exploration::plots` for full checks with a result map, including
-any cycling attempts. With output requested the handler rejects and records
+With output requested the handler rejects and records
 the first applicable reason in `Results::reports` under key `0x87150719`.
 It checks the destination for a tribal village, then membership in a group
 of two or more, positive influence at the unit and promotion availability.
-The village report includes the improvement index for the host to resolve.
 Queue activation passes null at `0x2da282d` and skips all four checks.
 
 Update stops on delayed death, exhausted movement, any nonzero influence,
@@ -125,21 +102,13 @@ and the unit changes location.
 
 A stop before the first MoveTo sets the completion flag and preserves any
 remaining moves. A movement attempt clears the completion flag, even if
-the unit stays put. No net progress or an invalid later point triggers
-FinishUnitMoves. Other interruptions preserve the remaining movement.
+the unit stays put. Other interruptions preserve the remaining movement.
 Update returns false and changes only the completion field of the processing
 data. CheckComplete returns false without writing it. The ordinary queue
 can therefore retain the order for a later turn, or call Update again if
 the formation can still move.
 
-## Evidence and limits
-
-The supplied c6-re registry notes and
-`artifacts/linux-operation-registry/native-1.json` (SHA-256
-`d8a43667523e9385bfa9ac35594027609b26d7755551c0bab46d226917899901`)
-give seven observed positions among 63 slots. The test supplies these
-positions and synthetic hashes elsewhere. It checks handler IDs, hashes,
-reverse lookup, class and parameter kind.
+## Evidence
 
 | Operation | Slot | Hash | Factory RVA |
 |---|---:|---|---|
@@ -156,27 +125,10 @@ The pinned Linux XP2 module has SHA-256
 Static checks included the initializer at `0x2d77d80`, the handler bodies
 and the relocations for Clear, SetActivityType, AreSameFormationClass and
 GetMovementCost. For Wait For the operation manager vtable resolves
-`+0xd0` to SetTimer, `+0x130` to GetPushNodeDefaults and `+0xf0` to GetQueue.
-The waiting and route tests cover argument maps, direct handlers, queue
-execution and a synthetic save round trip. Their parameter accessors
-assume a matching payload type. Missing required parameters throw at the
-point where XP2 dereferences them. The local adapter passes the derived
-shore hash through a protected constructor and converts the scalar argument
-map for SingleUnit.
+`+0xd0` to SetTimer, `+0x130` to GetPushNodeDefaults and `+0xf0` to GetQueue. Missing required parameters throw at the
+point where XP2 dereferences them.
 
 For Automate Explore, static checks used the XP2 bodies at `0x2d95da0`
 through `0x2d96480`, the c6-re registry inventory and the active dispatch
 sites at `0x2da2305`, `0x2da1ffe` and `0x2da1e67`. The deleting destructor
 at `0x2d96450` has no gameplay logic and uses normal C++ ownership here.
-The tests exercise two steps toward one external destination, resumption
-after movement restoration, and interruptions before and after movement.
-They omit native logging, string localization and AI choice generation.
-
-The execution tests are synthetic. They include a two-formation exchange,
-rejected orders, path cache changes, ordered placement and movement debits,
-a failed first move and a failed return. The handlers contain no direct
-RNG calls. Subscriber behavior, full state and RNG parity were not compared
-with a running engine.
-
-After building the checks, run
-`cargo nextest run --locked -E 'test(=movement_operations) | test(=unit_operations) | test(=formation_commands) | test(=skip_turn) | test(=movement)'`.

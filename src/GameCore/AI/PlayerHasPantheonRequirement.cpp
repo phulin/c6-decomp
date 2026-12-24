@@ -1,5 +1,4 @@
 #include "GameCore/AI/PlayerHasPantheonRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Player/Instance.hpp"
 
@@ -12,8 +11,10 @@ GameRequirementAnalysis::DataPtr PlayerHasPantheonRequirement::InitializeData(
 }
 
 // Linux XP2 RVA 0x20f09c0
-bool PlayerHasPantheonRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Player && analysis.Player->GetID() == int(analysis.Opponent);
+bool PlayerHasPantheonRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player) return false;
+    return analysis.Player->GetID() == analysis.Opponent;
 }
 
 } // namespace GameCore::AI

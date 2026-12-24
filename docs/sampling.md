@@ -1,18 +1,15 @@
-# XP2 graph omissions and random source audit
+# XP2 call graph omissions
 
-The [stock graph](graph.md) can report zero selected pending tasks while
-still reaching thousands of pending native functions. A random audit
-suggested three different interventions. Check roles **after** reachability,
-add entry points for other gameplay contexts, and recover missed dispatch
-edges. The resulting [expansion](../target/graph/sampling_expansion.tsv)
-records 1,445 distinct pending addresses with a representative path for
-each. Of those, 232 already belonged to the baseline callback queue.
-Use the [combined queue](runtime_worklist.tsv) for deduplicated work.
+A random audit of the [stock graph](graph.md) identified three sources
+of missed calls. The search filtered roles too early, lacked entry points
+for some gameplay contexts and missed dispatch edges. The [expanded walk](../target/graph/sampling_expansion.tsv)
+records 1,445 addresses and representative paths. Of these, 232 also
+occurred in the baseline callback search.
 
 ## Census of all pending addresses at a27670a9
 
 The [census](../target/graph/sampling_census.tsv) groups all 61,281
-pending source markers by first barrier and role. Exclusions take precedence.
+addresses under review by first barrier and role. Exclusions take precedence.
 The final column counts candidates identified by the expanded searches.
 
 | First barrier | Pending | Selected |
@@ -31,8 +28,7 @@ with `stock-path` confidence. These cover 36 rule argument lookups,
 queue movement at `0x285fff0` through `0x285a7c0`, while the unit operation
 continuation root `0x2da1d70` reaches `TryScriptCallback` at `0x2d9d360`
 through `0x2d9d530`. Check ordering, rejected operations and equivalent
-caller logic. Eight additional stock-reached rule loaders are conditional
-on replacing supplied definitions. The role screen still omits generic
+caller logic. The walk also reached eight conditional rule loaders. The role screen still omits generic
 signal storage, allocators, iterators and formatting.
 
 **Missing roots and dispatch.** Each experiment starts a separate

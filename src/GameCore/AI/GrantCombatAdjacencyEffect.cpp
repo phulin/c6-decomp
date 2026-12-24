@@ -1,42 +1,38 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantCombatAdjacencyEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d4e50
-GameEffectAnalysis::AnalysisData* GrantCombatAdjacencyEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantCombatAdjacencyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    GrantAdjacencyData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    if (!processor.GetBooleanValue("Enable", false)) return nullptr;
-    auto data = std::make_unique<GrantAdjacencyData>();
-    data->m_enable = true;
-    return data.release();
+    const bool value = processor.GetBooleanValue("Enable", false);
+    if (!value) return nullptr;
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6804, 0x33, 0) GrantAdjacencyData;
+    data->m_enable = value;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d4f20
 bool GrantCombatAdjacencyEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const GrantAdjacencyData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    if (!data->m_enable) return true;
-    const auto* stats = analysis.Player->GetStats();
-    if (!stats) return false;
-    const FixedPoint income{stats->GetMilitaryStrength(-1, false)};
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    if (data->m_enable && analysis.Player) {
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountTimedIncomeStream(
+            analysis.Player->GetStats().GetMilitaryStrength(DomainTypes::NO_DOMAIN, false),
+            analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt());
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20e0010
-GrantCombatAdjacencyEffect::GrantAdjacencyData::GrantAdjacencyData() = default;
-
-// Linux XP2 RVA 0x20e20e0
-GrantCombatAdjacencyEffect::GrantAdjacencyData::~GrantAdjacencyData() = default;
 
 } // namespace GameCore::AI

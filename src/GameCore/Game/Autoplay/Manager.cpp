@@ -1,214 +1,167 @@
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Game/Autoplay/Manager.hpp"
+
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Lua/Utility/Events.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
-
-#include <iterator>
-
-namespace Simulation {
-using Id = std::int32_t;
-
-}
-
-namespace GameCore::Configuration::Player {
-
-// Linux XP2 RVA 0x28ebd80
-void Instance::SetAsHuman() noexcept {
-    status = 3;
-}
-
-// Linux XP2 RVA 0x28ebd90
-void Instance::SetAsAI() noexcept {
-    status = 1;
-}
-
-} // namespace GameCore::Configuration::Player
-
-namespace Simulation {
-
-namespace Initialization {
-
-// Linux XP2 RVA 0x2c7d0c0
-void Initializer::PostInitialize(bool loaded, const AutoplayEffects& hooks) {
-    ContextPostInitialize(loaded, hooks);
-}
-
-// Linux XP2 RVA 0x290cd80
-void Initializer::ContextPostInitialize(bool loaded, const AutoplayEffects& hooks) {
-    if (game_attached) GamePostInitialize(loaded, hooks);
-}
-
-// Linux XP2 RVA 0x2661e30
-void Initializer::GamePostInitialize(bool loaded, AutoplayEffects hooks) {
-    hooks.config = &config;
-    processor.PostInitialize(loaded, hooks);
-}
-
-} // namespace Initialization
-
-}
-
-namespace GameCore::Phase {
-
-// Linux XP2 RVA 0x2a0d490
-void Processor::PostInitialize(bool loaded, const Simulation::AutoplayEffects& hooks) {
-    autoplay.OnPostGameInitialize(loaded, *this, hooks);
-}
-
-} // namespace GameCore::Phase
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Platform/Functions.hpp"
 
 namespace GameCore::Game::Autoplay {
 
-// Linux XP2 RVA 0x2824c20
-void Manager::OnPostGameInitialize(bool, GameCore::Phase::Processor& game, const Simulation::AutoplayEffects& hooks) {
-    CheckStateChange(game, hooks);
+int Manager::m_iTurns = 0;
+GameCore::PlayerTypes Manager::m_eLocalPlayerResumeAs =
+    static_cast<GameCore::PlayerTypes>(0);
+GameCore::PlayerTypes Manager::m_eLocalObserveAs =
+    static_cast<GameCore::PlayerTypes>(0);
+bool Manager::m_bActive = false;
+bool Manager::m_bHasPendingStateChange = false;
+bool Manager::m_bPendingState = false;
+bool Manager::m_bDisableAssertsWhileActive = false;
+bool Manager::m_bEndTurnSignaled = false;
+
+// Linux XP2 RVA 0x2824810
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2824790
+void Manager::Initialize(GameCore::Game::Instance *) {
+    m_iTurns = -1;
+    m_eLocalPlayerResumeAs = static_cast<GameCore::PlayerTypes>(-1);
+    m_bActive = false;
+    m_bHasPendingStateChange = false;
+    m_bPendingState = false;
+    m_bEndTurnSignaled = false;
+
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x210c6103u, L"Autoplay.log", 0, nullptr);
+    Context::Globals::GetLogging()->SetTypeEnabled(0x210c6103u, true);
 }
 
 // Linux XP2 RVA 0x2824820
-void Manager::SetTurns(Simulation::Id value) noexcept {
-    turns = value;
+void Manager::SetTurns(int turns) {
+    if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x210c6103u))
+        log->Message("Autoplay Turn Limit set to %i.", turns);
+    m_iTurns = turns;
 }
 
 // Linux XP2 RVA 0x2824860
-void Manager::SetReturnAsPlayer(Simulation::Id id) noexcept {
-    resume_as = id;
+void Manager::SetReturnAsPlayer(GameCore::PlayerTypes player) {
+    m_eLocalPlayerResumeAs = player;
 }
 
 // Linux XP2 RVA 0x2824870
-void Manager::SetObserveAsPlayer(Simulation::Id id) noexcept {
-    observe_as = id;
+void Manager::SetObserveAsPlayer(GameCore::PlayerTypes player) {
+    m_eLocalObserveAs = player;
 }
 
-} // namespace GameCore::Game::Autoplay
-
-namespace Simulation {
-
-static bool valid(const GameCore::Phase::Processor& game, Id id) {
-    return id >= 0 && id < std::ssize(game.players) && game.players[id].valid;
-}
-
-static bool living(const GameCore::Phase::Processor& game, Id id) {
-    return valid(game, id) && game.players[id].alive;
-}
-
-}
-
-namespace GameCore::Phase {
-
-// Linux XP2 RVA 0x2b5caa0
-void Processor::PlayerTypeChanged(Simulation::Id id) {
-    if (Simulation::valid(*this, id) && !players[id].human && players[id].IsTurnActive())
-        SetNeedsUpdate(true);
-}
-
-// Linux XP2 RVA 0x2b52a60
-void Processor::SetAsHuman(Simulation::Id id, const Simulation::AutoplayEffects& hooks) {
-    if (!Simulation::living(*this, id) || players[id].human) return;
-    if (hooks.config) hooks.config->slots[id].SetAsHuman();
-    slot_status[id] = 3;
-    players[id].human = true;
-    if (hooks.control_changed) hooks.control_changed(id);
-}
-
-// Linux XP2 RVA 0x2b52af0
-void Processor::SetAsAI(Simulation::Id id, const Simulation::AutoplayEffects& hooks) {
-    if (!Simulation::living(*this, id) || !players[id].human) return;
-    if (hooks.config) hooks.config->slots[id].SetAsAI();
-    slot_status[id] = 1;
-    players[id].human = false;
-    if (hooks.control_changed) hooks.control_changed(id);
-    PlayerTypeChanged(id);
-}
-
-// Linux XP2 RVA 0x2b52c30
-bool Processor::SetLocalObserverTo(Simulation::Id observer, const Simulation::AutoplayEffects& hooks) {
-    if (observer != local_observer) {
-        const auto old = local_observer;
-        local_observer = observer;
-        if (hooks.swap_visibility) hooks.swap_visibility(old);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2b52c60
-bool Processor::SetLocalPlayerToObserver(const Simulation::AutoplayEffects& hooks) {
-    if (local_player != -1) SetAsAI(local_player, hooks);
-    return true;
-}
-
-// Linux XP2 RVA 0x2b52c80
-bool Processor::SetLocalPlayerTo(Simulation::Id id, const Simulation::AutoplayEffects& hooks) {
-    SetLocalPlayerAndObserver(id, local_observer, false, hooks);
-    return true;
-}
-
-// Linux XP2 RVA 0x2b52ca0
-bool Processor::SetLocalPlayerAndObserver(Simulation::Id id, Simulation::Id observer, bool control,
-                                          const Simulation::AutoplayEffects& hooks) {
-    const bool changed = local_player != id;
-    if (changed) {
-        if (control) {
-            if (local_player != -1) SetAsAI(local_player, hooks);
-            if (id != -1) SetAsHuman(id, hooks);
+// Linux XP2 RVA 0x2824880
+void Manager::SetActive(bool active) {
+    if (active != m_bActive) {
+        if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x210c6103u)) {
+            if (active)
+                log->Message("Autoplay Active");
+            else
+                log->Message("Autoplay Inactive");
         }
-        local_player = id;
+        m_bHasPendingStateChange = true;
+        m_bPendingState = active;
     }
-    const Simulation::Id next = id == -1 ? observer : id;
-    if (changed || local_observer != next) {
-        local_observer = next;
-        if (!hooks.visibility_messages_disabled && hooks.local_changed)
-            hooks.local_changed(local_player);
-        if (hooks.restore_visibility) hooks.restore_visibility();
-    }
-    return true;
 }
 
-} // namespace GameCore::Phase
-
-namespace GameCore::Game::Autoplay {
-
-// Linux XP2 RVA 0x2824a30
-void Manager::CheckStateChange(GameCore::Phase::Processor& game, const Simulation::AutoplayEffects& hooks) {
-    if (!pending_change) return;
-    pending_change = false;
-    if (pending_state == active) return;
-
-    const bool starting = pending_state;
-    if (starting) {
-        if (game.local_player != -1) {
-            game.SetAsAI(game.local_player, hooks);
-        } else {
-            for (auto id : game.LivingPlayers()) {
-                if (game.players.at(id).human) game.SetAsAI(id, hooks);
-            }
+// Linux XP2 RVA 0x2824910
+void Manager::EndTurn() {
+    if (m_bActive) {
+        if (m_iTurns >= 0 && --m_iTurns <= 0) {
+            if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x210c6103u))
+                log->Message("Autoplay Turn Limit Hit.  Deactivating.");
+            SetActive(false);
+            m_iTurns = 0;
         }
-        game.SetLocalPlayerAndObserver(-1, observe_as, true, hooks);
-    } else if (Simulation::living(game, resume_as)) {
-        game.SetAsHuman(resume_as, hooks);
-        game.SetLocalPlayerTo(resume_as, hooks);
-    } else if (game.local_observer == -1) {
-        game.SetLocalObserverTo(observe_as == -1 ? 1000 : observe_as, hooks);
+        bool stop = false;
+        Lua::Utility::CallTestAny(
+            Context::Globals::GetScriptSystem(), "AutoPlayEndTurn", nullptr, stop);
+        if (stop) SetActive(false);
     }
-    if (auto* scripts = Context::Globals::GetScriptSystem(); scripts && Context::Globals::GetEngineUtility()) {
-        Lua::Utility::SendLuaEvent(scripts, Interfaces::IScriptSystem1::EventTarget::UI,
-                                   starting ? "AutoPlayStart" : "AutoPlayEnd", nullptr);
-    } else if (hooks.script) {
-        hooks.script(pending_state);
-    }
-    // The script can change the request. XP2 reads the pending flag again.
-    active = pending_state;
-    if (active && turns == 0) {
-        pending_change = true;
-        pending_state = false;
-    }
+    m_bEndTurnSignaled = true;
 }
 
 // Linux XP2 RVA 0x28249b0
-void Manager::Update(GameCore::Phase::Processor& game, const Simulation::AutoplayEffects& hooks) {
-    if (end_turn_signaled || (Simulation::valid(game, game.local_player)
-            ? game.players[game.local_player].IsTurnActive() : pending_change && pending_state))
-        CheckStateChange(game, hooks);
-    end_turn_signaled = false;
+void Manager::Update() {
+    if (m_bEndTurnSignaled) {
+        CheckStateChange();
+    } else {
+        const auto local_player = Game::GetInstance().GetLocalPlayer();
+        if (Player::Manager::GetInstance().IsValid(local_player)) {
+            if (Player::Manager::GetInstance().GetPlayer(local_player).IsTurnActive())
+                CheckStateChange();
+        } else if (m_bHasPendingStateChange && m_bPendingState) {
+            CheckStateChange();
+        }
+    }
+    m_bEndTurnSignaled = false;
+}
+
+// Linux XP2 RVA 0x2824a30
+void Manager::CheckStateChange() {
+    if (!m_bHasPendingStateChange) return;
+    m_bHasPendingStateChange = false;
+    const bool starting = m_bPendingState;
+    if (starting == m_bActive) return;
+
+    if (starting) {
+        const auto local_player = Game::GetInstance().GetLocalPlayer();
+        if (local_player != static_cast<GameCore::PlayerTypes>(-1)) {
+            Player::Manager::GetInstance().SetAsAI(local_player);
+        } else {
+            for (const auto player : Player::Manager::GetInstance().GetAliveIDs()) {
+                if (Player::Manager::GetInstance().IsHuman(player))
+                    Player::Manager::GetInstance().SetAsAI(player);
+            }
+        }
+        if (m_bDisableAssertsWhileActive) Platform::AssertEnable(false);
+        Player::Manager::GetInstance().SetLocalPlayerAndObserver(
+            static_cast<GameCore::PlayerTypes>(-1), m_eLocalObserveAs, true);
+        Lua::Utility::SendLuaEvent(
+            Context::Globals::GetScriptSystem(),
+            GameCore::Interfaces::IScriptSystem1::EventTarget::UI,
+            "AutoPlayStart", nullptr);
+    } else {
+        if (Player::Manager::GetInstance().IsAlive(m_eLocalPlayerResumeAs)) {
+            Player::Manager::GetInstance().SetAsHuman(m_eLocalPlayerResumeAs);
+            Player::Manager::GetInstance().SetLocalPlayerTo(m_eLocalPlayerResumeAs);
+        } else if (Player::Manager::GetInstance().GetLocalObserver() ==
+                   static_cast<GameCore::PlayerTypes>(-1)) {
+            // XP2 reads the configured observer before GetInstance(), then may read it again.
+            auto& observer = m_eLocalObserveAs;
+            const auto observer_before_manager_call = observer;
+            auto& players = Player::Manager::GetInstance();
+            if (observer_before_manager_call == static_cast<GameCore::PlayerTypes>(-1))
+                players.SetLocalObserverTo(static_cast<GameCore::PlayerTypes>(1000));
+            else
+                players.SetLocalObserverTo(observer);
+        }
+        if (m_bDisableAssertsWhileActive) Platform::AssertEnable(true);
+        Lua::Utility::SendLuaEvent(
+            Context::Globals::GetScriptSystem(),
+            GameCore::Interfaces::IScriptSystem1::EventTarget::UI,
+            "AutoPlayEnd", nullptr);
+    }
+
+    m_bActive = m_bPendingState;
+    if (m_bActive && m_iTurns == 0) {
+        m_bHasPendingStateChange = true;
+        m_bPendingState = false;
+    }
+}
+
+// Linux XP2 RVA 0x2824c20
+void Manager::OnPostGameInitialize(bool) {
+    CheckStateChange();
 }
 
 } // namespace GameCore::Game::Autoplay

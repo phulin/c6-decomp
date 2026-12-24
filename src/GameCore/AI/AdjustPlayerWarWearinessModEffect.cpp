@@ -1,53 +1,55 @@
-#include "GameCore/Player/Diplomacy.hpp"
-#include "Simulation/FoundCity/Player.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20db8c0
 GameEffectAnalysis::AnalysisData* AdjustPlayerWarWearinessModEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    WarWearinessData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool enemy = processor.GetBooleanValue("Enemy", false);
     const bool domestic = processor.GetBooleanValue("Domestic", false);
     const bool overall = processor.GetBooleanValue("Overall", false);
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
-    if (!(enemy || domestic || overall) || !amount) return nullptr;
-    auto data = std::make_unique<WarWearinessData>();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const bool applies = overall || enemy || domestic;
+    if (!applies || !amount) return nullptr;
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8695, 0x33, 0) WarWearinessData;
     data->m_Amount = amount;
     data->m_Halved = !overall && (enemy != domestic);
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20dba60
 bool AdjustPlayerWarWearinessModEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+
     const auto* data = static_cast<const WarWearinessData*>(baseData);
-    if (!data) return false;
     if (!analysis.Player) return true;
-    const auto* cities = analysis.Player->GetCities();
-    if (!cities) return true;
-    for (const auto& [id, city] : cities->GetList()) {
-        const auto& sources = city.growth.amenities;
-        const int weariness = sources.diplomacy ? sources.diplomacy->GetCityWarWeariness(city.GetID())
-                                                : sources.war_weariness;
-        float amount = (1.0f + float(data->m_Amount) * -0.01f) * float(weariness);
-        if (data->m_Halved) amount *= 0.5f;
-        const auto value = ValueManager::AmenityValue(*analysis.Player, city, int(amount),
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    for (const auto& thiscity : analysis.Player->GetCities()) {
+        const int weariness =
+            analysis.Player->GetDiplomacy().GetCityWarWeariness(&thiscity);
+        float amenitiesSaved = static_cast<float>(weariness) *
+            (1.0f + static_cast<float>(data->m_Amount) * -0.01f);
+        if (data->m_Halved) amenitiesSaved *= 0.5f;
+
+        analysis.ExpectedBonusValue += ValueManager::AmenityValue(
+            *analysis.Player, thiscity, static_cast<int>(amenitiesSaved),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon).AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20e0b00
-AdjustPlayerWarWearinessModEffect::WarWearinessData::WarWearinessData() = default;
-
-// Linux XP2 RVA 0x20e2ad0
-AdjustPlayerWarWearinessModEffect::WarWearinessData::~WarWearinessData() = default;
 
 } // namespace GameCore::AI

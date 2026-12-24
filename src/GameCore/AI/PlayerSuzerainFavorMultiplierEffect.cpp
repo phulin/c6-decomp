@@ -1,36 +1,45 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlayerSuzerainFavorMultiplierEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "GameCore/AI/InfluenceAnalysis.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cac20
-GameEffectAnalysis::AnalysisData* PlayerSuzerainFavorMultiplierEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &SuzerainFavorMultiplierFavorData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * PlayerSuzerainFavorMultiplierEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4086, 0x33, 0) SuzerainFavorMultiplierFavorData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20cad10
 bool PlayerSuzerainFavorMultiplierEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
     const auto* data = static_cast<const SuzerainFavorMultiplierFavorData*>(baseData);
-    if (!data) return false;
     if (!analysis.Player) return true;
-    const int count = Simulation::InfluenceAnalysis::Tributaries(*analysis.Player);
-    const int favor = int(unsigned(count) * unsigned(data->m_amount));
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_FAVOR")};
-    const auto income = ValueManager::NormalizePseudoYields(FixedPoint{favor}, yield, analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    return value.AsInt() != 0;
+
+    const int numTributaries = analysis.Player->GetInfluence().CountTributaries();
+    const auto value = ValueManager::NormalizePseudoYields(
+        FixedPoint{numTributaries * data->m_amount}, PSEUDOYIELD_DIPLOMATIC_FAVOR,
+        analysis.Player, PlayerTypes{-1});
+    const auto discounted = ValueManager::DiscountTimedIncomeStream(
+        value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    return discounted.AsInt() != 0;
 }
-
-// Linux XP2 RVA 0x20dec10
-PlayerSuzerainFavorMultiplierEffect::SuzerainFavorMultiplierFavorData::SuzerainFavorMultiplierFavorData() = default;
-
-// Linux XP2 RVA 0x20e17d0
-PlayerSuzerainFavorMultiplierEffect::SuzerainFavorMultiplierFavorData::~SuzerainFavorMultiplierFavorData() = default;
 
 } // namespace GameCore::AI

@@ -1,5 +1,4 @@
 #include "GameCore/AI/PlotIsHillsRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 
@@ -13,7 +12,7 @@ GameRequirementAnalysis::DataPtr PlotIsHillsRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20f11b0
 bool PlotIsHillsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Plot && analysis.Plot->tile().IsHills(analysis.Plot->terrain.world.build.yields.defs);
+    return analysis.Plot && analysis.Plot->IsHills();
 }
 
 } // namespace GameCore::AI

@@ -1,6 +1,5 @@
 #include "GameCore/Player/DistrictCreateYield.hpp"
 #include "AutoVariableString.hpp"
-#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 
@@ -8,39 +7,5 @@ namespace GameCore::Player {
 DistrictCreateYield::DistrictCreateYield()
     : m_eDistrict{-1}, m_eYield{-1}, m_iAmount(0), m_bYieldBasedOnAppeal(false),
       m_bMustReplaceImprovement(false), m_eImprovement{-1} {}
-
-// XP2 pending 0x2ae4850
-AutoVariableString DistrictCreateYield::toString() const {
-    /* XP2 assembly
-    0x2ae4850: push   r14
-    0x2ae4852: push   rbx
-    0x2ae4853: push   rax
-    0x2ae4854: mov    rbx,rsi
-    0x2ae4857: mov    r14,rdi
-    0x2ae485a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2ae485f: mov    esi,0x100
-    0x2ae4864: mov    rdi,r14
-    0x2ae4867: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2ae486c: mov    edx,DWORD PTR [rbx]
-    0x2ae486e: mov    ecx,DWORD PTR [rbx+0x4]
-    0x2ae4871: mov    r8d,DWORD PTR [rbx+0x8]
-    0x2ae4875: mov    r9d,DWORD PTR [rbx+0x10]
-    0x2ae4879: lea    rsi,[rip+0x479183]        # 2f5da03 <RecycledIDContainerVersion_Current+0x27b>
-    0x2ae4880: xor    eax,eax
-    0x2ae4882: mov    rdi,r14
-    0x2ae4885: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2ae488a: mov    rax,r14
-    0x2ae488d: add    rsp,0x8
-    0x2ae4891: pop    rbx
-    0x2ae4892: pop    r14
-    0x2ae4894: ret
-    0x2ae4895: mov    rbx,rax
-    0x2ae4898: mov    rdi,r14
-    0x2ae489b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2ae48a0: mov    rdi,rbx
-    0x2ae48a3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2ae4850);
-}
 
 } // namespace GameCore::Player

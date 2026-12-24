@@ -1,89 +1,130 @@
-#include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/Functions.hpp"
-#include "GameCore/Lua/Utility/Functions.hpp"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IPlayerVisibility.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Lua/IPlayer.hpp"
+#include "GameCore/Lua/PlayerReference.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2cdeed0
+void IPlayerVisibility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 // Linux XP2 RVA 0x2cde770
 void IPlayerVisibility::Register(lua_State* L) {
-    detail::registerProtected(L, pRegister);
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+// Linux XP2 RVA 0x2cde820
+void IPlayerVisibility::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lIsRevealed, 0, "lIsRevealed", 0);
+    lua_setfield(L, t, "IsRevealed");
+    hks_pushnamedcclosure(L, lIsVisible, 0, "lIsVisible", 0);
+    lua_setfield(L, t, "IsVisible");
+    hks_pushnamedcclosure(L, lGetState, 0, "lGetState", 0);
+    lua_setfield(L, t, "GetState");
+    hks_pushnamedcclosure(L, lChangeVisibilityCount, 0, "lChangeVisibilityCount", 0);
+    lua_setfield(L, t, "ChangeVisibilityCount");
+    hks_pushnamedcclosure(L, lGetVisibilityCount, 0, "lGetVisibilityCount", 0);
+    lua_setfield(L, t, "GetVisibilityCount");
+    hks_pushnamedcclosure(L, lRevealAllPlots, 0, "lRevealAllPlots", 0);
+    lua_setfield(L, t, "RevealAllPlots");
+    hks_pushnamedcclosure(L, lAddOutgoingVisibility, 0, "lAddOutgoingVisibility", 0);
+    lua_setfield(L, t, "AddOutgoingVisibility");
+    hks_pushnamedcclosure(L, lRemoveOutgoingVisibility, 0, "lRemoveOutgoingVisibility", 0);
+    lua_setfield(L, t, "RemoveOutgoingVisibility");
+    hks_pushnamedcclosure(L, lGetNumRevealedHexes, 0, "lGetNumRevealedHexes", 0);
+    lua_setfield(L, t, "GetNumRevealedHexes");
 }
 
 // Linux XP2 RVA 0x2cde780
 int IPlayerVisibility::pRegister(lua_State* L) {
-    detail::pushGlobalTable(L, "PlayersVisibility");
+    lua_getglobal(L, "PlayersVisibility");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "PlayersVisibility");
+    }
     for (int id = 0; id < 64; ++id) {
-        Push(L, &IPlayer::GetPlayerReference(L, PlayerTypes(id)));
+        Push(L, &IPlayer::GetPlayerReference(PlayerTypes(id)));
         lua_rawseti(L, -2, id);
     }
     return 0;
 }
 
-// Linux XP2 RVA 0x2cde820
-void IPlayerVisibility::PushMethods(lua_State* L, int t) {
-    GameCore::Lua::detail::setMethod(L, t, "IsRevealed", lIsRevealed);
-    GameCore::Lua::detail::setMethod(L, t, "IsVisible", lIsVisible);
-    GameCore::Lua::detail::setMethod(L, t, "GetState", lGetState);
-    GameCore::Lua::detail::setMethod(L, t, "ChangeVisibilityCount", lChangeVisibilityCount);
-    GameCore::Lua::detail::setMethod(L, t, "GetVisibilityCount", lGetVisibilityCount);
-    GameCore::Lua::detail::setMethod(L, t, "RevealAllPlots", lRevealAllPlots);
-    GameCore::Lua::detail::setMethod(L, t, "AddOutgoingVisibility", lAddOutgoingVisibility);
-    GameCore::Lua::detail::setMethod(L, t, "RemoveOutgoingVisibility", lRemoveOutgoingVisibility);
-    GameCore::Lua::detail::setMethod(L, t, "GetNumRevealedHexes", lGetNumRevealedHexes);
+// Linux XP2 RVA 0x2cdeee0
+static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerTypes player) {
+    using Manager = Map::Player::Visibility::Manager;
+    if (!Manager::GetInstance().IsValid(player) && player != PlayerTypes::OBSERVER_ID) return nullptr;
+    return &Manager::GetInstance().GetVisibility(player);
 }
 
 // Linux XP2 RVA 0x2cde9c0
-int32_t IPlayerVisibility::lIsRevealed(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
-    int plot, next;
-    if (!view || !Utility::GetPlotIndex(L, &plot, 2, 0, &next)) return 0;
-    lua_pushboolean(L, view->IsValid(plot) && view->IsRevealed(plot));
-    return 1;
+int32 IPlayerVisibility::lIsRevealed(lua_State* L) {
+    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int iPlotIndex, iNextParamIndex;
+    if (pkInstance && Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
+        bool bRevealed = false;
+        if (pkInstance->IsValid(iPlotIndex))
+            bRevealed = pkInstance->IsRevealed(iPlotIndex);
+        lua_pushboolean(L, bRevealed);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdea50
-int32_t IPlayerVisibility::lIsVisible(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
-    int plot, next;
-    if (!view || !Utility::GetPlotIndex(L, &plot, 2, 0, &next)) return 0;
-    lua_pushboolean(L, view->IsValid(plot) && view->IsVisible(plot));
-    return 1;
+int32 IPlayerVisibility::lIsVisible(lua_State* L) {
+    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int iPlotIndex, iNextParamIndex;
+    if (pkInstance && Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
+        bool bVisible = false;
+        if (pkInstance->IsValid(iPlotIndex))
+            bVisible = pkInstance->IsVisible(iPlotIndex);
+        lua_pushboolean(L, bVisible);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdeae0
-int32_t IPlayerVisibility::lGetState(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
-    Simulation::PlotCoord location{};
-    int next;
-    const bool valid = view && Utility::GetPlotLocation(L, &location, 2, 0, &next) &&
-                       location.IsValid() && view->IsValid(location);
-    lua_pushinteger(L, valid ? int(view->GetRevealedState(location)) : 0);
+int32 IPlayerVisibility::lGetState(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (view) {
+        PlotCoord location;
+        if (Utility::GetPlotLocation(L, &location, 2, 0, nullptr) &&
+            location.IsValid() && view->IsValid(location))
+            lua_pushinteger(L, int(view->GetRevealedState(location)));
+        else
+            lua_pushinteger(L, 0);
+    } else {
+        lua_pushinteger(L, 0);
+    }
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdeb80
-int32_t IPlayerVisibility::lChangeVisibilityCount(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
+int32 IPlayerVisibility::lChangeVisibilityCount(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     int plot, next;
     if (view && Utility::GetPlotIndex(L, &plot, 2, 1, &next)) {
         const int delta = int(lua_tointeger(L, next));
-        host.map.world.game.visibility->ChangeVisibilityCount(
-            view->GetPlayerID(), plot, delta, -1, false, false, -1, 1, {});
+        Context::Globals::EditPlayerVisibility().ChangeVisibilityCount(
+            view->GetPlayerID(), plot, delta, HiddenVisibilityTypes(-1), false, false, -1, 1, {});
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2cdec40
-int32_t IPlayerVisibility::lGetVisibilityCount(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
+int32 IPlayerVisibility::lGetVisibilityCount(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     int plot, next;
     if (!view || !Utility::GetPlotIndex(L, &plot, 2, 0, &next)) return 0;
     lua_pushinteger(L, view->IsValid(plot) ? view->GetVisibilityCount(plot) : 0);
@@ -91,55 +132,45 @@ int32_t IPlayerVisibility::lGetVisibilityCount(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2cdecd0
-int32_t IPlayerVisibility::lRevealAllPlots(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
-    if (view && view->GetPlayerID() != -1)
-        host.map.world.game.visibility->RevealAllPlots(view->GetPlayerID());
+int32 IPlayerVisibility::lRevealAllPlots(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER)
+        Context::Globals::EditPlayerVisibility().RevealAllPlots(view->GetPlayerID());
     return 0;
 }
 
 // Linux XP2 RVA 0x2cded30
-int32_t IPlayerVisibility::lAddOutgoingVisibility(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
+int32 IPlayerVisibility::lAddOutgoingVisibility(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     bool changed = false;
-    if (view && view->GetPlayerID() != -1) {
-        const int other = int(Utility::GetPlayerID(L, 2));
-        if (other != -1)
-            changed = host.map.world.game.visibility->AddOutgoingVisibility(view->GetPlayerID(), other);
+    if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER) {
+        const auto other = Utility::GetPlayerID(L, 2);
+        if (other != PlayerTypes::NO_PLAYER)
+            changed = Context::Globals::EditPlayerVisibility().AddOutgoingVisibility(view->GetPlayerID(), other);
     }
     lua_pushboolean(L, changed);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdedc0
-int32_t IPlayerVisibility::lRemoveOutgoingVisibility(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
+int32 IPlayerVisibility::lRemoveOutgoingVisibility(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     bool changed = false;
-    if (view && view->GetPlayerID() != -1) {
-        const int other = int(Utility::GetPlayerID(L, 2));
-        if (other != -1)
-            changed = host.map.world.game.visibility->RemoveOutgoingVisibility(view->GetPlayerID(), other);
+    if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER) {
+        const auto other = Utility::GetPlayerID(L, 2);
+        if (other != PlayerTypes::NO_PLAYER)
+            changed = Context::Globals::EditPlayerVisibility().RemoveOutgoingVisibility(view->GetPlayerID(), other);
     }
     lua_pushboolean(L, changed);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdee50
-int32_t IPlayerVisibility::lGetNumRevealedHexes(lua_State* L) {
-    auto& host = ScriptMapBindings::Get(L);
-    const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
-    lua_pushnumber(L, view && view->GetPlayerID() != -1
-        ? host.map.world.game.visibility->EditVisibility(view->GetPlayerID()).GetNumRevealedHexes() : 0);
+int32 IPlayerVisibility::lGetNumRevealedHexes(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    lua_pushnumber(L, view && view->GetPlayerID() != PlayerTypes::NO_PLAYER
+        ? Context::Globals::EditPlayerVisibility().EditVisibility(view->GetPlayerID()).GetNumRevealedHexes() : 0);
     return 1;
 }
-
-// Linux XP2 RVA 0x2cdeed0
-void IPlayerVisibility::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-
-// Linux XP2 RVA 0x2cdf260
-const char* IPlayerVisibility::GetTypeName() { return "PlayerVisibility"; }
 
 } // namespace GameCore::Lua

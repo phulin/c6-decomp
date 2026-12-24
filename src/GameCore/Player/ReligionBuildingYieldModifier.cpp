@@ -1,4 +1,5 @@
 #include "GameCore/Player/ReligionBuildingYieldModifier.hpp"
+#include "AutoVariableString.hpp"
 
 namespace GameCore::Player {
 
@@ -7,38 +8,5 @@ ReligionBuildingYieldModifier::ReligionBuildingYieldModifier()
     : m_eYield(YieldTypes(-1)),
       m_iMultiplier(0),
       m_bFounderOnly(true) {}
-
-// XP2 pending 0x2b62850
-AutoVariableString ReligionBuildingYieldModifier::toString() const {
-    /* XP2 assembly
-    0x2b62850: push   r14
-    0x2b62852: push   rbx
-    0x2b62853: push   rax
-    0x2b62854: mov    rbx,rsi
-    0x2b62857: mov    r14,rdi
-    0x2b6285a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2b6285f: mov    esi,0x100
-    0x2b62864: mov    rdi,r14
-    0x2b62867: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2b6286c: mov    edx,DWORD PTR [rbx]
-    0x2b6286e: mov    ecx,DWORD PTR [rbx+0x4]
-    0x2b62871: movzx  r8d,BYTE PTR [rbx+0x8]
-    0x2b62876: lea    rsi,[rip+0x404417]        # 2f66c94 <Serialization::CurrentVersion+0x630>
-    0x2b6287d: xor    eax,eax
-    0x2b6287f: mov    rdi,r14
-    0x2b62882: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2b62887: mov    rax,r14
-    0x2b6288a: add    rsp,0x8
-    0x2b6288e: pop    rbx
-    0x2b6288f: pop    r14
-    0x2b62891: ret
-    0x2b62892: mov    rbx,rax
-    0x2b62895: mov    rdi,r14
-    0x2b62898: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2b6289d: mov    rdi,rbx
-    0x2b628a0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2b62850);
-}
 
 } // namespace GameCore::Player

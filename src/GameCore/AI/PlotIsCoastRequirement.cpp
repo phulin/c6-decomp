@@ -1,7 +1,6 @@
 #include "GameCore/AI/PlotIsCoastRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "Simulation/PlotRequirements.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 
 namespace GameCore::AI {
 
@@ -13,7 +12,7 @@ GameRequirementAnalysis::DataPtr PlotIsCoastRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20f1180
 bool PlotIsCoastRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Plot && Simulation::PlotRequirements::IsShallowWater(*analysis.Plot);
+    return analysis.Plot && analysis.Plot->IsShallowWater();
 }
 
 } // namespace GameCore::AI

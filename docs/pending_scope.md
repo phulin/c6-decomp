@@ -1,30 +1,10 @@
-# Which pending XP2 functions belong in the simulator?
+# XP2 gameplay scope decisions
 
-At `d6e0a1553`, **361** pending addresses have an identified simulation role,
-**1,830** have an excluded role and **13,600** still need a decision.
-The unresolved group includes both likely tiers. The 2,902 addresses in
-`in` and `likely-in` together are a useful review queue. They do not measure
-the number of missing mechanics.
-
-| Ledger | Implemented | Pending | In | Likely in | Open | Likely out | Out |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `af7d92ed0` | 72,735 | 15,883 | 363 | 2,602 | 7,219 | 3,869 | 1,830 |
-| `d6e0a1553` | 72,827 | 15,791 | 361 | 2,541 | 7,190 | 3,869 | 1,830 |
-
-Holding these role decisions fixed, assigning every remaining uncertainty
-either way gives **361–13,961** for the second ledger and **363–14,053** for
-the first. These are conditional accounting bounds. The evidence cannot
-supply statistical confidence intervals. A missed shared effect could
-change an exclusion. A selected branch can still be unreachable for
-particular actors or rules.
-
-Each start address appears once. The [whole-image ledger](classification.md)
-supplies the population, including partials. Its other statuses remain
-untouched. In particular this analysis cannot repair NPC routines already
-excluded by the older whole-image policy rules. An included role can be
-covered by an existing equivalent, a callback or a shared template.
-An excluded endpoint can still invoke required work. Preserve state, order,
-RNG, action legality and blockers wherever they occur.
+The [comparison catalog](classification.md) uses the scope decisions
+alongside the [runtime table](runtime_worklist.tsv). The counts below
+describe the address populations at the named revisions. A reachability
+path establishes a possible call. Its actor, mode and rules determine
+whether the call can occur in a particular game.
 
 ## Settled decisions
 

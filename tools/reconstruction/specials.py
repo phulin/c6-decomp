@@ -27,11 +27,11 @@ def implemented(root):
         with path.open() as f:
             for r in csv.DictReader(f, delimiter="\t"):
                 records[r["rva"]].append(r["status"])
-    for f in (root / "native").rglob("*"):
+    for f in (root / "src").rglob("*"):
         if f.suffix in {".cpp", ".hpp", ".inl"}:
             for a in re.findall(r"// Linux XP2 RVA (0x[0-9a-f]+)", f.read_text()):
                 records.pop(a, None)
-    with (root / "native/ports.tsv").open() as f:
+    with (root / "data/ports.tsv").open() as f:
         for r in csv.DictReader(f, delimiter="\t"):
             records.pop(r["rva"], None)
     return {a for a, states in records.items() if states == ["implemented"]}

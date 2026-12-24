@@ -1,60 +1,59 @@
 #include "GameEffects/Collections/AllTeams.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
-#include "GameCore/Player/EventManager.hpp"
-#include "GameEffects/ExternalTypes.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/TypeInfo.hpp"
+#include <algorithm>
 
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x245a630
-AllTeams::AllTeams(Simulation::Modifiers::Collections::Roster& roster)
-    : RosterCollection(roster) {}
-
-// Linux XP2 RVA 0x233ed60
-// Linux XP2 RVA 0x233ee00
-AllTeams::~AllTeams() {
-    Disconnect();
-}
 
 // Linux XP2 RVA 0x233ee20
 const char* AllTeams::GetTypeName() { return "COLLECTION_ALL_TEAMS"; }
 
 // Linux XP2 RVA 0x233ee30
-void AllTeams::GetTypeInfo(GameEffects::TypeInfo&) {}
+void AllTeams::GetTypeInfo(TypeInfo&) {}
+
+// Linux XP2 RVA 0x233f100
+void AllTeams::OnPlayerRemovedFromOrAddedToGame() {
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x233ed60
+// Linux XP2 RVA 0x233ee00
+AllTeams::~AllTeams() {
+    m_OnPlayerRemovedFromGameEventHandle.Unsubscribe();
+    m_OnPlayerAddedToGameEventHandle.Unsubscribe();
+    m_OnPlayerRevivedEventHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x233ee40
-bool AllTeams::GetItems(Simulation::Modifiers::Objects& items) {
-    if (!data_.team_objects) return false;
-    auto& game = data_.team_objects->world.grants.game;
-    const auto& players = game.GetAlive();
+bool AllTeams::GetItems(ModifierObjectReferenceList& items) {
+    const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
     items.reserve(players.size());
-    for (const auto id : players) {
-        if (game.turn_state(id).IsAlive())
-            items.push_back(Simulation::Modifiers::Events::MakeObject(*data_.team_objects, game.GetTeam(id)));
+    for (const auto* player : players) {
+        if (!player->IsAlive()) continue;
+        items.emplace_back(MakeObject(player->GetTeam()));
     }
     items.erase(std::unique(items.begin(), items.end()), items.end());
     return true;
 }
 
 // Linux XP2 RVA 0x233ef60
-bool AllTeams::OnInitialize() {
-    if (!data_.team_objects) return false;
-    auto& signals = data_.team_objects->world.grants.game.GetSignals();
-    Disconnect();
+bool AllTeams::OnInitialize(const CollectionParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x23fa580
-    auto changed = [this](const GameCore::Player::Instance*) { OnPlayerRemovedFromOrAddedToGame(); };
-    handles_[0] = signals.player_destroyed.Subscribe(
-        [this](Simulation::Modifiers::Id) { OnPlayerRemovedFromOrAddedToGame(); });
-    handles_[1] = signals.player_initialized.Subscribe(changed);
-    handles_[2] = signals.player_revived.Subscribe(changed);
+    auto changed = [this](const GameCore::Player::Instance*) {
+        OnPlayerRemovedFromOrAddedToGame();
+    };
+    m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
+    m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
+    m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(changed);
     return true;
-}
-
-// Linux XP2 RVA 0x233f100
-void AllTeams::OnPlayerRemovedFromOrAddedToGame() {
-    Invalidate();
 }
 
 } // namespace GameEffects::Collections

@@ -1,617 +1,329 @@
-#include "GameCore/Player/Culture/Policies.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/RandomAgendaForCivic.hpp"
+#include "GameCore/Definition/Visibility.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Initializer.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameCore/Unit/Operations/Pillage.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-
-#include <algorithm>
-#include <stdexcept>
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2662470
-Signals::Signals() = default;
-
-// Linux XP2 RVA 0x2695140
-Signals::~Signals() = default;
-
-} // namespace GameCore::Game
-
-namespace Simulation::Initialization {
-
-std::shared_ptr<GameCore::Game::Signals> make_signals() { return std::make_shared<GameCore::Game::Signals>(); }
-
-// Linux XP2 RVA 0x1fe3900
-GameCore::Game::Signals& Initializer::GetSignals() { return *signals; }
-
-// Linux XP2 RVA 0x2661e50
-Hash Initializer::IncrementGameStateLock() {
-    if (game_state_locks++ == 0) GetSignals().state_locked.Emit(true);
-    return game_state_locks;
-}
-
-// Linux XP2 RVA 0x2661e90
-Hash Initializer::DecrementGameStateLock() {
-    if (game_state_locks && --game_state_locks == 0) GetSignals().state_locked.Emit(false);
-    return game_state_locks;
-}
-
-// Linux XP2 RVA 0x2660640
-bool Initializer::IsInstanced() const { return game_attached; }
-
-// Linux XP2 RVA 0x2167500
-bool Initializer::IsUninitializing() const { return uninitializing; }
-
-// Linux XP2 RVA 0x2425200
-Id Initializer::GetMaxGameTurns() const { return max_turns; }
-
-// Linux XP2 RVA 0x2421a60
-const PlotYield::PropertyMap& Initializer::GetDynamicProperties() const { return properties; }
-
-// Linux XP2 RVA 0x24212c0
-PlotYield::PropertyMap& Initializer::EditDynamicProperties() { return properties; }
-
-// Linux XP2 RVA 0x2661d30
-GameEffects::ModifierSystem* Initializer::GetGameEffects() { return game_effects; }
-
-// Linux XP2 RVA 0x2661d40
-const GameEffects::ModifierSystem* Initializer::GetGameEffects() const { return game_effects; }
-
-// Linux XP2 RVA 0x1fe2220
-GameCore::Map::Instance* Initializer::GetMap() { return map_instance; }
-
-// Linux XP2 RVA 0x2425350
-const GameCore::Map::Instance* Initializer::GetMap() const { return map_instance; }
-
-// Linux XP2 RVA 0x214f390
-GameCore::Map::Instance* Initializer::EditMap() { return map_instance; }
-
-// Linux XP2 RVA 0x2003820
-GameCore::Game::VictoryManager* Initializer::GetVictoryManager() { return victory; }
-
-// Linux XP2 RVA 0x242a320
-const GameCore::Game::VictoryManager* Initializer::GetVictoryManager() const { return victory; }
-
-// Linux XP2 RVA 0x26677f0
-GameCore::Game::VictoryManager* Initializer::EditVictoryManager() { return victory; }
-
-// Linux XP2 RVA 0x20e0670
-Initializer& Initializer::GetPlayerManager() { return *this; }
-
-// Linux XP2 RVA 0x24251c0
-const Initializer& Initializer::GetPlayerManager() const { return *this; }
-
-// Linux XP2 RVA 0x2667730
-Initializer& Initializer::EditPlayerManager() { return *this; }
-
-// Linux XP2 RVA 0x2661ae0
-GameCore::Player::Instance* Initializer::GameGetPlayer(Id id) { return GetPlayerManager().GetPlayer(id); }
-
-// Linux XP2 RVA 0x2661b30
-const GameCore::Player::Instance* Initializer::GameGetPlayer(Id id) const { return GetPlayerManager().GetPlayer(id); }
-
-// Linux XP2 RVA 0x2661b20
-GameCore::Player::Instance* Initializer::EditPlayer(Id id) { return EditPlayerManager().GetPlayer(id); }
-
-// Linux XP2 RVA 0x2661af0
-Id Initializer::GetLocalPlayer() const { return GetPlayerManager().processor.local_player; }
-
-// Linux XP2 RVA 0x2661b00
-Id Initializer::GetLocalObserver() const { return GetPlayerManager().local_observer; }
-
-// Linux XP2 RVA 0x2661b10
-bool Initializer::ObserverCanSeePlayer(Id player) const {
-    return GetLocalObserver() == player || GetLocalObserver() == 1000;
-}
-
-// Linux XP2 RVA 0x2661b40
-Hash Initializer::GetNumPlayersAlive() const {
-    // Despite the name XP2 adds the result of IsBarbarian for each alive player.
-    Hash count = 0;
-    for (const Id player : GetPlayerManager().GetAlive()) count += IsBarbarian(player);
-    return count;
-}
-
-}
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b34bb0
-Simulation::Initialization::EventManager* Instance::EditEvents() { return events.get(); }
-
-} // namespace GameCore::Player
-
-namespace Simulation::Initialization {
-
-GameCore::Game::Signals& EventManager::signals() const { return game->GetSignals(); }
-ResourceEvents EventManager::resources() const { return {signals(), owner->GetID()}; }
-
-GameCore::Trade::Manager* EventManager::trades() const {
-    auto* active = owner->active_upkeep();
-    if (active && active->trade) return &active->trade->manager;
-    return signals().trade;
-}
-
-Influence::EnvoyOrders* EventManager::envoys() const {
-    auto* orders = signals().envoys;
-    return orders && orders->players.contains(owner->GetID()) ? orders : nullptr;
-}
-
-// Linux XP2 RVA 0x2afff60
-EventManager::EventManager(GameCore::Player::Instance* player) : owner(player) {}
-
-// Each outstanding message handle releases its subscription on destruction.
-// Linux XP2 RVA 0x2b003d0
-EventManager::~EventManager() {
-    for (auto it = handles.rbegin(); it != handles.rend(); ++it)
-        if (*it) (*it)();
-}
-
 // Linux XP2 RVA 0x2b00540
-void EventManager::Initialize(GameCore::Player::Instance* player) { owner = player; }
+void EventManager::Initialize(GameCore::Player::Instance * value) { this->m_pPlayer = value; }
 
 // Linux XP2 RVA 0x2b00550
 void EventManager::Reset() {}
 
-// Linux XP2 RVA 0x2b00560
-void EventManager::InitializeListeners(Initializer* instance) {
-    if (!instance) return;
-    game = instance;
-    auto& s = signals();
-    std::size_t index = 0;
-    const auto listen = [this, &index](auto& signal, auto member) {
-        auto& handle = handles.at(index++);
-        auto next = signal.Subscribe([this, member](auto&&... args) { (this->*member)(args...); });
-        if (handle) handle();
-        handle = std::move(next);
-    };
-    listen(s.government_enacted, &EventManager::OnGovernmentEnacted);
-    listen(s.government_retracted, &EventManager::OnGovernmentRetracted);
-    // A raw allocated player may not have initialized its local signals yet.
-    if (owner && owner->player_signals)
-        listen(owner->player_signals->era_changed, &EventManager::OnPlayerEraChanged);
-    else ++index;
-    listen(s.tech_researched, &EventManager::OnPlayerTechResearched);
-    listen(s.civic_culturevated, &EventManager::OnPlayerCivicCulturevated);
-    listen(s.player_destroyed, &EventManager::OnPlayerDestroyed);
-    listen(s.city_liberated, &EventManager::OnCityLiberated);
-    listen(s.district_constructed, &EventManager::OnDistrictConstructed);
-    listen(s.district_pillaged, &EventManager::OnDistrictPillaged);
-    listen(s.district_repaired, &EventManager::OnDistrictRepaired);
-    listen(s.district_destroyed, &EventManager::OnDistrictDestroyed);
-    listen(s.building_constructed, &EventManager::OnBuildingConstructed);
-    listen(s.building_destroyed, &EventManager::OnBuildingDestroyed);
-    if (owner && owner->player_signals)
-        listen(owner->player_signals->project_advanced, &EventManager::OnProjectAdvanced);
-    else ++index;
-    listen(s.city_built, &EventManager::OnCityBuilt);
-    listen(s.resources_changed, &EventManager::OnPlayerResourcesChanged);
-    listen(s.improvement_constructed, &EventManager::OnImprovementConstructed);
-    listen(s.improvement_pillaged, &EventManager::OnImprovementPillaged);
-    listen(s.improvement_repaired, &EventManager::OnImprovementRepaired);
-    listen(s.improvement_destroyed, &EventManager::OnImprovementDestroyed);
-    listen(s.improvement_destroyed_by_unit, &EventManager::OnImprovementDestroyedByUnit);
-    listen(s.resource_traded, &EventManager::OnResourceTraded);
-    listen(s.trade_post_creating, &EventManager::OnTradePostToBeCreated);
-    listen(s.route_started, &EventManager::OnTradeRouteStarted);
-    listen(s.players_met, &EventManager::OnPlayersMet);
-    listen(s.war_declared, &EventManager::OnWarDeclared);
-    listen(s.peace_declared, &EventManager::OnPeaceDeclared);
-    listen(s.feature_removed, &EventManager::OnFeatureRemoved);
-    listen(s.park_constructed, &EventManager::OnNationalParkConstructed);
-    listen(s.feature_placed, &EventManager::OnFeaturePlaced);
-    listen(s.great_person_created, &EventManager::OnGreatPersonCreated);
-}
+// Linux XP2 RVA 0x2afff60
+EventManager::EventManager(GameCore::Player::Instance * pPlayer) : m_pPlayer(pPlayer) {}
 
-// Linux XP2 RVA 0x2b01e20
-void EventManager::Uninitialize(bool game_present) {
-    if (!game_present) return;
-    for (auto& handle : handles) {
-        if (handle) handle();
-        handle = {};
-    }
+// Linux XP2 RVA 0x2b003d0
+EventManager::~EventManager() {}
+
+// Linux XP2 RVA 0x2b00560
+void EventManager::InitializeListeners(GameCore::Game::Instance * game) {
+    if (!game) return;
+
+    m_governmentEnactedHandle = game->GetSignals().OnGovernmentEnacted.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnGovernmentEnacted));
+    m_governmentRevokedHandle = game->GetSignals().OnGovernmentRetracted.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnGovernmentRetracted));
+    m_playerEraChangedHandle = m_pPlayer->GetSignals().OnPlayerEraChanged.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPlayerEraChanged));
+    m_playerTechResearchedHandle = game->GetSignals().OnTechnologyResearched.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPlayerTechResearched));
+    m_playerCivicCulturevatedHandle = game->GetSignals().OnCivicCulturevated.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPlayerCivicCulturevated));
+    m_playerDestroyedHandle = game->GetSignals().OnPlayerDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPlayerDestroyed));
+    m_cityLiberatedHandle = game->GetSignals().OnCityLiberated.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnCityLiberated));
+    m_districtConstructedHandle = game->GetSignals().OnDistrictConstructed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnDistrictConstructed));
+    m_districtPillagedHandle = game->GetSignals().OnDistrictPillaged.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnDistrictPillaged));
+    m_districtRepairedHandle = game->GetSignals().OnDistrictRepaired.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnDistrictRepaired));
+    m_districtDestroyedHandle = game->GetSignals().OnDistrictDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnDistrictDestroyed));
+    m_buildingConstructedHandle = game->GetSignals().OnBuildingConstructed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnBuildingConstructed));
+    m_buildingDestroyedHandle = game->GetSignals().OnBuildingDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnBuildingDestroyed));
+    m_projectAdvancedHandle = m_pPlayer->GetSignals().OnProjectAdvancedInCity.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnProjectAdvanced));
+    m_cityBuiltHandle = game->GetSignals().OnCityBuilt.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnCityBuilt));
+    m_playerResourcesChangedHandle = game->GetSignals().OnPlayerResourcesChanged.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPlayerResourcesChanged));
+    m_improvementConstructedHandle = game->GetSignals().OnImprovementConstructed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnImprovementConstructed));
+    m_improvementPillagedHandle = game->GetSignals().OnImprovementPillaged.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnImprovementPillaged));
+    m_improvementRepairedHandle = game->GetSignals().OnImprovementRepaired.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnImprovementRepaired));
+    m_improvementDestroyedHandle = game->GetSignals().OnImprovementDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnImprovementDestroyed));
+    m_improvementDestroyedByUnitHandle = game->GetSignals().OnImprovementDestroyedByUnit.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnImprovementDestroyedByUnit));
+    m_resourceTradedHandle = game->GetSignals().OnResourceTraded.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnResourceTraded));
+    m_tradePostToBeCreatedHandle = game->GetSignals().TradePostToBeCreated.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnTradePostToBeCreated));
+    m_tradeRouteStartedHandle = game->GetSignals().OnTradeRouteStarted.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnTradeRouteStarted));
+    m_playersMetHandle = game->GetSignals().OnPlayersMet.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPlayersMet));
+    m_warDeclaredHandle = game->GetSignals().OnWarDeclared.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnWarDeclared));
+    m_peaceDeclaredHandle = game->GetSignals().OnPeaceDeclared.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnPeaceDeclared));
+    m_featureRemovedHandle = game->GetSignals().OnFeatureRemoved.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnFeatureRemoved));
+    m_nationalParkConstructedHandle = game->GetSignals().OnNationalParkConstructed.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnNationalParkConstructed));
+    m_featurePlacedHandle = game->GetSignals().OnFeaturePlaced.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnFeaturePlaced));
+    m_greatPersonCreatedHandle = game->GetSignals().OnGreatPersonCreated.Subscribe(
+        GameCore::Message::Slot(this, &EventManager::OnGreatPersonCreated));
 }
 
 // Linux XP2 RVA 0x2b015f0
-void EventManager::OnGovernmentEnacted(Id player, Id government) {
-    if (auto* active = owner->active_upkeep())
-        active->influence.OnGovernmentEnacted(active->influence_context, player, government,
-                                             active->observe_influence);
+void EventManager::OnGovernmentEnacted(GameCore::Player::Instance * player, GameCore::GovernmentTypes newGovernment) {
+    m_pPlayer->EditInfluence().OnGovernmentEnacted(player, newGovernment);
 }
 
 // Linux XP2 RVA 0x2b01620
-void EventManager::OnGovernmentRetracted(Id player, Id government) {
-    if (auto* active = owner->active_upkeep())
-        active->influence.OnGovernmentRetracted(active->influence_context, player, government,
-                                               active->observe_influence);
-}
-
-namespace {
-GameCore::Player::Trade* trader(GameCore::Trade::Manager& manager, Id id) {
-    auto it = manager.players.find(id);
-    return it == manager.players.end() ? nullptr : &it->second;
-}
-
-template<class Kind>
-Kind kind(const Initializer& game, Id player) {
-    if (game.IsMajor(player)) return Kind::Major;
-    return game.IsBarbarian(player) ? Kind::Barbarian : Kind::Other;
-}
-
-} // namespace
-
-// Linux XP2 RVA 0x2b8d9e0
-void TechEraChanged(PlayerUpkeep& active, Id owner, Id source, Id era, GameCore::Random& rng) {
-    const auto count = active.techs.free_boosts_on_new_era;
-    if (owner == source && count > 0)
-        active.techs.GrantRandomBoostsByEra(active.tech_rules, count, era, era, rng, active.research_effects);
-}
-
-// Linux XP2 RVA 0x2a79490
-void CivicEraChanged(PlayerUpkeep& active, Id owner, Id source, Id era, GameCore::Random& rng) {
-    const auto count = active.culture.free_boosts_on_new_era;
-    if (owner == source && count > 0)
-        active.culture.GrantRandomBoostsByEra(active.civic_rules, count, era, era, rng);
+void EventManager::OnGovernmentRetracted(GameCore::Player::Instance * player, GameCore::GovernmentTypes oldGovernment) {
+    m_pPlayer->EditInfluence().OnGovernmentRetracted(player, oldGovernment);
 }
 
 // Linux XP2 RVA 0x2b01650
-void EventManager::OnPlayerEraChanged(Id player, Id era) {
-    if (auto* active = owner->active_upkeep()) TechEraChanged(*active, owner->GetID(), player, era, game->gameplay);
-    if (auto* active = owner->active_upkeep()) CivicEraChanged(*active, owner->GetID(), player, era, game->gameplay);
-    if (auto* manager = trades()) {
-        if (auto* listener = trader(*manager, owner->GetID()))
-            listener->OnPlayerEraChanged(*manager, trader(*manager, player), era);
-    }
+void EventManager::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::EraTypes era) {
+    m_pPlayer->EditTechs().OnPlayerEraChanged(player, era);
+    m_pPlayer->EditCulture().OnPlayerEraChanged(player, era);
+    m_pPlayer->EditTrade().OnPlayerEraChanged(player, era);
 }
 
 // Linux XP2 RVA 0x2b016b0
-void EventManager::OnPlayerTechResearched(Id player, Id tech) {
-    if (auto* active = owner->active_upkeep()) {
-        using Kind = Research::PlayerKind;
-        active->techs.OnPlayerTechResearched(active->tech_rules, tech, kind<Kind>(*game, player),
-                                            kind<Kind>(*game, owner->GetID()), {}, game);
-    }
-    if (auto* active = owner->active_upkeep(); active && active->research_effects.resources)
-        active->research_effects.resources->OnPlayerTechResearched(player, tech);
+void EventManager::OnPlayerTechResearched(GameCore::Player::Instance * player, GameCore::TechTypes tech) {
+    m_pPlayer->EditTechs().OnPlayerTechResearched(player, tech);
+    m_pPlayer->EditResources().OnPlayerTechResearched(player, tech);
 }
 
 // Linux XP2 RVA 0x2b016f0
-void EventManager::OnPlayerCivicCulturevated(Id player, Id civic) {
-    if (auto* active = owner->active_upkeep()) {
-        using Kind = Simulation::Civics::PlayerKind;
-        active->culture.OnPlayerCivicCulturevated(active->civic_rules, civic, kind<Kind>(*game, player),
-                                                 kind<Kind>(*game, owner->GetID()), {}, game);
-    }
-    if (auto* culture = owner->EditCulture(); culture && culture->resources)
-        culture->resources->OnPlayerCivicCulturevated(player, civic);
-    if (player != owner->GetID()) return;
-    for (const auto& row : signals().agendas) {
-        if (row.civic != civic) continue;
-        if (game->agenda_rules)
-            game->InitializePlayerRandomAgendas(row.count, row.tags, row.visibility, player);
-        else
-            game->effects.SelectRandomAgendas({-1, row.count, row.tags, row.visibility}, player);
+void EventManager::OnPlayerCivicCulturevated(GameCore::Player::Instance * player, GameCore::CivicTypes civic) {
+    m_pPlayer->EditCulture().OnPlayerCivicCulturevated(player, civic);
+    m_pPlayer->EditResources().OnPlayerCivicCulturevated(player, civic);
+    if (m_pPlayer != player) return;
+
+    const auto & civicDef = GameCore::Definitions::GetCivicDefinitions().At(static_cast<uint32_t>(civic));
+    const auto & randomAgendaDefinitions = GameCore::Definitions::GetRandomAgendaForCivicDefinitions();
+    for (const auto & randomCivicAgenda : randomAgendaDefinitions) {
+        if (randomCivicAgenda->GetCivicReference()->GetCollectionIndex() != static_cast<uint32_t>(civic)) continue;
+        const int numRandomAgendas = randomCivicAgenda->GetNumAgendas();
+        const auto & agendaTags = randomCivicAgenda->GetAgendaTagCollection();
+        const auto * visibility = randomCivicAgenda->GetVisibilityReference();
+        GameCore::Game::Initializer::InitializePlayerRandomAgendas(
+            numRandomAgendas, agendaTags, static_cast<GameCore::DiplomaticVisibilityTypes>(visibility->GetCollectionIndex()), player->GetID());
     }
 }
 
 // Linux XP2 RVA 0x2b017e0
-void EventManager::OnPlayerDestroyed(Id player) {
-    if (auto* orders = envoys()) orders->OnPlayerDestroyed(owner->GetID(), player);
+void EventManager::OnPlayerDestroyed(GameCore::Player::Instance * player) {
+    m_pPlayer->EditInfluence().OnPlayerDestroyed(player);
 }
 
 // Linux XP2 RVA 0x2b01800
-void EventManager::OnCityLiberated(Id liberator, const GameCore::City::Instance* city) {
-    if (auto* orders = envoys()) orders->OnCityLiberated(owner->GetID(), liberator, city);
-}
-
-// Linux XP2 RVA 0x2b6cee0
-Id ResourceEvents::GetResourceExtractableAt(const GameCore::Map::IInstance::Plot* plot, Id district) const {
-    if (!plot) return -1;
-    auto& build = *world.build;
-    const auto& tile = build.yields.plots.at(plot->index);
-    // XP2's district overload retains an improvement only when pillaged.
-    return build.GetResourceExtractableAt(owner, plot, tile.pillaged ? tile.improvement : -1, district);
-}
-
-const GameCore::Map::IInstance::Plot* ResourceEvents::district_plot(const DistrictWork* district) const {
-    if (!district || !world.build) return nullptr;
-    const auto& map = world.build->yields;
-    const auto* plot = district->GetPlot(map.map);
-    if (!plot) return nullptr;
-    const auto* definition = district->GetDefinition(world.districts);
-    if (!definition || district->GetOwner(map) != owner || definition->internal) return nullptr;
-    return plot;
-}
-
-void ResourceEvents::change(const GameCore::Map::IInstance::Plot& plot, Id before_district, Id after_district) {
-    const auto after = GetResourceExtractableAt(&plot, after_district);
-    const auto before = GetResourceExtractableAt(&plot, before_district);
-    world.build->HandleResourceChangeOnTile(owner, &plot, before, after);
-}
-
-// Linux XP2 RVA 0x2b70b40
-void ResourceEvents::OnDistrictConstructed(const DistrictWork* district) {
-    const auto* plot = district_plot(district);
-    if (!plot) return;
-    const auto after = GetResourceExtractableAt(plot, district->GetType());
-    const auto before = GetResourceExtractableAt(plot, -1);
-    const auto& defs = world.build->yields.defs.resources;
-    if (Hash(after) < defs.size() && defs[after].class_hash == PlotYield::artifact_class) {
-        if (!world.harvest) throw std::logic_error("artifact removal requires the map resource builder");
-        world.harvest->SetResourceType(*plot, -1, 0);
-        return;
-    }
-    world.build->HandleResourceChangeOnTile(owner, plot, before, after);
-}
-
-// Linux XP2 RVA 0x2b70d40
-void ResourceEvents::OnDistrictPillaged(const DistrictWork* district) {
-    if (auto* plot = district_plot(district)) change(*plot, district->GetType(), -1);
-}
-
-// Linux XP2 RVA 0x2b70c70
-void ResourceEvents::OnDistrictRepaired(const DistrictWork* district) {
-    if (auto* plot = district_plot(district)) change(*plot, -1, district->GetType());
-}
-
-// Linux XP2 RVA 0x2b70e10
-void ResourceEvents::OnDistrictDestroyed(const DistrictWork* district) {
-    const auto* plot = district_plot(district);
-    if (!plot || district->IsPillaged() || !district->IsComplete()) return;
-    change(*plot, district->GetType(), -1);
-}
-
-const GameCore::Map::IInstance::Plot* ResourceEvents::building_plot(const GameCore::City::Instance* city, Id type, Id plot) const {
-    if (!world.build || !city || city->GetOwner() != owner || Hash(type) >= world.buildings.size() ||
-        !world.buildings[type].requires_placement) return nullptr;
-    return world.build->yields.map.GetPlot(plot);
-}
-
-// Linux XP2 RVA 0x2b70f10
-void ResourceEvents::OnBuildingConstructed(const GameCore::City::Instance* city, Id type, Id plot, bool) {
-    if (auto* tile = building_plot(city, type, plot)) change(*tile, -1, 0x62f1b509);
-}
-
-// Linux XP2 RVA 0x2b70fe0
-void ResourceEvents::OnBuildingDestroyed(const GameCore::City::Instance* city, Id type, Id plot, bool) {
-    if (auto* tile = building_plot(city, type, plot)) change(*tile, 0x62f1b509, -1);
-}
-
-// Linux XP2 RVA 0x2b707b0
-void ResourceEvents::OnResourceTraded(GameCore::Player::Resources& stock, const ResourceEffects& effects, Id type,
-                                      WorkerCityID from, WorkerCityID to) {
-    if (type == -1) return;
-    if (from.owner == owner) stock.ChangeResourceAmount(type, ResourceOwnership::Owned, -1, effects);
-    if (to.owner == owner) stock.ChangeResourceAmount(type, ResourceOwnership::Owned, 1, effects);
+void EventManager::OnCityLiberated(GameCore::PlayerTypes liberator, const GameCore::City::Instance * pCity) {
+    m_pPlayer->EditInfluence().OnCityLiberated(liberator, pCity);
 }
 
 // Linux XP2 RVA 0x2b01830
-void EventManager::OnDistrictConstructed(DistrictWork* district, bool constructed) {
-    resources().OnDistrictConstructed(district);
-    if (auto* districts = owner->EditDistricts(); districts && districts->sites)
-        districts->OnDistrictConstructed(district, constructed);
-    else if (signals().district_grants) signals().district_grants(*owner, district, constructed);
+void EventManager::OnDistrictConstructed(GameCore::District::Instance * pDistrict, bool bOriginalConstruction) {
+    m_pPlayer->EditResources().OnDistrictConstructed(pDistrict);
+    m_pPlayer->EditDistricts().OnDistrictConstructed(pDistrict, bOriginalConstruction);
 }
 
 // Linux XP2 RVA 0x2b01870
-void EventManager::OnDistrictPillaged(const DistrictWork* district) {
-    resources().OnDistrictPillaged(district);
+void EventManager::OnDistrictPillaged(const GameCore::District::Instance * pDistrict) {
+    m_pPlayer->EditResources().OnDistrictPillaged(pDistrict);
 }
 
 // Linux XP2 RVA 0x2b01890
-void EventManager::OnDistrictRepaired(const DistrictWork* district) {
-    resources().OnDistrictRepaired(district);
+void EventManager::OnDistrictRepaired(const GameCore::District::Instance * pDistrict) {
+    m_pPlayer->EditResources().OnDistrictRepaired(pDistrict);
 }
 
 // Linux XP2 RVA 0x2b018b0
-void EventManager::OnDistrictDestroyed(const DistrictWork* district) {
-    resources().OnDistrictDestroyed(district);
-}
-
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x26ae080
-Simulation::Initialization::Id Signals::GetEraOfPrereqs(Simulation::Initialization::Id type, const GameCore::Configuration::Game::Instance& config) const {
-    if (Simulation::Initialization::Hash(type) >= buildings.size()) return -1;
-    Simulation::Initialization::Id result = -1, latest = INT32_MIN;
-    const auto& building = buildings[type];
-    for (const auto era : {building.tech_era, building.civic_era}) {
-        if (Simulation::Initialization::Hash(era) < config.eras.size() && config.eras[era].chronology > latest) {
-            result = era;
-            latest = config.eras[era].chronology;
-        }
-    }
-    return result;
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Initialization {
-
-// Linux XP2 RVA 0x2a796c0
-void UnlockBuildingPolicy(PlayerUpkeep& active, Id city_owner, Id type) {
-    auto& turn = active.culture_turn;
-    if (city_owner != active.culture.owner || !turn.policies || !turn.context) return;
-    const auto policy = turn.policies->GetPolicyToUnlock(turn.context->rules, type);
-    if (policy == -1) return;
-    if (turn.report) turn.report(Simulation::Civics::Report::policy_unlocked, policy);
-    turn.policies->UnlockPolicy(policy);
-    turn.policies->SetPolicyChangeMade(false, turn.context->turn);
-    active.culture.SetCivicCompletedThisTurn(true, turn.report);
-}
-
-// Linux XP2 RVA 0x2b8db60
-void TechBuildingConstructed(PlayerUpkeep& active, Initializer& game, Id owner, Id city_owner,
-                             Id type, bool constructed) {
-    auto& s = game.GetSignals();
-    if (owner != city_owner || !constructed || active.techs.GetFreeTechBoostWonderEra() <= 0 ||
-        Hash(type) >= s.buildings.size() || !s.buildings[type].rules.wonder) return;
-    const auto era = s.GetEraOfPrereqs(type, game.config);
-    if (era != -1) active.techs.GrantRandomBoostsByEra(active.tech_rules, active.techs.GetFreeTechBoostWonderEra(),
-                                                       era, era, game.gameplay, active.research_effects);
-}
-
-// Linux XP2 RVA 0x2a79610
-void CivicBuildingConstructed(PlayerUpkeep& active, Initializer& game, Id owner, Id city_owner,
-                              Id type, bool constructed) {
-    auto& s = game.GetSignals();
-    if (owner != city_owner || !constructed || active.culture.free_civic_boost_wonder_era <= 0 ||
-        Hash(type) >= s.buildings.size() || !s.buildings[type].rules.wonder) return;
-    const auto era = s.GetEraOfPrereqs(type, game.config);
-    if (era != -1) active.culture.GrantRandomBoostsByEra(active.civic_rules, active.culture.free_civic_boost_wonder_era,
-                                                         era, era, game.gameplay);
+void EventManager::OnDistrictDestroyed(const GameCore::District::Instance * pDistrict) {
+    m_pPlayer->EditResources().OnDistrictDestroyed(pDistrict);
 }
 
 // Linux XP2 RVA 0x2b018d0
-void EventManager::OnBuildingConstructed(GameCore::City::Instance* city, Id type, Id plot, bool constructed) {
-    resources().OnBuildingConstructed(city, type, plot, constructed);
-    if (auto* active = owner->active_upkeep(); active && city)
-        UnlockBuildingPolicy(*active, city->GetOwner(), type);
-    if (auto* districts = owner->EditDistricts(); districts && districts->sites)
-        districts->OnBuildingConstructed(city, type, plot, constructed);
-    else if (signals().building_grants) signals().building_grants(*owner, city, type, plot, constructed);
-    if (auto* active = owner->active_upkeep(); active && city)
-        TechBuildingConstructed(*active, *game, owner->GetID(), city->GetOwner(), type, constructed);
-    if (auto* active = owner->active_upkeep(); active && city)
-        CivicBuildingConstructed(*active, *game, owner->GetID(), city->GetOwner(), type, constructed);
+void EventManager::OnBuildingConstructed(GameCore::City::Instance * pCity, GameCore::BuildingTypes eBuilding, int iPlotIndex, bool bOriginalConstruction) {
+    m_pPlayer->EditResources().OnBuildingConstructed(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
+    m_pPlayer->EditCulture().OnPlayerCreatesBuilding(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
+    m_pPlayer->EditDistricts().OnBuildingConstructed(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
+    m_pPlayer->EditTechs().OnBuildingConstructed(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
+    m_pPlayer->EditCulture().OnBuildingConstructed(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
 }
 
 // Linux XP2 RVA 0x2b01980
-void EventManager::OnBuildingDestroyed(GameCore::City::Instance* city, Id type, Id plot, bool constructed) {
-    resources().OnBuildingDestroyed(city, type, plot, constructed);
-    if (auto* active = owner->active_upkeep(); active && city) {
-        auto& turn = active->culture_turn;
-        if (turn.policies && turn.context)
-            turn.policies->OnPlayerBuildingDestroyed(*turn.context, city->GetOwner(), type, turn.policy_signal, turn.report);
-    }
+void EventManager::OnBuildingDestroyed(GameCore::City::Instance * pCity, GameCore::BuildingTypes eBuilding, int iPlotIndex, bool bOriginalConstruction) {
+    m_pPlayer->EditResources().OnBuildingDestroyed(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
+    m_pPlayer->EditCulture().OnPlayerBuildingDestroyed(pCity, eBuilding, iPlotIndex, bOriginalConstruction);
 }
 
 // Linux XP2 RVA 0x2b019e0
-void EventManager::OnProjectAdvanced(Id project, Hash city) {
-    if (auto* points = owner->EditGreatPeoplePoints()) points->OnProjectAdvanced(project, city, *owner);
-    else if (signals().project_points) signals().project_points(*owner, project, city);
+void EventManager::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameCore::IDType cityId) {
+    m_pPlayer->EditGreatPeoplePoints().OnProjectAdvanced(eProject, cityId);
 }
 
 // Linux XP2 RVA 0x2b01a10
-void EventManager::OnCityBuilt(GameCore::City::Instance* city, bool) {
-    if (!city || city->GetOwner() != owner->GetID()) return;
-    if (auto* active = owner->active_upkeep(); active && active->governors)
-        active->governors->HandleGovernorTitleMessaging();
+void EventManager::OnCityBuilt(GameCore::City::Instance * pCity, bool bFirstInstance) {
+    if (pCity->GetOwner() != m_pPlayer->GetID()) return;
+    GameCore::Player::Governors::Edit(m_pPlayer).HandleGovernorTitleMessaging();
 }
 
 // Linux XP2 RVA 0x2b01a50
-void EventManager::OnPlayerResourcesChanged(Id player, Id resource, ResourceOwnership kind, Id delta) {
-    if (auto* orders = envoys()) orders->OnPlayerResourcesChanged(owner->GetID(), player, resource, kind, delta);
+void EventManager::OnPlayerResourcesChanged(GameCore::Player::Instance * player, GameCore::ResourceTypes resource, GameCore::ResourceOwnershipTypes ownershipType, int amountChange) {
+    m_pPlayer->EditInfluence().OnPlayerResourcesChanged(player, resource, ownershipType, amountChange);
 }
 
 // Linux XP2 RVA 0x2b01a90
-void EventManager::OnImprovementConstructed(const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-    if (auto* build = signals().build) build->OnImprovementConstructed(owner->GetID(), plot, params);
+void EventManager::OnImprovementConstructed(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & params) {
+    m_pPlayer->EditResources().OnImprovementConstructed(plot, params);
 }
 
 // Linux XP2 RVA 0x2b01ac0
-void EventManager::OnImprovementPillaged(const GameCore::Map::IInstance::Plot* plot, Id type) {
-    if (auto* pillage = signals().pillage) pillage->OnImprovementPillaged(owner->GetID(), plot, type);
+void EventManager::OnImprovementPillaged(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes improvement) {
+    m_pPlayer->EditResources().OnImprovementPillaged(plot, improvement);
 }
 
 // Linux XP2 RVA 0x2b01af0
-void EventManager::OnImprovementRepaired(const GameCore::Map::IInstance::Plot* plot, Id type) {
-    if (auto* pillage = signals().pillage) pillage->OnImprovementRepaired(owner->GetID(), plot, type);
+void EventManager::OnImprovementRepaired(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes improvement) {
+    m_pPlayer->EditResources().OnImprovementRepaired(plot, improvement);
 }
 
 // Linux XP2 RVA 0x2b01b20
-void EventManager::OnImprovementDestroyed(const GameCore::Map::IInstance::Plot* plot, Id previous, Id type, bool pillaged) {
-    if (auto* build = signals().build)
-        build->OnImprovementDestroyed(owner->GetID(), plot, previous, type, pillaged);
+void EventManager::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes ePreviousOwner, GameCore::ImprovementTypes improvement, bool wasPillaged) {
+    m_pPlayer->EditResources().OnImprovementDestroyed(plot, ePreviousOwner, improvement, wasPillaged);
 }
 
 // Linux XP2 RVA 0x2b01b60
-void EventManager::OnImprovementDestroyedByUnit(Id improvement, const GameCore::Unit::Instance* unit) {
-    if (auto* stats = owner->EditStats(); stats && unit)
-        stats->OnPlayerClearedBanditCamp(improvement, unit->health, signals().camp);
+void EventManager::OnImprovementDestroyedByUnit(GameCore::ImprovementTypes impType, const GameCore::Unit::Instance * pUnit) {
+    m_pPlayer->EditStats().OnPlayerClearedBanditCamp(impType, pUnit);
 }
 
 // Linux XP2 RVA 0x2b01b90
-void EventManager::OnResourceTraded(Id resource, WorkerCityID from, WorkerCityID to) {
-    if (auto* active = owner->active_upkeep())
-        resources().OnResourceTraded(active->resources, active->resource_effects, resource, from, to);
+void EventManager::OnResourceTraded(GameCore::ResourceTypes resource, const GameCore::Player::CityID & fromCity, const GameCore::Player::CityID & toCity) {
+    m_pPlayer->EditResources().OnResourceTraded(resource, fromCity, toCity);
 }
 
 // Linux XP2 RVA 0x2b01bc0
-void EventManager::OnTradePostToBeCreated(const GameCore::City::Trade* city, Id builder) {
-    if (auto* manager = trades()) {
-        if (auto* listener = trader(*manager, owner->GetID()))
-            listener->OnTradePostToBeCreated(*manager, city, builder);
-    }
+void EventManager::OnTradePostToBeCreated(GameCore::City::Instance * pCity, GameCore::Player::Instance & player) {
+    m_pPlayer->EditTrade().OnTradePostToBeCreated(pCity, player);
 }
 
 // Linux XP2 RVA 0x2b01bf0
-void EventManager::OnTradeRouteStarted(WorkerCityID from, WorkerCityID to) {
-    if (auto* orders = envoys()) orders->OnTradeRouteStarted(owner->GetID(), from, to);
+void EventManager::OnTradeRouteStarted(GameCore::Player::CityID origin, GameCore::Player::CityID destination) {
+    m_pPlayer->EditInfluence().OnTradeRouteStarted(origin, destination);
 }
 
 // Linux XP2 RVA 0x2b01c50
-void EventManager::OnPlayersMet(Id first, Id second) {
-    if (auto* orders = envoys()) orders->OnPlayersMet(owner->GetID(), first, second);
-    if (auto* manager = trades()) {
-        if (auto* listener = trader(*manager, owner->GetID()))
-            listener->OnPlayersMet(*manager, trader(*manager, first), trader(*manager, second));
-    }
+void EventManager::OnPlayersMet(GameCore::Player::Instance * firstPlayer, GameCore::Player::Instance * secondPlayer) {
+    m_pPlayer->EditInfluence().OnPlayersMet(firstPlayer, secondPlayer);
+    m_pPlayer->EditTrade().OnPlayersMet(firstPlayer, secondPlayer);
 }
 
 // Linux XP2 RVA 0x2b01c90
-void EventManager::OnWarDeclared(Id first, Id second, Hash war, bool joint) {
-    if (signals().diplomacy_war) signals().diplomacy_war(*owner, first, second, war, joint);
-    if (auto* orders = envoys()) orders->OnWarDeclared(owner->GetID(), first, second, war);
+void EventManager::OnWarDeclared(GameCore::Player::Instance * declarer, GameCore::Player::Instance * receiver, GameCore::WarTypes eWarType, bool bIsJointWar) {
+    m_pPlayer->EditDiplomacy().OnWarDeclared(declarer, receiver, eWarType, bIsJointWar);
+    m_pPlayer->EditInfluence().OnWarDeclared(declarer, receiver, eWarType);
 }
 
 // Linux XP2 RVA 0x2b01cf0
-void EventManager::OnPeaceDeclared(Id first, Id second) {
-    if (auto* orders = envoys()) orders->OnPeaceDeclared(owner->GetID(), first, second);
+void EventManager::OnPeaceDeclared(GameCore::Player::Instance * declarer, GameCore::Player::Instance * receiver) {
+    m_pPlayer->EditInfluence().OnPeaceDeclared(declarer, receiver);
 }
 
 // Linux XP2 RVA 0x2b01d20
-void EventManager::OnFeatureRemoved(const GameCore::Map::IInstance::Plot* plot, Id feature) {
-    if (auto* stats = owner->EditStats(); stats && signals().build && plot)
-        stats->OnPlayerRemovedPlotFeature(signals().build->yields.plots.at(plot->index).owner, feature);
+void EventManager::OnFeatureRemoved(GameCore::Map::Plot::Instance * plot, GameCore::FeatureTypes feature) {
+    m_pPlayer->EditStats().OnPlayerRemovedPlotFeature(plot, feature);
 }
 
 // Linux XP2 RVA 0x2b01d50
-void EventManager::OnNationalParkConstructed(Id player, PlotCoord plot) {
-    if (auto* stats = owner->EditStats()) stats->OnNationalParkConstructed(player, plot);
+void EventManager::OnNationalParkConstructed(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
+    m_pPlayer->EditStats().OnNationalParkConstructed(player, location);
 }
 
 // Linux XP2 RVA 0x2b01d90
-void EventManager::OnFeaturePlaced(const GameCore::Map::IInstance::Plot* plot, Id feature) {
-    if (!plot || !signals().build) return;
-    const auto& tile = signals().build->yields.plots.at(plot->index);
-    if (auto* stats = owner->EditStats()) stats->OnPlayerPlacedFeature(tile.owner, feature);
-    constexpr Id forest = 0x0a220944;
-    if (feature == forest) {
-        if (auto* stats = owner->EditStats()) stats->OnPlayerPlacedForest(tile.owner, feature, forest);
-    }
+void EventManager::OnFeaturePlaced(GameCore::Map::Plot::Instance * plot, GameCore::FeatureTypes feature) {
+    m_pPlayer->EditStats().OnPlayerPlacedFeature(plot, feature);
+    if (feature == static_cast<GameCore::FeatureTypes>(0x0a220944))
+        m_pPlayer->EditStats().OnPlayerPlacedForest(plot, feature);
 }
 
 // Linux XP2 RVA 0x2b01de0
-void EventManager::OnGreatPersonCreated(GameCore::Unit::Instance* unit, Id person, Id yield, Id cost) {
-    if (auto* points = owner->EditGreatPeoplePoints(); points && unit)
-        points->OnGreatPersonCreated(*unit, person, yield, cost, *owner->active_upkeep(), game->gameplay);
-    else if (signals().person_points) signals().person_points(*owner, unit, person, yield, cost);
+void EventManager::OnGreatPersonCreated(GameCore::Unit::Instance * greatPerson, GameCore::GreatPersonIndividualTypes individualType, GameCore::YieldTypes ePatronageYield, int iPatronagePercent) {
+    m_pPlayer->EditGreatPeoplePoints().OnGreatPersonCreated(greatPerson, individualType, ePatronageYield, iPatronagePercent);
 }
 
-} // namespace Simulation::Initialization
+// Linux XP2 RVA 0x2b01e20
+void EventManager::Uninitialize() {
+    if (!GameCore::Context::Globals::EditGame()) return;
+
+    m_governmentEnactedHandle.Unsubscribe();
+    m_governmentRevokedHandle.Unsubscribe();
+    m_playerEraChangedHandle.Unsubscribe();
+    m_playerTechResearchedHandle.Unsubscribe();
+    m_playerCivicCulturevatedHandle.Unsubscribe();
+    m_playerDestroyedHandle.Unsubscribe();
+    m_cityLiberatedHandle.Unsubscribe();
+    m_districtConstructedHandle.Unsubscribe();
+    m_districtPillagedHandle.Unsubscribe();
+    m_districtRepairedHandle.Unsubscribe();
+    m_districtDestroyedHandle.Unsubscribe();
+    m_buildingConstructedHandle.Unsubscribe();
+    m_buildingDestroyedHandle.Unsubscribe();
+    m_projectAdvancedHandle.Unsubscribe();
+    m_cityBuiltHandle.Unsubscribe();
+    m_playerResourcesChangedHandle.Unsubscribe();
+    m_improvementConstructedHandle.Unsubscribe();
+    m_improvementPillagedHandle.Unsubscribe();
+    m_improvementRepairedHandle.Unsubscribe();
+    m_improvementDestroyedHandle.Unsubscribe();
+    m_improvementDestroyedByUnitHandle.Unsubscribe();
+    m_resourceTradedHandle.Unsubscribe();
+    m_tradePostToBeCreatedHandle.Unsubscribe();
+    m_tradeRouteStartedHandle.Unsubscribe();
+    m_playersMetHandle.Unsubscribe();
+    m_warDeclaredHandle.Unsubscribe();
+    m_peaceDeclaredHandle.Unsubscribe();
+    m_featureRemovedHandle.Unsubscribe();
+    m_nationalParkConstructedHandle.Unsubscribe();
+    m_featurePlacedHandle.Unsubscribe();
+    m_greatPersonCreatedHandle.Unsubscribe();
+}
+
+} // namespace GameCore::Player

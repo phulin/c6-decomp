@@ -1,154 +1,153 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Unit/Commands/HeroGrantEnvoy.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/UnitCommandCollection.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
+#include "Platform/Memory.hpp"
 
-#include "HeroCommandState.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d86560
-void HeroGrantEnvoy::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
-    registry.Register(Create(state));
+void HeroGrantEnvoy::Register() {
+    Manager{}.Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d865e0
-std::unique_ptr<HeroGrantEnvoy> HeroGrantEnvoy::Create(HeroCommands& state) {
-    return std::make_unique<HeroGrantEnvoy>(state);
+HeroGrantEnvoy* HeroGrantEnvoy::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantEnvoy.cpp",
+        35, 51, 0) HeroGrantEnvoy();
 }
 
 // Linux XP2 RVA 0x2d86650
-HeroGrantEnvoy::HeroGrantEnvoy(HeroCommands& state)
-    : HeroBaseHandler(state, 0xbd267d77) {
-    m_iSuzerainFaith = state.faith;
+HeroGrantEnvoy::HeroGrantEnvoy() : m_iSuzerainFaith(1) {
+    m_uiCommandTypeHash = Types::GRANT_ENVOY;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iSuzerainFaith = static_cast<int>(command->GetProperty(0xd96c32eu));
+    }
     Initialize();
 }
 
-// Linux XP2 RVA 0x2d866d0
-bool HeroGrantEnvoy::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
-    const auto* map = units().game.map;
-    const auto at = actor.unit.GetLocation();
-    if (!at.IsValid() || !map) return false;
-    int wars = 0;
-    for (int dir = 0; dir < 6; ++dir) {
-        const auto* plot = map->GetAdjacentPlot(at, dir);
-        if (!plot) continue;
-        const auto analysis = AnalyzePlotTarget(actor, *plot);
-        if (analysis == 0xda37b136 || analysis == 0x4e5bd999) return true;
-        if (analysis == 0x295106dc) ++wars;
+// Linux XP2 RVA 0x2d868c0
+HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::Unit::Instance* unit,
+                                                               const Map::Plot::Instance& plot) {
+    if (plot.IsCity()) {
+        const auto& owner = Context::Globals::GetPlayer(plot.GetOwner());
+        if (!owner.IsMinor()) return NO_TARGET;
+        const auto& diplomacy = owner.GetDiplomacy();
+        if (diplomacy.IsAtWarWith(unit->GetOwner())) return INVALID_CITY_AT_WAR;
+        const auto owningCity = plot.GetCityAttributes().GetOwningCity();
+        if (City::CManager::GetCity(owningCity)) return VALID_CITY;
     }
-    if (!wars) failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
-    while (wars-- > 0) failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_CITY_AT_WAR");
-    return preview;
+    return NO_TARGET;
 }
 
-// Linux XP2 RVA 0x2d868c0
-std::uint32_t HeroGrantEnvoy::AnalyzePlotTarget(const Actor& actor, const HeroPlot& plot) const {
-    const auto& tile = state.manager.world->cities.plots.at(plot.index);
-    if (!tile.city || !units().game.IsMinor(tile.owner)) return 0x2dd33302;
-    if (state.relations.IsAtWar(tile.owner, actor.unit.owner)) return 0x295106dc;
-    return city(plot) ? 0xda37b136 : 0x2dd33302;
+// Linux XP2 RVA 0x2d866d0
+bool HeroGrantEnvoy::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                              bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    eastl::vector<Localization::String> errors;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    bool canStart = false;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto result = AnalyzePlotTarget(pkUnit, *plot);
+        if (result == VALID_CITY || result == VALID_IMPROVEMENT) {
+            canStart = true;
+            break;
+        }
+        if (result == INVALID_CITY_AT_WAR) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_CITY_AT_WAR");
+            errors.push_back(error);
+        }
+    }
+
+    if (!canStart && pkResults) {
+        if (errors.size()) {
+            auto error = errors.begin();
+            const auto end = errors.end();
+            for (; error != end; ++error) {
+                Localization::String text(*error);
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+        } else {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+        }
+    }
+    return canStart || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d86970
-void HeroGrantEnvoy::Start(Actor& actor, const Command& command) {
-    const auto* map = units().game.map;
-    const auto at = actor.unit.GetLocation();
-    if (!at.IsValid() || !map) return;
-    for (int dir = 0; dir < 6; ++dir) {
-        const auto* plot = map->GetAdjacentPlot(at, dir);
-        if (!plot || AnalyzePlotTarget(actor, *plot) != 0xda37b136) continue;
-        const auto& cities = state.manager.world->cities;
-        const auto owner = actor.unit.owner;
-        const int minor = cities.plots.at(plot->index).owner;
-        auto& envoys = *state.envoys;
-        if (envoys.GetSuzerain(minor) == owner)
-            grant(actor, cities.yield_rules->defs.types.faith, GetCurrentScaledValue(owner, m_iSuzerainFaith, true));
-        const auto loc = plot->location;
-        actor.operations.Send({Simulation::SkipTurn::EventType(0x956ea850), 0, loc.x, loc.y, loc});
-        (void)envoys.players.at(owner).influence.GiveFreeTokenToPlayer(
-            envoys.Owner(owner), envoys.Target(minor, owner), envoys);
+void HeroGrantEnvoy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
+        if (!plot || AnalyzePlotTarget(pkUnit, *plot) != VALID_CITY) continue;
+
+        const auto owner = pkUnit->GetOwner();
+        auto& ownerPlayer = GameCore::Context::Globals::EditPlayer(owner);
+        auto& minorPlayer = GameCore::Context::Globals::EditPlayer(plot->GetOwner());
+        if (minorPlayer.EditInfluence().GetSuzerain() == pkUnit->GetOwner()) {
+            const int faith = GetCurrentScaledValue(ownerPlayer.GetID(), m_iSuzerainFaith, true);
+            ownerPlayer.GrantYield(GameCore::YIELD_FAITH, GameCore::FixedPoint(faith));
+
+            Localization::String floater = Localization::Lookup("LOC_WORLD_FAITH_INCREASE_FLOATER");
+            floater << faith;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x45b517d6u, 0), pkUnit->GetComponentID(),
+                pkUnit->GetLocation(), floater);
+        }
+
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x956ea850u),
+                                         plot->GetLocation(), plot->GetX(), plot->GetY());
+        ownerPlayer.EditInfluence().GiveFreeTokenToPlayer(minorPlayer.GetID());
         break;
     }
-    finish(actor, command);
-}
 
-// XP2 pending 0x2d86c00
-Localization::String HeroGrantEnvoy::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    /* XP2 assembly
-    0x2d86c00: push   rbp
-    0x2d86c01: push   r15
-    0x2d86c03: push   r14
-    0x2d86c05: push   r12
-    0x2d86c07: push   rbx
-    0x2d86c08: mov    r14,rcx
-    0x2d86c0b: mov    ebp,edx
-    0x2d86c0d: mov    rbx,rsi
-    0x2d86c10: mov    r15,rdi
-    0x2d86c13: mov    rax,QWORD PTR [rbx]
-    0x2d86c16: mov    edx,DWORD PTR [rbx+0x24]
-    0x2d86c19: mov    ecx,0x1
-    0x2d86c1e: mov    rdi,rbx
-    0x2d86c21: mov    esi,ebp
-    0x2d86c23: call   QWORD PTR [rax+0x50]
-    0x2d86c26: mov    r12d,eax
-    0x2d86c29: mov    rdi,r15
-    0x2d86c2c: mov    rsi,rbx
-    0x2d86c2f: mov    edx,ebp
-    0x2d86c31: mov    rcx,r14
-    0x2d86c34: call   1ec0ff0 <GameCore::Unit::Commands::BaseHandler::GetCommandHelpText(GameCore::PlayerTypes, GameCore::Unit::Instance const*) const@plt>
-    0x2d86c39: mov    rdi,r15
-    0x2d86c3c: mov    esi,r12d
-    0x2d86c3f: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2d86c44: mov    rax,r15
-    0x2d86c47: pop    rbx
-    0x2d86c48: pop    r12
-    0x2d86c4a: pop    r14
-    0x2d86c4c: pop    r15
-    0x2d86c4e: pop    rbp
-    0x2d86c4f: ret
-    0x2d86c50: mov    rbx,rax
-    0x2d86c53: mov    rdi,r15
-    0x2d86c56: call   1e2f960 <Localization::String::~String()@plt>
-    0x2d86c5b: mov    rdi,rbx
-    0x2d86c5e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d86c00);
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
-
-// XP2 pending 0x2d86c70
-GameCore::Unit::Commands::Request HeroGrantEnvoy::MakeRequest() {
-    /* XP2 assembly
-    0x2d86c70: push   r14
-    0x2d86c72: push   rbx
-    0x2d86c73: push   rax
-    0x2d86c74: mov    rbx,rdi
-    0x2d86c77: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x2d86c7c: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d86c81: mov    rcx,QWORD PTR [rax]
-    0x2d86c84: mov    esi,0xbd267d77
-    0x2d86c89: mov    rdi,rax
-    0x2d86c8c: call   QWORD PTR [rcx+0x90]
-    0x2d86c92: mov    DWORD PTR [rbx],eax
-    0x2d86c94: mov    rax,rbx
-    0x2d86c97: add    rsp,0x8
-    0x2d86c9b: pop    rbx
-    0x2d86c9c: pop    r14
-    0x2d86c9e: ret
-    0x2d86c9f: mov    r14,rax
-    0x2d86ca2: mov    rdi,rbx
-    0x2d86ca5: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2d86caa: mov    rdi,r14
-    0x2d86cad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d86c70);
-}
-
-// Linux XP2 RVA 0x2d86cc0
-HeroGrantEnvoy::~HeroGrantEnvoy() = default;
 
 } // namespace GameCore::Unit::Commands

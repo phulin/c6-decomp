@@ -18,7 +18,7 @@ from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Sy
 
 class MatcherTest(unittest.TestCase):
     def test_diplomatic_relations_archive_precedes_signal_callbacks(self):
-        source = ROOT / "native/src/GameCore/Game/DiplomaticRelations.cpp"
+        source = ROOT / "src/GameCore/Game/DiplomaticRelations.cpp"
         reader = "Serialization/GameCore/Game/DiplomaticRelations.cpp"
         _, context = next(source_contexts([source], ROOT))
         self.assertIn(reader, context)
@@ -36,7 +36,7 @@ class MatcherTest(unittest.TestCase):
                 ("Serialization/GameCore/Game/DiplomaticRelations.cpp", "GameCore/Game/DiplomaticRelations.cpp"),
                 ("Serialization/GameCore/AI/Diplomatic.cpp", "Types/VectorInt.inl"),
                 ("GameCore/Map/River/RiverDataModel.cpp", "Types/VectorInt.inl")):
-            source = ROOT / "native/src" / path
+            source = ROOT / "src" / path
             with self.subTest(path=path):
                 _, context = next(source_contexts([source], ROOT))
                 self.assertEqual(context.count(definition), 1)
@@ -78,18 +78,18 @@ class MatcherTest(unittest.TestCase):
 
     def test_file_batch_includes_new_addresses_once_and_respects_ownership(self):
         with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
-            native = Path(tmp) / "native"
-            native.mkdir()
-            (native / "ports.tsv").write_text(
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/ports.tsv").write_text(
                 "rva\toutput\tlinkage\n0x1\tsrc/A.cpp\tfirst\n0x2\tsrc/B.cpp\tsecond\n")
-            args = SimpleNamespace(file=[[native / "src/A.cpp", "0x3", "0x1", "03"]], all=False,
+            args = SimpleNamespace(file=[[root / "src/A.cpp", "0x3", "0x1", "03"]], all=False,
                                    calibrate=False, rvas=[])
             self.assertEqual([(r["rva"], r["linkage"]) for r in select(args)],
                              [("0x1", "first"), ("0x3", "")])
             args.rvas = ["0x2"]
             with self.assertRaisesRegex(ValueError, "already belongs"):
                 select(args)
-            args.file.append([native / "src/B.cpp", "0x4"])
+            args.file.append([root / "src/B.cpp", "0x4"])
             with self.assertRaisesRegex(ValueError, "immediately after"):
                 select(args)
             args.rvas = []
@@ -851,7 +851,7 @@ class MatcherTest(unittest.TestCase):
 
     def test_lua_wrapper_context_uses_the_owning_singleton_once(self):
         with TemporaryDirectory() as root:
-            cache = Path(root) / "native/src/GameCore/Cache/Lua"
+            cache = Path(root) / "src/GameCore/Cache/Lua"
             cache.mkdir(parents=True)
             (cache / "IGame.cpp").write_text("Instance* IGame::GetInstance(lua_State *, int) { return game; }")
             (cache / "IUnit.cpp").write_text("Unit* IUnit::GetInstance(lua_State* L, int i) { return unit(L, i); }")
@@ -863,7 +863,7 @@ class MatcherTest(unittest.TestCase):
 
     def test_factory_context_only_includes_existing_product_sources(self):
         with TemporaryDirectory() as root:
-            source = Path(root) / "native/src/GameEffects/Effects/Example.cpp"
+            source = Path(root) / "src/GameEffects/Effects/Example.cpp"
             source.parent.mkdir(parents=True)
             source.touch()
             text = ('#include "GameEffects/Effects/Example.hpp"\n'
@@ -1411,11 +1411,12 @@ class MatcherTest(unittest.TestCase):
             return obj
 
         with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
-            root = Path(tmp) / "native"
-            root.mkdir()
-            (root / "ports.tsv").write_text(f"linkage\toutput\n{a}\ta.cpp\n{b}\tb.cpp\n")
-            objects = {"caller": unit("caller", first), root / "a.cpp": unit(a, second),
-                       root / "b.cpp": unit(b, None)}
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/ports.tsv").write_text(f"linkage\toutput\n{a}\tsrc/a.cpp\n{b}\tsrc/b.cpp\n")
+            source = root / "src"
+            objects = {"caller": unit("caller", first), source / "a.cpp": unit(a, second),
+                       source / "b.cpp": unit(b, None)}
             def prove(linkage="caller"):
                 rows = [{"linkage": linkage, "rva": hex(self.rva)}]
                 return candidate_aliases(None, self.image, {"caller": rows}, objects, "O1", {})
@@ -1433,7 +1434,7 @@ class MatcherTest(unittest.TestCase):
             self.assertEqual(prove(), {})
             self.assertEqual(prove(""), {})
             self.assertEqual(unregistered(True), {})
-            objects[root / "b.cpp"] = unit(b, first)
+            objects[source / "b.cpp"] = unit(b, first)
             self.original = call(a)
             self.assertEqual(prove(), {})
 
@@ -1452,9 +1453,9 @@ class MatcherTest(unittest.TestCase):
             return candidate_aliases(SimpleNamespace(catalog=catalog), self.image,
                                      {"caller": [{"linkage": "caller"}]}, objects, "O1", {})
         with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
-            root = Path(tmp) / "native"
-            root.mkdir()
-            (root / "ports.tsv").write_text("linkage\toutput\n")
+            root = Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/ports.tsv").write_text("linkage\toutput\n")
             self.assertEqual(prove(), {})
             objects["instance"] = unit(name, peer)
             self.assertEqual(prove(False), {})
@@ -1961,11 +1962,11 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(self.resolve(PC32, 0x4010, addend=12).status, "unresolved")
 
     def test_assignment_overlay_is_independent_of_getter_and_move(self):
-        original = ROOT / "native/src/FAutoVariableAccess.inl"
+        original = ROOT / "src/FAutoVariableAccess.inl"
         before = original.read_text()
         with TemporaryDirectory() as folder:
             overlay, header = Path(folder) / "vfs.json", Path(folder) / "access.inl"
-            fixture = Path(folder) / "native/src/FAutoVariableAccess.inl"
+            fixture = Path(folder) / "src/FAutoVariableAccess.inl"
             fixture.parent.mkdir(parents=True)
             fixture.write_text(before.replace("__attribute__((always_inline)) ", ""))
             for getter, assign in ((True, False), (False, True), (True, True)):

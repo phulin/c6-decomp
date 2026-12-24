@@ -1,8 +1,8 @@
 #include "GameCore/Rules/Techs/Shared/Instance.hpp"
 
-namespace GameCore::Rules::Techs {
+namespace GameCore::Rules::Techs::Shared {
 
 // Linux XP2 RVA 0x26ae900
-Shared::Instance::Instance() = default;
+Instance::Instance() = default;
 
-}
+} // namespace GameCore::Rules::Techs::Shared

@@ -2,8 +2,7 @@
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x244d010
-IRequirementSetFactory::IRequirementSetFactory() = default;
+// Linux XP2 RVA 0x244d010 (implicit default constructor)
 
 // Linux XP2 RVA 0x244d020
 // Linux XP2 RVA 0x244d160

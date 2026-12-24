@@ -1,16 +1,21 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustRiverWonderEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -18,40 +23,41 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustRiverWonderEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<AdjustCostData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4399, 0x33, 0) AdjustCostData;
     data->m_amount = float(amount) * 0.01f;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20cc060
 bool AdjustRiverWonderEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const AdjustCostData*>(baseData);
-    if (!data) return false;
-    if (!analysis.City || !analysis.Player || !analysis.City->m_pCityBuildAI) return true;
-    const auto& build = analysis.City->GetCityBuildAI();
-    FixedPoint best{0};
-    for (const auto& row : Definitions::GetBuildingDefinitions()) {
-        const auto type = BuildingTypes(row->GetCollectionIndex());
-        const auto* plot = build.GetBestLocationFor(type, nullptr, nullptr);
-        if (!row->IsRequiresPlacement() || !plot || !plot->IsRiver()) continue;
-        const int cost = row->GetCost();
-        const auto amount = FixedPoint{cost} * data->m_amount;
-        if (amount > best) best = amount;
+
+    if (analysis.City && analysis.Player) {
+        const auto& cityAi = analysis.City->GetCityBuildAI();
+        const auto& buildingDefs = Definitions::GetBuildingDefinitions();
+        FixedPoint bestValue = 0;
+        for (const auto& building : buildingDefs) {
+            const auto buildingType = BuildingTypes(building->GetCollectionIndex());
+            const auto* plot = cityAi.GetBestLocationFor(buildingType, nullptr, nullptr);
+            if (building->IsRequiresPlacement() && plot && plot->IsRiver()) {
+                const int curCost = building->GetCost();
+                if (data->m_amount * curCost > bestValue) {
+                    bestValue = data->m_amount * curCost;
+                }
+            }
+        }
+
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizeYields(bestValue, YIELD_PRODUCTION, nullptr),
+            analysis.DiscountRate, analysis.StartTurn).AsInt());
     }
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto income = ValueManager::NormalizeYields(best, production, nullptr);
-    const auto value = ValueManager::DiscountFixedAmount(income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20deda0
-AdjustRiverWonderEffect::AdjustCostData::AdjustCostData() = default;
-
-// Linux XP2 RVA 0x20e18b0
-AdjustRiverWonderEffect::AdjustCostData::~AdjustCostData() = default;
 
 } // namespace GameCore::AI

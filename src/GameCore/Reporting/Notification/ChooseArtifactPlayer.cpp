@@ -1,48 +1,59 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseArtifactPlayer.hpp"
+#include "GameCore/Unit/Archaeology.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d293a0
-ChooseArtifactPlayer::ChooseArtifactPlayer() {
-    /* XP2 assembly
-    0x2d293a0: push   rbx
-    0x2d293a1: mov    rbx,rdi
-    0x2d293a4: mov    esi,0x6819cf98
-    0x2d293a9: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d293ae: mov    rax,QWORD PTR [rip+0xde23ab]        # 3b0b760 <vtable for GameCore::Reporting::Notification::ChooseArtifactPlayer+0x16d90>
-    0x2d293b5: add    rax,0x10
-    0x2d293b9: mov    QWORD PTR [rbx],rax
-    0x2d293bc: pop    rbx
-    0x2d293bd: ret
-    */
-    xp2::unimplemented(0x2d293a0);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d294d0
+bool ChooseArtifactPlayer::IsValidForPhase() const {
+    return Phase::Processor::IsAllowTacticalCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d294e0
-Instance ChooseArtifactPlayer::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d293c0
+void ChooseArtifactPlayer::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_ARTIFACT;
 }
 
 // Linux XP2 RVA 0x2d29500
-void ChooseArtifactPlayer::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x6819cf98});
+void ChooseArtifactPlayer::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CHOOSE_ARTIFACT_PLAYER, &Create);
 }
 
-// XP2 pending 0x2d295c0
-ChooseArtifactPlayer::~ChooseArtifactPlayer() {
-    /* XP2 assembly
-    0x2d295c0: push   rbx
-    0x2d295c1: mov    rbx,rdi
-    0x2d295c4: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d295c9: mov    rdi,rbx
-    0x2d295cc: pop    rbx
-    0x2d295cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d295c0);
+// Linux XP2 RVA 0x2d29530
+void ChooseArtifactPlayer::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d294e0
+Instance* ChooseArtifactPlayer::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseArtifactPlayer.cpp",
+            68, 51, 0) ChooseArtifactPlayer();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d293f0
+bool ChooseArtifactPlayer::IsExpired() const {
+    for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit)
+        if (int(unit->GetArchaeology().GetHomeBuilding()) != -1 &&
+            unit->GetArchaeology().IsChoosingArtifact()) return false;
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

@@ -1,48 +1,61 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseBelief.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d295e0
-ChooseBelief::ChooseBelief() {
-    /* XP2 assembly
-    0x2d295e0: push   rbx
-    0x2d295e1: mov    rbx,rdi
-    0x2d295e4: mov    esi,0x276cf66c
-    0x2d295e9: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d295ee: mov    rax,QWORD PTR [rip+0xdf27d3]        # 3b1bdc8 <vtable for GameCore::Reporting::Notification::ChooseBelief+0x27328>
-    0x2d295f5: add    rax,0x10
-    0x2d295f9: mov    QWORD PTR [rbx],rax
-    0x2d295fc: pop    rbx
-    0x2d295fd: ret
-    */
-    xp2::unimplemented(0x2d295e0);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d29690
+bool ChooseBelief::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d296a0
-Instance ChooseBelief::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d29600
+void ChooseBelief::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_BELIEF;
 }
 
 // Linux XP2 RVA 0x2d296c0
-void ChooseBelief::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x276cf66c});
+void ChooseBelief::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CHOOSE_BELIEF, &Create);
 }
 
-// XP2 pending 0x2d29780
-ChooseBelief::~ChooseBelief() {
-    /* XP2 assembly
-    0x2d29780: push   rbx
-    0x2d29781: mov    rbx,rdi
-    0x2d29784: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d29789: mov    rdi,rbx
-    0x2d2978c: pop    rbx
-    0x2d2978d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d29780);
+// Linux XP2 RVA 0x2d296f0
+void ChooseBelief::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d296a0
+Instance* ChooseBelief::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseBelief.cpp",
+            65, 51, 0) ChooseBelief();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d29630
+bool ChooseBelief::IsExpired() const {
+    const auto& player = GetPlayer();
+    const auto* religion = player.GetReligion().GetReligionCreated();
+    if (religion && player.IsHuman() &&
+        player.GetReligion().GetNumBeliefsEarned() > int(religion->m_Beliefs.size())) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

@@ -1,68 +1,47 @@
-#include "GameCore/Game/Gossip/Occurrence.hpp"
 #include "AutoVariableString.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Localization/String.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "GameCore/Game/Gossip/Occurrence.hpp"
+#include "GameCore/Game/Gossip/OccurrenceInstance.inl"
+#include "String/BasicT.inl"
+#include "Types/ptr64.inl"
+#include "GameCore/Game/Gossip/OccurrenceFactories.inl"
+
+namespace Serialization {
+IStream& operator>>(IStream&, GameCore::GossipTypes&);
+IStream& operator>>(IStream&, GameCore::PlayerTypes&);
+OStream& operator<<(OStream&, const GameCore::GossipTypes&);
+OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
+} // namespace Serialization
 
 namespace GameCore::Game::Gossip {
-
-// Linux XP2 RVA 0x29b3850
-std::string Occurrence::toString() const {
-    std::string text;
-    text.reserve(256);
-    text += "m_eType = " + std::to_string(static_cast<std::int32_t>(m_eType));
-    text += ", m_iGameTurn = " + std::to_string(m_iGameTurn);
-    text += ", m_eViewedPlayer = " + std::to_string(static_cast<int>(m_eViewedPlayer));
-    return text;
-}
-
-} // namespace GameCore::Game::Gossip
-
-// Linux XP2 RVA 0x29b2cd0
-AutoVariableString& operator<<(AutoVariableString& out, const GameCore::Game::Gossip::Occurrence& event) {
-    const auto text = event.toString();
-    out.append(text.data(), text.size());
-    return out;
-}
-
-namespace GameCore::Game::Gossip {
-
-void Input::Version() {
-    int version;
-    Simulation::MessageStream::Read(in, version);
-    if (version != payloadVersion) throw std::runtime_error("unsupported gossip version");
-}
-
-void Input::operator()(GossipTypes& type) { Serialization::operator>>(in, type); }
-
-void Input::operator()(std::string& text) { Simulation::MessageStream::ReadString(in, text); }
-
-void Output::Version() { Simulation::MessageStream::Write(out, payloadVersion); }
-
-void Output::operator()(const GossipTypes& type) { Serialization::operator<<(out, type); }
-
-void Output::operator()(const std::string& text) { Simulation::MessageStream::WriteString(out, text); }
-
-// Linux XP2 RVA 0x29c8030
-Occurrence::Occurrence(GossipTypes type)
-    : m_eType(type), m_iGameTurn(-1), m_eViewedPlayer{-1} {}
-
-// Linux XP2 RVA 0x29c7e20
-Occurrence::Occurrence(GossipTypes type, PlayerTypes player)
-    : m_eType(type), m_iGameTurn(-1), m_eViewedPlayer(player) {}
-
-// Linux XP2 RVA 0x29c3a80
-GossipTypes Occurrence::GetType() const { return m_eType; }
 
 // Linux XP2 RVA 0x29b6df0
-void Occurrence::Read(Input& in) {
-    in(m_eType);
-    in(m_iGameTurn);
-    in(m_eViewedPlayer);
+void Occurrence::Read(Serialization::IStream& loadFrom) {
+    Serialization::operator>>(loadFrom, m_eType);
+    loadFrom >> m_iGameTurn;
+    Serialization::operator>>(loadFrom, m_eViewedPlayer);
 }
 
 // Linux XP2 RVA 0x29b6e30
-void Occurrence::Write(Output& out) const {
-    out(m_eType);
-    out(m_iGameTurn);
-    out(m_eViewedPlayer);
+void Occurrence::Write(Serialization::OStream& saveTo) const {
+    Serialization::operator<<(saveTo, m_eType);
+    saveTo << m_iGameTurn;
+    Serialization::operator<<(saveTo, m_eViewedPlayer);
+}
+
+// Linux XP2 RVA 0x29c3a80
+GameCore::GossipTypes Occurrence::GetType() const { return m_eType; }
+
+// Linux XP2 RVA 0x29b3850
+AutoVariableString Occurrence::toString() const {
+    AutoVariableString returnVal;
+    returnVal.reserve(0x100);
+    returnVal.sprintf("m_eType = %i, m_iGameTurn = %i, m_eViewedPlayer = %i",
+                      m_eType, m_iGameTurn, m_eViewedPlayer);
+    return returnVal;
 }
 
 } // namespace GameCore::Game::Gossip

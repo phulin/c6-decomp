@@ -1,51 +1,62 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGovernmentSlotsEffect.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CultureAi.hpp"
-#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GovernmentSlot.inl"
 #include "GameCore/Definition/Policy.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c7ec0
-GameEffectAnalysis::AnalysisData* AdjustGovernmentSlotsEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGovernmentSlotsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    GovernmentData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto slot = processor.GetDefinitionIndex("GovernmentSlotType", Definitions::GetGovernmentSlotDefinitions(),
                                                    UINT32_MAX);
     if (slot == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<GovernmentData>();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3402, 0x33, 0) GovernmentData;
     data->m_slotType = GovernmentSlotTypes(slot);
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c7f90
-bool AdjustGovernmentSlotsEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.Player) return true;
-    const auto& data = *static_cast<const GovernmentData*>(baseData);
-    const auto& player = *analysis.Player;
-    const auto* upkeep = player.active_upkeep();
-    if (!upkeep || !upkeep->culture_turn.policies) return false;
-    const auto& policies = *upkeep->culture_turn.policies;
-    FixedPoint best{};
-    for (const auto& policy : Definitions::GetPolicyDefinitions()) {
-        const auto id = policy->GetCollectionIndex();
-        if (policies.IsPolicyActive(id)) continue;
-        if (data.m_slotType != GovernmentSlotTypes{-1} && policy->GetSlotReference()->GetCollectionIndex() != unsigned(data.m_slotType)) continue;
-        const auto value = player.GetCultureAI().GetValueOfPolicy(PolicyTypes(id));
-        if (value > best) best = value;
+bool AdjustGovernmentSlotsEffect::Analyze(GameModifierAnalysis& analysis,
+                                          const GameEffectAnalysis::AnalysisData* baseData,
+                                          AiMapChanges&) const {
+    const auto* data = static_cast<const GovernmentData*>(baseData);
+    if (data == nullptr) return false;
+
+    if (analysis.Player == nullptr) return true;
+
+    const auto& policyDefs = Definitions::GetPolicyDefinitions();
+    GameCore::FixedPoint bestValue(0);
+    for (GameCore::Definition::Policy* const& policy : policyDefs) {
+        if (analysis.Player->GetCulture().IsPolicyActive(
+                GameCore::PolicyTypes(policy->GetCollectionIndex())))
+            continue;
+        if (data->m_slotType != GameCore::GovernmentSlotTypes::NO_SLOT &&
+            policy->GetSlotReference()->GetCollectionIndex() !=
+                static_cast<uint32>(data->m_slotType))
+            continue;
+
+        bestValue = bestValue > analysis.Player->GetCultureAI().GetValueOfPolicy(
+                                      GameCore::PolicyTypes(policy->GetCollectionIndex()))
+                        ? bestValue
+                        : analysis.Player->GetCultureAI().GetValueOfPolicy(
+                              GameCore::PolicyTypes(policy->GetCollectionIndex()));
     }
-    Simulation::YieldAnalysis::Accumulate(analysis, best.AsInt());
+
+    analysis.ExpectedBonusValue += bestValue.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dea10
-AdjustGovernmentSlotsEffect::GovernmentData::GovernmentData() = default;
-
-// Linux XP2 RVA 0x20e1610
-AdjustGovernmentSlotsEffect::GovernmentData::~GovernmentData() = default;
 
 } // namespace GameCore::AI

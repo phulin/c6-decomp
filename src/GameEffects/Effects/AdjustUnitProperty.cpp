@@ -1,45 +1,45 @@
+#include "FixedPointT.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitProperty.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Instance.hpp"
-
+#include "GameCore/Unit/Instance.inl"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235a930
-const char* AdjustUnitProperty::GetTypeName() { return "EFFECT_ADJUST_UNIT_PROPERTY"; }
+const char * AdjustUnitProperty::GetTypeName() { return "EFFECT_ADJUST_UNIT_PROPERTY"; }
 
 // Linux XP2 RVA 0x235a940
-void AdjustUnitProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x24c64b0
-AdjustUnitProperty::AdjustUnitProperty() = default;
-
-// Linux XP2 RVA 0x2433590
-AdjustUnitProperty::~AdjustUnitProperty() = default;
+void AdjustUnitProperty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x235a950
-bool AdjustUnitProperty::Initialize(const EffectParameters& parameters) {
+bool AdjustUnitProperty::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
-    m_Amount = args.GetNumericValue("Amount", 0) >> 8;
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x235aa40
-bool AdjustUnitProperty::Apply(UnitReference unit) {
-    if (!unit) return false;
-    auto& value = unit->EditDynamicProperties()[m_Key];
-    const int delta = m_Amount;
-    value.Set(static_cast<int>(std::uint32_t(value.AsInt()) + delta));
+bool AdjustUnitProperty::Apply(GameEffects::UnitReference object) {
+    auto& properties = object->EditDynamicProperties();
+    int value = properties.GetVariant(m_Key);
+    value += m_Amount;
+    properties.SetVariant(m_Key, value);
     return true;
 }
 
 // Linux XP2 RVA 0x235aa90
-bool AdjustUnitProperty::Remove(UnitReference unit) {
-    if (!unit) return false;
-    auto& value = unit->EditDynamicProperties()[m_Key];
-    const int delta = static_cast<int>(0u - std::uint32_t(m_Amount));
-    value.Set(static_cast<int>(std::uint32_t(value.AsInt()) + delta));
+bool AdjustUnitProperty::Remove(GameEffects::UnitReference object) {
+    auto& properties = object->EditDynamicProperties();
+    int value = properties.GetVariant(m_Key);
+    value -= m_Amount;
+    properties.SetVariant(m_Key, value);
     return true;
 }
 

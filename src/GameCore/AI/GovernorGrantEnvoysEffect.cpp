@@ -1,16 +1,26 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GovernorGrantEnvoysEffect.hpp"
-
-#include "GameCore/AI/WarEvaluation.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d2610
-GameEffectAnalysis::AnalysisData* GovernorGrantEnvoysEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &EnvoysData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * GovernorGrantEnvoysEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6072, 0x33, 0) EnvoysData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d2700
@@ -19,20 +29,15 @@ bool GovernorGrantEnvoysEffect::Analyze(
     const auto* data = static_cast<const EnvoysData*>(baseData);
     if (!data) return false;
     if (!analysis.City || !analysis.Player) return true;
-    const auto* game = analysis.Player->game;
-    const auto* owner = game ? game->GetPlayer(analysis.City->GetOwner()) : nullptr;
-    if (!owner || !owner->m_pkDiplomaticAi) return false;
+
+    const auto& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(
+        analysis.City->GetOwner());
     const int tokens = data->m_amount;
-    const auto value = ValueManager::InfluenceValue(tokens, FixedPoint{analysis.DiscountRate},
-        analysis.StartTurn, analysis.TimeHorizon, *analysis.Player, *owner, &owner->GetDiplomaticAI().GetInfluenceModifiers());
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    const auto value = ValueManager::InfluenceValue(
+        tokens, FixedPoint(analysis.DiscountRate), analysis.StartTurn, analysis.TimeHorizon,
+        *analysis.Player, otherPlayer, &otherPlayer.GetDiplomaticAI().GetInfluenceModifiers());
+    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dfa10
-GovernorGrantEnvoysEffect::EnvoysData::EnvoysData() = default;
-
-// Linux XP2 RVA 0x20e1eb0
-GovernorGrantEnvoysEffect::EnvoysData::~EnvoysData() = default;
 
 } // namespace GameCore::AI

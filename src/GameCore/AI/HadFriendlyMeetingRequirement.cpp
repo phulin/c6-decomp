@@ -1,7 +1,6 @@
 #include "GameCore/AI/HadFriendlyMeetingRequirement.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
@@ -14,9 +13,8 @@ GameRequirementAnalysis::DataPtr HadFriendlyMeetingRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20ef310
 bool HadFriendlyMeetingRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return false;
-    const auto* diplomacy = analysis.Player->GetDiplomacy();
-    return diplomacy && diplomacy->HadFriendlyMeeting(int(analysis.Opponent));
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return analysis.Player->GetDiplomacy().HadFriendlyMeeting(analysis.Opponent);
 }
 
 } // namespace GameCore::AI

@@ -1,58 +1,58 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictGreatPersonEffect.hpp"
-
-#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c51a0
 GameEffectAnalysis::AnalysisData* AdjustDistrictGreatPersonEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    DistrictGppData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto type = processor.GetDefinitionIndex("GreatPersonClassType",
                                                    Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX);
     if (!amount || type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<DistrictGppData>();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        2656, 0x33, 0) DistrictGppData;
     data->m_amount = amount;
     data->m_gppType = GreatPersonClassTypes(int(type));
-    const auto* row = Definitions::GetGreatPersonClassDefinitions().At(type);
-    const auto* yield = row->GetPseudoYieldReference();
-    if (!yield) return nullptr;
-    data->m_gppYieldType = PseudoYieldTypes(int(yield->GetCollectionIndex()));
-    return data.release();
+    data->m_gppYieldType = PseudoYieldTypes(int(Definitions::GetGreatPersonClassDefinitions()
+        .At(type)->GetPseudoYieldReference()->GetCollectionIndex()));
+    return data;
 }
 
 // Linux XP2 RVA 0x20c52f0
 bool AdjustDistrictGreatPersonEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const DistrictGppData*>(baseData);
     if (!data) return false;
-    if (data->m_gppType == GreatPersonClassTypes{-1}) return true;
-    const auto income = ValueManager::NormalizePseudoYields(FixedPoint{data->m_amount}, data->m_gppYieldType,
-                                                            analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                              analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    if (data->m_gppType == static_cast<GreatPersonClassTypes>(-1)) return true;
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizePseudoYields(FixedPoint{data->m_amount}, data->m_gppYieldType,
+            analysis.Player, PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 
 // Linux XP2 RVA 0x20c53a0
-bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameModifierAnalysis& analysis, const AnalysisData* baseData) const {
+bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const {
     const auto* data = static_cast<const DistrictGppData*>(baseData);
     if (!data) return false;
-    const auto income = ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
-        data->m_gppYieldType, analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                              analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
+            data->m_gppYieldType, analysis.Player, PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20de590
-AdjustDistrictGreatPersonEffect::DistrictGppData::DistrictGppData() = default;
-
-// Linux XP2 RVA 0x20e13b0
-AdjustDistrictGreatPersonEffect::DistrictGppData::~DistrictGppData() = default;
 
 } // namespace GameCore::AI

@@ -1,16 +1,31 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustScienceVictoryPointsEffect.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "Types/Vector.inl"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern GameCore::PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d6f70
-GameEffectAnalysis::AnalysisData* AdjustScienceVictoryPointsEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &ScienceVictoryData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustScienceVictoryPointsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7455, 0x33, 0) ScienceVictoryData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d7060
@@ -18,25 +33,22 @@ bool AdjustScienceVictoryPointsEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
     if (!analysis.Player) return true;
-    const auto& game = *analysis.Player->game;
-    const auto own = analysis.Player->GetStats()->GetScienceVictoryPoints();
-    int positive = 0, ahead = 0;
-    for (int id : game.GetAliveMajors()) {
-        const auto points = game.players[id].GetStats()->GetScienceVictoryPoints();
-        positive += points > 0;
-        ahead += points > own;
+
+    const GameCore::FixedPoint myScore = analysis.Player->GetStats().GetScienceVictoryPoints();
+    int numPlayersInSpaceRace = 0;
+    int numPlayersAheadOfMe = 0;
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    for (GameCore::Player::Instance* const major : aliveMajors) {
+        const GameCore::FixedPoint scienceScore = major->GetStats().GetScienceVictoryPoints();
+        if (scienceScore > GameCore::FixedPoint{0}) ++numPlayersInSpaceRace;
+        if (scienceScore > myScore) ++numPlayersAheadOfMe;
     }
-    const auto race = PseudoYieldTypes(Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_SPACE_RACE"));
-    const auto value = ValueManager::NormalizePseudoYields(FixedPoint{positive + ahead * ahead}, race,
-                                                           analysis.Player, PlayerTypes{-1});
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    const int baseValue = numPlayersAheadOfMe * numPlayersAheadOfMe + numPlayersInSpaceRace;
+    analysis.ExpectedBonusValue += ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint{baseValue}, GameCore::PSEUDOYIELD_SPACE_RACE,
+        analysis.Player, GameCore::PlayerTypes{-1}).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e02a0
-AdjustScienceVictoryPointsEffect::ScienceVictoryData::ScienceVictoryData() = default;
-
-// Linux XP2 RVA 0x20e22c0
-AdjustScienceVictoryPointsEffect::ScienceVictoryData::~ScienceVictoryData() = default;
 
 } // namespace GameCore::AI

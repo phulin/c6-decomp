@@ -1,49 +1,53 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CityDistrictProductionEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd1c0
 GameEffectAnalysis::AnalysisData* CityDistrictProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    DistrictProductionData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
-    const FixedPoint multiplier{float(amount) * 0.01f};
-    if (multiplier == FixedPoint{0}) return nullptr;
-    auto data = std::make_unique<DistrictProductionData>();
-    data->m_multiplier = multiplier;
-    return data.release();
+    const FixedPoint multiplier{float(processor.GetNumericValue("Amount", 0).AsInt()) * 0.01f};
+    if (multiplier != FixedPoint{0}) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            316, 0x33, 0) DistrictProductionData;
+        data->m_multiplier = multiplier;
+    }
+    return data;
 }
 
 // Linux XP2 RVA 0x20bd310
 bool CityDistrictProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player || !analysis.City) return false;
-    const auto* districts = analysis.Player->GetDistricts();
-    const auto* local = analysis.City->GetDistricts().production;
-    if (!districts || !local || !analysis.City->m_pCityBuildAI) return true;
-    const auto& build = analysis.City->GetCityBuildAI();
-    for (const auto& row : Definitions::GetDistrictDefinitions()) {
-        const int type = int(row->GetCollectionIndex());
-        if (!districts->CanEverZone(type) || local->GetNumDistrictsOfType(type, true, false)) continue;
-        const auto* site = build.GetBestLocationFor(DistrictTypes(type), false);
-        if (site) Simulation::YieldAnalysis::Accumulate(
-            analysis, FixedPoint::FromRaw(build.DistrictValue(type, site)).AsInt());
+
+    for (const auto& district : Definitions::GetDistrictDefinitions()) {
+        const DistrictTypes districtType =
+            DistrictTypes(district->GetCollectionIndex());
+        if (!analysis.Player->GetDistricts().CanEverZone(districtType)) continue;
+        if (analysis.City->GetDistricts().HasDistrict(districtType, true, false)) continue;
+
+        const auto* location =
+            analysis.City->GetCityBuildAI().GetBestLocationFor(districtType, false);
+        if (!location) continue;
+
+        analysis.ExpectedBonusValue +=
+            analysis.City->GetCityBuildAI().PresentValueOf(districtType, location).AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20dd2e0
-CityDistrictProductionEffect::DistrictProductionData::DistrictProductionData() = default;
-
-// Linux XP2 RVA 0x20e0c20
-CityDistrictProductionEffect::DistrictProductionData::~DistrictProductionData() = default;
 
 } // namespace GameCore::AI

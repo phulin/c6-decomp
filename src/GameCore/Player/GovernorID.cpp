@@ -8,7 +8,7 @@ GovernorID::GovernorID() {
 }
 
 // Linux XP2 RVA 0x243d320
-GovernorID::GovernorID(PlayerTypes playerID, unsigned int objectID)
+GovernorID::GovernorID(GameCore::PlayerTypes playerID, uint objectID)
     : ComponentID(playerID, objectID, GOVERNOR) {}
 
 } // namespace GameCore::Player

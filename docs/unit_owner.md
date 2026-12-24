@@ -19,13 +19,7 @@ leave the new definition's default in place. Placement determines embarkation.
 Movement ends and processing completes before the game signal at offset
 `0x1440` with a null city. Output follows the signal.
 
-Use one roster for lifetime and training. The caller supplies health,
-experience, reports and signal subscribers. Supply the initialization
-callback for levies so that the levy bit reaches creation. The ordinary
+The ordinary
 path uses [starting grants](starting_grants.md) and inherits its limitations
 on initialization, placement and exceptional terrain. Random promotion
 choices can consume gameplay draws through experience setters.
-
-[Direct checks](../tests/GameCore/Unit/Owner.cpp) use synthetic inputs and no random
-promotion choices. They check unchanged RNG, map counts, transfer order,
-saved state and failure paths. No engine comparison was performed.

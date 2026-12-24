@@ -1,94 +1,112 @@
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/BuildProductionNode.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "BuilderSelection.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/BuildProductionData.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/IdList.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Unit/Commands/Production.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Commands/Command.hpp"
+#include "GameCore/Unit/Commands/DistrictProduction.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/Commands/WonderProduction.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26d3fc0
-ACTION_STATE BuildProductionNode::Update(NodeData& data, const Player::Instance& owner, BehaviorTree& tree) {
-    using enum ACTION_STATE;
-    auto& state = data.get<BuildProductionData>();
-    const auto* location = state.Location.Get();
-    if (!location) return BT_ERROR;
-    state.ChosenBuilder = UINT32_MAX;
-    const auto& map = *Context::Globals::GetMap();
-    const auto* site = map.grid.GetPlot(*location);
-    if (!site) return BT_FAILURE;
-    const auto& tile = map.GetImprovementYields().plots.at(site->index);
-    if (tile.wonder != -1) {
-        if (owner.GetUnitModifiedWonderPercent() <= 0) return BT_FAILURE;
-    } else if (tile.GetDistrictType() != -1 &&
-               (owner.GetUnitModifiedDistrictPercent() <= 0)) return BT_FAILURE;
-    const auto ids = Simulation::BuilderSelection::candidates(owner, tree, nullptr);
-    if (ids.empty()) return BT_SUCCESS;
-    const auto result = Simulation::BuilderSelection::select(owner, ids, location, false, state.ChosenBuilder);
-    if (result == BT_SUCCESS && (!state.Release.Get() || *state.Release.Get()))
-        Simulation::BuilderSelection::release(owner, state.ChosenBuilder);
-    return result;
-}
-
-// XP2 pending 0x26d4230
-const char * BuildProductionNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26d4230: push   rbp
-    0x26d4231: push   r14
-    0x26d4233: push   rbx
-    0x26d4234: mov    rbx,rcx
-    0x26d4237: mov    ebp,esi
-    0x26d4239: mov    r14,rdi
-    0x26d423c: lea    rsi,[rip+0x728b0f]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26d4243: mov    rdi,rbx
-    0x26d4246: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26d424b: add    ebp,0xfffffffd
-    0x26d424e: cmp    ebp,0x2
-    0x26d4251: jb     26d4288
-    0x26d4253: mov    rdi,r14
-    0x26d4256: call   1e07be0 <GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord const>::Get() const@plt>
-    0x26d425b: test   rax,rax
-    0x26d425e: je     26d4288
-    0x26d4260: mov    rdi,r14
-    0x26d4263: call   1e07be0 <GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord const>::Get() const@plt>
-    0x26d4268: mov    ebp,DWORD PTR [rax]
-    0x26d426a: mov    rdi,r14
-    0x26d426d: call   1e07be0 <GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord const>::Get() const@plt>
-    0x26d4272: mov    ecx,DWORD PTR [rax+0x4]
-    0x26d4275: lea    rsi,[rip+0x830958]        # 2f04bd4 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x694>
-    0x26d427c: xor    eax,eax
-    0x26d427e: mov    rdi,rbx
-    0x26d4281: mov    edx,ebp
-    0x26d4283: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26d4288: mov    rdi,rbx
-    0x26d428b: pop    rbx
-    0x26d428c: pop    r14
-    0x26d428e: pop    rbp
-    0x26d428f: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26d4230);
-}
-
 // Linux XP2 RVA 0x26d42a0
-void BuildProductionNode::Execute(NodeData& data, BehaviorTree&, Manager&, Player::Instance& player) {
-    if (player.game->GetConfiguration(player.GetID()).IsHuman()) return;
-    auto& state = data.get<BuildProductionData>();
-    auto* unit = player.EditUnits()->FindByID(state.ChosenBuilder);
-    const auto* location = state.Location.Get();
-    if (!unit || unit->operations.IsDelayedDeath() || !location || unit->GetLocation() != *location) return;
-    const auto& map = *Context::Globals::GetMap();
-    const auto* site = map.grid.GetPlot(*location);
-    if (!site) return;
-    const auto& tile = map.GetImprovementYields().plots.at(site->index);
-    auto& commands = *player.game->commands;
-    auto submit = [&](const Unit::Commands::Request& request) {
-        Simulation::UnitCommands::Actor actor{commands.worlds.formation->operations(*unit), *unit};
-        if (commands.CanStart(actor, request, false, nullptr)) commands.Start(actor, request);
-    };
-    if (tile.wonder != -1) submit(Unit::Commands::WonderProduction::MakeRequest(commands));
-    if (tile.GetDistrictType() != -1) submit(Unit::Commands::DistrictProduction::MakeRequest(commands));
+void BuildProductionNode::Execute(
+    NodeData & data,
+    BehaviorTree &,
+    Manager &,
+    GameCore::Player::Instance & player) {
+    if (player.IsHuman()) return;
+
+    BuildProductionData & myData = data.BuildProduction;
+    GameCore::Unit::Instance * unit = player.GetUnits().Find(myData.ChosenBuilder);
+    const GameCore::PlotCoord & location = *myData.Location.Get();
+    if (!unit) return;
+    if (unit->IsDelayedDeath()) return;
+    if (!(unit->GetLocation() == location)) return;
+
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(location);
+    if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}) {
+        GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::WonderProduction::MakeRequest();
+        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+            GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+        }
+    }
+    if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes{-1}) {
+        GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::DistrictProduction::MakeRequest();
+        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+            GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26d3fc0
+ACTION_STATE BuildProductionNode::Update(
+    NodeData & data,
+    const GameCore::Player::Instance & owner,
+    BehaviorTree & currentTree) {
+    BuildProductionData & myData = data.BuildProduction;
+    if (!myData.Location.Get()) return ACTION_STATE::BT_ERROR;
+
+    myData.ChosenBuilder = UINT32_MAX;
+    const GameCore::PlotCoord & location = *myData.Location.Get();
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(location);
+    if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}) {
+        if (owner.GetUnitModifiedWonderPercent() <= 0) {
+            return ACTION_STATE::BT_FAILURE;
+        }
+    } else if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes{-1}) {
+        if (owner.GetUnitModifiedDistrictPercent() <= 0) {
+            return ACTION_STATE::BT_FAILURE;
+        }
+    }
+
+    GameCore::IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    if (myUnits.size() == 0) return ACTION_STATE::BT_SUCCESS;
+
+    myData.ChosenBuilder = UINT32_MAX;
+    GameCore::Unit::Instance * chosenBuilder = nullptr;
+    bool hasUnitOnWay = false;
+    for (auto it = myUnits.begin(); it != myUnits.end(); ++it) {
+        GameCore::Unit::Instance * builder = owner.GetUnits().Find(*it);
+        if (builder && builder->GetBuildCharges() > 0) {
+            if (builder->GetLocation() == location ||
+                (builder->GetAiPlanner() &&
+                 builder->GetAiPlanner()->CanReach(location, 1, true, 0, nullptr))) {
+                myData.ChosenBuilder = builder->GetID();
+                chosenBuilder = builder;
+                break;
+            } else if (builder->GetAiPlanner() &&
+                       builder->GetAiPlanner()->CanReach(location, 1, false, 0, nullptr)) {
+                hasUnitOnWay = true;
+            }
+        }
+    }
+
+    if (myData.ChosenBuilder == UINT32_MAX) {
+        if (hasUnitOnWay) return ACTION_STATE::BT_RUNNING;
+        return ACTION_STATE::BT_FAILURE;
+    }
+    if (!myData.Release.Get() || *myData.Release.Get()) {
+        chosenBuilder->SetAiController(UINT32_MAX);
+    }
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree

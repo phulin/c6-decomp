@@ -1,12 +1,13 @@
 #include "GameCore/Definition/Map_XP2CollectionBuilder.hpp"
-#include "Database/Interfaces.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Map_XP2.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22025f0
-Map_XP2* Map_XP2CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Map_XP2>();
+GameCore::Definition::Map_XP2 * Map_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x223ec10
+    auto* row = new Map_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCO2For1DegreeTempRise(query->GetInt(1));
     row->SetDesertPlotCountToLabel(query->GetInt(2));
@@ -15,16 +16,16 @@ Map_XP2* Map_XP2CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* qu
     row->SetMountainPlotCountToLabel(query->GetInt(5));
     row->SetOceanPlotCountToLabel(query->GetInt(6));
     row->SetSeaPlotCountToLabel(query->GetInt(7));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2202720
-const char* Map_XP2CollectionBuilder::GetBuilderCountSql() {
+const char * Map_XP2CollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from Maps_XP2";
 }
 
 // Linux XP2 RVA 0x2202730
-const char* Map_XP2CollectionBuilder::GetBuilderSql() {
+const char * Map_XP2CollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, CO2For1DegreeTempRise, DesertPlotCountToLabel, LakePlotCountToLabel, MapSizeType, "
            "MountainPlotCountToLabel, OceanPlotCountToLabel, SeaPlotCountToLabel FROM Maps_XP2 ORDER BY rowid";
 }

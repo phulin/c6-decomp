@@ -1,47 +1,96 @@
+#include "GameCore/Definition/Unit.inl"
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierObject.hpp"
-#include "GameEffects/Effects/Combat.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
-#include "RecycledIDContainer.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "RecycledIDContainer.hpp"
+#include "Types/Vector.inl"
 
-namespace {
-struct CombatDefinitionRef final : Simulation::Modifiers::DefinitionRef {
-    CombatDefinitionRef(const Simulation::Combat::ProposalBindings& bindings, Simulation::Modifiers::Definition value)
-        : DefinitionRef(std::move(value)), data(bindings) {}
-    const Simulation::Combat::ProposalBindings& data;
-};
-} // namespace
-
-namespace Simulation::Combat {
-Modifiers::EffectFactory ProposalBindings::AdjacentUnitFactory(std::uint32_t type) const {
-    using namespace GameEffects;
-    using Factory = Factories::EffectFactory<Effects::GrantStrengthPerAdjacentUnitType>;
-    return {type, [this](const Modifiers::Definition& def, const Modifiers::Object& owner)
-        -> std::optional<Modifiers::Effect> {
-        if (!effects || !def) return {};
-        auto effect = Factory{}.Create({*effects, std::make_shared<CombatDefinitionRef>(*this, def),
-                                        owner});
-        if (!effect) return {};
-        return Modifiers::Effect{
-            [effect](int id) { effect->AttachModifier(id); },
-            [effect](int id) { effect->DetachModifier(id); },
-            [effect](int id) { effect->BeforeUpdate(id); },
-            [effect](int id) { effect->AfterUpdate(id); },
-            [effect](const auto& subject, int id) { return effect->Apply(subject, id); },
-            [effect](const auto& subject, int id) { return effect->Remove(subject, id); }};
-    }, [this](const Modifiers::Definition& def) {
-        return int(Factory{}.ValidateDefinition(def ? std::make_shared<CombatDefinitionRef>(*this, def) : nullptr));
-    }};
+// Linux XP2 RVA 0x236d3e0
+void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AttachModifier(int modifierId) {
 }
-} // namespace Simulation::Combat
+
+// Linux XP2 RVA 0x236d3f0
+void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::DetachModifier(int modifierId) {
+}
+
+// Linux XP2 RVA 0x236d400
+void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::BeforeUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x236d410
+void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AfterUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x236d420
+bool GameEffects::Effects::GrantStrengthPerAdjacentUnitType::Apply(
+        const GameEffects::ModifierObjectReference & object, int) {
+    const auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    auto * combatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    if (playerInterface && combatInterface) {
+        const auto * player = playerInterface->GetPlayer();
+        auto * combat = combatInterface->EditCombat();
+        GameCore::PlotCoord location;
+        if (combat->PlayerIsAttacking(player->GetID()))
+            location = combat->AttackingUnit->GetLocation();
+        else
+            location = combat->DefendingUnit->GetLocation();
+
+        if (location.IsValid()) {
+            int matchingUnits = 0;
+            const auto * map = GameCore::Context::Globals::GetMap();
+            for (int direction = 0; direction < 6; ++direction) {
+                const auto * adjacent = map->GetAdjacentPlot(
+                    location, static_cast<GameCore::DirectionTypes>(direction));
+                if (adjacent) {
+                    const auto & units = GameCore::Context::Globals::GetMap()->GetUnits();
+                    for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+                        const auto & ids = units.GetUnitsByIndex(adjacent->GetLocation(), layer);
+                        for (auto id = ids.begin(); id != ids.end(); ++id) {
+                            if (!id->IsValid())
+                                continue;
+
+                            const auto * owner = &GameCore::Context::Globals::GetPlayer(id->GetOwner());
+                            const auto * unit = owner->GetUnits().Find(id->GetID());
+                            if (unit && unit->GetOwner() == player->GetID() && unit->GetType() == m_eUnitType)
+                                ++matchingUnits;
+                        }
+                    }
+                }
+            }
+
+            m_iCalculatedAmount = matchingUnits * m_iAmountPerType;
+            combat->AdjustPlayerStrengthModifier(player->GetID(), m_iCalculatedAmount);
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x24348a0
+bool GameEffects::Effects::GrantStrengthPerAdjacentUnitType::SupportsRemove() const {
+    return true;
+}
 
 namespace GameEffects::Effects {
 
@@ -51,117 +100,27 @@ const char * GrantStrengthPerAdjacentUnitType::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x236d2a0
-void GrantStrengthPerAdjacentUnitType::GetTypeInfo(TypeInfo&) {}
-
-// Linux XP2 RVA 0x236d2b0
-bool GrantStrengthPerAdjacentUnitType::Initialize(const EffectParameters& parameters) {
-    m_Owner = parameters.Owner;
-    const auto* def = dynamic_cast<const CombatDefinitionRef*>(parameters.Definition.get());
-    if (!def) return false;
-    GameEffects::ArgumentProcessor args(parameters);
-    args.functions = def->data.functions;
-    m_pGameEffects = &parameters.GameEffects;
-    m_ModifierId = parameters.Definition->GetId();
-    m_iAmountPerType = args.GetNumericValue("Amount", 0) >> 8;
-    std::string name;
-    int type = -1;
-    if (args.TryGetValue("UnitType", name)) {
-        if (def->data.unit_type) type = def->data.unit_type(name);
-        else if (def->data.game.grants) type = def->data.game.grants->FindIndex(name.c_str());
-    }
-    m_eUnitType = GameCore::UnitTypes(type);
-    return true;
-}
-
-// Linux XP2 RVA 0x236d3e0
-void GrantStrengthPerAdjacentUnitType::AttachModifier(int) {}
-
-// Linux XP2 RVA 0x236d3f0
-void GrantStrengthPerAdjacentUnitType::DetachModifier(int) {}
-
-// Linux XP2 RVA 0x236d400
-void GrantStrengthPerAdjacentUnitType::BeforeUpdate(int) {}
-
-// Linux XP2 RVA 0x236d410
-void GrantStrengthPerAdjacentUnitType::AfterUpdate(int) {}
-
-// Linux XP2 RVA 0x236d420
-bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subject, int) {
-    const auto* owner = m_Owner ? m_Owner->QueryInterface<IPlayerInterface>() : nullptr;
-    auto* view = subject ? subject->QueryInterface<IProposedCombatInterface>() : nullptr;
-    if (!owner || !view) return false;
-    const auto* player = owner->GetPlayer();
-    auto* record = view->EditCombat();
-    // The standalone unit roster belongs to the proposal's world.
-    const auto* proposal = dynamic_cast<const Objects::ProposedCombat*>(view);
-    if (!player || !record || !proposal || !proposal->Objects()) return false;
-    auto& combat = *record;
-    const auto id = player->GetID();
-    const auto* participant = combat.PlayerIsAttacking(id) ? combat.attacker : combat.defender;
-    if (!participant) return false;
-    const auto& grants = proposal->Objects()->world.grants;
-    const auto find = [&grants](int owner, unsigned key) -> const GameCore::Unit::Instance* {
-        const auto it = grants.players.find(owner);
-        return it == grants.players.end() ? nullptr :
-            it->second.units.Slots().Find(key);
-    };
-    const auto* center = find(participant->owner, participant->id);
-    if (!center || !center->GetLocation().IsValid()) return false;
-    std::uint32_t count = 0;
-    const auto& units = grants.occupants;
-    for (int dir = 0; dir < 6; ++dir) {
-        const auto* plot = grants.game.map->GetAdjacentPlot(center->GetLocation(), dir);
-        if (!plot) continue;
-        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-            for (auto key : units.GetUnitsByIndex(plot->GetLocation(), layer)) {
-                const GameCore::Player::ComponentID component{key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNDEFINED};
-                if (!component.IsValid()) continue;
-                const auto* unit = find(int(component.GetOwner()), component.GetID());
-                if (unit && unit->GetOwner() == id && unit->GetType() == int(m_eUnitType)) ++count;
-            }
-        }
-    }
-    m_iCalculatedAmount = int(count * std::uint32_t(m_iAmountPerType));
-    combat.AdjustPlayerStrengthModifier(id, m_iCalculatedAmount);
-    return true;
-}
+void GrantStrengthPerAdjacentUnitType::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236d6a0
-bool GrantStrengthPerAdjacentUnitType::Remove(const GameEffects::ModifierObjectReference&, int) { return true; }
+bool GrantStrengthPerAdjacentUnitType::Remove(const GameEffects::ModifierObjectReference &, int) { return true; }
 
-// XP2 pending 0x236d6b0
-void GrantStrengthPerAdjacentUnitType::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
-    /* XP2 assembly
-    0x236d6b0: push   rbx
-    0x236d6b1: mov    rbx,rsi
-    0x236d6b4: mov    esi,DWORD PTR [rdi+0x3c]
-    0x236d6b7: mov    rdi,rbx
-    0x236d6ba: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x236d6bf: mov    rdi,rbx
-    0x236d6c2: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x236d6c7: lea    rdx,[rip+0xb2db86]        # 2e9b254 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5b24>
-    0x236d6ce: mov    rdi,rbx
-    0x236d6d1: mov    esi,eax
-    0x236d6d3: pop    rbx
-    0x236d6d4: jmp    1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    */
-    xp2::unimplemented(0x236d6b0);
+// Linux XP2 RVA 0x236d2b0
+bool GrantStrengthPerAdjacentUnitType::Initialize(const GameEffects::EffectParameters & parameters) {
+    m_Owner = parameters.Owner;
+    GameEffects::ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = parameters.Definition->GetId();
+    m_iAmountPerType = args.GetNumericValue("Amount", 0).AsInt();
+    m_eUnitType = GameCore::UnitTypes(args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    return true;
 }
 
 // Linux XP2 RVA 0x236d6e0
-bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string&, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint&) const { return false; }
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const { return false; }
 
 // Linux XP2 RVA 0x236d6f0
-bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string&, GameEffects::ModifierObjectReference, int, std::string&) const { return false; }
-
-// Linux XP2 RVA 0x24348a0
-bool GrantStrengthPerAdjacentUnitType::SupportsRemove() const { return true; }
-
-// Linux XP2 RVA 0x24348b0
-// Linux XP2 RVA 0x24348e0
-GrantStrengthPerAdjacentUnitType::~GrantStrengthPerAdjacentUnitType() = default;
-
-// Linux XP2 RVA 0x24ef4c0
-GrantStrengthPerAdjacentUnitType::GrantStrengthPerAdjacentUnitType() = default;
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
 } // namespace GameEffects::Effects

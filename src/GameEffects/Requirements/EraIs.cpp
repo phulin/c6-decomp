@@ -1,56 +1,81 @@
 #include "GameEffects/Requirements/EraIs.hpp"
-
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Game/TeamVictory.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x250cb80
-EraIs::EraIs(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
-
 // Linux XP2 RVA 0x2379700
-void EraIs::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2379710
-bool EraIs::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    Disconnect(handles_);
-    const auto args = data_.Arguments(parameters);
-    if (!data_.world.transfers.eras || !data_.era_definitions) return false;
-    m_EraChronologyIndex = static_cast<int>(args.GetDefinitionIndex("EraType", *data_.era_definitions, UINT32_MAX));
-    if (const auto* era = data_.era_definitions->At(m_EraChronologyIndex))
-        m_EraChronologyIndex = era->GetChronologyIndex();
-    auto& signals = data_.world.game.GetSignals();
-    handles_[0] = signals.game_era_changed.Subscribe(
-        // Linux XP2 RVA 0x23ff750
-        [this](int old_era, int new_era) { OnGameEraChanged(old_era, new_era); });
-    return true;
-}
+void EraIs::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2379850
 // Linux XP2 RVA 0x23798c0
-EraIs::~EraIs() { Disconnect(handles_); }
-
-// Linux XP2 RVA 0x23798e0
-GameEffects::RequirementState EraIs::Test() {
-    const auto* current = data_.era_definitions->At(int(data_.world.transfers.eras->GetCurrentEra()));
-    return current && current->GetChronologyIndex() == m_EraChronologyIndex ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+EraIs::~EraIs() {
+    m_OnGameEraChangedEventHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x2379930
-void EraIs::OnPlayerChangeEra(int player, int, int) {
-    if (data_.Player(GetContext()) == player) Invalidate();
+// Linux XP2 RVA 0x23796f0
+const char* EraIs::GetTypeName() {
+    return "REQUIREMENT_ERA_IS";
+}
+
+// Linux XP2 RVA 0x2379710
+bool EraIs::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_EraChronologyIndex = args.GetDefinitionIndex(
+        "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
+    if (m_EraChronologyIndex != -1) {
+        const auto* const pEraInfo = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<unsigned>(m_EraChronologyIndex));
+        if (pEraInfo) m_EraChronologyIndex = pEraInfo->GetChronologyIndex();
+    }
+
+    auto& kEvents = parameters.GameEffects.GetSignals();
+    auto gameEraChangedListener =
+        // Linux XP2 RVA 0x23ff750
+        [this](GameCore::EraTypes oldEra, GameCore::EraTypes era) {
+            OnGameEraChanged(oldEra, era);
+        };
+    m_OnGameEraChangedEventHandle = kEvents.OnGameEraChanged.Subscribe(gameEraChangedListener);
+    return true;
+}
+
+// Linux XP2 RVA 0x23798e0
+RequirementState EraIs::Test() {
+    const auto eEra = GameCore::Game::Eras::Get().GetCurrentEra();
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
+    if (era) {
+        const auto chronologyIndex = era->GetChronologyIndex();
+        if (m_EraChronologyIndex == chronologyIndex)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2379980
-void EraIs::OnGameEraChanged(int, int new_era) {
-    const auto* era = data_.era_definitions->At(new_era);
+void EraIs::OnGameEraChanged(GameCore::EraTypes, GameCore::EraTypes eEra) {
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
     if (era && era->GetChronologyIndex() == m_EraChronologyIndex) Invalidate();
+}
+
+// Linux XP2 RVA 0x2379930
+void EraIs::OnPlayerChangeEra(GameCore::PlayerTypes playerID, GameCore::EraTypes, GameCore::EraTypes) {
+    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    if (player && player->GetID() == playerID) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

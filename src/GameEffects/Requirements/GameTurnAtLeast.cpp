@@ -1,81 +1,81 @@
 #include "GameEffects/Requirements/GameTurnAtLeast.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
+#include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x250fdd0
-GameTurnAtLeast::GameTurnAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
+// Linux XP2 RVA 0x237a3d0
+void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237a700
+GameEffects::RequirementState GameTurnAtLeast::Test() {
+    return IsTurnAtLeast() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237a500
+bool GameTurnAtLeast::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_MinGameTurn = arguments.GetNumericValue("MinGameTurn", 0).AsInt();
+    m_AdjustForGameSpeed = arguments.GetBooleanValue("AdjustForGameSpeed", false);
+    if (m_AdjustForGameSpeed) {
+        m_MinGameTurn = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+            m_MinGameTurn, GameCore::GameSpeed_ScalingTypes::SCALING_HALF);
+    }
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23ffbb0
+        [this](GameCore::Player::Instance * const &) {
+            OnGameTurnIncremented();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x237a710
+void GameTurnAtLeast::OnGameTurnIncremented() {
+    Invalidate();
+}
 
 // Linux XP2 RVA 0x237a680
 // Linux XP2 RVA 0x237a6e0
-GameTurnAtLeast::~GameTurnAtLeast() { if (m_OnGameTurnIncrementedEventHandle) m_OnGameTurnIncrementedEventHandle(); }
+GameTurnAtLeast::~GameTurnAtLeast() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
 
-// Linux XP2 RVA 0x237a3d0
-void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
+// Linux XP2 RVA 0x237a3c0
+const char* GameTurnAtLeast::GetTypeName() {
+    return "REQUIREMENT_GAME_TURN_ATLEAST";
+}
 
-// XP2 pending 0x237a3e0
-void GameTurnAtLeast::PushTextArguments(GameEffects::LocalizedString & str) const {
-    /* XP2 assembly
-    0x237a3e0: push   rbp
-    0x237a3e1: push   r15
-    0x237a3e3: push   r14
-    0x237a3e5: push   rbx
-    0x237a3e6: push   rax
-    0x237a3e7: mov    r15,rsi
-    0x237a3ea: mov    r14,rdi
-    0x237a3ed: call   1f74420 <GameEffects::Requirements::SimpleRequirement::GetSubject() const@plt>
-    0x237a3f2: mov    rdi,QWORD PTR [rax]
-    0x237a3f5: call   1f51c80 <GameEffects::IGameInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IGameInterface>()@plt>
-    0x237a3fa: mov    rbx,rax
-    0x237a3fd: test   rbx,rbx
-    0x237a400: je     237a48f
-    0x237a406: mov    rax,QWORD PTR [rbx]
-    0x237a409: mov    rdi,rbx
-    0x237a40c: call   QWORD PTR [rax+0x8]
-    0x237a40f: mov    rdi,rax
-    0x237a412: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x237a417: mov    ebp,eax
-    0x237a419: mov    rax,QWORD PTR [rbx]
-    0x237a41c: mov    rdi,rbx
-    0x237a41f: call   QWORD PTR [rax+0x8]
-    0x237a422: mov    rdi,rax
-    0x237a425: call   1f0ad90 <GameCore::Game::Instance::GetGameStartTurn() const@plt>
-    0x237a42a: sub    ebp,eax
-    0x237a42c: mov    rdi,r15
-    0x237a42f: mov    esi,ebp
-    0x237a431: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
-    0x237a436: mov    rdi,r15
-    0x237a439: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x237a43e: lea    rdx,[rip+0xb21ae3]        # 2e9bf28 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x67f8>
-    0x237a445: mov    rdi,r15
-    0x237a448: mov    esi,eax
-    0x237a44a: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x237a44f: mov    rdi,r14
-    0x237a452: call   1ec17e0 <GameEffects::Requirements::GameTurnAtLeast::IsTurnAtLeast() const@plt>
-    0x237a457: movzx  edi,al
-    0x237a45a: add    edi,edi
-    0x237a45c: call   1f95c20 <GameEffects::SubRequirementStateIcon(GameEffects::SubRequirementState)@plt>
-    0x237a461: mov    rdi,r15
-    0x237a464: mov    rsi,rax
-    0x237a467: call   1f91940 <Localization::String::PushArgument(char const*)@plt>
-    0x237a46c: mov    rdi,r15
-    0x237a46f: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x237a474: lea    rdx,[rip+0xb22ff4]        # 2e9d46f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7d3f>
-    0x237a47b: mov    rdi,r15
-    0x237a47e: mov    esi,eax
-    0x237a480: add    rsp,0x8
-    0x237a484: pop    rbx
-    0x237a485: pop    r14
-    0x237a487: pop    r15
-    0x237a489: pop    rbp
-    0x237a48a: jmp    1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x237a48f: add    rsp,0x8
-    0x237a493: pop    rbx
-    0x237a494: pop    r14
-    0x237a496: pop    r15
-    0x237a498: pop    rbp
-    0x237a499: ret
-    */
-    ::xp2::unimplemented(0x237a3e0);
+// Linux XP2 RVA 0x237a4a0
+bool GameTurnAtLeast::IsTurnAtLeast() const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    if (view) {
+        const int turn = view->GetGame()->GetCurrentGameTurn();
+        if (turn - view->GetGame()->GetGameStartTurn() >= m_MinGameTurn) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Requirements

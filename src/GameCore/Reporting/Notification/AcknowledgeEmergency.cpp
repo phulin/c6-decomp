@@ -1,48 +1,57 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/AcknowledgeEmergency.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d28e10
-AcknowledgeEmergency::AcknowledgeEmergency() {
-    /* XP2 assembly
-    0x2d28e10: push   rbx
-    0x2d28e11: mov    rbx,rdi
-    0x2d28e14: mov    esi,0x7dc3b971
-    0x2d28e19: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d28e1e: mov    rax,QWORD PTR [rip+0xde060b]        # 3b09430 <vtable for GameCore::Reporting::Notification::AcknowledgeEmergency+0x14cd0>
-    0x2d28e25: add    rax,0x10
-    0x2d28e29: mov    QWORD PTR [rbx],rax
-    0x2d28e2c: pop    rbx
-    0x2d28e2d: ret
-    */
-    xp2::unimplemented(0x2d28e10);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d28ea0
+bool AcknowledgeEmergency::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d28eb0
-Instance AcknowledgeEmergency::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d28e30
+void AcknowledgeEmergency::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_EMERGENCY_NEEDS_ATTENTION;
 }
 
 // Linux XP2 RVA 0x2d28ed0
-void AcknowledgeEmergency::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x7dc3b971});
+void AcknowledgeEmergency::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_EMERGENCY_NEEDS_ATTENTION, &Create);
 }
 
-// XP2 pending 0x2d28fc0
-AcknowledgeEmergency::~AcknowledgeEmergency() {
-    /* XP2 assembly
-    0x2d28fc0: push   rbx
-    0x2d28fc1: mov    rbx,rdi
-    0x2d28fc4: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d28fc9: mov    rdi,rbx
-    0x2d28fcc: pop    rbx
-    0x2d28fcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d28fc0);
+// Linux XP2 RVA 0x2d28f00
+void AcknowledgeEmergency::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d28eb0
+Instance* AcknowledgeEmergency::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_AcknowledgeEmergency.cpp",
+            66, 51, 0) AcknowledgeEmergency();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d28e60
+bool AcknowledgeEmergency::IsExpired() const {
+    PlayerTypes target;
+    EmergencyTypes emergency;
+    return !Emergency::Manager::Get().GetNextEmergencyThatNeedsPlayerAttention(
+        GetPlayer().GetID(), target, emergency);
 }
 
 } // namespace GameCore::Reporting::Notification

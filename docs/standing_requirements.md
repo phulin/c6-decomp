@@ -1,11 +1,7 @@
 # Player standings
 
 The ten [requirements](functions/standing_requirements.tsv) compare the
-context player with the subject. Bind live player views and the turn-start
-signal through `StandingQueries`. The host resolves the definition's
-numeric arguments as Q8 and supplies the yield index or military domain.
-Bound [tourism](tourism.md) players supply live Q8 totals. Unbound slots
-use the host query. District signals carry the resolved city.
+context player with the subject. District signals carry the resolved city.
 An absent player, missing score view or invalid yield index fails locally.
 
 A positive ratio tests whether the subject reaches the context value
@@ -31,18 +27,14 @@ of −4.00390625 meets a minimum delta of five.
 
 Population refreshes on city creation or population changes for any owner.
 Happiness refreshes on either player's building and district events. The
-other eight rules refresh on the context player's turn start. Tests use
-synthetic values and event sequences checked against the pinned XP2
-instructions. The archived replay lacks a direct comparison for these rules.
+other eight rules refresh on the context player's turn start. The archived replay lacks a direct comparison for these rules.
 
 ## Buildings, military units and Great People
 
-The [tests](../tests/GameEffects/Requirements/Standing.cpp) bind each player's city and building records, unit statistics and Great People timeline. The context and subject share building definitions. Building completion refreshes the wonder ratio only when the low byte of the count is nonzero and the definition is a wonder. The last boolean flag is ignored. Either player's wonders count. Both wonder and Great Person comparisons reject a pair of zero counts. A positive ratio compares subject against context, and a nonpositive ratio reverses the direction. The Great Person check also requires an absolute difference of at least one by default.
-
-Use the context player's live points component and the game Great People manager for the class check. Its query requires a spawn location. Any unit of the requested class can trigger a refresh. The comparison of earned people instead filters on unit owner. The military minimum uses context combat unit statistics. Forward creation and destruction events with the resolved owner, combat flag and Great Person class. The synthetic event views borrow these values for immediate delivery.
+Any unit of the requested class can trigger a refresh. The comparison of earned people instead filters on unit owner. The military minimum uses context combat unit statistics.
 
 ## Wall levels
 
-Use shared ownership for this requirement. XP2 registers five weak callbacks. Founding, destruction, building construction, removal and pillage changes refresh the level only for the subject's city. Supply the outer defense hit points and resolved prerequisite indices in definition order.
+XP2 registers five weak callbacks. Founding, destruction, building construction, removal and pillage changes refresh the level only for the subject's city.
 
 Only definitions with positive outer defenses qualify. Count all matching buildings in the subject's cities, including pillaged buildings and types still locked for the context player. Multiply that count by the number of qualifying definitions. Divide by the number of cities times the number of definitions the context has unlocked. Civic and technology requirements both apply. XP2 computes each product in 32 bits before single-precision division. A missing denominator fails both checks. Above and below are strict, so equality also fails both.

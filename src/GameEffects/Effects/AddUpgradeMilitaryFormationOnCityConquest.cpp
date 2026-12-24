@@ -1,38 +1,32 @@
+#include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Combat/Melee.hpp"
-#include <stdexcept>
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a14a0
-const char* AddUpgradeMilitaryFormationOnCityConquest::GetTypeName() { return "EFFECT_ADD_PLAYER_UPGRADE_MILITARY_FORMATION_ON_CITY_CONQUEST"; }
+const char * AddUpgradeMilitaryFormationOnCityConquest::GetTypeName() { return "EFFECT_ADD_PLAYER_UPGRADE_MILITARY_FORMATION_ON_CITY_CONQUEST"; }
 
 // Linux XP2 RVA 0x23a14b0
-void AddUpgradeMilitaryFormationOnCityConquest::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2573150
-AddUpgradeMilitaryFormationOnCityConquest::AddUpgradeMilitaryFormationOnCityConquest(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
-
-// Linux XP2 RVA 0x24357d0
-AddUpgradeMilitaryFormationOnCityConquest::~AddUpgradeMilitaryFormationOnCityConquest() = default;
+void AddUpgradeMilitaryFormationOnCityConquest::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23a14c0
-bool AddUpgradeMilitaryFormationOnCityConquest::Initialize(const Simulation::Modifiers::Definition&) {
+bool AddUpgradeMilitaryFormationOnCityConquest::Initialize(const GameEffects::EffectParameters & parameters) {
     return true;
 }
 
 // Linux XP2 RVA 0x23a14d0
-bool AddUpgradeMilitaryFormationOnCityConquest::Apply(const Player& object) {
-    if (!data_.conquest) throw std::logic_error("unbound conquest formations");
-    data_.conquest->formations[object.GetID()].ChangeUpgradeMilitaryFormationOnCityConquestCount(1);
+bool AddUpgradeMilitaryFormationOnCityConquest::Apply(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeUpgradeMilitaryFormationOnCityConquestCount(1);
     return true;
 }
 
 // Linux XP2 RVA 0x23a14f0
-bool AddUpgradeMilitaryFormationOnCityConquest::Remove(const Player& object) {
-    if (!data_.conquest) throw std::logic_error("unbound conquest formations");
-    data_.conquest->formations[object.GetID()].ChangeUpgradeMilitaryFormationOnCityConquestCount(-1);
+bool AddUpgradeMilitaryFormationOnCityConquest::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().ChangeUpgradeMilitaryFormationOnCityConquestCount(-1);
     return true;
 }
 

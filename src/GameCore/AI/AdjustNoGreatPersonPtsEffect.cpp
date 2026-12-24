@@ -1,52 +1,49 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Player/Diplomacy/Contact.hpp"
-#include "Simulation/Diplomacy/DiplomacyState.hpp"
 #include "GameCore/AI/AdjustNoGreatPersonPtsEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c9cf0
-GameEffectAnalysis::AnalysisData* AdjustNoGreatPersonPtsEffect::InitializeData(
-    const GameEffects::ArgumentList&) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNoGreatPersonPtsEffect::InitializeData(const GameEffects::ArgumentList &) const {
     return nullptr;
 }
 
 // Linux XP2 RVA 0x20c9d00
-bool AdjustNoGreatPersonPtsEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    if (!analysis.Player) return false;
-    if (analysis.Player->GetID() != int(analysis.Opponent)) return true;
-    const auto* game = analysis.Player->game;
-    if (!game) return false;
-    FixedPoint amount{0};
-    for (int id : game->GetAliveMajors()) {
-        const auto& other = game->players[id];
-        if (&other != analysis.Player) {
-            const auto* diplomacy = analysis.Player->GetDiplomacy();
-            const auto* relations = game->components ? Game::DiplomaticRelations::Get(*game->components) : nullptr;
-            if (!relations && game->player_lifecycle.diplomacy)
-                relations = &game->player_lifecycle.diplomacy->contacts.relations;
-            if (!diplomacy || !relations) return false;
-            if (diplomacy->HasAllied(other.GetID(), *relations)) continue;
+bool AdjustNoGreatPersonPtsEffect::Analyze(GameModifierAnalysis & analysis,
+                                           const GameEffectAnalysis::AnalysisData *,
+                                           AiMapChanges &) const {
+    const GameCore::GreatPersonClassTypes gpClass = analysis.GreatPersonClass;
+    FixedPoint income{0};
+    if (analysis.Player->GetID() == analysis.Opponent) {
+        for (GameCore::Player::Instance * const & major :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (major == analysis.Player) {
+                income -= major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(gpClass) *
+                    FixedPoint{2};
+            } else if (!analysis.Player->GetDiplomacy().HasAllied(major->GetID())) {
+                income += major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(gpClass);
+            }
         }
-        const auto* points = other.GetGreatPeoplePoints();
-        if (!points) return false;
-        const auto earned = FixedPoint::FromRaw(points->GetPointsEarnedThisTurn(int(analysis.GreatPersonClass)));
-        if (&other == analysis.Player) amount -= earned * FixedPoint{2};
-        else amount += earned;
+
+        const FixedPoint netIncome =
+            ValueManager::NormalizeYields(income, GameCore::YIELD_GOLD, analysis.Player);
+        analysis.ExpectedBonusValue +=
+            ValueManager::DiscountTimedIncomeStream(
+                netIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+                analysis.TimeHorizon).AsInt();
     }
-    const auto gold = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD"));
-    const auto income = ValueManager::NormalizeYields(amount, gold, analysis.Player);
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
     return true;
 }
 

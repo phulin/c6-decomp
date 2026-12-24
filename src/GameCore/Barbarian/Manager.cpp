@@ -1,3376 +1,1009 @@
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/ImprovementInitializationParameters.hpp"
-#include "GameCore/Configuration/Player/SlotOrder.hpp"
-#include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/Rules/Cities/Instance.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/AI/Governors.hpp"
-#include "Simulation/TurnEffects.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/City/Districts.hpp"
-#include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/AI/Targets.hpp"
-#include "GameCore/Combat/Ranged.hpp"
-#include "GameCore/Message/ISignal.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/Instance.hpp"
-#include "GameCore/AI/RegionEvaluator.hpp"
-#include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
-#include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
-#include "GameCore/Definition/BarbarianTribe.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Game/BarbarianCampParameters.inl"
+#include "GameCore/Definition/BarbarianTribe.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/BarbarianTribeName.inl"
+#include "GameCore/Barbarian/Instance.inl"
+#include "GameCore/Context/Logging.inl"
+#include "FixedPointT.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/ParentPtr.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "Types/VectorEraseRange.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Utilities/WeightedVector.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "GameCore/AI/Military.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Barbarian/Conversion.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Operations/ClanActions.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
-
-#include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "GameCore/Definition/Difficulty.hpp"
-#include "GameCore/AI/Control/UnitEvaluator.hpp"
-#include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Player/Signals/Collectors.hpp"
-
+#include "GameCore/Player/List.hpp"
 #include <algorithm>
-#include <array>
-#include <cmath>
-#include <stdexcept>
-#include <type_traits>
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Barbarian/Manager.inl"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Barbarian/CampLocationEvaluation.hpp"
+#include "GameCore/AI/RegionEvaluator.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/Definition/BarbarianTribe.hpp"
+#include "GameCore/Definition/BarbarianTribeName.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "ASL/StdLib/Lower_bound.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
+#include "Platform/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "String/Base.inl"
+#include "String/Functions.hpp"
+#include "fastdelegate/FastDelegate2.inl"
+#include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
-namespace Simulation {
-namespace {
-
-using Int = std::int32_t;
-using UInt = std::uint32_t;
-using Signal = NpcGame::Signal;
-
-void disconnect(NpcGame::Handle& handle) {
-    if (handle) std::exchange(handle, {})();
-}
-
-bool clans_active(const GameCore::Barbarian::Manager& manager) {
-    if (manager.game && manager.game->conversion)
-        return manager.game->conversion->lifecycle.rules.active();
-    return manager.clans != nullptr;
-}
-
-Int last_owner(const NpcGame& game, PlotCoord location) {
-    if (!game.occupants) throw std::invalid_argument("missing unit occupancy");
-    const auto& units = game.occupants->GetUnits(location);
-    return units.empty() ? -1 : int(units.back().GetOwner());
-}
-
-constexpr UInt none = 0xffffffff;
-constexpr PlotCoord invalid{-9999, -9999};
-
-Int add(Int a, Int b) {
-    return static_cast<Int>(static_cast<UInt>(a) + b);
-}
-
-Int multiply(Int a, Int b) {
-    return static_cast<Int>(static_cast<UInt>(a) * b);
-}
-
-Int scaled(const GameCore::Barbarian::Manager& m, Int turns) {
-    return m.economic.AdjustForGameSpeed(multiply(turns, 256)) >> 8;
-}
-
-bool flag(const std::vector<bool>& flags, Int index) {
-    return static_cast<UInt>(index) < flags.size() && flags[index];
-}
-
-const TribeType& type_of(const GameCore::Barbarian::Manager& m, Int name) {
-    return m.types.at(m.names.at(name).type);
-}
-
-void refresh_tree(const NpcPlayer& player, UInt& tree) {
-    if (tree != none && !player.tree_exists(tree)) tree = none;
-}
-
-bool tagged(const NpcUnitDefinition& unit, std::string_view tag) {
-    return std::ranges::find(unit.tags, tag) != unit.tags.end();
-}
-
-bool valid_site(const NpcPlayer& player, const GameCore::Map::IInstance::Plot& plot, Int domain) {
-    const auto& data = player.world.plots.at(plot.index);
-    return !data.impassable && data.GetDistrictType() == -1 && !player.occupied(plot.index)
-        && data.IsWater(player.world.defs) == (domain == 0);
-}
-
-} // namespace
-
-}
+extern template FixedPointT<8>::FixedPointT(int);
 
 namespace GameCore::Barbarian {
 
+// Linux XP2 RVA 0x263cf10
+GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
+    return EditTribe(index);
+}
+
+uint Manager::ms_uiComponentIndex;
+uint Manager::ms_uiComponentID;
+
+// Linux XP2 RVA 0x282ddc0
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/BarbarianTribe_Manager.cpp",
+        0x8e, 0x33, 0) Manager();
+}
+
 // Linux XP2 RVA 0x282de30
-Manager::Manager() = default;
+Manager::Manager()
+    : m_syncArchive(*this, AutoVariableString("Barbarian:Manager"), AutoVariable::GetSyncManager()),
+      m_player(nullptr),
+      m_desiredCamps(AutoVariableString("m_desiredCamps"), m_syncArchive, 0u, false),
+      m_numCamps(AutoVariableString("m_numCamps"), m_syncArchive, 0u, false),
+      m_totalCampsPlaced(AutoVariableString("m_totalCampsPlaced"), m_syncArchive, 0u, false),
+      m_priority(AutoVariableString("m_priority"), m_syncArchive, AI::Control::ControlPriority(4), false),
+      m_campImprovement(AutoVariableString("m_campImprovement"), m_syncArchive, ImprovementTypes(-1), false),
+      m_defenderTypes(AutoVariableString("m_defenderTypes"), m_syncArchive),
+      m_managingCampsDirectly(AutoVariableString("m_managingCampsDirectly"), m_syncArchive, false, false),
+      m_tribes(AutoVariableString("m_tribes"), m_syncArchive),
+      m_allowedRaidOnPlayerTurn(AutoVariableString("m_allowedRaidOnPlayerTurn"), m_syncArchive),
+      m_aCampLocations(AutoVariableString("m_aCampLocations"), m_syncArchive),
+      m_kClansManager(AutoVariableString("m_kClansManager"), m_syncArchive),
+      m_campEvaluators(),
+      m_behaviorTreeHandle(),
+      m_campLocationHandle(),
+      m_combatOccurredHandle(),
+      m_gameStartedHandle(),
+      m_improvementCreatedHandle(),
+      m_improvementDestroyedHandle(),
+      m_plotVisibilityHandle(),
+      m_turnActivatedHandle(),
+      m_pillageHandle() {}
+
+// Linux XP2 RVA 0x282e610
+void Manager::Initialize(Game::IInstance* pkParent) {
+    m_pkParent = pkParent;
+    m_kClansManager.edit().Initialize(this);
+
+    ::String::Basic logHeader(
+        "Turn, Num Camps, Desired Camps, Added This Turn, Land Plots, No Visibility, Tribes");
+    Context::Globals::GetLogging()->SetLogFileName(0xde69960a, L"Barbarians.csv", 0, logHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0xde69960a, true);
+    logHeader = "Turn, TribeIndex, Unit Spawned";
+    Context::Globals::GetLogging()->SetLogFileName(0x94da6ae3, L"Barbarians_Units.csv", 0,
+        logHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x94da6ae3, true);
+}
+
+// Linux XP2 RVA 0x282e4b0
+void Manager::InitializePlayer(Player::Instance* pkBarbarianPlayer) {
+    if (!pkBarbarianPlayer->IsBarbarian()) return;
+
+    m_player = pkBarbarianPlayer;
+    m_totalCampsPlaced = 0u;
+    m_allowedRaidOnPlayerTurn.edit().assign(64, 0);
+
+    for (auto* const& improvement : Definitions::GetImprovementDefinitions()) {
+        if (improvement->IsBarbarianCamp())
+            m_campImprovement = ImprovementTypes(improvement->GetCollectionIndex());
+    }
+
+    m_desiredCamps = Player::Manager::GetInstance().GetAliveMajorsCount() *
+        Context::Globals::GetParameters()->BARBARIAN_CAMP_MAX_PER_MAJOR_CIV();
+    if (m_player->GetConfiguration().GetAgendaTypeID() ==
+        static_cast<AgendaTypes>(Utilities::MakeHash("NO_BARBARIAN_TRIBES")))
+        m_desiredCamps = 0u;
+    InitializeSignals();
+}
+
+// Linux XP2 RVA 0x282efc0
+void Manager::OnCombatOccurred(const Combat::Results& combat) {
+    auto* attacker = combat.GetUnit(Combat::MEMBER_ATTACKER);
+    auto* defender = combat.GetUnit(Combat::MEMBER_DEFENDER);
+    if (!attacker || !defender) return;
+
+    if (attacker->GetOwner() != m_player->GetID() &&
+        defender->GetOwner() != m_player->GetID()) return;
+
+    if (defender->IsDead()) {
+        if (attacker->GetOwner() == m_player->GetID()) {
+            if (attacker->GetBarbarianTribeIndex() != -1)
+                m_tribes.edit()[attacker->GetBarbarianTribeIndex()].OnUnitDied(defender);
+        } else if (defender->GetBarbarianTribeIndex() != -1) {
+            m_tribes.edit()[defender->GetBarbarianTribeIndex()].OnUnitDied(defender);
+        }
+    } else if (attacker->IsDead()) {
+        if (attacker->GetOwner() == m_player->GetID()) {
+            if (attacker->GetBarbarianTribeIndex() != -1)
+                m_tribes.edit()[attacker->GetBarbarianTribeIndex()].OnUnitDied(attacker);
+        } else if (defender->GetBarbarianTribeIndex() != -1) {
+            m_tribes.edit()[defender->GetBarbarianTribeIndex()].OnUnitDied(attacker);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x282dae0
+void Manager::InitializeCampEvaluators() {
+    const auto* map = Context::Globals::GetMap();
+    const auto& regions = map->GetRegions();
+    m_campEvaluators.reserve(regions.GetCount());
+    for (const auto& region : regions) {
+        const auto* area = map->GetAreas().Get(region.GetArea());
+        if (region.GetPlotCount() > 10 || (area && area->GetPlotCount() > 10)) {
+            m_campEvaluators.push_back();
+            m_campEvaluators.back().Initialize(m_player->GetID(), region.GetID(),
+                // Linux XP2 RVA 0x28317f0
+                [this](const Map::Plot::Instance* plot, CampLocationEvaluation& eval, int&) {
+                    return EvaluateCampLocation(plot, eval);
+                }, nullptr);
+        }
+    }
+}
 
 // Linux XP2 RVA 0x282dd00
-const Manager* Manager::Get(const Simulation::Components::Game& instance) {
-    return dynamic_cast<const Manager*>(instance.GetComponentByIndex(instance.barbarian_index));
+const Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x282dd20
-Manager* Manager::Edit(Simulation::Components::Game& instance) {
-    return dynamic_cast<Manager*>(instance.EditComponentByIndex(instance.barbarian_index));
+Manager & Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x282dd40
-void Manager::RegisterComponent(Simulation::Components::Game& instance, const char* name, GameCore::Game::CreateComponentFunc factory) {
-    instance.barbarian_index = instance.RegisterComponent(name, std::move(factory));
-    instance.barbarian_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x282ddc0
-std::unique_ptr<Manager> Manager::CreateComponent() {
-    return std::make_unique<Manager>();
-}
-
-// Linux XP2 RVA 0x282e920
-void Manager::InitializePostLoad() {
-    if (Simulation::clans_active(*this) && game && game->conversion) game->conversion->InitializePostLoad();
+void Manager::RegisterComponent(const char * pszComponentID, Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
 // Linux XP2 RVA 0x263d3e0
-const std::vector<Instance>& Manager::GetTribes() const { return tribes; }
-
-// Linux XP2 RVA 0x263cdd0
-std::vector<Instance>& Manager::EditTribes() { return tribes; }
-
-// Linux XP2 RVA 0x21a36b0
-const ClansManager* Manager::GetClansManager() const { return clans ? clans : &clan_state; }
-
-// Linux XP2 RVA 0x263d2d0
-ClansManager* Manager::EditClansManager() { return clans ? clans : &clan_state; }
-
-// Linux XP2 RVA 0x28255d0
-Instance::Instance() = default;
-
-// Linux XP2 RVA 0x2837fb0
-Instance::Instance(Instance&& t)
-    : Simulation::ClanProperties(std::move(t)), player(t.player), index(t.index), name(t.name), camp(t.camp), alive(t.alive),
-      rampage_target(t.rampage_target), turns_in_enemy_territory(t.turns_in_enemy_territory),
-      boldness(t.boldness), max_scouts(t.max_scouts), scouts(t.scouts),
-      turns_since_scout_death(t.turns_since_scout_death), max_military(t.max_military),
-      military(t.military), scouting_tree(t.scouting_tree), raiding_tree(t.raiding_tree),
-      attack_tree(t.attack_tree), scouted(std::move(t.scouted)), raided(std::move(t.raided)),
-      raid_score(t.raid_score), turns_since_spawn(t.turns_since_spawn),
-      percent_ranged(t.percent_ranged), interval(t.interval), needed(std::move(t.needed)),
-      melee(t.melee), ranged(t.ranged), siege(t.siege), support(t.support),
-      clan_techs(std::move(t.clan_techs)), bribes(std::move(t.bribes)), stats(std::move(t.stats)),
-      incite_targets(t.incite_targets), steal_cooldown(t.steal_cooldown),
-      conversion(t.conversion), local_food(t.local_food) {}
-
-// Linux XP2 RVA 0x2825220
-void Instance::InitializeSignals() {}
-
-// Linux XP2 RVA 0x263e010
-const Simulation::ClanProperties& Instance::GetDynamicProperties() const { return *this; }
-
-// Linux XP2 RVA 0x26a4d50
-Simulation::ClanProperties& Instance::EditDynamicProperties() { return *this; }
-
-// Linux XP2 RVA 0x263e070
-Simulation::Int Instance::GetLocalFoodYield() const { return local_food; }
-
-// Linux XP2 RVA 0x28326e0
-Simulation::Int Instance::GetRaidScore() const { return Simulation::add(raid_score, turns_in_enemy_territory); }
-
-// Linux XP2 RVA 0x28326f0
-Simulation::Int Instance::GetRampageTarget() const { return rampage_target; }
-
-// Linux XP2 RVA 0x2827580
-void Instance::SetRequiredSpawn(const std::vector<std::string>& tags) { needed = tags; }
-
-// Linux XP2 RVA 0x2827830
-bool Instance::HasUnit(const Manager& m, std::string_view tag) const {
-    if (tag.empty()) return false;
-    for (const auto& def : m.player->definitions) {
-        if (!Simulation::tagged(def, tag) || !def.can_ever_train) continue;
-        if (def.tech != -1 && !m.knowledge->techs.HasTech(m.knowledge->technologies, def.tech)) continue;
-        if (def.civic == -1 || m.knowledge->culture.HasCivic(m.knowledge->civics, def.civic)) return true;
-    }
-    return false;
+const TribeInstanceVector & Manager::GetTribes() const {
+    return m_tribes.get();
 }
 
-// Linux XP2 RVA 0x282e950
-Simulation::Int Manager::GetTribeType(Simulation::Int index) const {
-    // XP2 reads the name definition index, even for dead slots.
-    return index >= 0 && index < std::ssize(tribes) ? tribes[index].name : -1;
+// Linux XP2 RVA 0x2830fe0
+const Instance * Manager::GetTribe(int iTribeIndex) const {
+    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
+    return &m_tribes.get()[iTribeIndex];
 }
 
-// Linux XP2 RVA 0x282e990
-void Manager::ChangeSpawnRate(Simulation::Int index, Simulation::Int turns) {
-    if (index >= 0 && index < std::ssize(tribes)) tribes[index].SetWarriorSpawnRate(*this, turns);
-}
-
-// Linux XP2 RVA 0x282e9e0
-void Manager::SetNeededSpawns(Simulation::Int index, const std::vector<std::string>& tags) {
-    if (index >= 0 && index < std::ssize(tribes)) tribes[index].SetRequiredSpawn(tags);
-}
-
-// Linux XP2 RVA 0x282eaa0
-Simulation::Int Manager::GetRaidScoreForTribe(Simulation::Int index) const { return tribes.at(index).GetRaidScore(); }
-
-// Linux XP2 RVA 0x282eac0
-void Manager::IncrementTurnsInTerritory(Simulation::Int index, bool reset) {
-    auto& turns = tribes.at(index).turns_in_enemy_territory;
-    turns = reset ? 0 : Simulation::add(turns, 1);
-}
-
-// Linux XP2 RVA 0x282eb60
-void Manager::GetRampagingTribes(std::vector<Simulation::Int>& out) const {
-    out.clear();
-    out.reserve(tribes.size());
-    for (const auto& tribe : tribes)
-        if (!tribe.IsAlive() && tribe.GetRampageTarget() != -1) out.push_back(tribe.GetTribeIndex());
-}
-
-// Linux XP2 RVA 0x282ec00
-Simulation::Int Manager::GetRampageTarget(Simulation::Int index) const {
-    return index >= 0 && index < std::ssize(tribes) ? tribes[index].GetRampageTarget() : -1;
-}
-
-// Linux XP2 RVA 0x282ec50
-bool Manager::IsDefender(Simulation::Int type) const {
-    return std::ranges::find(defender_types, type) != defender_types.end();
-}
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::AI::Control {
-
-// Linux XP2 RVA 0x201f2c0
-void Manager::GetMyUnits(Simulation::UInt controller, std::vector<Simulation::UInt>& result) const {
-    result.clear();
-    for (const auto* unit : units) {
-        if (unit->controller != controller) continue;
-        if (!unit->record) throw std::logic_error("controller needs a live unit");
-        if (!unit->record->operations.IsDelayedDeath()) result.push_back(unit->record->GetID());
-    }
-}
-
-} // namespace GameCore::AI::Control
-
-namespace Simulation {
-
-// Local adapter. The views stay valid through delayed death, like the roster.
-void NpcPlayer::BindUnits(GameCore::Unit::Manager& lifetime, std::map<UInt, NpcUnit>& views) {
-    auto& grants = lifetime.world.grants;
-    live = &grants.game.players.at(id);
-    occupied = [&grants, this](Int plot) {
-        return Initialization::GetUnitCount(grants, *world.map.GetPlot(plot)) != 0;
-    };
-    create = [&grants, &views, this](Int type, PlotCoord location) -> NpcUnit* {
-        auto* live = grants.InitUnit(id, type, location);
-        if (!live) return nullptr;
-        auto& view = views[live->GetID()];
-        view = {none, live->GetBarbarianTribeIndex(), live->build_charges, live->ai_type, live->GetLocation(), live};
-        units.push_back(&view);
-        return &view;
-    };
-    valid = [&grants](NpcUnit& unit, PlotCoord at, UInt flags, PlotCoord& out, UInt range) {
-        return grants.IsValidLocation(*unit.record, at, flags, &out, range) != 0;
-    };
-    place = [&grants](NpcUnit& unit, PlotCoord at, UInt options, UInt flags) {
-        grants.Set(*unit.record, at, options, flags);
-        unit.location = unit.record->GetLocation();
-    };
-    destroy = [&lifetime](NpcUnit& unit, bool delay, Int killer) {
-        lifetime.Kill(unit.record, delay, killer);
-    };
-}
-
-}
-
-namespace GameCore::AI::Control {
-
-// Linux XP2 RVA 0x200df60
-Simulation::UInt Instance::GetID() const noexcept { return id; }
-
-// Linux XP2 RVA 0x2020dc0
-bool Instance::IsValid() const noexcept { return callbacks != nullptr; }
-
-// Linux XP2 RVA 0x2020dd0
-void Instance::MarkForDestroy() noexcept { destroy = true; }
-
-// Linux XP2 RVA 0x2020df0
-bool Instance::ShouldDestroy() const noexcept { return destroy; }
-
-// Linux XP2 RVA 0x201f2b0
-Simulation::Int Manager::GetPlayer() const noexcept { return player; }
-
-// Linux XP2 RVA 0x201e5e0
-Instance* Manager::Find(GameCore::IDType id) {
-    auto* controller = controllers.Find(id);
-    return controller && controller->GetID() == id ? controller : nullptr;
-}
-
-// Linux XP2 RVA 0x201e620
-const Instance* Manager::Find(GameCore::IDType id) const {
-    auto* controller = controllers.Find(id);
-    return controller && controller->GetID() == id ? controller : nullptr;
-}
-
-// Linux XP2 RVA 0x201e4d0
-void Manager::FreeUnits(Simulation::UInt id) {
-    if (auto storage = players.lock(); storage && storage->view && owner) {
-        if (auto* roster = owner->EditUnits()) {
-            for (auto it = roster->Begin(); it != roster->End(); ++it) {
-                auto& unit = it->second;
-                if (unit.GetAiController() == id) unit.SetAiController(UINT32_MAX);
-            }
-        }
-    }
-    for (auto* unit : units) {
-        if (unit->record && unit->record->GetAiController() == id) unit->record->SetAiController(UINT32_MAX);
-        if (unit->controller == id) unit->controller = Simulation::none;
-    }
-}
-
-// Linux XP2 RVA 0x201e480
-void Manager::DestroyController(Simulation::UInt id) {
-    if (id == removing) return;
-    FreeUnits(id);
-    // XP2 passes the ID straight to Remove, which uses only its low 16 bits.
-    controllers.Remove(id);
-}
-
-// Linux XP2 RVA 0x201e590
-void Manager::DestroyController(Instance* controller) {
-    DestroyController(controller->GetID());
-}
-
-} // namespace GameCore::AI::Control
-
-namespace Simulation {
-
-static void remove_marked(GameCore::AI::Control::Manager& ai) {
-    for (auto it = ai.controllers.begin(); it != ai.controllers.end();) {
-        if (!(*it).ShouldDestroy()) {
-            ++it;
-            continue;
-        }
-        ai.removing = (*it).GetID();
-        ai.FreeUnits(ai.removing);
-        ++it;
-        ai.controllers.Remove(ai.removing);
-        ai.removing = none;
-    }
-}
-
-}
-
-namespace GameCore::AI::Control {
-
-static void waitForJobs(Manager& control) {
-    if (control.owner && !control.players.expired() && GlobalAi::IsInstanced())
-        Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-    if (control.run) control.run(Manager::Step::wait);
-}
-
-// Linux XP2 RVA 0x201e660
-void Manager::BeginTurn() {
-    if (run) run(Step::process_ai);
-    has_out_of_turn_processing = false;
-    has_out_of_turn_processing = begin_signal && begin_signal(-1);
-    for (auto& notify : begin) has_out_of_turn_processing |= notify(-1);
-    if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
-        has_out_of_turn_processing |= owner->GetSignals().start_new_turn.Dispatch(ControlPriority{-1});
-    for (auto& controller : controllers) {
-        if (!controller.IsValid()) controller.MarkForDestroy();
-    }
-    Simulation::remove_marked(*this);
-    if (run) run(Step::end_processing);
-}
-
-// Linux XP2 RVA 0x2a0d560
-bool Manager::HasOutOfTurnProcessing() const noexcept { return has_out_of_turn_processing; }
-
-// Linux XP2 RVA 0x201f020
-bool Manager::IsDoneTurn() const noexcept { return priority == -1; }
-
-} // namespace GameCore::AI::Control
-
-namespace Simulation {
-
-// Both active paths poll all listeners, including those after a false result.
-// A finish signal at -1 is separate from completion of a numbered priority.
-static void poll_priority(GameCore::AI::Control::Manager& ai) {
-    bool done = true;
-    // InitializePostLoad puts Targets first, before city and behavior tree polls (0x201e177).
-    if (auto storage = ai.players.lock(); !ai.turn_cache && storage && storage->view && ai.owner) {
-        if (auto* targets = ai.owner->EditTargets(); targets && targets->boundTo(*ai.owner))
-            done &= targets->DoTurn(GameCore::AI::Control::ControlPriority{ai.priority});
-    }
-    for (auto& poll : ai.update) done &= poll(ai.priority);
-    if (done && ai.priority >= 0) {
-        for (auto& finish : ai.finish) finish(ai.priority);
-        ai.priority = add(ai.priority, -1);
-    }
-}
-
-}
-
-namespace GameCore::AI::Control {
-
-// The player collector remembers any non-idle reply. Stop also ends the
-// dispatch, while a manager still processes all its own cities.
-bool Manager::DispatchOffTurn(bool activating) {
-    bool more = off_turn_signal && off_turn_signal();
-    for (auto& notify : off_turn) {
-        auto status = notify(check_time);
-        more |= status != Simulation::OffTurnStatus::idle;
-        if (status == Simulation::OffTurnStatus::stop) return true;
-    }
-    if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals) {
-        // The active retry loop permits more work. Inactive polling yields
-        // after the first subscriber that processes a job.
-        more |= owner->GetSignals().off_turn_processing.Dispatch(ShouldContinueFunction{[activating] {
-            return activating ? OffTurnProcessingStatus::PROCESSED_CONTINUE : OffTurnProcessingStatus::PROCESSED_STOP;
-        }});
-    }
-    return more;
-}
-
-// Linux XP2 RVA 0x201eb70
-void Manager::DoTurn(bool active, GameCore::Random& gameplay) {
-    if (!active) {
-        if (!suppress_off_turn) {
-            has_out_of_turn_processing = DispatchOffTurn();
-            waitForJobs(*this);
-        }
-        return;
-    }
-    if (running_as_human && !human) {
-        DoTurnDeactivate(false);
-        DoTurnActivate(false, gameplay);
-    }
-    while (priority >= 0) {
-        Simulation::poll_priority(*this);
-        waitForJobs(*this);
-        if (human && IsDoneTurn() && run) run(Step::end_processing);
-    }
-}
-
-// Linux XP2 RVA 0x201edb0
-void Manager::DoTurnDeactivate(bool final) {
-    if (final) {
-        while (priority >= 0) Simulation::poll_priority(*this);
-    }
-    if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
-        owner->GetSignals().turn_deactivate.Emit(-1);
-    if (!turn_cache) for (auto& notify : finish) notify(-1);
-    if (final) Simulation::remove_marked(*this);
-    if (!running_as_human && !human && run) run(Step::end_processing);
-    if (timing) timing->TurnComplete(elapsed_seconds ? elapsed_seconds() : 0.0);
-}
-
-// Linux XP2 RVA 0x201e880
-void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
-    auto step = [&](Step value) { if (run) run(value); };
-    step(Step::start_timer);
-    step(Step::lock);
-    running_as_human = human;
-    if (!running_as_human && !human) step(Step::process_ai);
-    waitForJobs(*this);
-    // The native retry counter starts at -1 and stops on reaching 25.
-    for (Simulation::Int pass = 0; pass < 26; ++pass) {
-        bool more = DispatchOffTurn(true);
-        waitForJobs(*this);
-        if (!more) break;
-    }
-    has_out_of_turn_processing = false;
-    step(Step::unlock);
-    // 0x201e9ba walks EditUnits after the off-turn wait. Starting grants can
-    // precede Control initialization, so acquire any missing views here.
-    if (auto storage = players.lock(); storage && storage->view && owner && initialized && !human &&
-        (owner->game->IsMinor(player) || owner->game->IsBarbarian(player) || owner->game->IsFreeCities(player))) {
-        if (auto* roster = owner->EditUnits()) {
-            std::size_t index = 0;
-            for (auto it = roster->Begin(); it != roster->End(); ++it, ++index) {
-                auto& record = it->second;
-                if (record.GetAiController() != Simulation::none && !Find(record.GetAiController()))
-                    record.SetAiController(Simulation::none);
-                auto& view = index < units.size() && units[index]->record == &record
-                    ? *units[index] : trackUpgrade(record);
-                view.controller = record.GetAiController();
-            }
-        }
-    }
-    for (auto* unit : units) {
-        if (unit->controller != Simulation::none && !Find(unit->controller)) unit->controller = Simulation::none;
-    }
-    for (priority = 4; priority >= 0; --priority) {
-        for (auto& listener : listeners) {
-            std::visit([&](auto& bound) {
-                if constexpr (std::is_same_v<std::decay_t<decltype(bound)>, Listener>) {
-                    bound(priority, first, gameplay);
-                } else {
-                    bound->DoTurnActivate(priority, first, gameplay);
-                }
-            }, listener);
-        }
-        // Standalone setups can dispatch the player signal before the cache
-        // exists. XP2 traverses only the cached slots once they are built.
-        if (auto storage = players.lock(); !turn_cache && storage && storage->view && owner && owner->player_signals) {
-            if (auto* governors = Governors::Find(*owner); governors && governors->boundTo(*owner))
-                governors->DoTurnActivate(ControlPriority{priority}, first);
-            owner->GetSignals().turn_activate.Emit(priority, first);
-        }
-    }
-    priority = 4;
-    step(Step::report);
-}
-
-} // namespace GameCore::AI::Control
-
-namespace Simulation {
-
-// Retain weak signal disconnectors behind XP2 handles. The game can replace its
-// signal table before a manager is reset.
-struct FreeCitySignals final : GameCore::Message::ISignal {
-    std::array<NpcGame::Handle, 6> slots;
-    GameCore::Message::Handle bind(std::size_t index, NpcGame::Handle disconnect) {
-        if (!disconnect) return {};
-        slots[index] = std::move(disconnect);
-        return {index + 1, this};
-    }
-    bool Unsubscribe(GameCore::Message::Handle& handle) override {
-        const auto id = handle.clear();
-        if (!id) return false;
-        disconnect(slots[id - 1]);
-        return true;
-    }
-};
-
-} // namespace Simulation
-
-namespace GameCore::FreeCities {
-
-// Linux XP2 RVA 0x294bc80
-Instance::Instance() = default;
-
-// Linux XP2 RVA 0x2950920
-Instance::Instance(Instance&&) noexcept = default;
-
-// Linux XP2 RVA 0x29507b0
-Instance::~Instance() = default;
-
-// Linux XP2 RVA 0x294de80
-Manager::Manager() = default;
-
-// Linux XP2 RVA 0x294ede0
-// Linux XP2 RVA 0x294ee70
-Manager::~Manager() = default;
-
-// Linux XP2 RVA 0x294dd50
-const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.free_cities_index));
-}
-
-// Linux XP2 RVA 0x294dd70
-Manager* Manager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.free_cities_index));
-}
-
-// Linux XP2 RVA 0x294dd90
-void Manager::RegisterComponent(Simulation::Components::Game& instance, const char* name, GameCore::Game::CreateComponentFunc factory) {
-    instance.free_cities_index = instance.RegisterComponent(name, std::move(factory));
-    instance.free_cities_hash = Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x294de10
-std::unique_ptr<Manager> Manager::CreateComponent() {
-    return std::make_unique<Manager>();
-}
-
-void Manager::Initialize(Simulation::NpcGame& instance) {
-    game = &instance;
-    Initialize(nullptr);
-}
-
-// Linux XP2 RVA 0x294e0b0
-void Manager::Initialize(GameCore::Game::IInstance* instance) {
-    parent = instance;
-    if (auto* owner = dynamic_cast<Simulation::Components::Game*>(parent); owner && owner->state)
-        game = owner->state->npc;
-}
-
-// Linux XP2 RVA 0x294e100
-void Manager::UninitializeSignals() {
-    for (auto& handle : handles) {
-        handle.Unsubscribe();
-        handle = {};
-    }
-    subscriptions.reset();
-}
-
-// Linux XP2 RVA 0x294da20
-void Manager::InitializeSignals() {
-    UninitializeSignals();
-    if (!player) return;
-    if (!game) throw std::invalid_argument("missing Free Cities game");
-    subscriptions = std::make_unique<Simulation::FreeCitySignals>();
-    auto* signals = player->live && player->live->game ? player->live->game->signals.get() : nullptr;
-    const auto connect = [&](Simulation::Signal signal) -> Simulation::NpcGame::Handle {
-        if (signals) {
-            switch (signal) {
-            case Simulation::Signal::improvement_pillaged:
-                return signals->improvement_pillaged.Subscribe([this](const auto* plot, int) {
-                    if (plot) OnImprovementPillaged(*plot);
-                });
-            case Simulation::Signal::building_pillaged:
-                return signals->building_pillage_changed.Subscribe([this](const auto* city, int, bool pillaged) {
-                    if (city) OnBuildingPillaged(player->world.FindCity(city->GetOwner(), city->GetID()), pillaged);
-                });
-            case Simulation::Signal::district_pillaged:
-                return signals->district_pillaged.Subscribe([this](const auto* district) {
-                    if (district) OnDistrictPillaged(player->world.map.GetPlot(district->GetLocation(player->world.map)));
-                });
-            case Simulation::Signal::combat:
-                return signals->combat_occurred.Subscribe([this](const Combat::Results& result) {
-                    using Simulation::RangedOperations::Slot;
-                    const auto* district = result.GetDistrict(Slot::defender);
-                    if (district) OnCombatOccurred(result.GetCombatMember(Slot::attacker)->GetPlayer(),
-                        result.GetCombatMember(Slot::defender)->GetPlayer(), player->world.map.GetPlot(district->location));
-                });
-            default:
-                break;
-            }
-        }
-        return game->subscribe ? game->subscribe(signal, this) : Simulation::NpcGame::Handle{};
-    };
-    constexpr std::array order{Simulation::Signal::city_transferred, Simulation::Signal::improvement_pillaged,
-        Simulation::Signal::building_pillaged, Simulation::Signal::district_pillaged, Simulation::Signal::combat, Simulation::Signal::location};
-    for (std::size_t i = 0; i < order.size(); ++i)
-        handles[i] = subscriptions->bind(i, connect(order[i]));
-}
-
-// Linux XP2 RVA 0x294e0c0
-void Manager::Reset() {
-    UninitializeSignals();
-    player = nullptr;
-}
-
-// Linux XP2 RVA 0x294e150
-void Manager::Uninitialize() {
-    Reset();
-    archive_id = Simulation::none;
-}
-
-// Linux XP2 RVA 0x294e7f0
-Simulation::PlotCoord Manager::GetFreeCityLocation(Simulation::Int owner, Simulation::Int index) const {
-    if (owner != player->id || index < 0 || index >= std::ssize(cities)) return Simulation::invalid;
-    return cities[index].location;
-}
-
-// Linux XP2 RVA 0x294e8f0
-const Instance* Manager::GetFreeCityAt(Simulation::PlotCoord location) const {
-    if (!location.IsValid()) return nullptr;
-    for (const auto& city : cities)
-        if (city.alive && city.location == location) return &city;
+// Linux XP2 RVA 0x2831070
+const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
+    if (!kLocation.IsValid()) return nullptr;
+    for (auto& tribe : m_tribes.get())
+        if (tribe.GetCampLocation() == kLocation) return &tribe;
     return nullptr;
 }
 
-// Linux XP2 RVA 0x294e870
-void Manager::RetaliateForCityAt(Simulation::PlotCoord location, Simulation::Int target) {
-    for (auto& city : cities) {
-        if (city.alive && city.location == location) {
-            city.StartRetaliationBehaviorTree(PlayerTypes{target});
-            return;
-        }
-    }
+// Linux XP2 RVA 0x2831020
+Instance * Manager::EditTribe(int iTribeIndex) {
+    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
+    return &m_tribes.edit()[iTribeIndex];
 }
 
-// Linux XP2 RVA 0x294e400
-void Manager::OnImprovementPillaged(const GameCore::Map::IInstance::Plot& tile) {
-    const auto& world = player->world;
-    const auto& plot = world.plots.at(tile.index);
-    if (plot.owner != player->id) return;
-    const auto target = Simulation::last_owner(*game, tile.location);
-    const auto* city = world.FindCity(plot.owner, plot.city_id);
-    if (target != -1 && city) RetaliateForCityAt(world.map.GetPlotXY(city->center), target);
+// Linux XP2 RVA 0x28310f0
+Instance * Manager::EditTribeByCampLocation(PlotCoord kLocation) {
+    if (!kLocation.IsValid()) return nullptr;
+    for (auto& tribe : m_tribes.edit())
+        if (tribe.GetCampLocation() == kLocation) return &tribe;
+    return nullptr;
 }
 
-// Linux XP2 RVA 0x294e530
-void Manager::OnBuildingPillaged(const Simulation::PlotYield::CityState* city, bool pillaged) {
-    if (!city || !pillaged || city->key.owner != player->id) return;
-    const auto location = player->world.map.GetPlotXY(city->center);
-    const auto target = Simulation::last_owner(*game, location);
-    if (target != -1) RetaliateForCityAt(location, target);
-}
-
-// Linux XP2 RVA 0x294e630
-void Manager::OnDistrictPillaged(const GameCore::Map::IInstance::Plot* district) {
-    if (!district) return;
-    const auto& world = player->world;
-    const auto& plot = world.plots.at(district->index);
-    if (plot.owner != player->id) return;
-    const auto target = Simulation::last_owner(*game, district->location);
-    if (target == -1) return;
-    const auto* city = world.FindCity(plot.owner, plot.city_id);
-    if (!city) throw std::invalid_argument("missing pillaged district city");
-    RetaliateForCityAt(world.map.GetPlotXY(city->center), target);
-}
-
-// Linux XP2 RVA 0x294e740
-void Manager::OnCombatOccurred(Simulation::Int attacker, Simulation::Int defender, const GameCore::Map::IInstance::Plot* district) {
-    if (defender != player->id || !district) return;
-    const auto& world = player->world;
-    const auto& plot = world.plots.at(district->index);
-    if (const auto* city = world.FindCity(plot.owner, plot.city_id))
-        RetaliateForCityAt(world.map.GetPlotXY(city->center), attacker);
-}
-
-// Linux XP2 RVA 0x2167860
-Simulation::Int Instance::GetUrbanDefenses() const { return urban_defenses; }
-
-// Linux XP2 RVA 0x294c230
-void Instance::Reset(Simulation::NpcPlayer& player) {
-    alive = false;
-    turns_since_unit = urban_defenses = 0;
-    retaliation_target = -1;
-    if (player.live && player.live->behavior_trees)
-        player.live->GetBehaviorTreeManager().RemoveTree(retaliation_tree);
-    else player.remove_tree(retaliation_tree);
-    retaliation_tree = Simulation::none;
-    buildable_units.assign(player.definitions.size(), false);
-    buildable_walls.assign(player.world.defs.buildings.size(), false);
-}
-
-// Linux XP2 RVA 0x294c2a0
-void Instance::Uninitialize(Simulation::NpcPlayer& player) {
-    Reset(player);
-}
-
-// Linux XP2 RVA 0x294e170
-void Manager::InitializePlayer(Simulation::NpcPlayer& candidate, const GameCore::Configuration::Player::Instance& slot,
-    const std::function<void(Simulation::Int)>& reveal_all, const std::function<void()>& initialize_signals) {
-    if (slot.level != Simulation::Initialization::free_cities) return;
-    player = &candidate;
-    reveal_all(player->id);
-    if (initialize_signals) initialize_signals();
-    else InitializeSignals();
-}
-
-// Linux XP2 RVA 0x294e290
-void Manager::OnCityTransferred(const Simulation::FreeCityTransfer& city, Simulation::Int new_owner) {
-    if (city.owner != player->id && new_owner == player->id) {
-        Simulation::Int index = static_cast<Simulation::Int>(cities.size());
-        cities.emplace_back().Initialize(*player, city, index);
-    } else if (city.owner == player->id && new_owner != player->id) {
-        for (auto& entry : cities) {
-            if (entry.location == city.location) entry.SetAlive(*player, false);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x294bce0
-void Instance::Initialize(Simulation::NpcPlayer& player, const Simulation::FreeCityTransfer& city, Simulation::Int id) {
-    parent = &player;
-    index = id;
-    location = city.location;
-    alive = true;
-    turns_since_unit = urban_defenses = 0;
-    retaliation_target = -1;
-    retaliation_tree = Simulation::none;
-    const auto& defs = player.definitions;
-    buildable_units.assign(defs.size(), false);
-    buildable_walls.assign(city.outer_defense_hp.size(), false);
-    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(defs.size()); ++i) {
-        const auto& def = defs[i];
-        if (def.enabled_by_religion || def.religious_strength > 0 ||
-            (def.formation_class == 2 && !def.build_charges) || def.major_only || !city.can_train(i))
-            continue;
-        if (!def.has_trait) {
-            buildable_units[i] = true;
-        } else {
-            for (Simulation::Int base : def.replaces) {
-                if (base != -1 && !defs.at(base).has_trait) buildable_units[base] = true;
-            }
-        }
-    }
-    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(city.outer_defense_hp.size()); ++i) {
-        if (city.outer_defense_hp[i] > 0 && city.can_construct(i)) buildable_walls[i] = true;
-    }
-    if (city.urban_defenses > 0) urban_defenses = city.urban_defenses;
-    CreateUnits(player, "CLASS_MELEE", location, 3, 2);
-}
-
-// Linux XP2 RVA 0x294c2b0
-void Instance::SetAlive(Simulation::NpcPlayer& player, bool value) {
-    alive = value;
-    if (alive) return;
-    std::vector<Simulation::NpcUnit*> remove;
-    for (auto* unit : player.units) {
-        if ((unit->record ? unit->record->GetBarbarianTribeIndex() : unit->tribe) == index) remove.push_back(unit);
-    }
-    for (auto* unit : remove) player.destroy(*unit, true, -1);
-    if (retaliation_tree != Simulation::none) {
-        if (player.live && player.live->behavior_trees)
-            player.live->GetBehaviorTreeManager().DestroyTree(retaliation_tree, Simulation::none);
-        else player.destroy_tree(retaliation_tree, Simulation::none);
-        retaliation_tree = Simulation::none;
-    }
-}
-
-// Linux XP2 RVA 0x294e1f0
-void Manager::DoTurnActivate(Simulation::Int priority, bool first, GameCore::Random& gameplay) {
-    if (!first || priority != control_priority || !player) return;
-    for (auto& city : cities) city.OnTurnActivate(*this, gameplay);
-}
-
-// Linux XP2 RVA 0x294cbd0
-bool Instance::StartRetaliationBehaviorTree(PlayerTypes target) {
-    if (retaliation_tree != Simulation::none || retaliation_target != -1) return false;
-    auto* owner = parent ? parent->live : nullptr;
-    if (!owner || !owner->game || !owner->military_ai || !owner->behavior_trees ||
-        owner->game->GetConfiguration(owner->GetID()).level != Simulation::Initialization::free_cities) return false;
-    auto& military = owner->GetMilitaryAI();
-    const auto hash = Utilities::MakeHash("Free Cities Raid");
-    if (unsigned(target) >= owner->game->players.size()) return false;
-    const auto* attacker = owner->game->GetPlayer(int(target));
-    const auto* cities = attacker ? attacker->GetCities() : nullptr;
-    if (!cities) return false;
-    auto destination = PlotCoord::Default();
-    if (cities->Size()) destination = cities->GetList().cbegin()->second.GetLocation();
-
-    auto* operation = military.StartMilitaryOperation(hash, destination, true);
-    if (!operation) return false;
-    operation->SetTargetAndRallyPoints(destination, location);
-    if (auto* tree = owner->GetBehaviorTreeManager().FindById(operation->GetTreeManagerId())) {
-        tree->ChangeOwnerName(("Free City " + std::to_string(index)).c_str());
-        retaliation_tree = tree->GetTreeId();
-        retaliation_target = int(target);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x294cdb0
-bool Instance::NearbyTarget(const Player::Instance& owner, const AI::AiTarget& target) const {
-    if (target.TargetType != owner.GetTargets().resolve("TARGET_HIGH_PRIORITY_UNIT")) return false;
-    const auto& key = target.TargetId;
-    auto& world = *owner.game;
-    if (!key.IsValid() || unsigned(key.GetPlayer()) >= world.players.size() || !world.GetPlayer(int(key.GetPlayer())))
-        return false;
-    // CManager::GetUnit (0x2c15810) follows the current recycled slot.
-    auto& players = world.grants->players;
-    const auto it = players.find(int(key.GetPlayer()));
-    auto* unit = it == players.end() ? nullptr : it->second.FindByID(key.GetID());
-    return unit && world.map->GetPlotDistance(unit->GetLocation(), location) < 6;
-}
-
-// Linux XP2 RVA 0x294c040
-std::vector<Simulation::NpcUnit*> Instance::CreateUnits(Simulation::NpcPlayer& player, std::string_view tag,
-                                             Simulation::PlotCoord center, Simulation::Int radius, Simulation::Int count) {
-    std::vector<Simulation::NpcUnit*> created;
-    if (tag.empty()) return created;
-    Simulation::Int best = -1;
-    const auto& defs = player.definitions;
-    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(defs.size()); ++i) {
-        if (Simulation::flag(buildable_units, i) && Simulation::tagged(defs[i], tag) &&
-            (best == -1 || defs[i].combat > defs[best].combat)) best = i;
-    }
-    if (best == -1) return created;
-    player.world.map.IterateNeighbors(center.x, center.y, radius, [&](const GameCore::Map::IInstance::Plot* plot) {
-        VisitUnitSite(player, *plot, best, count, created);
-    });
-    return created;
-}
-
-// Linux XP2 RVA 0x294cf00
-void Instance::VisitUnitSite(Simulation::NpcPlayer& player, const GameCore::Map::IInstance::Plot& plot, Simulation::Int type, Simulation::Int count,
-                             std::vector<Simulation::NpcUnit*>& created) {
-    // The caller captures domain -1 even for a water unit.
-    if (std::ssize(created) >= count || !Simulation::valid_site(player, plot, -1)) return;
-    auto* unit = player.create(type, plot.location);
-    if (!(unit->record ? unit->record->GetLocation() : unit->location).IsValid()) {
-        player.destroy(*unit, true, -1);
-        return;
-    }
-    unit->SetBarbarianTribeIndex(index);
-    created.push_back(unit);
-}
-
-// Linux XP2 RVA 0x294c420
-void Instance::OnTurnActivate(Manager& m, GameCore::Random& gameplay) {
-    if (!alive) return;
-    auto& player = *m.player;
-    if (player.live && player.live->behavior_trees) {
-        if (retaliation_tree != Simulation::none &&
-            !std::as_const(player.live->GetBehaviorTreeManager()).FindById(retaliation_tree))
-            retaliation_tree = Simulation::none;
-    } else Simulation::refresh_tree(player, retaliation_tree);
-    const Simulation::Int elapsed = turns_since_unit;
-    turns_since_unit = Simulation::add(elapsed, 1);
-    if (elapsed >= 4) {
-        Simulation::Int standing = 0;
-        bool builder = false;
-        for (auto* unit : player.units) {
-            const Simulation::Int site = unit->record ? unit->record->GetBarbarianTribeIndex() : unit->tribe;
-            if (site != index || unit->controller != Simulation::none) continue;
-            if ((unit->record ? unit->record->build_charges : unit->build_charges) > 0) builder = true;
-            else ++standing;
-        }
-        if (standing < 6) {
-            bool repair = false;
-            if (!builder) {
-                if (auto* city = m.city_at(location)) {
-                    const auto& world = player.world;
-                    bool threatened = false;
-                    if (player.live && player.live->external_targets) {
-                        const auto& targets = player.live->GetTargets().GetTargetList();
-                        const auto nearby = targets.Filter([&](const AI::AiTarget& target) {
-                            return NearbyTarget(*player.live, target);
-                        });
-                        threatened = nearby.size() != 0;
-                    }
-                    if (!threatened) {
-                        repair = std::ranges::any_of(city->city_plots, [&](Simulation::Int i) {
-                            if (i == -1) return false;
-                            const auto& plot = world.plots.at(i);
-                            return plot.improvement != -1 && plot.pillaged;
-                        });
-                    }
-                }
-            }
-            constexpr std::array classes{"CLASS_MELEE", "CLASS_RANGED", "CLASS_LIGHT_CAVALRY"};
-            CreateUnits(player, repair ? "CLASS_BUILDER" : classes[gameplay.Get(3)], location, 3, 1);
-            turns_since_unit = 0;
-        }
-    }
-    auto* city = m.city_at(location);
-    if (!city || city->queue.GetSize() != 0) return;
-    auto request = [&](Simulation::ProductionItem item, Simulation::PlotCoord plot) {
-        if (!city->can_request(item, plot)) return false;
-        city->request(item, plot);
-        return true;
-    };
-    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(city->all_pillaged.size()); ++i) {
-        const auto& site = city->all_pillaged[i];
-        const Simulation::ProductionItem district{Simulation::ProductionKind::district, i};
-        if (site && city->can_build(district) && request(district, *site)) return;
-    }
-    Simulation::Int wall = -1;
-    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(city->buildings.entries.size()); ++i) {
-        const Simulation::ProductionItem building{Simulation::ProductionKind::building, i};
-        if (city->buildings.IsPillaged(i) && city->can_build(building)) {
-            if (request(building, Simulation::invalid)) return;
-        } else if (Simulation::flag(buildable_walls, i) && city->can_build(building)) {
-            wall = i;
-        }
-    }
-    if (wall != -1) request({Simulation::ProductionKind::building, wall}, Simulation::invalid);
-}
-
-} // namespace GameCore::FreeCities
-
-namespace GameCore::Barbarian {
-
-// A standalone conversion world can bind before Manager::Initialize.
-void ClansManager::BindCityBuilt(Simulation::TribeConversion& source) {
-    if (conversion == &source && m_kOnCityBuilt.get()) return;
-    m_kOnCityBuilt.Unsubscribe();
-    conversion = &source;
-    auto& signals = source.lifecycle.rules.world.game.grants.game.GetSignals();
-    // Linux XP2 RVA 0x263ccb0
-    m_kOnCityBuilt = signals.city_built.SubscribeHandle(
-        [this](City::Instance* city, bool) { OnCityBuilt(city); });
-}
-
-// Linux XP2 RVA 0x263c710
-void ClansManager::OnCityBuilt(City::Instance* city) {
-    conversion->RefreshAllTribeConversionValidity();
-    for (auto& tribe : manager->EditTribes()) {
-        if (tribe.GetPlayerBribeTurnsRemaining(city->GetOwner()) > 0)
-            conversion->lifecycle.rules.expel(tribe, city->GetOwner());
-    }
-}
-
-// Linux XP2 RVA 0x2637070
-void ClansManager::SubscribeToSignals() {
-    if (!Simulation::clans_active(*manager)) {
-        UnsubscribeFromSignals();
-        return;
-    }
-    constexpr std::array order{Simulation::Signal::tribe_created, Simulation::Signal::tribe_destroyed, Simulation::Signal::tech_stolen,
-        Simulation::Signal::unique_unit_claimed, Simulation::Signal::converted, Simulation::Signal::raided, Simulation::Signal::hired, Simulation::Signal::bribed,
-        Simulation::Signal::bribe_expired, Simulation::Signal::ransomed, Simulation::Signal::incited, Simulation::Signal::turn_ended};
-    auto* signals = lifecycle ? &lifecycle->rules.world.game.grants.game.GetSignals() : nullptr;
-    for (std::size_t i = 0; i < order.size(); ++i) {
-        if (handles[i]) continue;
-        if (signals && order[i] == Simulation::Signal::tech_stolen)
-            handles[i] = signals->barbarian_tribe_stole_tech.Subscribe(
-                [this](Instance* tribe, Simulation::Int tech) { OnTribeStoleTech(tribe, tech); });
-        else if (signals && order[i] == Simulation::Signal::unique_unit_claimed)
-            handles[i] = signals->barbarian_tribe_claimed_unique_unit.Subscribe(
-                [this](Instance* tribe, Simulation::Int unit) { OnTribeClaimedUniqueUnit(tribe, unit); });
-        else if (signals && order[i] == Simulation::Signal::converted)
-            handles[i] = signals->barbarian_tribe_converted_to_civ.Subscribe(
-                [this](Instance* tribe, Simulation::Int player) { OnTribeConvertedToCiv(tribe, player); });
-        else if (signals && order[i] == Simulation::Signal::turn_ended)
-            handles[i] = signals->turn_ended.Subscribe([this](Simulation::UInt turn) { OnGameTurnEnded(turn); });
-        else if (manager->game && manager->game->subscribe)
-            handles[i] = manager->game->subscribe(order[i], this);
-    }
-    if (manager->game && manager->game->conversion) BindCityBuilt(*manager->game->conversion);
-}
-
-// Linux XP2 RVA 0x26377b0
-void ClansManager::UnsubscribeFromSignals() {
-    for (auto& handle : handles) Simulation::disconnect(handle);
-    m_kOnCityBuilt.Unsubscribe();
-    conversion = nullptr;
-}
-
-// Linux XP2 RVA 0x2637020
-void ClansManager::Initialize(Manager& parent) {
-    manager = &parent;
-    if (auto* conversion = manager->game ? manager->game->conversion : nullptr) {
-        lifecycle = &conversion->lifecycle;
-        conversion->Reset();
-    }
-    SubscribeToSignals();
-}
-
-// Linux XP2 RVA 0x26377a0
-void ClansManager::Uninitialize() {
-    UnsubscribeFromSignals();
-}
-
-void Manager::Initialize(Simulation::NpcGame& instance) {
-    game = &instance;
-    Initialize(nullptr);
-}
-
-// Linux XP2 RVA 0x282e610
-void Manager::Initialize(GameCore::Game::IInstance* instance) {
-    parent = instance;
-    if (auto* owner = dynamic_cast<Simulation::Components::Game*>(parent); owner && owner->state)
-        game = owner->state->npc;
-    if (!clans && game && game->conversion) clans = &clan_state;
-    EditClansManager()->Initialize(*this);
-}
-
-// Linux XP2 RVA 0x282d5a0
-void Manager::InitializeSignals() {
-    if (!game || !player) throw std::invalid_argument("missing barbarian game or player");
-    archive_id = 0x440000u | static_cast<std::uint16_t>(player->id);
-    constexpr std::array order{Simulation::Signal::tree_notice, Simulation::Signal::location, Simulation::Signal::combat,
-        Simulation::Signal::game_started, Simulation::Signal::improvement_created, Simulation::Signal::improvement_destroyed,
-        Simulation::Signal::city_spotted, Simulation::Signal::pillage, Simulation::Signal::turn_activate};
-    auto* actor = player->live;
-    const bool loaded = actor && actor->game && actor->player_signals && actor->game->components &&
-                        Edit(*actor->game->components) == this;
-    for (std::size_t i = 0; i < order.size(); ++i) {
-        if (loaded) Simulation::disconnect(handles[i]);
-        if (loaded && order[i] == Simulation::Signal::turn_activate) {
-            // Either the player or the game component can be released first.
-            struct Activation {
-                std::shared_ptr<Message::ISignal> endpoint;
-                Message::Handle handle;
-            };
-            auto slot = std::make_shared<Activation>();
-            slot->handle = actor->GetSignals().turn_activate.SubscribeHandle([this, actor](int priority, bool first) {
-                if (player && player->live == actor && actor->game)
-                    DoTurnActivate(priority, first, actor->game->gameplay);
-            }, &slot->endpoint);
-            handles[i] = [slot] { slot->handle.Unsubscribe(); };
-        } else if (game->subscribe) {
-            handles[i] = game->subscribe(order[i], this);
-        }
-    }
-    if (loaded) defender_types.clear();
-    for (Simulation::Int i = 0; i < std::ssize(player->definitions); ++i)
-        if (Simulation::tagged(player->definitions[i], "CLASS_ANTI_CAVALRY")) defender_types.push_back(i);
-}
-
-// Linux XP2 RVA 0x2825e70
-void Instance::Reset(Simulation::NpcPlayer& player) {
-    for (auto* tree : {&scouting_tree, &raiding_tree, &attack_tree}) {
-        player.remove_tree(*tree);
-        *tree = Simulation::none;
-    }
-    bribes.assign(64, 0);
-    stats.clear();
-    stats.resize(64);
-    incite_targets.clear();
-    local_food = 0;
-}
-
-// Linux XP2 RVA 0x2825f10
-void Instance::Uninitialize(Simulation::NpcPlayer& player) {
-    Reset(player);
-    bribes.clear();
-    stats.clear();
-    incite_targets.clear();
-}
-
-// Linux XP2 RVA 0x282e720
-void Manager::Reset() {
-    if (game && game->signals_available) {
-        // Pillage is disconnected before city spotting.
-        for (int i : {2, 3, 4, 5, 7, 6}) Simulation::disconnect(handles[i]);
-    }
-    if (build) {
-        Simulation::disconnect(handles[4]);
-        build = nullptr;
-        set_improvement = {};
-    }
-    const bool connected = player && player->initialized;
-    for (int i : {0, 1, 8}) {
-        if (connected) Simulation::disconnect(handles[i]);
-        else handles[i] = {};
-    }
-    for (auto& tribe : tribes) tribe.Uninitialize(*player);
-    tribes.clear();
-    if (game && game->conversion) game->conversion->Reset();
-    regions.clear();
-    previous_camps.clear();
-    defender_types.clear();
-    num_camps = total_camps_placed = 0;
-    improvement = -1;
-    player = nullptr;
-}
-
-// Linux XP2 RVA 0x282e8e0
-void Manager::Uninitialize() {
-    EditClansManager()->Uninitialize();
-    Reset();
-    archive_id = Simulation::none;
-}
-
-// Resolve the live unit view for the game plot-revealed signal.
-void Manager::UnitSawPlot(const GameCore::Unit::Instance& unit, const GameCore::Map::IInstance::Plot& tile) {
-    if (!player || unit.owner != player->id || unit.GetBarbarianTribeIndex() < 0) return;
-    const auto view = std::ranges::find(player->units, &unit, &Simulation::NpcUnit::record);
-    if (view == player->units.end()) throw std::logic_error("missing affiliated unit");
-    OnCitySpotted(**view, tile);
-}
-
-} // namespace GameCore::Barbarian
-
-namespace Simulation {
-
-static GameCore::Player::Instance* barbarianPlayer(const GameCore::Barbarian::Manager& m) {
-    if (!m.build || !m.player) return nullptr;
-    auto& game = m.build->game.grants.game;
-    auto& actor = game.players.at(m.player->id);
-    if (game.GetConfiguration(m.player->id).level != Initialization::barbarian || !actor.behavior_trees)
-        return nullptr;
-    return &actor;
-}
-
-}
-
-namespace GameCore::Barbarian {
-
-// Linux XP2 RVA 0x2827260
-void Instance::OnCitySpotted(Manager& m, const Simulation::NpcUnit& unit, const Simulation::PlotYield::CityState* city) {
-    if (!city || scouting_tree != Simulation::none) return;
-    const auto owner = std::ranges::find(m.alive_majors, city->key.owner, &Simulation::NpcMajor::id);
-    if (owner == m.alive_majors.end()) return;
-    const auto difficulty = owner->human ? owner->handicap : 3;
-    const auto& row = m.names.at(name);
-    const auto& request = row.scouting_request ? *row.scouting_request : m.types.at(row.type).scouting_request;
-    if (auto* player = Simulation::barbarianPlayer(m)) {
-        GameCore::AI::GameModifierAnalysis trigger;
-        trigger.Unit = unit.record;
-        trigger.City = &m.build->game.players.at(city->key.owner).cities.at(city->key.id);
-        trigger.Count = index;
-        trigger.Handicap = GameCore::HandicapTypes{difficulty};
-        const auto* tile = m.player->world.map.GetPlot(camp);
-        const auto plot = std::ranges::find_if(m.campPlots, [tile](const auto& view) { return &view.plot == tile; });
-        if (plot != m.campPlots.end()) trigger.Plot = &*plot;
-        trigger.UnitList.push_back(unit.record->GetID());
-        auto& manager = player->GetBehaviorTreeManager();
-        if (auto* tree = manager.CreateOneUseBehaviorTree(request.c_str(), "Barbarian Behavior")) {
-            tree->AssignTrigger(trigger);
-            tree->AddToAiControl(*player, GameCore::AI::Control::ControlPriority{3});
-            scouting_tree = tree->GetTreeId();
-        }
-    }
-    // Both the target and notifications are written even if the request failed.
-    unit.record->SetBarbarianTargetPlayer(city->key.owner);
-    if (m.spotted_signal) m.spotted_signal(name, *city);
-    if (m.spotted_report) m.spotted_report(0xb19dd18b, city->key, *unit.record);
-}
-
-// Linux XP2 RVA 0x2826f00
-void Instance::OnBehaviorTreeNotice(Manager& m, Simulation::UInt tree) {
-    const Simulation::PlotYield::CityState* city = nullptr;
-    if (auto* player = Simulation::barbarianPlayer(m); player && tree == scouting_tree) {
-        const auto* source = player->GetBehaviorTreeManager().FindById(tree);
-        if (!source || !source->GetTrigger().City) return;
-        const auto key = source->GetTrigger().City->key;
-        city = m.player->world.FindCity(key.owner, key.id);
-    } else if (m.notice_city) {
-        city = m.notice_city(tree);
-    }
-    if (!city) return;
-    const Simulation::TribeTarget target{m.player->world.map.GetPlotXY(city->center), city->key.owner,
-                             m.handicap(city->key.owner)};
-    const bool scouting = scouting_tree != Simulation::none && tree == scouting_tree;
-    const bool raiding = !scouting && raiding_tree != Simulation::none && tree == raiding_tree;
-    Simulation::Int threshold = -1;
-    bool available = true;
-    if (scouting) {
-        threshold = m.names.at(name).raid_boldness.value_or(Simulation::type_of(m, name).raid_boldness);
-        available = raiding_tree == Simulation::none;
-        std::vector<Simulation::UInt> ids;
-        m.control->GetMyUnits(tree, ids);
-        for (const auto id : ids) {
-            const auto unit = std::ranges::find_if(m.player->units, [id](const Simulation::NpcUnit* view) {
-                return view->record && view->record->GetID() == id;
-            });
-            if (unit == m.player->units.end()) throw std::logic_error("missing controlled unit");
-            (*unit)->record->SetBarbarianTargetPlayer(-1);
-        }
-    } else if (raiding) {
-        threshold = Simulation::type_of(m, name).attack_boldness;
-    }
-    if (GetPlayerBribeTurnsRemaining(target.owner) <= 0 && boldness >= threshold && available) {
-        if (scouting) {
-            if (StartRaidingBehaviorTree(m, target)) return;
-        } else if (!raiding || StartCityAttackBehaviorTree(m, target)) return;
-    }
-    (raiding ? raided : scouted).push_back({city->key.owner, city->key.id});
-}
-
-// Linux XP2 RVA 0x2830c30
-bool Manager::StartOperationWithCityTarget(Simulation::Int index, const char* operation, Simulation::Int owner, Simulation::UInt city_id) {
-    if (index < 0 || index >= std::ssize(tribes)) return false;
-    auto* actor = Simulation::barbarianPlayer(*this);
-    if (!actor || !actor->military_ai) return false;
-    const auto cities = build->game.players.find(owner);
-    if (cities == build->game.players.end()) return false;
-    const auto found = cities->second.cities.find(city_id);
-    if (found == cities->second.cities.end()) return false;
-    const auto& city = found->second;
-    auto& military = actor->GetMilitaryAI();
-    const Simulation::UInt hash = GameCore::Utilities::MakeHash(operation);
-    auto* op = military.StartMilitaryOperation(hash, city.GetLocation(), true);
-    if (!op && !military.HasAnalyzedForces()) {
-        military.EvaluateNewOps();
-        if (!global_ai) throw std::logic_error("missing global AI job manager");
-        global_ai->WaitForJobs();
-        op = military.StartMilitaryOperation(hash, city.GetLocation(), true);
-    }
-    if (!op) return false;
-    const auto camp = tribes[index].camp;
-    op->SetTargetAndRallyPoints(city.GetLocation(), camp);
-    op->SetEnemyPlayer(GameCore::PlayerTypes(city.GetOwner()));
-    if (auto* tree = actor->GetBehaviorTreeManager().FindById(op->GetTreeManagerId())) {
-        const auto* enemy = actor->game->GetPlayer(city.GetOwner());
-        GameCore::AI::GameModifierAnalysis trigger;
-        trigger.City = &city;
-        trigger.Count = index;
-        trigger.Handicap = GameCore::HandicapTypes{
-            actor->game->GetConfiguration(city.GetOwner()).IsHuman() ? enemy->difficulty : 3};
-        tree->AssignTrigger(trigger);
-        tree->ChangeOwnerName(("Tribe " + std::to_string(index)).c_str());
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x282f740
-void Manager::OnCitySpotted(const Simulation::NpcUnit& unit, const GameCore::Map::IInstance::Plot& tile) {
-    if (!unit.record) throw std::invalid_argument("city spotting requires live unit");
-    const auto& record = *unit.record;
-    if (record.owner != player->id || record.GetBarbarianTribeIndex() < 0) return;
-    const auto& world = player->world;
-    const auto& plot = world.plots.at(tile.index);
-    if (plot.owner == -1) return;
-    auto& tribe = tribes.at(record.GetBarbarianTribeIndex());
-    if (Simulation::clans_active(*this)) tribe.AddInciteTarget(plot.owner);
-    if (unit.GetAIType() != 2 || current_turn < allowed_raid_turn.at(plot.owner)) return;
-    if (plot.GetImprovementType() == -1 && plot.GetDistrictType() == -1) return;
-    const auto* target = world.FindCity(plot.owner, plot.city_id);
-    if (city_spotted) city_spotted(tribe, unit, target);
-    else tribe.OnCitySpotted(*this, unit, target);
-    const auto difficulty = handicap(plot.owner);
-    const auto reduction = Simulation::multiply(lower_throttle_per_difficulty, difficulty);
-    const auto wait = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(max_throttle_per_raid) - reduction);
-    allowed_raid_turn.at(plot.owner) = Simulation::add(current_turn, std::max(0, wait));
-}
-
-// Linux XP2 RVA 0x282eee0
-void Manager::OnBehaviorTreeNotice(Simulation::UInt tree, Simulation::Int index) {
-    if (index < 0 || index >= std::ssize(tribes)) return;
-    if (tree_notice) tree_notice(tribes[index], tree);
-    else tribes[index].OnBehaviorTreeNotice(*this, tree);
+// Linux XP2 RVA 0x263d2a0
+Instance* Manager::GetTribeByCampLocation(PlotCoord location) {
+    return EditTribeByCampLocation(location);
 }
 
 // Linux XP2 RVA 0x282ee00
-const Instance* Manager::GetRaidingTribe(Simulation::Int target) const {
-    for (const auto& tribe : tribes)
-        if (tribe.GetRaidingTarget(*player) == target) return &tribe;
+const Instance * Manager::GetRaidingTribe(PlayerTypes player) const {
+    for (const auto& tribe : m_tribes.get())
+        if (tribe.GetRaidingTarget() == player) return &tribe;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x282ee60
-const Instance* Manager::GetAttackingTribe(Simulation::Int target) const {
-    for (const auto& tribe : tribes)
-        if (tribe.GetAttackTarget(*player) == target) return &tribe;
+const Instance * Manager::GetAttackingTribe(PlayerTypes player) const {
+    for (const auto& tribe : m_tribes.get())
+        if (tribe.GetAttackTarget() == player) return &tribe;
     return nullptr;
 }
 
-// Linux XP2 RVA 0x282e4b0
-void Manager::InitializePlayer(Simulation::NpcPlayer& candidate, const GameCore::Configuration::Player::Instance& slot,
-    Simulation::UInt agenda, std::span<const Simulation::Int> camp_improvements, Simulation::Int max_per_major,
-    const std::function<void()>& initialize_signals) {
-    if (slot.level != Simulation::Initialization::barbarian) return;
-    player = &candidate;
-    total_camps_placed = 0;
-    allowed_raid_turn.assign(64, 0);
-    for (Simulation::Int id : camp_improvements) improvement = id;
-    desired_camps = static_cast<Simulation::UInt>(alive_majors.size()) * max_per_major;
-    if (agenda == GameCore::Utilities::MakeHash("NO_BARBARIAN_TRIBES")) desired_camps = 0;
-    if (initialize_signals) initialize_signals();
-    else InitializeSignals();
+// Linux XP2 RVA 0x282e950
+BarbarianNameTypes Manager::GetTribeType(int tribe) const {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return BarbarianNameTypes(-1);
+    return m_tribes.get()[tribe].m_tribeName;
+}
+
+// Linux XP2 RVA 0x282ef30
+PlotCoord Manager::GetCampForTribe(PlayerTypes player, int tribeIndex) {
+    if (m_player->GetID() != player) return PlotCoord();
+    if (tribeIndex < 0 || tribeIndex >= int(m_tribes.get().size())) return PlotCoord();
+    if (!m_tribes.get()[tribeIndex].IsAlive()) return PlotCoord();
+    return m_tribes.get()[tribeIndex].m_campLocation;
+}
+
+// Linux XP2 RVA 0x282ec50
+bool Manager::IsDefender(UnitTypes unitType) const {
+    return std::find(m_defenderTypes.get().begin(), m_defenderTypes.get().end(), unitType) !=
+           m_defenderTypes.get().end();
+}
+
+// Linux XP2 RVA 0x282eec0
+const bool Manager::IsPlotBarbarianCamp(const Map::Plot::Instance * pkPlot) const {
+    return pkPlot && pkPlot->GetImprovementType() == m_campImprovement.get();
 }
 
 // Linux XP2 RVA 0x282f160
-void Manager::OnGameStarted(std::span<const Simulation::Int> region_order) {
-    InitializeCampEvaluators(region_order);
-    if (Simulation::clans_active(*this)) EditClansManager()->game_started();
+void Manager::OnGameStarted() {
+    InitializeCampEvaluators();
+    if (GetClansManager().IsActive()) EditClansManager().OnGameStarted();
+}
+
+// Linux XP2 RVA 0x282e920
+void Manager::InitializePostLoad() {
+    if (GetClansManager().IsActive()) EditClansManager().InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x282e8e0
+void Manager::Uninitialize() {
+    m_kClansManager.edit().Uninitialize();
+    Reset();
+    m_syncArchive.SetID(0xffffffffu);
+}
+
+// Linux XP2 RVA 0x282e720
+void Manager::Reset() {
+    if (Context::Globals::GetGame()) {
+        m_combatOccurredHandle.Unsubscribe();
+        m_gameStartedHandle.Unsubscribe();
+        m_improvementCreatedHandle.Unsubscribe();
+        m_improvementDestroyedHandle.Unsubscribe();
+        m_pillageHandle.Unsubscribe();
+        m_plotVisibilityHandle.Unsubscribe();
+    }
+    if (m_player && m_player->IsInitialized()) {
+        m_behaviorTreeHandle.Unsubscribe();
+        m_campLocationHandle.Unsubscribe();
+        m_turnActivatedHandle.Unsubscribe();
+    } else {
+        m_behaviorTreeHandle.clear();
+        m_campLocationHandle.clear();
+        m_turnActivatedHandle.clear();
+    }
+    for (auto& tribe : m_tribes.edit()) tribe.Uninitialize();
+    m_tribes.edit().clear();
+    m_kClansManager.edit().Reset();
+    m_campEvaluators.clear();
+    m_aCampLocations.edit().clear();
+    m_defenderTypes.edit().clear();
+    m_numCamps = 0u;
+    m_totalCampsPlaced = 0u;
+    m_campImprovement = ImprovementTypes(-1);
+    m_player = nullptr;
 }
 
 // Linux XP2 RVA 0x282f980
-void Manager::DoTurnActivate(Simulation::Int priority, bool first, GameCore::Random& gameplay) {
-    if (!first || priority != control_priority || !player) return;
+void Manager::DoTurnActivate(AI::Control::ControlPriority priority, bool firstActivation) {
+    if (!firstActivation || m_priority.get() != priority || !m_player) return;
     AcquireTechsAndCivics();
-    CreateCamps(gameplay);
-    for (auto& tribe : tribes) tribe.OnTurnActivate(*this, gameplay);
-    if (clans) clans->activate(first);
+    CreateCamps();
+    for (auto& tribe : m_tribes.edit()) tribe.OnTurnActivate();
+    EditClansManager().DoTurnActivate(firstActivation);
+}
+
+// Linux XP2 RVA 0x282f910
+void Manager::OnPillage(const Unit::Instance * unit, ImprovementTypes improvement, BuildingTypes bulding, DistrictTypes district, int plotIndex) {
+    if (unit && unit->GetOwner() == m_player->GetID() && unit->GetBarbarianTribeIndex() >= 0)
+        m_tribes.edit()[unit->GetBarbarianTribeIndex()].m_raidingScore += 5;
+}
+
+// Linux XP2 RVA 0x282eaa0
+int Manager::GetRaidScoreForTribe(int tribe) const {
+    return m_tribes.get()[tribe].GetRaidScore();
+}
+
+// Linux XP2 RVA 0x282eac0
+void Manager::IncrementTurnsInTerritory(int tribe, bool resetToZero) {
+    auto& turns = m_tribes.edit()[tribe].m_turnsInEnemyTerritory;
+    turns = resetToZero ? 0 : int(unsigned(turns) + 1u);
+}
+
+// Linux XP2 RVA 0x282eb60
+void Manager::GetRampagingTribes(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & tribeNumbers) const {
+    tribeNumbers.clear();
+    tribeNumbers.reserve(m_tribes.get().size());
+    for (const auto& tribe : m_tribes.get())
+        if (!tribe.IsAlive() && tribe.GetRampageTarget() != PlayerTypes::NO_PLAYER)
+            tribeNumbers.push_back(tribe.GetTribeIndex());
+}
+
+// Linux XP2 RVA 0x282ec00
+PlayerTypes Manager::GetRampageTarget(int tribeNumber) const {
+    if (tribeNumber < 0 || tribeNumber >= int(m_tribes.get().size())) return PlayerTypes::NO_PLAYER;
+    return m_tribes.get().at(tribeNumber).GetRampageTarget();
+}
+
+// Linux XP2 RVA 0x282e990
+void Manager::ChangeSpawnRate(int tribe, int rate) {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return;
+    m_tribes.edit()[tribe].SetWarriorSpawnRate(rate);
+}
+
+// Linux XP2 RVA 0x282e9e0
+void Manager::SetNeededSpawns(int tribe, const ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0> > & neededUnitTags) {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return;
+    m_tribes.edit()[tribe].SetRequiredSpawn(neededUnitTags);
+}
+
+// Linux XP2 RVA 0x282ea30
+void Manager::AdjustForceNeeded(int tribe, uint & numMelee, uint & numRanged, uint & numSiege, uint & numSupport, HandicapTypes handicap, bool raidingForce) const {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return;
+    m_tribes.get()[tribe].AdjustForceNeeded(numMelee, numRanged, numSiege, numSupport, handicap, raidingForce);
+}
+
+// Linux XP2 RVA 0x282eee0
+void Manager::OnBehaviorTreeNotice(IDType treeId, int tribeId) {
+    if (tribeId < 0 || tribeId >= int(m_tribes.get().size())) return;
+    m_tribes.edit()[tribeId].OnBehaviorTreeNotice(treeId);
+}
+
+// Linux XP2 RVA 0x282eb00
+Definition::BarbarianAttackForceReference Manager::GetAttackForceForTribe(int tribe, HandicapTypes targetHandicap, bool raidingForce) const {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return nullptr;
+    return m_tribes.get()[tribe].GetAttackForceForTribe(targetHandicap, raidingForce);
+}
+
+// Linux XP2 RVA 0x2830b00
+bool Manager::CreateTribeUnits(int tribe, const char * tag, int number, int plotIndex, int range) {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return false;
+    const auto* plot = Context::Globals::GetMap()->GetPlot(plotIndex);
+    if (!plot && m_tribes.get()[tribe].m_campLocation.IsValid())
+        plot = Context::Globals::GetMap()->GetPlot(m_tribes.get()[tribe].m_campLocation);
+    if (!plot) return false;
+    return m_tribes.edit()[tribe].CreateUnits(tag, plot->GetLocation(), range, number, false).size() == uint(number);
+}
+
+// Linux XP2 RVA 0x2830ec0
+void Manager::RemoveTribe(int iTribeIndex) {
+    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return;
+    for (auto& tribe : m_tribes.edit()) {
+        if (tribe.GetTribeIndex() != iTribeIndex) continue;
+        auto* plot = Context::Globals::EditMap()->EditPlot(tribe.m_campLocation);
+        m_managingCampsDirectly = true;
+        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+            plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
+        m_numCamps = m_numCamps.get() - 1u;
+        m_managingCampsDirectly = false;
+        tribe.SetAlive(false);
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x282f740
+void Manager::OnCitySpotted(const Unit::Instance * unit, const Map::Plot::Instance * plot) {
+    if (unit->GetOwner() != m_player->GetID() || unit->GetBarbarianTribeIndex() < 0 ||
+        plot->GetOwner() == PlayerTypes::NO_PLAYER) return;
+    auto& tribe = m_tribes.edit()[unit->GetBarbarianTribeIndex()];
+    if (GetClansManager().IsActive()) tribe.AddInciteTarget(plot->GetOwner());
+    if (unit->GetAIType() != UnitAITypes::UNITAI_EXPLORE) return;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (turn < m_allowedRaidOnPlayerTurn.get()[int(plot->GetOwner())]) return;
+    if (int(plot->GetImprovementType()) == -1 && int(plot->GetCityAttributes().GetDistrictType()) == -1) return;
+    tribe.OnCitySpotted(unit, City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity()));
+    const auto difficulty = Player::Manager::GetInstance().GetPlayer(plot->GetOwner()).GetHandicap();
+    const int current = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int maxDelay = Context::Globals::GetParameters()->BARBARIAN_MAX_THROTTLE_PER_RAID();
+    const int reduction = Context::Globals::GetParameters()->BARBARIAN_LOWER_THROTTLE_PER_DIFFICULTY();
+    const int delay = int(unsigned(maxDelay) - unsigned(reduction) * unsigned(difficulty));
+    m_allowedRaidOnPlayerTurn.edit()[int(plot->GetOwner())] = current + (delay < 0 ? 0 : delay);
+}
+
+// Linux XP2 RVA 0x282eca0
+bool Manager::CanTribeTrainUnitNow(int iTribeIndex, UnitTypes eUnitType) const {
+    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return false;
+    const auto& tribe = m_tribes.get()[iTribeIndex];
+    if (int(eUnitType) == -1) return false;
+    const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
+    if (!unit || !m_player->GetUnits().CanEverTrain(eUnitType)) return false;
+    const auto* expansion = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
+    if (expansion && expansion->IsMajorCivOnly()) return false;
+    if (unit->GetPrereqTechReference()) {
+        const auto tech = TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex());
+        if (!m_player->GetTechs().HasTech(tech) && !(GetClansManager().IsActive() && tribe.HasClanTech(tech)))
+            return false;
+    }
+    if (unit->GetPrereqCivicReference()) {
+        if (!m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex())))
+            return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x28312a0
+bool Manager::EvaluateCampLocation(const Map::Plot::Instance* plot, CampLocationEvaluation& eval) const {
+    auto* const game = Context::Globals::GetGame();
+    auto& map = game->GetMap();
+    const auto& playerVisibility = map.GetPlayerVisibility();
+    auto& builder = map.GetImprovementBuilder();
+    eval.Location = plot->GetLocation();
+    if (plot->IsOwned() || playerVisibility.IsVisibleToAnyPlayer(plot->GetIndex()) ||
+        !builder.CanHaveImprovement(plot, m_campImprovement.get(), PlayerTypes::NO_PLAYER, false))
+        return false;
+
+    const int cityMinDistance = Context::Globals::GetParameters()->BARBARIAN_CAMP_MINIMUM_DISTANCE_CITY();
+    const int campMinDistance = Context::Globals::GetParameters()->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
+    auto lowestHumanHandicap = HandicapTypes::NO_HANDICAP;
+    for (const auto& player : Player::Manager::GetInstance().GetAliveMajors()) {
+        if (player->IsHuman()) {
+            if (lowestHumanHandicap == HandicapTypes::NO_HANDICAP)
+                lowestHumanHandicap = player->GetHandicap();
+            else
+                lowestHumanHandicap = std::min(lowestHumanHandicap, player->GetHandicap());
+        }
+    }
+    constexpr HandicapTypes PRINCE_DIFFICULTY{3};
+    const int humanCityMinDistance = cityMinDistance +
+        (lowestHumanHandicap != HandicapTypes::NO_HANDICAP && lowestHumanHandicap < PRINCE_DIFFICULTY
+            ? Context::Globals::GetParameters()->BARBARIAN_CAMP_EXTRA_DISTANCE_PER_LOW_DIFFICULTY() *
+                  (int(PRINCE_DIFFICULTY) - int(lowestHumanHandicap))
+            : 0);
+    const int checkDistance = std::max(humanCityMinDistance, campMinDistance);
+
+    bool somethingTooClose = false;
+    int majorCityDist = 0;
+    const auto& baseLocation = plot->GetLocation();
+    const ImprovementTypes campType = m_campImprovement.get();
+    // Linux XP2 RVA 0x2831be0
+    auto plotDistanceCheck = [&somethingTooClose, &majorCityDist, &map, humanCityMinDistance,
+                              cityMinDistance, campMinDistance, campType, baseLocation](const Map::Plot::Instance* neighbor) {
+        const int distance = map.GetPlotDistance(baseLocation, neighbor->GetLocation());
+        if (neighbor->IsCity() && Player::Manager::GetInstance().GetPlayer(neighbor->GetOwner()).IsMajor()) {
+            majorCityDist = std::max(majorCityDist, distance);
+            somethingTooClose |= distance < cityMinDistance;
+            if (!somethingTooClose && humanCityMinDistance > cityMinDistance &&
+                Player::Manager::GetInstance().GetPlayer(neighbor->GetOwner()).IsHuman())
+                somethingTooClose |= distance < humanCityMinDistance;
+        }
+        if (distance <= campMinDistance && neighbor->GetImprovementType() == campType)
+            somethingTooClose = true;
+    };
+    map.IterateNeighbors(plot, checkDistance, plotDistanceCheck);
+    if (somethingTooClose) return false;
+
+    int closestCamp = -1;
+    int nextClosestCamp = -1;
+    for (const auto& tribe : m_tribes.get()) {
+        const int dist = map.GetPlotDistance(eval.Location, tribe.m_campLocation);
+        if (closestCamp < 0 || dist < closestCamp) {
+            nextClosestCamp = closestCamp;
+            closestCamp = dist;
+        } else if (nextClosestCamp < 0 || dist < nextClosestCamp) {
+            nextClosestCamp = dist;
+        }
+    }
+    const int historicalDistance = GetPreviousCampDistanceFromPlot(plot->GetIndex());
+    eval.Score = std::max(0, closestCamp + nextClosestCamp + historicalDistance);
+    eval.Score += majorCityDist;
+    return true;
+}
+
+// Linux XP2 RVA 0x2831640
+int Manager::GetPreviousCampDistanceFromPlot(int iPlotIndex) const {
+    const auto* map = Context::Globals::GetMap();
+    int closest = 0;
+    bool found = false;
+    for (const auto& camp : m_aCampLocations.get()) {
+        const int index = camp.GetPlotIndex();
+        if (index < 0) continue;
+        const int distance = map->GetPlotDistance(iPlotIndex, index);
+        if (found && distance >= closest) continue;
+        closest = distance;
+        found = true;
+    }
+    return closest;
+}
+
+// Linux XP2 RVA 0x2831180
+bool Manager::IsCoastalPlot(const Map::Plot::Instance * plot) const {
+    if (!plot->GetArea()) return false;
+    if (plot->GetArea()->GetPlotCount() < 15) return true;
+    if (!plot->IsCoastalLand(-1)) return false;
+    int count = 0;
+    bool sea = false;
+    Context::Globals::GetMap()->IterateRing(plot, 1,
+        // Linux XP2 RVA 0x28319e0
+        [&](const Map::Plot::Instance* neighbor) {
+            if (neighbor->IsWater() && !neighbor->IsImpassable()) {
+                ++count;
+                sea |= !neighbor->IsLake();
+            }
+        });
+    return count > 3 && sea;
+}
+
+// Linux XP2 RVA 0x282d5a0
+void Manager::InitializeSignals() {
+    m_syncArchive.SetID(Player::ComponentID(m_player->GetID(), 0,
+        Player::ComponentID::BARBARIAN_MANAGER).GetBits());
+    auto& gameSignals = Context::Globals::GetGame()->GetSignals();
+    auto& playerSignals = m_player->GetSignals();
+    m_behaviorTreeHandle = playerSignals.BehaviorTreeNotification.Subscribe(
+        Message::Slot(this, &Manager::OnBehaviorTreeNotice));
+    m_campLocationHandle = playerSignals.RequestCampLocation.Subscribe(
+        Message::Slot(this, &Manager::GetCampForTribe));
+    m_combatOccurredHandle = gameSignals.OnCombatOccurred.Subscribe(
+        Message::Slot(this, &Manager::OnCombatOccurred));
+    m_gameStartedHandle = gameSignals.OnGameStarted.Subscribe(
+        Message::Slot(this, &Manager::OnGameStarted));
+    m_improvementCreatedHandle = gameSignals.OnImprovementConstructed.Subscribe(
+        Message::Slot(this, &Manager::OnImprovementCreated));
+    m_improvementDestroyedHandle = gameSignals.OnImprovementDestroyed.Subscribe(
+        Message::Slot(this, &Manager::OnImprovementDestroyed));
+    m_plotVisibilityHandle = gameSignals.OnPlotRevealed.Subscribe(
+        Message::Slot(this, &Manager::OnCitySpotted));
+    m_pillageHandle = gameSignals.OnPillage.Subscribe(
+        Message::Slot(this, &Manager::OnPillage));
+    m_turnActivatedHandle = playerSignals.OnTurnActivate.Subscribe(
+        Message::Slot(this, &Manager::DoTurnActivate));
+
+    const auto* const& globalTags = Context::Globals::GetTags();
+    for (auto* const& unitDef : Definitions::GetUnitDefinitions()) {
+        if (globalTags->HasTag(unitDef->GetTypeHash(), "CLASS_ANTI_CAVALRY"))
+            m_defenderTypes.edit().push_back(UnitTypes(unitDef->GetCollectionIndex()));
+    }
+}
+
+// Linux XP2 RVA 0x282f190
+void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
+                                   const ImprovementInitializationParameters& params) {
+    if (m_managingCampsDirectly.get() || params.m_eType != m_campImprovement.get()) return;
+
+    BarbarianTribeTypes tribeType = BarbarianTribeTypes(-1);
+    bool allowDuplicate = true;
+    if (m_kClansManager.get().IsActive()) {
+        tribeType = m_kClansManager.get().SelectTribeTypeForPlot(plot);
+        allowDuplicate = false;
+    }
+    if (int(tribeType) == -1) {
+        for (auto* const& tribe : Definitions::GetBarbarianTribeDefinitions()) {
+            if (tribe->IsIsCoastal() && !IsCoastalPlot(plot)) continue;
+            if (tribe->GetRequiredResourceReference()) {
+                const auto& map = Context::Globals::GetMap();
+                ResourceTypes resource = static_cast<ResourceTypes>(
+                    tribe->GetRequiredResourceReference()->GetCollectionIndex());
+                bool hasResource = false;
+                const Map::Plot::Instance* resourcePlot = nullptr;
+                // Linux XP2 RVA 0x28318d0
+                auto resourceCheck = [&hasResource, &resourcePlot, resource](
+                    const Map::Plot::Instance* neighbor) {
+                    if (neighbor->GetResourceType() == resource &&
+                        neighbor->GetOwner() == PlayerTypes::NO_PLAYER) {
+                        hasResource = true;
+                        resourcePlot = neighbor;
+                    }
+                };
+                map->IterateNeighbors(plot, tribe->GetResourceRange(), resourceCheck);
+                if (hasResource && resourcePlot && resourcePlot->GetOwner() == PlayerTypes::NO_PLAYER) {
+                    tribeType = BarbarianTribeTypes(tribe->GetCollectionIndex());
+                    break;
+                }
+            } else {
+                tribeType = BarbarianTribeTypes(tribe->GetCollectionIndex());
+                break;
+            }
+        }
+    }
+
+    BarbarianNameTypes newTribe = FindTribeOfType(tribeType, allowDuplicate);
+    if (int(newTribe) != -1) {
+        ++m_numCamps;
+        ++m_totalCampsPlaced;
+        CampLocation campLocation;
+        campLocation.SetPlotIndex(plot->GetIndex());
+        m_aCampLocations.edit().push_back(campLocation);
+
+        int index = int(m_tribes.get().size());
+        m_tribes.edit().push_back();
+        m_tribes.edit().back().Initialize(m_player, index, newTribe, plot->GetLocation());
+        auto* pkNewTribe = &m_tribes.edit()[index];
+        Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+    } else {
+        m_managingCampsDirectly = true;
+        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+            plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
+        m_managingCampsDirectly = false;
+    }
+}
+
+// Linux XP2 RVA 0x282f500
+void Manager::OnImprovementDestroyed(Map::Plot::Instance* plot, PlayerTypes,
+                                     ImprovementTypes improvement, bool) {
+    if (m_managingCampsDirectly.get() || improvement != m_campImprovement.get()) return;
+
+    --m_numCamps;
+    for (auto& tribe : m_tribes.edit()) {
+        if (tribe.m_campLocation == plot->GetLocation()) {
+            tribe.SetAlive(false);
+
+            const auto& unitIDs = Map::GetInstance().GetUnits().GetUnits(plot->GetLocation(), uint(0));
+            for (const auto& unitId : unitIDs) {
+                const auto* const unit = Unit::CManager::GetUnit(unitId);
+                if (unit && unit->GetOwner() != m_player->GetID()) {
+                    tribe.m_rampageTarget = unit->GetOwner();
+                    break;
+                }
+            }
+
+            auto& units = m_player->EditUnits();
+            for (auto& unit : units) {
+                if (unit.GetAIType() == UnitAITypes::UNITAI_DEFENDER &&
+                    unit.GetBarbarianTribeIndex() == tribe.GetTribeIndex())
+                    unit.SetAIType(UnitAITypes::UNITAI_COMBAT);
+            }
+            Context::Globals::GetGame()->GetSignals().OnBarbarianTribeDestroyed.Dispatch(&tribe);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x282fa50
 void Manager::AcquireTechsAndCivics() {
-    if (!knowledge) throw std::invalid_argument("missing barbarian research and culture");
-    auto& k = *knowledge;
-    Simulation::Int required = Simulation::add(Simulation::multiply(static_cast<Simulation::Int>(alive_majors.size()), k.tech_percent), 50) / 100;
-    required = std::max(1, required);
-    for (Simulation::Int id = 0; id < static_cast<Simulation::Int>(k.technologies.definitions.size()); ++id) {
-        if (k.techs.HasTech(k.technologies, id)) continue;
-        const auto owners = std::ranges::count_if(alive_majors, [&](const Simulation::NpcMajor& major) {
-            return major.techs.HasTech(k.technologies, id);
-        });
-        if (owners >= required || Simulation::flag(k.free_techs, id))
-            k.techs.SetTech(k.technologies, id, true, k.effects);
+    int possibleCount = int(Context::Globals::GetPlayerManager().GetAliveMajors().size());
+    const int techPercent = Context::Globals::GetParameters()->BARBARIAN_TECH_PERCENT();
+    int teamsNeeded = std::max(1, (possibleCount * techPercent + 50) / 100);
+
+    for (auto* const& tech : Definitions::GetTechnologyDefinitions()) {
+        TechTypes techType = static_cast<TechTypes>(tech->GetCollectionIndex());
+        if (m_player->GetTechs().HasTech(techType)) continue;
+        int count = 0;
+        for (auto* player : Context::Globals::GetPlayerManager().GetAliveMajors())
+            if (player->GetTechs().HasTech(techType)) ++count;
+        if (count >= teamsNeeded || tech->IsBarbarianFree())
+            m_player->EditTechs().SetTech(techType, true);
     }
-    for (Simulation::Int id = 0; id < static_cast<Simulation::Int>(k.civics.definitions.size()); ++id) {
-        if (k.culture.HasCivic(k.civics, id)) continue;
-        const auto owners = std::ranges::count_if(alive_majors, [&](const Simulation::NpcMajor& major) {
-            return major.culture.HasCivic(k.civics, id);
-        });
-        if (owners >= required || Simulation::flag(k.free_civics, id))
-            k.culture.SetCivic(k.civics, id, true);
-    }
-}
 
-// Linux XP2 RVA 0x282eca0
-bool Manager::CanTribeTrainUnitNow(Simulation::Int tribe, Simulation::Int unit) const {
-    if (static_cast<Simulation::UInt>(tribe) >= tribes.size() ||
-        static_cast<Simulation::UInt>(unit) >= player->definitions.size()) return false;
-    const auto& def = player->definitions[unit];
-    if (!def.can_ever_train || def.major_only) return false;
-    if (!knowledge && (def.tech != -1 || def.civic != -1))
-        throw std::invalid_argument("missing barbarian unit prerequisites");
-    if (def.tech != -1 && !knowledge->techs.HasTech(knowledge->technologies, def.tech) &&
-        (!Simulation::clans_active(*this) || !tribes[tribe].HasClanTech(def.tech))) return false;
-    return def.civic == -1 || knowledge->culture.HasCivic(knowledge->civics, def.civic);
-}
-
-// Linux XP2 RVA 0x2825fb0
-Simulation::Int Instance::FindBestAvailableUnit(const Manager& m, std::string_view tag) const {
-    if (tag.empty()) return -1;
-    const auto& defs = m.player->definitions;
-    Simulation::Int best = -1;
-    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(defs.size()); ++i) {
-        if (!Simulation::tagged(defs[i], tag)) continue;
-        bool available = m.CanTribeTrainUnitNow(index, i);
-        if (Simulation::clans_active(m)) available |= m.GetClansManager()->can_train(*this, i);
-        if (available && (best == -1 || defs[i].combat > defs[best].combat)) best = i;
-    }
-    return best;
-}
-
-// Linux XP2 RVA 0x2826820
-std::vector<Simulation::NpcUnit*> Instance::CreateUnits(Manager& m, std::string_view tag,
-                                                   Simulation::PlotCoord center, Simulation::Int radius, Simulation::Int count, bool exact) {
-    std::vector<Simulation::NpcUnit*> created;
-    if (tag.empty()) return created;
-    auto& player = *m.player;
-    const auto& defs = player.definitions;
-    Simulation::Int type = -1;
-    if (exact) {
-        auto it = std::ranges::find(defs, tag, &Simulation::NpcUnitDefinition::name);
-        if (it == defs.end()) return created;
-        type = static_cast<Simulation::Int>(it - defs.begin());
-    } else {
-        type = FindBestAvailableUnit(m, tag);
-        if (type == -1) return created;
-    }
-    player.world.map.IterateNeighbors(center.x, center.y, radius, [&](const GameCore::Map::IInstance::Plot* plot) {
-        VisitUnitSite(player, *plot, type, count, created);
-    });
-    return created;
-}
-
-// Linux XP2 RVA 0x2828c30
-void Instance::VisitUnitSite(Simulation::NpcPlayer& player, const GameCore::Map::IInstance::Plot& plot, Simulation::Int type, Simulation::Int count,
-                                   std::vector<Simulation::NpcUnit*>& created) {
-    if (std::ssize(created) >= count || !Simulation::valid_site(player, plot, player.definitions.at(type).domain)) return;
-    auto* unit = player.create(type, Simulation::invalid);
-    if (!unit) return;
-    unit->SetBarbarianTribeIndex(index);
-    Simulation::PlotCoord destination = Simulation::invalid;
-    if (!player.valid(*unit, plot.location, 16, destination, 2)) {
-        player.destroy(*unit, true, -1);
-        return;
-    }
-    player.place(*unit, destination, 1, 0);
-    created.push_back(unit);
-    if (player.unit_initialized) player.unit_initialized(*unit);
-}
-
-// Linux XP2 RVA 0x2825a00
-bool Instance::CreateDefender(Manager& m, Simulation::PlotCoord center) {
-    auto units = CreateUnits(m, Simulation::type_of(m, name).defender, center, 0, 1);
-    for (auto* unit : units) unit->SetAIType(4);
-    return !units.empty();
-}
-
-// Linux XP2 RVA 0x2825bc0
-bool Instance::CreateScouts(Manager& m, Simulation::PlotCoord center, Simulation::Int radius, Simulation::Int count) {
-    auto units = CreateUnits(m, Simulation::type_of(m, name).scout, center, radius, count);
-    for (auto* unit : units) unit->SetAIType(2);
-    scouts = Simulation::add(scouts, static_cast<Simulation::Int>(units.size()));
-    return !units.empty();
-}
-
-// Linux XP2 RVA 0x2825cd0
-bool Instance::CreateBonusUnits(Manager& m, Simulation::PlotCoord center, Simulation::Int radius) {
-    Simulation::UInt total = 0;
-    for (const auto& [type, count] : Simulation::type_of(m, name).bonus)
-        total += CreateUnits(m, type, center, radius, count, true).size();
-    return total != 0;
-}
-
-// Linux XP2 RVA 0x2826980
-bool Instance::CreateMeleeUnit(Manager& m, Simulation::PlotCoord center, Simulation::Int radius) {
-    auto units = CreateUnits(m, Simulation::type_of(m, name).melee, center, radius, 1);
-    military = Simulation::add(military, static_cast<Simulation::Int>(units.size()));
-    return !units.empty();
-}
-
-// Linux XP2 RVA 0x2826a20
-bool Instance::CreateRangedUnit(Manager& m, Simulation::PlotCoord center, Simulation::Int radius) {
-    auto units = CreateUnits(m, Simulation::type_of(m, name).ranged, center, radius, 1);
-    military = Simulation::add(military, static_cast<Simulation::Int>(units.size()));
-    return !units.empty();
-}
-
-// Linux XP2 RVA 0x2826ac0
-bool Instance::CreateSiegeUnit(Manager& m, Simulation::PlotCoord center, Simulation::Int radius) {
-    return !CreateUnits(m, Simulation::type_of(m, name).siege, center, radius, 1).empty();
-}
-
-// Linux XP2 RVA 0x2826b60
-bool Instance::CreateSupportUnit(Manager& m, Simulation::PlotCoord center, Simulation::Int radius) {
-    const auto& tag = Simulation::type_of(m, name).support;
-    return !tag.empty() && !CreateUnits(m, tag, center, radius, 1).empty();
-}
-
-// Linux XP2 RVA 0x2825de0
-void Instance::RecalculateLocalFoodYield(const GameCore::Map::Improvement::Yields& world) {
-    local_food = 0;
-    world.map.IterateNeighbors(camp.x, camp.y, 1, [&](const GameCore::Map::IInstance::Plot* plot) {
-        VisitFoodPlot(world, plot);
-    });
-    local_food = std::max(1, local_food);
-}
-
-// Linux XP2 RVA 0x2828f20
-void Instance::VisitFoodPlot(const GameCore::Map::Improvement::Yields& world, const GameCore::Map::IInstance::Plot* plot) {
-    if (plot && world.plots.at(plot->index).owner == -1)
-        local_food = Simulation::add(local_food, world.GetPlotYield(*plot, world.defs.types.food));
-}
-
-// Linux XP2 RVA 0x2825950
-void Instance::SetWarriorSpawnRate(const Manager& m, Simulation::Int turns) {
-    if (turns <= 0) turns = m.names.at(name).interval.value_or(Simulation::type_of(m, name).spawn_interval);
-    interval = Simulation::scaled(m, turns);
-}
-
-// Linux XP2 RVA 0x282b3b0
-Instance::ClanPlayerStats::ClanPlayerStats() : counts{}, last_turns{-1, -1, -1, -1, -1} {}
-
-// Linux XP2 RVA 0x28256e0
-void Instance::Initialize(Manager& m, Simulation::Int id, Simulation::Int tribe_name, Simulation::PlotCoord location) {
-    player = m.player;
-    index = id;
-    name = tribe_name;
-    camp = location;
-    alive = true;
-    rampage_target = -1;
-    turns_in_enemy_territory = 0;
-    boldness = scouts = turns_since_scout_death = military = turns_since_spawn = 0;
-    melee = ranged = siege = support = 0;
-    needed.clear();
-    steal_cooldown = -1;
-    conversion = 0;
-    bribes.assign(64, 0);
-    stats.clear();
-    stats.resize(64);
-    incite_targets.clear();
-    scouting_tree = raiding_tree = attack_tree = Simulation::none;
-    raid_score = 0;
-    const auto& row = m.names.at(name);
-    max_scouts = row.scouts.value_or(1);
-    max_military = row.military.value_or(5);
-    SetWarriorSpawnRate(m, -1);
-    percent_ranged = row.ranged_percent.value_or(Simulation::type_of(m, name).ranged_percent);
-    if (camp.IsValid() && m.create_initial_units) {
-        CreateDefender(m, camp);
-        CreateScouts(m, camp, 3, max_scouts);
-        CreateBonusUnits(m, camp, 3);
-    }
-    RecalculateLocalFoodYield(m.player->world);
-}
-
-// Linux XP2 RVA 0x28267b0
-bool Instance::IsConversionEnabled() const {
-    return conversion >= 0;
-}
-
-// Linux XP2 RVA 0x28282e0
-bool Instance::HasClanTech(Simulation::Int tech) const {
-    return std::ranges::find(clan_techs, tech) != clan_techs.end();
-}
-
-// Linux XP2 RVA 0x2828330
-void Instance::SetHasClanTech(Simulation::Int tech, bool value) {
-    if (!value) std::erase(clan_techs, tech);
-    else if (!HasClanTech(tech)) clan_techs.push_back(tech);
-}
-
-// Linux XP2 RVA 0x28267c0
-void Instance::StealTech(Manager& m, Simulation::Int tech) {
-    if (HasClanTech(tech)) return;
-    SetHasClanTech(tech, true);
-    if (m.clans && m.clans->lifecycle) {
-        auto& game = m.clans->lifecycle->rules.world.game.grants.game;
-        steal_cooldown = game.GetCurrentGameTurn();
-        game.GetSignals().barbarian_tribe_stole_tech.Emit(this, tech);
-    } else {
-        steal_cooldown = m.current_turn;
-        if (m.clans) m.clans->OnTribeStoleTech(this, tech);
-    }
-}
-
-// Linux XP2 RVA 0x2829930
-void Instance::ResetRaidScore() {
-    raid_score = 0;
-}
-
-// Linux XP2 RVA 0x2826d80
-bool Instance::StartRaidingBehaviorTree(Manager& m, const Simulation::TribeTarget& target) {
-    if (raiding_tree != Simulation::none || attack_tree != Simulation::none) return false;
-    const auto operation = m.names.at(name).raid_operation.value_or(Simulation::type_of(m, name).raid_operation);
-    auto* op = m.start(operation, target.location, true);
-    if (!op) return false;
-    op->target = target.location;
-    op->rally = camp;
-    if (m.player->tree_exists(op->tree)) raiding_tree = m.assign(op->tree, *this, target);
-    ResetRaidScore();
-    if (m.operation_started) m.operation_started(false, name, target);
-    return true;
-}
-
-// Linux XP2 RVA 0x2826c10
-bool Instance::StartCityAttackBehaviorTree(Manager& m, const Simulation::TribeTarget& target) {
-    if (raiding_tree != Simulation::none || attack_tree != Simulation::none) return false;
-    auto* op = m.start(Simulation::type_of(m, name).attack_operation, target.location, true);
-    if (!op) return false;
-    op->target = target.location;
-    op->rally = camp;
-    op->enemy = target.owner;
-    if (m.player->tree_exists(op->tree)) attack_tree = m.assign(op->tree, *this, target);
-    if (m.operation_started) m.operation_started(true, name, target);
-    return true;
-}
-
-// Linux XP2 RVA 0x2826130
-void Instance::OnTurnActivate(Manager& m, GameCore::Random& gameplay) {
-    if (!IsAlive() || !camp.IsValid()) return;
-    RecalculateLocalFoodYield(m.player->world);
-    if (Simulation::clans_active(m)) {
-        auto* clans = m.EditClansManager();
-        if (IsConversionEnabled() && gameplay.Get(100) > clans->increment_chance) {
-            // XP2 uses trunc(logf(points)), clamped to one even at zero.
-            Simulation::Int delta = conversion > 0 ? static_cast<Simulation::Int>(std::log(static_cast<float>(conversion))) : 0;
-            conversion = Simulation::add(conversion, std::max(1, delta));
-        }
-        for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(bribes.size()); ++i) {
-            if (bribes[i] > 0 && --bribes[i] == 0) {
-                if (clans->reports) clans->reports->OnTribeBribeExpired(this, i);
-                if (clans->expired) clans->expired(*this, i);
-            }
-        }
-        if (steal_cooldown <= 0 || --steal_cooldown == 0) {
-            if (Simulation::Int tech = clans->GetBestTechStealForTribe(this, gameplay); tech != -1) {
-                StealTech(m, tech);
-                Simulation::Int interval = Simulation::scaled(m, clans->interval);
-                Simulation::Int variance = Simulation::scaled(m, clans->variance);
-                steal_cooldown = Simulation::add(Simulation::add(interval, -(variance / 2)), gameplay.Get(variance));
-            }
-        }
-    }
-    turns_since_spawn = Simulation::add(turns_since_spawn, 1);
-    if (turns_since_spawn >= interval) {
-        turns_since_spawn = 0;
-        if (!needed.empty()) {
-            CreateUnits(m, needed.front(), camp, 1, 1);
-            needed.erase(needed.begin());
-        } else if (melee > 0 && CreateMeleeUnit(m, camp, 1)) {
-            --melee;
-        } else if (ranged > 0 && CreateRangedUnit(m, camp, 1)) {
-            --ranged;
-        } else if (siege > 0 && CreateSiegeUnit(m, camp, 1)) {
-            --siege;
-        } else if (support > 0 && CreateSupportUnit(m, camp, 1)) {
-            --support;
-        } else if (military < max_military) {
-            if (gameplay.Get(100) < percent_ranged) CreateRangedUnit(m, camp, 1);
-            else CreateMeleeUnit(m, camp, 1);
-        }
-    } else if (scouts < max_scouts) {
-        Simulation::Int elapsed = turns_since_scout_death;
-        turns_since_scout_death = Simulation::add(elapsed, 1);
-        if (elapsed >= 4) {
-            CreateScouts(m, camp, 2, 1);
-            turns_since_scout_death = 0;
-        }
-    }
-    if (auto* player = Simulation::barbarianPlayer(m)) {
-        if (!player->GetBehaviorTreeManager().FindById(scouting_tree)) scouting_tree = Simulation::none;
-    } else Simulation::refresh_tree(*m.player, scouting_tree);
-    Simulation::refresh_tree(*m.player, raiding_tree);
-    Simulation::refresh_tree(*m.player, attack_tree);
-    boldness = Simulation::add(boldness, m.boldness_per_turn);
-    if (!raided.empty() && attack_tree == Simulation::none) {
-        if (boldness < Simulation::type_of(m, name).attack_boldness) return;
-        auto target = m.city(raided.back());
-        if (!target || StartCityAttackBehaviorTree(m, *target)) raided.pop_back();
-    } else if (!scouted.empty() && raiding_tree == Simulation::none) {
-        if (boldness < m.names.at(name).raid_boldness.value_or(Simulation::type_of(m, name).raid_boldness)) return;
-        auto target = m.city(scouted.back());
-        if (!target || StartRaidingBehaviorTree(m, *target)) scouted.pop_back();
-    }
-}
-
-// Linux XP2 RVA 0x2832ce0
-CampLocation::CampLocation() : index(-1) {}
-
-// Linux XP2 RVA 0x2831ce0
-Simulation::Int CampLocation::GetPlotIndex() const { return index; }
-
-// Linux XP2 RVA 0x2831cf0
-void CampLocation::SetPlotIndex(Simulation::Int value) { index = value; }
-
-// Linux XP2 RVA 0x283cd90
-CampLocationEvaluation::CampLocationEvaluation() = default;
-
-// Linux XP2 RVA 0x2831ac0
-bool CampLocationEvaluation::LowerScore(const CampLocationEvaluation& a, const CampLocationEvaluation& b) {
-    return a.Score < b.Score;
-}
-
-// Linux XP2 RVA 0x283d580
-bool CampLocationEvaluation::operator<(const CampLocationEvaluation& other) const {
-    return Score < other.Score;
-}
-
-// Linux XP2 RVA 0x282dae0
-void Manager::InitializeCampEvaluators(std::span<const Simulation::Int> region_order) {
-    regions.reserve(region_order.size());
-    for (Simulation::Int id : region_order) {
-        const auto size = std::ranges::count(plots, id, &Simulation::CampPlot::region);
-        const auto first = std::ranges::find(plots, id, &Simulation::CampPlot::region);
-        if (size > 10 || (first != plots.end() && first->area_size > 10))
-            regions.push_back({id, std::vector<CampLocationEvaluation>(size)});
-    }
-}
-
-} // namespace GameCore::Barbarian
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x283c780
-void CampRegion::Execute(const GameCore::Barbarian::Manager& manager) {
-    GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation>::Execute(id, sites, has_location, complete, manager.plots,
-        [&](Int i, GameCore::Barbarian::CampLocationEvaluation& site, Int& scratch) {
-            return manager.EvaluateRegionPlot(*manager.player->world.map.GetPlot(i), site, scratch);
-        });
-}
-
-}
-
-namespace GameCore::Barbarian {
-
-// Linux XP2 RVA 0x2831640
-Simulation::Int Manager::GetPreviousCampDistanceFromPlot(Simulation::Int plot) const {
-    Simulation::Int distance = 0;
-    bool found = false;
-    for (const auto& entry : previous_camps) {
-        const Simulation::Int previous = entry.GetPlotIndex();
-        if (previous < 0) continue;
-        const Simulation::Int current = player->world.map.GetPlotDistance(plot, previous);
-        if (!found || current < distance) distance = current;
-        found = true;
-    }
-    return distance;
-}
-
-// Linux XP2 RVA 0x28317f0
-bool Manager::EvaluateRegionPlot(const GameCore::Map::IInstance::Plot& plot, CampLocationEvaluation& site, Simulation::Int&) const {
-    return EvaluateCampLocation(plot.index, site);
-}
-
-// Linux XP2 RVA 0x2831be0
-void Manager::VisitCampNeighbor(const GameCore::Map::IInstance& map, GameCore::PlotCoord center,
-                                const GameCore::Map::IInstance::Plot& plot, int human_limit, int city_limit,
-                                int camp_limit, ImprovementTypes camp_type,
-                                Simulation::Int& farthest, bool& blocked) const {
-    const auto& world = player->world;
-    const auto& data = world.plots.at(plot.index);
-    const Simulation::Int d = map.GetPlotDistance(center, plot.location);
-    if (data.IsCity(world.defs)) {
-        const auto owner = std::ranges::find(alive_majors, data.owner, &Simulation::NpcMajor::id);
-        if (owner != alive_majors.end()) {
-            farthest = std::max(farthest, d);
-            blocked |= d < city_limit;
-            if (!blocked && human_limit > city_limit && owner->human) blocked |= d < human_limit;
-        }
-    }
-    if (d <= camp_limit && data.GetImprovementType() == int(camp_type)) blocked = true;
-}
-
-// Linux XP2 RVA 0x28312a0
-bool Manager::EvaluateCampLocation(Simulation::Int plot, CampLocationEvaluation& result) const {
-    const auto& world = player->world;
-    const auto& map = world.map;
-    result.Location = map.GetPlotXY(plot);
-    if (world.plots.at(plot).owner != -1) return false;
-    const auto* sight = build ? build->game.grants.game.visibility : nullptr;
-    if (sight ? sight->IsVisibleToAnyPlayer(plot) : plots.at(plot).visible) return false;
-    if (build ? !build->CanHaveImprovement(*map.GetPlot(plot), improvement, -1, false)
-              : !plots.at(plot).can_have_camp) return false;
-    Simulation::Int lowest = -1;
-    for (const auto& major : alive_majors) {
-        if (major.human && (lowest == -1 || major.handicap < lowest)) lowest = major.handicap;
-    }
-    Simulation::Int human_limit = min_city;
-    if (lowest != -1 && lowest < 3) human_limit = Simulation::add(human_limit, Simulation::multiply(3 - lowest, extra_distance));
-    Simulation::Int farthest = 0;
-    bool blocked = false;
-    const auto center = result.Location;
-    // Linux XP2 RVA 0x28315d0
-    // Linux XP2 RVA 0x2831ba0
-    auto visit = [&blocked, &farthest, &map, human_limit, city_limit = min_city,
-                  camp_limit = min_camp, camp_type = ImprovementTypes(improvement), center, this](
-                     const GameCore::Map::IInstance::Plot* p) {
-        VisitCampNeighbor(map, center, *p, human_limit, city_limit, camp_limit, camp_type, farthest, blocked);
-    };
-    map.IterateNeighbors(center.x, center.y, std::max(human_limit, min_camp), visit);
-    if (blocked) return false;
-    Simulation::Int nearest = -1, second = -1;
-    for (const auto& tribe : tribes) {
-        const Simulation::Int d = map.GetPlotDistance(center, tribe.camp);
-        if (nearest < 0 || d < nearest) {
-            second = nearest;
-            nearest = d;
-        } else if (second < 0 || d < second) second = d;
-    }
-    const Simulation::Int total = Simulation::add(Simulation::add(nearest, second), GetPreviousCampDistanceFromPlot(plot));
-    result.Score = Simulation::add(std::max(0, total), farthest);
-    return true;
-}
-
-// Linux XP2 RVA 0x2831180
-bool Manager::IsCoastalPlot(Simulation::Int plot) const {
-    const auto& data = plots.at(plot);
-    if (data.area_size < 0) return false;
-    if (data.area_size < 15) return true;
-    if (!data.coastal_land) return false;
-    Simulation::Int count = 0;
-    bool sea = false;
-    auto center = player->world.map.GetPlotXY(plot);
-    player->world.map.IterateRing(center.x, center.y, 1, [&](const GameCore::Map::IInstance::Plot* p) {
-        VisitCoast(*p, count, sea);
-    });
-    return count > 3 && sea;
-}
-
-// Linux XP2 RVA 0x28319e0
-void Manager::VisitCoast(const GameCore::Map::IInstance::Plot& plot, Simulation::Int& count, bool& sea) const {
-    const auto& state = player->world.plots.at(plot.index);
-    if (!state.IsWater(player->world.defs) || state.impassable) return;
-    count = Simulation::add(count, 1);
-    sea |= !plots.at(plot.index).lake;
-}
-
-// Linux XP2 RVA 0x28318d0
-void Manager::VisitResource(const GameCore::Map::IInstance::Plot& plot, Simulation::Int resource, bool& found,
-                                    const GameCore::Map::IInstance::Plot*& last) const {
-    const auto& data = player->world.plots.at(plot.index);
-    if (data.resource == resource && data.owner == -1) {
-        found = true;
-        last = &plot;
+    for (auto* const& civic : Definitions::GetCivicDefinitions()) {
+        CivicTypes civicType = static_cast<CivicTypes>(civic->GetCollectionIndex());
+        if (m_player->GetCulture().HasCivic(civicType)) continue;
+        int count = 0;
+        for (auto* player : Context::Globals::GetPlayerManager().GetAliveMajors())
+            if (player->GetCulture().HasCivic(civicType)) ++count;
+        if (count >= teamsNeeded || civic->IsBarbarianFree())
+            m_player->EditCulture().SetCivic(civicType, true);
     }
 }
 
 // Linux XP2 RVA 0x2830640
-Simulation::Int Manager::FindTribeOfType(Simulation::Int type, bool allow_reuse, GameCore::Random& gameplay) const {
-    if (type == -1) return -1;
-    const auto& all = types.at(type).names;
-    auto unused = all;
-    std::vector<Simulation::Int> living, dead;
-    for (const auto& tribe : tribes) {
-        const auto name = tribe.GetTribeNameType();
-        if (names.at(name).type != type) continue;
-        std::erase(unused, name);
-        (tribe.IsAlive() ? living : dead).push_back(name);
+BarbarianNameTypes Manager::FindTribeOfType(BarbarianTribeTypes tribeType,
+                                             bool allowDuplicate) const {
+    const auto& tribeDefs = Definitions::GetBarbarianTribeNameDefinitions();
+    ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > deadTribes;
+    ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > livingTribes;
+    ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > choiceTribes;
+
+    deadTribes.reserve(m_tribes.get().size());
+    const auto& tribesOfType = Definitions::GetBarbarianTribeDefinitions().At(uint(tribeType))->GetTribeNames();
+    for (const auto& tribe : tribesOfType)
+        choiceTribes.push_back(BarbarianNameTypes(tribe->GetCollectionIndex()));
+
+    for (const auto& tribe : m_tribes.get()) {
+        const auto* def = tribeDefs.At(uint(tribe.GetTribeNameType()));
+        if (def->GetTribeTypeReference()->GetCollectionIndex() != int(tribeType)) continue;
+        const BarbarianNameTypes eTribeName = tribe.GetTribeNameType();
+        choiceTribes.erase(std::remove(choiceTribes.begin(), choiceTribes.end(), eTribeName), choiceTribes.end());
+        if (!tribe.IsAlive()) deadTribes.push_back(eTribeName);
+        else livingTribes.push_back(eTribeName);
     }
-    auto choose = [&](const auto& pool) { return pool[gameplay.Get(pool.size())]; };
-    if (!unused.empty()) return choose(unused);
-    for (Simulation::Int name : living) std::erase(dead, name);
-    if (!dead.empty()) return choose(dead);
-    return allow_reuse && !all.empty() ? choose(all) : -1;
+
+    int numChoices = int(choiceTribes.size());
+    if (numChoices > 0) {
+        const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
+            uint16(numChoices), "Barb Tribe Roll");
+        return choiceTribes[tribeIndex];
+    }
+    for (const auto& eLivingTribe : livingTribes) {
+        deadTribes.erase(std::remove(deadTribes.begin(), deadTribes.end(), eLivingTribe), deadTribes.end());
+    }
+    numChoices = int(deadTribes.size());
+    if (numChoices > 0) {
+        const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
+            uint16(numChoices), "Barb Tribe Roll");
+        return deadTribes[tribeIndex];
+    }
+    if (allowDuplicate) {
+        numChoices = tribesOfType.GetCount();
+        if (numChoices > 0) {
+            const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
+                uint16(numChoices), "Barb Tribe Roll");
+            return BarbarianNameTypes(tribesOfType.At(tribeIndex)->GetCollectionIndex());
+        }
+    }
+    return BarbarianNameTypes(-1);
 }
-
-// Local binding for a manager with stable lifetime. The shared builder
-// signals run during construction, before the caller notifies revealed majors.
-void Manager::BindCamps(GameCore::Map::Improvement::Builder& world) {
-    if (!player || &player->world != &world.yields) throw std::invalid_argument("different camp map");
-    auto& instance = world.game.grants.game;
-    auto& signals = instance.GetSignals();
-    if (signals.build != &world) throw std::invalid_argument("missing improvement signal producer");
-    build = &world;
-    if (auto* actor = Simulation::barbarianPlayer(*this)) player->BindTrees(actor->GetBehaviorTreeManager());
-    Simulation::disconnect(handles[4]);
-    handles[4] = signals.improvement_constructed.Subscribe(
-        [this, &instance](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-            OnImprovementCreated(plot->index, int(params.m_eType), instance.gameplay);
-        });
-    set_improvement = [&world](Simulation::Int index, Simulation::Int type, Simulation::Int owner) {
-        world.SetImprovementType(world.yields.map.GetPlot(index), type, owner, -1, false);
-        return false; // The signal was already delivered inside SetImprovementType.
-    };
-}
-
-} // namespace GameCore::Barbarian
-
-namespace Simulation {
-
-namespace {
-// Shared prefix of the two explicit creation requests. Placement happens
-// before name resolution and does not contribute to the automatic history.
-bool prepare_camp(GameCore::Barbarian::Manager& m, Int index, PlotCoord& at) {
-    if (index < 0) return true;
-    const auto& world = m.player->world;
-    const auto* plot = world.map.GetPlot(index);
-    if (!plot || world.plots.at(index).GetImprovementType() != -1) return false;
-    at = plot->location;
-    m.ignore_improvement = true;
-    m.set_improvement(index, m.improvement, m.player->id);
-    m.ignore_improvement = false;
-    return true;
-}
-
-Int append_tribe(GameCore::Barbarian::Manager& m, Int name, PlotCoord location) {
-    const Int id = static_cast<Int>(m.tribes.size());
-    m.tribes.emplace_back().Initialize(m, id, name, location);
-    if (m.tribe_created) m.tribe_created(m.tribes.at(id));
-    return id;
-}
-} // namespace
-
-}
-
-namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x28304b0
-Simulation::Int Manager::CreateTribeOfType(Simulation::Int type, Simulation::Int plot, GameCore::Random& gameplay) {
-    Simulation::PlotCoord at = Simulation::invalid;
-    if (!Simulation::prepare_camp(*this, plot, at)) return -1;
-    const Simulation::Int name = FindTribeOfType(type, true, gameplay);
-    return name == -1 ? -1 : Simulation::append_tribe(*this, name, at);
-}
-
-// Linux XP2 RVA 0x2830990
-Simulation::Int Manager::CreateSpecificTribe(Simulation::Int name, Simulation::Int plot) {
-    Simulation::PlotCoord at = Simulation::invalid;
-    if (!Simulation::prepare_camp(*this, plot, at)) return -1;
-    return Simulation::append_tribe(*this, name, at);
-}
-
-// Linux XP2 RVA 0x2830b00
-bool Manager::CreateTribeUnits(Simulation::Int index, std::string_view tag, Simulation::Int count, Simulation::Int plot, Simulation::Int radius) {
-    auto* tribe = EditTribe(index);
-    if (!tribe) return false;
-    const auto& map = player->world.map;
-    const auto* site = map.GetPlot(plot);
-    if (!site && tribe->camp.IsValid()) site = map.GetPlot(tribe->camp);
-    if (!site) return false;
-    const auto created = tribe->CreateUnits(*this, tag, site->location, radius, count);
-    return std::ssize(created) == count;
-}
-
-// Linux XP2 RVA 0x282f190
-void Manager::OnImprovementCreated(Simulation::Int plot, Simulation::Int type, GameCore::Random& gameplay) {
-    if (ignore_improvement || type != improvement) return;
-    const auto& world = player->world;
-    const auto location = world.map.GetPlotXY(plot);
-    const bool active = Simulation::clans_active(*this);
-    Simulation::Int selected = active ? GetClansManager()->SelectTribeTypeForPlot(world.map.GetPlot(plot), gameplay) : -1;
-    if (selected == -1) {
-        for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(types.size()); ++i) {
-            const auto& def = types[i];
-            if (def.coastal && !IsCoastalPlot(plot)) continue;
-            if (def.resource != -1) {
-                bool found = false;
-                const GameCore::Map::IInstance::Plot* last = nullptr;
-                world.map.IterateNeighbors(location, def.resource_range, [&](const GameCore::Map::IInstance::Plot* p) {
-                    VisitResource(*p, def.resource, found, last);
-                });
-                if (!found || !last || world.plots.at(last->index).owner != -1) continue;
-            }
-            selected = i;
-            break;
-        }
+int Manager::CreateTribeOfType(BarbarianTribeTypes tribeType, int plotIndex) {
+    PlotCoord tribeLocation;
+    if (plotIndex >= 0) {
+        auto* tribePlot = Context::Globals::EditMap()->EditPlot(plotIndex);
+        if (!tribePlot || tribePlot->GetImprovementType() != ImprovementTypes(-1)) return -1;
+        tribeLocation = tribePlot->GetLocation();
+        m_managingCampsDirectly = true;
+        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+            tribePlot, m_campImprovement.get(), m_player->GetID(), DirectionTypes(-1), false);
+        m_managingCampsDirectly = false;
     }
-    Simulation::Int name = FindTribeOfType(selected, !active, gameplay);
-    if (name == -1) {
-        ignore_improvement = true;
-        set_improvement(plot, -1, -1);
-        ignore_improvement = false;
-        return;
-    }
-    ++num_camps;
-    ++total_camps_placed;
-    CampLocation history;
-    history.SetPlotIndex(plot);
-    previous_camps.push_back(history);
-    Simulation::append_tribe(*this, name, location);
-}
 
-// Linux XP2 RVA 0x282fcb0
-void Manager::CreateCamps(GameCore::Random& gameplay) {
-    if (improvement == -1 || num_camps >= desired_camps) return;
-    const auto& world = player->world;
-    const auto& map = world.map;
-    // The engine submits independent region jobs and waits before reading results.
-    for (auto& region : regions) region.Execute(*this);
-    const auto* sight = build ? build->game.grants.game.visibility : nullptr;
-    Simulation::UInt land = 0, hidden = 0;
-    for (Simulation::UInt i = 0; i < map.GetPlotCount(); ++i) {
-        if (world.plots.at(i).IsWater(world.defs)) continue;
-        ++land;
-        if (!(sight ? sight->IsVisibleToPlayerOfCivLevel(i, Simulation::Initialization::major)
-                    : plots.at(i).visible_to_major)) ++hidden;
-    }
-    Simulation::Int missing = static_cast<Simulation::Int>(desired_camps * hidden / std::max(1u, land) - num_camps);
-    if (missing <= 0) return;
-    Simulation::Int attempts = total_camps_placed ? 1 : Simulation::multiply(missing, first_percent) / 100;
-    if (attempts <= 0) return;
-    FixedPoint best{-1};
-    for (const auto& region : regions) {
-        if (region.has_location) best = std::max(best, region.sites.back().Score);
-    }
-    if (best < 0) return;
-    struct Choice {
-        std::span<const CampLocationEvaluation> sites;
-        Simulation::Int weight;
-    };
-    std::vector<Choice> choices;
-    Simulation::Int total = 0;
-    for (const auto& region : regions) {
-        if (region.sites.empty() || region.sites.back().Score != best) continue;
-        auto first = std::lower_bound(region.sites.begin(), region.sites.end(), region.sites.back(), CampLocationEvaluation::LowerScore);
-        std::span<const CampLocationEvaluation> ties(first, region.sites.end());
-        auto weight = static_cast<Simulation::Int>(ties.size());
-        choices.push_back({ties, weight});
-        total += weight;
-    }
-    for (Simulation::Int i = 0; i < attempts && total > 0; ++i) {
-        Simulation::Int draw = gameplay.Get(total);
-        auto selected = choices.begin();
-        while (draw >= selected->weight) {
-            draw -= selected->weight;
-            ++selected;
-        }
-        auto& choice = *selected;
-        total -= choice.weight;
-        choice.weight = 0;
-        const auto location = choice.sites[gameplay.Get(choice.sites.size())].Location;
-        if (attempts >= 2 && std::ranges::any_of(tribes, [&](const Instance& tribe) {
-            return map.GetPlotDistance(location, tribe.camp) <= min_camp;
-        })) continue;
-        const auto site = map.GetPlotIndex(location);
-        if (set_improvement(site, improvement, player->id))
-            OnImprovementCreated(site, improvement, gameplay);
-        for (const auto& major : alive_majors) {
-            const bool revealed = sight ? sight->GetVisibility(major.id).IsRevealed(location)
-                                        : major.revealed && major.revealed(location);
-            if (revealed && notify) notify(major.id, location);
-        }
-    }
-}
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::AI::Control {
-
-// Linux XP2 RVA 0x200dc90
-GameCore::AI::Control::Callbacks & Instance::GetCallbacks() const {
-    return *callbacks;
-}
-
-// Linux XP2 RVA 0x201cee0
-Instance::Instance() = default;
-
-// Linux XP2 RVA 0x201cf10
-Instance::~Instance() = default;
-
-// Linux XP2 RVA 0x201cf20
-bool Instance::Initialize(unsigned id, GameCore::AI::Control::Callbacks * functionoid) {
-    if (id == UINT32_MAX || !functionoid) return false;
-    this->id = id;
-    callbacks = functionoid;
-    return true;
-}
-
-// Linux XP2 RVA 0x2021440
-GameCore::AI::Control::ControlPriority Instance::GetRecruitPriority() const {
-    return recruit_priority;
-}
-
-// Linux XP2 RVA 0x213c870
-void Instance::SetRunPriority(GameCore::AI::Control::ControlPriority priority) {
-    run_priority = recruit_priority = priority;
-}
-
-// Linux XP2 RVA 0x2018e10
-bool Manager::IsInitialized() const {
-    return initialized;
-}
-
-// Linux XP2 RVA 0x201d2b0
-Manager::Manager() {
-    m_syncArchive.Register("m_hasOutOfTurnProcessing", &has_out_of_turn_processing);
-    m_syncArchive.Register("m_bInitialized", &initialized);
-    m_syncArchive.Register("m_bSyncTurns", &suppress_off_turn);
-    m_syncArchive.Register("m_bRunningAsHuman", &running_as_human);
-    m_syncArchive.Register("m_currentPriority", &priority);
-    m_syncArchive.Register("m_destroying", &removing);
-}
-
-// Linux XP2 RVA 0x201d690
-Manager::~Manager() {
-    Uninitialize();
-}
-
-// Linux XP2 RVA 0x201d810
-void Manager::Uninitialize() {
-    m_syncArchive.SetID(UINT32_MAX);
-    if (turn_cache) clearTurns();
-    // Restored control views borrow slots that are about to be released.
-    for (auto& [id, view] : upgradeViews) std::erase(units, &view);
-    upgradeViews.clear();
-    // Teardown drains the live list directly. Initialize resets the free list and generation.
-    while (!controllers.empty()) controllers.Remove((*controllers.begin()).GetID());
-    m_unitCreatedHandle.Unsubscribe();
-    if (auto storage = players.lock(); storage && storage->view && owner && owner->ai_control == this)
-        owner->ai_control = nullptr;
-    owner = nullptr;
-    has_out_of_turn_processing = false;
-    initialized = false;
-    priority = -1;
-    removing = UINT32_MAX;
-    // The deleting destructor unregisters its own entry, invalidating iterators.
-    while (!contracts.empty()) {
-        auto allocation = contracts.front();
-        delete allocation->value.release();
-        // An invalid player or a detached manager skips self-removal.
-        if (!contracts.empty() && contracts.front() == allocation) contracts.erase(contracts.begin());
-    }
-}
-
-// Linux XP2 RVA 0x201d9a0
-void Manager::Initialize(GameCore::Player::Instance * player) {
-    controllers.Clear();
-    suppress_off_turn = player->game->config.IsNetworkMultiplayer();
-    owner = player;
-    players = player->game->player_view.storage;
-    this->player = player->GetID();
-    human = player->game->config.GetPlayerConfiguration(this->player).IsHuman();
-    initialized = true;
-    has_out_of_turn_processing = false;
-    running_as_human = false;
-    priority = -1;
-    removing = UINT32_MAX;
-    InitArchive();
-    m_unitCreatedHandle.Unsubscribe();
-    m_unitCreatedHandle = player->GetSignals().unit_created.SubscribeHandle(
-        [this](Unit::Instance* unit) { OnUnitCreated(unit); });
-}
-
-// Linux XP2 RVA 0x201dbd0
-void Manager::InitArchive() {
-    if (owner->IsParticipant()) {
-        const Player::ComponentID id{GameCore::PlayerTypes(owner->GetID()), 0, Player::ComponentID::AI_CONTROL_MANAGER};
-        m_syncArchive.SetID(id.GetBits());
-    } else {
-        m_syncArchive.SetID(UINT32_MAX);
-    }
-    clearTurns();
-}
-
-// Linux XP2 RVA 0x201dc60
-void Manager::OnUnitCreated(GameCore::Unit::Instance * unit) {
-    auto& game = *owner->game;
-    if (!game.turn_state(owner->GetID()).IsTurnActive() ||
-        game.GetConfiguration(owner->GetID()).IsHuman()) return;
-    for (const auto& controller : controllers) {
-        if (controller.GetRecruitPriority() != ControlPriority{0}) continue;
-        // Failed slot initialization also dispatches, with no unit to process.
-        if (!unit) return;
-        auto& roster = *owner->roster;
-        roster.manager.SetProcessedTurn(unit->GetID(), true);
-        roster.grants.movement.FinishUnitMoves(unit->GetID(), unit->roster->reports);
-        break;
-    }
-    if (priority == -1) priority = 0;
-}
-
-// Linux XP2 RVA 0x201e410
-GameCore::AI::Control::Instance * Manager::CreateController(GameCore::AI::Control::Callbacks * functionoid) {
-    if (!IsInitialized()) return nullptr;
-    Instance* controller = nullptr;
-    const auto id = controllers.Add(&controller);
-    if (!controller) return nullptr;
-    if (controller->Initialize(id, functionoid)) return controller;
-    controllers.Remove(id);
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x201f040
-void Manager::SubmitContract(GameCore::AI::Control::Handle & contract) {
-    if (contract == nullptr || contract->GetProgress() > Simulation::AICities::Progress::CP_CLAIMED) return;
-    contract->SubmitContract();
-    contracts.push_back(contract.get()->shareOwnership());
-    contract->registered_control = std::shared_ptr<Manager>(signal_lifetime, this);
-    if (owner->GetSignals().received_new_contract.Dispatch(contract))
-        contract->MarkContractAccepted();
-}
-
-// Linux XP2 RVA 0x201f0e0
-void Manager::DirectlyAddContract(GameCore::AI::Control::Contract * contract) {
-    if (!contract) return;
-    contracts.push_back(contract->shareOwnership());
-    contract->registered_control = std::shared_ptr<Manager>(signal_lifetime, this);
-}
-
-// Linux XP2 RVA 0x201f100
-void Manager::RemoveContract(unsigned id) {
-    // Linux XP2 RVA 0x201fac0
-    const auto matches = [id](const Contract* contract) {
-        return contract && contract->GetId() == id;
-    };
-    std::erase_if(contracts, [&](const auto& allocation) {
-        auto* contract = allocation->value.get();
-        if (!contract) return true; // Already in its deleting destructor.
-        if (!matches(contract)) return false;
-        contract->registered_control.reset();
-        return true;
-    });
-}
-
-// Linux XP2 RVA 0x201f1e0
-GameCore::AI::Control::Contract * Manager::FindContract(unsigned id) {
-    for (const auto& allocation : contracts)
-        if (auto* contract = allocation->value.get(); contract && contract->GetId() == id) return contract;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x201f250
-bool Manager::CheckContract(unsigned id) const {
-    for (const auto& allocation : contracts)
-        if (auto* contract = allocation->value.get(); contract && contract->GetId() == id) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x201f3a0
-void Manager::GetMyCities(unsigned id, GameCore::IdList & cityList) const {
-    cityList.clear();
-    for (const auto& [key, city] : owner->GetCities()->cities)
-        if (city.GetAiController() == id) cityList.push_back(city.GetID());
-}
-
-Simulation::NpcUnit* Manager::findUnit(Simulation::UInt id) const {
-    for (auto* unit : units)
-        if (unit->record && unit->record->GetID() == id) return unit;
-    return nullptr;
-}
-
-// GetMyUnits and RecruitUnits traverse the native player's recycled slots.
-// Keep the delayed source in place until its slot is actually removed.
-Simulation::NpcUnit& Manager::trackUpgrade(GameCore::Unit::Instance& unit) {
-    if (auto* existing = findUnit(unit.GetID())) return *existing;
-    auto& view = upgradeViews[unit.GetID()];
-    view = {unit.controller, unit.GetBarbarianTribeIndex(), unit.build_charges, unit.ai_type,
-            unit.GetLocation(), &unit};
-    auto position = std::ranges::find_if(units, [&](const auto* other) {
-        return other->record && Simulation::Initialization::SlotOrder{}(unit.GetID(), other->record->GetID());
-    });
-    units.insert(position, &view);
-    return view;
-}
-
-void Manager::retireUnit(GameCore::Unit::Instance& unit) {
-    std::erase_if(units, [&](auto* view) {
-        if (view->record != &unit) return false;
-        view->record = nullptr;
-        return true;
-    });
-    upgradeViews.erase(unit.GetID());
-}
-
-// Linux XP2 RVA 0x201f470
-void Manager::RecruitUnits(const GameCore::Player::Instance& owner, Simulation::Initialization::StartingGrants& grants,
-    GameCore::AI::Control::ControlPriority priority, Simulation::UInt id, GameCore::AI::Control::UnitEvaluator* evaluator,
-    int value, bool overrideLocks) const {
-    if (!evaluator) return;
-    std::vector<GameCore::Unit::Instance*> available;
-    auto consider = [&](Simulation::NpcUnit* view) {
-        auto* unit = view->record;
-        if (!unit) throw std::logic_error("recruitment needs a live unit");
-        if (!unit->HasProcessedTurn() && !unit->operations.IsDelayedDeath()) available.push_back(unit);
-    };
-    for (auto* unit : units)
-        if (unit->controller == Simulation::none) consider(unit);
-
-    GameCore::Unit::Commands::Request request;
-    auto* commands = owner.game->commands;
-    if (commands) GameCore::Unit::Commands::ExitFormation::MakeRequests(*commands, request);
-    auto assign = [&](bool released) {
-        for (auto* unit : available) {
-            findUnit(unit->GetID())->controller = unit->controller = id;
-            const auto* formation = unit->EditFormation(grants);
-            if (!formation || Simulation::FormationCommands::GetUnitCount(*formation) < 2) continue;
-            auto leave = [&] {
-                if (!commands || !grants.formations)
-                    throw std::logic_error("formation recruitment needs live command services");
-                Simulation::UnitCommands::Actor actor{grants.formations->operations(*unit), *unit};
-                if (commands->CanStart(actor, request)) commands->Start(actor, request);
-            };
-            if (released) leave();
-            else {
-                // ExitFormation mutates the member list.
-                const auto members = formation->members;
-                for (auto member : members) {
-                    if (member == unit->GetID()) continue;
-                    const auto* other = findUnit(member);
-                    if (other && other->controller != Simulation::none) leave();
-                }
-            }
-        }
-    };
-    if (evaluator->ChooseUnitsFrom(available)) assign(false);
-    if (evaluator->IsDoneRecruiting()) return;
-
-    available.clear();
-    auto offered = owner.player_signals->request_units.Dispatch(priority, value, overrideLocks, id);
-    std::ranges::sort(offered);
-    for (auto candidate : offered)
-        if (auto* unit = findUnit(candidate)) consider(unit);
-    if (!available.empty() && evaluator->ChooseUnitsFrom(available)) assign(true);
-}
-
-// Linux XP2 RVA 0x201f930
-void Manager::AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const {
-    if (auto* cities = owner->EditCities()) {
-        const auto it = cities->cities.find(cityId);
-        if (it != cities->cities.end()) it->second.SetAiController(controlId);
-    }
-}
-
-} // namespace GameCore::AI::Control
-
-namespace GameCore::Barbarian {
-
-// XP2 pending 0x2833270
-AutoVariableString CampLocation::toString() const {
-    /* XP2 assembly
-    0x2833270: push   r14
-    0x2833272: push   rbx
-    0x2833273: push   rax
-    0x2833274: mov    r14,rsi
-    0x2833277: mov    rbx,rdi
-    0x283327a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x283327f: mov    esi,0x100
-    0x2833284: mov    rdi,rbx
-    0x2833287: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x283328c: mov    edx,DWORD PTR [r14]
-    0x283328f: lea    rsi,[rip+0x6e6ba9]        # 2f19e3f <typeinfo name for std::__1::__function::__base<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>+0x2cf>
-    0x2833296: xor    eax,eax
-    0x2833298: mov    rdi,rbx
-    0x283329b: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x28332a0: mov    rax,rbx
-    0x28332a3: add    rsp,0x8
-    0x28332a7: pop    rbx
-    0x28332a8: pop    r14
-    0x28332aa: ret
-    0x28332ab: mov    r14,rax
-    0x28332ae: mov    rdi,rbx
-    0x28332b1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x28332b6: mov    rdi,r14
-    0x28332b9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2833270);
-}
-
-// XP2 pending 0x2831f50
-AutoVariableString CampLocationEvaluation::toString() const {
-    /* XP2 assembly
-    0x2831f50: push   rbx
-    0x2831f51: mov    rbx,rdi
-    0x2831f54: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2831f59: mov    rax,rbx
-    0x2831f5c: pop    rbx
-    0x2831f5d: ret
-    */
-    ::xp2::unimplemented(0x2831f50);
-}
-
-// Linux XP2 RVA 0x2636e20
-ClansManager::ClansManager() = default;
-
-ClansManager::ClansManager(Simulation::Int chance, Simulation::Int turns, Simulation::Int spread) : ClansManager() {
-    increment_chance = chance;
-    interval = turns;
-    variance = spread;
-}
-
-// XP2 pending 0x26376a0
-void ClansManager::InitializeLogging() {
-    /* XP2 assembly
-    0x26376a0: push   r15
-    0x26376a2: push   r14
-    0x26376a4: push   rbx
-    0x26376a5: sub    rsp,0x10
-    0x26376a9: lea    rsi,[rip+0x8b56ef]        # 2eecd9f <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x53f>
-    0x26376b0: lea    r14,[rsp+0x8]
-    0x26376b5: mov    rdi,r14
-    0x26376b8: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x26376bd: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x26376c2: mov    rbx,rax
-    0x26376c5: mov    rax,QWORD PTR [rbx]
-    0x26376c8: mov    r15,QWORD PTR [rax+0x40]
-    0x26376cc: mov    rdi,r14
-    0x26376cf: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26376d4: lea    rdx,[rip+0x8b5831]        # 2eecf0c <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x6ac>
-    0x26376db: mov    esi,0xbd83c46c
-    0x26376e0: xor    ecx,ecx
-    0x26376e2: mov    rdi,rbx
-    0x26376e5: mov    r8,rax
-    0x26376e8: call   r15
-    0x26376eb: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x26376f0: mov    rcx,QWORD PTR [rax]
-    0x26376f3: mov    esi,0xbd83c46c
-    0x26376f8: mov    edx,0x1
-    0x26376fd: mov    rdi,rax
-    0x2637700: call   QWORD PTR [rcx+0x28]
-    0x2637703: lea    rsi,[rip+0x8b572b]        # 2eece35 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x5d5>
-    0x263770a: mov    rdi,rsp
-    0x263770d: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2637712: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2637717: mov    rbx,rax
-    0x263771a: mov    rax,QWORD PTR [rbx]
-    0x263771d: mov    r14,QWORD PTR [rax+0x40]
-    0x2637721: mov    rdi,rsp
-    0x2637724: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2637729: lea    rdx,[rip+0x8b5864]        # 2eecf94 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x734>
-    0x2637730: mov    esi,0xcd7a5a71
-    0x2637735: xor    ecx,ecx
-    0x2637737: mov    rdi,rbx
-    0x263773a: mov    r8,rax
-    0x263773d: call   r14
-    0x2637740: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2637745: mov    rcx,QWORD PTR [rax]
-    0x2637748: mov    esi,0xcd7a5a71
-    0x263774d: mov    edx,0x1
-    0x2637752: mov    rdi,rax
-    0x2637755: call   QWORD PTR [rcx+0x28]
-    0x2637758: mov    rdi,rsp
-    0x263775b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2637760: lea    rdi,[rsp+0x8]
-    0x2637765: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263776a: add    rsp,0x10
-    0x263776e: pop    rbx
-    0x263776f: pop    r14
-    0x2637771: pop    r15
-    0x2637773: ret
-    0x2637774: jmp    2637783
-    0x2637776: mov    rbx,rax
-    0x2637779: mov    rdi,rsp
-    0x263777c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2637781: jmp    2637786
-    0x2637783: mov    rbx,rax
-    0x2637786: lea    rdi,[rsp+0x8]
-    0x263778b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2637790: mov    rdi,rbx
-    0x2637793: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x26376a0);
-}
-
-// XP2 pending 0x2638560
-void ClansManager::LogStats() {
-    /* XP2 assembly
-    0x2638560: push   rbp
-    0x2638561: push   r15
-    0x2638563: push   r14
-    0x2638565: push   r13
-    0x2638567: push   r12
-    0x2638569: push   rbx
-    0x263856a: sub    rsp,0xf8
-    0x2638571: mov    r15,rdi
-    0x2638574: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2638579: mov    rcx,QWORD PTR [rax]
-    0x263857c: mov    esi,0xbd83c46c
-    0x2638581: mov    rdi,rax
-    0x2638584: call   QWORD PTR [rcx+0x48]
-    0x2638587: mov    r13,rax
-    0x263858a: test   r13,r13
-    0x263858d: je     2638911
-    0x2638593: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2638598: mov    rdi,rax
-    0x263859b: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x26385a0: mov    r12d,eax
-    0x26385a3: lea    r14,[r15+0xd8]
-    0x26385aa: mov    rdi,r14
-    0x26385ad: call   1f70d10 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->()@plt>
-    0x26385b2: mov    rdi,rax
-    0x26385b5: call   1f2ce90 <GameCore::Barbarian::Manager::GetTribes() const@plt>
-    0x26385ba: mov    rdi,rax
-    0x26385bd: call   1ee6ed0 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x26385c2: mov    ebx,eax
-    0x26385c4: test   ebx,ebx
-    0x26385c6: je     26388c0
-    0x26385cc: lea    rbp,[rsp+0x58]
-    0x26385d1: mov    rdi,rbp
-    0x26385d4: call   1f57a50 <eastl::vector<int, eastl::allocator>::vector()@plt>
-    0x26385d9: mov    rdi,rbp
-    0x26385dc: mov    esi,ebx
-    0x26385de: call   1f4f960 <eastl::vector<int, eastl::allocator>::resize(unsigned int)@plt>
-    0x26385e3: mov    rdi,r14
-    0x26385e6: call   1f70d10 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->()@plt>
-    0x26385eb: mov    rdi,rax
-    0x26385ee: call   1f3db30 <GameCore::Barbarian::Manager::GetPlayer() const@plt>
-    0x26385f3: mov    rdi,rax
-    0x26385f6: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x26385fb: mov    rbx,rax
-    0x26385fe: mov    rdi,rbx
-    0x2638601: call   1f61d00 <GameCore::Player::Units::begin() const@plt>
-    0x2638606: mov    DWORD PTR [rsp+0xc],r12d
-    0x263860b: mov    QWORD PTR [rsp+0x50],r15
-    0x2638610: mov    QWORD PTR [rsp+0x78],rax
-    0x2638615: mov    rdi,rbx
-    0x2638618: call   1edecd0 <GameCore::Player::Units::end() const@plt>
-    0x263861d: mov    QWORD PTR [rsp],rax
-    0x2638621: lea    rdi,[rsp+0x78]
-    0x2638626: mov    rsi,rsp
-    0x2638629: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x263862e: test   al,al
-    0x2638630: je     2638686
-    0x2638632: lea    rbp,[rsp+0x78]
-    0x2638637: lea    r15,[rsp+0x58]
-    0x263863c: mov    r12,rsp
-    0x263863f: nop
-    0x2638640: mov    rdi,rbp
-    0x2638643: call   1ee3800 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x2638648: mov    rdi,rax
-    0x263864b: call   1f28580 <GameCore::Unit::Instance::GetBarbarianTribeIndex() const@plt>
-    0x2638650: mov    ebx,eax
-    0x2638652: test   ebx,ebx
-    0x2638654: js     263866f
-    0x2638656: mov    rdi,r15
-    0x2638659: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x263865e: cmp    ebx,eax
-    0x2638660: jge    263866f
-    0x2638662: mov    rdi,r15
-    0x2638665: mov    esi,ebx
-    0x2638667: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x263866c: add    DWORD PTR [rax],0x1
-    0x263866f: mov    rdi,rbp
-    0x2638672: call   1f4f740 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2638677: mov    rdi,rbp
-    0x263867a: mov    rsi,r12
-    0x263867d: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2638682: test   al,al
-    0x2638684: jne    2638640
-    0x2638686: mov    rdi,r14
-    0x2638689: call   1f70d10 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->()@plt>
-    0x263868e: mov    rdi,rax
-    0x2638691: call   1f2ce90 <GameCore::Barbarian::Manager::GetTribes() const@plt>
-    0x2638696: mov    rbx,rax
-    0x2638699: mov    rdi,rbx
-    0x263869c: call   1f95a70 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x26386a1: mov    rbp,rax
-    0x26386a4: mov    rdi,rbx
-    0x26386a7: call   1ef9d60 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26386ac: mov    rbx,rax
-    0x26386af: cmp    rbp,rbx
-    0x26386b2: je     26388b4
-    0x26386b8: lea    r14,[rip+0x8b478e]        # 2eece4d <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x5ed>
-    0x26386bf: lea    r12,[rsp+0x58]
-    0x26386c4: mov    QWORD PTR [rsp+0x18],r13
-    0x26386c9: mov    QWORD PTR [rsp+0x10],rbx
-    0x26386ce: mov    rdi,rbp
-    0x26386d1: call   1e770c0 <GameCore::Barbarian::Instance::IsAlive() const@plt>
-    0x26386d6: test   al,al
-    0x26386d8: je     26388a4
-    0x26386de: mov    rdi,rbp
-    0x26386e1: call   1f95550 <GameCore::Barbarian::Instance::GetTribeNameReference() const@plt>
-    0x26386e6: test   rax,rax
-    0x26386e9: je     26386f6
-    0x26386eb: mov    rdi,rax
-    0x26386ee: call   1e3b520 <GameCore::Definition::BarbarianTribeName::GetTribeDisplayName() const@plt>
-    0x26386f3: mov    r14,rax
-    0x26386f6: mov    rdi,rbp
-    0x26386f9: call   1e8b820 <GameCore::Barbarian::Instance::GetTribeIndex() const@plt>
-    0x26386fe: mov    r15d,eax
-    0x2638701: mov    rdi,rbp
-    0x2638704: call   1f59f10 <GameCore::Barbarian::Instance::GetConversionPoints() const@plt>
-    0x2638709: mov    QWORD PTR [rsp+0x48],rax
-    0x263870e: mov    rdi,rbp
-    0x2638711: call   1f4d370 <GameCore::Barbarian::Instance::GetLocalFoodYield() const@plt>
-    0x2638716: mov    DWORD PTR [rsp+0x8],eax
-    0x263871a: mov    rdi,r12
-    0x263871d: mov    esi,r15d
-    0x2638720: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2638725: mov    r12d,DWORD PTR [rax]
-    0x2638728: mov    rdi,QWORD PTR [rsp+0x50]
-    0x263872d: mov    esi,r15d
-    0x2638730: call   1edab40 <GameCore::Barbarian::ClansManager::CountTribeUniqueUnitClaims(int) const@plt>
-    0x2638735: mov    ebx,eax
-    0x2638737: mov    rdi,rbp
-    0x263873a: call   1e55930 <GameCore::Barbarian::Instance::GetDynamicProperties() const@plt>
-    0x263873f: mov    rcx,QWORD PTR [rax]
-    0x2638742: mov    esi,0xf52acf1
-    0x2638747: mov    rdi,rax
-    0x263874a: call   QWORD PTR [rcx+0x70]
-    0x263874d: mov    rdi,rax
-    0x2638750: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2638755: mov    QWORD PTR [rsp+0x40],rax
-    0x263875a: mov    rdi,rbp
-    0x263875d: call   1e55930 <GameCore::Barbarian::Instance::GetDynamicProperties() const@plt>
-    0x2638762: mov    rcx,QWORD PTR [rax]
-    0x2638765: mov    esi,0x4bdc643a
-    0x263876a: mov    rdi,rax
-    0x263876d: call   QWORD PTR [rcx+0x70]
-    0x2638770: mov    rdi,rax
-    0x2638773: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2638778: mov    QWORD PTR [rsp+0x38],rax
-    0x263877d: mov    rdi,rbp
-    0x2638780: call   1e55930 <GameCore::Barbarian::Instance::GetDynamicProperties() const@plt>
-    0x2638785: mov    rcx,QWORD PTR [rax]
-    0x2638788: mov    esi,0x6d0cafa
-    0x263878d: mov    rdi,rax
-    0x2638790: call   QWORD PTR [rcx+0x70]
-    0x2638793: mov    rdi,rax
-    0x2638796: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x263879b: mov    QWORD PTR [rsp+0x20],rax
-    0x26387a0: mov    QWORD PTR [rsp+0x28],rbx
-    0x26387a5: mov    QWORD PTR [rsp+0x30],r12
-    0x26387aa: mov    rdi,rbp
-    0x26387ad: call   1e55930 <GameCore::Barbarian::Instance::GetDynamicProperties() const@plt>
-    0x26387b2: mov    rcx,QWORD PTR [rax]
-    0x26387b5: mov    esi,0x5766bce2
-    0x26387ba: mov    rdi,rax
-    0x26387bd: call   QWORD PTR [rcx+0x70]
-    0x26387c0: mov    rdi,rax
-    0x26387c3: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x26387c8: mov    r12d,eax
-    0x26387cb: mov    rdi,rbp
-    0x26387ce: call   1e55930 <GameCore::Barbarian::Instance::GetDynamicProperties() const@plt>
-    0x26387d3: mov    rcx,QWORD PTR [rax]
-    0x26387d6: mov    esi,0xbe04240d
-    0x26387db: mov    rdi,rax
-    0x26387de: call   QWORD PTR [rcx+0x70]
-    0x26387e1: mov    rdi,rax
-    0x26387e4: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x26387e9: mov    r13d,eax
-    0x26387ec: mov    rdi,rsp
-    0x26387ef: lea    rsi,[rip+0x7c455c]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26387f6: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x26387fb: lea    rbx,[rsp+0x78]
-    0x2638800: mov    rdi,rbx
-    0x2638803: mov    rsi,r14
-    0x2638806: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x263880b: mov    rdi,rbx
-    0x263880e: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2638813: mov    rbx,rax
-    0x2638816: mov    r14,rsp
-    0x2638819: mov    eax,0x0
-    0x263881e: mov    rdi,r14
-    0x2638821: lea    rsi,[rip+0x8b465a]        # 2eece82 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x622>
-    0x2638828: mov    edx,DWORD PTR [rsp+0xc]
-    0x263882c: mov    ecx,r15d
-    0x263882f: mov    r8,rbx
-    0x2638832: mov    r9d,DWORD PTR [rsp+0x8]
-    0x2638837: push   r13
-    0x2638839: push   r12
-    0x263883b: push   QWORD PTR [rsp+0x30]
-    0x263883f: push   QWORD PTR [rsp+0x50]
-    0x2638843: push   QWORD PTR [rsp+0x60]
-    0x2638847: push   QWORD PTR [rsp+0x50]
-    0x263884b: push   QWORD PTR [rsp+0x60]
-    0x263884f: push   QWORD PTR [rsp+0x80]
-    0x2638856: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x263885b: add    rsp,0x40
-    0x263885f: lea    rdi,[rsp+0x78]
-    0x2638864: call   1e2f960 <Localization::String::~String()@plt>
-    0x2638869: mov    r13,QWORD PTR [rsp+0x18]
-    0x263886e: mov    rax,QWORD PTR [r13+0x0]
-    0x2638872: mov    rbx,QWORD PTR [rax+0x20]
-    0x2638876: mov    rdi,r14
-    0x2638879: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x263887e: mov    rcx,rax
-    0x2638881: xor    eax,eax
-    0x2638883: mov    rdi,r13
-    0x2638886: mov    rsi,rcx
-    0x2638889: call   rbx
-    0x263888b: mov    rdi,r14
-    0x263888e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2638893: mov    rbx,QWORD PTR [rsp+0x10]
-    0x2638898: lea    r14,[rip+0x8b45ae]        # 2eece4d <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x5ed>
-    0x263889f: lea    r12,[rsp+0x58]
-    0x26388a4: add    rbp,0x1b0
-    0x26388ab: cmp    rbx,rbp
-    0x26388ae: jne    26386ce
-    0x26388b4: lea    rdi,[rsp+0x58]
-    0x26388b9: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x26388be: jmp    2638911
-    0x26388c0: lea    rsi,[rip+0x7c448b]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26388c7: lea    rbx,[rsp+0x78]
-    0x26388cc: mov    rdi,rbx
-    0x26388cf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x26388d4: lea    rsi,[rip+0x8b458f]        # 2eece6a <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x60a>
-    0x26388db: xor    eax,eax
-    0x26388dd: mov    rdi,rbx
-    0x26388e0: mov    edx,r12d
-    0x26388e3: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26388e8: mov    rax,QWORD PTR [r13+0x0]
-    0x26388ec: mov    rbx,QWORD PTR [rax+0x20]
-    0x26388f0: lea    rdi,[rsp+0x78]
-    0x26388f5: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26388fa: mov    rcx,rax
-    0x26388fd: xor    eax,eax
-    0x26388ff: mov    rdi,r13
-    0x2638902: mov    rsi,rcx
-    0x2638905: call   rbx
-    0x2638907: lea    rdi,[rsp+0x78]
-    0x263890c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2638911: add    rsp,0xf8
-    0x2638918: pop    rbx
-    0x2638919: pop    r12
-    0x263891b: pop    r13
-    0x263891d: pop    r14
-    0x263891f: pop    r15
-    0x2638921: pop    rbp
-    0x2638922: ret
-    0x2638923: jmp    2638968
-    0x2638925: jmp    2638968
-    0x2638927: jmp    2638968
-    0x2638929: jmp    2638968
-    0x263892b: mov    rbx,rax
-    0x263892e: lea    rdi,[rsp+0x78]
-    0x2638933: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2638938: jmp    2638975
-    0x263893a: jmp    2638968
-    0x263893c: jmp    2638942
-    0x263893e: jmp    2638968
-    0x2638940: jmp    2638968
-    0x2638942: mov    rbx,rax
-    0x2638945: jmp    2638954
-    0x2638947: mov    rbx,rax
-    0x263894a: lea    rdi,[rsp+0x78]
-    0x263894f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2638954: mov    rdi,rsp
-    0x2638957: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263895c: jmp    263896b
-    0x263895e: jmp    2638968
-    0x2638960: jmp    2638968
-    0x2638962: jmp    2638968
-    0x2638964: jmp    2638968
-    0x2638966: jmp    2638968
-    0x2638968: mov    rbx,rax
-    0x263896b: lea    rdi,[rsp+0x58]
-    0x2638970: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2638975: mov    rdi,rbx
-    0x2638978: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2638560);
-}
-
-// Linux XP2 RVA 0x2638c40
-Simulation::Int ClansManager::SelectTribeTypeForPlot(const GameCore::Map::IInstance::Plot* plot, GameCore::Random& gameplay) const {
-    if (!plot) return -1;
-    GameCore::Utilities::WeightedVector<Simulation::Int, 1> choices;
-    for (const auto& row : GameCore::Definitions::GetBarbarianTribeDefinitions()) {
-        const auto type = static_cast<Simulation::Int>(row->GetCollectionIndex());
-        // XP2 draws a name here even when the priority test subsequently fails.
-        if (manager->FindTribeOfType(type, false, gameplay) == -1) continue;
-        const Simulation::Int priority = GetTribePriorityForPlot(type, plot);
-        if (priority > 0) choices.push_back(type, priority);
-    }
-    return choices.ChooseByWeight([&](std::uint16_t bound, const char*) {
-        return gameplay.Get(bound);
-    }, "[ClansManager::SelectTribeTypeForPlot] Choosing Weighted Tribe");
-}
-
-// Linux XP2 RVA 0x2638d60
-Simulation::Int ClansManager::GetTribePriorityForPlot(Simulation::Int type, const GameCore::Map::IInstance::Plot* plot) const {
-    if (type == -1 || !plot) return 0;
-    const auto* tribe = GameCore::Definitions::GetBarbarianTribeDefinitions().At(type);
-    if (!tribe) return 0;
-    const bool coastal = manager->build ? manager->build->game.IsCoastalLand(*plot, -1)
-                                        : manager->plots.at(plot->index).coastal_land;
-    if (!coastal && tribe->IsIsCoastal()) return 0;
-    bool has_sets = false;
-    Simulation::Int priority = 0;
-    for (const auto& set : GameCore::Definitions::GetBarbarianTribe_MapConditionSetDefinitions()) {
-        if (set->GetTribeTypeHash() != tribe->GetTypeHash()) continue;
-        has_sets = true;
-        if (TestBarbarianTribeMapCondition(set.get(), plot, manager->player->world))
-            priority = std::max(priority, set->GetPriority());
-    }
-    if (!has_sets) priority = 1;
-    return coastal && tribe->IsIsCoastal() ? Simulation::multiply(priority, 3) : priority;
-}
-
-} // namespace GameCore::Barbarian
-
-namespace Simulation {
-
-namespace {
-// Linux XP2 RVA 0x263c980
-void visit_terrain(const PlotYield::Plot& p, Int type, bool& found) {
-    if (p.GetOwner() == -1 && p.GetTerrainType() == type) found = true;
-}
-
-// Linux XP2 RVA 0x263ca90
-void visit_feature(const PlotYield::Plot& p, Int type, bool& found) {
-    if (p.GetOwner() == -1 && p.feature == type) found = true;
-}
-
-// Linux XP2 RVA 0x263cba0
-void visit_resource(const PlotYield::Plot& p, Int type, bool& found) {
-    if (p.GetOwner() == -1 && p.resource == type) found = true;
-}
-} // namespace
-
-}
-
-namespace GameCore::Barbarian {
-
-// Linux XP2 RVA 0x2638ec0
-bool ClansManager::TestBarbarianTribeMapCondition(
-    const GameCore::Definition::BarbarianTribe_MapConditionSet* set, const GameCore::Map::IInstance::Plot* plot,
-    const GameCore::Map::Improvement::Yields& world) {
-    if (!set || !plot) return false;
-    for (const auto& row : GameCore::Definitions::GetBarbarianTribe_MapConditionDefinitions()) {
-        if (row->GetMapConditionSetTypeHash() != set->GetMapConditionSetTypeHash()) continue;
-        const Simulation::Int range = row->GetRange();
-        const bool invert = row->IsInvert();
-        const auto matches = [&](const auto* definition, auto field, auto visit) {
-            const auto type = static_cast<Simulation::Int>(definition->GetCollectionIndex());
-            bool found = false;
-            if (range > 0) {
-                world.map.IterateNeighbors(plot, range, [&](const GameCore::Map::IInstance::Plot* neighbor) {
-                    visit(world.plots.at(neighbor->index), type, found);
-                });
-            } else {
-                found = world.plots.at(plot->index).*field == type;
-            }
-            return found != invert;
-        };
-        const bool terrain = !row->GetTerrainType() ||
-            matches(GameCore::Definitions::GetTerrainDefinitions().Find(row->GetTerrainTypeHash()),
-                    &Simulation::PlotYield::Plot::terrain, Simulation::visit_terrain);
-        const bool feature = !row->GetFeatureType() ||
-            matches(GameCore::Definitions::GetFeatureDefinitions().Find(row->GetFeatureTypeHash()),
-                    &Simulation::PlotYield::Plot::feature, Simulation::visit_feature);
-        const bool resource = !row->GetResourceType() ||
-            matches(GameCore::Definitions::GetResourceDefinitions().Find(row->GetResourceTypeHash()),
-                    &Simulation::PlotYield::Plot::resource, Simulation::visit_resource);
-        if (!terrain || !feature || !resource) return false;
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x263a260
-Simulation::Int ClansManager::GetBestTechStealForTribe(Instance*, GameCore::Random& gameplay) const {
-    // XP2 excludes technologies known by the barbarian player. The tribe
-    // argument is unused, so a previous theft can be selected again.
-    if (manager.IsNULL() || !manager->knowledge) throw std::invalid_argument("missing clan research");
-    const auto& knowledge = *manager->knowledge;
-    const auto& techs = knowledge.technologies;
-    GameCore::Utilities::WeightedVector<Simulation::Int, 1> choices;
-    for (auto type : techs) {
-        const auto tech = static_cast<int>(type);
-        const auto* definition = techs.FindTechnology(tech);
-        if (!definition || definition->IsRepeatable() || knowledge.techs.HasTech(techs, tech)) continue;
-        Simulation::Int weight = 0;
-        for (const auto& major : manager->alive_majors) {
-            if (major.techs.HasTech(techs, tech) || major.techs.HasBoostBeenTriggered(techs, tech))
-                ++weight;
-        }
-        if (weight > 0) choices.push_back(tech, weight << definition->IsCritical());
-    }
-    if (!choices.size()) return -1;
-    return choices.ChooseByWeight(
-        [&gameplay](std::uint16_t bound, const char*) { return gameplay.Get(bound); },
-        "[ClansManager::GetBestTechStealForTribe] Choosing Weighted Tech");
-}
-
-// Linux XP2 RVA 0x263b140
-void ClansManager::OnTribeStoleTech(Instance* tribe, Simulation::Int tech) {
-    if (tribe && reports && reports->log)
-        reports->log(Simulation::ClanLog::stole_tech, tribe->GetTribeIndex(), tech, -1);
-}
-
-// Linux XP2 RVA 0x263b250
-void ClansManager::OnTribeClaimedUniqueUnit(Instance* tribe, Simulation::Int unit) {
-    if (tribe && reports && reports->log)
-        reports->log(Simulation::ClanLog::claimed_unit, tribe->GetTribeIndex(), unit, -1);
-}
-
-// Linux XP2 RVA 0x263b360
-void ClansManager::OnTribeConvertedToCiv(Instance* tribe, Simulation::Int player) {
-    if (tribe && reports && reports->log)
-        reports->log(Simulation::ClanLog::converted, tribe->GetTribeIndex(), player, -1);
-}
-
-// Linux XP2 RVA 0x263c460
-void ClansManager::OnGameTurnEnded(Simulation::UInt turn) {
-    if (!lifecycle) throw std::invalid_argument("missing camp lifecycle");
-    const auto& world = lifecycle->rules.world;
-    for (const auto& tribe : manager->GetTribes()) {
-        if (!tribe.IsAlive() || !tribe.last_raid || static_cast<Simulation::UInt>(*tribe.last_raid) != turn) continue;
-        const auto* plot = world.yields.map.GetPlot(tribe.GetCampLocation());
-        if (!plot || Simulation::Initialization::GetUnitCount(world.game.grants, *plot) <= 0) continue;
-        auto* live = manager->GetTribe(tribe.GetTribeIndex());
-        live->ExpelForeignUnitsFromCamp(*lifecycle);
-        live->CreateDefender(*manager, tribe.GetCampLocation());
-    }
-}
-
-// XP2 pending 0x263c5c0
-void ClansManager::LogEvent(int iTribeIndex, String::Basic sEvent) {
-    /* XP2 assembly
-    0x263c5c0: push   rbp
-    0x263c5c1: push   r15
-    0x263c5c3: push   r14
-    0x263c5c5: push   r13
-    0x263c5c7: push   r12
-    0x263c5c9: push   rbx
-    0x263c5ca: sub    rsp,0x88
-    0x263c5d1: mov    r14,rdx
-    0x263c5d4: mov    r12d,esi
-    0x263c5d7: mov    rbp,rdi
-    0x263c5da: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x263c5df: mov    rcx,QWORD PTR [rax]
-    0x263c5e2: mov    esi,0xcd7a5a71
-    0x263c5e7: mov    rdi,rax
-    0x263c5ea: call   QWORD PTR [rcx+0x48]
-    0x263c5ed: mov    rbx,rax
-    0x263c5f0: test   rbx,rbx
-    0x263c5f3: je     263c6d4
-    0x263c5f9: mov    rax,QWORD PTR [rbx]
-    0x263c5fc: mov    rdi,rbx
-    0x263c5ff: call   QWORD PTR [rax+0x38]
-    0x263c602: test   al,al
-    0x263c604: je     263c6d4
-    0x263c60a: add    rbp,0xd8
-    0x263c611: mov    rdi,rbp
-    0x263c614: call   1f70d10 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->()@plt>
-    0x263c619: mov    rdi,rax
-    0x263c61c: mov    esi,r12d
-    0x263c61f: call   1ed9b60 <GameCore::Barbarian::Manager::GetTribe(int)@plt>
-    0x263c624: mov    rdi,rax
-    0x263c627: call   1f95550 <GameCore::Barbarian::Instance::GetTribeNameReference() const@plt>
-    0x263c62c: test   rax,rax
-    0x263c62f: je     263c63e
-    0x263c631: mov    rdi,rax
-    0x263c634: call   1e3b520 <GameCore::Definition::BarbarianTribeName::GetTribeDisplayName() const@plt>
-    0x263c639: mov    rbp,rax
-    0x263c63c: jmp    263c645
-    0x263c63e: lea    rbp,[rip+0x8b0808]        # 2eece4d <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x5ed>
-    0x263c645: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x263c64a: mov    rdi,rax
-    0x263c64d: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x263c652: mov    r15d,eax
-    0x263c655: lea    rsi,[rip+0x7c06f6]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x263c65c: mov    rdi,rsp
-    0x263c65f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263c664: lea    rdi,[rsp+0x8]
-    0x263c669: mov    rsi,rbp
-    0x263c66c: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x263c671: lea    rdi,[rsp+0x8]
-    0x263c676: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x263c67b: mov    r13,rax
-    0x263c67e: mov    rdi,r14
-    0x263c681: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x263c686: mov    rbp,rax
-    0x263c689: lea    rsi,[rip+0x8b07cb]        # 2eece5b <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x5fb>
-    0x263c690: mov    rdi,rsp
-    0x263c693: xor    eax,eax
-    0x263c695: mov    edx,r15d
-    0x263c698: mov    ecx,r12d
-    0x263c69b: mov    r8,r13
-    0x263c69e: mov    r9,rbp
-    0x263c6a1: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x263c6a6: lea    rdi,[rsp+0x8]
-    0x263c6ab: call   1e2f960 <Localization::String::~String()@plt>
-    0x263c6b0: mov    rax,QWORD PTR [rbx]
-    0x263c6b3: mov    rbp,QWORD PTR [rax+0x20]
-    0x263c6b7: mov    rdi,rsp
-    0x263c6ba: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x263c6bf: mov    rcx,rax
-    0x263c6c2: xor    eax,eax
-    0x263c6c4: mov    rdi,rbx
-    0x263c6c7: mov    rsi,rcx
-    0x263c6ca: call   rbp
-    0x263c6cc: mov    rdi,rsp
-    0x263c6cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263c6d4: add    rsp,0x88
-    0x263c6db: pop    rbx
-    0x263c6dc: pop    r12
-    0x263c6de: pop    r13
-    0x263c6e0: pop    r14
-    0x263c6e2: pop    r15
-    0x263c6e4: pop    rbp
-    0x263c6e5: ret
-    0x263c6e6: jmp    263c6e8
-    0x263c6e8: mov    rbx,rax
-    0x263c6eb: jmp    263c6fa
-    0x263c6ed: mov    rbx,rax
-    0x263c6f0: lea    rdi,[rsp+0x8]
-    0x263c6f5: call   1e2f960 <Localization::String::~String()@plt>
-    0x263c6fa: mov    rdi,rsp
-    0x263c6fd: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263c702: mov    rdi,rbx
-    0x263c705: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x263c5c0);
-}
-
-// XP2 pending 0x263c7a0
-AutoVariableString ClansManager::toString() const {
-    /* XP2 assembly
-    0x263c7a0: push   r14
-    0x263c7a2: push   rbx
-    0x263c7a3: push   rax
-    0x263c7a4: mov    r14,rsi
-    0x263c7a7: mov    rbx,rdi
-    0x263c7aa: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x263c7af: mov    esi,0x200
-    0x263c7b4: mov    rdi,rbx
-    0x263c7b7: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x263c7bc: mov    edx,DWORD PTR [r14+0x100]
-    0x263c7c3: lea    rsi,[rip+0x8b06e7]        # 2eeceb1 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x651>
-    0x263c7ca: xor    eax,eax
-    0x263c7cc: mov    rdi,rbx
-    0x263c7cf: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x263c7d4: mov    rax,rbx
-    0x263c7d7: add    rsp,0x8
-    0x263c7db: pop    rbx
-    0x263c7dc: pop    r14
-    0x263c7de: ret
-    0x263c7df: mov    r14,rax
-    0x263c7e2: mov    rdi,rbx
-    0x263c7e5: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x263c7ea: mov    rdi,r14
-    0x263c7ed: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x263c7a0);
-}
-
-// Linux XP2 RVA 0x283b040
-ClansManager::~ClansManager() = default;
-
-// Linux XP2 RVA 0x283b160
-ClansManager& ClansManager::operator=(ClansManager&& rhs) {
-    // The host disconnect callbacks parallel the native handles. Moving a
-    // handle overwrites it without unsubscribing or rebinding the receiver.
-    for (std::size_t i = 0; i + 1 < handles.size(); ++i)
-        handles[i] = std::exchange(rhs.handles[i], {});
-    m_kOnCityBuilt = std::move(rhs.m_kOnCityBuilt);
-    handles.back() = std::exchange(rhs.handles.back(), {});
-    manager = rhs.manager;
-    unique_claims = std::move(rhs.unique_claims);
-    m_iUniqueUnitClaimCounter = rhs.m_iUniqueUnitClaimCounter;
-    m_iConversionPointThreshold = rhs.m_iConversionPointThreshold;
-    return *this;
-}
-
-// Linux XP2 RVA 0x2708f40
-int ClansManager::GetConversionPointThreshold() const { return m_iConversionPointThreshold; }
-
-// XP2 pending 0x2825470
-AutoVariableString Instance::toString() const {
-    /* XP2 assembly
-    0x2825470: push   rbp
-    0x2825471: push   r15
-    0x2825473: push   r14
-    0x2825475: push   r13
-    0x2825477: push   r12
-    0x2825479: push   rbx
-    0x282547a: push   rax
-    0x282547b: mov    rbx,rsi
-    0x282547e: mov    r14,rdi
-    0x2825481: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2825486: mov    esi,0x100
-    0x282548b: mov    rdi,r14
-    0x282548e: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2825493: mov    eax,DWORD PTR [rbx+0xc]
-    0x2825496: mov    DWORD PTR [rsp+0x4],eax
-    0x282549a: call   1e476f0 <GameCore::Definitions::GetBarbarianTribeNameDefinitions()@plt>
-    0x282549f: mov    esi,DWORD PTR [rbx+0x8]
-    0x28254a2: mov    rdi,rax
-    0x28254a5: call   1f2dcc0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::BarbarianTribeName>::At(unsigned int) const@plt>
-    0x28254aa: mov    rdi,rax
-    0x28254ad: call   1f485a0 <GameCore::Definition::BarbarianTribeName::GetTribeNameType() const@plt>
-    0x28254b2: mov    rcx,rax
-    0x28254b5: cmp    BYTE PTR [rbx+0x18],0x0
-    0x28254b9: lea    rax,[rip+0x67539e]        # 2e9a85e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x512e>
-    0x28254c0: lea    r8,[rip+0x6f41eb]        # 2f196b2 <typeinfo name for GameCore::Barbarian::Instance::RecalculateLocalFoodYield()::$_2+0xa2>
-    0x28254c7: cmove  r8,rax
-    0x28254cb: mov    r9d,DWORD PTR [rbx+0x10]
-    0x28254cf: mov    r10d,DWORD PTR [rbx+0x14]
-    0x28254d3: mov    r11d,DWORD PTR [rbx+0x20]
-    0x28254d7: mov    r12d,DWORD PTR [rbx+0x28]
-    0x28254db: mov    r13d,DWORD PTR [rbx+0x24]
-    0x28254df: mov    ebp,DWORD PTR [rbx+0x80]
-    0x28254e5: mov    r15d,DWORD PTR [rbx+0x88]
-    0x28254ec: lea    rsi,[rip+0x6f415e]        # 2f19651 <typeinfo name for GameCore::Barbarian::Instance::RecalculateLocalFoodYield()::$_2+0x41>
-    0x28254f3: mov    eax,0x0
-    0x28254f8: mov    rdi,r14
-    0x28254fb: mov    edx,DWORD PTR [rsp+0x4]
-    0x28254ff: push   r15
-    0x2825501: push   rbp
-    0x2825502: push   r13
-    0x2825504: push   r12
-    0x2825506: push   r11
-    0x2825508: push   r10
-    0x282550a: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x282550f: add    rsp,0x30
-    0x2825513: mov    ecx,DWORD PTR [rbx+0x30]
-    0x2825516: mov    edx,DWORD PTR [rbx+0x34]
-    0x2825519: lea    rsi,[rip+0x6f4199]        # 2f196b9 <typeinfo name for GameCore::Barbarian::Instance::RecalculateLocalFoodYield()::$_2+0xa9>
-    0x2825520: xor    eax,eax
-    0x2825522: mov    rdi,r14
-    0x2825525: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x282552a: mov    ecx,DWORD PTR [rbx+0x78]
-    0x282552d: mov    r8d,DWORD PTR [rbx+0x7c]
-    0x2825531: mov    edx,DWORD PTR [rbx+0x2c]
-    0x2825534: mov    r9d,DWORD PTR [rbx+0x38]
-    0x2825538: mov    ebp,DWORD PTR [rbx+0x3c]
-    0x282553b: sub    rsp,0x8
-    0x282553f: lea    rsi,[rip+0x6f4187]        # 2f196cd <typeinfo name for GameCore::Barbarian::Instance::RecalculateLocalFoodYield()::$_2+0xbd>
-    0x2825546: xor    eax,eax
-    0x2825548: mov    rdi,r14
-    0x282554b: push   rbp
-    0x282554c: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x2825551: add    rsp,0x10
-    0x2825555: lea    rsi,[rbx+0x48]
-    0x2825559: mov    rdi,r14
-    0x282555c: call   1f1fa20 <AutoVariableString& operator<< <GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2825561: lea    rsi,[rbx+0x60]
-    0x2825565: mov    rdi,r14
-    0x2825568: call   1f1fa20 <AutoVariableString& operator<< <GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x282556d: mov    edx,DWORD PTR [rbx+0x130]
-    0x2825573: mov    ecx,DWORD PTR [rbx+0x134]
-    0x2825579: lea    rsi,[rip+0x6f418d]        # 2f1970d <typeinfo name for GameCore::Barbarian::Instance::RecalculateLocalFoodYield()::$_2+0xfd>
-    0x2825580: xor    eax,eax
-    0x2825582: mov    rdi,r14
-    0x2825585: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x282558a: add    rbx,0x110
-    0x2825591: mov    rdi,r14
-    0x2825594: mov    rsi,rbx
-    0x2825597: call   1e7e370 <AutoVariableString& operator<< <GameCore::TechTypes, eastl::allocator>(AutoVariableString&, eastl::vector<GameCore::TechTypes, eastl::allocator> const&)@plt>
-    0x282559c: mov    rax,r14
-    0x282559f: add    rsp,0x8
-    0x28255a3: pop    rbx
-    0x28255a4: pop    r12
-    0x28255a6: pop    r13
-    0x28255a8: pop    r14
-    0x28255aa: pop    r15
-    0x28255ac: pop    rbp
-    0x28255ad: ret
-    0x28255ae: mov    rbx,rax
-    0x28255b1: mov    rdi,r14
-    0x28255b4: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x28255b9: mov    rdi,rbx
-    0x28255bc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2825470);
-}
-
-// Linux XP2 RVA 0x2827590
-void Instance::AdjustForceNeeded(const Manager& manager, Simulation::UInt& melee, Simulation::UInt& ranged,
-    Simulation::UInt& siege, Simulation::UInt& support, GameCore::HandicapTypes handicap, bool raid) const {
-    const auto* force = GetAttackForceForTribe(manager, handicap, raid);
-    if (!force) return;
-    melee = force->GetNumMeleeUnits();
-    ranged = force->GetNumRangeUnits();
-    siege = force->GetNumSiegeUnits();
-    support = force->GetNumSupportUnits();
-    auto require = [&](const char* tag, Simulation::UInt& count) {
-        if (!tag || !HasUnit(manager, tag)) count = 0;
-    };
-    if (melee) require(force->GetMeleeTag(), melee);
-    if (ranged) require(force->GetRangeTag(), ranged);
-    if (siege) require(force->GetSiegeTag(), siege);
-    if (support) require(force->GetSupportTag(), support);
-}
-
-// Linux XP2 RVA 0x28276a0
-const GameCore::Definition::BarbarianAttackForce* Instance::GetAttackForceForTribe(
-    const Manager& manager, GameCore::HandicapTypes targetHandicap, bool raidingForce) const {
-    const auto level = static_cast<Simulation::Int>(targetHandicap);
-    auto matches = [=](const auto* force) {
-        if (!force || force->IsRaidingForce() != raidingForce) return false;
-        if (level == -1) return true;
-        const auto* low = force->GetMinDifficultyReference();
-        if (low && static_cast<Simulation::Int>(low->GetCollectionIndex()) > level) return false;
-        const auto* high = force->GetMaxDifficultyReference();
-        return !high || static_cast<Simulation::Int>(high->GetCollectionIndex()) >= level;
-    };
-    for (const auto* force : manager.names.at(name).attacks)
-        if (matches(force)) return force;
-    for (const auto* force : Simulation::type_of(manager, name).attacks)
-        if (matches(force)) return force;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2827970
-const City::Instance* Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTypes eOwner,
-                                                     const Simulation::DistrictConstruction::World& sites) const {
-    const auto& builder = sites.terrain.builder;
-    const City::Instance* best = nullptr;
-    int limit = int(unsigned(iMaxDistance) + 1);
-    for (const auto* list : {&scouted, &raided}) {
-        for (const auto& key : *list) {
-            if (eOwner != PlayerTypes{-1} && key.owner != int(eOwner)) continue;
-            const Player::ComponentID id{GameCore::PlayerTypes(key.owner), key.id, Player::ComponentID::CITY};
-            const auto* city = City::CManager::GetCity(id, builder);
-            if (!city) continue;
-            const int distance = builder.yields.map.GetPlotDistance(city->GetLocation(), camp);
-            if (distance >= limit) continue;
-            best = City::CManager::GetCity(city->GetComponentID(), builder);
-            limit = distance;
-        }
-    }
-    if (best) return best;
-    return Rules::Cities::Shared::Instance::GetNearestPlayerCity(sites, int(eOwner), camp, iMaxDistance);
-}
-
-// XP2 pending 0x2829cf0
-AutoVariableString Instance::ClanPlayerStats::toString() const {
-    /* XP2 assembly
-    0x2829cf0: push   rbp
-    0x2829cf1: push   r15
-    0x2829cf3: push   r14
-    0x2829cf5: push   r13
-    0x2829cf7: push   r12
-    0x2829cf9: push   rbx
-    0x2829cfa: sub    rsp,0x28
-    0x2829cfe: mov    rbx,rsi
-    0x2829d01: mov    r14,rdi
-    0x2829d04: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2829d09: mov    esi,0x100
-    0x2829d0e: mov    rdi,r14
-    0x2829d11: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2829d16: mov    eax,DWORD PTR [rbx]
-    0x2829d18: mov    DWORD PTR [rsp+0xc],eax
-    0x2829d1c: mov    r12d,DWORD PTR [rbx+0x4]
-    0x2829d20: mov    r13d,DWORD PTR [rbx+0x8]
-    0x2829d24: mov    ebp,DWORD PTR [rbx+0xc]
-    0x2829d27: mov    eax,DWORD PTR [rbx+0x10]
-    0x2829d2a: mov    QWORD PTR [rsp+0x20],rax
-    0x2829d2f: lea    rdi,[rbx+0x28]
-    0x2829d33: call   1eefee0 <eastl::vector<GameCore::UnitTypes, eastl::allocator>::size() const@plt>
-    0x2829d38: mov    QWORD PTR [rsp+0x18],rax
-    0x2829d3d: mov    eax,DWORD PTR [rbx+0x14]
-    0x2829d40: mov    QWORD PTR [rsp+0x10],rax
-    0x2829d45: mov    r10d,DWORD PTR [rbx+0x18]
-    0x2829d49: mov    r11d,DWORD PTR [rbx+0x1c]
-    0x2829d4d: mov    r15d,DWORD PTR [rbx+0x20]
-    0x2829d51: mov    ebx,DWORD PTR [rbx+0x24]
-    0x2829d54: sub    rsp,0x8
-    0x2829d58: lea    rsi,[rip+0x6efb8c]        # 2f198eb <typeinfo name for GameCore::Barbarian::Instance::RecalculateLocalFoodYield()::$_2+0x2db>
-    0x2829d5f: mov    eax,0x0
-    0x2829d64: mov    rdi,r14
-    0x2829d67: mov    edx,DWORD PTR [rsp+0x14]
-    0x2829d6b: mov    ecx,r12d
-    0x2829d6e: mov    r8d,r13d
-    0x2829d71: mov    r9d,ebp
-    0x2829d74: push   rbx
-    0x2829d75: push   r15
-    0x2829d77: push   r11
-    0x2829d79: push   r10
-    0x2829d7b: push   QWORD PTR [rsp+0x38]
-    0x2829d7f: push   QWORD PTR [rsp+0x48]
-    0x2829d83: push   QWORD PTR [rsp+0x58]
-    0x2829d87: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2829d8c: add    rsp,0x40
-    0x2829d90: mov    rax,r14
-    0x2829d93: add    rsp,0x28
-    0x2829d97: pop    rbx
-    0x2829d98: pop    r12
-    0x2829d9a: pop    r13
-    0x2829d9c: pop    r14
-    0x2829d9e: pop    r15
-    0x2829da0: pop    rbp
-    0x2829da1: ret
-    0x2829da2: mov    rbx,rax
-    0x2829da5: mov    rdi,r14
-    0x2829da8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2829dad: mov    rdi,rbx
-    0x2829db0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2829cf0);
-}
-
-// Linux XP2 RVA 0x282ea30
-void Manager::AdjustForceNeeded(Simulation::Int tribe, Simulation::UInt& melee, Simulation::UInt& ranged, Simulation::UInt& siege,
-    Simulation::UInt& support, GameCore::HandicapTypes handicap, bool raid) const {
-    if (tribe >= 0 && tribe < std::ssize(tribes))
-        tribes[tribe].AdjustForceNeeded(*this, melee, ranged, siege, support, handicap, raid);
-}
-
-// Linux XP2 RVA 0x282eb00
-GameCore::Definition::BarbarianAttackForceReference Manager::GetAttackForceForTribe(
-    Simulation::Int tribe, GameCore::HandicapTypes handicap, bool raid) const {
-    if (tribe < 0 || tribe >= std::ssize(tribes)) return nullptr;
-    return tribes[tribe].GetAttackForceForTribe(*this, handicap, raid);
-}
-
-// Linux XP2 RVA 0x28332c0
-// Linux XP2 RVA 0x28333e0
-Manager::~Manager() = default;
-
-} // namespace GameCore::Barbarian
-
-namespace GameCore::FreeCities {
-
-// Linux XP2 RVA 0x294bbc0
-void Instance::InitializeSignals() {}
-
-// XP2 pending 0x294bc20
-AutoVariableString Instance::toString() const {
-    /* XP2 assembly
-    0x294bc20: push   r14
-    0x294bc22: push   rbx
-    0x294bc23: push   rax
-    0x294bc24: mov    r14,rsi
-    0x294bc27: mov    rbx,rdi
-    0x294bc2a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x294bc2f: mov    esi,0x100
-    0x294bc34: mov    rdi,rbx
-    0x294bc37: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x294bc3c: mov    edx,DWORD PTR [r14+0x8]
-    0x294bc40: mov    ecx,DWORD PTR [r14+0x1c]
-    0x294bc44: lea    rsi,[rip+0x5e946a]        # 2f350b5 <typeinfo name for GameCore::FreeCities::Instance::CreateUnits(char const*, GameCore::PlotCoord const&, int, int)::$_1+0x55>
-    0x294bc4b: xor    eax,eax
-    0x294bc4d: mov    rdi,rbx
-    0x294bc50: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x294bc55: mov    rax,rbx
-    0x294bc58: add    rsp,0x8
-    0x294bc5c: pop    rbx
-    0x294bc5d: pop    r14
-    0x294bc5f: ret
-    0x294bc60: mov    r14,rax
-    0x294bc63: mov    rdi,rbx
-    0x294bc66: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x294bc6b: mov    rdi,r14
-    0x294bc6e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x294bc20);
-}
-
-// Linux XP2 RVA 0x2cb2630
-const Simulation::PlotCoord& Instance::GetLocation() const {
-    return location;
-}
-
-// Linux XP2 RVA 0x2cb2690
-int Instance::GetIndex() const {
+    const BarbarianNameTypes tribeName = FindTribeOfType(tribeType, true);
+    if (int(tribeName) == -1) return -1;
+    const int index = int(m_tribes.get().size());
+    m_tribes.edit().push_back();
+    m_tribes.edit().back().Initialize(m_player, index, tribeName, tribeLocation);
+    auto* pkNewTribe = &m_tribes.edit()[index];
+    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
     return index;
 }
 
-// Linux XP2 RVA 0x2cb26a0
-int Instance::GetX() const {
-    return location.x;
+// Linux XP2 RVA 0x2830990
+int Manager::CreateSpecificTribe(BarbarianNameTypes tribeType, int plotIndex) {
+    PlotCoord tribeLocation;
+    if (plotIndex >= 0) {
+        auto* tribePlot = Context::Globals::EditMap()->EditPlot(plotIndex);
+        if (!tribePlot || tribePlot->GetImprovementType() != ImprovementTypes(-1)) return -1;
+        tribeLocation = tribePlot->GetLocation();
+        m_managingCampsDirectly = true;
+        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+            tribePlot, m_campImprovement.get(), m_player->GetID(), DirectionTypes(-1), false);
+        m_managingCampsDirectly = false;
+    }
+
+    const int index = int(m_tribes.get().size());
+    m_tribes.edit().push_back();
+    m_tribes.edit().back().Initialize(m_player, index, tribeType, tribeLocation);
+    auto* pkNewTribe = &m_tribes.edit()[index];
+    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+    return index;
 }
 
-// Linux XP2 RVA 0x2cb26b0
-int Instance::GetY() const {
-    return location.y;
+// Linux XP2 RVA 0x2830c30
+bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
+                                            PlayerTypes cityOwner, IDType cityIdNum) {
+    if (tribe < 0 || tribe >= int(m_tribes.get().size())) return false;
+
+    const Player::CityID cityId(cityOwner, cityIdNum);
+    const City::Instance* const city = City::CManager::GetCity(cityId);
+    if (!city) return false;
+
+    auto& militaryAi = m_player->GetMilitaryAI();
+    const unsigned int opHash = Utilities::MakeHash(operationName);
+    AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+    if (!op && !militaryAi.HasAnalyzedForces()) {
+        militaryAi.EvaluateNewOps();
+        Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+        op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
+    }
+    if (!op) return false;
+
+    PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
+    op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
+    op->SetEnemyPlayer(city->GetOwner());
+    auto* tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
+    if (tree) {
+        const auto& opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+        AI::GameModifierAnalysis trigger;
+        trigger.City = city;
+        trigger.Count = tribe;
+        trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
+        tree->AssignTrigger(trigger);
+        ::String::Basic treeOwner;
+        treeOwner.Format("Tribe %d", tribe);
+        tree->ChangeOwnerName(treeOwner);
+    }
+    return true;
 }
 
-// Linux XP2 RVA 0x2cead50
-const Simulation::NpcPlayer& Manager::GetPlayer() const {
-    return *player;
+// Linux XP2 RVA 0x282fcb0
+void Manager::CreateCamps() {
+    if (m_campImprovement == ImprovementTypes(-1) || m_numCamps.get() >= m_desiredCamps.get()) return;
+
+    Game::Instance* const game = Context::Globals::GetGame();
+    auto& map = game->GetMap();
+    auto& globalAi = game->GetGlobalAi();
+    const auto& playerVisibility = map.GetPlayerVisibility();
+    auto& builder = map.GetImprovementBuilder();
+
+    for (auto& campEval : m_campEvaluators)
+        globalAi.SubmitJob(campEval, "Barbarian Camp Evaluation");
+    globalAi.RunJobs();
+
+    [[maybe_unused]] const int numPlots = map.GetPlotCount();
+    int numLandPlots = 0;
+    int numNotVisiblePlots = 0;
+    const Map::Plot::Instance* loopPlot = nullptr;
+    for (int i = 0; i < map.GetPlotCount(); ++i) {
+        loopPlot = map.GetPlotUnchecked(i);
+        if (loopPlot->IsWater()) continue;
+        ++numLandPlots;
+        if (!playerVisibility.IsVisibleToPlayerOfCivLevel(
+                i, CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV))
+            ++numNotVisiblePlots;
+    }
+
+    int desiredNumCamps = m_desiredCamps.get() * numNotVisiblePlots / std::max(1, numLandPlots);
+    desiredNumCamps -= m_numCamps.get();
+    if (desiredNumCamps > 0) {
+        if (m_totalCampsPlaced.get() == 0) {
+            desiredNumCamps = desiredNumCamps * Context::Globals::GetParameters()
+                ->BARBARIAN_CAMP_FIRST_TURN_PERCENT_OF_TARGET_TO_ADD() / 100;
+        } else {
+            desiredNumCamps = 1;
+        }
+    }
+
+    globalAi.WaitForJobs();
+    int iAddedThisTurn = 0;
+    if (desiredNumCamps > 0) {
+        Utilities::WeightedVector<AI::RegionEvaluator<CampLocationEvaluation, int>*, 1>
+            chosenRegion;
+        GameCore::Random::RandomNumberDelegate random =
+            fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        FixedPoint bestScore(-1);
+        for (const auto& eval : m_campEvaluators) {
+            if (eval.HasLocation()) bestScore = std::max(bestScore, eval.back().Score);
+        }
+        if (bestScore < FixedPoint(0)) return;
+        chosenRegion.reserve(uint(m_campEvaluators.size()));
+        auto scoreCompare = [](const CampLocationEvaluation& a,
+                               const CampLocationEvaluation& b) {
+            return a.Score < b.Score;
+        };
+        int totalWeight = 0;
+        for (auto& eval : m_campEvaluators) {
+            if (eval.back().Score == bestScore) {
+                const int count = int(eval.end() - ASL::StdLib::Lower_bound::lower_bound(
+                    eval.begin(), eval.end(), eval.back(), scoreCompare));
+                chosenRegion.push_back(&eval, count);
+                totalWeight += count;
+            }
+        }
+
+        for (int i = 0; i < desiredNumCamps && totalWeight; ++i) {
+            auto* campRegion = chosenRegion.ChooseByWeight(
+                &random, "Barbarian camp region placement");
+            for (auto& weightedRegion : chosenRegion) {
+                if (weightedRegion.m_Element == campRegion) {
+                    totalWeight -= weightedRegion.m_iWeight;
+                    weightedRegion.m_iWeight = 0;
+                    break;
+                }
+            }
+
+            auto firstPossibleSpot = ASL::StdLib::Lower_bound::lower_bound(
+                campRegion->begin(), campRegion->end(), campRegion->back(),
+                scoreCompare);
+            const int numPossibleSpots = int(campRegion->end() - firstPossibleSpot);
+            const int spotIndex = random(uint16(numPossibleSpots), "Barbarian camp location");
+            PlotCoord chosenLocation = (firstPossibleSpot + spotIndex)->Location;
+            bool placeCamp = true;
+            if (desiredNumCamps > 1) {
+                int campMinDistance = Context::Globals::GetParameters()
+                    ->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
+                for (const auto& tribe : m_tribes.get()) {
+                    if (map.GetPlotDistance(chosenLocation, tribe.m_campLocation) <=
+                        campMinDistance) {
+                        placeCamp = false;
+                        break;
+                    }
+                }
+            }
+            if (placeCamp) {
+                builder.SetImprovementType(chosenLocation.x, chosenLocation.y,
+                    m_campImprovement.get(), m_player->GetID(), DirectionTypes(-1), false);
+                Localization::String message =
+                    Localization::Lookup("LOC_NOTIFICATION_NEW_BARBARIAN_CAMP_MESSAGE");
+                Localization::String summary =
+                    Localization::Lookup("LOC_NOTIFICATION_NEW_BARBARIAN_CAMP_SUMMARY");
+                for (auto* const& player : Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (player->GetVisibility().IsRevealed(chosenLocation))
+                        Reporting::Notification::Send(player->GetID(),
+                            Reporting::Notification::Type(0xe8dc0076), chosenLocation,
+                            message, summary);
+                }
+                ++iAddedThisTurn;
+            }
+        }
+    }
+
+    auto* logFile = Context::Globals::GetLogging()->GetLogFile(0xde69960a);
+    if (logFile && logFile->IsEnabled()) {
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        ::String::Basic logString("");
+        logString.Format("%d, %d, %d, %d, %d, %d, %d", turn, m_numCamps.get(),
+            m_desiredCamps.get(), iAddedThisTurn, numLandPlots, numNotVisiblePlots,
+            int(m_tribes.get().size()));
+        logFile->Message(logString.c_str());
+    }
 }
-
-} // namespace GameCore::FreeCities
-
-namespace GameCore::Barbarian {
-
-CampLocation::CampLocation(std::int32_t value) : index(value) {}
-
-CampLocationEvaluation::CampLocationEvaluation(PlotCoord plot, FixedPoint score) : Location(plot), Score(score) {}
 
 } // namespace GameCore::Barbarian
-
-namespace GameCore::FreeCities {
-
-Manager::Manager(Simulation::NpcPlayer* owner) : Manager() { player = owner; }
-
-} // namespace GameCore::FreeCities

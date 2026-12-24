@@ -1,17 +1,35 @@
-#include "GameCore/AI/AdjustGreatPersonBonusEffect.hpp"
+#include <algorithm>
 
+#include "Platform/Memory.hpp"
+#include "GameCore/AI/AdjustGreatPersonBonusEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_PRODUCTION;
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+extern PseudoYieldTypes PSEUDOYIELD_WONDER;
+}
 
 namespace GameCore::AI {
 
@@ -19,136 +37,147 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustGreatPersonBonusEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto bonus = processor.GetStringValue("BonusType", nullptr);
     if (!amount || bonus.empty()) return nullptr;
-    auto data = std::make_unique<GpBonusData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3550, 0x33, 0) GpBonusData;
     data->m_percentageBonus = float(amount) * 0.01f;
     data->m_bonusType = GovernmentBonusTypes(Utilities::MakeHash(bonus.c_str()));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c8880
 bool AdjustGreatPersonBonusEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
     const auto* data = static_cast<const GpBonusData*>(baseData);
     if (!data) return false;
-    const auto* player = analysis.Player;
-    if (!player) return true;
-    FixedPoint value{0};
-    const auto multiplier = data->m_percentageBonus;
-    const auto stream = [&](FixedPoint income) {
-        value += ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                         analysis.StartTurn, analysis.TimeHorizon);
-    };
-    const auto pseudo = [&](FixedPoint amount, const char* name) {
-        const auto type = PseudoYieldTypes{ValueManager::PseudoYieldIndex(name)};
-        return ValueManager::NormalizePseudoYields(amount, type, player, PlayerTypes{-1});
-    };
-    const auto production = [] {
-        return YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    };
-    const auto cityProduction = [&](const City::Instance& city) {
-        const auto* build = city.m_pCityBuildAI;
-        const auto* rates = city.yields ? &*city.yields : build ? build->yields : nullptr;
-        if (!rates) throw std::logic_error("government bonus requires city production");
-        return FixedPoint::FromRaw(rates->GetYield(int(production())));
-    };
-    const auto purchases = [&](FixedPoint balance, FixedPoint income) {
-        const auto gold = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD"));
-        value += ValueManager::DiscountFixedAmount(ValueManager::NormalizeYields(balance, gold, player),
+    if (!analysis.Player) return true;
+
+    FixedPoint expectedValue{0};
+
+    switch (data->m_bonusType) {
+    case GovernmentBonusTypes::GOVERNMENTBONUS_WONDER_CONSTRUCTION: { // 0x5953bf98, Wonder production
+        FixedPoint totalProduction{0};
+        for (const auto& city : analysis.Player->GetCities()) {
+            totalProduction = std::max(totalProduction, city.GetYield(YIELD_PRODUCTION));
+        }
+        const FixedPoint modifierBonus = ValueManager::NormalizePseudoYields(
+            data->m_percentageBonus, PSEUDOYIELD_WONDER, analysis.Player, PlayerTypes{-1});
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            totalProduction * modifierBonus,
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        [[fallthrough]];
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_COMBAT_EXPERIENCE: { // 0xc819e0a3, Combat experience
+        const auto numUnits = analysis.Player->GetUnits().GetCount();
+        const FixedPoint modifierBonus = ValueManager::NormalizePseudoYields(
+            data->m_percentageBonus, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, PlayerTypes{-1});
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus * FixedPoint{int(numUnits)} / FixedPoint{10},
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        [[fallthrough]];
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_GREAT_PEOPLE: { // 0xf8705d00, Great Person generation
+        for (const auto& gpClass : Definitions::GetGreatPersonClassDefinitions()) {
+            const FixedPoint currentGpGeneration = analysis.Player->GetGreatPeoplePoints().GetPointsEarnedThisTurn(
+                GreatPersonClassTypes(int(gpClass->GetCollectionIndex())));
+            const FixedPoint bonusPoints = data->m_percentageBonus * currentGpGeneration;
+            const auto pseudoYield = PseudoYieldTypes(int(gpClass->GetPseudoYieldReference()->GetCollectionIndex()));
+            expectedValue += ValueManager::DiscountTimedIncomeStream(
+                ValueManager::NormalizePseudoYields(
+                    bonusPoints, pseudoYield, analysis.Player, PlayerTypes{-1}),
+                FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        }
+        break;
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_ENVOYS: { // 0xe96ca959, Envoy generation
+        const FixedPoint currentEnvoyGeneration = analysis.Player->GetInfluence().GetPointsPerTurn();
+        const FixedPoint bonusPoints = data->m_percentageBonus * currentEnvoyGeneration;
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizePseudoYields(
+                bonusPoints, PSEUDOYIELD_INFLUENCE,
+                analysis.Player, PlayerTypes{-1}),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        break;
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_FAITH_PURCHASES: { // 0xc25143f9, Faith purchases
+        if (analysis.Player->GetReligion().HasCreatedReligion()) {
+            const FixedPoint halfFaith = std::min(analysis.Player->GetReligion().GetFaithBalance(), FixedPoint{150}) *
+                FixedPoint{0.1f};
+            const FixedPoint halfIncome = std::min(analysis.Player->GetReligion().GetFaithYield(), FixedPoint{100}) *
+                FixedPoint{0.2f};
+            expectedValue += ValueManager::DiscountFixedAmount(
+                ValueManager::NormalizeYields(halfFaith, YIELD_GOLD, analysis.Player),
+                FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+            expectedValue += ValueManager::DiscountTimedIncomeStream(
+                ValueManager::NormalizeYields(halfIncome, YIELD_GOLD, analysis.Player),
+                FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        }
+        break;
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_GOLD_PURCHASES: { // 0x7530bd65, Gold purchases
+        const FixedPoint halfTreasury = analysis.Player->GetTreasury().GetGoldBalance() * FixedPoint{0.5f};
+        const FixedPoint halfIncome = analysis.Player->GetTreasury().GetGoldYield() * FixedPoint{0.5f};
+        expectedValue += ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizeYields(
+                halfTreasury * data->m_percentageBonus, YIELD_GOLD, analysis.Player),
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        stream(ValueManager::NormalizeYields(income, gold, player));
-    };
-    switch (unsigned(data->m_bonusType)) {
-    case 0x5953bf98u: { // Wonder construction
-        FixedPoint best{0};
-        for (const auto& [slot, city] : player->GetCities()->GetList())
-            best = std::max(best, cityProduction(city));
-        stream(best * pseudo(multiplier, "PSEUDOYIELD_WONDER"));
-        // Native jumps at 0x20c8a48 and 0x20c8c7b retain both following bonuses.
-        [[fallthrough]];
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(
+                halfIncome * data->m_percentageBonus, YIELD_GOLD, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        break;
     }
-    case 0xc819e0a3u: { // Combat experience
-        const auto* units = player->GetUnits();
-        if (!units) return false;
-        const FixedPoint count{int(units->GetCount())};
-        stream(pseudo(multiplier, "PSEUDOYIELD_UNIT_COMBAT") * count / FixedPoint{10});
-        [[fallthrough]];
-    }
-    case 0xf8705d00u: { // Great People
-        for (const auto& row : Definitions::GetGreatPersonClassDefinitions()) {
-            const auto* points = player->GetGreatPeoplePoints();
-            if (!points || !row->GetPseudoYieldReference()) return false;
-            const auto earned = FixedPoint::FromRaw(points->GetPointsEarnedThisTurn(row->GetCollectionIndex()));
-            const auto type = PseudoYieldTypes(int(row->GetPseudoYieldReference()->GetCollectionIndex()));
-            stream(ValueManager::NormalizePseudoYields(multiplier * earned, type, player, PlayerTypes{-1}));
+    case GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION: { // 0x3d5ff1a2, Unit production
+        FixedPoint totalProduction{0};
+        for (const auto& city : analysis.Player->GetCities()) {
+            if (city.GetBuildQueue().GetCurrentProductionUnit() != UnitTypes{-1})
+                totalProduction += city.GetYield(YIELD_PRODUCTION);
         }
+        const FixedPoint combatDesire = std::min(ValueManager::NormalizePseudoYields(
+            FixedPoint{1}, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, PlayerTypes{-1}), FixedPoint{2});
+        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
+            std::min(data->m_percentageBonus * totalProduction * combatDesire, FixedPoint{75}),
+            YIELD_PRODUCTION, analysis.Player);
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus,
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         break;
     }
-    case 0x3d5ff1a2u: { // Unit production
-        FixedPoint total{0};
-        for (const auto& [slot, city] : player->GetCities()->GetList())
-            if (city.GetBuildQueue().GetCurrentProduction(Simulation::ProductionKind::unit) != -1)
-                total += cityProduction(city);
-        const auto weight = std::min(pseudo(FixedPoint{1}, "PSEUDOYIELD_UNIT_COMBAT"), FixedPoint{2});
-        const auto amount = std::min(multiplier * total * weight, FixedPoint{75});
-        stream(ValueManager::NormalizeYields(amount, production(), player));
+    case GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION: { // 0xc1a005d2, City production
+        FixedPoint totalProduction{0};
+        for (const auto& city : analysis.Player->GetCities())
+            totalProduction += city.GetYield(YIELD_PRODUCTION);
+        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
+            data->m_percentageBonus * totalProduction, YIELD_PRODUCTION, analysis.Player);
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus,
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         break;
     }
-    case 0xbcfe99b8u: {
-        FixedPoint total{0};
-        int best = 0;
-        for (const auto& [slot, city] : player->GetCities()->GetList()) {
-            (void)city.GetCityBuildAI().GetBestProject(best);
-            if (best > 0) total += FixedPoint::FromRaw(best);
+    case GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS: { // 0xbcfe99b8, Project production
+        FixedPoint bestCityProjectValue{0};
+        FixedPoint totalProjectValue{0};
+        for (const auto& city : analysis.Player->GetCities()) {
+            city.GetCityBuildAI().GetBestProject(bestCityProjectValue);
+            if (bestCityProjectValue > FixedPoint{0}) totalProjectValue += bestCityProjectValue;
         }
-        stream(ValueManager::NormalizeYields(multiplier * total, production(), player));
+        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
+            data->m_percentageBonus * totalProjectValue, YIELD_PRODUCTION, analysis.Player);
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus,
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         break;
     }
-    case 0xc1a005d2u: { // All city production
-        FixedPoint total{0};
-        for (const auto& [slot, city] : player->GetCities()->GetList()) total += cityProduction(city);
-        stream(ValueManager::NormalizeYields(multiplier * total, production(), player));
+    default:
         break;
     }
-    case 0xc25143f9u: { // Faith purchases use gold normalization and fixed fractions.
-        const auto* upkeep = player->active_upkeep();
-        if (!upkeep || !upkeep->faith) return false;
-        const auto& faith = *upkeep->faith;
-        if (!faith.player.HasCreatedReligion(faith.game)) break;
-        const auto balance = FixedPoint::FromRaw(faith.inputs.world.players.at(player->GetID()).GetFaithBalance());
-        const auto income = FixedPoint::FromRaw(faith.player.GetFaithYield(faith.game, faith.inputs));
-        purchases(std::min(balance, FixedPoint{150}) * FixedPoint{0.1f},
-                  std::min(income, FixedPoint{100}) * FixedPoint{0.2f});
-        break;
-    }
-    case 0xe96ca959u: { // Envoys
-        const auto* upkeep = player->active_upkeep();
-        const auto* influence = player->GetInfluence();
-        if (!upkeep || !influence) return false;
-        const auto points = FixedPoint::FromRaw(influence->GetPointsPerTurn(upkeep->influence_context));
-        stream(pseudo(points * multiplier, "PSEUDOYIELD_INFLUENCE"));
-        break;
-    }
-    case 0x7530bd65u: { // Gold purchases
-        const auto* upkeep = player->active_upkeep();
-        const auto* treasury = player->GetTreasury();
-        if (!upkeep || !treasury) return false;
-        const auto balance = FixedPoint::FromRaw(treasury->GetGoldBalance()) * FixedPoint{0.5f};
-        const auto income = FixedPoint::FromRaw(treasury->GetGoldYield(upkeep->gold)) * FixedPoint{0.5f};
-        purchases(balance * multiplier, income * multiplier);
-        break;
-    }
-    }
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    analysis.ExpectedBonusValue += expectedValue.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dea70
-AdjustGreatPersonBonusEffect::GpBonusData::GpBonusData() = default;
-
-// Linux XP2 RVA 0x20e1670
-AdjustGreatPersonBonusEffect::GpBonusData::~GpBonusData() = default;
 
 } // namespace GameCore::AI

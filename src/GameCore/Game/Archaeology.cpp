@@ -1,788 +1,545 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatWorkIndex.inl"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Game/ArchaeologicalRecord.hpp"
+#include "GameCore/Game/ArchaeologySiteList.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/Moment.inl"
+#include "GameCore/Game/GreatWork.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Game/TempArchaeologicalRecord.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Game/Culture.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/EraReference.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Utility.hpp"
-#include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Game/TempVectorRecord.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Player/EventManager.hpp"
-#include <EASTL/sort.h>
-#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/StartingValues.hpp"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Player/Operations/ClanActions.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
-#include "GameCore/City/BuildQueue/Wonders.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "Platform/Memory.hpp"
+#include "fastdelegate/MakeDelegate.inl"
 
-#include <algorithm>
-#include <stdexcept>
-#include <utility>
+#include <EASTL/sort.h>
 
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x295ecb0
-const Archaeology* Archaeology::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Archaeology*>(game.GetComponentByIndex(game.archaeology_index));
+namespace GameCore {
+extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
 }
-
-// Linux XP2 RVA 0x295ecd0
-Archaeology* Archaeology::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Archaeology*>(game.EditComponentByIndex(game.archaeology_index));
-}
-
-// Linux XP2 RVA 0x295ecf0
-void Archaeology::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                    GameCore::Game::CreateComponentFunc factory) {
-    game.archaeology_index = game.RegisterComponent(name, std::move(factory));
-    game.archaeology_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x295ed70
-std::unique_ptr<Archaeology> Archaeology::CreateComponent(Simulation::Harvest::World& harvest,
-        Simulation::Relics::Culture& culture, Simulation::Archaeology::Id artifact_object) {
-    return std::make_unique<Archaeology>(harvest, culture, artifact_object);
-}
-
-// Linux XP2 RVA 0x29614c0
-// Linux XP2 RVA 0x2961520
-Archaeology::~Archaeology() = default;
-
-} // namespace GameCore::Game
-
-// Linux XP2 RVA 0x203b760
-const GameCore::Unit::Archaeology& GameCore::Unit::Instance::GetArchaeology() const {
-    return archaeology;
-}
-
-namespace Simulation::Archaeology {
-namespace {
-
-Id site_resource(const GameCore::Game::Archaeology& world, bool sea) {
-    const auto& defs = world.harvest.build.yields.defs.resources;
-    const auto hash = GameCore::Utilities::MakeHash(sea ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE");
-    const auto it = std::ranges::find(defs, hash, &GameCore::Definition::Resource::hash);
-    return it == defs.end() ? -1 : Id(it - defs.begin());
-}
-
-} // namespace
-} // namespace Simulation::Archaeology
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x2c12010
-Archaeology::Archaeology() : Archaeology(UINT32_MAX, UINT32_MAX, -1, -1, -1, false) {}
-
-// Linux XP2 RVA 0x2c39e90
-Archaeology& Archaeology::operator=(Archaeology&& rhs) noexcept {
-    unit = rhs.unit;
-    home_city = rhs.home_city;
-    home_building = rhs.home_building;
-    artifact = rhs.artifact;
-    work = rhs.work;
-    choosing = rhs.choosing;
-    can_extract_sea = rhs.can_extract_sea;
-    unsubscribe_home = std::move(rhs.unsubscribe_home);
-    rhs.unsubscribe_home = {};
-    return *this;
-}
-
-void Archaeology::SubscribeHome(Manager& manager, const Instance& parent) {
-    if (unsubscribe_home) std::exchange(unsubscribe_home, {})();
-    auto& signal = manager.world.grants.game.GetSignals().building_destroyed;
-    unsubscribe_home = signal.Subscribe(
-        [&manager, owner = parent.owner, id = parent.id](GameCore::City::Instance* city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id plot, bool flag) {
-            if (auto* live = manager.EditUnit({GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::UNIT}); live && live->id == id)
-                live->archaeology.OnHomeCityDestroyed(manager, live, city, building, plot, flag);
-        });
-}
-
-// Linux XP2 RVA 0x2c120f0
-void Archaeology::OnHomeCityDestroyed(Manager& manager, Instance* parent,
-                                      const GameCore::City::Instance* city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id, bool) {
-    if (!city || !parent || parent->id != unit || city->key.owner != parent->owner ||
-        city->key.id != home_city || building != home_building) return;
-    manager.DestroyUnit(parent, true);
-}
-
-// Linux XP2 RVA 0x2c12090
-void Archaeology::Initialize(Simulation::PlayerOperations::Hash unit_id) {
-    unit = unit_id;
-    Reset();
-}
-
-// Linux XP2 RVA 0x2c120d0
-void Archaeology::Reset() {
-    home_city = UINT32_MAX;
-    home_building = artifact = work = -1;
-    choosing = can_extract_sea = false;
-    if (unsubscribe_home) std::exchange(unsubscribe_home, {})();
-}
-
-// Linux XP2 RVA 0x203b770
-GameCore::IDType Archaeology::GetHomeCityID() const { return home_city; }
-
-// Linux XP2 RVA 0x26b2320
-Simulation::PlayerOperations::Id Archaeology::GetHomeBuilding() const { return home_building; }
-
-// Linux XP2 RVA 0x2d9dc90
-Simulation::PlayerOperations::Id Archaeology::GetArtifactIndex() const { return artifact; }
-
-// Linux XP2 RVA 0x265b2d0
-Simulation::PlayerOperations::Id Archaeology::GetGreatWorkIndex() const { return work; }
-
-// Linux XP2 RVA 0x26b22f0
-bool Archaeology::IsChoosingArtifact() const { return choosing; }
-
-// Linux XP2 RVA 0x203b7a0
-bool Archaeology::IsCanExtractSeaArtifacts() const { return can_extract_sea; }
-
-// Linux XP2 RVA 0x297aba0
-void Archaeology::SetArtifactIndex(Simulation::PlayerOperations::Id value) { artifact = value; }
-
-// Linux XP2 RVA 0x297abb0
-void Archaeology::SetGreatWorkIndex(Simulation::PlayerOperations::Id value) { work = value; }
-
-// Linux XP2 RVA 0x2b59770
-void Archaeology::SetChoosingArtifact(bool value) { choosing = value; }
-
-// Linux XP2 RVA 0x24228c0
-void Archaeology::SetCanExtractSeaArtifacts(bool value) { can_extract_sea = value; }
-
-// Linux XP2 RVA 0x2c12390
-bool Archaeology::GetExtractArtifact(const GameCore::Game::Archaeology& world, const Instance* parent,
-                                     const GameCore::Map::IInstance::Plot* plot) const {
-    if (!plot || !parent || parent->id != unit) return false;
-    const auto& build = world.harvest.build;
-    const auto& grants = build.game.grants;
-    if (!grants.IsValidLocation(*parent, plot->location, 0, nullptr, INT32_MAX)) return false;
-    const auto* type = parent->GetDefinition(grants);
-    if (!type || !type->archaeologist) return false;
-    const Simulation::PlayerOperations::Id resource = build.yields.plots.at(plot->index).resource;
-    return resource >= 0 && (resource == Simulation::Archaeology::site_resource(world, false) ||
-           (resource == Simulation::Archaeology::site_resource(world, true) && parent->GetArchaeology().IsCanExtractSeaArtifacts()));
-}
-
-// Linux XP2 RVA 0x2c121d0
-void Archaeology::GetActivationPlots(const GameCore::Game::Archaeology& world, const Instance& parent,
-                                     std::vector<Simulation::CultureOperations::ActivationPlot>& out, Simulation::PlayerOperations::Id range) const {
-    out.clear();
-    const auto& map = world.harvest.build.yields.map;
-    const auto& sight = world.harvest.visibility.GetVisibility(parent.owner);
-    // Linux XP2 RVA 0x2c122d0
-    const auto visit = [&](const GameCore::Map::IInstance::Plot* plot) {
-        if (plot && sight.IsRevealed(plot->GetLocation()) && GetExtractArtifact(world, &parent, plot))
-            out.emplace_back(plot->GetIndex(map));
-    };
-    if (range == -1) {
-        for (Simulation::PlayerOperations::Id i = 0; i < Simulation::PlayerOperations::Id(map.GetPlotCount()); ++i) visit(map.GetPlot(i));
-    } else {
-        const auto* center = map.GetPlot(parent.operations.location);
-        if (!center) throw std::logic_error("local artifact search requires a placed unit");
-        map.IterateNeighbors(center, Simulation::PlayerOperations::Hash(range), visit);
-    }
-}
-
-} // namespace GameCore::Unit
-
-namespace Simulation::Archaeology {
-namespace {
-
-GameCore::Unit::Instance& actor(GameCore::Game::Archaeology& world, const GameCore::Unit::Operations::Manager& manager) {
-    auto& player = world.harvest.build.game.grants.players.at(manager.context.owner);
-    auto& unit = player.units.at(manager.context.unit_id);
-    if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
-        throw std::invalid_argument("archaeology requires the live unit and queue");
-    return unit;
-}
-
-const Plot& location(GameCore::Game::Archaeology& world, const GameCore::Unit::Instance& unit) {
-    const auto* plot = world.harvest.build.yields.map.GetPlot(unit.operations.location);
-    if (!plot) throw std::invalid_argument("extraction requires a placed unit");
-    return *plot;
-}
-
-std::span<const GameCore::Game::History::Moment> site_history(const GameCore::Game::Archaeology& world) {
-    const auto* game = world.harvest.build.game.grants.game.components;
-    const auto* manager = game ? GameCore::Game::History::Manager::Get(*game) : world.live_history;
-    return manager ? std::span(manager->GetMomentList()) : world.history;
-}
-
-Id artifact_type(Hash moment) {
-    switch (moment) {
-    case 0x9c51164c: return 1;
-    case 0xcc33031a:
-    case 0xe1a9060b: return 2;
-    case 0xba979044: return 3;
-    case 0x4f0a785e: return 4;
-    default: return 0;
-    }
-}
-
-} // namespace
-
-}
-
-
-
-namespace Simulation::Archaeology {
-
-// Linux XP2 RVA 0x2961340
-Site::Site(Id index, Id value, Id source) : plot(index), priority(value), moment(source) {}
-
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x295ebd0
-ArchaeologicalRecord::ArchaeologicalRecord() : ArchaeologicalRecord(0, Simulation::PlotCoord::Default(), -1, -1, -1, -1) {}
-
-// Linux XP2 RVA 0x2961040
-ArchaeologicalRecord::ArchaeologicalRecord(const ArchaeologicalRecord&) = default;
-
-// Linux XP2 RVA 0x2962670
-ArchaeologicalRecord::ArchaeologicalRecord(ArchaeologicalRecord&&) noexcept = default;
-
-// Linux XP2 RVA 0x295ebf0
-ArchaeologicalRecord::ArchaeologicalRecord(Simulation::Archaeology::Id type, Simulation::PlotCoord plot, Simulation::Archaeology::Id player1, Simulation::Archaeology::Id era1, Simulation::Archaeology::Id player2, Simulation::Archaeology::Id era2)
-    : type(type), location(plot), first_player(player1), first_era(era1),
-      second_player(player2), second_era(era2) {}
-
-// Linux XP2 RVA 0x295ede0
-Archaeology::Archaeology(Simulation::Harvest::World& harvest, Simulation::Relics::Culture& culture, Simulation::Archaeology::Id artifact_object)
-    : harvest(harvest), culture(culture), artifact_object(artifact_object) {}
-
-// Linux XP2 RVA 0x295ef90
-void Archaeology::Initialize(GameCore::Game::IInstance* owner) {
-    parent = owner;
-    Reset();
-}
-
-// Linux XP2 RVA 0x295f000
-void Archaeology::Uninitialize() { Reset(); }
 
 // Linux XP2 RVA 0x295f010
-void Archaeology::DoTurn() {}
+void GameCore::Game::Archaeology::DoTurn() {
+}
+
+namespace GameCore::Game {
+
+uint Archaeology::ms_uiComponentIndex = ~0u;
+uint Archaeology::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x295efa0
 void Archaeology::Reset() {
-    records.clear();
-    land_generated = sea_generated = false;
+    m_vkArchaeologyList.edit().clear();
+    m_bLandSitesGenerated = false;
+    m_bSeaSitesGenerated = false;
+}
+
+// Linux XP2 RVA 0x295f000
+void Archaeology::Uninitialize() { Archaeology::Reset(); }
+
+// Linux XP2 RVA 0x295ecb0
+const GameCore::Game::Archaeology & Archaeology::Get() {
+    return *static_cast<const Archaeology*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x295ecd0
+GameCore::Game::Archaeology & Archaeology::Edit() {
+    return *static_cast<Archaeology*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x295ecf0
+void Archaeology::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x295ed70
+GameCore::Game::Archaeology * Archaeology::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Archaeology.cpp",
+        127, 51, 0) Archaeology();
+}
+
+// Linux XP2 RVA 0x295ede0
+Archaeology::Archaeology()
+    : m_syncArchive(*this, AutoVariableString("GameArchaeology"), AutoVariable::GetSyncManager()),
+      m_vkArchaeologyList(AutoVariableString("m_vkArchaeologyList"), m_syncArchive),
+      m_bLandSitesGenerated(AutoVariableString("m_bLandSitesGenerated"), m_syncArchive),
+      m_bSeaSitesGenerated(AutoVariableString("m_bSeaSitesGenerated"), m_syncArchive),
+      m_kTempMap(eastl::allocator("EASTL map")),
+      m_aPlayerCounts() {}
+
+// Linux XP2 RVA 0x295ef90
+void Archaeology::Initialize(GameCore::Game::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    Archaeology::Reset();
+}
+
+// Linux XP2 RVA 0x295fc80
+const GameCore::Game::Archaeology::ArchaeologyList & Archaeology::GetArchaeologyList() const {
+    return m_vkArchaeologyList.get();
 }
 
 // Linux XP2 RVA 0x295f770
-void Archaeology::WriteRecord(Simulation::Archaeology::Id type, Simulation::PlotCoord plot, Simulation::Archaeology::Id player, Simulation::Archaeology::Id era) {
-    WriteRecord(type, plot, player, era, -1, -1);
+void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra) {
+    WriteRecord(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, PlayerTypes::NO_PLAYER, EraTypes::NO_ERA);
 }
 
-// Linux XP2 RVA 0x295f680
-bool Archaeology::CreateCustomAntiquitySite(Simulation::Archaeology::Id type, Simulation::Archaeology::Id player, Simulation::PlotCoord where) {
-    if (!type || player == -1) return false;
-    auto& build = harvest.build;
-    const auto* plot = build.yields.map.GetPlot(where);
-    if (!plot) return false;
-    const Simulation::Archaeology::Id resource = Simulation::Archaeology::site_resource(*this, build.yields.plots.at(plot->index).IsWater(build.yields.defs));
-    if (resource == -1) return false;
-    WriteRecord(type, where, player, build.game.grants.game.players.at(player).era);
-    harvest.SetResourceType(*plot, resource, 1);
-    return true;
-}
-
-// Linux XP2 RVA 0x295fc90
-bool Archaeology::CanHaveAntiquitySite(Simulation::Archaeology::Id index, bool land, bool sea) const {
-    const auto& yields = harvest.build.yields;
-    const auto& tile = yields.plots.at(index);
-    if (tile.resource != -1 || tile.GetImprovementType() != -1 ||
-        tile.GetDistrictType() != -1 || tile.impassable) return false;
-    if (land && tile.IsWater(yields.defs)) return false;
-    if (sea) {
-        if (!tile.IsWater(yields.defs)) return false;
-        if (!landmasses || &landmasses->builder != &harvest.build)
-            throw std::logic_error("shipwreck generation requires the live lake query");
-        if (landmasses->IsLake(*yields.map.GetPlot(index))) return false;
-    }
-    return !tile.IsNaturalWonder(yields.defs);
-}
-
-// Linux XP2 RVA 0x295fd40
-Simulation::Archaeology::Id Archaeology::GetAntiquitySitePriority(Simulation::Archaeology::Id index) const {
-    const auto& build = harvest.build;
-    const auto& tile = build.yields.plots.at(index);
-    if (tile.terrain == -1) return 0;
-    Simulation::Archaeology::Hash score = Simulation::Archaeology::Hash(terrain_priority.at(tile.terrain));
-    if (tile.feature != -1) score += Simulation::Archaeology::Hash(feature_priority.at(tile.feature));
-    score += Simulation::Archaeology::Hash(index % 10);
-    if (!routes.empty() && routes.size() != build.yields.plots.size())
-        throw std::invalid_argument("archaeology route layer size");
-    if (routes.empty() || routes[index].GetRouteType() == -1) score *= 2;
-    if (tile.owner == -1) score *= 3;
-    else if (build.game.grants.game.IsMajor(tile.owner)) score *= 2;
-    if (!Simulation::Initialization::GetUnitCount(build.game.grants, *build.yields.map.GetPlot(index))) score *= 2;
-    return Simulation::Archaeology::Id(score);
-}
-
-// Linux XP2 RVA 0x295fe70
-bool Archaeology::HavePlot(Simulation::Archaeology::Id plot) const { return candidates.contains(plot); }
-
-// Linux XP2 RVA 0x29604f0
-bool Archaeology::HaveAdjacentPlot(Simulation::Archaeology::Id plot) const {
-    const auto& map = harvest.build.yields.map;
-    const auto where = map.GetPlotXY(plot);
-    for (Simulation::Archaeology::Id direction = 0; direction < 6; ++direction) {
-        const auto* other = map.GetAdjacentPlot(where, direction);
-        if (other && HavePlot(other->index)) return true;
-    }
-    return false;
+// Linux XP2 RVA 0x2960470
+void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) {
+    const ArchaeologicalRecord record(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, eTargetPlayerID, eTargetPlayerEra);
+    m_vkArchaeologyList.edit().push_back(record);
 }
 
 // Linux XP2 RVA 0x295fe40
-bool Archaeology::ClearWithinOneHex(Simulation::Archaeology::Id plot) const { return !HavePlot(plot) && !HaveAdjacentPlot(plot); }
+bool Archaeology::ClearWithinOneHex(int iPlotIndex) const {
+    return !HavePlot(iPlotIndex) && !HaveAdjacentPlot(iPlotIndex);
+}
 
-// Linux XP2 RVA 0x295fed0
-void Archaeology::TrackPlayerUsage(std::span<const Simulation::Archaeology::Site> sites, Simulation::Archaeology::Id count) {
-    const auto history = Simulation::Archaeology::site_history(*this);
-    usage.assign(64, 0);
-    for (const auto& site : sites) {
-        if (site.moment >= 0) {
-            if (Simulation::Archaeology::Hash(site.moment) >= history.size()) throw std::out_of_range("missing site moment");
-            const auto& moment = history[site.moment];
-            if (Simulation::Archaeology::Id player = moment.GetActingPlayerID(); player != -1) ++usage.at(player);
-            if (Simulation::Archaeology::Id player = moment.GetExtraData(0xa6fe45c4); player != -1) ++usage.at(player);
-        }
-        if (count <= 1) break;
-        --count;
-    }
+// Linux XP2 RVA 0x295fe70
+bool Archaeology::HavePlot(int iPlotIndex) const {
+    return m_kTempMap.find(iPlotIndex) != m_kTempMap.end();
 }
 
 // Linux XP2 RVA 0x29614a0
-Simulation::Archaeology::Id Archaeology::GetPlayerCount(Simulation::Archaeology::Id player) const { return usage.at(player); }
-
-// Linux XP2 RVA 0x2960280
-Simulation::Archaeology::Id Archaeology::GetBestFakePlayer(Simulation::Archaeology::Id plot, Simulation::Archaeology::Id except) const {
-    const auto& map = harvest.build.yields.map;
-    const auto& game = harvest.build.game.grants.game;
-    Simulation::Archaeology::Id best = -1, minimum = INT32_MAX;
-    for (Simulation::Archaeology::Id id : game.lists.ever_alive) {
-        if (id == except) continue;
-        const auto start = game.players.at(id).GetStartingValues().GetLocation();
-        const Simulation::Archaeology::Id distance = map.GetPlotDistance(map.GetPlotXY(plot), start);
-        const Simulation::Archaeology::Id score = Simulation::Archaeology::Id(Simulation::Archaeology::Hash(distance) + Simulation::Archaeology::Hash(GetPlayerCount(id)) * 2);
-        if (score < minimum) {
-            minimum = score;
-            best = id;
-        }
-    }
-    return best;
-}
-
-// Linux XP2 RVA 0x2960390
-Simulation::Archaeology::Id Archaeology::GetRandomEra(Simulation::Archaeology::Id era) const {
-    auto& game = harvest.build.game.grants.game;
-    const Simulation::Archaeology::Id chronology = game.config.eras.at(era).chronology;
-    std::vector<Simulation::Archaeology::Id> choices;
-    for (Simulation::Archaeology::Id i = 0; i < chronology; ++i)
-        for (Simulation::Archaeology::Id j = i - 1; j < chronology; ++j) choices.push_back(i);
-    return Simulation::Archaeology::ChooseAtRandom(choices, game.gameplay);
-}
-
-// Linux XP2 RVA 0x295ffd0
-void Archaeology::RecordSite(const Simulation::Archaeology::Site& site, Simulation::Archaeology::Id land_resource, Simulation::Archaeology::Id sea_resource) {
-    const auto history = Simulation::Archaeology::site_history(*this);
-    const auto& build = harvest.build;
-    const auto* plot = build.yields.map.GetPlot(site.plot);
-    Simulation::Archaeology::Id type, first, second, era1, era2;
-    if (!plot) throw std::out_of_range("missing site plot");
-    if (site.moment >= 0) {
-        if (Simulation::Archaeology::Hash(site.moment) >= history.size()) throw std::out_of_range("missing site moment");
-        const auto& moment = history[site.moment];
-        type = Simulation::Archaeology::artifact_type(moment.GetType());
-        first = moment.GetActingPlayerID();
-        era1 = moment.GetExtraData(0x4de4292b);
-        second = moment.GetExtraData(0xa6fe45c4);
-        era2 = moment.GetExtraData(0x569de29b);
-    } else {
-        type = build.yields.plots.at(site.plot).IsWater(build.yields.defs) ? 4 : 3;
-        first = GetBestFakePlayer(site.plot, -1);
-        era1 = era2 = GetRandomEra(build.game.grants.game.players.at(first).era);
-        second = GetBestFakePlayer(site.plot, first);
-        ++usage.at(first);
-        ++usage.at(second);
-    }
-    const Simulation::Archaeology::Id resource = type == 4 ? sea_resource : land_resource;
-    if (resource != -1) {
-        WriteRecord(type, plot->location, first, std::min(era1, max_era), second, std::min(era2, max_era));
-        harvest.SetResourceType(*plot, resource, 1);
-    }
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Archaeology {
-
-// Linux XP2 RVA 0x2960aa0
-bool Site::HigherPriority(const Site& first, const Site& second) {
-    return first.priority > second.priority;
-}
-
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x295f060
-void Archaeology::GenerateAntiquitySites(bool sea, Simulation::Archaeology::Id count) {
-    const auto history = Simulation::Archaeology::site_history(*this);
-    const Simulation::Archaeology::Id land_resource = Simulation::Archaeology::site_resource(*this, false);
-    const Simulation::Archaeology::Id sea_resource = Simulation::Archaeology::site_resource(*this, true);
-    auto& generated = sea ? sea_generated : land_generated;
-    if (generated) return;
-    generated = true;
-    if ((sea ? sea_resource : land_resource) == -1) return;
-
-    candidates.clear();
-    const auto& map = harvest.build.yields.map;
-    const auto consider = [&](Simulation::Archaeology::Id plot, Simulation::Archaeology::Id multiplier, Simulation::Archaeology::Id moment) {
-        if (!CanHaveAntiquitySite(plot, !sea, sea) || !ClearWithinOneHex(plot)) return false;
-        const Simulation::Archaeology::Id priority = Simulation::Archaeology::Id(Simulation::Archaeology::Hash(GetAntiquitySitePriority(plot)) * Simulation::Archaeology::Hash(multiplier));
-        candidates.try_emplace(plot, plot, priority, moment);
-        return true;
-    };
-    for (Simulation::Archaeology::Id i = 0; Simulation::Archaeology::Hash(i) < history.size(); ++i) {
-        const auto& moment = history[i];
-        const Simulation::Archaeology::Id type = Simulation::Archaeology::artifact_type(moment.GetType());
-        if (!type || (type == 4) != sea || !moment.GetActionPlot().IsValid()) continue;
-        const auto* plot = map.GetPlot(moment.GetActionPlot());
-        if (!plot || consider(plot->index, 100, i)) continue;
-        for (Simulation::Archaeology::Id direction = 0; direction < 6; ++direction) {
-            const auto* other = map.GetAdjacentPlot(plot->location, direction);
-            if (other && !HavePlot(other->index)) consider(other->index, 50, i);
-        }
-    }
-    if (Simulation::Archaeology::Id(candidates.size()) < count)
-        for (Simulation::Archaeology::Id index = 0; Simulation::Archaeology::Hash(index) < map.GetPlotCount(); ++index) consider(index, 1, -1);
-
-    std::vector<Simulation::Archaeology::Site> sites;
-    for (const auto& pair : candidates) sites.push_back(pair.second);
-    eastl::quick_sort(sites.begin(), sites.end(), Simulation::Archaeology::Site::HigherPriority);
-    TrackPlayerUsage(sites, count);
-    for (const auto& site : sites) {
-        RecordSite(site, land_resource, sea_resource);
-        if (count <= 1) break;
-        --count;
-    }
+int Archaeology::GetPlayerCount(GameCore::PlayerTypes ePlayer) {
+    return m_aPlayerCounts[static_cast<uint>(ePlayer)];
 }
 
 // Linux XP2 RVA 0x295f020
 void Archaeology::GenerateLandSites() {
-    const Simulation::Archaeology::Hash majors = Simulation::Archaeology::Hash(harvest.build.game.grants.game.lists.ever_majors.size());
-    GenerateAntiquitySites(false, Simulation::Archaeology::Id(Simulation::Archaeology::Hash(land_per_civ) * majors));
+    const uint majors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    const int perCiv = Context::Globals::GetParameters()->ARCHAEOLOGY_SITES_PER_CIV_LAND();
+    GenerateAntiquitySites(false, int(majors * perCiv));
 }
 
 // Linux XP2 RVA 0x295f640
 void Archaeology::GenerateNavalSites() {
-    const Simulation::Archaeology::Hash majors = Simulation::Archaeology::Hash(harvest.build.game.grants.game.lists.ever_majors.size());
-    GenerateAntiquitySites(true, Simulation::Archaeology::Id(Simulation::Archaeology::Hash(sea_per_civ) * majors));
+    const uint majors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    const int perCiv = Context::Globals::GetParameters()->ARCHAEOLOGY_SITES_PER_CIV_SEA();
+    GenerateAntiquitySites(true, int(majors * perCiv));
 }
 
-// Linux XP2 RVA 0x2960470
-void Archaeology::WriteRecord(Simulation::Archaeology::Id type, Simulation::PlotCoord plot, Simulation::Archaeology::Id player1, Simulation::Archaeology::Id era1, Simulation::Archaeology::Id player2, Simulation::Archaeology::Id era2) {
-    records.emplace_back(type, plot, player1, era1, player2, era2);
+// Linux XP2 RVA 0x295f060
+void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
+    GameCore::ResourceTypes eAntiquitySite = GameCore::Types::GetIndex(
+        static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE")));
+    GameCore::ResourceTypes eShipwreck = GameCore::Types::GetIndex(
+        static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK")));
+    if (bWater) {
+        if (m_bSeaSitesGenerated.get()) return;
+        m_bSeaSitesGenerated = true;
+        if (eShipwreck == GameCore::ResourceTypes::NO_RESOURCE) return;
+    } else {
+        if (m_bLandSitesGenerated.get()) return;
+        m_bLandSitesGenerated = true;
+        if (eAntiquitySite == GameCore::ResourceTypes::NO_RESOURCE) return;
+    }
+
+    const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
+    const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
+    const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
+    m_kTempMap.clear();
+    for (int iMomentIndex = 0; iMomentIndex < static_cast<int>(kMoments.size()); ++iMomentIndex) {
+        GameCore::Game::History::Moment kMoment(kMoments[iMomentIndex]);
+        if (kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xe1a9060b) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xcc33031a) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xba979044) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x9c51164c) &&
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
+        const GameCore::MomentTypes eMomentType = kMoment.GetType();
+        if (bWater) {
+            if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
+        } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e)) {
+            continue;
+        }
+        if (!kMoment.GetActionPlot().IsValid()) continue;
+        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(kMoment.GetActionPlot());
+        if (!pkPlot) continue;
+
+        const int iPlotIndex = pkPlot->GetIndex();
+        if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
+            const int iScore = GetAntiquitySitePriority(iPlotIndex) * 100;
+            const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
+            m_kTempMap[iPlotIndex] = kRec;
+            continue;
+        }
+        const auto* const pSourcePlot = kMap.GetPlot(iPlotIndex);
+        for (int i = 0; i < 6; ++i) {
+            const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
+                pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
+            if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
+            if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
+                ClearWithinOneHex(neighbor->GetIndex())) {
+                const int iScore = GetAntiquitySitePriority(neighbor->GetIndex()) * 50;
+                const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
+                const int iMapIndex = neighbor->GetIndex();
+                m_kTempMap[iMapIndex] = kRec;
+            }
+        }
+    }
+
+    if (static_cast<int>(m_kTempMap.size()) < iTargetNumber) {
+        int numPlots = kMap.GetPlotCount();
+        for (int iPlotIndex = 0; iPlotIndex < numPlots; ++iPlotIndex) {
+            if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
+                const GameCore::Game::TempArchaeologicalRecord kRec(
+                    GetAntiquitySitePriority(iPlotIndex), -1);
+                m_kTempMap[iPlotIndex] = kRec;
+            }
+        }
+    }
+
+    GameCore::Game::ArchaeologySiteList aPossibleSites;
+    for (GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.begin();
+         it != m_kTempMap.end(); ++it) {
+        GameCore::Game::TempVectorRecord kVectorRecord(it->first,
+            it->second.m_iPriority, it->second.m_iMomentIndex);
+        aPossibleSites.push_back(kVectorRecord);
+    }
+    eastl::sort(aPossibleSites.begin(), aPossibleSites.end(), [](const GameCore::Game::TempVectorRecord & first,
+                                                                 const GameCore::Game::TempVectorRecord & second) {
+        return first.m_iPriority > second.m_iPriority;
+    });
+    TrackPlayerUsage(aPossibleSites, iTargetNumber);
+    int iSitesGenerated = 0;
+    for (GameCore::Game::TempVectorRecord & kSite : aPossibleSites) {
+        RecordSite(kSite, eAntiquitySite, eShipwreck);
+        ++iSitesGenerated;
+        if (iSitesGenerated >= iTargetNumber) break;
+    }
 }
 
-// Linux XP2 RVA 0x295fc80
-const std::vector<ArchaeologicalRecord>& Archaeology::GetArchaeologyList() const { return records; }
+// Linux XP2 RVA 0x295f680
+bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifactType,
+                                            GameCore::PlayerTypes eActingPlayer,
+                                            const GameCore::PlotCoord & kLocation) {
+    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE ||
+        eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
+    GameCore::Map::Instance * map = Context::Globals::EditMap();
+    GameCore::Map::Plot::Instance * plot = map->EditPlot(kLocation);
+    if (!plot) return false;
+    const GameCore::ResourceTypes resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(
+        GameCore::Utilities::MakeHash(plot->IsWater() ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE")));
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
+    const GameCore::EraTypes era = Context::Globals::GetPlayer(eActingPlayer).GetEras().GetEra();
+    WriteRecord(eArtifactType, kLocation, eActingPlayer, era);
+    map->GetResourceBuilder().SetResourceType(plot, resource, 1);
+    return true;
+}
 
 // Linux XP2 RVA 0x295f7d0
-Simulation::Archaeology::Id Archaeology::GetObjectAtPlot(Simulation::Archaeology::Id index) const {
-    const auto coord = harvest.build.yields.map.GetPlotXY(index);
-    const auto it = std::ranges::find(records, coord, &ArchaeologicalRecord::location);
-    return it == records.end() ? -1 : Simulation::Archaeology::Id(it - records.begin());
+int Archaeology::GetObjectAtPlot(int iPlotIndex) const {
+    const auto plot = Context::Globals::GetMap()->GetPlotXY(iPlotIndex);
+    const auto& records = m_vkArchaeologyList.get();
+    for (int i = 0; i < int(records.size()); ++i) {
+        const ArchaeologicalRecord record(records[i]);
+        if (record.m_kActionPlot == plot) return i;
+    }
+    return -1;
 }
-
-// Linux XP2 RVA 0x203b910
-const std::vector<GreatWork>& Archaeology::GetGreatWorks() const { return culture.works; }
-
-// Linux XP2 RVA 0x265b210
-Simulation::Archaeology::Id Archaeology::FindGreatWork(Simulation::Archaeology::Hash value) const {
-    if (work_definitions) return work_definitions->FindIndex(value);
-    const auto count = culture.rules.definitions.size();
-    if (value < count) return Simulation::Archaeology::Id(value);
-    const auto it = work_indices.find(value);
-    return it != work_indices.end() && Simulation::Archaeology::Hash(it->second) < count ? it->second : -1;
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Archaeology {
-
-// Linux XP2 RVA 0x264cda0
-Id ChooseAtRandom(std::span<const Id> candidates, GameCore::Random& gameplay) {
-    if (candidates.empty()) throw std::invalid_argument("empty artifact candidate list");
-    return GameCore::Utilities::WeightedVector<Id, 1>::ChooseAtRandom(candidates, gameplay);
-}
-
-}
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x295f870
-Simulation::Archaeology::Id Archaeology::AssignArtifactType(const Simulation::Archaeology::Plot& plot) const {
-    const Simulation::Archaeology::Id index = GetObjectAtPlot(plot.index);
-    if (index == -1) return -1;
-    if (const auto it = plot_override.find(plot.index); it != plot_override.end()) {
-        const Simulation::Archaeology::Id type = FindGreatWork(it->second);
-        if (type != -1) return type;
+GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
+    const GameCore::Map::Plot::Instance * pkPlot) const {
+    const GameCore::Definition::EraCollection & kEras = GameCore::Definitions::GetEraDefinitions();
+    const GameCore::Definition::GreatWorkCollection & kGreatWorks = GameCore::Definitions::GetGreatWorkDefinitions();
+    int iItemIndex = GetObjectAtPlot(pkPlot->GetIndex());
+    if (iItemIndex == -1) return static_cast<GameCore::GreatWorkTypes>(-1);
+    const Data::TypedVariant *const pRelicProp = pkPlot->GetDynamicProperties().FindVariant(0x311d2410);
+    if (pRelicProp) {
+        int iGreatWorkTypeHash = static_cast<int>(*pRelicProp);
+        const GameCore::Definition::GreatWork *const pkGreatWorkInfo =
+            GameCore::Definitions::GetGreatWorkDefinitions().Find(static_cast<uint32>(iGreatWorkTypeHash));
+        if (pkGreatWorkInfo) return static_cast<GameCore::GreatWorkTypes>(pkGreatWorkInfo->GetCollectionIndex());
     }
-    auto& game = harvest.build.game.grants.game;
-    const auto& eras = game.config.eras;
-    const auto chronology = [&](Simulation::Archaeology::Id era) {
-        return Simulation::Archaeology::Hash(era) < eras.size() ? eras[era].chronology : Simulation::Archaeology::Id(eras.size()) - 1;
-    };
-    const auto& record = records[index];
-    const Simulation::Archaeology::Id era = chronology(record.first_era) < chronology(record.second_era)
-                 ? record.first_era : record.second_era;
-    const auto& defs = culture.rules.definitions;
-    const auto count = work_definitions ? work_definitions->GetCount() : Simulation::Archaeology::Hash(defs.size());
-    const Simulation::Archaeology::Id object = culture.objects ? culture.objects->artifact : artifact_object;
-    using GameCore::Definition::Utility;
-    Utility::ObjectIds ids{.artifact = object};
-    if (culture.objects) {
-        const auto& o = *culture.objects;
-        ids = {o.music, o.writing, o.artifact, o.portrait, o.landscape,
-               o.hero, o.product, o.religious, o.sculpture, o.relic};
-    }
-    const auto matches = [&](Simulation::Archaeology::Id type) {
-        if (work_definitions) {
-            const auto* row = work_definitions->At(type);
-            if (!row || Utility::NameToGreatWorkObjectType(row->GetGreatWorkObjectTypeHash(), ids) != object)
-                return false;
-            const auto* reference = row->GetEraReference();
-            return reference && Simulation::Archaeology::Id(reference->GetCollectionIndex()) == era;
+
+    int iEra1Chronology = static_cast<int>(kEras.GetCount()) - 1;
+    int iEra2Chronology = static_cast<int>(kEras.GetCount()) - 1;
+    GameCore::EraTypes eEra1 = m_vkArchaeologyList.get()[iItemIndex].m_eActingPlayerEra;
+    GameCore::EraTypes eEra2 = m_vkArchaeologyList.get()[iItemIndex].m_eTargetPlayerEra;
+    GameCore::Definition::EraReference eraRef =
+        GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eEra1));
+    if (eraRef) iEra1Chronology = eraRef->GetChronologyIndex();
+    eraRef = GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eEra2));
+    if (eraRef) iEra2Chronology = eraRef->GetChronologyIndex();
+    GameCore::EraTypes eOldestEra = iEra1Chronology < iEra2Chronology ? eEra1 : eEra2;
+
+    eastl::vector<int, eastl::allocator> aArtifactsUsed;
+    aArtifactsUsed.resize(kGreatWorks.GetCount(), 0);
+    const GameCore::Game::GreatWorkList & kGWList = GameCore::Game::Culture::Get().GetGreatWorks();
+    for (const GameCore::Game::GreatWork & kItem : kGWList) {
+        const GameCore::GreatWorkTypes eType = kItem.m_eType;
+        const GameCore::Definition::GreatWork *const greatWorkReference =
+            kGreatWorks.At(static_cast<uint32>(eType));
+        if (greatWorkReference && GameCore::Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(greatWorkReference->GetGreatWorkObjectTypeHash())) ==
+                GameCore::GREATWORKOBJECT_ARTIFACT) {
+            const GameCore::Definition::Era *const eraReference = greatWorkReference->GetEraReference();
+            if (eraReference && eraReference->GetCollectionIndex() == static_cast<uint32>(eOldestEra)) {
+                ++aArtifactsUsed[static_cast<uint32>(eType)];
+            }
         }
-        return Simulation::Archaeology::Hash(type) < defs.size() && defs[type].object == object &&
-               defs[type].era != -1 && defs[type].era == era;
-    };
-    std::vector<Simulation::Archaeology::Id> counts(count);
-    for (const auto& work : GetGreatWorks())
-        if (matches(work.type)) ++counts[work.type];
-    Simulation::Archaeology::Id minimum = INT32_MAX;
-    for (Simulation::Archaeology::Id type = 0; Simulation::Archaeology::Hash(type) < count; ++type)
-        if (matches(type)) minimum = std::min(minimum, counts[type]);
-    std::vector<Simulation::Archaeology::Id> choices;
-    for (Simulation::Archaeology::Id type = 0; Simulation::Archaeology::Hash(type) < count; ++type)
-        if (matches(type) && counts[type] == minimum) choices.push_back(type);
-    return choices.empty() ? -1 : Simulation::Archaeology::ChooseAtRandom(choices, game.gameplay);
-}
-
-// Linux XP2 RVA 0x29790f0
-Simulation::Archaeology::Id Archaeology::AddArtifactToArchaeologist(const GameCore::Unit::Instance& unit, bool first, Simulation::Archaeology::Id type) {
-    if (type == -1) return -1;
-    const Simulation::Archaeology::Id turn = harvest.build.game.grants.game.GetCurrentGameTurn();
-    const Simulation::Archaeology::Id index = GetObjectAtPlot(Simulation::Archaeology::location(*this, unit).index);
-    const auto& list = GetArchaeologyList();
-    if (Simulation::Archaeology::Hash(index) >= list.size()) return -1;
-    const Simulation::Archaeology::Id player = first ? list[index].first_player : list[index].second_player;
-    culture.works.emplace_back(type, player, unit_name ? unit_name(unit) : std::string{}, turn);
-    auto& state = harvest.build.game.grants.players.at(unit.owner).units.at(unit.id).archaeology;
-    state.SetArtifactIndex(index);
-    state.SetGreatWorkIndex(Simulation::Archaeology::Id(culture.works.size()) - 1);
-    return state.GetGreatWorkIndex();
-}
-
-// Linux XP2 RVA 0x2ba6c30
-Simulation::Archaeology::Hash Archaeology::GetNextExtractingArchaeologistID(Simulation::Archaeology::Id owner) const {
-    for (const auto& [id, unit] : harvest.build.game.grants.players.at(owner).units)
-        if (unit.GetArchaeology().IsChoosingArtifact()) return id;
-    return Simulation::Initialization::none;
-}
-
-// Linux XP2 RVA 0x2979530
-void Archaeology::SetGreatWorkPlayer(Simulation::Archaeology::Id work, Simulation::Archaeology::Id player) {
-    culture.works.at(work).player = player;
-}
-
-// Linux XP2 RVA 0x2979270
-void Archaeology::AddArtifactToBuilding(GameCore::Unit::Instance& unit) {
-    const auto& state = unit.GetArchaeology();
-    const Simulation::Archaeology::Id work = state.GetGreatWorkIndex();
-    if (Simulation::Archaeology::Hash(work) >= GetGreatWorks().size()) return;
-    const Simulation::Archaeology::Id type = GetGreatWorks()[work].type;
-    if (Simulation::Archaeology::Hash(type) < culture.rules.definitions.size()) {
-        auto* heroes = harvest.build.game.grants.hero_manager;
-        if (heroes && heroes->TryAddHeroArtifactToBuilding(&unit)) return;
     }
-    const Simulation::Archaeology::Id building = state.GetHomeBuilding();
-    auto& home = buildings(unit.owner, state.GetHomeCityID());
-    const Simulation::Archaeology::Id slot = home.GetFreeSlot(building);
-    if (slot < 0) return;
-    home.AddGreatWorkToSlot(work, building, slot, culture);
-    if (culture.report) culture.report({unit.owner, unit.id, home.city.location, building, work});
+
+    int iLowestCount = 0x7fffffff;
+    for (int iI = 0; iI < static_cast<int>(aArtifactsUsed.size()); ++iI) {
+        const GameCore::Definition::GreatWork *const greatWorkReference =
+            kGreatWorks.At(static_cast<uint32>(iI));
+        if (greatWorkReference && GameCore::Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(greatWorkReference->GetGreatWorkObjectTypeHash())) ==
+                GameCore::GREATWORKOBJECT_ARTIFACT) {
+            const GameCore::Definition::Era *const eraReference = greatWorkReference->GetEraReference();
+            if (eraReference && eraReference->GetCollectionIndex() == static_cast<uint32>(eOldestEra) &&
+                aArtifactsUsed[static_cast<uint32>(iI)] < iLowestCount) {
+                iLowestCount = aArtifactsUsed[static_cast<uint32>(iI)];
+            }
+        }
+    }
+
+    GameCore::Utilities::WeightedVector<int, 1> aPossibleArtifacts;
+    for (int iI = 0; iI < static_cast<int>(aArtifactsUsed.size()); ++iI) {
+        const GameCore::Definition::GreatWork *const greatWorkReference =
+            kGreatWorks.At(static_cast<uint32>(iI));
+        if (greatWorkReference && GameCore::Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(greatWorkReference->GetGreatWorkObjectTypeHash())) ==
+                GameCore::GREATWORKOBJECT_ARTIFACT) {
+            const GameCore::Definition::Era *const eraReference = greatWorkReference->GetEraReference();
+            if (eraReference && eraReference->GetCollectionIndex() == static_cast<uint32>(eOldestEra) &&
+                aArtifactsUsed[static_cast<uint32>(iI)] == iLowestCount) {
+                aPossibleArtifacts.push_back(iI, 1);
+            }
+        }
+    }
+    if (aPossibleArtifacts.size() != 0) {
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+        return static_cast<GameCore::GreatWorkTypes>(
+            aPossibleArtifacts.ChooseAtRandom(&fcn, "Choosing Artifact"));
+    }
+    return static_cast<GameCore::GreatWorkTypes>(-1);
 }
 
-Simulation::PlayerOperations::Artifacts Archaeology::Choices(Simulation::Archaeology::Id owner, Simulation::SkipTurn::Effects& effects) {
-    return {
-        [this, owner]() -> Simulation::Archaeology::Unit* {
-            const Simulation::Archaeology::Hash id = GetNextExtractingArchaeologistID(owner);
-            return id == Simulation::Initialization::none ? nullptr
-                : &harvest.build.game.grants.players.at(owner).units.at(id).archaeology;
-        },
-        [this](Simulation::Archaeology::Id work, Simulation::Archaeology::Id player) { SetGreatWorkPlayer(work, player); },
-        [this, owner](Simulation::Archaeology::Unit& state) {
-            AddArtifactToBuilding(harvest.build.game.grants.players.at(owner).units.at(state.unit));
-        },
-        [&effects, owner](Simulation::Archaeology::Hash id) { effects.Send(owner, id, {Simulation::SkipTurn::EventType(Simulation::Archaeology::archaeology_changed)}); },
-        [this, owner](Simulation::Archaeology::Hash city, Simulation::Archaeology::Id building) { return buildings(owner, city).GetFreeSlot(building); },
-        [this, owner](const auto& visit) {
-            for (const auto& pair : harvest.build.game.grants.players.at(owner).units)
-                visit(pair.second.GetArchaeology());
-        },
-        [&effects, owner](Simulation::Archaeology::Hash id, Simulation::Archaeology::Id value) { effects.Send(owner, id, {Simulation::SkipTurn::EventType(0xc1300ee7), 0, value}); },
-        [this, owner](Simulation::Archaeology::Hash id) {
-            auto& game = harvest.build.game;
-            game.DelayedDestroy(&game.grants.players.at(owner).units.at(id));
+// Linux XP2 RVA 0x295fc90
+bool Archaeology::CanHaveAntiquitySite(int iPlotIndex, bool bLandOnly, bool bWaterOnly) const {
+    const GameCore::Map::Plot::Instance * plot = Context::Globals::GetGame()->GetMap().GetPlot(iPlotIndex);
+    if (plot->GetResourceType() != GameCore::ResourceTypes::NO_RESOURCE ||
+        plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT ||
+        plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT ||
+        plot->IsImpassable()) return false;
+    if (bLandOnly && plot->IsWater()) return false;
+    if (bWaterOnly && (!plot->IsWater() || plot->IsLake())) return false;
+    return !plot->IsNaturalWonder();
+}
+
+// Linux XP2 RVA 0x295fd40
+int Archaeology::GetAntiquitySitePriority(int iPlotIndex) const {
+    int iReturnValue = 0;
+    const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
+    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+    const GameCore::TerrainTypes eTerrain = pkPlot->GetTerrainType();
+    if (eTerrain == GameCore::TerrainTypes::NO_TERRAIN) return iReturnValue;
+    const GameCore::Definition::Terrain * pTerrainDefinition =
+        GameCore::Definitions::GetTerrainDefinitions().At(static_cast<uint32>(eTerrain));
+    iReturnValue = pTerrainDefinition->GetAntiquityPriority();
+    const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+    if (eFeature != GameCore::FeatureTypes::NO_FEATURE) {
+        const GameCore::Definition::Feature * pFeatureDefinition =
+            GameCore::Definitions::GetFeatureDefinitions().At(static_cast<uint32>(eFeature));
+        iReturnValue += pFeatureDefinition->GetAntiquityPriority();
+    }
+    iReturnValue += iPlotIndex % 10;
+    const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
+    if (eRoute == GameCore::RouteTypes::NO_ROUTE) iReturnValue *= 2;
+    if (pkPlot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) {
+        iReturnValue *= 3;
+    } else if (Context::Globals::GetPlayer(pkPlot->GetOwner()).IsMajor()) {
+        iReturnValue *= 2;
+    }
+    if (pkPlot->GetUnitCount() == 0) iReturnValue *= 2;
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x295fed0
+void Archaeology::TrackPlayerUsage(GameCore::Game::ArchaeologySiteList & kList, int iTargetNumber) {
+    const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
+    const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
+    m_aPlayerCounts.clear();
+    const int zero = 0;
+    m_aPlayerCounts.resize(64, zero);
+    GameCore::Game::ArchaeologySiteList::iterator it = kList.begin();
+    const GameCore::Game::ArchaeologySiteList::iterator end = kList.end();
+    if (it == end) return;
+    ++it;
+    int iSitesExamined = 1;
+    for (;;) {
+        GameCore::Game::TempVectorRecord & kSite = *(it - 1);
+        if (kSite.m_iMomentIndex >= 0) {
+            const GameCore::PlayerTypes eActingPlayer =
+                kMoments[kSite.m_iMomentIndex].GetActingPlayerID();
+            if (eActingPlayer != GameCore::PlayerTypes::NO_PLAYER)
+                ++m_aPlayerCounts[static_cast<uint32>(eActingPlayer)];
+            const GameCore::PlayerTypes eTargetPlayer = static_cast<GameCore::PlayerTypes>(
+                kMoments[kSite.m_iMomentIndex].GetExtraData(
+                    static_cast<GameCore::MomentDataTypes>(0xa6fe45c4)));
+            if (eTargetPlayer != GameCore::PlayerTypes::NO_PLAYER)
+                ++m_aPlayerCounts[static_cast<uint32>(eTargetPlayer)];
         }
-    };
+        if (iSitesExamined >= iTargetNumber) return;
+        ++iSitesExamined;
+        const bool bHasMoreSites = it != end;
+        ++it;
+        if (!bHasMoreSites) return;
+    }
+}
+
+// Linux XP2 RVA 0x295ffd0
+void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
+                             GameCore::ResourceTypes eAntiquitySite,
+                             GameCore::ResourceTypes eShipwreck) {
+    const GameCore::Game::History::Manager & kHistoryManager = GameCore::Game::History::Manager::Get();
+    const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
+    GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
+    GameCore::Map::Resource::Builder & kBuilder = pkMap->GetResourceBuilder();
+    GameCore::PlotCoord kLocation = pkMap->GetPlot(kRec.m_iMapIndex)->GetLocation();
+    GameCore::Game::ArtifactType eArtifactType = GameCore::Game::ArtifactType::NO_TYPE;
+    GameCore::PlayerTypes eActingPlayerID = GameCore::PlayerTypes::NO_PLAYER;
+    GameCore::PlayerTypes eTargetPlayerID = GameCore::PlayerTypes::NO_PLAYER;
+    GameCore::EraTypes eActingPlayerEra = GameCore::EraTypes::NO_ERA;
+    GameCore::EraTypes eTargetPlayerEra = GameCore::EraTypes::NO_ERA;
+    GameCore::ResourceTypes eResource = eAntiquitySite;
+    if (kRec.m_iMomentIndex >= 0) {
+        GameCore::Game::History::Moment kMoment(kMoments[kRec.m_iMomentIndex]);
+        switch (kMoment.GetType()) {
+        case static_cast<GameCore::MomentTypes>(0x9c51164c): eArtifactType = static_cast<GameCore::Game::ArtifactType>(1); break;
+        case static_cast<GameCore::MomentTypes>(0xcc33031a):
+        case static_cast<GameCore::MomentTypes>(0xe1a9060b): eArtifactType = static_cast<GameCore::Game::ArtifactType>(2); break;
+        case static_cast<GameCore::MomentTypes>(0xba979044): eArtifactType = static_cast<GameCore::Game::ArtifactType>(3); break;
+        case static_cast<GameCore::MomentTypes>(0x4f0a785e): eArtifactType = static_cast<GameCore::Game::ArtifactType>(4); break;
+        }
+        eActingPlayerID = kMoment.GetActingPlayerID();
+        eActingPlayerEra = static_cast<GameCore::EraTypes>(kMoment.GetExtraData(
+            static_cast<GameCore::MomentDataTypes>(0x4de4292b)));
+        eTargetPlayerID = static_cast<GameCore::PlayerTypes>(kMoment.GetExtraData(
+            static_cast<GameCore::MomentDataTypes>(0xa6fe45c4)));
+        eTargetPlayerEra = static_cast<GameCore::EraTypes>(kMoment.GetExtraData(
+            static_cast<GameCore::MomentDataTypes>(0x569de29b)));
+    } else {
+        const bool bWater = pkMap->GetPlot(kRec.m_iMapIndex)->IsWater();
+        eActingPlayerID = GetBestFakePlayer(kRec.m_iMapIndex, GameCore::PlayerTypes::NO_PLAYER);
+        eActingPlayerEra = GetRandomEra(
+            Context::Globals::GetPlayer(eActingPlayerID).GetEras().GetEra());
+        eTargetPlayerEra = eActingPlayerEra;
+        eTargetPlayerID = GetBestFakePlayer(kRec.m_iMapIndex, eActingPlayerID);
+        ++m_aPlayerCounts[static_cast<uint32>(eActingPlayerID)];
+        ++m_aPlayerCounts[static_cast<uint32>(eTargetPlayerID)];
+        eArtifactType = bWater ? static_cast<GameCore::Game::ArtifactType>(4)
+                               : static_cast<GameCore::Game::ArtifactType>(3);
+    }
+    if (static_cast<int>(eActingPlayerEra) > Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA())
+        eActingPlayerEra = static_cast<GameCore::EraTypes>(
+            Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA());
+    if (static_cast<int>(eTargetPlayerEra) > Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA())
+        eTargetPlayerEra = static_cast<GameCore::EraTypes>(
+            Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA());
+    if (eArtifactType == static_cast<GameCore::Game::ArtifactType>(4))
+        eResource = eShipwreck;
+    if (eResource != GameCore::ResourceTypes::NO_RESOURCE) {
+        WriteRecord(eArtifactType, kLocation, eActingPlayerID, eActingPlayerEra,
+                    eTargetPlayerID, eTargetPlayerEra);
+        kBuilder.SetResourceType(pkMap->EditPlot(kRec.m_iMapIndex), eResource, 1);
+    }
+}
+
+// Linux XP2 RVA 0x2960280
+GameCore::PlayerTypes Archaeology::GetBestFakePlayer(int iPlotIndex,
+                                                      GameCore::PlayerTypes eExcludePlayer) {
+    const GameCore::Map::Instance * pkMap = Context::Globals::GetMap();
+    const GameCore::PlotCoord kCoord = pkMap->GetPlot(iPlotIndex)->GetLocation();
+    int iLowestScore = 0x7fffffff;
+    GameCore::PlayerTypes eReturnValue = GameCore::PlayerTypes::NO_PLAYER;
+    for (GameCore::Player::Instance * pkLoopPlayer :
+         GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+        if (pkLoopPlayer->GetID() == eExcludePlayer) continue;
+        const int iDistance = pkMap->GetPlotDistance(
+            kCoord, pkLoopPlayer->GetStartingValues().GetLocation());
+        const int iScore = iDistance + GetPlayerCount(pkLoopPlayer->GetID()) * 2;
+        if (iScore < iLowestScore) {
+            eReturnValue = pkLoopPlayer->GetID();
+            iLowestScore = iScore;
+        }
+    }
+    return eReturnValue;
+}
+
+// Linux XP2 RVA 0x2960390
+GameCore::EraTypes Archaeology::GetRandomEra(GameCore::EraTypes eCurrentEra) const {
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    const GameCore::Definition::EraCollection & kEras = GameCore::Definitions::GetEraDefinitions();
+    const GameCore::Definition::EraReference eraRef =
+        GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eCurrentEra));
+    const int iCurrentEraIndex = eraRef->GetChronologyIndex();
+    GameCore::Utilities::WeightedVector<int, 1> aCandidates;
+    for (int iEra = 0; iEra < iCurrentEraIndex; ++iEra) {
+        for (int iI = iEra - 1; iI < iCurrentEraIndex; ++iI) aCandidates.push_back(iEra, 1);
+    }
+    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&fcn, "Random Era for Antiquity Site"));
+}
+
+// Linux XP2 RVA 0x29604f0
+bool Archaeology::HaveAdjacentPlot(int iPlotIndex) const {
+    const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
+    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+    for (int i = 0; i < 6; ++i) {
+        const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
+            pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
+        if (neighbor) {
+            const int iNeighborIndex = neighbor->GetIndex();
+            const GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.find(iNeighborIndex);
+            if (it != m_kTempMap.end()) return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::Game
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9d880
-ExtractArtifact::ExtractArtifact(GameCore::Game::Archaeology& world) : BaseHandler(GetOperationHash()), world(world) {}
-
-// Linux XP2 RVA 0x2d9d810
-std::unique_ptr<ExtractArtifact> ExtractArtifact::Create(GameCore::Game::Archaeology& world) {
-    return std::make_unique<ExtractArtifact>(world);
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::Archaeology {
-
-// Linux XP2 RVA 0x2d9d7e0
-bool Register(Registry& registry, GameCore::Game::Archaeology& world) {
-    if (&world.culture.gameplay != &world.harvest.build.game.grants.game.gameplay)
-        throw std::invalid_argument("archaeology requires the shared gameplay RNG");
-    return registry.Register(GameCore::Unit::Operations::ExtractArtifact::Create(world));
-}
-
-}
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9dc80
-Simulation::Archaeology::Hash ExtractArtifact::GetOperationHash() { return 0x5c533acc; }
-
-// Linux XP2 RVA 0x2d9d850
-Simulation::Archaeology::Id ExtractArtifact::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
-    return registry.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2d9d8b0
-bool ExtractArtifact::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
-                               std::optional<Simulation::PlotCoord> coord, bool) const {
-    const auto& unit = Simulation::Archaeology::actor(world, manager);
-    const auto& build = world.harvest.build;
-    const auto& types = build.game.grants.types;
-    if (Simulation::Archaeology::Hash(unit.type) >= types.size() || !types[unit.type].archaeologist) return false;
-    const auto& state = unit.GetArchaeology();
-    if (state.GetArtifactIndex() >= 0) return false;
-    const auto* plot = coord ? build.yields.map.GetPlot(*coord) : nullptr;
-    if (!plot) return false;
-    const Simulation::Archaeology::Id resource = build.yields.plots.at(plot->index).resource;
-    const auto& defs = build.yields.defs.resources;
-    if (Simulation::Archaeology::Hash(resource) >= defs.size()) return false;
-    const auto hash = defs[resource].hash;
-    return hash == GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE") ||
-           (hash == GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK") && state.IsCanExtractSeaArtifacts());
-}
-
-// Linux XP2 RVA 0x2d9d990
-void ExtractArtifact::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
-    const auto* registry = world.harvest.build.game.grants.game.components;
-    const auto* sites = registry ? GameCore::Game::Archaeology::Get(*registry) : &world;
-    if (sites != &world) throw std::logic_error("extraction requires the registered archaeology world");
-    auto& unit = Simulation::Archaeology::actor(world, manager);
-    Simulation::CultureOperations::ReportStart(manager, unit, world.harvest.build.game.grants.game,
-                                    &world.harvest.visibility, hash, 0x438e7ea2);
-    const auto& plot = Simulation::Archaeology::location(world, unit);
-    world.harvest.SetResourceType(plot, -1, 0);
-    auto& state = unit.archaeology;
-    state.SetArtifactIndex(sites->GetObjectAtPlot(plot.index));
-    state.SetChoosingArtifact(true);
-    if (world.notify) world.notify(unit.owner, Simulation::Archaeology::choose_artifact);
-    const Simulation::Archaeology::Id type = sites->AssignArtifactType(plot);
-    world.AddArtifactToArchaeologist(unit, true, type);
-    auto& build = world.harvest.build;
-    auto& grants = build.game.grants;
-    const Simulation::Archaeology::Id owner = build.yields.plots.at(plot.index).owner;
-    if (owner != -1 && owner != unit.owner && !world.at_war(owner, unit.owner)) {
-        world.add_incursion(owner, unit.owner, Simulation::Archaeology::dig_promise, grants.game.GetCurrentGameTurn());
-        world.update_promise(owner, unit.owner, Simulation::Archaeology::dig_promise);
-    }
-    manager.Send({Simulation::SkipTurn::EventType(Simulation::Archaeology::archaeology_changed)});
-    if (type != -1) {
-        grants.game.GetSignals().artifact_extracted.Emit(&unit, &plot, type);
-        if (world.extracted) world.extracted(unit, plot, type);
-    }
-    grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
-    data.remove = true;
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Game {
-
-// XP2 pending 0x295ec30
-AutoVariableString ArchaeologicalRecord::toString() const {
-    /* XP2 assembly
-    0x295ec30: push   r14
-    0x295ec32: push   rbx
-    0x295ec33: push   rax
-    0x295ec34: mov    rbx,rsi
-    0x295ec37: mov    r14,rdi
-    0x295ec3a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x295ec3f: mov    esi,0x100
-    0x295ec44: mov    rdi,r14
-    0x295ec47: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x295ec4c: mov    edx,DWORD PTR [rbx]
-    0x295ec4e: mov    ecx,DWORD PTR [rbx+0x4]
-    0x295ec51: mov    r8d,DWORD PTR [rbx+0x8]
-    0x295ec55: mov    r9d,DWORD PTR [rbx+0xc]
-    0x295ec59: mov    r10d,DWORD PTR [rbx+0x10]
-    0x295ec5d: mov    r11d,DWORD PTR [rbx+0x14]
-    0x295ec61: mov    ebx,DWORD PTR [rbx+0x18]
-    0x295ec64: sub    rsp,0x8
-    0x295ec68: lea    rsi,[rip+0x5d6f7f]        # 2f35bee <typeinfo name for GameCore::Game::Archaeology+0x1e>
-    0x295ec6f: mov    eax,0x0
-    0x295ec74: mov    rdi,r14
-    0x295ec77: push   rbx
-    0x295ec78: push   r11
-    0x295ec7a: push   r10
-    0x295ec7c: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x295ec81: add    rsp,0x20
-    0x295ec85: mov    rax,r14
-    0x295ec88: add    rsp,0x8
-    0x295ec8c: pop    rbx
-    0x295ec8d: pop    r14
-    0x295ec8f: ret
-    0x295ec90: mov    rbx,rax
-    0x295ec93: mov    rdi,r14
-    0x295ec96: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x295ec9b: mov    rdi,rbx
-    0x295ec9e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x295ec30);
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9dd40
-ExtractArtifact::~ExtractArtifact() = default;
-
-} // namespace GameCore::Unit::Operations

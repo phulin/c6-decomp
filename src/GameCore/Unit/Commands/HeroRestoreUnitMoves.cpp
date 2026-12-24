@@ -1,133 +1,175 @@
 #include "GameCore/Unit/Commands/HeroRestoreUnitMoves.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/UnitCommandCollection.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/SharedParameters/SingleLocation.hpp"
+#include "GameCore/Unit/Commands/Command.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
-
-#include "HeroCommandState.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
+// Linux XP2 RVA 0x2d89d70
+GameCore::Unit::Commands::HeroRestoreUnitMoves::ClassParameters * HeroRestoreUnitMoves::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
+    return static_cast<ClassParameters*>(parameters.get());
+}
+
 // Linux XP2 RVA 0x2d893e0
-void HeroRestoreUnitMoves::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
-    registry.Register(Create(state));
+void HeroRestoreUnitMoves::Register() {
+    Manager{}.Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d89460
-std::unique_ptr<HeroRestoreUnitMoves> HeroRestoreUnitMoves::Create(HeroCommands& state) {
-    return std::make_unique<HeroRestoreUnitMoves>(state);
+HeroRestoreUnitMoves* HeroRestoreUnitMoves::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.cpp",
+        35, 51, 0) HeroRestoreUnitMoves();
+}
+
+// Linux XP2 RVA 0x2d89b20
+SharedParameters::InstanceRef HeroRestoreUnitMoves::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.cpp",
+        166, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d89d60
+const HeroRestoreUnitMoves::ClassParameters* HeroRestoreUnitMoves::GetParameters(const SharedParameters::InstanceRef pkParameters) {
+    return static_cast<const ClassParameters*>(pkParameters.get());
 }
 
 // Linux XP2 RVA 0x2d894d0
-HeroRestoreUnitMoves::HeroRestoreUnitMoves(HeroCommands& state)
-    : HeroBaseHandler(state, 0x5fb835b2) {
-    m_iRange = state.restore_range;
+HeroRestoreUnitMoves::HeroRestoreUnitMoves() : m_iRange(1) {
+    m_uiCommandTypeHash = Types::RESTORE_UNIT_MOVES;
     m_iChargesRequired = 0;
     m_bEndsTurn = false;
     m_bOneUsePerTurn = true;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iRange = static_cast<int>(command->GetProperty(0x9b2c6706u));
+    }
     Initialize();
 }
 
 // Linux XP2 RVA 0x2d89560
-bool HeroRestoreUnitMoves::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
-    if (!actor.unit.GetLocation().IsValid()) return false;
-    // Linux XP2 RVA 0x2d89d10
-    auto collect = [this, &actor](const HeroPlot* plot, std::vector<int>& plots) {
-        if (plot && PlotHasValidTarget(actor, *plot)) plots.push_back(plot->index);
-    };
-    return targets(*this, actor, command, preview, results, m_iRange, collect);
+bool HeroRestoreUnitMoves::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                    bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    bool bValidTarget = false;
+    GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+    if (!kSourceLocation.IsValid()) return false;
+    const auto* pkMap = Context::Globals::GetMap();
+    if (!pkMap) return false;
+    pkMap->GetUnits();
+
+    GameCore::PlotCoord kTargetLocation;
+    if (kRequest.pkParameters) {
+        kTargetLocation = GetParameters(kRequest.pkParameters)->AsLocation();
+    }
+
+    if (!kTargetLocation.IsValid()) {
+        eastl::vector<unsigned int> aTargetPlots;
+        aTargetPlots.reserve(32);
+
+        auto iterateLocalPlotsFcn = [pkUnit, &aTargetPlots](const GameCore::Map::Plot::Instance* plot) {
+            if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                aTargetPlots.push_back(plot->GetIndex());
+            }
+        };
+        pkMap->IterateNeighbors(kSourceLocation, m_iRange, iterateLocalPlotsFcn);
+
+        if (aTargetPlots.size() > 0) {
+            if (pkResults) {
+                pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            }
+            return true;
+        }
+    } else {
+        bValidTarget = true;
+        const auto* pTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (!pTargetPlot || !PlotHasValidTarget(pkUnit, *pTargetPlot)) {
+            bValidTarget = false;
+        }
+        if (pkMap->GetPlotDistance(pkUnit->GetLocation(), kTargetLocation) > m_iRange) {
+            bValidTarget = false;
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d89810
-bool HeroRestoreUnitMoves::PlotHasValidTarget(const Actor& actor, const HeroPlot& plot) const {
-    auto& grid = units().occupants;
-    if (!grid.GetUnitCount(plot.location)) return false;
-    const auto& hero = actor.unit;
-    for (auto id : grid.GetUnits(plot.location, hero.GetLocationLayer(grid))) {
-        if (int(id.GetOwner()) != hero.owner || id.GetID() == hero.id) continue;
-        const auto* unit = find(id);
-        if (!unit) continue;
-        const auto& moving = movement(*unit).units.at(id.GetID());
-        if (moving.HasMoved()) return true;
+bool HeroRestoreUnitMoves::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
+                                              const GameCore::Map::Plot::Instance& kPlot) {
+    if (!kPlot.GetUnitCount()) return false;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto& unitContainer = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto location = kPlot.GetLocation();
+    const auto& units = unitContainer.GetUnits(location, layer);
+    auto unit = units.begin();
+    const auto end = units.end();
+    for (; unit != end; ++unit) {
+        if (unit->GetOwner() != pkUnit->GetOwner()) continue;
+        if (unit->GetID() == pkUnit->GetID()) continue;
+
+        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        if (target && target->HasMoved()) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2d89910
-void HeroRestoreUnitMoves::Start(Actor& actor, const Command& command) {
-    const auto* parameters = GetParameters(command.parameters);
-    if (!parameters) return;
-    const auto at = parameters->target;
-    if (!at.IsValid() || !units().game.map) return;
-    auto& hero = actor.unit;
-    auto& grid = units().occupants;
-    for (auto id : grid.GetUnits(at)) {
-        if (int(id.GetOwner()) != hero.owner) continue;
-        auto* other = find(id);
-        if (!other) continue;
-        restore(*other);
-        report(actor, 0x1a542b65, *other, other->GetLocation());
+void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const auto owner = pkUnit->GetOwner();
+    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto& units = map->GetUnits().GetUnits(location);
+    for (const auto& unitID : units) {
+        if (unitID.GetOwner() != owner) continue;
+
+        auto* unit = GameCore::Unit::CManager::EditUnit(unitID);
+        if (!unit) continue;
+
+        GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(unit);
+        GameCore::Unit::Manager::Edit().RestoreMovement(unit->EditFormation());
+        Reporting::Event::Send(Reporting::Event::Type(0x1a542b65u), unit->GetLocation(),
+                               unit->GetX(), unit->GetY());
     }
-    finish(actor, command);
-}
 
-// Linux XP2 RVA 0x2d89b20
-std::shared_ptr<Simulation::UnitCommands::Parameters> HeroRestoreUnitMoves::MakeParameters() const {
-    return std::make_shared<ClassParameters>();
+    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+                           pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
-
-// XP2 pending 0x2d89bb0
-bool HeroRestoreUnitMoves::MakeRequests(const GameCore::PlotCoord & kLocation, GameCore::Unit::Commands::Request * pRequest) {
-    /* XP2 assembly
-    0x2d89bb0: push   r14
-    0x2d89bb2: push   rbx
-    0x2d89bb3: sub    rsp,0x18
-    0x2d89bb7: mov    rbx,rsi
-    0x2d89bba: mov    r14,rdi
-    0x2d89bbd: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d89bc2: mov    rcx,QWORD PTR [rax]
-    0x2d89bc5: mov    esi,0x5fb835b2
-    0x2d89bca: mov    rdi,rax
-    0x2d89bcd: call   QWORD PTR [rcx+0x90]
-    0x2d89bd3: mov    DWORD PTR [rbx],eax
-    0x2d89bd5: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d89bda: mov    rcx,QWORD PTR [rax]
-    0x2d89bdd: mov    rdi,rax
-    0x2d89be0: mov    rsi,rbx
-    0x2d89be3: call   QWORD PTR [rcx+0xa0]
-    0x2d89be9: mov    rax,QWORD PTR [rbx+0x8]
-    0x2d89bed: mov    QWORD PTR [rsp+0x8],rax
-    0x2d89bf2: mov    rax,QWORD PTR [rbx+0x10]
-    0x2d89bf6: mov    QWORD PTR [rsp+0x10],rax
-    0x2d89bfb: test   rax,rax
-    0x2d89bfe: je     2d89c09
-    0x2d89c00: lock add QWORD PTR [rax+0x8],0x1
-    0x2d89c09: lea    rbx,[rsp+0x8]
-    0x2d89c0e: mov    rdi,rbx
-    0x2d89c11: call   1fb64b0 <GameCore::Unit::Commands::HeroRestoreUnitMoves::EditParameters(std::__1::shared_ptr<GameCore::SharedParameters::Instance>)@plt>
-    0x2d89c16: lea    rdi,[rax+0xc]
-    0x2d89c1a: mov    rsi,r14
-    0x2d89c1d: call   1f5fec0 <GameCore::SharedParameters::Location0::SetAsLocation(GameCore::PlotCoord const&)@plt>
-    0x2d89c22: mov    rdi,rbx
-    0x2d89c25: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    0x2d89c2a: mov    al,0x1
-    0x2d89c2c: add    rsp,0x18
-    0x2d89c30: pop    rbx
-    0x2d89c31: pop    r14
-    0x2d89c33: ret
-    */
-    xp2::unimplemented(0x2d89bb0);
-}
-
-// Linux XP2 RVA 0x2d89d60
-const HeroRestoreUnitMoves::ClassParameters* HeroRestoreUnitMoves::GetParameters(GameCore::SharedParameters::InstanceRef parameters) {
-    return static_cast<const ClassParameters*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d89d70
-HeroRestoreUnitMoves::ClassParameters* HeroRestoreUnitMoves::EditParameters(GameCore::SharedParameters::InstanceRef parameters) {
-    return static_cast<ClassParameters*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d89d80
-HeroRestoreUnitMoves::~HeroRestoreUnitMoves() = default;
 
 } // namespace GameCore::Unit::Commands

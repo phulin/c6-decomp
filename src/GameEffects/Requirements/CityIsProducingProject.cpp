@@ -2,48 +2,63 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-
-namespace Simulation::Requirements {
-namespace ev = Simulation::Modifiers::Events;
-
-}
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23774e0
-void CityIsProducingProject::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2504180
-CityIsProducingProject::CityIsProducingProject(Simulation::Modifiers::Events::SocietyBindings& data) : data_(data) {}
+void CityIsProducingProject::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23775c0
 // Linux XP2 RVA 0x2377620
 CityIsProducingProject::~CityIsProducingProject() {
-    if (m_OnTurnBeginsHandle) m_OnTurnBeginsHandle();
+    m_OnTurnBeginsHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23774d0
+const char* CityIsProducingProject::GetTypeName() {
+    return "REQUIREMENT_CITY_IS_PRODUCING_PROJECT";
 }
 
 // Linux XP2 RVA 0x23774f0
-bool CityIsProducingProject::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    GameEffects::ArgumentProcessor args(parameters, [this](const Object& object) { return data_.Resolve(object); });
-    if (m_OnTurnBeginsHandle) m_OnTurnBeginsHandle();
-    m_OnTurnBeginsHandle = data_.Signals().player_turn_start.Subscribe(
+bool CityIsProducingProject::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_OnTurnBeginsHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x23fed00
-        [this](int player) { OnTurnBegins(player); });
+        [this](const GameCore::Player::Instance* player) {
+            OnTurnBegins(player->GetID());
+        });
     return true;
 }
 
 // Linux XP2 RVA 0x2377640
-GameEffects::RequirementState CityIsProducingProject::Test() {
-    const auto* ref = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(data_.Resolve(GetSubject()).get());
-    const auto* city = ref ? ref->GetCity() : nullptr;
-    if (!city || city->GetBuildQueue().IsEmpty()) return GameEffects::RequirementState::NotMet;
-    return city->GetBuildQueue().Front()->GetProjectType() != -1 ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState CityIsProducingProject::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* city = view->GetCity();
+    if (city && !city->GetBuildQueue().IsEmpty() &&
+        city->GetBuildQueue().Front()->GetProjectType() != GameCore::ProjectTypes(-1))
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23776b0
-void CityIsProducingProject::OnTurnBegins(int player) {
-    const auto* ref = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(data_.Resolve(GetSubject()).get());
-    if (ref && int(ref->GetPlayerId()) == player) Invalidate();
+void CityIsProducingProject::OnTurnBegins(GameCore::PlayerTypes player) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view && view->GetPlayerId() == player) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

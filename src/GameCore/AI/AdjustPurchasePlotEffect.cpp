@@ -1,14 +1,17 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPurchasePlotEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Gold.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include <cmath>
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::AI {
 
@@ -16,38 +19,39 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustPurchasePlotEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<PurchasePlotData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7347, 0x33, 0) PurchasePlotData;
     data->m_multiplier = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d6b50
 bool AdjustPurchasePlotEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
     if (!baseData) return false;
-    analysis.Yield = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD"));
-    if (!analysis.City || !analysis.City->m_pCityBuildAI) return true;
-    const auto& site = analysis.City->GetCityBuildAI().GetBestPlotToBuy();
-    if (!site.IsValid()) return true;
-    const auto* map = Context::Globals::GetMap();
-    if (!map) return false;
-    const int cost = analysis.City->GetGold().GetPlotPurchaseCost(
-        site, false, *analysis.City, map->GetImprovementBuilder());
-    const auto* upkeep = analysis.Player ? analysis.Player->active_upkeep() : nullptr;
-    if (!upkeep || !analysis.Player->GetTreasury()) return false;
-    const auto income = FixedPoint::FromRaw(analysis.Player->GetTreasury()->GetGoldYield(upkeep->gold)).AsInt();
-    if (income <= 0) return true;
-    const float divisor = std::pow(1.0f + analysis.DiscountRate, float(cost / income));
-    if (divisor != 0) Simulation::YieldAnalysis::Accumulate(analysis, int(float(cost) / divisor));
+
+    analysis.Yield = GameCore::YIELD_GOLD;
+    if (analysis.City) {
+        if (analysis.City->GetCityBuildAI().GetBestPlotToBuy().IsValid()) {
+            const int baseCost = analysis.City->GetGold().GetPlotPurchaseCost(
+                analysis.City->GetCityBuildAI().GetBestPlotToBuy(), false);
+            const auto earning = analysis.Player->GetTreasury().GetGoldYield();
+            if (earning.AsInt() > 0) {
+                const int turnsToEarnPlot = baseCost / earning.AsInt();
+                const float discount = std::pow(
+                    1.0f + analysis.DiscountRate, static_cast<float>(turnsToEarnPlot));
+                if (discount != 0.0f) {
+                    analysis.ExpectedBonusValue +=
+                        static_cast<int>(static_cast<float>(baseCost) / discount);
+                }
+            }
+        }
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20e01e0
-AdjustPurchasePlotEffect::PurchasePlotData::PurchasePlotData() = default;
-
-// Linux XP2 RVA 0x20e2280
-AdjustPurchasePlotEffect::PurchasePlotData::~PurchasePlotData() = default;
 
 } // namespace GameCore::AI

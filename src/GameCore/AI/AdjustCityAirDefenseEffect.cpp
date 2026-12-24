@@ -1,68 +1,42 @@
-#include "GameCore/City/Transfer.hpp"
-#include "Simulation/CityTransfer/Player.hpp"
-#include "Simulation/CityTransfer/Roster.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "Simulation/CityDefenseAnalysis.hpp"
-#include "GameCore/AI/Targets.hpp"
-#include "Simulation/YieldAnalysis.hpp"
-
-namespace Simulation::AICities {
-
-const GameCore::AI::CityKnowledge* KnownCity(const GameCore::AI::GameModifierAnalysis& analysis) {
-    if (!analysis.City || !analysis.Player || !analysis.Player->external_targets) return nullptr;
-    const auto id = analysis.City->GetComponentID();
-    return analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCity(
-        GameCore::Player::CityID{GameCore::PlayerTypes{id.GetOwner()}, id.GetID()});
-}
-
-GameCore::FixedPoint ObservedCityValue(const GameCore::AI::GameModifierAnalysis& analysis,
-                                      const GameCore::AI::CityKnowledge& known) {
-    const auto& city = *analysis.City;
-    const auto& build = city.GetCityBuildAI();
-    const auto& rates = city.yields ? *city.yields : *build.yields;
-    const auto* production = city.GetBuildQueue().effects.buildings;
-    return rates.rules.defs.CityValue(known, analysis.Player, production ? production->definitions :
-        std::span<const BuildingDefinition>{}, build.manager().roster().player.world.pressure);
-}
-
-} // namespace Simulation::AICities
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bf170
 GameEffectAnalysis::AnalysisData* AdjustCityAirDefenseEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    AirDefenseData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<AirDefenseData>();
-    data->m_amount = FixedPoint{amount / 100};
-    return data.release();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        851, 0x33, 0) AirDefenseData;
+    data->m_amount = amount / 100;
+    return data;
 }
 
 // Linux XP2 RVA 0x20bf2b0
 bool AdjustCityAirDefenseEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
-    const auto* known = Simulation::AICities::KnownCity(analysis);
+    if (!analysis.City) return true;
+    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
     if (!known) return true;
-    if (!analysis.City->HasCityBuildAI() || (!analysis.City->yields && !analysis.City->GetCityBuildAI().yields))
-        return false;
-    auto value = Simulation::AICities::ObservedCityValue(analysis, *known) * FixedPoint{0.01f};
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    const auto cityValue = ValueManager::CityValue(*known, analysis.Player);
+    analysis.ExpectedBonusValue += unsigned((cityValue * FixedPoint{0.01f}).AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20dd9d0
-AdjustCityAirDefenseEffect::AirDefenseData::AirDefenseData() = default;
-
-// Linux XP2 RVA 0x20e0dd0
-AdjustCityAirDefenseEffect::AirDefenseData::~AirDefenseData() = default;
 
 } // namespace GameCore::AI

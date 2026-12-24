@@ -1,49 +1,48 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaRavenBanner.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 #include <algorithm>
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23dbc70
-const char* DiplomacyAgendaRavenBanner::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_RAVEN_BANNER"; }
+const char * DiplomacyAgendaRavenBanner::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_RAVEN_BANNER"; }
 
 // Linux XP2 RVA 0x23dbc80
-void DiplomacyAgendaRavenBanner::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23dbc90
-bool DiplomacyAgendaRavenBanner::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopPercentage = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopPercentage", 70 * 256)) * 0.01f;
-    m_BottomPercentage = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomPercentage", 30 * 256)) * 0.01f;
-    m_TopRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopRankingDiploMod", 8 * 256));
-    m_BottomRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomRankingDiploMod", -8 * 256));
-    return true;
-}
+void DiplomacyAgendaRavenBanner::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23dbe20
 bool DiplomacyAgendaRavenBanner::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    int value = 0;
-    const auto& manager = object->game->GetPlayerManager();
-    if (manager.IsMajor(object->GetID())) {
-        const int ours = GetOwner()->GetStats()->GetGoldSpentLevying();
-        const int theirs = object->GetStats()->GetGoldSpentLevying();
-        int rank = 1, count = 1;
-        for (const int id : manager.GetAliveMajors()) {
-            if (id == object->GetID() || !manager.IsMajor(id)) continue;
-            ++count;
-            if (manager.GetPlayer(id)->GetStats()->GetGoldSpentLevying() > theirs) ++rank;
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int mainPlayerLevyGold = GetOwner()->GetStats().GetGoldSpentLevying();
+        const int otherPlayerLevyGold = object->GetStats().GetGoldSpentLevying();
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                ranking += pkPlayer->GetStats().GetGoldSpentLevying() > otherPlayerLevyGold;
+            }
         }
-        if (count > 1) {
-            const int cutoff = std::max(1, static_cast<int>((1.0f - m_TopPercentage) * count));
-            if (theirs > 0 && rank <= cutoff) value = m_TopRankingDiploMod;
-            else if (ours > 0 && rank >= (1.0f - m_BottomPercentage) * count) value = m_BottomRankingDiploMod;
+        if (numActivePlayers > 1) {
+            if (otherPlayerLevyGold > 0
+                && ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
+                diploAdjustment = m_TopRankingDiploMod;
+            } else if (mainPlayerLevyGold > 0 && ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
+                diploAdjustment = m_BottomRankingDiploMod;
+            }
         }
     }
-    SetModifierValue(value);
+    SetModifierValue(diploAdjustment);
     DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
@@ -54,6 +53,16 @@ bool DiplomacyAgendaRavenBanner::Remove(const GameEffects::PlayerReference &, in
 // Linux XP2 RVA 0x2438a10
 const char * DiplomacyAgendaRavenBanner::GetEffectNameTextKey(GameCore::PlayerTypes) const {
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_RAVEN_BANNER";
+}
+
+// Linux XP2 RVA 0x23dbc90
+bool DiplomacyAgendaRavenBanner::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
 }
 
 } // namespace GameEffects::Effects

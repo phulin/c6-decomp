@@ -1,27 +1,24 @@
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AssignCityProperty.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-
-#include "GameEffects/Effects/Property.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235cfa0
-const char* AssignCityProperty::GetTypeName() { return "EFFECT_ASSIGN_CITY_PROPERTY"; }
+const char * AssignCityProperty::GetTypeName() { return "EFFECT_ASSIGN_CITY_PROPERTY"; }
 
 // Linux XP2 RVA 0x235cfb0
-void AssignCityProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x24cf150
-AssignCityProperty::AssignCityProperty() = default;
-
-// Linux XP2 RVA 0x2433960
-// Linux XP2 RVA 0x2433990
-AssignCityProperty::~AssignCityProperty() = default;
+void AssignCityProperty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x235cfc0
-bool AssignCityProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor arguments(definition, context);
+bool AssignCityProperty::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
     m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
@@ -29,19 +26,48 @@ bool AssignCityProperty::Initialize(const Simulation::Modifiers::Definition& def
 }
 
 // Linux XP2 RVA 0x235d1d0
-bool AssignCityProperty::Apply(GameCore::City::Instance& object) {
-    auto& properties = object.EditDynamicProperties();
-    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
+bool AssignCityProperty::Apply(GameEffects::CityReference object) {
+    auto & properties = object->EditDynamicProperties();
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0;
+        GameEffects::LexicalConversion::Convert(m_Value, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_Value.c_str());
+    } else {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x235d2a0
-bool AssignCityProperty::Remove(GameCore::City::Instance& object) {
-    auto& properties = object.EditDynamicProperties();
+bool AssignCityProperty::Remove(GameEffects::CityReference object) {
+    auto & properties = object->EditDynamicProperties();
     if (m_RemoveValue.empty()) {
         properties.RemoveVariant(m_Key);
         return true;
     }
-    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_RemoveValue);
+
+    const auto type = GameEffects::LexicalConversion::GetLexicalType(m_Value);
+    if (type == GameEffects::LexicalConversion::LexicalType::Integer) {
+        int value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Real) {
+        float value = 0;
+        GameEffects::LexicalConversion::Convert(m_RemoveValue, value);
+        properties.SetVariant(m_Key, value);
+    } else if (type == GameEffects::LexicalConversion::LexicalType::Text) {
+        properties.SetVariant(m_Key, m_RemoveValue.c_str());
+    } else {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameEffects::Effects

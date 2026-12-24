@@ -1,48 +1,59 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChoosePantheon.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d29f20
-ChoosePantheon::ChoosePantheon() {
-    /* XP2 assembly
-    0x2d29f20: push   rbx
-    0x2d29f21: mov    rbx,rdi
-    0x2d29f24: mov    esi,0x9456ed4a
-    0x2d29f29: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d29f2e: mov    rax,QWORD PTR [rip+0xde4f0b]        # 3b0ee40 <vtable for GameCore::Reporting::Notification::ChoosePantheon+0x19f90>
-    0x2d29f35: add    rax,0x10
-    0x2d29f39: mov    QWORD PTR [rbx],rax
-    0x2d29f3c: pop    rbx
-    0x2d29f3d: ret
-    */
-    xp2::unimplemented(0x2d29f20);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d29fc0
+bool ChoosePantheon::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d29fd0
-Instance ChoosePantheon::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d29f40
+void ChoosePantheon::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_PANTHEON;
 }
 
 // Linux XP2 RVA 0x2d29ff0
-void ChoosePantheon::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x9456ed4a});
+void ChoosePantheon::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CHOOSE_PANTHEON, &Create);
 }
 
-// XP2 pending 0x2d2a0b0
-ChoosePantheon::~ChoosePantheon() {
-    /* XP2 assembly
-    0x2d2a0b0: push   rbx
-    0x2d2a0b1: mov    rbx,rdi
-    0x2d2a0b4: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2a0b9: mov    rdi,rbx
-    0x2d2a0bc: pop    rbx
-    0x2d2a0bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2a0b0);
+// Linux XP2 RVA 0x2d2a020
+void ChoosePantheon::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d29fd0
+Instance* ChoosePantheon::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChoosePantheon.cpp",
+            60, 51, 0) ChoosePantheon();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d29f70
+bool ChoosePantheon::IsExpired() const {
+    const auto& player = GetPlayer();
+    if (player.IsHuman() && !player.GetReligion().HasCreatedPantheon() &&
+        player.GetReligion().CanCreatePantheon(true)) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

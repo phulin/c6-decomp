@@ -1,2679 +1,1257 @@
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Congress/ResolutionPlayerTarget.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/Congress/ResolutionReligionTarget.hpp"
-#include "GameCore/Congress/ResolutionResourceTarget.hpp"
-#include "GameCore/Congress/ResolutionUnitPromotionTarget.hpp"
-#include "GameCore/Congress/ResolutionDistrictTarget.hpp"
-#include "GameCore/Congress/ResolutionPolicyTarget.hpp"
-#include "GameCore/Congress/ResolutionGovernmentTarget.hpp"
-#include "GameCore/Congress/ResolutionProjectTarget.hpp"
-#include "GameCore/Congress/ResolutionGreatWorkObjectTarget.hpp"
-#include "GameCore/Congress/ResolutionGreatPersonClassTarget.hpp"
-#include "GameCore/Congress/ResolutionMinorCivBonusTarget.hpp"
-#include "GameCore/Congress/ResolutionGovernorTarget.hpp"
-#include "GameCore/Congress/ResolutionYieldTarget.hpp"
-#include "GameCore/Congress/ResolutionBuildingTarget.hpp"
-#include "GameCore/Congress/ResolutionFeatureTarget.hpp"
-#include "GameCore/Congress/ResolutionUnitOperationTarget.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/Definition/ResolutionEffect.hpp"
-#include "GameCore/Definition/References.hpp"
-#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Congress/Policy.inl"
+#include "GameCore/Congress/Resolution.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "Data/TypedVariantVectorAccess.inl"
+#include "String/BasicT.inl"
+#include "FAutoVariableArithmetic.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Congress/Manager.hpp"
-
-#include "GameCore/Player/Culture.hpp"
-#include "GameCore/Game/Climate/Manager.hpp"
-#include "Simulation/Congress/Utilities.hpp"
-#include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/District/Pillage.hpp"
-#include "GameCore/Player/Culture/Policies.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Stats.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Trade.hpp"
-
+#include "GameCore/Congress/Discussion.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "Types/Vector.inl"
 #include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <EASTL/algorithm.h>
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameAttribute.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Definition/Discussion.inl"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/Resolution.inl"
+#include "GameCore/Definition/ResolutionEras.inl"
+#include "GameCore/Definition/ResolutionEffect.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Emergency/Instance.inl"
+#include "GameCore/Emergency/InstanceState.inl"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/GameSpeed_ScalingTypes.hpp"
+#include "GameCore/Lua/Args/Handle.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Congress.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Rules/Diplomacy/Functions.hpp"
+#include "GameCore/Rules/Diplomacy/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariantManager.hpp"
+#include "Data/TypedVariantKeyedContainer.inl"
+#include "Data/TypedVariantVector.hpp"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentList.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "String/Functions.hpp"
+#include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
 
-namespace Simulation::Congress {
-namespace {
-using World::Congress;
+// The argument allocator is instantiated with ArgumentDefinition in GameEffects (0x2440250).
+extern template void GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::construct<
+    GameEffects::ArgumentDefinition, const char*, const char*>(
+        GameEffects::ArgumentDefinition*, const char*&&, const char*&&);
 
-Int magnitude(Int n) { return n < 0 ? sub(0, n) : n; }
-bool in_range(Int player) { return player >= 0 && player < 64; }
-
-Int lookup(const std::map<Int, Int>& amounts, Int key) {
-    const auto it = amounts.find(key);
-    return it == amounts.end() ? 0 : it->second;
-}
-
-Int penalty(Int balance, Penalty rules) {
-    if (!rules.divisor) throw std::invalid_argument("zero favor divisor");
-    const auto value = static_cast<Int>(std::int64_t{balance} / rules.divisor);
-    return std::min(std::max(value, rules.minimum), rules.maximum);
-}
-
-void emit(GameCore::Congress::Manager& manager, Signal signal, Int value = -1) {
-    if (manager.signal) manager.signal(signal, value);
-}
-} // namespace
-
-void PlayerBinding::Initialize(GameCore::Player::IInstance* owner) {
-    InitializePlayer(static_cast<GameCore::Player::Instance*>(owner)->GetID());
-}
-
-void PlayerBinding::Reset() { if (state) state->Reset(); }
-
-void PlayerBinding::InitializePlayer(Int owner) {
-    state = &session.players[owner];
-    state->id = owner;
-}
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2a65ae0
-Congress* Congress::Create() { return new Congress; }
-
-// Linux XP2 RVA 0x2a65b50
-Congress::Congress() : Congress(nullptr) {}
-
-Congress::Congress(Simulation::ArchiveSync* sync) : m_syncArchive(*this, "Player::Congress", sync) {
-    Reset();
-}
-
-// Linux XP2 RVA 0x2a66320
-// Linux XP2 RVA 0x2a66430
-Congress::~Congress() = default;
-
-// Linux XP2 RVA 0x2a65a70
-void Congress::Register(Simulation::Components::PlayerManager& manager, const char* name, GameCore::Player::CreateComponentFunc factory) {
-    manager.congress_index = manager.RegisterComponent(name, std::move(factory));
-}
-
-// Linux XP2 RVA 0x2a65990
-const Congress* Congress::Get(const Simulation::Components::PlayerManager& manager, Simulation::Congress::Int id) {
-    return Get(manager, manager.roster.at(id));
-}
-
-// Linux XP2 RVA 0x2a659c0
-const Congress* Congress::Get(const Simulation::Components::PlayerManager& manager, const Player::IInstance* owner) {
-    const auto* slot = owner->GetComponentByIndex(manager.congress_index);
-    if (auto* binding = dynamic_cast<const Simulation::Congress::PlayerBinding*>(slot)) return binding->state;
-    return dynamic_cast<const Congress*>(slot);
-}
-
-// Linux XP2 RVA 0x2a659e0
-const Congress* Congress::Get(const Simulation::Components::PlayerManager& manager, const Player::IInstance& owner) {
-    const auto* slot = owner.GetComponentByIndex(manager.congress_index);
-    if (auto* binding = dynamic_cast<const Simulation::Congress::PlayerBinding*>(slot)) return binding->state;
-    return dynamic_cast<const Congress*>(slot);
-}
-
-// Linux XP2 RVA 0x2a65a50
-Congress* Congress::Edit(Simulation::Components::PlayerManager& manager, Player::IInstance& owner) {
-    auto* slot = owner.EditComponentByIndex(manager.congress_index);
-    if (auto* binding = dynamic_cast<Simulation::Congress::PlayerBinding*>(slot)) return binding->state;
-    return dynamic_cast<Congress*>(slot);
-}
-
-// Linux XP2 RVA 0x2a65a00
-Congress* Congress::Edit(Simulation::Components::PlayerManager& manager, Simulation::Congress::Int id) {
-    return Edit(manager, manager.roster.at(id));
-}
-
-// Linux XP2 RVA 0x2a65a30
-Congress* Congress::Edit(Simulation::Components::PlayerManager& manager, Player::IInstance* owner) {
-    auto* slot = owner->EditComponentByIndex(manager.congress_index);
-    if (auto* binding = dynamic_cast<Simulation::Congress::PlayerBinding*>(slot)) return binding->state;
-    return dynamic_cast<Congress*>(slot);
-}
-
-void Congress::Initialize(Instance& owner) { Initialize(&owner); }
-
-// Linux XP2 RVA 0x2a66450
-void Congress::Initialize(GameCore::Player::IInstance* playerInterface) {
-    auto& owner = *static_cast<Instance*>(playerInterface);
-    m_pPlayer = &owner;
-    id = owner.GetID();
-    m_syncArchive.SetID(owner.IsParticipant() ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CONGRESS}.GetBits() : UINT32_MAX);
-    Reset();
-}
-
-void Congress::Initialize(int owner, bool participant, unsigned bonuses, unsigned slots) {
-    id = owner;
-    m_syncArchive.SetID(participant ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CONGRESS}.GetBits() : UINT32_MAX);
-    ResetTables(bonuses, slots);
-}
-
-// Linux XP2 RVA 0x2a664f0
-void Congress::Uninitialize() { m_syncArchive.SetID(UINT32_MAX); }
-
-// Linux XP2 RVA 0x2a66500
-void Congress::Reset() {
-    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
-        ResetTables(Definitions::GetMinorCivBonusDefinitions().GetCount(),
-                    Definitions::GetGovernmentSlotDefinitions().GetCount());
-    else
-        ResetTables(0, 0);
-}
-
-void Congress::ResetTables(unsigned bonuses, unsigned slots) {
-    m_vResolutionEffectRefunds.edit().clear();
-    m_aiSuzerainFavorByType.edit().assign(bonuses, 0);
-    m_aiInfluenceTokenFavorByType.edit().assign(bonuses, 0);
-    m_aiTradeRouteFavorByType.edit().assign(bonuses, 0);
-    m_iFavorFromGovernmentSlots.edit().assign(slots, 0);
-    m_aiTradeRouteByTypeModifier.edit().assign(bonuses, 0);
-}
-
-// Linux XP2 RVA 0x2a67120
-void Congress::ChangeWantsCongressToMeet(bool value) {
-    m_bWantsCongresstoMeet.edit() = value;
-    if (report) report(0x23aceece);
-}
-
-// Linux XP2 RVA 0x2b59780
-void Congress::SetLastTurnConsideredCongress(Simulation::Congress::Int turn) { last_considered = turn; }
-
-// Linux XP2 RVA 0x2d2b2d0
-Simulation::Congress::Int Congress::GetLastTurnConsideredCongress() const { return last_considered; }
-
-// Linux XP2 RVA 0x2b59790
-void Congress::SetCongressCompletedTurn(Simulation::Congress::Int turn) { completed_turn = turn; }
-
-// Linux XP2 RVA 0x2d2af20
-Simulation::Congress::Int Congress::GetCongressCompletedTurn() const { return completed_turn; }
-
-// Linux XP2 RVA 0x27e3610
-Simulation::Congress::Int Congress::GetDiplomaticFavorEnteringCongress() const { return entering_favor; }
-
-// Linux XP2 RVA 0x242c1b0
-void Congress::ChangeBidCostModifier(Simulation::Congress::Int amount) { m_iBidCostModifier.edit() = Simulation::Congress::add(bid_cost_modifier, amount); }
-
-// Linux XP2 RVA 0x242c340
-void Congress::ChangeExtraFavorPerTurn(Simulation::Congress::Int amount) { m_iExtraFavorPerTurn.edit() = Simulation::Congress::add(extra_favor, amount); }
-
-// Linux XP2 RVA 0x2a677a0
-Simulation::Congress::Int Congress::GetExtraFavorPerTurn() const { return extra_favor; }
-
-// Linux XP2 RVA 0x242c010
-void Congress::ChangeAllianceFavorMultiplier(Simulation::Congress::Int amount) { m_iAllianceFavorMultiplier.edit() = Simulation::Congress::add(alliance_multiplier, amount); }
-
-// Linux XP2 RVA 0x2ab88b0
-Simulation::Congress::Int Congress::GetAllianceFavorMultiplier() const { return alliance_multiplier; }
-
-// Linux XP2 RVA 0x242c930
-void Congress::ChangeSuzerainFavorMultiplier(Simulation::Congress::Int amount) { m_iSuzerainFavorMultiplier.edit() = Simulation::Congress::add(suzerain_multiplier, amount); }
-
-// Linux XP2 RVA 0x2c4f010
-Simulation::Congress::Int Congress::GetSuzerainFavorMultiplier() const { return suzerain_multiplier; }
-
-// Linux XP2 RVA 0x242c830
-void Congress::ChangeSendInfluenceTokenFavorByBonusType(MinorCivBonusTypes bonus, int amount) {
-    auto& value = m_aiInfluenceTokenFavorByType.edit().at(unsigned(bonus));
-    value = Simulation::Congress::add(value, amount);
-}
-
-// Linux XP2 RVA 0x2b25b30
-int Congress::GetSendInfluenceTokenFavorByBonusType(MinorCivBonusTypes bonus) const {
-    return influence_favor.at(unsigned(bonus));
-}
-
-// Linux XP2 RVA 0x242c870
-void Congress::ChangeSendTradeRouteFavorByBonusType(MinorCivBonusTypes bonus, int amount) {
-    auto& value = m_aiTradeRouteFavorByType.edit().at(unsigned(bonus));
-    value = Simulation::Congress::add(value, amount);
-}
-
-// Linux XP2 RVA 0x2dc6c90
-int Congress::GetSendTradeRouteFavorByBonusType(MinorCivBonusTypes bonus) const {
-    return route_favor.at(unsigned(bonus));
-}
-
-// Linux XP2 RVA 0x242c8f0
-void Congress::ChangeSuzerainFavorByBonusType(Simulation::Congress::Int bonus, Simulation::Congress::Int amount) {
-    if (bonus < 0) return;
-    auto& table = m_aiSuzerainFavorByType.edit();
-    if (unsigned(bonus) >= table.size()) table.resize(unsigned(bonus) + 1);
-    auto& value = table[bonus];
-    value = Simulation::Congress::add(value, amount);
-}
-
-// Linux XP2 RVA 0x2c4f020
-Simulation::Congress::Int Congress::GetSuzerainFavorByBonusType(Simulation::Congress::Int bonus) const { return unsigned(bonus) < bonus_percent.size() ? bonus_percent[bonus] : 0; }
-
-// Linux XP2 RVA 0x242c9b0
-void Congress::ChangeSendTradeRouteByBonusTypeModifier(Simulation::Congress::Int bonus, Simulation::Congress::Int amount) {
-    auto& value = m_aiTradeRouteByTypeModifier.edit().at(bonus);
-    value = Simulation::Congress::add(value, amount);
-}
-
-// Linux XP2 RVA 0x2c0d770
-Simulation::Congress::Int Congress::GetSendTradeRouteByBonusTypeModifier(Simulation::Congress::Int bonus) const { return trade_route_modifier.at(bonus); }
-
-// Linux XP2 RVA 0x242b8a0
-void Congress::ChangeFavorFromGovernmentSlots(Simulation::Congress::Int amount, Simulation::Congress::Int slot) {
-    if (slot < 0) return;
-    auto& table = m_iFavorFromGovernmentSlots.edit();
-    if (unsigned(slot) >= table.size()) table.resize(unsigned(slot) + 1);
-    auto& value = table[slot];
-    value = Simulation::Congress::add(value, amount);
-}
-
-// Linux XP2 RVA 0x2a677b0
-Simulation::Congress::Int Congress::GetFavorFromGovernmentSlots(Simulation::Congress::Int slot) const { return unsigned(slot) < slot_favor.size() ? slot_favor[slot] : 0; }
-
-// Linux XP2 RVA 0x242c4c0
-void Congress::ChangGreatPersonFavorModifier(int amount) {
-    m_iGreatPersonFavorModifier.edit() = Simulation::Congress::add(great_person_favor, amount);
-}
-
-// Linux XP2 RVA 0x2b352b0
-int Congress::GetGreatPersonFavorModifier() const { return great_person_favor; }
-
-// Linux XP2 RVA 0x242c2e0
-void Congress::ChangeEmergencyMemberFavorModifier(Simulation::Congress::Int amount) { m_iEmergencyMemberFavorModifier.edit() = Simulation::Congress::add(emergency_member, amount); }
-
-// Linux XP2 RVA 0x242ad30
-Simulation::Congress::Int Congress::GetEmergencyMemberFavorModifier() const { return emergency_member; }
-
-// Linux XP2 RVA 0x242c300
-void Congress::ChangeEmergencyTargetFavorModifier(Simulation::Congress::Int amount) { m_iEmergencyTargetFavorModifier.edit() = Simulation::Congress::add(emergency_target, amount); }
-
-// Linux XP2 RVA 0x2be5c60
-Simulation::Congress::Int Congress::GetEmergencyTargetFavorModifier() const { return emergency_target; }
-
-// Linux XP2 RVA 0x2a66690
-void Congress::DoTurn() {
-    const auto* stats = m_pPlayer.IsNULL() ? statistics : m_pPlayer->GetStats();
-    if (!stats) return;
-    const auto delta = Simulation::Congress::sub(stats->GetDiplomaticVictoryPoints().Value().AsInt(), reported_points);
-    if (!delta) return;
-    if (notify_points) notify_points(id, delta);
-    m_iDiploVPLastTurn.edit() = Simulation::Congress::add(reported_points, delta);
-}
-
-// Linux XP2 RVA 0x2a667f0
-void Congress::ChangeDiplomaticFavor(Simulation::Congress::Int amount, Simulation::Congress::Int reason) {
-    m_iPlayerFavor.edit() = std::max(0, Simulation::Congress::add(favor, amount));
-    if (amount > 0) m_iLifetimeFavor.edit() = Simulation::Congress::add(favor_earned, amount);
-    if (favor_changed) favor_changed(id, amount, reason);
-}
-
-// Linux XP2 RVA 0x2c4f0d0
-void Congress::StoreDiplomaticFavorEnteringCongress() {
-    m_iPlayerFavorEnteringCongress.edit() = favor;
-}
-
-} // namespace GameCore::Player
+// The favor read at 0x2c4dad2 needs no cleanup in SubmitDiscussionDecision.
+template const int& FAutoVariable<int, GameCore::Player::Congress>::get() const;
 
 namespace GameCore::Congress {
 
-// Linux XP2 RVA 0x2c4ad00
-void Manager::StoreFavorEnteringCongress() {
-    for (Simulation::Congress::Int id : alive_majors) players.at(id).StoreDiplomaticFavorEnteringCongress();
-}
-
-// Linux XP2 RVA 0x2c4a980
-Simulation::Congress::Int Manager::CalculateSuzerainFavor(Simulation::Congress::Int id) const {
-    const auto& p = players.at(id);
-    Simulation::Congress::Int total = 0;
-    for (const auto& minor : alive_influence) {
-        if (minor.suzerain != id) continue;
-        auto percent = Simulation::Congress::add(100, p.GetSuzerainFavorMultiplier());
-        if (minor.bonus != -1) percent = Simulation::Congress::add(percent, p.GetSuzerainFavorByBonusType(minor.bonus));
-        total = Simulation::Congress::add(total, Simulation::Congress::mul(percent, rules.suzerain) / 100);
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2c4aa80
-Simulation::Congress::Int Manager::CalculateGrievancesFavor(Simulation::Congress::Int id) const {
-    Simulation::Congress::Int balance = rules.grievances_start;
-    for (Simulation::Congress::Int other : alive_majors) {
-        if (other == id) continue;
-        balance = Simulation::Congress::sub(balance, relations
-            ? relations->player(other).GetGrievancesFromPlayer(id, *relations)
-            : Simulation::Congress::lookup(players.at(other).grievances_from, id));
-    }
-    return Simulation::Congress::penalty(balance, rules.grievances);
-}
-
-// Linux XP2 RVA 0x2c4ab50
-Simulation::Congress::Int Manager::CalculateCO2Favor(Simulation::Congress::Int id) const {
-    if (climate) {
-        const Simulation::Congress::Int average = climate->GetLastTurnAverageCO2();
-        const Simulation::Congress::Int current = climate->GetPlayerThisTurnCO2(id);
-        const Simulation::Congress::Int previous = climate->GetPlayerLastTurnCO2(id);
-        return Simulation::Congress::penalty(Simulation::Congress::add(Simulation::Congress::sub(average, current), previous), rules.co2);
-    }
-    const auto& p = players.at(id);
-    return Simulation::Congress::penalty(Simulation::Congress::add(Simulation::Congress::sub(average_last_co2, p.this_co2), p.last_co2), rules.co2);
-}
-
-// Linux XP2 RVA 0x2c4abd0
-Simulation::Congress::Int Manager::CalculateOriginalCapitalFavor(Simulation::Congress::Int id) const {
-    Simulation::Congress::Int count = 0;
-    for (const auto& c : players.at(id).cities) {
-        if (c.original_capital && c.original_owner != id && c.original_major) ++count;
-    }
-    return Simulation::Congress::mul(count, rules.owned_capital);
-}
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2a668c0
-Simulation::Congress::Favor Congress::GetDiplomaticFavorPerTurn(const GameCore::Congress::Manager& manager, bool detailed) const {
-    Simulation::Congress::Favor result;
-    auto step = [&](Simulation::Congress::Source source, Simulation::Congress::Int amount) {
-        const Simulation::Congress::Int q8 = Simulation::Congress::mul(amount, 256);
-        result.value_q8 = Simulation::Congress::add(result.value_q8, q8);
-        if (detailed) result.steps_q8.emplace_back(source, q8);
-    };
-    step(Simulation::Congress::Source::baseline, manager.rules.baseline);
-    step(Simulation::Congress::Source::extra, GetExtraFavorPerTurn());
-    step(Simulation::Congress::Source::suzerain, manager.CalculateSuzerainFavor(id));
-    step(Simulation::Congress::Source::tourism, culture && visitor_stats
-        ? culture->GetTourismIntoFavorCalculated(*visitor_stats) : tourism);
-    step(Simulation::Congress::Source::policies, current_policies ? current_policies->CalcFavorPerTurnFromCurrentPolicies() : policies);
-    step(Simulation::Congress::Source::buildings, culture && visitor_stats
-        ? culture->CalcFavorPerTurnFromCurrentBuildings(*visitor_stats, building_count) : buildings);
-    step(Simulation::Congress::Source::co2, manager.CalculateCO2Favor(id));
-    step(Simulation::Congress::Source::grievances, manager.CalculateGrievancesFavor(id));
-    step(Simulation::Congress::Source::capitals, manager.CalculateOriginalCapitalFavor(id));
-    if (government != -1 && !anarchy) {
-        Simulation::Congress::Int amount = government_favor;
-        for (unsigned slot = 0; slot < slot_favor.size(); ++slot) {
-            if (slot_favor[slot] <= 0) continue;
-            const Simulation::Congress::Int count = current_policies ? current_policies->GetNumPolicySlotsSpecificType(slot)
-                                               : Simulation::Congress::lookup(slot_counts, slot);
-            amount = Simulation::Congress::add(amount, Simulation::Congress::mul(GetFavorFromGovernmentSlots(slot), count));
-        }
-        if (amount > 0) step(Simulation::Congress::Source::government, amount);
-    }
-    step(Simulation::Congress::Source::trade, manager.routes
-        ? manager.routes->players.at(id).CalcFavorPerTurnFromTradePartners(*manager.routes, manager.favor_per_partner)
-        : trade);
-    if (const auto* relations = manager.relations) {
-        const auto& diplo = relations->player(id);
-        step(Simulation::Congress::Source::alliances, diplo.CalcFavorPerTurnFromAlliances(
-            *relations, manager.alive_majors, *this, manager.rules.alliance));
-        step(Simulation::Congress::Source::delegation, diplo.CalculateFavorPerDelegation(*relations, manager.alive_majors));
-        step(Simulation::Congress::Source::embassy, diplo.CalculateFavorPerEmbassy(*relations, manager.alive_majors));
-    } else {
-        step(Simulation::Congress::Source::alliances, alliances);
-        step(Simulation::Congress::Source::delegation, delegation);
-        step(Simulation::Congress::Source::embassy, embassy);
-    }
-    return result;
-}
-
-// Linux XP2 RVA 0x2a66e60
-Simulation::Congress::Int Congress::GetResolutionEffectRefundPercent(Simulation::Congress::Int resolution, Simulation::Congress::Int option) const {
-    Simulation::Congress::Int total = 0;
-    for (const auto& row : refunds) {
-        if (row.eResolution == ResolutionTypes{resolution} && row.iWhichEffect == option) total = Simulation::Congress::add(total, row.iRefundPercent);
-    }
-    return std::clamp(total, 0, 100);
-}
-
-// Linux XP2 RVA 0x2a66ed0
-void Congress::ChangeResolutionEffectRefundPercent(Simulation::Congress::Int resolution, Simulation::Congress::Int option, Simulation::Congress::Int amount) {
-    for (auto& row : m_vResolutionEffectRefunds.edit()) {
-        if (row.eResolution == ResolutionTypes{resolution} && row.iWhichEffect == option) {
-            row.iRefundPercent = Simulation::Congress::add(row.iRefundPercent, amount);
-            return;
-        }
-    }
-    refunds.push_back({ResolutionTypes{resolution}, option, amount});
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Congress {
-
-// Linux XP2 RVA 0x2be5250
-Int Rules::GetFavorCostOfVotes(Int votes) const {
-    const auto n = magnitude(votes);
-    return mul(mul(economic.AdjustForGameSpeed(5 * 256) >> 8, n), sub(n, 1));
-}
-
-// Linux XP2 RVA 0x2be5280
-Int Rules::GetMaxVoteswithFavor(Int favor) const {
-    if (favor <= 0) return 1;
-    const float cost = economic.AdjustForGameSpeed(5 * 256) >> 8;
-    return static_cast<Int>((std::sqrt(4.0f * favor / cost + 1.0f) + 1.0f) * 0.5f);
-}
-
-std::span<const TargetDefinition> catalog(const GameCore::Congress::Manager& manager, TargetKind kind) {
-    const auto it = manager.target_definitions.find(kind);
-    if (it == manager.target_definitions.end()) return {};
-    return it->second;
-}
-
-// DefinitionCollectionWithTypeIndex::Find accepts a collection index first,
-// then searches by hash. At (used to export options) accepts only indices.
-std::optional<Int> target_index(std::span<const TargetDefinition> rows, Hash value) {
-    if (value < rows.size()) return static_cast<Int>(value);
-    const auto it = std::ranges::find(rows, value, &TargetDefinition::hash);
-    if (it == rows.end()) return std::nullopt;
-    return static_cast<Int>(it - rows.begin());
-}
-
-// Linux XP2 RVA 0x2956b10
-// Linux XP2 RVA 0x2954890
-// Linux XP2 RVA 0x295b110
-// Linux XP2 RVA 0x2954dd0
-// Linux XP2 RVA 0x2954c10
-// Linux XP2 RVA 0x2955850
-// Linux XP2 RVA 0x2958310
-// Linux XP2 RVA 0x2958e50
-// Linux XP2 RVA 0x295af50
-// Linux XP2 RVA 0x295b2d0
-// Linux XP2 RVA 0x29593d0
-// Linux XP2 RVA 0x2954a50
-// Linux XP2 RVA 0x2953e90
-// Linux XP2 RVA 0x29546d0
-// Linux XP2 RVA 0x2958850
-Hash GetTargetTypeHash(std::span<const TargetDefinition> rows, Hash value) {
-    if (value < rows.size()) return rows[value].hash;
-    return IsHash(value) ? value : UINT32_MAX;
-}
-
-}
-
-namespace GameCore::Congress {
-
-Simulation::Congress::Hash Manager::GetTargetHash(Simulation::Congress::TargetKind kind, Simulation::Congress::Int value) const {
-    return Simulation::Congress::GetTargetTypeHash(Simulation::Congress::catalog(*this, kind), static_cast<Simulation::Congress::Hash>(value));
-}
-
-namespace {
-// The simulation supplies a runtime definition hash where native callers
-// instantiate a typed overload. Use the same mapping for all three paths.
-template<class F>
-void visit_target(Simulation::Congress::TargetKind kind, F apply) {
-    using Simulation::Congress::TargetKind;
-    switch (kind) {
-        case TargetKind::player: return apply.template operator()<ResolutionPlayerTarget>();
-        case TargetKind::religion: return apply.template operator()<ResolutionReligionTarget>();
-        case TargetKind::resource: return apply.template operator()<ResolutionResourceTarget>();
-        case TargetKind::promotion_class: return apply.template operator()<ResolutionUnitPromotionTarget>();
-        case TargetKind::district: return apply.template operator()<ResolutionDistrictTarget>();
-        case TargetKind::policy: return apply.template operator()<ResolutionPolicyTarget>();
-        case TargetKind::government: return apply.template operator()<ResolutionGovernmentTarget>();
-        case TargetKind::project: return apply.template operator()<ResolutionProjectTarget>();
-        case TargetKind::great_work_object: return apply.template operator()<ResolutionGreatWorkObjectTarget>();
-        case TargetKind::great_person_class: return apply.template operator()<ResolutionGreatPersonClassTarget>();
-        case TargetKind::minor_civ_bonus: return apply.template operator()<ResolutionMinorCivBonusTarget>();
-        case TargetKind::governor: return apply.template operator()<ResolutionGovernorTarget>();
-        case TargetKind::yield: return apply.template operator()<ResolutionYieldTarget>();
-        case TargetKind::building: return apply.template operator()<ResolutionBuildingTarget>();
-        case TargetKind::feature: return apply.template operator()<ResolutionFeatureTarget>();
-        case TargetKind::unit_operation: return apply.template operator()<ResolutionUnitOperationTarget>();
-        default: return;
-    }
-}
-} // namespace
-
-// Linux XP2 RVA 0x2c626e0
-// Linux XP2 RVA 0x2c61e70
-// Linux XP2 RVA 0x2c61e80
-// Linux XP2 RVA 0x2c61e90
-// Linux XP2 RVA 0x2c61ea0
-// Linux XP2 RVA 0x2c61eb0
-// Linux XP2 RVA 0x2c61ec0
-// Linux XP2 RVA 0x2c61ed0
-// Linux XP2 RVA 0x2c61ee0
-// Linux XP2 RVA 0x2c61ef0
-// Linux XP2 RVA 0x2c61f00
-// Linux XP2 RVA 0x2c61f10
-// Linux XP2 RVA 0x2c61f20
-// Linux XP2 RVA 0x2c61f30
-// Linux XP2 RVA 0x2c61f40
-// Linux XP2 RVA 0x2c61f50
 template<class T>
-void ResolutionTarget::SubmitTargetFallback(const Manager& manager, PlayerTypes,
-                                            Simulation::Congress::TargetKind kind, T value) {
-    if constexpr (!std::is_same_v<T, PlayerTypes>)
-        (void)manager.GetTargetHash(kind, static_cast<Simulation::Congress::Int>(value));
-}
-
-// Linux XP2 RVA 0x2c55c90
-void Resolution::InitializeTarget(Simulation::Congress::TargetKind kind) {
-    if (kind == Simulation::Congress::TargetKind::unspecified) {
-        if (type == -1) return;
-        kind = definition_kind;
-    }
-    // Value initialization clears the scalar slots before the implicit
-    // constructor. Keep the concrete deleter when converting to the base.
-    visit_target(kind, [this]<class Target> {
-        target.reset(new Target());
-    });
-}
-
-// Linux XP2 RVA 0x2c50470
-Resolution::Resolution(const Resolution&) = default;
-
-// Linux XP2 RVA 0x2c50530
-Resolution::Resolution(Resolution&&) noexcept = default;
-
-// Linux XP2 RVA 0x2c56520
-Resolution::Resolution() : type(-1) {
-    options.fill(-1);
-}
-
-// Linux XP2 RVA 0x2c565d0
-Resolution::Resolution(Simulation::Congress::Int id, Simulation::Congress::TargetKind kind) : type(id) {
-    options.fill(-1);
-    if (type != -1) definition_kind = kind;
-    InitializeTarget(definition_kind);
-}
-
-// Linux XP2 RVA 0x204bb50
-Simulation::Congress::Int Resolution::GetResolutionType() const {
-    return type;
-}
-
-// Linux XP2 RVA 0x204da20
-// Linux XP2 RVA 0x204e880
-// Linux XP2 RVA 0x204ee40
-// Linux XP2 RVA 0x204f9b0
-// Linux XP2 RVA 0x204bb00
-// Linux XP2 RVA 0x204df70
-// Linux XP2 RVA 0x204c660
-// Linux XP2 RVA 0x204e2c0
-// Linux XP2 RVA 0x204cf70
-// Linux XP2 RVA 0x204c9b0
-// Linux XP2 RVA 0x204d530
-// Linux XP2 RVA 0x2050560
-// Linux XP2 RVA 0x204f400
-// Linux XP2 RVA 0x204ffe0
-// Linux XP2 RVA 0x204c170
-// Linux XP2 RVA 0x2050c90
-void Resolution::GetResolutionTargets(Simulation::Congress::Int player, Simulation::Congress::TargetKind kind, std::vector<Simulation::Congress::Int>& result) const {
-    if (!Simulation::Congress::in_range(player) || !target) return;
-    visit_target(kind, [&]<class Target> {
-        const auto& options = target->GetPossibleResolutionTargetsFor(
-            static_cast<PlayerTypes>(player), typename Target::Value{});
-        result.clear();
-        result.reserve(options.size());
-        for (auto value : options) result.push_back(static_cast<Simulation::Congress::Int>(value));
-    });
-}
-
-// Linux XP2 RVA 0x204dd40
-// Linux XP2 RVA 0x204eb40
-// Linux XP2 RVA 0x204f100
-// Linux XP2 RVA 0x204fc70
-// Linux XP2 RVA 0x204be50
-// Linux XP2 RVA 0x204dfc0
-// Linux XP2 RVA 0x204c6b0
-// Linux XP2 RVA 0x204e580
-// Linux XP2 RVA 0x204d230
-// Linux XP2 RVA 0x204cc70
-// Linux XP2 RVA 0x204d7f0
-// Linux XP2 RVA 0x2050820
-// Linux XP2 RVA 0x204f6c0
-// Linux XP2 RVA 0x2050260
-// Linux XP2 RVA 0x204c430
-// Linux XP2 RVA 0x2050f50
-void Resolution::SubmitTargetAndOption(
-        const Manager& manager, Simulation::Congress::Int player, Simulation::Congress::TargetKind kind, Simulation::Congress::Int value, Simulation::Congress::Int option) {
-    if (Simulation::Congress::in_range(player)) options[player] = option;
-    if (!target) return;
-    visit_target(kind, [&]<class Target> {
-        target->SubmitTarget(manager, static_cast<PlayerTypes>(player), static_cast<typename Target::Value>(value));
-    });
-}
-
-// Linux XP2 RVA 0x280cdf0
-Simulation::Congress::Int Resolution::GetWinningPlayer() const {
-    return winner;
-}
-
-// Linux XP2 RVA 0x2907860
-const char* Resolution::GetResolutionTypeString() const {
-    return target ? target->GetResolutionTypeString() : nullptr;
-}
-
-// Linux XP2 RVA 0x2c4f950
-std::string Resolution::GetTargetTypeString(const Manager& manager) const {
-    return target ? target->GetTargetTypeString(manager) : std::string{};
-}
-
-// Linux XP2 RVA 0x2c58350
-bool Resolution::IsBiddingAllowed(Simulation::Congress::Hash segment) const {
-    return segment == Simulation::World::Congress::special;
-}
-
-// Linux XP2 RVA 0x2c566d0
-void Resolution::Copy(const Resolution& other) {
-    *this = other;
-}
-
-// Linux XP2 RVA 0x2c58360
-void Resolution::Reset(bool inactive) {
-    votes.fill(inactive ? -1 : 0);
-}
-
-// Linux XP2 RVA 0x2c58340
-bool Resolution::IsVotingAllowed(Simulation::Congress::Hash segment) const {
-    return segment == Simulation::World::Congress::regular;
-}
-
-// Linux XP2 RVA 0x2c56cf0
-Simulation::Congress::Int Resolution::GetPlayerVotes(Simulation::Congress::Int player) const {
-    return Simulation::Congress::in_range(player) ? votes[player] : 0;
-}
-
-// Linux XP2 RVA 0x2c56d10
-bool Resolution::SetPlayerVotes(Simulation::Congress::Int player, Simulation::Congress::Int amount) {
-    if (!Simulation::Congress::in_range(player)) return false;
-    votes[player] = std::max(amount, 0);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c56d40
-Simulation::Congress::Int Resolution::GetTotalVotes() const {
-    Simulation::Congress::Int total = 0;
-    for (auto count : votes) total = Simulation::Congress::add(total, count);
-    return total;
-}
-
-// Linux XP2 RVA 0x280cd40
-Simulation::Congress::Int Resolution::GetSelectedOption() const {
-    return Simulation::Congress::in_range(winner) ? options[winner] : -1;
-}
-
-// Linux XP2 RVA 0x280d040
-Simulation::Congress::Int Resolution::GetSelectedOption(Simulation::Congress::Int player) const {
-    return Simulation::Congress::in_range(player) ? options[player] : -1;
-}
-
-// Linux XP2 RVA 0x2c583c0
-bool Resolution::DidPlayerChooseWinningTarget(Simulation::Congress::Int player) const {
-    if (!Simulation::Congress::in_range(player) || !target) return false;
-    ResolutionTarget::Indices indices;
-    target->GetChosenTargetIndices(indices);
-    return indices[player] == target->GetFinalTargetIndex();
-}
-
-} // namespace GameCore::Congress
-
-namespace Simulation::Congress {
-
-namespace {
-bool map_luxury(const StockValidation& rules, Hash hash) {
-    const auto it = rules.resources.find(hash);
-    if (it == rules.resources.end()) return false;
-    const auto& r = it->second;
-    return r.luxury && (r.frequency > 0 || r.sea_frequency > 0) && r.map_count > 0;
-}
-
-bool named(std::string_view type, std::initializer_list<std::string_view> names) {
-    return std::ranges::find(names, type) != names.end();
-}
-} // namespace
-
-// Gameplay filters from the stock expansion's worldcongress.lua. These are
-// script handlers, separate from the native CallProcessor boundaries below.
-std::vector<Hash> StockValidation::CanUseResolutions(const GameCore::Congress::Manager& manager,
-                                                     std::span<const Hash> input) const {
-    std::vector<Hash> result;
-    for (Hash hash : input) {
-        const auto* def = find_definition(manager.definitions, static_cast<Int>(hash));
-        if (def && def->type == "WC_RES_WORLD_RELIGION" && manager.religions.empty()) continue;
-        if (def && def->type == "WC_RES_DIPLOVICTORY" && !diplomatic_victory) continue;
-        if (def && def->type == "WC_RES_LUXURY" &&
-            std::ranges::none_of(catalog(manager, TargetKind::resource),
-                [&](const auto& row) { return map_luxury(*this, row.hash); })) continue;
-        result.push_back(hash);
-    }
-    return result;
-}
-
-std::optional<std::vector<Hash>> StockValidation::Validate(
-        const GameCore::Congress::Manager& manager, const GameCore::Definition::Resolution& d, Int player,
-        const std::vector<Hash>& input) const {
-    if (!d.validator) return std::nullopt;
-    const auto& name = *d.validator;
-    std::vector<Hash> result;
-    if (named(name, {"WC_Validate_BorderControl", "WC_Validate_MigrationTreaty",
-                     "WC_Validate_ArmsControlTreaty", "WC_Validate_TradeTreaty",
-                     "WC_Validate_DiploVictory"})) {
-        const auto& met = manager.players.at(player).met;
-        for (Int id : manager.alive_majors)
-            if (met.contains(id) || id == player) result.push_back(static_cast<Hash>(id));
-        return result;
-    }
-    if (name == "WC_Validate_GreatWorkObjects") return input;
-    if (name == "WC_Validate_PolicyTreaty") {
-        if (unlocked && obsolete)
-            for (const auto& row : catalog(manager, TargetKind::policy))
-                if (unlocked(player, row.hash) && !obsolete(player, row.hash)) result.push_back(row.hash);
-        return result;
-    }
-    if (name == "WC_Validate_Patronage") {
-        if (!available_class) return input;
-        Int index = 0;
-        for (const auto& row : catalog(manager, TargetKind::great_person_class))
-            if (available_class(index++)) result.push_back(row.hash);
-        return result;
-    }
-
-    // These lists are cached for the script lifetime, even when initially empty.
-    if (!cache.contains(name)) {
-        auto select = [&](TargetKind kind, auto matches) {
-            for (const auto& row : catalog(manager, kind))
-                if (matches(row)) result.push_back(row.hash);
-        };
-        if (name == "WC_Validate_LuxuryBan") {
-            select(TargetKind::resource, [&](const auto& r) { return map_luxury(*this, r.hash); });
-        } else if (name == "WC_Validate_PowerResourceBan") {
-            for (Hash hash : consumption_resources) {
-                auto it = resources.find(hash);
-                if (it != resources.end() && it->second.power_provided != 0) result.push_back(hash);
-            }
-        } else if (name == "WC_Validate_YieldBan") {
-            select(TargetKind::yield, [](const auto& r) {
-                return named(r.type, {"YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_FAITH"});
-            });
-        } else if (name == "WC_Validate_PowerBuilding") {
-            select(TargetKind::building, [](const auto& r) {
-                return named(r.type, {"BUILDING_COAL_POWER_PLANT", "BUILDING_FOSSIL_FUEL_POWER_PLANT",
-                                      "BUILDING_POWER_PLANT"});
-            });
-        } else if (name == "WC_ValidateGovernanceDoctrine") {
-            select(TargetKind::governor, [&](const auto& r) { return !trait_governors.contains(r.hash); });
-        } else if (name == "WC_Validate_WorldIdeology") {
-            select(TargetKind::government, [&](const auto& r) { return wildcard_governments.contains(r.hash); });
-        } else if (name == "WC_Validate_UrbanDevelopment") {
-            select(TargetKind::district, [](const auto& r) {
-                return named(r.type, {"DISTRICT_CITY_CENTER", "DISTRICT_HOLY_SITE", "DISTRICT_CAMPUS",
-                    "DISTRICT_ENCAMPMENT", "DISTRICT_HARBOR", "DISTRICT_AERODROME",
-                    "DISTRICT_COMMERCIAL_HUB", "DISTRICT_ENTERTAINMENT_COMPLEX", "DISTRICT_THEATER",
-                    "DISTRICT_INDUSTRIAL_ZONE", "DISTRICT_GOVERNMENT", "DISTRICT_WATER_ENTERTAINMENT_COMPLEX",
-                    "DISTRICT_DIPLOMATIC_QUARTER", "DISTRICT_PRESERVE"});
-            });
-        } else if (name == "WC_Validate_PublicWorks") {
-            select(TargetKind::project, [&](const auto& r) {
-                return space_projects.contains(r.hash) || wmd_projects.contains(r.hash);
-            });
-        } else if (name == "WC_Validate_DeforestationFeature") {
-            select(TargetKind::feature, [](const auto& r) {
-                return named(r.type, {"FEATURE_MARSH", "FEATURE_FOREST", "FEATURE_JUNGLE"});
-            });
-        } else if (name == "WC_Validate_ESPIONAGE_PACT") {
-            select(TargetKind::unit_operation, [&](const auto& r) {
-                auto it = offensive_spy_probabilities.find(r.hash);
-                return it != offensive_spy_probabilities.end() && it->second > 0;
-            });
-        } else if (name == "WC_Validate_MILITARY_ADVISORY") {
-            select(TargetKind::promotion_class, [](const auto& r) {
-                return named(r.type, {"PROMOTION_CLASS_RECON", "PROMOTION_CLASS_MELEE",
-                    "PROMOTION_CLASS_RANGED", "PROMOTION_CLASS_ANTI_CAVALRY", "PROMOTION_CLASS_LIGHT_CAVALRY",
-                    "PROMOTION_CLASS_HEAVY_CAVALRY", "PROMOTION_CLASS_SIEGE"});
-            });
-        } else return std::nullopt;
-        cache.emplace(name, std::move(result));
-    }
-    result = cache.at(name);
-    if (name == "WC_Validate_UrbanDevelopment") {
-        auto future = [&](const auto& eras, Hash hash) {
-            auto it = eras.find(hash);
-            return it != eras.end() && it->second > manager.chronology;
-        };
-        std::erase_if(result, [&](Hash hash) {
-            return future(district_civic_era, hash) || future(district_tech_era, hash);
-        });
-    }
-    return result;
-}
-
-}
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c56970
-void Resolution::FindResolutionOptions(const Manager& manager, const GameCore::Definition::Resolution& d) {
-    if (target) target->FindResolutionOptions(manager);
-    if (!d.GetValidationLua()) return;
-    for (Simulation::Congress::Int player : manager.alive_majors) {
-        if (!target) throw std::logic_error("missing resolution target for validation");
-        std::vector<Simulation::Congress::Hash> choices;
-        target->GetPossibleResolutionTargetHashesFor(manager, static_cast<PlayerTypes>(player), choices);
-        std::optional<std::vector<Simulation::Congress::Hash>> result;
-        if (manager.validate_targets) result = manager.validate_targets(d, player, choices);
-        else if (manager.stock_validation)
-            result = manager.stock_validation->Validate(manager, d, player, choices);
-        if (result) target->SetPossibleResolutionTargetsByHashFor(manager, static_cast<PlayerTypes>(player), *result);
-    }
-}
-
-} // namespace GameCore::Congress
-
-namespace Simulation::Congress {
-
-namespace {
-struct Option {
-    Int total = 0, maximum = 0;
-    std::vector<Int> voters;
-    std::vector<Int> per_target;
-
-    explicit Option(Hash count) : per_target(count) {}
-
-    Int winning_target(const GameCore::Congress::Resolution& r, const GameCore::Congress::Manager& m, const std::vector<Int>& supporters,
-                       const GameCore::Congress::ResolutionTarget::Indices& indices) {
-        maximum = *std::max_element(per_target.begin(), per_target.end());
-        if (!maximum) return -1;
-        std::vector<Int> tied;
-        for (std::size_t i = 0; i < per_target.size(); ++i)
-            if (per_target[i] == maximum) tied.push_back(static_cast<Int>(i));
-        if (tied.size() == 1) return tied.front();
-
-        std::vector<Int> spent(per_target.size()), balance(per_target.size());
-        std::vector<float> fraction(per_target.size());
-        for (auto t : tied) {
-            for (auto id : supporters) {
-                if (indices[id] != static_cast<Hash>(t)) continue;
-                spent[t] = add(spent[t], m.rules.GetFavorCostOfVotes(r.votes[id]));
-                // Each voter contributes the running target cost plus current favor.
-                balance[t] = add(balance[t], add(spent[t], m.players.at(id).favor));
-            }
-            if (balance[t]) fraction[t] = static_cast<float>(spent[t]) / balance[t];
-        }
-        const auto best = *std::max_element(fraction.begin(), fraction.end());
-        std::erase_if(tied, [&](Int t) {
-            if (fraction[t] == best) return false;
-            spent[t] = 0;
-            return true;
-        });
-        if (tied.size() > 1) {
-            const auto cost = *std::max_element(spent.begin(), spent.end());
-            std::erase_if(tied, [&](Int t) { return spent[t] != cost; });
-        }
-        if (tied.size() > 1) {
-            const auto least = *std::min_element(tied.begin(), tied.end(),
-                [&](Int a, Int b) { return balance[a] < balance[b]; });
-            std::erase_if(tied, [&](Int t) { return balance[t] != balance[least]; });
-        }
-        return tied.at(0);
-    }
-};
-} // namespace
-
-}
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c56d90
-Simulation::Congress::Int Resolution::CalculateWinningPlayer(const Manager& manager) {
-    winner = -1;
-    if (!target) throw std::logic_error("missing resolution target");
-    for (auto id : manager.alive_majors) {
-        if (votes.at(id) != 0) continue;
-        votes[id] = 1;
-        options[id] = 1;
-        target->SetPlayerChoiceToDefault(static_cast<PlayerTypes>(id));
-    }
-    ResolutionTarget::Indices indices;
-    const Simulation::Congress::Hash targets = target->GetChosenTargetIndices(indices, &manager);
-    if (!targets) throw std::logic_error("empty resolution target collection");
-    Simulation::Congress::Option first(targets), second(targets);
-    for (Simulation::Congress::Int i = 0; i < 64; ++i) {
-        if (options[i] != 1 && options[i] != 2) continue;
-        auto& side = options[i] == 1 ? first : second;
-        side.voters.push_back(i);
-        side.total = Simulation::Congress::add(side.total, votes[i]);
-        auto& count = side.per_target.at(indices[i]);
-        count = Simulation::Congress::add(count, votes[i]);
-    }
-    const auto a = first.winning_target(*this, manager, first.voters, indices);
-    // Both tie passes use the option-one supporter list at stack offset 0x108.
-    const auto b = second.winning_target(*this, manager, first.voters, indices);
-    bool choose_first = first.total > second.total;
-    if (first.total == second.total) {
-        choose_first = first.maximum == second.maximum
-            ? first.voters.at(0) < second.voters.at(0) : first.maximum > second.maximum;
-    }
-    winner = (choose_first ? first : second).voters.at(0);
-    target->SetFinalTarget(choose_first ? a : b);
-    return winner;
-}
-
-// Linux XP2 RVA 0x2c4e2a0
-Policy::Policy() = default;
-
-// Linux XP2 RVA 0x2038df0
-Simulation::Congress::Int Policy::GetTarget() const { return target; }
-
-// Linux XP2 RVA 0x2c4fee0
-Simulation::Congress::Int Policy::GetPolicyType() const { return -1; }
-
-// Linux XP2 RVA 0x2c4fef0
-bool Policy::IsVotingAllowed(Simulation::Congress::Hash) const { return false; }
-
-// Linux XP2 RVA 0x2c4f560
-Discussion::Discussion(const Discussion&) = default;
-
-// Linux XP2 RVA 0x2c50970
-Discussion::Discussion(Discussion&&) noexcept = default;
-
-// Linux XP2 RVA 0x2c4e3c0
-Discussion::Discussion() = default;
-
-// Linux XP2 RVA 0x2c4e410
-Discussion::Discussion(Simulation::Congress::Int subject, Simulation::Congress::Int requesting) : proposer(requesting) {
-    target = subject;
-}
-
-Discussion::Discussion(Simulation::Congress::Int subject, Simulation::Congress::Int requesting, Simulation::Congress::Int discussion, std::vector<Simulation::Congress::Int> options,
-                       Simulation::Congress::Int applied, Simulation::Congress::Int outcome) : Discussion(subject, requesting) {
-    type = discussion;
-    choices = std::move(options);
-    applied_turn = applied;
-    passed = outcome;
-}
-
-// Linux XP2 RVA 0x2038dc0
-Simulation::Congress::Int Discussion::GetDiscussionType() const { return type; }
-
-// Linux XP2 RVA 0x280cec0
-Simulation::Congress::Int Discussion::GetRequestingPlayer() const { return proposer; }
-
-// Linux XP2 RVA 0x2c4fed0
-Simulation::Congress::Int Discussion::GetPolicyType() const { return 1; }
-
-// Linux XP2 RVA 0x2c4e480
-bool Discussion::IsDiscussionAvailable(Simulation::Congress::Int value) const {
-    return std::ranges::find(choices, value) != choices.end();
-}
-
-// Linux XP2 RVA 0x2c4e570
-bool Discussion::IsVotingAllowed(Simulation::Congress::Hash segment) const {
-    return segment == Simulation::World::Congress::regular || segment == Simulation::World::Congress::special;
-}
-
-// Linux XP2 RVA 0x2c4e310
-bool Policy::HasPlayerInteractedWith(Simulation::Congress::Int player, Simulation::Congress::Hash segment) const {
-    return !IsVotingAllowed(segment) || (Simulation::Congress::in_range(player) && votes[player] != 0);
-}
-
-// Linux XP2 RVA 0x280cf20
-Simulation::Congress::Int Policy::GetPlayerVotes(Simulation::Congress::Int player) const {
-    return Simulation::Congress::in_range(player) ? votes[player] : 0;
-}
-
-// Linux XP2 RVA 0x2c4e380
-bool Policy::SetPlayerVotes(Simulation::Congress::Int player, Simulation::Congress::Int amount) {
-    if (!Simulation::Congress::in_range(player)) return false;
-    votes[player] = amount;
-    return true;
-}
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Emergency {
-
-// Linux XP2 RVA 0x2938d80
-Instance::Instance() = default;
-
-// Linux XP2 RVA 0x2939f20
-Instance::Instance(const Instance&) = default;
-
-Instance::Instance(Simulation::Congress::Int target, Simulation::Congress::Int type, Simulation::Congress::Int start, Simulation::Congress::Int end, bool complete, bool expired,
-                     std::vector<Simulation::Congress::Int> members, std::optional<Simulation::Congress::Int> duration)
-    : target(target), type(type), start(start), end(end), complete(complete), expired(expired),
-      members(std::move(members)), adjusted_duration(duration) {}
-
-// Linux XP2 RVA 0x272ece0
-Simulation::Congress::Hash Instance::GetNumGoals() const { return static_cast<Simulation::Congress::Hash>(goals.size()); }
-
-} // namespace GameCore::Emergency
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c49df0
-Manager::Manager() = default;
+using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 
 // Linux XP2 RVA 0x2c49cc0
-const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.congress_index));
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x2c49ce0
-Manager* Manager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.congress_index));
+Manager& Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x2c49d00
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                GameCore::Game::CreateComponentFunc factory) {
-    game.congress_index = game.RegisterComponent(name, std::move(factory));
-    game.congress_hash = GameCore::Utilities::MakeHash(name);
+void Manager::RegisterComponent(const char* name, Game::CreateComponentFunc factory) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(name, factory);
+    ms_uiComponentID = Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2c49d80
-std::unique_ptr<Manager> Manager::CreateComponent() {
-    return std::make_unique<Manager>();
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/World_Congress.cpp",
+        0xcd, 0x33, 0) Manager();
 }
 
-// Linux XP2 RVA 0x2036950
-const GameCore::Definition::Resolution* Manager::At(Simulation::Congress::Hash index) const {
-    return index < size() ? &definitions[index] : nullptr;
+// Linux XP2 RVA 0x2c4a330
+void Manager::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    if (!parent) return;
+    m_OnPlayerTurnStart = EditParent()->GetSignals().OnPlayerNewTurnPhaseStarted.Subscribe(
+        [this](Player::Instance* player) { OnPlayerTurnStarted(player->GetID()); });
+    m_OnNewPhaseStarted = EditParent()->GetSignals().OnTurnPhaseStarted.Subscribe(
+        [this](int previous, int) { OnNewPhaseStarted(previous); });
+    m_OnPhaseEnded = EditParent()->GetSignals().OnTurnPhaseEnded.Subscribe(
+        [this](int) { OnPhaseEnded(); });
+    m_Resolutions.edit().clear();
+    m_Discussions.edit().clear();
+    m_ResolutionsForInjection.edit().clear();
+    m_LastResolutionsOfTypes.edit().Reset();
 }
 
-// Linux XP2 RVA 0x2052700
-Simulation::Congress::Hash Manager::size() const { return static_cast<Simulation::Congress::Hash>(definitions.size()); }
+// Linux XP2 RVA 0x2c4a520
+Game::Instance* Manager::EditParent() { return static_cast<Game::Instance*>(m_pkParent); }
 
-// Linux XP2 RVA 0x203a8e0
-Simulation::Congress::Hash Manager::GetCount() const { return size(); }
+// Linux XP2 RVA 0x2c4a590
+void Manager::Uninitialize() {
+    m_OnPlayerTurnStart.Unsubscribe();
+    m_OnNewPhaseStarted.Unsubscribe();
+    m_OnPhaseEnded.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2c4a5c0
+void Manager::Reset() {
+    auto* parent = m_pkParent;
+    Uninitialize();
+    Initialize(parent);
+}
+
+// Linux XP2 RVA 0x2c4a5f0
+const Game::Instance* Manager::GetParent() const { return static_cast<const Game::Instance*>(m_pkParent); }
+
+// Linux XP2 RVA 0x280cf60
+const int Manager::GetLastCongressTurn() const { return m_iLastNormalSession.get(); }
+
+// Linux XP2 RVA 0x280d0c0
+const int Manager::GetLastSpecialCongressTurn() const { return m_iLastSpecialSession.get(); }
+
+// Linux XP2 RVA 0x2c4b460
+void Manager::OnNewPhaseStarted(int iPreviousPhase) {
+    Player::Manager::GetInstance();
+    if (!Player::Manager::HasInstance()) return;
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
+        m_iLastNormalSession.edit() = GetParent()->GetCurrentGameTurn();
+        EditParent()->GetSignals().OnWorldCongressNormalStageThisPhase.Dispatch(*this);
+
+        const auto& pResDefs = Definitions::GetResolutionDefinitions();
+        ::Types::Vector<ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>> v_OldResolutions;
+        for (const auto& oldRes : m_Resolutions.get()) {
+            v_OldResolutions.push_back(oldRes.GetResolutionType());
+            m_LastResolutionsOfTypes.edit()[static_cast<int>(oldRes.GetResolutionType())].Copy(oldRes);
+        }
+        m_Resolutions.edit().clear();
+
+        Context::Globals::GetScriptSystem();
+        std::vector<bool> allowed_resolutions;
+        allowed_resolutions.resize(pResDefs.size(), true);
+        {
+            Data::TypedVariantMap map;
+            unsigned int key = map.GetManager()->RegisterKey("Resolutions");
+            Data::TypedVariant kVariant;
+            Data::TypedVariantVector* values = map.GetManager()->CreateVariantVector(kVariant);
+            map.SetVariant(key, std::move(kVariant));
+            values->BeginChanges();
+            for (const auto& resolution : pResDefs) {
+                EraTypes currentEra = Game::Eras::Get().GetCurrentEra();
+                const auto* const& currentEraDef = Definitions::GetEraDefinitions().Find(static_cast<uint>(currentEra));
+                if (resolution->GetEarliestEra()) {
+                    const auto* const& earlyEraDef = Definitions::GetEraDefinitions().Find(resolution->GetEarliestEraHash());
+                    if (earlyEraDef && earlyEraDef->GetChronologyIndex() > currentEraDef->GetChronologyIndex()) continue;
+                }
+                if (resolution->GetLatestEra()) {
+                    const auto* const& earlyEraDef = Definitions::GetEraDefinitions().Find(resolution->GetLatestEraHash());
+                    if (earlyEraDef && earlyEraDef->GetChronologyIndex() < currentEraDef->GetChronologyIndex()) continue;
+                }
+                values->AddVariant(resolution->GetTypeHash());
+            }
+            values->EndChanges();
+            auto* scriptSystem = Context::Globals::GetScriptSystem();
+            GameCore::Lua::Args::Handle args;
+            const char* szLua = "CanUseResolutions";
+            if (GameCore::Lua::Utility::CallProcessor(scriptSystem, szLua, args.get(), map)) {
+                allowed_resolutions.assign(pResDefs.size(), false);
+                const Data::TypedVariant* pValuesVariant = map.FindVariant(key);
+                if (pValuesVariant) {
+                    const Data::TypedVariantMap* pValuesVector = *pValuesVariant;
+                    if (pValuesVector) {
+                        for (const auto& value : *pValuesVector) {
+                            uint32_t hash = value.second;
+                            const auto* def = pResDefs.Find(hash);
+                            if (def) allowed_resolutions[def->GetCollectionIndex()] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        Utilities::WeightedVector<ResolutionTypes, 1> resolutions;
+        Utilities::WeightedVector<ResolutionTypes, 1> resolutionsForInjection;
+        for (const auto& singleDef : pResDefs) {
+            if (!allowed_resolutions[singleDef->GetCollectionIndex()]) continue;
+            if (singleDef->IsInjectionOnly())
+                resolutionsForInjection.push_back(static_cast<ResolutionTypes>(singleDef->GetCollectionIndex()), 1);
+            else
+                resolutions.push_back(static_cast<ResolutionTypes>(singleDef->GetCollectionIndex()), 1);
+        }
+
+        int count = resolutions.size() > 2 ? 2 : resolutions.size();
+        int bigCount = count + 1 < resolutions.size() ? count + 1 : resolutions.size();
+        ::Types::Vector<ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>> newPossibleResolutions;
+        for (int i = 0; i < bigCount; ++i)
+            newPossibleResolutions.push_back(resolutions.RemoveAtRandom(&fcn, "World Congress Resolutions"));
+
+        if (static_cast<int>(newPossibleResolutions.size()) > count) {
+            int ji = 0;
+            for (ResolutionTypes outputRes : newPossibleResolutions) {
+                if (ji == 0) {
+                    bool isRepeat = false;
+                    for (ResolutionTypes repeatRes : v_OldResolutions) {
+                        if (repeatRes == outputRes) {
+                            isRepeat = true;
+                            break;
+                        }
+                    }
+                    if (isRepeat) {
+                        ++ji;
+                        continue;
+                    }
+                }
+                if (static_cast<int>(m_Resolutions.get().size()) < count) {
+                    Resolution newRes(outputRes);
+                    newRes.Reset(false);
+                    m_Resolutions.edit().push_back(newRes);
+                }
+                ++ji;
+            }
+        } else {
+            for (ResolutionTypes outputRes : newPossibleResolutions) {
+                Resolution newRes(outputRes);
+                newRes.Reset(false);
+                m_Resolutions.edit().push_back(newRes);
+            }
+        }
+
+        if (resolutionsForInjection.size() > 0) {
+            const auto eDiscussion = resolutionsForInjection.RemoveAtRandom(&fcn, "World Congress Resolutions");
+            Resolution newRes(eDiscussion);
+            newRes.Reset(false);
+            m_Resolutions.edit().push_back(newRes);
+        }
+
+        TargetVector<Discussion> vDiscussionCopy(m_Discussions.get());
+        m_Discussions.edit().clear();
+        for (auto hDiscussion : vDiscussionCopy) {
+            const auto* pEmergency = DiscussionToEmergency(hDiscussion);
+            if (pEmergency && !pEmergency->IsExpired() && !pEmergency->IsComplete() &&
+                pEmergency->GetTarget() != PlayerTypes::NO_PLAYER && hDiscussion.ePassed != 0)
+                m_Discussions.edit().push_back(hDiscussion);
+        }
+        FindDiscussionInjections();
+        FindResolutionOptions();
+        StoreFavorEnteringCongress();
+        EditParent()->GetSignals().OnWorldCongressReadyForStage1.Dispatch(*this);
+    } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
+        m_iLastSpecialSession.edit() = GetParent()->GetCurrentGameTurn();
+        EditParent()->GetSignals().OnWorldCongressSpecialStageThisPhase.Dispatch(*this);
+        Reporting::Event::Send(Reporting::Event::Type(0x3b75bad7));
+        {
+            TargetVector<Discussion> vDiscussionCopy;
+            vDiscussionCopy = m_Discussions.get();
+            m_Discussions.edit().clear();
+            m_Discussions.edit().reserve(vDiscussionCopy.size());
+            for (auto& nDiscussion : vDiscussionCopy) {
+                bool duplicated = false;
+                for (auto item : m_Discussions.get()) {
+                    if (item.GetTarget() == nDiscussion.GetTarget() &&
+                        item.eDiscussionPoint == nDiscussion.eDiscussionPoint) {
+                        duplicated = true;
+                        break;
+                    }
+                }
+                if (!duplicated) m_Discussions.edit().push_back(nDiscussion);
+            }
+            m_Discussions.edit() = TargetVector<Discussion>(m_Discussions.edit());
+        }
+        for (const auto& hDiscussion : m_Discussions.get()) {
+            const auto* pEmergency = DiscussionToEmergency(hDiscussion);
+            if (pEmergency && pEmergency->GetEndingTurn() == -1 && !pEmergency->IsExpired())
+                Emergency::Manager::Edit().PrepareEmergencyForCongress(pEmergency->GetTarget(), pEmergency->GetType());
+        }
+        StoreFavorEnteringCongress();
+        EditParent()->GetSignals().OnWorldCongressReadyForStage2.Dispatch(*this);
+    } else if (iPreviousPhase == static_cast<int>(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2) ||
+               iPreviousPhase == static_cast<int>(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x6ed99ee8));
+        for (auto ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs())
+            Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x5c859e1));
+    }
+}
+
+template<class T>
+void Manager::GetPossibleResolutionTargets(PlayerTypes player, ResolutionTypes type, TargetVector<T>& output) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_Resolutions.get();
+    const auto it = std::find_if(entries.begin(), entries.end(),
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it != entries.end() && it) it->GetResolutionTargets(player, output);
+}
+
+template<class T>
+void Manager::GetPossibleResolutionTargetsForUI(PlayerTypes player, ResolutionTypes type, TargetVector<T>& output) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_Resolutions.get();
+    const auto it = std::find_if(entries.begin(), entries.end(),
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it != entries.end() && it) it->GetResolutionTargetsForUI(player, output);
+}
+
+template<class T>
+bool Manager::SubmitResolutionDecision(PlayerTypes player, ResolutionTypes type, const T& choice, int option) {
+    const auto id = Types::GetIndex(type);
+    const auto begin = m_Resolutions.edit().begin();
+    const auto end = m_Resolutions.edit().end();
+    const auto it = std::find_if(begin, end,
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it == m_Resolutions.edit().end() || !it || choice < T{}) return false;
+    const auto& target = choice;
+    it->SubmitTargetAndOption(player, target, option);
+    it->LogOptionsChosen(player, option, static_cast<int>(target));
+    return true;
+}
+
+template<class T>
+bool Manager::SubmitResolutionDecisionFromUi(PlayerTypes player, ResolutionTypes type, const T& choice, int option) {
+    const auto id = Types::GetIndex(type);
+    const auto begin = m_Resolutions.edit().begin();
+    const auto end = m_Resolutions.edit().end();
+    const auto it = std::find_if(begin, end,
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    Resolution* actualResolution = it == m_Resolutions.edit().end() ? nullptr : it;
+    if (actualResolution && choice >= T{}) {
+        TargetVector<T> possibleTargets;
+        actualResolution->GetResolutionTargets(player, possibleTargets);
+        if (choice < static_cast<T>(possibleTargets.size())) {
+            const T actualTarget = possibleTargets[static_cast<std::underlying_type_t<T>>(choice)];
+            actualResolution->SubmitTargetAndOption(player, actualTarget, option);
+            actualResolution->LogOptionsChosen(player, option, static_cast<int>(actualTarget));
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x204b880
+template void Manager::GetPossibleResolutionTargets<DistrictTypes>(PlayerTypes, ResolutionTypes, TargetVector<DistrictTypes>&) const;
+
+// Linux XP2 RVA 0x204bf20
+template void Manager::GetPossibleResolutionTargets<FeatureTypes>(PlayerTypes, ResolutionTypes, TargetVector<FeatureTypes>&) const;
+
+// Linux XP2 RVA 0x204c4b0
+template void Manager::GetPossibleResolutionTargets<GovernmentTypes>(PlayerTypes, ResolutionTypes, TargetVector<GovernmentTypes>&) const;
+
+// Linux XP2 RVA 0x204c760
+template void Manager::GetPossibleResolutionTargets<GreatPersonClassTypes>(PlayerTypes, ResolutionTypes, TargetVector<GreatPersonClassTypes>&) const;
+
+// Linux XP2 RVA 0x204cd20
+template void Manager::GetPossibleResolutionTargets<GreatWorkObjectTypes>(PlayerTypes, ResolutionTypes, TargetVector<GreatWorkObjectTypes>&) const;
+
+// Linux XP2 RVA 0x204d2e0
+template void Manager::GetPossibleResolutionTargets<MinorCivBonusTypes>(PlayerTypes, ResolutionTypes, TargetVector<MinorCivBonusTypes>&) const;
+
+// Linux XP2 RVA 0x204d870
+template void Manager::GetPossibleResolutionTargets<PlayerTypes>(PlayerTypes, ResolutionTypes, TargetVector<PlayerTypes>&) const;
+
+// Linux XP2 RVA 0x204ddc0
+template void Manager::GetPossibleResolutionTargets<PolicyTypes>(PlayerTypes, ResolutionTypes, TargetVector<PolicyTypes>&) const;
+
+// Linux XP2 RVA 0x204e070
+template void Manager::GetPossibleResolutionTargets<ProjectTypes>(PlayerTypes, ResolutionTypes, TargetVector<ProjectTypes>&) const;
+
+// Linux XP2 RVA 0x204e630
+template void Manager::GetPossibleResolutionTargets<ReligionTypes>(PlayerTypes, ResolutionTypes, TargetVector<ReligionTypes>&) const;
+
+// Linux XP2 RVA 0x204ebf0
+template void Manager::GetPossibleResolutionTargets<ResourceTypes>(PlayerTypes, ResolutionTypes, TargetVector<ResourceTypes>&) const;
+
+// Linux XP2 RVA 0x204f1b0
+template void Manager::GetPossibleResolutionTargets<YieldTypes>(PlayerTypes, ResolutionTypes, TargetVector<YieldTypes>&) const;
+
+// Linux XP2 RVA 0x204f770
+template void Manager::GetPossibleResolutionTargets<UnitPromotionClassTypes>(PlayerTypes, ResolutionTypes, TargetVector<UnitPromotionClassTypes>&) const;
+
+// Linux XP2 RVA 0x204fe50
+template void Manager::GetPossibleResolutionTargets<BuildingTypes>(PlayerTypes, ResolutionTypes, TargetVector<BuildingTypes>&) const;
+
+// Linux XP2 RVA 0x2050310
+template void Manager::GetPossibleResolutionTargets<GovernorTypes>(PlayerTypes, ResolutionTypes, TargetVector<GovernorTypes>&) const;
+
+// Linux XP2 RVA 0x20508d0
+template void Manager::GetPossibleResolutionTargets<UnitOperationTypes>(PlayerTypes, ResolutionTypes, TargetVector<UnitOperationTypes>&) const;
+
+// Linux XP2 RVA 0x204b950
+template bool Manager::SubmitResolutionDecision<DistrictTypes>(PlayerTypes, ResolutionTypes, const DistrictTypes&, int);
+
+// Linux XP2 RVA 0x204bff0
+template bool Manager::SubmitResolutionDecision<FeatureTypes>(PlayerTypes, ResolutionTypes, const FeatureTypes&, int);
+
+// Linux XP2 RVA 0x204c580
+template bool Manager::SubmitResolutionDecision<GovernmentTypes>(PlayerTypes, ResolutionTypes, const GovernmentTypes&, int);
+
+// Linux XP2 RVA 0x204c830
+template bool Manager::SubmitResolutionDecision<GreatPersonClassTypes>(PlayerTypes, ResolutionTypes, const GreatPersonClassTypes&, int);
+
+// Linux XP2 RVA 0x204cdf0
+template bool Manager::SubmitResolutionDecision<GreatWorkObjectTypes>(PlayerTypes, ResolutionTypes, const GreatWorkObjectTypes&, int);
+
+// Linux XP2 RVA 0x204d3b0
+template bool Manager::SubmitResolutionDecision<MinorCivBonusTypes>(PlayerTypes, ResolutionTypes, const MinorCivBonusTypes&, int);
+
+// Linux XP2 RVA 0x204d940
+template bool Manager::SubmitResolutionDecision<PlayerTypes>(PlayerTypes, ResolutionTypes, const PlayerTypes&, int);
+
+// Linux XP2 RVA 0x204de90
+template bool Manager::SubmitResolutionDecision<PolicyTypes>(PlayerTypes, ResolutionTypes, const PolicyTypes&, int);
+
+// Linux XP2 RVA 0x204e140
+template bool Manager::SubmitResolutionDecision<ProjectTypes>(PlayerTypes, ResolutionTypes, const ProjectTypes&, int);
+
+// Linux XP2 RVA 0x204e700
+template bool Manager::SubmitResolutionDecision<ReligionTypes>(PlayerTypes, ResolutionTypes, const ReligionTypes&, int);
+
+// Linux XP2 RVA 0x204ecc0
+template bool Manager::SubmitResolutionDecision<ResourceTypes>(PlayerTypes, ResolutionTypes, const ResourceTypes&, int);
+
+// Linux XP2 RVA 0x204f280
+template bool Manager::SubmitResolutionDecision<YieldTypes>(PlayerTypes, ResolutionTypes, const YieldTypes&, int);
+
+// Linux XP2 RVA 0x204f840
+template bool Manager::SubmitResolutionDecision<UnitPromotionClassTypes>(PlayerTypes, ResolutionTypes, const UnitPromotionClassTypes&, int);
+
+// Linux XP2 RVA 0x204fef0
+template bool Manager::SubmitResolutionDecision<BuildingTypes>(PlayerTypes, ResolutionTypes, const BuildingTypes&, int);
+
+// Linux XP2 RVA 0x20503e0
+template bool Manager::SubmitResolutionDecision<GovernorTypes>(PlayerTypes, ResolutionTypes, const GovernorTypes&, int);
+
+// Linux XP2 RVA 0x20509a0
+template bool Manager::SubmitResolutionDecision<UnitOperationTypes>(PlayerTypes, ResolutionTypes, const UnitOperationTypes&, int);
+
+// Linux XP2 RVA 0x2038f50
+template bool Manager::SubmitResolutionDecisionFromUi<PlayerTypes>(PlayerTypes, ResolutionTypes, const PlayerTypes&, int);
+
+// Linux XP2 RVA 0x20390c0
+template bool Manager::SubmitResolutionDecisionFromUi<BuildingTypes>(PlayerTypes, ResolutionTypes, const BuildingTypes&, int);
+
+// Linux XP2 RVA 0x2039230
+template bool Manager::SubmitResolutionDecisionFromUi<ReligionTypes>(PlayerTypes, ResolutionTypes, const ReligionTypes&, int);
+
+// Linux XP2 RVA 0x20393a0
+template bool Manager::SubmitResolutionDecisionFromUi<ResourceTypes>(PlayerTypes, ResolutionTypes, const ResourceTypes&, int);
+
+// Linux XP2 RVA 0x2039510
+template bool Manager::SubmitResolutionDecisionFromUi<UnitPromotionClassTypes>(PlayerTypes, ResolutionTypes, const UnitPromotionClassTypes&, int);
+
+// Linux XP2 RVA 0x2039670
+template bool Manager::SubmitResolutionDecisionFromUi<DistrictTypes>(PlayerTypes, ResolutionTypes, const DistrictTypes&, int);
+
+// Linux XP2 RVA 0x20397e0
+template bool Manager::SubmitResolutionDecisionFromUi<PolicyTypes>(PlayerTypes, ResolutionTypes, const PolicyTypes&, int);
+
+// Linux XP2 RVA 0x2039950
+template bool Manager::SubmitResolutionDecisionFromUi<GovernmentTypes>(PlayerTypes, ResolutionTypes, const GovernmentTypes&, int);
+
+// Linux XP2 RVA 0x2039ac0
+template bool Manager::SubmitResolutionDecisionFromUi<ProjectTypes>(PlayerTypes, ResolutionTypes, const ProjectTypes&, int);
+
+// Linux XP2 RVA 0x2039c30
+template bool Manager::SubmitResolutionDecisionFromUi<GreatWorkObjectTypes>(PlayerTypes, ResolutionTypes, const GreatWorkObjectTypes&, int);
+
+// Linux XP2 RVA 0x2039da0
+template bool Manager::SubmitResolutionDecisionFromUi<GreatPersonClassTypes>(PlayerTypes, ResolutionTypes, const GreatPersonClassTypes&, int);
+
+// Linux XP2 RVA 0x2039f10
+template bool Manager::SubmitResolutionDecisionFromUi<MinorCivBonusTypes>(PlayerTypes, ResolutionTypes, const MinorCivBonusTypes&, int);
+
+// Linux XP2 RVA 0x203a080
+template bool Manager::SubmitResolutionDecisionFromUi<YieldTypes>(PlayerTypes, ResolutionTypes, const YieldTypes&, int);
+
+// Linux XP2 RVA 0x203a1f0
+template bool Manager::SubmitResolutionDecisionFromUi<GovernorTypes>(PlayerTypes, ResolutionTypes, const GovernorTypes&, int);
+
+// Linux XP2 RVA 0x203a360
+template bool Manager::SubmitResolutionDecisionFromUi<FeatureTypes>(PlayerTypes, ResolutionTypes, const FeatureTypes&, int);
+
+// Linux XP2 RVA 0x2050a90
+template bool Manager::SubmitResolutionDecisionFromUi<UnitOperationTypes>(PlayerTypes, ResolutionTypes, const UnitOperationTypes&, int);
+
+// Linux XP2 RVA 0x2c4db40
+bool Manager::CanCallSpecialSession() const {
+    (void)Game::Eras::Get().GetCurrentEra();
+    const auto elapsed = static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - m_iLastSpecialSession.get();
+    if (static_cast<int>(elapsed) <= Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS()
+        && Game::GetInstance().GetCurrentGameTurn() != m_iLastSpecialSession.get()) return false;
+    const int era = static_cast<int>(Game::Eras::Get().GetCurrentEra());
+    return era >= Context::Globals::GetParameters()->WORLD_CONGRESS_INITIAL_ERA();
+}
+
+// Linux XP2 RVA 0x2c4e060
+int Manager::GetTurnsUntilNextNormalSession() const {
+    const int turnsBetweenSessions = Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions();
+    const int lastSessionTurn = GetLastCongressTurn();
+    if (lastSessionTurn == -1) {
+        if (turnsBetweenSessions > m_iEstablishedTurns.get())
+            return turnsBetweenSessions - m_iEstablishedTurns.get();
+        return 0;
+    }
+    int currentTurnsProgressed = Game::GetInstance().GetCurrentGameTurn() - lastSessionTurn;
+    if (lastSessionTurn == Game::GetInstance().GetCurrentGameTurn())
+        currentTurnsProgressed = turnsBetweenSessions;
+    return std::max(0, turnsBetweenSessions - currentTurnsProgressed);
+}
+
+// Linux XP2 RVA 0x2c4e240
+const bool Manager::IsInSession() const {
+    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+           Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
+}
+
+// Linux XP2 RVA 0x2c4d370
+bool Manager::GetResolutionsToDecideOn(ResolutionVector& output, PlayerTypes player) const {
+    output.clear();
+    if (!Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION)) return false;
+    for (const auto& entry : m_Resolutions.get())
+        if (entry.GetWinningPlayer() == player) output.push_back(entry.GetResolutionType());
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4d420
+bool Manager::GetResolutionsToVoteOn(ResolutionVector& output, PlayerTypes) const {
+    output.clear();
+    if (!Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) return false;
+    for (const auto& entry : m_Resolutions.get()) output.push_back(entry.GetResolutionType());
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4d4c0
+bool Manager::GetActiveResolutions(ResolutionVector& output) const {
+    output.clear();
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION))
+        return false;
+    for (const auto& entry : m_Resolutions.get()) output.push_back(entry.GetResolutionType());
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4dec0
+bool Manager::GetActiveDiscussions(DiscussionVector& output) const {
+    output.clear();
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION))
+        return false;
+    for (const auto& entry : m_Discussions.get()) {
+        const auto* emergency = DiscussionToEmergency(entry);
+        if (emergency && emergency->IsActive()) output.push_back(&entry);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4dbc0
+const Discussion* Manager::FindDiscussion(PlayerTypes sender, PlayerTypes receiver) const {
+    for (const auto& entry : m_Discussions.get())
+        if (entry.eProposingPlayer == sender && entry.eTargetItem == static_cast<int>(receiver))
+            return &entry;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c4df90
+const Resolution* Manager::FindResolution(ResolutionTypes type) const {
+    const auto id = Types::GetIndex(type);
+    for (const auto& entry : m_Resolutions.get())
+        if (entry.GetResolutionType() == id) return &entry;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c4e260
+const Resolution* Manager::FindOldResolution(ResolutionTypes type) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_LastResolutionsOfTypes.get();
+    if (id == ResolutionTypes::NO_RESOLUTION || !entries.IsValidIndex(static_cast<uint>(id))) return nullptr;
+    return &entries[static_cast<int>(id)];
+}
+
+// Linux XP2 RVA 0x2c4e000
+const char* Manager::GetResolutionTypeString(ResolutionTypes type) const {
+    return Resolution(Types::GetIndex(type)).GetResolutionTypeString();
+}
+
+// Linux XP2 RVA 0x2c4c480
+void Manager::FindResolutionOptions() {
+    for (auto& entry : m_Resolutions.edit()) entry.FindResolutionOptions();
+}
+
+// Linux XP2 RVA 0x2c4b400
+const Emergency::Instance* Manager::DiscussionToEmergency(DiscussionTypes type, PlayerTypes receiver) const {
+    const auto* row = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(type));
+    if (!row || !row->GetEmergencyType()) return nullptr;
+    const auto emergency = Types::GetIndex(static_cast<EmergencyTypes>(row->GetEmergencyTypeHash()));
+    return Emergency::Manager::Get().GetEmergency(receiver, emergency);
+}
+
+// Linux XP2 RVA 0x2c4c250
+const Emergency::Instance* Manager::DiscussionToEmergency(const Discussion& entry) const {
+    const auto* row = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(entry.GetDiscussionType()));
+    if (!row || !row->GetEmergencyType()) return nullptr;
+    const auto emergency = Types::GetIndex(static_cast<EmergencyTypes>(row->GetEmergencyTypeHash()));
+    return Emergency::Manager::Get().GetEmergency(static_cast<PlayerTypes>(entry.GetTarget()), emergency);
+}
+
+// Linux XP2 RVA 0x2c4ccc0
+Emergency::Instance* Manager::EditDiscussionToEmergency(const Discussion& entry) const {
+    const auto* row = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(entry.GetDiscussionType()));
+    if (!row || !row->GetEmergencyType()) return nullptr;
+    const auto emergency = Types::GetIndex(static_cast<EmergencyTypes>(row->GetEmergencyTypeHash()));
+    return Emergency::Manager::Edit().EditEmergency(static_cast<PlayerTypes>(entry.GetTarget()), emergency);
+}
+
+// Linux XP2 RVA 0x2c4ad00
+void Manager::StoreFavorEnteringCongress() {
+    for (auto id : Context::Globals::GetPlayerManager().GetAliveMajorIDs())
+        Player::Congress::Edit(id).StoreDiplomaticFavorEnteringCongress();
+}
+
+// Linux XP2 RVA 0x2c4a980
+int Manager::CalculateSuzerainFavor(PlayerTypes id) const {
+    const auto& player = Player::Congress::Edit(id);
+    uint total = 0;
+    for (const auto* other : Context::Globals::GetPlayerManager().GetAlive()) {
+        if (other->GetInfluence().GetSuzerain() != id) continue;
+        uint percent = 100u + player.GetSuzerainFavorMultiplier();
+        const auto bonus = other->GetMinorCivBonus();
+        if (static_cast<int>(bonus) != -1) percent += player.GetSuzerainFavorByBonusType(bonus);
+        total += static_cast<int>(percent * Context::Globals::GetParameters()->WORLD_CONGRESS_SUZERAIN_FAVOR_PER_TURN()) / 100;
+    }
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2c4aa80
+int Manager::CalculateGrievancesFavor(PlayerTypes id) const {
+    uint balance = Context::Globals::GetParameters()->FAVOR_GRIEVANCES_START();
+    for (const auto* other : Player::Manager::GetInstance().GetAliveMajors())
+        if (other->GetID() != id) balance -= other->GetDiplomacy().GetGrievancesFromPlayer(id);
+    int score = static_cast<int>(balance) / Context::Globals::GetParameters()->FAVOR_GRIEVANCES_DIVISOR();
+    score = std::max(Context::Globals::GetParameters()->FAVOR_GRIEVANCES_MINIMUM(), score);
+    return std::min(Context::Globals::GetParameters()->FAVOR_GRIEVANCES_MAXIMUM(), score);
+}
+
+// Linux XP2 RVA 0x2c4ab50
+int Manager::CalculateCO2Favor(PlayerTypes id) const {
+    const uint average = Game::Climate::Manager::Get().GetLastTurnAverageCO2();
+    const uint thisTurn = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(id);
+    const uint lastTurn = Game::Climate::Manager::Get().GetPlayerLastTurnCO2(id);
+    const uint balance = average - thisTurn + lastTurn;
+    int score = static_cast<int>(balance) / Context::Globals::GetParameters()->FAVOR_CO2_DIVISOR();
+    score = std::max(Context::Globals::GetParameters()->FAVOR_CO2_MINIMUM(), score);
+    return std::min(Context::Globals::GetParameters()->FAVOR_CO2_MAXIMUM(), score);
+}
+
+// Linux XP2 RVA 0x2c4abd0
+int Manager::CalculateOriginalCapitalFavor(PlayerTypes id) const {
+    const uint penalty = Context::Globals::GetParameters()->FAVOR_PER_OWNED_ORIGINAL_CAPITAL();
+    const auto& player = Player::Manager::GetInstance().GetPlayer(id);
+    uint count = 0;
+    for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city) {
+        if (city->IsOriginalCapital() && city->GetOriginalOwner() != id &&
+            Player::Manager::GetInstance().IsMajor(city->GetOriginalOwner())) ++count;
+    }
+    return static_cast<int>(count * penalty);
+}
 
 // Linux XP2 RVA 0x2c4a260
 // Linux XP2 RVA 0x2c4a310
 Manager::~Manager() = default;
 
-// Linux XP2 RVA 0x2c4a330
-void Manager::Initialize(GameCore::Game::IInstance* game) {
-    if (parent) Uninitialize();
-    parent = game;
-    if (!parent) return;
-    auto& state = *EditParent()->state;
-    auto& signals = state.game.GetSignals();
-    activation = signals.player_new_turn_phase_started.SubscribeHandle(
-        [this](GameCore::Player::Instance* player) { OnPlayerTurnStarted(player->GetID(), *scheduler); },
-        &endpoints[0]);
-    phase_start = signals.turn_phase_started.SubscribeHandle(
-        [this, &state](unsigned previous, unsigned) {
-            current_turn = state.game.GetCurrentGameTurn();
-            segment = state.processor.GetCurrentTurnSegment();
-            OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), state.gameplay);
-        }, &endpoints[1]);
-    phase_end = signals.turn_phase_ended.SubscribeHandle([this](unsigned) { OnPhaseEnded(); }, &endpoints[2]);
-    Initialize(&state.world.congress);
-}
-
-void Manager::Initialize(Simulation::World::Congress* world) {
-    scheduler = world;
-    if (!scheduler) return;
-    scheduler->manager = this;
-    resolutions.clear();
-    discussions.clear();
-    resolutions_for_injection.clear();
-    history.clear();
-    for (Simulation::Congress::Hash i = 0; i < GetCount(); ++i) history.try_emplace(At(i)->GetCollectionIndex());
-}
-
-// Linux XP2 RVA 0x2c4a520
-Simulation::Components::Game* Manager::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
-
-// Linux XP2 RVA 0x2c4a5f0
-const Simulation::Components::Game* Manager::GetParent() const { return static_cast<const Simulation::Components::Game*>(parent); }
-
-// Linux XP2 RVA 0x2c4a590
-void Manager::Uninitialize() {
-    activation.Unsubscribe();
-    phase_start.Unsubscribe();
-    phase_end.Unsubscribe();
-    endpoints = {};
-    if (scheduler && scheduler->manager == this) scheduler->manager = nullptr;
-}
-
-// Linux XP2 RVA 0x2c4a5c0
-void Manager::Reset() {
-    Uninitialize();
-    if (parent) Initialize(parent);
-    else Initialize(scheduler);
-}
-
-// Linux XP2 RVA 0x2c4a600
-void Manager::DoTurn() {
-    scheduler->DoTurn(EditParent()->state->world.effects);
-}
-
-// Linux XP2 RVA 0x280d0c0
-Simulation::Congress::Int Manager::GetLastSpecialCongressTurn() const { return last_special; }
-
-// Linux XP2 RVA 0x2c4adb0
-void Manager::OnPlayerTurnStarted(Simulation::Congress::Int player, const Simulation::World::Congress& world) {
-    const auto announce = [&](Simulation::Congress::Hash event, Simulation::Congress::Hash notification) {
-        if (report) report(player, event);
-        if (notify) notify(player, notification);
-    };
-    const bool disabled = world.segments.IsTurnSegmentDisabled(Simulation::World::Congress::special);
-    const bool reopened = disabled && Simulation::Congress::sub(Simulation::Congress::sub(current_turn, last_special), rules.minimum_special_interval) == 1;
-    std::vector<Simulation::Congress::Hash> types, reasons;
-    std::vector<Simulation::Congress::Int> targets;
-    const bool available = GetDiscussionsToDecideOn(types, targets, reasons, player, world);
-    if (!disabled) {
-        if (available) announce(0xfdc05d8b, 0x35600c64);
-        else if (notify) notify(player, 0x7179594d);
-    } else if (available) {
-        if (reopened) {
-            announce(0x54e4377b, 0xe3fdab07);
-        } else {
-            for (std::size_t i = 0; i < reasons.size(); ++i) {
-                if (reasons[i] != UINT32_MAX) continue;
-                const auto* e = DiscussionToEmergency(static_cast<Simulation::Congress::Int>(types[i]), targets[i]);
-                if (!e) throw std::logic_error("missing emergency for an available proposal");
-                if (Simulation::Congress::add(e->GetStartingTurn(), 1) == current_turn || e->GetStartingTurn() == current_turn)
-                    announce(0x54e4377b, 0x363b8805);
-            }
-        }
-    }
-    if (segment == Simulation::World::Congress::regular) announce(0xdabc2341, 0x3b627e38);
-    else if (segment == Simulation::World::Congress::special) announce(0x43b572fb, 0x3b627e38);
-    else if (segment == Simulation::World::Congress::resolution && report) report(player, 0x34b2426d);
-}
-
-// Linux XP2 RVA 0x2c4b400
-const GameCore::Emergency::Instance* Manager::DiscussionToEmergency(Simulation::Congress::Int type, Simulation::Congress::Int target) const {
-    const auto* def = Simulation::Congress::find_definition(discussion_definitions, type);
-    if (!def || def->emergency == -1) return nullptr;
-    return emergencies.GetEmergency(target, def->emergency);
-}
-
-// Linux XP2 RVA 0x2c4ccc0
-GameCore::Emergency::Instance* Manager::EditDiscussionToEmergency(const Discussion& d) {
-    const auto* def = Simulation::Congress::find_definition(discussion_definitions, d.GetDiscussionType());
-    if (!def || def->emergency == -1) return nullptr;
-    return emergencies.EditEmergency(d.GetTarget(), def->emergency);
-}
-
-// Linux XP2 RVA 0x2c4c250
-const GameCore::Emergency::Instance* Manager::DiscussionToEmergency(const Discussion& d) const {
-    const auto* def = Simulation::Congress::find_definition(discussion_definitions, d.GetDiscussionType());
-    if (!def || def->emergency == -1) return nullptr;
-    return emergencies.GetEmergency(d.GetTarget(), def->emergency);
-}
-
-// Linux XP2 RVA 0x2c4a900
-bool Manager::GetWorldCongressHasDiscussions() const {
-    for (const auto& d : discussions) {
-        const auto* e = DiscussionToEmergency(d);
-        if (e && !e->expired && e->end == -1 && e->target != -1 && d.passed == -1) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2c4db40
-bool Manager::CanCallSpecialSession(const Simulation::World::Congress& world) const {
-    return (Simulation::Congress::sub(current_turn, last_special) > rules.minimum_special_interval ||
-            current_turn == last_special) && world.era >= world.initial_era;
-}
-
-// Linux XP2 RVA 0x2c4e060
-Simulation::Congress::Int Manager::GetTurnsUntilNextNormalSession(const Simulation::World::Congress& world) const {
-    const Simulation::Congress::Int interval = world.SessionInterval();
-    if (last_regular == current_turn && last_regular != -1) return 0;
-    return std::max(0, Simulation::Congress::sub(interval, last_regular == -1 ? world.elapsed : Simulation::Congress::sub(current_turn, last_regular)));
-}
-
-// Linux XP2 RVA 0x2c4e240
-bool Manager::IsInSession() const {
-    return segment == Simulation::World::Congress::regular || segment == Simulation::World::Congress::special;
-}
-
-// Linux XP2 RVA 0x280cf60
-Simulation::Congress::Int Manager::GetLastCongressTurn() const {
-    return last_regular;
-}
-
-} // namespace GameCore::Congress
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x203c670
-Simulation::Congress::Hash Resolution::GetTypeHash() const { return hash; }
-
-// Linux XP2 RVA 0x231dd20
-const char* Resolution::GetTypeName() const { return type.c_str(); }
-
-// Linux XP2 RVA 0x2104310
-const char* Resolution::GetResolutionType() const { return type.c_str(); }
-
-// Linux XP2 RVA 0x2c4f1e0
-const char* Resolution::GetEarliestEra() const {
-    return earliest_name ? earliest_name->c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x2c4f210
-Simulation::Congress::Hash Resolution::GetEarliestEraHash() const { return earliest_hash; }
-
-// Linux XP2 RVA 0x2c4f220
-const char* Resolution::GetLatestEra() const {
-    return latest_name ? latest_name->c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x2c4f250
-Simulation::Congress::Hash Resolution::GetLatestEraHash() const { return latest_hash; }
-
-// Linux XP2 RVA 0x2c4f380
-bool Resolution::IsInjectionOnly() const { return injection; }
-
-// Linux XP2 RVA 0x2c5f5f0
-const char* Resolution::GetValidationLua() const {
-    return validator ? validator->c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x242c460
-const std::vector<Simulation::Congress::ResolutionEffect>& Resolution::GetEffects() const { return effects; }
-
-// Linux XP2 RVA 0x2038950
-Simulation::Congress::Hash Resolution::GetTargetKindHash() const {
-    return static_cast<Simulation::Congress::Hash>(kind);
-}
-
-// Linux XP2 RVA 0x203c6b0
-Simulation::Congress::Int Resolution::GetCollectionIndex() const {
-    return id;
-}
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x20388e0
-const GameCore::Definition::Resolution* Manager::FindResolutionDefinition(Simulation::Congress::Hash value) const {
-    return Simulation::Congress::find_definition(definitions, static_cast<Simulation::Congress::Int>(value));
-}
-
-} // namespace GameCore::Congress
-
-namespace Simulation::Congress {
-
-// Linux XP2 RVA 0x295aa70
-Int GetResolutionTypeIndex(std::span<const GameCore::Definition::Resolution> definitions, Hash value) {
-    // Fixtures may supply a subset of the native dense collection. The IDs
-    // identify the original slots even when the subset is out of order.
-    const auto id = static_cast<Int>(value);
-    if (std::ranges::find(definitions, id, &GameCore::Definition::Resolution::id) != definitions.end()) return id;
-    if (!IsHash(value)) return -1;
-    const auto it = std::ranges::find(definitions, value, &GameCore::Definition::Resolution::hash);
-    return it == definitions.end() ? -1 : it->GetCollectionIndex();
-}
-
-}
-
-namespace GameCore::Congress {
-
-Simulation::Congress::Int Manager::GetResolutionIndex(Simulation::Congress::Int value) const {
-    return Simulation::Congress::GetResolutionTypeIndex(definitions, static_cast<Simulation::Congress::Hash>(value));
-}
-
-// Linux XP2 RVA 0x2c4df90
-const Resolution* Manager::FindResolution(Simulation::Congress::Int type) const {
-    const Simulation::Congress::Int id = GetResolutionIndex(type);
-    for (const auto& r : resolutions) if (r.MatchesType(id)) return &r;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c4e260
-const Resolution* Manager::FindOldResolution(Simulation::Congress::Int type) const {
-    const Simulation::Congress::Int id = GetResolutionIndex(type);
-    if (id == -1) return nullptr;
-    const auto it = history.find(id);
-    return it == history.end() ? nullptr : &it->second;
-}
-
-// Linux XP2 RVA 0x2c4e000
-const char* Manager::GetResolutionTypeString(Simulation::Congress::Int type) const {
-    const Simulation::Congress::Int id = GetResolutionIndex(type);
-    if (id == -1) return nullptr;
-    return Resolution(id, FindResolutionDefinition(id)->kind).GetResolutionTypeString();
-}
-
-// Linux XP2 RVA 0x2c4dec0
-bool Manager::GetActiveDiscussions(std::vector<const Discussion*>& result) const {
-    result.clear();
-    if (IsInSession() || segment == Simulation::World::Congress::resolution) return false;
-    for (const auto& d : discussions) {
-        const auto* emergency = DiscussionToEmergency(d);
-        if (emergency && emergency->IsActive()) result.push_back(&d);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4e0e0
-void Manager::GetItemsFromLastSession(std::vector<const Discussion*>& items,
-                                      std::vector<Simulation::Congress::Int>& types) const {
-    items.clear();
-    types.clear();
-    if (last_regular == last_special) return;
-    const auto turn = std::max(last_regular, last_special);
-    if (turn == -1) return;
-    if (turn == last_regular)
-        for (const auto& r : resolutions) types.push_back(r.GetResolutionType());
-    for (const auto& d : discussions) if (d.applied_turn >= turn) items.push_back(&d);
-}
-
-// Linux XP2 RVA 0x2c4e360
-bool Policy::IsNew(Simulation::Congress::Int turn) const {
-    return applied_turn == Simulation::Congress::sub(turn, 1);
-}
-
-// Linux XP2 RVA 0x2c4d370
-bool Manager::GetResolutionsToDecideOn(std::vector<Simulation::Congress::Int>& result, Simulation::Congress::Int player) const {
-    result.clear();
-    if (segment != Simulation::World::Congress::resolution) return false;
-    for (const auto& r : resolutions) if (r.winner == player) result.push_back(r.type);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4d420
-bool Manager::GetResolutionsToVoteOn(std::vector<Simulation::Congress::Int>& result, Simulation::Congress::Int) const {
-    result.clear();
-    if (segment != Simulation::World::Congress::regular) return false;
-    for (const auto& r : resolutions) result.push_back(r.type);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4d4c0
-bool Manager::GetActiveResolutions(std::vector<Simulation::Congress::Int>& result) const {
-    result.clear();
-    if (IsInSession() || segment == Simulation::World::Congress::resolution) return false;
-    for (const auto& r : resolutions) result.push_back(r.type);
-    return true;
-}
-
-// The vote, target query and two decision searches use the same predicate.
-// Linux XP2 RVA 0x2c4e840
-// Linux XP2 RVA 0x2c4e860
-// Linux XP2 RVA 0x2c4e880
-// Linux XP2 RVA 0x204da50
-// Linux XP2 RVA 0x204e8b0
-// Linux XP2 RVA 0x204ee70
-// Linux XP2 RVA 0x204f9e0
-// Linux XP2 RVA 0x204bb30
-// Linux XP2 RVA 0x204dfa0
-// Linux XP2 RVA 0x204c690
-// Linux XP2 RVA 0x204e2f0
-// Linux XP2 RVA 0x204cfa0
-// Linux XP2 RVA 0x204c9e0
-// Linux XP2 RVA 0x204d560
-// Linux XP2 RVA 0x2050590
-// Linux XP2 RVA 0x204f430
-// Linux XP2 RVA 0x2050010
-// Linux XP2 RVA 0x204c1a0
-// Linux XP2 RVA 0x2050cc0
-// Linux XP2 RVA 0x204dda0
-// Linux XP2 RVA 0x204eba0
-// Linux XP2 RVA 0x204f160
-// Linux XP2 RVA 0x204fcd0
-// Linux XP2 RVA 0x204beb0
-// Linux XP2 RVA 0x204e020
-// Linux XP2 RVA 0x204c710
-// Linux XP2 RVA 0x204e5e0
-// Linux XP2 RVA 0x204d290
-// Linux XP2 RVA 0x204ccd0
-// Linux XP2 RVA 0x204d850
-// Linux XP2 RVA 0x2050880
-// Linux XP2 RVA 0x204f720
-// Linux XP2 RVA 0x20502c0
-// Linux XP2 RVA 0x204c490
-// Linux XP2 RVA 0x2050fb0
-// Linux XP2 RVA 0x2051420
-// Linux XP2 RVA 0x2051480
-// Linux XP2 RVA 0x20514b0
-// Linux XP2 RVA 0x20514e0
-// Linux XP2 RVA 0x2051510
-// Linux XP2 RVA 0x2051540
-// Linux XP2 RVA 0x2051570
-// Linux XP2 RVA 0x20515a0
-// Linux XP2 RVA 0x20515d0
-// Linux XP2 RVA 0x2051600
-// Linux XP2 RVA 0x2051630
-// Linux XP2 RVA 0x2051690
-// Linux XP2 RVA 0x2051660
-// Linux XP2 RVA 0x2051450
-// Linux XP2 RVA 0x20516c0
-// Linux XP2 RVA 0x2050fe0
-bool Resolution::MatchesType(Simulation::Congress::Int index) const {
-    return GetResolutionType() == index;
-}
-
-} // namespace GameCore::Congress
-
-namespace Simulation::Congress {
-
-namespace {
-auto ballot_entry(auto& manager, Int resolution) {
-    const auto id = manager.GetResolutionIndex(resolution);
-    return std::ranges::find_if(manager.resolutions, [id](const GameCore::Congress::Resolution& r) { return r.MatchesType(id); });
-}
-} // namespace
-
-}
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x204d870
-// Linux XP2 RVA 0x204e630
-// Linux XP2 RVA 0x204ebf0
-// Linux XP2 RVA 0x204f770
-// Linux XP2 RVA 0x204b880
-// Linux XP2 RVA 0x204ddc0
-// Linux XP2 RVA 0x204c4b0
-// Linux XP2 RVA 0x204e070
-// Linux XP2 RVA 0x204cd20
-// Linux XP2 RVA 0x204c760
-// Linux XP2 RVA 0x204d2e0
-// Linux XP2 RVA 0x2050310
-// Linux XP2 RVA 0x204f1b0
-// Linux XP2 RVA 0x204fe50
-// Linux XP2 RVA 0x204bf20
-// Linux XP2 RVA 0x20508d0
-void Manager::GetPossibleResolutionTargets(
-        Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::TargetKind kind, std::vector<Simulation::Congress::Int>& result) const {
-    const auto r = Simulation::Congress::ballot_entry(*this, resolution);
-    if (r != resolutions.end()) r->GetResolutionTargets(player, kind, result);
-}
-
-// Linux XP2 RVA 0x204d940
-// Linux XP2 RVA 0x204e700
-// Linux XP2 RVA 0x204ecc0
-// Linux XP2 RVA 0x204f840
-// Linux XP2 RVA 0x204b950
-// Linux XP2 RVA 0x204de90
-// Linux XP2 RVA 0x204c580
-// Linux XP2 RVA 0x204e140
-// Linux XP2 RVA 0x204cdf0
-// Linux XP2 RVA 0x204c830
-// Linux XP2 RVA 0x204d3b0
-// Linux XP2 RVA 0x20503e0
-// Linux XP2 RVA 0x204f280
-// Linux XP2 RVA 0x204fef0
-// Linux XP2 RVA 0x204bff0
-// Linux XP2 RVA 0x20509a0
-bool Manager::SubmitResolutionDecision(Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::TargetKind kind, Simulation::Congress::Int value, Simulation::Congress::Int option) {
-    const auto r = Simulation::Congress::ballot_entry(*this, resolution);
-    if (r == resolutions.end()) return false;
-    // UnitPromotionClassTypes is unsigned. The other 15 overloads test the sign bit.
-    if (kind != Simulation::Congress::TargetKind::promotion_class && value < 0) return false;
-    r->SubmitTargetAndOption(*this, player, kind, value, option);
-    return true;
-}
-
-// Linux XP2 RVA 0x2038f50
-// Linux XP2 RVA 0x2039230
-// Linux XP2 RVA 0x20393a0
-// Linux XP2 RVA 0x2039510
-// Linux XP2 RVA 0x2039670
-// Linux XP2 RVA 0x20397e0
-// Linux XP2 RVA 0x2039950
-// Linux XP2 RVA 0x2039ac0
-// Linux XP2 RVA 0x2039c30
-// Linux XP2 RVA 0x2039da0
-// Linux XP2 RVA 0x2039f10
-// Linux XP2 RVA 0x203a1f0
-// Linux XP2 RVA 0x203a080
-// Linux XP2 RVA 0x20390c0
-// Linux XP2 RVA 0x203a360
-// Linux XP2 RVA 0x2050a90
-bool Manager::SubmitResolutionDecisionFromUi(
-        Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::TargetKind kind, Simulation::Congress::Int selection, Simulation::Congress::Int option) {
-    const auto r = Simulation::Congress::ballot_entry(*this, resolution);
-    if (r == resolutions.end() || (kind != Simulation::Congress::TargetKind::promotion_class && selection < 0)) return false;
-    std::vector<Simulation::Congress::Int> choices;
-    r->GetResolutionTargets(player, kind, choices);
-    if (static_cast<Simulation::Congress::Hash>(selection) >= choices.size()) return false;
-    r->SubmitTargetAndOption(*this, player, kind, choices[selection], option);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4d010
-bool Manager::SubmitResolutionVotes(Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::Int requested) {
-    const auto r = Simulation::Congress::ballot_entry(*this, resolution);
-    if (r == resolutions.end() || !has_player_manager || !players.contains(player)) return false;
-    auto& p = players.at(player);
-    const Simulation::Congress::Int count = std::min<Simulation::Congress::Hash>(rules.GetMaxVoteswithFavor(p.favor), Simulation::Congress::magnitude(requested));
-    if (!r->IsVotingAllowed(segment) || !r->SetPlayerVotes(player, requested < 0 ? -count : count))
-        return false;
-    p.ChangeDiplomaticFavor(Simulation::Congress::sub(0, rules.GetFavorCostOfVotes(count)), 1);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4d2f0
-Policy* Manager::EditPolicy(const Policy& policy) {
-    if (policy.GetPolicyType() != 1) return nullptr;
-    for (auto& item : discussions) if (&item == &policy) return &item;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c4d1b0
-bool Manager::SubmitVotes(Simulation::Congress::Int player, const Policy& policy, Simulation::Congress::Int requested) {
-    auto* d = EditPolicy(policy);
-    if (!d || !has_player_manager || !players.contains(player)) return false;
-    auto& p = players.at(player);
-    const Simulation::Congress::Int count = std::min(rules.GetMaxVoteswithFavor(p.favor), Simulation::Congress::magnitude(requested));
-    if (!d->IsVotingAllowed(segment) || !d->SetPlayerVotes(player, requested < 0 ? Simulation::Congress::sub(0, count) : count))
-        return false;
-    p.ChangeDiplomaticFavor(Simulation::Congress::sub(0, rules.GetFavorCostOfVotes(count)), 2);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4da20
-bool Manager::SubmitDiscussionDecision(Simulation::Congress::Int player, Simulation::Congress::Int target, Simulation::Congress::Int discussion, const Simulation::World::Congress& world) {
-    if (!CanCallSpecialSession(world)) return false;
-    const auto* d = Simulation::Congress::find_definition(discussion_definitions, discussion);
-    if (!d) return false;
-    auto& p = players.at(player);
-    auto& proposal = discussions.emplace_back(target, player);
-    proposal.type = d->id;
-    proposal.choices.push_back(d->id);
-    p.ChangeDiplomaticFavor(Simulation::Congress::sub(0, std::min(p.favor, rules.emergency_cost)), 2);
-    return true;
-}
-
-// Linux XP2 RVA 0x2c4dbc0
-const Discussion* Manager::FindDiscussion(Simulation::Congress::Int player, Simulation::Congress::Int target) const {
-    for (const auto& d : discussions) if (d.GetRequestingPlayer() == player && d.GetTarget() == target) return &d;
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c4d880
-void Manager::FilterDiscussionOptions() {
-    // XP2 looks up each definition but unconditionally appends the original
-    // value, including duplicate and unresolved choices.
-    for (auto& d : discussions) {
-        auto original = std::move(d.choices);
-        d.choices.clear();
-        d.choices.reserve(original.size());
-        for (const auto value : original) {
-            if (value >= std::ssize(discussion_definitions))
-                (void)Simulation::Congress::find_definition(discussion_definitions, value);
-            else if (value >= 0)
-                (void)discussion_definitions[value];
-            d.choices.push_back(value);
-        }
-    }
-}
-
-// Linux XP2 RVA 0x2c4d6e0
-void Manager::FindDiscussionOptions(Simulation::Congress::Int player, Simulation::Congress::Int target, std::vector<Simulation::Congress::Hash>& result) const {
-    for (const auto& d : discussion_definitions) {
-        if (d.emergency == -1) continue;
-        if (!emergency_manager) throw std::invalid_argument("missing emergency manager");
-        auto* e = emergency_manager->Session().emergencies.EditEmergency(target, d.emergency);
-        if (!e) continue;
-        // Searching the available choices can close an emergency before the
-        // membership test, even when the session interval prevents proposing.
-        if (e->end == -1 && emergency_manager->ConfirmEmergency(e, false) != -1) {
-            e->complete = true;
-            e->end = e->start;
-            continue;
-        }
-        if (!e->ContainsPlayerID(player) || e->GetTarget() == -1 || e->end != -1) continue;
-        const auto hostile = emergency_manager->definitions.at(d.emergency).hostile;
-        if (hostile && *hostile == (player != target)) result.push_back(d.hash);
-    }
-}
-
-// Linux XP2 RVA 0x2c4b1c0
-bool Manager::GetDiscussionsToDecideOn(std::vector<Simulation::Congress::Hash>& types, std::vector<Simulation::Congress::Int>& targets,
-                                        std::vector<Simulation::Congress::Hash>& reasons, Simulation::Congress::Int player, const Simulation::World::Congress& world) const {
-    const bool allowed = CanCallSpecialSession(world);
-    if (segment == Simulation::World::Congress::regular || segment == Simulation::World::Congress::special) return false;
-    if (discussion_definitions.empty()) return false;
-    bool available = false;
-    for (const auto target : alive_majors) {
-        if (!players.at(target).met.contains(player) && target != player) continue;
-        std::vector<Simulation::Congress::Hash> options;
-        FindDiscussionOptions(player, target, options);
-        for (const auto type : options) {
-            const auto* existing = FindDiscussion(player, target);
-            types.push_back(type);
-            targets.push_back(target);
-            if (!allowed) reasons.push_back(0x4adc9496);
-            else if (existing) reasons.push_back(0xbfae978c);
-            else {
-                reasons.push_back(UINT32_MAX);
-                available = true;
-            }
-        }
-    }
-    return available;
-}
-
-// Linux XP2 RVA 0x2c4dc20
-bool Manager::GetDiscussionsToVoteOn(std::vector<const Discussion*>& result,
-                                     std::vector<Simulation::Congress::Hash>& reasons, Simulation::Congress::Int player) const {
-    result.clear(); // The original only clears the discussion vector.
-    if (!IsInSession()) return false;
-    for (const auto& d : discussions) {
-        const auto* e = DiscussionToEmergency(d);
-        if (!e || e->expired || e->end != -1) continue;
-        Simulation::Congress::Hash reason = 0x16032d43u;
-        if (segment == Simulation::World::Congress::regular) {
-            if (e->target != -1) continue;
-        } else {
-            if (e->target == -1 || !e->hostile) continue;
-            if (!players.at(player).met.contains(e->target) && player != e->target)
-                reason = 0x132c85afu;
-            else if (*e->hostile && player == e->target)
-                reason = 0xe828215bu;
-            else if (std::ranges::find(e->members, player) == e->members.end())
-                reason = 0x3b9d34a2u;
-            else if (!*e->hostile && player == e->target)
-                reason = 0x40aeebb6u;
-        }
-        result.push_back(&d);
-        reasons.push_back(reason);
-    }
-    return true;
-}
-
-} // namespace GameCore::Congress
-
-namespace Simulation::Congress {
-
-// Linux XP2 RVA 0x2c4f3e0
-Int RemoveAtRandom(std::vector<Int>& pool, GameCore::Random& gameplay) {
-    return GameCore::Utilities::WeightedVector<Int, 1>::RemoveAtRandom(pool, gameplay);
-}
-
-}
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c4c2c0
-void Manager::FindDiscussionInjections(GameCore::Random& gameplay) {
-    Discussion d;
-    for (const auto& def : discussion_definitions) {
-        if (def.emergency == -1) continue;
-        const auto* e = emergencies.GetEmergency(-1, def.emergency);
-        if (e && e->target == -1 && e->end == -1)
-            d.choices.push_back(static_cast<Simulation::Congress::Int>(def.hash));
-    }
-    if (!d.choices.empty()) {
-        auto pool = d.choices;
-        d.type = Simulation::Congress::RemoveAtRandom(pool, gameplay);
-        discussions.push_back(std::move(d));
-    }
-}
-
-// Linux XP2 RVA 0x2c4c480
-void Manager::FindResolutionOptions() {
-    for (auto& r : resolutions) {
-        const auto* d = Simulation::Congress::find_definition(definitions, r.type);
-        if (!d) throw std::logic_error("missing resolution definition");
-        r.FindResolutionOptions(*this, *d);
-    }
-}
-
-// Linux XP2 RVA 0x2c4b460
-void Manager::OnNewPhaseStarted(Simulation::Congress::Int previous, GameCore::Random& gameplay) {
-    if (!has_player_manager) return;
-    if (segment == Simulation::World::Congress::regular) {
-        last_regular = current_turn;
-        Simulation::Congress::emit(*this, Simulation::Congress::Signal::regular_start);
-        std::set<Simulation::Congress::Int> prior;
-        for (const auto& r : resolutions) {
-            prior.insert(r.type);
-            history[r.type].Copy(r);
-        }
-        resolutions.clear();
-
-        std::vector<Simulation::Congress::Hash> candidates;
-        for (const auto& d : definitions) {
-            if (d.earliest && *d.earliest > chronology) continue;
-            if (d.latest && *d.latest < chronology) continue;
-            candidates.push_back(d.GetTypeHash());
-        }
-        // The engine starts with all bits set. Only a successful processor call
-        // replaces that mask with the returned hashes, even for an empty result.
-        std::optional<std::vector<Simulation::Congress::Hash>> allowed;
-        if (validate_resolutions) allowed = validate_resolutions(candidates);
-        else if (stock_validation) allowed = stock_validation->CanUseResolutions(*this, candidates);
-        std::set<Simulation::Congress::Int> admitted;
-        if (allowed) {
-            for (Simulation::Congress::Hash key : *allowed)
-                if (const auto* d = Simulation::Congress::find_definition(definitions, static_cast<Simulation::Congress::Int>(key)))
-                    admitted.insert(d->id);
-        }
-        std::vector<Simulation::Congress::Int> pool, injections;
-        for (const auto& d : definitions) {
-            if (allowed && !admitted.contains(d.id)) continue;
-            (d.IsInjectionOnly() ? injections : pool).push_back(d.id);
-        }
-        const auto count = std::min<std::size_t>(2, pool.size());
-        const auto draws = std::min(count + 1, pool.size());
-        std::vector<Simulation::Congress::Int> drawn;
-        for (std::size_t i = 0; i < draws; ++i) drawn.push_back(Simulation::Congress::RemoveAtRandom(pool, gameplay));
-        auto append = [&](Simulation::Congress::Int type) {
-            const auto* d = Simulation::Congress::find_definition(definitions, type);
-            if (!d) throw std::logic_error("missing resolution definition");
-            resolutions.emplace_back(type, d->kind).Reset(false);
-        };
-        for (std::size_t i = 0; i < draws && resolutions.size() < count; ++i) {
-            if (i == 0 && draws > count && prior.contains(drawn[i])) continue;
-            append(drawn[i]);
-        }
-        if (!injections.empty()) append(Simulation::Congress::RemoveAtRandom(injections, gameplay));
-
-        auto old = std::move(discussions);
-        discussions.clear();
-        for (auto& d : old) {
-            const auto* e = DiscussionToEmergency(d);
-            if (e && !e->expired && !e->complete && e->target != -1 && d.passed != 0)
-                discussions.push_back(std::move(d));
-        }
-        FindDiscussionInjections(gameplay);
-        FindResolutionOptions();
-        StoreFavorEnteringCongress();
-        Simulation::Congress::emit(*this, Simulation::Congress::Signal::regular_ready);
-    } else if (segment == Simulation::World::Congress::special) {
-        last_special = current_turn;
-        Simulation::Congress::emit(*this, Simulation::Congress::Signal::special_start);
-        Simulation::Congress::emit(*this, Simulation::Congress::Signal::special_event);
-        auto old = std::move(discussions);
-        discussions.clear();
-        for (auto& d : old) {
-            const auto same = [&](const Discussion& saved) {
-                return saved.target == d.target && saved.type == d.type;
-            };
-            if (std::ranges::none_of(discussions, same)) discussions.push_back(std::move(d));
-        }
-        for (const auto& d : discussions) {
-            const auto* e = DiscussionToEmergency(d);
-            if (!e || e->end != -1 || e->expired) continue;
-            if (emergency_manager) emergency_manager->PrepareEmergencyForCongress(e->target, e->type);
-            else if (prepare_emergency) prepare_emergency(e->target, e->type);
-        }
-        StoreFavorEnteringCongress();
-        Simulation::Congress::emit(*this, Simulation::Congress::Signal::special_ready);
-    } else if (static_cast<Simulation::Congress::Hash>(previous) == Simulation::World::Congress::regular ||
-               static_cast<Simulation::Congress::Hash>(previous) == Simulation::World::Congress::special) {
-        Simulation::Congress::emit(*this, Simulation::Congress::Signal::closed);
-        for (auto id : alive_majors) Simulation::Congress::emit(*this, Simulation::Congress::Signal::notify_results, id);
-    }
-}
-
-// Linux XP2 RVA 0x2c4cbd0
-void Manager::GetDiscussionsToApplyThisTurn(std::vector<Discussion*>& result) {
-    result.clear();
-    for (auto& d : discussions) {
-        const auto* e = DiscussionToEmergency(d);
-        if (e && !e->expired && e->end == -1) result.push_back(&d);
-    }
-}
-
-// Linux XP2 RVA 0x2c4cd30
-void Manager::ApplyDiscussion(Discussion& d) {
-    d.applied_turn = current_turn;
-    Simulation::Congress::Int total = 0, member_support = 0;
-    for (auto n : d.votes) total = Simulation::Congress::add(total, n);
-    const auto* found = DiscussionToEmergency(d);
-    if (found) {
-        for (auto id : found->members) member_support = Simulation::Congress::add(member_support, std::max(0, d.votes.at(id)));
-    }
-    d.passed = total > 0 && member_support != 0;
-    auto* instance = EditDiscussionToEmergency(d);
-    if (!instance) return;
-    auto& e = *instance;
-    if (d.passed) {
-        for (Simulation::Congress::Int i = 0; i < 64; ++i) {
-            if (d.votes[i] > 0) continue;
-            if (emergency_manager) emergency_manager->RejectEmergency(i, d.target, e.type);
-            else if (reject_emergency) reject_emergency(i, d.target, e.type);
-        }
-        if (e.adjusted_duration) {
-            e.start = current_turn;
-            e.end = Simulation::Congress::add(Simulation::Congress::add(current_turn, *e.adjusted_duration), 1);
-        }
-    } else {
-        e.complete = true;
-        e.end = e.start;
-    }
-}
-
-// Linux XP2 RVA 0x2c4cf40
-void Manager::RefundVotes(const Discussion& d) {
-    for (Simulation::Congress::Int id : alive_majors) {
-        const auto count = d.GetPlayerVotes(id);
-        if (d.passed ? count > 0 : count < 0) continue;
-        players.at(id).ChangeDiplomaticFavor(rules.GetFavorCostOfVotes(count), 9);
-    }
-}
-
-// Linux XP2 RVA 0x2c4c9b0
-void Manager::RefundVotes(const Resolution& r) {
-    for (Simulation::Congress::Int id : alive_majors) {
-        auto& p = players.at(id);
-        auto cost = [&] { return rules.GetFavorCostOfVotes(r.GetPlayerVotes(id)); };
-        if (r.GetSelectedOption(id) != r.GetSelectedOption()) {
-            p.ChangeDiplomaticFavor(cost(), 9);
-        } else if (!r.DidPlayerChooseWinningTarget(id)) {
-            p.ChangeDiplomaticFavor(cost() / 2, 9);
-        } else {
-            const Simulation::Congress::Int percent = p.GetResolutionEffectRefundPercent(r.type, r.GetSelectedOption());
-            if (percent) p.ChangeDiplomaticFavor(Simulation::Congress::mul(cost(), percent) / 100, 9);
-            auto* stats = p.m_pPlayer.IsNULL() ? p.statistics : p.m_pPlayer->EditStats();
-            if (stats) stats->ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
-        }
-    }
+// Linux XP2 RVA 0x2c49df0
+Manager::Manager()
+    : m_syncArchive(*this, "WorldCongress", AutoVariable::GetSyncManager()),
+      m_iAccumulateStartVotes("m_iAccumulateStartVotes", m_syncArchive, 0, false),
+      m_iLastNormalSession("m_iLastNormalSession", m_syncArchive, -1, false),
+      m_iLastSpecialSession("m_iLastSpecialSession", m_syncArchive, -1, false),
+      m_iEstablishedTurns("m_iEstablishedTurns", m_syncArchive, 0, false),
+      m_Resolutions("m_Resolutions", m_syncArchive),
+      m_ResolutionsForInjection("m_ResolutionsForInjection", m_syncArchive),
+      m_Discussions("m_Discussions", m_syncArchive),
+      m_LastResolutionsOfTypes("m_LastResolutionsOfTypes", m_syncArchive) {
+    // XP2 also registers World_Congress.csv through the host logging interface.
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xab763662u, L"World_Congress.csv", 0,
+        "Game Turn, Emergency Type, Action, Player, Target");
+    Context::Globals::GetLogging()->SetTypeEnabled(0xab763662u, true);
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::WORLD_CONGRESS).GetBits());
 }
 
 // Linux XP2 RVA 0x2c4ad50
 void Manager::RemoveEffects() {
-    Simulation::Congress::emit(*this, Simulation::Congress::Signal::remove_effects);
-    if (destroy_congress_object) destroy_congress_object();
+    auto& modifiers = EditParent()->GetGameEffects()->GetModifierSystem();
+    auto congress = GameEffects::MakeCongressObject();
+    modifiers.ObjectDestroyed(congress);
 }
 
-// Linux XP2 RVA 0x2c4c750
-void Manager::ApplyResolution(const Resolution& r) {
-    const auto* def = Simulation::Congress::find_definition(definitions, r.type);
-    if (!def) throw std::logic_error("missing resolution definition");
-    const auto* key = r.GetResolutionTypeString();
-    const auto value = r.GetTargetTypeString(*this);
-    for (const auto& effect : def->GetEffects()) {
-        if (r.GetSelectedOption() == effect.option && attach_modifier)
-            attach_modifier(effect.modifier, key, value, true);
+// Linux XP2 RVA 0x2c4cbd0
+void Manager::GetDiscussionsToApplyThisTurn(TargetVector<Discussion*>& output) {
+    output.clear();
+    for (auto& entry : m_Discussions.edit()) {
+        const auto* row = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(entry.GetDiscussionType()));
+        if (!row || !row->GetEmergencyType()) continue;
+        const auto type = Types::GetIndex(static_cast<EmergencyTypes>(row->GetEmergencyTypeHash()));
+        const auto* emergency = Emergency::Manager::Get().GetEmergency(
+            static_cast<PlayerTypes>(entry.GetTarget()), type);
+        if (emergency && !emergency->bExpired && emergency->iEndingTurn == -1)
+            output.push_back(&entry);
+    }
+}
+
+// Linux XP2 RVA 0x2c4c9b0
+void Manager::RefundVotes(Resolution& resolution) {
+    for (auto id : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (resolution.GetSelectedOption(id) != resolution.GetSelectedOption()) {
+            auto& player = Player::Congress::Edit(id);
+            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
+            player.ChangeDiplomaticFavor(cost, FavorChangeReason::REFUND);
+            continue;
+        }
+        const bool won = resolution.DidPlayerChooseWinningTarget(id);
+        auto& player = Player::Congress::Edit(id);
+        if (!won) {
+            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
+            player.ChangeDiplomaticFavor(cost / 2, FavorChangeReason::REFUND);
+            continue;
+        }
+        const auto type = resolution.GetResolutionType();
+        const int percent = player.GetResolutionEffectRefundPercent(type, resolution.GetSelectedOption());
+        if (percent) {
+            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
+            const int product = static_cast<int>(static_cast<uint>(cost) * percent);
+            player.ChangeDiplomaticFavor(product / 100, FavorChangeReason::REFUND);
+        }
+        Player::Manager::GetInstance().GetPlayer(id).EditStats().ChangeDiplomaticVictoryPointsBasedOnTooltip(
+            "LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
+    }
+}
+
+// Linux XP2 RVA 0x2c4a600
+void Manager::DoTurn() {
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x7237dec9)) {
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1, true);
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2, true);
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION, true);
+        return;
+    }
+
+    int currentTurn = GetParent()->GetCurrentGameTurn();
+    EraTypes eGameEra = Game::Eras::Get().GetCurrentEra();
+    auto& rPlayerManager = Player::Manager::GetInstance();
+    AwardFavor();
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+    m_iAccumulateStartVotes += 1;
+    m_iEstablishedTurns += 1;
+    if (static_cast<int>(eGameEra) >= Context::Globals::GetParameters()->WORLD_CONGRESS_INITIAL_ERA() &&
+        GetWorldCongressHasDiscussions()) {
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1, true);
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2, false);
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION, true);
+        if (log && log->IsEnabled()) log->Message("%d, WORLD CONGRESS, SPECIAL SESSION", currentTurn);
+        return;
+    }
+
+    if (static_cast<int>(eGameEra) >= Context::Globals::GetParameters()->WORLD_CONGRESS_INITIAL_ERA() &&
+        m_iAccumulateStartVotes.get() >= Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSessions()) {
+        m_iAccumulateStartVotes = 0;
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1, false);
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2, true);
+        Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION, true);
+        if (log && log->IsEnabled()) log->Message("%d, WORLD CONGRESS, CALLED TO SESSION", currentTurn);
+        return;
+    }
+
+    Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1, true);
+    Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2, true);
+    Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION, true);
+}
+
+// Linux XP2 RVA 0x2c4a830
+void Manager::AwardFavor() {
+    auto& rPlayerManager = Player::Manager::GetInstance();
+    for (auto* pPlayer : rPlayerManager.GetAliveMajors()) {
+        auto& playerCongress = Player::Congress::Edit(pPlayer->GetID());
+        const int iFavorToAdd = playerCongress.GetDiplomaticFavorPerTurn(false).Value().AsInt();
+        playerCongress.ChangeDiplomaticFavor(iFavorToAdd, static_cast<FavorChangeReason>(-1));
+    }
+}
+
+// Linux XP2 RVA 0x2c4a900
+const bool Manager::GetWorldCongressHasDiscussions() const {
+    for (const auto& nDiscussion : m_Discussions.get()) {
+        const Emergency::Instance* pEmergency = EditDiscussionToEmergency(nDiscussion);
+        if (pEmergency && !pEmergency->bExpired && pEmergency->iEndingTurn == -1 &&
+            pEmergency->eTarget != PlayerTypes::NO_PLAYER && nDiscussion.ePassed == -1)
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c4b1c0
+bool Manager::GetDiscussionsToDecideOn(TargetVector<DiscussionTypes>& outputVec,
+                                        TargetVector<PlayerTypes>& targetsVec,
+                                        TargetVector<ProposalRestrictionReasons>& alreadySuggested,
+                                        PlayerTypes choosingPlayer) const {
+    bool canPropose = CanCallSpecialSession();
+    bool haveAny = false;
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) return haveAny;
+    const auto& playerManager = Player::Manager::GetInstance();
+    for (const auto& pPlayer : playerManager.GetAliveMajors()) {
+        if (pPlayer->GetDiplomacy().HasMet(choosingPlayer) || pPlayer->GetID() == choosingPlayer) {
+            Discussion newDiscussion(pPlayer->GetID(), choosingPlayer);
+            FindDiscussionOptions(choosingPlayer, pPlayer->GetID(), newDiscussion.vPossibleDiscussions);
+            for (auto iDiscussion : newDiscussion.vPossibleDiscussions) {
+                const bool existing = FindDiscussion(choosingPlayer, pPlayer->GetID()) != nullptr;
+                outputVec.push_back(iDiscussion);
+                targetsVec.push_back(pPlayer->GetID());
+                if (!canPropose) {
+                    alreadySuggested.push_back(static_cast<ProposalRestrictionReasons>(0x4adc9496));
+                } else if (existing) {
+                    alreadySuggested.push_back(static_cast<ProposalRestrictionReasons>(0xbfae978c));
+                } else {
+                    alreadySuggested.push_back(static_cast<ProposalRestrictionReasons>(-1));
+                    haveAny = true;
+                }
+            }
+        }
+    }
+    return haveAny;
+}
+
+// Linux XP2 RVA 0x2c4d010
+bool Manager::SubmitResolutionVotes(PlayerTypes votingPlayer, ResolutionTypes votedOption, int numVotes) {
+    const auto resolutionID = Types::GetIndex(votedOption);
+    auto* actualOption = std::find_if(m_Resolutions.edit().begin(), m_Resolutions.edit().end(),
+        // Linux XP2 RVA 0x2c4e840
+        [resolutionID](const Resolution& entry) { return entry.GetResolutionType() == resolutionID; });
+    if (actualOption == m_Resolutions.get().end()) return false;
+    auto& pPlayerManager = Player::Manager::GetInstance();
+    if (!Player::Manager::HasInstance() || !actualOption) return false;
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+    if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
+    auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
+    const uint maxVotes = static_cast<uint>(Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
+    const uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
+    const uint ourVotes = eastl::min(maxVotes, absVotes);
+    const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
+    if (!actualOption->IsVotingAllowed() || !actualOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
+    ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(static_cast<int>(ourVotes)),
+        static_cast<FavorChangeReason>(1));
+    actualOption->LogVotes(log, votingPlayer, finalVotes);
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4d1b0
+bool Manager::SubmitVotes(PlayerTypes votingPlayer, const Policy& rvotedOption, int numVotes) {
+    Policy* pVotedOption = EditPolicy(rvotedOption);
+    if (!pVotedOption) return false;
+    auto& pPlayerManager = Player::Manager::GetInstance();
+    if (!Player::Manager::HasInstance()) return false;
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+    if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
+    auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
+    uint maxVotes = static_cast<uint>(
+        Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
+    uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
+    uint ourVotes = static_cast<uint>(eastl::min<int>(
+        static_cast<int>(maxVotes), static_cast<int>(absVotes)));
+    const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
+    if (!pVotedOption->IsVotingAllowed() || !pVotedOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
+    ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(ourVotes),
+        static_cast<FavorChangeReason>(2));
+    pVotedOption->LogVotes(log, votingPlayer, finalVotes);
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4d2f0
+Policy* Manager::EditPolicy(const Policy& PolicyToEdit) {
+    if (PolicyToEdit.GetPolicyType() != CongressPolicyTypes::DISCUSSION) return nullptr;
+    const auto* pDiscussion = static_cast<const Discussion*>(&PolicyToEdit);
+    if (pDiscussion < m_Discussions.get().begin() || pDiscussion >= m_Discussions.get().end()) return nullptr;
+    const std::ptrdiff_t index = pDiscussion - m_Discussions.get().begin();
+    return &m_Discussions.edit()[static_cast<size_t>(index)];
+}
+
+// Linux XP2 RVA 0x2c4d580
+template<>
+void Manager::GetPossibleResolutionTargets<String::Basic>(
+    PlayerTypes player, ResolutionTypes type, TargetVector<String::Basic>& output) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_Resolutions.get();
+    const auto it = std::find_if(entries.begin(), entries.end(),
+        // Linux XP2 RVA 0x2c4e860
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it != entries.end() && it) it->GetResolutionTargets(player, output);
+}
+
+// Linux XP2 RVA 0x2c4d630
+template<>
+void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(
+    PlayerTypes player, ResolutionTypes type, TargetVector<String::Basic>& output) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_Resolutions.get();
+    const auto it = std::find_if(entries.begin(), entries.end(),
+        // Linux XP2 RVA 0x2c4e880
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it != entries.end() && it) it->GetResolutionTargetsForUI(player, output);
+}
+
+// Linux XP2 RVA 0x2c4d6e0
+void Manager::FindDiscussionOptions(PlayerTypes sendingPlayer, PlayerTypes targetPlayer,
+                                    TargetVector<DiscussionTypes>& outputDiscussions) const {
+    const auto& definitions = Definitions::GetDiscussionDefinitions();
+    for (const auto& kDiscussion : definitions) {
+        if (!kDiscussion->GetEmergencyType()) continue;
+        auto* pEmergency = Emergency::Manager::Edit().EditEmergency(
+            targetPlayer, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
+        if (!pEmergency) continue;
+        if (pEmergency->iEndingTurn == -1) {
+            if (Emergency::Manager::Get().ConfirmEmergency(pEmergency, false) != -1) {
+                pEmergency->bComplete = true;
+                pEmergency->iEndingTurn = pEmergency->iStartingTurn;
+                continue;
+            }
+        }
+        if (!pEmergency->ContainsPlayerID(sendingPlayer) || pEmergency->GetTarget() == PlayerTypes::NO_PLAYER ||
+            pEmergency->iEndingTurn != -1) continue;
+        const auto* emergencyXP2Def = Definitions::GetEmergencyAlliance_XP2Definitions().Find(kDiscussion->GetEmergencyTypeHash());
+        if (!emergencyXP2Def) continue;
+        if (emergencyXP2Def->IsHostile() && sendingPlayer != targetPlayer) {
+            outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        } else if (!emergencyXP2Def->IsHostile() && sendingPlayer == targetPlayer) {
+            outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c4d880
+void Manager::FilterDiscussionOptions() {
+    TargetVector<DiscussionTypes> outputVector;
+    for (auto& nDiscussion : m_Discussions.edit()) {
+        outputVector.resize(nDiscussion.vPossibleDiscussions.size());
+        outputVector = nDiscussion.vPossibleDiscussions;
+        nDiscussion.vPossibleDiscussions.clear();
+        nDiscussion.vPossibleDiscussions.reserve(outputVector.size());
+        for (auto eDisc : outputVector) {
+            if (static_cast<int>(eDisc) < static_cast<int>(Definitions::GetDiscussionDefinitions().GetCount()))
+                (void)Definitions::GetDiscussionDefinitions().At(static_cast<uint>(eDisc));
+            else
+                (void)Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(eDisc));
+            nDiscussion.vPossibleDiscussions.push_back(eDisc);
+        }
+        nDiscussion.vPossibleDiscussions = TargetVector<DiscussionTypes>(nDiscussion.vPossibleDiscussions);
+    }
+}
+
+// Linux XP2 RVA 0x2c4da20
+bool Manager::SubmitDiscussionDecision(PlayerTypes eSubmitted, PlayerTypes eTarget, DiscussionTypes chosenType) {
+    if (!CanCallSpecialSession()) return false;
+    const auto* pDefinition = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(chosenType));
+    if (!pDefinition) return false;
+    Discussion newDiscussion(eTarget, eSubmitted);
+    newDiscussion.vPossibleDiscussions.clear();
+    newDiscussion.vPossibleDiscussions.push_back(
+        static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex()));
+    newDiscussion.eDiscussionPoint = static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex());
+    m_Discussions.edit().push_back(newDiscussion);
+    auto& playerCongress = Player::Congress::Edit(eSubmitted);
+    playerCongress.ChangeDiplomaticFavor(-std::min(playerCongress.GetDiplomaticFavor(),
+        Context::Globals::GetParameters()->FAVOR_COST_FOR_EMERGENCY()),
+                                         static_cast<FavorChangeReason>(2));
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4e0e0
+void Manager::GetItemsFromLastSession(DiscussionVector& outputDiscussions, ResolutionVector& outputResolutions) const {
+    outputDiscussions.clear();
+    outputResolutions.clear();
+    if (m_iLastNormalSession.get() > m_iLastSpecialSession.get() && m_iLastNormalSession.get() != -1) {
+        for (const auto& reso : m_Resolutions.get()) outputResolutions.push_back(reso.GetResolutionType());
+        for (const auto& disc : m_Discussions.get())
+            if (disc.iActivatedTurn >= m_iLastNormalSession.get()) outputDiscussions.push_back(&disc);
+    } else if (m_iLastSpecialSession.get() > m_iLastNormalSession.get() && m_iLastSpecialSession.get() != -1) {
+        for (const auto& disc : m_Discussions.get())
+            if (disc.iActivatedTurn >= m_iLastSpecialSession.get()) outputDiscussions.push_back(&disc);
+    }
+}
+
+// Linux XP2 RVA 0x2c4adb0
+void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
+    if (!Phase::Processor::IsTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
+        TargetVector<DiscussionTypes> outputVec;
+        TargetVector<PlayerTypes> targetsVec;
+        TargetVector<ProposalRestrictionReasons> alreadySuggested;
+        bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+        bool didpropose = false;
+        if (bAnythingToPropose) {
+            Reporting::Event::Send(Reporting::Event::Type(0xfdc05d8b), static_cast<int>(pP));
+            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x35600c64));
+            didpropose = true;
+        }
+        if (!didpropose) {
+            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x7179594d));
+        }
+    } else {
+        const int currentTurn = Game::GetInstance().GetCurrentGameTurn();
+        const int elapsed = currentTurn - m_iLastSpecialSession.get();
+        const int minimum = Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS();
+        if (elapsed - minimum == 1) {
+            TargetVector<DiscussionTypes> outputVec;
+            TargetVector<PlayerTypes> targetsVec;
+            TargetVector<ProposalRestrictionReasons> alreadySuggested;
+            bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+            if (bAnythingToPropose) {
+                Reporting::Event::Send(Reporting::Event::Type(0x54e4377b), static_cast<int>(pP));
+                Reporting::Notification::Send(pP, Reporting::Notification::Type(0xe3fdab07));
+            }
+        } else {
+            TargetVector<DiscussionTypes> outputVec;
+            TargetVector<PlayerTypes> targetsVec;
+            TargetVector<ProposalRestrictionReasons> alreadySuggested;
+            bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+            if (bAnythingToPropose) {
+                for (uint i = 0; i < alreadySuggested.size(); ++i) {
+                    if (static_cast<int>(alreadySuggested[i]) != -1) continue;
+                    const auto* pEmergency = DiscussionToEmergency(outputVec[i], targetsVec[i]);
+                    if (pEmergency->GetStartingTurn() + 1 == Game::GetInstance().GetCurrentGameTurn() ||
+                        pEmergency->GetStartingTurn() == Game::GetInstance().GetCurrentGameTurn()) {
+                        Reporting::Event::Send(Reporting::Event::Type(0x54e4377b), static_cast<int>(pP));
+                        Reporting::Notification::Send(pP, Reporting::Notification::Type(0x363b8805));
+                    }
+                }
+            }
+        }
+    }
+
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
+        Reporting::Event::Send(Reporting::Event::Type(0xdabc2341), static_cast<int>(pP));
+        Reporting::Notification::Send(pP, Reporting::Notification::Type(0x3b627e38));
+    } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x43b572fb), static_cast<int>(pP));
+        Reporting::Notification::Send(pP, Reporting::Notification::Type(0x3b627e38));
+    } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x34b2426d), static_cast<int>(pP));
+    }
+}
+
+// Linux XP2 RVA 0x2c4c2c0
+void Manager::FindDiscussionInjections() {
+    Discussion newDiscussion(PlayerTypes::NO_PLAYER, PlayerTypes::NO_PLAYER);
+    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Utilities::WeightedVector<DiscussionTypes, 1> wvDiscussions;
+    for (const auto& kDiscussion : Definitions::GetDiscussionDefinitions()) {
+        if (!kDiscussion->GetEmergencyType()) continue;
+        const Emergency::Instance* pEmergency = Emergency::Manager::Get().GetEmergency(
+            PlayerTypes::NO_PLAYER, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
+        if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER && pEmergency->iEndingTurn == -1) {
+            wvDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()), 1);
+            newDiscussion.vPossibleDiscussions.push_back(
+                static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        }
+    }
+    if (newDiscussion.vPossibleDiscussions.size() > 0) {
+        const auto chosen = wvDiscussions.RemoveAtRandom(&fcn, "World Congress Resolutions");
+        newDiscussion.eDiscussionPoint = chosen;
+        m_Discussions.edit().push_back(newDiscussion);
     }
 }
 
 // Linux XP2 RVA 0x2c4c4d0
 void Manager::OnPhaseEnded() {
-    if (!IsInSession()) return;
-    if (segment == Simulation::World::Congress::regular) {
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
         RemoveEffects();
-        for (auto& r : resolutions) r.CalculateWinningPlayer(*this);
-        for (auto& r : resolutions) {
-            Simulation::Congress::emit(*this, Simulation::Congress::Signal::resolved, r.type);
-            Simulation::Congress::emit(*this, Simulation::Congress::Signal::apply_resolution, r.type);
-            ApplyResolution(r);
-            RefundVotes(r);
+        for (auto& resolution : m_Resolutions.edit()) resolution.CalculateWinningPlayer();
+        for (auto& rRes : m_Resolutions.edit()) {
+            EditParent()->GetSignals().OnWorldCongressResolutionApply.Dispatch(*this, rRes, rRes.GetWinningPlayer());
+            ApplyResolution(rRes);
+            RefundVotes(rRes);
+        }
+        TargetVector<Discussion*> discussionsToApply;
+        GetDiscussionsToApplyThisTurn(discussionsToApply);
+        for (auto* thisDiscussion : discussionsToApply) {
+            Emergency::Instance* pEmergency = EditDiscussionToEmergency(*thisDiscussion);
+            if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER) {
+                for (const PlayerTypes* ePlayer = pEmergency->GetMemberPlayers();
+                     ePlayer != pEmergency->GetMemberPlayersEnd(); ++ePlayer) {
+                    if (thisDiscussion->iPlayerVotes[static_cast<int>(*ePlayer)] == 0)
+                        thisDiscussion->iPlayerVotes[static_cast<int>(*ePlayer)] = -1;
+                }
+                ApplyDiscussion(*thisDiscussion);
+                RefundVotes(*thisDiscussion);
+            }
+        }
+    } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
+        TargetVector<Discussion*> discussionsToApply;
+        GetDiscussionsToApplyThisTurn(discussionsToApply);
+        for (auto* thisDiscussion : discussionsToApply) {
+            ApplyDiscussion(*thisDiscussion);
+            RefundVotes(*thisDiscussion);
         }
     }
-    std::vector<Discussion*> pending;
-    GetDiscussionsToApplyThisTurn(pending);
-    for (auto* d : pending) {
-        if (segment == Simulation::World::Congress::regular) {
-            const auto* e = DiscussionToEmergency(*d);
-            if (!e || e->target != -1) continue;
-            for (Simulation::Congress::Int id : e->members) if (d->votes.at(id) == 0) d->votes[id] = -1;
-        }
-        ApplyDiscussion(*d);
-        RefundVotes(*d);
+}
+
+// Linux XP2 RVA 0x2c4c750
+void Manager::ApplyResolution(Resolution& resolution) {
+    GameEffects::ArgumentList v_Args;
+    GameEffects::Instance* pGameEffects = EditParent()->GetGameEffects();
+    GameEffects::ModifierSystem& modifierSystem = pGameEffects->GetModifierSystem();
+    auto congressObject = GameEffects::MakeCongressObject();
+    v_Args.emplace_back(resolution.GetResolutionTypeString(), resolution.GetTargetTypeString().c_str());
+    const auto& effects = Definitions::GetResolutionDefinitions().At(
+        static_cast<uint>(resolution.GetResolutionType()))->GetEffects();
+    for (const auto& effect : effects) {
+        if (resolution.GetSelectedOption() == effect->GetWhichEffect())
+            modifierSystem.AttachModifier(congressObject, effect->GetModifierId(), v_Args, true);
     }
 }
 
-// XP2 pending 0x2c4e4d0
-void Discussion::LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
-    /* XP2 assembly
-    0x2c4e4d0: push   rbp
-    0x2c4e4d1: push   r15
-    0x2c4e4d3: push   r14
-    0x2c4e4d5: push   r13
-    0x2c4e4d7: push   r12
-    0x2c4e4d9: push   rbx
-    0x2c4e4da: push   rax
-    0x2c4e4db: mov    r14d,ecx
-    0x2c4e4de: mov    r15d,edx
-    0x2c4e4e1: mov    rbx,rsi
-    0x2c4e4e4: mov    rbp,rdi
-    0x2c4e4e7: test   rbx,rbx
-    0x2c4e4ea: je     2c4e557
-    0x2c4e4ec: mov    rax,QWORD PTR [rbx]
-    0x2c4e4ef: mov    rdi,rbx
-    0x2c4e4f2: call   QWORD PTR [rax+0x38]
-    0x2c4e4f5: test   al,al
-    0x2c4e4f7: je     2c4e557
-    0x2c4e4f9: mov    rax,QWORD PTR [rbx]
-    0x2c4e4fc: mov    r13,QWORD PTR [rax+0x10]
-    0x2c4e500: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2c4e505: mov    rdi,rax
-    0x2c4e508: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2c4e50d: mov    r12d,eax
-    0x2c4e510: call   1f7a0b0 <GameCore::Definitions::GetDiscussionDefinitions()@plt>
-    0x2c4e515: mov    esi,DWORD PTR [rbp+0x130]
-    0x2c4e51b: mov    rdi,rax
-    0x2c4e51e: call   1f5d950 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>::Find(unsigned int) const@plt>
-    0x2c4e523: mov    rdi,rax
-    0x2c4e526: call   1f51de0 <GameCore::Definition::Discussion::GetDiscussionType() const@plt>
-    0x2c4e52b: mov    rcx,rax
-    0x2c4e52e: lea    rsi,[rip+0x3257e2]        # 2f73d17 <typeinfo name for GameCore::Congress::Manager::Initialize(GameCore::Game::IInstance*)::$_2+0x1f7>
-    0x2c4e535: xor    eax,eax
-    0x2c4e537: mov    rdi,rbx
-    0x2c4e53a: mov    edx,r12d
-    0x2c4e53d: mov    r8d,r15d
-    0x2c4e540: mov    r9d,r14d
-    0x2c4e543: mov    r11,r13
-    0x2c4e546: add    rsp,0x8
-    0x2c4e54a: pop    rbx
-    0x2c4e54b: pop    r12
-    0x2c4e54d: pop    r13
-    0x2c4e54f: pop    r14
-    0x2c4e551: pop    r15
-    0x2c4e553: pop    rbp
-    0x2c4e554: jmp    r11
-    0x2c4e557: add    rsp,0x8
-    0x2c4e55b: pop    rbx
-    0x2c4e55c: pop    r12
-    0x2c4e55e: pop    r13
-    0x2c4e560: pop    r14
-    0x2c4e562: pop    r15
-    0x2c4e564: pop    rbp
-    0x2c4e565: ret
-    */
-    ::xp2::unimplemented(0x2c4e4d0);
+// Linux XP2 RVA 0x2c4cd30
+void Manager::ApplyDiscussion(Discussion& pPolicy) {
+    pPolicy.iActivatedTurn = GetParent()->GetCurrentGameTurn();
+    int iTotalVotes = 0;
+    for (uint i = 0; i < pPolicy.iPlayerVotes.size(); ++i) iTotalVotes += pPolicy.iPlayerVotes[i];
+    const Emergency::Instance* pEmergency = DiscussionToEmergency(pPolicy);
+    int iMemberVotes = 0;
+    if (pEmergency) {
+        for (const PlayerTypes* eMember = pEmergency->GetMemberPlayers();
+             eMember != pEmergency->GetMemberPlayersEnd(); ++eMember)
+            iMemberVotes += std::max(0, pPolicy.iPlayerVotes[static_cast<int>(*eMember)]);
+    }
+    if (iTotalVotes <= 0 || iMemberVotes == 0) {
+        pPolicy.ePassed = 0;
+        Emergency::Instance* pEditableEmergency = EditDiscussionToEmergency(pPolicy);
+        if (pEditableEmergency) {
+            pEditableEmergency->bComplete = true;
+            pEditableEmergency->iEndingTurn = pEditableEmergency->iStartingTurn;
+        }
+        return;
+    }
+
+    pPolicy.ePassed = 1;
+    Emergency::Instance* pEditableEmergency = EditDiscussionToEmergency(pPolicy);
+    if (!pEditableEmergency) return;
+    for (uint i = 0; i < pPolicy.iPlayerVotes.size(); ++i) {
+        if (pPolicy.iPlayerVotes[i] > 0) continue;
+        Emergency::Manager::Edit().RejectEmergency(static_cast<PlayerTypes>(i),
+            static_cast<PlayerTypes>(pPolicy.GetTarget()), pEmergency->GetType());
+    }
+    const auto* const& pEmDef =
+        Definitions::GetEmergencyAllianceDefinitions().At(static_cast<uint>(pEmergency->GetType()));
+    if (pEmDef) {
+        pEditableEmergency->iStartingTurn = GetParent()->GetCurrentGameTurn();
+        pEditableEmergency->iEndingTurn = GetParent()->GetCurrentGameTurn() +
+            Rules::Economic::Get().AdjustForGameSpeed(
+                pEmDef->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa)) + 1;
+    }
 }
 
-// XP2 pending 0x2c4fec0
-void Discussion::LogOptionsChosen(GameCore::Interfaces::ILogFile1 *, GameCore::PlayerTypes, int, int) {
-    /* XP2 assembly
-    0x2c4fec0: ret
-    */
-    ::xp2::unimplemented(0x2c4fec0);
+// Linux XP2 RVA 0x2c4cf40
+void Manager::RefundVotes(Discussion& pPolicy) {
+    auto& pPlayerManager = Player::Manager::GetInstance();
+    for (auto ePlayer : pPlayerManager.GetAliveMajorIDs()) {
+        if ((pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) > 0) ||
+            (!pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) < 0)) continue;
+        Player::Congress::Edit(ePlayer).ChangeDiplomaticFavor(
+            Rules::Economic::Get().GetFavorCostOfVotes(pPolicy.GetPlayerVotes(ePlayer)), FavorChangeReason::REFUND);
+    }
 }
 
-// XP2 pending 0x280cdc0
-String::Basic Resolution::GetTargetStringForUI() const {
-    /* XP2 assembly
-    0x280cdc0: push   rbx
-    0x280cdc1: mov    rbx,rdi
-    0x280cdc4: mov    rsi,QWORD PTR [rsi+0x208]
-    0x280cdcb: test   rsi,rsi
-    0x280cdce: je     280cddb
-    0x280cdd0: mov    rax,QWORD PTR [rsi]
-    0x280cdd3: mov    rdi,rbx
-    0x280cdd6: call   QWORD PTR [rax+0x10]
-    0x280cdd9: jmp    280cde3
-    0x280cddb: mov    rdi,rbx
-    0x280cdde: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x280cde3: mov    rax,rbx
-    0x280cde6: pop    rbx
-    0x280cde7: ret
-    */
-    ::xp2::unimplemented(0x280cdc0);
-}
+// Linux XP2 RVA 0x2c4dc20
+bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
+                                     TargetVector<VotingRestrictionReasons>& eVotingRestrictions,
+                                     PlayerTypes choosingPlayer) const {
+    outputVec.clear();
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
+        for (const auto& disc : m_Discussions.get()) {
+            const Emergency::Instance* pEmergency = DiscussionToEmergency(disc);
+            if (!pEmergency || pEmergency->bExpired || pEmergency->GetEndingTurn() != -1 ||
+                pEmergency->eTarget != PlayerTypes::NO_PLAYER) continue;
+            outputVec.push_back(&disc);
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x16032d43));
+        }
+        return true;
+    }
+    if (!Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) return false;
 
-// XP2 pending 0x2c56780
-void Resolution::LogVotes(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
-    /* XP2 assembly
-    0x2c56780: push   rbp
-    0x2c56781: push   r15
-    0x2c56783: push   r14
-    0x2c56785: push   r13
-    0x2c56787: push   r12
-    0x2c56789: push   rbx
-    0x2c5678a: push   rax
-    0x2c5678b: mov    r14d,ecx
-    0x2c5678e: mov    r15d,edx
-    0x2c56791: mov    rbx,rsi
-    0x2c56794: mov    rbp,rdi
-    0x2c56797: test   rbx,rbx
-    0x2c5679a: je     2c56804
-    0x2c5679c: mov    rax,QWORD PTR [rbx]
-    0x2c5679f: mov    rdi,rbx
-    0x2c567a2: call   QWORD PTR [rax+0x38]
-    0x2c567a5: test   al,al
-    0x2c567a7: je     2c56804
-    0x2c567a9: mov    rax,QWORD PTR [rbx]
-    0x2c567ac: mov    r13,QWORD PTR [rax+0x10]
-    0x2c567b0: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2c567b5: mov    rdi,rax
-    0x2c567b8: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2c567bd: mov    r12d,eax
-    0x2c567c0: call   1e62050 <GameCore::Definitions::GetResolutionDefinitions()@plt>
-    0x2c567c5: mov    esi,DWORD PTR [rbp+0x0]
-    0x2c567c8: mov    rdi,rax
-    0x2c567cb: call   1ef09f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::At(unsigned int) const@plt>
-    0x2c567d0: mov    rdi,rax
-    0x2c567d3: call   1f224d0 <GameCore::Definition::Resolution::GetResolutionType() const@plt>
-    0x2c567d8: mov    rcx,rax
-    0x2c567db: lea    rsi,[rip+0x31dc18]        # 2f743fa <typeinfo name for GameCore::Congress::ResolutionUnitOperationTarget+0x8a>
-    0x2c567e2: xor    eax,eax
-    0x2c567e4: mov    rdi,rbx
-    0x2c567e7: mov    edx,r12d
-    0x2c567ea: mov    r8d,r15d
-    0x2c567ed: mov    r9d,r14d
-    0x2c567f0: mov    r11,r13
-    0x2c567f3: add    rsp,0x8
-    0x2c567f7: pop    rbx
-    0x2c567f8: pop    r12
-    0x2c567fa: pop    r13
-    0x2c567fc: pop    r14
-    0x2c567fe: pop    r15
-    0x2c56800: pop    rbp
-    0x2c56801: jmp    r11
-    0x2c56804: add    rsp,0x8
-    0x2c56808: pop    rbx
-    0x2c56809: pop    r12
-    0x2c5680b: pop    r13
-    0x2c5680d: pop    r14
-    0x2c5680f: pop    r15
-    0x2c56811: pop    rbp
-    0x2c56812: ret
-    */
-    ::xp2::unimplemented(0x2c56780);
-}
-
-// XP2 pending 0x2c56820
-void Resolution::LogBids(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes) {
-    /* XP2 assembly
-    0x2c56820: push   rbp
-    0x2c56821: push   r15
-    0x2c56823: push   r14
-    0x2c56825: push   r13
-    0x2c56827: push   r12
-    0x2c56829: push   rbx
-    0x2c5682a: push   rax
-    0x2c5682b: mov    r14d,ecx
-    0x2c5682e: mov    r15d,edx
-    0x2c56831: mov    rbx,rsi
-    0x2c56834: mov    rbp,rdi
-    0x2c56837: test   rbx,rbx
-    0x2c5683a: je     2c568a4
-    0x2c5683c: mov    rax,QWORD PTR [rbx]
-    0x2c5683f: mov    rdi,rbx
-    0x2c56842: call   QWORD PTR [rax+0x38]
-    0x2c56845: test   al,al
-    0x2c56847: je     2c568a4
-    0x2c56849: mov    rax,QWORD PTR [rbx]
-    0x2c5684c: mov    r13,QWORD PTR [rax+0x10]
-    0x2c56850: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2c56855: mov    rdi,rax
-    0x2c56858: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2c5685d: mov    r12d,eax
-    0x2c56860: call   1e62050 <GameCore::Definitions::GetResolutionDefinitions()@plt>
-    0x2c56865: mov    esi,DWORD PTR [rbp+0x0]
-    0x2c56868: mov    rdi,rax
-    0x2c5686b: call   1ef09f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::At(unsigned int) const@plt>
-    0x2c56870: mov    rdi,rax
-    0x2c56873: call   1f224d0 <GameCore::Definition::Resolution::GetResolutionType() const@plt>
-    0x2c56878: mov    rcx,rax
-    0x2c5687b: lea    rsi,[rip+0x31db8e]        # 2f74410 <typeinfo name for GameCore::Congress::ResolutionUnitOperationTarget+0xa0>
-    0x2c56882: xor    eax,eax
-    0x2c56884: mov    rdi,rbx
-    0x2c56887: mov    edx,r12d
-    0x2c5688a: mov    r8d,r15d
-    0x2c5688d: mov    r9d,r14d
-    0x2c56890: mov    r11,r13
-    0x2c56893: add    rsp,0x8
-    0x2c56897: pop    rbx
-    0x2c56898: pop    r12
-    0x2c5689a: pop    r13
-    0x2c5689c: pop    r14
-    0x2c5689e: pop    r15
-    0x2c568a0: pop    rbp
-    0x2c568a1: jmp    r11
-    0x2c568a4: add    rsp,0x8
-    0x2c568a8: pop    rbx
-    0x2c568a9: pop    r12
-    0x2c568ab: pop    r13
-    0x2c568ad: pop    r14
-    0x2c568af: pop    r15
-    0x2c568b1: pop    rbp
-    0x2c568b2: ret
-    */
-    ::xp2::unimplemented(0x2c56820);
-}
-
-// XP2 pending 0x2c568c0
-void Resolution::LogOptionsChosen(GameCore::PlayerTypes player, int option, int target) {
-    /* XP2 assembly
-    0x2c568c0: push   rbp
-    0x2c568c1: push   r15
-    0x2c568c3: push   r14
-    0x2c568c5: push   r13
-    0x2c568c7: push   r12
-    0x2c568c9: push   rbx
-    0x2c568ca: sub    rsp,0x18
-    0x2c568ce: mov    r12d,ecx
-    0x2c568d1: mov    r14d,edx
-    0x2c568d4: mov    r15d,esi
-    0x2c568d7: mov    rbx,rdi
-    0x2c568da: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2c568df: mov    rcx,QWORD PTR [rax]
-    0x2c568e2: mov    esi,0xab763662
-    0x2c568e7: mov    rdi,rax
-    0x2c568ea: call   QWORD PTR [rcx+0x48]
-    0x2c568ed: mov    rbp,rax
-    0x2c568f0: test   rbp,rbp
-    0x2c568f3: je     2c56957
-    0x2c568f5: mov    rax,QWORD PTR [rbp+0x0]
-    0x2c568f9: mov    rdi,rbp
-    0x2c568fc: call   QWORD PTR [rax+0x38]
-    0x2c568ff: test   al,al
-    0x2c56901: je     2c56957
-    0x2c56903: mov    rax,QWORD PTR [rbp+0x0]
-    0x2c56907: mov    rax,QWORD PTR [rax+0x10]
-    0x2c5690b: mov    QWORD PTR [rsp+0x10],rax
-    0x2c56910: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2c56915: mov    rdi,rax
-    0x2c56918: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2c5691d: mov    r13d,eax
-    0x2c56920: call   1e62050 <GameCore::Definitions::GetResolutionDefinitions()@plt>
-    0x2c56925: mov    esi,DWORD PTR [rbx]
-    0x2c56927: mov    rdi,rax
-    0x2c5692a: call   1ef09f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::At(unsigned int) const@plt>
-    0x2c5692f: mov    rdi,rax
-    0x2c56932: call   1f224d0 <GameCore::Definition::Resolution::GetResolutionType() const@plt>
-    0x2c56937: mov    rcx,rax
-    0x2c5693a: mov    DWORD PTR [rsp],r12d
-    0x2c5693e: lea    rsi,[rip+0x31dae3]        # 2f74428 <typeinfo name for GameCore::Congress::ResolutionUnitOperationTarget+0xb8>
-    0x2c56945: xor    eax,eax
-    0x2c56947: mov    rdi,rbp
-    0x2c5694a: mov    edx,r13d
-    0x2c5694d: mov    r8d,r15d
-    0x2c56950: mov    r9d,r14d
-    0x2c56953: call   QWORD PTR [rsp+0x10]
-    0x2c56957: add    rsp,0x18
-    0x2c5695b: pop    rbx
-    0x2c5695c: pop    r12
-    0x2c5695e: pop    r13
-    0x2c56960: pop    r14
-    0x2c56962: pop    r15
-    0x2c56964: pop    rbp
-    0x2c56965: ret
-    */
-    ::xp2::unimplemented(0x2c568c0);
-}
-
-// Linux XP2 RVA 0x2c58440
-void Resolution::GetResolutionTargetsForUI(const Manager& manager, GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
-    if (static_cast<unsigned int>(player) < 64 && target)
-        target->GetPossibleResolutionTargetStringsForUI(manager, player, output);
-}
-
-// XP2 pending 0x2c58460
-void Resolution::GetChosenTargetsForUI(std::array<std::string, 64> & output) const {
-    /* XP2 assembly
-    0x2c58460: mov    rdi,QWORD PTR [rdi+0x208]
-    0x2c58467: mov    rax,QWORD PTR [rdi]
-    0x2c5846a: mov    rax,QWORD PTR [rax+0x150]
-    0x2c58471: jmp    rax
-    */
-    ::xp2::unimplemented(0x2c58460);
+    const Player::Instance& cPlayer = Player::Manager::GetInstance().GetPlayer(choosingPlayer);
+    for (const auto& disc : m_Discussions.get()) {
+        const Emergency::Instance* pEmergency = DiscussionToEmergency(disc);
+        if (!pEmergency || pEmergency->bExpired || pEmergency->GetEndingTurn() != -1 ||
+            pEmergency->eTarget == PlayerTypes::NO_PLAYER) continue;
+        const uint emergencyHash = Definitions::GetEmergencyAllianceDefinitions().At(
+            static_cast<uint>(pEmergency->GetType()))->GetTypeHash();
+        const auto* pEmergencyXP2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+            emergencyHash);
+        if (!pEmergencyXP2Definition) continue;
+        if (!cPlayer.GetDiplomacy().HasMet(pEmergency->GetTarget()) &&
+            pEmergency->GetTarget() != choosingPlayer)
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x132c85af));
+        else if (pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0xe828215b));
+        else if (!pEmergency->ContainsPlayerID(choosingPlayer))
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x3b9d34a2));
+        else if (!pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x40aeebb6));
+        else
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x16032d43));
+        outputVec.push_back(&disc);
+    }
+    return true;
 }
 
 } // namespace GameCore::Congress
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x2037af0
-std::uint32_t Resolution::GetAITargetChooserHash() const {
-    return ai_target_chooser_hash;
-}
-
-// Linux XP2 RVA 0x210e420
-std::int32_t Resolution::GetDatabaseRowId() const {
-    return database_row_id;
-}
-
-// Linux XP2 RVA 0x2214980
-void Resolution::SetAILuaTargetChooser(const char* value) {
-    if (value) ai_lua_target_chooser = value;
-    else ai_lua_target_chooser.reset();
-}
-
-// Linux XP2 RVA 0x22149e0
-void Resolution::SetAITargetChooser(const char* value) {
-    if (value) ai_target_chooser = value;
-    else ai_target_chooser.reset();
-    ai_target_chooser_hash = value ? GameCore::Utilities::MakeHash(ai_target_chooser->c_str()) : 0;
-}
-
-// Linux XP2 RVA 0x2214a60
-void Resolution::SetEarliestEra(const char* value) {
-    if (value) earliest_name = value;
-    else earliest_name.reset();
-    earliest_hash = value ? GameCore::Utilities::MakeHash(earliest_name->c_str()) : 0;
-}
-
-// Linux XP2 RVA 0x2214ae0
-void Resolution::SetEffect1Description(const char* value) {
-    if (value) effect1_description = value;
-    else effect1_description.reset();
-}
-
-// Linux XP2 RVA 0x2214b40
-void Resolution::SetEffect2Description(const char* value) {
-    if (value) effect2_description = value;
-    else effect2_description.reset();
-}
-
-// Linux XP2 RVA 0x2214bb0
-void Resolution::SetLatestEra(const char* value) {
-    if (value) latest_name = value;
-    else latest_name.reset();
-    latest_hash = value ? GameCore::Utilities::MakeHash(latest_name->c_str()) : 0;
-}
-
-// Linux XP2 RVA 0x2214c30
-void Resolution::SetName(const char* value) {
-    name = value ? value : "";
-}
-
-// Linux XP2 RVA 0x2214c50
-void Resolution::SetResolutionType(const char* value) {
-    type = value ? value : "";
-    hash = value ? GameCore::Utilities::MakeHash(type.c_str()) : 0;
-}
-
-// Linux XP2 RVA 0x2214c90
-void Resolution::SetTargetKind(const char* value) {
-    target_kind = value ? value : "";
-    kind = static_cast<Simulation::Congress::TargetKind>(value ? GameCore::Utilities::MakeHash(target_kind.c_str()) : 0);
-}
-
-// Linux XP2 RVA 0x2214cd0
-void Resolution::SetValidationLua(const char* value) {
-    if (value) validator = value;
-    else validator.reset();
-}
-
-// Linux XP2 RVA 0x226b1e0
-void Resolution::SetDatabaseRowId(std::int32_t value) {
-    database_row_id = value;
-}
-
-// Linux XP2 RVA 0x226b1f0
-void Resolution::SetIsInjectionOnly(bool value) {
-    injection = value;
-}
-
-// Linux XP2 RVA 0x22fc1a0
-void Resolution::SetCollectionIndex(std::uint32_t value) {
-    id = value;
-}
-
-// Linux XP2 RVA 0x231dcf0
-void Resolution::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
-}
-
-// Linux XP2 RVA 0x231f4e0
-void Resolution::SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
-    ai_change_collection_reference = std::move(aiChangeCollectionReference);
-}
-
-// Linux XP2 RVA 0x231f7d0
-void Resolution::SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection&& rows) {
-    effects.clear();
-    effects.reserve(rows.GetCount());
-    for (const auto* row : rows)
-        effects.push_back({row->GetWhichEffect(), row->GetModifierId()});
-}
-
-// Linux XP2 RVA 0x280cd30
-std::uint32_t Resolution::GetResolutionTypeHash() const {
-    return hash;
-}
-
-// Linux XP2 RVA 0x280cd60
-const char* Resolution::GetEffect1Description() const {
-    return effect1_description ? effect1_description->c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x280cd90
-const char* Resolution::GetEffect2Description() const {
-    return effect2_description ? effect2_description->c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x295e110
-const char* Resolution::GetName() const {
-    return name.c_str();
-}
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Emergency {
-
-// Linux XP2 RVA 0x21d5ab0
-std::vector<Simulation::Congress::Int>::const_iterator Instance::begin() const {
-    return members.cbegin();
-}
-
-// Linux XP2 RVA 0x21d5ac0
-std::vector<Simulation::Congress::Int>::const_iterator Instance::End() const {
-    return members.cend();
-}
-
-// XP2 pending 0x272ecf0
-bool Instance::GetStatus(unsigned int uIndex) const {
-    /* XP2 assembly
-    0x272ecf0: push   rbp
-    0x272ecf1: push   rbx
-    0x272ecf2: push   rax
-    0x272ecf3: mov    ebp,esi
-    0x272ecf5: mov    rbx,rdi
-    0x272ecf8: add    rbx,0x60
-    0x272ecfc: mov    rdi,rbx
-    0x272ecff: call   1e6e4b0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x272ed04: cmp    eax,ebp
-    0x272ed06: jbe    272ed1a
-    0x272ed08: mov    esi,ebp
-    0x272ed0a: mov    rdi,rbx
-    0x272ed0d: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x272ed12: cmp    BYTE PTR [rax],0x0
-    0x272ed15: setne  al
-    0x272ed18: jmp    272ed1c
-    0x272ed1a: xor    eax,eax
-    0x272ed1c: add    rsp,0x8
-    0x272ed20: pop    rbx
-    0x272ed21: pop    rbp
-    0x272ed22: ret
-    */
-    ::xp2::unimplemented(0x272ecf0);
-}
-
-} // namespace GameCore::Emergency
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2a66f70
-AutoVariableString Congress::toString() const {
-    /* XP2 assembly
-    0x2a66f70: push   rbp
-    0x2a66f71: push   r15
-    0x2a66f73: push   r14
-    0x2a66f75: push   r13
-    0x2a66f77: push   r12
-    0x2a66f79: push   rbx
-    0x2a66f7a: sub    rsp,0x28
-    0x2a66f7e: mov    r15,rsi
-    0x2a66f81: mov    r14,rdi
-    0x2a66f84: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2a66f89: mov    esi,0x200
-    0x2a66f8e: mov    rdi,r14
-    0x2a66f91: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2a66f96: mov    edx,DWORD PTR [r15+0xc8]
-    0x2a66f9d: mov    ecx,DWORD PTR [r15+0x110]
-    0x2a66fa4: mov    r8d,DWORD PTR [r15+0x128]
-    0x2a66fab: mov    r9d,DWORD PTR [r15+0x220]
-    0x2a66fb2: mov    r10d,DWORD PTR [r15+0x238]
-    0x2a66fb9: mov    ebx,DWORD PTR [r15+0x250]
-    0x2a66fc0: mov    ebp,DWORD PTR [r15+0x268]
-    0x2a66fc7: sub    rsp,0x8
-    0x2a66fcb: lea    rsi,[rip+0x4f0721]        # 2f576f3 <typeinfo name for GameCore::Player::Congress+0x4f3>
-    0x2a66fd2: mov    eax,0x0
-    0x2a66fd7: mov    rdi,r14
-    0x2a66fda: push   rbp
-    0x2a66fdb: push   rbx
-    0x2a66fdc: push   r10
-    0x2a66fde: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2a66fe3: add    rsp,0x20
-    0x2a66fe7: lea    rsi,[r15+0x158]
-    0x2a66fee: mov    rdi,r14
-    0x2a66ff1: call   1e1e620 <AutoVariableString& AutoVariable::toStringVec<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2a66ff6: lea    rsi,[r15+0x180]
-    0x2a66ffd: mov    rdi,r14
-    0x2a67000: call   1e1e620 <AutoVariableString& AutoVariable::toStringVec<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2a67005: lea    rsi,[r15+0x1a8]
-    0x2a6700c: mov    rdi,r14
-    0x2a6700f: call   1e1e620 <AutoVariableString& AutoVariable::toStringVec<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2a67014: lea    rsi,[r15+0x1d0]
-    0x2a6701b: mov    rdi,r14
-    0x2a6701e: call   1e1e620 <AutoVariableString& AutoVariable::toStringVec<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2a67023: lea    rsi,[r15+0x1f8]
-    0x2a6702a: mov    rdi,r14
-    0x2a6702d: call   1e1e620 <AutoVariableString& AutoVariable::toStringVec<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2a67032: lea    rsi,[rip+0x4f0792]        # 2f577cb <typeinfo name for GameCore::Player::Congress+0x5cb>
-    0x2a67039: mov    rdi,r14
-    0x2a6703c: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
-    0x2a67041: add    r15,0x280
-    0x2a67048: mov    rdi,r15
-    0x2a6704b: call   1eedae0 <eastl::vector<GameCore::Player::ResolutionEffectRefund, eastl::allocator>::begin() const@plt>
-    0x2a67050: mov    rbx,rax
-    0x2a67053: mov    rdi,r15
-    0x2a67056: call   1f46980 <eastl::vector<GameCore::Player::ResolutionEffectRefund, eastl::allocator>::end() const@plt>
-    0x2a6705b: cmp    rbx,rax
-    0x2a6705e: je     2a670d7
-    0x2a67060: lea    r12,[rsp+0x8]
-    0x2a67065: lea    r13,[rip+0x509042]        # 2f700ae <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2fe>
-    0x2a6706c: lea    rbp,[rip+0x39d0da]        # 2e0414d <typeinfo name for GameCore::AI::Diplomatic::InitializeLists(GameCore::Player::Instance const*)::$_7+0x5ad>
-    0x2a67073: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a67080: mov    rdi,r15
-    0x2a67083: call   1eedae0 <eastl::vector<GameCore::Player::ResolutionEffectRefund, eastl::allocator>::begin() const@plt>
-    0x2a67088: cmp    rbx,rax
-    0x2a6708b: je     2a67098
-    0x2a6708d: mov    rdi,r14
-    0x2a67090: mov    rsi,rbp
-    0x2a67093: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
-    0x2a67098: mov    rdi,r12
-    0x2a6709b: mov    rsi,rbx
-    0x2a6709e: call   1fa4420 <GameCore::Player::ResolutionEffectRefund::toString() const@plt>
-    0x2a670a3: mov    rdi,r12
-    0x2a670a6: call   1f1d630 <eastl::basic_string<char, eastl::allocator>::c_str() const@plt>
-    0x2a670ab: mov    rcx,rax
-    0x2a670ae: xor    eax,eax
-    0x2a670b0: mov    rdi,r14
-    0x2a670b3: mov    rsi,r13
-    0x2a670b6: mov    rdx,rcx
-    0x2a670b9: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x2a670be: mov    rdi,r12
-    0x2a670c1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2a670c6: add    rbx,0xc
-    0x2a670ca: mov    rdi,r15
-    0x2a670cd: call   1f46980 <eastl::vector<GameCore::Player::ResolutionEffectRefund, eastl::allocator>::end() const@plt>
-    0x2a670d2: cmp    rbx,rax
-    0x2a670d5: jne    2a67080
-    0x2a670d7: lea    rsi,[rip+0x42ecdc]        # 2e95dba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x68a>
-    0x2a670de: mov    rdi,r14
-    0x2a670e1: call   1f84650 <eastl::basic_string<char, eastl::allocator>::append(char const*)@plt>
-    0x2a670e6: mov    rax,r14
-    0x2a670e9: add    rsp,0x28
-    0x2a670ed: pop    rbx
-    0x2a670ee: pop    r12
-    0x2a670f0: pop    r13
-    0x2a670f2: pop    r14
-    0x2a670f4: pop    r15
-    0x2a670f6: pop    rbp
-    0x2a670f7: ret
-    0x2a670f8: jmp    2a6710b
-    0x2a670fa: jmp    2a6710b
-    0x2a670fc: mov    rbx,rax
-    0x2a670ff: lea    rdi,[rsp+0x8]
-    0x2a67104: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2a67109: jmp    2a6710e
-    0x2a6710b: mov    rbx,rax
-    0x2a6710e: mov    rdi,r14
-    0x2a67111: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2a67116: mov    rdi,rbx
-    0x2a67119: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a66f70);
-}
-
-void Congress::ResetPlayer() { Reset(); }
-
-} // namespace GameCore::Player
-
-namespace Simulation::Congress {
-
-PlayerBinding::PlayerBinding(GameCore::Congress::Manager& manager) : session(manager) {}
-
-void PlayerBinding::Uninitialize() { state = nullptr; }
-
-} // namespace Simulation::Congress
-
-namespace GameCore::Congress {
-
-// Linux XP2 RVA 0x2c61480
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const PlayerTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::player, value);
-}
-
-// Linux XP2 RVA 0x2c610a0
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const ReligionTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::religion, value);
-}
-
-// Linux XP2 RVA 0x2c610d0
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const ResourceTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::resource, value);
-}
-
-// Linux XP2 RVA 0x2c61100
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const UnitPromotionClassTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::promotion_class, value);
-}
-
-// Linux XP2 RVA 0x2c61130
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const DistrictTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::district, value);
-}
-
-// Linux XP2 RVA 0x2c61160
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const PolicyTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::policy, value);
-}
-
-// Linux XP2 RVA 0x2c61190
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GovernmentTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::government, value);
-}
-
-// Linux XP2 RVA 0x2c611c0
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const ProjectTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::project, value);
-}
-
-// Linux XP2 RVA 0x2c611f0
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GreatWorkObjectTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::great_work_object, value);
-}
-
-// Linux XP2 RVA 0x2c61220
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GreatPersonClassTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::great_person_class, value);
-}
-
-// Linux XP2 RVA 0x2c61250
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const MinorCivBonusTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::minor_civ_bonus, value);
-}
-
-// Linux XP2 RVA 0x2c61280
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GovernorTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::governor, value);
-}
-
-// Linux XP2 RVA 0x2c612b0
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const YieldTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::yield, value);
-}
-
-// Linux XP2 RVA 0x2c612e0
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const BuildingTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::building, value);
-}
-
-// Linux XP2 RVA 0x2c61310
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const FeatureTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::feature, value);
-}
-
-// Linux XP2 RVA 0x2c61340
-void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const UnitOperationTypes& value) {
-    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::unit_operation, value);
-}
-
-// Linux XP2 RVA 0x2c614b0
-const ResolutionTarget::Options<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, PlayerTypes) {
-    return EmptyTargets<PlayerTypes>();
-}
-
-// Linux XP2 RVA 0x2c61380
-const ResolutionTarget::Options<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, ReligionTypes) {
-    return EmptyTargets<ReligionTypes>();
-}
-
-// Linux XP2 RVA 0x2c61390
-const ResolutionTarget::Options<ResourceTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, ResourceTypes) {
-    return EmptyTargets<ResourceTypes>();
-}
-
-// Linux XP2 RVA 0x2c613a0
-const ResolutionTarget::Options<UnitPromotionClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, UnitPromotionClassTypes) {
-    return EmptyTargets<UnitPromotionClassTypes>();
-}
-
-// Linux XP2 RVA 0x2c613b0
-const ResolutionTarget::Options<DistrictTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, DistrictTypes) {
-    return EmptyTargets<DistrictTypes>();
-}
-
-// Linux XP2 RVA 0x2c613c0
-const ResolutionTarget::Options<PolicyTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, PolicyTypes) {
-    return EmptyTargets<PolicyTypes>();
-}
-
-// Linux XP2 RVA 0x2c613d0
-const ResolutionTarget::Options<GovernmentTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GovernmentTypes) {
-    return EmptyTargets<GovernmentTypes>();
-}
-
-// Linux XP2 RVA 0x2c613e0
-const ResolutionTarget::Options<ProjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, ProjectTypes) {
-    return EmptyTargets<ProjectTypes>();
-}
-
-// Linux XP2 RVA 0x2c613f0
-const ResolutionTarget::Options<GreatWorkObjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GreatWorkObjectTypes) {
-    return EmptyTargets<GreatWorkObjectTypes>();
-}
-
-// Linux XP2 RVA 0x2c61400
-const ResolutionTarget::Options<GreatPersonClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GreatPersonClassTypes) {
-    return EmptyTargets<GreatPersonClassTypes>();
-}
-
-// Linux XP2 RVA 0x2c61410
-const ResolutionTarget::Options<MinorCivBonusTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, MinorCivBonusTypes) {
-    return EmptyTargets<MinorCivBonusTypes>();
-}
-
-// Linux XP2 RVA 0x2c61420
-const ResolutionTarget::Options<GovernorTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GovernorTypes) {
-    return EmptyTargets<GovernorTypes>();
-}
-
-// Linux XP2 RVA 0x2c61430
-const ResolutionTarget::Options<YieldTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, YieldTypes) {
-    return EmptyTargets<YieldTypes>();
-}
-
-// Linux XP2 RVA 0x2c61440
-const ResolutionTarget::Options<BuildingTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, BuildingTypes) {
-    return EmptyTargets<BuildingTypes>();
-}
-
-// Linux XP2 RVA 0x2c61450
-const ResolutionTarget::Options<FeatureTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, FeatureTypes) {
-    return EmptyTargets<FeatureTypes>();
-}
-
-// Linux XP2 RVA 0x2c61460
-const ResolutionTarget::Options<UnitOperationTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, UnitOperationTypes) {
-    return EmptyTargets<UnitOperationTypes>();
-}
-
-} // namespace GameCore::Congress
-
-namespace Simulation::Congress {
-
-Int add(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) + b); }
-
-Int sub(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) - b); }
-
-Int mul(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) * b); }
-
-} // namespace Simulation::Congress

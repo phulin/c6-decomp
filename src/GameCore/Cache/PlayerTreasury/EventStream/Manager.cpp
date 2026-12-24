@@ -1,371 +1,34 @@
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Cache/EventStreamPolicy.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Messages/CityOperation.hpp"
-#include "GameCore/Cache/Dispatcher.hpp"
+#include "Platform/Memory.hpp"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate3.inl"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
-#include "GameCore/Cache/Player/Treasury.hpp"
-#include "GameCore/Cache/City/EventStream/Manager.hpp"
-#include "GameCore/Cache/KeyedBlockContainer.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/Functions.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/Player/Treasury.hpp"
+#include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventData.hpp"
+#include "GameCore/Events/EventData1.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 
-KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 3840> ms_aEventInstances;
-
 // Linux XP2 RVA 0x27f10e0
 void Manager::Initialize() {
-    Dispatcher::Register(new Manager);
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Treasury_EventStream.cpp",
+        32, 51, 0) Manager);
     Dispatcher::RegisterEntryType("PLAYER_TREASURY");
     RegisterEvents();
-}
-
-// Linux XP2 RVA 0x27f1130
-void Manager::RegisterEvents() {
-    /* XP2 assembly
-    0x27f1130: push   r15
-    0x27f1132: push   r14
-    0x27f1134: push   r13
-    0x27f1136: push   r12
-    0x27f1138: push   rbx
-    0x27f1139: sub    rsp,0x4b0
-    0x27f1140: mov    r14,QWORD PTR [rip+0x1323001]        # 3b14148 <GameCore::Cache::PlayerTreasury::EventStream::Manager::OnTreasuryChanged(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)+0x1322878>
-    0x27f1147: lea    r12,[rsp+0x498]
-    0x27f114f: mov    rdi,r12
-    0x27f1152: mov    rsi,r14
-    0x27f1155: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f115a: mov    r15,QWORD PTR [rip+0x1329d8f]        # 3b1aef0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::OnPlayerTreasuryCacheUpdate(GameCore::Events::CacheEventData const&)+0x13295e0>
-    0x27f1161: lea    rbx,[rsp+0x480]
-    0x27f1169: mov    rdi,rbx
-    0x27f116c: mov    rsi,r15
-    0x27f116f: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1174: mov    edi,0x20f2116e
-    0x27f1179: mov    rsi,r12
-    0x27f117c: mov    rdx,rbx
-    0x27f117f: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1184: lea    r12,[rsp+0x468]
-    0x27f118c: mov    rdi,r12
-    0x27f118f: mov    rsi,r14
-    0x27f1192: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1197: lea    rbx,[rsp+0x450]
-    0x27f119f: mov    rdi,rbx
-    0x27f11a2: mov    rsi,r15
-    0x27f11a5: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f11aa: mov    edi,0x90fb33e4
-    0x27f11af: mov    rsi,r12
-    0x27f11b2: mov    rdx,rbx
-    0x27f11b5: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f11ba: lea    r12,[rsp+0x438]
-    0x27f11c2: mov    rdi,r12
-    0x27f11c5: mov    rsi,r14
-    0x27f11c8: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f11cd: lea    rbx,[rsp+0x420]
-    0x27f11d5: mov    rdi,rbx
-    0x27f11d8: mov    rsi,r15
-    0x27f11db: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f11e0: mov    edi,0x862d3681
-    0x27f11e5: mov    rsi,r12
-    0x27f11e8: mov    rdx,rbx
-    0x27f11eb: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f11f0: lea    r12,[rsp+0x408]
-    0x27f11f8: mov    rdi,r12
-    0x27f11fb: mov    rsi,r14
-    0x27f11fe: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1203: lea    rbx,[rsp+0x3f0]
-    0x27f120b: mov    rdi,rbx
-    0x27f120e: mov    rsi,r15
-    0x27f1211: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1216: mov    edi,0x77838837
-    0x27f121b: mov    rsi,r12
-    0x27f121e: mov    rdx,rbx
-    0x27f1221: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1226: lea    r12,[rsp+0x3d8]
-    0x27f122e: mov    rdi,r12
-    0x27f1231: mov    rsi,r14
-    0x27f1234: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1239: lea    rbx,[rsp+0x3c0]
-    0x27f1241: mov    rdi,rbx
-    0x27f1244: mov    rsi,r15
-    0x27f1247: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f124c: mov    edi,0x44855c91
-    0x27f1251: mov    rsi,r12
-    0x27f1254: mov    rdx,rbx
-    0x27f1257: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f125c: lea    r12,[rsp+0x3a8]
-    0x27f1264: mov    rdi,r12
-    0x27f1267: mov    rsi,r14
-    0x27f126a: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f126f: lea    rbx,[rsp+0x390]
-    0x27f1277: mov    rdi,rbx
-    0x27f127a: mov    rsi,r15
-    0x27f127d: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1282: mov    edi,0xd127ff37
-    0x27f1287: mov    rsi,r12
-    0x27f128a: mov    rdx,rbx
-    0x27f128d: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1292: lea    r12,[rsp+0x378]
-    0x27f129a: mov    rdi,r12
-    0x27f129d: mov    rsi,r14
-    0x27f12a0: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f12a5: lea    rbx,[rsp+0x360]
-    0x27f12ad: mov    rdi,rbx
-    0x27f12b0: mov    rsi,r15
-    0x27f12b3: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f12b8: mov    edi,0xd559f80d
-    0x27f12bd: mov    rsi,r12
-    0x27f12c0: mov    rdx,rbx
-    0x27f12c3: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f12c8: mov    r12,QWORD PTR [rip+0x132fc81]        # 3b20f50 <GameCore::Cache::PlayerTreasury::EventStream::Manager::OnTreasuryChangedByUnit(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)+0x132f620>
-    0x27f12cf: lea    r13,[rsp+0x348]
-    0x27f12d7: mov    rdi,r13
-    0x27f12da: mov    rsi,r12
-    0x27f12dd: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f12e2: lea    rbx,[rsp+0x330]
-    0x27f12ea: mov    rdi,rbx
-    0x27f12ed: mov    rsi,r15
-    0x27f12f0: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f12f5: mov    edi,0xb8515a41
-    0x27f12fa: mov    rsi,r13
-    0x27f12fd: mov    rdx,rbx
-    0x27f1300: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1305: lea    r13,[rsp+0x318]
-    0x27f130d: mov    rdi,r13
-    0x27f1310: mov    rsi,r12
-    0x27f1313: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1318: lea    rbx,[rsp+0x300]
-    0x27f1320: mov    rdi,rbx
-    0x27f1323: mov    rsi,r15
-    0x27f1326: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f132b: mov    edi,0x754cbd1b
-    0x27f1330: mov    rsi,r13
-    0x27f1333: mov    rdx,rbx
-    0x27f1336: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f133b: mov    rsi,QWORD PTR [rip+0x132bc4e]        # 3b1cf90 <GameCore::Cache::PlayerTreasury::EventStream::Manager::OnTreasuryChangedByWMD(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)+0x132b620>
-    0x27f1342: lea    r13,[rsp+0x2e8]
-    0x27f134a: mov    rdi,r13
-    0x27f134d: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1352: lea    rbx,[rsp+0x2d0]
-    0x27f135a: mov    rdi,rbx
-    0x27f135d: mov    rsi,r15
-    0x27f1360: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1365: mov    edi,0x23f12549
-    0x27f136a: mov    rsi,r13
-    0x27f136d: mov    rdx,rbx
-    0x27f1370: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1375: lea    r13,[rsp+0x2b8]
-    0x27f137d: mov    rdi,r13
-    0x27f1380: mov    rsi,r12
-    0x27f1383: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1388: lea    rbx,[rsp+0x2a0]
-    0x27f1390: mov    rdi,rbx
-    0x27f1393: mov    rsi,r15
-    0x27f1396: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f139b: mov    edi,0xd8adfd71
-    0x27f13a0: mov    rsi,r13
-    0x27f13a3: mov    rdx,rbx
-    0x27f13a6: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f13ab: mov    r12,QWORD PTR [rip+0x132c4ee]        # 3b1d8a0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::OnTreasuryChangedByCity(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)+0x132bf20>
-    0x27f13b2: lea    r13,[rsp+0x288]
-    0x27f13ba: mov    rdi,r13
-    0x27f13bd: mov    rsi,r12
-    0x27f13c0: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f13c5: lea    rbx,[rsp+0x270]
-    0x27f13cd: mov    rdi,rbx
-    0x27f13d0: mov    rsi,r15
-    0x27f13d3: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f13d8: mov    edi,0xfa5b1159
-    0x27f13dd: mov    rsi,r13
-    0x27f13e0: mov    rdx,rbx
-    0x27f13e3: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f13e8: lea    r13,[rsp+0x258]
-    0x27f13f0: mov    rdi,r13
-    0x27f13f3: mov    rsi,r12
-    0x27f13f6: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f13fb: lea    rbx,[rsp+0x240]
-    0x27f1403: mov    rdi,rbx
-    0x27f1406: mov    rsi,r15
-    0x27f1409: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f140e: mov    edi,0x53f22816
-    0x27f1413: mov    rsi,r13
-    0x27f1416: mov    rdx,rbx
-    0x27f1419: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f141e: lea    r13,[rsp+0x228]
-    0x27f1426: mov    rdi,r13
-    0x27f1429: mov    rsi,r12
-    0x27f142c: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1431: lea    rbx,[rsp+0x210]
-    0x27f1439: mov    rdi,rbx
-    0x27f143c: mov    rsi,r15
-    0x27f143f: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1444: mov    edi,0x10419f1f
-    0x27f1449: mov    rsi,r13
-    0x27f144c: mov    rdx,rbx
-    0x27f144f: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1454: lea    r13,[rsp+0x1f8]
-    0x27f145c: mov    rdi,r13
-    0x27f145f: mov    rsi,r12
-    0x27f1462: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1467: lea    rbx,[rsp+0x1e0]
-    0x27f146f: mov    rdi,rbx
-    0x27f1472: mov    rsi,r15
-    0x27f1475: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f147a: mov    edi,0xe808a01e
-    0x27f147f: mov    rsi,r13
-    0x27f1482: mov    rdx,rbx
-    0x27f1485: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f148a: lea    r13,[rsp+0x1c8]
-    0x27f1492: mov    rdi,r13
-    0x27f1495: mov    rsi,r12
-    0x27f1498: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f149d: lea    rbx,[rsp+0x1b0]
-    0x27f14a5: mov    rdi,rbx
-    0x27f14a8: mov    rsi,r15
-    0x27f14ab: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f14b0: mov    edi,0xc2f385c0
-    0x27f14b5: mov    rsi,r13
-    0x27f14b8: mov    rdx,rbx
-    0x27f14bb: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f14c0: lea    r13,[rsp+0x198]
-    0x27f14c8: mov    rdi,r13
-    0x27f14cb: mov    rsi,r12
-    0x27f14ce: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f14d3: lea    rbx,[rsp+0x180]
-    0x27f14db: mov    rdi,rbx
-    0x27f14de: mov    rsi,r15
-    0x27f14e1: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f14e6: mov    edi,0x418bc436
-    0x27f14eb: mov    rsi,r13
-    0x27f14ee: mov    rdx,rbx
-    0x27f14f1: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f14f6: lea    r13,[rsp+0x168]
-    0x27f14fe: mov    rdi,r13
-    0x27f1501: mov    rsi,r12
-    0x27f1504: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1509: lea    rbx,[rsp+0x150]
-    0x27f1511: mov    rdi,rbx
-    0x27f1514: mov    rsi,r15
-    0x27f1517: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f151c: mov    edi,0xef1e2348
-    0x27f1521: mov    rsi,r13
-    0x27f1524: mov    rdx,rbx
-    0x27f1527: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f152c: lea    r13,[rsp+0x138]
-    0x27f1534: mov    rdi,r13
-    0x27f1537: mov    rsi,r12
-    0x27f153a: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f153f: lea    rbx,[rsp+0x120]
-    0x27f1547: mov    rdi,rbx
-    0x27f154a: mov    rsi,r15
-    0x27f154d: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1552: mov    edi,0xe66012a7
-    0x27f1557: mov    rsi,r13
-    0x27f155a: mov    rdx,rbx
-    0x27f155d: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1562: lea    r12,[rsp+0x108]
-    0x27f156a: mov    rdi,r12
-    0x27f156d: mov    rsi,r14
-    0x27f1570: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1575: lea    rbx,[rsp+0xf0]
-    0x27f157d: mov    rdi,rbx
-    0x27f1580: mov    rsi,r15
-    0x27f1583: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1588: mov    edi,0x6e63a083
-    0x27f158d: mov    rsi,r12
-    0x27f1590: mov    rdx,rbx
-    0x27f1593: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1598: lea    r12,[rsp+0xd8]
-    0x27f15a0: mov    rdi,r12
-    0x27f15a3: mov    rsi,r14
-    0x27f15a6: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f15ab: lea    rbx,[rsp+0xc0]
-    0x27f15b3: mov    rdi,rbx
-    0x27f15b6: mov    rsi,r15
-    0x27f15b9: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f15be: mov    edi,0xf16721cf
-    0x27f15c3: mov    rsi,r12
-    0x27f15c6: mov    rdx,rbx
-    0x27f15c9: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f15ce: lea    r12,[rsp+0xa8]
-    0x27f15d6: mov    rdi,r12
-    0x27f15d9: mov    rsi,r14
-    0x27f15dc: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f15e1: lea    rbx,[rsp+0x90]
-    0x27f15e9: mov    rdi,rbx
-    0x27f15ec: mov    rsi,r15
-    0x27f15ef: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f15f4: mov    edi,0xd35e571d
-    0x27f15f9: mov    rsi,r12
-    0x27f15fc: mov    rdx,rbx
-    0x27f15ff: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1604: lea    r12,[rsp+0x78]
-    0x27f1609: mov    rdi,r12
-    0x27f160c: mov    rsi,r14
-    0x27f160f: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1614: lea    rbx,[rsp+0x60]
-    0x27f1619: mov    rdi,rbx
-    0x27f161c: mov    rsi,r15
-    0x27f161f: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1624: mov    edi,0x8953f126
-    0x27f1629: mov    rsi,r12
-    0x27f162c: mov    rdx,rbx
-    0x27f162f: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1634: mov    rsi,QWORD PTR [rip+0x1317315]        # 3b08950 <GameCore::Cache::PlayerTreasury::EventStream::Manager::OnGoodyHutReward(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)+0x1316f70>
-    0x27f163b: lea    r12,[rsp+0x48]
-    0x27f1640: mov    rdi,r12
-    0x27f1643: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1648: lea    rbx,[rsp+0x30]
-    0x27f164d: mov    rdi,rbx
-    0x27f1650: mov    rsi,r15
-    0x27f1653: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1658: mov    edi,0xc08fc0f9
-    0x27f165d: mov    rsi,r12
-    0x27f1660: mov    rdx,rbx
-    0x27f1663: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1668: lea    r12,[rsp+0x18]
-    0x27f166d: mov    rdi,r12
-    0x27f1670: mov    rsi,r14
-    0x27f1673: call   1f37180 <fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>::FastDelegate3(void (*)(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*))@plt>
-    0x27f1678: mov    rbx,rsp
-    0x27f167b: mov    rdi,rbx
-    0x27f167e: mov    rsi,r15
-    0x27f1681: call   1efdab0 <fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>::FastDelegate1(void (*)(GameCore::Events::CacheEventData const&))@plt>
-    0x27f1686: mov    edi,0x486d648e
-    0x27f168b: mov    rsi,r12
-    0x27f168e: mov    rdx,rbx
-    0x27f1691: call   1e41a80 <GameCore::Cache::Dispatcher::Register(unsigned int, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>, fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>)@plt>
-    0x27f1696: add    rsp,0x4b0
-    0x27f169d: pop    rbx
-    0x27f169e: pop    r12
-    0x27f16a0: pop    r13
-    0x27f16a2: pop    r14
-    0x27f16a4: pop    r15
-    0x27f16a6: ret
-    */
-    Dispatcher::Register(0xfa5b1159, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
-}
-
-// XP2 pending 0x27f16b0
-void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x27f16b0: lea    rdi,[rip+0x1411fa9]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f16b7: jmp    1e91ca0 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::destroy()@plt>
-    */
-    xp2::unimplemented(0x27f16b0);
-}
-
-// XP2 pending 0x27f16c0
-void Manager::UnregisterEvents() {
-    /* XP2 assembly
-    0x27f16c0: ret
-    */
-    xp2::unimplemented(0x27f16c0);
 }
 
 // Linux XP2 RVA 0x27f16d0
@@ -373,289 +36,59 @@ const char * Manager::GetName() const {
     return "PlayerTreasury";
 }
 
-// XP2 pending 0x27f16e0
-void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
-    /* XP2 assembly
-    0x27f16e0: push   rbp
-    0x27f16e1: push   r14
-    0x27f16e3: push   rbx
-    0x27f16e4: sub    rsp,0x20
-    0x27f16e8: mov    rbx,rsi
-    0x27f16eb: lea    r14,[rsp+0x8]
-    0x27f16f0: mov    rdi,r14
-    0x27f16f3: call   1f6c580 <GameCore::Cache::System::EventStream::EntryStatus::EntryStatus()@plt>
-    0x27f16f8: mov    rdi,rbx
-    0x27f16fb: mov    rsi,r14
-    0x27f16fe: call   1e3fda0 <eastl::list<GameCore::Cache::System::EventStream::EntryStatus, eastl::allocator>::push_back(GameCore::Cache::System::EventStream::EntryStatus const&)@plt>
-    0x27f1703: mov    rdi,rbx
-    0x27f1706: call   1e78dc0 <eastl::list<GameCore::Cache::System::EventStream::EntryStatus, eastl::allocator>::back()@plt>
-    0x27f170b: mov    DWORD PTR [rax],0xcdf04e2f
-    0x27f1711: lea    r14,[rip+0x1411f48]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f1718: mov    rdi,r14
-    0x27f171b: call   1f22b90 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::size() const@plt>
-    0x27f1720: mov    ebp,eax
-    0x27f1722: mov    rdi,rbx
-    0x27f1725: call   1e78dc0 <eastl::list<GameCore::Cache::System::EventStream::EntryStatus, eastl::allocator>::back()@plt>
-    0x27f172a: mov    DWORD PTR [rax+0x4],ebp
-    0x27f172d: mov    rdi,r14
-    0x27f1730: call   1eeb860 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::capacity() const@plt>
-    0x27f1735: mov    ebp,eax
-    0x27f1737: mov    rdi,rbx
-    0x27f173a: call   1e78dc0 <eastl::list<GameCore::Cache::System::EventStream::EntryStatus, eastl::allocator>::back()@plt>
-    0x27f173f: mov    DWORD PTR [rax+0x8],ebp
-    0x27f1742: mov    rdi,r14
-    0x27f1745: call   1e24530 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::entry_size() const@plt>
-    0x27f174a: mov    ebp,eax
-    0x27f174c: mov    rdi,rbx
-    0x27f174f: call   1e78dc0 <eastl::list<GameCore::Cache::System::EventStream::EntryStatus, eastl::allocator>::back()@plt>
-    0x27f1754: mov    DWORD PTR [rax+0x14],ebp
-    0x27f1757: mov    rdi,r14
-    0x27f175a: call   1f13260 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::max_allocated() const@plt>
-    0x27f175f: mov    ebp,eax
-    0x27f1761: mov    rdi,rbx
-    0x27f1764: call   1e78dc0 <eastl::list<GameCore::Cache::System::EventStream::EntryStatus, eastl::allocator>::back()@plt>
-    0x27f1769: mov    DWORD PTR [rax+0xc],ebp
-    0x27f176c: add    rsp,0x20
-    0x27f1770: pop    rbx
-    0x27f1771: pop    r14
-    0x27f1773: pop    rbp
-    0x27f1774: ret
-    */
-    xp2::unimplemented(0x27f16e0);
-}
-
-// Linux XP2 RVA 0x27f1780
-unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
-    /* XP2 assembly
-    0x27f1780: push   rbp
-    0x27f1781: push   r15
-    0x27f1783: push   r14
-    0x27f1785: push   rbx
-    0x27f1786: sub    rsp,0x68
-    0x27f178a: mov    rbp,rdi
-    0x27f178d: lea    rbx,[rip+0x1411ecc]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f1794: mov    rdi,rbx
-    0x27f1797: call   1efd8a0 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::Alloc()@plt>
-    0x27f179c: mov    r14d,eax
-    0x27f179f: mov    rdi,rbx
-    0x27f17a2: mov    esi,r14d
-    0x27f17a5: call   1f6e940 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::operator[](unsigned int)@plt>
-    0x27f17aa: mov    rbx,rax
-    0x27f17ad: mov    rdi,rbp
-    0x27f17b0: call   1fb1030 <GameCore::Player::Instance::GetTreasury() const@plt>
-    0x27f17b5: mov    r15,rax
-    0x27f17b8: mov    rdi,rbp
-    0x27f17bb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x27f17c0: mov    DWORD PTR [rbx],eax
-    0x27f17c2: lea    rbp,[rsp+0x8]
-    0x27f17c7: mov    edx,0x1
-    0x27f17cc: mov    rdi,rbp
-    0x27f17cf: mov    rsi,r15
-    0x27f17d2: call   1e14de0 <GameCore::Player::Treasury::CalculateGoldYield(bool) const@plt>
-    0x27f17d7: lea    rdi,[rbx+0x20]
-    0x27f17db: mov    rsi,rbp
-    0x27f17de: call   1e98aa0 <GameAttribute::operator=(GameAttribute&&)@plt>
-    0x27f17e3: lea    rdi,[rsp+0x8]
-    0x27f17e8: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27f17ed: lea    rbp,[rsp+0x8]
-    0x27f17f2: mov    edx,0x1
-    0x27f17f7: mov    rdi,rbp
-    0x27f17fa: mov    rsi,r15
-    0x27f17fd: call   1f04650 <GameCore::Player::Treasury::CalculateTotalMaintenance(bool) const@plt>
-    0x27f1802: mov    rdi,rbx
-    0x27f1805: sub    rdi,0xffffffffffffff80
-    0x27f1809: mov    rsi,rbp
-    0x27f180c: call   1e98aa0 <GameAttribute::operator=(GameAttribute&&)@plt>
-    0x27f1811: lea    rdi,[rsp+0x8]
-    0x27f1816: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27f181b: add    rbx,0x4
-    0x27f181f: mov    rdi,r15
-    0x27f1822: mov    rsi,rbx
-    0x27f1825: call   1f45f80 <GameCore::Cache::Player::Treasury::Fill(GameCore::Player::Treasury const*, GameCore::PlayerTreasury::Reflection::Variants1*)@plt>
-    0x27f182a: mov    eax,r14d
-    0x27f182d: add    rsp,0x68
-    0x27f1831: pop    rbx
-    0x27f1832: pop    r14
-    0x27f1834: pop    r15
-    0x27f1836: pop    rbp
-    0x27f1837: ret
-    0x27f1838: jmp    27f183a
-    0x27f183a: mov    rbx,rax
-    0x27f183d: lea    rdi,[rsp+0x8]
-    0x27f1842: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27f1847: mov    rdi,rbx
-    0x27f184a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    const auto id = ms_aEventInstances.Alloc();
-    auto& entry = ms_aEventInstances[id].data;
-    const auto* source = pkPlayer->GetTreasury();
-    entry.m_ePlayer = PlayerTypes{pkPlayer->GetID()};
-    Simulation::TreasuryInputs inputs;
-    std::vector<GameCore::City::Gold> cities;
-    if (const auto* upkeep = pkPlayer->active_upkeep()) {
-        inputs = upkeep->gold;
-    } else {
-        const auto& world = City::EventStream::GetOwners().live.build.game;
-        const auto owner = pkPlayer->GetID();
-        const auto& grants = world.grants.players.at(owner);
-        inputs.in_anarchy = GameCore::Player::Culture::IsInAnarchy(grants.policies);
-        inputs.stats = grants.statistics;
-        if (auto found = world.players.find(owner); found != world.players.end())
-            for (const auto& [key, city] : found->second.cities) cities.push_back(city.GetGold());
-        inputs.cities = cities;
-    }
-    const auto gold = source->CalculateGoldYield(inputs);
-    entry.m_GoldYield = ::GameAttribute(true,
-        FixedPointT<8>::FromRaw(gold.base.Value()), FixedPointT<8>::FromRaw(gold.modifier.Value()));
-    const auto maintenance = source->CalculateTotalMaintenance(inputs);
-    entry.m_TotalMaintenance = ::GameAttribute(true,
-        FixedPointT<8>::FromRaw(maintenance.base.Value()), FixedPointT<8>::FromRaw(maintenance.modifier.Value()));
-    Player::Treasury::Fill(source, &entry.m_kVariants, inputs);
-    return id;
-}
-
-// Linux XP2 RVA 0x27f1850
-void Manager::Process(unsigned int uiID) {
-    if (!ms_aEventInstances.is_element_valid(uiID)) return;
-    const auto& entry = ms_aEventInstances[uiID].data;
-    auto* player = City::EventStream::GetOwners().players[static_cast<int>(entry.m_ePlayer)];
-    player->EditTreasury().Update(entry, true);
-    Destroy(uiID);
-}
-
-// Linux XP2 RVA 0x27f18b0
-void Manager::Destroy(unsigned int uiID) {
-    EventStreamPolicy::FreeNode(ms_aEventInstances, uiID);
-}
-
-// XP2 pending 0x27f18c0
-void Manager::Clear() {
-    /* XP2 assembly
-    0x27f18c0: lea    rdi,[rip+0x1411d99]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f18c7: jmp    1e29720 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::clear()@plt>
-    */
-    xp2::unimplemented(0x27f18c0);
-}
-
-// XP2 pending 0x27f18d0
-void Manager::OnTreasuryChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    /* XP2 assembly
-    0x27f18d0: push   r14
-    0x27f18d2: push   rbx
-    0x27f18d3: push   rax
-    0x27f18d4: mov    r14,rsi
-    0x27f18d7: mov    ebx,edi
-    0x27f18d9: mov    edi,0xe05ec908
-    0x27f18de: call   1f02940 <GameCore::Reporting::Event::IsInBlock(unsigned int)@plt>
-    0x27f18e3: test   al,al
-    0x27f18e5: jne    27f18f5
-    0x27f18e7: mov    edi,0xd559f80d
-    0x27f18ec: call   1f02940 <GameCore::Reporting::Event::IsInBlock(unsigned int)@plt>
-    0x27f18f1: test   al,al
-    0x27f18f3: je     27f18fd
-    0x27f18f5: add    rsp,0x8
-    0x27f18f9: pop    rbx
-    0x27f18fa: pop    r14
-    0x27f18fc: ret
-    0x27f18fd: mov    esi,DWORD PTR [r14+0x50]
-    0x27f1901: mov    edi,ebx
-    0x27f1903: add    rsp,0x8
-    0x27f1907: pop    rbx
-    0x27f1908: pop    r14
-    0x27f190a: jmp    1f91bd0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x27f18d0);
-}
-
 // Linux XP2 RVA 0x27f1910
 void Manager::OnPlayerTreasuryCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType == 0xcdf04e2f) Process(kEvent.kStreamID.uiID);
 }
 
-// XP2 pending 0x27f1930
-void Manager::OnTreasuryChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    /* XP2 assembly
-    0x27f1930: push   rbp
-    0x27f1931: push   rbx
-    0x27f1932: push   rax
-    0x27f1933: mov    rbx,rsi
-    0x27f1936: mov    ebp,edi
-    0x27f1938: add    rbx,0x8
-    0x27f193c: mov    rdi,rbx
-    0x27f193f: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x27f1944: test   al,al
-    0x27f1946: je     27f195f
-    0x27f1948: mov    rdi,rbx
-    0x27f194b: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x27f1950: mov    edi,ebp
-    0x27f1952: mov    esi,eax
-    0x27f1954: add    rsp,0x8
-    0x27f1958: pop    rbx
-    0x27f1959: pop    rbp
-    0x27f195a: jmp    1f91bd0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    0x27f195f: add    rsp,0x8
-    0x27f1963: pop    rbx
-    0x27f1964: pop    rbp
-    0x27f1965: ret
-    */
-    xp2::unimplemented(0x27f1930);
-}
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
 
-// XP2 pending 0x27f1970
-void Manager::OnTreasuryChangedByWMD(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    /* XP2 assembly
-    0x27f1970: mov    esi,DWORD PTR [rsi+0x50]
-    0x27f1973: cmp    esi,0xffffffff
-    0x27f1976: je     27f197d
-    0x27f1978: jmp    1f91bd0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    0x27f197d: ret
-    */
-    xp2::unimplemented(0x27f1970);
-}
+namespace GameCore::Cache::PlayerTreasury::EventStream {
 
 // Linux XP2 RVA 0x27f1980
-void Manager::OnTreasuryChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+void Manager::OnTreasuryChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (Reporting::Event::IsInBlock(0xe05ec908) || Reporting::Event::IsInBlock(0xd559f80d)) return;
     if (pkEventData->kCity1.IsValid()) PublishUpdate(hEvent, PlayerTypes{pkEventData->kCity1.GetPlayer()});
 }
 
-// XP2 pending 0x27f19e0
-void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    /* XP2 assembly
-    0x27f19e0: push   rbp
-    0x27f19e1: push   rbx
-    0x27f19e2: push   rax
-    0x27f19e3: mov    rbx,rsi
-    0x27f19e6: mov    ebp,edi
-    0x27f19e8: lea    rdi,[rbx+0x8]
-    0x27f19ec: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x27f19f1: cmp    eax,0xffffffff
-    0x27f19f4: jne    27f1a07
-    0x27f19f6: add    rbx,0x18
-    0x27f19fa: mov    rdi,rbx
-    0x27f19fd: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x27f1a02: cmp    eax,0xffffffff
-    0x27f1a05: je     27f1a16
-    0x27f1a07: mov    edi,ebp
-    0x27f1a09: mov    esi,eax
-    0x27f1a0b: add    rsp,0x8
-    0x27f1a0f: pop    rbx
-    0x27f1a10: pop    rbp
-    0x27f1a11: jmp    1f91bd0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    0x27f1a16: add    rsp,0x8
-    0x27f1a1a: pop    rbx
-    0x27f1a1b: pop    rbp
-    0x27f1a1c: ret
-    */
-    xp2::unimplemented(0x27f19e0);
+// Linux XP2 RVA 0x27f1130
+void Manager::RegisterEvents() {
+    Dispatcher::Register(0x20f2116e, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x90fb33e4, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x862d3681, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x77838837, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x44855c91, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd127ff37, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd559f80d, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xb8515a41, OnTreasuryChangedByUnit, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x754cbd1b, OnTreasuryChangedByUnit, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x23f12549, OnTreasuryChangedByWMD, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd8adfd71, OnTreasuryChangedByUnit, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xfa5b1159, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x53f22816, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x10419f1f, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xe808a01e, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xc2f385c0, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x418bc436, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xef1e2348, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xe66012a7, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x6e63a083, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xf16721cf, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xd35e571d, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x8953f126, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0xc08fc0f9, OnGoodyHutReward, OnPlayerTreasuryCacheUpdate);
+    Dispatcher::Register(0x486d648e, OnTreasuryChanged, OnPlayerTreasuryCacheUpdate);
 }
 
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
+
+namespace GameCore::Cache::PlayerTreasury::EventStream {
+
 // Linux XP2 RVA 0x27f1a20
-void Manager::PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer) {
-    const auto& live = City::EventStream::GetOwners().live;
-    const auto owner = static_cast<int>(ePlayer);
-    const auto id = Add(&live.game.players.at(owner), false);
-    GameCore::Context::Globals::GetEngineUtility()->SendCacheEvent(hEvent, {0xcdf04e2f, id});
+void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
+    const auto id = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        hEvent, GameCore::Events::CacheEventStreamID(0xcdf04e2f, id));
 }
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream

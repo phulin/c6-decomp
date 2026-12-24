@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerTrade1.hpp"
+#include "GameCore/PlayerTrade/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c90d40
-IPlayerTrade1::IPlayerTrade1() = default;
 
 // Linux XP2 RVA 0x2c90d60
 ::Types::GUID IPlayerTrade1::GetInterfaceId() {

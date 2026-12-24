@@ -1,691 +1,299 @@
-#include "Simulation/PlotYield/DistrictState.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/Religion.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "AutoVariableString.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
-#include "GameCore/Unit/Operations/Fortify.hpp"
-#include "Simulation/ClanBribes.hpp"
-
-#include <algorithm>
-#include <stdexcept>
-
-namespace Simulation::UnitPillage {
-namespace ops = SkipTurn;
-
-namespace {
-Id whole(Id amount) { return Id(Hash(amount) << 8); }
-Id percent(Id amount, Id rate) { return Id(Hash(amount) * Hash(rate)) / 100; }
-Id adjusted(Id amount, Id bonus) {
-    return bonus > 0 ? percent(amount, Id(100u + Hash(bonus))) : amount;
-}
-
-template<class T>
-const T& lookup(const std::map<Id, T>& entries, Id key) {
-    static const T empty{};
-    auto it = entries.find(key);
-    return it == entries.end() ? empty : it->second;
-}
-
-bool enough(const Simulation::Movement::Unit& unit, Id cost) {
-    return unit.GetMovesRemaining() >= whole(unit.GetMaxMoves()) ||
-           unit.GetMovesRemaining() >= whole(cost);
-}
-} // namespace
-
-GameCore::Unit::Instance& World::Actor(const GameCore::Unit::Operations::Manager& manager) const {
-    auto& player = build.game.grants.players.at(manager.context.owner);
-    auto& unit = player.units.at(manager.context.unit_id);
-    if (&manager.operations != &unit.operations || &manager.unit != &player.movement.units.at(unit.id))
-        throw std::invalid_argument("Pillage and repair require the live unit and queue");
-    return unit;
-}
-
-GameCore::City::Instance* World::Owner(const Plot& p) const {
-    const auto& plot = build.yields.plots.at(p.index);
-    auto player = build.game.players.find(plot.owner);
-    if (player == build.game.players.end()) return nullptr;
-    auto& cities = player->second.cities;
-    auto it = cities.find(plot.city_id);
-    return it == cities.end() ? nullptr : &it->second;
-}
-
-const Plot* World::Resolve(std::optional<PlotCoord> coord) const {
-    return coord ? build.yields.map.GetPlot(*coord) : nullptr;
-}
-
-const Modifiers& World::Effects(const GameCore::Unit::Instance& unit) const {
-    static const Modifiers empty{};
-    const auto& units = lookup(players, unit.owner).units;
-    auto it = units.find(unit.id);
-    return it == units.end() ? empty : it->second;
-}
-
-Id World::Cost(const GameCore::Unit::Instance& unit) const {
-    return unit.GetCombatModifiers().GetAdvancedPillaging() ? advanced_cost : movement_cost;
-}
-
-void World::Spend(const GameCore::Unit::Instance& unit) {
-    auto& grants = build.game.grants;
-    grants.players.at(unit.owner).movement.ChangeUnitMovesRemaining(
-        unit.id, whole(Id(0u - Hash(Cost(unit)))), grants.reports);
-}
-
-void World::Finish(const GameCore::Unit::Instance& unit) {
-    auto& grants = build.game.grants;
-    grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
-}
-
-// Linux XP2 RVA 0x2be0aa0
-bool CanPillage(const Simulation::Movement::Unit& unit) {
-    return Fortify::IsCombat(unit) && (!unit.embarked || unit.fight_while_embarked) && unit.domain != 1;
-}
-
-bool World::Hostile(const GameCore::Unit::Operations::Manager& manager, const Plot& p) const {
-    const auto owner = build.yields.plots.at(p.index).owner;
-    if (owner == -1) return true;
-    if (!at_war(manager.context.owner, owner)) return false;
-    if (!build.game.grants.game.IsBarbarian(manager.context.owner)) return true;
-    if (const auto* barbarians = build.game.grants.barbarians)
-        return !ClanBribes::blocksUnit(*barbarians, Actor(manager), owner);
-    const auto it = bribe_turns.find({manager.unit.tribe, owner});
-    return it == bribe_turns.end() || it->second <= 0 || clan_exclusions.contains(manager.unit.type);
-}
-
-bool World::IsActiveCamp(Id improvement) const {
-    const auto* caps = build.game.grants.game.capability_manager;
-    return (caps ? GameCore::Barbarian::ClansManager::IsActive(*caps) : clans_active) &&
-           improvement == build.GetBarbarianCampImprovement();
-}
-
-bool World::Target(const GameCore::Unit::Operations::Manager& manager, const Plot* p, bool xp2) const {
-    if (!p || !CanPillage(manager.unit)) return false;
-    const auto& plot = build.yields.plots.at(p->index);
-    if ((xp2 && plot.impassable) || !Hostile(manager, *p) || !manager.unit.CanMove()) return false;
-    if (plot.improvement != -1) return !plot.pillaged && !IsActiveCamp(plot.improvement);
-    const auto district = plot.GetDistrictType();
-    return district != -1 && !build.yields.defs.districts.at(district).internal_only &&
-           plot.IsDistrictComplete() && !plot.IsDistrictPillaged();
-}
-
-bool World::Repairable(const GameCore::Unit::Operations::Manager& manager, const Plot* p, bool xp2) const {
-    const auto& unit = Actor(manager);
-    if (!p || Builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove()) return false;
-    const auto& plot = build.yields.plots.at(p->index);
-    const Id type = plot.improvement;
-    if (type == -1 || !plot.pillaged || (xp2 && build.tiles.at(p->index).flooded)) return false;
-    if (Hash(type) < build.definitions.size()) {
-        const auto& def = build.definitions[type];
-        if (def.mode == Builder::Mode::ordinary && !def.units.empty()) {
-            const auto& restricted = lookup(repair_only, type);
-            const auto& types = build.game.grants.types;
-            Id i = 0;
-            for (const auto& row : def.units) {
-                if (!restricted.contains(i) || types.at(row.unit).hash == types.at(unit.type).hash) break;
-                ++i;
-            }
-            if (Hash(i) == def.units.size()) return false;
-        }
-    }
-    if (plot.owner == -1 || plot.owner == unit.owner) return true;
-    const auto* owner = build.yields.players.GetValidPlayer(plot.owner);
-    return owner && owner->suzerain == unit.owner;
-}
-
-// Linux XP2 RVA 0x2b70a40
-void World::OnImprovementPillaged(Id player, const Plot* p, Id type) {
-    if (!p || build.yields.plots.at(p->index).owner != player) return;
-    const Id after = build.GetResourceExtractableAt(player, p, -1);
-    const Id before = build.GetResourceExtractableAt(player, p, type);
-    build.HandleResourceChangeOnTile(player, p, before, after);
-}
-
-// Linux XP2 RVA 0x2b709c0
-void World::OnImprovementRepaired(Id player, const Plot* p, Id type) {
-    if (!p || build.yields.plots.at(p->index).owner != player) return;
-    const Id after = build.GetResourceExtractableAt(player, p, type);
-    const Id before = build.GetResourceExtractableAt(player, p, -1);
-    build.HandleResourceChangeOnTile(player, p, before, after);
-}
-
-// Linux XP2 RVA 0x2a39570
-void World::SetImprovementPillaged(const Plot* p, bool value, Id actor) {
-    if (!p) return;
-    auto& plot = build.yields.plots.at(p->index);
-    if (plot.pillaged == value || plot.impassable) return;
-    plot.pillaged = value;
-    const Id type = plot.improvement;
-    if (improvement_changed) improvement_changed(*p, type, value);
-    if (value) {
-        auto& signals = build.game.grants.game.GetSignals();
-        if (signals.pillage == this) signals.improvement_pillaged.Emit(p, type);
-        else if (plot.owner != -1) OnImprovementPillaged(plot.owner, p, type);
-        if (actor != -1 && plot.owner != -1 && Hash(plot.improvement) < build.definitions.size() &&
-            Owner(*p) && notify_owner) notify_owner(*p, actor);
-    } else {
-        for (const auto& boost : build.boosts) build.OnImprovementConstructed(*p, type, boost);
-        auto& signals = build.game.grants.game.GetSignals();
-        if (signals.pillage == this) signals.improvement_repaired.Emit(p, type);
-        else if (plot.owner != -1) OnImprovementRepaired(plot.owner, p, type);
-    }
-    if (!messages_disabled && update_appeal) update_appeal(*p);
-}
-
-// Linux XP2 RVA 0x20e3570
-bool Route::IsRoute() const {
-    return type != -1;
-}
-
-// Linux XP2 RVA 0x242d6a0
-Id Route::GetRouteType() const {
-    return type;
-}
-
-// Linux XP2 RVA 0x2bcea10
-bool Route::IsRoutePillaged() const {
-    return movement.pillaged;
-}
-
-// Linux XP2 RVA 0x2bcd600
-void World::SetRoutePillaged(const Plot& p, bool value) {
-    auto& route = routes.at(p.index);
-    if (route.IsRoutePillaged() == value) return;
-    route.movement.pillaged = value;
-    if (connectivity) connectivity(p, 0x3f);
-}
-
-// Linux XP2 RVA 0x2bcd910
-void World::SetRoutePillaged(PlotCoord coord, bool value) {
-    if (auto* p = Resolve(coord)) SetRoutePillaged(*p, value);
-}
-
-}
+namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE; }
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2da53c0
-Pillage::Pillage(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
+static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2da5c90
-Simulation::UnitPillage::Hash Pillage::GetOperationHash() { return 0x4885d724; }
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::UnitPillage {
-
-bool World::PillageCheck(const GameCore::Unit::Operations::Manager& manager, const Plot* p, bool xp2, bool visible_only,
-                         Preview* preview) const {
-    if (!Target(manager, p, xp2)) return false;
-    if (visible_only) return true;
-    const auto& unit = Actor(manager);
-    if (preview) {
-        const auto base = GetPlunderType(*p);
-        if (xp2) {
-            for (Id i = 0; i <= Id(Plunder::heal); ++i) {
-                const auto kind = Plunder(i);
-                const bool scaled = kind != Plunder::heal;
-                const Id amount = base == kind ? GetPlunderAmount(unit, *p, scaled) : 0;
-                const Id extra = GetAdditionalPlunderAmounts(&unit, *p, scaled, kind);
-                if (std::int64_t(amount) + extra > 0)
-                    preview->amounts.emplace_back(kind, Id(Hash(amount) + Hash(extra)));
-            }
-        } else if (base != Plunder::none) {
-            preview->amounts.emplace_back(base, GetPlunderAmount(unit, *p, base != Plunder::heal));
-        }
-    }
-    if (enough(manager.unit, Cost(unit))) return true;
-    if (preview) preview->insufficient_moves = true;
-    return false;
-}
-
-}
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2da53f0
-bool Pillage::BaseCanStart(const Manager& manager, std::optional<Simulation::PlotCoord> coord, bool visible_only,
-                           Simulation::UnitPillage::Preview* preview) const {
-    return world.PillageCheck(manager, world.Resolve(coord), false, visible_only, preview);
-}
-
-// Local operation manager adapter without a result map.
-bool Pillage::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
-                       bool visible_only) const {
-    return BaseCanStart(manager, coord, visible_only);
-}
-
-// Linux XP2 RVA 0x2da5820
-void Pillage::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
-    auto& unit = world.Actor(manager);
-    const auto* p = world.Resolve(unit.operations.location);
-    if (p) {
-        const Simulation::UnitPillage::Id improvement = world.build.yields.plots.at(p->index).improvement;
-        manager.Send({Simulation::SkipTurn::EventType::started, hash, improvement});
-        auto* stats = world.players.at(unit.owner).stats;
-        if (!stats) throw std::logic_error("Pillage requires player stats");
-        stats->ChangeNumPillagedTiles(1);
-        Simulation::UnitPillage::Id building = -1, district = -1;
-        if (improvement != -1) {
-            world.SetImprovementPillaged(p, true, unit.owner);
-        } else {
-            auto* city = world.Owner(*p);
-            auto* roster = city ? city->queue.effects.districts : nullptr;
-            auto* work = roster ? roster->EditDistrictAt(p->location) : nullptr;
-            if (!work) {
-                data.remove = true;
-                return;
-            }
-            building = world.first_pillagable_building(*city, *work);
-            if (building != -1) {
-                const Simulation::UnitPillage::Id cost = world.production_cost(*city, building);
-                city->buildings.SetPillaged(building, true, false, unit.owner, city->queue, cost);
-            } else {
-                district = work->GetType();
-                if (!work->state.complete || work->IsPillaged() ||
-                    world.build.yields.defs.districts.at(district).internal_only) {
-                    data.remove = true;
-                    return;
-                }
-                roster->SetPillaged(district, p->location, true, unit.owner, -1, city->queue);
-            }
-        }
-        if (world.on_pillage) world.on_pillage(unit, improvement, building, district, p->index);
-        world.ExecutePostPillageEffects(&unit, p->location);
-        world.Spend(unit);
-        world.AwardPlunder(unit, *p);
-        data.action = true;
-    }
-    data.remove = true;
-}
-
-// Linux XP2 RVA 0x2daa280
-Repair::Repair(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
-
-// Linux XP2 RVA 0x2daa6e0
-Simulation::UnitPillage::Hash Repair::GetOperationHash() { return 0x08ca367f; }
-
-// Linux XP2 RVA 0x2daa2b0
-bool Repair::BaseCanStart(const Manager& manager, std::optional<Simulation::PlotCoord> coord) const {
-    return world.Repairable(manager, world.Resolve(coord), false);
-}
-
-bool Repair::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
-                      bool) const {
-    return BaseCanStart(manager, coord);
-}
-
-// Linux XP2 RVA 0x2daa430
-void Repair::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
-    auto& unit = world.Actor(manager);
-    world.build.ReportObserver(manager, unit);
-    const auto* p = world.Resolve(unit.operations.location);
-    const Simulation::UnitPillage::Id improvement = p ? world.build.yields.plots.at(p->index).improvement : -1;
-    if (improvement != -1) {
-        manager.Send({Simulation::SkipTurn::EventType::started, hash, improvement});
-        world.SetImprovementPillaged(world.Resolve(unit.operations.location), false, -1);
-        const auto* local = world.build.GetLocalPlayerVisibility();
-        if (local && local->IsVisible(unit.operations.location))
-            manager.Send({Simulation::SkipTurn::EventType(0x981a9186), 0x81e30c58});
-        world.Finish(unit);
-        data.action = true;
-    }
-    data.remove = true;
-}
-
-// Linux XP2 RVA 0x2da5ed0
-PillageRoute::PillageRoute(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
-
-// Linux XP2 RVA 0x2da61f0
-Simulation::UnitPillage::Hash PillageRoute::GetOperationHash() { return 0xcd8cd1ee; }
-
-// Linux XP2 RVA 0x2da5f00
-bool PillageRoute::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
-                            bool visible_only) const {
-    const auto* p = world.Resolve(coord);
-    if (!p || !Simulation::UnitPillage::CanPillage(manager.unit) || !world.Hostile(manager, *p) ||
-        world.build.yields.plots.at(p->index).GetDistrictType() != -1) return false;
-    const Simulation::UnitPillage::Id cost = world.Cost(world.Actor(manager));
-    const auto& route = world.routes.at(p->index);
-    return manager.unit.CanMove() && route.GetRouteType() != -1 && !route.IsRoutePillaged() &&
-           (visible_only || Simulation::UnitPillage::enough(manager.unit, cost));
-}
-
-// Linux XP2 RVA 0x2da60e0
-void PillageRoute::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
-    auto& unit = world.Actor(manager);
-    const auto* p = manager.context.has_plot ? world.Resolve(unit.operations.location) : nullptr;
-    if (p && world.routes.at(p->index).IsRoute()) {
-        manager.Send({Simulation::SkipTurn::EventType::started, hash, world.routes.at(p->index).GetRouteType()});
-        world.SetRoutePillaged(unit.operations.location, true);
-        world.Spend(unit);
-        data.action = true;
-    }
-    data.remove = true;
-}
-
-// Linux XP2 RVA 0x2daa900
-RepairRoute::RepairRoute(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
-
-// Linux XP2 RVA 0x2daaa50
-Simulation::UnitPillage::Hash RepairRoute::GetOperationHash() { return 0x0d9c021e; }
-
-// Linux XP2 RVA 0x2daa930
-bool RepairRoute::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
-                          bool) const {
-    const auto* p = world.Resolve(coord);
-    if (!p) return false;
-    const auto& unit = world.Actor(manager);
-    const auto& route = world.routes.at(p->index);
-    return Simulation::Builder::GetBuildCharges(unit) > 0 && !unit.IsGreatPerson() && manager.unit.CanMove() &&
-           route.IsRoute() && route.IsRoutePillaged();
-}
-
-// Linux XP2 RVA 0x2daa990
-void RepairRoute::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
-    auto& unit = world.Actor(manager);
-    const auto* p = world.Resolve(unit.operations.location);
-    if (p && world.routes.at(p->index).IsRoute()) {
-        manager.Send({Simulation::SkipTurn::EventType::started, hash, world.routes.at(p->index).GetRouteType()});
-        world.SetRoutePillaged(unit.operations.location, false);
-        world.Finish(unit);
-        data.action = true;
-    }
-    data.remove = true;
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::UnitPillage {
-
-// Linux XP2 RVA 0x21f1380
-Plunder NameToPlunderType(Hash hash) {
-    switch (hash) {
-    case 0x0b90a0a5: return Plunder::science;
-    case 0x3df735fb: return Plunder::gold;
-    case 0xda2e0de6: return Plunder::culture;
-    case 0xc3e39b3a: return Plunder::faith;
-    case 0xd3765604: return Plunder::heal;
-    default: return Plunder::none;
-    }
-}
-
-// Linux XP2 RVA 0x28df180
-Plunder World::GetPlunderType(const Plot& p) const {
-    const auto& plot = build.yields.plots.at(p.index);
-    const Id district = plot.GetDistrictType();
-    const auto& reward = district == -1 ? lookup(improvements, plot.improvement) : lookup(districts, district);
-    return NameToPlunderType(reward.type);
-}
-
-Id World::Scale(const GameCore::Unit::Instance* unit, Id amount) const {
-    const auto& grants = build.game.grants;
-    if (unit && unit->owner != -1) {
-        const auto& player = grants.players.at(unit->owner);
-        const Id techs = player.techs.GetPercentCompleteAllTechs(grants.techs);
-        const Id civics = player.culture.GetPercentCompleteAllCivics(grants.civics);
-        amount = ProductionCosts{}.ComputeCostEscalation(1, amount, escalation, std::max(techs, civics));
-    }
-    return grants.AdjustForGameSpeed(amount);
-}
-
-// Linux XP2 RVA 0x2be0830
-Id World::CalculateImprovementPlunder(const GameCore::Unit::Instance* unit, Id type) const {
-    if (Hash(type) >= build.yields.defs.improvements.size()) return 0;
-    return Scale(unit, lookup(improvements, type).amount);
-}
-
-// Linux XP2 RVA 0x2be0760
-Id World::CalculateDistrictPlunder(const GameCore::Unit::Instance* unit, Id type) const {
-    if (Hash(type) >= build.yields.defs.districts.size()) return 0;
-    return Scale(unit, lookup(districts, type).amount);
-}
-
-// Linux XP2 RVA 0x2be0900
-Id World::CalculateAdditionalDistrictPlunder(const GameCore::Unit::Instance* unit, Id district, Id amount) const {
-    if (Hash(district) >= build.yields.defs.districts.size()) return 0;
-    return Scale(unit, amount);
-}
-
-// Linux XP2 RVA 0x2be09d0
-Id World::CalculateAdditionalPlunder(const GameCore::Unit::Instance* unit, Id improvement, Id amount) const {
-    if (Hash(improvement) >= build.yields.defs.improvements.size()) return 0;
-    return Scale(unit, amount);
-}
-
-// Linux XP2 RVA 0x28df210
-Id World::GetPlunderAmount(const GameCore::Unit::Instance& unit, const Plot& p, bool scaled) const {
-    const auto& plot = build.yields.plots.at(p.index);
-    const auto& player = lookup(players, unit.owner);
-    const Id district = plot.GetDistrictType();
-    if (district != -1) {
-        const Id amount = scaled ? CalculateDistrictPlunder(&unit, district) : lookup(districts, district).amount;
-        return adjusted(amount, player.live ? player.live->modifiers.pillage_district : player.district_percent);
-    }
-    if (plot.improvement == -1) return 0;
-    const Id amount = scaled ? CalculateImprovementPlunder(&unit, plot.improvement)
-                             : lookup(improvements, plot.improvement).amount;
-    return adjusted(amount, player.live ? player.live->modifiers.pillage_improvement : player.improvement_percent);
-}
-
-// Linux XP2 RVA 0x28df340
-Id World::GetAdditionalPlunderAmounts(const GameCore::Unit::Instance* unit, const Plot& p, bool scaled,
-                                      Plunder kind) const {
-    if (!unit || unit->owner == -1) return 0;
-    const auto& plot = build.yields.plots.at(p.index);
-    const auto& player = lookup(players, unit->owner);
-    const Id district = plot.GetDistrictType();
-    const auto* owner = build.game.grants.game.GetPlayer(unit->owner);
-    if (!owner) return 0;
-    const auto amounts = district == -1
-        ? owner->GetAdditionalPillagingAmountImprovement(plot.improvement, int(kind))
-        : owner->GetAdditionalPillagingAmountDistrict(district, int(kind));
-    Hash total = 0;
-    for (Id amount : amounts) {
-        // Even district extras pass the improvement index to the scaled overload.
-        total += Hash(scaled ? CalculateAdditionalPlunder(unit, plot.improvement, amount) : amount);
-    }
-    return adjusted(Id(total), player.live ? player.live->modifiers.pillage_improvement : player.improvement_percent);
-}
-
-// Linux XP2 RVA 0x28df520
-void World::ExecutePostPillageEffects(GameCore::Unit::Instance* unit, PlotCoord coord) {
-    if (!unit || !coord.IsValid() || unit->owner == -1) return;
-    const auto* p = Resolve(coord);
-    auto* city = p ? Owner(*p) : nullptr;
-    if (!city) return;
-    const auto& player = lookup(players, unit->owner);
-    const auto* identity = build.game.identities ? build.game.identities->find(unit->owner) : nullptr;
-    Id loyalty = 0;
-    if (city->key.owner == unit->owner)
-        loyalty = identity ? identity->GetPostPillageLocalLoyalty() : player.local_loyalty;
-    else if (at_war(unit->owner, city->key.owner))
-        loyalty = identity ? identity->GetPostPillageForeignLoyalty() : player.foreign_loyalty;
-    if (loyalty != 0) {
-        if (!build.game.identities) throw std::logic_error("Post-pillage loyalty requires an identity context");
-        city->identity.ChangeLoyalty(*build.game.identities, whole(loyalty));
-    }
-    if (!at_war(unit->owner, city->key.owner)) return;
-    const Id amount = Effects(*unit).heal;
-    if (amount == 0) return;
-    const Id before = unit->health.damage;
-    unit->health.ChangeDamage(Id(0u - Hash(amount)), health);
-    health.UnitHealed(unit->health, amount, Id(Hash(before) - Hash(unit->health.damage)));
-}
-
-// Linux XP2 RVA 0x28de530
-void World::AwardPlunder(GameCore::Unit::Instance& unit, const Plot& p) {
-    auto& grants = build.game.grants;
-    const auto& plot = build.yields.plots.at(p.index);
-    const Id district = plot.GetDistrictType(), improvement = plot.improvement;
-    const auto base = GetPlunderType(p);
-    const auto& types = build.yields.defs.types;
-    const Id yields[]{types.science, types.gold, types.culture, types.faith};
-    for (Id i = 0; i <= Id(Plunder::heal); ++i) {
-        const auto kind = Plunder(i);
-        const bool scaled = kind != Plunder::heal;
-        const Id amount = kind == base ? GetPlunderAmount(unit, p, scaled) : 0;
-        const Partners partners = joint_war ? joint_war(unit.owner, plot.owner) : Partners{};
-        const Id extra = GetAdditionalPlunderAmounts(&unit, p, scaled, kind);
-        // ADD/JLE tests signed positivity with overflow, before the wrapped value is used.
-        if (std::int64_t(amount) + extra <= 0) continue;
-        const Id total = Id(Hash(amount) + Hash(extra));
-        if (kind == Plunder::heal) {
-            const Id healing = GetPlunderAmount(unit, p, false);
-            unit.health.ChangeDamage(Id(0u - Hash(healing)), health);
-        } else {
-            grants.GrantYield(unit.owner, yields[i], whole(total), types);
-            for (Id partner : partners.players) {
-                if (partner != unit.owner)
-                    grants.GrantYield(partner, yields[i], whole(percent(total, partners.percent)), types);
-            }
-        }
-        Id bonus = district != -1 ? unit.religion.GetDistrictFaithOnPlunder() : 0;
-        if (bonus == 0 && improvement != -1) bonus = unit.religion.GetImprovementFaithOnPlunder();
-        if (bonus != 0) grants.GrantYield(unit.owner, types.faith, whole(bonus), types);
-    }
-}
-
-} // namespace Simulation::UnitPillage
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2da5db0
-Simulation::UnitOperations::PillageParameters* Pillage::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
-    return static_cast<Simulation::UnitOperations::PillageParameters*>(parameters);
-}
-
-// Linux XP2 RVA 0x2da5dc0
-const Simulation::UnitOperations::PillageParameters* Pillage::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
-    return static_cast<const Simulation::UnitOperations::PillageParameters*>(parameters);
-}
-
-// Linux XP2 RVA 0x2daa7e0
-Simulation::UnitOperations::RepairParameters* Repair::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
-    return static_cast<Simulation::UnitOperations::RepairParameters*>(parameters);
-}
-
-// Linux XP2 RVA 0x2daa7f0
-const Simulation::UnitOperations::RepairParameters* Repair::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
-    return static_cast<const Simulation::UnitOperations::RepairParameters*>(parameters);
-}
-
-// Linux XP2 RVA 0x2da51e0
-bool Pillage::Register(Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::World& world) {
-    return registry.Register(Create(world));
-}
-
-// Linux XP2 RVA 0x2da5210
-std::unique_ptr<Pillage> Pillage::Create(Simulation::UnitPillage::World& world) {
-    return std::make_unique<Pillage>(world);
-}
-
-// Linux XP2 RVA 0x2da5250
-Simulation::UnitPillage::Id Pillage::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2da5bb0
-Simulation::UnitPillage::Id Pillage::GetRequestImprovementType(std::shared_ptr<Simulation::SkipTurn::Parameters> parameters) {
-    return parameters ? GetParameters(parameters.get())->improvement : -1;
-}
-
-// Linux XP2 RVA 0x2da5bd0
-void Pillage::SetAsRequestImprovementType(std::shared_ptr<Simulation::SkipTurn::Parameters> parameters, Simulation::UnitPillage::Id improvement) {
-    if (parameters) EditParameters(parameters.get())->improvement = improvement;
-}
-
-// Linux XP2 RVA 0x2da5c70
-Simulation::SkipTurn::Request Pillage::MakeRequest(const Simulation::SkipTurn::Context& context) {
-    return {{GetOperationType(context)}};
-}
-
-// Linux XP2 RVA 0x2da5d90
-Pillage::~Pillage() = default;
-
-// Linux XP2 RVA 0x2da5ea0
-Simulation::UnitPillage::Id PillageRoute::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2da6200
-PillageRoute::~PillageRoute() = default;
-
-// Linux XP2 RVA 0x2daa0c0
-bool Repair::Register(Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::World& world) {
-    return registry.Register(Create(world));
-}
-
-// Linux XP2 RVA 0x2daa0f0
-std::unique_ptr<Repair> Repair::Create(Simulation::UnitPillage::World& world) {
-    return std::make_unique<Repair>(world);
-}
-
-// Linux XP2 RVA 0x2daa130
-Simulation::UnitPillage::Id Repair::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2daa590
-bool Repair::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::Id improvement, Simulation::SkipTurn::Request& out) {
-    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
-    if (!handler) return false;
-    out.runtime_id = handler->GetType();
-    out.parameters = handler->MakeParameters();
-    EditParameters(out.parameters.get())->improvement = improvement;
+// Linux XP2 RVA 0x2da5280
+bool Pillage::ClassParameters::Write(Serialization::OStream & saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << eImprovementType;
     return true;
 }
 
-// Linux XP2 RVA 0x2daa7c0
-Repair::~Repair() = default;
-
-// Linux XP2 RVA 0x2daa8d0
-Simulation::UnitPillage::Id RepairRoute::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
+// Linux XP2 RVA 0x2da52c0
+bool Pillage::ClassParameters::Read(Serialization::IStream & loadFrom) {
+    int version;
+    loadFrom >> version;
+    if (version != 0) {
+        loadFrom >> uiModifiers;
+        loadFrom >> eImprovementType;
+    } else {
+        uiModifiers = 0;
+        eImprovementType = ImprovementTypes{-1};
+    }
+    return true;
 }
 
-// Linux XP2 RVA 0x2daaa60
-RepairRoute::~RepairRoute() = default;
-
-} // namespace GameCore::Unit::Operations
-
-namespace Simulation::UnitOperations {
-
-// Linux XP2 RVA 0x2da5ce0
-PillageParameters::PillageParameters(const GameCore::Map::Improvement::Builder& world) : definitions{world} {}
+// Linux XP2 RVA 0x2da5320
+bool Pillage::ClassParameters::Read(const Data::TypedVariantMap & kParameters) {
+    const auto * improvement = kParameters.FindVariant(0xcbcb6fb5u);
+    eImprovementType = improvement
+        ? GameCore::Types::GetIndex(static_cast<ImprovementTypes>(improvement->GetValue().m_iValue))
+        : ImprovementTypes{-1};
+    return true;
+}
 
 // Linux XP2 RVA 0x2da5360
-std::string PillageParameters::toString() const {
-    const auto& rows = definitions.world.definitions;
-    const Id index = definitions.GetIndex(improvement);
-    const char* name = Hash(index) < rows.size() ? rows[index].GetTypeName() : "";
-    return "improvement type: " + std::to_string(improvement) + " (" + name +
-           "), uiModifiers: " + std::to_string(Hash(modifiers));
+AutoVariableString Pillage::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(0x80u);
+    result.sprintf("improvement type: %d (%s), uiModifiers: %u", static_cast<int>(eImprovementType),
+        GameCore::Types::GetName(eImprovementType), uiModifiers);
+    return result;
 }
 
-// Linux XP2 RVA 0x2da5d70
-PillageParameters::~PillageParameters() = default;
-
-// Linux XP2 RVA 0x2daa710
-RepairParameters::RepairParameters(const GameCore::Map::Improvement::Builder& world) : definitions{world} {
-    improvement = -1;
+// Linux XP2 RVA 0x2da51e0
+void Pillage::Register() {
+    Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2daa220
-std::string RepairParameters::toString() const {
-    const auto& rows = definitions.world.definitions;
-    const Id index = definitions.GetIndex(improvement);
-    const char* name = Hash(index) < rows.size() ? rows[index].GetTypeName() : "";
-    return "improvement type: " + std::to_string(improvement) + " (" + name +
-           "), uiModifiers: " + std::to_string(Hash(modifiers));
+// Linux XP2 RVA 0x2da5210
+Pillage * Pillage::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.cpp",
+        45, 51, 0) Pillage();
 }
 
-// Linux XP2 RVA 0x2daa7a0
-RepairParameters::~RepairParameters() = default;
+// Linux XP2 RVA 0x2da5250
+UnitOperationTypes Pillage::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
 
-} // namespace Simulation::UnitOperations
+// Linux XP2 RVA 0x2da53c0
+Pillage::Pillage() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2da53f0
+bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot,
+    bool bIsExclusionTest, ResultsType * pkResults) const {
+    if (!pkUnit || !pkPlot) return false;
+    if (!Rules::Combat::Get().CanPillage(pkUnit)) return false;
+
+    if (pkPlot->GetOwner() != PlayerTypes{-1}) {
+        const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        if (!player.IsAtWarWith(pkPlot->GetOwner())) return false;
+
+        if (pkUnit->IsBarbarian()) {
+            const auto * tribe = Barbarian::Manager::Edit().GetTribe(pkUnit->GetBarbarianTribeIndex());
+            if (tribe && tribe->GetPlayerBribeTurnsRemaining(pkPlot->GetOwner()) > 0 &&
+                !Barbarian::Manager::Get().GetClansManager().IsClanExcludeUnitType(pkUnit->GetType()))
+                return false;
+        }
+    }
+
+    if (!pkUnit->CanMove()) return false;
+
+    const auto improvement = pkPlot->GetImprovementType();
+    if (improvement == ImprovementTypes{-1}) {
+        const auto * district = City::CManager::GetDistrictAt(pkPlot->GetLocation());
+        if (!district) return false;
+
+        const auto * definition = Definitions::GetDistrictDefinitions().At(
+            static_cast<unsigned>(district->GetType()));
+        if (definition->IsInternalOnly() || !district->IsComplete()) return false;
+        if (district->IsPillaged()) return false;
+    } else {
+        if (pkPlot->IsImprovementPillaged()) return false;
+
+        if (Barbarian::Manager::Get().GetClansManager().IsActive() &&
+            Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() == improvement)
+            return false;
+    }
+
+    if (bIsExclusionTest) return true;
+
+    if (pkResults) {
+        const auto plunderType = Combat::Manager::GetPlunderType(pkUnit, pkPlot->GetLocation());
+        if (plunderType != PlunderTypes{-1}) {
+            int amount;
+            if (plunderType == PlunderTypes::PLUNDER_HEAL)
+                amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), false);
+            else
+                amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), true);
+
+            auto text = Localization::Lookup("LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT");
+            text << amount;
+            auto yield = YieldTypes::NO_YIELD;
+            switch (plunderType) {
+            case PlunderTypes::PLUNDER_CULTURE: yield = YIELD_CULTURE; break;
+            case PlunderTypes::PLUNDER_SCIENCE: yield = YIELD_SCIENCE; break;
+            case PlunderTypes::PLUNDER_GOLD: yield = YIELD_GOLD; break;
+            case PlunderTypes::PLUNDER_FAITH: yield = YIELD_FAITH; break;
+            case PlunderTypes::PLUNDER_HEAL:
+                text << "[ICON_Damaged]";
+                text << "LOC_TECH_FILTER_HEALTH";
+                break;
+            default: break;
+            }
+            if (yield != YieldTypes::NO_YIELD) {
+                text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetIconString();
+                text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetName();
+            }
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        }
+    }
+
+    const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
+    const auto * parameters = Context::Globals::GetParameters();
+    const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+                                               : parameters->PILLAGE_MOVEMENT_COST();
+    if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+        pkUnit->GetMovesRemaining() < movementCost) {
+        if (pkResults) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+        return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2da5820
+void Pillage::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
+    if (!pkUnit) goto deleteOperation;
+
+    {
+        auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        auto * map = Context::Globals::EditMap();
+        auto * plot = map->EditPlot(pkUnit->GetLocation());
+        if (!plot) goto deleteOperation;
+
+        if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+            Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+        }
+
+        const auto improvement = plot->GetImprovementType();
+        Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(),
+            static_cast<int>(improvement));
+        player.EditStats().ChangeNumPillagedTiles(1);
+
+        BuildingTypes building = BuildingTypes{-1};
+        DistrictTypes districtType = DistrictTypes{-1};
+        if (improvement != ImprovementTypes{-1}) {
+            Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
+                plot, true, pkUnit->GetOwner());
+        } else {
+            auto * district = City::CManager::EditDistrictAt(plot->GetLocation());
+            if (!district) goto deleteOperation;
+
+            auto * city = district->EditCity();
+            building = district->GetFirstPillagableBuilding();
+            if (building != BuildingTypes{-1}) {
+                district->EditCity()->EditBuildings().SetPillaged(building, true, false, pkUnit->GetOwner());
+            } else {
+                if (!district->IsComplete() || district->IsPillaged() || district->GetDefinition()->IsInternalOnly())
+                    goto deleteOperation;
+                districtType = district->GetType();
+                city->EditDistricts().SetPillaged(district->GetType(), district->GetLocation(), true,
+                    pkUnit->GetOwner(), CityTransferTypes::NO_TRANSFER_TYPE);
+            }
+        }
+
+        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+            Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0xed064b75u), pkUnit->GetComponentID());
+        }
+        Context::Globals::GetGame()->GetSignals().OnPillage.Dispatch(
+            pkUnit, improvement, building, districtType, plot->GetIndex());
+        Combat::Manager::ExecutePostPillageEffects(pkUnit, plot->GetLocation());
+
+        const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
+        const auto * parameters = Context::Globals::GetParameters();
+        const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+                                                   : parameters->PILLAGE_MOVEMENT_COST();
+        pkUnit->ChangeMovesRemaining(FixedPoint(-movementCost));
+        Combat::Manager::AwardPlunder(pkUnit, plot->GetLocation());
+        kCallerData.bAction = true;
+    }
+
+deleteOperation:
+    kCallerData.bDelete = true;
+}
+
+// Linux XP2 RVA 0x2da5bb0
+ImprovementTypes Pillage::GetRequestImprovementType(const SharedParameters::InstanceRef pkOperationRequest) {
+    const auto *parameters = static_cast<const ClassParameters *>(pkOperationRequest.get());
+    return parameters ? parameters->eImprovementType : ImprovementTypes::NO_IMPROVEMENT;
+}
+
+// Linux XP2 RVA 0x2da5bd0
+void Pillage::SetAsRequestImprovementType(SharedParameters::InstanceRef pkOperationRequest, ImprovementTypes improvement) {
+    if (pkOperationRequest) static_cast<ClassParameters *>(pkOperationRequest.get())->eImprovementType = improvement;
+}
+
+// Linux XP2 RVA 0x2da5be0
+SharedParameters::InstanceRef Pillage::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.cpp",
+        415, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2da5c70
+Request Pillage::MakeRequest() {
+    return Request(GetOperationType());
+}
+
+// Linux XP2 RVA 0x2da5db0
+Pillage::ClassParameters * Pillage::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2da5dc0
+const Pillage::ClassParameters * Pillage::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
+}
+
+} // namespace GameCore::Unit::Operations

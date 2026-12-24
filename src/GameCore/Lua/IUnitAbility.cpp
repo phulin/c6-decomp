@@ -1,111 +1,106 @@
 #include "GameCore/Lua/IUnitAbility.hpp"
-#include "GameCore/Lua/ScriptUnits.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2ce3eb0
+void IUnitAbility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 // Linux XP2 RVA 0x2ce3a10
 void IUnitAbility::PushMethods(lua_State* L, int t) {
-    GameCore::Lua::detail::setMethod(L, t, "CanHaveAbility", lCanHaveAbility);
-    GameCore::Lua::detail::setMethod(L, t, "GetAbilities", lGetAbilities);
-    GameCore::Lua::detail::setMethod(L, t, "AddAbilityCount", lAddAbilityCount);
-    GameCore::Lua::detail::setMethod(L, t, "RemoveAbilityCount", lRemoveAbilityCount);
-    GameCore::Lua::detail::setMethod(L, t, "ChangeAbilityCount", lChangeAbilityCount);
-    GameCore::Lua::detail::setMethod(L, t, "HasAbility", lHasAbility);
-    GameCore::Lua::detail::setMethod(L, t, "GetAbilityCount", lGetAbilityCount);
+    hks_pushnamedcclosure(L, lCanHaveAbility, 0, "lCanHaveAbility", 0);
+    lua_setfield(L, t, "CanHaveAbility");
+    hks_pushnamedcclosure(L, lGetAbilities, 0, "lGetAbilities", 0);
+    lua_setfield(L, t, "GetAbilities");
+    hks_pushnamedcclosure(L, lAddAbilityCount, 0, "lAddAbilityCount", 0);
+    lua_setfield(L, t, "AddAbilityCount");
+    hks_pushnamedcclosure(L, lRemoveAbilityCount, 0, "lRemoveAbilityCount", 0);
+    lua_setfield(L, t, "RemoveAbilityCount");
+    hks_pushnamedcclosure(L, lChangeAbilityCount, 0, "lChangeAbilityCount", 0);
+    lua_setfield(L, t, "ChangeAbilityCount");
+    hks_pushnamedcclosure(L, lHasAbility, 0, "lHasAbility", 0);
+    lua_setfield(L, t, "HasAbility");
+    hks_pushnamedcclosure(L, lGetAbilityCount, 0, "lGetAbilityCount", 0);
+    lua_setfield(L, t, "GetAbilityCount");
 }
 
 // Linux XP2 RVA 0x2ce3b50
-int32_t IUnitAbility::lCanHaveAbility(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
+int32 IUnitAbility::lCanHaveAbility(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
     if (!unit || lua_gettop(L) < 2) return 0;
-    const int key = Utility::GetNumberOrHash(L, 2);
-    const int index = unitGrants(L).AbilityIndex(key);
-    lua_pushboolean(L, unitGrants(L).CanHaveAbility(*unit, index));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ce3bb0
-int32_t IUnitAbility::lGetAbilities(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
-    auto& grants = unitGrants(L);
-    const auto abilities = unit->veteran.GetAbilities();
-    lua_createtable(L, int(abilities.size()), 0);
-    int i = 0;
-    for (int ability : abilities) {
-        lua_createtable(L, 0, 2);
-        lua_pushinteger(L, ability);
-        lua_setfield(L, -2, "Ability");
-        lua_pushinteger(L, unit->GetAbilityCount(grants, ability));
-        lua_setfield(L, -2, "Count");
-        lua_rawseti(L, -2, ++i);
-    }
+    lua_pushboolean(L, unit->CanHaveAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce3ce0
-int32_t IUnitAbility::lAddAbilityCount(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
-    if (!unit || lua_gettop(L) < 2) return 0;
-    const int key = Utility::GetNumberOrHash(L, 2);
-    const int index = unitGrants(L).AbilityIndex(key);
-    unitServices(L, *unit).AddAbilityCount(*unit, index);
+int32 IUnitAbility::lAddAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 2)
+        unit->AddAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ce3d30
-int32_t IUnitAbility::lRemoveAbilityCount(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
-    if (!unit || lua_gettop(L) < 2) return 0;
-    const int key = Utility::GetNumberOrHash(L, 2);
-    const int index = unitGrants(L).AbilityIndex(key);
-    unitServices(L, *unit).RemoveAbilityCount(*unit, index);
+int32 IUnitAbility::lRemoveAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 2)
+        unit->RemoveAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ce3d80
-int32_t IUnitAbility::lChangeAbilityCount(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
-    if (!unit || lua_gettop(L) < 3) {
+int32 IUnitAbility::lChangeAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 3) {
+        lua_pushboolean(L, unit->ChangeAbilityCount(
+            UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)), lua_tointeger(L, 3)));
+    } else {
         lua_pushboolean(L, false);
-        return 1;
     }
-    const int key = Utility::GetNumberOrHash(L, 2);
-    const int index = unitGrants(L).AbilityIndex(key);
-    const int delta = int(lua_tointeger(L, 3));
-    lua_pushboolean(L, unitServices(L, *unit).ChangeAbilityCount(*unit, index, delta));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce3df0
-int32_t IUnitAbility::lHasAbility(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
-    if (!unit || lua_gettop(L) < 2) {
+int32 IUnitAbility::lHasAbility(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 2) {
+        lua_pushboolean(L, unit->HasAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
+    } else {
         lua_pushboolean(L, false);
-        return 1;
     }
-    const int key = Utility::GetNumberOrHash(L, 2);
-    const int index = unitGrants(L).AbilityIndex(key);
-    lua_pushboolean(L, unit->veteran.HasAbility(index));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce3e50
-int32_t IUnitAbility::lGetAbilityCount(lua_State* L) {
-    auto* unit = GetInstance(L, 1);
-    if (!unit || lua_gettop(L) < 2) {
+int32 IUnitAbility::lGetAbilityCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (unit && lua_gettop(L) >= 2) {
+        lua_pushinteger(L, unit->GetAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
+    } else {
         lua_pushinteger(L, 0);
-        return 1;
     }
-    const int key = Utility::GetNumberOrHash(L, 2);
-    lua_pushinteger(L, unit->GetAbilityCount(unitGrants(L), key));
     return 1;
 }
 
-// Linux XP2 RVA 0x2ce3a00
-const char* IUnitAbility::GetTypeName() { return "UnitAbility"; }
-
-// Linux XP2 RVA 0x2ce3eb0
-void IUnitAbility::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+// Linux XP2 RVA 0x2ce3bb0
+int32 IUnitAbility::lGetAbilities(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    auto abilities = unit->GetAbilities();
+    lua_createtable(L, int(abilities.size()), 0);
+    for (std::size_t i = 0; i < abilities.size(); ++i) {
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, int(abilities[i]));
+        lua_setfield(L, -2, "Ability");
+        lua_pushinteger(L, unit->GetAbilityCount(abilities[i]));
+        lua_setfield(L, -2, "Count");
+        lua_rawseti(L, -2, int(i + 1));
+    }
+    return 1;
+}
 
 } // namespace GameCore::Lua

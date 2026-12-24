@@ -1,10 +1,12 @@
+#include <utility>
 #include "GameCore/Definition/BuildingValidTerrainsPropertyBuilder.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2286670
-const char* BuildingValidTerrainsPropertyBuilder::GetPropertySql() {
+const char * BuildingValidTerrainsPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from Terrains as T1 "
            "inner join Building_ValidTerrains as T2 on T2.TerrainType = T1.TerrainType "
            "inner join Buildings as T3 on T3.BuildingType = T2.BuildingType "
@@ -12,9 +14,8 @@ const char* BuildingValidTerrainsPropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x22866b0
-void BuildingValidTerrainsPropertyBuilder::AssignProperty(
-    Building* row, TerrainReferenceCollection&& value) {
-    row->SetValidTerrains(std::move(value));
+void BuildingValidTerrainsPropertyBuilder::AssignProperty(Building * building, TerrainReferenceCollection && validTerrains) {
+    building->SetValidTerrains(std::move(validTerrains));
 }
 
 } // namespace GameCore::Definition

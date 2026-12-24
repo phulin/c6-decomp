@@ -1,974 +1,744 @@
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Utilities/WeightedVector.hpp"
-#include "Simulation/TurnUnit.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Reporting/Notification/Instance.hpp"
-#include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
 #include "GameCore/Player/Espionage.hpp"
-
-#include "GameCore/Player/Diplomacy/Contact.hpp"
-#include "GameCore/Player/Elimination.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/Unit/Espionage.hpp"
-#include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Processor.hpp"
-
-#include <EASTL/sort.h>
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <stdexcept>
-#include <utility>
-
-namespace Simulation {
-namespace {
-using Int = std::int32_t;
-using UInt = std::uint32_t;
-
-bool escaping(const SpyDecisionUnit& u) {
-    return !u.unit.IsDelayedDeath() && u.spy && u.escaping;
-}
-
-bool pursued(const SpyDecisionUnit& u, Int owner) {
-    return u.unit.health.owner != owner && !u.unit.IsDelayedDeath() && u.spy &&
-           u.unit.location.IsValid() && u.plot_owner == owner && u.escaping;
-}
-} // namespace
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2af4b60
-OffMapSpy::~OffMapSpy() = default;
-
-// Linux XP2 RVA 0x2afe670
-OffMapSpy& OffMapSpy::operator=(const OffMapSpy&) = default;
-
-// Linux XP2 RVA 0x2af8990
-OffMapSpy& OffMapSpy::operator=(OffMapSpy&&) noexcept = default;
-
-// Linux XP2 RVA 0x2af0df0
-Espionage::~Espionage() = default;
-
-Espionage::Espionage(std::int32_t id) : owner(id) {}
-
-// Linux XP2 RVA 0x2af0700
-Espionage::Espionage(Simulation::Int id, Simulation::Elimination::Captivity& captivity)
-    : owner(id) {
-    Reset(captivity);
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Unit {
-
-Experience::Experience(Instance& owner, const Simulation::Combat::MeleeUnit& combat,
-                       Simulation::PlayerPromotions& promotions, bool& ready, bool& notify)
-    : m_pUnit(&owner), m_uiPromotionArraySize(static_cast<unsigned int>(promotions.definitions.size())),
-      unit(owner), health(combat), player(promotions), can_promote(ready), notify_needed(notify) {}
-
-// Linux XP2 RVA 0x2c17fe0
-Experience Experience::Create(Instance& unit, Simulation::PlayerPromotions& player,
-                                      bool& ready, bool& notify) {
-    Experience state{unit, unit.health, player, ready, notify};
-    state.m_pUnit = nullptr;
-    state.Reset();
-    return state;
-}
-
-// Linux XP2 RVA 0x2d900d0
-Experience Experience::Copy(const Experience& source, Instance& unit,
-                                    bool& ready, bool& notify) {
-    Experience state{unit, unit.health, source.player, ready, notify};
-    state = source;
-    return state;
-}
-
-} // namespace GameCore::Unit
+#include "FAutoArchiveClassContainer.inl"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2af47c0
-const Instance& Espionage::GetPlayer() const { return *parent; }
+const GameCore::Player::Instance & Espionage::GetPlayer() const {
+    return *m_pPlayer;
+}
 
 // Linux XP2 RVA 0x2af4be0
-Instance& Espionage::EditPlayer() { return *parent; }
+GameCore::Player::Instance & Espionage::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/List.hpp"
+#include "GameCore/Player/OffMapSpyList.hpp"
+#include "GameCore/Player/OffMapSpy.inl"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/SpyListeningPost.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Localization/Functions.hpp"
+
+#include <algorithm>
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x21d63a0
+int Espionage::GetNumSpiesOffMap() const {
+    return m_OffMapSpies.get().size();
+}
+
+// Linux XP2 RVA 0x2421980
+void Espionage::ChangeGlobalOffenseBonus(int iDelta) {
+    m_iGlobalOffenseBonus = m_iGlobalOffenseBonus.get() + iDelta;
+}
+
+// Linux XP2 RVA 0x24219a0
+void Espionage::ChangeGlobalDefenseBonus(int iDelta) {
+    m_iGlobalDefenseBonus = m_iGlobalDefenseBonus.get() + iDelta;
+}
+
+// Linux XP2 RVA 0x24219d0
+void Espionage::ChangeExtraStealTechBoosts(int iDelta) {
+    m_iExtraStealTechBoosts = m_iExtraStealTechBoosts.get() + iDelta;
+}
+
+// Linux XP2 RVA 0x27cf250
+const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() const {
+    return m_MissionHistories.get();
+}
+
+// Linux XP2 RVA 0x2bea380
+int Espionage::GetGlobalOffenseBonus() const {
+    return m_iGlobalOffenseBonus.get();
+}
+
+// Linux XP2 RVA 0x2bea3c0
+int Espionage::GetGlobalDefenseBonus() const {
+    return m_iGlobalDefenseBonus.get();
+}
+
+// Linux XP2 RVA 0x2db58c0
+int Espionage::GetExtraStealTechBoosts() const {
+    return m_iExtraStealTechBoosts.get();
+}
+
+// Linux XP2 RVA 0x2704950
+const GameCore::Player::OffMapSpy * Espionage::GetNthOffMapSpy(int iIndex) const {
+    return &m_OffMapSpies.get()[iIndex];
+}
+
+// Linux XP2 RVA 0x21d6390
+int Espionage::GetSpyCapacity() const {
+    return m_iSpyCapacity.get();
+}
+
+// Linux XP2 RVA 0x2af1f30
+void Espionage::ChangeSpyCapacity(int iDelta) {
+    if (m_pPlayer->IsMajor()) {
+        m_iSpyCapacity = m_iSpyCapacity.get() + iDelta;
+    } else {
+        m_iSpyCapacity = 0;
+    }
+}
+
+// Linux XP2 RVA 0x2af3060
+void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
+                                                 int iPerXAmount) {
+    const CounterSpyYieldAward entry{eYield, iAmount, iPerXAmount};
+    m_aCounterSpyYieldAward.edit().push_back(entry);
+}
+
+// Linux XP2 RVA 0x2af0700
+Espionage::Espionage()
+    : m_syncArchive(*this, AutoVariableString("PlayerEspionage"), AutoVariable::GetSyncManager()),
+      m_pPlayer(),
+      m_iGlobalOffenseBonus(AutoVariableString("m_iGlobalOffenseBonus"), m_syncArchive),
+      m_iGlobalDefenseBonus(AutoVariableString("m_iGlobalDefenseBonus"), m_syncArchive),
+      m_iExtraStealTechBoosts(AutoVariableString("m_iExtraStealTechBoosts"), m_syncArchive),
+      m_iSpyCapacity(AutoVariableString("m_iSpyCapacity"), m_syncArchive),
+      m_CapturedSpies(AutoVariableString("m_CapturedSpies"), m_syncArchive),
+      m_OffMapSpies(AutoVariableString("m_OffMapSpies"), m_syncArchive),
+      m_CitiesWithSources(AutoVariableString("m_CitiesWithSources"), m_syncArchive),
+      m_MissionHistories(AutoVariableString("m_MissionHistories"), m_syncArchive),
+      m_aCounterSpyYieldAward(AutoVariableString("m_aCounterSpyYieldAward"), m_syncArchive),
+      m_aTargetCitySpyYieldPercent(AutoVariableString("m_aTargetCitySpyYieldPercent"), m_syncArchive) {
+    Reset();
+}
+
+// Linux XP2 RVA 0x2af0df0
+Espionage::~Espionage() = default;
 
 // Linux XP2 RVA 0x2af0d00
-void Espionage::Reset(Simulation::Elimination::Captivity& captivity) {
-    capacity = global_offense = global_defense = extra_boosts = 0;
-    captivity.spies.clear();
-    off_map.clear();
-    sources.clear();
-    history.clear();
-    counter_yields.clear();
-    target_yields.clear();
+void Espionage::Reset() {
+    m_iSpyCapacity = 0;
+    m_iGlobalOffenseBonus = 0;
+    m_iGlobalDefenseBonus = 0;
+    m_iExtraStealTechBoosts = 0;
+    m_CapturedSpies.edit().clear();
+    m_OffMapSpies.edit().clear();
+    m_CitiesWithSources.edit().clear();
+    m_MissionHistories.edit().clear();
+    m_aCounterSpyYieldAward.edit().clear();
+    m_aTargetCitySpyYieldPercent.edit().clear();
 }
 
 // Linux XP2 RVA 0x2af0f20
-void Espionage::Assign(const Espionage& source, Simulation::Elimination::Captivity& captivity,
-                             const Simulation::Elimination::Captivity& source_captivity) {
-    capacity = source.capacity;
-    captivity.spies = source_captivity.spies;
-    off_map = source.off_map;
-    sources = source.sources;
-    history = source.history;
-    counter_yields = source.counter_yields;
-    target_yields = source.target_yields;
-    global_offense = source.global_offense;
-    global_defense = source.global_defense;
-    extra_boosts = source.extra_boosts;
+GameCore::Player::Espionage & Espionage::operator=(const GameCore::Player::Espionage & rhs) {
+    CopyAssignment(m_iSpyCapacity, rhs.m_iSpyCapacity.get());
+    CopyAssignment(m_CapturedSpies, rhs.m_CapturedSpies.get());
+    CopyAssignment(m_OffMapSpies, rhs.m_OffMapSpies.get());
+    CopyAssignment(m_CitiesWithSources, rhs.m_CitiesWithSources.get());
+    CopyAssignment(m_MissionHistories, rhs.m_MissionHistories.get());
+    CopyAssignment(m_aCounterSpyYieldAward, rhs.m_aCounterSpyYieldAward.get());
+    CopyAssignment(m_aTargetCitySpyYieldPercent, rhs.m_aTargetCitySpyYieldPercent.get());
+    CopyAssignment(m_iGlobalOffenseBonus, rhs.m_iGlobalOffenseBonus.get());
+    CopyAssignment(m_iGlobalDefenseBonus, rhs.m_iGlobalDefenseBonus.get());
+    CopyAssignment(m_iExtraStealTechBoosts, rhs.m_iExtraStealTechBoosts.get());
+    return *this;
 }
 
 // Linux XP2 RVA 0x2af1000
-void Espionage::Initialize(Instance& player, GameCore::Rules::Espionage::Shared::Instance& world) {
-    using namespace Simulation::SpyOperations;
-    parent = &player;
-    owner = GetPlayer().GetID();
-    major = world.contacts().game.GetConfiguration(owner).IsMajor();
-    auto& captivity = world.captivity.at(owner);
-    subscriptions[0] = world.city_captured.SubscribeHandle([this, &world](Simulation::Int previous, const auto& city) {
-        OnCityCaptured(world, previous, city);
-    }, &endpoints[0]);
-    subscriptions[1] = world.player_destroyed.SubscribeHandle([&captivity](Simulation::Int id) {
-        captivity.OnPlayerDestroyed(id);
-    }, &endpoints[1]);
-    std::size_t index = 2;
-    // Success signals in subscription order, game offsets 0xf48 through 0x1020.
-    for (auto type : {GameCore::Unit::Operations::SpyDisruptRocketry::GetOperationHash(), GameCore::Unit::Operations::SpyGreatWorkHeist::GetOperationHash(),
-                      GameCore::Unit::Operations::SpyRecruitPartisans::GetOperationHash(), GameCore::Unit::Operations::SpySabotageProduction::GetOperationHash(),
-                      GameCore::Unit::Operations::SpySiphonFunds::GetOperationHash(), GameCore::Unit::Operations::SpyStealTechBoost::GetOperationHash(),
-                      GameCore::Unit::Operations::XP1::SpyFabricateScandal::GetOperationHash(), GameCore::Unit::Operations::XP1::SpyFomentUnrest::GetOperationHash(),
-                      GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationHash(), GameCore::Unit::Operations::XP2::SpyBreachDam::GetOperationHash()}) {
-        subscriptions[index] = world.mission_success[type].SubscribeHandle(
-            [this, &world](Simulation::Int id, const auto* city, bool detected) {
-                OnSpySuccessful(world, id, city, detected);
-            }, &endpoints[index]);
-        ++index;
-    }
-    archive_id = ComponentID{GameCore::PlayerTypes(owner), 0, ComponentID::PLAYER_ESPIONAGE}.GetBits();
-    Reset(captivity);
+void Espionage::Initialize(GameCore::Player::Instance * pPlayer) {
+    m_pPlayer = pPlayer;
+    m_cityOccupiedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnCityOccupied.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnCityCaptured));
+    m_playerDefeatedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnPlayerDestroyed));
+    m_spyDisruptRocketryHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyDisruptRocketry.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyGreatWorkHeistHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyGreatWorkHeist.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyRecruitPartisansHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyRecruitPartisans.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spySabotageProductionHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpySabotageProduction.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spySiphonFundsHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpySiphonFunds.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyStealTechBoostHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyStealTechBoost.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyFabricateScandalHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyFomentUnrestHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyFomentUnrest.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyNeutralizeGovernorHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyNeutralizeGovernor.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    m_spyBreachDamHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnSpyBreachDam.Subscribe(
+        GameCore::Message::Slot(this, &Espionage::OnSpySuccessful));
+    GameCore::Player::ComponentID id(GetPlayer().GetID(), 0,
+                                     GameCore::Player::ComponentID::PLAYER_ESPIONAGE);
+    m_syncArchive.SetID(id.GetBits());
+    Reset();
 }
 
 // Linux XP2 RVA 0x2af19f0
 void Espionage::Uninitialize() {
-    for (auto& handle : subscriptions) handle.Unsubscribe();
-    endpoints = {};
-    archive_id = UINT32_MAX;
-    parent = nullptr;
-    owner = -1;
+    m_cityOccupiedHandle.Unsubscribe();
+    m_playerDefeatedHandle.Unsubscribe();
+    m_spyDisruptRocketryHandle.Unsubscribe();
+    m_spyGreatWorkHeistHandle.Unsubscribe();
+    m_spyRecruitPartisansHandle.Unsubscribe();
+    m_spySabotageProductionHandle.Unsubscribe();
+    m_spySiphonFundsHandle.Unsubscribe();
+    m_spyStealTechBoostHandle.Unsubscribe();
+    m_spyFabricateScandalHandle.Unsubscribe();
+    m_spyFomentUnrestHandle.Unsubscribe();
+    m_spyNeutralizeGovernorHandle.Unsubscribe();
+    m_spyBreachDamHandle.Unsubscribe();
+    m_syncArchive.SetID(0xffffffff);
+    m_pPlayer = nullptr;
 }
 
 // Linux XP2 RVA 0x2af16b0
-void Espionage::OnCityCaptured(GameCore::Rules::Espionage::Shared::Instance& world, Simulation::Int, const GameCore::City::Instance& city) {
-    const auto& game = world.contacts().game;
-    if (!game.turn_state(owner).alive) return;
-    const auto& diplomacy = world.contacts().relations;
-    if (city.key.owner != owner && !diplomacy.player(owner).HasAllied(city.key.owner, diplomacy)) return;
-    const auto& terrain = world.placement().terrain.builder;
-    auto& roster = terrain.game.grants;
-    for (auto&& [id, unit] : roster.players.at(owner).units) {
-        const auto* plot = terrain.yields.map.GetPlot(unit.operations.location);
-        if (!plot || Simulation::TeleportOperations::GetOwningCity(terrain.yields.plots.at(plot->index)) !=
-                         city.GetComponentID() || !Simulation::TeleportOperations::IsSpy(roster.types.at(unit.type))) continue;
-        const auto operation = Simulation::TeleportOperations::GetOperation(unit.GetEspionage());
-        if (operation == -1) continue;
-        auto& actor = world.manager(owner, id);
-        actor.Clear();
-        world.AbortMission(operation, actor);
+void Espionage::OnCityCaptured(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
+    if (!m_pPlayer->IsAlive()) return;
+    const GameCore::PlayerTypes cityOwner = city->GetOwner();
+    if (cityOwner != m_pPlayer->GetID() &&
+        !m_pPlayer->GetDiplomacy().HasAllied(city->GetOwner())) return;
+    GameCore::Player::Units & units = m_pPlayer->EditUnits();
+    for (GameCore::Unit::Instance & unit : units) {
+        if (unit.GetPlot() &&
+            unit.GetPlot()->GetCityAttributes().GetOwningCity() == city->GetComponentID() &&
+            unit.GetDefinition()->IsSpy()) {
+            const GameCore::UnitOperationTypes operation = unit.GetEspionage().GetOperation();
+            if (operation != GameCore::UnitOperationTypes{-1}) {
+                GameCore::Unit::Operations::Manager::Edit().Clear(&unit);
+                GameCore::Rules::Espionage::Get().AbortMission(operation, &unit);
+            }
+        }
     }
+}
+
+// Linux XP2 RVA 0x2af1870
+void Espionage::OnPlayerDestroyed(GameCore::Player::Instance * destroyedPlayer) {
+    const GameCore::PlayerTypes destroyedID = destroyedPlayer->GetID();
+    GameCore::Player::CapturedSpyList::iterator newEnd = std::remove_if(
+        m_CapturedSpies.edit().begin(), m_CapturedSpies.edit().end(),
+        [destroyedID](const GameCore::Player::CapturedSpy & spy) {
+            return spy.m_eOwningPlayer == destroyedID;
+        });
+    m_CapturedSpies.edit().erase(newEnd, m_CapturedSpies.edit().end());
 }
 
 // Linux XP2 RVA 0x2af18f0
-void Espionage::OnSpySuccessful(GameCore::Rules::Espionage::Shared::Instance& world, Simulation::Int player,
-                                      const GameCore::City::Instance* city, bool) {
-    if (player == -1 || !city || player != GetPlayer().GetID()) return;
-    auto& grants = world.placement().terrain.builder.game.grants;
-    for (auto [type, percent] : target_yields) {
-        const auto yield = int(type);
-        const auto& rates = city->yields.value();
-        const auto amount = rates.GetYield(yield);
-        const auto percent_q8 = Simulation::Int(Simulation::UInt(percent) << 8);
-        const auto scaled = Simulation::Int(std::int64_t(amount) * percent_q8 / (100 * 256));
-        grants.GrantYield(EditPlayer().GetID(), yield, scaled, rates.rules.defs.types);
+void Espionage::OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, bool) {
+    if (ePlayer == GameCore::PlayerTypes{-1} || ePlayer != GetPlayer().GetID() || !pkCity) return;
+    const auto & yields = m_aTargetCitySpyYieldPercent.get();
+    for (const GameCore::Player::TargetCitySpyYieldPercent & entry : yields) {
+        const GameCore::FixedPoint base = pkCity->GetYield(entry.m_eYieldType);
+        const GameCore::FixedPoint amount =
+            base.ScaleByPercentage(GameCore::FixedPoint(entry.m_iPercent), nullptr);
+        EditPlayer().GrantYield(entry.m_eYieldType, amount);
     }
 }
 
-// Linux XP2 RVA 0x2af1f30
-void Espionage::ChangeSpyCapacity(Simulation::Int delta) {
-    capacity = major ? Simulation::Int(Simulation::UInt(capacity) + delta) : 0;
-}
-
-// Linux XP2 RVA 0x2421980
-void Espionage::ChangeGlobalOffenseBonus(Simulation::Int delta) {
-    global_offense = Simulation::Int(Simulation::UInt(global_offense) + delta);
-}
-
-// Linux XP2 RVA 0x24219a0
-void Espionage::ChangeGlobalDefenseBonus(Simulation::Int delta) {
-    global_defense = Simulation::Int(Simulation::UInt(global_defense) + delta);
-}
-
-// Linux XP2 RVA 0x2bea380
-Simulation::Int Espionage::GetGlobalOffenseBonus() const { return global_offense; }
-
-// Linux XP2 RVA 0x2bea3c0
-Simulation::Int Espionage::GetGlobalDefenseBonus() const { return global_defense; }
-
-// Linux XP2 RVA 0x24219d0
-void Espionage::ChangeExtraStealTechBoosts(Simulation::Int delta) {
-    extra_boosts = Simulation::Int(Simulation::UInt(extra_boosts) + delta);
-}
-
-// Linux XP2 RVA 0x2af3060
-void Espionage::AddCounterSpyYieldAwardPerLevel(Simulation::Int yield, Simulation::Int amount, Simulation::Int divisor) {
-    counter_yields.push_back({yield, amount, divisor});
-}
-
-// Linux XP2 RVA 0x2af3090
-void Espionage::RemoveCounterSpyYieldAwardPerLevel(Simulation::Int yield, Simulation::Int amount, Simulation::Int divisor) {
-    // All three equality branches at 0x2af311d..0x2af312e skip the first such row.
-    const auto it = std::ranges::find_if(counter_yields, [&](const auto& row) {
-        return row.yield == yield || row.amount == amount || row.divisor == divisor;
-    });
-    if (it != counter_yields.end()) counter_yields.erase(it);
-}
-
-// Linux XP2 RVA 0x2af3260
-void Espionage::ChangeTargetCitySpyYieldPercent(YieldTypes yield, Simulation::Int percent) {
-    if (yield == YieldTypes{-1}) return;
-    // Linux XP2 RVA 0x2af3ee0
-    const auto matches = [yield](const TargetCitySpyYieldPercent& row) { return row.m_eYieldType == yield; };
-    const auto it = std::ranges::find_if(target_yields, matches);
-    if (it == target_yields.end()) target_yields.push_back({yield, percent});
-    else it->m_iPercent = Simulation::Int(Simulation::UInt(it->m_iPercent) + percent);
-}
-
-// Linux XP2 RVA 0x2af3360
-Simulation::Int Espionage::GetTargetCitySpyYieldPercent(YieldTypes yield) const {
-    if (yield == YieldTypes{-1}) return 0;
-    // Linux XP2 RVA 0x2af3ef0
-    const auto matches = [yield](const TargetCitySpyYieldPercent& row) { return row.m_eYieldType == yield; };
-    const auto it = std::ranges::find_if(target_yields, matches);
-    return it == target_yields.end() ? 0 : it->m_iPercent;
-}
-
 // Linux XP2 RVA 0x2af1ad0
-void Espionage::DoTurn(Simulation::Int turn) {
-    TurnStartExpireSources(turn);
-    TurnStartReturnSpies(turn);
+void Espionage::DoTurn() {
+    TurnStartExpireSources();
+    TurnStartReturnSpies();
     CheckNotifications();
 }
 
 // Linux XP2 RVA 0x2af1af0
-void Espionage::TurnStartExpireSources(Simulation::Int turn) {
-    std::erase_if(sources, [turn](const auto& source) { return source.m_iExpireTurn <= turn; });
+void Espionage::TurnStartExpireSources() {
+    if (m_CitiesWithSources.get().size()) {
+        auto aTemp = m_CitiesWithSources.edit();
+        m_CitiesWithSources.edit().clear();
+        for (GameCore::Player::CityWithSources & kCity : aTemp) {
+            const int expireTurn = kCity.m_iExpireTurn;
+            if (expireTurn > GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())
+                m_CitiesWithSources.edit().push_back(kCity);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2af1bc0
-void Espionage::TurnStartReturnSpies(Simulation::Int turn) {
-    if (off_map.empty()) return;
-    auto pending = off_map;
-    off_map.clear();
-    for (auto& spy : pending) {
-        auto city = city_at(spy.m_kReturnLocation);
-        if (spy.m_iReturnTurn == -1) {
-            off_map.push_back(spy);
+void Espionage::TurnStartReturnSpies() {
+    if (!m_OffMapSpies.get().size()) return;
+    auto aTemp = m_OffMapSpies.edit();
+    m_OffMapSpies.edit().clear();
+    for (GameCore::Player::OffMapSpy & kSpy : aTemp) {
+        const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCityAt(kSpy.m_kReturnLocation);
+        if (kSpy.m_iReturnTurn != -1 &&
+            (!pkCity ||
+             (kSpy.m_eReturnCityOwner != GameCore::PlayerTypes{-1} &&
+              (pkCity->GetOwner() != kSpy.m_eReturnCityOwner ||
+               GameCore::Context::Globals::GetPlayer(kSpy.m_eReturnCityOwner)
+                   .GetDiplomacy().HasAllied(pkCity->GetOwner()))))) {
+            GameCore::City::Instance * pkCapital = m_pPlayer->GetCities().GetCapitalCity();
+            if (!pkCapital) continue;
+            kSpy.m_kReturnLocation = pkCapital->GetLocation();
+            AddReturningSpy(&kSpy);
+            Localization::String szSummary;
+            {
+                const Localization::String summary =
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_TO_CAPITAL");
+                szSummary = summary;
+            }
+            szSummary << EditPlayer().GetNameManager().GetCitizenNameFromIndex(kSpy.m_iNameIndex);
+            Localization::String szMessage;
+            {
+                const Localization::String message =
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
+                szMessage = message;
+            }
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xc50ce99b),
+                pkCapital->GetLocation(), szMessage, szSummary);
             continue;
         }
-        // XP2 queries the saved destination owner's diplomacy after checking
-        // equality. The two player IDs passed to IsAllied are therefore equal.
-        const auto saved = static_cast<int>(spy.m_eReturnCityOwner);
-        if (!city || (saved != -1 && (city->owner != saved ||
-                (relations && relations->IsAllied(saved, city->owner))))) {
-            if (auto home = capital()) {
-                spy.m_kReturnLocation = *home;
-                AddReturningSpy(spy);
-                if (notify) notify(owner, GameCore::Reporting::Notification::Instance{.type = mission_aborted, .location = *home});
-            }
-        } else if (spy.m_iReturnTurn <= turn) {
-            AddReturningSpy(spy);
-        } else {
-            off_map.push_back(spy);
+        if (!(kSpy.m_iReturnTurn == -1 ||
+              kSpy.m_iReturnTurn > GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())) {
+            AddReturningSpy(&kSpy);
+            continue;
         }
+        m_OffMapSpies.edit().push_back(kSpy);
     }
 }
 
 // Linux XP2 RVA 0x2af1ec0
-void Espionage::CheckNotifications() const {
-    if (notify) notify(owner, GameCore::Reporting::Notification::Instance{.type = escape_route});
-    if (notify) notify(owner, GameCore::Reporting::Notification::Instance{.type = dragnet_priority});
+void Espionage::CheckNotifications() {
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x23d49db5));
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x652183a2));
+}
+
+// Linux XP2 RVA 0x2af1f90
+int Espionage::GetSpyingOnLevel(GameCore::PlayerTypes eOpponent) const {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->IsDelayedDeath()) continue;
+        if (it->GetType() == GameCore::UnitTypes{-1}) continue;
+        if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+        const GameCore::PlotCoord kLocation = it->GetLocation();
+        if (!kLocation.IsValid()) continue;
+        if (it->GetPlot()->GetOwner() != eOpponent) continue;
+        if (!it->HasPendingOperations()) continue;
+        if (it->GetOperationQueue().Front()->eOperation !=
+            GameCore::Unit::Operations::SpyListeningPost::GetOperationType()) continue;
+        return it->GetExperience().GetLevel();
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2af2160
+int Espionage::GetPromotionGlobalOffenseBonus() const {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    int total = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->IsDelayedDeath()) continue;
+        if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+        if (!it->GetPlot()) continue;
+        if (it->GetPlot()->GetOwner() != GetPlayer().GetID()) continue;
+        total += it->GetEspionage().GetBoostAllSpies();
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2af22d0
+int Espionage::GetPromotionGlobalDefenseBonus() const {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    int total = 0;
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->IsDelayedDeath()) continue;
+        if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+        if (!it->GetPlot()) continue;
+        if (it->GetPlot()->GetOwner() != GetPlayer().GetID()) continue;
+        total += it->GetEspionage().GetNerfAllEnemySpies();
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2af2440
+int Espionage::GetSpyNameIndex(GameCore::PlayerTypes eOpponent) const {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->IsDelayedDeath()) continue;
+        if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+        if (!it->GetPlot()) continue;
+        if (it->GetPlot()->GetOwner() != eOpponent) continue;
+        if (!it->HasPendingOperations()) continue;
+        if (it->GetOperationQueue().Front()->eOperation !=
+            GameCore::Unit::Operations::SpyListeningPost::GetOperationType()) continue;
+        return GetPlayer().GetNameManager().GetIndexFromCitizenName(it->GetName());
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x2af25f0
-void Espionage::MoveSpyOffMap(Simulation::SpyUnit& spy, Simulation::UInt type_hash, Simulation::Int return_turn, Simulation::PlotCoord destination) {
-    const auto& xp = spy.experience;
-    OffMapSpy record;
-    record.m_eUnitTypeHash = type_hash;
-    record.m_iNameIndex = xp.GetVeteranName();
-    record.m_iLevel = xp.GetLevel();
-    record.m_iExperiencePoints = xp.GetExperiencePoints();
-    if (!xp.GetPromotions().empty()) record.m_ePromotions = xp.GetPromotions();
-    record.m_iReturnTurn = return_turn;
-    record.m_kReturnLocation = destination;
-    if (auto city = city_at(destination)) record.m_eReturnCityOwner = PlayerTypes(city->owner);
-    record.m_aiController = spy.controller;
-    record.m_iOldUnitID = xp.unit.id;
-    off_map.push_back(record);
-    destroy(spy, true, -1);
+void Espionage::MoveSpyOffMap(GameCore::Unit::Instance * pkSpy, int iReturnTurn,
+                              GameCore::PlotCoord kReturnLocation) {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    GameCore::Player::OffMapSpy spyRecord;
+    spyRecord.m_eUnitTypeHash = definitions.At(static_cast<unsigned int>(pkSpy->GetType()))->GetUnitTypeHash();
+    spyRecord.m_iNameIndex = GetPlayer().GetNameManager().GetIndexFromCitizenName(pkSpy->GetName());
+    spyRecord.m_iLevel = pkSpy->GetExperience().GetLevel();
+    spyRecord.m_iExperiencePoints = pkSpy->GetExperience().GetExperiencePoints();
+    if (pkSpy->GetExperience().GetPromotions().size())
+        spyRecord.m_ePromotions = pkSpy->GetExperience().GetPromotions();
+    spyRecord.m_iReturnTurn = iReturnTurn;
+    spyRecord.m_kReturnLocation = kReturnLocation;
+    if (const GameCore::City::Instance * city = GameCore::City::CManager::GetCityAt(kReturnLocation))
+        spyRecord.m_eReturnCityOwner = city->GetOwner();
+    spyRecord.m_aiController = pkSpy->GetAiController();
+    spyRecord.m_iOldUnitID = pkSpy->GetID();
+    m_OffMapSpies.edit().push_back(spyRecord);
+    GameCore::Unit::Manager::Edit().Kill(pkSpy, true, GameCore::PlayerTypes{-1});
 }
 
 // Linux XP2 RVA 0x2af27b0
-Simulation::SpyUnit* Espionage::AddReturningSpy(const OffMapSpy& saved) {
-    auto* spy = init_unit(owner, saved.m_kReturnLocation, saved.m_eUnitTypeHash, true);
-    if (!spy) return nullptr;
-    auto& xp = spy->experience;
-    xp.SetVeteranName(saved.m_iNameIndex);
-    if (saved.m_iOldUnitID != UINT32_MAX) {
-        xp.player.SwapProposedPromotionUnitID(saved.m_iOldUnitID, xp.unit.id);
-    }
-    xp.SetLevelAndExperience(saved.m_iLevel, saved.m_iExperiencePoints);
-    for (const auto promotion : saved.m_ePromotions) xp.GrantPromotion(int(promotion), true);
-    if (control && control->Find(saved.m_aiController)) spy->SetAiController(saved.m_aiController);
-    if (unit_created) unit_created(*spy);
-    if (report) report(*spy, 0xb653d624, 0x79f8c073);
-    return spy;
+GameCore::Unit::Instance * Espionage::AddReturningSpy(GameCore::Player::OffMapSpy * pkSpy) {
+    GameCore::Unit::InitializationParameters kParams;
+    kParams.m_bDoNotName = true;
+    kParams.m_eUnitTypeHash = pkSpy->m_eUnitTypeHash;
+    GameCore::Unit::Instance * pkReturningUnit = GameCore::Unit::Manager::Edit().InitUnit(
+        &EditPlayer(), pkSpy->m_kReturnLocation, kParams);
+    if (!pkReturningUnit) return pkReturningUnit;
+    pkReturningUnit->EditExperience().SetVeteranName(
+        EditPlayer().GetNameManager().GetCitizenNameFromIndex(pkSpy->m_iNameIndex));
+    const GameCore::IDType iOldUnitID = pkSpy->m_iOldUnitID;
+    if (iOldUnitID != static_cast<GameCore::IDType>(-1))
+        m_pPlayer->EditUnits().SwapProposedPromotionUnitID(iOldUnitID, pkReturningUnit->GetID());
+    pkReturningUnit->EditExperience().SetLevelAndExperience(pkSpy->m_iLevel, pkSpy->m_iExperiencePoints);
+    for (auto itr = pkSpy->m_ePromotions.begin(); itr != pkSpy->m_ePromotions.end(); ++itr)
+        pkReturningUnit->EditExperience().GrantPromotion(*itr, true);
+    GameCore::AI::Control::Manager & controls = m_pPlayer->GetAiControlManager();
+    if (controls.Find(pkSpy->m_aiController)) pkReturningUnit->SetAiController(pkSpy->m_aiController);
+    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkReturningUnit, nullptr);
+    GameCore::Reporting::Event::Type type(0xb653d624, 0x79f8c073);
+    const GameCore::Player::ComponentID & componentID = pkReturningUnit->GetComponentID();
+    GameCore::Reporting::Event::Send(type, componentID);
+    return pkReturningUnit;
 }
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-void SpyUnit::SetAiController(UInt value) {
-    controller = value;
-}
-
-}
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2af29b0
-void Espionage::RemoveOffMapSpy(OffMapSpy* spy) {
-    // Linux XP2 RVA 0x2af3ed0
-    const auto matches = [spy](const OffMapSpy& row) { return row.m_iNameIndex == spy->m_iNameIndex; };
-    std::erase_if(off_map, matches);
+void Espionage::RemoveOffMapSpy(GameCore::Player::OffMapSpy * pkSpy) {
+    auto newEnd = std::remove_if(
+        m_OffMapSpies.edit().begin(), m_OffMapSpies.edit().end(),
+        [pkSpy](const GameCore::Player::OffMapSpy & spy) {
+            return spy.m_iNameIndex == pkSpy->m_iNameIndex;
+        });
+    m_OffMapSpies.edit().erase(newEnd, m_OffMapSpies.edit().end());
 }
 
-// Linux XP2 RVA 0x21d63a0
-Simulation::UInt Espionage::GetNumSpiesOffMap() const {
-    return static_cast<Simulation::UInt>(off_map.size());
+// Linux XP2 RVA 0x2af2ac0
+void Espionage::AddCapturedSpy(GameCore::Unit::Instance * pkSpy) {
+    const GameCore::Definition::UnitCollection & units = GameCore::Definitions::GetUnitDefinitions();
+    GameCore::Player::CapturedSpy spyRecord;
+    spyRecord.m_eOwningPlayer = pkSpy->GetOwner();
+    spyRecord.m_eUnitTypeHash = units.At(static_cast<unsigned int>(pkSpy->GetType()))->GetUnitTypeHash();
+    spyRecord.m_iNameIndex = GameCore::Context::Globals::GetPlayer(pkSpy->GetOwner())
+                                 .GetNameManager().GetIndexFromCitizenName(pkSpy->GetName());
+    spyRecord.m_iLevel = pkSpy->GetExperience().GetLevel();
+    if (pkSpy->GetExperience().GetPromotions().size())
+        spyRecord.m_ePromotions = pkSpy->GetExperience().GetPromotions();
+    m_CapturedSpies.edit().push_back(spyRecord);
 }
 
-// Linux XP2 RVA 0x2704950
-const OffMapSpy& Espionage::GetNthOffMapSpy(Simulation::Int index) const {
-    return off_map.at(static_cast<Simulation::UInt>(index));
+// Linux XP2 RVA 0x2af2c00
+void Espionage::RemoveCapturedSpy(GameCore::PlayerTypes eOwner, int iNameIndex) {
+    auto aTemp = m_CapturedSpies.edit();
+    m_CapturedSpies.edit().clear();
+    for (const GameCore::Player::CapturedSpy & spy : aTemp) {
+        if (spy.m_eOwningPlayer == eOwner && spy.m_iNameIndex == iNameIndex) continue;
+        m_CapturedSpies.edit().push_back(spy);
+    }
+}
+
+// Linux XP2 RVA 0x2c6e4a0
+const GameCore::Player::CapturedSpyList & Espionage::GetCapturedSpies() const {
+    return m_CapturedSpies.get();
+}
+
+// Linux XP2 RVA 0x27cf200
+int Espionage::GetNumSpiesCaptured() const {
+    return m_CapturedSpies.get().size();
+}
+
+// Linux XP2 RVA 0x27cf210
+const GameCore::Player::CapturedSpy * Espionage::GetNthCapturedSpy(int iIndex) const {
+    if (iIndex < 0 || iIndex >= GetNumSpiesCaptured()) return nullptr;
+    return &m_CapturedSpies.get()[iIndex];
+}
+
+// Linux XP2 RVA 0x2af2cc0
+const GameCore::Player::CapturedSpy * Espionage::GetCapturedSpy(GameCore::PlayerTypes eOwner,
+                                                                 int iNameIndex) const {
+    for (const GameCore::Player::CapturedSpy & spy : m_CapturedSpies.get())
+        if (spy.m_eOwningPlayer == eOwner && spy.m_iNameIndex == iNameIndex) return &spy;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2af2d20
+void Espionage::ReturnAllCapturedSpies() {
+    auto aTemp = m_CapturedSpies.edit();
+    m_CapturedSpies.edit().clear();
+    for (const GameCore::Player::CapturedSpy & kSpy : aTemp) {
+        if (!GameCore::Player::Manager::GetInstance().IsAlive(kSpy.m_eOwningPlayer)) continue;
+        GameCore::Player::Instance & kReceivingPlayer =
+            GameCore::Player::Manager::GetInstance().GetPlayer(kSpy.m_eOwningPlayer);
+        if (!kReceivingPlayer.GetCities().GetCapitalCity()) continue;
+        GameCore::Player::OffMapSpy kOffMapSpy;
+        kOffMapSpy.m_eUnitTypeHash = kSpy.m_eUnitTypeHash;
+        kOffMapSpy.m_ePromotions = kSpy.m_ePromotions;
+        kOffMapSpy.m_iLevel = kSpy.m_iLevel;
+        kOffMapSpy.m_iNameIndex = kSpy.m_iNameIndex;
+        kOffMapSpy.m_kReturnLocation = kReceivingPlayer.GetCities().GetCapitalCity()->GetLocation();
+        kOffMapSpy.m_aiController = static_cast<uint>(-1);
+        kReceivingPlayer.EditEspionage().AddReturningSpy(&kOffMapSpy);
+    }
 }
 
 // Linux XP2 RVA 0x2af2ea0
-void Espionage::AddCityWithSources(Simulation::WorkerCityID city, Simulation::Int turn, Simulation::Int operation_turns,
-                                        Simulation::Int multiplier, const Simulation::Economic& economic) {
-    CityWithSources source;
-    source.m_ePlayer = PlayerTypes(city.owner);
-    source.m_uiID = city.id;
-    const auto duration = static_cast<Simulation::UInt>(operation_turns) * multiplier;
-    const auto adjusted = economic.AdjustForGameSpeed(static_cast<Simulation::Int>(duration << 8)) >> 8;
-    source.m_iExpireTurn = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(turn) + adjusted);
-    sources.push_back(source);
+void Espionage::AddCityWithSources(GameCore::Player::CityID kID) {
+    const auto & definitions = GameCore::Definitions::GetUnitOperationDefinitions();
+    GameCore::Player::CityWithSources source;
+    source.m_ePlayer = kID.GetPlayer();
+    source.m_uiID = kID.GetID();
+    const uint hash = GameCore::Utilities::MakeHash("UNITOPERATION_SPY_GAIN_SOURCES");
+    const int turns = definitions.Find(hash)->GetTurns();
+    const int multiplier = GameCore::Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
+    const int duration = turns * multiplier;
+    const int adjusted = GameCore::Rules::Economic::Get().AdjustForGameSpeed(duration);
+    source.m_iExpireTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() + adjusted;
+    m_CitiesWithSources.edit().push_back(source);
 }
 
 // Linux XP2 RVA 0x2af2f60
-bool Espionage::IsCityWithSources(Simulation::WorkerCityID city) const {
-    return std::ranges::find_if(sources, [city](const CityWithSources& source) {
-        return source.m_ePlayer == PlayerTypes(city.owner) && source.m_uiID == city.id;
-    }) != sources.end();
+bool Espionage::IsCityWithSources(GameCore::Player::CityID kID) const {
+    for (const GameCore::Player::CityWithSources & source : m_CitiesWithSources.get())
+        if (source.m_ePlayer == kID.GetPlayer() && source.m_uiID == kID.GetID()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2af2fd0
-Simulation::Int Espionage::GetSourceTurnsRemaining(const Simulation::WorkerCityID* city, Simulation::Int turn) const {
-    if (!city) return 0;
-    const auto it = std::ranges::find_if(sources, [city](const CityWithSources& source) {
-        return source.m_ePlayer == PlayerTypes(city->owner) && source.m_uiID == city->id;
-    });
-    return it == sources.end() ? 0 : static_cast<Simulation::Int>(static_cast<Simulation::UInt>(it->m_iExpireTurn) - turn);
+int Espionage::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) const {
+    if (!pkCity) return 0;
+    for (const GameCore::Player::CityWithSources & source : m_CitiesWithSources.get()) {
+        if (source.m_ePlayer != pkCity->GetOwner() || source.m_uiID != pkCity->GetID()) continue;
+        return source.m_iExpireTurn - GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2af3090
+void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
+                                                    int iPerXAmount) {
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    eastl::vector<GameCore::Player::CounterSpyYieldAward, eastl::allocator> aTemp;
+    aTemp = m_aCounterSpyYieldAward.get();
+    m_aCounterSpyYieldAward.edit().clear();
+    bool removed = false;
+    for (auto it = aTemp.begin(); it != aTemp.end(); ++it) {
+        if (!removed && (it->m_eYieldType == yield || it->m_iAmount == iAmount ||
+                         it->m_iPerXLevel == iPerXAmount)) {
+            removed = true;
+        } else {
+            m_aCounterSpyYieldAward.edit().push_back(*it);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2af3190
+GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield) const {
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    GameCore::FixedPoint result(0);
+    for (auto it = m_aCounterSpyYieldAward.get().begin();
+         it != m_aCounterSpyYieldAward.get().end(); ++it) {
+        if (it->m_eYieldType != yield || it->m_iPerXLevel <= 0) continue;
+        result += GameCore::FixedPoint(it->m_iAmount) / GameCore::FixedPoint(it->m_iPerXLevel);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2af3260
+void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int iPercent) {
+    if (eYield == GameCore::YieldTypes{-1}) return;
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    GameCore::Player::TargetCitySpyYieldPercent * found = eastl::find_if(
+        m_aTargetCitySpyYieldPercent.edit().begin(), m_aTargetCitySpyYieldPercent.edit().end(),
+        [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
+            return row.m_eYieldType == yield;
+        });
+    if (found) {
+        if (found != m_aTargetCitySpyYieldPercent.get().end()) {
+            found->m_iPercent += iPercent;
+            return;
+        }
+    }
+    GameCore::Player::TargetCitySpyYieldPercent k;
+    k.m_eYieldType = yield;
+    k.m_iPercent = iPercent;
+    m_aTargetCitySpyYieldPercent.edit().push_back(k);
+}
+
+// Linux XP2 RVA 0x2af3360
+int Espionage::GetTargetCitySpyYieldPercent(GameCore::YieldTypes eYield) const {
+    if (eYield == GameCore::YieldTypes{-1}) return 0;
+    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
+    const auto & entries = m_aTargetCitySpyYieldPercent.get();
+    auto it = eastl::find_if(
+        entries.begin(), entries.end(), [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
+            return row.m_eYieldType == yield;
+        });
+    if (!it) return 0;
+    if (it == entries.end()) return 0;
+    return it->m_iPercent;
 }
 
 // Linux XP2 RVA 0x2af3420
-bool Espionage::HasEscapingSpy(std::span<const Simulation::SpyDecisionUnit> own) const {
-    return std::ranges::any_of(own, Simulation::escaping);
+bool Espionage::HasEscapingSpy() const {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        if (it->IsDelayedDeath()) continue;
+        if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+        if (it->GetEspionage().IsEscapingSpy()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2af3540
-bool Espionage::IsTrackingSpy(std::span<const Simulation::SpyDecisionUnit> majors) const {
-    return std::ranges::any_of(majors, [this](const auto& u) { return Simulation::pursued(u, owner); });
+bool Espionage::IsTrackingSpy() const {
+    const GameCore::Definition::UnitCollection & units = GameCore::Definitions::GetUnitDefinitions();
+    for (GameCore::Player::Instance * const & majorCiv :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        GameCore::Player::Units & kPlayerUnits = majorCiv->EditUnits();
+        for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
+            if (it->GetOwner() == GetPlayer().GetID()) continue;
+            if (it->IsDelayedDeath()) continue;
+            if (!units.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+            GameCore::PlotCoord kLocation = it->GetLocation();
+            if (kLocation.IsValid() && it->GetPlot()->GetOwner() == GetPlayer().GetID() &&
+                it->GetEspionage().IsEscapingSpy()) return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2af3700
-const Simulation::TurnUnit* Espionage::GetNextEscapingSpy(std::span<const Simulation::SpyDecisionUnit> own) const {
-    for (const auto& u : own) if (Simulation::escaping(u)) return &u.unit;
+const GameCore::Unit::Instance * Espionage::GetNextEscapingSpy() const {
+    const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+    const GameCore::Player::Units & units = GetPlayer().GetUnits();
+    for (auto it = units.Begin(); it != units.End(); ++it) {
+        if (it->IsDelayedDeath()) continue;
+        if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+        if (it->GetEspionage().IsEscapingSpy()) return &*it;
+    }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2af3810
-const Simulation::TurnUnit* Espionage::GetNextPursuedSpy(std::span<const Simulation::SpyDecisionUnit> majors) const {
-    for (const auto& u : majors) if (Simulation::pursued(u, owner)) return &u.unit;
+const GameCore::Unit::Instance * Espionage::GetNextPursuedSpy() const {
+    const GameCore::Definition::UnitCollection & units = GameCore::Definitions::GetUnitDefinitions();
+    for (GameCore::Player::Instance * const & majorCiv :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        GameCore::Player::Units & kPlayerUnits = majorCiv->EditUnits();
+        for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
+            if (it->GetOwner() == GetPlayer().GetID()) continue;
+            if (it->IsDelayedDeath()) continue;
+            if (!units.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
+            GameCore::PlotCoord kLocation = it->GetLocation();
+            if (kLocation.IsValid() && it->GetPlot()->GetOwner() == GetPlayer().GetID() &&
+                it->GetEspionage().IsEscapingSpy()) return &*it;
+        }
+    }
     return nullptr;
 }
 
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2be1880
-bool PlayerPromotions::IsPromotionOfValidClass(Int type, Int promotion) const {
-    return static_cast<UInt>(type) < types.size() && static_cast<UInt>(promotion) < definitions.size()
-        && types[type].promotion_class == definitions[promotion].promotion_class;
-}
-
-// Partial. Only the promotion tables from Player::Units::Reset.
-// Linux XP2 RVA 0x2ba4620
-void PlayerPromotions::ResetPromotionChoices(Initialization::GrantPlayer& owner) {
-    unlimited.clear();
-    selections.clear();
-    proposed.clear();
-    owner.base_promotions.clear();
-    for (const auto& type : types) {
-        if (type.random_choices <= 0) continue;
-        for (std::size_t i = 0; i < definitions.size(); ++i) {
-            const auto& row = definitions[i];
-            // Reset compares strings. Resolved class IDs suffice for collision-free catalogs.
-            const bool matches = type.class_name.empty() && row.class_name.empty()
-                ? type.promotion_class == row.promotion_class : type.class_name == row.class_name;
-            if (matches) selections.push_back({static_cast<Int>(i), 0});
-        }
+// Linux XP2 RVA 0x2af39e0
+void Espionage::AddSpyMission(int iNameIndex, GameCore::UnitOperationTypes eOperation,
+                              GameCore::PlayerTypes eTarget, int iPlotIndex, uint cityID,
+                              GameCore::Rules::EspionageResultTypes eInitialResult,
+                              int iNewLevel, int iLootInfo) {
+    GameCore::Player::MissionHistoryRecord kRec;
+    kRec.m_iNameIndex = iNameIndex;
+    kRec.m_eOperation = GameCore::Types::GetIndex(eOperation);
+    kRec.m_eTargetPlayer = eTarget;
+    kRec.m_iTargetPlotIndex = iPlotIndex;
+    kRec.m_uiTargetCityID = cityID;
+    kRec.m_eInitialResult = eInitialResult;
+    kRec.m_iLevelAfterMission = iNewLevel;
+    kRec.m_iLootInfo = iLootInfo;
+    kRec.m_iCompletionTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    m_MissionHistories.edit().push_back(kRec);
+    if (eInitialResult != GameCore::Rules::EspionageResultTypes{2} &&
+        eInitialResult != GameCore::Rules::EspionageResultTypes{4}) {
+        GameCore::Reporting::Event::Type type(0x19087a58, 0x81c5bd7e);
+        const int playerID = static_cast<int>(GetPlayer().GetID());
+        const int index = static_cast<int>(m_MissionHistories.edit().size()) - 1;
+        GameCore::Reporting::Event::Send(type, playerID, index);
     }
 }
 
-// Linux XP2 RVA 0x2ba6230
-void PlayerPromotions::AddUnlimitedPromotionChoiceUnitType(Int type) {
-    if (!UnitTypeReceievesUnlimitedPromotionChoices(type)) unlimited.push_back(type);
-}
-
-// Linux XP2 RVA 0x2ba62e0
-void PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType(Int type) {
-    if (UnitTypeReceievesUnlimitedPromotionChoices(type)) std::erase(unlimited, type);
-}
-
-}
-
-
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2ba6e10
-bool PlayerPromotions::AddRandomBasePromotion(Initialization::StartingGrants& grants, Int owner, Int type) {
-    if (type == -1) return false;
-    if (static_cast<UInt>(type) >= types.size()) throw std::out_of_range("unknown promotion unit type");
-    auto& state = grants.State(owner);
-    std::vector<Int> eligible;
-    for (std::size_t i = 0; i < definitions.size(); ++i) {
-        const auto index = static_cast<Int>(i);
-        if (types[type].promotion_class == definitions[i].promotion_class &&
-            !state.HasBasePromotion(type, index)) eligible.push_back(index);
+// Linux XP2 RVA 0x2af3ae0
+void Espionage::UpdateWithEscapeResult(int iNameIndex, GameCore::UnitOperationTypes eOperation,
+                                       GameCore::PlayerTypes eTarget, uint cityID,
+                                       GameCore::Rules::EspionageResultTypes eEscapeResult,
+                                       int iNewLevel) {
+    int iIndex = static_cast<int>(m_MissionHistories.edit().size()) - 1;
+    for (GameCore::Player::MissionHistoryList::reverse_iterator itr = m_MissionHistories.edit().rbegin();
+         itr != m_MissionHistories.edit().rend(); ++itr, --iIndex) {
+        if (itr->m_iNameIndex != iNameIndex || itr->m_eOperation != eOperation ||
+            itr->m_eTargetPlayer != eTarget || itr->m_uiTargetCityID != cityID) continue;
+        itr->m_eEscapeResult = eEscapeResult;
+        if (itr->m_iLevelAfterMission < iNewLevel) itr->m_iLevelAfterMission = iNewLevel;
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x19087a58, 0x81c5bd7e),
+                                         static_cast<int>(GetPlayer().GetID()), iIndex);
+        return;
     }
-    const Int promotion = eligible.empty() ? -1
-        : eligible[gameplay.Get(static_cast<std::uint16_t>(eligible.size()))];
-    if (!state.ChangeBasePromotionCount(type, promotion, 1)) return false;
-    grants.AssignBasePromotionsToUnits(owner);
-    return true;
-}
-
-// Linux XP2 RVA 0x2ba8ce0
-bool RandomPromotionSelection::LessByCount(RandomPromotionSelection a, RandomPromotionSelection b) {
-    return a.count < b.count;
-}
-
-// Linux XP2 RVA 0x2ba8f00
-bool ProposedPromotion::Matches(UInt id, Int index) const {
-    return promotion == index && unit == id;
-}
-
-// Linux XP2 RVA 0x2ba8f20
-bool RandomPromotionSelection::Matches(Int index) const {
-    return promotion == index;
-}
-
-// Linux XP2 RVA 0x2ba6270
-bool PlayerPromotions::UnitTypeReceievesUnlimitedPromotionChoices(Int type) const {
-    return std::ranges::find(unlimited, type) != unlimited.end();
-}
-
-// Linux XP2 RVA 0x2baac60
-RandomPromotionSelection PlayerPromotions::RemoveAtRandom(
-        std::vector<RandomPromotionSelection>& pool, GameCore::Random& rng) {
-    return GameCore::Utilities::WeightedVector<RandomPromotionSelection, 20>::RemoveAtRandom(pool, rng);
-}
-
-// The partition pass can reorder ties, changing the choices shown to the player.
-void PlayerPromotions::SortByCount(std::span<RandomPromotionSelection> pool) {
-    eastl::quick_sort(pool.begin(), pool.end(), RandomPromotionSelection::LessByCount);
-}
-
-// Linux XP2 RVA 0x2ba6370
-void PlayerPromotions::GenerateRandomPromotions(Int type, UInt unit) {
-    const auto choices = static_cast<UInt>(types[type].random_choices);
-    std::vector<RandomPromotionSelection> pool;
-    for (auto entry : selections) {
-        if (IsPromotionOfValidClass(type, entry.promotion)) pool.push_back(entry);
-    }
-    if (!UnitTypeReceievesUnlimitedPromotionChoices(type)) {
-        std::vector<RandomPromotionSelection> shuffled;
-        while (!pool.empty()) shuffled.push_back(RemoveAtRandom(pool, gameplay));
-        SortByCount(shuffled);
-        if (shuffled.size() > choices) shuffled.resize(choices);
-        pool = std::move(shuffled);
-    }
-    for (auto entry : pool) proposed.push_back({entry.promotion, unit});
-}
-
-// Linux XP2 RVA 0x2ba6680
-bool PlayerPromotions::IsProposedPromotion(UInt unit, Int promotion) const {
-    return std::ranges::any_of(proposed, [=](const auto& row) { return row.Matches(unit, promotion); });
-}
-
-// Linux XP2 RVA 0x2ba6730
-void PlayerPromotions::SetPromotionSelected(UInt unit, Int promotion, bool clear) {
-    auto it = std::ranges::find_if(selections, [=](const auto& row) { return row.Matches(promotion); });
-    if (it != selections.end()) it->count = static_cast<Int>(static_cast<UInt>(it->count) + 1);
-    if (clear) std::erase_if(proposed, [unit](auto row) { return row.unit == unit; });
-}
-
-// Linux XP2 RVA 0x2ba68a0
-void PlayerPromotions::SwapProposedPromotionUnitID(UInt previous, UInt current) {
-    for (auto& row : proposed) if (row.unit == previous) row.unit = current;
-}
-
-// Linux XP2 RVA 0x2ba6900
-bool PlayerPromotions::HasProposedPromotions(UInt unit) const {
-    return std::ranges::find(proposed, unit, &ProposedPromotion::unit) != proposed.end();
-}
-
-}
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x2c18060
-void Experience::Reset() {
-    can_promote = notify_needed = at_threshold = false;
-    points = 0;
-    level = 1;
-    unit.stored_promotions = no_finish_moves = 0;
-    general_q8 = 256;
-    attacking_q8 = 0;
-    unit.citizen_name = -1;
-    unit.veteran_name.clear();
-    unit.promotions.clear();
-    m_uiPromotionArraySize = static_cast<unsigned int>(player.definitions.size());
-}
-
-// Linux XP2 RVA 0x2c18100
-void Experience::Initialize() {
-    m_pUnit = &unit;
-    Reset();
-}
-
-// Linux XP2 RVA 0x213cfe0
-Simulation::Int Experience::GetVeteranName() const {
-    return unit.citizen_name;
-}
-
-// The XP2 setter increments even for negative arguments.
-// Linux XP2 RVA 0x2422fe0
-void Experience::ChangePromoteNoFinishMoves(Simulation::Int) {
-    no_finish_moves = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(no_finish_moves) + 1);
-}
-
-// Linux XP2 RVA 0x2ce4520
-void Experience::SetExperienceLocked(bool value) {
-    at_threshold = value;
-}
-
-} // namespace GameCore::Unit
-
-namespace Simulation {
-
-namespace {
-UInt percent_q8(float amount) {
-    const float value = amount * 0.01f;
-    const float whole = std::floor(value);
-    return (static_cast<UInt>(static_cast<Int>(whole)) << 8) |
-           (static_cast<UInt>((value - whole) * 256.0f) & 255u);
-}
-}
-
-}
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x2c18be0
-Simulation::Int Experience::GetExperienceModifier(bool attacking, Simulation::Int government_percent) const {
-    Simulation::UInt result = static_cast<Simulation::UInt>(general_q8) + Simulation::percent_q8(government_percent);
-    if (attacking) result += Simulation::percent_q8(static_cast<float>(attacking_q8) / 256.0f);
-    return static_cast<Simulation::Int>(result);
-}
-
-// Linux XP2 RVA 0x2c18cc0
-void Experience::ChangeGeneralExperienceModifier(Simulation::Int amount) {
-    general_q8 = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(general_q8) + Simulation::percent_q8(amount));
-}
-
-// Linux XP2 RVA 0x2c18d00
-void Experience::ChangeAttackingExperienceModifier(Simulation::Int amount) {
-    attacking_q8 = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(attacking_q8) + (static_cast<Simulation::UInt>(amount) << 8));
-}
-
-// Linux XP2 RVA 0x2c181c0
-bool Experience::CanPromote() const {
-    return can_promote;
-}
-
-// Linux XP2 RVA 0x2c181d0
-bool Experience::CanEarnPromotion(UnitPromotionTypes type, bool ignore_choices) const {
-    const auto promotion = int(type);
-    if (static_cast<Simulation::UInt>(promotion) >= player.definitions.size() || HasPromotion(promotion)) return false;
-    if (!ignore_choices && player.types[unit.type].random_choices > 0 &&
-        !player.IsProposedPromotion(unit.id, promotion)) return false;
-    if (!player.IsPromotionOfValidClass(unit.type, promotion)) return false;
-    const auto& prereqs = player.definitions[promotion].prerequisites;
-    return prereqs.empty() || std::ranges::any_of(prereqs, [this](Simulation::Int p) { return HasPromotion(p); });
-}
-
-// Linux XP2 RVA 0x2c18330
-bool Experience::HasPromotion(Simulation::Int promotion) const {
-    return unit.promotions.contains(promotion);
-}
-
-// Linux XP2 RVA 0x2c18350
-::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> Experience::GetPromotions() const {
-    ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> promotions;
-    for (int index : unit.promotions) promotions.push_back(UnitPromotionTypes(index));
-    return promotions;
-}
-
-// Linux XP2 RVA 0x2c183d0
-void Experience::SetPromotion(Simulation::Int promotion) {
-    Simulation::Initialization::RecordPromotion(unit, promotion);
-    if (promoted) promoted(promotion);
-    if (report) report(0x661109d9, promotion);
-}
-
-// Linux XP2 RVA 0x2c18460
-void Experience::GrantPromotion(Simulation::Int promotion, bool ignore_choices) {
-    if (!CanEarnPromotion(UnitPromotionTypes(promotion), ignore_choices)) return;
-    player.SetPromotionSelected(unit.id, promotion, false);
-    SetPromotion(promotion);
-}
-
-// Linux XP2 RVA 0x2c186f0
-Simulation::Int Experience::GetExperienceForNextLevel() const {
-    return GetExperienceForLevel(level);
-}
-
-// Linux XP2 RVA 0x2c18d80
-Simulation::Int Experience::GetExperienceForLevel(Simulation::Int requested_level) const {
-    const double square = static_cast<double>(requested_level) * requested_level;
-    const Simulation::Int truncated = square < 0x1p31 ? static_cast<Simulation::Int>(square) : std::numeric_limits<Simulation::Int>::min();
-    const auto count = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(truncated) + requested_level) / 2;
-    return static_cast<Simulation::Int>(static_cast<Simulation::UInt>(count) * player.level_multiplier * 3u);
-}
-
-// Linux XP2 RVA 0x2c18730
-Simulation::Int Experience::GetExperiencePoints() const {
-    return points;
-}
-
-// Linux XP2 RVA 0x2c18740
-void Experience::ChangeExperience(Simulation::Int delta) {
-    if (delta <= 0 || at_threshold || health.IsDead() || health.barbarian) return;
-    points = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(points) + delta);
-    const auto threshold = GetExperienceForNextLevel();
-    if (points >= threshold) {
-        points = threshold;
-        at_threshold = can_promote = notify_needed = true;
-        if (player.types[unit.type].random_choices != 0 && !player.HasProposedPromotions(unit.id)) {
-            player.GenerateRandomPromotions(unit.type, unit.id);
-        }
-    }
-    if (report) report(0xa479f83f, -1);
-}
-
-// Linux XP2 RVA 0x2c189e0
-Simulation::Int Experience::GetLevel() const {
-    return level;
-}
-
-// Linux XP2 RVA 0x2c18d30
-void Experience::SetVeteranName(Simulation::Int name) {
-    unit.citizen_name = name;
-    if (report) report(0xa479f83f, -1);
-}
-
-// Linux XP2 RVA 0x2c18db0
-void Experience::SetLevelAndExperience(Simulation::Int new_level, Simulation::Int experience) {
-    can_promote = notify_needed = at_threshold = false;
-    level = new_level;
-    points = 0;
-    ChangeExperience(experience);
-}
-
-} // namespace GameCore::Unit
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2af5460
-AutoVariableString MissionHistoryRecord::toString() const {
-    /* XP2 assembly
-    0x2af5460: push   r15
-    0x2af5462: push   r14
-    0x2af5464: push   r13
-    0x2af5466: push   r12
-    0x2af5468: push   rbx
-    0x2af5469: mov    rbx,rsi
-    0x2af546c: mov    r14,rdi
-    0x2af546f: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2af5474: mov    esi,0x100
-    0x2af5479: mov    rdi,r14
-    0x2af547c: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2af5481: mov    edx,DWORD PTR [rbx]
-    0x2af5483: mov    ecx,DWORD PTR [rbx+0x4]
-    0x2af5486: mov    r8d,DWORD PTR [rbx+0x8]
-    0x2af548a: mov    r9d,DWORD PTR [rbx+0xc]
-    0x2af548e: mov    r10d,DWORD PTR [rbx+0x10]
-    0x2af5492: mov    r11d,DWORD PTR [rbx+0x14]
-    0x2af5496: mov    r15d,DWORD PTR [rbx+0x18]
-    0x2af549a: mov    r12d,DWORD PTR [rbx+0x1c]
-    0x2af549e: mov    r13d,DWORD PTR [rbx+0x20]
-    0x2af54a2: mov    ebx,DWORD PTR [rbx+0x24]
-    0x2af54a5: lea    rsi,[rip+0x468d5e]        # 2f5e20a <GameCore::INVALID_ID+0x226>
-    0x2af54ac: mov    eax,0x0
-    0x2af54b1: mov    rdi,r14
-    0x2af54b4: push   rbx
-    0x2af54b5: push   r13
-    0x2af54b7: push   r12
-    0x2af54b9: push   r15
-    0x2af54bb: push   r11
-    0x2af54bd: push   r10
-    0x2af54bf: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2af54c4: add    rsp,0x30
-    0x2af54c8: mov    rax,r14
-    0x2af54cb: pop    rbx
-    0x2af54cc: pop    r12
-    0x2af54ce: pop    r13
-    0x2af54d0: pop    r14
-    0x2af54d2: pop    r15
-    0x2af54d4: ret
-    0x2af54d5: mov    rbx,rax
-    0x2af54d8: mov    rdi,r14
-    0x2af54db: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2af54e0: mov    rdi,rbx
-    0x2af54e3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2af5460);
-}
-
-// XP2 pending 0x2af5340
-AutoVariableString OffMapSpy::toString() const {
-    /* XP2 assembly
-    0x2af5340: push   r15
-    0x2af5342: push   r14
-    0x2af5344: push   r12
-    0x2af5346: push   rbx
-    0x2af5347: push   rax
-    0x2af5348: mov    r15,rsi
-    0x2af534b: mov    r14,rdi
-    0x2af534e: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2af5353: mov    esi,0x100
-    0x2af5358: mov    rdi,r14
-    0x2af535b: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2af5360: mov    edx,DWORD PTR [r15+0x4]
-    0x2af5364: mov    ecx,DWORD PTR [r15+0x8]
-    0x2af5368: mov    r8d,DWORD PTR [r15+0xc]
-    0x2af536c: mov    r9d,DWORD PTR [r15+0x10]
-    0x2af5370: mov    r10d,DWORD PTR [r15+0x14]
-    0x2af5374: mov    ebx,DWORD PTR [r15+0x40]
-    0x2af5378: lea    rsi,[rip+0x468df6]        # 2f5e175 <GameCore::INVALID_ID+0x191>
-    0x2af537f: mov    eax,0x0
-    0x2af5384: mov    rdi,r14
-    0x2af5387: push   rbx
-    0x2af5388: push   r10
-    0x2af538a: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2af538f: add    rsp,0x10
-    0x2af5393: add    r15,0x28
-    0x2af5397: mov    rdi,r15
-    0x2af539a: call   1fb7610 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2af539f: mov    rbx,rax
-    0x2af53a2: mov    rdi,r15
-    0x2af53a5: call   1f6a4e0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2af53aa: mov    r15,rax
-    0x2af53ad: cmp    rbx,r15
-    0x2af53b0: je     2af53d8
-    0x2af53b2: lea    r12,[rip+0x468dad]        # 2f5e166 <GameCore::INVALID_ID+0x182>
-    0x2af53b9: nop    DWORD PTR [rax+0x0]
-    0x2af53c0: mov    edx,DWORD PTR [rbx]
-    0x2af53c2: xor    eax,eax
-    0x2af53c4: mov    rdi,r14
-    0x2af53c7: mov    rsi,r12
-    0x2af53ca: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x2af53cf: add    rbx,0x4
-    0x2af53d3: cmp    r15,rbx
-    0x2af53d6: jne    2af53c0
-    0x2af53d8: mov    rax,r14
-    0x2af53db: add    rsp,0x8
-    0x2af53df: pop    rbx
-    0x2af53e0: pop    r12
-    0x2af53e2: pop    r14
-    0x2af53e4: pop    r15
-    0x2af53e6: ret
-    0x2af53e7: jmp    2af53eb
-    0x2af53e9: jmp    2af53eb
-    0x2af53eb: mov    rbx,rax
-    0x2af53ee: mov    rdi,r14
-    0x2af53f1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2af53f6: mov    rdi,rbx
-    0x2af53f9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2af5340);
 }
 
 } // namespace GameCore::Player
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x2c180e0
-Experience::~Experience() = default;
-
-// XP2 pending 0x2c18dd0
-AutoVariableString Experience::toString() const {
-    /* XP2 assembly
-    0x2c18dd0: push   rbp
-    0x2c18dd1: push   r15
-    0x2c18dd3: push   r14
-    0x2c18dd5: push   r13
-    0x2c18dd7: push   r12
-    0x2c18dd9: push   rbx
-    0x2c18dda: sub    rsp,0x28
-    0x2c18dde: mov    r15,rsi
-    0x2c18de1: mov    r14,rdi
-    0x2c18de4: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2c18de9: mov    esi,0x200
-    0x2c18dee: mov    rdi,r14
-    0x2c18df1: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2c18df6: movzx  eax,BYTE PTR [r15+0x8]
-    0x2c18dfb: mov    DWORD PTR [rsp+0xc],eax
-    0x2c18dff: movzx  eax,BYTE PTR [r15+0x9]
-    0x2c18e04: mov    DWORD PTR [rsp+0x8],eax
-    0x2c18e08: movzx  r13d,BYTE PTR [r15+0xa]
-    0x2c18e0d: mov    ebp,DWORD PTR [r15+0xc]
-    0x2c18e11: mov    eax,DWORD PTR [r15+0x10]
-    0x2c18e15: mov    QWORD PTR [rsp+0x20],rax
-    0x2c18e1a: mov    eax,DWORD PTR [r15+0x14]
-    0x2c18e1e: mov    QWORD PTR [rsp+0x18],rax
-    0x2c18e23: mov    eax,DWORD PTR [r15+0x18]
-    0x2c18e27: mov    QWORD PTR [rsp+0x10],rax
-    0x2c18e2c: lea    rdi,[r15+0x28]
-    0x2c18e30: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x2c18e35: movss  DWORD PTR [rsp+0x4],xmm0
-    0x2c18e3b: lea    rdi,[r15+0x2c]
-    0x2c18e3f: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x2c18e44: mov    r12d,eax
-    0x2c18e47: lea    rdi,[r15+0x20]
-    0x2c18e4b: call   1f3d700 <String::Base<(String::Encoding)1>::c_str() const@plt>
-    0x2c18e50: mov    rbx,rax
-    0x2c18e53: movss  xmm0,DWORD PTR [rsp+0x4]
-    0x2c18e59: cvtss2sd xmm0,xmm0
-    0x2c18e5d: sub    rsp,0x8
-    0x2c18e61: lea    rsi,[rip+0x35810c]        # 2f70f74 <Serialization::CurrentVersion+0x4>
-    0x2c18e68: mov    al,0x1
-    0x2c18e6a: mov    rdi,r14
-    0x2c18e6d: mov    edx,DWORD PTR [rsp+0x14]
-    0x2c18e71: mov    ecx,DWORD PTR [rsp+0x10]
-    0x2c18e75: mov    r8d,r13d
-    0x2c18e78: mov    r9d,ebp
-    0x2c18e7b: push   rbx
-    0x2c18e7c: push   r12
-    0x2c18e7e: push   QWORD PTR [rsp+0x28]
-    0x2c18e82: push   QWORD PTR [rsp+0x38]
-    0x2c18e86: push   QWORD PTR [rsp+0x48]
-    0x2c18e8a: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2c18e8f: add    rsp,0x30
-    0x2c18e93: add    r15,0x30
-    0x2c18e97: mov    rdi,r15
-    0x2c18e9a: call   1e5cd30 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2c18e9f: mov    rbx,rax
-    0x2c18ea2: mov    rdi,r15
-    0x2c18ea5: call   1e1da40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2c18eaa: cmp    rbx,rax
-    0x2c18ead: je     2c18ef9
-    0x2c18eaf: lea    r12,[rip+0x2d3ff8]        # 2eeceae <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x64e>
-    0x2c18eb6: lea    r13,[rip+0x2138a7]        # 2e2c764 <typeinfo name for GameCore::AI::Operation::OperationTeam::UpdateMovePoints()::$_14+0x304>
-    0x2c18ebd: nop    DWORD PTR [rax]
-    0x2c18ec0: mov    rdi,r15
-    0x2c18ec3: call   1e5cd30 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2c18ec8: cmp    rbx,rax
-    0x2c18ecb: je     2c18ed8
-    0x2c18ecd: mov    rdi,r14
-    0x2c18ed0: mov    rsi,r13
-    0x2c18ed3: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2c18ed8: movzx  edx,BYTE PTR [rbx]
-    0x2c18edb: xor    eax,eax
-    0x2c18edd: mov    rdi,r14
-    0x2c18ee0: mov    rsi,r12
-    0x2c18ee3: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x2c18ee8: add    rbx,0x1
-    0x2c18eec: mov    rdi,r15
-    0x2c18eef: call   1e1da40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2c18ef4: cmp    rbx,rax
-    0x2c18ef7: jne    2c18ec0
-    0x2c18ef9: lea    rsi,[rip+0x27ceba]        # 2e95dba <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x68a>
-    0x2c18f00: mov    rdi,r14
-    0x2c18f03: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2c18f08: mov    rax,r14
-    0x2c18f0b: add    rsp,0x28
-    0x2c18f0f: pop    rbx
-    0x2c18f10: pop    r12
-    0x2c18f12: pop    r13
-    0x2c18f14: pop    r14
-    0x2c18f16: pop    r15
-    0x2c18f18: pop    rbp
-    0x2c18f19: ret
-    0x2c18f1a: jmp    2c18f1c
-    0x2c18f1c: mov    rbx,rax
-    0x2c18f1f: mov    rdi,r14
-    0x2c18f22: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2c18f27: mov    rdi,rbx
-    0x2c18f2a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c18dd0);
-}
-
-// This view keeps the destination roster and observers bound during assignment.
-// Linux XP2 RVA 0x2c3b410
-Experience& Experience::operator=(const Experience& source) {
-    m_pUnit = source.m_pUnit;
-    can_promote = source.can_promote;
-    notify_needed = source.notify_needed;
-    at_threshold = source.at_threshold;
-    points = source.points;
-    level = source.level;
-    unit.stored_promotions = source.unit.stored_promotions;
-    no_finish_moves = source.no_finish_moves;
-    unit.citizen_name = source.unit.citizen_name;
-    unit.veteran_name = source.unit.veteran_name;
-    general_q8 = source.general_q8;
-    attacking_q8 = source.attacking_q8;
-    unit.promotions = source.unit.promotions;
-    m_uiPromotionArraySize = source.m_uiPromotionArraySize;
-    return *this;
-}
-
-} // namespace GameCore::Unit

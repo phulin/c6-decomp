@@ -1,32 +1,65 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseTech.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// Linux XP2 RVA 0x2d2a3b0
-Instance ChooseTech::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2a2d0
+ChooseTech::ChooseTech() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_TECH) {}
+
+// Linux XP2 RVA 0x2d2a320
+bool ChooseTech::IsExpired() const {
+    const auto& player = GetPlayer();
+    const auto tech = player.GetTechs().GetResearchingTech();
+    if (player.GetCities().GetCount() && player.IsHuman() && player.GetTechs().MoreToResearch() &&
+        (tech == TechTypes(-1) || !player.GetTechs().CanResearch(tech))) {
+        return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2a3a0
+bool ChooseTech::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2a2f0
+void ChooseTech::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_RESEARCH;
 }
 
 // Linux XP2 RVA 0x2d2a3d0
-void ChooseTech::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x592df4c8});
+void ChooseTech::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CHOOSE_TECH, &Create);
 }
 
-// XP2 pending 0x2d2a490
-ChooseTech::~ChooseTech() {
-    /* XP2 assembly
-    0x2d2a490: push   rbx
-    0x2d2a491: mov    rbx,rdi
-    0x2d2a494: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2a499: mov    rdi,rbx
-    0x2d2a49c: pop    rbx
-    0x2d2a49d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2a490);
+// Linux XP2 RVA 0x2d2a400
+void ChooseTech::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2a3b0
+Instance* ChooseTech::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseTech.cpp",
+            65, 51, 0) ChooseTech();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

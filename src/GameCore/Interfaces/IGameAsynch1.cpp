@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/IGameAsynch1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c86e70
-IGameAsynch1::IGameAsynch1() = default;
 
 // Linux XP2 RVA 0x2c86e90
 ::Types::GUID IGameAsynch1::GetInterfaceId() {

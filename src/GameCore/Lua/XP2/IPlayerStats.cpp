@@ -1,29 +1,24 @@
 #include "GameCore/Lua/XP2/IPlayerStats.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua::XP2 {
 
 // Linux XP2 RVA 0x2cebb10
 void IPlayerStats::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerStats>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerStats.cpp",
+            26, 51, 0) IPlayerStats());
+    }
 }
 
 // Linux XP2 RVA 0x2cebb80
 void IPlayerStats::PushMethods(lua_State* L, int t) {
     GameCore::Lua::IPlayerStats::PushMethods(L, t);
-    GameCore::Lua::detail::setMethod(L, t, "ChangeScienceVictoryPoints", lChangeScienceVictoryPoints);
-}
-
-// Linux XP2 RVA 0x2cebbc0
-IPlayerStats::IPlayerStats() = default;
-
-// XP2 pending 0x2cebbe0
-int32_t IPlayerStats::lChangeScienceVictoryPoints(lua_State * L) {
-    /* XP2 assembly
-    0x2cebbe0: mov    rsi,QWORD PTR [rip+0xe1bb61]        # 3b07748 <GameCore::Player::Stats::ChangeScienceVictoryPoints(FixedPointT<8u>)+0xf87568>
-    0x2cebbe7: xor    edx,edx
-    0x2cebbe9: jmp    1e4c0f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerStats, GameCore::Player::Stats>::BasicLuaMethod<FixedPointT<8u> >(lua_State*, void (GameCore::Player::Stats::*)(FixedPointT<8u>))@plt>
-    */
-    xp2::unimplemented(0x2cebbe0);
+    hks_pushnamedcclosure(L, lChangeScienceVictoryPoints, 0, "lChangeScienceVictoryPoints", 0);
+    lua_setfield(L, t, "ChangeScienceVictoryPoints");
 }
 
 } // namespace GameCore::Lua::XP2

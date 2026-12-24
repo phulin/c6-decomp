@@ -1,5680 +1,535 @@
-#include "Simulation/Score/Player.hpp"
-#include "Simulation/Stats/Units.hpp"
-#include "Simulation/Religion/Types.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/City/Buildings.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/City/Operations/Manager.hpp"
-#include "GameCore/City/ProductionDiagnostics.hpp"
-#include "GameCore/City/ProjectProduction.hpp"
-#include "GameCore/City/UnitTraining.hpp"
-#include "GameCore/Definition/Building_XP2.hpp"
-#include "GameCore/Player/Districts/Production.hpp"
-#include "GameCore/Player/Resources.hpp"
-#include "GameCore/Tag/Repository.hpp"
-#include "GameCore/Utilities/Estimates.hpp"
-#include "GameCore/Rules/Economic/Shared/Instance.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/Utilities.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/City/BuildQueue.hpp"
-#include "GameCore/Player/CityID.hpp"
-#include "GameCore/Game/Religion.hpp"
-#include "GameCore/City/Operations/XP2/Build.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Definition/Project.hpp"
-#include "GameCore/Player/Culture.hpp"
-#include "GameCore/Player/Techs.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Utility.hpp"
-#include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/ProjectPrereq.hpp"
-#include "GameCore/Definition/Project_YieldConversion.hpp"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Player/Stats/Score.hpp"
-#include "GameCore/Game/Stats.hpp"
-#include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Player/Stats.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/City/Yields.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/City/BuildQueue/Wonders.hpp"
-#include "GameCore/City/Districts.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/District/Research.hpp"
-#include "GameCore/City/Training.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Player/Religion.hpp"
-#include "Simulation/CityTransfer/Entries.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Player/Espionage.hpp"
-#include "GameCore/City/Buildings/Relics.hpp"
-#include "GameCore/Player/Trade.hpp"
-#include "GameCore/Game/Climate/Manager.hpp"
-#include "GameCore/Map/River/Manager.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Game/Fallout/Manager.hpp"
-#include "GameCore/District/Pillage.hpp"
+#include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/City/Operations/Build.inl"
+#include "GameCore/City/BuildQueue.inl"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/City/BuildQueueCity.inl"
 
+#include "Types/Vector.inl"
+#include "Types/VectorAt.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
 #include <algorithm>
-#include <cmath>
 #include <cstring>
-#include <limits>
-#include <memory>
-#include <stdexcept>
-
-namespace GameCore::City {
-
-std::int32_t BuildQueueNode::Type(Simulation::ProductionKind kind) const {
-    return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
-}
-
-BuildQueueNode::BuildQueueNode(Simulation::ProductionItem target, std::int32_t formation, std::int32_t location)
-    : item(target), formation(formation), plot(location) {}
-
-bool BuildQueue::AddFrontOrder(BuildQueueNode node) {
-    return AddOrder(node, Simulation::BuildInsertMode::front);
-}
-
-} // namespace GameCore::City
-
-namespace GameCore::City::Operations {
-
-BaseHandler::BaseHandler(std::uint32_t key) : BaseHandler() { hash = key; }
-
-} // namespace GameCore::City::Operations
-
-namespace Simulation {
-
-void BuildParameters::SetType(ProductionKind kind, std::int32_t id) {
-    if (item.kind == kind) item.index = id;
-    else other_types.at(static_cast<std::size_t>(kind)) = id;
-}
-
-// Linux XP2 RVA 0x2822960
-void BuildParameters::SetBuildingType(std::int32_t id) { SetType(ProductionKind::building, id); }
-
-// Linux XP2 RVA 0x2822970
-void BuildParameters::SetUnitType(std::int32_t id) { SetType(ProductionKind::unit, id); }
-
-// Linux XP2 RVA 0x2822990
-void BuildParameters::SetDistrictType(std::int32_t id) { SetType(ProductionKind::district, id); }
-
-// Linux XP2 RVA 0x28229a0
-void BuildParameters::SetProjectType(std::int32_t id) { SetType(ProductionKind::project, id); }
-
-// Linux XP2 RVA 0x2822980
-void BuildParameters::SetMilitaryFormationType(std::int32_t id) { formation = id; }
-
-// Linux XP2 RVA 0x2822950
-void BuildParameters::SetModifiers(std::uint32_t value) { modifiers = value; }
-
-// Linux XP2 RVA 0x1fe57c0
-void BuildParameters::SetLocation(PlotCoord location, const GameCore::Map::IInstance& map) {
-    raw_location = location;
-    const auto* p = location.IsValid() ? map.GetPlot(location) : nullptr;
-    plot = p ? p->index : -1;
-}
-
-CoastalBuildingCost::CoastalBuildingCost(const BuildingTerrain& terrain, WorkerCityID city, std::int32_t& count)
-    : terrain(terrain), city(city), count(count) {}
-
-} // namespace Simulation
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2863580
-Buildings Buildings::Construct() noexcept { return {}; }
-
-} // namespace GameCore::City
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae03e0
-Districts Districts::Construct(Instance* player) {
-    return Districts({}, {}, player);
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x28218d0
-std::string BuildParameters::toString(const TypeName& name) const {
-    std::string result;
-    result.reserve(256);
-    const auto append = [&](ProductionKind kind, const char* label) {
-        const auto id = Type(kind);
-        result += label;
-        result += std::to_string(id) + " (" + name(kind, id) + ")";
-    };
-    append(ProductionKind::unit, "unit type: ");
-    append(ProductionKind::district, ", district type: ");
-    append(ProductionKind::building, ", building type: ");
-    append(ProductionKind::project, ", project type: ");
-    result += ", mil-formation type: " + std::to_string(formation);
-    result += ", uiModifiers: " + std::to_string(modifiers);
-    return result;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x284d210
-std::string BuildQueueNode::toString(const TypeName& name) const {
-    Simulation::BuildParameters parameters;
-    static_cast<BuildQueueNode&>(parameters) = *this;
-    const auto details = parameters.toString(name);
-    return "production type: " + std::to_string(static_cast<std::int32_t>(item.kind)) +
-        ", flags: " + std::to_string(flags) + details;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2d4c7f0
-void ProductionDiagnostics::AddString(std::uint32_t key, ProductionDiagnostic message) {
-    auto* messages = std::get_if<Messages>(&values[key]);
-    if (!messages) return;
-    if (to_utf8) message.utf8 = to_utf8(message);
-    messages->push_back(std::move(message));
-}
-
-namespace {
-bool Reject(ProductionDiagnostics* diagnostics, const char* key, std::vector<std::int32_t> arguments = {}) {
-    if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure, {key, std::move(arguments)});
-    return false;
-}
-
-constexpr std::int32_t one = 256;
-
-// Widen first, then keep the low 32 bits of each Q8 operation.
-std::int32_t Add(std::int32_t a, std::int32_t b) noexcept {
-    return static_cast<std::int32_t>(std::int64_t{a} + b);
-}
-
-std::int32_t Subtract(std::int32_t a, std::int32_t b) noexcept {
-    return static_cast<std::int32_t>(std::int64_t{a} - b);
-}
-
-bool Shortage(ProductionDiagnostics* diagnostics, const char* partial, const char* full,
-    std::int32_t resource, std::int32_t amount, std::int32_t owned) {
-    return Reject(diagnostics, owned > 0 ? partial : full,
-        {owned > 0 ? Subtract(amount, owned) : amount, resource});
-}
-
-std::int32_t FromWhole(std::int32_t value) noexcept {
-    return static_cast<std::int32_t>(std::int64_t{value} * one);
-}
-
-std::int32_t Multiply(std::int32_t a, std::int32_t b) noexcept {
-    return static_cast<std::int32_t>((std::int64_t{a} * b) >> 8);
-}
-
-std::int32_t Divide(std::int32_t a, std::int32_t b) noexcept {
-    return static_cast<std::int32_t>(std::int64_t{a} * one / b);
-}
-
-float AsFloat(std::int32_t value) noexcept {
-    return static_cast<float>(value >> 8) + static_cast<float>(value & 255) / one;
-}
-
-std::int32_t FromPercent(std::int32_t percent, float base) noexcept {
-    const float value = base + static_cast<float>(percent) * 0.01f;
-    const float whole = std::floor(value);
-    const auto fraction = static_cast<std::int32_t>((value - whole) * one);
-    return FromWhole(static_cast<std::int32_t>(whole)) | (fraction & 255);
-}
-
-bool HasOrdinaryFront(const GameCore::City::BuildQueue& queue) noexcept {
-    if (queue.IsEmpty()) {
-        return false;
-    }
-    const auto kind = queue.entries.front().item.kind;
-    return kind >= ProductionKind::unit && kind <= ProductionKind::project;
-}
-
-template <typename Queue>
-auto& ProgressList(Queue& queue, ProductionKind kind) {
-    switch (kind) {
-    case ProductionKind::unit: return queue.units_q8;
-    case ProductionKind::building: return queue.buildings_q8;
-    case ProductionKind::district: return queue.districts_q8;
-    case ProductionKind::project: return queue.projects_q8;
-    }
-    throw std::invalid_argument("unknown production kind");
-}
-
-void SetPercent(std::vector<std::int32_t>& list, std::int32_t index,
-    std::int32_t cost, std::int32_t percent) {
-    if (index >= 0 && static_cast<std::size_t>(index) < list.size()) {
-        const auto product = static_cast<std::int32_t>(std::int64_t{cost} * percent);
-        list[index] = FromWhole(product / 100);
-    }
-}
-
-std::int32_t ApplyPlotModifiers(std::int32_t value, const ProductionRules& rules, bool district) {
-    if (district || rules.wonder) {
-        if (!district) {
-            value = Multiply(value, rules.wonder_q8);
-        }
-        value = Multiply(value, rules.river_q8);
-        if (rules.natural_wonder_q8 > one) {
-            value = Multiply(value, rules.natural_wonder_q8);
-        }
-    }
-    if (district || !rules.wonder) {
-        if (rules.adjacent_city_river_q8 > one) {
-            value = Multiply(value, rules.adjacent_city_river_q8);
-        }
-        if (!district) {
-            value = Multiply(value, rules.non_wonder_q8);
-        }
-    }
-    return value;
-}
-
-std::int32_t ApplyPrerequisiteDistrict(
-    std::int32_t value, const ProductionRules& rules, const GameCore::City::BuildQueue& queue) {
-    if (rules.prerequisite_district == -1) {
-        return value;
-    }
-    return Multiply(value, queue.GetTotalDistrictBuildingModifier(rules.prerequisite_district));
-}
-
-Wonders::Construction* WonderFor(const GameCore::City::BuildQueue& queue, std::int32_t index) {
-    const auto* production = queue.effects.buildings;
-    if (!production || !production->wonders || static_cast<std::size_t>(index) >= production->definitions.size() ||
-        !production->definitions[index].rules.wonder) return nullptr;
-    return production->wonders;
-}
-
-ProductionRules BuildingModifiers(const GameCore::City::BuildQueue& queue, std::int32_t index, ProductionRules rules) {
-    if (!queue.building_multipliers_q8.empty())
-        rules.multiplier_q8 = queue.GetBuildingProductionMultiplier(index);
-    if (rules.wonder) {
-        if (queue.effects.buildings || queue.wonder_q8 != one) rules.wonder_q8 = queue.wonder_q8;
-        if (WonderFor(queue, index)) {
-            rules.river_q8 = queue.IsConstructionPlotRiver(index) ? queue.river_wonder_q8 : one;
-            rules.natural_wonder_q8 = queue.IsConstructionPlotValidAdjacentNaturalWonder(index);
-        }
-    } else {
-        if (queue.effects.buildings || queue.GetBuildingNonWonderProductionModifier() != one)
-            rules.non_wonder_q8 = queue.GetBuildingNonWonderProductionModifier();
-        if (queue.parent || queue.effects.districts)
-            rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(index);
-    }
-    return rules;
-}
-
-// Building updates combine the modifiers before scaling production.
-std::int32_t BuildingProgressMultiplier(const ProductionRules& rules, const GameCore::City::BuildQueue& queue,
-    std::int32_t initial_q8) {
-    auto government = FromPercent(rules.government_percent, 1.0f);
-    if (rules.wonder) government = Add(government, FromPercent(rules.wonder_percent, 0.0f));
-    const auto plot = ApplyPlotModifiers(initial_q8, rules, false);
-    const auto combined = Multiply(plot, Multiply(government, rules.multiplier_q8));
-    return ApplyPrerequisiteDistrict(combined, rules, queue);
-}
-
-template <typename Completion>
-std::span<const std::int32_t> CompletionRates(const Completion& completion) {
-    return completion.yield_percent;
-}
-
-std::span<const std::int32_t> CompletionRates(const BuildingCompletion& completion) {
-    if (completion.buildings.parent) return completion.buildings.parent->per_building;
-    return completion.yield_percent;
-}
-
-template <typename Completion>
-std::int32_t CompletionPercent(const Completion& completion, std::int32_t yield) {
-    return completion.yield_percent[yield];
-}
-
-std::int32_t CompletionPercent(const BuildingCompletion& completion, std::int32_t yield) {
-    return completion.GetYieldPerBuildingComplete(yield);
-}
-
-template <typename Completion>
-void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion,
-                           std::size_t count, auto percentage) {
-    for (std::size_t yield = 0; yield < count; ++yield) {
-        const auto percent = percentage(static_cast<std::int32_t>(yield));
-        if (percent > 0) {
-            if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
-            // The integer speed adjustment discards fractions before ScaleByPercentage.
-            const auto cost = completion.economic.AdjustForGameSpeed(FromWhole(definition_cost)) >> 8;
-            const auto scaled = std::int64_t{FromWhole(cost)} * FromWhole(percent) / FromWhole(100);
-            completion.grant_yield(static_cast<std::int32_t>(yield), static_cast<std::int32_t>(scaled));
-        }
-    }
-}
-
-template <typename Completion>
-void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion) {
-    GrantCompletionYields(definition_cost, completion, CompletionRates(completion).size(),
-                          [&](int yield) { return CompletionPercent(completion, yield); });
-}
-
-GameCore::Player::Resources& UnitResources(const UnitTraining& training) {
-    if (!training.resources) throw std::invalid_argument("unit start cost requires resources");
-    return *training.resources;
-}
-
-void ChargeForUnit(const GameCore::City::BuildQueue& queue, std::int32_t index, std::int32_t formation) {
-    const auto* training = queue.effects.units;
-    if (!training || !training->major || queue.CanIgnoreStrategicResourceRequirements() ||
-        static_cast<std::size_t>(index) >= training->definitions.size()) return;
-    const auto resource = training->definitions[index].strategic_resource;
-    if (resource < 0) return;
-    auto& resources = UnitResources(*training);
-    const auto amount = queue.GetUnitResourceCost(index, formation);
-    const auto delta = Simulation::Subtract(0, amount);
-    resources.ChangeReservedResourceAmount(resource, delta);
-    resources.ChangeResourceAmount(resource, ResourceOwnership::Owned, delta, training->resource_effects);
-    if (training->consume_for_unit) training->consume_for_unit(resource, amount);
-}
-
-template <typename Completion>
-void ValidateGrants(std::int32_t cost, const Completion& completion) {
-    if (std::ranges::any_of(CompletionRates(completion), [](auto percent) { return percent > 0; })) {
-        if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
-        (void)completion.economic.AdjustForGameSpeed(FromWhole(cost));
-    }
-}
-
-struct WonderGrants {
-    const Economic& economic;
-    const std::vector<std::int32_t>& yield_percent;
-    const decltype(BuildingCompletion::grant_yield)& grant_yield;
-};
-
-void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion,
-    const Wonders::Construction* wonder) {
-    (void)completion.buildings.entries.at(index);
-    if (wonder) {
-        ValidateGrants(completion.definition_cost,
-            WonderGrants{completion.economic, wonder->city.per_wonder, completion.grant_yield});
-    } else {
-        ValidateGrants(completion.definition_cost, completion);
-    }
-}
-
-// Initialized definitions take precedence over the compact fixture inputs.
-std::int32_t ReferenceIndex(const auto* reference, std::int32_t fallback) {
-    return reference ? static_cast<std::int32_t>(reference->GetCollectionIndex()) : fallback;
-}
-
-void ForProjectConversions(const ProjectDefinition& def, auto visit) {
-    const auto& conversions = def.GetYieldConversionsCollectionReference().m_Items;
-    if (conversions.empty()) {
-        for (const auto& row : def.conversions) visit(row);
-        return;
-    }
-    for (const auto* row : conversions) {
-        if (!row) continue;
-        visit(ProjectConversion{ReferenceIndex(row->GetYieldReference(), -1), row->GetPercentOfProductionRate()});
-    }
-}
-
-void ValidateFront(const GameCore::City::BuildQueue& queue, const ProductionRules& rules,
-    const BuildingCompletion* completion) {
-    if (!queue.IsEmpty()) {
-        const auto item = queue.entries.front().item;
-        (void)ProgressList(queue, item.kind).at(item.index);
-        if (item.kind == ProductionKind::building && !queue.building_multipliers_q8.empty())
-            (void)queue.building_multipliers_q8.at(item.index);
-        if (const auto* work = queue.effects.districts; work && item.kind == ProductionKind::district) {
-            (void)queue.district_multipliers_q8.at(item.index);
-            if (static_cast<std::size_t>(item.index) >= work->Roster().definitions.size())
-                throw std::out_of_range("district definition");
-        }
-        if (const auto* work = queue.effects.projects; work && item.kind == ProductionKind::project &&
-            static_cast<std::size_t>(item.index) < work->definitions.size()) {
-            (void)queue.project_multipliers_q8.at(item.index);
-            const auto& def = work->definitions[item.index];
-            if (def.create_building != -1 && !queue.building_multipliers_q8.empty())
-                (void)queue.building_multipliers_q8.at(def.create_building);
-            ForProjectConversions(def, [&](const ProjectConversion& row) {
-                if (row.yield == -1) return;
-                if (!work->yields) throw std::invalid_argument("missing city project yields");
-                (void)work->yields->effects.at(row.yield);
-            });
-        }
-        if (const auto* training = queue.effects.units; training && item.kind == ProductionKind::unit) {
-            (void)queue.unit_modifiers.at(item.index);
-            (void)training->player.entries.at(item.index);
-            if (static_cast<std::size_t>(item.index) < training->definitions.size()) {
-                const auto& definition = training->definitions[item.index];
-                if (definition.formation_class && *definition.formation_class != 2) {
-                    ValidateGrants(definition.cost, *training);
-                }
-                if (definition.strategic_resource >= 0 && training->major &&
-                    !queue.CanIgnoreStrategicResourceRequirements() && !queue.HasProductionProgress(item)) {
-                    (void)UnitResources(*training);
-                }
-            }
-        }
-        if (completion && item.kind == ProductionKind::building) {
-            const auto* wonder = WonderFor(queue, item.index);
-            if (!completion->buildings.IsPillaged(item.index)) {
-                if (rules.wonder && !wonder) throw std::invalid_argument("missing wonder construction");
-                ValidateCompletion(item.index, *completion, wonder);
-            }
-            const auto* work = completion->work;
-            if (work && !work->resources && !queue.CanIgnoreStrategicResourceRequirements() &&
-                !queue.HasProductionProgress(item) &&
-                std::ranges::any_of(work->costs, [&](const auto& row) {
-                    return row.building == item.index && row.resource >= 0;
-                })) {
-                throw std::invalid_argument("building start cost requires resources");
-            }
-        }
-    }
-}
-
-}  // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x284cc90
-void BuildQueue::Reset(Simulation::ProductionCatalogSizes sizes) {
-    buildings_q8.assign(sizes.buildings, 0);
-    construction_plots.assign(sizes.buildings, -1);
-    units_q8.assign(sizes.units, 0);
-    districts_q8.assign(sizes.districts, 0);
-    projects_q8.assign(sizes.projects, 0);
-    zoning_plots.assign(sizes.districts, -1);
-    building_multipliers_q8.assign(sizes.buildings, Simulation::one);
-    // The combined unit row holds production, extra copies and formation discount.
-    unit_modifiers.assign(sizes.units, {});
-    district_multipliers_q8.assign(sizes.districts, Simulation::one);
-    project_multipliers_q8.assign(sizes.projects, Simulation::one);
-    valid_district_features.clear();
-    valid_wonder_features.assign(sizes.features, false);
-    entries.clear();
-    overflow_q8 = salvage_q8 = 0;
-    wonder_q8 = river_wonder_q8 = river_district_q8 = Simulation::one;
-    building_q8 = non_wonder_q8 = city_unit_q8 = district_q8 = Simulation::one;
-    adjacent_city_river_building_q8 = adjacent_city_river_district_q8 = Simulation::one;
-    district_feature_multipliers_q8.assign(sizes.features, Simulation::one);
-    wonder_feature_multipliers_q8.assign(sizes.features, Simulation::one);
-    previous_type_hash = 0;
-    pending_front = ignore_strategic_resources = false;
-    strategic_resource_modifier_q8 = 0;
-    district_building_modifiers.clear();
-}
-
-// Linux XP2 RVA 0x284d8a0
-void BuildQueue::Initialize(Instance& city, Simulation::PurchaseYield yield, Simulation::ProductionCatalogSizes sizes) {
-    parent = &city;
-    production_yield = yield;
-    Reset(sizes);
-}
-
-// Linux XP2 RVA 0x285f450
-const Instance& BuildQueue::GetCity() const {
-    if (!parent) throw std::logic_error("Build queue requires a parent city");
-    return *parent;
-}
-
-// Linux XP2 RVA 0x285f510
-Instance& BuildQueue::EditCity() {
-    if (!parent) throw std::logic_error("Build queue requires a parent city");
-    return *parent;
-}
-
-// Linux XP2 RVA 0x284de90
-void BuildQueue::DoFoundCity() {}
-
-// Linux XP2 RVA 0x28606e0
-Simulation::ProductionKind BuildQueueNode::GetOrderType() const noexcept {
-    return item.kind;
-}
-
-// Linux XP2 RVA 0x284ddd0
-void BuildQueue::CopyFromOperationNode(BuildQueueNode& node, const GameCore::City::Operations::Operation& operation) {
-    const auto* parameters = Simulation::CityBuildOperation::GetParameters(operation);
-    if (!parameters) throw std::invalid_argument("missing build parameters");
-    // Operation subtype is represented by the active kind in our decoded block.
-    const auto flags = node.flags;
-    node = *parameters;
-    node.flags = flags;
-}
-
-// Linux XP2 RVA 0x270bb80
-std::int32_t BuildQueueNode::GetDistrictType() const noexcept {
-    return Type(Simulation::ProductionKind::district);
-}
-
-// Linux XP2 RVA 0x2424f00
-std::int32_t BuildQueueNode::GetProjectType() const noexcept {
-    return Type(Simulation::ProductionKind::project);
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-
-std::int32_t Product(std::int32_t a, std::int32_t b) noexcept {
-    return static_cast<std::int32_t>(std::int64_t{a} * b);
-}
-
-std::int32_t Truncate(double value) noexcept {
-    // cvttsd2si and cvttss2si return integer indefinite on overflow.
-    return value >= -2147483648.0 && value < 2147483648.0
-        ? static_cast<std::int32_t>(value) : std::numeric_limits<std::int32_t>::min();
-}
-
-std::int32_t PercentRatio(std::int32_t percent) {
-    return Divide(FromWhole(percent), FromWhole(100));
-}
-
-template<class Collection>
-bool Valid(const Collection& collection, std::int32_t index) {
-    return static_cast<std::size_t>(index) < collection.size();
-}
-
-DistrictWork* DistrictAt(const GameCore::City::Districts& work, std::int32_t plot) {
-    const auto* tile = work.Yields().map.GetPlot(plot);
-    return tile ? work.EditDistrictAt(tile->location) : nullptr;
-}
-
-ProductionRules DistrictModifiers(const GameCore::City::BuildQueue& queue, std::int32_t index, ProductionRules rules,
-                                  std::int32_t force_plot = -1) {
-    if (queue.effects.districts) {
-        rules.multiplier_q8 = queue.GetDistrictProductionMultiplier(index);
-        rules.river_q8 = queue.IsZoningPlotRiver(index) ? queue.river_district_q8 : one;
-        rules.natural_wonder_q8 = queue.IsZoningPlotValidAdjacentNaturalWonder(index);
-        rules.adjacent_city_river_q8 = queue.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(index, force_plot);
-    }
-    return rules;
-}
-
-std::int32_t OrderCost(const GameCore::City::BuildQueue& queue, ProductionItem item, const ProductionRules& rules,
-    std::int32_t feature = -1) {
-    if (item.kind == ProductionKind::building && queue.effects.buildings && queue.effects.buildings->costs)
-        return queue.GetBuildingProductionCost(item.index, feature);
-    if (item.kind == ProductionKind::district && queue.effects.districts)
-        return queue.GetDistrictProductionCost(item.index, feature);
-    if (item.kind == ProductionKind::project && queue.effects.projects)
-        return queue.GetProjectProductionCost(item.index);
-    return rules.cost;
-}
-
-template<class Action>
-void ForProjectCosts(const ProjectProduction& work, std::int32_t index, Action action) {
-    for (const auto& row : work.costs) {
-        if (row.project != index || row.resource < 0) continue;
-        if (!work.resources) throw std::invalid_argument("project start cost requires resources");
-        action(*work.resources, row.resource, AdjustWholeForGameSpeed(work.scaling.economic, row.amount));
-    }
-}
-
-} // namespace
-
-// Linux XP2 RVA 0x2be38b0
-std::int32_t AdjustWholeForGameSpeed(const Economic& economic, std::int32_t cost) {
-    return economic.AdjustForGameSpeed(FromWhole(cost)) >> 8;
-}
-
-// Linux XP2 RVA 0x2be2ea0
-std::int32_t ProductionCosts::ComputeCostEscalation(std::int32_t model, std::int32_t cost,
-    std::int32_t parameter, std::int32_t count) const {
-    switch (model) {
-    case 0: case 6: case 8: return Add(cost, Product(parameter, count));
-    case 1: {
-        const auto difference = Subtract(Product(parameter, cost) / 100, cost);
-        return Add(cost, Product(difference, count) / 100);
-    }
-    case 2: case 3: case 4: {
-        const double factor = model == 4 ? static_cast<float>(count) / 100.0f : count;
-        cost = Truncate(cost * std::exp(factor * (parameter / 100.0)));
-        if (model != 3 && count <= 0) return cost;
-        break;
-    }
-    case 5:
-        if (count != 0) cost = Product(Subtract(100, parameter), cost) / 100;
-        break;
-    case 7: return era_chronology < 2 ? cost : Add(cost, Product(era_chronology - 1, parameter));
-    default: return cost;
-    }
-    return ComputeCostEscalation(1, cost, game_escalation, std::max(tech_percent, civic_percent));
-}
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae12f0
-std::int32_t Districts::GetCost(std::int32_t index) const {
-    return costs.at(index);
-}
-
-// Linux XP2 RVA 0x2ae1310
-std::int32_t Districts::RecomputeCost(std::int32_t index) {
-    if (!Simulation::Valid(definitions, index)) throw std::out_of_range("district definition");
-    const auto& def = definitions[index];
-    auto cost = def.cost;
-    const Simulation::Score::Player stats{.zoning = this};
-    if (def.model >= 0 && def.model <= 5) {
-        auto inputs = scaling;
-        if (!owner.IsNULL() && def.model >= 1 && def.model <= 4) {
-            const auto* techs = owner->GetTechs();
-            const auto* culture = owner->GetCulture();
-            if (const auto* rules = Simulation::DistrictTechRules(*owner); techs && rules)
-                inputs.tech_percent = techs->GetPercentCompleteAllTechs(*rules);
-            if (const auto* rules = Simulation::DistrictCivicRules(*owner); culture && rules)
-                inputs.civic_percent = culture->GetPercentCompleteAllCivics(*rules);
-        }
-        std::int32_t count;
-        if (def.model == 1) count = std::max(inputs.tech_percent, inputs.civic_percent);
-        else if (def.model == 3) count = city_count;
-        else count = district_count ? district_count(index) : stats.GetNumDistrictsOfType(index, true, true, true);
-        if (def.model == 4 || def.model == 5) {
-            const auto average = average_constructable_q8 ? average_constructable_q8()
-                                                          : stats.GetAverageNumConstructableDistricts();
-            const auto value = Simulation::AsFloat(average);
-            const auto n = static_cast<float>(count);
-            if (def.model == 4) {
-                count = value >= n ? 0 : Simulation::Truncate(static_cast<float>(Simulation::Product(count, 100)) - value * 100.0f);
-            } else {
-                count = (average >> 8) > 0 && value >= n ? Simulation::Truncate(value * 100.0f - n * 100.0f) : 0;
-            }
-        }
-        cost = inputs.ComputeCostEscalation(def.model, cost, def.parameter, count);
-    }
-    auto rate = era_rate;
-    if (!rate && !owner.IsNULL() && owner->game && owner->GetEra() != -1)
-        rate = Simulation::Initialization::Initializer::GetDistrictProductionRate(owner->game->config);
-    const auto multiplier = rate ? Simulation::PercentRatio(Simulation::Subtract(100, *rate)) : Simulation::one;
-    const auto adjusted = Simulation::FromWhole(Simulation::AdjustWholeForGameSpeed(scaling.economic, cost));
-    return costs.at(index) = std::max(1, Simulation::Multiply(adjusted, multiplier) >> 8);
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x285f7b0
-std::int32_t DistrictWork::GetCost() const noexcept {
-    return cost;
-}
-
-// Linux XP2 RVA 0x28606f0
-void DistrictWork::SetCost(std::int32_t amount) noexcept {
-    cost = amount;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2885980
-bool Districts::IsPillaged(const Simulation::DistrictWork* district) const noexcept {
-    return district && district->IsPillaged();
-}
-
-// Linux XP2 RVA 0x2885990
-bool Districts::AreAllPillaged(std::int32_t index) const {
-    bool found = false;
-    for (const auto* district : districts) {
-        if (!district || district->state.type != index) continue;
-        if (!district->state.pillaged) return false;
-        found = true;
-    }
-    return found;
-}
-
-// Linux XP2 RVA 0x2886000
-bool Districts::IsContaminated(const Simulation::DistrictWork* district) const {
-    if (!district) return false;
-    return fallout_turns ? fallout_turns(district->plot) > 0 : district->combat && district->combat->contaminated;
-}
-
-// Linux XP2 RVA 0x2885f70
-bool Districts::IsContaminated(std::int32_t index) const {
-    if (!Simulation::Valid(Roster().definitions, index)) return false;
-    for (const auto* district : districts) {
-        if (district && district->state.type == index && IsContaminated(district)) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2855510
-std::int32_t BuildQueue::GetDistrictProductionCost(std::int32_t index, std::int32_t feature) const {
-    const auto& work = *effects.districts;
-    if (auto* district = work.GetDistrict(index); district && district->GetCost() > 0)
-        return district->GetCost();
-    if (!Simulation::Valid(work.Roster().definitions, index)) return -1;
-    auto cost = work.Roster().GetCost(index);
-    if (feature != -1 && work.has_feature_removal && !work.has_feature_removal(feature) && work.builder_cost)
-        cost = Simulation::Add(cost, work.builder_cost() / 2);
-    return cost;
-}
-
-// Linux XP2 RVA 0x2854a60
-void BuildQueue::SetDistrictPercentComplete(std::int32_t index, std::int32_t percent) {
-    auto& work = *effects.districts;
-    if (!Simulation::Valid(work.Roster().definitions, index)) return;
-    auto* district = work.GetDistrict(index);
-    SetDistrictPercentComplete(index, district ? district->GetCost() : work.Roster().GetCost(index), percent);
-}
-
-// Linux XP2 RVA 0x2855940
-std::int32_t BuildQueue::GetZoningPlot(std::int32_t index) const noexcept {
-    return Simulation::Valid(zoning_plots, index) ? zoning_plots[index] : -1;
-}
-
-// Linux XP2 RVA 0x28587e0
-void BuildQueue::SetZoningPlot(std::int32_t index, std::int32_t plot) noexcept {
-    if (Simulation::Valid(zoning_plots, index)) zoning_plots[index] = static_cast<std::int16_t>(plot);
-}
-
-// Linux XP2 RVA 0x2857740
-bool BuildQueue::HasDistrictBeenPlaced(std::int32_t index) const noexcept {
-    return GetZoningPlot(index) >= 0;
-}
-
-// Linux XP2 RVA 0x285b610
-std::int32_t BuildQueue::GetDistrictConstructionPlot(std::int32_t index) const {
-    return Simulation::Valid(effects.districts->Roster().definitions, index) ? GetZoningPlot(index) : -1;
-}
-
-// Linux XP2 RVA 0x285f640
-std::int32_t BuildQueue::GetDistrictProductionMultiplier(std::int32_t index) const {
-    return district_multipliers_q8.at(index);
-}
-
-// Linux XP2 RVA 0x28532c0
-bool BuildQueue::IsZoningPlotRiver(std::int32_t index) const {
-    const auto& world = effects.districts->Yields();
-    const auto plot = GetZoningPlot(index);
-    return world.map.GetPlot(plot) && world.plots.at(plot).river;
-}
-
-namespace {
-void ApplyFeatureMultiplier(std::int32_t feature, const std::vector<std::int32_t>& factors,
-                            std::int32_t& result) {
-    if (feature == -1) return;
-    const auto factor = factors.at(feature);
-    if (factor > Simulation::one) result = Simulation::Multiply(result, factor);
-}
-}
-
-void BuildQueue::ApplyZoningFeatureMultiplier(const GameCore::Map::IInstance::Plot& plot, std::int32_t& result_q8) const {
-    ApplyFeatureMultiplier(effects.districts->Yields().plots.at(plot.index).feature,
-                           district_feature_multipliers_q8, result_q8);
-}
-
-// Linux XP2 RVA 0x2853330
-std::int32_t BuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t index) const {
-    if (!Simulation::Valid(zoning_plots, index)) return 0;
-    const auto& work = *effects.districts;
-    const auto& map = work.Yields().map;
-    const auto* plot = map.GetPlot(GetZoningPlot(index));
-    if (!plot) return Simulation::one;
-    auto result = Simulation::one;
-    // Linux XP2 RVA 0x2858820 0x285e790 0x28588a0 0x285e7d0
-    auto visit = [&result, factors = district_feature_multipliers_q8, &work](const auto* neighbor) {
-        ApplyFeatureMultiplier(work.Yields().plots.at(neighbor->index).feature, factors, result);
-    };
-    map.IterateNeighbors(plot, 1, decltype(visit){visit});
-    return result;
-}
-
-// Linux XP2 RVA 0x285f940
-std::int32_t BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
-    return adjacent_city_river_district_q8;
-}
-
-namespace {
-bool crosses_city_river(const Instance& city, std::int32_t target, std::int32_t fallback = -1) {
-    const auto* world = city.districts.world;
-    if (!world || !world->grants.game.map) return false;
-    const auto& map = *world->grants.game.map;
-    const auto* plot = map.GetPlot(target);
-    if (!plot && fallback != -1) plot = map.GetPlot(fallback);
-    const auto* center = city.GetPlot(map);
-    if (!center || !plot || map.GetPlotDistance(plot->location, center->location) != 1) return false;
-
-    const auto direction = map.GetDirectionToPlot(center->location, plot->location);
-    const auto* instance = world->grants.game.map_instance;
-    const auto* terrain = instance ? &instance->GetTerrainBuilder() : world->terrain_builder;
-    if (!terrain || &terrain->world.build.game != world) return false;
-    const auto edge = terrain->edges.find(center->index);
-    return edge != terrain->edges.end() && edge->second.IsRiverCrossing(direction);
-}
-} // namespace
-
-// Linux XP2 RVA 0x2853480
-std::int32_t BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
-    std::int32_t index, std::int32_t fallback_plot) const {
-    const auto multiplier = GetAdjacentCityRiverDistrictProductionMultiplier();
-    if (multiplier <= Simulation::one || !parent) return Simulation::one;
-    return crosses_city_river(GetCity(), GetZoningPlot(index), fallback_plot) ? multiplier : Simulation::one;
-}
-
-// Linux XP2 RVA 0x285cd30
-std::int32_t BuildQueue::GetRequiredDistrict(std::int32_t building) const {
-    const auto* work = effects.buildings;
-    if (!work || !Simulation::Valid(work->definitions, building)) return -1;
-    return work->definitions[building].rules.prerequisite_district;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-void remove_building_order(GameCore::City::BuildQueue& queue, std::int32_t index) {
-    const auto* completion = queue.effects.buildings->definitions[index].completion;
-    const BuildingWork empty{};
-    queue.JustRemoveBuilding(index, completion && completion->work ? *completion->work : empty);
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x284d820
-void BuildQueue::RemoveAllIncompleteBuildings() {
-    if (!effects.buildings) {
-        const Simulation::BuildingWork empty{};
-        for (std::int32_t i = 0; Simulation::Valid(buildings_q8, i); ++i) JustRemoveBuilding(i, empty);
-        return;
-    }
-    for (std::int32_t i = 0; Simulation::Valid(effects.buildings->definitions, i); ++i)
-        Simulation::remove_building_order(*this, i);
-}
-
-// Linux XP2 RVA 0x285c490
-void BuildQueue::RemoveDistrictDependentBuildings(std::int32_t district) {
-    if (!effects.buildings) return;
-    for (std::int32_t i = 0; Simulation::Valid(effects.buildings->definitions, i); ++i) {
-        const auto prerequisite = GetRequiredDistrict(i);
-        if (prerequisite != -1 && prerequisite == district) Simulation::remove_building_order(*this, i);
-    }
-}
-
-// Linux XP2 RVA 0x285c510
-void BuildQueue::RemoveDistrictBuildings(const Simulation::DistrictWork* district) {
-    if (!district || !effects.buildings) return;
-    const auto plot = district->plot;
-    if (plot < 0) return;
-    for (std::int32_t i = 0; Simulation::Valid(effects.buildings->definitions, i); ++i)
-        if (GetConstructionPlot(i) == plot) Simulation::remove_building_order(*this, i);
-}
-
-// Linux XP2 RVA 0x285e930
-bool BuildQueue::MatchesDistrictRepair(std::int32_t type, const Simulation::DistrictWork* excluded,
-    const Simulation::DistrictWork& candidate) {
-    return &candidate != excluded && candidate.GetType() == type && candidate.IsPillaged();
-}
-
-// Linux XP2 RVA 0x285c5b0
-void BuildQueue::RemoveDistrictProgress(const Simulation::DistrictWork* district) {
-    if (!district || district->plot < 0) return;
-    const auto index = district->state.type;
-    if (GetZoningPlot(index) != district->plot) return;
-    auto& work = *effects.districts;
-    for (const auto* other : work.districts) {
-        if (other && MatchesDistrictRepair(index, district, *other)) {
-            SetDistrictPercentComplete(index, Simulation::Subtract(100, PillageRepairPercent()));
-            SetZoningPlot(index, other->plot);
-            return;
-        }
-    }
-    districts_q8.at(index) = 0;
-    SetZoningPlot(index, -1);
-}
-
-// Linux XP2 RVA 0x285cd70
-std::int32_t BuildQueue::OnDistrictPillagedStateChanged(const Simulation::DistrictWork* district) {
-    if (!district) return 0;
-    if (!district->IsPillaged()) {
-        RemoveDistrictProgress(district);
-        return 100;
-    }
-    const auto index = district->state.type;
-    const auto percent = Simulation::Subtract(100, PillageRepairPercent());
-    if (GetZoningPlot(index) == -1) {
-        SetDistrictPercentComplete(index, percent);
-        SetZoningPlot(index, district->plot);
-    }
-    return percent;
-}
-
-} // namespace GameCore::City
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae2620
-bool Districts::CanEverZone(std::int32_t index) const {
-    if (!replacements.empty()) return Simulation::Valid(replacements, index) && int(replacements[index]) == index;
-    return Simulation::Valid(definitions, index) && (build_districts.empty() ||
-        (Simulation::Valid(build_districts, index) && build_districts[index] == index));
-}
-
-// Linux XP2 RVA 0x2ae2690
-bool Districts::HaveTechToZone(std::int32_t index, std::int32_t* missing) const {
-    if (!Simulation::Valid(definitions, index)) return true;
-    const auto technology = definitions[index].technology;
-    if (technology == -1) return true;
-    const auto& player = GetPlayer();
-    const auto* techs = player.GetTechs();
-    const auto* rules = Simulation::DistrictTechRules(player);
-    if ((techs && rules && techs->HasTech(*rules, technology)) ||
-        HasDistrictUnlockModifiedTech(DistrictTypes{index}))
-        return true;
-    if (missing) *missing = technology;
-    return false;
-}
-
-// Linux XP2 RVA 0x2ae2720
-bool Districts::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const {
-    if (!Simulation::Valid(definitions, index)) return true;
-    const auto civic = definitions[index].civic;
-    if (civic == -1) return true;
-    const auto& player = GetPlayer();
-    const auto* culture = player.GetCulture();
-    const auto* rules = Simulation::DistrictCivicRules(player);
-    if ((culture && rules && culture->HasCivic(*rules, civic)) ||
-        HasDistrictUnlockModifiedCivic(DistrictTypes{index}))
-        return true;
-    if (missing) *missing = civic;
-    return false;
-}
-
-// Both prerequisite queries run even on failure.
-// Linux XP2 RVA 0x2ae27b0
-bool Districts::HaveTechAndCivicToZone(std::int32_t index, Simulation::ProductionDiagnostics* diagnostics) const {
-    std::int32_t missing = -1;
-    const bool tech = HaveTechToZone(index, &missing);
-    if (!tech) Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {missing});
-    const bool civic = HaveCivicToZone(index, &missing);
-    if (!civic) Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {missing});
-    return tech && civic;
-}
-
-// Linux XP2 RVA 0x2a5a6a0
-bool Districts::IsCityProductionBanned(std::int32_t district) const {
-    return std::ranges::find(banned_districts, district) != banned_districts.end();
-}
-
-// Linux XP2 RVA 0x20a11b0
-Districts::List::const_iterator Districts::begin() const {
-    return districts.begin();
-}
-
-// Linux XP2 RVA 0x20a11c0
-Districts::List::const_iterator Districts::end() const {
-    return districts.end();
-}
-
-// Linux XP2 RVA 0x2c8f590
-Districts::List::iterator Districts::Begin() {
-    return districts.begin();
-}
-
-// Linux XP2 RVA 0x2c8f5d0
-Districts::List::iterator Districts::End() {
-    return districts.end();
-}
-
-// Linux XP2 RVA 0x2ae2460
-std::uint32_t Districts::FindCityConstructing(std::int32_t type) {
-    for (const auto& [id, district] : districts) {
-        if (district && district->GetType() == type && !district->IsComplete()) return district->GetCityID();
-    }
-    return UINT32_MAX;
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2429840
-std::uint32_t Districts::size() const {
-    if (sites) return sites->city.GetDistricts().size();
-    return static_cast<std::uint32_t>(roster ? districts.size() : ids.size());
-}
-
-// Linux XP2 RVA 0x28869f0
-Districts::Match Districts::GetMatchContaminated() const {
-    // Linux XP2 RVA 0x2886c50
-    return [this](const Simulation::DistrictWork* district) { return IsContaminated(district); };
-}
-
-// Linux XP2 RVA 0x2886a20
-Districts::Match Districts::GetMatchOccupiedByEnemy() const {
-    // Linux XP2 RVA 0x2886d30
-    return [this](const Simulation::DistrictWork* district) { return IsOccupiedByEnemy(district); };
-}
-
-// Linux XP2 RVA 0x2886660
-const Simulation::DistrictWork* Districts::GetNext(std::int32_t type, std::uint32_t ordinal) const {
-    for (std::uint32_t i = 0; i < size(); ++i) {
-        const auto* district = GetDistrictByIndex(i);
-        if (!district || district->GetType() != type) continue;
-        if (ordinal == 0) return district;
-        --ordinal;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x28864a0
-const Simulation::DistrictWork* Districts::GetNext(Match match, std::uint32_t ordinal) const {
-    for (std::uint32_t i = 0; i < size(); ++i) {
-        const auto* district = GetDistrictByIndex(i);
-        if (!district || !match(district)) continue;
-        if (ordinal == 0) return district;
-        --ordinal;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x28868f0
-Simulation::DistrictWork* Districts::EditNext(std::int32_t type, std::uint32_t ordinal) {
-    for (std::uint32_t i = 0; i < size(); ++i) {
-        auto* district = EditDistrictByIndex(i);
-        if (!district || district->GetType() != type) continue;
-        if (ordinal == 0) return district;
-        --ordinal;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x28869c0
-Districts::Match Districts::GetMatchPillaged() const {
-    // Linux XP2 RVA 0x2886b70
-    return [this](const Simulation::DistrictWork* district) { return IsPillaged(district); };
-}
-
-// Linux XP2 RVA 0x2886730
-Simulation::DistrictWork* Districts::EditNext(Match match, std::uint32_t ordinal) {
-    for (std::uint32_t i = 0; i < size(); ++i) {
-        auto* district = EditDistrictByIndex(i);
-        if (!district || !match(district)) continue;
-        if (ordinal == 0) return district;
-        --ordinal;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2886800
-Simulation::DistrictWork* Districts::EditNext(std::int32_t type, Match match, std::uint32_t ordinal) {
-    return EditNext([&](const Simulation::DistrictWork* district) {
-        return district->GetType() == type && match(district);
-    }, ordinal);
-}
-
-// Linux XP2 RVA 0x2886570
-const Simulation::DistrictWork* Districts::GetNext(std::int32_t type, Match match, std::uint32_t ordinal) const {
-    for (std::uint32_t i = 0; i < size(); ++i) {
-        const auto* district = GetDistrictByIndex(i);
-        if (!district || district->GetType() != type || !match(district)) continue;
-        if (ordinal == 0) return district;
-        --ordinal;
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x28577e0
-bool BuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview,
-    Simulation::ProductionDiagnostics* diagnostics) const {
-    if (effects.delayed_death || !effects.districts) return false;
-    const auto& work = *effects.districts;
-    const auto& player = work.Roster();
-    index = player.GetDistrictIndex(index);
-    if (!Simulation::Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index, diagnostics) ||
-        !player.CanEverZone(index) || player.IsCityProductionBanned(index) ||
-        (player.banned && player.banned(index))) return false;
-    const auto& def = player.definitions[index];
-    if (def.internal) return false;
-    const auto* repair = work.GetNext(index, work.GetMatchPillaged(), 0);
-    const auto* current = repair ? repair : work.GetDistrict(index);
-    const bool flooded = current && work.flooded && work.flooded(current->plot);
-    const bool contaminated = current && work.IsContaminated(current);
-    const bool blocked = current && (work.blocked_location ? work.blocked_location(current->plot)
-        : work.sites && work.sites->world.IsAdjacentToCanalWonder(current->GetLocation(work.Yields().map), false));
-    if (def.max_per_player > -1) {
-        const auto count = work.sites
-            ? work.sites->world.GetNumDistrictsOfType(work.sites->city.key.owner, index, true, true)
-            : (player.district_count ? player.district_count(index) : 0);
-        if (static_cast<float>(count) >= def.max_per_player && !current) return false;
-    }
-    if (current && def.one_per_city) {
-        const auto* first = work.GetDistrict(index);
-        if (first && first->IsComplete() && !repair) return false;
-    }
-    for (const auto other : def.exclusive) {
-        if (other != -1 && work.GetDistrict(player.GetBuildDistrict(other))) return false;
-    }
-    if (preview || blocked) return !blocked;
-    if (flooded) return Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
-    if (contaminated) {
-        if (!diagnostics) return false;
-        const auto* first = work.GetDistrict(index);
-        if (!first) return false;
-        if (work.fallout_turns)
-            return Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {work.fallout_turns(first->plot)});
-        return Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
-    }
-    if (work.IsOccupiedByEnemy(index))
-        return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
-    if (!repair && def.requires_population && work.population_allows_district &&
-        !work.population_allows_district() && !current) {
-        if (diagnostics && work.sites) {
-            const auto count = Simulation::Subtract(work.GetNumDistricts(true, false, true, false, false), work.GetExtraDistricts());
-            const auto required = static_cast<std::int32_t>(std::int64_t{count} * work.sites->world.population_per + 1);
-            return Simulation::Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT", {required});
-        }
-        return Simulation::Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
-    }
-    if (work.can_zone && !work.can_zone(index, plot)) return false;
-    if (plot < 0) {
-        if (HasDistrictBeenPlaced(index)) return true;
-        if (work.sites ? work.sites->Allows(index, plot, diagnostics) : bool(work.can_zone)) return true;
-        return Simulation::Reject(diagnostics, "LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
-    }
-    if (repair && repair->plot == plot) return true;
-    if (!work.Yields().map.GetPlot(plot)) return false;
-    if (work.sites && !diagnostics) return work.sites->Allows(index, plot);
-    const auto conditions = work.sites ? work.sites->Probe(index, plot, true)
-        : (work.placement ? work.placement(index, plot) : Simulation::DistrictPlacement{});
-    if (!conditions.allowed || !diagnostics) return conditions.allowed;
-
-    const auto& tile = work.Yields().plots.at(plot);
-    const auto feature = conditions.without_feature_removal ? -1 : tile.feature;
-    const auto warning = [&](const char* key, std::int32_t id) {
-        if (id != -1) diagnostics->AddString(Simulation::ProductionDiagnostics::warning, {key, {id}});
-    };
-    warning("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE", feature);
-    if (!conditions.without_harvest) warning("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE", tile.resource);
-    warning("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT", tile.improvement);
-    const auto with_feature = GetDistrictProductionCost(index, feature);
-    const auto extra = Simulation::Subtract(with_feature, GetDistrictProductionCost(index));
-    if (extra > 0) {
-        const auto turns = [&](std::int32_t removal) {
-            const auto yield = work.production_yield_q8 ? work.production_yield_q8() : 0;
-            return GetTurnsLeft({Simulation::ProductionKind::district, index}, {}, yield, 0, removal);
-        };
-        const auto with_removal = turns(feature);
-        const auto delta = Simulation::Subtract(with_removal, turns(-1));
-        diagnostics->AddString(Simulation::ProductionDiagnostics::warning,
-            {"LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION", {delta, extra}});
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2885930
-bool Districts::IsComplete(const Simulation::DistrictWork* district) const {
-    return district && district->IsComplete();
-}
-
-// Linux XP2 RVA 0x2857170
-bool BuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
-    Simulation::ZoningResults* results, Simulation::ZoningOptions options) const {
-    if (effects.delayed_death || !effects.districts) return false;
-    Simulation::ZoningResults scratch;
-    auto& out = results ? *results : scratch;
-    const auto reject = [&] {
-        out.blocked = true;
-        return false;
-    };
-    const auto& work = *effects.districts;
-    const auto& player = work.Roster();
-    index = player.GetDistrictIndex(index);
-    if (!Simulation::Valid(player.definitions, index) || player.definitions[index].internal) return reject();
-    const auto& def = player.definitions[index];
-    if (work.can_zone && !work.can_zone(index, plot)) return false;
-    if (def.one_per_city) {
-        if (const auto* current = work.GetDistrict(index)) {
-            if (!work.IsComplete(current)) {
-                if (plot >= 0 && plot != GetZoningPlot(index)) {
-                    out.already_built = true;
-                    return reject();
-                }
-            } else {
-                if ((plot >= 0 && current->plot != plot) ||
-                    (current->plot >= 0 && work.flooded && work.flooded(current->plot)) ||
-                    !work.IsPillaged(current)) {
-                    out.already_built = true;
-                    return reject();
-                }
-                // Repair checks layer zero directly, separately from movement occupancy.
-                if (work.sites && work.sites->world.at_war) {
-                    const auto& sites = work.sites->world;
-                    const auto& units = sites.terrain.builder.game.grants.occupants;
-                    for (const auto& unit : units.GetUnits(current->GetLocation(work.Yields().map))) {
-                        if (sites.at_war(work.Yields().plots.at(current->plot).owner, int(unit.GetOwner()))) {
-                            out.occupied = true;
-                            return false;
-                        }
-                    }
-                } else if (work.district_occupied && work.district_occupied(index)) {
-                    out.occupied = true;
-                    return false;
-                }
-                if (work.IsContaminated(index)) out.contaminated = true;
-            }
-            out.resumed = true;
-            return true;
-        }
-        if (HasDistrictBeenPlaced(index)) return false;
-    }
-    for (const auto other : def.exclusive) {
-        if (other != -1 && work.GetDistrict(player.GetBuildDistrict(other))) return reject();
-    }
-    const bool tech = options.ignore_tech || player.HaveTechToZone(index, &out.technology);
-    const bool civic = options.ignore_civic || player.HaveCivicToZone(index, &out.civic);
-    bool enough_population = true;
-    if (def.requires_population && work.population_allows_district && !work.population_allows_district() &&
-        !HasDistrictBeenPlaced(index)) {
-        enough_population = work.meets_population_threshold && work.meets_population_threshold();
-        if (!enough_population) {
-            const auto count = work.GetNumDistricts(true, false, true, false, false);
-            const auto per = work.sites ? work.sites->world.population_per : 3;
-            out.population = static_cast<std::int32_t>((std::int64_t{count} + 1) * per);
-        }
-    }
-    if (plot >= 0) {
-        const auto* p = work.Yields().map.GetPlot(plot);
-        if (work.sites && p) {
-            const auto flags = work.sites->permissions(p, index);
-            if (!options.ignore_placement && !work.sites->world.CanHaveDistrict(p, index,
-                work.sites->city.key.owner, flags, &work.sites->city)) return reject();
-        } else if (!options.ignore_placement && (!p || (work.placement && !work.placement(index, plot).allowed))) {
-            return reject();
-        }
-    } else if (work.has_build_location && !work.has_build_location(index)) return reject();
-    return tech && civic && enough_population;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-template<class Action>
-void ForBuildingCosts(const BuildingWork& work, std::int32_t index, Action action) {
-    for (const auto& row : work.costs) {
-        if (row.building != index || row.resource < 0) continue;
-        if (!work.resources) throw std::invalid_argument("building start cost requires resources");
-        action(*work.resources, row.resource, row.amount);
-    }
-}
-} // namespace
-
-// Linux XP2 RVA 0x1fccc30
-std::int32_t PlayerBuildingProduction::GetBuildBuilding(std::int32_t index) const {
-    return Valid(build_buildings, index) ? build_buildings[index] : -1;
-}
-
-// Linux XP2 RVA 0x1fe29e0
-bool PlayerBuildingProduction::CanEverConstruct(std::int32_t index) const {
-    return Valid(build_buildings, index) && build_buildings[index] == index;
-}
-
-// Linux XP2 RVA 0x2b2bc40
-bool PlayerBuildingProduction::ObsoleteWonders(const BuildingTraits& traits, const BuildingDefinition* def) {
-    return traits.start_chronology && def && def->obsolete_chronology &&
-        *traits.start_chronology >= *def->obsolete_chronology;
-}
-
-// Linux XP2 RVA 0x2a57e70
-void PlayerBuildingProduction::SetCanEverConstruct(std::span<const BuildingDefinition> definitions,
-    const BuildingTraits& traits) {
-    build_buildings.assign(definitions.size(), -1);
-    if (!traits.civilization && !traits.leader) return;
-    std::vector<std::int32_t> unique;
-    for (std::size_t i = 0; i < definitions.size(); ++i) {
-        const auto index = static_cast<std::int32_t>(i);
-        const auto& def = definitions[i];
-        if (def.unlocks_from_effect) {
-            build_buildings[i] = -1;
-            continue;
-        }
-        if (ObsoleteWonders(traits, &def)) build_buildings[i] = -1;
-        else if (build_buildings[i] != -1) continue;
-        else build_buildings[i] = index;
-        if (def.trait == -1) continue;
-        build_buildings[i] = -1;
-        // Only the configured leader is inspected here, without following inheritance.
-        for (const auto& source : {traits.civilization, traits.leader}) {
-            if (!source) continue;
-            for (auto trait : *source) {
-                if (trait != def.trait) continue;
-                unique.push_back(index);
-                build_buildings[i] = index;
-                for (auto base : def.replaces) {
-                    if (Valid(definitions, base)) build_buildings[base] = index;
-                }
-            }
-        }
-    }
-    for (const auto& [base, replacement] : traits.overrides) {
-        build_buildings.at(base) = replacement;
-        for (auto index : unique) {
-            const auto bases = definitions[index].replaces;
-            if (std::ranges::find(bases, base) != bases.end()) build_buildings[index] = replacement;
-        }
-        build_buildings.at(replacement) = replacement;
-    }
-}
-
-// Linux XP2 RVA 0x2167870
-std::int32_t PlayerBuildingProduction::GetCityUrbanDefenses() const noexcept {
-    return urban_defenses;
-}
-
-// Linux XP2 RVA 0x2a5a650
-bool PlayerBuildingProduction::IsCityProductionBanned(std::int32_t index) const {
-    return std::ranges::find(banned, index) != banned.end();
-}
-
-// Linux XP2 RVA 0x2a5a220
-void PlayerBuildingProduction::SetCityProductionBanned(std::int32_t index, bool ban) {
-    if (index == -1) return;
-    if (!ban) {
-        const auto it = std::ranges::find(banned, index);
-        if (it != banned.end()) banned.erase(it);
-        return;
-    }
-    banned.push_back(index);
-    for (auto* queue : cities) {
-        if (queue && queue->GetCurrentProductionBuilding() == index && queue->RemoveBuilding(index))
-            queue->CheckActiveProduction();
-    }
-}
-
-// Linux XP2 RVA 0x2a5a7e0
-bool PlayerBuildingProduction::IsDistrictBuildingBanned(std::int32_t district) const {
-    return std::ranges::find(district_bans, district) != district_bans.end();
-}
-
-// Linux XP2 RVA 0x2a5a740
-void PlayerBuildingProduction::SetDistrictBuildingBanned(std::int32_t district, bool ban) {
-    if (district == -1) return;
-    if (ban) district_bans.push_back(district);
-    else if (const auto it = std::ranges::find(district_bans, district); it != district_bans.end())
-        district_bans.erase(it);
-}
-
-// Linux XP2 RVA 0x2a5b4b0
-std::int32_t PlayerBuildingProduction::GetNumBuildings(std::int32_t index) const {
-    std::int32_t count = 0;
-    for (const auto* queue : cities) {
-        const auto* catalog = queue ? queue->effects.buildings : nullptr;
-        if (!catalog || !Valid(catalog->definitions, index)) continue;
-        const auto* completion = catalog->definitions[index].completion;
-        if (completion && completion->buildings.HasBuilding(index)) count = Add(count, 1);
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x28ba200
-std::int32_t BuildingStats::GetNumBuildings(std::int32_t index) const {
-    return GetNumBuildingsBuilt(index);
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x285c270
-bool BuildQueue::RemoveBuilding(std::int32_t index) {
-    const auto* catalog = effects.buildings;
-    if (!catalog || !Simulation::Valid(catalog->definitions, index)) return false;
-    const auto* completion = catalog->definitions[index].completion;
-    if (!completion || !completion->work || !JustRemoveBuilding(index, *completion->work)) return false;
-    DoNewFrontCheck();
-    return true;
-}
-
-} // namespace GameCore::City
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae2660
-std::int32_t Districts::GetBuildDistrict(std::int32_t type) const {
-    const auto index = GetDistrictIndex(type);
-    if (!replacements.empty()) return Simulation::Valid(replacements, index) ? int(replacements[index]) : -1;
-    if (index < 0 || build_districts.empty()) return index;
-    return Simulation::Valid(build_districts, index) ? build_districts[index] : -1;
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2872110
-std::int32_t DistrictWork::GetLastTurnDamaged() const {
-    return combat ? combat->last_turn_damaged : -100;
-}
-
-// Linux XP2 RVA 0x2871e30
-std::int32_t OuterDefenseRepair::GetLastTurnAnyDistrictDamaged() const {
-    std::int32_t latest = -100;
-    for (const auto* district : districts) {
-        if (district && district->state.complete)
-            latest = std::max(latest, district->GetLastTurnDamaged());
-    }
-    return latest;
-}
-
-// Linux XP2 RVA 0x2dee1e0
-void BuildingTerrain::EnumerateCityCoastalLowlands(WorkerCityID city,
-    const std::function<void(PlotCoord)>& visit) const {
-    if (!world.FindCity(city.owner, city.id)) return;
-    for (const auto& lowland : manager.GetCoastalLowlands().GetList()) {
-        const auto& plot = world.plots.at(lowland.plot);
-        if (WorkerCityID{plot.owner, plot.city_id} == city) visit(world.map.GetPlotXY(lowland.plot));
-    }
-}
-
-// Linux XP2 RVA 0x285e3e0
-void CoastalBuildingSite::operator()(PlotCoord location) {
-    const auto* plot = terrain.world.map.GetPlot(location);
-    if (!plot) return;
-    const auto& tile = terrain.world.plots.at(plot->index);
-    if (WorkerCityID{tile.owner, tile.city_id} == city &&
-        int(terrain.manager.GetCoastalLowlandType(plot->index)) != -1 && !terrain.manager.IsSubmerged(plot->index)) found = true;
-}
-
-namespace {
-std::int32_t BuildBuilding(const BuildingProduction& production, std::int32_t index) {
-    if (production.player) return production.player->GetBuildBuilding(index);
-    return production.build_building ? production.build_building(index) : index;
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x284e410
-bool BuildQueue::CanConstruct(std::int32_t index, Simulation::ConstructionResults& result, bool queued,
-    Simulation::ConstructionOptions options) const {
-    result = {};
-    if (effects.delayed_death) return false;
-    const auto block = [&] { result.blocked = true; return false; };
-    if (!effects.buildings) return block();
-    const auto& production = *effects.buildings;
-    const auto* player = production.player;
-    if (options.use_replacement) index = Simulation::BuildBuilding(production, index);
-    if (!Simulation::Valid(production.definitions, index)) return block();
-    const auto& def = production.definitions[index];
-    const auto district = def.rules.prerequisite_district;
-    const auto* sites = production.wonders;
-    if (!def.completion || !def.completion->work || def.internal ||
-        (def.rules.wonder && (!sites || !sites->world.definitions.contains(index))) ||
-        (player && !player->CanEverConstruct(index)) ||
-        (production.can_ever_construct && !production.can_ever_construct(index)) ||
-        (player && player->IsCityProductionBanned(index)) ||
-        (production.banned && production.banned(index)) || def.capital ||
-        (district != -1 && ((player && player->IsDistrictBuildingBanned(district)) ||
-            (production.district_banned && production.district_banned(district))))) return block();
-
-    const auto* city = sites ? &sites->city : production.city;
-    const auto* game = sites ? &sites->world.builder.game : production.game;
-    const Simulation::Initialization::GrantPlayer* owner = nullptr;
-    if (city && game) {
-        const auto& players = game->grants.players;
-        if (auto it = players.find(city->key.owner); it != players.end()) owner = &it->second;
-    }
-    if (!options.ignore_tech && def.technology != -1) {
-        const bool known = owner && game && game->grants.techs.GetTechNode(def.technology)
-            ? owner->techs.HasTech(game->grants.techs, def.technology)
-            : production.has_tech && production.has_tech(def.technology);
-        if (!known) result.technology = def.technology;
-    }
-    if (!options.ignore_civic && def.civic != -1) {
-        const bool known = owner && game && game->grants.civics.GetCivicNode(def.civic)
-            ? owner->culture.HasCivic(game->grants.civics, def.civic)
-            : production.has_civic && production.has_civic(def.civic);
-        if (!known) result.civic = def.civic;
-    }
-
-    const auto& buildings = def.completion->buildings;
-    const auto& work = *def.completion->work;
-    const auto* districts = effects.districts;
-    const auto* climate = sites && sites->world.climate ? sites->world.climate : production.climate;
-    const auto* world = sites ? &sites->world.builder.yields : districts ? &districts->Yields() :
-        climate ? climate->map : nullptr;
-    const auto flooded = [&](auto plot) {
-        if (production.flooded) return production.flooded(plot);
-        if (world && climate) return climate->GetTerrain().IsFlooded(plot);
-        return districts && districts->flooded && districts->flooded(plot);
-    };
-    const auto resolve = [&](auto type) { return type == -1 ? -1 : Simulation::BuildBuilding(production, type); };
-    const auto check_prerequisites = [&] {
-        std::size_t count = 0;
-        bool any = false;
-        for (auto type : def.prerequisites) {
-            if (type == -1) continue;
-            any = true;
-            const auto other = resolve(type);
-            if (other == -1) continue;
-            if (count < result.prerequisites.size()) result.prerequisites[count++] = other;
-            if (buildings.HasBuilding(other) && !buildings.IsPillaged(other)) {
-                result.prerequisites.fill(-1);
-                return true;
-            }
-        }
-        result.missing_building = count != 0;
-        // Repair fails even if every non-null reference resolves to NO_BUILDING.
-        return !any;
-    };
-    const auto district_status = [&](auto type) {
-        result.pillaged |= districts->AreAllPillaged(type);
-        result.contaminated |= districts->IsContaminated(type);
-        result.occupied |= districts->IsOccupiedByEnemy(type);
-    };
-    const auto satisfied = [&] {
-        return result.technology == -1 && result.civic == -1 && !result.occupied &&
-            !result.pillaged && !result.contaminated && !result.missing_building && !result.shortage;
-    };
-    for (auto type : def.prerequisites) {
-        const auto other = resolve(type);
-        if (!Simulation::Valid(production.definitions, other) ||
-            production.definitions[other].outer_defense_hp <= 0 || options.ignore_buildings) continue;
-        if (!buildings.HasBuilding(other)) return block();
-        const auto* defense = production.defense ? production.defense :
-            effects.projects ? effects.projects->repair : nullptr;
-        if (defense && defense->GetHighestOuterDefenseDamage() > 0) {
-            result.prerequisites[0] = other;
-            result.missing_building = true;
-            return false;
-        }
-    }
-    // Adjacent district absence is diagnostic only. Its condition still matters if present.
-    const auto adjacent = def.rules.wonder ? sites->world.definitions.at(index).adjacent_district :
-        def.adjacent_district;
-    if (adjacent != -1) {
-        auto& type = result.adjacent_district;
-        type = adjacent;
-        if (districts) {
-            auto* record = districts->GetDistrict(type);
-            if (!record) {
-                type = districts->Roster().GetBuildDistrict(type);
-                record = districts->GetDistrict(type);
-            }
-            if (record && record->state.complete && districts->Roster().CanEverZone(type)) {
-                district_status(type);
-                type = -1;
-            }
-        }
-    }
-
-    if (buildings.HasBuilding(index)) {
-        const auto location = buildings.GetBuildingLocation(index);
-        if ((location >= 0 && flooded(location)) || !buildings.IsPillaged(index)) {
-            result.already_built = true;
-            return block();
-        }
-        if (district != -1 && districts) {
-            const auto replacement = districts->Roster().GetBuildDistrict(district);
-            auto* record = Simulation::DistrictAt(*districts, location);
-            if (!record || (record->GetType() != district && record->GetType() != replacement)) {
-                record = districts->GetDistrict(district);
-                if (!record) record = districts->GetDistrict(replacement);
-            }
-            result.district = record && record->GetType() == replacement ? replacement : district;
-            if (record && record->state.complete && districts->Roster().CanEverZone(result.district)) {
-                result.district = -1;
-                result.pillaged |= districts->IsPillaged(record);
-                result.contaminated |= districts->IsContaminated(record);
-                result.occupied |= districts->IsOccupiedByEnemy(record);
-            }
-        } else if (district != -1 && work.district_plots.empty()) result.district = district;
-        // XP2 returns before folding the missing district into the success bit on repairs.
-        return check_prerequisites() && satisfied();
-    }
-
-    const auto cities = player ? player->cities : production.cities;
-    const auto at_limit = [&](bool global, auto limit, const auto& count) {
-        if (limit < 0) return false;
-        auto total = count ? count(index) : 0;
-        if (!count && global) {
-            const auto* registry = game ? game->grants.game.components : nullptr;
-            const auto* live = registry ? GameCore::Game::Stats::Get(*registry) : nullptr;
-            const auto* records = live ? &live->buildings : def.completion->stats;
-            if (records) total = records->GetNumBuildings(index);
-        }
-        if (!count && !global && player) total = player->GetNumBuildings(index);
-        for (const auto* other : cities) {
-            if (other && other != this && (other->GetCurrentProductionBuilding() == index ||
-                (global && other->GetConstructionPlot(index) != -1))) total = Simulation::Add(total, 1);
-        }
-        return total >= limit;
-    };
-    if (at_limit(false, def.max_player, production.player_count) ||
-        at_limit(true, def.max_world, production.world_count)) return block();
-    for (auto other : work.exclusive) {
-        if (buildings.HasBuilding(resolve(other))) return block();
-    }
-    const auto plot = GetConstructionPlot(index);
-    if (plot != -1 && HasProductionProgress({Simulation::ProductionKind::building, index})) {
-        for (auto type : def.prerequisites) {
-            const auto other = resolve(type);
-            if (other != -1 && buildings.HasBuilding(other) && buildings.IsPillaged(other)) {
-                result.prerequisites[0] = other;
-                result.missing_building = true;
-                return false;
-            }
-        }
-        const auto* instance = districts ? Simulation::DistrictAt(*districts, plot) : nullptr;
-        const auto fallout = [&] {
-            if (production.fallout) return production.fallout(plot);
-            if (sites && sites->world.fallout) return sites->world.fallout->GetFalloutTurnsRemaining(plot) > 0;
-            return districts && districts->fallout_turns && districts->fallout_turns(plot) > 0;
-        };
-        const auto occupied = [&] {
-            if (production.enemy_present) return production.enemy_present(plot);
-            return districts && districts->occupied_by_enemy && districts->occupied_by_enemy(plot, true);
-        };
-        if (flooded(plot) || (instance && instance->IsPillaged())) result.pillaged = true;
-        else if (fallout()) result.contaminated = true;
-        else if (occupied()) result.occupied = true;
-        else {
-            result.resumed = true;
-            return true;
-        }
-    }
-
-    if (def.requires_adjacent_river || def.city_adjacent_terrain != -1) {
-        if (!world) return block();
-        const auto* center = city ? world->map.GetPlot(city->identity.location) :
-            world->map.GetPlot(districts ? districts->center : work.center);
-        if (!center || (def.requires_adjacent_river && !world->plots.at(center->index).river)) return block();
-        if (def.city_adjacent_terrain != -1) {
-            bool found = false;
-            for (int direction = 0; direction < 6; ++direction) {
-                const auto* neighbor = world->map.GetAdjacentPlot(center->location, direction);
-                if (neighbor && world->plots.at(neighbor->index).terrain == def.city_adjacent_terrain) found = true;
-            }
-            if (!found) return block();
-        }
-    }
-    if (work.religious) {
-        for (std::size_t i = 0; i < production.definitions.size(); ++i) {
-            const auto* other = production.definitions[i].completion;
-            if (buildings.HasBuilding(static_cast<std::int32_t>(i)) &&
-                other && other->work && other->work->religious) return block();
-        }
-        const auto majority = city ? city->faith.GetMajorityReligion() : -1;
-        if (majority == -1 || !game || !game->religions.IsEnabledByThisReligion(majority, index)) return block();
-    }
-    if (def.requires_religion && (!owner || !owner->religion.HasCreatedReligion(game->religions))) return block();
-    if (def.outer_defense_strength > 0 && player && player->GetCityUrbanDefenses() > 0) return block();
-    if (!options.ignore_buildings) check_prerequisites();
-
-    if (district != -1) {
-        if (districts) {
-            const auto type = districts->Roster().GetBuildDistrict(district);
-            const auto* record = districts->GetDistrict(type);
-            if (record && record->state.complete) {
-                district_status(type);
-                if (record->plot >= 0 && flooded(record->plot)) result.pillaged = true;
-            } else if (districts->Roster().CanEverZone(type)) result.district = type;
-            else result.blocked = true;
-        } else if (work.district_plots.empty()) result.district = district;
-    }
-    if (def.government_tier_sorting) {
-        if (!owner || !Simulation::Valid(game->grants.policies.governments, owner->policies.current)) return block();
-        const auto tier = game->grants.policies.governments[owner->policies.current].tier;
-        if (!Simulation::Valid(production.government_tier_sorting, tier) ||
-            production.government_tier_sorting[tier] < *def.government_tier_sorting) return block();
-    }
-    if (def.blocks_coastal_flooding) {
-        if (!world || !climate || !city) return block();
-        const Simulation::BuildingTerrain terrain{*world, climate->GetTerrain()};
-        bool found = false;
-        // Linux XP2 RVA 0x2855e00 0x285e390
-        auto visit = [key = city->key, &found, &terrain](Simulation::PlotCoord location) {
-            Simulation::CoastalBuildingSite site{terrain, key, found};
-            site(location);
-            found = site.found;
-        };
-        terrain.EnumerateCityCoastalLowlands(city->key, decltype(visit){visit});
-        if (!found) return block();
-    }
-    if (production.requirements && !production.requirements(index, queued)) return block();
-    if (!queued) {
-        Simulation::ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-            if (stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned) < amount) result.shortage = true;
-        });
-    }
-    return satisfied() && !result.blocked && result.district == -1;
-}
-
-// XP2 reads result fields instead of the inner return value, including on missing research.
-// Linux XP2 RVA 0x2855e60
-bool BuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview,
-    Simulation::ConstructionOptions options, bool queued, Simulation::ProductionDiagnostics* diagnostics) const {
-    if (effects.delayed_death || !effects.buildings) return false;
-    if (options.use_replacement) index = Simulation::BuildBuilding(*effects.buildings, index);
-    Simulation::ConstructionResults result;
-    (void)CanConstruct(index, result, queued, options);
-    if (result.blocked) return false;
-    if (preview || result.resumed) {
-        return (result.technology == -1 || options.ignore_tech) && (result.civic == -1 || options.ignore_civic) &&
-            result.district == -1;
-    }
-    if (result.district != -1) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {result.district});
-    if (result.pillaged) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
-    if (result.contaminated) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
-    if (diagnostics && result.adjacent_district != -1)
-        diagnostics->AddString(Simulation::ProductionDiagnostics::failure,
-            {"LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT", {result.adjacent_district}});
-    if (result.missing_building && !options.ignore_buildings) {
-        const auto& required = result.prerequisites;
-        if (required[2] != -1) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS",
-            {required[0], required[1], required[2]});
-        if (required[1] != -1) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS",
-            {required[0], required[1]});
-        const auto* buildings = effects.buildings;
-        if (Simulation::Valid(buildings->definitions, required[0]) && buildings->definitions[required[0]].outer_defense_hp > 0) {
-            const auto* defense = buildings->defense ? buildings->defense : effects.projects ? effects.projects->repair : nullptr;
-            if (diagnostics && defense && defense->GetHighestOuterDefenseDamage() > 0) {
-                Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR", {required[0]});
-                const auto ready = Simulation::Add(defense->GetLastTurnAnyDistrictDamaged(), defense->cooldown);
-                if (defense->turn < ready)
-                    Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED",
-                        {required[0], Simulation::Subtract(ready, defense->turn)});
-            }
-            return false;
-        }
-        return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING", {required[0]});
-    }
-    // District and saved-site occupation write Results +0x29, checked after prerequisites.
-    if (result.occupied) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
-    if (result.shortage && !queued) {
-        if (diagnostics) {
-            const auto& work = *effects.buildings->definitions[index].completion->work;
-            Simulation::ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-                const auto owned = stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned);
-                if (Simulation::Subtract(amount, owned) > 0) Simulation::Shortage(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
-                    "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT", resource, amount, owned);
-            });
-        }
-        return false;
-    }
-    const auto* wonder = effects.buildings->wonders;
-    if (!effects.buildings->definitions[index].requires_placement || HasBuildingBeenPlaced(index)) return true;
-    if (!wonder) return false;
-    const auto* completion = effects.buildings->definitions[index].completion;
-    if (plot == -1 && completion->buildings.HasBuilding(index)) return true;
-    return wonder->Allows(index, plot, diagnostics);
-}
-
-// Linux XP2 RVA 0x285ada0
-bool BuildQueue::OnNewFrontBuilding() {
-    const auto* production = effects.buildings;
-    if (!production || !Front()) return false;
-    const auto index = Front()->GetBuildingType();
-    const auto plot = Front()->plot;
-    bool accepted = false;
-    if (Simulation::Valid(production->definitions, index)) {
-        Simulation::ConstructionResults result;
-        if (!CanConstruct(index, result, true)) {
-            JustPopFront();
-        } else {
-            const auto& def = production->definitions[index];
-            accepted = true;
-            Simulation::ForBuildingCosts(*def.completion->work, index, [&](auto& stock, auto resource, auto amount) {
-                if (stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned) < amount) {
-                    JustPopFront();
-                    accepted = false;
-                } else {
-                    stock.ChangeReservedResourceAmount(resource, amount);
-                }
-            });
-            auto site = plot;
-            if (accepted && def.requires_placement) {
-                auto* wonder = production->wonders;
-                if (!wonder) accepted = false;
-                else if (site == -1) {
-                    const auto* best = wonder->GetBestWonderLocation(index);
-                    if (best) site = best->index;
-                    else accepted = false;
-                } else {
-                    accepted = wonder->Allows(index, site);
-                }
-                if (!accepted) JustPopFront();
-            }
-            if (accepted) accepted = PreCreateBuilding(index, site, def.rules, *def.completion);
-        }
-    }
-    if (production->report_front) production->report_front(index);
-    return accepted;
-}
-
-// Linux XP2 RVA 0x285b190
-bool BuildQueue::OnNewFrontDistrict() {
-    auto& work = *effects.districts;
-    auto* order = Front();
-    if (!order) return false;
-    const auto index = order->GetDistrictType();
-    bool changed = false;
-    if (Simulation::Valid(work.Roster().definitions, index)) {
-        if (work.Roster().definitions[index].requires_placement && order->plot < 0 && HasDistrictBeenPlaced(index)) {
-            order->plot = GetDistrictConstructionPlot(index);
-            if (const auto* site = work.Yields().map.GetPlot(order->plot)) order->raw_location = site->location;
-        }
-        const auto plot = order->plot;
-        if (!CanZoneFront(index, plot)) JustPopFront();
-        else if (const auto* p = work.Yields().map.GetPlot(plot)) {
-            // Even resumed districts repeat these terrain queries before zoning changes.
-            if (work.sites) (void)work.sites->permissions(p, index);
-            changed = PreCreateDistrict(index, p->index);
-        }
-    }
-    if (work.report) work.report(Simulation::DistrictEvent::front, index, -1, -1);
-    return changed;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-void ReportDistrictSite(const GameCore::City::BuildQueue& queue, const DistrictWork& district, DistrictEvent event,
-    const GameCore::Map::IInstance::Plot* reveal_at) {
-    const auto& work = *queue.effects.districts;
-    const auto index = district.GetType();
-    const auto percent = district.IsComplete() ? 100 : queue.GetPercentComplete(
-        {ProductionKind::district, index}, queue.GetDistrictProductionCost(index));
-    if (work.report) work.report(event, index, district.plot, percent);
-    if (!work.visibility_disabled && work.revealed && reveal_at) {
-        const auto state = work.revealed(reveal_at->index);
-        if (state && work.report) work.report(DistrictEvent::revealed, index, district.plot, state);
-    }
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28bdc60
-bool BuildQueue::SetDistrictPlacement(const Simulation::DistrictWork& district, std::int32_t x, std::int32_t y) const {
-    auto* work = effects.districts;
-    if (!work || std::ranges::find(work->districts, &district) == work->districts.end()) return false;
-    Simulation::ReportDistrictSite(*this, district, Simulation::DistrictEvent::placed, work->Yields().map.GetPlot(x, y));
-    return true;
-}
-
-// Linux XP2 RVA 0x28607a0
-bool BuildQueue::SetDistrictPlacement(const Simulation::DistrictWork& district, Simulation::PlotCoord location) const {
-    return SetDistrictPlacement(district, location.x, location.y);
-}
-
-// Linux XP2 RVA 0x285b640
-bool BuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
-    auto& work = *effects.districts;
-    const auto* p = work.Yields().map.GetPlot(plot);
-    if (!p || !Simulation::Valid(work.Roster().definitions, index)) return false;
-    auto& tile = work.Yields().plots.at(plot);
-    const auto original = tile.GetDistrictType();
-    SetZoningPlot(index, plot);
-    const auto conditions = work.sites ? work.sites->Probe(index, plot)
-        : (work.placement ? work.placement(index, plot) : Simulation::DistrictPlacement{});
-    const auto placed = work.sites ? work.sites->world.SetDistrictType(p, index, work.sites->city.key.owner)
-        : !work.set_district_type || work.set_district_type(index, plot);
-    Simulation::DistrictWork* district = nullptr;
-    if (placed) district = work.sites ? work.sites->world.EditDistrictAt(p->location) : Simulation::DistrictAt(work, plot);
-    if (!district) {
-        SetZoningPlot(index, -1);
-        return false;
-    }
-    auto feature = -1;
-    auto* harvest = work.sites ? work.sites->world.harvest : nullptr;
-    if (!work.Roster().definitions[index].internal && conditions.allowed) {
-        if (!conditions.without_feature_removal) {
-            feature = tile.feature;
-            if (work.report) work.report(Simulation::DistrictEvent::feature_removed, index, plot, 0);
-            if (harvest) harvest->ClearFeature(*p);
-            else {
-                tile.feature = -1;
-                if (work.sites) work.sites->world.terrain.builder.game.plots.at(plot).feature = -1;
-            }
-        }
-        if (!conditions.without_harvest) {
-            if (harvest) harvest->SetResourceType(*p, -1, 0);
-            else {
-                tile.resource = -1;
-                if (work.sites) work.sites->world.terrain.builder.tiles.at(plot).resource_count = 0;
-            }
-            if (work.sites) {
-                auto& builder = work.sites->world.terrain.builder;
-                if (tile.improvement != -1 &&
-                    !builder.CanHaveImprovement(*p, tile.improvement, work.sites->city.key.owner, false))
-                    builder.SetImprovementType(p, -1, -1, -1, false);
-            } else if (!conditions.improvement_valid) tile.improvement = -1;
-        }
-    }
-    district->SetCost(GetDistrictProductionCost(index, feature));
-    work.Roster().RecomputeCost(index);
-    if (auto* player = work.Roster().owner.edit(); player && player->player_signals)
-        player->GetSignals().start_district_construction.Dispatch(DistrictTypes{index});
-    if (work.started) work.started(index);
-    if (original == index) {
-        Simulation::ReportDistrictSite(*this, *district, Simulation::DistrictEvent::plot_progress, p);
-    } else {
-        if (!work.sites) tile.district = &district->state;
-        SetDistrictPlacement(*district, district->GetLocation(work.Yields().map));
-    }
-    if (work.reallocate_citizens) work.reallocate_citizens();
-    return true;
-}
-
-// Linux XP2 RVA 0x28504d0
-void BuildQueue::UpdateDistrictProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
-    Simulation::ProgressUpdateParameters& update) {
-    if (node.item.kind != Simulation::ProductionKind::district) return;
-    const auto index = node.GetDistrictType();
-    if (index == -1) {
-        PopFront();
-        return;
-    }
-    const auto plot = node.plot;
-    auto* work = effects.districts;
-    if (work && !Simulation::Valid(work->Roster().definitions, index)) throw std::out_of_range("district definition");
-    // At 0x2850575 the enemy branch pops and falls through, retaining the original index.
-    if (work && work->occupied_by_enemy && work->occupied_by_enemy(plot, true)) PopFront();
-    const auto modifiers = Simulation::DistrictModifiers(*this, index, rules);
-    auto multiplier = Simulation::Multiply(update.multiplier_q8, modifiers.multiplier_q8);
-    multiplier = Simulation::Multiply(multiplier, Simulation::FromPercent(Simulation::Add(rules.government_percent, rules.district_percent), 1.0f));
-    update.multiplier_q8 = Simulation::ApplyPlotModifiers(multiplier, modifiers, true);
-    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
-    districts_q8.at(index) = Simulation::Add(districts_q8.at(index), update.amount_q8);
-    if (work) {
-        if (work->report) work->report(Simulation::DistrictEvent::progress, index, -1, 0);
-        const auto percent = GetPercentComplete({Simulation::ProductionKind::district, index}, GetDistrictProductionCost(index));
-        if (percent < 100 && Simulation::DistrictAt(*work, plot) && work->report)
-            work->report(Simulation::DistrictEvent::plot_progress, index, plot, percent);
-        update.type = work->Roster().definitions[index].type;
-    }
-    update.progress_q8 = districts_q8[index];
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-void move_capital(GameCore::City::BuildQueue& queue, const std::function<void()>& request) {
-    if (request) return request();
-    auto* sites = queue.effects.districts ? queue.effects.districts->sites : nullptr;
-    if (!sites) return;
-    auto* transfers = sites->world.terrain.builder.game.transfers;
-    if (transfers) transfers->MoveCapital(sites->city.GetOwner(), &sites->city);
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2859b00
-bool BuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report) {
-    auto& work = *effects.districts;
-    const auto* p = work.Yields().map.GetPlot(plot);
-    if (!p) return false;
-    if (work.sites ? !work.sites->world.SetDistrictType(p, index, work.sites->city.key.owner)
-                   : work.set_district_type && !work.set_district_type(index, plot)) return true;
-    auto* district = work.sites ? work.sites->world.EditDistrictAt(p->location) : Simulation::DistrictAt(work, plot);
-    if (!district) return true;
-    if (work.sites) work.sites->world.SetComplete(district, true, true);
-    else district->SetComplete(true, true, nullptr);
-    if (work.completed) work.completed(*district);
-    RemoveDistrictProgress(district);
-    const auto& def = work.Roster().definitions[index];
-    if (def.canal && work.enable_canal) work.enable_canal(plot);
-    if (work.culture_bomb) work.culture_bomb(index, plot);
-    if (work.move_capital_district == index) Simulation::move_capital(*this, work.move_capital);
-    if (work.report) work.report(Simulation::DistrictEvent::plot_progress, index, plot, 100);
-    if (work.update_appeal) work.update_appeal(plot);
-    if (report && work.report) work.report(Simulation::DistrictEvent::finished, index, -1, 0);
-    work.Roster().RecomputeCost(index);
-    const auto revealed = work.revealed ? work.revealed(plot) : 0;
-    if (work.starting_buildings) work.starting_buildings(index, plot);
-    if (revealed && !work.visibility_disabled && work.report)
-        work.report(Simulation::DistrictEvent::revealed, index, plot, revealed);
-    return true;
-}
-
-void BuildQueue::RepairDistrict(Simulation::DistrictWork& district) {
-    effects.districts->SetPillaged(&district, false, -1, -1, *this);
-}
-
-// Linux XP2 RVA 0x2859020
-bool BuildQueue::CheckIfDistrictFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status) {
-    status.finished = false;
-    if (!Front() || Front()->item.kind != Simulation::ProductionKind::district) return false;
-    const auto index = Front()->GetDistrictType();
-    auto* work = effects.districts;
-    status.cost = Simulation::OrderCost(*this, Front()->item, rules);
-    if (!Simulation::Valid(districts_q8, index) || (work && !Simulation::Valid(work->Roster().definitions, index))) return false;
-    status.progress_q8 = districts_q8[index];
-    if (status.progress_q8 < Simulation::FromWhole(status.cost)) return false;
-    Simulation::DistrictWork* target = nullptr;
-    const auto plot = GetZoningPlot(index);
-    if (work) {
-        for (auto* district : work->districts) {
-            if (district && district->state.type == index && district->state.pillaged) {
-                target = district;
-                break;
-            }
-        }
-        if (target) RepairDistrict(*target);
-        else PostCreateDistrict(index, plot, true);
-    } else {
-        districts_q8[index] = 0;
-    }
-    JustPopFront();
-    previous_type_hash = work ? work->Roster().definitions[index].hash : rules.type_hash;
-    if (work && work->report) work->report(Simulation::DistrictEvent::finished, index, -1, 0);
-    if (work && !target) {
-        const int unit = int(work->Roster().GetDistrictCreationUnit(DistrictTypes{index}));
-        if (unit != -1 && (!work->religious_strength || !work->religious_strength(unit) ||
-                           work->majority_religion != -1)) {
-            if (work->create_unit) work->create_unit(unit);
-            else if (effects.units) (void)effects.units->CreateAtCity(unit, 0, work, true);
-        }
-        const auto& def = work->Roster().definitions[index];
-        if (def.one_per_river) {
-            if (work->remove_one_per_river) work->remove_one_per_river(index, plot);
-            else if (auto* sites = work->sites; sites && sites->world.rivers) {
-                const auto river = sites->world.rivers->GetRiverForFloodplain(plot);
-                sites->world.RemoveOnePerRiverDistrictFromCities(index, river, sites->city.key);
-            }
-        }
-        if (!def.one_per_city) SetZoningPlot(index, -1);
-    }
-    status.finished = true;
-    return true;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Local catalog binding. Synthetic rows may supply just the type string.
-ProjectDefinitions::ProjectDefinitions(Rows input) : rows(input) {
-    by_hash.reserve(rows.size());
-    for (std::uint32_t i = 0; i < rows.size(); ++i) {
-        const auto& row = rows[i];
-        if (!row.present) continue;
-        auto hash = row.GetTypeHash();
-        if (!hash && !row.type.empty()) hash = GameCore::Utilities::MakeHash(row.GetTypeName());
-        by_hash.emplace_back(hash, i);
-    }
-    std::ranges::sort(by_hash);
-}
-
-// Linux XP2 RVA 0x1ff8f30
-std::uint32_t ProjectDefinitions::size() const {
-    return static_cast<std::uint32_t>(rows.size());
-}
-
-// Linux XP2 RVA 0x1fe3e30
-std::uint32_t ProjectDefinitions::GetCount() const { return size(); }
-
-// Linux XP2 RVA 0x1fe4b10
-const ProjectDefinition* ProjectDefinitions::At(Rows rows, std::uint32_t index) {
-    return index < rows.size() && rows[index].present ? &rows[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x1ffc3f0
-const ProjectDefinition* ProjectDefinitions::Find(std::uint32_t key) const {
-    if (key < rows.size()) return At(rows, key);
-    const auto matches = std::ranges::equal_range(by_hash, key, {}, [](auto entry) { return entry.first; });
-    return matches.empty() ? nullptr : &rows[matches.front().second];
-}
-
-// Linux XP2 RVA 0x29f2b70
-std::int32_t ProjectDefinitions::FindIndex(std::uint32_t key) const {
-    const auto* row = Find(key);
-    return row ? static_cast<std::int32_t>(row - rows.data()) : -1;
-}
-
-// Linux XP2 RVA 0x29ecad0
-std::int32_t ProjectDefinitions::FindIndex(const char* type) const {
-    return FindIndex(GameCore::Utilities::MakeHash(type));
-}
-
-// Linux XP2 RVA 0x2b826f0
-void ProjectStats::ProjectAdvanced(std::int32_t index) {
-    IncrementNumProjectsAdvanced(index);
-}
-
-// Linux XP2 RVA 0x2b82700
-void ProjectStats::IncrementNumProjectsAdvanced(std::int32_t index) {
-    if (Valid(counts, index)) counts[index] = Add(counts[index], 1);
-}
-
-// Linux XP2 RVA 0x2b82740
-std::int32_t ProjectStats::GetNumProjectsAdvanced(std::int32_t index) const noexcept {
-    return Valid(counts, index) ? counts[index] : 0;
-}
-
-// Linux XP2 RVA 0x2871d60
-std::int32_t OuterDefenseRepair::GetHighestOuterDefenseDamage() const {
-    std::int32_t maximum = 0;
-    for (const auto* district : districts) {
-        if (district && district->state.complete && district->combat)
-            maximum = std::max(maximum, district->combat->GetDamage(TurnDistrict::outer));
-    }
-    return maximum;
-}
-
-// Linux XP2 RVA 0x2871ef0
-bool OuterDefenseRepair::ApplyOuterDefenseHealing(std::int32_t amount_q8) const {
-    bool finished = true;
-    for (auto* district : districts) {
-        if (!district || !district->state.complete || !district->combat) continue;
-        district->combat->ChangeDamage(TurnDistrict::outer, -(amount_q8 >> 8), -1, turn, effects);
-        if (district->combat->GetDamage(TurnDistrict::outer) > 0) finished = false;
-    }
-    return finished;
-}
-
-// Linux XP2 RVA 0x26adb20
-std::uint32_t ProjectProduction::GetProjectCostGroup(std::int32_t index) const {
-    return GameCore::Rules::Economic::Shared::CostGroup(definitions[index]);
-}
-
-namespace {
-// Standalone queues can borrow a city from construction. An initialized
-// queue always follows its own parent, even without building production.
-const GameCore::City::Instance* project_city(const GameCore::City::BuildQueue& queue) {
-    if (queue.parent) return &queue.GetCity();
-    if (const auto* buildings = queue.effects.buildings; buildings && buildings->city) return buildings->city;
-    const auto* completion = queue.effects.projects->buildings;
-    return completion ? completion->buildings.parent : nullptr;
-}
-
-GameCore::Player::Instance* production_owner(const GameCore::City::Instance* city) {
-    if (!city || !city->districts.world) return nullptr;
-    return city->districts.world->grants.game.GameGetPlayer(city->GetOwner());
-}
-
-std::int32_t project_group_count(const GameCore::Player::Instance* owner, const ProjectProduction& work,
-                                 std::uint32_t group) {
-    if (owner) {
-        const auto& properties = owner->GetDynamicProperties();
-        const auto it = properties.find(group);
-        return it == properties.end() ? 0 : it->second.AsInt();
-    }
-    const auto it = work.stats.groups.find(group);
-    return it == work.stats.groups.end() ? 0 : it->second;
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2855620
-std::int32_t BuildQueue::GetProjectProductionCost(std::int32_t index) const {
-    const auto& work = *effects.projects;
-    const auto* row = Simulation::ProjectDefinitions::At(work.definitions, index);
-    if (!row) return -1;
-    const auto& def = *row;
-    const auto& scaling = work.scaling;
-    auto cost = def.GetCost();
-    if (def.IsOuterDefenseRepair()) {
-        if (!work.repair) throw std::invalid_argument("missing city defenses");
-        cost = work.repair->GetHighestOuterDefenseDamage();
-        if (work.repair->heal > 0) cost /= work.repair->heal;
-    } else if (const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
-                   def.GetCostProgressionModelHash()); model == 1) {
-        cost = scaling.ComputeCostEscalation(1, cost, def.GetCostProgressionParam1(),
-            std::max(scaling.tech_percent, scaling.civic_percent));
-    } else if (model == 8) {
-        const auto group = work.GetProjectCostGroup(index);
-        const auto count = group ? Simulation::project_group_count(Simulation::production_owner(Simulation::project_city(*this)), work, group) : 0;
-        if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.GetCostProgressionParam1(), count);
-    }
-    return Simulation::AdjustWholeForGameSpeed(scaling.economic, cost);
-}
-
-// Linux XP2 RVA 0x2854680
-std::int32_t BuildQueue::GetProjectProductionMultiplier(std::int32_t index) const {
-    auto value = project_multipliers_q8.at(index);
-    const auto& work = *effects.projects;
-    if (Simulation::Valid(work.definitions, index)) {
-        const auto building = work.definitions[index].create_building;
-        if (building != -1 && !building_multipliers_q8.empty())
-            value = Simulation::Multiply(value, GetBuildingProductionMultiplier(building));
-    }
-    return value;
-}
-
-// Hero and product mode queries supplied.
-// Linux XP2 RVA 0x2853600
-bool BuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
-    Simulation::ProductionDiagnostics* diagnostics) const {
-    if (!effects.projects) return false;
-    const auto& work = *effects.projects;
-    if (effects.delayed_death) return false;
-    const auto* definition = Simulation::ProjectDefinitions::At(work.definitions, index);
-    if (!definition) return false;
-    const auto& def = *definition;
-    if (work.banned) {
-        if (work.banned({Simulation::ProductionKind::project, index})) return false;
-    } else if (parent) {
-        const auto& city = GetCity();
-        const auto* world = city.districts.world;
-        if (world && world->transfers &&
-            world->transfers->city_rules.at(city.GetOwner()).IsProjectProductionBanned(index)) return false;
-    }
-    // Base, XP1 and XP2 each query the same live permission independently.
-    for (bool required : {def.IsUnlocksFromEffect(), def.xp1_unlocks_from_effect, def.xp2_unlocks_from_effect}) {
-        if (required && (!work.allowed || !work.allowed(index))) return false;
-    }
-    const auto count_others = [&](std::int32_t total) {
-        for (const auto* city : work.cities) {
-            if (city != this && city->GetCurrentProduction(Simulation::ProductionKind::project) == index) total = Simulation::Add(total, 1);
-        }
-        return total;
-    };
-    if (def.simultaneous_limit && count_others(0) >= *def.simultaneous_limit) return false;
-    const auto* city = Simulation::project_city(*this);
-    const auto* owner = Simulation::production_owner(city);
-    const Simulation::Initialization::GrantPlayer* live = nullptr;
-    const Placement* game = city ? city->districts.world : nullptr;
-    if (city && game) {
-        const auto& players = game->grants.players;
-        if (auto it = players.find(city->key.owner); it != players.end()) live = &it->second;
-    }
-    const auto completed = [&](std::int32_t project) {
-        const auto* stats = owner ? owner->GetStats() : nullptr;
-        return (stats ? stats->projects : work.stats).GetNumProjectsAdvanced(project);
-    };
-    if (const auto limit = def.GetMaxPlayerInstances(); limit && count_others(completed(index)) >= *limit) return false;
-    if (def.hero && (!work.hero_requirements || !work.hero_requirements(index, preview, diagnostics))) return false;
-    bool satisfied = true;
-    const auto& prerequisites = def.GetPrereqProjectCollectionReference().m_Items;
-    if (prerequisites.empty()) {
-        for (const auto& row : def.prerequisites) {
-            if (row.project != -1 && completed(row.project) < row.minimum) satisfied = false;
-        }
-    } else {
-        for (const auto* row : prerequisites) {
-            const auto* project = row ? row->GetPrereqProjectReference() : nullptr;
-            if (project && completed(project->GetCollectionIndex()) < row->GetMinimumPlayerInstances())
-                satisfied = false;
-        }
-    }
-    if (!satisfied) return false;
-    const auto technology = Simulation::ReferenceIndex(def.GetPrereqTechReference(), def.technology);
-    if (technology != -1) {
-        const bool known = live && game && game->grants.techs.GetTechNode(technology)
-            ? live->techs.HasTech(game->grants.techs, technology)
-            : work.has_tech && work.has_tech(technology);
-        if (!known) return false;
-    }
-    const auto civic = Simulation::ReferenceIndex(def.GetPrereqCivicReference(), def.civic);
-    if (civic != -1) {
-        const bool known = live && game && game->grants.civics.GetCivicNode(civic)
-            ? live->culture.HasCivic(game->grants.civics, civic)
-            : work.has_civic && work.has_civic(civic);
-        if (!known) return false;
-    }
-    auto district_type = Simulation::ReferenceIndex(def.GetPrereqDistrictReference(), def.prerequisite_district);
-    auto* districts = effects.districts;
-    if (district_type != -1) {
-        if (!districts) return false;
-        const auto has_complete = [&](auto type) {
-            return std::ranges::any_of(districts->districts, [=](const auto* district) {
-                return district && district->state.type == type && district->state.complete;
-            });
-        };
-        if (!has_complete(district_type)) {
-            for (const auto replacement : def.replacements) {
-                if (replacement != -1 && (work.can_ever_zone ? work.can_ever_zone(replacement)
-                                                               : districts->Roster().CanEverZone(replacement))) {
-                    district_type = replacement;
-                    break;
-                }
-            }
-            if (!has_complete(district_type)) return false;
-        }
-    }
-    if (work.requirements && !work.requirements(index)) return false;
-    const auto has_building = [&](auto building) {
-        return work.buildings && work.buildings->buildings.HasBuilding(building);
-    };
-    if (!def.consumed_buildings.empty() && !std::ranges::any_of(def.consumed_buildings, has_building))
-        return false;
-    if (def.required_building != -1) {
-        const auto type = effects.buildings ? Simulation::BuildBuilding(*effects.buildings, def.required_building)
-                                           : def.required_building;
-        if (type != -1 && !has_building(type)) return false;
-    }
-    if (def.create_building != -1) {
-        const auto* player = effects.buildings ? effects.buildings->player : nullptr;
-        if (work.banned ? work.banned({Simulation::ProductionKind::building, def.create_building})
-                        : player && player->IsCityProductionBanned(def.create_building)) return false;
-    }
-    if (work.move_capital_project == index && (work.capital || !work.original_owner || !work.owns_original_capital))
-        return false;
-    if (def.IsOuterDefenseRepair()) {
-        const auto* repair = work.repair;
-        if (!repair || !repair->hit_points || !repair->GetHighestOuterDefenseDamage() ||
-            repair->turn < Simulation::Add(repair->GetLastTurnAnyDistrictDamaged(), repair->cooldown)) return false;
-    }
-    if (def.product_resource) {
-        if (!work.products_allowed || !work.products_allowed()) return false;
-        if (*def.product_resource != -1 && (!work.corporation ||
-            !work.corporation(*def.product_resource, false, nullptr))) return false;
-    }
-    if (preview) return true;
-    if (districts) {
-        if (district_type == -1) {
-            if (const auto* center = Simulation::DistrictAt(*districts, districts->center)) district_type = center->state.type;
-        }
-        if (districts->AreAllPillaged(district_type)) return Simulation::Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
-        if (districts->IsContaminated(district_type)) return Simulation::Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
-    }
-    if (!queued) {
-        const auto resource = Simulation::ReferenceIndex(def.GetPrereqResourceReference(), def.prerequisite_resource);
-        if (resource != -1 && (!work.can_access_resource || !work.can_access_resource(resource)))
-            return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {resource});
-        for (const auto& row : work.costs) {
-            if (row.project != index || row.resource < 0) continue;
-            if (!work.resources) throw std::invalid_argument("project start cost requires resources");
-            const auto amount = Simulation::AdjustWholeForGameSpeed(work.scaling.economic, row.amount);
-            const auto owned = work.resources->GetResourceAmount(row.resource, Simulation::ResourceOwnership::Owned, true);
-            if (Simulation::Subtract(amount, owned) > 0) return Simulation::Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
-                "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", row.resource, amount, owned);
-        }
-        const auto building = Simulation::ReferenceIndex(def.GetRequiredBuildingReference(), def.prerequisite_building);
-        if (building != -1) {
-            const auto type = effects.buildings ? Simulation::BuildBuilding(*effects.buildings, building) : building;
-            if (type != -1) {
-                if (!has_building(type)) return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {type});
-                if (work.buildings->buildings.IsPillaged(type))
-                    return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILED_PREREQ_PILLAGED", {type});
-            }
-        }
-    }
-    if (def.product_resource && work.products_allowed() && *def.product_resource != -1) {
-        if (!work.can_create_product || !work.can_create_product(*def.product_resource))
-            return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED");
-        if (!work.product_slot || !work.product_slot())
-            return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT");
-        return work.corporation(*def.product_resource, true, diagnostics);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x285b3a0
-bool BuildQueue::OnNewFrontProject() {
-    if (!Front()) return false;
-    const auto& work = *effects.projects;
-    const auto index = Front()->GetProjectType();
-    const auto plot = Front()->plot;
-    bool changed = false;
-    if (Simulation::Valid(work.definitions, index)) {
-        if (!CanAdvance(index)) {
-            JustPopFront();
-        } else {
-            changed = true;
-            Simulation::ForProjectCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-                if (stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned) < amount) {
-                    JustPopFront();
-                    changed = false;
-                } else {
-                    stock.ChangeReservedResourceAmount(resource, amount);
-                }
-            });
-            const auto visual = work.definitions[index].visual_building;
-            if (changed && visual != -1)
-                changed = work.buildings && PreCreateBuilding(visual, plot, work.visual_rules, *work.buildings);
-        }
-    }
-    if (work.report) work.report(Simulation::ProjectEvent::front, index, -1);
-    return changed;
-}
-
-// Linux XP2 RVA 0x28507e0
-void BuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
-    Simulation::ProgressUpdateParameters& update) {
-    if (node.item.kind != Simulation::ProductionKind::project) return;
-    const auto index = node.GetProjectType();
-    auto* work = effects.projects;
-    if (index == -1 || (work && !CanAdvance(index))) {
-        PopFront();
-        return;
-    }
-    const auto started = projects_q8.at(index) > 0;
-    const auto multiplier = work ? GetProjectProductionMultiplier(index) : rules.multiplier_q8;
-    const auto government = Simulation::FromPercent(rules.government_percent, 1.0f);
-    update.multiplier_q8 = Simulation::Multiply(update.multiplier_q8, Simulation::Multiply(government, multiplier));
-    if (work && !started && !CanIgnoreStrategicResourceRequirements()) {
-        Simulation::ForProjectCosts(*work, index, [&](auto& stock, auto resource, auto amount) {
-            const auto delta = Simulation::Subtract(0, amount);
-            stock.ChangeReservedResourceAmount(resource, delta);
-            stock.ChangeResourceAmount(resource, Simulation::ResourceOwnership::Owned, delta, work->resource_effects);
-            if (work->consume) work->consume(resource, amount);
-        });
-    }
-    const auto cost = work ? GetProjectProductionCost(index) : rules.cost;
-    const auto basis = std::min(Simulation::FromWhole(cost), update.amount_q8);
-    if (work && projects_q8[index] <= 0 && work->started) work->started(index);
-    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
-    projects_q8[index] = Simulation::Add(projects_q8[index], update.amount_q8);
-    if (work) {
-        const auto& def = work->definitions[index];
-        bool converted = false;
-        Simulation::ForProjectConversions(def, [&](const Simulation::ProjectConversion& row) {
-            if (row.yield == -1) return;
-            if (!work->yields) throw std::invalid_argument("missing city project yields");
-            if (row.yield == work->yields->rules.defs.types.production) return;
-            auto amount = Simulation::Multiply(basis, Simulation::PercentRatio(row.percent));
-            amount = Simulation::Add(amount, Simulation::Multiply(amount, Simulation::PercentRatio(work->conversion_bonus_percent)));
-            auto& value = work->yields->effects.at(row.yield).project_q8;
-            value = Simulation::Add(value, std::max(0, amount));
-            converted = true;
-        });
-        if (converted) work->yields->project = def.GetTypeHash();
-        if (work->report) work->report(Simulation::ProjectEvent::progress, index, -1);
-        const auto visual = def.visual_building;
-        if (visual != -1) {
-            const auto percent = GetPercentComplete({Simulation::ProductionKind::project, index}, GetProjectProductionCost(index));
-            const auto plot = GetConstructionPlot(visual);
-            if (percent < 100 && plot >= 0 && work->buildings && work->buildings->work) {
-                const auto& building = *work->buildings->work;
-                if (building.update) building.update(visual, plot, percent);
-                if (building.report) building.report(Simulation::BuildingEvent::plot_progress, visual, plot, percent);
-            }
-        }
-        update.type = def.type;
-    }
-    update.progress_q8 = projects_q8[index];
-}
-
-// Linux XP2 RVA 0x28642c0
-void Buildings::RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove,
-    const BuildQueue* queue) {
-    const auto plot = GetBuildingLocation(index);
-    if (plot == -1) return;
-    const auto* production = queue ? queue->effects.buildings : nullptr;
-    const auto* def = production && Simulation::Valid(production->definitions, index) ? &production->definitions[index] : nullptr;
-    const auto* work = def && def->completion ? def->completion->work : nullptr;
-    auto* city = parent ? &EditCity() : queue ? queue->parent : nullptr;
-    if (!city && production) city = production->wonders ? &production->wonders->city : production->city;
-    if (city && &city->buildings == this && city->districts.world)
-        city->districts.world->grants.game.GetSignals().building_destroyed.Emit(city, index, plot, true);
-    if (work && work->removing) work->removing(index, plot, true);
-    if (remove) remove(index);
-    if (production && production->great_works) production->great_works->RemoveGreatWorkSlots(index);
-    if (plot >= 0 && def && def->nuclear_reactor) {
-        const auto* sites = production->wonders;
-        const auto* pillage = queue->effects.pillage;
-        auto* fallout = sites && sites->world.fallout ? sites->world.fallout : pillage ? pillage->fallout : nullptr;
-        if (fallout) fallout->RemoveNuclearReactor(plot);
-    }
-    if (production) production->OnBuildingRemoved(index, plot, true);
-    SetBuildingLocation(index, -1, production);
-    entries[index].pillaged = false;
-    entries[index].era_created = -1;
-    if (work && work->report) work->report(Simulation::BuildingEvent::removed, index, plot, 0);
-}
-
-// Linux XP2 RVA 0x2859e60
-bool BuildQueue::PostCreateProject(std::int32_t index) {
-    if (!effects.projects || !Simulation::ProjectDefinitions::At(effects.projects->definitions, index)) return false;
-    auto& work = *effects.projects;
-    const auto& def = work.definitions[index];
-    const auto* city = Simulation::project_city(*this);
-    auto* owner = Simulation::production_owner(city);
-    auto* stats = owner ? owner->EditStats() : nullptr;
-    (stats ? stats->projects : work.stats).ProjectAdvanced(index);
-    if (const auto group = work.GetProjectCostGroup(index)) {
-        const auto count = Simulation::Add(Simulation::project_group_count(owner, work, group), 1);
-        if (owner) owner->EditDynamicProperties()[group].Set(count);
-        else work.stats.groups[group] = count;
-    }
-    const auto visual = def.visual_building;
-    if (work.buildings) {
-        if (visual != -1 && GetConstructionPlot(visual) != -1)
-            PostCreateBuilding(visual, GetConstructionPlot(visual), *work.buildings);
-        for (const auto building : def.consumed_buildings) {
-            if (building != -1 && work.buildings->buildings.HasBuilding(building))
-                work.buildings->buildings.RemoveBuilding(building, work.remove_building, this);
-        }
-    }
-    if (def.create_building != -1 && work.create_building) work.create_building(def.create_building);
-    if (owner && owner->player_signals)
-        owner->player_signals->project_advanced.Emit(index, city->GetID());
-    if (work.player_signal) work.player_signal(index);
-    if (city && city->districts.world)
-        city->districts.world->grants.game.GetSignals().project_completed.Emit(city, index);
-    if (work.game_signal) work.game_signal(index);
-    if (work.report) work.report(Simulation::ProjectEvent::finished, index, visual);
-    if (visual != -1 && work.buildings) work.buildings->buildings.RemoveBuilding(visual, work.remove_building, this);
-    return true;
-}
-
-// Linux XP2 RVA 0x2859360
-bool BuildQueue::CheckIfProjectFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status) {
-    status.finished = false;
-    if (!Front() || Front()->item.kind != Simulation::ProductionKind::project) return false;
-    auto* work = effects.projects;
-    const auto index = Front()->GetProjectType();
-    status.cost = Simulation::OrderCost(*this, Front()->item, rules);
-    if (!Simulation::Valid(projects_q8, index) || (work && !Simulation::ProjectDefinitions::At(work->definitions, index))) return false;
-    status.progress_q8 = projects_q8[index];
-    status.finished = status.progress_q8 >= Simulation::FromWhole(status.cost);
-    if (work && work->definitions[index].IsOuterDefenseRepair()) {
-        status.finished = false;
-        const auto heal = Simulation::Multiply(status.progress_q8, Simulation::FromWhole(work->repair->heal));
-        projects_q8[index] = 0;
-        status.finished = work->repair->ApplyOuterDefenseHealing(heal);
-    }
-    if (!status.finished) return false;
-    if (work && work->move_capital_project == index) Simulation::move_capital(*this, work->move_capital);
-    projects_q8[index] = 0;
-    JustPopFront();
-    previous_type_hash = work ? work->definitions[index].GetTypeHash() : rules.type_hash;
-    if (work) PostCreateProject(index);
-    return true;
-}
-
-} // namespace GameCore::City
-
-namespace GameCore::Utilities {
-
-// Linux XP2 RVA 0x2d57990
-std::int32_t ComputeTurnsLeft(
-    std::int32_t cost, std::int32_t progress_q8, std::int32_t rate_q8) noexcept {
-    const auto remaining = Simulation::Subtract(Simulation::FromWhole(cost), progress_q8);
-    if (rate_q8 <= 0) {
-        return -1;
-    }
-    if (remaining <= 0) {
-        return 1;
-    }
-    const auto turns = Simulation::Divide(remaining, rate_q8) >> 8;
-    const float produced = static_cast<float>(turns) * Simulation::AsFloat(rate_q8);
-    return turns + (produced < Simulation::AsFloat(remaining));
-}
-
-// Linux XP2 RVA 0x2d57aa0
-std::int32_t ComputePercentComplete(std::int32_t cost, std::int32_t progress_q8) {
-    if (cost <= 0) {
-        return -1;
-    }
-    const auto cost_q8 = Simulation::FromWhole(cost);
-    if (cost_q8 == 0) {
-        throw std::domain_error("production cost wraps to zero in Q8");
-    }
-    const auto percent = Simulation::Divide(Simulation::Multiply(progress_q8, Simulation::FromWhole(100)), cost_q8);
-    return std::min(100, percent >> 8);
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x285a4b0 (unit), 0x285a530 (building), 0x285a5b0 (district), 0x285a630 (project)
-std::uint32_t BuildQueue::NumEntries(Simulation::ProductionItem item) const noexcept {
-    return static_cast<std::uint32_t>(std::ranges::count(entries, item, &BuildQueueNode::item));
-}
-
-// Linux XP2 RVA 0x285c210
-bool BuildQueue::IsBuildingQueued(std::int32_t index) const noexcept {
-    return NumEntries({Simulation::ProductionKind::building, index}) != 0;
-}
-
-// Linux XP2 RVA 0x2854cd0 (unit), 0x284e3e0 (building), 0x2854ca0 (district), 0x2854d00 (project)
-std::int32_t BuildQueue::GetCurrentProduction(Simulation::ProductionKind kind) const noexcept {
-    return !entries.empty() && entries.front().GetOrderType() == kind ? entries.front().item.index : -1;
-}
-
-// Linux XP2 RVA 0x2854d30
-std::int32_t BuildQueue::GetCurrentProductionTypeModifier() const noexcept {
-    return !entries.empty() && entries.front().item.kind == Simulation::ProductionKind::unit
-        ? entries.front().formation : -1;
-}
-
-// Linux XP2 RVA 0x284dff0
-std::uint32_t BuildQueue::GetCurrentProductionKind() const noexcept {
-    if (GetCurrentProductionBuilding() != -1) {
-        return 0xd8a30267u;
-    }
-    if (GetCurrentProduction(Simulation::ProductionKind::unit) != -1) {
-        return 0x15d11e18u;
-    }
-    if (GetCurrentProduction(Simulation::ProductionKind::district) != -1) {
-        return 0x080d3734u;
-    }
-    return 0xffffffffu;
-}
-
-// Linux XP2 RVA 0x2854b20
-std::uint32_t BuildQueue::GetPreviousProductionTypeHash() const noexcept {
-    return previous_type_hash;
-}
-
-// Linux XP2 RVA 0x284f760
-std::int32_t BuildQueue::GetCurrentBuildProgress() const {
-    if (!Simulation::HasOrdinaryFront(*this)) {
-        return 0;
-    }
-    const auto item = entries.front().item;
-    return Simulation::ProgressList(*this, item.kind).at(item.index);
-}
-
-// Linux XP2 RVA 0x284f800
-std::int32_t BuildQueue::GetCurrentBuildProgressRequired() const {
-    if (entries.empty()) {
-        return 0;
-    }
-    const auto& front = entries.front();
-    const auto index = front.item.index;
-    switch (front.item.kind) {
-    case Simulation::ProductionKind::unit:
-        if (!effects.units) throw std::logic_error("missing unit production cost context");
-        return GetUnitProductionCost(index, front.formation);
-    case Simulation::ProductionKind::building:
-        if (!effects.buildings) throw std::logic_error("missing building production cost context");
-        return GetBuildingProductionCost(index);
-    case Simulation::ProductionKind::district:
-        if (!effects.districts) throw std::logic_error("missing district production cost context");
-        return GetDistrictProductionCost(index);
-    case Simulation::ProductionKind::project:
-        if (!effects.projects) throw std::logic_error("missing project production cost context");
-        return GetProjectProductionCost(index);
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2855c90 (unit), 0x2855c70 (building), 0x2855cb0 (district), 0x2855cd0 (project)
-std::int32_t BuildQueue::GetProgress(Simulation::ProductionItem item) const {
-    return Simulation::ProgressList(*this, item.kind).at(item.index) >> 8;
-}
-
-// Linux XP2 RVA 0x2858620 (unit), 0x2855db0 (building), 0x2858670 (district), 0x28586c0 (project)
-bool BuildQueue::HasProductionProgress(Simulation::ProductionItem item) const {
-    const auto& list = Simulation::ProgressList(*this, item.kind);
-    return item.index >= 0 && static_cast<std::size_t>(item.index) < list.size()
-        && list[item.index] > 0;
-}
-
-// Linux XP2 RVA 0x2855b20 (unit), 0x2853260 (building), 0x28535a0 (district), 0x2854730 (project)
-std::int32_t BuildQueue::GetPercentComplete(Simulation::ProductionItem item, std::int32_t cost) const {
-    const auto stored = Simulation::ProgressList(*this, item.kind).at(item.index);
-    return GameCore::Utilities::ComputePercentComplete(cost, Simulation::Add(stored, overflow_q8));
-}
-
-// Linux XP2 RVA 0x28547f0
-void BuildQueue::SetBuildingPercentComplete(
-    std::int32_t index, std::int32_t cost, std::int32_t percent) {
-    Simulation::SetPercent(buildings_q8, index, cost, percent);
-}
-
-// Linux XP2 RVA 0x2854a60
-void BuildQueue::SetDistrictPercentComplete(
-    std::int32_t index, std::int32_t cost, std::int32_t percent) {
-    Simulation::SetPercent(districts_q8, index, cost, percent);
-}
-
-// Linux XP2 RVA 0x2855980
-void BuildQueue::AddDistrictBuildingModifier(DistrictTypes district, int percent) {
-    district_building_modifiers.push_back({int(district), percent});
-}
-
-// Linux XP2 RVA 0x28559a0
-void BuildQueue::RemoveDistrictBuildingModifier(DistrictTypes district, int percent) {
-    auto& list = district_building_modifiers;
-    const auto match = std::ranges::find(list, Simulation::DistrictBuildingModifier{int(district), percent});
-    if (match != list.end()) {
-        list.erase(match);
-    }
-}
-
-// Linux XP2 RVA 0x28528c0
-std::int32_t BuildQueue::GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept {
-    std::int32_t total = Simulation::one;
-    for (const auto& entry : district_building_modifiers) {
-        if (entry.district == district) {
-            total = Simulation::Add(total, Simulation::FromPercent(entry.percent, 0.0f));
-        }
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2854e80 (unit), 0x2854f50 (building), 0x2855160 (district), 0x28552f0 (project)
-std::int32_t BuildQueue::GetTurnsLeft(Simulation::ProductionItem item, const Simulation::ProductionRules& rules,
-    std::int32_t yield_q8, std::int32_t adjustment_q8, std::int32_t feature, std::int32_t force_plot) const {
-    if (item.index < 0) {
-        return 0;
-    }
-    const auto stored = Simulation::ProgressList(*this, item.kind).at(item.index);
-    auto rate = yield_q8;
-    switch (item.kind) {
-    case Simulation::ProductionKind::unit:
-        rate = Simulation::Multiply(rate, Simulation::Add(effects.units ? GetUnitProductionMultiplier(item.index)
-                                               : rules.multiplier_q8, adjustment_q8));
-        break;
-    case Simulation::ProductionKind::building: {
-        const auto modifiers = Simulation::BuildingModifiers(*this, item.index, rules);
-        rate = Simulation::Multiply(rate, Simulation::Add(modifiers.multiplier_q8, adjustment_q8));
-        rate = Simulation::ApplyPrerequisiteDistrict(rate, modifiers, *this);
-        rate = Simulation::ApplyPlotModifiers(rate, modifiers, false);
-        break;
-    }
-    case Simulation::ProductionKind::district: {
-        const auto modifiers = Simulation::DistrictModifiers(*this, item.index, rules, force_plot);
-        rate = Simulation::ApplyPlotModifiers(rate, modifiers, true);
-        rate = Simulation::Multiply(rate, modifiers.multiplier_q8);
-        if (adjustment_q8 != 0) {
-            rate = Simulation::Multiply(rate, adjustment_q8);
-        }
-        break;
-    }
-    case Simulation::ProductionKind::project:
-        rate = Simulation::Multiply(Simulation::Multiply(rate, effects.projects ? GetProjectProductionMultiplier(item.index)
-                                                         : rules.multiplier_q8), Simulation::Add(Simulation::one, adjustment_q8));
-        break;
-    }
-    const auto cost = Simulation::OrderCost(*this, item, rules, feature);
-    return GameCore::Utilities::ComputeTurnsLeft(cost, Simulation::Add(stored, overflow_q8), rate);
-}
-
-// Linux XP2 RVA 0x2854d60
-std::int32_t BuildQueue::GetTurnsLeft(const Simulation::ProductionRules& rules, std::int32_t yield_q8) const {
-    return Simulation::HasOrdinaryFront(*this) ? GetTurnsLeft(entries.front().item, rules, yield_q8) : -1;
-}
-
-// Linux XP2 RVA 0x2863e90
-std::int32_t Buildings::GetBuildingLocation(std::int32_t index) const noexcept {
-    return static_cast<std::size_t>(index) < entries.size() ? entries[index].location : -1;
-}
-
-// Linux XP2 RVA 0x2863f50
-void Buildings::SetBuildingLocation(std::int32_t index, std::int32_t plot,
-    const Simulation::BuildingProduction* production) {
-    if (!Simulation::Valid(entries, index)) return;
-    const auto old = entries[index].location;
-    const auto location = static_cast<std::int16_t>(plot);
-    if (old == location) return;
-    entries[index].location = location;
-    if (!production || !Simulation::Valid(production->definitions, index)) return;
-    const auto& def = production->definitions[index];
-    auto* sites = production->wonders;
-    if (plot != -1) {
-        if (def.capital) {
-            auto* game = sites ? &sites->world.builder.game : production->game;
-            auto* city = sites ? &sites->city : production->city;
-            if (!game || !city) throw std::invalid_argument("missing capital placement context");
-            game->SetAsCapital(*city, true);
-        }
-        if (production->great_works) {
-            if (!production->slot_rules) throw std::invalid_argument("missing Great Work slot rules");
-            production->great_works->AddGreatWorkSlots(index, *production->slot_rules);
-        }
-    }
-    if (!def.requires_placement) return;
-    if (!sites) throw std::invalid_argument("missing wonder placement context");
-    auto& world = sites->world;
-    const auto& rules = world.builder.yields;
-    const auto owner = sites->city.key.owner;
-    if (old != -1 && Simulation::Valid(rules.plots, old) && rules.plots[old].wonder == index)
-        world.SetWonderType(rules.map.GetPlot(old), -1, owner);
-    if (plot != -1) world.SetWonderType(rules.map.GetPlot(plot), index, owner);
-}
-
-// Linux XP2 RVA 0x2864270
-void Buildings::SetBuildingLocation(std::int32_t index, Simulation::PlotCoord location, const GameCore::Map::IInstance& map,
-    const Simulation::BuildingProduction* production) {
-    if (!location.IsValid()) return;
-    if (const auto* plot = map.GetPlot(location)) SetBuildingLocation(index, plot->index, production);
-}
-
-// Linux XP2 RVA 0x28631a0
-void Buildings::Reset(std::size_t count, std::span<const Simulation::UnitBuildingPrerequisite> prerequisites,
-    Simulation::CityYields* yields, Simulation::Relics::Buildings* slots) {
-    if (prerequisites.data() != this->prerequisites.data() || prerequisites.size() != this->prerequisites.size())
-        this->prerequisites.assign(prerequisites.begin(), prerequisites.end());
-    entries.assign(count, {});
-    if (yields) {
-        yields->modifiers.clear();
-        yields->adjustments.clear();
-        yields->city_states.clear();
-        yields->wonder_changes.clear();
-    }
-    works.clear(); // The extra-slot vector survives reset.
-    if (slots) slots->city.great_works = 0;
-    else if (archive_owner) archive_owner->identity.great_works = 0;
-    if (yields) yields->features.clear();
-    names.clear();
-    for (auto row : prerequisites) {
-        const auto supported = static_cast<std::int16_t>(row.supported);
-        if (supported != -1 && row.building != -1) entries.at(row.building).units_supported = supported;
-    }
-}
-
-// Linux XP2 RVA 0x2863bf0
-void Buildings::Initialize(Instance& city, std::size_t count,
-    std::span<const Simulation::UnitBuildingPrerequisite> prerequisites, Simulation::CityYields* yields, Simulation::Relics::Buildings* slots) {
-    parent = &city;
-    Reset(count, prerequisites, yields, slots);
-}
-
-// Linux XP2 RVA 0x2869290
-Instance& Buildings::EditCity() {
-    if (!parent) throw std::logic_error("City buildings require a parent city");
-    return *parent;
-}
-
-// Linux XP2 RVA 0x28692a0
-const Instance& Buildings::GetCity() const {
-    if (!parent) throw std::logic_error("City buildings require a parent city");
-    return *parent;
-}
-
-// Linux XP2 RVA 0x2863e60
-void Buildings::DoFoundCity() {}
-
-// Linux XP2 RVA 0x2863ed0
-bool Buildings::HasAnyWonders(std::span<const Simulation::BuildingDefinition> definitions) const {
-    for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
-        if (GetBuildingLocation(i) >= 0 && definitions[i].rules.wonder) return true;
-    return false;
-}
-
-// Linux XP2 RVA 0x2864660
-std::uint32_t Buildings::GetNumBuildings(std::span<const Simulation::BuildingDefinition> definitions) const {
-    std::uint32_t count = 0;
-    for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
-        if (!definitions[i].rules.wonder && HasBuilding(i)) ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2864760
-std::int32_t Buildings::GetNumWonders(std::span<const Simulation::BuildingDefinition> definitions) const {
-    std::int32_t count = 0;
-    for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
-        if (definitions[i].rules.wonder && HasBuilding(i)) ++count;
-    return count;
-}
-
-// Linux XP2 RVA 0x2864880
-void Buildings::CopyBuildings(Simulation::CityTransfer::BuildingEntry&& source, Simulation::Relics::Buildings& slots,
-    Simulation::CityYields* yields) {
-    entries = std::move(source.buildings.entries);
-    slots.works = std::move(source.buildings.works);
-    slots.extra = std::move(source.buildings.extra);
-    names = std::move(source.buildings.names);
-    if (yields) {
-        yields->modifiers = std::move(source.modifiers);
-        yields->adjustments = std::move(source.adjustments);
-    }
-}
-
-// Linux XP2 RVA 0x28bcf50
-void Buildings::SetEraCreated(std::int32_t index, std::int32_t era) {
-    entries.at(index).era_created = static_cast<std::int16_t>(era);
-}
-
-// Linux XP2 RVA 0x2863e70
-bool Buildings::HasBuilding(std::int32_t index) const noexcept {
-    return GetBuildingLocation(index) >= 0;
-}
-
-// Linux XP2 RVA 0x2864b60
-bool Buildings::IsPillaged(std::int32_t index) const noexcept {
-    return static_cast<std::size_t>(index) < entries.size() && entries[index].pillaged;
-}
-
-// Linux XP2 RVA 0x2864540
-std::uint32_t Buildings::GetBuildingsAtLocation(std::int32_t plot, std::vector<std::int32_t>& result) const {
-    result.clear();
-    for (std::int32_t type = 0; type < std::ssize(entries); ++type)
-        if (GetBuildingLocation(type) == plot) result.push_back(type);
-    return static_cast<std::uint32_t>(result.size());
-}
-
-// Linux XP2 RVA 0x28646f0
-std::int32_t Buildings::GetNumBuildingsAtLocation(std::int32_t plot) const noexcept {
-    return static_cast<std::int32_t>(std::ranges::count_if(entries, [plot](const auto& entry) {
-        return entry.location >= 0 && entry.location == plot;
-    }));
-}
-
-// Linux XP2 RVA 0x289c360
-std::int32_t Buildings::GetEraCreated(std::int32_t index) const {
-    return entries.at(index).era_created;
-}
-
-// Linux XP2 RVA 0x2864f00
-void Buildings::SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era) {
-    entries.at(index).era_created = static_cast<std::int16_t>(game_era);
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2a1be80
-void BuildingStats::OnBuildingConstructed(std::int32_t index, std::int32_t plot, bool constructed) {
-    if (plot >= 0 && index != -1 && constructed) {
-        auto& count = static_cast<std::size_t>(index) < counts.size() ? counts[index] : fallback;
-        count = Add(count, 1);
-    }
-}
-
-// Linux XP2 RVA 0x28bcd80
-std::int32_t BuildingStats::GetNumBuildingsBuilt(std::int32_t index) const {
-    return static_cast<std::size_t>(index) < counts.size() ? counts[index] : fallback;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x270bb70
-std::int32_t BuildQueueNode::GetBuildingType() const noexcept {
-    return Type(Simulation::ProductionKind::building);
-}
-
-// Linux XP2 RVA 0x284e3e0
-std::int32_t BuildQueue::GetCurrentProductionBuilding() const noexcept {
-    const auto* order = Front();
-    return order && order->GetOrderType() == Simulation::ProductionKind::building ? order->GetBuildingType() : -1;
-}
-
-// Linux XP2 RVA 0x2705c70
-bool BuildQueue::CanIgnoreStrategicResourceRequirements() const noexcept {
-    return ignore_strategic_resources;
-}
-
-// Linux XP2 RVA 0x2428600
-void BuildQueue::SetIgnoreStrategicResourceRequirements(bool value) noexcept {
-    ignore_strategic_resources = value;
-}
-
-// Linux XP2 RVA 0x28570f0
-bool BuildQueue::HasBuildingBeenPlaced(std::int32_t index) const noexcept {
-    return static_cast<std::size_t>(index) < construction_plots.size() && construction_plots[index] >= 0;
-}
-
-// Linux XP2 RVA 0x285bbe0
-bool BuildQueue::JustRemoveBuilding(std::int32_t index, const Simulation::BuildingWork& work) {
-    if (HasBuildingBeenPlaced(index)) {
-        const auto plot = GetConstructionPlot(index);
-        if (effects.buildings) effects.buildings->OnBuildingRemoved(index, plot, false);
-        if (work.remove) work.remove(index, plot);
-        if (!work.shutting_down && work.report) work.report(Simulation::BuildingEvent::removed, index, plot, 0);
-        if (auto* wonder = effects.buildings ? effects.buildings->wonders : nullptr) {
-            auto& world = wonder->world;
-            if (world.builder.yields.plots.at(plot).wonder == index)
-                world.SetWonderType(world.builder.yields.map.GetPlot(plot), -1, wonder->city.key.owner);
-        } else if (work.wonder && work.wonder(plot) == index && work.clear_wonder) {
-            work.clear_wonder(plot);
-        }
-    }
-    SetConstructionPlot(index, -1);
-    bool removed = false;
-    for (std::size_t i = 0; i < entries.size();) {
-        if (entries[i].item != Simulation::ProductionItem{Simulation::ProductionKind::building, index}) {
-            ++i;
-            continue;
-        }
-        if (i == 0) JustPopFront();
-        else entries.erase(entries.begin() + i);
-        if (!effects.delayed_death) {
-            if (work.report) work.report(Simulation::BuildingEvent::order_removed, index, -1, -1);
-            if (entries.empty()) {
-                if (effects.report) effects.report(Simulation::QueueChange::cleared);
-            } else if (effects.report_removed) {
-                effects.report_removed(static_cast<std::int32_t>(i));
-            }
-        }
-        removed = true;
-        i = 0;
-    }
-    if (static_cast<std::size_t>(index) < buildings_q8.size()) buildings_q8[index] = 0;
-    CheckProduction();
-    return removed;
-}
-
-// Linux XP2 RVA 0x28853c0
-std::int32_t Districts::GetPrereqDistrictPlotID(std::int32_t district) const {
-    district = Roster().GetDistrictIndex(district);
-    if (district == -1) return -1;
-    for (const auto* record : districts) {
-        if (record && record->state.complete &&
-            Yields().defs.AreSameOrReplacement(record->state.type, district)) return record->plot;
-    }
-    return -1;
-}
-
-// Linux XP2 RVA 0x2886100
-bool Districts::HasPrereqDistrict(std::int32_t district) const {
-    return GetPrereqDistrictPlotID(district) != -1;
-}
-
-// Linux XP2 RVA 0x2886110
-bool Districts::HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const {
-    district = Roster().GetDistrictIndex(district);
-    if (district == -1) return false;
-    // The plot-specific query omits the completion test.
-    for (const auto* record : districts) {
-        if (record && Yields().defs.AreSameOrReplacement(record->state.type, district) &&
-            record->plot == plot) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x28861c0
-bool Districts::HasPrereqDistrictAt(std::int32_t district, Simulation::PlotCoord location) const {
-    return HasPrereqDistrictAt(district, Yields().map.GetPlotIndex(location));
-}
-
-// Linux XP2 RVA 0x2852980
-bool BuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
-    const Simulation::ProductionRules& rules, const Simulation::BuildingCompletion& completion) {
-    if (!completion.work) return false;
-    const auto* production = effects.buildings;
-    const bool bound = production && Simulation::Valid(production->definitions, index);
-    if (bound ? production->definitions[index].requires_placement : rules.wonder) {
-        auto* wonder = production ? production->wonders : nullptr;
-        return wonder && wonder->Start(index, requested_plot, *completion.work);
-    }
-    const auto& work = *completion.work;
-    auto plot = work.center;
-    if (bound && production->wonders) {
-        const auto& sites = *production->wonders;
-        plot = sites.world.builder.yields.map.GetPlotIndex(sites.city.identity.location);
-    } else if (bound && production->city && production->game && production->game->grants.game.map) {
-        plot = production->game->grants.game.map->GetPlotIndex(production->city->identity.location);
-    }
-    if (rules.prerequisite_district != -1) {
-        const auto district = rules.prerequisite_district;
-        if (const auto* live = effects.districts) {
-            if (!live->HasPrereqDistrict(district)) return false;
-            if (requested_plot >= 0 && !live->HasPrereqDistrictAt(district, requested_plot)) return false;
-            plot = requested_plot < 0 ? live->GetPrereqDistrictPlotID(district) : requested_plot;
-        } else {
-            const auto plots = work.district_plots;
-            if (plots.empty()) return false;
-            if (requested_plot >= 0 && std::ranges::find(plots, requested_plot) == plots.end()) return false;
-            plot = requested_plot < 0 ? plots.front() : requested_plot;
-        }
-    }
-    if (plot < 0 || static_cast<std::size_t>(index) >= construction_plots.size()) return false;
-    auto conflict = -1;
-    for (auto other : work.exclusive) {
-        if (GetConstructionPlot(other) == plot) {
-            conflict = other;
-            break;
-        }
-    }
-    if (work.religious && bound && work.religious_buildings.empty()) {
-        for (std::size_t i = 0; i < production->definitions.size(); ++i) {
-            const auto* other = production->definitions[i].completion;
-            const auto type = static_cast<std::int32_t>(i);
-            if (type != index && other && other->work && other->work->religious &&
-                GetConstructionPlot(type) == plot) {
-                conflict = type;
-                break;
-            }
-        }
-    } else if (work.religious) {
-        for (auto other : work.religious_buildings) {
-            if (other != index && GetConstructionPlot(other) == plot) {
-                conflict = other;
-                break;
-            }
-        }
-    }
-    if (conflict != -1) {
-        const auto* other = production && Simulation::Valid(production->definitions, conflict)
-            ? production->definitions[conflict].completion : nullptr;
-        JustRemoveBuilding(conflict, other && other->work ? *other->work : work);
-    }
-    if (conflict != -1 || GetConstructionPlot(index) == -1) {
-        const bool is_new = conflict != -1 || !completion.buildings.HasBuilding(index);
-        SetConstructionPlot(index, plot);
-        if (production) production->OnConstructionChanged(index, plot, 0, is_new);
-        if (work.place) work.place(index, plot, is_new);
-        if (work.report) {
-            work.report(is_new ? Simulation::BuildingEvent::started : Simulation::BuildingEvent::plot_progress, index, plot, 0);
-        }
-    }
-    if (!work.visibility_disabled && work.revealed) {
-        const auto state = work.revealed(plot);
-        if (state && work.report) work.report(Simulation::BuildingEvent::revealed, index, plot, state);
-    }
-    return true;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2705c80
-PurchaseYield PlayerUnitProduction::GetBannedProductionYield() const noexcept {
-    return banned;
-}
-
-// Linux XP2 RVA 0x285f7c0
-PurchaseYield PlayerUnitProduction::GetFavoredProductionYield() const noexcept {
-    return favored;
-}
-
-// Linux XP2 RVA 0x285f7d0
-std::int32_t PlayerUnitProduction::GetFavoredProductionYieldModifier() const noexcept {
-    return favored_modifier_q8;
-}
-
-// Linux XP2 RVA 0x2ba5960
-std::int32_t PlayerUnitProduction::GetCost(std::int32_t index) const {
-    return entries.at(index).cost;
-}
-
-bool UnitTraining::SettlerConsumesPopulation() const {
-    return population_source ? population_source->GetSettlerConsumePop() : settler_consume_pop;
-}
-
-// Linux XP2 RVA 0x2705c90
-std::int32_t UnitTraining::GetPopulationUnitCreated(std::int32_t index) const noexcept {
-    const auto values = population_source ? std::span<const std::int32_t>(population_source->population_unit_created)
-                                          : population_unit_created;
-    return Valid(values, index) ? values[index] : 0;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28557c0
-std::int32_t BuildQueue::GetUnitCorpsProductionCost(std::int32_t index) const {
-    if (!effects.units || !Simulation::Valid(effects.units->definitions, index)) return -1;
-    const auto base = effects.units->player.GetCost(index);
-    const auto cost = Simulation::Add(base, base);
-    return Simulation::Subtract(cost, Simulation::Multiply(GetCorpsArmiesProductionDiscount(index), Simulation::FromWhole(cost)) >> 8);
-}
-
-// Linux XP2 RVA 0x2855860
-std::int32_t BuildQueue::GetUnitArmyProductionCost(std::int32_t index) const {
-    if (!effects.units || !Simulation::Valid(effects.units->definitions, index)) return -1;
-    const auto base = effects.units->player.GetCost(index);
-    const auto cost = Simulation::Add(base, Simulation::Add(base, base));
-    return Simulation::Subtract(cost, Simulation::Multiply(GetCorpsArmiesProductionDiscount(index), Simulation::FromWhole(cost)) >> 8);
-}
-
-// Linux XP2 RVA 0x28553d0
-std::int32_t BuildQueue::GetUnitProductionCost(std::int32_t index, std::int32_t formation) const {
-    if (!effects.units || !Simulation::Valid(effects.units->definitions, index)) return 0;
-    const auto& player = effects.units->player;
-    std::int32_t cost;
-    switch (formation) {
-    case -1: case 0: cost = player.GetCost(index); break;
-    case 1: cost = GetUnitCorpsProductionCost(index); break;
-    case 2: cost = GetUnitArmyProductionCost(index); break;
-    default: return 0;
-    }
-    if (cost > 0 && effects.units->definitions[index].formation_class != 2 &&
-        player.GetFavoredProductionYield() == Simulation::PurchaseYield::production) {
-        cost = Simulation::Subtract(cost, Simulation::Multiply(player.GetFavoredProductionYieldModifier(), Simulation::FromWhole(cost)) >> 8);
-    }
-    return cost;
-}
-
-// Linux XP2 RVA 0x285a170
-void BuildQueue::CheckActiveProduction() {
-    if (effects.delayed_death) return;
-    DoNewFrontCheck();
-    CheckProduction();
-}
-
-// Linux XP2 RVA 0x285bea0
-bool BuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
-    bool replace, bool salvage) {
-    const auto* production = effects.buildings;
-    if (!production) return false;
-    if (replace) index = Simulation::BuildBuilding(*production, index);
-    if (!Simulation::Valid(production->definitions, index)) return false;
-    const auto& def = production->definitions[index];
-    if (!def.completion || !def.completion->work) return false;
-    const auto& work = *def.completion->work;
-    bool recheck = false, completed = false;
-    std::int32_t saved = 0;
-    if (percent >= 100 && IsBuildingQueued(index)) {
-        if (salvage) saved = buildings_q8.at(index);
-        recheck = JustRemoveBuilding(index, work);
-    }
-    if (PreCreateBuilding(index, plot, def.rules, *def.completion)) {
-        if (percent >= 100) {
-            if (salvage) overflow_q8 = Simulation::Add(overflow_q8, saved);
-            completed = PostCreateBuilding(index, plot, *def.completion);
-            const auto front = GetCurrentProductionBuilding();
-            Simulation::ConstructionResults result;
-            if (completed && front != -1 && !CanConstruct(front, result)) {
-                PopFront();
-                recheck = true;
-            }
-        } else {
-            percent = std::max(0, percent);
-            SetBuildingPercentComplete(index, GetBuildingProductionCost(index), percent);
-            const auto site = GetConstructionPlot(index);
-            if (site >= 0) {
-                production->OnConstructionChanged(index, site, percent, false);
-                if (work.update) work.update(index, site, percent);
-                if (work.report) work.report(Simulation::BuildingEvent::plot_progress, index, site, percent);
-            }
-        }
-    }
-    if (recheck) CheckActiveProduction();
-    return completed;
-}
-
-// Linux XP2 RVA 0x285c800
-bool BuildQueue::CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent) {
-    auto* work = effects.districts;
-    if (!work || !Simulation::Valid(work->Roster().definitions, index) || !PreCreateDistrict(index, plot)) return false;
-    if (percent < 100) {
-        if (!work->GetDistrict(index)) return false;
-        const auto cost = GetDistrictProductionCost(index);
-        // 0x285c971 divides cost * 100 by percent, unlike the building setter.
-        const auto product = static_cast<std::int32_t>(std::int64_t{cost} * 100);
-        districts_q8.at(index) = percent > 0 ? Simulation::FromWhole(product / percent) : 0;
-        if (work->report) work->report(Simulation::DistrictEvent::plot_progress, index, plot, std::max(0, percent));
-        return false;
-    }
-    if (!PostCreateDistrict(index, plot, false)) return false;
-    districts_q8.at(index) = 0;
-    const auto front = GetCurrentProduction(Simulation::ProductionKind::district);
-    if (front != -1 && !CanZoneFront(front, plot)) {
-        PopFront();
-        CheckProduction();
-        if (work->report) work->report(Simulation::DistrictEvent::front, -1, -1, -1);
-    }
-    return true;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2422f70
-void PlayerUnitProduction::ChangeProductionModifier(GameCore::UnitTypes index, int percent) {
-    auto& factor = entries.at(int(index)).multiplier_q8;
-    factor = Add(factor, FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x21c1290
-std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t index) const {
-    return entries.at(index).multiplier_q8;
-}
-
-}
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2421070
-void PlayerUnitProduction::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) {
-    auto& copies = entries.at(index).extra_copies;
-    copies = Add(copies, delta);
-}
-
-// Linux XP2 RVA 0x2ba60b0
-void PlayerUnitProduction::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta,
-    std::span<const TrainingDefinition> definitions, const GameCore::Tag::Repository& tags) {
-    for (std::size_t i = 0; i < definitions.size(); ++i) {
-        if (!tags.HasTag(definitions[i].hash, tag)) continue;
-        auto& copies = entries.at(i).extra_copies;
-        copies = Add(copies, delta);
-    }
-}
-
-// Linux XP2 RVA 0x21c12c0
-std::int32_t PlayerUnitProduction::GetExtraUnitCopy(std::int32_t index) const {
-    return entries.at(index).extra_copies;
-}
-
-// Linux XP2 RVA 0x2ba5b10
-std::int32_t PlayerUnitProduction::GetResourceCost(std::int32_t index, std::int32_t formation,
-    bool has_definition) const {
-    const auto base = entries.at(index).resource_cost;
-    if (!has_definition) return base;
-    if (formation == 1) return Add(base, base);
-    if (formation == 2) return Add(base, Add(base, base));
-    return base;
-}
-
-// Linux XP2 RVA 0x2ba5b60
-std::int32_t PlayerUnitProduction::RecomputeResourceCost(std::int32_t index,
-    const TrainingDefinition& definition, const Economic& economic) {
-    std::int32_t cost = 0;
-    if (definition.strategic_resource >= 0 && definition.resource_cost) {
-        const auto base = *definition.resource_cost;
-        cost = economic.AdjustForGameSpeed(FromWhole(base)) >> 8;
-        if (base > 0) cost = std::max(1, cost);
-    }
-    entries.at(index).resource_cost = cost;
-    return cost;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x241f940
-void BuildQueue::ChangeProductionModifier(BuildingTypes index, int percent) {
-    auto& factor = building_multipliers_q8.at(int(index));
-    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x241fa20
-void BuildQueue::ChangeProductionModifier(DistrictTypes index, int percent) {
-    auto& factor = district_multipliers_q8.at(int(index));
-    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x241fa80
-void BuildQueue::ChangeProductionModifier(ProjectTypes index, int percent) {
-    if (index == ProjectTypes(-1)) return;
-    auto& factor = project_multipliers_q8.at(int(index));
-    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x241f9d0
-void BuildQueue::ChangeDistrictProductionModifier(std::int32_t percent) noexcept {
-    district_q8 = Simulation::Add(district_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x2422310
-void BuildQueue::ChangeRiverDistrictProductionModifier(std::int32_t percent) noexcept {
-    river_district_q8 = Simulation::Add(river_district_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x2422360
-void BuildQueue::ChangeRiverWonderProductionModifier(std::int32_t percent) noexcept {
-    river_wonder_q8 = Simulation::Add(river_wonder_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x24232e0
-void BuildQueue::ChangeWonderProductionModifier(std::int32_t percent) noexcept {
-    wonder_q8 = Simulation::Add(wonder_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x2428300
-void BuildQueue::ChangeBuildingProductionModifier(std::int32_t percent) noexcept {
-    building_q8 = Simulation::Add(building_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x2428340
-void BuildQueue::ChangeBuildingNonWonderProductionModifier(std::int32_t percent) noexcept {
-    non_wonder_q8 = Simulation::Add(non_wonder_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x24283a0
-void BuildQueue::ChangeCityUnitProductionModifier(std::int32_t percent) noexcept {
-    city_unit_q8 = Simulation::Add(city_unit_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x242ad80
-void BuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(std::int32_t percent) noexcept {
-    adjacent_city_river_building_q8 = Simulation::Add(adjacent_city_river_building_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x242add0
-void BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t percent) noexcept {
-    adjacent_city_river_district_q8 = Simulation::Add(adjacent_city_river_district_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x242b630
-void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(int percent, FeatureTypes feature) {
-    auto& factor = district_feature_multipliers_q8.at(int(feature));
-    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x285f600
-std::int32_t BuildQueue::GetBuildingProductionMultiplier(std::int32_t index) const {
-    return building_multipliers_q8.at(index);
-}
-
-// Linux XP2 RVA 0x285f5e0
-std::int32_t BuildQueue::GetBuildingNonWonderProductionModifier() const noexcept {
-    return non_wonder_q8;
-}
-
-// Linux XP2 RVA 0x285f880
-std::int32_t BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const noexcept {
-    return adjacent_city_river_building_q8;
-}
-
-// Linux XP2 RVA 0x289c270
-std::int32_t BuildQueue::GetCityUnitProductionModifier() const noexcept {
-    return city_unit_q8;
-}
-
-// Linux XP2 RVA 0x289c2a0
-std::int32_t BuildQueue::GetDistrictProductionModifier() const noexcept {
-    return district_q8;
-}
-
-// Linux XP2 RVA 0x289c2d0
-std::int32_t BuildQueue::GetBuildingProductionModifier() const noexcept {
-    return building_q8;
-}
-
-// Linux XP2 RVA 0x28527b0
-std::int32_t BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const {
-    const auto multiplier = GetAdjacentCityRiverBuildingProductionMultiplier();
-    if (multiplier <= Simulation::one || !parent) return Simulation::one;
-    return crosses_city_river(GetCity(), GetConstructionPlot(index)) ? multiplier : Simulation::one;
-}
-
-// Linux XP2 RVA 0x241ff60
-void BuildQueue::ChangeProductionModifier(UnitTypes index, int percent) {
-    auto& modifier = unit_modifiers.at(int(index)).production_q8;
-    modifier = Simulation::Add(modifier, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x2420040
-void BuildQueue::ChangeCorpsArmiesProductionDiscount(UnitTypes index, int percent) {
-    auto& discount = unit_modifiers.at(int(index)).formation_discount_q8;
-    discount = Simulation::Add(discount, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x242b4a0
-void BuildQueue::ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept {
-    strategic_resource_modifier_q8 = Simulation::Add(strategic_resource_modifier_q8, Simulation::FromPercent(percent, 0.0f));
-}
-
-// Linux XP2 RVA 0x28588b0
-void BuildQueue::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept {
-    if (static_cast<std::size_t>(index) < unit_modifiers.size()) {
-        auto& copies = unit_modifiers[index].extra_copies;
-        copies = Simulation::Add(copies, delta);
-    }
-}
-
-// Linux XP2 RVA 0x28588f0
-void BuildQueue::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta) {
-    const auto* training = effects.units;
-    if (!training || !training->tags) throw std::invalid_argument("missing unit tag repository");
-    for (std::size_t i = 0; i < training->definitions.size(); ++i) {
-        if (!training->tags->HasTag(training->definitions[i].type.c_str(), tag)) continue;
-        auto& copies = unit_modifiers.at(i).extra_copies;
-        copies = Simulation::Add(copies, delta);
-    }
-}
-
-// Linux XP2 RVA 0x2858990
-std::int32_t BuildQueue::GetExtraUnitCopy(std::int32_t index) const {
-    if (static_cast<std::size_t>(index) >= unit_modifiers.size()) return 0;
-    const auto owner = effects.units ? effects.units->player.GetExtraUnitCopy(index) : 0;
-    return Simulation::Add(owner, unit_modifiers[index].extra_copies);
-}
-
-// Linux XP2 RVA 0x2852450
-std::int32_t BuildQueue::GetUnitProductionMultiplier(std::int32_t index) const {
-    const auto owner = effects.units ? effects.units->player.GetUnitProductionMultiplier(index) : Simulation::one;
-    return Simulation::Add(owner, unit_modifiers.at(index).production_q8);
-}
-
-// Linux XP2 RVA 0x28524c0
-std::int32_t BuildQueue::GetUnitResourceCost(std::int32_t index, std::int32_t formation) const {
-    const auto* training = effects.units;
-    if (!training || static_cast<std::size_t>(index) >= training->definitions.size() ||
-        training->definitions[index].strategic_resource < 0) return 0;
-    auto cost = training->player.GetResourceCost(index, formation);
-    if (formation == 1 || formation == 2) {
-        const auto discount = GetCorpsArmiesProductionDiscount(index);
-        cost = Simulation::Subtract(cost, Simulation::Multiply(discount, Simulation::FromWhole(cost)) >> 8);
-    }
-    const auto reduction = Simulation::Multiply(strategic_resource_modifier_q8, Simulation::FromWhole(cost));
-    // FixedPointT::Round adds fraction bit 7 to the arithmetic whole part.
-    return std::max(1, Simulation::Subtract(cost, (reduction >> 8) + ((reduction >> 7) & 1)));
-}
-
-// Linux XP2 RVA 0x285a1a0
-void BuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
-    if (!node) return;
-    if (node->item.kind == Simulation::ProductionKind::building && effects.buildings) {
-        const auto index = node->GetBuildingType();
-        const auto& production = *effects.buildings;
-        if (!production.major || !Simulation::Valid(production.definitions, index) || HasProductionProgress(node->item)) return;
-        const auto* completion = production.definitions[index].completion;
-        if (completion && completion->work) {
-            Simulation::ForBuildingCosts(*completion->work, index, [](auto& stock, auto resource, auto amount) {
-                stock.ChangeReservedResourceAmount(resource, Simulation::Subtract(0, amount));
-            });
-        }
-        return;
-    }
-    if (node->item.kind == Simulation::ProductionKind::project && effects.projects) {
-        const auto index = node->GetProjectType();
-        if (index != -1 && effects.projects->major && !HasProductionProgress(node->item)) {
-            Simulation::ForProjectCosts(*effects.projects, index, [](auto& stock, auto resource, auto amount) {
-                stock.ChangeReservedResourceAmount(resource, Simulation::Subtract(0, amount));
-            });
-        }
-        return;
-    }
-    const auto* training = effects.units;
-    if (node->item.kind != Simulation::ProductionKind::unit || !training) {
-        if (effects.release_reservation) effects.release_reservation(*node);
-        return;
-    }
-    const auto index = node->item.index;
-    if (!training->major || HasProductionProgress(node->item) ||
-        static_cast<std::size_t>(index) >= training->definitions.size()) return;
-    const auto resource = training->definitions[index].strategic_resource;
-    if (resource < 0) return;
-    const auto amount = GetUnitResourceCost(index, node->formation);
-    Simulation::UnitResources(*training).ChangeReservedResourceAmount(resource, Simulation::Subtract(0, amount));
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-// Share the table with starting grants and placement when the player exists.
-std::vector<std::int32_t>& BuildUnits(const UnitTraining& training) {
-    const auto* live = training.creation;
-    return live ? live->grants.players.at(live->owner).build_units : training.player.build_units;
-}
-
-bool KnowsTech(const UnitTraining& training, std::int32_t id) {
-    const auto* live = training.creation;
-    if (live) return live->grants.players.at(live->owner).techs.HasTech(live->grants.techs, id);
-    return training.has_tech && training.has_tech(id);
-}
-
-bool KnowsCivic(const UnitTraining& training, std::int32_t id) {
-    const auto* live = training.creation;
-    if (live) return live->grants.players.at(live->owner).culture.HasCivic(live->grants.civics, id);
-    return training.has_civic && training.has_civic(id);
-}
-
-std::uint32_t TrainingProperty(std::uint32_t level) {
-    switch (level) {
-    case Initialization::major: return 0x029fc499;
-    case Initialization::barbarian: return 0x36816838;
-    case Initialization::free_cities: return 0xa536e7ce;
-    case Simulation::Religion::minor_level: return 0xcfccbbbe;
-    default: return 0;
-    }
-}
-} // namespace
-
-// Linux XP2 RVA 0x2ba5830
-bool PlayerUnitProduction::FindFreePass(std::int32_t index) const {
-    return std::ranges::find(free_passes, index) != free_passes.end();
-}
-
-// Linux XP2 RVA 0x2ba2a30
-void UnitTraining::SetCanEverTrain(const TrainingTraits& traits) const {
-    auto& table = BuildUnits(*this);
-    table.assign(definitions.size(), -1);
-    const auto property = TrainingProperty(traits.level);
-    for (std::size_t i = 0; i < definitions.size(); ++i) {
-        const auto index = static_cast<std::int32_t>(i);
-        if (player.FindFreePass(index)) {
-            table[i] = index;
-            continue;
-        }
-        if (table[i] != -1) continue;
-        table[i] = index;
-        const auto& def = definitions[i];
-        if (const auto it = def.properties.find(property);
-            property && it != def.properties.end() && !it->second) table[i] = -1;
-        if (!def.can_train || (def.found_city && !traits.can_found_cities)) {
-            table[i] = -1;
-            continue;
-        }
-        if (def.trait == -1) continue;
-        table[i] = -1;
-        const auto has_trait = [&](const auto& ids) {
-            return std::ranges::find(ids, def.trait) != ids.end();
-        };
-        if (!(traits.level == Initialization::barbarian && def.allow_barbarians) &&
-            !has_trait(traits.civilization) && !std::ranges::any_of(traits.leaders, has_trait)) continue;
-        table[i] = index;
-        for (const auto base : def.replaces) {
-            if (base != -1) table.at(base) = index;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x21c10a0
-bool UnitTraining::CanEverTrain(std::int32_t index) const {
-    if (!Valid(definitions, index)) return false;
-    const auto& table = BuildUnits(*this);
-    return table.empty() ? !creation : Valid(table, index) && table[index] == index;
-}
-
-// Linux XP2 RVA 0x285fa00
-bool PlayerUnitProduction::IsBuildDisabled(std::int32_t index) const {
-    return Valid(build_disabled, index) && build_disabled[index];
-}
-
-// Linux XP2 RVA 0x2bf4560
-bool UnitTraining::IsUnitObsolete(std::int32_t index) const {
-    if (!Valid(definitions, index)) return false;
-    const auto& def = definitions[index];
-    return (def.mandatory_obsolete_tech != -1 && KnowsTech(*this, def.mandatory_obsolete_tech)) ||
-           (def.mandatory_obsolete_civic != -1 && KnowsCivic(*this, def.mandatory_obsolete_civic)) ||
-           (def.obsolete_tech != -1 && KnowsTech(*this, def.obsolete_tech)) ||
-           (def.obsolete_civic != -1 && KnowsCivic(*this, def.obsolete_civic));
-}
-
-// Linux XP2 RVA 0x2bf4650
-std::int32_t UnitTraining::HasAvailableReplacementForUnit(std::int32_t index) const {
-    if (!Valid(definitions, index)) return -1;
-    for (const auto type : definitions[index].replaced_by) {
-        if (type == -1 || !CanEverTrain(type)) continue;
-        // Failure here ends the search, even when a later row is unlocked.
-        return HasPrerequisites(definitions[type]) ? type : -1;
-    }
-    return -1;
-}
-
-namespace {
-std::size_t UnlockSlot(bool land, bool corps) {
-    return (land ? 0 : 2) + (corps ? 0 : 1);
-}
-} // namespace
-
-// Linux XP2 RVA 0x2ba6950
-std::int32_t PlayerUnitProduction::GetCorpsArmyUnlockCivic(bool land, bool corps) const {
-    return unlock_civics[UnlockSlot(land, corps)];
-}
-
-// Linux XP2 RVA 0x2ba6990
-void PlayerUnitProduction::SetCorpsArmyUnlockCivic(bool land, bool corps, std::int32_t civic) {
-    unlock_civics[UnlockSlot(land, corps)] = civic;
-}
-
-// Linux XP2 RVA 0x2ba69d0
-std::int32_t PlayerUnitProduction::GetCorpsArmyUnlockTech(bool land, bool corps) const {
-    return unlock_techs[UnlockSlot(land, corps)];
-}
-
-// Linux XP2 RVA 0x2ba6a10
-void PlayerUnitProduction::SetCorpsArmyUnlockTech(bool land, bool corps, std::int32_t tech) {
-    unlock_techs[UnlockSlot(land, corps)] = tech;
-}
-
-// Linux XP2 RVA 0x2bf4770
-bool UnitTraining::CanFormMilitaryFormation(std::int32_t domain, std::int32_t formation,
-    const FormationUnit* unit) const {
-    if (domain != 0 && domain != 2) return false;
-    if (formation == 1 || formation == 2) {
-        const auto civic = player.GetCorpsArmyUnlockCivic(domain == 2, formation == 1);
-        const auto tech = player.GetCorpsArmyUnlockTech(domain == 2, formation == 1);
-        if (civic != -1 && !KnowsCivic(*this, civic)) return false;
-        if (tech != -1 && !KnowsTech(*this, tech)) return false;
-    }
-    if (!unit) return true;
-    if (!unit->combat || unit->air_slots > 0 || unit->domain == 1) return false;
-    const auto* def = Valid(definitions, unit->type) ? &definitions[unit->type] : nullptr;
-    if (def && !def->can_form_military_formation) return false;
-    if (formation == 1 && unit->formation == 1) return false;
-    if ((formation == 1 || formation == 2) && unit->formation == 2) return false;
-    if (def && def->use_max_melee_trained_strength) return false;
-    return unit->can_move && !unit->levied;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x285fb30
-std::int32_t BuildQueue::GetCorpsArmiesProductionDiscount(std::int32_t index) const {
-    return unit_modifiers.at(index).formation_discount_q8;
-}
-
-// Linux XP2 RVA 0x2855cf0
-bool BuildQueue::IsValidDomainForUnit(std::int32_t index) const {
-    const auto* training = effects.units;
-    if (!training || !Simulation::Valid(training->definitions, index)) return false;
-    if (training->definitions[index].domain != 0) return true;
-    if (training->creation)
-        return training->creation->CanBuildUnitsOfDomain(effects.districts, 0, training->sea_domain_valid);
-    return (effects.districts && effects.districts->HasDistrictOfMilitaryDomain(0)) ||
-           training->sea_domain_valid;
-}
-
-// Linux XP2 RVA 0x24214e0
-void Buildings::ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta) {
-    auto& count = entries.at(index).units_supported;
-    count = static_cast<std::int16_t>(count + static_cast<std::int16_t>(delta));
-}
-
-// Linux XP2 RVA 0x1fe2700
-std::int32_t Buildings::GetNumUnitsSupported(std::int32_t index) const {
-    return entries.at(index).units_supported;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2ba6160
-std::int32_t UnitTraining::GetNumUnitsFromCity(std::int32_t type, std::uint32_t home_city) const {
-    if (!creation) return 0;
-    std::int32_t count = 0;
-    for (const auto& [id, unit] : creation->grants.players.at(creation->owner).units) {
-        if (unit.type == type && unit.GetArchaeology().GetHomeCityID() == home_city) count = Add(count, 1);
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x21d6390
-std::int32_t PlayerUnitProduction::GetSpyCapacity() const {
-    return espionage ? espionage->capacity : spy_capacity;
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28860b0
-bool Districts::IsOccupiedByEnemy(const Simulation::DistrictWork* district) const {
-    if (!district) return false;
-    if (district_occupied) return district_occupied(district->GetType());
-    return occupied_by_enemy && occupied_by_enemy(district->plot, true);
-}
-
-// Linux XP2 RVA 0x2886040
-bool Districts::IsOccupiedByEnemy(std::int32_t index) const {
-    return IsOccupiedByEnemy(GetDistrict(index, false));
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2bf4190
-bool UnitTraining::HasPrerequisites(const TrainingDefinition& definition) const {
-    return (definition.technology < 0 || KnowsTech(*this, definition.technology)) &&
-           (definition.civic < 0 || KnowsCivic(*this, definition.civic));
-}
-
-// Linux XP2 RVA 0x2bf4100
-std::int32_t UnitTraining::GetNextUpgrade(const TrainingDefinition& definition) const {
-    for (const auto target : definition.upgrades) {
-        if (target == -1) continue;
-        const auto& table = BuildUnits(*this);
-        const auto replacement = build_unit ? build_unit(target) : Valid(table, target) ? table[target] : -1;
-        return replacement == -1 ? target : replacement;
-    }
-    return -1;
-}
-
-// Linux XP2 RVA 0x2bf52e0
-std::int32_t UnitTraining::GetNextUpgrade(std::int32_t index) const {
-    if (static_cast<std::size_t>(index) >= definitions.size()) return -1;
-    return GetNextUpgrade(definitions[index]);
-}
-
-// Linux XP2 RVA 0x2bf4200
-bool UnitTraining::CheckForUnitUpgradeCycle(const TrainingDefinition& definition) const {
-    auto slow = GetNextUpgrade(definition);
-    auto fast = GetNextUpgrade(slow);
-    while (slow != -1 && fast != -1) {
-        if (slow == fast) return true;
-        slow = GetNextUpgrade(slow);
-        fast = GetNextUpgrade(GetNextUpgrade(fast));
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2bf4080
-std::int32_t UnitTraining::GetAvailableUpgrade(const TrainingDefinition& definition) const {
-    const auto next = GetNextUpgrade(definition);
-    if (static_cast<std::size_t>(next) >= definitions.size()) return -1;
-    const auto& candidate = definitions[next];
-    if (!HasPrerequisites(candidate)) return -1;
-    if (CheckForUnitUpgradeCycle(candidate)) return next;
-    const auto further = GetAvailableUpgrade(candidate);
-    return further == -1 ? next : further;
-}
-
-namespace {
-bool TrainingBuilding(const GameCore::City::BuildQueue& queue, const UnitTraining& training,
-                      std::int32_t index, const TrainingDefinition& def) {
-    bool accepted = def.prerequisite_buildings.empty();
-    for (const auto building : def.prerequisite_buildings) {
-        if (building == -1) continue;
-        const auto* buildings = training.buildings;
-        if (!buildings && training.great_works) buildings = &training.great_works->buildings;
-        const auto* catalog = queue.effects.buildings;
-        if (!buildings && catalog && Valid(catalog->definitions, building)) {
-            const auto* completion = catalog->definitions[building].completion;
-            if (completion) buildings = &completion->buildings;
-        }
-        if (!buildings || !buildings->HasBuilding(building) || buildings->IsPillaged(building)) continue;
-        const auto supported = buildings->GetNumUnitsSupported(building);
-        if (supported != -1) {
-            const auto city = training.creation ? training.creation->city : UINT32_MAX;
-            if (supported <= training.GetNumUnitsFromCity(index, city)) continue;
-            const auto* works = training.great_works;
-            if (works && works->GetNumGreatWorkSlots(building) && works->GetFreeSlot(building) == -1) continue;
-        }
-        accepted = true;
-    }
-    return accepted;
-}
-
-bool TrainingReligion(const UnitTraining& training, std::int32_t index, const TrainingDefinition& def) {
-    const auto* city = training.creation ? training.creation->city_religion : training.city_religion;
-    if (def.enabled_by_religion) {
-        if (!city || !training.enabled_by_religion) return false;
-        if (training.player.gains_all_follower_beliefs) {
-            bool enabled = false;
-            for (const auto type : training.religions) {
-                if (!training.enabled_by_religion(type, index)) continue;
-                if (city->GetNumFollowers(type) <= 0) return false;
-                enabled = true;
-            }
-            if (!enabled) return false;
-        } else {
-            const auto majority = city->GetMajorityReligion();
-            if (majority == -1 || !training.enabled_by_religion(majority, index)) return false;
-        }
-    }
-    if (def.religious_strength > 0 && (!city || city->GetMajorityReligion() == -1)) return false;
-    return !def.requires_inquisition || training.player.launched_inquisition;
-}
-
-// Include newly created units even when the statistics view predates them.
-// The queue being checked does not consume a second capacity slot.
-std::int32_t OtherUnits(const GameCore::City::BuildQueue& queue, const CityTraining* live, std::int32_t index) {
-    if (!live) return 0;
-    std::vector<Stats::Unit> units;
-    for (const auto& [id, unit] : live->grants.players.at(live->owner).units) {
-        units.push_back({unit.health, unit.type, -1, 0, 0, 0, 0, unit.levied, unit.military_formation == -1});
-    }
-    const auto cities = live->stats.cities;
-    const GameCore::Player::Stats stats{live->stats.treasury, live->stats.congress, units, cities};
-    const auto count = stats.GetNumUnitsOfType(index, 0, false, true);
-    if (queue.GetCurrentProduction(ProductionKind::unit) == index &&
-        std::ranges::any_of(cities, [&](const auto* c) { return &c->queue == &queue; })) return Subtract(count, 1);
-    return count;
-}
-
-bool TrainingSite(const GameCore::City::BuildQueue& queue, const UnitTraining& training, const TrainingDefinition& def,
-    ProductionDiagnostics* diagnostics) {
-    const auto* work = queue.effects.districts;
-    const auto required = def.prerequisite_district;
-    if (!work) return required == -1 || Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {required});
-    bool pillaged = false, contaminated = false, occupied = false;
-    const auto* live = training.creation;
-    if (required != -1) {
-        bool complete = false;
-        for (const auto* district : work->districts) {
-            if (!district) break;
-            if (district->GetType() == required && district->state.complete) {
-                complete = true;
-                break;
-            }
-        }
-        if (!complete) return Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {required});
-        pillaged = work->AreAllPillaged(required);
-        if (pillaged) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
-        contaminated = work->IsContaminated(required);
-        if (contaminated) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
-        occupied = work->IsOccupiedByEnemy(required);
-        if (occupied) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
-        if (!pillaged && !contaminated && !occupied && def.domain == 1) {
-            const auto* district = work->GetDistrict(required);
-            if (district) {
-                if (!live || !live->district_map || !live->pairing) return false;
-                const auto* airbase = live->district_map->GetDistrictAt(district->GetLocation(work->Yields().map));
-                if (!airbase || airbase->GetAirSlots() <= live->pairing->GetNumChildren(airbase->key))
-                    return Reject(diagnostics, "LOC_UNIT_TRAIN_NO_EMPTY_AIR_SLOTS");
-            }
-        }
-    } else {
-        const auto* center = DistrictAt(*work, work->center);
-        const auto type = center ? center->GetType() : -1;
-        const bool center_pillaged = center && work->AreAllPillaged(type);
-        const bool center_contaminated = center && work->IsContaminated(type) && !training.train_when_contaminated;
-        const bool center_occupied = center && work->IsOccupiedByEnemy(type);
-        bool matched = false;
-        if (def.combat > 0 || def.ranged > 0 || def.bombard > 0) {
-            for (const auto* district : work->districts) {
-                if (!district || !district->state.complete) continue;
-                const auto id = district->GetType();
-                const auto domain = district->GetMilitaryDomain(&work->Roster().definitions[id]);
-                if (domain != def.domain) continue;
-                matched = true;
-                const bool damaged = work->AreAllPillaged(id);
-                const bool fallout = work->IsContaminated(id);
-                const bool enemy = work->IsOccupiedByEnemy(id);
-                bool inland = domain == 0 && !training.sea_domain_valid;
-                if (domain == 0 && live && live->territory) {
-                    const auto& tile = live->territory->plots.at(live->grants.game.map->GetPlotIndex(live->center));
-                    Simulation::Movement::Plot plot{};
-                    plot.city_domains = tile.valid_domains;
-                    inland = tile.city && !plot.IsDomainMaskValid(1);
-                }
-                if (damaged && (inland || center_pillaged)) {
-                    pillaged = true;
-                    Reject(diagnostics, inland ? "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED"
-                                               : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED");
-                }
-                if (fallout && (inland || center_contaminated)) {
-                    contaminated = true;
-                    Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
-                }
-                if (enemy && (inland || center_occupied)) {
-                    occupied = true;
-                    Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
-                }
-            }
-        }
-        if (!matched) {
-            pillaged = center_pillaged;
-            contaminated = center_contaminated;
-            if (def.build_charges <= 0) {
-                if (pillaged) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
-                if (contaminated) Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
-            }
-        }
-    }
-    // XP2 tests damage only when fallout is clear. Charges bypass fallout.
-    return !occupied && (contaminated ? def.build_charges > 0 : !pillaged);
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Queued and purchase calls set the same stock bypass.
-// Linux XP2 RVA 0x2851040
-bool BuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
-    bool skip_stock_check, bool preview, bool ignore_prerequisites, Simulation::ProductionDiagnostics* diagnostics) const {
-    const auto* training = effects.units;
-    if (!training || effects.delayed_death || !training->CanEverTrain(index) ||
-        training->player.IsBuildDisabled(index) || !IsValidDomainForUnit(index)) return false;
-    const auto& def = training->definitions[index];
-    if (def.major_only && !training->major) return false;
-    if (!ignore_prerequisites && !training->HasPrerequisites(def)) return false;
-    if (training->IsUnitObsolete(index) && !ignore_prerequisites) return false;
-    for (const auto upgrade : def.upgrades) {
-        if (!Simulation::Valid(training->definitions, upgrade)) continue;
-        const auto replacement = training->HasAvailableReplacementForUnit(upgrade);
-        const auto target = replacement == -1 ? upgrade : replacement;
-        const auto& next = training->definitions[target];
-        const bool tech = next.technology == -1 || Simulation::KnowsTech(*training, next.technology);
-        const bool civic = next.civic == -1 || Simulation::KnowsCivic(*training, next.civic);
-        if (!training->CanEverTrain(target) || !tech || !civic || !training->major) continue;
-        if (next.strategic_resource == -1 || CanIgnoreStrategicResourceRequirements()) return false;
-        const auto owned = Simulation::UnitResources(*training).GetResourceAmount(
-            next.strategic_resource, Simulation::ResourceOwnership::Owned, true);
-        if (owned >= GetUnitResourceCost(target, formation)) return false;
-    }
-    if (!ignore_prerequisites && !Simulation::TrainingBuilding(*this, *training, index, def)) return false;
-    const auto* grants = training->creation ? &training->creation->grants :
-        parent && parent->districts.world ? &parent->districts.world->grants : nullptr;
-    if (const auto* heroes = Simulation::Heroes::ForTraining(grants)) {
-        if (heroes->GetUnitHeroClassType(index) != -1 &&
-            (!parent || !heroes->CanTrain(GetCity(), index, preview, diagnostics))) return false;
-    } else if (grants && Simulation::Valid(grants->types, index) &&
-               std::ranges::find(grants->hero_types, grants->types[index].hash) != grants->hero_types.end()) {
-        // A standalone roster can identify the class but has no claimant or recall state.
-        return false;
-    }
-    if (!Simulation::TrainingReligion(*training, index, def)) return false;
-    const auto& player = training->player;
-    if (def.spy) {
-        const auto capacity = player.GetSpyCapacity();
-        auto count = Simulation::OtherUnits(*this, training->creation, index);
-        if (player.espionage) count = Simulation::Add(count, static_cast<std::int32_t>(player.espionage->GetNumSpiesOffMap()));
-        if (capacity <= count) return false;
-    }
-    if (preview || ignore_prerequisites) return true;
-    if (training->requirements && !training->requirements(index, formation, queued)) return false;
-    if (def.trader && player.free_cities) return false;
-    if (def.trader && (!player.trade || player.trade->capacity <= Simulation::OtherUnits(*this, training->creation, index)))
-        return Simulation::Reject(diagnostics, "LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY");
-    if (!Simulation::TrainingSite(*this, *training, def, diagnostics)) return false;
-    auto minimum = def.prerequisite_population;
-    if (def.population_cost && *def.population_cost >= minimum) minimum = Simulation::Add(*def.population_cost, 1);
-    if (training->city && training->city->GetPopulation() < minimum)
-        return Simulation::Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_POPULATION", {minimum});
-    if (training->major && !CanIgnoreStrategicResourceRequirements() && def.strategic_resource >= 0 &&
-        !queued && !skip_stock_check && !HasProductionProgress({Simulation::ProductionKind::unit, index})) {
-        const auto cost = GetUnitResourceCost(index, formation);
-        const auto owned = Simulation::UnitResources(*training).GetResourceAmount(
-            def.strategic_resource, Simulation::ResourceOwnership::Owned, true);
-        if (Simulation::Subtract(cost, owned) > 0) return Simulation::Shortage(diagnostics,
-            "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT",
-            def.strategic_resource, cost, owned);
-    }
-    if (def.combat <= 0) return formation == -1 || formation == 0;
-    const bool corps = def.can_form_military_formation && training->corps_command &&
-        training->CanFormMilitaryFormation(def.domain, 1) && GetCorpsArmiesProductionDiscount(index) > 0;
-    if (corps && diagnostics) diagnostics->values[Simulation::ProductionDiagnostics::corps] = true;
-    const bool army = def.can_form_military_formation && training->army_command &&
-        training->CanFormMilitaryFormation(def.domain, 2) && GetCorpsArmiesProductionDiscount(index) > 0;
-    if (army && diagnostics) diagnostics->values[Simulation::ProductionDiagnostics::army] = true;
-    return (formation != 1 || corps) && (formation != 2 || army);
-}
-
-// Linux XP2 RVA 0x285abd0
-bool BuildQueue::OnNewFrontUnit() {
-    const auto* training = effects.units;
-    if (!training || !Front() || Front()->item.kind != Simulation::ProductionKind::unit) return false;
-    const auto item = Front()->item;
-    const auto formation = Front()->formation;
-    const auto index = item.index;
-    bool accepted = static_cast<std::size_t>(index) < training->definitions.size();
-    if (accepted) {
-        const auto resource = training->definitions[index].strategic_resource;
-        if (!CanTrain(index, formation, true)) {
-            JustPopFront();
-            accepted = false;
-        } else if (resource >= 0 && !HasProductionProgress(item)) {
-            auto& resources = Simulation::UnitResources(*training);
-            const auto amount = GetUnitResourceCost(index, formation);
-            if (resources.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true) < amount) {
-                // This rejection uses the underlying queue, bypassing reservation release.
-                entries.erase(entries.begin());
-                if (!entries.empty()) pending_front = true;
-                accepted = false;
-            } else {
-                resources.ChangeReservedResourceAmount(resource, amount);
-            }
-        }
-    }
-    if (training->report) training->report(Simulation::UnitProductionEvent::front, index, formation);
-    return accepted;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x1fe4b40
-const BuildParameters* CityBuildOperation::GetParameters(const GameCore::City::Operations::Operation& request) {
-    return request.parameters.get();
-}
-
-// Linux XP2 RVA 0x1fe57b0
-BuildParameters* CityBuildOperation::EditParameters(BuildRequest& request) {
-    return request.parameters.get();
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x1fe4b50
-std::int32_t BuildQueueNode::GetUnitType() const noexcept {
-    return Type(Simulation::ProductionKind::unit);
-}
-
-// Linux XP2 RVA 0x2775510
-std::int32_t BuildQueueNode::GetMilitaryFormationType() const noexcept {
-    return formation;
-}
-
-// Linux XP2 RVA 0x2775520
-std::int32_t BuildQueueNode::GetLocation() const noexcept {
-    return plot;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x28228c0
-std::shared_ptr<BuildParameters> CityBuildOperation::MakeParameters() {
-    return std::shared_ptr<BuildParameters>(new BuildParameters);
-}
-
-}
-
-namespace GameCore::City::Operations {
-
-// Linux XP2 RVA 0x28215e0
-void BaseHandler::Register(std::int32_t id) {
-    type = id;
-}
-
-// Linux XP2 RVA 0x28216b0
-std::int32_t BaseHandler::GetType() const {
-    return type;
-}
-
-// Linux XP2 RVA 0x28216c0
-std::uint32_t BaseHandler::GetHash() const {
-    return hash;
-}
-
-} // namespace GameCore::City::Operations
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x28219a0
-void CityBuildOperation::RegisterBase(GameCore::City::Operations::Manager& manager) {
-    manager.Register(GameCore::City::Operations::Build::Create());
-}
-
-// Linux XP2 RVA 0x2824300
-void CityBuildOperation::RegisterXP2(GameCore::City::Operations::Manager& manager) {
-    manager.Register(GameCore::City::Operations::XP2::Build::Create());
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/City/FeatureOverride.hpp"
+#include "GameCore/City/DistrictBuildingProductionModifier.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "AutoVariableString.hpp"
+#include "GameAttribute.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Combat.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/IInstance.inl"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/City/Placement.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Operations/Operation.hpp"
+#include "GameCore/City/Operations/XP2/Build.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Building_ResourceCost.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Project_XP1.hpp"
+#include "GameCore/Definition/ProjectReference.hpp"
+#include "GameCore/Definition/Project_MODE.hpp"
+#include "GameCore/Definition/Project_XP2.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
+#include "GameCore/Definition/Project_YieldConversion.hpp"
+#include "GameCore/Definition/Project_ResourceCost.inl"
+#include "GameCore/Definition/Project_BuildingCost.hpp"
+#include "GameCore/Definition/Government.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definition/BuildingReference.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "GameCore/Game/DistrictPopulationParameters.inl"
+#include "GameCore/Game/OuterDefenseCooldown.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Rules/Cities/Shared/Instance.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.inl"
+#include "GameCore/Definition/BuildingExclusions.inl"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+// The wonder feature lookup can unwind while CanConstruct owns its three plot lists.
+extern template const bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+
+namespace Serialization {
+OStream & operator<<(OStream &, const GameCore::OrderTypes &);
+OStream & operator<<(OStream &, const GameCore::UnitTypes &);
+OStream & operator<<(OStream &, const GameCore::MilitaryFormationTypes &);
+OStream & operator<<(OStream &, const GameCore::BuildingTypes &);
+OStream & operator<<(OStream &, const GameCore::DistrictTypes &);
+OStream & operator<<(OStream &, const GameCore::ProjectTypes &);
+OStream & operator<<(OStream &, const GameCore::PlotCoord &);
+IStream & operator>>(IStream &, GameCore::OrderTypes &);
+IStream & operator>>(IStream &, GameCore::UnitTypes &);
+IStream & operator>>(IStream &, GameCore::MilitaryFormationTypes &);
+IStream & operator>>(IStream &, GameCore::BuildingTypes &);
+IStream & operator>>(IStream &, GameCore::DistrictTypes &);
+IStream & operator>>(IStream &, GameCore::ProjectTypes &);
+IStream & operator>>(IStream &, GameCore::PlotCoord &);
+}
+namespace GameCore { extern YieldTypes YIELD_PRODUCTION; }
+
+// Linux XP2 RVA 0x284d2a0
+GameCore::City::BuildQueue::BuildQueue() : m_pCity(nullptr) {
+    GameCore::Utilities::MakeHash("CITY_BUILD_QUEUE_LOG");
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        0, L"City_BuildQueue.csv", 0,
+        "Game Turn, City, Production Added, Current Item, Current Production, Production Needed, Overflow");
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0, true);
+}
+
+// Linux XP2 RVA 0x284d620
+GameCore::City::BuildQueue::~BuildQueue() {
+    if (m_pCity.get()) {
+        RemoveAllIncompleteBuildings();
+        RemoveAll();
+        Reset();
+    }
+}
+
+// Linux XP2 RVA 0x284d8f0
+GameCore::City::BuildQueue & GameCore::City::BuildQueue::operator=(GameCore::City::BuildQueue && rhs) {
+    m_eYield = rhs.m_eYield;
+    m_xWonderProductionMultiplier = rhs.m_xWonderProductionMultiplier;
+    m_xRiverDistrictProductionMultiplier = rhs.m_xRiverDistrictProductionMultiplier;
+    m_xRiverWonderProductionMultiplier = rhs.m_xRiverWonderProductionMultiplier;
+    m_xBuildingProductionModifier = rhs.m_xBuildingProductionModifier;
+    m_xBuildingNonWonderProductionModifier = rhs.m_xBuildingNonWonderProductionModifier;
+    m_xCityUnitProductionModifier = rhs.m_xCityUnitProductionModifier;
+    m_xDistrictProductionModifier = rhs.m_xDistrictProductionModifier;
+    m_xAdjacentCityRiverBuildingProductionMultiplier = rhs.m_xAdjacentCityRiverBuildingProductionMultiplier;
+    m_xAdjacentCityRiverDistrictProductionMultiplier = rhs.m_xAdjacentCityRiverDistrictProductionMultiplier;
+    m_axDistrictAdjacentNaturalWonderProductionModifier = std::move(rhs.m_axDistrictAdjacentNaturalWonderProductionModifier);
+    m_axWonderAdjacentNaturalWonderProductionModifier = std::move(rhs.m_axWonderAdjacentNaturalWonderProductionModifier);
+    m_axCorpsArmyDiscount = std::move(rhs.m_axCorpsArmyDiscount);
+    m_xProductionOverflow = rhs.m_xProductionOverflow;
+    m_xProductionSalvage = rhs.m_xProductionSalvage;
+    m_axBuildingProgress = std::move(rhs.m_axBuildingProgress);
+    m_aiConstructionPlot = std::move(rhs.m_aiConstructionPlot);
+    m_axUnitProgress = std::move(rhs.m_axUnitProgress);
+    m_axDistrictProgress = std::move(rhs.m_axDistrictProgress);
+    m_axProjectProgress = std::move(rhs.m_axProjectProgress);
+    m_aiZoningPlot = std::move(rhs.m_aiZoningPlot);
+    m_axBuildingProductionMultiplier = std::move(rhs.m_axBuildingProductionMultiplier);
+    m_axUnitProductionMultiplier = std::move(rhs.m_axUnitProductionMultiplier);
+    m_axDistrictProductionMultiplier = std::move(rhs.m_axDistrictProductionMultiplier);
+    m_axProjectProductionMultiplier = std::move(rhs.m_axProjectProductionMultiplier);
+    m_aiExtraUnitCopy = std::move(rhs.m_aiExtraUnitCopy);
+    m_abFeaturesValidWonders = std::move(rhs.m_abFeaturesValidWonders);
+    m_aFeatureOverrides = std::move(rhs.m_aFeatureOverrides);
+    m_uiPreviousProductionTypeHash = rhs.m_uiPreviousProductionTypeHash;
+    m_bIgnoreStrategicResourceRequirements = rhs.m_bIgnoreStrategicResourceRequirements;
+    m_xStrategicResourceRequirementModifier = rhs.m_xStrategicResourceRequirementModifier;
+    m_aDistrictBuildingProductionModifiers = std::move(rhs.m_aDistrictBuildingProductionModifiers);
+    GameCore::City::BuildQueueType::operator=(std::move(rhs));
+    return *this;
+}
+
+// Linux XP2 RVA 0x284de20
+void GameCore::City::BuildQueue::Clear() {
+    OnRemoveFrontEntry();
+    if (!GetQueue().GetSize()) return;
+    GetQueue().Clear();
+    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(), 0x6f471c0c);
 }
-
-}
-
-namespace GameCore::City::Operations {
-
-// Local binding. XP2 InitializeComponents registers both handlers in order
-// after the manager has initialized (0x2d77dae, 0x2d77db3).
-Manager::Manager(const GameCore::Phase::Processor& turns, std::int32_t owner, bool paused)
-    : turns(&turns), owner(owner), paused(paused) {
-    Initialize(nullptr);
-    Simulation::CityBuildOperation::RegisterBase(*this);
-    Simulation::CityBuildOperation::RegisterXP2(*this);
-}
-
-const GameCore::Phase::Processor& Manager::Turns() const {
-    if (!turns) throw std::logic_error("unbound city operation manager");
-    return *turns;
-}
-
-// Linux XP2 RVA 0x2823400
-Manager::Manager() = default;
-
-// Linux XP2 RVA 0x2822b30
-const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.city_operations_index));
-}
-
-// Linux XP2 RVA 0x2822b50
-Manager* Manager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.city_operations_index));
-}
-
-// Linux XP2 RVA 0x2822b70
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
-    game.city_operations_index = game.RegisterComponent(name, std::move(factory));
-    game.city_operations_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2822bf0
-std::unique_ptr<Manager> Manager::CreateComponent() {
-    return std::make_unique<Manager>();
-}
-
-// Linux XP2 RVA 0x2822d80
-void Manager::Reset() {}
-
-// Linux XP2 RVA 0x2822d90
-void Manager::RegisterOperations() {}
-
-// Linux XP2 RVA 0x2822da0
-void Manager::UnregisterOperations() {}
-
-// Linux XP2 RVA 0x2822cd0
-void Manager::Initialize(GameCore::Game::IInstance*) {
-    Uninitialize();
-    handlers_.reserve(1);
-    RegisterParameters();
-    RegisterOperations();
-}
-
-// Linux XP2 RVA 0x2822d10
-void Manager::Uninitialize() {
-    UnregisterOperations();
-    handlers_.clear();
-    types_.clear();
-}
-
-// Linux XP2 RVA 0x2823110
-void Manager::Register(std::unique_ptr<BaseHandler> handler) {
-    for (auto& current : handlers_) {
-        if (current->GetHash() != handler->GetHash()) continue;
-        const auto id = static_cast<std::int32_t>(&current - handlers_.data());
-        current.reset();
-        current = std::move(handler);
-        current->Register(id);
-        return;
-    }
-    const auto id = static_cast<std::int32_t>(handlers_.size());
-    handler->Register(id);
-    handlers_.push_back(std::move(handler));
-    types_[handlers_.back()->GetHash()] = id;
-}
-
-// Linux XP2 RVA 0x2822db0
-BaseHandler* Manager::GetHandler(std::int32_t id) {
-    return Simulation::Valid(handlers_, id) ? handlers_[id].get() : nullptr;
-}
-
-// Linux XP2 RVA 0x2822dc0
-const BaseHandler* Manager::GetHandler(std::int32_t id) const {
-    return Simulation::Valid(handlers_, id) ? handlers_[id].get() : nullptr;
-}
-
-// Linux XP2 RVA 0x2822dd0
-BaseHandler* Manager::GetHandlerFromHash(std::uint32_t hash) {
-    const auto id = GetHandlerIDFromHash(hash);
-    return id == -1 ? nullptr : GetHandler(id);
-}
-
-// Linux XP2 RVA 0x2822e00
-const BaseHandler* Manager::GetHandlerFromHash(std::uint32_t hash) const {
-    const auto id = GetHandlerIDFromHash(hash);
-    return id == -1 ? nullptr : GetHandler(id);
-}
-
-// Linux XP2 RVA 0x2822e30
-std::int32_t Manager::GetHandlerIDFromHash(std::uint32_t hash) const {
-    const auto it = types_.find(hash);
-    return it == types_.end() ? -1 : it->second;
-}
-
-// Linux XP2 RVA 0x2822e90
-std::uint32_t Manager::GetHash(std::int32_t type) const {
-    if (const auto* handler = GetHandler(type)) return handler->GetHash();
-    const auto hash = static_cast<std::uint32_t>(type);
-    return types_.contains(hash) ? hash : UINT32_MAX;
-}
-
-} // namespace GameCore::City::Operations
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2821c80
-std::int32_t CityBuildOperation::GetOperationType() const {
-    if (!manager) return 0;
-    const auto* handler = manager->GetHandlerFromHash(hash);
-    return handler ? handler->GetType() : -1;
-}
-
-}
-
-namespace GameCore::City::Operations {
-
-// Linux XP2 RVA 0x2823200
-void Manager::RegisterParameters() {
-    using GameCore::Utilities::RegisterAlias;
-    RegisterAlias(0xc65a8ea6, 0x353b9141);
-    RegisterAlias(0x97b20a17, 0xa5a7832f);
-    RegisterAlias(0xb5361112, 0x1e69f64f);
-    RegisterAlias(0x5fae19ef, 0x532632cb);
-    RegisterAlias(0x8ec26d13, 0x7293d51a);
-    RegisterAlias(0xa803a54b, 0x8a9f4b26);
-    RegisterAlias(0x7ec3eadf, 0xa155e5a5);
-    RegisterAlias(0x053af4ae, 0xf89ea4e0);
-    RegisterAlias(0x9d2d8804, 0x82cea4b3);
-    RegisterAlias(0xac2fdc09, 0x4d2ec9a8);
-    RegisterAlias(0x2ebeeed3, 0x7da325d4);
-    RegisterAlias(0xd6587e0d, 0x54a00937);
-    RegisterAlias(0xa03d9c9a, 0xf0f31c16);
-    RegisterAlias(0x7d835547, 0x4f96dc7f);
-    RegisterAlias(0x53777b05, 0xea9d0af0);
-    RegisterAlias(0x53777b05, 0x484dc9b4);
-    RegisterAlias(0x53777b05, 0x7323e97c);
-    RegisterAlias(0x4a6c4a44, 0xf3863bb1);
-    RegisterAlias(0x4a6c4a44, 0x3f4af922);
-    RegisterAlias(0x4a6c4a44, 0x0424d9ea);
-    RegisterAlias(0x24704b93, 0x9d9a3a66);
-    RegisterAlias(0x3d6b7ad2, 0x84810b27);
-    RegisterAlias(0xd6ee6f87, 0x112f164d);
-    RegisterAlias(0xd6ee6f87, 0x2e1d11eb);
-    RegisterAlias(0x438a2440, 0x9c78a6ae);
-    RegisterAlias(0x438a2440, 0x71a007f4);
-    RegisterAlias(0x1a446f19, 0x662826db);
-    RegisterAlias(0xfb364325, 0xeb7f9638);
-    RegisterAlias(0x3fefdf17, 0x733ab34b);
-    RegisterAlias(0x3fefdf17, 0xe6a5c8b7);
-    RegisterAlias(0x7b21f796, 0xef69b40c);
-    RegisterAlias(0x7b21f796, 0xbca42673);
-    RegisterAlias(0xf345df89, 0x043d83dd);
-    RegisterAlias(0xc39d90f3, 0x986e849a);
-}
-
-// Linux XP2 RVA 0x2821650
-bool BaseHandler::MakeRequest(const Data::TypedVariantMap& fields,
-    Simulation::BuildRequest& request) const {
-    request.operation = GetType();
-    if (const auto* flags = Utilities::FindVariant(fields, 0xc65a8ea6))
-        request.flags = static_cast<std::uint32_t>(flags->bits);
-    return true;
-}
-
-// Linux XP2 RVA 0x2823070
-bool Manager::MakeParameters(Simulation::BuildRequest& request) const {
-    const auto* handler = GetHandler(request.operation);
-    if (!handler) return false;
-    const auto subtype = request.parameters ? request.parameters->item.kind : static_cast<Simulation::ProductionKind>(-1);
-    request.parameters = handler->MakeParameters();
-    request.parameters->item.kind = subtype;
-    return true;
-}
-
-// Linux XP2 RVA 0x28230f0
-bool Manager::MakeParameters(std::int32_t type, Simulation::BuildRequest* request) const {
-    if (!request) return false;
-    request->operation = type;
-    return MakeParameters(*request);
-}
-
-// Linux XP2 RVA 0x2823020
-bool Manager::MakeRequest(std::uint32_t hash, const GameCore::City::BuildQueue& queue, const GameCore::Map::IInstance& map,
-    const Data::TypedVariantMap& fields, Simulation::BuildRequest& request) const {
-    request.operation = GetHandlerIDFromHash(hash);
-    if (request.operation == -1) return false;
-    const auto* handler = GetHandler(request.operation);
-    if (!handler) return false;
-    if (handler->GetHash() == Simulation::CityBuildOperation::hash) return build.MakeRequest(queue, map, fields, request);
-    return handler->MakeRequest(fields, request);
-}
-
-} // namespace GameCore::City::Operations
-
-namespace Simulation {
-
-namespace {
-// DefinitionCollectionWithTypeIndex::Find tries a direct unsigned index
-// before looking up a type hash. The loaded spans are in collection order.
-std::int32_t FindDefinition(const auto& rows, std::uint32_t key, auto hash) {
-    if (key < rows.size()) return static_cast<std::int32_t>(key);
-    const auto it = std::ranges::find(rows, key, hash);
-    return it == rows.end() ? -1 : static_cast<std::int32_t>(it - rows.begin());
-}
-
-std::int32_t FindProduction(const GameCore::City::BuildQueue& queue, ProductionKind kind, std::uint32_t key) {
-    const auto& effects = queue.effects;
-    switch (kind) {
-    case ProductionKind::building:
-        if (effects.buildings) return FindDefinition(effects.buildings->definitions, key,
-            [](const BuildingDefinition& def) { return def.rules.type_hash; });
-        break;
-    case ProductionKind::unit:
-        if (effects.units) return FindDefinition(effects.units->definitions, key, &TrainingDefinition::hash);
-        break;
-    case ProductionKind::district:
-        if (effects.districts) return FindDefinition(effects.districts->Roster().definitions, key, &ZoningDefinition::hash);
-        break;
-    case ProductionKind::project:
-        if (effects.projects) return ProjectDefinitions(effects.projects->definitions).FindIndex(key);
-        break;
-    }
-    return -1;
-}
-
-bool DecodeMode(const Data::TypedVariantMap& fields, BuildRequest& request) {
-    using Mode = BuildInsertMode;
-    const auto value = GameCore::Utilities::FindVariant(fields, 0xac2fdc09);
-    if (!value) return true;
-    std::uint32_t index_key = 0x2ebeeed3;
-    switch (static_cast<std::uint32_t>(value->AsInt())) {
-    case 0x1609071a: request.mode = Mode::back; return true;
-    case 0x39d9fbb1: request.mode = Mode::front; return true;
-    case 0x97fea5c6: request.mode = Mode::replace_all; return true;
-    case 0x53d9d24d: request.mode = Mode::remove_back; return true;
-    case 0xa7792282: request.mode = Mode::remove_front; return true;
-    case 0x6f471c0c: request.mode = static_cast<Mode>(8); return true;
-    case 0xd3a03c77: request.mode = Mode::insert_at; break;
-    case 0x2b00ae42: request.mode = Mode::remove_at; break;
-    case 0xb9dd137c: request.mode = Mode::swap; index_key = 0xa03d9c9a; break;
-    case 0xf65158f0: request.mode = Mode::move; index_key = 0xa03d9c9a; break;
-    case 0xad93938e: request.mode = Mode::replace_at; index_key = 0xa03d9c9a; break;
-    default: return false;
-    }
-    const auto index = GameCore::Utilities::FindVariant(fields, index_key);
-    if (!index) return false;
-    request.index = index->AsInt();
-    if (request.mode == Mode::swap || request.mode == Mode::move) {
-        const auto source = GameCore::Utilities::FindVariant(fields, 0xd6587e0d);
-        if (!source) return false;
-        request.source = source->AsInt();
-    }
-    return true;
-}
-} // namespace
-
-// Linux XP2 RVA 0x2821cb0
-bool CityBuildOperation::MakeRequest(const GameCore::City::BuildQueue& queue, const GameCore::Map::IInstance& map,
-    const Data::TypedVariantMap& fields, BuildRequest& request) const {
-    if (!manager) return false;
-    const auto* handler = manager->GetHandlerFromHash(hash);
-    if (!handler) return false;
-    handler->MakeRequest(fields, request);
-    if (!manager->MakeParameters(request)) return false;
-    auto& node = *EditParameters(request);
-    const auto get = [&](auto key) { return GameCore::Utilities::FindVariant(fields, key); };
-    const auto* modifiers = get(0x97b20a17);
-    node.SetModifiers(modifiers ? modifiers->AsUnsigned() : 0);
-    if (!DecodeMode(fields, request)) return false;
-    const auto mode = static_cast<std::int32_t>(request.mode);
-    if (mode >= 5 && mode <= 7) {
-        node.item.kind = static_cast<ProductionKind>(7);
-    } else if (mode == 9 || mode == 10) {
-        node.item.kind = static_cast<ProductionKind>(mode - 1);
-    } else {
-        constexpr auto any = static_cast<ProductionKind>(-1);
-        constexpr std::pair<std::uint32_t, ProductionKind> keys[]{
-            {0xb5361112, ProductionKind::building}, {0x8ec26d13, ProductionKind::unit},
-            {0x5fae19ef, ProductionKind::district}, {0xa803a54b, ProductionKind::project},
-            {0x053af4ae, any}
-        };
-        const Data::TypedVariant* value = nullptr;
-        for (auto [key, kind] : keys) {
-            value = get(key);
-            if (value) {
-                node.item.kind = kind;
-                break;
-            }
-        }
-        if (!value) return false;
-        if (node.item.kind == any) {
-            // The generic path returns on a failed unit lookup (0x2821f9e).
-            node.item.index = FindProduction(queue, ProductionKind::building, value->AsUnsigned());
-            if (node.item.index != -1) node.item.kind = ProductionKind::building;
-            else {
-                node.item.index = FindProduction(queue, ProductionKind::unit, value->AsUnsigned());
-                if (node.item.index != -1) node.item.kind = ProductionKind::unit;
-            }
-        } else {
-            node.item.index = FindProduction(queue, node.item.kind, value->AsUnsigned());
-        }
-        if (node.item.index == -1) return false;
-        const auto* formation = node.item.kind == ProductionKind::unit ? get(0x7ec3eadf) : nullptr;
-        node.formation = formation ? formation->AsInt() : 0;
-    }
-    if (const auto x = get(0x53777b05)) {
-        if (const auto y = get(0x4a6c4a44)) {
-            node.SetLocation({x->AsInt(), y->AsInt()}, map);
-        }
-    }
-    return true;
-}
-
-static bool SetBuildParameters(const CityBuildOperation& build, BuildRequest& request, GameCore::City::BuildQueueNode node) {
-    const auto type = build.GetOperationType();
-    if (type == -1) return false;
-    request.operation = type;
-    request.parameters = build.MakeParameters();
-    GameCore::City::BuildQueueNode& parameters = *build.EditParameters(request);
-    parameters = node;
-    return true;
-}
-
-// Linux XP2 RVA 0x2822180
-bool CityBuildOperation::MakeBuilding(std::int32_t index, BuildRequest& request) const {
-    return SetBuildParameters(*this, request, {{ProductionKind::building, index}});
-}
-
-// Linux XP2 RVA 0x2822230
-bool CityBuildOperation::MakeBuilding(std::int32_t index, std::int32_t plot, BuildRequest& request) const {
-    return SetBuildParameters(*this, request, {{ProductionKind::building, index}, 0, plot});
-}
-
-// Linux XP2 RVA 0x2822300
-bool CityBuildOperation::MakeUnit(std::int32_t index, BuildRequest& request) const {
-    return SetBuildParameters(*this, request, {{ProductionKind::unit, index}});
-}
-
-// Linux XP2 RVA 0x28223d0
-bool CityBuildOperation::MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest& request) const {
-    return SetBuildParameters(*this, request, {{ProductionKind::unit, index}, formation});
-}
-
-// Linux XP2 RVA 0x28224a0
-bool CityBuildOperation::MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest& request) const {
-    return SetBuildParameters(*this, request, {{ProductionKind::district, index}, 0, plot});
-}
-
-// Linux XP2 RVA 0x2822570
-bool CityBuildOperation::MakeProject(std::int32_t index, BuildRequest& request) const {
-    return SetBuildParameters(*this, request, {{ProductionKind::project, index}});
-}
-
-// Build subtypes 7–9 pass both switches directly. The request's insertion
-// mode, not the subtype, determines what happens to the queue.
-static bool QueueEdit(const GameCore::City::BuildQueueNode& node) {
-    const auto type = static_cast<std::int32_t>(node.item.kind);
-    return type >= 7 && type <= 9;
-}
-
-namespace {
-bool CheckBuild(const GameCore::City::BuildQueue& queue, const BuildRequest& request, bool preview,
-    ProductionDiagnostics* diagnostics, bool xp2) {
-    const auto* parameters = CityBuildOperation::GetParameters(request);
-    if (!parameters) return false;
-    const auto& node = *parameters;
-    switch (node.item.kind) {
-    case ProductionKind::unit: {
-        const auto index = node.GetUnitType();
-        const auto formation = xp2 ? node.GetMilitaryFormationType() : 0;
-        if (!queue.CanTrain(index, formation, false, false, preview, false, diagnostics)) return false;
-        if (!xp2 || preview || index == -1) return true;
-        const auto& training = *queue.effects.units;
-        if (!Valid(training.definitions, index) || training.definitions[index].formation_class == 2 ||
-            training.player.GetBannedProductionYield() != PurchaseYield::production) return true;
-        return Reject(diagnostics, "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_PRODUCTION");
-    }
-    case ProductionKind::building:
-        return queue.CanConstruct(node.GetBuildingType(), node.GetLocation(), preview, {}, false, diagnostics);
-    case ProductionKind::district:
-        return queue.CanZone(node.GetDistrictType(), node.GetLocation(), preview, diagnostics);
-    case ProductionKind::project:
-        return queue.CanAdvance(node.GetProjectType(), false, preview, diagnostics);
-    }
-    return QueueEdit(node);
-}
-} // namespace
-
-// Linux XP2 RVA 0x2821b60
-bool CityBuildOperation::CanStartBase(const GameCore::City::BuildQueue& queue, const BuildRequest& request,
-    bool preview, ProductionDiagnostics* diagnostics) const {
-    return CheckBuild(queue, request, preview, diagnostics, false);
-}
-
-// Linux XP2 RVA 0x28244f0
-bool CityBuildOperation::CanStart(const GameCore::City::BuildQueue& queue, const BuildRequest& request,
-    bool preview, ProductionDiagnostics* diagnostics) const {
-    return CheckBuild(queue, request, preview, diagnostics, true);
-}
-
-// The two Start bodies revalidate with formation zero and without the
-// XP2 yield ban, even though insertion retains the original formation.
-// Linux XP2 RVA 0x2821a30
-bool CityBuildOperation::StartBase(GameCore::City::BuildQueue& queue, const BuildRequest& request) const {
-    return CheckBuild(queue, request, false, nullptr, false) &&
-        queue.AddOrder(request);
-}
-
-// Linux XP2 RVA 0x28243c0
-bool CityBuildOperation::Start(GameCore::City::BuildQueue& queue, const BuildRequest& request) const {
-    return CheckBuild(queue, request, false, nullptr, false) &&
-        queue.AddOrder(request);
-}
-
-}
-
-namespace GameCore::City::Operations {
-
-// Linux XP2 RVA 0x2822f60
-bool Manager::CanStart(const GameCore::City::BuildQueue& queue, const Simulation::BuildRequest& request,
-    bool preview, Simulation::ProductionDiagnostics* diagnostics) const {
-    if (!turns || owner < 0) return false;
-    const auto& player = turns->players.at(owner);
-    if (!preview) {
-        if (player.IsTurnActive() && !turns->IsAllowStrategicCommands(owner)) return false;
-        if (player.human && paused) return false;
-    }
-    const auto* handler = GetHandler(request.operation);
-    return handler && handler->CanStart(build, queue, request, preview, diagnostics);
-}
-
-// The separate mode argument is unused. Look the handler up again after
-// validation as a bound query can change the registry.
-// Linux XP2 RVA 0x2822f10
-bool Manager::Add(GameCore::City::BuildQueue& queue, const Simulation::BuildRequest& request, Simulation::BuildInsertMode) {
-    if (!CanStart(queue, request)) return false;
-    const auto* handler = dynamic_cast<const GameCore::City::Operations::Build*>(GetHandler(request.operation));
-    return handler && handler->Start(build, queue, request);
-}
-
-} // namespace GameCore::City::Operations
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2955370
-std::int32_t BuildingCosts::EraIndex(std::uint32_t type) const {
-    const auto& eras = configuration.eras;
-    if (type < eras.size()) return static_cast<std::int32_t>(type);
-    if (!IsHash(type)) return -1;
-    const auto match = std::ranges::find(eras, type, &Initialization::Era::type);
-    return match == eras.end() ? -1 : static_cast<std::int32_t>(match - eras.begin());
-}
-
-// Linux XP2 RVA 0x2b2bed0
-std::int32_t BuildingCosts::GetProductionRate() const {
-    const auto key = static_cast<std::uint32_t>(EraIndex(configuration.start_era));
-    const auto index = FindDefinition(configuration.start_eras, key, &GameCore::Definition::StartEra::type);
-    if (index == -1) return 1;
-    if (!Valid(production_rates, index)) throw std::invalid_argument("missing start era production rate");
-    return production_rates[index];
-}
-
-// Linux XP2 RVA 0x296c5a0
-CoastalBuildingCost::CoastalBuildingCost(const CoastalBuildingCost& other)
-    : terrain(other.terrain), city(other.city), count(other.count) {}
-
-// Linux XP2 RVA 0x2972c00
-CoastalBuildingCost::CoastalBuildingCost(CoastalBuildingCost&& other) noexcept
-    : terrain(other.terrain), city(std::move(other.city)), count(other.count) {}
-
-// Linux XP2 RVA 0x2972c50
-void CoastalBuildingCost::operator()(PlotCoord location) const {
-    const auto* plot = terrain.world.map.GetPlot(location);
-    if (!plot) return;
-    const auto& tile = terrain.world.plots.at(plot->index);
-    if (WorkerCityID{tile.owner, tile.city_id} == city && int(terrain.manager.GetCoastalLowlandType(plot->index)) != -1)
-        count = Add(count, 1);
-}
-
-}
-
-namespace GameCore::Game::Climate {
-
-// Linux XP2 RVA 0x296c4c0
-std::int32_t Manager::GetFloodBarrierCostMultiplier(const GameCore::Map::Improvement::Yields& world, Simulation::WorkerCityID city,
-    std::int32_t per_tile, std::int32_t per_sea_level) const {
-    std::int32_t tiles = 0;
-    if (per_tile > 0) {
-        const Simulation::BuildingTerrain terrain{world, GetTerrain()};
-        const Simulation::CoastalBuildingCost visit{terrain, city, tiles};
-        terrain.EnumerateCityCoastalLowlands(city, Simulation::CoastalBuildingCost{visit});
-        tiles = Simulation::Product(tiles, per_tile);
-    }
-    return Simulation::Product(Simulation::Product(tiles, per_sea_level), Simulation::Add(GetSeverityForLastSeaLevelEvent(), 1));
-}
-
-} // namespace GameCore::Game::Climate
-
-namespace Simulation {
-
-// Resolve the expansion columns used by the production and climate adapters.
-void BuildingDefinition::BindXP2(const GameCore::Definition::Building_XP2& row) noexcept {
-    blocks_coastal_flooding = row.IsBlocksCoastalFlooding();
-    cost_per_tile = row.GetCostMultiplierPerTile();
-    cost_per_sea_level = row.GetCostMultiplierPerSeaLevel();
-    nuclear_reactor = row.IsNuclearReactor();
-}
-
-}
-
-namespace GameCore::City {
 
 // Linux XP2 RVA 0x2854870
-std::int32_t BuildQueue::GetBuildingProductionCost(std::int32_t index, std::int32_t feature,
-    std::int32_t /* resource */) const {
-    const auto* production = effects.buildings;
-    if (!production || !Simulation::Valid(production->definitions, index)) return -1;
-    const auto& def = production->definitions[index];
-    const auto* costs = production->costs;
-    if (!costs) return def.rules.cost;
-    if (!def.completion) throw std::invalid_argument("missing building cost and game speed");
-    const auto factor = Simulation::PercentRatio(Simulation::Subtract(100, costs->GetProductionRate()));
-    auto cost = def.completion->definition_cost;
-    if (def.cost_per_tile > 0 && def.cost_per_sea_level > 0) {
-        const auto* sites = production->wonders;
-        const auto* city = sites ? &sites->city : production->city;
-        const auto* climate = sites && sites->world.climate ? sites->world.climate : production->climate;
-        const auto* world = sites ? &sites->world.builder.yields : effects.districts ? &effects.districts->Yields() :
-            climate ? climate->map : nullptr;
-        if (!city || !world || !climate) throw std::invalid_argument("missing flood barrier cost context");
-        cost = Simulation::Product(cost, climate->GetFloodBarrierCostMultiplier(*world, city->key,
-            def.cost_per_tile, def.cost_per_sea_level));
+int GameCore::City::BuildQueue::GetBuildingProductionCost(
+    GameCore::BuildingTypes eBuilding, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
+    const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    if (!building) return -1;
+
+    const FixedPoint productionRate(GameCore::Player::Initializer::GetProductionRate(
+        *GameCore::Context::Globals::GetConfiguration()));
+    const FixedPoint productionFactor =
+        (FixedPoint(100) - productionRate) / FixedPoint(100);
+
+    int cost = building->GetCost();
+    const auto* buildingXP2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
+        building->GetBuildingTypeHash());
+    if (buildingXP2 && buildingXP2->GetCostMultiplierPerTile() > 0 &&
+        buildingXP2->GetCostMultiplierPerSeaLevel() > 0) {
+        cost *= GameCore::Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
+            &GetCity(), buildingXP2->GetCostMultiplierPerTile(), buildingXP2->GetCostMultiplierPerSeaLevel());
     }
-    cost = Simulation::AdjustWholeForGameSpeed(def.completion->economic, cost);
-    cost = Simulation::Multiply(Simulation::FromWhole(cost), factor) >> 8;
-    if (feature != -1 && Simulation::Valid(costs->feature_removal_counts, feature) && !costs->feature_removal_counts[feature]) {
-        const auto builder = Simulation::FindProduction(*this, Simulation::ProductionKind::unit, GameCore::Utilities::MakeHash("UNIT_BUILDER"));
-        if (builder != -1) cost = Simulation::Add(cost, GetUnitProductionCost(builder, 0) / 2);
+
+    const int gameSpeedCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
+    const FixedPoint scaledCost = FixedPoint(gameSpeedCost) * productionFactor;
+    int result = scaledCost.AsInt();
+
+    if (eFeature != GameCore::FeatureTypes(-1)) {
+        const auto* feature = GameCore::Definitions::GetFeatureDefinitions().At(uint(eFeature));
+        const auto removedFeatureCount = feature->GetFeatureRemoveCollection().GetCount();
+        if (feature && !removedFeatureCount) {
+            const auto builderHash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
+            const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(builderHash);
+            if (builder) {
+                const auto builderType = GameCore::UnitTypes(builder->GetCollectionIndex());
+                result += GetUnitProductionCost(
+                    builderType, GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION) / 2;
+            }
+        }
     }
-    return cost;
-}
-
-// Linux XP2 RVA 0x285de50
-bool BuildQueue::ProductionHashToOrderType(std::uint32_t key, Simulation::ProductionKind* kind, std::int32_t* index) const {
-    for (auto type : {Simulation::ProductionKind::building, Simulation::ProductionKind::unit, Simulation::ProductionKind::district, Simulation::ProductionKind::project}) {
-        const auto match = Simulation::FindProduction(*this, type, key);
-        if (match == -1) continue;
-        if (kind) *kind = type;
-        if (index) *index = match;
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x285a6b0
-std::uint32_t BuildQueue::NumEntries(std::uint32_t key) const {
-    Simulation::ProductionItem item;
-    if (!Simulation::IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
-    return NumEntries(item);
-}
-
-// Linux XP2 RVA 0x2855b80
-std::int32_t BuildQueue::GetProgress(std::uint32_t key) const {
-    Simulation::ProductionItem item;
-    if (!ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
-    return GetProgress(item);
-}
-
-// Linux XP2 RVA 0x285dd60
-bool BuildQueue::HasProductionProgress(std::uint32_t key) const {
-    Simulation::ProductionItem item;
-    return ProductionHashToOrderType(key, &item.kind, &item.index) && HasProductionProgress(item);
-}
-
-// Linux XP2 RVA 0x2855a10
-std::int32_t BuildQueue::GetPercentComplete(std::uint32_t key) const {
-    Simulation::ProductionItem item;
-    if (!Simulation::IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
-    switch (item.kind) {
-    case Simulation::ProductionKind::building: return GetPercentComplete(item, GetBuildingProductionCost(item.index));
-    case Simulation::ProductionKind::unit: return GetPercentComplete(item, GetUnitProductionCost(item.index, 0));
-    case Simulation::ProductionKind::district: return GetPercentComplete(item, GetDistrictProductionCost(item.index));
-    case Simulation::ProductionKind::project: return GetPercentComplete(item, GetProjectProductionCost(item.index));
-    }
-    return 0;
+    return result;
 }
 
 // Linux XP2 RVA 0x285dc00
-std::int32_t BuildQueue::GetTurnsLeft(std::uint32_t key, std::uint32_t formation,
-    const Simulation::CityYields& yields) const {
-    Simulation::ProductionItem item;
-    if (!ProductionHashToOrderType(key, &item.kind, &item.index)) return -1;
-    switch (item.kind) {
-    case Simulation::ProductionKind::building:
-        return GetTurnsLeft(item, effects.buildings->definitions[item.index].rules,
-            yields.GetProductionYield(0xd8a30267u));
-    case Simulation::ProductionKind::unit: {
-        const auto rate = yields.GetProductionYield(0x15d11e18u);
-        const auto cost = GetUnitProductionCost(item.index, static_cast<std::int32_t>(formation));
-        return GetTurnsLeft(item, {.cost = cost}, rate);
+int GameCore::City::BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
+    {
+        const auto& definitions = Definitions::GetBuildingDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(BuildingTypes(def->GetCollectionIndex()), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
     }
-    case Simulation::ProductionKind::district: return GetTurnsLeft(item, {}, yields.GetProductionYield(0x080d3734u));
-    case Simulation::ProductionKind::project: return GetTurnsLeft(item, {}, yields.GetProductionYield());
+    {
+        const auto& definitions = Definitions::GetUnitDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(UnitTypes(def->GetCollectionIndex()), MilitaryFormationTypes(eTypeModifier), FixedPoint(0));
+    }
+    {
+        const auto& definitions = Definitions::GetDistrictDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(DistrictTypes(def->GetCollectionIndex()), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
+    }
+    {
+        const auto& definitions = Definitions::GetProjectDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(ProjectTypes(def->GetCollectionIndex()), FixedPoint(0));
     }
     return -1;
 }
 
-// Linux XP2 RVA 0x285d8a0
-bool BuildQueue::CanProduce(const GameCore::City::Operations::Manager& manager, std::uint32_t hash, bool preview,
-    std::int32_t plot, Simulation::ProductionDiagnostics* diagnostics) const {
-    if (effects.delayed_death) return false;
-    Simulation::ProductionItem item;
-    if (!ProductionHashToOrderType(hash, &item.kind, &item.index)) return false;
-    Simulation::BuildRequest request;
-    switch (item.kind) {
-    case Simulation::ProductionKind::building: manager.build.MakeBuilding(item.index, plot, request); break;
-    case Simulation::ProductionKind::unit: manager.build.MakeUnit(item.index, request); break;
-    case Simulation::ProductionKind::district: manager.build.MakeDistrict(item.index, plot, request); break;
-    case Simulation::ProductionKind::project: manager.build.MakeProject(item.index, request); break;
+// Linux XP2 RVA 0x2855510
+int GameCore::City::BuildQueue::GetDistrictProductionCost(
+    GameCore::DistrictTypes eDistrict, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
+    const auto* district = GetCity().GetDistricts().GetDistrict(eDistrict, false);
+    if (district) {
+        const int districtCost = district->GetCost();
+        if (districtCost > 0) return districtCost;
     }
-    return manager.CanStart(*this, request, preview, diagnostics);
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (!GameCore::Definitions::GetDistrictDefinitions().At(uint(eDistrict))) return -1;
+    int result = player.GetDistricts().GetCost(eDistrict);
+
+    if (eFeature != GameCore::FeatureTypes(-1)) {
+        const auto* feature = GameCore::Definitions::GetFeatureDefinitions().At(uint(eFeature));
+        const auto removedFeatureCount = feature->GetFeatureRemoveCollection().GetCount();
+        if (feature && !removedFeatureCount) {
+            const auto builderHash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
+            const auto* builder = GameCore::Definitions::GetUnitDefinitions().Find(builderHash);
+            if (builder) {
+                const auto builderType = GameCore::UnitTypes(builder->GetCollectionIndex());
+                result += GetUnitProductionCost(
+                    builderType, GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION) / 2;
+            }
+        }
+    }
+    return result;
 }
 
-// Linux XP2 RVA 0x285dae0
-bool BuildQueue::CanProduce(const GameCore::City::Operations::Manager& manager, const Simulation::BuildRequest& request,
-    bool preview, Simulation::ProductionDiagnostics* diagnostics) const {
-    if (effects.delayed_death || !request.parameters) return false;
-    const auto item = request.parameters->item;
-    if (Simulation::FindProduction(*this, item.kind, item.index) == -1) return false;
-    return manager.CanStart(*this, request, preview, diagnostics);
+// Linux XP2 RVA 0x28524c0
+int GameCore::City::BuildQueue::GetUnitResourceCost(
+    GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    int result = 0;
+    const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (unit && unit->GetStrategicResource()) {
+        const auto& units = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+        int cost = units.GetResourceCost(eUnit, eMilitaryFormation);
+        GameCore::FixedPoint discount(0);
+        if (eMilitaryFormation == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION ||
+            eMilitaryFormation == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
+            discount = m_axCorpsArmyDiscount[int(eUnit)] * GameCore::FixedPoint(cost);
+        }
+        cost -= discount.AsInt();
+        cost -= (m_xStrategicResourceRequirementModifier * GameCore::FixedPoint(cost)).Round();
+        result = cost > 0 ? cost : 1;
+    }
+    return result;
 }
 
-// Linux XP2 RVA 0x28525e0
-bool BuildQueue::AddOrder(const Simulation::BuildRequest& request) {
-    if (!request.parameters) return false;
-    const auto mode = request.mode;
-    if (mode >= Simulation::BuildInsertMode::remove_front && mode <= Simulation::BuildInsertMode::remove_at) {
-        Remove(mode, request.index);
-        return true;
+// Linux XP2 RVA 0x28553d0
+int GameCore::City::BuildQueue::GetUnitProductionCost(
+    GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    const auto& playerUnits = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+    const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(uint(eUnit));
+    int cost = 0;
+    if (unit) {
+        switch (eMilitaryFormation) {
+        case GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION:
+        case GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION:
+            cost = playerUnits.GetCost(eUnit);
+            break;
+        case GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION:
+            cost = GetUnitCorpsProductionCost(eUnit);
+            break;
+        case GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION:
+            cost = GetUnitArmyProductionCost(eUnit);
+            break;
+        default:
+            break;
+        }
+        if (cost > 0 && GameCore::Definition::Utility::NameToFormationClassType(
+                unit->GetFormationClassHash()) != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN &&
+            playerUnits.GetFavoredProductionYield() == GameCore::YIELD_PRODUCTION &&
+            playerUnits.GetFavoredProductionYieldModifier() != GameCore::FixedPoint(0)) {
+            cost -= (playerUnits.GetFavoredProductionYieldModifier() * GameCore::FixedPoint(cost)).AsInt();
+        }
     }
-    // A clear callback can mutate the operation before the native copy at 0x285a818.
-    if (mode == Simulation::BuildInsertMode::replace_all) Clear();
-    BuildQueueNode node;
-    CopyFromOperationNode(node, request);
-    return AddOrder(node, mode == Simulation::BuildInsertMode::replace_all ? Simulation::BuildInsertMode::back : mode,
-        request.index, request.source);
+    return cost;
 }
+
+// Linux XP2 RVA 0x2855620
+int GameCore::City::BuildQueue::GetProjectProductionCost(GameCore::ProjectTypes eProject) const {
+    const auto& player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto* project = GameCore::Definitions::GetProjectDefinitions().At(uint(eProject));
+    if (!project) {
+        return -1;
+    }
+
+    int cost;
+    if (project->IsOuterDefenseRepair()) {
+        const int healPerTurn = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_CITY_OUTER_DEFENSES();
+        const int damage = GetCity().GetCombat().GetHighestOuterDefenseDamage();
+        cost = healPerTurn > 0 ? damage / healPerTurn : damage;
+    } else {
+        cost = project->GetCost();
+        const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
+            project->GetCostProgressionModelHash());
+        if (model == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {
+            const int parameter = project->GetCostProgressionParam1();
+            const int techProgress = player.GetTechs().GetPercentCompleteAllTechs();
+            const int civicProgress = player.GetCulture().GetPercentCompleteAllCivics();
+            const int progress = techProgress > civicProgress
+                ? player.GetTechs().GetPercentCompleteAllTechs()
+                : player.GetCulture().GetPercentCompleteAllCivics();
+            cost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+                model, cost, parameter, progress, &player);
+        } else if (model == GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES) {
+            const int parameter = project->GetCostProgressionParam1();
+            const uint group = GameCore::Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
+            if (group) {
+                const int completed = player.GetDynamicProperties().GetVariant(group);
+                if (completed > 0) {
+                    cost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+                        model, cost, parameter, completed, &player);
+                }
+            }
+        }
+    }
+    return GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
+}
+
+// Linux XP2 RVA 0x2852660
+GameCore::FixedPoint GameCore::City::BuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(
+    GameCore::BuildingTypes eBuilding) const {
+    if (static_cast<uint>(eBuilding) >= m_aiConstructionPlot.size()) return FixedPoint(0);
+
+    FixedPoint iReturn(1);
+    const auto* pMap = GameCore::Context::Globals::GetMap();
+    if (pMap) {
+        const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(m_aiConstructionPlot[int(eBuilding)]);
+        if (pkPlot) {
+            // Linux XP2 RVA 0x285e5e0
+            auto checkNeighborFcn = [&iReturn, factors = m_axWonderAdjacentNaturalWonderProductionModifier](
+                const GameCore::Map::Plot::Instance * pNeighbor) {
+                if (pNeighbor->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
+                    const auto feature = pNeighbor->GetFeatureType();
+                    const auto& multiplier = factors[int(feature)];
+                    if (multiplier > FixedPoint(1)) iReturn *= factors[int(feature)];
+                }
+            };
+            pMap->IterateNeighbors(pkPlot, 1, decltype(checkNeighborFcn){checkNeighborFcn});
+        }
+    }
+    return iReturn;
+}
+
+// Linux XP2 RVA 0x2853330
+GameCore::FixedPoint GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNaturalWonder(
+    GameCore::DistrictTypes eDistrict) const {
+    if (static_cast<uint>(eDistrict) >= m_aiZoningPlot.size()) return FixedPoint(0);
+
+    FixedPoint iReturn(1);
+    const auto* pMap = GameCore::Context::Globals::GetMap();
+    if (pMap) {
+        const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(m_aiZoningPlot[int(eDistrict)]);
+        if (pkPlot) {
+            // Linux XP2 RVA 0x285e7d0
+            auto checkNeighborFcn = [&iReturn, factors = m_axDistrictAdjacentNaturalWonderProductionModifier](
+                const GameCore::Map::Plot::Instance * pNeighbor) {
+                if (pNeighbor->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
+                    const auto feature = pNeighbor->GetFeatureType();
+                    const auto& multiplier = factors[int(feature)];
+                    if (multiplier > FixedPoint(1)) iReturn *= factors[int(feature)];
+                }
+            };
+            pMap->IterateNeighbors(pkPlot, 1, decltype(checkNeighborFcn){checkNeighborFcn});
+        }
+    }
+    return iReturn;
+}
+
+// Linux XP2 RVA 0x28527b0
+GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(
+    GameCore::BuildingTypes eBuilding) const {
+    const GameCore::FixedPoint multiplier = GetAdjacentCityRiverBuildingProductionMultiplier();
+    if (multiplier <= GameCore::FixedPoint(1)) return GameCore::FixedPoint(1);
+
+    const auto* constructionPlot = GameCore::Context::Globals::GetMap()->GetPlot(
+        GetConstructionPlot(eBuilding));
+    const auto* cityPlot = GetCity().GetPlot();
+    if (constructionPlot && cityPlot) {
+        if (constructionPlot->IsAdjacent(cityPlot)) {
+            const auto* map = GameCore::Context::Globals::GetMap();
+            const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), constructionPlot->GetLocation());
+            if (cityPlot->IsRiverCrossing(direction)) return multiplier;
+        }
+    }
+    return GameCore::FixedPoint(1);
+}
+
+// Linux XP2 RVA 0x2853480
+GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
+    GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * forcePlot) const {
+    const GameCore::FixedPoint multiplier = GetAdjacentCityRiverDistrictProductionMultiplier();
+    if (multiplier <= GameCore::FixedPoint(1)) return GameCore::FixedPoint(1);
+
+    const auto* mapPlot = GameCore::Context::Globals::GetMap()->GetPlot(GetZoningPlot(eDistrict));
+    const auto* zoningPlot = mapPlot;
+    if (!zoningPlot) zoningPlot = forcePlot;
+    if (!forcePlot) zoningPlot = mapPlot;
+    const auto* cityPlot = GetCity().GetPlot();
+    if (!cityPlot || !zoningPlot || !zoningPlot->IsAdjacent(cityPlot))
+        return GameCore::FixedPoint(1);
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), zoningPlot->GetLocation());
+    return cityPlot->IsRiverCrossing(direction) ? multiplier : GameCore::FixedPoint(1);
+}
+
+// Linux XP2 RVA 0x284de90
+void GameCore::City::BuildQueue::DoFoundCity() {
+}
+
+// Linux XP2 RVA 0x285ce20
+void GameCore::City::BuildQueue::RestoreVisibility() {
+}
+
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x284d880
 void BuildQueue::RemoveAll() {
     if (GetSize()) Clear();
-}
-
-// Linux XP2 RVA 0x285aad0
-void BuildQueue::Remove(Simulation::BuildInsertMode mode, std::int32_t index) {
-    const auto count = static_cast<std::int32_t>(GetSize());
-    if (!count) return;
-    if (count == 1) {
-        RemoveAll();
-    } else {
-        if (mode == Simulation::BuildInsertMode::remove_back) {
-            index = count; // The removal report carries the old size.
-            entries.pop_back();
-        } else if (mode == Simulation::BuildInsertMode::remove_front) {
-            JustPopFront();
-            index = 0;
-        } else if (mode == Simulation::BuildInsertMode::remove_at) {
-            index = std::min(index, count - 1);
-            if (index == 0) JustPopFront();
-            else if (index > 0) entries.erase(entries.begin() + index);
-        }
-        if (effects.report_removed) effects.report_removed(index);
-        DoNewFrontCheck();
-    }
-    CheckProduction();
-}
-
-// Linux XP2 RVA 0x285a7c0
-bool BuildQueue::AddOrder(BuildQueueNode node, Simulation::BuildInsertMode mode, std::int32_t index, std::int32_t source) {
-    using Mode = Simulation::BuildInsertMode;
-    if (mode >= Mode::remove_front && mode <= Mode::remove_at) {
-        Remove(mode, index);
-        return true;
-    }
-    if (mode == Mode::replace_all) Clear();
-    const auto count = static_cast<std::int32_t>(GetSize());
-    bool check_front = IsEmpty();
-    if (check_front) previous_type_hash = 0;
-    if (mode == Mode::insert_at || mode == Mode::replace_at) {
-        index = GameCore::Utilities::Range(index, 0, count);
-        if (index == count) mode = Mode::back;
-    }
-    switch (mode) {
-    case Mode::replace_all:
-    case Mode::back:
-        index = count;
-        entries.push_back(node);
-        break;
-    case Mode::front:
-    case Mode::insert_at:
-        // Insertion at zero bypasses OnRemoveFrontEntry even when occupied.
-        if (mode == Mode::front) index = 0;
-        entries.insert(entries.begin() + index, node);
-        check_front = index == 0;
-        break;
-    case Mode::swap:
-    case Mode::move:
-        if (index == source || !Simulation::Valid(entries, source) || !Simulation::Valid(entries, index)) return false;
-        check_front = source == 0 || index == 0;
-        if (check_front) OnRemoveFrontEntry();
-        if (mode == Mode::swap) {
-            std::swap(entries[index], entries[source]);
-        } else {
-            const auto moved = entries[source];
-            entries.erase(entries.begin() + source);
-            entries.insert(entries.begin() + index, moved);
-        }
-        break;
-    case Mode::replace_at:
-        check_front = index == 0;
-        if (check_front) OnRemoveFrontEntry();
-        entries[index] = node;
-        break;
-    default:
-        // The native switch falls through to the common epilogue for 0 and 8.
-        break;
-    }
-    if (!check_front) {
-        if (effects.report_inserted) effects.report_inserted(index);
-        return true;
-    }
-    pending_front = true;
-    return DoNewFrontCheck();
-}
-
-// Linux XP2 RVA 0x284f8c0
-void BuildQueue::UpdateUnitProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
-    Simulation::ProgressUpdateParameters& update) {
-    if (node.item.kind != Simulation::ProductionKind::unit) return;
-    const auto item = node.item;
-    const auto formation = node.formation;
-    const auto index = item.index;
-    if (index == -1) {
-        PopFront();
-        return;
-    }
-    const auto* training = effects.units;
-    const bool started = units_q8.at(index) > 0;
-    const bool upgrade = training && !CanTrain(index, formation, true);
-    auto target = index;
-    if (upgrade) {
-        target = static_cast<std::size_t>(index) < training->definitions.size()
-            ? training->GetAvailableUpgrade(training->definitions[index]) : -1;
-        if (target == -1) {
-            PopFront();
-            return;
-        }
-        (void)units_q8.at(target);
-    }
-    const auto stored = units_q8[index];
-    const auto multiplier = training ? GetUnitProductionMultiplier(target) : rules.multiplier_q8;
-    const auto government = Simulation::FromPercent(Simulation::Add(rules.government_percent, rules.unit_percent), 1.0f);
-    update.multiplier_q8 = Simulation::Multiply(update.multiplier_q8, Simulation::Multiply(multiplier, government));
-    if (!upgrade && !started) Simulation::ChargeForUnit(*this, index, formation);
-    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
-    if (upgrade) {
-        const auto transferred = Simulation::Add(stored, update.amount_q8);
-        if (!CanTrain(target, 0, false)) return;
-        PopFront();
-        // XP2 ignores the result of Add and overwrites the destination even
-        // when the second queued training check removed the replacement.
-        AddOrder({{Simulation::ProductionKind::unit, target}, formation}, Simulation::BuildInsertMode::front);
-        units_q8[target] = transferred;
-        units_q8[index] = Simulation::Subtract(units_q8[index], transferred);
-        if (transferred > 0) Simulation::ChargeForUnit(*this, target, formation);
-    } else {
-        units_q8[index] = Simulation::Add(units_q8[index], update.amount_q8);
-    }
-    if (training && static_cast<std::size_t>(target) < training->definitions.size()) {
-        update.type = training->definitions[target].type;
-    }
-    update.progress_q8 = units_q8[target];
-    if (training && training->report) training->report(Simulation::UnitProductionEvent::progress, target, formation);
-}
-
-// Linux XP2 RVA 0x2858a00
-bool BuildQueue::CheckIfUnitFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status) {
-    status.finished = false;
-    if (!Front() || Front()->item.kind != Simulation::ProductionKind::unit) return false;
-    const auto index = Front()->item.index;
-    status.cost = rules.cost;
-    const auto* training = effects.units;
-    if (static_cast<std::size_t>(index) >= units_q8.size() ||
-        (training && static_cast<std::size_t>(index) >= training->definitions.size())) return false;
-    status.progress_q8 = units_q8[index];
-    if (status.progress_q8 < Simulation::FromWhole(status.cost)) return false;
-
-    const auto formation = Front()->formation == -1 ? 0 : Front()->formation;
-    if (training) {
-        const auto& definition = training->definitions[index];
-        // Each creation may change the number of extra copies.
-        for (std::int64_t copy = 0; copy <= GetExtraUnitCopy(index); ++copy) {
-            if (definition.formation_class && *definition.formation_class != 2) {
-                Simulation::GrantCompletionYields(definition.cost, *training,
-                    parent ? parent->per_unit.size() : training->yield_percent.size(),
-                    [&](int yield) {
-                        return parent ? parent->GetYieldPerUnitComplete(YieldTypes(yield))
-                                      : training->yield_percent[yield];
-                    });
-            }
-            const auto* live = training->creation;
-            std::optional<std::uint32_t> id;
-            if (live) {
-                auto* unit = live->CreateUnit(training, effects.districts, index, live->center, formation, false);
-                if (!unit) continue;
-                id = unit->GetID();
-                if (parent) {
-                    auto& game = live->grants.game;
-                    auto& owner = game.players.at(GetCity().GetOwner());
-                    game.GetSignals().unit_created_in_city.Emit(unit, parent);
-                    if (owner.player_signals)
-                        owner.GetSignals().unit_created_in_city.Emit(unit, GetCity().GetID());
-                }
-            } else {
-                id = training->CreateAtCity(index, formation, effects.districts);
-            }
-            if (id && training->city) {
-                if (training->game_signal) training->game_signal(*id);
-                if (training->player_signal) training->player_signal(*id);
-            }
-        }
-        if (auto* city = training->city) {
-            if (definition.population_cost && training->SettlerConsumesPopulation()) {
-                const auto cost = std::min(*definition.population_cost, Simulation::Subtract(city->GetPopulation(), 1));
-                city->ChangePopulation(Simulation::Subtract(0, cost), training->population_effects);
-            }
-            const auto delta = training->GetPopulationUnitCreated(index);
-            if (Simulation::Add(city->GetPopulation(), delta) >= 2) {
-                city->ChangePopulation(delta, training->population_effects);
-            }
-        }
-    }
-    JustPopFront();
-    units_q8[index] = 0;
-    previous_type_hash = rules.type_hash;
-    if (training && training->report) training->report(Simulation::UnitProductionEvent::finished, index, formation);
-    status.finished = true;
-    return true;
-}
-
-// Linux XP2 RVA 0x284ff30
-void BuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
-    Simulation::ProgressUpdateParameters& update, const Simulation::BuildingCompletion* completion) {
-    if (node.item.kind != Simulation::ProductionKind::building) return;
-    const auto index = node.GetBuildingType();
-    if (index == -1) {
-        PopFront();
-        return;
-    }
-    const bool started = buildings_q8.at(index) > 0;
-    update.multiplier_q8 = Simulation::BuildingProgressMultiplier(Simulation::BuildingModifiers(*this, index, rules), *this,
-        update.multiplier_q8);
-    const auto* work = completion ? completion->work : nullptr;
-    if (!started && !CanIgnoreStrategicResourceRequirements() && work) {
-        for (const auto& row : work->costs) {
-            if (row.building != index || row.resource < 0) continue;
-            if (!work->resources) throw std::invalid_argument("building start cost requires resources");
-            auto& resources = *work->resources;
-            const auto delta = Simulation::Subtract(0, row.amount);
-            resources.ChangeReservedResourceAmount(row.resource, delta);
-            resources.ChangeResourceAmount(row.resource, Simulation::ResourceOwnership::Owned, delta,
-                                           work->resource_effects);
-            if (work->resource_effects.consume_for_building) {
-                work->resource_effects.consume_for_building(row.resource, row.amount);
-            }
-        }
-    }
-    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
-    buildings_q8[index] = Simulation::Add(buildings_q8[index], update.amount_q8);
-    if (work) {
-        if (!HasBuildingBeenPlaced(index)) PreCreateBuilding(index, -1, rules, *completion);
-        const Simulation::ProductionItem item{Simulation::ProductionKind::building, index};
-        const auto percent = GetPercentComplete(item, Simulation::OrderCost(*this, item, rules));
-        if (work->report) work->report(Simulation::BuildingEvent::progress, index, -1, 0);
-        const auto plot = GetConstructionPlot(index);
-        if (percent < 100 && plot >= 0) {
-            if (effects.buildings) effects.buildings->OnConstructionChanged(index, plot, percent, false);
-            if (work->update) work->update(index, plot, percent);
-            if (work->report) work->report(Simulation::BuildingEvent::plot_progress, index, plot, percent);
-        }
-        update.type = work->type;
-    }
-    update.progress_q8 = buildings_q8[index];
-}
-
-// Linux XP2 RVA 0x242d020
-void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(
-    int percent, FeatureTypes feature) {
-    auto& value = wonder_feature_multipliers_q8.at(int(feature));
-    value = Simulation::Add(value, Simulation::FromPercent(percent, 0.0f));
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-void Wonders::AdjacentFeature::operator()(const Plot* plot) {
-    GameCore::City::ApplyFeatureMultiplier(world.plots.at(plot->index).feature, multipliers_q8, result_q8);
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x28525f0
-bool BuildQueue::IsConstructionPlotRiver(std::int32_t index) const {
-    const auto* work = effects.buildings ? effects.buildings->wonders : nullptr;
-    if (!work) return false;
-    const auto& world = work->world.builder.yields;
-    const auto plot = GetConstructionPlot(index);
-    return world.map.GetPlot(plot) && world.plots.at(plot).river;
-}
-
-// Linux XP2 RVA 0x2852660
-std::int32_t BuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const {
-    if (!Simulation::Valid(construction_plots, index)) return 0;
-    const auto* work = effects.buildings ? effects.buildings->wonders : nullptr;
-    if (!work) return Simulation::one;
-    const auto& world = work->world.builder.yields;
-    const auto* plot = world.map.GetPlot(GetConstructionPlot(index));
-    if (!plot) return Simulation::one;
-    auto result = Simulation::one;
-    // Linux XP2 RVA 0x2858750 0x285e5a0 0x28587d0 0x285e5e0
-    auto visit = [&result, factors = wonder_feature_multipliers_q8, &world](const auto* neighbor) {
-        ApplyFeatureMultiplier(world.plots.at(neighbor->index).feature, factors, result);
-    };
-    world.map.IterateNeighbors(plot, 1, decltype(visit){visit});
-    return result;
-}
-
-// Linux XP2 RVA 0x2855900
-std::int32_t BuildQueue::GetConstructionPlot(std::int32_t index) const noexcept {
-    return static_cast<std::size_t>(index) < construction_plots.size() ? construction_plots[index] : -1;
-}
-
-// Linux XP2 RVA 0x2858710
-void BuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept {
-    if (static_cast<std::size_t>(index) < construction_plots.size()) {
-        construction_plots[index] = static_cast<std::int16_t>(plot);
-    }
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield) const noexcept {
-    if (buildings.parent) return buildings.parent->GetYieldPerBuildingComplete(GameCore::YieldTypes(yield));
-    return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
-}
-
-namespace {
-// XP2 snapshots both the city ID and construction coordinates before enumeration.
-// The climate handler remains live so protection changes precede the event.
-struct CoastalReport {
-    CoastalConstruction coast;
-    WorkerCityID owner;
-    PlotCoord site;
-
-    void Send(BuildingEvent event, std::int32_t lowland, std::int32_t percent) const {
-        auto& climate = coast.climate;
-        if (climate.effects.report_coastal && climate.map) {
-            climate.effects.report_coastal(event, owner, coast.building, site,
-                                           climate.map->map.GetPlotXY(lowland), percent);
-        } else if (coast.production.report_coastal) {
-            coast.production.report_coastal(event, coast.building, coast.plot, lowland, percent);
-        }
-    }
-
-    // Linux XP2 RVA 0x2bd7250
-    void Changed(std::int32_t lowland, std::int32_t percent, bool started) const {
-        if (coast.climate.GetTerrain().IsSubmerged(lowland)) return;
-        Send(started ? BuildingEvent::coastal_started : BuildingEvent::coastal_progress, lowland, percent);
-    }
-
-    // Linux XP2 RVA 0x2bd7510
-    void Complete(std::int32_t lowland) const {
-        if (coast.climate.GetTerrain().IsSubmerged(lowland)) return;
-        coast.climate.SetProtected(lowland, true);
-        Send(BuildingEvent::coastal_started, lowland, 100);
-    }
-
-    // Linux XP2 RVA 0x2bd77e0
-    void Removed(std::int32_t lowland) const {
-        if (coast.climate.GetTerrain().GetCoastalLowlands().IsProtected(lowland))
-            coast.climate.SetProtected(lowland, false);
-        const auto* completion = coast.production.definitions[coast.building].completion;
-        if (completion && completion->work && completion->work->shutting_down) return;
-        Send(BuildingEvent::coastal_removed, lowland, 0);
-    }
-};
-
-CoastalReport CaptureCoast(CoastalConstruction coast) {
-    const auto& production = coast.production;
-    const auto* city = production.wonders ? &production.wonders->city : production.city;
-    const auto* site = coast.climate.map ? coast.climate.map->map.GetPlot(coast.plot) : nullptr;
-    return {coast, city ? city->key : WorkerCityID{-1, UINT32_MAX}, site ? site->location : PlotCoord{-1, -1}};
-}
-}
-
-void CoastalConstruction::Changed(std::int32_t lowland, std::int32_t percent, bool started) const {
-    CaptureCoast(*this).Changed(lowland, percent, started);
-}
-
-void CoastalConstruction::Complete(std::int32_t lowland) const {
-    CaptureCoast(*this).Complete(lowland);
-}
-
-void CoastalConstruction::Removed(std::int32_t lowland) const {
-    CaptureCoast(*this).Removed(lowland);
-}
-
-// Linux XP2 RVA 0x2bd51a0
-void BuildingProduction::OnBuildingRemoved(std::int32_t index, std::int32_t plot, bool /* completed */) const {
-    if (!Valid(definitions, index) || !definitions[index].blocks_coastal_flooding) return;
-    const auto* record = wonders ? &wonders->city : city;
-    auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
-    if (!record || !manager || !manager->map) return;
-    const CoastalConstruction coast{*this, *manager, index, plot};
-    const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
-    const auto report = CaptureCoast(coast);
-    // Linux XP2 RVA 0x2bd52c0 0x2bd7770
-    auto visit = [report](PlotCoord location) {
-        report.Removed(report.coast.climate.map->map.GetPlotIndex(location));
-    };
-    terrain.EnumerateCityCoastalLowlands(report.owner, decltype(visit){visit});
-}
-
-}
-
-namespace GameCore::Game::Climate {
-
-// Linux XP2 RVA 0x2df1d10
-void Manager::ClearFlood(Simulation::WorkerCityID city, std::int32_t lowland) {
-    if (!map || !map->map.GetPlot(lowland)) return;
-    const auto& tile = map->plots.at(lowland);
-    if (Simulation::WorkerCityID{tile.owner, tile.city_id} == city && GetTerrain().IsFlooded(lowland))
-        SetFlooded(lowland, false);
-}
-
-// Linux XP2 RVA 0x2defd80
-void Manager::ClearCoastalFlooding(const GameCore::City::Instance* record) {
-    if (!record || !map) return;
-    const auto city = record->key;
-    const Simulation::BuildingTerrain terrain{*map, GetTerrain()};
-    auto& lowlands = GetTerrain().EditCoastalLowlands();
-    const Player::CityID id{PlayerTypes(city.owner), unsigned(city.id)};
-    // The simulator supplies the climate manager in place of global lookup.
-    // Linux XP2 RVA 0x2defe20 0x2df1cc0
-    auto visit = [&lowlands, id = Player::CityID(id)](Manager& climate, PlotCoord location) {
-        climate.ClearFlood({int(id.GetOwner()), int(id.GetID())}, lowlands.GetParent().GetPlotIndex(location));
-    };
-    terrain.EnumerateCityCoastalLowlands(city, std::bind_front(decltype(visit){visit}, std::ref(*this)));
-}
-
-} // namespace GameCore::Game::Climate
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2bd4380
-void BuildingProduction::OnConstructionChanged(std::int32_t index, std::int32_t plot,
-    std::int32_t percent, bool started) const {
-    if (!Valid(definitions, index) || !definitions[index].blocks_coastal_flooding) return;
-    const auto* record = wonders ? &wonders->city : city;
-    auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
-    if (!record || !manager || !manager->map) return;
-    const CoastalConstruction coast{*this, *manager, index, plot};
-    const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
-    const auto report = CaptureCoast(coast);
-    // Linux XP2 RVA 0x2bd44d0 0x2bd71d0
-    auto visit = [report, percent, started](PlotCoord location) {
-        report.Changed(report.coast.climate.map->map.GetPlotIndex(location), percent, started);
-    };
-    terrain.EnumerateCityCoastalLowlands(report.owner, decltype(visit){visit});
-}
-
-// Linux XP2 RVA 0x2bd4580
-void BuildingProduction::OnConstructionComplete(GameCore::City::BuildQueue& queue, std::int32_t index,
-    std::int32_t plot, bool transfer) const {
-    if (!Valid(definitions, index)) return;
-    const auto& def = definitions[index];
-    const auto* record = wonders ? &wonders->city : city;
-    const auto* pillage = queue.effects.pillage;
-    auto* fallout_manager = wonders && wonders->world.fallout ? wonders->world.fallout :
-        pillage ? pillage->fallout : nullptr;
-    if (def.nuclear_reactor && def.completion && fallout_manager && record) {
-        const auto site = def.completion->buildings.GetBuildingLocation(index);
-        if (site >= 0) fallout_manager->AddNuclearReactor(site, record->key.owner);
-    }
-    if (culture_bomb_trigger) {
-        const auto flag = culture_bomb_trigger(index);
-        if (flag && culture_bomb) culture_bomb(plot, *flag);
-    }
-    auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
-    if (def.blocks_coastal_flooding && record && manager && manager->map) {
-        const CoastalConstruction coast{*this, *manager, index, plot};
-        manager->GetTerrain().ClearCoastalFlooding(record);
-        const BuildingTerrain terrain{*manager->map, manager->GetTerrain()};
-        const auto report = CaptureCoast(coast);
-        // Linux XP2 RVA 0x2bd4940 0x2bd74a0
-        auto visit = [report](PlotCoord location) {
-            report.Complete(report.coast.climate.map->map.GetPlotIndex(location));
-        };
-        terrain.EnumerateCityCoastalLowlands(report.owner, decltype(visit){visit});
-    }
-    if (wonders && wonders->world.definitions.contains(index)) {
-        auto& world = wonders->world;
-        const auto& special = world.definitions.at(index);
-        auto& plots = world.builder.game.plots;
-        const auto* site = world.builder.yields.map.GetPlot(plot);
-        if (site && special.bridge) plots.at(plot).SetDomainValid(4, true);
-        if (site && special.canal) {
-            plots.at(plot).SetDomainValid(1, true);
-            world.MarkAdjacentCitiesNavigable(*site);
-            world.VisitCanalConnections(queue, *site, [&](GameCore::City::Districts&, auto type, const GameCore::Map::IInstance::Plot& p) {
-                queue.PostCreateDistrict(type, p.index, false);
-            });
-        }
-    } else if (pillage && pillage->bridge && pillage->bridge(index) && Valid(pillage->plots, plot)) {
-        pillage->plots[plot].SetDomainValid(4, true);
-    }
-    if (def.rules.wonder && wonders) wonders->WonderConstructionComplete(index, plot, transfer);
-}
-
-// Linux XP2 RVA 0x2bd49e0
-void BuildingProduction::OnPostConstructionComplete(std::int32_t index, bool transfer) const {
-    if (Valid(definitions, index) && definitions[index].rules.wonder && wonders)
-        wonders->PostWonderConstructionComplete(index, transfer);
-}
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2859570
-bool BuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
-    const Simulation::BuildingCompletion& completion) {
-    if (plot < 0) {
-        plot = GetConstructionPlot(index);
-        if (plot < 0) {
-            return false;
-        }
-    }
-    const auto* wonder = Simulation::WonderFor(*this, index);
-    const auto* production = effects.buildings;
-    auto* city = production && production->wonders ? &production->wonders->city :
-        production ? production->city : nullptr;
-    const auto* work = completion.work;
-    Simulation::ValidateCompletion(index, completion, wonder);
-    if (wonder) {
-        if (wonder->acquire_plots) wonder->acquire_plots(wonder->free_tiles, false);
-        else if (auto& game = wonder->world.builder.game; game.buyable)
-            game.AcquirePlots(wonder->city, wonder->free_tiles, false);
-        Simulation::GrantCompletionYields(completion.definition_cost, completion, wonder->city.per_wonder.size(),
-            [&](int yield) { return wonder->city.GetYieldPerWonderComplete(YieldTypes(yield)); });
-    } else {
-        Simulation::GrantCompletionYields(completion.definition_cost, completion);
-    }
-    auto& buildings = completion.buildings;
-    const auto* defenses = production ? production->defenses : nullptr;
-    const auto* combat = city ? &city->turn.combat : production ? production->combat : nullptr;
-    const auto* district = effects.districts ? Simulation::DistrictAt(*effects.districts, plot) : nullptr;
-    const bool walls = production && Simulation::Valid(production->definitions, index) &&
-        production->definitions[index].outer_defense_strength > 0;
-    auto* attack = walls && district && district->combat && combat && defenses && defenses->find_district
-        ? defenses->find_district(district->combat->id) : nullptr;
-    const auto can_attack = [&] {
-        return attack && attack->CanAttack(combat->GetOuterDefenseHitPoints(*defenses, buildings),
-            defenses->max_ranged_strength_trained, *combat);
-    };
-    const bool could_attack = can_attack();
-    const GameCore::Map::IInstance* map = nullptr;
-    if (production) {
-        if (production->wonders) map = &production->wonders->world.builder.yields.map;
-        else if (production->game) map = production->game->grants.game.map;
-        else if (effects.districts) map = &effects.districts->Yields().map;
-        else if (production->climate && production->climate->map) map = &production->climate->map->map;
-    }
-    if (map) buildings.SetBuildingLocation(index, map->GetPlotXY(plot), *map, effects.buildings);
-    else buildings.SetBuildingLocation(index, plot, effects.buildings);
-    buildings.SetEraCreatedToGameEra(index, completion.game_era);
-    SetConstructionPlot(index, -1);
-    if (production) production->OnConstructionComplete(*this, index, plot, false);
-    if (work && work->report) work->report(Simulation::BuildingEvent::plot_progress, index, plot, 100);
-    // Use the same city appeal callback as building damage and repair.
-    if (effects.pillage && effects.pillage->update_appeal) effects.pillage->update_appeal(plot);
-    else if (effects.districts && effects.districts->update_appeal) effects.districts->update_appeal(plot);
-    if (!could_attack && can_attack())
-        attack->Restore(combat->GetOuterDefenseHitPoints(*defenses, buildings),
-            defenses->max_ranged_strength_trained, *combat);
-    if (work) {
-        if (!work->visibility_disabled && work->revealed) {
-            const auto state = work->revealed(plot);
-            if (state && work->report) work->report(Simulation::BuildingEvent::revealed, index, plot, state);
-        }
-        if (work->report) work->report(Simulation::BuildingEvent::finished, index, -1, 1);
-    }
-    const auto location = buildings.GetBuildingLocation(index);
-    auto* game = city && city->districts.world ? &city->districts.world->grants.game : nullptr;
-    const auto* live = game && game->components ? GameCore::Game::Stats::Get(*game->components) : nullptr;
-    if (completion.stats && (!live || completion.stats != &live->buildings))
-        completion.stats->OnBuildingConstructed(index, location, true);
-    if (game) game->GetSignals().building_constructed.Emit(city, index, location, true);
-    if (work && work->game_constructed) work->game_constructed(index, location, true);
-    if (auto* owner = Simulation::production_owner(city); owner && owner->player_signals)
-        owner->GetSignals().building_created_in_city.Emit(index, city->GetID());
-    if (work && work->player_constructed)
-        work->player_constructed(index, city ? city->key.id : production ? production->city_id : UINT32_MAX);
-    if (production) production->OnPostConstructionComplete(index, false);
-    return true;
-}
-
-// Linux XP2 RVA 0x2858e80
-bool BuildQueue::CheckIfBuildingFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
-    const Simulation::BuildingCompletion* completion) {
-    return CheckIfBuildingFinished(Front(), rules, status, completion);
-}
-
-// Linux XP2 RVA 0x2858e80
-bool BuildQueue::CheckIfBuildingFinished(const BuildQueueNode* node, const Simulation::ProductionRules& rules,
-    Simulation::BuildProgressStatus& status, const Simulation::BuildingCompletion* completion) {
-    status.finished = false;
-    if (!node || node->item.kind != Simulation::ProductionKind::building) return false;
-    status.cost = Front() ? Simulation::OrderCost(*this, Front()->item, rules) : 0;
-    const auto index = node->GetBuildingType();
-    const auto* production = effects.buildings;
-    if (production && !Simulation::Valid(production->definitions, index)) return false;
-    if (!Simulation::Valid(buildings_q8, index)) return false;
-    status.progress_q8 = buildings_q8[index];
-    if (status.progress_q8 < Simulation::FromWhole(status.cost)) return false;
-    const auto* def = production ? &production->definitions[index] : nullptr;
-    if (!completion && def) completion = def->completion;
-    if (completion && !completion->buildings.IsPillaged(index) && GetConstructionPlot(index) != -1)
-        Simulation::ValidateCompletion(index, *completion, Simulation::WonderFor(*this, index));
-    JustPopFront();
-    previous_type_hash = def ? def->rules.type_hash : rules.type_hash;
-    if (completion) {
-        auto& buildings = completion->buildings;
-        if (buildings.IsPillaged(index)) {
-            // SetBuildingPercentComplete re-queries the repaired type, even for a different front.
-            const auto cost = def ? GetBuildingProductionCost(index) : status.cost;
-            buildings.SetPillaged(index, false, false, -1, *this, cost);
-            SetConstructionPlot(index, -1);
-            buildings.SetEraCreatedToGameEra(index, completion->game_era);
-        } else if (const auto plot = GetConstructionPlot(index); plot != -1) {
-            PostCreateBuilding(index, plot, *completion);
-        }
-    }
-    buildings_q8[index] = 0;
-    status.finished = true;
-    return true;
-}
-
-// Linux XP2 RVA 0x2850eb0
-bool BuildQueue::CheckIfBuildFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
-    const Simulation::BuildingCompletion* completion) {
-    if (!Front()) return false;
-    const auto item = Front()->item;
-    switch (item.kind) {
-    case Simulation::ProductionKind::unit: return CheckIfUnitFinished(rules, status);
-    case Simulation::ProductionKind::building: return CheckIfBuildingFinished(rules, status, completion);
-    case Simulation::ProductionKind::district: return CheckIfDistrictFinished(rules, status);
-    case Simulation::ProductionKind::project: return CheckIfProjectFinished(rules, status);
-    }
-    return false;
-}
-
-Simulation::ProductionRules BuildQueue::CurrentProductionRules() const {
-    const auto* node = Front();
-    if (!node) return {};
-    if (effects.rules_for) return effects.rules_for(*node);
-    if (node->item.kind == Simulation::ProductionKind::building && effects.buildings &&
-        Simulation::Valid(effects.buildings->definitions, node->item.index))
-        return effects.buildings->definitions[node->item.index].rules;
-    if (node->item.kind == Simulation::ProductionKind::unit && effects.units) {
-        if (effects.units->rules_for) return effects.units->rules_for(*node);
-        return {.cost = GetUnitProductionCost(node->item.index, node->formation)};
-    }
-    return {};
-}
-
-// Linux XP2 RVA 0x284e030
-bool BuildQueue::AddProgress(const Simulation::ProductionRules& supplied, std::int32_t amount_q8,
-    std::int32_t base_q8, bool allow_overflow, const Simulation::BuildingCompletion* completion) {
-    auto rules = supplied;
-    const auto building = GetCurrentProductionBuilding();
-    if (effects.buildings && building != -1) {
-        Simulation::ConstructionResults result;
-        if (!CanConstruct(building, result, true)) {
-            PopFront();
-            CheckProduction();
-            completion = nullptr;
-            if (Front()) {
-                if (effects.rules_for) rules = effects.rules_for(*Front());
-                else if (Front()->item.kind == Simulation::ProductionKind::building &&
-                         Simulation::Valid(effects.buildings->definitions, Front()->item.index))
-                    rules = effects.buildings->definitions[Front()->item.index].rules;
-                else if (effects.units && effects.units->rules_for) rules = effects.units->rules_for(*Front());
-                else if (!(effects.districts && Front()->item.kind == Simulation::ProductionKind::district) &&
-                         !(effects.projects && Front()->item.kind == Simulation::ProductionKind::project))
-                    throw std::invalid_argument("missing cost and hash after building rejection");
-            }
-        }
-        const auto index = GetCurrentProductionBuilding();
-        if (!completion && Simulation::Valid(effects.buildings->definitions, index))
-            completion = effects.buildings->definitions[index].completion;
-    }
-    Simulation::ValidateFront(*this, rules, completion);
-    if (entries.empty()) {
-        if (allow_overflow) {
-            overflow_q8 = Simulation::Add(overflow_q8, base_q8);
-        }
-        CheckProduction();
-        return false;
-    }
-
-    const auto front = *Front();
-    const auto item = front.item;
-    const auto cost = Simulation::FromWhole(Simulation::OrderCost(*this, item, rules));
-    const auto remaining = std::max(0, Simulation::Subtract(cost, GetCurrentBuildProgress()));
-    Simulation::ProgressUpdateParameters update;
-    update.amount_q8 = Simulation::Add(amount_q8, overflow_q8);
-    if (item.kind == Simulation::ProductionKind::unit) {
-        UpdateUnitProgress(front, rules, update);
-    } else if (item.kind == Simulation::ProductionKind::building) {
-        UpdateBuildingProgress(front, rules, update, completion);
-    } else if (item.kind == Simulation::ProductionKind::district) {
-        UpdateDistrictProgress(front, rules, update);
-    } else {
-        UpdateProjectProgress(front, rules, update);
-    }
-    ClearOverflow();
-    Simulation::BuildProgressStatus status;
-    auto current = rules;
-    if (Front() && *Front() != front) {
-        if (effects.rules_for) current = effects.rules_for(*Front());
-        else if (effects.units && effects.units->rules_for) current = effects.units->rules_for(*Front());
-        else if (!(effects.districts && Front()->item.kind == Simulation::ProductionKind::district) &&
-                 !(effects.projects && Front()->item.kind == Simulation::ProductionKind::project)) {
-            throw std::invalid_argument("missing cost and hash for replacement order");
-        }
-    }
-    const bool finished = CheckIfBuildFinished(current, status, completion);
-    if (finished && allow_overflow && base_q8 >= remaining) {
-        overflow_q8 = std::max(0, Simulation::Subtract(std::min(base_q8, amount_q8), remaining));
-    }
-    DoNewFrontCheck();
-    CheckProduction();
-    return finished;
-}
-
-// Linux XP2 RVA 0x284e390
-bool BuildQueue::AddProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
-    const Simulation::BuildingCompletion* completion) {
-    return AddProgress(rules, amount_q8, amount_q8, true, completion);
-}
-
-// Linux XP2 RVA 0x2850fd0
-bool BuildQueue::FinishProgress(const Simulation::ProductionRules& rules, const Simulation::BuildingCompletion* completion) {
-    if (entries.empty()) {
-        return false;
-    }
-    const auto cost = Simulation::FromWhole(Simulation::OrderCost(*this, Front()->item, rules));
-    return AddProgress(rules, Simulation::Subtract(cost, GetCurrentBuildProgress()), completion);
-}
-
-// Linux XP2 RVA 0x2850f40
-bool BuildQueue::AddSalvageProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
-    Simulation::ProductionOwnerTurn owner_turn, const Simulation::BuildingCompletion* completion) {
-    if (owner_turn == Simulation::ProductionOwnerTurn::active) {
-        return AddProgress(rules, amount_q8, completion);
-    }
-    if (owner_turn == Simulation::ProductionOwnerTurn::inactive) {
-        salvage_q8 = Simulation::Add(salvage_q8, amount_q8);
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x284dea0
-bool BuildQueue::DoBuilds(const Simulation::ProductionRules& rules, const Simulation::BuildYields& yields,
-    const Simulation::BuildingCompletion* completion) {
-    const auto selected = yields.calculate(GetCurrentProductionKind());
-    const auto generic = yields.calculate(0);
-    yields.clear_project();
-    return AddProgress(rules, selected.Value(), generic.Value(), true, completion);
-}
-
-// Linux XP2 RVA 0x285e1b0
-bool BuildQueue::DoTurnActivate(const Simulation::ProductionRules& rules, const Simulation::BuildYields& yields,
-    const Simulation::BuildingCompletion* completion) {
-    Simulation::ValidateFront(*this, rules, completion);
-    if (!yields.calculate || !yields.clear_project) {
-        throw std::invalid_argument("missing production yield binding");
-    }
-    overflow_q8 = Simulation::Add(overflow_q8, salvage_q8);
-    salvage_q8 = 0;
-    return DoBuilds(rules, yields, completion);
-}
-
-// Linux XP2 RVA 0x285e1b0
-bool BuildQueue::DoTurnActivate(
-    const Simulation::ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
-    const Simulation::BuildingCompletion* completion) {
-    // Resolved inputs have no pending project state.
-    return DoTurnActivate(rules, Simulation::BuildYields{[=](std::uint32_t kind) {
-        return Simulation::GameAttribute{{kind ? yield_q8 : base_q8}};
-    }, [] {}}, completion);
-}
-
-// Linux XP2 RVA 0x1fe6b80
-const std::vector<BuildQueueNode>& BuildQueue::GetQueue() const noexcept {
-    return entries;
-}
-
-// Linux XP2 RVA 0x1fe6ee0
-std::vector<BuildQueueNode>& BuildQueue::GetQueue() noexcept {
-    return entries;
-}
-
-// Linux XP2 RVA 0x1fe2420
-bool BuildQueue::IsEmpty() const noexcept {
-    return GetQueue().empty();
-}
-
-// Linux XP2 RVA 0x285fe90
-bool BuildQueue::IsEmpty() noexcept {
-    return GetQueue().empty();
-}
-
-// Linux XP2 RVA 0x285e970
-std::uint32_t BuildQueue::GetSize() const noexcept {
-    return static_cast<std::uint32_t>(entries.size());
-}
-
-// Linux XP2 RVA 0x285e980
-const BuildQueueNode* BuildQueue::GetAt(std::uint32_t index) const noexcept {
-    return index < GetSize() ? &entries[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x284dc50
-void BuildQueue::OnRemoveFrontEntry() {
-    const auto* front = Front();
-    if (!front || pending_front || front->item.index == -1) return;
-    switch (front->item.kind) {
-    case Simulation::ProductionKind::unit:
-    case Simulation::ProductionKind::building:
-    case Simulation::ProductionKind::project:
-        if (!HasProductionProgress(front->item)) RemoveReservedResources(front);
-        break;
-    default: break;
-    }
-}
-
-// Linux XP2 RVA 0x284db80
-void BuildQueue::JustPopFront() {
-    OnRemoveFrontEntry();
-    if (!entries.empty()) entries.erase(entries.begin());
-    if (!entries.empty()) pending_front = true;
 }
 
 // Linux XP2 RVA 0x284db60
@@ -5683,535 +538,4716 @@ void BuildQueue::PopFront() {
     DoNewFrontCheck();
 }
 
+// Linux XP2 RVA 0x285fe90
+bool BuildQueue::IsEmpty() {
+    return GetQueue().IsEmpty();
+}
+
+// Linux XP2 RVA 0x1fe2420
+const bool BuildQueue::IsEmpty() const {
+    return GetQueue().IsEmpty();
+}
+
+// Linux XP2 RVA 0x1fe5090
+const GameCore::City::BuildQueueNode * BuildQueue::Front() const {
+    return GetQueue().Front();
+}
+
+// Linux XP2 RVA 0x1fe48a0
+const GameCore::City::BuildQueueNode * BuildQueue::Front() {
+    return GetQueue().Front();
+}
+
+// Linux XP2 RVA 0x285e980
+const GameCore::City::BuildQueueNode * BuildQueue::GetAt(uint uiIndex) const {
+    return uiIndex < GetSize() ? GetQueue().GetAt(uiIndex) : nullptr;
+}
+
+// Linux XP2 RVA 0x285e970
+uint BuildQueue::GetSize() const {
+    return GetQueue().GetSize();
+}
+
+// Linux XP2 RVA 0x2854b20
+uint BuildQueue::GetPreviousProductionTypeHash() const {
+    return m_uiPreviousProductionTypeHash;
+}
+
+// Linux XP2 RVA 0x289c2d0
+GameCore::FixedPoint BuildQueue::GetBuildingProductionModifier() const {
+    return m_xBuildingProductionModifier;
+}
+
+// Linux XP2 RVA 0x285f5e0
+GameCore::FixedPoint BuildQueue::GetBuildingNonWonderProductionModifier() const {
+    return m_xBuildingNonWonderProductionModifier;
+}
+
+// Linux XP2 RVA 0x289c2a0
+GameCore::FixedPoint BuildQueue::GetDistrictProductionModifier() const {
+    return m_xDistrictProductionModifier;
+}
+
+// Linux XP2 RVA 0x289c270
+GameCore::FixedPoint BuildQueue::GetCityUnitProductionModifier() const {
+    return m_xCityUnitProductionModifier;
+}
+
+// Linux XP2 RVA 0x285f880
+GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const {
+    return m_xAdjacentCityRiverBuildingProductionMultiplier;
+}
+
+// Linux XP2 RVA 0x285f940
+GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
+    return m_xAdjacentCityRiverDistrictProductionMultiplier;
+}
+
+// Linux XP2 RVA 0x2855c90
+int BuildQueue::GetProgress(GameCore::UnitTypes eUnit) const {
+    return m_axUnitProgress[int(eUnit)].AsInt();
+}
+
+// Linux XP2 RVA 0x2855c70
+int BuildQueue::GetProgress(GameCore::BuildingTypes eBuilding) const {
+    return m_axBuildingProgress[int(eBuilding)].AsInt();
+}
+
+// Linux XP2 RVA 0x2855cb0
+int BuildQueue::GetProgress(GameCore::DistrictTypes eDistrict) const {
+    return m_axDistrictProgress[int(eDistrict)].AsInt();
+}
+
+// Linux XP2 RVA 0x2855cd0
+int BuildQueue::GetProgress(GameCore::ProjectTypes eProject) const {
+    return m_axProjectProgress[int(eProject)].AsInt();
+}
+
+// Linux XP2 RVA 0x241f940
+void BuildQueue::ChangeProductionModifier(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_axBuildingProductionMultiplier[int(eBuilding)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x241ff60
+void BuildQueue::ChangeProductionModifier(GameCore::UnitTypes eUnit, int iDelta) {
+    m_axUnitProductionMultiplier[int(eUnit)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x241fa20
+void BuildQueue::ChangeProductionModifier(GameCore::DistrictTypes eDistrict, int iDelta) {
+    m_axDistrictProductionMultiplier[int(eDistrict)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x241fa80
+void BuildQueue::ChangeProductionModifier(GameCore::ProjectTypes eProject, int iDelta) {
+    if (eProject == ProjectTypes::NO_PROJECT) return;
+    m_axProjectProductionMultiplier[int(eProject)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x24232e0
+void BuildQueue::ChangeWonderProductionModifier(int iDelta) {
+    m_xWonderProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x2422360
+void BuildQueue::ChangeRiverWonderProductionModifier(int iDelta) {
+    m_xRiverWonderProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x2422310
+void BuildQueue::ChangeRiverDistrictProductionModifier(int iDelta) {
+    m_xRiverDistrictProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x2428300
+void BuildQueue::ChangeBuildingProductionModifier(int iDelta) {
+    m_xBuildingProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x2428340
+void BuildQueue::ChangeBuildingNonWonderProductionModifier(int iDelta) {
+    m_xBuildingNonWonderProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x24283a0
+void BuildQueue::ChangeCityUnitProductionModifier(int iDelta) {
+    m_xCityUnitProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x241f9d0
+void BuildQueue::ChangeDistrictProductionModifier(int iDelta) {
+    m_xDistrictProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x242ad80
+void BuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(int iDelta) {
+    m_xAdjacentCityRiverBuildingProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x242add0
+void BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(int iDelta) {
+    m_xAdjacentCityRiverDistrictProductionMultiplier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x2428600
+void BuildQueue::SetIgnoreStrategicResourceRequirements(bool bIgnore) {
+    m_bIgnoreStrategicResourceRequirements = bIgnore;
+}
+
+// Linux XP2 RVA 0x2705c70
+const bool BuildQueue::CanIgnoreStrategicResourceRequirements() const {
+    return m_bIgnoreStrategicResourceRequirements;
+}
+
+// Linux XP2 RVA 0x242b4a0
+void BuildQueue::ChangeStrategicResourceRequirementModifier(int iDelta) {
+    m_xStrategicResourceRequirementModifier += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x285d290
+uint BuildQueue::GetConstructionLocationListSize() const {
+    return m_aiConstructionPlot.size();
+}
+
+// Linux XP2 RVA 0x285d300
+uint BuildQueue::GetUnitListSize() const {
+    return m_axUnitProgress.size();
+}
+
+// Linux XP2 RVA 0x285d630
+uint BuildQueue::GetBuildingListSize() const {
+    return m_axBuildingProgress.size();
+}
+
+// Linux XP2 RVA 0x285d700
+uint BuildQueue::GetDistrictListSize() const {
+    return m_axDistrictProgress.size();
+}
+
+// Linux XP2 RVA 0x285d7d0
+uint BuildQueue::GetProjectListSize() const {
+    return m_axProjectProgress.size();
+}
+
+// Linux XP2 RVA 0x284d8a0
+void BuildQueue::Initialize(GameCore::City::Instance * pCity, GameCore::YieldTypes eYield) {
+    m_pCity = pCity;
+    m_eYield = eYield;
+    Reset();
+}
+
+// Linux XP2 RVA 0x284dea0
+void BuildQueue::DoBuilds() {
+    GameCore::City::Instance& kCity = EditCity();
+    const ProductionKind eProductionKind = GetCurrentProductionKind();
+    GameAttribute kProgress = kCity.CalculateYield(m_eYield, eProductionKind, false);
+    GameAttribute kUnmodifiedProgress =
+        kCity.CalculateYield(m_eYield, GameCore::DefinitionTypes::TypeHash(0), false);
+
+    EditCity().m_aProjectYield.edit().Reset(FixedPoint(0));
+    EditCity().m_uiProjectYieldProjectHash.edit() = uint(-1);
+
+    const FixedPoint xModifiedProgress = kProgress.Value();
+    const FixedPoint xUnmodifiedProgress = kUnmodifiedProgress.Value();
+    AddProgress(xModifiedProgress, xUnmodifiedProgress, true);
+}
+
+// Linux XP2 RVA 0x285e1b0
+void BuildQueue::DoTurnActivate() {
+    m_xProductionOverflow += m_xProductionSalvage;
+    m_xProductionSalvage = 0;
+    DoBuilds();
+}
+
+// Linux XP2 RVA 0x284e030
+void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoint xMaxOverflowProgress,
+    bool bKeepOverflow) {
+    const auto eCurrentProductionBuilding = GetCurrentProductionBuilding();
+    if (eCurrentProductionBuilding != BuildingTypes::NO_BUILDING) {
+        GameCore::Requirements::Results kResults;
+        if (!CanConstruct(eCurrentProductionBuilding, kResults, false, false, false, false, true)) {
+            PopFront();
+            CheckProduction();
+        }
+    }
+
+    const auto* pFront = Front();
+    if (!pFront) {
+        if (bKeepOverflow) m_xProductionOverflow += xMaxOverflowProgress;
+        CheckProduction();
+        return;
+    }
+
+    ProgressUpdateParameters kParams;
+    kParams.xProgress = xProgress + m_xProductionOverflow;
+    const FixedPoint xCurrentProgress = GetCurrentBuildProgress();
+    const int iRequiredProgress = GetCurrentBuildProgressRequired();
+    FixedPoint xRemainingProgress = FixedPoint(iRequiredProgress) - xCurrentProgress;
+    if (!xRemainingProgress.IsPositive()) xRemainingProgress = 0;
+
+    switch (pFront->eDirective) {
+    case OrderTypes::ORDER_TRAIN: UpdateUnitProgress(pFront, kParams); break;
+    case OrderTypes::ORDER_CONSTRUCT: UpdateBuildingProgress(pFront, kParams); break;
+    case OrderTypes::ORDER_ZONE: UpdateDistrictProgress(pFront, kParams); break;
+    case OrderTypes::ORDER_ADVANCE: UpdateProjectProgress(pFront, kParams); break;
+    default: break;
+    }
+
+    m_xProductionOverflow = 0;
+    BuildProgressStatus kBuildStatus;
+    const bool bCompleted = CheckIfBuildFinished(kBuildStatus);
+    if (bCompleted) {
+        if (bKeepOverflow) {
+            if (xMaxOverflowProgress >= xRemainingProgress) {
+                if (xMaxOverflowProgress < xProgress)
+                    m_xProductionOverflow = xMaxOverflowProgress - xRemainingProgress;
+                else
+                    m_xProductionOverflow = xProgress - xRemainingProgress;
+                if (!m_xProductionOverflow.IsPositive()) m_xProductionOverflow = 0;
+            } else {
+                m_xProductionOverflow = 0;
+            }
+        } else {
+            m_xProductionOverflow = 0;
+        }
+    }
+
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0);
+    if (log) {
+        log->Message("%d, %s, %3.1f, %s, %3.1f, %d, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetName(), kParams.xProgress.AsFloat(),
+            kParams.itemBeingBuilt.c_str(), kParams.xCurrentProgress.AsFloat(), iRequiredProgress,
+            m_xProductionOverflow.AsFloat());
+    }
+    if (bCompleted) DoNewFrontCheck();
+    CheckProduction();
+}
+
+// Linux XP2 RVA 0x284e390
+void BuildQueue::AddProgress(GameCore::FixedPoint xProgress) {
+    AddProgress(xProgress, xProgress, true);
+}
+
+// Linux XP2 RVA 0x284f8c0
+void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_TRAIN) return;
+
+    auto eUnitType = pFront->GetUnitType();
+    if (eUnitType == UnitTypes::NO_UNIT) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    bool bHasProgress = m_axUnitProgress[int(eUnitType)] > FixedPoint(0);
+    auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+    if (CanTrain(eUnitType, false, nullptr, eMilitaryFormation, false, true)) {
+        auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+        auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
+        FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
+        kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUnitType) * xGovernmentBonus;
+
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        if (kPlayer.IsMajor() && !bHasProgress && !CanIgnoreStrategicResourceRequirements() && pUnitInfo) {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo) {
+                auto& kPlayerResources = kPlayer.EditResources();
+                int iRequiredResourceAmount = GetUnitResourceCost(eUnitType, eMilitaryFormation);
+                kPlayerResources.ChangeReservedResourceAmount(
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
+                kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_UNIT);
+            }
+        }
+
+        kParams.xProgress *= kParams.xTotalBonuses;
+        m_axUnitProgress[int(eUnitType)] += kParams.xProgress;
+        if (pUnitInfo) kParams.itemBeingBuilt = pUnitInfo->GetUnitType();
+        kParams.xCurrentProgress = m_axUnitProgress[int(eUnitType)];
+        Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
+            GetCity().GetComponentID(), int(eUnitType), int(eMilitaryFormation));
+        return;
+    }
+
+    FixedPoint xCarryoverProgress(0);
+    const GameCore::Definition::UnitReference kUnitRef =
+        Definitions::GetUnitDefinitions().At(uint(eUnitType));
+    auto eUpgradeUnit = Rules::Units::Get().GetAvailableUpgrade(kUnitRef, &kPlayer);
+    if (eUpgradeUnit == UnitTypes::NO_UNIT) {
+        PopFront();
+        return;
+    }
+    xCarryoverProgress = m_axUnitProgress[int(eUnitType)];
+
+    auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
+    FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
+    kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUpgradeUnit) * xGovernmentBonus;
+    kParams.xProgress *= kParams.xTotalBonuses;
+    xCarryoverProgress += kParams.xProgress;
+    if (!CanTrain(eUpgradeUnit, false, nullptr, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION,
+            false, false)) return;
+
+    PopFront();
+    Operations::Request kRequest;
+    Operations::Build::MakeRequest(eUpgradeUnit, eMilitaryFormation, &kRequest);
+    kRequest.eInsertMode = Operations::Request::PREPEND;
+    Add(kRequest);
+    m_axUnitProgress[int(eUpgradeUnit)] = xCarryoverProgress;
+    m_axUnitProgress[int(eUnitType)] -= xCarryoverProgress;
+
+    if (kPlayer.IsMajor() && xCarryoverProgress > FixedPoint(0) &&
+        !CanIgnoreStrategicResourceRequirements()) {
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+        if (pUnitInfo) {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo) {
+                auto& kPlayerResources = kPlayer.EditResources();
+                int iRequiredResourceAmount = GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation);
+                kPlayerResources.ChangeReservedResourceAmount(
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
+                kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                    iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_UNIT);
+            }
+        }
+    }
+
+    kParams.itemBeingBuilt = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit))->GetUnitType();
+    kParams.xCurrentProgress = m_axUnitProgress[int(eUpgradeUnit)];
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
+        GetCity().GetComponentID(), int(eUpgradeUnit), int(eMilitaryFormation));
+}
+
+// Linux XP2 RVA 0x284ff30
+void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_CONSTRUCT) return;
+
+    GameCore::BuildingTypes eBuildingType = pFront->GetBuildingType();
+    if (eBuildingType == BuildingTypes::NO_BUILDING) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    bool bHasProgress = m_axBuildingProgress[int(eBuildingType)] > FixedPoint(0);
+    const auto* buildingDef = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
+
+    if (buildingDef->IsIsWonder()) {
+        kParams.xTotalBonuses *= m_xWonderProductionMultiplier;
+        if (IsConstructionPlotRiver(eBuildingType))
+            kParams.xTotalBonuses *= m_xRiverWonderProductionMultiplier;
+        FixedPoint xBonusModifierValue = IsConstructionPlotValidAdjacentNaturalWonder(eBuildingType);
+        if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+        auto iWonderBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_WONDER_CONSTRUCTION);
+        xGovernmentBonus += FixedPoint(float(iWonderBonus) * 0.01f);
+    } else {
+        FixedPoint xBonusModifierValue =
+            GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(eBuildingType);
+        if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+        kParams.xTotalBonuses *= GetBuildingNonWonderProductionModifier();
+    }
+
+    kParams.xTotalBonuses *= xGovernmentBonus * GetBuildingProductionMultiplier(eBuildingType);
+    if (buildingDef->GetPrereqDistrict()) {
+        GameCore::DistrictTypes eBuildingPrereqDistrict =
+            DistrictTypes(buildingDef->GetPrereqDistrictReference()->GetCollectionIndex());
+        FixedPoint xDistrictBuildingMod = GetTotalDistrictBuildingModifier(eBuildingPrereqDistrict);
+        kParams.xTotalBonuses *= xDistrictBuildingMod;
+    }
+
+    if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
+        const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
+        for (auto* const pResourceCostInfo : kResourceCosts) {
+            if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (int(eBuildingType) != pResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
+
+            GameCore::ResourceTypes eResource =
+                ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = kPlayer.EditResources();
+            int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
+            kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
+            kPlayerResources.ChangeResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+            Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
+                iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_BUILDING);
+        }
+    }
+
+    kParams.xProgress *= kParams.xTotalBonuses;
+    m_axBuildingProgress[int(eBuildingType)] += kParams.xProgress;
+    if (m_aiConstructionPlot[int(eBuildingType)] < 0) {
+        GameCore::PlotCoord invalidPlot;
+        PreCreateBuilding(*buildingDef, invalidPlot);
+    }
+
+    int iProgressPercentage = GetPercentComplete(eBuildingType);
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xd8a30267),
+        GetCity().GetComponentID(), int(eBuildingType));
+    if (iProgressPercentage < 100) {
+        int iBuildingPlotIndex = m_aiConstructionPlot[int(eBuildingType)];
+        if (iBuildingPlotIndex >= 0) {
+            GameCore::PlotCoord kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+            Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
+                m_pCity.edit(), iProgressPercentage, false);
+            Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                GetCity().GetComponentID(), kBuildingLocation, int(eBuildingType), iProgressPercentage);
+        }
+    }
+
+    kParams.itemBeingBuilt = buildingDef->GetBuildingType();
+    kParams.xCurrentProgress = m_axBuildingProgress[int(eBuildingType)];
+}
+
+// Linux XP2 RVA 0x28507e0
+void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_ADVANCE) return;
+
+    const auto eProjectType = pFront->GetProjectType();
+    if (eProjectType == ProjectTypes::NO_PROJECT ||
+        !CanAdvance(eProjectType, false, nullptr, true)) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    const bool bHasProgress = m_axProjectProgress[int(eProjectType)] > FixedPoint(0);
+    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
+    kParams.xTotalBonuses *= xGovernmentBonus * GetProjectProductionMultiplier(eProjectType);
+
+    if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
+        for (auto * const pResourceCostInfo : Definitions::GetProject_ResourceCostDefinitions()) {
+            if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (uint(eProjectType) != pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
+
+            const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = kPlayer.EditResources();
+            const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
+            const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+            kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
+            kPlayerResources.ChangeResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+            Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
+                iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_PROJECT);
+        }
+    }
+
+    const FixedPoint xUsableProgress = std::min(kParams.xProgress, FixedPoint(GetCurrentBuildProgressRequired()));
+    if (m_axProjectProgress[int(eProjectType)] <= FixedPoint(0)) {
+        Context::Globals::GetGame()->GetSignals().OnProjectStartedInCity.Dispatch(&GetCity(), eProjectType);
+    }
+
+    kParams.xProgress *= kParams.xTotalBonuses;
+    m_axProjectProgress[int(eProjectType)] += kParams.xProgress;
+    const auto* pkProjectInfo = Definitions::GetProjectDefinitions().Find(uint(eProjectType));
+    auto eVisualBuilding = BuildingTypes::NO_BUILDING;
+    if (pkProjectInfo) {
+        bool bHasYields = false;
+        for (const auto * const pkYieldConversionInfo : pkProjectInfo->GetYieldConversionsCollectionReference()) {
+            if (!pkYieldConversionInfo) continue;
+            const auto* pkYieldInfo = pkYieldConversionInfo->GetYieldReference();
+            if (!pkYieldInfo) continue;
+
+            const auto eYield = YieldTypes(pkYieldInfo->GetCollectionIndex());
+            if (eYield == m_eYield) continue;
+            FixedPoint xAmount = xUsableProgress *
+                (FixedPoint(pkYieldConversionInfo->GetPercentOfProductionRate()) / FixedPoint(100));
+            xAmount += xAmount * (FixedPoint(Player::Bonuses::Get(kPlayer).GetTotalBonus(
+                GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS)) / FixedPoint(100));
+            if (!(xAmount >= FixedPoint(0))) xAmount = 0;
+            EditCity().m_aProjectYield.edit()[int(eYield)] += xAmount;
+            bHasYields = true;
+        }
+        if (bHasYields) EditCity().m_uiProjectYieldProjectHash.edit() = pkProjectInfo->GetTypeHash();
+
+        const auto* pVisualBuildingInfo = pkProjectInfo->GetVisualBuildingReference();
+        if (pVisualBuildingInfo) eVisualBuilding = BuildingTypes(pVisualBuildingInfo->GetCollectionIndex());
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xef09d10b),
+        GetCity().GetComponentID(), int(eProjectType));
+
+    if (eVisualBuilding != BuildingTypes::NO_BUILDING) {
+        const int iProgressPercentage = GetPercentComplete(eProjectType);
+        if (iProgressPercentage < 100) {
+            const int iBuildingPlotIndex = m_aiConstructionPlot[int(eVisualBuilding)];
+            if (iBuildingPlotIndex >= 0) {
+                const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+                Rules::Cities::Get().OnConstructionChanged(eVisualBuilding, kBuildingLocation,
+                    m_pCity.edit(), iProgressPercentage, false);
+                Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                    GetCity().GetComponentID(), kBuildingLocation, int(eVisualBuilding), iProgressPercentage);
+            }
+        }
+    }
+
+    if (pkProjectInfo) kParams.itemBeingBuilt = pkProjectInfo->GetProjectType();
+    kParams.xCurrentProgress = m_axProjectProgress[int(eProjectType)];
+}
+
+// Linux XP2 RVA 0x285abd0
+bool BuildQueue::OnNewFrontUnit() {
+    const auto* pFront = Front();
+    GameCore::UnitTypes eUnit = pFront->GetUnitType();
+    const int eChangedEventOptionType = int(pFront->GetMilitaryFormationType());
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const GameCore::Definition::UnitReference pUnitInfo =
+        Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (pUnitInfo) {
+        const auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+        bResult = CanTrain(eUnit, false, nullptr, eMilitaryFormation, false, true);
+        if (!bResult) {
+            JustPopFront();
+        } else {
+            if (pUnitInfo->GetStrategicResource() &&
+                !HasProductionProgress(UnitTypes(pUnitInfo->GetCollectionIndex()))) {
+                const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+                if (pResourceInfo) {
+                    ResourceTypes eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+                    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+                    auto& kPlayerResources = kPlayer.EditResources();
+                    int iRequiredResourceAmount =
+                        GetUnitResourceCost(eUnit, pFront->GetMilitaryFormationType());
+                    if (kPlayerResources.GetResourceAmount(eResource,
+                            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                        GetQueue().PopFront();
+                        if (GetQueue().GetSize()) m_bRequiresFrontCheck = true;
+                        bResult = false;
+                    } else {
+                        kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                    }
+                }
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eUnit), eChangedEventOptionType);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285b3a0
+bool BuildQueue::OnNewFrontProject() {
+    const auto* pFront = Front();
+    const auto eProject = pFront->GetProjectType();
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const auto* pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
+    if (pProjectInfo) {
+        if (!CanAdvance(eProject, false, nullptr, true)) {
+            JustPopFront();
+        } else {
+            auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+            auto& kPlayerResources = kPlayer.EditResources();
+            const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
+            bResult = true;
+            for (const auto* pResourceCostInfo : kResourceCosts) {
+                if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                    !pResourceCostInfo->GetResourceReference()) continue;
+                if (uint(eProject) != pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
+
+                const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
+                const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+                if (kPlayerResources.GetResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                    JustPopFront();
+                    bResult = false;
+                } else {
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                }
+            }
+
+            if (bResult && pProjectInfo->GetVisualBuildingReference()) {
+                bResult = PreCreateBuilding(*pProjectInfo->GetVisualBuildingReference(), pFront->GetLocation());
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eProject), -1);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285b190
+bool BuildQueue::OnNewFrontDistrict() {
+    BuildQueueNode& kNode = *GetQueue().Front();
+    const auto eDistrict = kNode.GetDistrictType();
+    const auto eDirective = kNode.eDirective;
+    bool bResult = false;
+    const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    if (pDistrictInfo) {
+        if (pDistrictInfo->IsRequiresPlacement() && !kNode.GetLocation().IsValid() && HasBeenPlaced(eDistrict)) {
+            kNode.SetLocation(Map::GetInstance().GetPlotXY(GetConstructionPlot(eDistrict)));
+        }
+
+        Requirements::Results kResults;
+        if (!CanZone(eDistrict, kNode.GetLocation(), kResults, false, false, false)) {
+            JustPopFront();
+        } else {
+            const auto* pkMap = Context::Globals::GetMap();
+            (void)pkMap->GetImprovementBuilder();
+            const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+            const Map::Plot::Instance* pkDistrictPlot = nullptr;
+            if (kNode.GetLocation().IsValid()) {
+                pkDistrictPlot = pkMap->GetPlot(kNode.GetLocation());
+                (void)kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, GetCity(), false);
+                (void)Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, GetCity(), false);
+                // CanZone validated the placement or matched the existing district.
+                (void)GetValidFeatureForDistrict(eDistrict, pkDistrictPlot->GetFeatureType());
+            }
+            if (pkDistrictPlot) bResult = PreCreateDistrict(*pDistrictInfo, pkDistrictPlot->GetLocation());
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eDistrict), -1);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285ada0
+bool BuildQueue::OnNewFrontBuilding() {
+    const auto* pFront = Front();
+    GameCore::BuildingTypes eBuilding = pFront->GetBuildingType();
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const GameCore::Definition::BuildingReference pBuildingInfo =
+        Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    if (pBuildingInfo) {
+        Requirements::Results kResults;
+        if (!CanConstruct(eBuilding, kResults, false, false, false, false, true)) {
+            JustPopFront();
+        } else {
+            auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+            auto& kPlayerResources = kPlayer.EditResources();
+            bResult = true;
+            for (auto * const pResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+                if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
+                    !pResourceCostInfo->GetResourceReference()) continue;
+                if (uint(eBuilding) != pResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
+
+                ResourceTypes eResource =
+                    ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
+                if (kPlayerResources.GetResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                    JustPopFront();
+                    bResult = false;
+                } else {
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                }
+            }
+
+            if (bResult) {
+                if (pBuildingInfo->IsRequiresPlacement()) {
+                    const auto* pkMap = Context::Globals::GetMap();
+                    const Map::Plot::Instance* pkWonderPlot = nullptr;
+                    if (pFront->GetLocation().IsValid()) {
+                        pkWonderPlot = pkMap->GetPlot(pFront->GetLocation());
+                        if (pkWonderPlot) {
+                            const auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
+                            const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+                            bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
+                            bool canAutomaticallyRemoveFeature =
+                                kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
+                            bool canAutomaticallyHarvestResource =
+                                Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
+                            if (!kImprovementBuilder.CanHaveWonder(pkWonderPlot, eBuilding,
+                                    GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
+                                    canAutomaticallyHarvestResource, false, modifiedValidFeature,
+                                    m_pCity.get())) {
+                                JustPopFront();
+                                bResult = false;
+                            }
+                        } else {
+                            JustPopFront();
+                            bResult = false;
+                        }
+                    }
+                    if (bResult) {
+                        if (!pkWonderPlot)
+                            pkWonderPlot = Rules::Cities::Get().GetBestWonderLocation(m_pCity.get(), eBuilding);
+                        if (pkWonderPlot) {
+                            bResult = PreCreateBuilding(*pBuildingInfo, pkWonderPlot->GetLocation());
+                        } else {
+                            JustPopFront();
+                            bResult = false;
+                        }
+                    }
+                } else {
+                    bResult = PreCreateBuilding(*pBuildingInfo, pFront->GetLocation());
+                }
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eBuilding), -1);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285a1a0
+void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront) {
+    if (!pFront) return;
+    if (!Context::Globals::GetPlayer(GetCity().GetOwner()).IsMajor()) return;
+
+    UnitTypes eUnitType = pFront->GetUnitType();
+    if (eUnitType != UnitTypes::NO_UNIT && !HasProductionProgress(eUnitType)) {
+        GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        if (pUnitInfo) {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo) {
+                const auto eFormation = pFront->GetMilitaryFormationType();
+                const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+                int iResourceCost = GetUnitResourceCost(eUnitType, eFormation);
+                auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+                auto& kPlayerResources = kPlayer.EditResources();
+                kPlayerResources.ChangeReservedResourceAmount(eResource, -iResourceCost);
+            }
+        }
+    }
+
+    BuildingTypes eBuildingType = pFront->GetBuildingType();
+    if (eBuildingType != BuildingTypes::NO_BUILDING && !HasProductionProgress(eBuildingType)) {
+        for (const auto* pResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (uint(eBuildingType) != pResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
+
+            const auto eResourceType = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = Context::Globals::GetPlayer(GetCity().GetOwner()).EditResources();
+            kPlayerResources.ChangeReservedResourceAmount(eResourceType,
+                -pResourceCostInfo->GetStartProductionCost());
+        }
+    }
+
+    ProjectTypes eProjectType = pFront->GetProjectType();
+    if (eProjectType != ProjectTypes::NO_PROJECT && !HasProductionProgress(eProjectType)) {
+        for (const auto* pResourceCostInfo : Definitions::GetProject_ResourceCostDefinitions()) {
+            if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (uint(eProjectType) != pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
+
+            const auto eResourceType = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = Context::Globals::GetPlayer(GetCity().GetOwner()).EditResources();
+            int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
+                pResourceCostInfo->GetStartProductionCost());
+            kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2857170
+bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, const GameCore::PlotCoord & kLocation,
+    GameCore::Requirements::Results & kResults, bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq,
+    bool bIgnoreLocValidation) const {
+    bool bResult = true;
+    if (GetCity().IsDelayedDeath()) return false;
+
+    const auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    eDistrict = DistrictTypes(Types::GetIndex(eDistrict));
+    const auto * const pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    if (!pDistrictInfo || pDistrictInfo->IsInternalOnly()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+
+    if (pDistrictInfo->IsOnePerCity()) {
+        const auto & kCityDistricts = GetCity().GetDistricts();
+        if (kCityDistricts.HasDistrict(eDistrict, false, false)) {
+            const auto * pkDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+            if (pkDistrict) {
+                if (kCityDistricts.IsComplete(pkDistrict)) {
+                    if (!kLocation.IsValid() || pkDistrict->GetLocation() == kLocation) {
+                        bool bFlooded = false;
+                        if (pkDistrict->GetLocation().IsValid()) {
+                            bFlooded = Map::Terrain::Manager::Get().IsFlooded(
+                                Map::GetInstance().GetPlotIndex(pkDistrict->GetLocation()));
+                        }
+                        if (kCityDistricts.IsPillaged(pkDistrict) && !bFlooded) {
+                            const auto & plotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(
+                                pkDistrict->GetLocation(), uint(0));
+                            for (GameCore::Player::ComponentID unit : plotUnits) {
+                                const auto * plotUnit = Unit::CManager::GetUnit(unit);
+                                auto & kOwner = Context::Globals::GetPlayer(pkDistrict->GetOwner());
+                                if (kOwner.IsAtWarWith(plotUnit->GetOwner())) {
+                                    kResults.IsOccupied = true;
+                                    return false;
+                                }
+                            }
+
+                            if (kCityDistricts.IsContaminated(eDistrict)) kResults.LocationIsContaminated = true;
+                            kResults.MeetsRequirements = true;
+                            return true;
+                        }
+                    }
+                    kResults.FullFailure = true;
+                    kResults.AlreadyExists = true;
+                    return false;
+                } else {
+                    if (!kLocation.IsValid() ||
+                        GetZoningPlot(eDistrict) == Context::Globals::GetMap()->GetPlotIndex(kLocation)) {
+                        kResults.MeetsRequirements = true;
+                        return true;
+                    }
+                    kResults.FullFailure = true;
+                    kResults.AlreadyExists = true;
+                    return false;
+                }
+            }
+        }
+        if (HasBeenPlaced(eDistrict)) return false;
+    }
+
+    const auto & kExclusiveDistricts = pDistrictInfo->GetMutuallyExclusiveDistrictReference();
+    for (const auto * const & sharedIt : kExclusiveDistricts) {
+        if (!sharedIt) continue;
+        const auto * pDistrictToCheck = sharedIt->GetMutuallyExclusiveDistrictReference();
+        DistrictTypes eExclusiveDistrict = DistrictTypes(pDistrictToCheck->GetCollectionIndex());
+        if (GetCity().GetDistricts().HasDistrict(kPlayer.GetDistricts().GetBuildDistrict(eExclusiveDistrict), false, false)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    if (!bIgnoreTechPrereq) {
+        bResult = kPlayer.GetDistricts().HaveTechToZone(eDistrict, &kResults.NeededTech);
+    }
+    if (!bIgnoreCivicPrereq && !kPlayer.GetDistricts().HaveCivicToZone(eDistrict, &kResults.NeededCivic)) {
+        bResult = false;
+    }
+
+    if (pDistrictInfo->IsRequiresPopulation()) {
+        int iCurNumDistricts = GetCity().GetDistricts().GetNumDistricts(true, false, true, false, false);
+        if (GetCity().GetDistricts().GetNumAllowedDistricts() <= iCurNumDistricts && !HasBeenPlaced(eDistrict)) {
+            const int iNeededPopulation = Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER() *
+                (iCurNumDistricts + 1);
+            if (GetCity().GetPopulation() < iNeededPopulation) {
+                kResults.NeededPopulation = iNeededPopulation;
+                bResult = false;
+            }
+        }
+    }
+
+    if (!kLocation.IsValid()) {
+        if (GetCity().HasCityBuildAI() && !GetCity().GetCityBuildAI().GetBestLocationFor(eDistrict, false)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    } else {
+        const auto * pkMap = Context::Globals::GetMap();
+        const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+        const auto * pkPlot = pkMap->GetPlot(kLocation);
+        const bool canAutomaticallyRemoveFeature =
+            kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
+        const bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
+        // XP2 expects a map plot for an explicit location, even when bypassing validation.
+        const bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
+        if (bIgnoreLocValidation || (pkPlot && kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
+                GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
+                canAutomaticallyHarvestResource, modifiedValidFeature, m_pCity.get())))
+            return bResult;
+        kResults.FullFailure = true;
+        return false;
+    }
+    return bResult;
+}
+
+// Linux XP2 RVA 0x28577e0
+bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTest,
+    const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    eDistrict = GameCore::DistrictTypes(GameCore::Types::GetIndex(eDistrict));
+    const GameCore::Map::Instance * pkMap = Context::Globals::GetMap();
+    const auto pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    if (!pDistrictInfo) return false;
+
+    if (!kPlayer.GetDistricts().HaveTechAndCivicToZone(eDistrict, pkResults)) return false;
+    if (!kPlayer.GetDistricts().CanEverZone(eDistrict)) return false;
+    if (kPlayer.GetCities().IsCityProductionBanned(eDistrict)) return false;
+    if (pDistrictInfo->IsInternalOnly()) return false;
+
+    const GameCore::City::Districts & kCityDistricts = GetCity().GetDistricts();
+    const GameCore::District::Instance * pkExistingDistrict =
+        kCityDistricts.GetNext(eDistrict, kCityDistricts.GetMatchPillaged(), uint(0));
+    bool bIsPillaged = pkExistingDistrict != nullptr;
+    if (!bIsPillaged) pkExistingDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+
+    bool bHasDistrict = pkExistingDistrict != nullptr;
+    bool bFlooded = false;
+    bool bContaminated = false;
+    bool bCanalWonderExtensionBeingBuilt = false;
+    if (bHasDistrict) {
+        bFlooded = Map::Terrain::Manager::Get().IsFlooded(
+            Map::GetInstance().GetPlotIndex(pkExistingDistrict->GetLocation()));
+        bContaminated = GetCity().GetDistricts().IsContaminated(pkExistingDistrict);
+        bCanalWonderExtensionBeingBuilt = Rules::Cities::Get().IsAdjacentToCanalWonder(
+            pkExistingDistrict->GetLocation(), false);
+    }
+
+    if (pDistrictInfo->GetMaxPerPlayer() > -1.0f) {
+        const int iPlayerDistrictCount = kPlayer.GetDistricts().GetNumDistrictsOfType(eDistrict, true, true);
+        if (float(iPlayerDistrictCount) >= pDistrictInfo->GetMaxPerPlayer() && !bHasDistrict)
+            return false;
+    }
+
+    if (pDistrictInfo->IsOnePerCity() && bHasDistrict) {
+        const GameCore::District::Instance * pkDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+        if (pkDistrict && pkDistrict->IsComplete() && !bIsPillaged) return false;
+    }
+
+    const auto & kExclusiveDistricts = pDistrictInfo->GetMutuallyExclusiveDistrictReference();
+    for (const auto * const & sharedIt : kExclusiveDistricts) {
+        if (!sharedIt) continue;
+        const auto * pDistrictToCheck = sharedIt->GetMutuallyExclusiveDistrictReference();
+        GameCore::DistrictTypes eExclusiveDistrict =
+            GameCore::DistrictTypes(pDistrictToCheck->GetCollectionIndex());
+        const GameCore::DistrictTypes eBuildDistrict = kPlayer.GetDistricts().GetBuildDistrict(eExclusiveDistrict);
+        if (kCityDistricts.HasDistrict(eBuildDistrict, false, false)) return false;
+    }
+
+    if (bCanalWonderExtensionBeingBuilt) return false;
+    if (bIsExclusionTest) return true;
+
+    if (bFlooded) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (bContaminated) {
+        if (!pkResults) return false;
+        const GameCore::District::Instance * pkRepairDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+        if (!pkRepairDistrict) return false;
+        Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
+        const int iFalloutTurns = Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(
+            pkRepairDistrict->GetPlot()->GetIndex());
+        szString << iFalloutTurns;
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    const auto & pCityDistricts = GetCity().GetDistricts();
+    if (pCityDistricts.IsOccupiedByEnemy(eDistrict)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (pDistrictInfo->IsRequiresPopulation() && !bIsPillaged) {
+        int iDistrictCount = kCityDistricts.GetNumDistricts(true, false, true, false, false);
+        if (kCityDistricts.GetNumAllowedDistricts() <= iDistrictCount && !bHasDistrict) {
+            if (!pkResults) return false;
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
+            int iNextPopThreshold =
+                (iDistrictCount - GetCity().GetDistricts().GetExtraDistricts()) *
+                    Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER() + 1;
+            szString << iNextPopThreshold;
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+    }
+
+    if (!kLocation.IsValid() && !HasBeenPlaced(eDistrict)) {
+        const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aTargetPlots;
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aBlockedPlots;
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aMountainPlots;
+        aTargetPlots.reserve(CityHexspace::GetNumPlots());
+        aBlockedPlots.reserve(CityHexspace::GetNumPlots());
+        aMountainPlots.reserve(CityHexspace::GetNumPlots());
+        for (uint iPlotLoop = 0; iPlotLoop < CityHexspace::GetNumPlots(); ++iPlotLoop) {
+            if (iPlotLoop == 0) continue;
+            const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), iPlotLoop);
+            if (!pLoopPlot) continue;
+
+            bool canAutomaticallyRemoveFeature =
+                kTerrainBuilder.CanCityRemoveFeature(pLoopPlot, GetCity(), false);
+            bool canAutomaticallyHarvestResource =
+                Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
+            bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pLoopPlot->GetFeatureType());
+            if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), false,
+                    canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+                    modifiedValidFeature, m_pCity.get())) {
+                aTargetPlots.push_back(pLoopPlot->GetIndex());
+            } else if (pLoopPlot->GetOwner() == GetCity().GetOwner()) {
+                if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
+                if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), true,
+                        true, true, modifiedValidFeature, m_pCity.get()))
+                    aBlockedPlots.push_back(pLoopPlot->GetIndex());
+            }
+        }
+
+        if (aMountainPlots.size() > 0 && pkResults)
+            pkResults->SetVariant(0x2c755c3au, &aMountainPlots.front(), aMountainPlots.size());
+        if (aBlockedPlots.size() > 0 && pkResults)
+            pkResults->SetVariant(0xb66e0de5u, &aBlockedPlots.front(), aBlockedPlots.size());
+        if (aTargetPlots.size() > 0) {
+            if (pkResults) pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            return true;
+        }
+        if (pkResults) {
+            Localization::String szString("LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+        return false;
+    }
+
+    if (!kLocation.IsValid()) return true;
+    if (bHasDistrict && bIsPillaged && kLocation == pkExistingDistrict->GetLocation()) return true;
+    {
+        const auto * pkLocationMap = Context::Globals::GetMap();
+        const auto & kImprovementBuilder = pkLocationMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkLocationMap->GetTerrainBuilder();
+        const GameCore::Map::Plot::Instance * pkPlot = pkLocationMap->GetPlot(kLocation);
+
+        bool canAutomaticallyRemoveFeature =
+            kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
+        bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
+        // XP2 reads the feature before checking the placement plot.
+        bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
+        if (!pkPlot || !kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
+            GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
+            canAutomaticallyHarvestResource, modifiedValidFeature, m_pCity.get())) return false;
+        if (!pkResults) return true;
+
+        GameCore::ImprovementTypes eImprovementToRemove = pkPlot->GetImprovementType();
+        GameCore::FeatureTypes eFeatureToRemove = GameCore::FeatureTypes(-1);
+        GameCore::ResourceTypes eResourceToHarvest = GameCore::ResourceTypes(-1);
+        bool canHaveDistrictWithoutFeatureRemoval = kImprovementBuilder.CanHaveDistrict(pkPlot,
+            eDistrict, GetCity().GetOwner(), false, false, canAutomaticallyHarvestResource,
+            modifiedValidFeature, m_pCity.get());
+        bool canHaveDistrictWithoutHarvestingResource = kImprovementBuilder.CanHaveDistrict(pkPlot,
+            eDistrict, GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, false,
+            modifiedValidFeature, m_pCity.get());
+
+        if (!canHaveDistrictWithoutFeatureRemoval) {
+            eFeatureToRemove = pkPlot->GetFeatureType();
+            if (eFeatureToRemove != GameCore::FeatureTypes(-1)) {
+                Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE");
+                const auto * pFeatureInfo = Definitions::GetFeatureDefinitions().At(uint(eFeatureToRemove));
+                szString << pFeatureInfo->GetName();
+                Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+            }
+        }
+        if (!canHaveDistrictWithoutHarvestingResource &&
+            pkPlot->GetResourceType() != GameCore::ResourceTypes(-1)) {
+            eResourceToHarvest = pkPlot->GetResourceType();
+            if (eResourceToHarvest != GameCore::ResourceTypes(-1)) {
+                Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE");
+                const auto * pResourceInfo = Definitions::GetResourceDefinitions().At(uint(eResourceToHarvest));
+                szString << pResourceInfo->GetName();
+                Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+            }
+        }
+        if (eImprovementToRemove != GameCore::ImprovementTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT");
+            const auto * pImprovementInfo = Definitions::GetImprovementDefinitions().At(uint(eImprovementToRemove));
+            szString << pImprovementInfo->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+
+        int iExtraProductionCost = GetDistrictProductionCost(eDistrict, eFeatureToRemove, eResourceToHarvest) -
+            GetDistrictProductionCost(eDistrict, GameCore::FeatureTypes(-1), GameCore::ResourceTypes(-1));
+        if (iExtraProductionCost > 0) {
+            int iExtraTurns = GetTurnsLeft(eDistrict, eFeatureToRemove, eResourceToHarvest,
+                FixedPoint(0), nullptr) - GetTurnsLeft(eDistrict, GameCore::FeatureTypes(-1),
+                GameCore::ResourceTypes(-1), FixedPoint(0), nullptr);
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION");
+            szString << iExtraTurns;
+            szString << iExtraProductionCost;
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x284e410
+bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & kResults,
+    bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq, bool bIgnoreBuildingPrereq,
+    bool bAllowUniqueOverride, bool bIgnoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (bAllowUniqueOverride) eBuilding = kPlayer.GetCities().GetBuildBuilding(eBuilding);
+    const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    if (!pBuildingInfo) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->IsInternalOnly()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (!kPlayer.GetCities().CanEverConstruct(eBuilding)) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (kPlayer.GetCities().IsCityProductionBanned(eBuilding)) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->IsCapital()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->GetPrereqDistrict()) {
+        const auto ePrereqDistrict = DistrictTypes(pBuildingInfo->GetPrereqDistrictReference()->GetCollectionIndex());
+        if (kPlayer.GetCities().IsDistrictBuildingBanned(ePrereqDistrict)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    kResults.MeetsRequirements = true;
+    if (!bIgnoreTechPrereq) {
+        const auto * prereqTech = pBuildingInfo->GetPrereqTechReference();
+        if (prereqTech) {
+            const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
+            if (kResults.NeededTech == TechTypes(-1) && !kPlayer.GetTechs().HasTech(eTech)) {
+                kResults.NeededTech = eTech;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    }
+    if (!bIgnoreCivicPrereq) {
+        const auto * prereqCivic = pBuildingInfo->GetPrereqCivicReference();
+        if (prereqCivic) {
+            const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
+            if (kResults.NeededCivic == CivicTypes(-1) && !kPlayer.GetCulture().HasCivic(eCivic)) {
+                kResults.NeededCivic = eCivic;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    }
+
+    const auto & kCityBuildings = GetCity().GetBuildings();
+    const auto & kCityDistricts = GetCity().GetDistricts();
+    for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+        if (!sharedIt) continue;
+        const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+            BuildingTypes(sharedIt->GetCollectionIndex()));
+        const auto * pPrereqBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(ePrereqBuilding));
+        if (!pPrereqBuildingInfo || !pPrereqBuildingInfo->GetOuterDefenseHitPoints().IsValid() ||
+            pPrereqBuildingInfo->GetOuterDefenseHitPoints().Get() <= 0 || bIgnoreBuildingPrereq) continue;
+        if (!kCityBuildings.HasBuilding(ePrereqBuilding)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+        if (GetCity().GetCombat().GetHighestOuterDefenseDamage() > 0) {
+            kResults.NeededBuilding = ePrereqBuilding;
+            kResults.MeetsRequirements = false;
+            return false;
+        }
+    }
+
+    DistrictTypes eAdjacentDistrict = DistrictTypes(-1);
+    const District::Instance * pkAdjacentDistrict = nullptr;
+    const auto * prereqAdjacentDistrict = pBuildingInfo->GetAdjacentDistrictReference();
+    if (prereqAdjacentDistrict) {
+        eAdjacentDistrict = DistrictTypes(prereqAdjacentDistrict->GetCollectionIndex());
+        pkAdjacentDistrict = GetCity().GetDistricts().GetDistrict(eAdjacentDistrict, false);
+        if (!pkAdjacentDistrict) {
+            eAdjacentDistrict = kPlayer.GetDistricts().GetBuildDistrict(eAdjacentDistrict);
+            pkAdjacentDistrict = GetCity().GetDistricts().GetDistrict(eAdjacentDistrict, false);
+        }
+    }
+    kResults.NeededAdjacentDistrict = eAdjacentDistrict;
+    if (eAdjacentDistrict != DistrictTypes(-1) && pkAdjacentDistrict && pkAdjacentDistrict->IsComplete() &&
+        kPlayer.GetDistricts().CanEverZone(eAdjacentDistrict)) {
+        kResults.NeededAdjacentDistrict = DistrictTypes(-1);
+        if (kCityDistricts.AreAllPillaged(eAdjacentDistrict)) {
+            kResults.DistrictIsPillaged = true;
+            kResults.MeetsRequirements = false;
+        }
+        if (kCityDistricts.IsContaminated(eAdjacentDistrict)) {
+            kResults.LocationIsContaminated = true;
+            kResults.MeetsRequirements = false;
+        }
+        if (kCityDistricts.IsOccupiedByEnemy(eAdjacentDistrict)) {
+            kResults.IsOccupied = true;
+            kResults.MeetsRequirements = false;
+        }
+    }
+
+    if (kCityBuildings.HasBuilding(eBuilding)) {
+        const int iPlotIndex = kCityBuildings.GetBuildingLocation(eBuilding);
+        const bool bFlooded = iPlotIndex >= 0 && Map::Terrain::Manager::Get().IsFlooded(iPlotIndex);
+        if (!kCityBuildings.IsPillaged(eBuilding) || bFlooded) {
+            kResults.FullFailure = true;
+            kResults.AlreadyExists = true;
+            return false;
+        }
+
+        DistrictTypes eDistrict = DistrictTypes(-1);
+        const District::Instance * pkDistrict = nullptr;
+        const auto * prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+        if (prereqDistrict) {
+            eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+            const int iBuildingPlot = kCityBuildings.GetBuildingLocation(eBuilding);
+            pkDistrict = GetCity().GetDistricts().GetDistrictAt(iBuildingPlot);
+            if (!pkDistrict || (pkDistrict->GetType() != eDistrict &&
+                    pkDistrict->GetType() != kPlayer.GetDistricts().GetBuildDistrict(eDistrict))) {
+                pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrict, false);
+                if (!pkDistrict) {
+                    eDistrict = kPlayer.GetDistricts().GetBuildDistrict(eDistrict);
+                    pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrict, false);
+                }
+            }
+            if (pkDistrict && pkDistrict->GetType() == kPlayer.GetDistricts().GetBuildDistrict(eDistrict))
+                eDistrict = kPlayer.GetDistricts().GetBuildDistrict(eDistrict);
+        }
+        kResults.NeededDistrict = eDistrict;
+        if (eDistrict != DistrictTypes(-1) && pkDistrict && pkDistrict->IsComplete() &&
+            kPlayer.GetDistricts().CanEverZone(eDistrict)) {
+            kResults.NeededDistrict = DistrictTypes(-1);
+            if (kCityDistricts.IsPillaged(pkDistrict)) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsContaminated(pkDistrict)) {
+                kResults.LocationIsContaminated = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsOccupiedByEnemy(pkDistrict)) {
+                kResults.IsOccupied = true;
+                kResults.MeetsRequirements = false;
+            }
+        }
+
+        bool bHasRequiredBuildings = true;
+        uint ij = 0;
+        for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+            if (!sharedIt) continue;
+            bHasRequiredBuildings = false;
+            const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+                BuildingTypes(sharedIt->GetCollectionIndex()));
+            if (ePrereqBuilding == BuildingTypes(-1)) continue;
+            switch (ij) {
+            case 0: kResults.NeededBuilding = ePrereqBuilding; break;
+            case 1: kResults.NeededBuildingTheSecond = ePrereqBuilding; break;
+            case 2: kResults.NeededBuildingTheThird = ePrereqBuilding; break;
+            }
+            if (GetCity().GetBuildings().HasBuilding(ePrereqBuilding) &&
+                !GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) {
+                kResults.NeededBuilding = BuildingTypes(-1);
+                kResults.NeededBuildingTheSecond = BuildingTypes(-1);
+                kResults.NeededBuildingTheThird = BuildingTypes(-1);
+                bHasRequiredBuildings = true;
+                break;
+            }
+            ++ij;
+        }
+        if (!bHasRequiredBuildings) kResults.MeetsRequirements = false;
+        return kResults.MeetsRequirements;
+    }
+
+    if (pBuildingInfo->GetMaxPlayerInstances() >= 0) {
+        int iNumInstances = kPlayer.GetCities().GetNumBuildings(eBuilding);
+        for (const auto & kCity : kPlayer.GetCities()) {
+            if (kCity.GetComponentID() != GetCity().GetComponentID()) {
+                if (kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) {
+                    ++iNumInstances;
+                }
+            }
+        }
+        if (iNumInstances >= pBuildingInfo->GetMaxPlayerInstances()) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    [[maybe_unused]] auto * pGame = Context::Globals::GetGame();
+    if (pBuildingInfo->GetMaxWorldInstances() >= 0) {
+        int iWorldInstances = City::Manager::GetNumBuildings(eBuilding);
+        for (const auto & kCity : kPlayer.GetCities()) {
+            if (kCity.GetComponentID() != GetCity().GetComponentID()) {
+                if (kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) ++iWorldInstances;
+                else if (kCity.GetBuildQueue().GetConstructionPlot(eBuilding) != -1) ++iWorldInstances;
+            }
+        }
+        if (iWorldInstances >= pBuildingInfo->GetMaxWorldInstances()) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    for (const auto * const & sharedIt : pBuildingInfo->GetMutuallyExclusiveBuildingReference()) {
+        if (!sharedIt) continue;
+        const auto * exclusiveBuilding = sharedIt->GetMutuallyExclusiveBuildingReference();
+        const auto eExclusiveBuilding = BuildingTypes(exclusiveBuilding->GetCollectionIndex());
+        if (GetCity().GetBuildings().HasBuilding(kPlayer.GetCities().GetBuildBuilding(eExclusiveBuilding))) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    const int iConstructionPlot = GetConstructionPlot(eBuilding);
+    if (HasProductionProgress(eBuilding) && iConstructionPlot != -1) {
+        for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+            if (!sharedIt) continue;
+            const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+                BuildingTypes(sharedIt->GetCollectionIndex()));
+            if (ePrereqBuilding != BuildingTypes(-1) && GetCity().GetBuildings().HasBuilding(ePrereqBuilding) &&
+                GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) {
+                kResults.NeededBuilding = ePrereqBuilding;
+                kResults.MeetsRequirements = false;
+                return false;
+            }
+        }
+        const auto * pkDistrict = m_pCity->GetDistricts().GetDistrictAt(iConstructionPlot);
+        if (Map::Terrain::Manager::Get().IsFlooded(iConstructionPlot) ||
+            (pkDistrict && pkDistrict->IsPillaged())) {
+            kResults.DistrictIsPillaged = true;
+            kResults.MeetsRequirements = false;
+        } else if (Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(iConstructionPlot) > 0) {
+            kResults.LocationIsContaminated = true;
+            kResults.MeetsRequirements = false;
+        } else if (Rules::Movement::Get().IsOccupiedByEnemy(m_pCity->GetOwner(), iConstructionPlot, true)) {
+            kResults.IsOccupied = true;
+            kResults.MeetsRequirements = false;
+        } else {
+            kResults.MeetsRequirements = true;
+            kResults.FullFailure = false;
+            kResults.bInProgress = true;
+            return true;
+        }
+    }
+    if (pBuildingInfo->IsRequiresAdjacentRiver() && !GetCity().GetPlot()->IsRiver()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->GetCityAdjacentTerrain()) {
+        const auto eAdjacentTerrain = TerrainTypes(pBuildingInfo->GetCityAdjacentTerrainReference()->GetCollectionIndex());
+        bool bFound = false;
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto * pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(GetCity().GetX(), GetCity().GetY(), DirectionTypes(iI));
+            if (pAdjacentPlot && pAdjacentPlot->GetTerrainType() == eAdjacentTerrain) bFound = true;
+        }
+        if (!bFound) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    if (pBuildingInfo->IsEnabledByReligion()) {
+        const auto & cityBuildings = m_pCity->GetBuildings();
+        for (auto * const & building : Definitions::GetBuildingDefinitions()) {
+            const auto eBuildingType = BuildingTypes(building->GetCollectionIndex());
+            if (cityBuildings.HasBuilding(eBuildingType) && building->IsEnabledByReligion()) {
+                kResults.FullFailure = true;
+                return false;
+            }
+        }
+        const auto eReligion = GetCity().GetReligion().GetMajorityReligion();
+        if (eReligion == ReligionTypes(-1) || !Game::Religion::Get().IsEnabledByThisReligion(eReligion, eBuilding)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+    if (pBuildingInfo->IsRequiresReligion() && !kPlayer.GetReligion().HasCreatedReligion()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->GetOuterDefenseStrength() > 0 && kPlayer.GetCities().GetCityUrbanDefenses() > 0) {
+        kResults.FullFailure = true;
+        return false;
+    }
+
+    if (!bIgnoreBuildingPrereq) {
+        uint ij = 0;
+        for (const auto * const & sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+            if (!sharedIt) continue;
+            const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+                BuildingTypes(sharedIt->GetCollectionIndex()));
+            if (ePrereqBuilding == BuildingTypes(-1)) continue;
+            switch (ij) {
+            case 0: kResults.NeededBuilding = ePrereqBuilding; break;
+            case 1: kResults.NeededBuildingTheSecond = ePrereqBuilding; break;
+            case 2: kResults.NeededBuildingTheThird = ePrereqBuilding; break;
+            }
+            if (GetCity().GetBuildings().HasBuilding(ePrereqBuilding) &&
+                !GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) {
+                kResults.NeededBuilding = BuildingTypes(-1);
+                kResults.NeededBuildingTheSecond = BuildingTypes(-1);
+                kResults.NeededBuildingTheThird = BuildingTypes(-1);
+                break;
+            }
+            ++ij;
+        }
+        if (kResults.NeededBuilding != BuildingTypes(-1)) kResults.MeetsRequirements = false;
+    }
+
+    const auto * prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+    if (prereqDistrict) {
+        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        const auto eUniqueDistrict = kPlayer.GetDistricts().GetBuildDistrict(eDistrict);
+        const auto * pkDistrict = GetCity().GetDistricts().GetDistrict(eUniqueDistrict, false);
+        if (pkDistrict && pkDistrict->IsComplete()) {
+            kResults.NeededDistrict = DistrictTypes(-1);
+            if (kCityDistricts.AreAllPillaged(eUniqueDistrict)) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsContaminated(eUniqueDistrict)) {
+                kResults.LocationIsContaminated = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsOccupiedByEnemy(eUniqueDistrict)) {
+                kResults.IsOccupied = true;
+                kResults.MeetsRequirements = false;
+            }
+            // IsOccupiedByEnemy just read the same completed district's plot.
+            const int iPlotIndex = pkDistrict->GetPlot()->GetIndex();
+            if (iPlotIndex >= 0 && Map::Terrain::Manager::Get().IsFlooded(iPlotIndex)) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            }
+        } else if (kPlayer.GetDistricts().CanEverZone(eUniqueDistrict)) {
+            kResults.MeetsRequirements = false;
+            kResults.NeededDistrict = eUniqueDistrict;
+        } else {
+            kResults.MeetsRequirements = false;
+            kResults.FullFailure = true;
+        }
+    }
+
+    if (pBuildingInfo->GetGovernmentTierRequirement()) {
+        const auto * pBuildingReqTier = Definitions::GetGovernmentTierDefinitions().Find(
+            Utilities::MakeHash(pBuildingInfo->GetGovernmentTierRequirement()));
+        const auto * pGovDef = Definitions::GetGovernmentDefinitions().Find(
+            uint(kPlayer.GetCulture().GetCurrentGovernment()));
+        const char * pReqTier = pGovDef ? pGovDef->GetTier() : nullptr;
+        if (!pReqTier) {
+            kResults.FullFailure = true;
+            return false;
+        }
+        const auto * pGovTier = Definitions::GetGovernmentTierDefinitions().Find(
+            Utilities::MakeHash(pReqTier));
+        if (pGovTier->GetSorting() < pBuildingReqTier->GetSorting()) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    const auto * buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(pBuildingInfo->GetBuildingTypeHash());
+    if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
+        auto kCityID = GetCity().GetComponentID();
+        auto & kCoastalLowlands = Map::Terrain::Manager::Edit().EditCoastalLowlands();
+        bool bFoundLowland = false;
+        // Linux XP2 RVA 0x2855e00
+        auto checkAtLeastOneValidTile = [kCityID, &bFoundLowland](PlotCoord kLocation) {
+            const auto * pPlot = Map::GetInstance().GetPlot(kLocation);
+            if (!pPlot || !(pPlot->GetCityAttributes().GetOwningCity() == kCityID)) return;
+            const auto eLowland = Map::Terrain::Manager::Get().GetCoastalLowlandType(pPlot->GetIndex());
+            if (eLowland != CoastalLowlandTypes::NO_COASTAL_LOWLAND &&
+                !Map::Terrain::Manager::Get().IsSubmerged(pPlot->GetIndex()))
+                bFoundLowland = true;
+        };
+        kCoastalLowlands.EnumerateCityCoastalLowlands(kCityID, checkAtLeastOneValidTile);
+        if (!bFoundLowland) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    if (!bIgnoreResourceRequirements) {
+        for (auto * const pkResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pkResourceCostInfo || !pkResourceCostInfo->GetBuildingReference() ||
+                !pkResourceCostInfo->GetResourceReference() ||
+                uint(eBuilding) != pkResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
+            const auto eResource = ResourceTypes(pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            const auto & kPlayerResources = kPlayer.GetResources();
+            const int iNumResourcesNeeded = pkResourceCostInfo->GetStartProductionCost();
+            if (kPlayerResources.GetResourceAmount(eResource,
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iNumResourcesNeeded) {
+                kResults.NeedsResources = true;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    }
+
+    kResults.MeetsRequirements &= kResults.NeededDistrict == DistrictTypes(-1);
+    return kResults.MeetsRequirements && !kResults.FullFailure;
+}
+
+// Linux XP2 RVA 0x2855e60
+bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
+    const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults,
+    bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq, bool bIgnoreBuildingPrereq,
+    bool bAllowUniqueOverride, bool bIgnoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (bAllowUniqueOverride) eBuilding = kPlayer.GetCities().GetBuildBuilding(eBuilding);
+
+    Requirements::Results queueResults;
+    CanConstruct(eBuilding, queueResults, bIgnoreTechPrereq, bIgnoreCivicPrereq,
+        bIgnoreBuildingPrereq, bAllowUniqueOverride, bIgnoreResourceRequirements);
+    if (queueResults.bInProgress || queueResults.FullFailure || bIsExclusionTest) {
+        if (queueResults.FullFailure) return false;
+        if (queueResults.NeededTech != TechTypes(-1) && !bIgnoreTechPrereq) return false;
+        if (queueResults.NeededCivic != CivicTypes(-1) && !bIgnoreCivicPrereq) return false;
+        return queueResults.NeededDistrict == DistrictTypes(-1);
+    }
+
+    if (queueResults.NeededDistrict != DistrictTypes(-1)) {
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT");
+            const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(queueResults.NeededDistrict));
+            szString << pDistrictInfo->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+        return false;
+    } else {
+        if (queueResults.DistrictIsPillaged) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+        if (queueResults.LocationIsContaminated) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+        if (queueResults.DistrictIsOccupied) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+    }
+    if (queueResults.NeededAdjacentDistrict != DistrictTypes(-1)) {
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT");
+            const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(
+                uint(queueResults.NeededAdjacentDistrict));
+            szString << pDistrictInfo->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+    } else {
+        if (queueResults.DistrictIsPillaged) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
+        if (queueResults.LocationIsContaminated) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
+        if (queueResults.DistrictIsOccupied) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
+    }
+
+    if (queueResults.NeededBuilding != BuildingTypes(-1) && !bIgnoreBuildingPrereq) {
+        if (!pkResults) return false;
+        const auto & buildings = Definitions::GetBuildingDefinitions();
+        if (queueResults.NeededBuildingTheThird != BuildingTypes(-1)) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS");
+            szString << buildings.At(uint(queueResults.NeededBuilding))->GetName();
+            szString << buildings.At(uint(queueResults.NeededBuildingTheSecond))->GetName();
+            szString << buildings.At(uint(queueResults.NeededBuildingTheThird))->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+        if (queueResults.NeededBuildingTheSecond != BuildingTypes(-1)) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS");
+            szString << buildings.At(uint(queueResults.NeededBuilding))->GetName();
+            szString << buildings.At(uint(queueResults.NeededBuildingTheSecond))->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+
+        const auto * pPrereqBuildingInfo = buildings.At(uint(queueResults.NeededBuilding));
+        // XP2 expects NeededBuilding to identify a real building even in the fallback message.
+        if (pPrereqBuildingInfo && pPrereqBuildingInfo->GetOuterDefenseHitPoints().IsValid() &&
+            pPrereqBuildingInfo->GetOuterDefenseHitPoints().Get() > 0) {
+            if (!bIgnoreBuildingPrereq && GetCity().GetCombat().GetHighestOuterDefenseDamage() > 0) {
+                Localization::String repairString = Localization::Lookup(
+                    "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR");
+                repairString << pPrereqBuildingInfo->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, repairString);
+
+                const int iLastDamageTurn = GetCity().GetCombat().GetLastTurnAnyDistrictDamaged();
+                if (Context::Globals::GetGame()->GetCurrentGameTurn() < iLastDamageTurn +
+                        Context::Globals::GetParameters()->COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN()) {
+                    repairString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED");
+                    repairString << pPrereqBuildingInfo->GetName();
+                    const int iTurnsToRepair = iLastDamageTurn +
+                        Context::Globals::GetParameters()->COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN() -
+                        Context::Globals::GetGame()->GetCurrentGameTurn();
+                    repairString << iTurnsToRepair;
+                    Reporting::AddString(*pkResults, 0x87150719u, repairString);
+                }
+            }
+        } else {
+            Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING");
+            szString << pPrereqBuildingInfo->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+        return false;
+    }
+
+    if (queueResults.IsOccupied) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup(
+            "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (queueResults.NeedsResources && !bIgnoreResourceRequirements) {
+        if (!pkResults) return false;
+        for (auto * const pkResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pkResourceCostInfo || !pkResourceCostInfo->GetBuildingReference() ||
+                !pkResourceCostInfo->GetResourceReference() ||
+                uint(eBuilding) != pkResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
+
+            const auto eResource = ResourceTypes(
+                pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            const auto & kPlayerResources = kPlayer.GetResources();
+            const int iRequiredAmount = pkResourceCostInfo->GetStartProductionCost();
+            const int iAvailableAmount = kPlayerResources.GetResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (iAvailableAmount >= iRequiredAmount) continue;
+
+            if (iAvailableAmount > 0) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                szString << iRequiredAmount - iAvailableAmount;
+                szString << pkResourceCostInfo->GetResourceReference()->GetName();
+                String::Basic resourceIcon("[ICON_");
+                resourceIcon.Append(pkResourceCostInfo->GetResourceReference()->GetTypeName());
+                resourceIcon.AppendLiteral("]");
+                szString << resourceIcon.c_str();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            } else {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT");
+                szString << iRequiredAmount;
+                szString << pkResourceCostInfo->GetResourceReference()->GetName();
+                String::Basic resourceIcon("[ICON_");
+                resourceIcon.Append(pkResourceCostInfo->GetResourceReference()->GetTypeName());
+                resourceIcon.AppendLiteral("]");
+                szString << resourceIcon.c_str();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
+        return false;
+    }
+
+    // The requirements pass above rejected missing building definitions.
+    const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    const GameCore::City::Buildings & kCityBuildings = GetCity().GetBuildings();
+    const bool bHasBuilding = kCityBuildings.HasBuilding(eBuilding);
+    if (pBuildingInfo->IsRequiresPlacement() && !kLocation.IsValid() &&
+        !HasBeenPlaced(eBuilding)) {
+        if (bHasBuilding) return true;
+
+        const auto * pkMap = Context::Globals::GetMap();
+        const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aTargetPlots;
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aBlockedPlots;
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aMountainPlots;
+        aTargetPlots.reserve(CityHexspace::GetNumPlots());
+        aBlockedPlots.reserve(CityHexspace::GetNumPlots());
+        aMountainPlots.reserve(CityHexspace::GetNumPlots());
+        for (uint iPlotLoop = 0; iPlotLoop < CityHexspace::GetNumPlots(); ++iPlotLoop) {
+            if (iPlotLoop == 0) continue;
+            const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), int(iPlotLoop));
+            if (!pLoopPlot) continue;
+
+            const bool modifiedValidFeature = GetValidFeatureForWonder(pLoopPlot->GetFeatureType());
+            const bool canAutomaticallyRemoveFeature =
+                kTerrainBuilder.CanCityRemoveFeature(pLoopPlot, GetCity(), false);
+            const bool canAutomaticallyHarvestResource =
+                Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
+            if (kImprovementBuilder.CanHaveWonder(pLoopPlot, eBuilding, GetCity().GetOwner(), false,
+                    canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
+                    modifiedValidFeature, m_pCity.get())) {
+                aTargetPlots.push_back(pLoopPlot->GetIndex());
+                continue;
+            }
+
+            if (pLoopPlot->GetOwner() != GetCity().GetOwner()) continue;
+            if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
+            if (kImprovementBuilder.CanHaveWonder(pLoopPlot, eBuilding, GetCity().GetOwner(),
+                    true, true, true, false, modifiedValidFeature, m_pCity.get()))
+                aBlockedPlots.push_back(pLoopPlot->GetIndex());
+        }
+
+        if (aMountainPlots.size() > 0 && pkResults)
+            pkResults->SetVariant(0x2c755c3au, &aMountainPlots.front(), aMountainPlots.size());
+        if (aBlockedPlots.size() > 0 && pkResults)
+            pkResults->SetVariant(0xb66e0de5u, &aBlockedPlots.front(), aBlockedPlots.size());
+        if (aTargetPlots.size() > 0) {
+            if (pkResults) pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            return true;
+        }
+        if (pkResults) {
+            Localization::String szString("LOC_BUILDING_CONSTRUCT_NO_SUITABLE_LOCATION");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            pkResults->SetVariant(0x42fe8848u, true);
+        }
+        return false;
+    }
+
+    if (pBuildingInfo->IsRequiresPlacement() && !HasBeenPlaced(eBuilding) && kLocation.IsValid()) {
+        const auto * pkMap = Context::Globals::GetMap();
+        const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+        const auto * pkPlot = pkMap->GetPlot(kLocation);
+        // Like district zoning, explicit wonder placement expects an on-map plot.
+        const bool modifiedValidFeature = GetValidFeatureForWonder(pkPlot->GetFeatureType());
+        const bool canAutomaticallyRemoveFeature =
+            kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
+        const bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
+        const bool canHaveWonder = pkPlot && kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+            GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+            false, modifiedValidFeature, m_pCity.get());
+        if (!canHaveWonder) {
+            if (pkResults) pkResults->SetVariant(0x42fe8848u, true);
+            return false;
+        }
+        if (!pkResults) return true;
+
+        const auto eImprovement = pkPlot->GetImprovementType();
+        FeatureTypes eFeatureToRemove = FeatureTypes(-1);
+        ResourceTypes eResourceToHarvest = ResourceTypes(-1);
+        const bool canHaveWithoutRemovingFeature = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+            GetCity().GetOwner(), false, false, canAutomaticallyHarvestResource, false, modifiedValidFeature, m_pCity.get());
+        const bool canHaveWithoutHarvestingResource = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+            GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, false, false,
+            modifiedValidFeature, m_pCity.get());
+        if (!canHaveWithoutRemovingFeature) {
+            eFeatureToRemove = pkPlot->GetFeatureType();
+            if (eFeatureToRemove != FeatureTypes(-1)) {
+                Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE");
+                szString << Definitions::GetFeatureDefinitions().At(uint(eFeatureToRemove))->GetName();
+                Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+            }
+        }
+        if (!canHaveWithoutHarvestingResource && pkPlot->GetResourceType() != ResourceTypes(-1)) {
+            eResourceToHarvest = pkPlot->GetResourceType();
+            if (eResourceToHarvest != ResourceTypes(-1)) {
+                Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE");
+                szString << Definitions::GetResourceDefinitions().At(uint(eResourceToHarvest))->GetName();
+                Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+            }
+        }
+        if (eImprovement != ImprovementTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT");
+            szString << Definitions::GetImprovementDefinitions().At(uint(eImprovement))->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+
+        const int iExtraProductionCost = GetBuildingProductionCost(eBuilding, eFeatureToRemove,
+            eResourceToHarvest) - GetBuildingProductionCost(eBuilding, FeatureTypes(-1), ResourceTypes(-1));
+        if (iExtraProductionCost > 0) {
+            const int iExtraTurns = GetTurnsLeft(eBuilding, FixedPoint(0), eFeatureToRemove, eResourceToHarvest) -
+                GetTurnsLeft(eBuilding, FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION");
+            szString << iExtraTurns;
+            szString << iExtraProductionCost;
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2851040
+bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
+    GameCore::City::Operations::ResultsType * pkResults, MilitaryFormationTypes eMilitaryFormation,
+    bool ignorePrereqs, bool ignoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (!kPlayer.GetUnits().CanEverTrain(eUnit)) return false;
+    if (kPlayer.GetUnits().IsBuildDisabled(eUnit)) return false;
+    const auto * pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (!pUnitInfo) return false;
+    if (!IsValidDomainForUnit(eUnit)) return false;
+
+    const auto * pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+    if (pUnitXP2Info && pUnitXP2Info->IsMajorCivOnly() && !kPlayer.IsMajor()) return false;
+
+    bool bTechValid = true;
+    const auto * prereqTech = pUnitInfo->GetPrereqTechReference();
+    if (prereqTech && !ignorePrereqs) {
+        const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
+        bTechValid = kPlayer.GetTechs().HasTech(eTech);
+    }
+    if (!bTechValid) return false;
+    bool bCivicValid = true;
+    const auto * prereqCivic = pUnitInfo->GetPrereqCivicReference();
+    if (prereqCivic && !ignorePrereqs) {
+        const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
+        bCivicValid = kPlayer.GetCulture().HasCivic(eCivic);
+    }
+    if (!bCivicValid) return false;
+
+    if (Rules::Units::Get().IsUnitObsolete(eUnit, kPlayer) && !ignorePrereqs) return false;
+
+    for (const auto * pkUpgradeInfo : pUnitInfo->GetUpgradeUnitCollection()) {
+        if (!pkUpgradeInfo) continue;
+        const auto * pUpgradeUnitReference = pkUpgradeInfo->GetUpgradeUnitReference();
+        auto eUpgradeUnit = UnitTypes(pUpgradeUnitReference->GetCollectionIndex());
+        const auto * pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+        const auto eReplacementUnit = Rules::Units::Get().HasAvailableReplacementForUnit(eUpgradeUnit, kPlayer);
+        const bool bReplacementAvailable = eReplacementUnit != UnitTypes(-1);
+        if (bReplacementAvailable) {
+            eUpgradeUnit = eReplacementUnit;
+            pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eReplacementUnit));
+        }
+
+        const auto * prereqUpgradeTech = pUpgradeUnitInfo->GetPrereqTechReference();
+        bool bUpgradeTechValid = true;
+        if (prereqUpgradeTech) {
+            const auto eTech = TechTypes(prereqUpgradeTech->GetCollectionIndex());
+            bUpgradeTechValid = kPlayer.GetTechs().HasTech(eTech);
+        }
+        const auto * prereqUpgradeCivic = pUpgradeUnitInfo->GetPrereqCivicReference();
+        bool bUpgradeCivicValid = true;
+        if (prereqUpgradeCivic) {
+            const auto eCivic = CivicTypes(prereqUpgradeCivic->GetCollectionIndex());
+            bUpgradeCivicValid = kPlayer.GetCulture().HasCivic(eCivic);
+        }
+        const bool bUpgradeUnitCanEverTrain = kPlayer.GetUnits().CanEverTrain(eUpgradeUnit);
+        if (!bUpgradeCivicValid) continue;
+        if (!bUpgradeTechValid || !bUpgradeUnitCanEverTrain) continue;
+        if (!kPlayer.IsMajor()) continue;
+
+        const auto * strategicResource = pUpgradeUnitInfo->GetStrategicResourceReference();
+        if (!strategicResource || CanIgnoreStrategicResourceRequirements()) return false;
+        const auto & kPlayerResources = kPlayer.GetResources();
+        const auto eResource = ResourceTypes(strategicResource->GetCollectionIndex());
+        const int iAvailableAmount = kPlayerResources.GetResourceAmount(eResource,
+            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return false;
+    }
+
+    bool bPrereqBuildingOK = pUnitInfo->GetPrereqBuildingCollection().GetCount() == 0 || ignorePrereqs;
+    for (const auto * pBuildingInfo : pUnitInfo->GetPrereqBuildingCollection()) {
+        if (!pBuildingInfo || ignorePrereqs) continue;
+        const auto ePrereqBuilding = BuildingTypes(pBuildingInfo->GetCollectionIndex());
+        if (!GetCity().GetBuildings().HasBuilding(ePrereqBuilding) ||
+            GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) continue;
+        const int iNumSupported = GetCity().GetBuildings().GetNumUnitsSupported(ePrereqBuilding);
+        if (iNumSupported == -1) {
+            bPrereqBuildingOK = true;
+            continue;
+        }
+        if (iNumSupported <= kPlayer.GetUnits().GetNumUnitsFromCity(eUnit, GetCity().GetID())) continue;
+        if (GetCity().GetBuildings().GetNumGreatWorkSlots(ePrereqBuilding) != 0 &&
+            GetCity().GetBuildings().GetFreeSlot(ePrereqBuilding) == -1) continue;
+        bPrereqBuildingOK = true;
+    }
+    if (!bPrereqBuildingOK) return false;
+
+    const auto & kHeroesManager = Game::HeroesManager::Get();
+    if (kHeroesManager.GetUnitHeroClassType(eUnit) != HeroClassTypes(-1) &&
+        !kHeroesManager.CanTrain(GetCity(), eUnit, bIsExclusionTest, pkResults)) return false;
+
+    if (pUnitInfo->IsEnabledByReligion()) {
+        const auto & kReligion = kPlayer.GetReligion();
+        if (kReligion.GainsAllFollowerBeliefs()) {
+            bool bReligionFound = false;
+            const auto & kCollection = Definitions::GetReligionDefinitions();
+            for (const auto * pkReligionInfo : kCollection) {
+                const auto eReligion = ReligionTypes(pkReligionInfo->GetCollectionIndex());
+                if (!Game::Religion::Get().IsEnabledByThisReligion(eReligion, eUnit)) continue;
+                if (m_pCity->GetReligion().GetNumFollowers(eReligion) <= 0) return false;
+                bReligionFound = true;
+            }
+            if (!bReligionFound) return false;
+        } else {
+            const auto eReligion = GetCity().GetReligion().GetMajorityReligion();
+            if (eReligion == ReligionTypes(-1) ||
+                !Game::Religion::Get().IsEnabledByThisReligion(eReligion, eUnit)) return false;
+        }
+    }
+    if (pUnitInfo->GetReligiousStrength() > 0 &&
+        GetCity().GetReligion().GetMajorityReligion() == ReligionTypes(-1)) return false;
+    if (pUnitInfo->IsRequiresInquisition() && !kPlayer.GetReligion().HasLaunchedInquisition()) return false;
+
+    if (pUnitInfo->IsSpy()) {
+        const int spiesAllowed = kPlayer.GetEspionage().GetSpyCapacity();
+        int otherSpies = kPlayer.GetStats().GetNumUnitsOfType(eUnit, MilitaryFormationTypes(0), false, true);
+        otherSpies += kPlayer.GetEspionage().GetNumSpiesOffMap();
+        const auto currentProduction = GetCurrentProductionUnit();
+        if (currentProduction != UnitTypes(-1) && currentProduction == eUnit) --otherSpies;
+        if (spiesAllowed <= otherSpies) return false;
+    }
+
+    if (bIsExclusionTest || ignorePrereqs) return true;
+
+    if (pUnitInfo->IsMakeTradeRoute()) {
+        if (kPlayer.IsFreeCities()) return false;
+        const int routesAllowed = kPlayer.GetTrade().GetOutgoingRouteCapacity();
+        int otherTraders = kPlayer.GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes(0), false, true);
+        const auto currentProduction = GetCurrentProductionUnit();
+        if (currentProduction != UnitTypes(-1) && currentProduction == eUnit) --otherTraders;
+        if (routesAllowed <= otherTraders) {
+            if (!pkResults) return false;
+            Localization::String szString("LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+    }
+
+    const bool bHasBuildCharges = pUnitInfo->GetBuildCharges() > 0;
+    const auto & pCityDistricts = GetCity().GetDistricts();
+    bool bDistrictIsPillaged = false;
+    bool bDistrictIsContaminated = false;
+    bool bDistrictOccupied = false;
+    const auto * prereqDistrict = pUnitInfo->GetPrereqDistrictReference();
+    if (prereqDistrict) {
+        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        if (pCityDistricts.HasDistrict(eDistrict, true, false)) {
+            if (pCityDistricts.AreAllPillaged(eDistrict)) {
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bDistrictIsPillaged = true;
+            }
+            if (pCityDistricts.IsContaminated(eDistrict)) {
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bDistrictIsContaminated = true;
+            }
+            if (pCityDistricts.IsOccupiedByEnemy(eDistrict)) {
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bDistrictOccupied = true;
+            }
+            const bool bDistrictValid = !bDistrictIsPillaged && !bDistrictIsContaminated && !bDistrictOccupied;
+            if (std::strcmp(pUnitInfo->GetDomain(), "DOMAIN_AIR") == 0 && bDistrictValid) {
+                const auto * pkDistrict = pCityDistricts.GetDistrict(
+                    DistrictTypes(prereqDistrict->GetCollectionIndex()), false);
+                if (pkDistrict) {
+                    const int iSlotsOccupied =
+                        ObjectPairing::Manager::GetInstance().GetChildren(pkDistrict->GetComponentID()).size();
+                    if (pkDistrict->GetAirSlots() <= iSlotsOccupied) {
+                        if (!pkResults) return false;
+                        Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_NO_EMPTY_AIR_SLOTS");
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        return false;
+                    }
+                }
+            }
+        } else {
+            if (!pkResults) return false;
+            Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_DISTRICT");
+            szString << Definitions::GetDistrictDefinitions().At(prereqDistrict->GetCollectionIndex())->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+    } else {
+        const auto & kDistricts = GetCity().GetDistricts();
+        const bool bCityCenterTrainWhenContaminated =
+            Context::Globals::GetParameters()->CITY_CENTER_TRAIN_WHEN_CONTAMINATED();
+        bool bCityCenterPillaged = false;
+        bool bCityCenterContaminated = false;
+        bool bCityCenterOccupied = false;
+        if (GetCity().HasDistrict()) {
+            const auto & kCityCenterDistrict = GetCity().GetDistrict();
+            if (pCityDistricts.AreAllPillaged(kCityCenterDistrict.GetType())) bCityCenterPillaged = true;
+            if (pCityDistricts.IsContaminated(kCityCenterDistrict.GetType()) &&
+                !bCityCenterTrainWhenContaminated) bCityCenterContaminated = true;
+            if (pCityDistricts.IsOccupiedByEnemy(kCityCenterDistrict.GetType())) bCityCenterOccupied = true;
+        }
+
+        bool bHasMilitaryDistrict = false;
+        if (pUnitInfo->GetCombat() > 0 || pUnitInfo->GetRangedCombat() > 0 ||
+            pUnitInfo->GetBombard() > 0) {
+            const auto eUnitDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+            for (auto it = kDistricts.Begin(); it != kDistricts.End(); ++it) {
+                const auto * pDistrict = kDistricts.Find(*it);
+                if (pDistrict && pDistrict->IsComplete()) {
+                    if (pDistrict->GetMilitaryDomain() == eUnitDomain) {
+                        bHasMilitaryDistrict = true;
+                        bool bMilitaryDistrictPillaged = false;
+                        bool bMilitaryDistrictContaminated = false;
+                        bool bMilitaryDistrictOccupied = false;
+                        if (pCityDistricts.AreAllPillaged(pDistrict->GetType())) bMilitaryDistrictPillaged = true;
+                        if (pCityDistricts.IsContaminated(pDistrict->GetType())) bMilitaryDistrictContaminated = true;
+                        if (pCityDistricts.IsOccupiedByEnemy(pDistrict->GetType())) bMilitaryDistrictOccupied = true;
+                        bool bOnlyConsiderMilitaryDistrict = false;
+                        if (pDistrict->GetMilitaryDomain() == DomainTypes::DOMAIN_SEA) {
+                            // Training at a military district assumes the city is placed.
+                            const auto * pkPlot = GetCity().GetPlot();
+                            if (pkPlot->HasCityAttributes() &&
+                                !pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA)) {
+                                bOnlyConsiderMilitaryDistrict = true;
+                            }
+                        }
+
+                        if (bMilitaryDistrictPillaged &&
+                                (bCityCenterPillaged || bOnlyConsiderMilitaryDistrict)) {
+                            bDistrictIsPillaged = true;
+                            if (pkResults) {
+                                const char * szKey = bOnlyConsiderMilitaryDistrict ?
+                                    "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED" : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED";
+                                Localization::String szString = Localization::Lookup(szKey);
+                                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            }
+                        }
+                        if (bMilitaryDistrictContaminated &&
+                                (bCityCenterContaminated || bOnlyConsiderMilitaryDistrict)) {
+                            bDistrictIsContaminated = true;
+                            if (pkResults) {
+                                Localization::String szString = Localization::Lookup(
+                                    "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
+                                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            }
+                        }
+                        if (bMilitaryDistrictOccupied &&
+                                (bCityCenterOccupied || bOnlyConsiderMilitaryDistrict)) {
+                            bDistrictOccupied = true;
+                            if (pkResults) {
+                                Localization::String szString = Localization::Lookup(
+                                    "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
+                                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!bHasMilitaryDistrict) {
+            if (bCityCenterPillaged) {
+                bDistrictIsPillaged = true;
+                if (!bHasBuildCharges && pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+            }
+            if (bCityCenterContaminated) {
+                bDistrictIsContaminated = true;
+                if (!bHasBuildCharges && pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+            }
+        }
+    }
+
+    if ((bDistrictIsPillaged && !bDistrictIsContaminated) || bDistrictOccupied) return false;
+    if (bDistrictIsContaminated && !bHasBuildCharges) return false;
+
+    int iPopulationNeeded = pUnitInfo->GetPrereqPopulation().IsValid() ?
+        pUnitInfo->GetPrereqPopulation().Get() : 0;
+    if (pUnitInfo->GetPopulationCost().IsValid()) {
+        const int iPopulationCost = pUnitInfo->GetPopulationCost().Get();
+        if (iPopulationCost >= iPopulationNeeded) iPopulationNeeded = iPopulationCost + 1;
+    }
+    if (iPopulationNeeded > GetCity().GetPopulation()) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_POPULATION");
+        szString << iPopulationNeeded;
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (kPlayer.IsMajor() && !CanIgnoreStrategicResourceRequirements()) {
+        const auto * strategic = pUnitInfo->GetStrategicResourceReference();
+        if (strategic && !ignoreResourceRequirements && m_axUnitProgress[int(eUnit)] <= FixedPoint(0)) {
+            const auto & kPlayerResources = kPlayer.GetResources();
+            const auto eResource = ResourceTypes(strategic->GetCollectionIndex());
+            const int iUnitResourceCost = GetUnitResourceCost(eUnit, eMilitaryFormation);
+            const int iAvailableResourceAmount = kPlayerResources.GetResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (iUnitResourceCost > iAvailableResourceAmount) {
+                if (!pkResults) return false;
+                Localization::String szString;
+                if (iAvailableResourceAmount > 0) {
+                    szString = Localization::Lookup(
+                        "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                    szString << iUnitResourceCost - iAvailableResourceAmount;
+                } else {
+                    szString = Localization::Lookup(
+                        "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT");
+                    szString << iUnitResourceCost;
+                }
+                szString << strategic->GetName();
+                String::Basic resourceIcon("[ICON_");
+                resourceIcon.Append(strategic->GetTypeName());
+                resourceIcon.AppendLiteral("]");
+                szString << resourceIcon.c_str();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
+            }
+        }
+    }
+
+    if (pUnitInfo->GetCombat() > 0) {
+        bool bCanTrainCorps = false;
+        bool bCanTrainArmy = false;
+        bool bCorpsArmiesEnabled = true;
+        const auto eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+        const auto * pUnitXP2Info =
+            Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+        if (pUnitXP2Info) bCorpsArmiesEnabled = pUnitXP2Info->IsCanFormMilitaryFormation();
+
+        if (bCorpsArmiesEnabled) {
+            const auto * pFormCorpsCommandInfo =
+                Definitions::GetUnitCommandDefinitions().Find(0x1d13421du);
+            if (pFormCorpsCommandInfo && Rules::Units::Get().CanFormMilitaryFormation(
+                    GetCity().GetOwner(), eDomain, MilitaryFormationTypes::CORPS_MILITARY_FORMATION, nullptr) &&
+                GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0)) {
+                bCanTrainCorps = true;
+                if (pkResults) pkResults->SetVariant(0x3652555au, true);
+            }
+            const auto * pFormArmyCommandInfo =
+                Definitions::GetUnitCommandDefinitions().Find(0xae2337d1u);
+            if (pFormArmyCommandInfo && Rules::Units::Get().CanFormMilitaryFormation(
+                    GetCity().GetOwner(), eDomain, MilitaryFormationTypes::ARMY_MILITARY_FORMATION, nullptr) &&
+                GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0)) {
+                bCanTrainArmy = true;
+                if (pkResults) pkResults->SetVariant(0x5b6ee26bu, true);
+            }
+        }
+
+        if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION && !bCanTrainCorps)
+            return false;
+        if (eMilitaryFormation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION && !bCanTrainArmy)
+            return false;
+    } else if (eMilitaryFormation != MilitaryFormationTypes::NO_MILITARY_FORMATION &&
+        eMilitaryFormation != MilitaryFormationTypes::STANDARD_MILITARY_FORMATION) {
+        return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2853600
+bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTest,
+    GameCore::City::Operations::ResultsType * pkResults, bool ignoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    const GameCore::Definition::ProjectReference pProjectInfo =
+        Definitions::GetProjectDefinitions().At(uint(eProject));
+    if (!pProjectInfo || kPlayer.GetCities().IsCityProductionBanned(eProject)) return false;
+    if (pProjectInfo->IsUnlocksFromEffect() && !kPlayer.GetSpecialAllowedProject(eProject)) return false;
+
+    const GameCore::Definition::Project_XP1 *const pProjectXP1Info =
+        Definitions::GetProject_XP1Definitions().Find(pProjectInfo->GetTypeHash());
+    if (pProjectXP1Info && pProjectXP1Info->IsUnlocksFromEffect() &&
+        !kPlayer.GetSpecialAllowedProject(eProject)) return false;
+    const GameCore::Definition::Project_XP2 *const pProjectXP2Info =
+        Definitions::GetProject_XP2Definitions().Find(pProjectInfo->GetTypeHash());
+    if (pProjectXP2Info) {
+        if (pProjectXP2Info->IsUnlocksFromEffect() && !kPlayer.GetSpecialAllowedProject(eProject))
+            return false;
+        if (pProjectXP2Info->GetMaxSimultaneousInstances().IsValid()) {
+            int iNumInstances = 0;
+            for (const auto & kCity : kPlayer.GetCities()) {
+                if (kCity.GetComponentID() != GetCity().GetComponentID() &&
+                    kCity.GetBuildQueue().GetCurrentProductionProject() == eProject) ++iNumInstances;
+            }
+            if (iNumInstances >= pProjectXP2Info->GetMaxSimultaneousInstances().Get()) return false;
+        }
+    }
+
+    if (pProjectInfo->GetMaxPlayerInstances().IsValid()) {
+        int iNumInstances = kPlayer.GetStats().GetNumProjectsAdvanced(eProject);
+        for (const auto & kCity : kPlayer.GetCities()) {
+            if (kCity.GetComponentID() != GetCity().GetComponentID() &&
+                kCity.GetBuildQueue().GetCurrentProductionProject() == eProject) ++iNumInstances;
+        }
+        if (iNumInstances >= pProjectInfo->GetMaxPlayerInstances().Get()) return false;
+    }
+
+    const auto & kHeroesManager = Game::HeroesManager::Get();
+    if (kHeroesManager.IsHeroProject(eProject) &&
+        !kHeroesManager.CanAdvanceProject(GetCity(), eProject, bIsExclusionTest, pkResults)) return false;
+
+    bool bPrereqProjectsValid = true;
+    for (const GameCore::Definition::ProjectPrereq *const pPrereqsInfo :
+         pProjectInfo->GetPrereqProjectCollectionReference()) {
+        if (!pPrereqsInfo) continue;
+        const GameCore::Definition::ProjectReference pPrereqProjectInfo =
+            pPrereqsInfo->GetPrereqProjectReference();
+        if (pPrereqProjectInfo) {
+            const auto ePrereqProject = ProjectTypes(pPrereqProjectInfo->GetCollectionIndex());
+            if (kPlayer.GetStats().GetNumProjectsAdvanced(ePrereqProject) <
+                pPrereqsInfo->GetMinimumPlayerInstances()) bPrereqProjectsValid = false;
+        }
+    }
+    if (!bPrereqProjectsValid) return false;
+
+    const GameCore::Definition::Technology *const prereqTech = pProjectInfo->GetPrereqTechReference();
+    if (prereqTech) {
+        const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
+        if (!kPlayer.GetTechs().HasTech(eTech)) return false;
+    }
+    const GameCore::Definition::Civic *const prereqCivic = pProjectInfo->GetPrereqCivicReference();
+    if (prereqCivic) {
+        const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
+        if (!kPlayer.GetCulture().HasCivic(eCivic)) return false;
+    }
+
+    DistrictTypes ePrereqDistrict = DistrictTypes(-1);
+    const GameCore::Definition::District *const prereqDistrict = pProjectInfo->GetPrereqDistrictReference();
+    if (prereqDistrict) {
+        ePrereqDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        if (!GetCity().GetDistricts().HasDistrict(ePrereqDistrict, true, false)) {
+            const GameCore::Definition::DistrictReplaceReferenceCollection & replacementDistricts =
+                prereqDistrict->GetReplacedByCollection();
+            for (const GameCore::Definition::DistrictReplace *const & replacementDistrictRef : replacementDistricts) {
+                // CollectionPropertyBuilder stores only resolved rows. Their targets can be absent.
+                const GameCore::Definition::District *const replacementDistrict =
+                    replacementDistrictRef->GetReplacementDistrictReference();
+                if (!replacementDistrict) continue;
+                const auto eReplacementDistrict = DistrictTypes(replacementDistrict->GetCollectionIndex());
+                if (kPlayer.GetDistricts().CanEverZone(eReplacementDistrict)) {
+                    ePrereqDistrict = eReplacementDistrict;
+                    break;
+                }
+            }
+            if (!GetCity().GetDistricts().HasDistrict(ePrereqDistrict, true, false)) return false;
+        }
+    }
+
+    const auto & kCityBuildings = GetCity().GetBuildings();
+    bool bConsumeBuildingValid = true;
+    for (GameCore::Definition::Project_BuildingCost *const pProjectBuildingCostInfo :
+         Definitions::GetProject_BuildingCostDefinitions()) {
+        // DefinitionCollectionBuilder indexes each cost row before insertion.
+        if (pProjectInfo->GetProjectTypeHash() != pProjectBuildingCostInfo->GetProjectTypeHash()) continue;
+        if (!pProjectBuildingCostInfo->GetConsumedBuildingReference()) continue;
+        auto eConsumeBuilding = BuildingTypes(
+            pProjectBuildingCostInfo->GetConsumedBuildingReference()->GetCollectionIndex());
+        bConsumeBuildingValid = eConsumeBuilding != BuildingTypes(-1) && kCityBuildings.HasBuilding(eConsumeBuilding);
+        if (bConsumeBuildingValid) break;
+    }
+    if (!bConsumeBuildingValid) return false;
+
+    if (pProjectXP2Info) {
+        const GameCore::Definition::Building *const pRequiredBuildingInfo =
+            pProjectXP2Info->GetRequiredBuildingReference();
+        if (pRequiredBuildingInfo) {
+            auto eRequiredBuilding = BuildingTypes(pRequiredBuildingInfo->GetCollectionIndex());
+            eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(eRequiredBuilding);
+            if (eRequiredBuilding != BuildingTypes(-1) && !kCityBuildings.HasBuilding(eRequiredBuilding))
+                return false;
+        }
+    }
+
+    if (pProjectXP2Info && pProjectXP2Info->GetCreateBuildingReference()) {
+        auto eCreateBuilding = BuildingTypes(
+            pProjectXP2Info->GetCreateBuildingReference()->GetCollectionIndex());
+        if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities().IsCityProductionBanned(eCreateBuilding))
+            return false;
+    }
+
+    if (kPlayer.GetMoveCapitalProject() == eProject) {
+        if (GetCity().IsCapital()) return false;
+        if (GetCity().GetOriginalOwner() != kPlayer.GetID()) return false;
+        bool bStillOwnsOriginalCapital = false;
+        for (const auto & city : kPlayer.GetCities()) {
+            if (city.IsOriginalCapital() && city.GetOriginalOwner() == kPlayer.GetID()) {
+                bStillOwnsOriginalCapital = true;
+            }
+        }
+        if (!bStillOwnsOriginalCapital) return false;
+    }
+
+    if (pProjectInfo->IsOuterDefenseRepair()) {
+        if (GetCity().GetCombat().GetOuterDefenseHitPoints() == 0 ||
+            GetCity().GetCombat().GetHighestOuterDefenseDamage() == 0) return false;
+        const int iLastDamageTurn = GetCity().GetCombat().GetLastTurnAnyDistrictDamaged();
+        if (Context::Globals::GetGame()->GetCurrentGameTurn() < iLastDamageTurn +
+            Context::Globals::GetParameters()->COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN()) return false;
+    }
+
+    const auto * projectMODEdef = Definitions::GetProject_MODEDefinitions().Find(pProjectInfo->GetTypeHash());
+    if (projectMODEdef) {
+        if (!Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) return false;
+        const auto * requiredResourceDef = Definitions::GetResourceDefinitions().Find(projectMODEdef->GetResourceTypeHash());
+        if (requiredResourceDef && !Game::Economic::Manager::Get().CityHasResourceCorporation(
+                m_pCity.get(), ResourceTypes(requiredResourceDef->GetCollectionIndex()), false, nullptr))
+            return false;
+    }
+    if (bIsExclusionTest) return true;
+
+    const auto & kCityDistricts = GetCity().GetDistricts();
+    if (ePrereqDistrict == DistrictTypes(-1) && GetCity().HasDistrict())
+        ePrereqDistrict = GetCity().GetDistrict().GetType();
+    if (kCityDistricts.AreAllPillaged(ePrereqDistrict)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (kCityDistricts.IsContaminated(ePrereqDistrict)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (!ignoreResourceRequirements) {
+        const GameCore::Definition::Resource *const prereqResource = pProjectInfo->GetPrereqResourceReference();
+        if (prereqResource) {
+            const auto eResource = ResourceTypes(prereqResource->GetCollectionIndex());
+            if (!Map::Resource::Manager::CanAccessResourceForProjectProduction(GetCity(), eResource)) {
+                if (!pkResults) return false;
+                Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT");
+                szString << Definitions::GetResourceDefinitions().At(prereqResource->GetCollectionIndex())->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
+            }
+        }
+
+        const auto & kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
+        for (GameCore::Definition::Project_ResourceCost *const pkResourceCostInfo : kResourceCosts) {
+            if (!pkResourceCostInfo || !pkResourceCostInfo->GetProjectReference() ||
+                !pkResourceCostInfo->GetResourceReference() ||
+                uint(eProject) != pkResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
+            const auto eResource = ResourceTypes(pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            const auto & kPlayerResources = kPlayer.GetResources();
+            int iNumResourcesNeeded = pkResourceCostInfo->GetStartProductionCost();
+            iNumResourcesNeeded = Rules::Economic::Get().AdjustForGameSpeed(iNumResourcesNeeded);
+            int iAvailableResourceAmount = kPlayerResources.GetResourceAmount(
+                eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (iNumResourcesNeeded > iAvailableResourceAmount) {
+                if (!pkResults) return false;
+                if (iAvailableResourceAmount > 0) {
+                    Localization::String szString = Localization::Lookup(
+                        "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                    szString << iNumResourcesNeeded - iAvailableResourceAmount;
+                    szString << pkResourceCostInfo->GetResourceReference()->GetName();
+                    String::Basic resourceIcon("[ICON_");
+                    resourceIcon.Append(pkResourceCostInfo->GetResourceReference()->GetTypeName());
+                    resourceIcon.AppendLiteral("]");
+                    szString << resourceIcon.c_str();
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                } else {
+                    Localization::String szString = Localization::Lookup(
+                        "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT");
+                    szString << iNumResourcesNeeded;
+                    szString << pkResourceCostInfo->GetResourceReference()->GetName();
+                    String::Basic resourceIcon("[ICON_");
+                    resourceIcon.Append(pkResourceCostInfo->GetResourceReference()->GetTypeName());
+                    resourceIcon.AppendLiteral("]");
+                    szString << resourceIcon.c_str();
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                return false;
+            }
+        }
+
+        const auto * kRequiredBuilding = pProjectInfo->GetRequiredBuildingReference();
+        if (kRequiredBuilding) {
+            const auto * pRequiredBuildingInfo = pProjectInfo->GetRequiredBuildingReference();
+            if (pRequiredBuildingInfo) {
+                auto eRequiredBuilding = BuildingTypes(pRequiredBuildingInfo->GetCollectionIndex());
+                eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(eRequiredBuilding);
+                if (eRequiredBuilding != BuildingTypes(-1)) {
+                    const GameCore::Definition::Building *const pRequiredBuilding =
+                        Definitions::GetBuildingDefinitions().At(uint(eRequiredBuilding));
+                    if (!kCityBuildings.HasBuilding(eRequiredBuilding)) {
+                        if (!pRequiredBuilding || !pkResults) return false;
+                        Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT");
+                        szString << pRequiredBuilding->GetName();
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        return false;
+                    }
+                    if (kCityBuildings.IsPillaged(eRequiredBuilding)) {
+                        if (!pRequiredBuilding || !pkResults) return false;
+                        Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_PREREQ_PILLAGED");
+                        szString << pRequiredBuilding->GetName();
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    if (projectMODEdef && Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) {
+        const auto * requiredResourceDef = Definitions::GetResourceDefinitions().Find(projectMODEdef->GetResourceTypeHash());
+        if (requiredResourceDef) {
+            if (!Game::Economic::Manager::Get().CanCreateNewProduct(GetCity().GetOwner(),
+                    ResourceTypes(requiredResourceDef->GetCollectionIndex()))) {
+                if (!pkResults) return false;
+                Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
+            }
+            if (!Game::Economic::Manager::Get().HasAvailableBuildingForProduct(GetCity().GetOwner())) {
+                if (!pkResults) return false;
+                Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
+            }
+            if (!Game::Economic::Manager::Get().CityHasResourceCorporation(m_pCity.get(),
+                    ResourceTypes(requiredResourceDef->GetCollectionIndex()), true, pkResults)) return false;
+        }
+    }
+
+    return true;
+}
+
+// Linux XP2 RVA 0x2852980
+bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuildingDefinition,
+    const GameCore::PlotCoord & kLocation) {
+    const auto eBuilding = BuildingTypes(kBuildingDefinition.GetCollectionIndex());
+    if (kBuildingDefinition.IsRequiresPlacement()) {
+        auto* pkMap = Context::Globals::EditMap();
+        const Map::Plot::Instance* pkWonderPlot = nullptr;
+        if (kLocation.IsValid()) {
+            pkWonderPlot = pkMap->GetPlot(kLocation);
+        } else {
+            pkWonderPlot = Rules::Cities::Get().GetBestWonderLocation(m_pCity.get(), eBuilding);
+        }
+        if (!pkWonderPlot) return false;
+
+        if (!HasProductionProgress(eBuilding) && GetConstructionPlot(eBuilding) == -1) {
+            auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+            auto& kBuilder = pkMap->GetImprovementBuilder();
+            auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+            const bool canAutomaticallyRemoveFeature =
+                kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
+            const bool canAutomaticallyHarvestResource =
+                Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
+            const bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
+            const bool canHaveWonder = kBuilder.CanHaveWonder(pkWonderPlot, eBuilding, kPlayer.GetID(),
+                false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
+                modifiedValidFeature, &GetCity());
+            const bool canHaveWonderWithoutRemovingFeature = kBuilder.CanHaveWonder(pkWonderPlot,
+                eBuilding, kPlayer.GetID(), false, false, canAutomaticallyHarvestResource, false,
+                modifiedValidFeature, &GetCity());
+            const bool canHaveWonderWithoutHarvestingResource = kBuilder.CanHaveWonder(pkWonderPlot,
+                eBuilding, kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false, false,
+                modifiedValidFeature, &GetCity());
+
+            Rules::Cities::Get().OnPreCreateWonder(eBuilding, pkWonderPlot, EditCity());
+            if (!kBuilder.SetWonderType(const_cast<Map::Plot::Instance*>(pkWonderPlot), eBuilding,
+                    GetCity().GetOwner())) {
+                return false;
+            }
+
+            SetConstructionPlot(eBuilding, pkWonderPlot->GetIndex());
+            Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), pkWonderPlot->GetLocation(),
+                int(eBuilding), 0);
+
+            if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                const auto eVisibilityState =
+                    Context::Globals::GetLocalPlayerVisibility().GetRevealedState(pkWonderPlot->GetLocation());
+                if (eVisibilityState != RevealedState::NOT_REVEALED) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x37a1bee, uint(eBuilding)),
+                        pkWonderPlot->GetLocation(), int(eVisibilityState));
+                }
+            }
+
+            if (canHaveWonder && !canHaveWonderWithoutRemovingFeature) {
+                FeatureTypes eFeatureRemoved = pkWonderPlot->GetFeatureType();
+                (void)eFeatureRemoved;
+                Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkWonderPlot->GetLocation(), 0);
+                auto& kTerrainBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
+                auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
+                kTerrainBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
+            }
+
+            if (canHaveWonder && !canHaveWonderWithoutHarvestingResource) {
+                ResourceTypes eResourceHarvested = pkWonderPlot->GetResourceType();
+                (void)eResourceHarvested;
+                auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+                auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
+                kResourceBuilder.SetResourceType(pkPlot, ResourceTypes(-1), 0);
+
+                const auto eImprovement = pkWonderPlot->GetImprovementType();
+                if (eImprovement != ImprovementTypes(-1)) {
+                    auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+                    if (!kBuilder.CanHaveImprovement(pkWonderPlot, eImprovement,
+                            GetCity().GetOwner(), false)) {
+                        pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
+                        kBuilder.SetImprovementType(pkPlot, ImprovementTypes(-1), PlayerTypes(-1),
+                            DirectionTypes(-1), false);
+                    }
+                }
+            }
+
+            Context::Globals::GetGame()->GetSignals().OnWonderStarted.Dispatch(m_pCity.edit(), eBuilding);
+        }
+        m_pCity->EditCitizens().ReallocateCitizens();
+        return true;
+    }
+
+    const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    const auto* prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+    const auto* pkMap = Context::Globals::GetMap();
+    int iPlotIndex;
+    if (prereqDistrict) {
+        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        const auto& cityDistricts = GetCity().GetDistricts();
+        if (!cityDistricts.HasPrereqDistrict(eDistrict)) return false;
+        if (kLocation.IsValid()) {
+            if (!cityDistricts.HasPrereqDistrictAt(eDistrict, kLocation)) return false;
+            iPlotIndex = pkMap->GetPlotIndex(kLocation);
+        } else {
+            iPlotIndex = cityDistricts.GetPrereqDistrictPlotID(eDistrict);
+        }
+    } else {
+        iPlotIndex = GetCity().GetPlot()->GetIndex();
+    }
+    if (iPlotIndex < 0) return false;
+
+    const GameCore::PlotCoord plotXY = pkMap->GetPlotXY(iPlotIndex);
+    BuildingTypes eExclusiveBuildingToRemove = BuildingTypes(-1);
+    const auto& kMutuallyExclusiveBuildings = pBuildingInfo->GetMutuallyExclusiveBuildingReference();
+    for (const auto* sharedIt : kMutuallyExclusiveBuildings) {
+        if (!sharedIt) continue;
+        const auto* pBuildingToCheck = sharedIt->GetMutuallyExclusiveBuildingReference();
+        const auto eExclusiveBuilding = BuildingTypes(pBuildingToCheck->GetCollectionIndex());
+        if (GetConstructionPlot(eExclusiveBuilding) == iPlotIndex) {
+            eExclusiveBuildingToRemove = eExclusiveBuilding;
+            break;
+        }
+    }
+
+    if (pBuildingInfo->IsEnabledByReligion()) {
+        const auto& kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+        for (const auto* pBuildingToCheck : kBuildingDefinitions) {
+            if (!pBuildingToCheck || !pBuildingToCheck->IsEnabledByReligion()) continue;
+            const auto eExclusiveBuilding = BuildingTypes(pBuildingToCheck->GetCollectionIndex());
+            if (eExclusiveBuilding == eBuilding) continue;
+            if (GetConstructionPlot(eExclusiveBuilding) == iPlotIndex) {
+                eExclusiveBuildingToRemove = eExclusiveBuilding;
+                break;
+            }
+        }
+    }
+
+    if (eExclusiveBuildingToRemove != BuildingTypes(-1)) {
+        JustRemoveBuilding(eExclusiveBuildingToRemove);
+        SetConstructionPlot(eBuilding, iPlotIndex);
+        Rules::Cities::Get().OnConstructionChanged(eBuilding, plotXY, m_pCity.edit(), 0, true);
+        Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), plotXY, int(eBuilding), 0);
+    } else if (GetConstructionPlot(eBuilding) == -1) {
+        const bool bBuildingAlreadyExists = GetCity().GetBuildings().HasBuilding(eBuilding);
+        SetConstructionPlot(eBuilding, iPlotIndex);
+        Rules::Cities::Get().OnConstructionChanged(eBuilding, plotXY, m_pCity.edit(), 0,
+            !bBuildingAlreadyExists);
+        if (bBuildingAlreadyExists) {
+            Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                GetCity().GetComponentID(), plotXY, int(eBuilding), 0);
+        } else {
+            Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), plotXY, int(eBuilding), 0);
+        }
+    }
+
+    if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+        const auto eVisibilityState =
+            Context::Globals::GetLocalPlayerVisibility().GetRevealedState(plotXY);
+        if (eVisibilityState != RevealedState::NOT_REVEALED) {
+            Reporting::Event::Send(Reporting::Event::Type(0x37a1bee, uint(eBuilding)),
+                plotXY, int(eVisibilityState));
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x285b640
+bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistrictDefinition,
+    const GameCore::PlotCoord & kLocation) {
+    auto* pkMap = Context::Globals::EditMap();
+    auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto eNewDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
+    // XP2 requires an on-map district location before reading the previous district.
+    const auto eOldDistrict = CManager::EditAttributes(pkDistrictPlot).GetDistrictType();
+    if (!pkDistrictPlot) return false;
+
+    auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
+    auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+    SetZoningPlot(eNewDistrict, pkDistrictPlot->GetIndex());
+
+    const bool canAutomaticallyRemoveFeature =
+        kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, GetCity(), false);
+    const bool canAutomaticallyHarvestResource =
+        Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, GetCity(), false);
+    const bool modifiedValidFeature =
+        GetValidFeatureForDistrict(eNewDistrict, pkDistrictPlot->GetFeatureType());
+
+    const bool canHaveDistrict = kImprovementBuilder.CanHaveDistrict(pkDistrictPlot, eNewDistrict,
+        kPlayer.GetID(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+        modifiedValidFeature, &GetCity());
+    const bool canHaveDistrictWithoutRemovingFeature = kImprovementBuilder.CanHaveDistrict(
+        pkDistrictPlot, eNewDistrict, kPlayer.GetID(), false, false, canAutomaticallyHarvestResource,
+        modifiedValidFeature, &GetCity());
+    const bool canHaveDistrictWithoutHarvestingResource = kImprovementBuilder.CanHaveDistrict(
+        pkDistrictPlot, eNewDistrict, kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false,
+        modifiedValidFeature, &GetCity());
+
+    if (kImprovementBuilder.SetDistrictType(pkDistrictPlot, eNewDistrict, GetCity().GetOwner())) {
+        auto* pkDistrict = CManager::EditDistrictAt(pkDistrictPlot->GetLocation());
+        if (pkDistrict) {
+            ResourceTypes eResourceHarvested = ResourceTypes(-1);
+            FeatureTypes eFeatureRemoved = FeatureTypes(-1);
+            if (!kDistrictDefinition.IsInternalOnly()) {
+                if (canHaveDistrict && !canHaveDistrictWithoutRemovingFeature) {
+                    eFeatureRemoved = pkDistrictPlot->GetFeatureType();
+                    Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkDistrictPlot->GetLocation(), 0);
+                    auto& kBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
+                    auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
+                    kBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
+                }
+
+                if (canHaveDistrict && !canHaveDistrictWithoutHarvestingResource) {
+                    eResourceHarvested = pkDistrictPlot->GetResourceType();
+                    auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+                    auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
+                    kResourceBuilder.SetResourceType(pkPlot, ResourceTypes(-1), 0);
+
+                    const auto eImprovement = pkDistrictPlot->GetImprovementType();
+                    if (eImprovement != ImprovementTypes(-1)) {
+                        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+                        if (!kBuilder.CanHaveImprovement(pkDistrictPlot, eImprovement,
+                                GetCity().GetOwner(), false)) {
+                            pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
+                            kBuilder.SetImprovementType(pkPlot, ImprovementTypes(-1), PlayerTypes(-1),
+                                DirectionTypes(-1), false);
+                        }
+                    }
+                }
+            }
+
+            const int iCost = GetDistrictProductionCost(eNewDistrict, eFeatureRemoved, eResourceHarvested);
+            pkDistrict->SetCost(iCost);
+            kPlayer.EditDistricts().RecomputeCost(eNewDistrict);
+            kPlayer.GetSignals().OnStartDistrictConstruction.Dispatch(eNewDistrict);
+
+            if (eOldDistrict != eNewDistrict) {
+                City::Placement::Set(pkDistrict, pkDistrict->GetLocation());
+            } else {
+                const int iPercentComplete = pkDistrict->IsComplete() ? 100 :
+                    pkDistrict->GetCity()->GetBuildQueue().GetPercentComplete(eNewDistrict);
+                Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0), pkDistrict->GetComponentID(),
+                    pkDistrict->GetLocation(), iPercentComplete, 0);
+
+                if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                    const auto eVisibilityState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
+                        pkDistrict->GetLocation());
+                    if (eVisibilityState != RevealedState::NOT_REVEALED) {
+                        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbe),
+                            pkDistrict->GetComponentID(), int(eVisibilityState));
+                    }
+                }
+            }
+
+            m_pCity->EditCitizens().ReallocateCitizens();
+            return true;
+        }
+    }
+
+    SetZoningPlot(eNewDistrict, -1);
+    return false;
+}
+
+// Linux XP2 RVA 0x2859b00
+bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDistrictDefinition,
+    const GameCore::PlotCoord & kLocation, bool bIsProduction) {
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    auto* pkMap = Context::Globals::EditMap();
+    const auto eDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
+    auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
+    auto& kBuilder = pkMap->GetImprovementBuilder();
+    if (!pkDistrictPlot) return false;
+    if (!kBuilder.SetDistrictType(pkDistrictPlot, eDistrict, GetCity().GetOwner())) return true;
+
+    auto* pkDistrict = CManager::EditDistrictAt(pkDistrictPlot->GetLocation());
+    if (!pkDistrict) return true;
+    City::Manager::SetComplete(pkDistrict, true, true);
+    RemoveDistrictProgress(pkDistrict);
+
+    const auto* pkXP2DistrictInfo = Definitions::GetDistrict_XP2Definitions().Find(
+        kDistrictDefinition.GetDistrictTypeHash());
+    if (pkXP2DistrictInfo && pkXP2DistrictInfo->IsCanal() && pkDistrictPlot->HasCityAttributes()) {
+        pkDistrictPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_SEA, true);
+        Rules::Cities::Get().MarkAdjacentCitiesNavigable(pkDistrictPlot);
+    }
+
+    bool bCaptureOwnedTiles;
+    if (kPlayer.GetCulture().IsCultureBombTrigger(eDistrict, &bCaptureOwnedTiles))
+        Rules::Economic::Get().DoCultureBombAt(kLocation, bCaptureOwnedTiles);
+    if (kPlayer.GetMoveCapitalDistict() == eDistrict)
+        City::Manager::MoveCapital(kPlayer.GetID(), &EditCity());
+
+    Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+        pkDistrict->GetComponentID(), pkDistrict->GetLocation(), int(eDistrict), 100);
+    Rules::Appeal::Get().Update(pkDistrict->GetLocation());
+    if (bIsProduction) {
+        Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+            2, int(kDistrictDefinition.GetCollectionIndex()));
+    }
+
+    kPlayer.EditDistricts().RecomputeCost(eDistrict);
+    GameCore::RevealedState eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
+        pkDistrictPlot->GetLocation());
+    Player::Initializer::StartingBuildings(*Context::Globals::GetConfiguration(), kPlayer,
+        pkDistrictPlot->GetLocation(), m_pCity.edit(), eDistrict);
+    const bool bVisibilityUpdatesDisabled = Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
+    if (eVisState != RevealedState::NOT_REVEALED && !bVisibilityUpdatesDisabled) {
+        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbe), pkDistrict->GetComponentID(), int(eVisState));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x285c800
+bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
+    const GameCore::PlotCoord & kLocation, int iProgressPercentage) {
+    const auto eDistrictIndex = Types::GetIndex(eDistrictType);
+    const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictIndex));
+    if (pDistrictInfo && PreCreateDistrict(*pDistrictInfo, kLocation)) {
+        bool bResult = false;
+        if (iProgressPercentage >= 100) {
+            if (PostCreateDistrict(*pDistrictInfo, kLocation, false)) {
+                m_axDistrictProgress[int(eDistrictIndex)] = 0;
+                bResult = true;
+                const auto eCurrentProductionDistrict = GetCurrentProductionDistrict();
+                if (eCurrentProductionDistrict != DistrictTypes(-1)) {
+                    Requirements::Results kResults;
+                    if (!CanZone(eCurrentProductionDistrict, kLocation, kResults, false, false, false)) {
+                        PopFront();
+                        CheckProduction();
+                        Reporting::Event::Send(Reporting::Event::Type(0x2842ce14),
+                            GetCity().GetComponentID(), 2, -1);
+                    }
+                }
+            }
+        } else {
+            const auto* pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrictIndex, false);
+            if (pkDistrict) {
+                int iProgress = 0;
+                const int iProgressRequired = GetDistrictProductionCost(
+                    eDistrictIndex, FeatureTypes(-1), ResourceTypes(-1));
+                if (iProgressPercentage > 0) {
+                    iProgress = iProgressRequired * 100 / iProgressPercentage;
+                } else {
+                    iProgressPercentage = 0;
+                }
+                m_axDistrictProgress[int(eDistrictIndex)] = FixedPoint(iProgress);
+                Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+                    pkDistrict->GetComponentID(), kLocation, int(eDistrictIndex), iProgressPercentage);
+            }
+        }
+        return bResult;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2859e60
+bool BuildQueue::PostCreateProject(const GameCore::Definition::Project & kProjectDefinition, bool) {
+    ProjectTypes eProject = ProjectTypes(kProjectDefinition.GetCollectionIndex());
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    kPlayer.EditStats().ProjectAdvanced(eProject);
+
+    uint uiCostGroup = Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
+    if (uiCostGroup) {
+        int iCurProp = static_cast<int>(kPlayer.GetDynamicProperties().GetVariant(uiCostGroup));
+        kPlayer.EditDynamicProperties().SetVariant(uiCostGroup, iCurProp + 1);
+    }
+
+    BuildingTypes eVisualBuilding = BuildingTypes::NO_BUILDING;
+    if (kProjectDefinition.GetVisualBuildingReference()) {
+        const GameCore::Definition::BuildingReference pVisualBuildingInfo =
+            kProjectDefinition.GetVisualBuildingReference();
+        eVisualBuilding = BuildingTypes(pVisualBuildingInfo->GetCollectionIndex());
+        int iConstructionPlotIndex = GetConstructionPlot(eVisualBuilding);
+        if (iConstructionPlotIndex != -1) {
+            PostCreateBuilding(*pVisualBuildingInfo,
+                Map::GetInstance().GetPlotXY(GetConstructionPlot(eVisualBuilding)));
+        }
+    }
+
+    for (auto* const pProjectBuildingCostInfo : Definitions::GetProject_BuildingCostDefinitions()) {
+        if (kProjectDefinition.GetProjectTypeHash() != pProjectBuildingCostInfo->GetProjectTypeHash()) continue;
+        if (!pProjectBuildingCostInfo->GetConsumedBuildingReference()) continue;
+        BuildingTypes eConsumeBuilding = BuildingTypes(
+            pProjectBuildingCostInfo->GetConsumedBuildingReference()->GetCollectionIndex());
+        if (eConsumeBuilding == BuildingTypes::NO_BUILDING) continue;
+        if (GetCity().GetBuildings().HasBuilding(eConsumeBuilding))
+            EditCity().EditBuildings().RemoveBuilding(eConsumeBuilding);
+    }
+
+    const auto* const pProjectXP2Info =
+        Definitions::GetProject_XP2Definitions().Find(kProjectDefinition.GetProjectTypeHash());
+    if (pProjectXP2Info) {
+        if (pProjectXP2Info->GetCreateBuildingReference()) {
+            BuildingTypes eCreateBuilding = BuildingTypes(
+                pProjectXP2Info->GetCreateBuildingReference()->GetCollectionIndex());
+            const GameCore::PlotCoord kBuildingPlot;
+            CreateBuilding(eCreateBuilding, kBuildingPlot, 100, true, false);
+        }
+    }
+
+    kPlayer.GetSignals().OnProjectAdvancedInCity.Dispatch(eProject, GetCity().GetID());
+    Context::Globals::GetGame()->GetSignals().OnProjectAdvancedInCity.Dispatch(m_pCity.edit(), eProject);
+    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+        int(OrderTypes::ORDER_ADVANCE), int(eProject), int(eVisualBuilding));
+
+    if (eVisualBuilding != BuildingTypes::NO_BUILDING)
+        EditCity().EditBuildings().RemoveBuilding(eVisualBuilding);
+    return true;
+}
+
+// Linux XP2 RVA 0x2859570
+bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuildingDefinition,
+    const GameCore::PlotCoord & kInputLocation) {
+    const auto eBuilding = BuildingTypes(kBuildingDefinition.GetCollectionIndex());
+    auto* pkMap = Context::Globals::EditMap();
+    GameCore::PlotCoord kLocation(kInputLocation);
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+
+    if (!kLocation.IsValid()) {
+        const int iBuildingPlotIndex = GetConstructionPlot(eBuilding);
+        if (iBuildingPlotIndex >= 0) kLocation = pkMap->GetPlotXY(iBuildingPlotIndex);
+    }
+    if (!kLocation.IsValid()) return false;
+
+    if (kBuildingDefinition.IsIsWonder()) {
+        const int iFreeTiles = Context::Globals::GetParameters()->WONDER_FREE_TILES_UPON_COMPLETION();
+        EditCity().EditCulture().AcquirePlots(iFreeTiles, false);
+        const auto& kYieldTypes = Definitions::GetYieldDefinitions();
+        auto it = kYieldTypes.begin();
+        const auto itEnd = kYieldTypes.end();
+        for (; it != itEnd; ++it) {
+            const auto* pYieldDef = *it;
+            const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
+            const int iYieldPerWonderComplete = EditCity().GetYieldPerWonderComplete(eYield);
+            if (iYieldPerWonderComplete <= 0) continue;
+
+            const int iBuildingCost = Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost());
+            const FixedPoint xCost(iBuildingCost);
+            const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
+                FixedPoint(EditCity().GetYieldPerWonderComplete(eYield)), nullptr);
+            kPlayer.GrantYield(eYield, xGrantAmount);
+        }
+    } else {
+        const auto& kYieldTypes = Definitions::GetYieldDefinitions();
+        auto it = kYieldTypes.begin();
+        const auto itEnd = kYieldTypes.end();
+        for (; it != itEnd; ++it) {
+            const auto* pYieldDef = *it;
+            const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
+            const int iYieldPerBuildingComplete = EditCity().GetYieldPerBuildingComplete(eYield);
+            if (iYieldPerBuildingComplete <= 0) continue;
+
+            const int iBuildingCost = Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost());
+            const FixedPoint xCost(iBuildingCost);
+            const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
+                FixedPoint(EditCity().GetYieldPerBuildingComplete(eYield)), nullptr);
+            kPlayer.GrantYield(eYield, xGrantAmount);
+        }
+    }
+
+    const bool bBuildingAddsAttacks = kBuildingDefinition.GetOuterDefenseStrength() <= 0;
+    auto* pkBuildingDistrict = CManager::EditDistrictAt(kLocation);
+    const bool bDistrictCanAttack = !pkBuildingDistrict || bBuildingAddsAttacks;
+    bool bDistrictPreviouslyCanAttack = false;
+    if (!bDistrictCanAttack)
+        bDistrictPreviouslyCanAttack = pkBuildingDistrict->CanAttack();
+
+    EditCity().EditBuildings().SetBuildingLocation(eBuilding, kLocation);
+    EditCity().EditBuildings().SetEraCreatedToGameEra(eBuilding);
+    SetConstructionPlot(eBuilding, -1);
+    Rules::Cities::Get().OnConstructionComplete(eBuilding, kLocation, m_pCity.edit(), false);
+
+    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+        GetCity().GetComponentID(), kLocation, int(eBuilding), 100);
+    Rules::Appeal::Get().Update(kLocation);
+
+    const bool bDistrictStillCanAttack = bDistrictCanAttack || bDistrictPreviouslyCanAttack;
+    if (!bDistrictStillCanAttack && pkBuildingDistrict->CanAttack())
+        pkBuildingDistrict->GetCombat().Restore();
+
+    const bool bVisibilityUpdatesDisabled =
+        Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
+    if (!bVisibilityUpdatesDisabled) {
+        const auto eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(kLocation);
+        if (eVisState != RevealedState::NOT_REVEALED) {
+            Reporting::Event::Send(Reporting::Event::Type(0x037a1bee, uint(eBuilding)),
+                kLocation, int(eVisState));
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e),
+        GetCity().GetComponentID(), 1, int(eBuilding));
+    Context::Globals::GetGame()->GetSignals().OnBuildingConstructed.Dispatch(
+        m_pCity.edit(), eBuilding, GetCity().GetBuildings().GetBuildingLocation(eBuilding), true);
+    kPlayer.GetSignals().OnBuildingCreatedInCity.Dispatch(eBuilding, GetCity().GetID());
+    Rules::Cities::Get().OnPostConstructionComplete(eBuilding, kLocation, m_pCity.edit(), false);
+    return true;
+}
+
+// Linux XP2 RVA 0x285bea0
+bool BuildQueue::CreateBuilding(GameCore::BuildingTypes eBuildingType,
+    const GameCore::PlotCoord & kLocation, int iProgressPercentage,
+    bool bAllowUniqueOverride, bool bRefundExistingProduction) {
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (bAllowUniqueOverride)
+        eBuildingType = kPlayer.GetCities().GetBuildBuilding(eBuildingType);
+
+    bool bResult = false;
+    bool bQueueChanged = false;
+    FixedPoint iProgressRefund(0);
+    const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    if (pBuildingInfo) {
+        if (iProgressPercentage >= 100 && IsBuildingQueued(eBuildingType)) {
+            if (bRefundExistingProduction)
+                iProgressRefund = m_axBuildingProgress[int(eBuildingType)];
+            bQueueChanged = JustRemoveBuilding(eBuildingType);
+        }
+
+        if (PreCreateBuilding(*pBuildingInfo, kLocation)) {
+            if (iProgressPercentage >= 100) {
+                if (bRefundExistingProduction) m_xProductionOverflow += iProgressRefund;
+                if (PostCreateBuilding(*pBuildingInfo, kLocation)) {
+                    const auto eCurrentProductionBuilding = GetCurrentProductionBuilding();
+                    bResult = true;
+                    if (eCurrentProductionBuilding != BuildingTypes(-1)) {
+                        Requirements::Results kResults;
+                        if (!CanConstruct(eCurrentProductionBuilding, kResults,
+                            false, false, false, false, false)) {
+                            PopFront();
+                            bQueueChanged = true;
+                        }
+                    }
+                }
+            } else {
+                int iProgress = 0;
+                const int iProgressRequired = GetBuildingProductionCost(
+                    eBuildingType, FeatureTypes(-1), ResourceTypes(-1));
+                if (iProgressPercentage > 0) {
+                    iProgress = iProgressRequired * iProgressPercentage / 100;
+                } else {
+                    iProgressPercentage = 0;
+                }
+                m_axBuildingProgress[int(eBuildingType)] = FixedPoint(iProgress);
+
+                const int iBuildingPlotIndex = m_aiConstructionPlot[int(eBuildingType)];
+                if (iBuildingPlotIndex >= 0) {
+                    const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(iBuildingPlotIndex);
+                    Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
+                        m_pCity.edit(), iProgressPercentage, false);
+                    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                        GetCity().GetComponentID(), kBuildingLocation, int(eBuildingType), iProgressPercentage);
+                }
+            }
+        }
+    }
+    if (bQueueChanged) CheckActiveProduction();
+
+    return bResult;
+}
+
+// Linux XP2 RVA 0x2850fc0
+void BuildQueue::ClearOverflow() {
+    m_xProductionOverflow = 0;
+}
+
+// Linux XP2 RVA 0x28504d0
+void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_ZONE) return;
+
+    const auto eDistrictType = pFront->GetDistrictType();
+    if (eDistrictType == DistrictTypes::NO_DISTRICT) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    const auto& kLocation = pFront->GetLocation();
+    const auto* pkMap = Context::Globals::GetMap();
+    const int plotID = pkMap->GetPlotIndex(kLocation);
+    if (Rules::Movement::Get().IsOccupiedByEnemy(kPlayer.GetID(), plotID, true)) PopFront();
+
+    kParams.xTotalBonuses *= GetDistrictProductionMultiplier(eDistrictType);
+    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    const auto iDistrictBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PRODUCTION);
+    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iDistrictBonus) * 0.01f);
+    kParams.xTotalBonuses *= xGovernmentBonus;
+
+    if (IsZoningPlotRiver(eDistrictType)) kParams.xTotalBonuses *= m_xRiverDistrictProductionMultiplier;
+    FixedPoint xBonusModifierValue = IsZoningPlotValidAdjacentNaturalWonder(eDistrictType);
+    if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+    xBonusModifierValue = GetAdjacentCityRiverDistrictProductionMultiplierCalculated(eDistrictType, nullptr);
+    if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+
+    kParams.xProgress *= kParams.xTotalBonuses;
+    m_axDistrictProgress[int(eDistrictType)] += kParams.xProgress;
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x080d3734),
+        GetCity().GetComponentID(), int(eDistrictType));
+
+    const int iPercentComplete = GetPercentComplete(eDistrictType);
+    if (iPercentComplete < 100) {
+        const auto* pkDistrict = CManager::GetDistrictAt(kLocation);
+        if (pkDistrict) {
+            Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+                pkDistrict->GetComponentID(), kLocation, int(eDistrictType), iPercentComplete);
+        }
+    }
+
+    const auto* pkDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictType));
+    kParams.itemBeingBuilt = pkDistrictInfo->GetDistrictType();
+    kParams.xCurrentProgress = m_axDistrictProgress[int(eDistrictType)];
+}
+
+// Linux XP2 RVA 0x284e3e0
+GameCore::BuildingTypes BuildQueue::GetCurrentProductionBuilding() const {
+    const auto* node = Front();
+    return node && node->eDirective == OrderTypes::ORDER_CONSTRUCT
+        ? node->GetBuildingType() : BuildingTypes::NO_BUILDING;
+}
+
+// Linux XP2 RVA 0x2854ca0
+GameCore::DistrictTypes BuildQueue::GetCurrentProductionDistrict() const {
+    const auto* node = Front();
+    return node && node->eDirective == OrderTypes::ORDER_ZONE
+        ? node->GetDistrictType() : DistrictTypes::NO_DISTRICT;
+}
+
+// Linux XP2 RVA 0x2854cd0
+GameCore::UnitTypes BuildQueue::GetCurrentProductionUnit() const {
+    const auto* node = Front();
+    return node && node->eDirective == OrderTypes::ORDER_TRAIN
+        ? node->GetUnitType() : UnitTypes::NO_UNIT;
+}
+
+// Linux XP2 RVA 0x2854d00
+GameCore::ProjectTypes BuildQueue::GetCurrentProductionProject() const {
+    const auto* node = Front();
+    return node && node->eDirective == OrderTypes::ORDER_ADVANCE
+        ? node->GetProjectType() : ProjectTypes::NO_PROJECT;
+}
+
+// Linux XP2 RVA 0x2854d30
+uint BuildQueue::GetCurrentProductionTypeModifier() const {
+    const auto* node = Front();
+    return node && node->eDirective == OrderTypes::ORDER_TRAIN
+        ? static_cast<uint>(node->GetMilitaryFormationType()) : static_cast<uint>(-1);
+}
+
+// Linux XP2 RVA 0x285f600
+GameCore::FixedPoint BuildQueue::GetBuildingProductionMultiplier(GameCore::BuildingTypes eBuilding) const {
+    return m_axBuildingProductionMultiplier[int(eBuilding)];
+}
+
+// Linux XP2 RVA 0x285f640
+GameCore::FixedPoint BuildQueue::GetDistrictProductionMultiplier(GameCore::DistrictTypes eDistrict) const {
+    return m_axDistrictProductionMultiplier[int(eDistrict)];
+}
+
+// Linux XP2 RVA 0x2854680
+GameCore::FixedPoint BuildQueue::GetProjectProductionMultiplier(GameCore::ProjectTypes eProject) const {
+    GameCore::FixedPoint multiplier = m_axProjectProductionMultiplier[int(eProject)];
+    const auto* project = Definitions::GetProjectDefinitions().Find(uint(eProject));
+    if (!project) return multiplier;
+    const auto* projectXP2 = Definitions::GetProject_XP2Definitions().Find(project->GetProjectTypeHash());
+    if (!projectXP2) return multiplier;
+    if (!projectXP2->GetCreateBuildingReference()) return multiplier;
+    const auto* building = projectXP2->GetCreateBuildingReference();
+    const int buildingIndex = building->GetCollectionIndex();
+    if (buildingIndex == -1) return multiplier;
+    multiplier *= GetBuildingProductionMultiplier(BuildingTypes(buildingIndex));
+    return multiplier;
+}
+
+// Linux XP2 RVA 0x2855980
+void BuildQueue::AddDistrictBuildingModifier(GameCore::DistrictTypes eDistrictType, int iModifier) {
+    const DistrictBuildingProductionModifier modifier{eDistrictType, iModifier};
+    m_aDistrictBuildingProductionModifiers.push_back(modifier);
+}
+
+// Linux XP2 RVA 0x28570f0
+bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
+    return static_cast<uint>(eBuilding) < m_aiConstructionPlot.size() && m_aiConstructionPlot[int(eBuilding)] >= 0;
+}
+
+// Linux XP2 RVA 0x2857740
+bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
+    return static_cast<uint>(eDistrict) < m_aiZoningPlot.size() && m_aiZoningPlot[int(eDistrict)] >= 0;
+}
+
+// Linux XP2 RVA 0x28525e0
+bool BuildQueue::Add(const GameCore::City::Operations::Request & kRequest) {
+    return Add(kRequest, kRequest.eInsertMode, kRequest.iQueueDestinationLocation,
+               kRequest.iQueueSourceLocation);
+}
+
+// Linux XP2 RVA 0x285a7c0
+bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
+    GameCore::City::Operations::Request::InsertMode eMode,
+    int iDestinationLocation, int iSourceLocation) {
+    using InsertMode = GameCore::City::Operations::Request::InsertMode;
+
+    if (eMode >= InsertMode::POP_FRONT && eMode <= InsertMode::REMOVE_AT) {
+        Remove(eMode, iDestinationLocation);
+        return true;
+    }
+    if (eMode == InsertMode::EXCLUSIVE) Clear();
+
+    GameCore::City::BuildQueueNode kNewNode;
+    CopyFromOperationNode(kNewNode, kNode);
+    bool bIsFirst = IsEmpty();
+    if (bIsFirst) m_uiPreviousProductionTypeHash = 0;
+
+    if (eMode == InsertMode::INSERT_AT) {
+        if (iDestinationLocation >= int(GetSize())) iDestinationLocation = int(GetSize());
+        if (iDestinationLocation < 0) iDestinationLocation = 0;
+        if (iDestinationLocation == 0) eMode = InsertMode::PREPEND;
+        else if (iDestinationLocation == int(GetSize())) eMode = InsertMode::APPEND;
+        else InsertAt(uint(iDestinationLocation), kNewNode);
+    } else if (eMode == InsertMode::REPLACE_AT) {
+        if (iDestinationLocation >= int(GetSize())) iDestinationLocation = int(GetSize());
+        if (iDestinationLocation < 0) iDestinationLocation = 0;
+        if (iDestinationLocation >= int(GetSize())) eMode = InsertMode::APPEND;
+    }
+
+    if (eMode == InsertMode::EXCLUSIVE || eMode == InsertMode::APPEND) {
+        iDestinationLocation = int(GetQueue().GetSize());
+        GetQueue().PushBack(kNewNode);
+    } else if (eMode == InsertMode::PREPEND) {
+        bIsFirst = true;
+        GetQueue().PushFront(kNewNode);
+    } else if (eMode == InsertMode::SWAP) {
+        if (iDestinationLocation == iSourceLocation || uint(iSourceLocation) >= GetSize() ||
+            uint(iDestinationLocation) >= GetSize()) return false;
+        bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
+        if (bIsFirst) OnRemoveFrontEntry();
+        GetQueue().Swap(uint(iSourceLocation), uint(iDestinationLocation));
+    } else if (eMode == InsertMode::MOVE_TO) {
+        if (iDestinationLocation == iSourceLocation || uint(iSourceLocation) >= GetSize() ||
+            uint(iDestinationLocation) >= GetSize()) return false;
+        bIsFirst = iDestinationLocation == 0 || iSourceLocation == 0;
+        if (bIsFirst) OnRemoveFrontEntry();
+        GetQueue().Move(uint(iSourceLocation), uint(iDestinationLocation));
+    } else if (eMode == InsertMode::REPLACE_AT) {
+        if (uint(iDestinationLocation) >= GetSize()) return false;
+        bIsFirst = iDestinationLocation == 0;
+        if (bIsFirst) OnRemoveFrontEntry();
+        GetQueue().RemoveAt(uint(iDestinationLocation));
+        InsertAt(uint(iDestinationLocation), kNewNode);
+    }
+
+    if (bIsFirst) {
+        m_bRequiresFrontCheck = true;
+        const bool bResult = DoNewFrontCheck();
+        return bResult;
+    }
+    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+        0xd3a03c77, iDestinationLocation);
+    return true;
+}
+
+// Linux XP2 RVA 0x285a170
+void BuildQueue::CheckActiveProduction() {
+    if (GetCity().IsDelayedDeath()) return;
+    DoNewFrontCheck();
+    CheckProduction();
+}
+
+// Linux XP2 RVA 0x2855900
+int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
+    return static_cast<uint>(eBuilding) < m_aiConstructionPlot.size() ? m_aiConstructionPlot[int(eBuilding)] : -1;
+}
+
+// Linux XP2 RVA 0x2858710
+void BuildQueue::SetConstructionPlot(GameCore::BuildingTypes eBuilding, int plotID) {
+    if (static_cast<uint>(eBuilding) < m_aiConstructionPlot.size())
+        m_aiConstructionPlot[int(eBuilding)] = static_cast<short>(plotID);
+}
+
+// Linux XP2 RVA 0x2855940
+int BuildQueue::GetZoningPlot(GameCore::DistrictTypes eDistrict) const {
+    return static_cast<uint>(eDistrict) < m_aiZoningPlot.size() ? m_aiZoningPlot[int(eDistrict)] : -1;
+}
+
+// Linux XP2 RVA 0x28587e0
+void BuildQueue::SetZoningPlot(GameCore::DistrictTypes eDistrict, int plotID) {
+    if (static_cast<uint>(eDistrict) < m_aiZoningPlot.size())
+        m_aiZoningPlot[int(eDistrict)] = static_cast<short>(plotID);
+}
+
+// Linux XP2 RVA 0x242d020
+void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(int iDelta, GameCore::FeatureTypes eFeature) {
+    m_axWonderAdjacentNaturalWonderProductionModifier[int(eFeature)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x242b630
+void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(int iDelta, GameCore::FeatureTypes eFeature) {
+    m_axDistrictAdjacentNaturalWonderProductionModifier[int(eFeature)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x285fb30
+GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit) const {
+    return m_axCorpsArmyDiscount[int(eUnit)];
+}
+
+// Linux XP2 RVA 0x2420040
+void BuildQueue::ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit, int iDelta) {
+    m_axCorpsArmyDiscount[int(eUnit)] += FixedPoint(iDelta * 0.01f);
+}
+
+// Linux XP2 RVA 0x285c160
+void BuildQueue::SetModifierValidFeatureDistricts(GameCore::DistrictTypes eNewDistrict, GameCore::FeatureTypes eNewFeature) {
+    const FeatureOverride override{eNewDistrict, eNewFeature};
+    m_aFeatureOverrides.push_back(override);
+}
+
+// Linux XP2 RVA 0x285c180
+GameCore::City::FeatureOverrideList BuildQueue::GetModifierValidFeatureDistricts() const {
+    return m_aFeatureOverrides;
+}
+
+// Linux XP2 RVA 0x2423210
+void BuildQueue::SetModifierValidFeatureWonders(GameCore::FeatureTypes eFeature, bool valid) {
+    m_abFeaturesValidWonders[int(eFeature)] = valid;
+}
+
+// Linux XP2 RVA 0x2857130
+bool BuildQueue::GetValidFeatureForWonder(GameCore::FeatureTypes eFeature) const {
+    const uint index = static_cast<uint>(eFeature);
+    return index < m_abFeaturesValidWonders.size() && m_abFeaturesValidWonders[index];
+}
+
+// Linux XP2 RVA 0x285c270
+bool BuildQueue::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
+    const bool removed = JustRemoveBuilding(eBuilding);
+    if (removed) DoNewFrontCheck();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285bbe0
+bool BuildQueue::JustRemoveBuilding(GameCore::BuildingTypes eBuilding) {
+    if (HasBeenPlaced(eBuilding)) {
+        const int plotIndex = m_aiConstructionPlot[int(eBuilding)];
+        auto* plot = Context::Globals::EditMap()->EditPlotUnchecked(plotIndex);
+        const auto location = plot->GetLocation();
+        Rules::Cities::Get().OnBuildingRemoved(eBuilding, location, &EditCity(), false);
+        if (!Context::Globals::IsShuttingDown())
+            Reporting::Event::Send(Reporting::Event::Type(0xe074eef4), location, int(eBuilding));
+        if (City::CManager::GetAttributes(plot).GetWonderType() == eBuilding) {
+            Context::Globals::EditMap()->GetImprovementBuilder().SetWonderType(
+                plot, BuildingTypes::NO_BUILDING, GetCity().GetOwner());
+        }
+    }
+
+    SetConstructionPlot(eBuilding, -1);
+    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+    auto& nodeQueue = static_cast<NodeQueue&>(*this);
+    bool removed = false;
+    auto node = nodeQueue.Begin();
+    uint index = 0;
+    while (node != nodeQueue.End()) {
+        if (node->GetOrderType() == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == eBuilding) {
+            if (index) nodeQueue.RemoveAt(index);
+            else JustPopFront();
+
+            if (!GetCity().IsDelayedDeath()) {
+                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 1, -1);
+                if (!GetQueue().GetSize()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x6f471c0c);
+                } else {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x2b00ae42, int(index));
+                }
+            }
+            node = nodeQueue.Begin();
+            index = 0;
+            removed = true;
+        } else {
+            ++index;
+            ++node;
+        }
+    }
+
+    if (uint(eBuilding) < m_axBuildingProgress.size()) m_axBuildingProgress[int(eBuilding)] = 0;
+    CheckProduction();
+    return removed;
+}
+
+// Linux XP2 RVA 0x28588b0
+void BuildQueue::ChangeExtraUnitCopy(GameCore::UnitTypes eUnit, int iChange) {
+    if (static_cast<uint>(eUnit) < m_aiExtraUnitCopy.size())
+        m_aiExtraUnitCopy[int(eUnit)] += iChange;
+}
+
+// Linux XP2 RVA 0x28588f0
+void BuildQueue::ChangeExtraUnitCopyTag(std::string sTag, int iChange) {
+    const auto& units = Definitions::GetUnitDefinitions();
+    for (auto unitIt = units.begin(); unitIt != units.end(); ++unitIt) {
+        const char* typeName = (*unitIt)->GetTypeName();
+        const int collectionIndex = (*unitIt)->GetCollectionIndex();
+        if (Context::Globals::GetTags()->HasTag(typeName, sTag)) {
+            m_aiExtraUnitCopy[collectionIndex] += iChange;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x285c730
+bool BuildQueue::PreCreateCanalConnection(const GameCore::Definition::District & districtDefinition,
+    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kCanalLocation) {
+    auto* map = GameCore::Context::Globals::EditMap();
+    auto* pkPlot = map->EditPlot(kLocation);
+    auto* pkCanalPlot = map->EditPlot(kCanalLocation);
+    if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, pkCanalPlot, true) &&
+        GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false)) {
+        auto* resourceMap = GameCore::Context::Globals::EditMap();
+        auto& resourceBuilder = resourceMap->GetResourceBuilder();
+        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kLocation);
+        resourceBuilder.SetResourceType(plot,
+            GameCore::ResourceTypes::NO_RESOURCE, 0);
+    }
+    return PreCreateDistrict(districtDefinition, kLocation);
+}
+
+// Linux XP2 RVA 0x284db80
+void BuildQueue::JustPopFront() {
+    OnRemoveFrontEntry();
+    GetQueue().PopFront();
+    if (GetQueue().GetSize()) m_bRequiresFrontCheck = true;
+}
+
+// Linux XP2 RVA 0x284dff0
+GameCore::City::ProductionKind BuildQueue::GetCurrentProductionKind() const {
+    ProductionKind eProductionType = static_cast<ProductionKind>(-1);
+    if (GetCurrentProductionBuilding() != BuildingTypes::NO_BUILDING) eProductionType = ProductionKind::BUILDING;
+    else if (GetCurrentProductionUnit() != UnitTypes::NO_UNIT) eProductionType = ProductionKind::UNIT;
+    else if (GetCurrentProductionDistrict() != DistrictTypes::NO_DISTRICT) eProductionType = ProductionKind::DISTRICT;
+    return eProductionType;
+}
+
+// Linux XP2 RVA 0x285b610
+int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
+    const auto index = GameCore::Types::GetIndex(eDistrict);
+    return index == DistrictTypes::NO_DISTRICT ? -1 : GetZoningPlot(index);
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x285e1f0
+void GameCore::City::BuildQueue::DoTurnDeactivate() {}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x285f560
+BuildQueue::ProgressUpdateParameters::ProgressUpdateParameters()
+    : xProgress(0), xCurrentProgress(0), xTotalBonuses(1) {}
+
+// Linux XP2 RVA 0x285f5a0
+BuildQueue::BuildProgressStatus::BuildProgressStatus()
+    : iRequiredProgress(0), xCurrentProgress(0), bIsComplete(false) {}
+
+// Linux XP2 RVA 0x2858620
+bool BuildQueue::HasProductionProgress(GameCore::UnitTypes eUnit) const {
+    return uint(eUnit) < m_axUnitProgress.size() && m_axUnitProgress[int(eUnit)] > FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2855b20
+int BuildQueue::GetPercentComplete(GameCore::UnitTypes eUnit) const {
+    const int cost = GetUnitProductionCost(eUnit, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+    return Utilities::ComputePercentComplete(cost, m_axUnitProgress[int(eUnit)] + m_xProductionOverflow);
+}
+
+// Linux XP2 RVA 0x285a4b0
+int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
+    const auto index = Types::GetIndex(eUnit);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285d310
+void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetProgress(UnitTypes(i));
+}
+
+// Linux XP2 RVA 0x285d370
+void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetUnitProductionCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+}
+
+// Linux XP2 RVA 0x285d3d0
+void BuildQueue::GetUnitsCorpsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetUnitCorpsProductionCost(UnitTypes(i));
+}
+
+// Linux XP2 RVA 0x285d430
+void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetUnitArmyProductionCost(UnitTypes(i));
+}
+
+// Linux XP2 RVA 0x285d490
+void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+}
+
+// Linux XP2 RVA 0x285d510
+void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+}
+
+// Linux XP2 RVA 0x285d5a0
+void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+        *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+}
+
+// Linux XP2 RVA 0x2855db0
+bool BuildQueue::HasProductionProgress(GameCore::BuildingTypes eBuilding) const {
+    return uint(eBuilding) < m_axBuildingProgress.size() && m_axBuildingProgress[int(eBuilding)] > FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2853260
+int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eBuilding) const {
+    const int cost = GetBuildingProductionCost(eBuilding, FeatureTypes(-1), ResourceTypes(-1));
+    return Utilities::ComputePercentComplete(cost, m_axBuildingProgress[int(eBuilding)] + m_xProductionOverflow);
+}
+
+// Linux XP2 RVA 0x285a530
+int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
+    const auto index = Types::GetIndex(eBuilding);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285d640
+void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axBuildingProgress.size(); ++i)
+        *pkBuffer++ = GetProgress(BuildingTypes(i));
+}
+
+// Linux XP2 RVA 0x285d6a0
+void BuildQueue::GetBuildingsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axBuildingProgress.size(); ++i)
+        *pkBuffer++ = GetBuildingProductionCost(BuildingTypes(i), FeatureTypes(-1), ResourceTypes(-1));
+}
+
+// Linux XP2 RVA 0x2858670
+bool BuildQueue::HasProductionProgress(GameCore::DistrictTypes eDistrict) const {
+    return uint(eDistrict) < m_axDistrictProgress.size() && m_axDistrictProgress[int(eDistrict)] > FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x28535a0
+int BuildQueue::GetPercentComplete(GameCore::DistrictTypes eDistrict) const {
+    const int cost = GetDistrictProductionCost(eDistrict, FeatureTypes(-1), ResourceTypes(-1));
+    return Utilities::ComputePercentComplete(cost, m_axDistrictProgress[int(eDistrict)] + m_xProductionOverflow);
+}
+
+// Linux XP2 RVA 0x285a5b0
+int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
+    const auto index = Types::GetIndex(eDistrict);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285d710
+void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axDistrictProgress.size(); ++i)
+        *pkBuffer++ = GetProgress(DistrictTypes(i));
+}
+
+// Linux XP2 RVA 0x285d770
+void BuildQueue::GetDistrictsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axDistrictProgress.size(); ++i)
+        *pkBuffer++ = GetDistrictProductionCost(DistrictTypes(i), FeatureTypes(-1), ResourceTypes(-1));
+}
+
+// Linux XP2 RVA 0x28586c0
+bool BuildQueue::HasProductionProgress(GameCore::ProjectTypes eProject) const {
+    return uint(eProject) < m_axProjectProgress.size() && m_axProjectProgress[int(eProject)] > FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2854730
+int BuildQueue::GetPercentComplete(GameCore::ProjectTypes eProject) const {
+    const int cost = GetProjectProductionCost(eProject);
+    return Utilities::ComputePercentComplete(cost, m_axProjectProgress[int(eProject)] + m_xProductionOverflow);
+}
+
+// Linux XP2 RVA 0x285a630
+int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
+    const auto index = Types::GetIndex(eProject);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
+    int count = 0;
+    do {
+        const auto* node = GetAt(i);
+        if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
+        ++i;
+    } while (i < GetSize());
+    return count;
+}
+
+// Linux XP2 RVA 0x285d7e0
+void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axProjectProgress.size(); ++i)
+        *pkBuffer++ = GetProgress(ProjectTypes(i));
+}
+
+// Linux XP2 RVA 0x285d840
+void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    for (uint i = 0; i < uiBufferSize && i < m_axProjectProgress.size(); ++i)
+        *pkBuffer++ = GetProjectProductionCost(ProjectTypes(i));
+}
+
+// Linux XP2 RVA 0x285a6b0
+int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
+    if (!eProductionHash.IsHash()) return 0;
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return NumEntries(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+        return NumEntries(UnitTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return NumEntries(DistrictTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+        return NumEntries(ProjectTypes(def->GetCollectionIndex()));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2855a10
+int BuildQueue::GetPercentComplete(GameCore::HashID eProductionHash) const {
+    if (!eProductionHash.IsHash()) return 0;
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return GetPercentComplete(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+        return GetPercentComplete(UnitTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return GetPercentComplete(DistrictTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+        return GetPercentComplete(ProjectTypes(def->GetCollectionIndex()));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2855b80
+int BuildQueue::GetProgress(GameCore::HashID eProductionHash) const {
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return GetProgress(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+        return GetProgress(UnitTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return GetProgress(DistrictTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+        return GetProgress(ProjectTypes(def->GetCollectionIndex()));
+    return 0;
+}
+
+// Linux XP2 RVA 0x285dd60
+bool BuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return HasProductionProgress(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
+        return HasProductionProgress(UnitTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return HasProductionProgress(DistrictTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
+        return HasProductionProgress(ProjectTypes(def->GetCollectionIndex()));
+    return false;
+}
+
+// Linux XP2 RVA 0x285df80
+bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return HasBeenPlaced(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return HasBeenPlaced(DistrictTypes(def->GetCollectionIndex()));
+    return false;
+}
+
+// Linux XP2 RVA 0x285e000
+int BuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
+    if (eProductionHash.IsIndex()) return GetConstructionPlot(BuildingTypes(eProductionHash.ID));
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
+        return GetConstructionPlot(BuildingTypes(def->GetCollectionIndex()));
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
+        return GetZoningPlot(DistrictTypes(def->GetCollectionIndex()));
+    return -1;
+}
+
+// Linux XP2 RVA 0x285de50
+bool BuildQueue::ProductionHashToOrderType(GameCore::HashID eProductionHash, GameCore::OrderTypes * peOrderType, int * piProductionTypeIndex) {
+    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash)) {
+        if (peOrderType) *peOrderType = OrderTypes::ORDER_CONSTRUCT;
+        if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
+        return true;
+    }
+    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash)) {
+        if (peOrderType) *peOrderType = OrderTypes::ORDER_TRAIN;
+        if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
+        return true;
+    }
+    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash)) {
+        if (peOrderType) *peOrderType = OrderTypes::ORDER_ZONE;
+        if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
+        return true;
+    }
+    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash)) {
+        if (peOrderType) *peOrderType = OrderTypes::ORDER_ADVANCE;
+        if (piProductionTypeIndex) *piProductionTypeIndex = def->GetCollectionIndex();
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x284f760
+GameCore::FixedPoint BuildQueue::GetCurrentBuildProgress() const {
+    FixedPoint progress(0);
+    const auto* node = Front();
+    if (!node) return progress;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: progress = m_axUnitProgress[int(node->GetUnitType())]; break;
+    case OrderTypes::ORDER_CONSTRUCT: progress = m_axBuildingProgress[int(node->GetBuildingType())]; break;
+    case OrderTypes::ORDER_ZONE: progress = m_axDistrictProgress[int(node->GetDistrictType())]; break;
+    case OrderTypes::ORDER_ADVANCE: progress = m_axProjectProgress[int(node->GetProjectType())]; break;
+    default: break;
+    }
+    return progress;
+}
+
+// Linux XP2 RVA 0x2850eb0
+bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    const auto* node = Front();
+    if (!node) return false;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: return CheckIfUnitFinished(node, kCompletetionStatus);
+    case OrderTypes::ORDER_CONSTRUCT: return CheckIfBuildingFinished(node, kCompletetionStatus);
+    case OrderTypes::ORDER_ZONE: return CheckIfDistrictFinished(node, kCompletetionStatus);
+    case OrderTypes::ORDER_ADVANCE: return CheckIfProjectFinished(node, kCompletetionStatus);
+    default: break;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2859360
+bool BuildQueue::CheckIfProjectFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_ADVANCE) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eProject = pFront->GetProjectType();
+        const auto* pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
+        if (pProjectInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axProjectProgress[int(eProject)];
+            kCompletetionStatus.bIsComplete = m_axProjectProgress[int(eProject)] >= FixedPoint(iProgressRequired);
+            if (pProjectInfo->IsOuterDefenseRepair()) {
+                kCompletetionStatus.bIsComplete = false;
+                const FixedPoint xRepairAmount = m_axProjectProgress[int(eProject)] * FixedPoint(
+                    Context::Globals::GetParameters()->COMBAT_HEAL_CITY_OUTER_DEFENSES());
+                m_axProjectProgress[int(eProject)] = 0;
+                kCompletetionStatus.bIsComplete = EditCity().EditCombat().ApplyOuterDefenseHealing(xRepairAmount);
+            }
+
+            if (kCompletetionStatus.bIsComplete) {
+                if (kPlayer.GetMoveCapitalProject() == eProject)
+                    Manager::MoveCapital(kPlayer.GetID(), &EditCity());
+                m_axProjectProgress[int(eProject)] = 0;
+                JustPopFront();
+                m_uiPreviousProductionTypeHash = pProjectInfo->GetTypeHash();
+                PostCreateProject(*pProjectInfo, false);
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
+// Linux XP2 RVA 0x2858e80
+bool BuildQueue::CheckIfBuildingFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eBuilding = pFront->GetBuildingType();
+        const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+        if (pBuildingInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axBuildingProgress[int(eBuilding)];
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+                JustPopFront();
+                m_uiPreviousProductionTypeHash = pBuildingInfo->GetTypeHash();
+                auto& kBuildings = EditCity().EditBuildings();
+                if (kBuildings.IsPillaged(eBuilding)) {
+                    kBuildings.SetPillaged(eBuilding, false, false, PlayerTypes(-1));
+                    SetConstructionPlot(eBuilding, -1);
+                    kBuildings.SetEraCreatedToGameEra(eBuilding);
+                } else {
+                    const int iConstructionPlotIndex = GetConstructionPlot(eBuilding);
+                    if (iConstructionPlotIndex != -1) {
+                        const auto kLocation = Map::GetInstance().GetPlotXY(iConstructionPlotIndex);
+                        PostCreateBuilding(*pBuildingInfo, kLocation);
+                    }
+                }
+                m_axBuildingProgress[int(eBuilding)] = 0;
+                kCompletetionStatus.bIsComplete = true;
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
+// Linux XP2 RVA 0x2858a00
+bool BuildQueue::CheckIfUnitFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_TRAIN) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eUnitType = pFront->GetUnitType();
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        if (pUnitInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axUnitProgress[int(eUnitType)];
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+                auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+                if (eMilitaryFormation == MilitaryFormationTypes(-1))
+                    eMilitaryFormation = MilitaryFormationTypes(0);
+
+                for (int iI = 0; iI <= GetExtraUnitCopy(eUnitType); ++iI) {
+                    if (pUnitInfo->GetFormationClass() &&
+                        Definition::Utility::NameToFormationClassType(pUnitInfo->GetFormationClassHash()) !=
+                            FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+                        const auto& kYieldTypes = Definitions::GetYieldDefinitions();
+                        for (const auto* pYieldDef : kYieldTypes) {
+                            const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
+                            if (EditCity().GetYieldPerUnitComplete(eYield) > 0) {
+                                const FixedPoint xCost(
+                                    Rules::Economic::Get().AdjustForGameSpeed(pUnitInfo->GetCost()));
+                                const FixedPoint xAmount = xCost.ScaleByPercentage(
+                                    FixedPoint(EditCity().GetYieldPerUnitComplete(eYield)), nullptr);
+                                kPlayer.GrantYield(eYield, xAmount);
+                            }
+                        }
+                    }
+
+                    auto* pUnit = Manager::CreateUnit(m_pCity.edit(), eUnitType, GetCity().GetLocation(),
+                        eMilitaryFormation, false);
+                    if (m_pCity.get() && pUnit) {
+                        Context::Globals::GetGame()->GetSignals().OnUnitCreatedInCity.Dispatch(pUnit, m_pCity.get());
+                        kPlayer.GetSignals().OnUnitCreatedInCity.Dispatch(pUnit, GetCity().GetID());
+                    }
+                }
+
+                if (pUnitInfo->GetPopulationCost().IsValid() && GetCity().GetSettlerConsumePop()) {
+                    const int iPopulationToRemove = pUnitInfo->GetPopulationCost().Get() < GetCity().GetPopulation() - 1
+                        ? pUnitInfo->GetPopulationCost().Get()
+                        : GetCity().GetPopulation() - 1;
+                    EditCity().ChangePopulation(-iPopulationToRemove);
+                }
+
+                const int iChange = GetCity().GetPopulationUnitCreated(eUnitType);
+                if (GetCity().GetPopulation() + iChange >= 2) EditCity().ChangePopulation(iChange);
+
+                JustPopFront();
+                m_axUnitProgress[int(eUnitType)] = 0;
+                m_uiPreviousProductionTypeHash = pUnitInfo->GetTypeHash();
+                Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(), 0,
+                    int(eUnitType), int(eMilitaryFormation));
+                kCompletetionStatus.bIsComplete = true;
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
+// Linux XP2 RVA 0x2859020
+bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_ZONE) {
+        int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        GameCore::DistrictTypes eDistrict = pFront->GetDistrictType();
+        const auto* const pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+        if (pDistrictInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axDistrictProgress[int(eDistrict)];
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+                auto& kDistricts = EditCity().EditDistricts();
+                auto* pkExistingDistrict = kDistricts.EditNext(eDistrict, kDistricts.GetMatchPillaged(), 0);
+                if (pkExistingDistrict) {
+                    kDistricts.SetPillaged(pkExistingDistrict, false, PlayerTypes(-1), CityTransferTypes(-1));
+                    JustPopFront();
+                    m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
+                    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+                        2, int(eDistrict));
+                } else {
+                    const auto* pkMap = Context::Globals::GetMap();
+                    int iZoningPlot = GetZoningPlot(eDistrict);
+                    PostCreateDistrict(*pDistrictInfo, pkMap->GetPlotXY(iZoningPlot), true);
+                    JustPopFront();
+                    m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
+                    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+                        2, int(eDistrict));
+
+                    GameCore::UnitTypes eUnit = kPlayer.GetDistricts().GetDistrictCreationUnit(eDistrict);
+                    if (eUnit != UnitTypes::NO_UNIT) {
+                        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
+                        if (!pUnitInfo->GetReligiousStrength() ||
+                            GetCity().GetReligion().GetMajorityReligion() != ReligionTypes::NO_RELIGION) {
+                            Manager::CreateUnit(&EditCity(), eUnit, GetCity().GetLocation(),
+                                MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, true);
+                        }
+                    }
+
+                    const auto* pDistrictXP2Info = Definitions::GetDistrict_XP2Definitions().Find(
+                        pDistrictInfo->GetDistrictTypeHash());
+                    if (pDistrictXP2Info && pDistrictXP2Info->IsOnePerRiver()) {
+                        GameCore::NamedRiverTypes eRiver =
+                            Map::River::Manager::Edit().GetRiverForFloodplain(iZoningPlot);
+                        Manager::RemoveOnePerRiverDistrictFromCities(
+                            eDistrict, eRiver, GetCity().GetComponentID());
+                    }
+                    if (!pDistrictInfo->IsOnePerCity()) SetZoningPlot(eDistrict, -1);
+                }
+                kCompletetionStatus.bIsComplete = true;
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
 // Linux XP2 RVA 0x284dcd0
 bool BuildQueue::OnNewFrontEntry() {
     if (!GetSize()) return false;
-    const auto kind = static_cast<std::size_t>(Front()->item.kind);
-    bool changed;
-    if (effects.units && Front()->item.kind == Simulation::ProductionKind::unit) changed = OnNewFrontUnit();
-    else if (effects.buildings && Front()->item.kind == Simulation::ProductionKind::building) changed = OnNewFrontBuilding();
-    else if (effects.districts && Front()->item.kind == Simulation::ProductionKind::district) changed = OnNewFrontDistrict();
-    else if (effects.projects && Front()->item.kind == Simulation::ProductionKind::project) changed = OnNewFrontProject();
-    else changed = kind < effects.new_front.size() && effects.new_front[kind] && effects.new_front[kind]();
+    const auto* node = Front();
+    bool changed = false;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: changed = OnNewFrontUnit(); break;
+    case OrderTypes::ORDER_CONSTRUCT: changed = OnNewFrontBuilding(); break;
+    case OrderTypes::ORDER_ZONE: changed = OnNewFrontDistrict(); break;
+    case OrderTypes::ORDER_ADVANCE: changed = OnNewFrontProject(); break;
+    default: break;
+    }
     return DoNewFrontCheck() || changed;
+}
+
+// Linux XP2 RVA 0x284f800
+int BuildQueue::GetCurrentBuildProgressRequired() const {
+    Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto* node = Front();
+    if (!node) return 0;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: {
+        const auto formation = node->GetMilitaryFormationType();
+        return GetUnitProductionCost(node->GetUnitType(), formation);
+    }
+    case OrderTypes::ORDER_CONSTRUCT:
+        return GetBuildingProductionCost(node->GetBuildingType(), FeatureTypes(-1), ResourceTypes(-1));
+    case OrderTypes::ORDER_ZONE:
+        return GetDistrictProductionCost(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1));
+    case OrderTypes::ORDER_ADVANCE:
+        return GetProjectProductionCost(node->GetProjectType());
+    default: return 0;
+    }
 }
 
 // Linux XP2 RVA 0x284dbc0
 bool BuildQueue::DoNewFrontCheck() {
-    if (!pending_front || effects.uninitializing) return false;
-    pending_front = false;
-    if (!GetSize() || !OnNewFrontEntry()) return false;
-    if (effects.report) effects.report(Simulation::QueueChange::new_front);
+    if (!m_bRequiresFrontCheck || Game::GetInstance().IsUninitializing()) return false;
+    m_bRequiresFrontCheck = false;
+    if (!GetQueue().GetSize() || !OnNewFrontEntry()) return false;
+    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(), int(0xd3a03c77u), 0);
     return true;
 }
 
-// Linux XP2 RVA 0x284de20
-void BuildQueue::Clear() {
-    OnRemoveFrontEntry();
+// Linux XP2 RVA 0x284dc50
+void BuildQueue::OnRemoveFrontEntry() {
+    const auto* node = GetQueue().Front();
+    if (!node || m_bRequiresFrontCheck) return;
+    if (node->eUnitType != UnitTypes::NO_UNIT) {
+        if (HasProductionProgress(node->eUnitType)) return;
+    } else if (node->eBuildingType != BuildingTypes::NO_BUILDING) {
+        if (HasProductionProgress(node->eBuildingType)) return;
+    } else if (node->eProjectType == ProjectTypes::NO_PROJECT || HasProductionProgress(node->eProjectType)) return;
+    RemoveReservedResources(GetQueue().Front());
+}
+
+// Linux XP2 RVA 0x2852450
+GameCore::FixedPoint BuildQueue::GetUnitProductionMultiplier(GameCore::UnitTypes eUnit) const {
+    const auto base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetUnitProductionMultiplier(eUnit);
+    return base + m_axUnitProductionMultiplier[int(eUnit)];
+}
+
+// Linux XP2 RVA 0x2858990
+int BuildQueue::GetExtraUnitCopy(GameCore::UnitTypes eUnit) const {
+    if (uint(eUnit) >= m_aiExtraUnitCopy.size()) return 0;
+    const unsigned base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetExtraUnitCopy(eUnit);
+    return static_cast<int>(base + m_aiExtraUnitCopy[int(eUnit)]);
+}
+
+// Linux XP2 RVA 0x28557c0
+int BuildQueue::GetUnitCorpsProductionCost(GameCore::UnitTypes eUnit) const {
+    const auto index = Types::GetIndex(eUnit);
+    if (index == UnitTypes::NO_UNIT) return -1;
+    const unsigned cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetCost(index) * 2u;
+    const auto discount = m_axCorpsArmyDiscount[int(index)] * FixedPoint(int(cost));
+    return static_cast<int>(cost - discount.AsInt());
+}
+
+// Linux XP2 RVA 0x2855860
+int BuildQueue::GetUnitArmyProductionCost(GameCore::UnitTypes eUnit) const {
+    const auto index = Types::GetIndex(eUnit);
+    if (index == UnitTypes::NO_UNIT) return -1;
+    const unsigned cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetCost(index) * 3u;
+    const auto discount = m_axCorpsArmyDiscount[int(index)] * FixedPoint(int(cost));
+    return static_cast<int>(cost - discount.AsInt());
+}
+
+// Linux XP2 RVA 0x28525f0
+bool BuildQueue::IsConstructionPlotRiver(GameCore::BuildingTypes eBuilding) const {
+    if (uint(eBuilding) >= m_aiConstructionPlot.size()) return false;
+    const auto* plot = Context::Globals::GetMap()->GetPlot(m_aiConstructionPlot[int(eBuilding)]);
+    return plot && plot->IsRiver();
+}
+
+// Linux XP2 RVA 0x28532c0
+bool BuildQueue::IsZoningPlotRiver(GameCore::DistrictTypes eDistrict) const {
+    if (uint(eDistrict) >= m_aiZoningPlot.size()) return false;
+    const auto* plot = Context::Globals::GetMap()->GetPlot(m_aiZoningPlot[int(eDistrict)]);
+    return plot && plot->IsRiver();
+}
+
+// Linux XP2 RVA 0x28528c0
+GameCore::FixedPoint BuildQueue::GetTotalDistrictBuildingModifier(GameCore::DistrictTypes eDistrictType) const {
+    FixedPoint amount(0.0f);
+    for (const auto& row : m_aDistrictBuildingProductionModifiers)
+        if (row.m_eDistrict == eDistrictType) amount += FixedPoint(row.m_iModifier * 0.01f);
+    return FixedPoint(1.0f) + amount;
+}
+
+// Linux XP2 RVA 0x28559a0
+void BuildQueue::RemoveDistrictBuildingModifier(GameCore::DistrictTypes eDistrictType, int iModifier) {
+    auto& rows = m_aDistrictBuildingProductionModifiers;
+    for (auto it = rows.begin(); it != rows.end(); ++it) {
+        if (it->m_eDistrict == eDistrictType && it->m_iModifier == iModifier) {
+            rows.erase(it);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2854780
+GameCore::FixedPoint BuildQueue::GetProductionYield() const {
+    return GetCity().GetYield(m_eYield);
+}
+
+// Linux XP2 RVA 0x28547b0
+GameCore::FixedPoint BuildQueue::GetProductionYield(GameCore::City::ProductionKind eProductionKind) const {
+    return GetCity().GetYield(m_eYield, eProductionKind);
+}
+
+// Linux XP2 RVA 0x28547f0
+void BuildQueue::SetBuildingPercentComplete(GameCore::BuildingTypes eBuilding, int iPercent) {
+    if (!Definitions::GetBuildingDefinitions().At(uint(eBuilding))) return;
+    const unsigned cost = GetBuildingProductionCost(eBuilding, FeatureTypes(-1), ResourceTypes(-1));
+    m_axBuildingProgress[int(eBuilding)] = static_cast<int>(cost * iPercent) / 100;
+}
+
+// Linux XP2 RVA 0x2854a60
+void BuildQueue::SetDistrictPercentComplete(GameCore::DistrictTypes eDistrict, int iPercent) {
+    if (!Definitions::GetDistrictDefinitions().At(uint(eDistrict))) return;
+    const auto* district = GetCity().GetDistricts().GetDistrict(eDistrict, false);
+    const unsigned cost = district ? district->GetCost() :
+        Context::Globals::GetPlayer(GetCity().GetOwner()).GetDistricts().GetCost(eDistrict);
+    m_axDistrictProgress[int(eDistrict)] = static_cast<int>(cost * iPercent) / 100;
+}
+
+// Linux XP2 RVA 0x2855d50
+GameCore::MilitaryFormationTypes BuildQueue::GetBestFormationFor(GameCore::UnitTypes eUnit) const {
+    if (CanTrain(eUnit, false, nullptr, MilitaryFormationTypes::ARMY_MILITARY_FORMATION, false, false))
+        return MilitaryFormationTypes::ARMY_MILITARY_FORMATION;
+    return CanTrain(eUnit, false, nullptr, MilitaryFormationTypes::CORPS_MILITARY_FORMATION, false, false)
+        ? MilitaryFormationTypes::CORPS_MILITARY_FORMATION : MilitaryFormationTypes::STANDARD_MILITARY_FORMATION;
+}
+
+// Linux XP2 RVA 0x2857780
+bool BuildQueue::GetValidFeatureForDistrict(GameCore::DistrictTypes eValidDistrict, GameCore::FeatureTypes eValidFeature) const {
+    const int size = static_cast<int>(m_aFeatureOverrides.size());
+    for (int i = 0; i < size; ++i) {
+        const auto& row = m_aFeatureOverrides.at(i);
+        if (row.eDistrict == eValidDistrict && row.eFeature == eValidFeature) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x285c1a0
+void BuildQueue::RemoveModifierValidFeatureDistricts(GameCore::DistrictTypes eNewDistrict, GameCore::FeatureTypes eNewFeature) {
+    for (auto it = m_aFeatureOverrides.begin(); it != m_aFeatureOverrides.end();) {
+        if (it->eDistrict == eNewDistrict && it->eFeature == eNewFeature) it = m_aFeatureOverrides.erase(it);
+        else ++it;
+    }
+}
+
+// Linux XP2 RVA 0x285c210
+bool BuildQueue::IsBuildingQueued(GameCore::BuildingTypes eBuilding) const {
+    for (auto it = Begin(); it != End(); ++it)
+        if (it->GetOrderType() == OrderTypes::ORDER_CONSTRUCT && it->GetBuildingType() == eBuilding) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x285c460
+bool BuildQueue::RemoveProject(GameCore::ProjectTypes eProject) {
+    const bool removed = JustRemoveProject(eProject);
+    if (removed) DoNewFrontCheck();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285c2a0
+bool BuildQueue::JustRemoveProject(GameCore::ProjectTypes eProject) {
+    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+    auto& nodeQueue = static_cast<NodeQueue&>(*this);
+    bool removed = false;
+    auto node = nodeQueue.Begin();
+    uint index = 0;
+    while (node != nodeQueue.End()) {
+        if (node->GetOrderType() == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == eProject) {
+            if (index) nodeQueue.RemoveAt(index);
+            else JustPopFront();
+
+            if (!GetCity().IsDelayedDeath()) {
+                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 3, -1);
+                if (!GetQueue().GetSize()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x6f471c0c);
+                } else {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x2b00ae42, int(index));
+                }
+            }
+            node = nodeQueue.Begin();
+            index = 0;
+            removed = true;
+        } else {
+            ++index;
+            ++node;
+        }
+    }
+
+    if (uint(eProject) < m_axProjectProgress.size()) m_axProjectProgress[int(eProject)] = 0;
+    CheckProduction();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285aad0
+void BuildQueue::Remove(GameCore::City::Operations::Request::InsertMode eMode, int iRemoveLocation) {
     if (!GetSize()) return;
-    entries.clear();
-    if (effects.report) effects.report(Simulation::QueueChange::cleared);
+    if (GetSize() == 1) {
+        RemoveAll();
+    } else {
+        using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+        auto& nodeQueue = static_cast<NodeQueue&>(*this);
+        if (eMode != GameCore::City::Operations::Request::POP_FRONT) {
+            if (eMode == GameCore::City::Operations::Request::POP_BACK) {
+                iRemoveLocation = int(GetQueue().GetSize());
+                nodeQueue.PopBack();
+            } else if (eMode == GameCore::City::Operations::Request::REMOVE_AT) {
+                if (int(GetSize()) - 1 <= iRemoveLocation) iRemoveLocation = int(GetSize()) - 1;
+                if (iRemoveLocation >= 0) {
+                    if (!iRemoveLocation) JustPopFront();
+                    else nodeQueue.RemoveAt(uint(iRemoveLocation));
+                }
+            }
+        } else {
+            JustPopFront();
+            iRemoveLocation = 0;
+        }
+        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+            0x2b00ae42, iRemoveLocation);
+        DoNewFrontCheck();
+    }
+    CheckProduction();
+}
+
+// Linux XP2 RVA 0x285cc30
+bool BuildQueue::RemoveDistrict(GameCore::DistrictTypes eDistrict) {
+    const bool removed = JustRemoveDistrict(eDistrict);
+    if (removed) DoNewFrontCheck();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285ca20
+bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
+    const auto districtIndex = GameCore::Types::GetIndex(eDistrict);
+    bool removed = false;
+    if (districtIndex != GameCore::DistrictTypes(-1)) {
+        auto* district = EditCity().EditDistricts().EditDistrict(districtIndex);
+        if (district && !district->IsComplete()) {
+            RemoveDistrictProgress(district);
+            EditCity().EditDistricts().Destroy(district);
+        }
+
+        using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+        auto& nodeQueue = static_cast<NodeQueue&>(*this);
+        auto node = nodeQueue.Begin();
+        uint index = 0;
+        while (node != nodeQueue.End()) {
+            if (node->GetOrderType() == OrderTypes::ORDER_ZONE && node->GetDistrictType() == districtIndex) {
+                if (index) nodeQueue.RemoveAt(index);
+                else JustPopFront();
+
+                if (!GetCity().IsDelayedDeath()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 2, -1);
+                    if (!GetQueue().GetSize()) {
+                        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                            0x6f471c0c);
+                    } else {
+                        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                            0x2b00ae42, int(index));
+                    }
+                }
+                node = nodeQueue.Begin();
+                index = 0;
+                removed = true;
+            } else {
+                ++index;
+                ++node;
+            }
+        }
+
+        CheckProduction();
+    }
+    return removed;
+}
+
+// Linux XP2 RVA 0x285cc60
+void BuildQueue::RemoveDistrict(GameCore::District::Instance * pkDistrict) {
+    if (!pkDistrict || pkDistrict->IsComplete()) return;
+    const auto type = pkDistrict->GetType();
+    RemoveDistrictProgress(pkDistrict);
+    EditCity().EditDistricts().Destroy(pkDistrict);
+    JustRemoveDistrict(type);
+}
+
+// Linux XP2 RVA 0x285ccc0
+void BuildQueue::OnDistrictRemoved(GameCore::District::Instance * pkDistrict) {
+    if (!pkDistrict) return;
+    if (!pkDistrict->IsComplete()) return RemoveDistrict(pkDistrict);
+    RemoveDistrictBuildings(pkDistrict);
+    RemoveDistrictDependentBuildings(pkDistrict->GetType());
+    RemoveDistrictProgress(pkDistrict);
+}
+
+// Linux XP2 RVA 0x285c5b0
+void BuildQueue::RemoveDistrictProgress(GameCore::District::Instance * pkDistrict) {
+    if (pkDistrict) {
+        const auto districtType = pkDistrict->GetType();
+        if (pkDistrict->GetPlot()) {
+            const int zoningPlot = m_aiZoningPlot[int(districtType)];
+            if (pkDistrict->GetPlot()->GetIndex() == zoningPlot) {
+                const auto eDistrict = pkDistrict->GetType();
+                if (pkDistrict->GetPlot()) {
+                    const int plotIndex = pkDistrict->GetPlot()->GetIndex();
+                    if (plotIndex == GetZoningPlot(eDistrict)) {
+                        // Linux XP2 RVA 0x285e930
+                        auto kMatchNextPillaged = [eDistrict, pkDistrict](
+                            const GameCore::District::Instance * pkCandidate) {
+                            if (pkCandidate == pkDistrict) return false;
+                            if (pkCandidate->GetType() != eDistrict) return false;
+                            return pkCandidate->IsPillaged();
+                        };
+                        auto* pkNextDistrict = EditCity().EditDistricts().EditNext(kMatchNextPillaged, 0);
+                        if (pkNextDistrict) {
+                            const int percent = 100 - Context::Globals::GetParameters()
+                                ->PILLAGE_BUILDING_REPAIR_PERCENT();
+                            SetDistrictPercentComplete(eDistrict, percent);
+                            SetZoningPlot(eDistrict, pkNextDistrict->GetPlot()->GetIndex());
+                        } else {
+                            m_axDistrictProgress[int(districtType)] = 0;
+                            m_aiZoningPlot[int(districtType)] = -1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x285cd70
+int BuildQueue::OnDistrictPillagedStateChanged(GameCore::District::Instance * pkDistrict) {
+    if (!pkDistrict) return 0;
+    const auto districtType = pkDistrict->GetType();
+    if (pkDistrict->IsPillaged()) {
+        const int percent = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
+        if (GetZoningPlot(districtType) == -1) {
+            SetDistrictPercentComplete(districtType, percent);
+            SetZoningPlot(districtType, pkDistrict->GetPlot()->GetIndex());
+        }
+        return percent;
+    }
+    RemoveDistrictProgress(pkDistrict);
+    return 100;
+}
+
+// Linux XP2 RVA 0x285cd30
+GameCore::DistrictTypes BuildQueue::GetRequiredDistrict(GameCore::BuildingTypes eBuildingType) {
+    const auto* def = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    const auto* district = def ? def->GetPrereqDistrictReference() : nullptr;
+    return district ? DistrictTypes(district->GetCollectionIndex()) : DistrictTypes::NO_DISTRICT;
+}
+
+// Linux XP2 RVA 0x285d2a0
+uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize) const {
+    const uint size = m_aiConstructionPlot.size();
+    if (!pkBuffer) return size;
+    if (size <= uiBufferSize) uiBufferSize = m_aiConstructionPlot.size();
+    if (uiBufferSize) std::memcpy(pkBuffer, m_aiConstructionPlot.data(), uiBufferSize * sizeof(short));
+    return uiBufferSize;
+}
+
+// Linux XP2 RVA 0x285e0a0
+void BuildQueue::GetConstructionsAtLocation(int iPlotIndex, GameCore::City::BuildingTypeArray & kConstructions) const {
+    int index = 0;
+    for (auto plot : m_aiConstructionPlot) {
+        if (plot == iPlotIndex) kConstructions.push_back(BuildingTypes(index));
+        ++index;
+    }
+}
+
+// Linux XP2 RVA 0x285e120
+GameCore::DistrictTypes BuildQueue::GetDistrictZonedAtLocation(int iPlotIndex) const {
+    for (const auto* def : Definitions::GetDistrictDefinitions())
+        if (GetZoningPlot(DistrictTypes(def->GetCollectionIndex())) == iPlotIndex)
+            return DistrictTypes(def->GetCollectionIndex());
+    return DistrictTypes::NO_DISTRICT;
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x284dd50
+void BuildQueue::PushFront(const GameCore::City::Operations::Operation & kNode) {
+    OnRemoveFrontEntry();
+    BuildQueueNode node;
+    CopyFromOperationNode(node, kNode);
+    GetQueue().PushFront(node);
+    m_bRequiresFrontCheck = true;
+    DoNewFrontCheck();
+}
+
+// Linux XP2 RVA 0x284ddd0
+void BuildQueue::CopyFromOperationNode(GameCore::City::BuildQueueNode & kDestNode, const GameCore::City::Operations::Operation & kSourceNode) {
+    const auto* params = Operations::Build::GetParameters(kSourceNode);
+    kDestNode.eDirective = OrderTypes(kSourceNode.eDirective);
+    kDestNode.eUnitType = params->eUnitType;
+    kDestNode.eBuildingType = params->eBuildingType;
+    kDestNode.eDistrictType = params->eDistrictType;
+    kDestNode.eProjectType = params->eProjectType;
+    kDestNode.eMilitaryFormationType = params->eMilitaryFormationType;
+    kDestNode.uiModifiers = params->uiModifiers;
+    kDestNode.kLocation = params->kLocation;
 }
 
 // Linux XP2 RVA 0x284f6e0
 void BuildQueue::CheckProduction() {
-    if (!effects.delayed_death && !Front() && effects.choose_production) {
-        effects.choose_production();
+    if (GetCity().IsDelayedDeath() || Front()) return;
+    const auto owner = GetCity().GetOwner();
+    Reporting::Notification::Send(owner, Reporting::Notification::Type(0x40fb81ed), GetCity().GetComponentID());
+}
+
+// Linux XP2 RVA 0x2850f40
+void BuildQueue::AddSalvageProgress(GameCore::FixedPoint xSalvageProgress) {
+    const auto* player = Player::Manager::Get().GetValidPlayer(GetCity().GetOwner());
+    if (!player) return;
+    if (player->IsTurnActive()) AddProgress(xSalvageProgress);
+    else m_xProductionSalvage += xSalvageProgress;
+}
+
+// Linux XP2 RVA 0x2850fd0
+void BuildQueue::FinishProgress() {
+    if (!Front()) return;
+    const auto current = GetCurrentBuildProgress();
+    const FixedPoint required(GetCurrentBuildProgressRequired());
+    AddProgress(required - current);
+}
+
+// Linux XP2 RVA 0x2855cf0
+bool BuildQueue::IsValidDomainForUnit(GameCore::UnitTypes eUnit) const {
+    const auto* def = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (!def) return false;
+    if (std::strcmp(def->GetDomain(), "DOMAIN_SEA") == 0 &&
+        !GetCity().CanBuildUnitsOfDomain(DomainTypes::DOMAIN_SEA)) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x285c490
+void BuildQueue::RemoveDistrictDependentBuildings(GameCore::DistrictTypes eDistrict) {
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    auto it = definitions.begin();
+    const auto end = definitions.end();
+    for (; it != end; ++it) {
+        const auto type = BuildingTypes((*it)->GetCollectionIndex());
+        const auto* required = (*it)->GetPrereqDistrictReference();
+        if (required && required->GetCollectionIndex() == uint(eDistrict)) JustRemoveBuilding(type);
     }
 }
 
-// Linux XP2 RVA 0x1fe5090
-const BuildQueueNode* BuildQueue::Front() const noexcept {
-    return IsEmpty() ? nullptr : &GetQueue().front();
-}
-
-// Linux XP2 RVA 0x1fe48a0
-BuildQueueNode* BuildQueue::Front() noexcept {
-    return IsEmpty() ? nullptr : &GetQueue().front();
-}
-
-// Linux XP2 RVA 0x2850fc0
-void BuildQueue::ClearOverflow() noexcept {
-    overflow_q8 = 0;
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2822ab0
-BuildParameters* CityBuildOperation::EditParameters(GameCore::City::BuildQueueNode* parameters) {
-    return static_cast<BuildParameters*>(parameters);
-}
-
-// Linux XP2 RVA 0x2822ac0
-const BuildParameters* CityBuildOperation::GetParameters(const GameCore::City::BuildQueueNode* parameters) {
-    return static_cast<const BuildParameters*>(parameters);
-}
-
-}  // namespace Simulation
-
-namespace GameCore::City {
-
-// XP2 pending 0x285ce10
-void BuildQueue::RestoreVisualState() {
-    /* XP2 assembly
-    0x285ce10: ret
-    */
-    ::xp2::unimplemented(0x285ce10);
-}
-
-// Linux XP2 RVA 0x285ce20
-void BuildQueue::RestoreVisibility() {}
-
-// XP2 pending 0x285ce30
-AutoVariableString BuildQueue::toString() const {
-    /* XP2 assembly
-    0x285ce30: push   rbp
-    0x285ce31: push   r15
-    0x285ce33: push   r14
-    0x285ce35: push   r13
-    0x285ce37: push   r12
-    0x285ce39: push   rbx
-    0x285ce3a: sub    rsp,0x28
-    0x285ce3e: mov    r14,rsi
-    0x285ce41: mov    rbx,rdi
-    0x285ce44: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x285ce49: mov    esi,0x200
-    0x285ce4e: mov    rdi,rbx
-    0x285ce51: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x285ce56: mov    r15d,DWORD PTR [r14+0x1f0]
-    0x285ce5d: lea    rdi,[r14+0x310]
-    0x285ce64: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285ce69: mov    r12d,eax
-    0x285ce6c: lea    rdi,[r14+0x30c]
-    0x285ce73: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285ce78: mov    r13d,eax
-    0x285ce7b: lea    rdi,[r14+0x1f4]
-    0x285ce82: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285ce87: mov    ebp,eax
-    0x285ce89: lea    rsi,[rip+0x6c3eb3]        # 2f20d43 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x7d3>
-    0x285ce90: xor    eax,eax
-    0x285ce92: mov    rdi,rbx
-    0x285ce95: mov    edx,r15d
-    0x285ce98: mov    ecx,r12d
-    0x285ce9b: mov    r8d,r13d
-    0x285ce9e: mov    r9d,ebp
-    0x285cea1: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x285cea6: lea    rsi,[rip+0x6c3f0c]        # 2f20db9 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x849>
-    0x285cead: mov    rdi,rbx
-    0x285ceb0: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285ceb5: lea    rdi,[r14+0x314]
-    0x285cebc: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285cec1: mov    DWORD PTR [rsp+0x8],eax
-    0x285cec5: lea    rsi,[rsp+0x8]
-    0x285ceca: mov    rdi,rbx
-    0x285cecd: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285ced2: lea    rsi,[rip+0x6c3f02]        # 2f20ddb <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x86b>
-    0x285ced9: mov    rdi,rbx
-    0x285cedc: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cee1: lea    rdi,[r14+0x318]
-    0x285cee8: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285ceed: mov    DWORD PTR [rsp+0x8],eax
-    0x285cef1: lea    rsi,[rsp+0x8]
-    0x285cef6: mov    rdi,rbx
-    0x285cef9: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285cefe: lea    rsi,[rip+0x6c3f00]        # 2f20e05 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x895>
-    0x285cf05: mov    rdi,rbx
-    0x285cf08: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cf0d: lea    rdi,[r14+0x31c]
-    0x285cf14: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285cf19: mov    DWORD PTR [rsp+0x8],eax
-    0x285cf1d: lea    rsi,[rsp+0x8]
-    0x285cf22: mov    rdi,rbx
-    0x285cf25: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285cf2a: lea    rsi,[rip+0x6c3ef7]        # 2f20e28 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x8b8>
-    0x285cf31: mov    rdi,rbx
-    0x285cf34: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cf39: lea    rdi,[r14+0x320]
-    0x285cf40: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285cf45: mov    DWORD PTR [rsp+0x8],eax
-    0x285cf49: lea    rsi,[rsp+0x8]
-    0x285cf4e: mov    rdi,rbx
-    0x285cf51: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285cf56: lea    rsi,[rip+0x6c3eec]        # 2f20e49 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x8d9>
-    0x285cf5d: mov    rdi,rbx
-    0x285cf60: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cf65: lea    rdi,[r14+0x324]
-    0x285cf6c: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285cf71: mov    DWORD PTR [rsp+0x8],eax
-    0x285cf75: lea    rsi,[rsp+0x8]
-    0x285cf7a: mov    rdi,rbx
-    0x285cf7d: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285cf82: lea    rsi,[rip+0x6c3ef4]        # 2f20e7d <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x90d>
-    0x285cf89: mov    rdi,rbx
-    0x285cf8c: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cf91: lea    rdi,[r14+0x328]
-    0x285cf98: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285cf9d: mov    DWORD PTR [rsp+0x8],eax
-    0x285cfa1: lea    rsi,[rsp+0x8]
-    0x285cfa6: mov    rdi,rbx
-    0x285cfa9: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285cfae: lea    rsi,[rip+0x6c3efc]        # 2f20eb1 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x941>
-    0x285cfb5: mov    rdi,rbx
-    0x285cfb8: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cfbd: lea    rsi,[r14+0x390]
-    0x285cfc4: mov    rdi,rbx
-    0x285cfc7: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285cfcc: lea    rsi,[rip+0x6c3ef5]        # 2f20ec8 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x958>
-    0x285cfd3: mov    rdi,rbx
-    0x285cfd6: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cfdb: lea    rsi,[r14+0x3ad]
-    0x285cfe2: mov    rdi,rbx
-    0x285cfe5: call   1f8c1b0 <operator<<(AutoVariableString&, bool const&)@plt>
-    0x285cfea: lea    rsi,[rip+0x6c3f00]        # 2f20ef1 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x981>
-    0x285cff1: mov    rdi,rbx
-    0x285cff4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285cff9: lea    rdi,[r14+0x3b0]
-    0x285d000: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x285d005: mov    DWORD PTR [rsp+0x8],eax
-    0x285d009: lea    rsi,[rsp+0x8]
-    0x285d00e: mov    rdi,rbx
-    0x285d011: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x285d016: lea    rsi,[rip+0x6c3efe]        # 2f20f1b <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9ab>
-    0x285d01d: mov    rdi,rbx
-    0x285d020: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d025: lea    rsi,[r14+0x308]
-    0x285d02c: mov    rdi,rbx
-    0x285d02f: call   1e51ec0 <operator<<(AutoVariableString&, FixedPointT<8u> const&)@plt>
-    0x285d034: lea    rsi,[rip+0x6c3f01]        # 2f20f3c <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9cc>
-    0x285d03b: mov    rdi,rbx
-    0x285d03e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d043: lea    rsi,[r14+0x218]
-    0x285d04a: mov    rdi,rbx
-    0x285d04d: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d052: lea    rsi,[rip+0x6c3efb]        # 2f20f54 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9e4>
-    0x285d059: mov    rdi,rbx
-    0x285d05c: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d061: lea    rsi,[r14+0x290]
-    0x285d068: mov    rdi,rbx
-    0x285d06b: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d070: lea    rsi,[rip+0x6c3ef5]        # 2f20f6c <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0x9fc>
-    0x285d077: mov    rdi,rbx
-    0x285d07a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d07f: lea    rsi,[r14+0x230]
-    0x285d086: mov    rdi,rbx
-    0x285d089: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d08e: lea    rsi,[rip+0x6c3eeb]        # 2f20f80 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa10>
-    0x285d095: mov    rdi,rbx
-    0x285d098: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d09d: lea    rsi,[r14+0x248]
-    0x285d0a4: mov    rdi,rbx
-    0x285d0a7: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d0ac: lea    rsi,[rip+0x6c3ee5]        # 2f20f98 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa28>
-    0x285d0b3: mov    rdi,rbx
-    0x285d0b6: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d0bb: lea    rsi,[r14+0x260]
-    0x285d0c2: mov    rdi,rbx
-    0x285d0c5: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d0ca: lea    rsi,[rip+0x6c3ede]        # 2f20faf <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa3f>
-    0x285d0d1: mov    rdi,rbx
-    0x285d0d4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d0d9: lea    rsi,[r14+0x278]
-    0x285d0e0: mov    rdi,rbx
-    0x285d0e3: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d0e8: lea    rsi,[rip+0x6c3ed2]        # 2f20fc1 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa51>
-    0x285d0ef: mov    rdi,rbx
-    0x285d0f2: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d0f7: lea    rsi,[r14+0x2a8]
-    0x285d0fe: mov    rdi,rbx
-    0x285d101: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d106: lea    rsi,[rip+0x6c3ed8]        # 2f20fe5 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa75>
-    0x285d10d: mov    rdi,rbx
-    0x285d110: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d115: lea    rsi,[r14+0x2c0]
-    0x285d11c: mov    rdi,rbx
-    0x285d11f: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d124: lea    rsi,[rip+0x6c3eda]        # 2f21005 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xa95>
-    0x285d12b: mov    rdi,rbx
-    0x285d12e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d133: lea    rsi,[r14+0x2d8]
-    0x285d13a: mov    rdi,rbx
-    0x285d13d: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d142: lea    rsi,[rip+0x6c3ee0]        # 2f21029 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xab9>
-    0x285d149: mov    rdi,rbx
-    0x285d14c: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d151: lea    rsi,[r14+0x2f0]
-    0x285d158: mov    rdi,rbx
-    0x285d15b: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d160: lea    rsi,[rip+0x6c3ee5]        # 2f2104c <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xadc>
-    0x285d167: mov    rdi,rbx
-    0x285d16a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d16f: lea    rsi,[r14+0x360]
-    0x285d176: mov    rdi,rbx
-    0x285d179: call   1e26ee0 <AutoVariableString& operator<< <int, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d17e: lea    rsi,[rip+0x6c3edc]        # 2f21061 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xaf1>
-    0x285d185: mov    rdi,rbx
-    0x285d188: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d18d: lea    rsi,[r14+0x330]
-    0x285d194: mov    rdi,rbx
-    0x285d197: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d19c: lea    rsi,[rip+0x6c3ef5]        # 2f21098 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb28>
-    0x285d1a3: mov    rdi,rbx
-    0x285d1a6: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d1ab: lea    rsi,[r14+0x348]
-    0x285d1b2: mov    rdi,rbx
-    0x285d1b5: call   1e7b150 <AutoVariableString& operator<< <FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d1ba: lea    rsi,[rip+0x6c3f0c]        # 2f210cd <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb5d>
-    0x285d1c1: mov    rdi,rbx
-    0x285d1c4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d1c9: lea    rsi,[r14+0x200]
-    0x285d1d0: mov    rdi,rbx
-    0x285d1d3: call   1e039b0 <AutoVariableString& operator<< <bool, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d1d8: lea    rsi,[rip+0x6c3f0a]        # 2f210e9 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb79>
-    0x285d1df: mov    rdi,rbx
-    0x285d1e2: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d1e7: lea    rsi,[r14+0x378]
-    0x285d1ee: mov    rdi,rbx
-    0x285d1f1: call   1e439f0 <AutoVariableString& operator<< <GameCore::City::FeatureOverride, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::FeatureOverride, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x285d1f6: lea    rsi,[rip+0x6c3f03]        # 2f21100 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xb90>
-    0x285d1fd: mov    rdi,rbx
-    0x285d200: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d205: lea    rsi,[r14+0x3a8]
-    0x285d20c: mov    rdi,rbx
-    0x285d20f: call   1e40710 <operator<<(AutoVariableString&, unsigned int const&)@plt>
-    0x285d214: lea    rsi,[rip+0x6c3f06]        # 2f21121 <typeinfo name for GameCore::City::BuildQueue::RemoveDistrictProgress(GameCore::District::Instance*)::$_3+0xbb1>
-    0x285d21b: mov    rdi,rbx
-    0x285d21e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x285d223: lea    rdi,[rsp+0x8]
-    0x285d228: mov    rsi,r14
-    0x285d22b: call   1f352f0 <GameCore::City::BuildQueueType::toString() const@plt>
-    0x285d230: lea    rsi,[rsp+0x8]
-    0x285d235: mov    rdi,rbx
-    0x285d238: call   1ef1860 <eastl::basic_string<char, eastl::allocator>::operator+=(eastl::basic_string<char, eastl::allocator> const&)@plt>
-    0x285d23d: lea    rdi,[rsp+0x8]
-    0x285d242: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x285d247: mov    rax,rbx
-    0x285d24a: add    rsp,0x28
-    0x285d24e: pop    rbx
-    0x285d24f: pop    r12
-    0x285d251: pop    r13
-    0x285d253: pop    r14
-    0x285d255: pop    r15
-    0x285d257: pop    rbp
-    0x285d258: ret
-    0x285d259: mov    r14,rax
-    0x285d25c: lea    rdi,[rsp+0x8]
-    0x285d261: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x285d266: jmp    285d27b
-    0x285d268: jmp    285d278
-    0x285d26a: jmp    285d278
-    0x285d26c: jmp    285d278
-    0x285d26e: jmp    285d278
-    0x285d270: jmp    285d278
-    0x285d272: jmp    285d278
-    0x285d274: jmp    285d278
-    0x285d276: jmp    285d278
-    0x285d278: mov    r14,rax
-    0x285d27b: mov    rdi,rbx
-    0x285d27e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x285d283: mov    rdi,r14
-    0x285d286: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x285ce30);
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-namespace {
-template<class Query>
-void FillProductionList(const std::vector<std::int32_t>& progress, int* buffer, unsigned capacity, Query query) {
-    if (!buffer) return;
-    for (unsigned i = 0; i < capacity && i < progress.size(); ++i)
-        buffer[i] = query(static_cast<std::int32_t>(i));
-}
-
-void FillResourceCosts(const GameCore::City::BuildQueue& queue, int* buffer, unsigned capacity, int formation) {
-    if (!buffer) return;
-    // XP2 resolves the roster before testing capacity, then queries the queue for each cost.
-    const auto* owner = production_owner(&queue.GetCity());
-    if (!owner) throw std::logic_error("Unit resource costs require the city owner");
-    (void)owner->GetUnits();
-    FillProductionList(queue.units_q8, buffer, capacity,
-        [&](int index) { return queue.GetUnitResourceCost(index, formation); });
-}
-} // namespace
-
-}
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x285d290
-unsigned int BuildQueue::GetConstructionLocationListSize() const {
-    return static_cast<unsigned>(construction_plots.size());
-}
-
-// Linux XP2 RVA 0x285d2a0
-unsigned int BuildQueue::GetConstructionLocationList(short* buffer, unsigned capacity) const {
-    const auto size = static_cast<unsigned>(construction_plots.size());
-    if (!buffer) return size;
-    const auto count = std::min(size, capacity);
-    if (count) std::memcpy(buffer, construction_plots.data(), count * sizeof(short));
-    return count;
-}
-
-// Linux XP2 RVA 0x285d300
-unsigned int BuildQueue::GetUnitListSize() const {
-    return static_cast<unsigned>(units_q8.size());
-}
-
-// Linux XP2 RVA 0x285d310
-void BuildQueue::GetUnitsProgress(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(units_q8, buffer, capacity,
-        [&](int index) { return GetProgress({Simulation::ProductionKind::unit, index}); });
-}
-
-// Linux XP2 RVA 0x285d370
-void BuildQueue::GetUnitsCost(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(units_q8, buffer, capacity,
-        [&](int index) { return GetUnitProductionCost(index, 0); });
-}
-
-// Linux XP2 RVA 0x285d3d0
-void BuildQueue::GetUnitsCorpsCost(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(units_q8, buffer, capacity,
-        [&](int index) { return GetUnitCorpsProductionCost(index); });
-}
-
-// Linux XP2 RVA 0x285d430
-void BuildQueue::GetUnitsArmyCost(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(units_q8, buffer, capacity,
-        [&](int index) { return GetUnitArmyProductionCost(index); });
-}
-
-// Linux XP2 RVA 0x285d490
-void BuildQueue::GetUnitsResourceCost(int* buffer, unsigned capacity) const {
-    Simulation::FillResourceCosts(*this, buffer, capacity, 0);
-}
-
-// Linux XP2 RVA 0x285d510
-void BuildQueue::GetUnitsCorpsResourceCost(int* buffer, unsigned capacity) const {
-    Simulation::FillResourceCosts(*this, buffer, capacity, 1);
-}
-
-// Linux XP2 RVA 0x285d5a0
-void BuildQueue::GetUnitsArmyResourceCost(int* buffer, unsigned capacity) const {
-    Simulation::FillResourceCosts(*this, buffer, capacity, 2);
-}
-
-// Linux XP2 RVA 0x285d630
-unsigned int BuildQueue::GetBuildingListSize() const {
-    return static_cast<unsigned>(buildings_q8.size());
-}
-
-// Linux XP2 RVA 0x285d640
-void BuildQueue::GetBuildingsProgress(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(buildings_q8, buffer, capacity,
-        [&](int index) { return GetProgress({Simulation::ProductionKind::building, index}); });
-}
-
-// Linux XP2 RVA 0x285d6a0
-void BuildQueue::GetBuildingsCost(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(buildings_q8, buffer, capacity,
-        [&](int index) { return GetBuildingProductionCost(index, -1); });
-}
-
-// Linux XP2 RVA 0x285d700
-unsigned int BuildQueue::GetDistrictListSize() const {
-    return static_cast<unsigned>(districts_q8.size());
-}
-
-// Linux XP2 RVA 0x285d710
-void BuildQueue::GetDistrictsProgress(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(districts_q8, buffer, capacity,
-        [&](int index) { return GetProgress({Simulation::ProductionKind::district, index}); });
-}
-
-// Linux XP2 RVA 0x285d770
-void BuildQueue::GetDistrictsCost(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(districts_q8, buffer, capacity,
-        [&](int index) { return GetDistrictProductionCost(index, -1); });
-}
-
-// Linux XP2 RVA 0x285d7d0
-unsigned int BuildQueue::GetProjectListSize() const {
-    return static_cast<unsigned>(projects_q8.size());
-}
-
-// Linux XP2 RVA 0x285d7e0
-void BuildQueue::GetProjectsProgress(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(projects_q8, buffer, capacity,
-        [&](int index) { return GetProgress({Simulation::ProductionKind::project, index}); });
-}
-
-// Linux XP2 RVA 0x285d840
-void BuildQueue::GetProjectsCost(int* buffer, unsigned capacity) const {
-    Simulation::FillProductionList(projects_q8, buffer, capacity,
-        [&](int index) { return GetProjectProductionCost(index); });
-}
-
-} // namespace GameCore::City
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x285f5d0
-void ProgressUpdateParameters::Destruct() {
-    std::destroy_at(this); // Non-deleting destructor for explicitly managed storage.
-}
-
-} // namespace Simulation
-
-namespace GameCore::City::Operations {
-
-// Linux XP2 RVA 0x2822940
-BaseHandler::BaseHandler() = default;
-
-// Linux XP2 RVA 0x2821690
-// Linux XP2 RVA 0x28216a0
-BaseHandler::~BaseHandler() = default;
-
-// Linux XP2 RVA 0x28216d0
-GameCore::SharedParameters::Instance* BaseHandler::EditParameters(GameCore::SharedParameters::Instance* p) const {
-    return p;
-}
-
-// Linux XP2 RVA 0x28216e0
-const GameCore::SharedParameters::Instance* BaseHandler::GetParameters(const GameCore::SharedParameters::Instance* p) const {
-    return p;
-}
-
-// Linux XP2 RVA 0x2822c80
-// Linux XP2 RVA 0x2822cb0
-Manager::~Manager() = default;
-
-} // namespace GameCore::City::Operations
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x28218c0
-bool BuildParameters::Write(::Data::TypedVariantMap&) const { return false; }
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae1960
-int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes district, const Map::Plot::Instance* plot) const {
-    const auto improvement = plot->tile().GetImprovementType();
-    yield = YieldTypes{-1};
-    for (const auto& row : CreationYields()) {
-        if (row.m_eDistrict != district ||
-            (row.m_bMustReplaceImprovement && row.m_eImprovement != ImprovementTypes{improvement})) continue;
-        const int scale = row.m_bYieldBasedOnAppeal ? plot->terrain.world.build.yields.GetAppeal(plot->plot) : 1;
-        if (scale <= 0) continue;
-        const int amount = static_cast<int>(std::int64_t{scale} * row.m_iAmount);
-        if (amount <= 0) continue;
-        yield = row.m_eYield;
-        return amount;
+// Linux XP2 RVA 0x285c510
+void BuildQueue::RemoveDistrictBuildings(const GameCore::District::Instance * pkDistrict) {
+    if (!pkDistrict) return;
+    const int plot = Map::GetInstance().GetPlotIndex(pkDistrict->GetLocation());
+    if (plot < 0) return;
+    for (const auto* def : Definitions::GetBuildingDefinitions()) {
+        const auto type = BuildingTypes(def->GetCollectionIndex());
+        if (GetConstructionPlot(type) == plot) JustRemoveBuilding(type);
     }
-    return 0;
 }
 
-} // namespace GameCore::Player
+// Linux XP2 RVA 0x2854e80
+int BuildQueue::GetTurnsLeft(GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::FixedPoint extraProductionModifier) const {
+    if (int(eUnit) < 0) return 0;
+    auto rate = GetProductionYield(ProductionKind::UNIT);
+    rate *= GetUnitProductionMultiplier(eUnit) + extraProductionModifier;
+    const int cost = GetUnitProductionCost(eUnit, eMilitaryFormation);
+    return Utilities::ComputeTurnsLeft(cost, m_axUnitProgress[int(eUnit)] + m_xProductionOverflow, rate);
+}
+
+// Linux XP2 RVA 0x2854f50
+int BuildQueue::GetTurnsLeft(GameCore::BuildingTypes eBuilding, GameCore::FixedPoint extraProductionModifier,
+    GameCore::FeatureTypes eFeature, GameCore::ResourceTypes eResource) const {
+    if (int(eBuilding) < 0) return 0;
+    const auto* building = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    auto rate = GetProductionYield(ProductionKind::BUILDING);
+    rate *= GetBuildingProductionMultiplier(eBuilding) + extraProductionModifier;
+    if (building->GetPrereqDistrict()) {
+        const auto district = DistrictTypes(building->GetPrereqDistrictReference()->GetCollectionIndex());
+        rate *= GetTotalDistrictBuildingModifier(district);
+    }
+    if (building->IsIsWonder()) {
+        rate *= m_xWonderProductionMultiplier;
+        if (IsConstructionPlotRiver(eBuilding)) rate *= m_xRiverWonderProductionMultiplier;
+        const auto adjacent = IsConstructionPlotValidAdjacentNaturalWonder(eBuilding);
+        if (adjacent > FixedPoint(1)) rate *= adjacent;
+    } else {
+        const auto adjacent = GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(eBuilding);
+        if (adjacent > FixedPoint(1)) rate *= adjacent;
+        rate *= GetBuildingNonWonderProductionModifier();
+    }
+    const int cost = GetBuildingProductionCost(eBuilding, eFeature, eResource);
+    return Utilities::ComputeTurnsLeft(cost,
+        m_axBuildingProgress[int(eBuilding)] + m_xProductionOverflow, rate);
+}
+
+// Linux XP2 RVA 0x2855160
+int BuildQueue::GetTurnsLeft(GameCore::DistrictTypes eDistrict, GameCore::FeatureTypes eFeature,
+    GameCore::ResourceTypes eResource, GameCore::FixedPoint extraProductionModifier,
+    const GameCore::Map::Plot::Instance * forcePlot) const {
+    if (int(eDistrict) < 0) return 0;
+    auto rate = GetProductionYield(ProductionKind::DISTRICT);
+    if (IsZoningPlotRiver(eDistrict)) rate *= m_xRiverDistrictProductionMultiplier;
+    FixedPoint adjacent = IsZoningPlotValidAdjacentNaturalWonder(eDistrict);
+    if (adjacent > FixedPoint(1)) rate *= adjacent;
+    adjacent = GetAdjacentCityRiverDistrictProductionMultiplierCalculated(eDistrict, forcePlot);
+    if (adjacent > FixedPoint(1)) rate *= adjacent;
+    rate *= GetDistrictProductionMultiplier(eDistrict);
+    if (!extraProductionModifier.IsZero()) rate *= extraProductionModifier;
+    const int cost = GetDistrictProductionCost(eDistrict, eFeature, eResource);
+    return Utilities::ComputeTurnsLeft(cost,
+        m_axDistrictProgress[int(eDistrict)] + m_xProductionOverflow, rate);
+}
+
+// Linux XP2 RVA 0x28552f0
+int BuildQueue::GetTurnsLeft(GameCore::ProjectTypes eProject, GameCore::FixedPoint extraProductionModifier) const {
+    if (int(eProject) < 0) return 0;
+    auto rate = GetProductionYield();
+    rate *= GetProjectProductionMultiplier(eProject);
+    const int cost = GetProjectProductionCost(eProject);
+    return Utilities::ComputeTurnsLeft(cost,
+        m_axProjectProgress[int(eProject)] + m_xProductionOverflow,
+        rate * (extraProductionModifier + FixedPoint(1)));
+}
+
+// Linux XP2 RVA 0x2854b30
+uint BuildQueue::GetCurrentProductionTypeHash() const {
+    const auto* node = Front();
+    if (!node) return 0;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN:
+        if (!Definitions::GetUnitDefinitions().At(uint(node->GetUnitType()))) return 0;
+        return Definitions::GetUnitDefinitions().At(uint(node->GetUnitType()))->GetTypeHash();
+    case OrderTypes::ORDER_CONSTRUCT:
+        if (!Definitions::GetBuildingDefinitions().At(uint(node->GetBuildingType()))) return 0;
+        return Definitions::GetBuildingDefinitions().At(uint(node->GetBuildingType()))->GetTypeHash();
+    case OrderTypes::ORDER_ZONE:
+        if (!Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType()))) return 0;
+        return Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType()))->GetTypeHash();
+    case OrderTypes::ORDER_ADVANCE:
+        if (!Definitions::GetProjectDefinitions().At(uint(node->GetProjectType()))) return 0;
+        return Definitions::GetProjectDefinitions().At(uint(node->GetProjectType()))->GetTypeHash();
+    default: return 0;
+    }
+}
+
+// Linux XP2 RVA 0x2854d60
+int BuildQueue::GetTurnsLeft() const {
+    Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto* node = Front();
+    if (!node) return -1;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN:
+        return GetTurnsLeft(node->GetUnitType(), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, FixedPoint(0));
+    case OrderTypes::ORDER_CONSTRUCT:
+        return GetTurnsLeft(node->GetBuildingType(), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
+    case OrderTypes::ORDER_ZONE:
+        return GetTurnsLeft(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
+    case OrderTypes::ORDER_ADVANCE:
+        return GetTurnsLeft(node->GetProjectType(), FixedPoint(0));
+    default: return -1;
+    }
+}
+
+// Linux XP2 RVA 0x285d8a0
+bool BuildQueue::CanProduce(GameCore::HashID eProductionHash, bool bIsExclusionTest,
+    const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    GameCore::City::Operations::Request request;
+    {
+        const auto& definitions = Definitions::GetBuildingDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                BuildingTypes(pDefinition->GetCollectionIndex()), kLocation, &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
+    }
+    {
+        const auto& definitions = Definitions::GetUnitDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                UnitTypes(pDefinition->GetCollectionIndex()), &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
+    }
+    {
+        const auto& definitions = Definitions::GetDistrictDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                DistrictTypes(pDefinition->GetCollectionIndex()), kLocation, &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
+    }
+    {
+        const auto& definitions = Definitions::GetProjectDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                ProjectTypes(pDefinition->GetCollectionIndex()), &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x285dae0
+bool BuildQueue::CanProduce(const GameCore::City::Operations::Request & kRequest,
+    bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    const auto* const pkRequestParameters = GameCore::City::Operations::Build::GetParameters(kRequest);
+    if (kRequest.eDirective == uint(OrderTypes::ORDER_CONSTRUCT)) {
+        const auto* pDefinition = Definitions::GetBuildingDefinitions().Find(uint(pkRequestParameters->GetBuildingType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    } else if (kRequest.eDirective == uint(OrderTypes::ORDER_TRAIN)) {
+        const auto* pDefinition = Definitions::GetUnitDefinitions().Find(uint(pkRequestParameters->GetUnitType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    } else if (kRequest.eDirective == uint(OrderTypes::ORDER_ZONE)) {
+        const auto* pDefinition = Definitions::GetDistrictDefinitions().Find(uint(pkRequestParameters->GetDistrictType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    } else if (kRequest.eDirective == uint(OrderTypes::ORDER_ADVANCE)) {
+        const auto* pDefinition = Definitions::GetProjectDefinitions().Find(uint(pkRequestParameters->GetProjectType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x284d820
+void BuildQueue::RemoveAllIncompleteBuildings() {
+    for (const auto* building : Definitions::GetBuildingDefinitions())
+        JustRemoveBuilding(BuildingTypes(building->GetCollectionIndex()));
+}
+
+// Linux XP2 RVA 0x284cc90
+void BuildQueue::Reset() {
+    const uint buildingCount = Definitions::GetBuildingDefinitions().GetCount();
+    m_axBuildingProgress.clear();
+    m_axBuildingProgress.resize(buildingCount, FixedPoint(0));
+    m_aiConstructionPlot.clear();
+    m_aiConstructionPlot.resize(buildingCount, -1);
+
+    const uint unitCount = Definitions::GetUnitDefinitions().GetCount();
+    m_axUnitProgress.clear();
+    m_axUnitProgress.resize(unitCount, FixedPoint(0));
+    const uint districtCount = Definitions::GetDistrictDefinitions().GetCount();
+    m_axDistrictProgress.clear();
+    m_axDistrictProgress.resize(districtCount, FixedPoint(0));
+    const uint projectCount = Definitions::GetProjectDefinitions().GetCount();
+    m_axProjectProgress.clear();
+    m_axProjectProgress.resize(projectCount, FixedPoint(0));
+    m_aiZoningPlot.clear();
+    m_aiZoningPlot.resize(districtCount, -1);
+
+    m_axBuildingProductionMultiplier.clear();
+    m_axBuildingProductionMultiplier.resize(buildingCount, FixedPoint(1));
+    m_axUnitProductionMultiplier.clear();
+    m_axUnitProductionMultiplier.resize(unitCount, FixedPoint(0));
+    m_axDistrictProductionMultiplier.clear();
+    m_axDistrictProductionMultiplier.resize(districtCount, FixedPoint(1));
+    m_axProjectProductionMultiplier.clear();
+    m_axProjectProductionMultiplier.resize(projectCount, FixedPoint(1));
+    m_aiExtraUnitCopy.clear();
+    m_aiExtraUnitCopy.resize(unitCount, 0);
+
+    const uint featureCount = Definitions::GetFeatureDefinitions().GetCount();
+    m_aFeatureOverrides.clear();
+    m_abFeaturesValidWonders.clear();
+    m_abFeaturesValidWonders.resize(featureCount, false);
+    m_kNodes.clear();
+
+    m_xProductionOverflow = 0;
+    m_xProductionSalvage = 0;
+    m_xWonderProductionMultiplier = 1;
+    m_xRiverDistrictProductionMultiplier = 1;
+    m_xRiverWonderProductionMultiplier = 1;
+    m_xBuildingProductionModifier = 1;
+    m_xBuildingNonWonderProductionModifier = 1;
+    m_xCityUnitProductionModifier = 1;
+    m_xDistrictProductionModifier = 1;
+    m_xAdjacentCityRiverBuildingProductionMultiplier = 1;
+    m_xAdjacentCityRiverDistrictProductionMultiplier = 1;
+    m_axDistrictAdjacentNaturalWonderProductionModifier.clear();
+    m_axDistrictAdjacentNaturalWonderProductionModifier.resize(featureCount, FixedPoint(1));
+    m_axWonderAdjacentNaturalWonderProductionModifier.clear();
+    m_axWonderAdjacentNaturalWonderProductionModifier.resize(featureCount, FixedPoint(1));
+    m_axCorpsArmyDiscount.clear();
+    m_axCorpsArmyDiscount.resize(unitCount, FixedPoint(0));
+    m_uiPreviousProductionTypeHash = 0;
+    m_bRequiresFrontCheck = false;
+    m_bIgnoreStrategicResourceRequirements = false;
+    m_xStrategicResourceRequirementModifier = 0;
+    m_aDistrictBuildingProductionModifiers.clear();
+}
+
+} // namespace GameCore::City
+
+// Linux XP2 RVA 0x285ce10
+void GameCore::City::BuildQueue::RestoreVisualState() {}

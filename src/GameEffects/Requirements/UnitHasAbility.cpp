@@ -1,64 +1,80 @@
 #include "GameEffects/Requirements/UnitHasAbility.hpp"
-#include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Unit/Manager.hpp"
-#include "GameEffects/Requirements/Scenario.hpp"
+#include "GameCore/Definition/UnitAbility.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
-
-UnitHasAbility::UnitHasAbility(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x2396cb0
-void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
+void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-} // namespace GameEffects::Requirements
+// Linux XP2 RVA 0x2396cc0
+bool UnitHasAbility::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_AbilityType = static_cast<GameCore::UnitAbilityTypes>(arguments.GetDefinitionIndex(
+        "UnitAbilityType", GameCore::Definitions::GetUnitAbilityDefinitions(), UINT32_MAX));
 
-namespace Simulation::Requirements {
-
-namespace scenario_events = Simulation::Modifiers::Events;
-
+    // Linux XP2 RVA 0x2409910
+    const auto onUnitAbilityChanged = [this](
+        GameCore::Unit::Instance * const & unit,
+        GameCore::UnitAbilityTypes ability) {
+        OnUnitAbilityChanged(unit, ability);
+    };
+    m_OnUnitAbilityEarnedHandle = parameters.GameEffects.GetSignals().OnUnitAbilityEarned.Subscribe(
+        onUnitAbilityChanged);
+    m_OnUnitAbilityRevokedHandle = parameters.GameEffects.GetSignals().OnUnitAbilityRevoked.Subscribe(
+        onUnitAbilityChanged);
+    return true;
 }
 
-namespace GameEffects::Requirements {
+// Linux XP2 RVA 0x2396f20
+void UnitHasAbility::OnUnitAbilityChanged(
+    GameEffects::UnitReference unit,
+    GameCore::UnitAbilityTypes ability) {
+    const auto * view = GetSubject()->QueryInterface<IUnitInterface>();
+    if (!unit || !view) return;
+
+    const auto * subject = view->GetUnit();
+    if (subject && subject->GetComponentID() == unit->GetComponentID() &&
+        m_AbilityType == ability) {
+        Invalidate();
+    }
+}
 
 // Linux XP2 RVA 0x2396e30
 // Linux XP2 RVA 0x2396eb0
 UnitHasAbility::~UnitHasAbility() {
-    if (m_OnUnitAbilityEarnedHandle) m_OnUnitAbilityEarnedHandle();
-    if (m_OnUnitAbilityRevokedHandle) m_OnUnitAbilityRevokedHandle();
+    m_OnUnitAbilityEarnedHandle.Unsubscribe();
+    m_OnUnitAbilityRevokedHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x2396cc0
-bool UnitHasAbility::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    if (!data_) return false;
-    const auto args = data_->Arguments(parameters);
-    m_AbilityType = args.GetDefinitionIndex("UnitAbilityType", data_->abilities, UINT32_MAX);
-    if (m_OnUnitAbilityEarnedHandle) m_OnUnitAbilityEarnedHandle();
-    if (m_OnUnitAbilityRevokedHandle) m_OnUnitAbilityRevokedHandle();
-    auto& signals = data_->Game().GetSignals();
-    auto changed =
-        // Linux XP2 RVA 0x2409910
-        [this](const GameCore::Unit::Instance* unit, int ability) { OnUnitAbilityChanged(unit, ability); };
-    m_OnUnitAbilityEarnedHandle = signals.unit_ability_earned.Subscribe(changed);
-    m_OnUnitAbilityRevokedHandle = signals.unit_ability_revoked.Subscribe(changed);
-    return true;
+// Linux XP2 RVA 0x2396ca0
+const char* UnitHasAbility::GetTypeName() {
+    return "REQUIREMENT_UNIT_HAS_ABILITY";
 }
 
 // Linux XP2 RVA 0x2396ed0
-GameEffects::RequirementState UnitHasAbility::Test() {
-    auto* view = data_->Query<Simulation::Modifiers::Events::UnitInterface>(GetSubject());
-    const auto* subject = view ? view->GetUnit() : nullptr;
-    return subject && subject->veteran.HasAbility(m_AbilityType) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x2396f20
-void UnitHasAbility::OnUnitAbilityChanged(const GameCore::Unit::Instance* unit, int ability) {
-    auto* view = data_->Query<Simulation::Modifiers::Events::UnitInterface>(GetSubject());
-    const auto* subject = view ? view->GetUnit() : nullptr;
-    if (subject && unit && Simulation::UnitLifetime::GetComponentID(*subject) == Simulation::UnitLifetime::GetComponentID(*unit)
-        && m_AbilityType == ability) Invalidate();
+RequirementState UnitHasAbility::Test() {
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    if (view) {
+        const auto* unit = view->GetUnit();
+        if (unit && unit->HasAbility(m_AbilityType))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

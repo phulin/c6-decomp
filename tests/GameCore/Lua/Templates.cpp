@@ -1,195 +1,143 @@
-#include "GameCore/Lua/ScopedVirtualInstance.hpp"
-#include "GameCore/Lua/StaticInstance.hpp"
-#include "GameCore/Lua/StaticVirtualInstance.hpp"
-
-#include "GameCore/Cache/Lua/IAiCityBuild.hpp"
-#include "GameCore/Cache/Lua/IAiDiplomacy.hpp"
-#include "GameCore/Cache/Lua/IAiGrandStrategic.hpp"
-#include "GameCore/Cache/Lua/IBarbarians.hpp"
-#include "GameCore/Cache/Lua/ICities.hpp"
-#include "GameCore/Cache/Lua/ICity.hpp"
-#include "GameCore/Cache/Lua/ICityBuildQueue.hpp"
-#include "GameCore/Cache/Lua/ICityBuildings.hpp"
-#include "GameCore/Cache/Lua/ICityCitizens.hpp"
-#include "GameCore/Cache/Lua/ICityCulturalIdentity.hpp"
-#include "GameCore/Cache/Lua/ICityCulture.hpp"
-#include "GameCore/Cache/Lua/ICityDistricts.hpp"
-#include "GameCore/Cache/Lua/ICityGold.hpp"
-#include "GameCore/Cache/Lua/ICityGrowth.hpp"
-#include "GameCore/Cache/Lua/ICityManager.hpp"
-#include "GameCore/Cache/Lua/ICityPower.hpp"
-#include "GameCore/Cache/Lua/ICityReligion.hpp"
-#include "GameCore/Cache/Lua/ICityTrade.hpp"
-#include "GameCore/Cache/Lua/IDealManager.hpp"
-#include "GameCore/Cache/Lua/IDiplomacyManager.hpp"
-#include "GameCore/Cache/Lua/IDistrict.hpp"
-#include "GameCore/Cache/Lua/IEmergencyManager.hpp"
-#include "GameCore/Cache/Lua/IGame.hpp"
-#include "GameCore/Cache/Lua/IGameCulture.hpp"
-#include "GameCore/Cache/Lua/IGameDiplomacy.hpp"
-#include "GameCore/Cache/Lua/IGameEconomicManager.hpp"
-#include "GameCore/Cache/Lua/IGameEras.hpp"
-#include "GameCore/Cache/Lua/IGameFalloutManager.hpp"
-#include "GameCore/Cache/Lua/IGameGossipManager.hpp"
-#include "GameCore/Cache/Lua/IGameGreatPeople.hpp"
-#include "GameCore/Cache/Lua/IGameHeroesManager.hpp"
-#include "GameCore/Cache/Lua/IGameHistoryManager.hpp"
-#include "GameCore/Cache/Lua/IGameNationalParks.hpp"
-#include "GameCore/Cache/Lua/IGameReligion.hpp"
-#include "GameCore/Cache/Lua/IGameTechs.hpp"
-#include "GameCore/Cache/Lua/IGovernor.hpp"
-#include "GameCore/Cache/Lua/IInfluenceMap.hpp"
-#include "GameCore/Cache/Lua/IMap.hpp"
-#include "GameCore/Cache/Lua/IMapCityPlots.hpp"
-#include "GameCore/Cache/Lua/IMapPlotUnitList.hpp"
-#include "GameCore/Cache/Lua/IPlayer.hpp"
-#include "GameCore/Cache/Lua/IPlayerCities.hpp"
-#include "GameCore/Cache/Lua/IPlayerCulture.hpp"
-#include "GameCore/Cache/Lua/IPlayerDiplomacy.hpp"
-#include "GameCore/Cache/Lua/IPlayerDistricts.hpp"
-#include "GameCore/Cache/Lua/IPlayerGovernors.hpp"
-#include "GameCore/Cache/Lua/IPlayerGreatPeoplePoints.hpp"
-#include "GameCore/Cache/Lua/IPlayerImprovements.hpp"
-#include "GameCore/Cache/Lua/IPlayerInfluence.hpp"
-#include "GameCore/Cache/Lua/IPlayerManager.hpp"
-#include "GameCore/Cache/Lua/IPlayerReligion.hpp"
-#include "GameCore/Cache/Lua/IPlayerResources.hpp"
-#include "GameCore/Cache/Lua/IPlayerStats.hpp"
-#include "GameCore/Cache/Lua/IPlayerTechs.hpp"
-#include "GameCore/Cache/Lua/IPlayerTrade.hpp"
-#include "GameCore/Cache/Lua/IPlayerTreasury.hpp"
-#include "GameCore/Cache/Lua/IPlayerUnits.hpp"
-#include "GameCore/Cache/Lua/IPlayerVisibility.hpp"
-#include "GameCore/Cache/Lua/IPlayerVisibilityManager.hpp"
-#include "GameCore/Cache/Lua/IPlayerWMDs.hpp"
-#include "GameCore/Cache/Lua/IQuestsManager.hpp"
-#include "GameCore/Cache/Lua/ITradeManager.hpp"
-#include "GameCore/Cache/Lua/IUnit.hpp"
-#include "GameCore/Cache/Lua/IUnitAbility.hpp"
-#include "GameCore/Cache/Lua/IUnitArchaeology.hpp"
-#include "GameCore/Cache/Lua/IUnitExperience.hpp"
-#include "GameCore/Cache/Lua/IUnitGreatPerson.hpp"
-#include "GameCore/Cache/Lua/IUnitManager.hpp"
-#include "GameCore/Cache/Lua/IUnitRockBand.hpp"
-#include "GameCore/Cache/Lua/IUnitTrade.hpp"
-#include "GameCore/Cache/Lua/IUnits.hpp"
-#include "GameCore/Cache/Lua/IWorldCongress.hpp"
-#include "GameCore/Lua/IAiDiplomacy.hpp"
-#include "GameCore/Lua/IAiMilitary.hpp"
-#include "GameCore/Lua/IAiReligious.hpp"
-#include "GameCore/Lua/IAutoplayManager.hpp"
-#include "GameCore/Lua/IBarbarianTribes.hpp"
-#include "GameCore/Lua/ICities.hpp"
-#include "GameCore/Lua/ICity.hpp"
-#include "GameCore/Lua/ICityBuildQueue.hpp"
-#include "GameCore/Lua/ICityBuildings.hpp"
-#include "GameCore/Lua/ICityCitizens.hpp"
-#include "GameCore/Lua/ICityDistricts.hpp"
-#include "GameCore/Lua/ICityGrowth.hpp"
-#include "GameCore/Lua/ICityManager.hpp"
-#include "GameCore/Lua/ICityReligion.hpp"
-#include "GameCore/Lua/ICombatManager.hpp"
-#include "GameCore/Lua/IDeal.hpp"
-#include "GameCore/Lua/IDealItem.hpp"
-#include "GameCore/Lua/IDealManager.hpp"
-#include "GameCore/Lua/IDistrict.hpp"
-#include "GameCore/Lua/IFreeCities.hpp"
-#include "GameCore/Lua/IGame.hpp"
-#include "GameCore/Lua/IGameCapabilities.hpp"
-#include "GameCore/Lua/IGameClimate.hpp"
-#include "GameCore/Lua/IGameConfiguration.hpp"
-#include "GameCore/Lua/IGameDiplomacy.hpp"
-#include "GameCore/Lua/IGameEffects.hpp"
-#include "GameCore/Lua/IGameEras.hpp"
-#include "GameCore/Lua/IGameFalloutManager.hpp"
-#include "GameCore/Lua/IGameGreatPeople.hpp"
-#include "GameCore/Lua/IGameHeroesManager.hpp"
-#include "GameCore/Lua/IGameRandomEvents.hpp"
-#include "GameCore/Lua/IGameReligion.hpp"
-#include "GameCore/Lua/IGameSummary.hpp"
-#include "GameCore/Lua/IHallofFame.hpp"
-#include "GameCore/Lua/IMap.hpp"
-#include "GameCore/Lua/IMapArea.hpp"
-#include "GameCore/Lua/IMapAreaBuilder.hpp"
-#include "GameCore/Lua/IMapAreaPortal.hpp"
-#include "GameCore/Lua/IMapAreas.hpp"
-#include "GameCore/Lua/IMapConfiguration.hpp"
-#include "GameCore/Lua/IMapFeature.hpp"
-#include "GameCore/Lua/IMapFeatureManager.hpp"
-#include "GameCore/Lua/IMapImprovementBuilder.hpp"
-#include "GameCore/Lua/IMapPlot.hpp"
-#include "GameCore/Lua/IMapPlotUnitList.hpp"
-#include "GameCore/Lua/IMapResourceBuilder.hpp"
-#include "GameCore/Lua/IMapRiverManager.hpp"
-#include "GameCore/Lua/IMapRouteBuilder.hpp"
-#include "GameCore/Lua/IMapRoutes.hpp"
-#include "GameCore/Lua/IMapStartPositioner.hpp"
-#include "GameCore/Lua/IMapTerrainBuilder.hpp"
-#include "GameCore/Lua/IMapTerrainManager.hpp"
-#include "GameCore/Lua/IMapTerritories.hpp"
-#include "GameCore/Lua/IMapTerritory.hpp"
-#include "GameCore/Lua/INotificationInstance.hpp"
-#include "GameCore/Lua/INotificationManager.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Lua/StaticInstance.inl"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
-#include "GameCore/Lua/IPlayerCities.hpp"
-#include "GameCore/Lua/IPlayerConfiguration.hpp"
-#include "GameCore/Lua/IPlayerCulture.hpp"
-#include "GameCore/Lua/IPlayerDiplomacy.hpp"
-#include "GameCore/Lua/IPlayerDistricts.hpp"
-#include "GameCore/Lua/IPlayerEras.hpp"
-#include "GameCore/Lua/IPlayerGovernors.hpp"
-#include "GameCore/Lua/IPlayerGreatPeoplePoints.hpp"
-#include "GameCore/Lua/IPlayerInfluence.hpp"
-#include "GameCore/Lua/IPlayerManager.hpp"
-#include "GameCore/Lua/IPlayerReligion.hpp"
-#include "GameCore/Lua/IPlayerResources.hpp"
-#include "GameCore/Lua/IPlayerStats.hpp"
-#include "GameCore/Lua/IPlayerTechs.hpp"
-#include "GameCore/Lua/IPlayerTrade.hpp"
-#include "GameCore/Lua/IPlayerTreasury.hpp"
-#include "GameCore/Lua/IPlayerUnits.hpp"
-#include "GameCore/Lua/IPlayerVisibility.hpp"
-#include "GameCore/Lua/IPlayerVisibilityManager.hpp"
-#include "GameCore/Lua/IPlayerWMDs.hpp"
-#include "GameCore/Lua/IQuestsManager.hpp"
-#include "GameCore/Lua/ITradeManager.hpp"
-#include "GameCore/Lua/ITunerManager.hpp"
+#include "GameCore/Lua/PlayerReference.hpp"
+#include "GameCore/Lua/IDealItem.hpp"
 #include "GameCore/Lua/IUnit.hpp"
-#include "GameCore/Lua/IUnitAbility.hpp"
-#include "GameCore/Lua/IUnitExperience.hpp"
-#include "GameCore/Lua/IUnitGreatPerson.hpp"
-#include "GameCore/Lua/IUnitManager.hpp"
-#include "GameCore/Lua/IUnitReligion.hpp"
-#include "GameCore/Lua/IUnitRockBand.hpp"
-#include "GameCore/Lua/IUnits.hpp"
-#include "GameCore/Lua/IWorldBuilderCityManager.hpp"
-#include "GameCore/Lua/IWorldBuilderConfigurationManager.hpp"
-#include "GameCore/Lua/IWorldBuilderManager.hpp"
-#include "GameCore/Lua/IWorldBuilderManager_Inactive.hpp"
-#include "GameCore/Lua/IWorldBuilderMapManager.hpp"
-#include "GameCore/Lua/IWorldBuilderModManager.hpp"
-#include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
-#include "GameCore/Lua/IWorldBuilderUnitManager.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/IEnums.hpp"
+#include "GameCore/Lua/IPlayerCities.hpp"
+#include "GameCore/Lua/IPlayerUnits.hpp"
+#include "GameCore/HashID.hpp"
 
+#include <dlfcn.h>
 #include <stdexcept>
 #include <string_view>
 
-extern "C" {
-lua_State* luaL_newstate();
-void lua_close(lua_State*);
-int lua_rawequal(lua_State*, int, int);
-int lua_gc(lua_State*, int, int);
-void lua_pushcclosure(lua_State*, lua_CFunction, int);
-int lua_pcall(lua_State*, int, int, int);
-}
-
 namespace {
-using namespace GameCore::Lua;
-
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
+// LuaJIT implements the public Lua 5.1 stack operations. Keep its ABI
+// differences from XP2 confined to this test executable.
+void* library = dlopen("libluajit-5.1.so.2", RTLD_NOW);
+
+template<class Function>
+Function symbol(const char* name) {
+    check(library != nullptr, "LuaJIT runtime");
+    auto fn = reinterpret_cast<Function>(dlsym(library, name));
+    check(fn != nullptr, name);
+    return fn;
+}
+
+auto luaL_newstate = symbol<lua_State* (*)()>("luaL_newstate");
+auto lua_close = symbol<void (*)(lua_State*)>("lua_close");
+auto lua_rawequal = symbol<int (*)(lua_State*, int, int)>("lua_rawequal");
+auto lua_gc = symbol<int (*)(lua_State*, int, int)>("lua_gc");
+auto lua_pushcclosure = symbol<void (*)(lua_State*, lua_CFunction, int)>("lua_pushcclosure");
+auto lua_pcall = symbol<int (*)(lua_State*, int, int, int)>("lua_pcall");
+auto lua_tocfunction = symbol<lua_CFunction (*)(lua_State*, int)>("lua_tocfunction");
+constexpr int globals = -10002;
+} // namespace
+
+int lua_gettop(lua_State* L) {
+    return symbol<decltype(&lua_gettop)>("lua_gettop")(L);
+}
+void lua_settop(lua_State* L, int a) {
+    return symbol<decltype(&lua_settop)>("lua_settop")(L, a);
+}
+void lua_remove(lua_State* L, int a) {
+    return symbol<decltype(&lua_remove)>("lua_remove")(L, a);
+}
+void lua_pushvalue(lua_State* L, int a) {
+    return symbol<decltype(&lua_pushvalue)>("lua_pushvalue")(L, a);
+}
+void lua_pushnil(lua_State* L) {
+    return symbol<decltype(&lua_pushnil)>("lua_pushnil")(L);
+}
+void lua_pushboolean(lua_State* L, int a) {
+    return symbol<decltype(&lua_pushboolean)>("lua_pushboolean")(L, a);
+}
+void lua_pushnumber(lua_State* L, lua_Number a) {
+    return symbol<decltype(&lua_pushnumber)>("lua_pushnumber")(L, a);
+}
+void lua_pushstring(lua_State* L, const char* a) {
+    return symbol<decltype(&lua_pushstring)>("lua_pushstring")(L, a);
+}
+void lua_pushlightuserdata(lua_State* L, void* a) {
+    return symbol<decltype(&lua_pushlightuserdata)>("lua_pushlightuserdata")(L, a);
+}
+int lua_type(lua_State* L, int a) {
+    return symbol<decltype(&lua_type)>("lua_type")(L, a);
+}
+int lua_isnumber(lua_State* L, int a) {
+    return symbol<decltype(&lua_isnumber)>("lua_isnumber")(L, a);
+}
+int lua_isstring(lua_State* L, int a) {
+    return symbol<decltype(&lua_isstring)>("lua_isstring")(L, a);
+}
+void* lua_touserdata(lua_State* L, int a) {
+    return symbol<decltype(&lua_touserdata)>("lua_touserdata")(L, a);
+}
+bool lua_toboolean(lua_State* L, int a) {
+    return symbol<int (*)(lua_State*, int)>("lua_toboolean")(L, a) != 0;
+}
+lua_Number lua_tonumber(lua_State* L, int a) {
+    return symbol<decltype(&lua_tonumber)>("lua_tonumber")(L, a);
+}
+void lua_createtable(lua_State* L, int a, int b) {
+    return symbol<decltype(&lua_createtable)>("lua_createtable")(L, a, b);
+}
+void lua_getfield(lua_State* L, int a, const char* b) {
+    return symbol<decltype(&lua_getfield)>("lua_getfield")(L, a, b);
+}
+void lua_setfield(lua_State* L, int a, const char* b) {
+    return symbol<decltype(&lua_setfield)>("lua_setfield")(L, a, b);
+}
+void lua_rawget(lua_State* L, int a) {
+    return symbol<decltype(&lua_rawget)>("lua_rawget")(L, a);
+}
+void lua_rawset(lua_State* L, int a) {
+    return symbol<decltype(&lua_rawset)>("lua_rawset")(L, a);
+}
+int lua_setmetatable(lua_State* L, int a) {
+    return symbol<decltype(&lua_setmetatable)>("lua_setmetatable")(L, a);
+}
+
+void lua_pushinteger(lua_State* L, lua_Integer i) {
+    symbol<void (*)(lua_State*, std::ptrdiff_t)>("lua_pushinteger")(L, i);
+}
+lua_Integer lua_tointeger(lua_State* L, int i) {
+    return static_cast<lua_Integer>(symbol<std::ptrdiff_t (*)(lua_State*, int)>("lua_tointeger")(L, i));
+}
+void lua_getglobal(lua_State* L, const char* name) { lua_getfield(L, globals, name); }
+void lua_setglobal(lua_State* L, const char* name) { lua_setfield(L, globals, name); }
+int lua_isnil(lua_State* L, int i) { return lua_type(L, i) == 0; }
+void lua_pop(lua_State* L, int n) { lua_settop(L, -n - 1); }
+const char* lua_tostring(lua_State* L, int i) {
+    return symbol<const char* (*)(lua_State*, int, std::size_t*)>("lua_tolstring")(L, i, nullptr);
+}
+int luaL_error(lua_State* L, const char* message, ...) {
+    return symbol<decltype(&luaL_error)>("luaL_error")(L, "%s", message);
+}
+int Platform::strcmp(const char* a, const char* b) { return std::strcmp(a, b); }
+
+void hks_pushnamedcclosure(lua_State* L, lua_CFunction f, int n, const char* name, int flags) {
+    check(n == 0 && flags == 0 && std::strcmp(name, "func") == 0, "named closure");
+    lua_pushcclosure(L, f, n);
+}
+
+void Lua::Details::CCallWithErrorHandling(lua_State* L, lua_CFunction f, void* data) {
+    check(!data, "registration context");
+    auto call = symbol<int (*)(lua_State*, lua_CFunction, void*)>("lua_cpcall");
+    check(call(L, f, data) == 0, "protected registration");
+}
+
+namespace {
+using namespace GameCore::Lua;
 using Player = GameCore::PlayerTypes;
 using Fixed = FixedPointT<8>;
 
@@ -201,7 +149,7 @@ struct Object {
     virtual int read() const { return count; }
     std::string name() const { return std::string(100, 'L'); }
     int mixed(Player a, int b, bool c, unsigned d, const char* e, Fixed f) const {
-        return int(a) + 10*b + 100*c + 1000*d + 10000*(e[0] - '0') + 100000*f.AsInt();
+        return int(a) + 10*b + 100*c + 1000*d + 10000*(e[0] - '0') + 100000*(f.GetRaw() >> 8);
     }
 };
 
@@ -262,35 +210,62 @@ void conversion(lua_State* L) {
     using namespace GameCore::Lua::Args;
     pushValue(L, static_cast<Player>(-1));
     pushValue(L, 0xffffffffu);
-    pushValue(L, GameCore::HashID(0x80000001u));
-    pushValue(L, Fixed::FromRaw(-320));
     pushValue(L, false);
     pushValue(L, "123");
     pushValue(L, std::string("a\0b", 3));
     pushValue(L, static_cast<const char*>(nullptr));
     check(int(toValue<Player>(L, 1)) == -1 && lua_tointeger(L, 2) == -1 &&
           toValue<unsigned>(L, 2) == 0xffffffffu, "signed Lua integer conversions");
-    check(toValue<GameCore::HashID>(L, 3).ID == 0x80000001u, "hash bits");
-    check(lua_tonumber(L, 4) == -1.25 && toValue<Fixed>(L, 4).raw == -320, "Q8");
-    check(!toValue<bool>(L, 5) && toValue<bool>(L, 1), "Lua truth");
-    check(toValue<int>(L, 6) == 123 && std::string_view(toValue<const char*>(L, 7)) == "a" &&
-          lua_type(L, 8) == detail::nil && lua_gettop(L) == 8, "string and nil conversion");
+    check(!toValue<bool>(L, 3) && toValue<bool>(L, 1), "Lua truth");
+    check(toValue<int>(L, 4) == 123 && std::string_view(toValue<const char*>(L, 5)) == "a" &&
+          lua_isnil(L, 6) && lua_gettop(L) == 6, "string and nil conversion");
+    pushValue(L, GameCore::HashID(0x80000001u));
+    check(lua_tointeger(L, 7) == -2147483647 &&
+          toValue<GameCore::HashID>(L, 7).ID == 0x80000001u, "hash bits");
+    const Fixed negative(-1.25f);
+    pushValue(L, negative);
+    check(lua_tonumber(L, 8) == -1.25 && toValue<Fixed>(L, 8).GetRaw() == -320, "Q8");
+    lua_pushnumber(L, -0.001);
+    check(toValue<Fixed>(L, 9).GetRaw() == -1, "negative Q8 floor");
+    lua_pushnumber(L, std::numeric_limits<double>::infinity());
+    check(toValue<Fixed>(L, 10).GetRaw() == 0, "Q8 overflow");
     lua_settop(L, 0);
 }
+
+struct Enums : IEnums { using IEnums::pRegisterEnum; };
+
+void enumFields(lua_State* L) {
+    lua_createtable(L, 0, 2);
+    Enums::pRegisterEnum(L, "None", -1);
+    Enums::pRegisterEnum(L, "First", 0);
+    check(lua_gettop(L) == 1, "enum fields preserve table");
+    lua_getfield(L, 1, "None");
+    lua_getfield(L, 1, "First");
+    check(lua_type(L, 2) == 3 && lua_tointeger(L, 2) == -1 &&
+          lua_type(L, 3) == 3 && lua_tointeger(L, 3) == 0, "signed enum values");
+    lua_settop(L, 0);
+}
+
+struct DealItem : IDealItem {
+    using IDealItem::lGetType;
+    using IDealItem::lSetAmount;
+};
+struct Unit : IUnit { using IUnit::lGetID; };
+struct City : ICity { using ICity::lGetX; };
 
 void instances(lua_State* L) {
     check(Virtual::GetStartingArgIndex() == 2 && Plain::GetStartingArgIndex() == 2, "receiver index");
     Object a, b;
     Virtual::Push(L, nullptr);
-    check(lua_type(L, 1) == detail::nil && Virtual::registrations == 0, "null before registration");
+    check(lua_isnil(L, 1) && Virtual::registrations == 0, "null before registration");
     PushScopedInstanceTypeName(L, 1);
-    check(lua_type(L, -1) == detail::nil, "non-table type");
+    check(lua_isnil(L, -1), "non-table type");
     lua_settop(L, 1);
     Virtual::Push(L, &a);
     Virtual::Push(L, &a);
     Virtual::Push(L, &b);
     check(lua_rawequal(L, 2, 3) && !lua_rawequal(L, 2, 4), "pointer cache");
-    check(Virtual::GetInstance(L, 2) == &a && Virtual::GetInstance(L, -1) == &b &&
+    check(Virtual::GetInstance(L, 2, true) == &a && Virtual::GetInstance(L, -1, true) == &b &&
           !Plain::GetInstance(L, 2, false) && !Virtual::GetInstance(L, 1, false) &&
           lua_gettop(L) == 4, "type checks preserve stack");
     check(Virtual::registrations == 1 && Virtual::pushes == 1, "lazy registration");
@@ -303,11 +278,11 @@ void instances(lua_State* L) {
     lua_settop(L, 0);
     lua_gc(L, 2, 0); // LUA_GCCOLLECT
     Virtual::Push(L, &a);
-    check(Virtual::GetInstance(L, 1) == &a, "weak table releases corrupted wrapper");
+    check(Virtual::GetInstance(L, 1, true) == &a, "weak table releases corrupted wrapper");
     Plain::Push(L, &a);
     lua_getfield(L, 2, "marker");
     check(lua_tointeger(L, -1) == 87 && CheckScopedInstanceType(L, 2, "Plain") &&
-          Plain::GetInstance(L, 2) == &a && lua_gettop(L) == 3, "inherited type and methods");
+          Plain::GetInstance(L, 2, true) == &a && lua_gettop(L) == 3, "inherited type and methods");
     lua_settop(L, 0);
 
     auto error = [&](lua_CFunction f, std::string_view message) {
@@ -315,13 +290,16 @@ void instances(lua_State* L) {
         lua_pushnil(L);
         lua_pushnil(L);
         check(lua_pcall(L, 2, 0, 0) != 0 && lua_gettop(L) == 1, "protected rejection");
-        check(std::string_view(lua_tolstring(L, -1, nullptr)).ends_with(message), "error text");
+        const std::string_view text(lua_tostring(L, -1));
+        check(text.size() >= message.size() && text.substr(text.size() - message.size()) == message, "error text");
         lua_settop(L, 0);
     };
+    for (auto binding : {DealItem::lGetType, DealItem::lSetAmount, Unit::lGetID, City::lGetX})
+        error(binding, "Not a valid instance.  Either the instance is NULL or you used '.' instead of ':'.");
     error([](lua_State* s) { return Plain::BasicLuaMethod(s, &Object::clear); },
           "Not a valid instance.  Either the instance is NULL or you used '.' instead of ':'.");
-    error([](lua_State* s) { Virtual::GetInstance(s, 2); return 0; }, "Instance does not exist.");
-    error([](lua_State* s) { Plain::GetInstance(s, 2); return 0; }, "Instance does not exist.");
+    error([](lua_State* s) { Virtual::GetInstance(s, 2, true); return 0; }, "Instance does not exist.");
+    error([](lua_State* s) { Plain::GetInstance(s, 2, true); return 0; }, "Instance does not exist.");
 }
 
 void dispatch(lua_State* L) {
@@ -336,7 +314,7 @@ void dispatch(lua_State* L) {
           "const virtual member");
     lua_settop(L, 1);
     check(Plain::BasicLuaMethod(L, &Object::name) == 1 &&
-          std::string_view(lua_tolstring(L, -1, nullptr)) == std::string(100, 'L'), "string lifetime");
+          std::string_view(lua_tostring(L, -1)) == std::string(100, 'L'), "string lifetime");
     check(Plain::BasicLuaMethod(L, &Object::clear) == 0 && obj.count == 0, "void no arguments");
     lua_settop(L, 0);
     Virtual::Push(L, &obj);
@@ -355,193 +333,33 @@ void dispatch(lua_State* L) {
     lua_settop(L, 0);
 }
 
-template<class Interface>
-void scopedInterface(lua_State* L, std::string_view expected) {
-    check(Interface::GetTypeName() == expected, "scoped type name");
-    lua_pushcclosure(L, [](lua_State* state) {
-        Interface::HandleMissingInstance(state);
-        return 0;
-    }, 0);
-    check(lua_pcall(L, 0, 0, 0) == 2 && lua_gettop(L) == 1, "missing instance raises a Lua error");
-    check(std::string_view(lua_tolstring(L, -1, nullptr)) == "Instance does not exist.",
-          "missing instance message");
+struct Cities : IPlayerCities { using IPlayerCities::lMembers; };
+struct Units : IPlayerUnits { using IPlayerUnits::lMembers; };
+
+void playerBindings(lua_State* L) {
+    const auto& observer = IPlayer::GetPlayerReference(Player::OBSERVER_ID);
+    check(observer.m_id == Player::OBSERVER_ID &&
+          &observer == &IPlayer::GetPlayerReference(Player::OBSERVER_ID),
+          "stable observer reference without a player manager");
+
+    lua_pushinteger(L, 12);
+    lua_pushstring(L, "7");
+    lua_pushnil(L);
+    check(int(IPlayer::GetPlayerID(L, 1)) == 12 && int(IPlayer::GetPlayerID(L, 2)) == 7 &&
+          int(IPlayer::GetPlayerID(L, -1)) == -1 && lua_gettop(L) == 3, "player id conversion");
     lua_settop(L, 0);
-}
 
-template<class Interface>
-void globalInterface(std::string_view expected) {
-    check(Interface::GetInstanceName() == expected, "global instance name");
-}
-
-void nativeInterfaces(lua_State* L) {
-    scopedInterface<GameCore::Cache::Lua::IAiCityBuild>(L, "CacheAiCityBuild");
-    scopedInterface<GameCore::Cache::Lua::IAiDiplomacy>(L, "CacheAiDiplomacy");
-    scopedInterface<GameCore::Cache::Lua::IAiGrandStrategic>(L, "CacheAiGrandStrategic");
-    scopedInterface<GameCore::Cache::Lua::IBarbarians>(L, "CacheBarbarians");
-    globalInterface<GameCore::Cache::Lua::ICities>("Cities");
-    scopedInterface<GameCore::Cache::Lua::ICity>(L, "CacheCity");
-    scopedInterface<GameCore::Cache::Lua::ICityBuildQueue>(L, "CacheCityBuildQueue");
-    scopedInterface<GameCore::Cache::Lua::ICityBuildings>(L, "CacheCityBuildings");
-    scopedInterface<GameCore::Cache::Lua::ICityCitizens>(L, "CacheCityCitizens");
-    scopedInterface<GameCore::Cache::Lua::ICityCulturalIdentity>(L, "CacheCityCulturalIdentity");
-    scopedInterface<GameCore::Cache::Lua::ICityCulture>(L, "CacheCityCulture");
-    scopedInterface<GameCore::Cache::Lua::ICityDistricts>(L, "CacheCityDistricts");
-    scopedInterface<GameCore::Cache::Lua::ICityGold>(L, "CacheCityGold");
-    scopedInterface<GameCore::Cache::Lua::ICityGrowth>(L, "CacheCityGrowth");
-    globalInterface<GameCore::Cache::Lua::ICityManager>("CityManager");
-    scopedInterface<GameCore::Cache::Lua::ICityPower>(L, "CacheCityPower");
-    scopedInterface<GameCore::Cache::Lua::ICityReligion>(L, "CacheCityReligion");
-    scopedInterface<GameCore::Cache::Lua::ICityTrade>(L, "CacheCityTrade");
-    globalInterface<GameCore::Cache::Lua::IDealManager>("DealManager");
-    globalInterface<GameCore::Cache::Lua::IDiplomacyManager>("DiplomacyManager");
-    scopedInterface<GameCore::Cache::Lua::IDistrict>(L, "CacheDistrict");
-    scopedInterface<GameCore::Cache::Lua::IEmergencyManager>(L, "CacheEmergencyManager");
-    globalInterface<GameCore::Cache::Lua::IGame>("Game");
-    scopedInterface<GameCore::Cache::Lua::IGameCulture>(L, "CacheGameCulture");
-    scopedInterface<GameCore::Cache::Lua::IGameDiplomacy>(L, "CacheGameDiplomacy");
-    scopedInterface<GameCore::Cache::Lua::IGameEconomicManager>(L, "CacheGameEconomicManager");
-    scopedInterface<GameCore::Cache::Lua::IGameEras>(L, "CacheGameEras");
-    scopedInterface<GameCore::Cache::Lua::IGameFalloutManager>(L, "CacheGameFalloutManager");
-    scopedInterface<GameCore::Cache::Lua::IGameGossipManager>(L, "CacheGameGossipManager");
-    scopedInterface<GameCore::Cache::Lua::IGameGreatPeople>(L, "CacheGameGreatPeople");
-    scopedInterface<GameCore::Cache::Lua::IGameHeroesManager>(L, "CacheGameHeroesManager");
-    scopedInterface<GameCore::Cache::Lua::IGameHistoryManager>(L, "CacheGameHistoryManager");
-    scopedInterface<GameCore::Cache::Lua::IGameNationalParks>(L, "CacheGameNationalParks");
-    scopedInterface<GameCore::Cache::Lua::IGameReligion>(L, "CacheGameReligion");
-    scopedInterface<GameCore::Cache::Lua::IGameTechs>(L, "CacheGameTechs");
-    scopedInterface<GameCore::Cache::Lua::IGovernor>(L, "CacheGovernor");
-    scopedInterface<GameCore::Cache::Lua::IInfluenceMap>(L, "CacheInfluenceMap");
-    globalInterface<GameCore::Cache::Lua::IMap>("Map");
-    scopedInterface<GameCore::Cache::Lua::IMapCityPlots>(L, "CityPlots");
-    scopedInterface<GameCore::Cache::Lua::IMapPlotUnitList>(L, "CachePlotUnitList");
-    scopedInterface<GameCore::Cache::Lua::IPlayer>(L, "CachePlayer");
-    scopedInterface<GameCore::Cache::Lua::IPlayerCities>(L, "CachePlayerCities");
-    scopedInterface<GameCore::Cache::Lua::IPlayerCulture>(L, "CachePlayerCulture");
-    scopedInterface<GameCore::Cache::Lua::IPlayerDiplomacy>(L, "CacheTeamDiplomacy");
-    scopedInterface<GameCore::Cache::Lua::IPlayerDistricts>(L, "CachePlayerDistricts");
-    scopedInterface<GameCore::Cache::Lua::IPlayerGovernors>(L, "CachePlayerGovernors");
-    scopedInterface<GameCore::Cache::Lua::IPlayerGreatPeoplePoints>(L, "CachePlayerGreatPeoplePoints");
-    scopedInterface<GameCore::Cache::Lua::IPlayerImprovements>(L, "CachePlayerImprovements");
-    scopedInterface<GameCore::Cache::Lua::IPlayerInfluence>(L, "CachePlayerInfluence");
-    globalInterface<GameCore::Cache::Lua::IPlayerManager>("PlayerManager");
-    scopedInterface<GameCore::Cache::Lua::IPlayerReligion>(L, "CachePlayerReligion");
-    scopedInterface<GameCore::Cache::Lua::IPlayerResources>(L, "CachePlayerResources");
-    scopedInterface<GameCore::Cache::Lua::IPlayerStats>(L, "CachePlayerStats");
-    scopedInterface<GameCore::Cache::Lua::IPlayerTechs>(L, "CachePlayerTechs");
-    scopedInterface<GameCore::Cache::Lua::IPlayerTrade>(L, "CachePlayerTrade");
-    scopedInterface<GameCore::Cache::Lua::IPlayerTreasury>(L, "CachePlayerTreasury");
-    scopedInterface<GameCore::Cache::Lua::IPlayerUnits>(L, "CachePlayerUnits");
-    scopedInterface<GameCore::Cache::Lua::IPlayerVisibility>(L, "CachePlayerVisibility");
-    globalInterface<GameCore::Cache::Lua::IPlayerVisibilityManager>("PlayerVisibilityManager");
-    scopedInterface<GameCore::Cache::Lua::IPlayerWMDs>(L, "CachePlayerWMDs");
-    scopedInterface<GameCore::Cache::Lua::IQuestsManager>(L, "CacheQuestsManager");
-    scopedInterface<GameCore::Cache::Lua::ITradeManager>(L, "CacheTradeManager");
-    scopedInterface<GameCore::Cache::Lua::IUnit>(L, "CacheUnit");
-    scopedInterface<GameCore::Cache::Lua::IUnitAbility>(L, "CacheUnitAbility");
-    scopedInterface<GameCore::Cache::Lua::IUnitArchaeology>(L, "CacheUnitArchaeology");
-    scopedInterface<GameCore::Cache::Lua::IUnitExperience>(L, "CacheUnitExperience");
-    scopedInterface<GameCore::Cache::Lua::IUnitGreatPerson>(L, "CacheUnitGreatPerson");
-    globalInterface<GameCore::Cache::Lua::IUnitManager>("UnitManager");
-    scopedInterface<GameCore::Cache::Lua::IUnitRockBand>(L, "CacheUnitRockBand");
-    scopedInterface<GameCore::Cache::Lua::IUnitTrade>(L, "CacheUnitTrade");
-    globalInterface<GameCore::Cache::Lua::IUnits>("Units");
-    scopedInterface<GameCore::Cache::Lua::IWorldCongress>(L, "CacheCongressManager");
-    scopedInterface<GameCore::Lua::IAiDiplomacy>(L, "AiDiplomacy");
-    scopedInterface<GameCore::Lua::IAiMilitary>(L, "AiMilitary");
-    scopedInterface<GameCore::Lua::IAiReligious>(L, "AiReligious");
-    globalInterface<GameCore::Lua::IAutoplayManager>("AutoplayManager");
-    scopedInterface<GameCore::Lua::IBarbarianTribes>(L, "IBarbarianTribes");
-    globalInterface<GameCore::Lua::ICities>("Cities");
-    scopedInterface<GameCore::Lua::ICity>(L, "City");
-    scopedInterface<GameCore::Lua::ICityBuildQueue>(L, "CityBuildQueue");
-    scopedInterface<GameCore::Lua::ICityBuildings>(L, "CityBuildings");
-    scopedInterface<GameCore::Lua::ICityCitizens>(L, "CityCitizens");
-    scopedInterface<GameCore::Lua::ICityDistricts>(L, "CityDistricts");
-    scopedInterface<GameCore::Lua::ICityGrowth>(L, "CityGrowth");
-    globalInterface<GameCore::Lua::ICityManager>("CityManager");
-    scopedInterface<GameCore::Lua::ICityReligion>(L, "CityReligion");
-    globalInterface<GameCore::Lua::ICombatManager>("CombatManager");
-    scopedInterface<GameCore::Lua::IDeal>(L, "DiplomacyDeal");
-    scopedInterface<GameCore::Lua::IDealItem>(L, "DiplomacyDealItem");
-    globalInterface<GameCore::Lua::IDealManager>("DealManager");
-    scopedInterface<GameCore::Lua::IDistrict>(L, "District");
-    scopedInterface<GameCore::Lua::IFreeCities>(L, "FreeCities");
-    globalInterface<GameCore::Lua::IGame>("Game");
-    globalInterface<GameCore::Lua::IGameCapabilities>("GameCapabilities");
-    globalInterface<GameCore::Lua::IGameClimate>("GameClimate");
-    globalInterface<GameCore::Lua::IGameConfiguration>("GameConfiguration");
-    scopedInterface<GameCore::Lua::IGameDiplomacy>(L, "GameDiplomacy");
-    globalInterface<GameCore::Lua::IGameEffects>("GameEffects");
-    scopedInterface<GameCore::Lua::IGameEras>(L, "GameEras");
-    scopedInterface<GameCore::Lua::IGameFalloutManager>(L, "GameFalloutManager");
-    scopedInterface<GameCore::Lua::IGameGreatPeople>(L, "GameGreatPeople");
-    scopedInterface<GameCore::Lua::IGameHeroesManager>(L, "GameHeroesManager");
-    globalInterface<GameCore::Lua::IGameRandomEvents>("GameRandomEvents");
-    scopedInterface<GameCore::Lua::IGameReligion>(L, "GameReligion");
-    globalInterface<GameCore::Lua::IGameSummary>("GameSummary");
-    globalInterface<GameCore::Lua::IHallofFame>("GameSummary");
-    globalInterface<GameCore::Lua::IMap>("Map");
-    scopedInterface<GameCore::Lua::IMapArea>(L, "Area");
-    globalInterface<GameCore::Lua::IMapAreaBuilder>("AreaBuilder");
-    scopedInterface<GameCore::Lua::IMapAreaPortal>(L, "MapPortal");
-    globalInterface<GameCore::Lua::IMapAreas>("Areas");
-    globalInterface<GameCore::Lua::IMapConfiguration>("MapConfiguration");
-    scopedInterface<GameCore::Lua::IMapFeature>(L, "MapFeature");
-    globalInterface<GameCore::Lua::IMapFeatureManager>("MapFeatureManager");
-    globalInterface<GameCore::Lua::IMapImprovementBuilder>("ImprovementBuilder");
-    scopedInterface<GameCore::Lua::IMapPlot>(L, "Plot");
-    scopedInterface<GameCore::Lua::IMapPlotUnitList>(L, "PlotUnitList");
-    globalInterface<GameCore::Lua::IMapResourceBuilder>("ResourceBuilder");
-    globalInterface<GameCore::Lua::IMapRiverManager>("RiverManager");
-    globalInterface<GameCore::Lua::IMapRouteBuilder>("RouteBuilder");
-    globalInterface<GameCore::Lua::IMapRoutes>("MapRoutes");
-    globalInterface<GameCore::Lua::IMapStartPositioner>("StartPositioner");
-    globalInterface<GameCore::Lua::IMapTerrainBuilder>("TerrainBuilder");
-    globalInterface<GameCore::Lua::IMapTerrainManager>("TerrainManager");
-    globalInterface<GameCore::Lua::IMapTerritories>("Territories");
-    scopedInterface<GameCore::Lua::IMapTerritory>(L, "Territory");
-    scopedInterface<GameCore::Lua::INotificationInstance>(L, "NotificationInstance");
-    globalInterface<GameCore::Lua::INotificationManager>("NotificationManager");
-    scopedInterface<GameCore::Lua::IPlayer>(L, "Player");
-    scopedInterface<GameCore::Lua::IPlayerCities>(L, "PlayerCities");
-    scopedInterface<GameCore::Lua::IPlayerConfiguration>(L, "PlayerConfiguration");
-    scopedInterface<GameCore::Lua::IPlayerCulture>(L, "PlayerCulture");
-    scopedInterface<GameCore::Lua::IPlayerDiplomacy>(L, "PlayerDiplomacy");
-    scopedInterface<GameCore::Lua::IPlayerDistricts>(L, "CachePlayerDistricts");
-    scopedInterface<GameCore::Lua::IPlayerEras>(L, "PlayerEras");
-    scopedInterface<GameCore::Lua::IPlayerGovernors>(L, "PlayerGovernors");
-    scopedInterface<GameCore::Lua::IPlayerGreatPeoplePoints>(L, "PlayerGreatPeoplePoints");
-    scopedInterface<GameCore::Lua::IPlayerInfluence>(L, "PlayerInfluence");
-    globalInterface<GameCore::Lua::IPlayerManager>("PlayerManager");
-    scopedInterface<GameCore::Lua::IPlayerReligion>(L, "PlayerReligion");
-    scopedInterface<GameCore::Lua::IPlayerResources>(L, "PlayerResources");
-    scopedInterface<GameCore::Lua::IPlayerStats>(L, "PlayerStats");
-    scopedInterface<GameCore::Lua::IPlayerTechs>(L, "PlayerTechs");
-    scopedInterface<GameCore::Lua::IPlayerTrade>(L, "PlayerTrade");
-    scopedInterface<GameCore::Lua::IPlayerTreasury>(L, "PlayerTreasury");
-    scopedInterface<GameCore::Lua::IPlayerUnits>(L, "PlayerUnits");
-    scopedInterface<GameCore::Lua::IPlayerVisibility>(L, "PlayerVisibility");
-    globalInterface<GameCore::Lua::IPlayerVisibilityManager>("PlayerVisibilityManager");
-    scopedInterface<GameCore::Lua::IPlayerWMDs>(L, "PlayerWMDs");
-    scopedInterface<GameCore::Lua::IQuestsManager>(L, "QuestsManager");
-    scopedInterface<GameCore::Lua::ITradeManager>(L, "TradeManager");
-    globalInterface<GameCore::Lua::ITunerManager>("DealManager");
-    scopedInterface<GameCore::Lua::IUnit>(L, "Unit");
-    scopedInterface<GameCore::Lua::IUnitAbility>(L, "UnitAbility");
-    scopedInterface<GameCore::Lua::IUnitExperience>(L, "Unit::Experience");
-    scopedInterface<GameCore::Lua::IUnitGreatPerson>(L, "Unit::GreatPerson");
-    globalInterface<GameCore::Lua::IUnitManager>("UnitManager");
-    scopedInterface<GameCore::Lua::IUnitReligion>(L, "Unit::Religion");
-    scopedInterface<GameCore::Lua::IUnitRockBand>(L, "Unit::RockBand");
-    globalInterface<GameCore::Lua::IUnits>("Units");
-    scopedInterface<GameCore::Lua::IWorldBuilderCityManager>(L, "WorldBuilderCityManager");
-    scopedInterface<GameCore::Lua::IWorldBuilderConfigurationManager>(L, "WorldBuilderConfigurationManager");
-    globalInterface<GameCore::Lua::IWorldBuilderManager>("WorldBuilder");
-    globalInterface<GameCore::Lua::IWorldBuilderManager_Inactive>("WorldBuilder");
-    scopedInterface<GameCore::Lua::IWorldBuilderMapManager>(L, "WorldBuilderMapManager");
-    scopedInterface<GameCore::Lua::IWorldBuilderModManager>(L, "WorldBuilderModManager");
-    scopedInterface<GameCore::Lua::IWorldBuilderPlayerManager>(L, "WorldBuilderPlayerManager");
-    scopedInterface<GameCore::Lua::IWorldBuilderUnitManager>(L, "WorldBuilderUnitManager");
+    for (auto members : {Cities::lMembers, Units::lMembers}) {
+        lua_pushcclosure(L, registeredMethod, 0);
+        lua_pushcclosure(L, members, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, 1);
+        lua_pushvalue(L, 2);
+        check(lua_pcall(L, 1, 3, 0) == 0 && lua_gettop(L) == 5 &&
+              lua_tocfunction(L, 3) == registeredMethod && lua_rawequal(L, 2, 4) &&
+              lua_type(L, 5) == 3 && lua_tointeger(L, 5) == 0, "members iterator triple");
+        lua_settop(L, 0);
+    }
 }
 
 void registration(lua_State* L) {
@@ -566,11 +384,19 @@ void registration(lua_State* L) {
 } // namespace
 
 int main() {
-    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    std::unique_ptr<lua_State, decltype(lua_close)> state(luaL_newstate(), lua_close);
     check(bool(state), "Lua state");
+    enumFields(state.get());
     conversion(state.get());
     instances(state.get());
     dispatch(state.get());
     registration(state.get());
-    nativeInterfaces(state.get());
+    playerBindings(state.get());
+    std::unique_ptr<lua_State, decltype(lua_close)> second(luaL_newstate(), lua_close);
+    check(bool(second), "second state");
+    Object object;
+    Virtual::Push(second.get(), &object);
+    GlobalVirtual::RegisterMethods(second.get());
+    check(Virtual::registrations == 1 && Virtual::pushes == 2 &&
+          GlobalVirtual::registrations == 1 && GlobalVirtual::calls == 4, "shared initializers");
 }

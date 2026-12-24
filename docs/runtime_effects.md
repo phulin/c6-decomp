@@ -8,7 +8,7 @@ Looking up collection types only through `DynamicModifiers` skipped this
 path. Seven argument rows name four collections, including three new ones.
 
 The [ranked callback worklist](runtime_worklist.md) expands these findings into
-individual functions with implementation and test locations.
+individual addresses and the evidence behind their inclusion.
 
 ## Eight stock methods identified by the audit
 

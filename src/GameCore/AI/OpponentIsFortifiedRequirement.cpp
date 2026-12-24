@@ -1,8 +1,6 @@
 #include "GameCore/AI/OpponentIsFortifiedRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Unit/Operations/Fortify.hpp"
 
 namespace GameCore::AI {
 
@@ -14,7 +12,7 @@ GameRequirementAnalysis::DataPtr OpponentIsFortifiedRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20efaa0
 bool OpponentIsFortifiedRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.Unit && Simulation::Fortify::GetFortifyTurns(analysis.Unit->operations) > 0;
+    return analysis.Unit && analysis.Unit->GetFortifyTurns() > 0;
 }
 
 } // namespace GameCore::AI

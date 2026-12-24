@@ -1,27 +1,46 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/PlayerKnowledge.hpp"
-
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IRequirementSet.hpp"
+
+#include <algorithm>
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fffab0
-PlayerKnowledge::PlayerKnowledge() noexcept : m_playerId{-1}, m_victoryProgress{} {}
+PlayerKnowledge::PlayerKnowledge()
+    : m_playerId{-1}, m_victoryProgress(0) {}
 
 // Linux XP2 RVA 0x1fffad0
-void PlayerKnowledge::Update(const Simulation::Initialization::Initializer& game) {
-    if (m_playerId == PlayerTypes{-1}) return;
+void PlayerKnowledge::Update() {
+    if (m_playerId == GameCore::PlayerTypes{-1}) {
+        return;
+    }
+
     m_victoryProgress = 0;
-    if (!game.victory) return;
-    for (const auto& requirement : game.victory->GetVictoryRequirements()) {
-        if (requirement.owner != TeamTypes(game.GetTeam(int(m_playerId))) || !requirement.set) continue;
-        int current, total;
-        if (!requirement.set->GetProgress(current, total) || total <= 0) continue;
-        FixedPointT<8> numerator, denominator;
-        numerator = current;
-        denominator = total;
-        const int progress = int(std::int64_t(numerator.raw) * 256 / denominator.raw);
-        m_victoryProgress.raw = std::max(m_victoryProgress.raw, progress);
+    const GameCore::Player::Instance & player =
+        GameCore::Context::Globals::GetPlayer(m_playerId);
+    const GameCore::Game::VictoryManager & victoryManager =
+        GameCore::Context::Globals::GetGame()->GetVictoryManager();
+
+    int totalProgress;
+    int curProgress;
+    for (const auto & victory : victoryManager.GetVictoryRequirements()) {
+        if (victory.TeamId != player.GetTeam()) {
+            continue;
+        }
+        if (!victory.RequirementSet) {
+            continue;
+        }
+        if (victory.RequirementSet->GetProgress(curProgress, totalProgress) &&
+            totalProgress > 0) {
+            const GameCore::FixedPoint progress =
+                GameCore::FixedPoint(curProgress) / GameCore::FixedPoint(totalProgress);
+            m_victoryProgress = std::max(m_victoryProgress, progress);
+        }
     }
 }
 
@@ -31,14 +50,8 @@ void PlayerKnowledge::Initialize(GameCore::PlayerTypes player) {
 }
 
 // Linux XP2 RVA 0x20046c0
-FixedPointT<8> PlayerKnowledge::VictoryProgress() const {
+GameCore::FixedPoint PlayerKnowledge::VictoryProgress() const {
     return m_victoryProgress;
 }
-
-// Linux XP2 RVA 0x20081e0
-PlayerKnowledge::PlayerKnowledge(GameCore::AI::PlayerKnowledge &&) noexcept = default;
-
-// Linux XP2 RVA 0x2008c40
-PlayerKnowledge::PlayerKnowledge(const GameCore::AI::PlayerKnowledge &) = default;
 
 } // namespace GameCore::AI

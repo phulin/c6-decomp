@@ -1,8 +1,8 @@
 # Government and policies
 
-`Simulation::Policies::PlayerPolicies` owns the government, slots, policy flags and prior choices of one player. Supply resolved definition indexes in `Rules`, using −1 for absent references. `Context` borrows the existing civic and technology records. It distinguishes the game's current era from the era returned by the player's era manager. The caller also supplies the start era, age flags, dark policy override (property `0x45c5bd3e`), great person class availability and turn.
+The dark policy override uses property `0x45c5bd3e`.
 
-The [civics command receiver](civics_commands.md) connects these choices to the message manager. Its cache checks live eligibility and calculates the policy unlock price. Single and batch placement can resolve policy hashes from the rules.
+The [civics command receiver](civics_commands.md) connects these choices to the message manager. Single and batch placement can resolve policy hashes from the rules.
 
 ## Linux XP2 evidence
 
@@ -33,19 +33,11 @@ The ASL sort wrapper at `0x2a81080` starts with the slot count as its budget.
 Through 32 entries, insertion at `0x2a9ad40` keeps ties in arrival order.
 Larger ranges use the outward partition at `0x2a9aa50`, collecting ties
 around the middle. The median routines at `0x2a9ae30` and `0x2a9af80`
-rearrange three samples through 41 slots and nine from 42 onward. The
-driver adds half the budget to a quarter, truncating each separately,
-then recurses on the smaller side first. If a large range runs out of
+rearrange three samples through 41 slots and nine from 42 onward. If a large range runs out of
 budget it uses heap construction and extraction at `0x2a9b000` and
-`0x2a9b1c0`. A child tie promotes the right child. Tests pin the order
-of distinct slot records with equal priorities, including a forced heap
-fallback. These cases derive from the instructions.
+`0x2a9b1c0`. A child tie promotes the right child.
 
 ## Slot changes and legacy cards
-
-Effect arguments are supplied after definition resolution. `SlotTarget`
-borrows the affected player's policy state, culture context and observers.
-The three [government slot effects](../include/GameEffects/Effects/Policies.hpp) take different paths.
 
 - `AdjustGovernmentSlotType` adds one slot. At `0x2a751b0` the player stores
   history, clears and rebuilds, resets the policy change turn, then reports
@@ -53,8 +45,7 @@ The three [government slot effects](../include/GameEffects/Effects/Policies.hpp)
   modifier, clears cards of that slot type and calls the government setter
   even if no modifier matched.
 - `ReplaceGovernmentSlotType` uses the replaced and added types in that
-  order. Both paths clear before calling the setter, so a previous government
-  can supply the surviving history. Removal at `0x2a753e0` erases every
+  order. Removal at `0x2a753e0` erases every
   matching pair regardless of its replace-all flag.
 - `AdjustGovernmentSlots` takes parallel ordered slot types and signed Q8
   amounts from the argument processor. At `0x23d0bf0` and `0x23d0cb0` it
@@ -64,24 +55,20 @@ The three [government slot effects](../include/GameEffects/Effects/Policies.hpp)
 
 At `0x2a75cb0`, a building with the unlock flag uses the last government
 of its required tier, falling back to the current government. A card
-already explicitly granted is skipped. Supply `governments_by_tier` in
-definition reference order, including empty rows. With this collection
-omitted, the model infers the tier count and references from the government
-definitions. The building destruction listener at `0x2a79760` checks city
+already explicitly granted is skipped. The building destruction listener at `0x2a79760` checks city
 ownership, then revokes all grants in the tier. It reports each lock before
 removing the grant. For an active card, it clears the first matching slot
-before resetting the change turn. The host supplies building events.
+before resetting the change turn.
 
 `SetFavorPerTurnFromPolicy` updates the first matching entry or appends it.
 `CalcFavorPerTurnFromCurrentPolicies` sums the lookup for each raw slot
-with signed 32-bit wrap. The host supplies the resulting amount to Congress.
+with signed 32-bit wrap.
 
 ## Slot availability
 
 `CanFillAllPolicySlots` builds one temporary record per slot definition.
 It spends unlocked cards of each specific type before serving wildcards in
-definition order. It includes occupied slots in the demand. Bans and actual
-placement restrictions are separate checks. The [Fill Civic Slot decision](blocking.md)
+definition order. It includes occupied slots in the demand. The [Fill Civic Slot decision](blocking.md)
 uses this result even when empty slots are allowed.
 
 The temporary buffer at `0x2a756a0` has six inline records. Append at
@@ -90,21 +77,17 @@ capacity and copies the prefix and suffix forward through `0x2a7d340`,
 `0x2a7d430` and `0x2a7d460`. Insertion within spare capacity instead
 moves records right through `0x2a7d2f0`, `0x2a7d3d0`, `0x2a7d3e0`
 and `0x2a7d3f0`. The latter path is tested directly. Normal append never
-uses it. The simulator uses C++ pointers and owned storage in place of
-native iterator wrappers and the game allocator. The reverse move models
-only the writes observed by its caller. Capacity overflow on insertion is
-a local error. Tests with 13 types exercise two expansions. The archived
+uses it. Capacity overflow on insertion is
+a local error. The archived
 catalog has five types and leaves the buffer inline.
 
 ## Archived observations
 
-`tests/GameCore/Player/Culture/Policies.cpp` checks selected fields from two player 0 captures under `c6-re/artifacts`. Both gameplay catalogs have SHA-256 `c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`. Player stream byte offsets 31438 and 32142 start the two changing 140-entry policy flag arrays. Slot data at 33550 includes policy hashes and signed slot types. The two flag arrays change together in the first case and diverge in the second.
-
-- `linux-small-city-government/frozen-5e6b0ca9/source/artifacts/native-small-city-government-1/action`, identified by `government-native-91022.json`. Discipline and Urban Planning occupy Chiefdom slots 0 and 1. First-use Autocracy retains both, adds two empty wildcards and records usage 1, tier index 0 and adoption turn 4. The fixture supplies the resolved Founding Fathers arguments and applies the diplomatic-to-wildcard replacement before Chiefdom. The Democracy query fails. The before, intermediate and after random streams have identical SHA-256 `ec481933e71f5ef33749221c5f9413fa3a725e37ec57c96c0bfc4e57153be094`.
-- `linux-policy-obsolescence/native-1/action`, identified by `policy-obsolescence-native-1.json`. Between `policy-filled` and `progression-round-4`, civic 26 becomes owned, Urban Planning leaves slot 1, and Discipline remains. Both enactment flags persist. The test supplies the relevant acquisition and successor rule for Rationalism, policy 53.
+- `linux-small-city-government/frozen-5e6b0ca9/source/artifacts/native-small-city-government-1/action`, identified by `government-native-91022.json`. Discipline and Urban Planning occupy Chiefdom slots 0 and 1. First-use Autocracy retains both, adds two empty wildcards and records usage 1, tier index 0 and adoption turn 4. The Democracy query fails. The before, intermediate and after random streams have identical SHA-256 `ec481933e71f5ef33749221c5f9413fa3a725e37ec57c96c0bfc4e57153be094`.
+- `linux-policy-obsolescence/native-1/action`, identified by `policy-obsolescence-native-1.json`. Between `policy-filled` and `progression-round-4`, civic 26 becomes owned, Urban Planning leaves slot 1, and Discipline remains. Both enactment flags persist.
 
 ## Limits
 
-No engine was run. Other checks derive from instructions. The policy tests cover selected state independently of round processing. The separate command tests check the three archived packets and their selected effects. These routines draw no random numbers. Signal observers synchronously inspect state and receive the affected ID. Assignment, clearing and adoption can send reports to a player-bound sink. The optional anarchy signal receives the target, previous government and duration before the adoption turn write. Modifier dispatch, yields and other subscriber effects remain external. Culture activation handles anarchy expiration.
+Other checks derive from instructions. Signal observers synchronously inspect state and receive the affected ID. Culture activation handles anarchy expiration.
 
-The model assumes aligned definition arrays and valid references. It rejects invalid assignment indexes safely. The multi-slot effect assumes aligned argument arrays. A missing amount is a local bounds error.
+The multi-slot effect assumes aligned argument arrays. A missing amount is a local bounds error.

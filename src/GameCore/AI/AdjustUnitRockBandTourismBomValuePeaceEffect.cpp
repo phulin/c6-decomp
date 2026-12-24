@@ -1,66 +1,80 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitRockBandTourismBomValuePeaceEffect.hpp"
-
-#include "GameCore/AI/WarEvaluation.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Rules/Tourism.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "GameEffects/Requirements/Relation.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+#include <algorithm>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cfc70
-GameEffectAnalysis::AnalysisData* AdjustUnitRockBandTourismBomValuePeaceEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &RockBandPeaceData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitRockBandTourismBomValuePeaceEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5411, 0x33, 0) RockBandPeaceData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20cfd60
 bool AdjustUnitRockBandTourismBomValuePeaceEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const RockBandPeaceData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player || !analysis.Unit) return true;
-    const auto& player = *analysis.Player;
-    const auto band = Definitions::GetUnitDefinitions().FindIndex("UNIT_ROCK_BAND");
-    if (band == -1) return true;
-    if (!player.game || !player.GetCulture()) return false;
-    const auto& game = *player.game;
-    const auto team = game.GetTeam(player.GetID());
-    const auto* relations = Simulation::WarEvaluation::Relations(player);
-    if (!player.GetStats()) return false;
-    const int bands = player.GetStats()->GetNumUnitsOfType(band, 0, false, false);
-    int destinations = 0;
-    for (int id : game.GetAliveMajors()) {
-        if (game.GetTeam(id) == team) continue;
-        if (!relations || !player.GetDiplomacy()) return false;
-        if (!player.GetDiplomacy()->HasMet(id, *relations) || player.GetCulture()->IsDominantOver(id)) continue;
-        const auto turn = game.GetCurrentGameTurn();
-        const Simulation::Requirements::RelationQueries queries{*relations, turn, game.GetAliveMajorIDs(),
-            [&](int other) { return std::ranges::find(game.GetAliveIDs(), other) != game.GetAliveIDs().end(); }};
-        if (!queries.IsAtWarWithAnyMajorCiv(id)) ++destinations;
+
+    if (analysis.Unit && analysis.Player) {
+        uint unitHash = Utilities::MakeHash("UNIT_ROCK_BAND");
+        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().Find(unitHash);
+        if (pUnitInfo) {
+            FixedPoint xNumRockBands = analysis.Player->GetStats().GetNumUnitsOfType(
+                static_cast<UnitTypes>(pUnitInfo->GetCollectionIndex()),
+                MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
+            int iTargets = 0;
+            const TeamTypes ePlayerTeam = analysis.Player->GetTeam();
+
+            for (const auto& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
+                const PlayerTypes eLoopPlayerId = majorCiv->GetID();
+                const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
+                if (ePlayerTeam != eLoopPlayerTeam && analysis.Player->GetDiplomacy().HasMet(eLoopPlayerId)) {
+                    if (!analysis.Player->GetCulture().IsDominantOver(eLoopPlayerId) &&
+                        !majorCiv->GetDiplomacy().IsAtWarWithAnyMajorCiv()) {
+                        ++iTargets;
+                    }
+                }
+            }
+
+            FixedPoint xMultiplier = std::min(FixedPoint{iTargets}, xNumRockBands);
+            FixedPoint xTourismWonders = Rules::Tourism::GetTourismBombValueWonders();
+            const int iScore = (xTourismWonders * xMultiplier * FixedPoint{data->m_amount} / FixedPoint{100}).Ceil();
+            FixedPoint value = ValueManager::NormalizePseudoYields(
+                iScore, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes::NO_PLAYER);
+            analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+                value, analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt();
+        }
     }
-    const auto* parameters = Context::Globals::GetParameters();
-    if (!parameters) return false;
-    const auto wonders = FixedPoint{parameters->TOURISM_BOMB_WONDER_ADDITIONAL()};
-    const auto base = wonders * FixedPoint{std::min(bands, destinations)} * FixedPoint{data->m_amount};
-    const auto amount = FixedPoint{(base / FixedPoint{100}).Ceil()};
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_TOURISM")};
-    auto income = ValueManager::NormalizePseudoYields(amount, yield, &player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20df3a0
-AdjustUnitRockBandTourismBomValuePeaceEffect::RockBandPeaceData::RockBandPeaceData() = default;
-
-// Linux XP2 RVA 0x20e1ba0
-AdjustUnitRockBandTourismBomValuePeaceEffect::RockBandPeaceData::~RockBandPeaceData() = default;
 
 } // namespace GameCore::AI

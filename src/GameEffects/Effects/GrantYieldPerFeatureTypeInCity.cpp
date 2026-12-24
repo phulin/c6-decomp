@@ -1,73 +1,67 @@
-#include "Simulation/CityTransfer/Player.hpp"
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Definition/Feature.hpp"
-#include "GameEffects/Effects/GrantYieldPerFeatureTypeInCity.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "Simulation/FoundCity/CityHexspace.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameEffects/Effects/GrantYieldPerFeatureTypeInCity.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x236f2d0
+bool GameEffects::Effects::GrantYieldPerFeatureTypeInCity::SupportsRemove() const {
+    return false;
+}
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x24f35c0
-GrantYieldPerFeatureTypeInCity::GrantYieldPerFeatureTypeInCity() = default;
+// Linux XP2 RVA 0x236f080
+const char * GrantYieldPerFeatureTypeInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_FEATURE_IN_CITY"; }
+
+// Linux XP2 RVA 0x236f090
+void GrantYieldPerFeatureTypeInCity::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236f0a0
-bool GrantYieldPerFeatureTypeInCity::Initialize(const EffectParameters& parameters) {
+bool GrantYieldPerFeatureTypeInCity::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Feature = GameCore::FeatureTypes(
         args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
     m_Yield = GameCore::YieldTypes(
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
-    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
 }
 
 // Linux XP2 RVA 0x236f190
-bool GrantYieldPerFeatureTypeInCity::Apply(CityReference city) {
-    const int owner = city->GetOwner();
-    auto& player = GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes(owner));
-    if (!player.roster) return false;
-    auto& cities = player.roster->player.world.cities;
-    const auto* rules = cities.YieldRules();
-    if (!rules) return false;
-    const Simulation::GrowthPlots plots{*city, *rules, cities.plots};
-    using Hexspace = Simulation::FoundCity::CityHexspace;
-    const int size = int(Hexspace::GetNumPlots());
-    int count = 0;
-    for (int index = 0; index < size; ++index) {
-        const auto* plot = Hexspace::GetPlotFromCityIndex(rules->map, *city, index);
-        if (!plot) continue;
-        const auto* working = plots.GetWorkingCity(plot->GetLocation());
-        if (working && working->key.id == city->GetID() && rules->plots.at(plot->index).feature == int(m_Feature))
-            ++count;
+bool GrantYieldPerFeatureTypeInCity::Apply(GameEffects::CityReference object) {
+    GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    int matchingFeatures = 0;
+    for (int i = 0; i < numPlots; ++i) {
+        const GameCore::Map::Plot::Instance * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(object, i);
+        if (plot != nullptr) {
+            const GameCore::City::Instance * workingCity =
+                GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(plot->GetLocation());
+            if (workingCity != nullptr && workingCity->GetID() == object->GetID()) {
+                matchingFeatures += plot->GetFeatureType() == m_Feature;
+            }
+        }
     }
-    const int total = int((std::uint32_t(m_Amount) * count) << 8);
-    cities.grants.GrantYield(owner, int(m_Yield), total, rules->defs.types);
+    const int amount = matchingFeatures * m_Amount;
+    player.GrantYield(m_Yield, GameCore::FixedPoint(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x236f2c0
-bool GrantYieldPerFeatureTypeInCity::Remove(CityReference) { return false; }
-
-// Linux XP2 RVA 0x236f2d0
-bool GrantYieldPerFeatureTypeInCity::SupportsRemove() const { return false; }
-
-// Linux XP2 RVA 0x236f080
-const char* GrantYieldPerFeatureTypeInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_FEATURE_IN_CITY"; }
-
-// Linux XP2 RVA 0x236f090
-void GrantYieldPerFeatureTypeInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
+bool GrantYieldPerFeatureTypeInCity::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects

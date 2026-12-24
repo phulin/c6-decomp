@@ -1,10 +1,13 @@
 #include "GameCore/Configuration/Utility.hpp"
 
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+
 namespace GameCore::Configuration {
 
 // Linux XP2 RVA 0x28ec460
-Data::TypedVariant* Utility::SetDefaultValue(Data::TypedVariantMap* values,
-                                                         Data::VariantKey key, int value, bool force) {
+Data::TypedVariant* Utility::SetDefaultValue(
+    Data::TypedVariantMap* values, Data::VariantKey key, int value, bool force) {
     auto* slot = values->FindVariant(key);
     if (!slot) return values->SetVariant(key, value);
     if (force) slot->Set(value);
@@ -12,8 +15,8 @@ Data::TypedVariant* Utility::SetDefaultValue(Data::TypedVariantMap* values,
 }
 
 // Linux XP2 RVA 0x28ec4c0
-Data::TypedVariant* Utility::SetDefaultValue(Data::TypedVariantMap* values,
-                                                         Data::VariantKey key, unsigned value, bool force) {
+Data::TypedVariant* Utility::SetDefaultValue(
+    Data::TypedVariantMap* values, Data::VariantKey key, unsigned value, bool force) {
     auto* slot = values->FindVariant(key);
     if (!slot) return values->SetVariant(key, value);
     if (force) slot->Set(value);
@@ -21,8 +24,8 @@ Data::TypedVariant* Utility::SetDefaultValue(Data::TypedVariantMap* values,
 }
 
 // Linux XP2 RVA 0x28ec520
-Data::TypedVariant* Utility::SetDefaultValue(Data::TypedVariantMap* values,
-                                                         Data::VariantKey key, float value, bool force) {
+Data::TypedVariant* Utility::SetDefaultValue(
+    Data::TypedVariantMap* values, Data::VariantKey key, float value, bool force) {
     auto* slot = values->FindVariant(key);
     if (!slot) return values->SetVariant(key, value);
     if (force) slot->Set(value);

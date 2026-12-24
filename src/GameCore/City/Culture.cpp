@@ -1,690 +1,904 @@
-#include "GameCore/Player/Diplomacy.hpp"
-#include "Simulation/PlotYield/DistrictState.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Player/Religion.hpp"
-#include "Simulation/FoundCity/CityHexspace.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/District/Instance.hpp"
-
-#include "GameCore/Unit/RockBand.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/City/Buildings/Relics.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-
-#include <algorithm>
-
-namespace Simulation::Tourism {
-namespace {
-Int add(Int a, Int b) { return Int(Hash(a) + Hash(b)); }
-Int subtract(Int a, Int b) { return Int(Hash(a) - Hash(b)); }
-Int percent(Int amount, Int rate) { return Int(Hash(amount) * Hash(rate)) / 100; }
-Int q8(Int amount) { return Int(Hash(amount) << 8); }
-
-const Initialization::GrantPlayer& owner(const City& city) {
-    return city.record.GetCulture().GetPlayer(city.rules.world.grants);
-}
-
-GameCore::Player::Culture& edit_culture(const City& city) {
-    return city.record.GetCulture().EditPlayer(city.rules.world.grants).culture;
-}
-
-bool is_holy_city(const City& city) {
-    const auto& world = city.rules.world;
-    const auto* holy = owner(city).religion.GetHolyCity(world.religions);
-    if (!holy) return false;
-    // The native comparison uses the recycled city ID even after a transfer.
-    const auto& cities = world.players.at(holy->parent->owner.id).cities;
-    const auto found = cities.find(city.record.GetID());
-    return found != cities.end() && &found->second.faith == holy;
-}
-
-template<class Match>
-Int modifier(const City& city, Match match) {
-    Int result = 100;
-    for (const auto& row : city.modifiers)
-        if (match(row)) result = add(result, subtract(row.percent, 100));
-    return result;
-}
-
-template<class Visit>
-void visit_owned_plots(const City& city, Visit visit) {
-    const auto* yields = city.rules.world.yield_rules;
-    if (!yields) return;
-    const auto count = FoundCity::CityHexspace::GetNumPlots();
-    for (Hash i = 0; i < count; ++i) {
-        const auto* plot = FoundCity::CityHexspace::GetPlotFromCityIndex(yields->map, city.record, i);
-        if (!plot) continue;
-        const auto& data = yields->plots.at(plot->index);
-        if (data.owner == city.record.key.owner && data.city_id == city.record.key.id)
-            visit(*yields, *plot, data);
-    }
-}
-} // namespace
-
-City::City(GameCore::City::Instance& city, const Rules& rules, const Relics::Buildings* buildings,
-           std::span<const District* const> districts)
-    : record(city), rules(rules), buildings(buildings), districts(districts),
-      modifiers(city.turn.culture.tourism_modifiers),
-      improvement_percent(city.turn.culture.improvement_percent),
-      park_percent(city.turn.culture.park_percent),
-      per_feature(city.turn.culture.per_feature) {}
-
-// Linux XP2 RVA 0x2880bd0
-Int City::GetReligiousTourismModifier() const {
-    return modifier(*this, [](const Modifier& row) { return row.religious; });
-}
-
-// Linux XP2 RVA 0x2881730
-Int City::GetImprovementTourismModifier(Int type) const {
-    return modifier(*this, [=](const Modifier& row) { return row.improvement == type; });
-}
-
-// Linux XP2 RVA 0x2881780
-Int City::GetGreatWorkTourismModifier(Int object) const {
-    return modifier(*this, [=](const Modifier& row) { return row.object == object; });
-}
-
-// Linux XP2 RVA 0x28817d0
-Int City::GetWonderTourismModifier() const {
-    return modifier(*this, [](const Modifier& row) { return row.wonder; });
-}
-
-} // namespace Simulation::Tourism
+#include "GameCore/City/CultureTourism.inl"
+#include "GameCore/ParentPtr.inl"
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2881610
-void Culture::ChangeTourism(ImprovementTypes improvement, GreatWorkObjectTypes object,
-                            bool wonder, bool religious, int scalingFactor, int modifierId) {
-    if (scalingFactor > 0) {
-        tourism_modifiers.push_back({int(improvement), int(object), wonder, religious, scalingFactor, modifierId});
-    } else if (scalingFactor < 0) {
-        const auto previous = tourism_modifiers;
-        tourism_modifiers.clear();
-        for (const auto& row : previous) {
-            if (row.improvement != int(improvement) || row.object != int(object) || row.wonder != wonder ||
-                row.religious != religious || row.source != modifierId)
-                tourism_modifiers.push_back(row);
-        }
-    }
+// Linux XP2 RVA 0x2882fa0
+GameCore::City::Instance & Culture::EditCity() {
+    return *m_pCity;
 }
 
-// Linux XP2 RVA 0x242b370
-void Culture::ChangeImprovementTourismModifier(std::int32_t delta) {
-    improvement_percent = Simulation::Tourism::add(improvement_percent, delta);
-}
-
-// Linux XP2 RVA 0x242b390
-void Culture::ChangeNationalParkTourismModifier(std::int32_t delta) {
-    park_percent = Simulation::Tourism::add(park_percent, delta);
-}
-
-// Linux XP2 RVA 0x242b4f0
-void Culture::ChangeTourismPerFeature(std::int32_t delta) {
-    per_feature = Simulation::Tourism::add(per_feature, delta);
-}
-
-// Linux XP2 RVA 0x242bf30
-void Culture::ChangeLoyaltyFromGreatWorksCitizen(std::int32_t delta) {
-    citizens_per_work = Simulation::Tourism::add(citizens_per_work, delta);
+// Linux XP2 RVA 0x2882cf0
+const GameCore::City::Instance & Culture::GetCity() const {
+    return *m_pCity;
 }
 
 } // namespace GameCore::City
 
-namespace Simulation::Tourism {
+#include "FixedPointT.inl"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
+#include "GameCore/Definition/Improvement_MODE.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/ImprovementTourismPrerequisites.inl"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/District/Instance.inl"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.inl"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Types/Vector.inl"
+#include <cmath>
+#include <cstdint>
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
-void City::ChangeImprovementTourismModifier(Int delta) { record.EditCulture().ChangeImprovementTourismModifier(delta); }
-void City::ChangeNationalParkTourismModifier(Int delta) { record.EditCulture().ChangeNationalParkTourismModifier(delta); }
-void City::ChangeTourismPerFeature(Int delta) { record.EditCulture().ChangeTourismPerFeature(delta); }
+namespace GameCore { extern YieldTypes YIELD_CULTURE; extern int NUM_YIELD_TYPES; }
+
+// Linux XP2 RVA 0x242d6c0
+void GameCore::City::Culture::SetNoCultureBorderExpansion(bool bValue) {
+    this->m_bNoCultureBorderExpansion = bValue;
+}
+
+// Linux XP2 RVA 0x27155b0
+int GameCore::City::Culture::GetNextPlot() const {
+    return m_iNextBuyablePlot;
+}
+
+// Linux XP2 RVA 0x2882d30
+bool GameCore::City::Culture::GetNoCultureBorderExpansion() const {
+    return m_bNoCultureBorderExpansion;
+}
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x287fe50
+Culture::~Culture() = default;
+
+// Linux XP2 RVA 0x2a81460
+int Culture::GetEnhancedTourismModifier() const {
+    return m_iEnhancedTourismModifier;
+}
+
+// Linux XP2 RVA 0x24204f0
+void Culture::SetMinEraEnhancedTourismModifier(GameCore::EraTypes eMinEra, int iModifier) {
+    m_eMinEraEnhancedTourism = eMinEra;
+    m_iEnhancedTourismModifier = iModifier;
+}
+
+// Linux XP2 RVA 0x242b370
+void Culture::ChangeImprovementTourismModifier(int iDelta) {
+    m_iImprovementTourismModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x242b390
+void Culture::ChangeNationalParkTourismModifier(int iDelta) {
+    m_iNationalParkTourismModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x242b4f0
+void Culture::ChangeTourismPerFeature(int iDelta) {
+    m_iTourismPerFeature += iDelta;
+}
+
+// Linux XP2 RVA 0x2715590
+GameCore::FixedPoint Culture::GetCurrentCityCulture() const {
+    return m_xCulture;
+}
+
+// Linux XP2 RVA 0x241faf0
+void Culture::ChangeBorderExpansionModifier(int iDelta) {
+    m_iBorderExpansionModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x2882d50
+int Culture::GetBorderExpansionModifier() {
+    return m_iBorderExpansionModifier;
+}
+
+// Linux XP2 RVA 0x2879190
+int Culture::GetLoyaltyFromGreatWorksCitizen() const {
+    return m_iLoyaltyFromGreatWorksCitizenModifier;
+}
+
+// Linux XP2 RVA 0x242bf30
+void Culture::ChangeLoyaltyFromGreatWorksCitizen(int iValue) {
+    m_iLoyaltyFromGreatWorksCitizenModifier += iValue;
+}
+
+// Linux XP2 RVA 0x242b350
+void Culture::ChangeTourismFromGreenEnergyModifier(int iValue) {
+    m_iTourismFromGreenEnergyModifier += iValue;
+}
+
+// Linux XP2 RVA 0x287fe70
+void Culture::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+}
+
+// Linux XP2 RVA 0x287fea0
+const GameCore::Player::Instance & Culture::GetPlayer() const {
+    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
+}
+
+// Linux XP2 RVA 0x287fee0
+GameCore::Player::Instance & Culture::EditPlayer() {
+    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
+}
+
+} // namespace GameCore::City
 
 // Linux XP2 RVA 0x28831f0
-Int City::GetImprovementTourismModifier() const { return improvement_percent; }
+int GameCore::City::Culture::GetImprovementTourismModifier() const { return m_iImprovementTourismModifier; }
 
 // Linux XP2 RVA 0x2882d70
-Int City::GetNationalParkTourismModifier() const { return park_percent; }
-
-// Linux XP2 RVA 0x2883200
-Int City::GetTourismPerFeature() const { return per_feature; }
-
-void District::ChangeTourismChange(Int delta) {
-    const auto* district = yields.state.instance;
-    if (district && district->native) district->native->ChangeTourismChange(delta);
-    else change = add(change, delta);
+__attribute__((noinline))
+int GameCore::City::Culture::GetNationalParkTourismModifier() const {
+    // XP2 emits repeated getter calls from its callers.
+    __asm__ __volatile__("" ::: "memory");
+    return m_iNationalParkTourismModifier;
 }
 
-Int District::GetTourismChange() const {
-    const auto* district = yields.state.instance;
-    return district && district->native ? district->native->GetTourismChange() : change;
+// Linux XP2 RVA 0x2883150
+__attribute__((noinline))
+int GameCore::City::Culture::GetExpendedGreatPersonTiles() const {
+    // XP2 emits repeated getter calls from its callers.
+    __asm__ __volatile__("" ::: "memory");
+    return m_iExpendedGreatPersonTiles;
 }
 
-void District::ChangeTourismAdjacencyYieldModifier(Int yield, Int delta) {
-    if (const auto* district = yields.state.instance; district && district->native)
-        return district->native->ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes(yield), delta);
-    if (std::size_t(yield) < adjacency_percent.size())
-        adjacency_percent[yield] = add(adjacency_percent[yield], delta);
+// Linux XP2 RVA 0x241f8c0
+void GameCore::City::Culture::ChangeExpendedGreatPersonTiles(int value) { this->m_iExpendedGreatPersonTiles += value; }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x287fd90
+Culture::Culture() {
+    m_xCulture = 0;
+    m_iPlotsAcquired = 0;
+    m_iPlotsAcquiredFromCulture = 0;
+    m_iBorderExpansionModifier = 0;
+    m_eMinEraEnhancedTourism = EraTypes(-1);
+    m_iEnhancedTourismModifier = 0;
+    m_iImprovementTourismModifier = 0;
+    m_iNationalParkTourismModifier = 0;
+    m_iTourismFromGreenEnergyModifier = 0;
+    m_aTourismModifiers.clear();
+    m_aGreatWorkYieldModifiers.clear();
+    m_iExpendedGreatPersonTiles = 0;
+    m_iNextBuyablePlot = -1;
+    m_bNoCultureBorderExpansion = false;
+    m_iTourismPerFeature = 0;
+    m_iLoyaltyFromGreatWorksCitizenModifier = 0;
 }
 
-Int District::GetTourismAdjacencyYieldModifier(Int yield) const {
-    if (const auto* district = yields.state.instance; district && district->native)
-        return district->native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(yield));
-    return std::size_t(yield) < adjacency_percent.size() ? adjacency_percent[yield] : 0;
+// Linux XP2 RVA 0x2881610
+void Culture::ChangeTourism(ImprovementTypes improvement, GreatWorkObjectTypes object,
+                            bool wonders, bool religious, int scalingFactor, int modifierID) {
+    if (scalingFactor > 0) {
+        const TourismModifier modifier{improvement, object, wonders, religious, scalingFactor, modifierID};
+        m_aTourismModifiers.push_back(modifier);
+    } else if (scalingFactor < 0) {
+        auto previous = m_aTourismModifiers;
+        m_aTourismModifiers.clear();
+        for (const auto& entry : previous) {
+            if (entry.m_eImprovement != improvement || entry.m_eGreatWorkObject != object ||
+                entry.m_bAffectsWonder != wonders || entry.m_bAffectsReligiousTourism != religious ||
+                entry.m_iTourismModifierID != modifierID)
+                m_aTourismModifiers.push_back(entry);
+        }
+    }
 }
 
-// Linux XP2 RVA 0x291f4e0
-Int District::GetAllCalculatedTourismAdjacencyYieldModifier() const {
-    Int total = 0;
-    for (Int i = 0; i < Int(yields.YieldCount()); ++i)
-        if (CalculateTourismAdjacencyYieldModifier(i) > 0)
-            total = add(total, CalculateTourismAdjacencyYieldModifier(i));
+// Linux XP2 RVA 0x28817d0
+int Culture::GetWonderTourismModifier() const {
+    int total = 100;
+    for (const auto& entry : m_aTourismModifiers)
+        if (entry.m_bAffectsWonder) total += entry.m_iScalingFactor - 100;
     return total;
 }
 
-// Linux XP2 RVA 0x291f540
-Int District::CalculateTourismAdjacencyYieldModifier(Int yield) const {
-    const auto rate = GetTourismAdjacencyYieldModifier(yield);
-    return rate > 0 ? percent(yields.GetAdjacencyYield(yield, true), rate) : 0;
-}
+} // namespace GameCore::City
 
-// Linux XP2 RVA 0x2880f80
-Int City::GetTourismFromDistricts() const {
-    Int total = 0;
-    for (const auto* district : districts) {
-        if (!district) continue;
-        total = add(total, district->GetTourismChange());
-        for (Int yield = 0; yield < Int(district->yields.YieldCount()); ++yield)
-            total = add(total, district->CalculateTourismAdjacencyYieldModifier(yield));
-    }
-    return total;
-}
 
-// Linux XP2 RVA 0x21f1570
-Int NameToTourismSourceType(Hash name) {
-    switch (name) {
-    case 0x0f2d98d8: return 0;
-    case 0xaf913cfe: return 1;
-    case 0x9cbcac7e: return 2;
-    case 0xade3d024: return 3;
-    case 0x7c5d7d67: return 4;
-    case 0x5e90a70c: return 5;
-    case 0xd73035a6: return 6;
-    default: return -1;
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x287ff20
+void Culture::DoFoundCity() {
+    int iNumPlots;
+    if (GetNumStartingPlots() < 0) iNumPlots = 0;
+    else iNumPlots = GetNumStartingPlots();
+    AcquirePlots(iNumPlots, true);
+
+    const auto& playerInfluence = Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner()).GetInfluence();
+    const auto& aliveMajorIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
+    for (const PlayerTypes aliveMajor : aliveMajorIDs) {
+        if (playerInfluence.GetTokensReceived(aliveMajor) > 0)
+            OnPlayerGaveInfluenceToken(aliveMajor, playerInfluence.GetTokensReceived(aliveMajor));
     }
 }
-
-// Linux XP2 RVA 0x28824a0
-Int City::GetTourismFromImprovementOnPlot(Int source, const GameCore::Map::Improvement::Yields& yields,
-        const GameCore::Map::IInstance::Plot& plot, Int rate, const City* owning_city) {
-    Int amount;
-    if (source == 6) {
-        amount = yields.GetAppeal(plot);
-    } else {
-        const auto player = yields.plots.at(plot.index).owner;
-        const auto full = yields.GetYield(plot, source, player, false);
-        amount = subtract(full, yields.GetYield(plot, source, player, true));
+// Linux XP2 RVA 0x287fff0
+int Culture::GetNumStartingPlots() const {
+    int iNumPlots = 0;
+    if (m_pCity != nullptr && GetCity().GetOwner() != PlayerTypes(-1)) {
+        const Player::Instance& kPlayer = GetPlayer();
+        const auto eCivLevel = kPlayer.GetLevel();
+        const auto* pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(
+            static_cast<std::uint32_t>(eCivLevel));
+        const int iBaseTiles = pCivLevelInfo != nullptr ? pCivLevelInfo->GetStartingTilesForCity() : 0;
+        const int iExtraTiles = kPlayer.GetNumberOfModifiedCityTiles();
+        iNumPlots = iExtraTiles + iBaseTiles;
+        if (kPlayer.IsMajor()) {
+            const auto* pconfig = Context::Globals::GetConfiguration();
+            const int iExtraTilesForPlayer = Player::Initializer::GetNumTiles(*pconfig);
+            iNumPlots += iExtraTilesForPlayer;
+        }
     }
-    if (rate != 100) amount = percent(amount, rate);
-    if (owning_city && owning_city->GetImprovementTourismModifier() > 0)
-        amount = percent(amount, add(100, owning_city->GetImprovementTourismModifier()));
-    return amount;
+    return iNumPlots;
 }
-
-namespace {
-template<class Visit>
-void visit_improvements(const City& city, Visit visit) {
-    const auto& grants = city.rules.world.grants;
-    const auto& player = owner(city);
-    visit_owned_plots(city, [&](const GameCore::Map::Improvement::Yields& yields, const GameCore::Map::IInstance::Plot& plot,
-                               const PlotYield::Plot& data) {
-        const auto type = data.GetImprovementType();
-        if (type == -1) return;
-        const auto it = city.rules.improvements.find(yields.defs.improvements.at(type).hash);
-        if (it == city.rules.improvements.end()) return;
-        const auto& row = it->second;
-        if (row.civic != -1 && !player.culture.HasCivic(grants.civics, row.civic)) return;
-        if (row.tech != -1 && !player.techs.HasTech(grants.techs, row.tech)) return;
-        visit(plot.index, City::GetTourismFromImprovementOnPlot(NameToTourismSourceType(row.source),
-            yields, plot, city.GetImprovementTourismModifier(type), &city));
-    });
-}
-} // namespace
-
-// Linux XP2 RVA 0x2880c30
-Int City::GetTourismFromImprovements() const {
-    Int total = 0;
-    visit_improvements(*this, [&](Int, Int amount) { total = add(total, amount); });
-    return total;
-}
-
-// Linux XP2 RVA 0x28825a0
-Int City::GetTourismFromFeatureOnPlot(const PlotYield::Plot& plot) const {
-    return GetTourismPerFeature() > 0 && plot.feature != -1 ? GetTourismPerFeature() : 0;
-}
-
-// Linux XP2 RVA 0x2880e50
-Int City::GetTourismFromFeatures() const {
-    Int total = 0;
-    visit_owned_plots(*this, [&](const auto&, const auto&, const PlotYield::Plot& data) {
-        if (data.feature != -1) total = add(total, GetTourismFromFeatureOnPlot(data));
-    });
-    return total;
-}
-
-// Linux XP2 RVA 0x2867710
-Int City::GetTourismFromOneWonder(Int building) const {
-    const auto& row = rules.buildings.at(building);
-    if (!rules.advanced_era_wonder) return rules.wonder_base;
-
-    const auto& grants = rules.world.grants;
-    const auto& eras = grants.game.config.eras;
-    Int unlocked = 1;
-    if (row.civic != -1) {
-        unlocked = eras.at(grants.civics.definitions.at(row.civic).era).chronology;
-    } else if (row.tech != -1) {
-        unlocked = eras.at(grants.techs.definitions.at(row.tech).era).chronology;
-    }
-    const auto era = grants.game.players.at(record.key.owner).era;
-    const auto elapsed = std::max(0, subtract(eras.at(era).chronology, unlocked));
-    const auto amount = add(rules.wonder_base, elapsed);
-    const auto rate = GetWonderTourismModifier();
-    return rate == 100 ? amount : percent(amount, rate);
-}
-
-// Linux XP2 RVA 0x2867670
-Int City::GetTourismFromWonders() const {
-    Int total = 0;
-    for (Int i = 0; i < Int(rules.buildings.size()); ++i) {
-        if (record.buildings.HasBuilding(i) && !record.buildings.IsPillaged(i) && rules.buildings[i].wonder)
-            total = add(total, GetTourismFromOneWonder(i));
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x26ac310
-bool Rules::IsGreatWorkReligious(Int type) const {
-    if (!great_works || std::size_t(type) >= great_works->rules.definitions.size()) return false;
-    return works.at(type).religious
-        || great_works->rules.definitions[type].object == great_works->RelicObject();
-}
-
-// Linux XP2 RVA 0x2a7cd20
-Int GetGreatWorkObjectTourismModifier(const GameCore::Player::Culture& player, Int object) {
-    if (object != -1)
-        for (const auto& row : player.great_work_tourism)
-            if (row.type == object) return row.modifier;
-    return 0;
-}
-
-// Linux XP2 RVA 0x2a7cdf0
-bool GetGreatWorkObjectNoTourism(const GameCore::Player::Culture& player, Int object) {
-    if (object != -1)
-        for (const auto& row : player.great_work_tourism)
-            if (row.type == object) return row.no_tourism;
-    return false;
-}
-
-// Linux XP2 RVA 0x2869d70
-Int GetAllGreatWorksTourismReplacement(const GameCore::Player::Culture& player) {
-    return player.all_great_works_tourism_modifier;
-}
-
-namespace {
-// A creator is counted once per matching row in the yield path and once per
-// work in the tourism path. The two penalties use distinct building columns.
-Int creator_amount(const City& city, Int type, Int building, Int amount, bool yield,
-                   std::vector<Hash>& creators) {
-    const auto& rules = city.rules;
-    const auto& game = *rules.great_works;
-    const auto& defs = game.rules;
-    const auto& work = defs.definitions.at(type);
-    const auto object = work.object;
-    const bool exempt = game.objects
-        ? object == game.objects->artifact || object == game.objects->writing ||
-          object == game.objects->music || object == game.objects->hero || object == game.objects->product
-        : object == rules.artifact || object == rules.writing || object == rules.music ||
-          object == rules.hero || object == rules.product;
-    if (object == game.RelicObject() || exempt
-        || city.buildings->IsBuildingThemedCorrectly(building, game, &owner(city).culture))
-        return amount;
-    if (!work.person) return 0;
-    const auto hash = GameCore::Utilities::MakeHash(work.person->c_str());
-    if (std::ranges::find(creators, hash) == creators.end()) {
-        creators.push_back(hash);
-        return amount;
-    }
-    if (std::size_t(building) >= defs.buildings.size() || defs.buildings[building].rows.empty()) return 0;
-    const auto& row = rules.buildings.at(building);
-    return yield ? row.non_unique_person_yield : row.non_unique_person;
-}
-} // namespace
-
-// Linux XP2 RVA 0x2866cd0
-Int City::GetBuildingYieldFromGreatWorks(Int yield, Int building) const {
-    if (!buildings || !rules.great_works) return 0;
-    const auto& game = *rules.great_works;
-    const auto& culture = record.GetCulture();
-    const auto& player = owner(*this).culture;
-    Int total = 0;
-    for (const auto& row : buildings->works) {
-        if (row.building != building) continue;
-        std::vector<Hash> creators;
-        for (const auto& slot : row.slots) {
-            if (slot.work == -1) continue;
-            const auto type = game.works.at(slot.work).type;
-            if (type == -1) continue;
-            const auto object = game.rules.definitions.at(type).object;
-            Int amount = 0;
-            for (const auto& change : rules.works.at(type).yields) {
-                if (change.yield != -1 && change.yield == yield)
-                    amount = add(amount, creator_amount(*this, type, building, change.amount, true, creators));
+// Linux XP2 RVA 0x28800d0
+void Culture::AcquirePlots(int iNumPlots, bool bAdjacentRingFirst) {
+    auto* pkMap = Context::Globals::EditMap();
+    int iPlotsLeftToAcquire = iNumPlots;
+    const PlayerTypes eCityOwner = m_pCity->GetOwner();
+    if (bAdjacentRingFirst) {
+        auto acquireInnerRing = [&iPlotsLeftToAcquire, eCityOwner, this](const Map::Plot::Instance* pkPlot) {
+            if (pkPlot->GetOwner() == PlayerTypes(-1) ||
+                (pkPlot->GetOwner() == eCityOwner &&
+                 pkPlot->GetCityAttributes().GetDistrictType() == DistrictTypes(-1))) {
+                AnnexPlot(pkPlot->GetLocation());
+                --iPlotsLeftToAcquire;
             }
-            amount = add(amount, culture.GetGreatWorkYieldChange(object, yield));
-            const auto rate = culture.GetGreatWorkYieldModifier(object, yield);
-            total = add(total, rate == 100 ? amount : percent(amount, rate));
-        }
-        if (buildings->IsBuildingThemedCorrectly(building, game, &player)
-            && std::size_t(building) < game.rules.buildings.size()) {
-            Int bonus = 0;
-            for (const auto& rule : game.rules.buildings[building].rows)
-                bonus = add(bonus, rule.yield_multiplier);
-            bonus = std::max(bonus, player.GetAllGreatWorksYieldReplacement());
-            if (bonus != 0) total = percent(total, add(100, bonus));
+        };
+        const auto* pkCenter = GetCity().GetPlot();
+        pkMap->IterateRing(pkCenter, 1, acquireInnerRing);
+    }
+    for (int iI = 0; iI < iPlotsLeftToAcquire; ++iI) {
+        const auto* pkPlot = GetNextBuyablePlot();
+        if (pkPlot != nullptr) AnnexPlot(pkPlot->GetLocation());
+    }
+}
+// Linux XP2 RVA 0x28801d0
+void Culture::OnPlayerGaveInfluenceToken(PlayerTypes, int iTokensReceived) {
+    if (iTokensReceived <= 0) return;
+    if (m_pCity != nullptr) {
+        Player::Instance& kPlayer = Context::Globals::GetPlayer(m_pCity->GetOwner());
+        const auto* pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(
+            static_cast<std::uint32_t>(kPlayer.GetLevel()));
+        if (pCivLevelInfo != nullptr && pCivLevelInfo->IsCanAnnexTilesWithReceivedInfluence()) {
+            int iHighestInfluenceTokens = kPlayer.GetInfluence().GetMostTokensReceived();
+            int iPlotsAcquiredSoFar = m_iPlotsAcquired - GetNumStartingPlots();
+            // Keep the XP2 intermediate subtraction from being reassociated.
+            __asm__ __volatile__("" : "+r"(iPlotsAcquiredSoFar));
+            iHighestInfluenceTokens -= iPlotsAcquiredSoFar;
+            if (iHighestInfluenceTokens > 0) AcquirePlots(iHighestInfluenceTokens, false);
         }
     }
-    return total;
 }
-
-// Linux XP2 RVA 0x2866c60
-Int City::GetYieldFromGreatWorks(Int yield) const {
-    Int total = 0;
-    if (buildings)
-        for (const auto& row : buildings->works)
-            total = add(total, GetBuildingYieldFromGreatWorks(yield, row.building));
-    return total;
-}
-
-// Linux XP2 RVA 0x2867210
-Int City::GetBuildingTourismFromGreatWorks(bool religious, Int building) const {
-    if (!buildings || !rules.great_works) return 0;
-    const auto& game = *rules.great_works;
-    const auto& defs = game.rules;
-    const auto& player = owner(*this).culture;
-    const bool defined = std::size_t(building) < defs.buildings.size();
-    Int total = 0;
-    for (const auto& row : buildings->works) {
-        if (row.building != building) continue;
-        std::vector<Hash> creators;
-        for (const auto& slot : row.slots) {
-            if (slot.work == -1) continue;
-            const auto type = game.works.at(slot.work).type;
-            if (type == -1) continue;
-            const auto& work = defs.definitions.at(type);
-            const auto object = work.object;
-            if (GetGreatWorkObjectNoTourism(player, object)) continue;
-
-            const Int amount = creator_amount(*this, type, building, rules.works.at(type).tourism,
-                                              false, creators);
-            // An unthemed creator can be counted even when this work belongs to the other group.
-            if (rules.IsGreatWorkReligious(type) != religious) continue;
-            auto rate = add(GetGreatWorkTourismModifier(object),
-                            GetGreatWorkObjectTourismModifier(player, object));
-            if (buildings->IsBuildingThemedCorrectly(building, game, &player) && defined) {
-                Int bonus = 0;
-                for (const auto& rule : defs.buildings[building].rows)
-                    bonus = add(bonus, rule.tourism_multiplier);
-                rate = add(rate, std::max(bonus, GetAllGreatWorksTourismReplacement(player)));
+// Linux XP2 RVA 0x2880290
+void Culture::DoBorderExpansion() {
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xc7331068u) ||
+        GetNoCultureBorderExpansion()) return;
+    if (m_pCity != nullptr) {
+        const auto eCivLevel = GetPlayer().GetLevel();
+        const auto* pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(
+            static_cast<std::uint32_t>(eCivLevel));
+        if (pCivLevelInfo != nullptr) {
+            if (pCivLevelInfo->IsCanAnnexTilesWithCulture()) {
+                FixedPoint xDiff = GetCultureYield();
+                const int iModifier = GetBorderExpansionModifier();
+                if (iModifier != 0) {
+                    xDiff = (xDiff * FixedPoint(100 + iModifier)) / FixedPoint(100);
+                }
+                m_xCulture += xDiff;
+                if (m_xCulture >= FixedPoint(GetCultureCostNextPlot())) {
+                    m_xCulture -= FixedPoint(GetCultureCostNextPlot());
+                    const Map::Plot::Instance* nextPlot = nullptr;
+                    if (m_iNextBuyablePlot != -1) {
+                        nextPlot = Context::Globals::GetMap()->GetPlot(m_iNextBuyablePlot);
+                        if (nextPlot != nullptr && nextPlot->GetOwner() != PlayerTypes(-1)) nextPlot = nullptr;
+                    }
+                    if (nextPlot == nullptr) nextPlot = GetNextBuyablePlot();
+                    if (nextPlot != nullptr) {
+                        AnnexPlot(nextPlot->GetLocation());
+                        ++m_iPlotsAcquiredFromCulture;
+                    }
+                }
             }
-            if (religious) rate = add(rate, subtract(GetReligiousTourismModifier(), 100));
-            total = add(total, rate == 100 ? amount : percent(amount, rate));
+            m_iNextBuyablePlot = -1;
+            if (const auto* nextPlot = GetNextBuyablePlot()) m_iNextBuyablePlot = nextPlot->GetIndex();
         }
     }
-    return total;
+}
+// Linux XP2 RVA 0x2880490
+FixedPoint Culture::GetCultureYield() const {
+    return GetCity().GetYield(GameCore::YIELD_CULTURE);
+}
+// Linux XP2 RVA 0x28804c0
+int Culture::GetCultureCostNextPlot() const {
+    int iCost = Context::Globals::GetParameters()->CULTURE_COST_FIRST_PLOT();
+    const float fExponent = Context::Globals::GetParameters()->CULTURE_COST_LATER_PLOT_EXPONENT();
+    const int iAdditionalCost = static_cast<int>(std::pow(
+        static_cast<double>(m_iPlotsAcquiredFromCulture *
+            Context::Globals::GetParameters()->CULTURE_COST_LATER_PLOT_MULTIPLIER()),
+        static_cast<double>(fExponent)));
+    iCost += iAdditionalCost;
+    return Rules::Economic::Get().AdjustForGameSpeed(iCost);
 }
 
-// Linux XP2 RVA 0x28671a0
-Int City::GetTourismFromGreatWorks(bool religious) const {
-    Int total = 0;
-    if (buildings)
-        for (const auto& row : buildings->works)
-            total = add(total, GetBuildingTourismFromGreatWorks(religious, row.building));
-    return total;
+// Linux XP2 RVA 0x2880950
+int Culture::GetTurnsLeft() const {
+    Game::Instance* pGame = Context::Globals::GetGame();
+    const int iCost = GetCultureCostNextPlot();
+    const FixedPoint xCulturePerTurn = GetCultureYield();
+    return Utilities::ComputeTurnsLeft(iCost, m_xCulture, xCulturePerTurn);
+}
+
+} // namespace GameCore::City
+
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28809c0
+int Culture::GetTourism() const {
+    const int iReligiousTourism = GetReligiousTourism();
+    return iReligiousTourism + GetNonreligiousTourism();
 }
 
 // Linux XP2 RVA 0x28809e0
-Int City::GetReligiousTourism() const {
-    const auto& player = owner(*this);
-    const Int holy = is_holy_city(*this) ? percent(rules.holy_city, GetReligiousTourismModifier()) : 0;
-    const auto total = add(holy, GetTourismFromGreatWorks(true));
-    return percent(total, add(100, player.culture.GetTourismModifier()));
+int Culture::GetReligiousTourism() const {
+    int iReturnValue = 0;
+    const Player::Religion& kReligion = GetPlayer().GetReligion();
+    if (kReligion.GetHolyCity() != nullptr && kReligion.GetHolyCity()->GetID() == GetCity().GetID()) {
+        const int iTourism = Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
+        const int iModifier = GetReligiousTourismModifier();
+        iReturnValue = iTourism * iModifier / 100;
+    }
+    iReturnValue += GetCity().GetBuildings().GetTourismFromGreatWorks(true);
+    return iReturnValue * (100 + GetPlayer().GetCulture().GetTourismModifier()) / 100;
 }
 
 // Linux XP2 RVA 0x2880ac0
-Int City::GetNonreligiousTourism() const {
-    auto total = GetTourismFromGreatWorks(false);
-    total = add(total, GetTourismFromWonders());
-    total = add(total, GetTourismFromImprovements());
-    total = add(total, GetTourismFromFeatures());
-    total = add(total, GetTourismFromDistricts());
-    total = add(total, record.GetCulture().GetTourismFromGreenEnergy());
-    const auto* manager = rules.parks;
-    if (!manager && rules.world.grants.game.components)
-        manager = GameCore::Game::NationalParks::Get(*rules.world.grants.game.components);
-    auto parks = manager ? manager->GetParkTourismForCity(record) : 0;
-    if (GetNationalParkTourismModifier() > 0)
-        parks = percent(parks, add(100, GetNationalParkTourismModifier()));
-    total = add(total, parks);
-    return percent(total, add(100, owner(*this).culture.GetTourismModifier()));
-}
-
-// Linux XP2 RVA 0x28809c0
-Int City::GetTourism() const {
-    const auto religious = GetReligiousTourism();
-    return add(religious, GetNonreligiousTourism());
-}
-
-// Linux XP2 RVA 0x2881120
-void City::RecordTourismFromDistricts() const {
-    auto& culture = edit_culture(*this);
-    for (const auto* district : districts) {
-        if (!district) continue;
-        const auto plot = district->yields.plot.index;
-        const auto change = district->GetTourismChange();
-        if (change > 0) culture.AddTourismAtPlot(plot, change);
-        if (district->allows_holy_city && is_holy_city(*this))
-            culture.AddTourismAtPlot(plot, percent(rules.holy_city, GetReligiousTourismModifier()));
+int Culture::GetNonreligiousTourism() const {
+    int iReturnValue = GetCity().GetBuildings().GetTourismFromGreatWorks(false);
+    iReturnValue += GetCity().GetBuildings().GetTourismFromWonders();
+    iReturnValue += GetTourismFromImprovements();
+    iReturnValue += GetTourismFromFeatures();
+    iReturnValue += GetTourismFromDistricts();
+    iReturnValue += GetTourismFromGreenEnergy();
+    const int iNationalParkValue = Game::NationalParks::Get().GetParkTourismForCity(&GetCity());
+    if (GetNationalParkTourismModifier() > 0) {
+        iReturnValue += iNationalParkValue * (100 + GetNationalParkTourismModifier()) / 100;
+    } else {
+        iReturnValue += iNationalParkValue;
     }
+    return iReturnValue * (100 + GetPlayer().GetCulture().GetTourismModifier()) / 100;
 }
-
-// Linux XP2 RVA 0x28812b0
-void City::RecordTourismFromImprovements() const {
-    auto& culture = edit_culture(*this);
-    visit_improvements(*this, [&](Int plot, Int amount) { culture.AddTourismAtPlot(plot, amount); });
-}
-
-// Linux XP2 RVA 0x28814d0
-void City::RecordTourismFromFeatures() const {
-    auto& culture = edit_culture(*this);
-    if (GetTourismPerFeature() <= 0) return;
-    visit_owned_plots(*this, [&](const auto&, const GameCore::Map::IInstance::Plot& plot, const PlotYield::Plot& data) {
-        if (data.feature != -1) culture.AddTourismAtPlot(plot.index, GetTourismFromFeatureOnPlot(data));
-    });
-}
-
-// Linux XP2 RVA 0x2867840
-void City::RecordTourismFromGreatWorks() const {
-    auto& culture = edit_culture(*this);
-    if (!buildings) return;
-    for (const auto& row : buildings->works) {
-        const auto religious = GetBuildingTourismFromGreatWorks(true, row.building);
-        const auto amount = add(religious, GetBuildingTourismFromGreatWorks(false, row.building));
-        if (amount > 0) culture.AddTourismAtPlot(record.buildings.GetBuildingLocation(row.building), amount);
+// Linux XP2 RVA 0x2880bd0
+int Culture::GetReligiousTourismModifier() const {
+    int iCurrentScalingFactor = 100;
+    for (const TourismModifier& kModifier : m_aTourismModifiers) {
+        if (kModifier.m_bAffectsReligiousTourism)
+            iCurrentScalingFactor += kModifier.m_iScalingFactor - 100;
     }
+    return iCurrentScalingFactor;
 }
 
-// Linux XP2 RVA 0x28678f0
-void City::RecordTourismFromWonders() const {
-    auto& culture = edit_culture(*this);
-    for (Int i = 0; i < Int(rules.buildings.size()); ++i) {
-        if (record.buildings.HasBuilding(i) && !record.buildings.IsPillaged(i) && rules.buildings[i].wonder)
-            culture.AddTourismAtPlot(record.buildings.GetBuildingLocation(i), GetTourismFromOneWonder(i));
+// Linux XP2 RVA 0x2880c30
+int Culture::GetTourismFromImprovements() const {
+    int iReturnValue = 0;
+    const auto& kImprovementInfo = Definitions::GetImprovementDefinitions();
+    const auto& kTourismInfo = Definitions::GetImprovement_TourismDefinitions();
+    const auto& city = GetCity();
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(city.GetOwner());
+    const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
+        if (pPlot == nullptr) continue;
+        const auto kOwningCityID = pPlot->GetCityAttributes().GetOwningCity();
+        if (kOwningCityID.GetOwner() != m_pCity->GetOwner()) continue;
+        const auto kWorkingCityID = pPlot->GetCityAttributes().GetOwningCity();
+        if (kWorkingCityID.GetID() != city.GetID()) continue;
+        const ImprovementTypes eImprovement = pPlot->GetImprovementType();
+        if (eImprovement == ImprovementTypes(-1)) continue;
+        const auto* pImprovement = kImprovementInfo.At(static_cast<std::uint32_t>(eImprovement));
+        const auto* pTourismInfo = kTourismInfo.Find(pImprovement->GetTypeHash());
+        if (pTourismInfo == nullptr) continue;
+        if (pTourismInfo->GetPrereqCivicReference() != nullptr &&
+            !kPlayer.GetCulture().HasCivic(static_cast<CivicTypes>(
+                pTourismInfo->GetPrereqCivicReference()->GetCollectionIndex())))
+            continue;
+        if (pTourismInfo->GetPrereqTechReference() != nullptr &&
+            !kPlayer.GetTechs().HasTech(static_cast<TechTypes>(
+                pTourismInfo->GetPrereqTechReference()->GetCollectionIndex())))
+            continue;
+        const auto eTourismType = static_cast<TourismSourceTypes>(
+            Definition::Utility::NameToTourismSourceType(pTourismInfo->GetTourismSourceHash()));
+        iReturnValue += GetTourismFromImprovementOnPlot(eTourismType, pPlot,
+                                                       GetImprovementTourismModifier(eImprovement));
     }
+    return iReturnValue;
 }
-
+// Linux XP2 RVA 0x2880e50
+int Culture::GetTourismFromFeatures() const {
+    int iReturnValue = 0;
+    const auto& city = GetCity();
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(city.GetOwner());
+    const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
+        if (pPlot == nullptr) continue;
+        const auto kOwningCityID = pPlot->GetCityAttributes().GetOwningCity();
+        if (kOwningCityID.GetOwner() != m_pCity->GetOwner()) continue;
+        const auto kWorkingCityID = pPlot->GetCityAttributes().GetOwningCity();
+        if (kWorkingCityID.GetID() != city.GetID()) continue;
+        if (pPlot->GetFeatureType() == FeatureTypes(-1)) continue;
+        iReturnValue += GetTourismFromFeatureOnPlot(pPlot);
+    }
+    return iReturnValue;
+}
+// Linux XP2 RVA 0x2880f80
+int Culture::GetTourismFromDistricts() const {
+    int iReturnValue = 0;
+    const auto& districts = GetCity().GetDistricts();
+    for (const unsigned int districtID : districts) {
+        District::Instance* pkDistrict = GetCity().GetDistricts().Find(districtID);
+        if (pkDistrict != nullptr) {
+            iReturnValue += pkDistrict->GetTourismChange();
+            if (GameCore::NUM_YIELD_TYPES > 0) {
+                for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
+                    iReturnValue += pkDistrict->CalculateTourismAdjacencyYieldModifier(static_cast<YieldTypes>(iYieldLoop));
+            }
+        }
+    }
+    return iReturnValue;
+}
+// Linux XP2 RVA 0x2881060
+int Culture::GetTourismFromGreenEnergy() const {
+    int iReturn = 0;
+    if (GetTourismFromGreenEnergyModifier() > 0) {
+        const int iPower = GetCity().GetPower().GetFreePower().AsInt();
+        if (iPower > 0) iReturn = GetTourismFromGreenEnergyModifier() * iPower / 100;
+    }
+    return iReturn;
+}
 // Linux XP2 RVA 0x28810d0
-void City::RecordTourism() const {
+void Culture::RecordTourism() {
     RecordTourismFromDistricts();
     RecordTourismFromImprovements();
     RecordTourismFromFeatures();
-    RecordTourismFromGreatWorks();
-    RecordTourismFromWonders();
+    m_pCity->EditBuildings().RecordTourismFromGreatWorks();
+    m_pCity->EditBuildings().RecordTourismFromWonders();
 }
-
-// Linux XP2 RVA 0x2a7c070
-bool Player::HasSlotForGreatWork(Int work, WorkerCityID* city, Int* building) const {
-    for (const auto& current : cities) {
-        if (!current.buildings || !current.rules.great_works) continue;
-        if (!current.buildings->CanAddGreatWork(work, *current.rules.great_works, building)) continue;
-        if (city) *city = current.record.key;
-        return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2a7c5c0
-void Player::GetGreatWorksInCity(Hash city, std::vector<Int>& output) const {
-    for (const auto& current : cities) {
-        if (current.record.key.id != city) continue;
-        if (current.buildings && current.rules.great_works)
-            current.buildings->GetGreatWorks(*current.rules.great_works, output);
-        return;
-    }
-}
-
-// Linux XP2 RVA 0x2aab450
-Int Player::GetTourismFromAlliances() const {
-    if (!treaties) return 0;
-    const auto type = treaties->AllianceIndex(0x40c39831);
-    const auto ally = treaties->GetPlayerWithAllianceType(id, type);
-    if (ally == -1) return 0;
-    const int alliance_percent = treaties->relations.player(id).AllianceTourismMultiplier();
-    if (!alliance_percent) return 0;
-    const auto factor_q8 = q8(alliance_percent) / 100;
-    const auto* player = valid_player ? valid_player(ally) : nullptr;
-    if (!player) return 0;
-    Int total = 0;
-    for (const auto& city : player->cities) {
-        const auto base_q8 = q8(city.GetTourism());
-        total = add(total, Int((std::int64_t{base_q8} * factor_q8) >> 8));
-    }
-    return total;
-}
-
-// Linux XP2 RVA 0x2b83350
-GameAttribute Player::CalculateTourism(bool /*track*/) const {
-    GameAttribute result;
-    for (const auto& city : cities) {
-        if (!city.record.queue.effects.delayed_death)
-            result.base.total_q8 = add(result.base.total_q8, q8(city.GetTourism()));
-    }
-    if (result.Value() != 0) {
-        const auto scaled = Int(Hash(GetTourismFromAlliances()) * 100);
-        result.modifier.total_q8 = Int(std::int64_t{scaled} * 256 / result.Value());
-    }
-    return result;
-}
-
-// Linux XP2 RVA 0x2b83580
-Int Player::GetTourism() const { return CalculateTourism(false).Value(); }
-
-} // namespace Simulation::Tourism
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2a79f20
-int Culture::GetTourismAt(int index, const Simulation::Tourism::Rules& rules,
-                                std::span<const Simulation::Tourism::City> cities) const {
-    const auto& world = rules.world;
-    const auto& yields = *world.yield_rules;
-    const auto& plot = *yields.map.GetPlot(index);
-    const auto& data = yields.plots.at(index);
-    if (data.owner == -1) return 0;
-
-    const auto& player = world.grants.players.at(data.owner);
-    const auto rate = Simulation::Tourism::add(100, GetTourismModifier());
-    const auto city = std::ranges::find_if(cities, [&](const Simulation::Tourism::City& candidate) {
-        return candidate.record.key == Simulation::WorkerCityID{data.owner, data.city_id};
-    });
-    int total = 0;
-    auto contribute = [&](int amount) {
-        total = Simulation::Tourism::add(total, Simulation::Tourism::percent(amount, rate));
-    };
-
-    const auto district_type = data.GetDistrictType();
-    const auto improvement = data.GetImprovementType();
-    if (district_type != -1) {
-        if (city != cities.end()) {
-            const auto found = std::ranges::find_if(city->districts, [&](const Simulation::Tourism::District* district) {
-                return district && district->yields.plot.location == plot.location;
-            });
-            if (found != city->districts.end()) {
-                const auto& district = **found;
-                std::vector<int> buildings;
-                city->record.buildings.GetBuildingsAtLocation(index, buildings);
-                if (district.allows_holy_city && Simulation::Tourism::is_holy_city(*city)
-                    && player.religion.GetReligionCreated(world.religions))
-                    contribute(rules.holy_city);
-                if (const auto change = district.GetTourismChange(); change > 0) contribute(change);
-                if (const auto bonus = district.GetAllCalculatedTourismAdjacencyYieldModifier(); bonus > 0)
-                    contribute(bonus);
-                if (yields.defs.districts.at(district_type).internal_only && !buildings.empty()) {
-                    const auto wonder = city->GetTourismFromOneWonder(buildings.front());
-                    if (wonder > 0) contribute(wonder);
-                }
-                for (const auto building : buildings) {
-                    const auto religious = city->GetBuildingTourismFromGreatWorks(true, building);
-                    const auto amount = Simulation::Tourism::add(religious, city->GetBuildingTourismFromGreatWorks(false, building));
-                    if (amount > 0) contribute(amount);
-                }
+// Linux XP2 RVA 0x2881120
+void Culture::RecordTourismFromDistricts() {
+    Player::Culture& kPlayerCulture = EditPlayer().EditCulture();
+    const auto& districts = GetCity().GetDistricts();
+    for (const unsigned int districtID : districts) {
+        District::Instance* pkDistrict = GetCity().GetDistricts().Find(districtID);
+        if (pkDistrict == nullptr) continue;
+        if (pkDistrict->GetTourismChange() > 0)
+            kPlayerCulture.AddTourismAtPlot(pkDistrict->GetPlot()->GetIndex(), pkDistrict->GetTourismChange());
+        const auto* pDistrictDef = Definitions::GetDistrictDefinitions().At(
+            static_cast<std::uint32_t>(pkDistrict->GetType()));
+        if (pDistrictDef->IsAllowsHolyCity()) {
+            const auto& kReligion = GetPlayer().GetReligion();
+            if (kReligion.GetHolyCity() != nullptr && kReligion.GetHolyCity()->GetID() == GetCity().GetID()) {
+                const int iTourism = Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY() *
+                                     GetReligiousTourismModifier() / 100;
+                kPlayerCulture.AddTourismAtPlot(pkDistrict->GetPlot()->GetIndex(), iTourism);
             }
         }
-    } else if (improvement != -1) {
-        const auto row = rules.improvements.find(yields.defs.improvements.at(improvement).hash);
-        if (row != rules.improvements.end()) {
-            const auto& def = row->second;
-            if ((def.civic == -1 || player.culture.HasCivic(world.grants.civics, def.civic))
-                && (def.tech == -1 || player.techs.HasTech(world.grants.techs, def.tech))
-                && city != cities.end()) {
-                contribute(Simulation::Tourism::City::GetTourismFromImprovementOnPlot(
-                    Simulation::Tourism::NameToTourismSourceType(def.source), yields, plot,
-                    city->GetImprovementTourismModifier(improvement), &*city));
-            }
-        }
-    } else if (data.feature != -1 && city != cities.end()) {
-        // Feature output bypasses the player's percentage in this query.
-        total = city->GetTourismPerFeature();
     }
-
-    const auto* parks = rules.parks;
-    if (!parks && world.grants.game.components)
-        parks = GameCore::Game::NationalParks::Get(*world.grants.game.components);
-    if (parks) {
-        const auto* park = parks->GetAtLocation(plot.location);
-        if (park && park->plots.front() == index) contribute(parks->GetTourismFromParkAt(index));
+}
+// Linux XP2 RVA 0x28812b0
+void Culture::RecordTourismFromImprovements() {
+    Player::Culture& kPlayerCulture = EditPlayer().EditCulture();
+    const auto& kImprovementInfo = Definitions::GetImprovementDefinitions();
+    const auto& kTourismInfo = Definitions::GetImprovement_TourismDefinitions();
+    const auto& city = GetCity();
+    const auto& kPlayer = GetPlayer();
+    const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
+        if (pPlot == nullptr) continue;
+        if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() != m_pCity->GetOwner() ||
+            pPlot->GetCityAttributes().GetOwningCity().GetID() != city.GetID()) continue;
+        const auto eImprovement = pPlot->GetImprovementType();
+        if (eImprovement == ImprovementTypes(-1)) continue;
+        const auto kRef = kTourismInfo.Find(
+            kImprovementInfo.At(static_cast<std::uint32_t>(eImprovement))->GetTypeHash());
+        if (kRef == nullptr) continue;
+        if (kRef->GetPrereqCivicReference() != nullptr &&
+            !kPlayer.GetCulture().HasCivic(static_cast<CivicTypes>(
+                kRef->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        if (kRef->GetPrereqTechReference() != nullptr &&
+            !kPlayer.GetTechs().HasTech(static_cast<TechTypes>(
+                kRef->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        const auto eTourismType = static_cast<GameCore::TourismSourceTypes>(
+            Definition::Utility::NameToTourismSourceType(kRef->GetTourismSourceHash()));
+        kPlayerCulture.AddTourismAtPlot(pPlot->GetIndex(),
+            GetTourismFromImprovementOnPlot(eTourismType, pPlot, GetImprovementTourismModifier(eImprovement)));
     }
-    if (city != cities.end()) {
-        const auto power = city->record.GetPower().GetFreePowerAtPlot(plot.location) >> 8;
-        if (power > 0) {
-            const auto modifier = city->record.GetCulture().GetTourismFromGreenEnergyModifier();
-            if (modifier > 0) contribute(Simulation::Tourism::add(int(unsigned(power) * 100u), modifier) / 100);
-        }
-    }
-    return total;
 }
 
-} // namespace GameCore::Player
+// Linux XP2 RVA 0x28814d0
+void Culture::RecordTourismFromFeatures() {
+    Player::Culture& kPlayerCulture = EditPlayer().EditCulture();
+    const auto& city = GetCity();
+    if (city.GetCulture().GetTourismPerFeature() <= 0) return;
+    const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
+        if (pPlot == nullptr) continue;
+        if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() != m_pCity->GetOwner() ||
+            pPlot->GetCityAttributes().GetOwningCity().GetID() != city.GetID()) continue;
+        if (pPlot->GetFeatureType() == FeatureTypes(-1)) continue;
+        const int iPlotIndex = pPlot->GetIndex();
+        const int iTourism = GetTourismFromFeatureOnPlot(pPlot);
+        kPlayerCulture.AddTourismAtPlot(iPlotIndex, iTourism);
+    }
+}
+// Linux XP2 RVA 0x2881730
+int Culture::GetImprovementTourismModifier(ImprovementTypes eImprovement) const {
+    int iCurrentScalingFactor = 100;
+    for (const TourismModifier& kModifier : m_aTourismModifiers) {
+        if (kModifier.m_eImprovement == eImprovement)
+            iCurrentScalingFactor += kModifier.m_iScalingFactor - 100;
+    }
+    return iCurrentScalingFactor;
+}
+
+// Linux XP2 RVA 0x2881780
+int Culture::GetGreatWorkTourismModifier(GreatWorkObjectTypes eObject) const {
+    int iCurrentScalingFactor = 100;
+    for (const TourismModifier& kModifier : m_aTourismModifiers) {
+        if (kModifier.m_eGreatWorkObject == eObject)
+            iCurrentScalingFactor += kModifier.m_iScalingFactor - 100;
+    }
+    return iCurrentScalingFactor;
+}
+
+// Linux XP2 RVA 0x2881830
+void Culture::ChangeGreatWorkYieldModifier(GreatWorkObjectTypes eObjectType, YieldTypes eYield,
+                                           int iYieldChange, int iScalingFactor) {
+    if (iYieldChange > 0 || iScalingFactor > 0) {
+        GreatWorkYieldModifier modifier{eObjectType, eYield, iYieldChange, iScalingFactor};
+        m_aGreatWorkYieldModifiers.push_back(modifier);
+    } else if (iYieldChange < 0 || iScalingFactor < 0) {
+        GreatWorkYieldModifierList aTemp = m_aGreatWorkYieldModifiers;
+        m_aGreatWorkYieldModifiers.clear();
+        for (GreatWorkYieldModifier& kModifier : aTemp) {
+            if (kModifier.m_eGreatWorkObject != eObjectType || kModifier.m_eYield != eYield ||
+                kModifier.m_iScalingFactor != -iScalingFactor || kModifier.m_iYieldChange != -iYieldChange)
+                m_aGreatWorkYieldModifiers.push_back(kModifier);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2881940
+int Culture::GetGreatWorkYieldModifier(GreatWorkObjectTypes eObject, YieldTypes eYield) const {
+    int iCurrentScalingFactor = 100;
+    for (const GreatWorkYieldModifier& kModifier : m_aGreatWorkYieldModifiers) {
+        if (kModifier.m_eGreatWorkObject == eObject && kModifier.m_eYield == eYield && kModifier.m_iScalingFactor > 0)
+            iCurrentScalingFactor = iCurrentScalingFactor * kModifier.m_iScalingFactor / 100;
+    }
+    return iCurrentScalingFactor;
+}
+
+// Linux XP2 RVA 0x28819c0
+int Culture::GetGreatWorkYieldChange(GreatWorkObjectTypes eObject, YieldTypes eYield) const {
+    for (const GreatWorkYieldModifier& kModifier : m_aGreatWorkYieldModifiers) {
+        if (kModifier.m_eGreatWorkObject == eObject && kModifier.m_eYield == eYield && kModifier.m_iYieldChange > 0)
+            return kModifier.m_iYieldChange;
+    }
+    return 0;
+}
+// Linux XP2 RVA 0x28825a0
+int Culture::GetTourismFromFeatureOnPlot(const Map::Plot::Instance* pPlot) const {
+    int iReturnValue = 0;
+    int iTourismPerFeature = GetTourismPerFeature();
+    if (iTourismPerFeature > 0 && pPlot->GetFeatureType() != FeatureTypes(-1)) iReturnValue = iTourismPerFeature;
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x28824a0
+int Culture::GetTourismFromImprovementOnPlot(TourismSourceTypes eTourism, const Map::Plot::Instance* pPlot,
+                                             int tourismBoost) {
+    int iReturnValue = 0;
+    if (eTourism == TourismSourceTypes(6)) {
+        iReturnValue = pPlot->GetAppeal();
+    } else {
+        const PlayerTypes ePlayer = pPlot->GetOwner();
+        const int iTourism = pPlot->GetYield(static_cast<YieldTypes>(eTourism), ePlayer, false) -
+                             pPlot->GetYield(static_cast<YieldTypes>(eTourism), ePlayer, true);
+        iReturnValue = iTourism;
+    }
+    if (tourismBoost != 100) iReturnValue = iReturnValue * tourismBoost / 100;
+    const auto kID = pPlot->GetCityAttributes().GetOwningCity();
+    const City::Instance* city = CManager::GetCity(kID);
+    if (city != nullptr) {
+        const int iModifier = city->GetCulture().GetImprovementTourismModifier();
+        if (iModifier > 0)
+            iReturnValue = iReturnValue * (100 + city->GetCulture().GetImprovementTourismModifier()) / 100;
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x28823a0
+void Culture::OnGreatPersonExpended(Unit::Instance* pkUnit, GreatPersonIndividualTypes) {
+    const auto* pPlot = pkUnit->GetPlot();
+    const auto kID = pPlot->GetCityAttributes().GetOwningCity();
+    if (kID.GetID() != m_pCity->GetID()) return;
+    if (kID.GetOwner() != pkUnit->GetOwner()) return;
+    if (GetExpendedGreatPersonTiles() > 0) AcquirePlots(GetExpendedGreatPersonTiles(), false);
+}
+
+} // namespace GameCore::City
+
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2880530
+const Map::Plot::Instance* Culture::GetNextBuyablePlot() const {
+    Game::Instance* pGame = Context::Globals::GetGame();
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> aiPlotList;
+    GetBuyablePlotList(aiPlotList);
+    int iListLength = aiPlotList.size();
+    const Map::Plot::Instance* pPickedPlot = nullptr;
+    if (iListLength > 0) {
+        const int iPickedIndex = pGame->GetRandNum(static_cast<unsigned short>(iListLength), "GetNextBuyablePlot picker");
+        pPickedPlot = Context::Globals::GetMap()->GetPlot(aiPlotList[iPickedIndex]);
+    }
+    return pPickedPlot;
+}
+
+// Linux XP2 RVA 0x2881a50
+bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
+    const auto* pkMap = Context::Globals::GetMap();
+    if (pkMap == nullptr) return false;
+    const auto* pkPlot = pkMap->GetPlot(kLocation);
+    if (pkPlot == nullptr) return false;
+    const Player::CityID kFromCityID = pkPlot->GetCityAttributes().GetOwningCity();
+    const City::Instance* pkFromCity = CManager::GetCity(kFromCityID);
+    if (pkFromCity == nullptr || pkFromCity->GetComponentID() == GetCity().GetComponentID()) return false;
+    if (pkFromCity->GetOwner() != GetCity().GetOwner()) return false;
+    if (pkFromCity->GetJustConqueredFrom() != PlayerTypes(-1) || pkFromCity->IsOccupied(true)) return false;
+    if (CManager::GetDistrictAt(kLocation) != nullptr) return false;
+
+    const auto eImprovement = pkPlot->GetImprovementType();
+    if (eImprovement != ImprovementTypes(-1) && Definitions::GetImprovementDefinitions().At(static_cast<std::uint32_t>(eImprovement))->IsOnePerCity())
+        return false;
+    const int iRange = pkMap->GetPlotDistance(kLocation, GetCity().GetLocation());
+    if (iRange > 3) return false;
+
+    const Player::CityID kThisCityID = GetCity().GetComponentID();
+    bool bFoundAdjacentOwned = false;
+    bool bFoundAdjacentOtherCityCenter = false;
+    pkMap->IterateRing(pkPlot, 1,
+        [kThisCityID, &bFoundAdjacentOwned, &bFoundAdjacentOtherCityCenter](
+                const Map::Plot::Instance* pAdjacentPlot) {
+            if (pAdjacentPlot == nullptr) return;
+            const auto kAdjacentCityID = pAdjacentPlot->GetCityAttributes().GetOwningCity();
+            if (kAdjacentCityID == kThisCityID) bFoundAdjacentOwned = true;
+            else if (pAdjacentPlot->GetCityAttributes().GetOwningCity() != kThisCityID &&
+                     pAdjacentPlot->IsCity())
+                bFoundAdjacentOtherCityCenter = true;
+        });
+    if (!bFoundAdjacentOwned || bFoundAdjacentOtherCityCenter) return false;
+
+    if (GameCore::Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) {
+        const auto eFinalImprovement = pkPlot->GetImprovementType();
+        if (eFinalImprovement != GameCore::ImprovementTypes(-1)) {
+            const auto* finalImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
+                static_cast<std::uint32_t>(eFinalImprovement));
+            if (finalImprovement) {
+                const auto& modes = GameCore::Definitions::GetImprovement_MODEDefinitions();
+                const auto mode = modes.Find(finalImprovement->GetTypeHash());
+                if (mode && (mode->IsIndustry() || mode->IsCorporation())) return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2881d60
+void Culture::SwapPlotFromCity(PlotCoord kLocation) {
+    if (CanSwapPlotFromCity(kLocation)) AnnexPlot(kLocation);
+}
+
+// Linux XP2 RVA 0x2881db0
+void Culture::AnnexPlot(int plotID) {
+    auto* pkMap = Context::Globals::EditMap();
+    const auto* pkAnnexPlot = pkMap->GetPlot(plotID);
+    AnnexPlot(pkAnnexPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x28805e0
+void Culture::AnnexPlot(PlotCoord kLocation) {
+    auto* pkMap = Context::Globals::EditMap();
+    auto* pkAnnexPlot = pkMap->EditPlot(kLocation);
+    if (!pkAnnexPlot) return;
+    const Player::CityID kOldCityID = pkAnnexPlot->GetCityAttributes().GetOwningCity();
+    pkMap->GetCityPlots().SetPurchasedByCity(kLocation, GetCity().GetOwner(), GetCity().GetID());
+    pkMap->GetCityPlots().SetWorkingCity(kLocation, GetCity().GetOwner(), GetCity().GetID());
+
+    const ImprovementTypes eImprovement = pkAnnexPlot->GetImprovementType();
+    const PlayerTypes ePlayer = GetCity().GetOwner();
+    if (eImprovement != ImprovementTypes(-1) && pkAnnexPlot->GetImprovementOwner() != ePlayer) {
+        auto& kBuilder = pkMap->GetImprovementBuilder();
+        kBuilder.SetImprovementType(pkAnnexPlot->GetX(), pkAnnexPlot->GetY(), ImprovementTypes(-1),
+                                    PlayerTypes(-1), DirectionTypes(-1), false);
+        const auto pImprovementDef = Definitions::GetImprovementDefinitions().Find(static_cast<std::uint32_t>(eImprovement));
+        if (pImprovementDef != nullptr && pImprovementDef->IsCapturable())
+            kBuilder.SetImprovementType(pkAnnexPlot->GetX(), pkAnnexPlot->GetY(), eImprovement,
+                                        ePlayer, DirectionTypes(-1), false);
+    }
+
+    if (pkAnnexPlot->GetUnitCount() > 0) {
+        Rules::Placement::ExpelOptions kExpelOptions;
+        kExpelOptions.eMapLayer = Map::UnitLayers::PRIMARY_UNIT_LAYER_ID;
+        // Linux XP2 RVA 0x2882a00
+        kExpelOptions.ExpelFailedHandler = [](Unit::Instance* unit, PlotCoord location, Rules::Placement::ExpelOptions*) {
+            if (unit && unit->GetDomain() == DomainTypes::DOMAIN_AIR) {
+                auto message = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_MESSAGE");
+                auto summary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
+                summary << unit->GetName();
+                Reporting::Notification::Send(unit->GetOwner(), Reporting::Notification::Type(0xf9daff70),
+                                              location, message, summary);
+                return Rules::Placement::ExpelOptions::KILL_ON_FAILURE;
+            }
+            return Rules::Placement::ExpelOptions::KEEP_ON_FAILURE;
+        };
+        Rules::Placement::Get().ExpelFromPlot(kLocation, &kExpelOptions);
+    }
+    Rules::Improvements::Get().UnitActivateImprovement(nullptr, pkAnnexPlot);
+    m_iNextBuyablePlot = -1;
+    ++m_iPlotsAcquired;
+    EditCity().EditCitizens().ReallocateCitizens();
+
+    Reporting::Event::Send(Reporting::Event::Type(0xfb5f1edbu), GetCity().GetComponentID(), kLocation);
+    auto* pGame = Context::Globals::GetGame();
+    pGame->GetSignals().OnPlotAnnexed.Dispatch(
+        ePlayer, &EditCity(), pkAnnexPlot, kOldCityID);
+    if (!kOldCityID.IsValid()) return;
+    City::Instance* pkOldCity = CManager::EditCity(kOldCityID);
+    if (pkOldCity == nullptr) return;
+    --pkOldCity->EditCulture().m_iPlotsAcquired;
+    pkOldCity->EditCitizens().ReallocateCitizens();
+    Reporting::Event::Send(Reporting::Event::Type(0xfb5f1edbu), kOldCityID, kLocation);
+}
+
+// Linux XP2 RVA 0x2881e20
+void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& aiPlotList) const {
+    const auto* pkMap = Context::Globals::GetMap();
+    const auto* pThisPlot = pkMap->GetPlot(GetCity().GetLocation());
+    const int iMaxRange = Context::Globals::GetParameters()->PLOT_INFLUENCE_MAX_ACQUIRE_DISTANCE();
+    aiPlotList.reserve(16);
+    const int iPLOT_INFLUENCE_DISTANCE_MULTIPLIER = Context::Globals::GetParameters()->PLOT_INFLUENCE_DISTANCE_MULTIPLIER();
+    const int iPLOT_INFLUENCE_RING_COST = Context::Globals::GetParameters()->PLOT_INFLUENCE_RING_COST();
+    const int iPLOT_INFLUENCE_WATER_COST = Context::Globals::GetParameters()->PLOT_INFLUENCE_WATER_COST();
+    const int iPLOT_INFLUENCE_IMPROVEMENT_COST = Context::Globals::GetParameters()->PLOT_INFLUENCE_IMPROVEMENT_COST();
+    const int iPLOT_INFLUENCE_RESOURCE_COST = Context::Globals::GetParameters()->PLOT_INFLUENCE_RESOURCE_COST();
+    const int iPLOT_INFLUENCE_NW_COST = Context::Globals::GetParameters()->PLOT_INFLUENCE_NW_COST();
+    const int iPLOT_INFLUENCE_YIELD_POINT_COST = Context::Globals::GetParameters()->PLOT_INFLUENCE_YIELD_POINT_COST();
+    const auto& kBuilder = pkMap->GetImprovementBuilder();
+    const ImprovementTypes eCamp = kBuilder.GetBarbarianCampImprovement();
+    const PlayerTypes ePlayer = GetCity().GetOwner();
+    const Map::Plot::Instance* pLoopPlot = nullptr;
+    int iLowestCost = 0x7fffffff;
+
+    for (int iDX = -iMaxRange; iDX <= iMaxRange; ++iDX) {
+        for (int iDY = -iMaxRange; iDY <= iMaxRange; ++iDY) {
+            pLoopPlot = pkMap->GetPlotFromDeltaWithRangeCheck(pThisPlot->GetLocation(), iDX, iDY, iMaxRange);
+            if (pLoopPlot == nullptr || pLoopPlot->GetOwner() != PlayerTypes(-1)) continue;
+            bool bFoundAdjacentOwnedByCity = false;
+            for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {
+                const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
+                    pLoopPlot->GetLocation(), static_cast<DirectionTypes>(iDirectionLoop));
+                if (pAdjacentPlot && pAdjacentPlot->GetOwner() == GetCity().GetOwner() &&
+                    pkMap->GetCityPlots().GetPurchasedByCityID(pAdjacentPlot->GetLocation()).GetID() == GetCity().GetID()) {
+                    bFoundAdjacentOwnedByCity = true;
+                    break;
+                }
+            }
+            if (!bFoundAdjacentOwnedByCity) continue;
+            const int iDistanceFromCity = pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation());
+            int iInfluenceCost = static_cast<int>(
+                2LL * iDistanceFromCity * iPLOT_INFLUENCE_DISTANCE_MULTIPLIER);
+            if (iInfluenceCost <= 0) continue;
+            const ResourceTypes eResource = GetPlayer().GetResources().GetVisibleResource(pLoopPlot->GetResourceType());
+            if (eResource != ResourceTypes(-1)) {
+                iInfluenceCost += iDistanceFromCity > 3 ? 0 : iPLOT_INFLUENCE_RESOURCE_COST;
+            } else {
+                if (pLoopPlot->IsWater()) iInfluenceCost += iPLOT_INFLUENCE_WATER_COST;
+                if (pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation()) > 3) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
+            }
+            const ImprovementTypes thisImprovement = pLoopPlot->GetImprovementType();
+            if (thisImprovement != ImprovementTypes(-1)) {
+                if (thisImprovement == eCamp) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
+                else iInfluenceCost += iPLOT_INFLUENCE_IMPROVEMENT_COST;
+            }
+            if (pLoopPlot->IsNaturalWonder()) iInfluenceCost += iPLOT_INFLUENCE_NW_COST;
+            for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
+                iInfluenceCost += pLoopPlot->GetYield(static_cast<YieldTypes>(iYieldLoop), ePlayer, false) *
+                                  iPLOT_INFLUENCE_YIELD_POINT_COST;
+
+            bool bUnownedNaturalWonderAdjacentCount = false;
+            for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {
+                const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(pLoopPlot->GetLocation(), static_cast<DirectionTypes>(iDirectionLoop));
+                if (pAdjacentPlot == nullptr || pAdjacentPlot->GetOwner() != PlayerTypes(-1)) continue;
+                const int iPlotDistance = pkMap->GetPlotDistance(pAdjacentPlot->GetLocation(), pThisPlot->GetLocation());
+                const ResourceTypes eAdjacentResource = GetPlayer().GetResources().GetVisibleResource(pAdjacentPlot->GetResourceType());
+                if (eAdjacentResource != ResourceTypes(-1)) iInfluenceCost -= 1;
+                if (pAdjacentPlot->IsNaturalWonder()) {
+                    iInfluenceCost -= 1;
+                    if (iPlotDistance < 4) bUnownedNaturalWonderAdjacentCount = true;
+                }
+            }
+            if (bUnownedNaturalWonderAdjacentCount) iInfluenceCost -= 1;
+            if (iInfluenceCost < iLowestCost) {
+                aiPlotList.clear();
+                iLowestCost = iInfluenceCost;
+            }
+            if (iInfluenceCost == iLowestCost) {
+                aiPlotList.push_back(pkMap->GetPlotIndex(pLoopPlot->GetLocation()));
+            }
+        }
+    }
+}
+
+} // namespace GameCore::City

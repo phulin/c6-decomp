@@ -1,35 +1,30 @@
-#include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/Trade.hpp"
-#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua::XP2 {
 
 // Linux XP2 RVA 0x2cebc60
 void IPlayerTrade::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerTrade>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerTrade.cpp",
+            18, 51, 0) IPlayerTrade());
+    }
 }
 
 // Linux XP2 RVA 0x2cebcd0
 void IPlayerTrade::PushMethods(lua_State* L, int t) {
     GameCore::Lua::IPlayerTrade::PushMethods(L, t);
-    GameCore::Lua::detail::setMethod(L, t, "CalcFavorPerTurnFromTradePartners", lCalcFavorPerTurnFromTradePartners);
+    hks_pushnamedcclosure(L, lCalcFavorPerTurnFromTradePartners, 0, "lCalcFavorPerTurnFromTradePartners", 0);
+    lua_setfield(L, t, "CalcFavorPerTurnFromTradePartners");
 }
 
-// Linux XP2 RVA 0x2cebd10
-IPlayerTrade::IPlayerTrade() = default;
-
 // Linux XP2 RVA 0x2cebd30
-int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
-    const auto* player = GetInstance(L, 1);
-    const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
-    const auto* routes = game ? GameCore::Trade::Manager::Get(*game) : nullptr;
-    const auto* congress = game ? GameCore::Congress::Manager::Get(*game) : nullptr;
-    const int favor = routes && congress
-        ? player->CalcFavorPerTurnFromTradePartners(*routes, congress->favor_per_partner) : 0;
-    Args::pushValue(L, favor);
-    return 1;
+int32 IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Trade::CalcFavorPerTurnFromTradePartners);
 }
 
 } // namespace GameCore::Lua::XP2

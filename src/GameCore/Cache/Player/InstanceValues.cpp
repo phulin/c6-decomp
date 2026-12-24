@@ -1,9 +1,10 @@
 #include "GameCore/Cache/Player/InstanceValues.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 
 namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e2060
-InstanceValues::InstanceValues(Instance* parent)
+InstanceValues::InstanceValues(GameCore::Cache::Player::Instance * parent)
     : m_kCities(parent),
       m_kDistricts(parent),
       m_kTechs(parent),
@@ -23,9 +24,5 @@ InstanceValues::InstanceValues(Instance* parent)
       m_kGrandStrategicAI(parent),
       m_kInfluenceMap(parent),
       m_kGovernors(parent) {}
-
-// Implicit special members.
-// Linux XP2 RVA 0x27e33e0
-InstanceValues::~InstanceValues() = default;
 
 } // namespace GameCore::Cache::Player

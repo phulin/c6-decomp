@@ -1,4 +1,4 @@
-#include "GameCore/Lua/ScopedInstance.hpp"
+#include "GameCore/Lua/API.hpp"
 
 namespace GameCore::Lua {
 
@@ -13,8 +13,8 @@ void PushScopedInstanceTypeName(lua_State* L, int index) {
 // Linux XP2 RVA 0x2d482b0
 bool CheckScopedInstanceType(lua_State* L, int index, const char* type) {
     PushScopedInstanceTypeName(L, index);
-    const bool match = lua_isstring(L, -1) && std::strcmp(lua_tolstring(L, -1, nullptr), type) == 0;
-    lua_settop(L, -2);
+    const bool match = lua_isstring(L, -1) && Platform::strcmp(lua_tostring(L, -1), type) == 0;
+    lua_pop(L, 1);
     return match;
 }
 

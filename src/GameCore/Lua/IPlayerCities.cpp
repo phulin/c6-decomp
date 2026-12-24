@@ -1,136 +1,140 @@
-#include "GameCore/City/Instance.hpp"
-#include "Simulation/FoundCity/Parameters.hpp"
 #include "GameCore/Lua/IPlayerCities.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/Lua/ICity.hpp"
-#include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/City/Placement.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2cd68d0
+void IPlayerCities::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 // Linux XP2 RVA 0x2cd62e0
 void IPlayerCities::PushMethods(lua_State* L, int t) {
-    lua_pushcclosure(L, lMembersAux, 0);
-    GameCore::Lua::detail::setMethod(L, t, "Members", lMembers, 1);
-    GameCore::Lua::detail::setMethod(L, t, "GetCount", lGetCount);
-    GameCore::Lua::detail::setMethod(L, t, "FindID", lFindID);
-    GameCore::Lua::detail::setMethod(L, t, "GetCapitalCity", lGetCapitalCity);
-    GameCore::Lua::detail::setMethod(L, t, "GetOriginalCapitalCity", lGetOriginalCapitalCity);
-    GameCore::Lua::detail::setMethod(L, t, "FindClosest", lFindClosest);
-    GameCore::Lua::detail::setMethod(L, t, "Create", lCreate);
-    GameCore::Lua::detail::setMethod(L, t, "Destroy", lDestroy);
-    GameCore::Lua::detail::setMethod(L, t, "IsValidFoundLocation", lIsValidFoundLocation);
-}
-
-// Linux XP2 RVA 0x2cd64a0
-int32_t IPlayerCities::lMembersAux(lua_State* L) {
-    auto* cities = GetInstance(L, 1);
-    int cursor = lua_tointeger(L, 2);
-    if (cursor < 0) cursor = 0;
-    auto* city = cursor ? cities->NextIndex(cursor) : cities->BeginIndex(cursor);
-    if (!city) return 0;
-    lua_pushinteger(L, cursor);
-    ICity::Push(L, const_cast<City::Instance*>(city));
-    return 2;
+    hks_pushnamedcclosure(L, lMembersAux, 0, "lMembersAux", 0);
+    hks_pushnamedcclosure(L, lMembers, 1, "lMembers", 0);
+    lua_setfield(L, t, "Members");
+    hks_pushnamedcclosure(L, lGetCount, 0, "lGetCount", 0);
+    lua_setfield(L, t, "GetCount");
+    hks_pushnamedcclosure(L, lFindID, 0, "lFindID", 0);
+    lua_setfield(L, t, "FindID");
+    hks_pushnamedcclosure(L, lGetCapitalCity, 0, "lGetCapitalCity", 0);
+    lua_setfield(L, t, "GetCapitalCity");
+    hks_pushnamedcclosure(L, lGetOriginalCapitalCity, 0, "lGetOriginalCapitalCity", 0);
+    lua_setfield(L, t, "GetOriginalCapitalCity");
+    hks_pushnamedcclosure(L, lFindClosest, 0, "lFindClosest", 0);
+    lua_setfield(L, t, "FindClosest");
+    hks_pushnamedcclosure(L, lCreate, 0, "lCreate", 0);
+    lua_setfield(L, t, "Create");
+    hks_pushnamedcclosure(L, lDestroy, 0, "lDestroy", 0);
+    lua_setfield(L, t, "Destroy");
+    hks_pushnamedcclosure(L, lIsValidFoundLocation, 0, "lIsValidFoundLocation", 0);
+    lua_setfield(L, t, "IsValidFoundLocation");
 }
 
 // Linux XP2 RVA 0x2cd6530
-int32_t IPlayerCities::lMembers(lua_State* L) {
-    lua_pushvalue(L, detail::globals - 1);
+int32 IPlayerCities::lMembers(lua_State* L) {
+    lua_pushvalue(L, -10003);
     lua_pushvalue(L, 1);
     lua_pushinteger(L, 0);
     return 3;
 }
 
+// Linux XP2 RVA 0x2cd64a0
+int32 IPlayerCities::lMembersAux(lua_State* L) {
+    auto* collection = GetInstance(L, 1, true);
+    int index = lua_tointeger(L, 2);
+    const auto& list = collection->GetList();
+    const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
+    if (!member) return 0;
+    lua_pushinteger(L, index);
+    ICity::Push(L, const_cast<City::Instance*>(member));
+    return 2;
+}
+
 // Linux XP2 RVA 0x2cd6560
-int32_t IPlayerCities::lGetCount(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1)->Size());
+int32 IPlayerCities::lGetCount(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd65a0
-int32_t IPlayerCities::lFindID(lua_State* L) {
-    auto* cities = GetInstance(L, 1);
-    const auto* city = Simulation::TeleportOperations::FindCity(*cities, lua_tointeger(L, 2));
-    ICity::Push(L, const_cast<City::Instance*>(city));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd65f0
-int32_t IPlayerCities::lGetCapitalCity(lua_State* L) {
-    const auto& player = GetInstance(L, 1)->GetPlayer();
-    const auto& world = ScriptMapBindings::Get(L).map.world.build.game;
-    const auto* city = Simulation::Elimination::World::GetCapitalCity(player, world, player.GetID());
-    ICity::Push(L, const_cast<City::Instance*>(city));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd6620
-int32_t IPlayerCities::lGetOriginalCapitalCity(lua_State* L) {
-    const auto owner = GetInstance(L, 1)->GetPlayer().GetID();
-    ICity::Push(L, ScriptMapBindings::Get(L).map.world.build.game.EditOriginalCapitalCity(owner));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd6650
-int32_t IPlayerCities::lFindClosest(lua_State* L) {
-    const auto owner = GetInstance(L, 1)->GetPlayer().GetID();
-    const int x = lua_tointeger(L, 2);
-    const int y = lua_tointeger(L, 3);
-    const int prefer = luaL_optinteger(L, 4, -1);
-    auto& map = ScriptMapBindings::Get(L).map;
-    const auto* plot = map.GetPlot(x, y);
-    if (!plot) return 0;
-    ICity::Push(L, map.world.GetTerrainBuilder().world.FindClosest(owner, *plot, prefer != -1, prefer));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cd6700
-int32_t IPlayerCities::lCreate(lua_State* L) {
-    auto* cities = GetInstance(L, 1);
-    const int x = luaL_optinteger(L, 2, -1);
-    const int y = luaL_optinteger(L, 3, -1);
-    City::Instance* city = nullptr;
-    if (x >= 0 && y >= 0) {
-        auto& world = ScriptMapBindings::Get(L).map.world.build.game;
-        const auto owner = cities->GetPlayer().GetID();
-        Simulation::FoundCity::Parameters params;
-        params.capital = cities->Size() == 0;
-        params.original_capital = params.capital && world.CanSetOriginalCapital(owner);
-        city = world.Create(owner, params, {x, y}, false);
-    }
-    ICity::Push(L, city);
+int32 IPlayerCities::lFindID(lua_State* L) {
+    ICity::Push(L, GetInstance(L, 1, true)->Find(uint(lua_tointeger(L, 2))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd67f0
-int32_t IPlayerCities::lDestroy(lua_State* L) {
-    auto* cities = GetInstance(L, 1);
-    auto* city = ICity::GetInstance(L, 2);
-    if (!city || !std::ranges::any_of(cities->cities, [city](const auto& row) { return &row.second == city; }))
-        return 0;
-    auto* transfers = ScriptMapBindings::Get(L).map.world.build.game.transfers;
-    if (!transfers) return luaL_error(L, "City transfers are not bound.");
-    transfers->Destroy(city, true);
+int32 IPlayerCities::lDestroy(lua_State* L) {
+    auto* collection = GetInstance(L, 1, true);
+    if (auto* member = ICity::GetInstance(L, 2, true))
+        collection->Destroy(member, true);
     return 0;
 }
 
-// Linux XP2 RVA 0x2cd6840
-int32_t IPlayerCities::lIsValidFoundLocation(lua_State* L) {
-    const auto owner = GetInstance(L, 1)->GetPlayer().GetID();
-    const int x = luaL_optinteger(L, 2, -1);
-    const int y = luaL_optinteger(L, 3, -1);
-    auto& world = ScriptMapBindings::Get(L).map.world.build.game;
-    lua_pushboolean(L, x >= 0 && y >= 0 && world.IsValidFoundLocation(owner, x, y));
+// Linux XP2 RVA 0x2cd65f0
+int32 IPlayerCities::lGetCapitalCity(lua_State* L) {
+    ICity::Push(L, GetInstance(L, 1, true)->GetCapitalCity());
     return 1;
 }
 
-// Linux XP2 RVA 0x2cd61f0
-const char* IPlayerCities::GetTypeName() { return "PlayerCities"; }
+// Linux XP2 RVA 0x2cd6620
+int32 IPlayerCities::lGetOriginalCapitalCity(lua_State* L) {
+    const auto* city = GetInstance(L, 1, true)->GetOriginalCapitalCity();
+    ICity::Push(L, const_cast<City::Instance*>(city));
+    return 1;
+}
 
-// Linux XP2 RVA 0x2cd68d0
-void IPlayerCities::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+// Linux XP2 RVA 0x2cd6650
+int32 IPlayerCities::lFindClosest(lua_State* L) {
+    auto* cities = GetInstance(L, 1, true);
+    const int x = lua_tointeger(L, 2);
+    const int y = lua_tointeger(L, 3);
+    const auto owner = PlayerTypes(luaL_optinteger(L, 4, -1));
+    const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
+    if (!plot) return 0;
+    ICity::Push(L, cities->FindClosest(plot, owner != PlayerTypes::NO_PLAYER, owner));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd6700
+int32 IPlayerCities::lCreate(lua_State* L) {
+    auto* cities = GetInstance(L, 1, true);
+    const int x = luaL_optinteger(L, 2, -1);
+    const int y = luaL_optinteger(L, 3, -1);
+    if (x >= 0 && y >= 0) {
+        City::InitializationParameters parameters;
+        parameters.m_bCapital = cities->GetCount() == 0;
+        parameters.m_bOriginalCapital = parameters.m_bCapital &&
+            Rules::Players::Get().CanSetOriginalCapital(&cities->GetPlayer(), nullptr);
+        auto* city = cities->Create(parameters, x, y, nullptr);
+        ICity::Push(L, city);
+    } else {
+        ICity::Push(L, nullptr);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd6840
+int32 IPlayerCities::lIsValidFoundLocation(lua_State* L) {
+    auto* cities = GetInstance(L, 1, true);
+    const int x = luaL_optinteger(L, 2, -1);
+    const int y = luaL_optinteger(L, 3, -1);
+    lua_pushboolean(L, x >= 0 && y >= 0 &&
+        int(City::Placement::IsValidFoundLocation(cities->GetPlayer().GetID(), x, y)) == 1);
+    return 1;
+}
 
 } // namespace GameCore::Lua

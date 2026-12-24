@@ -1,30 +1,20 @@
 # Player strategic resources
 
 `GameCore::Player::Resources` holds the stock used by [luxury allocation](luxury.md).
-For mixed resources, pass `PlayerResources{economic, consumption, definitions}`.
-Definitions and consumption use the same collection indices. Set
-`GameCore::Definition::Resource::present` to false for a null definition slot. Use
-`std::nullopt` for a missing consumption row. The player borrows the definitions
-and owns the consumption rows. Omitting the definition table assumes every slot
-exists for stock accounting. Bind `ResourceEffects::luxury_cities` and
-`chronology` to run allocation against the same player's stock and rules.
-Without a roster, the existing `allocate_luxuries` callback can supply that call.
+Definitions and consumption use the same collection indices. Omitting the definition table assumes every slot
+exists for stock accounting.
 The [function ledger](functions/resources.tsv) covers both resource modules.
 [Resource consumption methods](functions/resource_consumption.tsv) keep
 the resource type name and its hash together. A null name clears the hash,
 while an empty name hashes to `UINT32_MAX`. The optional obsolete technology
 name is independent of its resolved index. Setting the name does not resolve
-the reference. The resource definition pointer borrows the same row used by
-plot yields and amenities. The caller still supplies peak era chronology.
-The power and
-climate models still take their own supplied fuel tables.
+the reference.
 
 The research starting point was `c6-re/evidence/linux/iron-mine-source/` (annotations,
 rules and activation assembly). In `c6-re/artifacts/linux-iron-mine-stockpile/native-2/action/`
 the three archived Iron Mine observations show 0 owned and 0 Q8 per turn both before and
-after building, then 2 owned and 512 Q8 after the following round. The test starts at
-the post-build state and checks that result. The rules row gives base 0, improved 2
-and cap 50. Construction itself is outside this component. Its tile-change path at
+after building, then 2 owned and 512 Q8 after the following round. The rules row gives base 0, improved 2
+and cap 50. Its tile-change path at
 `0x2b708c0` skips accumulating resources.
 
 ## Linux XP2 evidence
@@ -51,8 +41,7 @@ multiply, division and ceiling (`0x1fceb20`, `0x1fe55e0`, `0x20de330`).
 Positive terrain modifiers also affect base extraction on unimproved plots.
 The improved rate and positive player, city, resource and diversity bonuses
 apply once per eligible plot. Diversity counts each locally present accumulating
-type once. With `ResourceCity::area` supplied, diversity queries live improved
-resources via `GrowthPlots::CountLocalResourceTypes`. The city getters at
+type once. The city getters at
 `0x2b74d20`, `0x2b74d30` and `0x2b74d50` read the general, resource-specific
 and diversity modifiers respectively. The terrain getter at `0x21d5f70` uses
 the plot's owning city. A terrain type of −1 bypasses scaling. For a valid
@@ -65,7 +54,6 @@ player and technology graph are present. XP2 clears the result at `0x2b7027c`,
 so neither the definition pass nor the plot pass suppresses a resource credit.
 The definition pass checks only accumulating rows; the plot pass checks before
 testing the accumulation flag. The archived Iron row has a null ObsoleteTech.
-Synthetic checks cover both unbound resources and live owner state.
 
 ## Effects and boundaries
 
@@ -76,36 +64,19 @@ skips only allocation. All three paths request event `0x1153df52` with the
 owner and resource. During extraction the begin/end callbacks enclose these
 requests. The final unblocked request names the last nonzero plot's resource.
 
-Supply ordered purchased plots, visible resources, improvement compatibility,
-districts, building rows, game state and player-bound subscribers. Resource and
-technology references use resolved collection indices. An omitted city area,
-specific modifier table or terrain view uses the existing resolved count, bonus
-or percentage inputs. Invalid indices and missing definitions are ignored even
-where the binary assumes valid inputs. Report hooks describe synchronous send
-requests. Event delivery, suppression by the reporting manager and subscriber
-effects remain external. No direct random draw appears in these routines.
-
-The Iron result is a manual comparison to the archived observations. All other
-checks are unit tests derived from disassembly, including cap crossings, terrain,
-diversity and partial maintenance. No live native run or scheduler integration.
+The Iron result is a manual comparison to the archived observations.
 
 ## City resources and rule effects
 
-The [resource effect ledger](functions/resource_effects.tsv) links each function
-to a direct synthetic check. The local research in
+The local research in
 `c6-re/docs/linux-city-resources7-reader.md` establishes the reset of both yield
 lists. The `yield-monitor-headless-scope.json` audit identifies the class count
-used for trade. The pinned Linux XP2 disassembly supplies the branches,
-arguments and state changes. These checks involve no native execution.
+used for trade.
 
 The city constructor calls the resource initializer at `0x2892eee`. The reset at
 `0x28c65d0` attaches the city, clears the general, harvest, diversity and extra
 amenity modifiers and initializes four independent lists. Yield lists include
-their out-of-range fallback. For a standalone record created before definition
-loading, `BindResourcePlots` completes allocation when the world binds its city
-yield view. This preserves existing values. The normal six-yield fallback
-applies to a view with no explicit yield definitions. Supply stable plot storage,
-visibility rules, working-city links and the plot rules' city roster.
+their out-of-range fallback.
 
 * Trade uses visible bonus, luxury and strategic counts from
   `CountLocalResources` at `0x28c6780`. The class switch also accepts artifacts
@@ -115,15 +86,9 @@ visibility rules, working-city links and the plot rules' city roster.
 * City yields use `by_count` and `by_type` and query each type with the improved
   flag. A pillaged tile drops out of those counts. The local luxury amenity
   modifier uses the same live area. Harvest and removal read the city bonus
-  directly from the record. The builder player's stockpile supplies harvest
-  prevention when present.
-* Set `ResourceCity::live` to the record's resource component for extraction.
-  Bind each terrain view to its owning city. These views read modifier changes
-  at activation, including changes made after the views were created.
+  directly from the record.
 
-`Simulation::ResourceModifiers::Arguments` supplies resolved definition indices, booleans
-and the signed Q8 amount. The host calls each effect's initializer and chooses
-the subject, application and removal time. City terrain and specific-resource
+City terrain and specific-resource
 effects require valid indices. Player accumulation and free extraction with
 resource −1 target accumulating types. The free grant path assumes dense rows
 with unique hashes and uses their resolved indices. Imported extraction is
@@ -133,57 +98,35 @@ immediate import signal and stock change.
 The cap effect rejects a zero whole amount, includes only positive definition
 caps and reports once after all changes for the wildcard. An ineligible
 specific target succeeds silently. Removing an effect applies a separately
-scaled negative amount. The tests check these roundings, stacked harvest
-restrictions, the inverse access setting on removal and immediate luxury
-reallocation. Report delivery and the modifier scheduler remain external.
+scaled negative amount.
 
 ## Resource queries, grants and activation
 
 The [grant and trade ledger](functions/trade_grants.tsv) covers 72 additional
 addresses. The starting references were the Linux exports in
 `c6-re/evidence/linux/player-resources.json` and
-`trade-route-lifecycle-source.json`. The pinned Linux XP2 disassembly supplies
-the effect branches, fixed-point conversions, resource queries and hook order.
-These direct checks use synthetic data. No original-engine run was made.
+`trade-route-lifecycle-source.json`.
 
-Bind `GameCore::Player::Resources::Initialize` to the owner and the same plot-yield player
-used by the reveal manager. Both must outlive the stockpile binding. Reset
-clears visibility grants, stock, reservations, restrictions, rates and
-modifiers. The separate luxury allocation list survives until the next
-allocation pass. Uninitialize invalidates the archive ID. The
-[player economy stream](player_economy_stream.md) handles component
-serialization. Live archive synchronization remains external.
-
-* The vector queries return whole units in resource order. Use resolved
-  resource indices for extraction counters. The bonus vector adds imports
+* The vector queries return whole units in resource order. The bonus vector adds imports
   and free extraction even for negative amounts. The city-state query reads
   live minor upkeep and suzerainty. A positive strategic copy count adds the
   minor's rate a second time, independent of the count's magnitude.
-* Pass purchased plot indices in native city order to the two extraction
-  queries. They append to caller-owned output. For accumulating resources,
+* For accumulating resources,
   the detailed query adds the improved rate for an unpillaged improvement.
   The summary also accepts a completed, unpillaged district when the plot
   has no improvement. The summary merges the first matching resource and
   combines improvement pillage flags with OR. Neither view adds activation
   modifiers.
-* With unit activation bound, the turn manager runs `CheckNotifications`
-  after maintenance and before trade capacity. It probes obsolescence, then
-  compares accumulation with the sum of live unit and power demand converted
-  to whole units. The `advisor_negative_rate` callback receives the player and
-  resource for each strict shortfall. The host delivers the script hook.
+* The `advisor_negative_rate` callback receives the player and
+  resource for each strict shortfall.
   Without unit activation the earlier external notification step remains.
 * Unit plot grants check the unit owner's current resource visibility even
   on foreign land. City grant removal resolves the current owner again.
   Both use the builder's player accounts and change owned amounts immediately.
   Visibility grants use the reveal listener and permanently set the unlock.
 
-The caller resolves effect arguments, selects subjects and schedules effect
-changes. The [village handlers](village.md) reuse the existing yield and
-strategic grants. The rate-based grant reads the player's live upkeep,
-multiplies the signed Q8 values, floors to whole units and pays through
-`StartingGrants`. Bind both to the same components. For flat government
-bonuses, populate `Bonuses::flat` in definition order. Bind policies to
-suppress reads during anarchy, while allowing writes. A village experience
+The [village handlers](village.md) reuse the existing yield and
+strategic grants. A village experience
 view can use the live table for bonus hash `0xc819e0a3`.
 
 [Trade](trade.md) capacity effects share the meeting handler's update and

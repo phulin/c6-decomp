@@ -261,7 +261,7 @@ def stream_helpers(tree, homes, batch_size=32):
     # Recover the concrete vector streams from their original DWARF signatures.
     # Instantiate only recovered addresses. The pair operators and writer
     # functors are emitted by those vector streams.
-    sequence = Path(__file__).resolve().parents[2] / "native/src/Serialization/Sequence.inl"
+    sequence = Path(__file__).resolve().parents[2] / "src/Serialization/Sequence.inl"
     addresses = {int(a, 16) for a in re.findall(r"^// Linux XP2 RVA (0x[0-9a-f]+)", sequence.read_text(), re.M)}
     vectors = set()
     versioned = set()

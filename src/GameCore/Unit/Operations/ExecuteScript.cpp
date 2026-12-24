@@ -1,285 +1,161 @@
-#include "Data/TypedVariantManager.hpp"
-#include "Serialization/PropertyStream.hpp"
-#include "GameCore/Unit/ScriptParameters.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/VariantSerializationOptions.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-
-#include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/ProcessingData.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/UnitActivityTypes.hpp"
+#include "String/BasicU8.hpp"
+#include "String/BasicT.inl"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
+static const int CurrentVersion = 1;
+
 // Linux XP2 RVA 0x2d9d0c0
-bool ExecuteScript::Register(Simulation::UnitOperations::Registry& registry, Lua::Host& host, const Simulation::Initialization::Initializer& game) {
-    return registry.Register(Create(host, game));
+void ExecuteScript::Register() {
+    Manager::Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d9d0f0
-std::unique_ptr<ExecuteScript> ExecuteScript::Create(Lua::Host& host, const Simulation::Initialization::Initializer& game) {
-    return std::make_unique<ExecuteScript>(host, game);
-}
-
-// XP2 pending 0x2d9d130
-GameCore::UnitOperationTypes ExecuteScript::GetOperationType() {
-    /* XP2 assembly
-    0x2d9d130: push   r14
-    0x2d9d132: push   rbx
-    0x2d9d133: push   rax
-    0x2d9d134: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2d9d139: mov    rbx,rax
-    0x2d9d13c: mov    rax,QWORD PTR [rbx]
-    0x2d9d13f: mov    r14,QWORD PTR [rax+0xa0]
-    0x2d9d146: call   1f690c0 <GameCore::Unit::Operations::ExecuteScript::GetOperationHash()@plt>
-    0x2d9d14b: mov    rdi,rbx
-    0x2d9d14e: mov    esi,eax
-    0x2d9d150: mov    rax,r14
-    0x2d9d153: add    rsp,0x8
-    0x2d9d157: pop    rbx
-    0x2d9d158: pop    r14
-    0x2d9d15a: jmp    rax
-    */
-    xp2::unimplemented(0x2d9d130);
+ExecuteScript * ExecuteScript::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp",
+        30, 51, 0) ExecuteScript();
 }
 
 // Linux XP2 RVA 0x2d9d210
-ExecuteScript::ExecuteScript(Lua::Host& host, const Simulation::Initialization::Initializer& game)
-    : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), host(host), game(game) {}
+ExecuteScript::ExecuteScript() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
 
 // Linux XP2 RVA 0x2d9d240
-bool ExecuteScript::CanStart(const GameCore::Unit::Operations::Manager* actor, const Simulation::SkipTurn::Operation&,
-                             std::optional<Simulation::PlotCoord>, bool) const {
-    if (!actor || !actor->formation) return false;
-    if (actor->context.unit_human && actor->unit.activity != Simulation::SkipTurn::awake) return false;
-    return actor->unit.CanMove();
+bool ExecuteScript::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance *, bool, ResultsType *) const {
+    if (!pkUnit || !pkUnit->GetFormation()) {
+        return false;
+    }
+    if (pkUnit->IsHuman() && pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE) {
+        return false;
+    }
+    return pkUnit->CanMove();
 }
 
 // Linux XP2 RVA 0x2d9d280
-void ExecuteScript::Start(GameCore::Unit::Operations::Manager& actor, const Node& node,
-                          Simulation::SkipTurn::StartData& data) const {
+void ExecuteScript::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
     m_iTurnDuration = m_iTurnsActive = -1;
-    const auto copy = GetParameters(node.parameters.get())->kParameters;
-    const auto it = copy.find(GameCore::Utilities::MakeHash("TurnDuration"));
-    if (it != copy.end()) {
-        m_iTurnDuration = it->second.AsInt();
+    Data::TypedVariantMap parameters(GetParameters(kNode.pkParameters.get())->kParameters);
+    const auto key = parameters.GetManager()->CreateKey("TurnDuration");
+    const auto * variant = parameters.FindVariant(key);
+    if (variant) {
+        m_iTurnDuration = variant->GetValue();
         m_iTurnsActive = 0;
     }
-    TryScriptCallback(actor, node, "OnStart");
-    GameCore::Unit::Operations::BaseHandler::Start(actor, node, data);
+    TryScriptCallback(pkUnit, kNode, "OnStart");
+    BaseHandler::Start(pkUnit, kNode, kCallerData);
 }
 
 // Linux XP2 RVA 0x2d9d360
-bool ExecuteScript::TryScriptCallback(GameCore::Unit::Operations::Manager& actor, const Node& node,
-                                      const char* key) const {
-    const auto& parameters = GetParameters(node.parameters.get())->kParameters;
-    const auto name = Lua::FunctionName(parameters, GameCore::Utilities::MakeHash(key));
-    if (name.empty()) return false;
-    auto& scripts = host.GetScriptSystem();
-    auto* args = scripts.CreateArgs();
-    args->Push(actor.context.owner);
-    args->Push(static_cast<int>(actor.context.unit_id));
-    args->Push(parameters);
-    bool result = false;
-    if (scripts.CallHook(name.c_str(), args, result) && game.ObserverCanSeePlayer(actor.context.owner)) {
-        actor.Send({static_cast<Simulation::SkipTurn::EventType>(0xb6b48d9c), 0, {}, {},
-                    actor.operations.location});
+bool ExecuteScript::TryScriptCallback(Unit::Instance * pkUnit, const Node & kNode, const char * sCallbackFunctionName) {
+    const auto * parameters = GetParameters(kNode.pkParameters.get());
+    const auto & variants = static_cast<const Data::TypedVariantKeyedContainer &>(parameters->kParameters);
+    const auto key = variants.GetManager()->CreateKey(sCallbackFunctionName);
+    const auto * variant = variants.FindVariant(key);
+    if (!variant) {
+        return false;
     }
-    scripts.DestroyArgs(args);
+
+    String::BasicU8 callbackName(variant->GetValue());
+    if (callbackName.IsEmpty()) {
+        return false;
+    }
+
+    auto * scriptSystem = Context::Globals::GetScriptSystem();
+    auto * arguments = scriptSystem->CreateArgs();
+    arguments->Push(static_cast<int>(pkUnit->GetOwner()));
+    arguments->Push(static_cast<int>(pkUnit->GetID()));
+    arguments->Push(variants);
+    bool result = false;
+    if (scriptSystem->CallHook(callbackName.c_str(), arguments, result) &&
+        Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9c), pkUnit->GetX(), pkUnit->GetY());
+    }
+    scriptSystem->DestroyArgs(arguments);
     return result;
 }
 
 // Linux XP2 RVA 0x2d9d4f0
-bool ExecuteScript::Update(GameCore::Unit::Operations::Manager& actor, const Node& node,
-                           Simulation::SkipTurn::ProcessingData& data) const {
-    TryScriptCallback(actor, node, "OnUpdate");
-    return GameCore::Unit::Operations::BaseHandler::Update(actor, node, data);
+bool ExecuteScript::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    TryScriptCallback(pkUnit, kNode, "OnUpdate");
+    return BaseHandler::Update(pkUnit, kNode, kCallerData);
 }
 
 // Linux XP2 RVA 0x2d9d530
-bool ExecuteScript::CheckComplete(GameCore::Unit::Operations::Manager& actor, const Node& node,
-                                  Simulation::SkipTurn::ProcessingData& data) const {
+bool ExecuteScript::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     if (m_iTurnDuration <= 0 || m_iTurnsActive < m_iTurnDuration) {
-        data.done = false;
-        data.segment_done = true;
+        kCallerData.bDone = false;
+        kCallerData.bSegmentDone = true;
     } else {
-        data.done = true;
-        TryScriptCallback(actor, node, "OnTurnsComplete");
-        actor.SetActivityType(Simulation::SkipTurn::awake);
+        kCallerData.bDone = true;
+        TryScriptCallback(pkUnit, kNode, "OnTurnsComplete");
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2d9d580
-bool ExecuteScript::TurnStartCheck(GameCore::Unit::Operations::Manager*) const {
-    if (m_iTurnDuration > 0)
-        m_iTurnsActive = static_cast<int>(static_cast<std::uint32_t>(m_iTurnsActive) + 1);
+bool ExecuteScript::TurnStartCheck(Unit::Instance *) {
+    if (m_iTurnDuration > 0) {
+        ++m_iTurnsActive;
+    }
     return false;
 }
 
 // Linux XP2 RVA 0x2d9d590
-std::shared_ptr<Simulation::SkipTurn::Parameters> ExecuteScript::MakeParameters() const {
-    return std::make_shared<ClassParameters>();
+SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp",
+        156, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d9d630
-std::uint32_t ExecuteScript::GetOperationHash() { return 0xa590ba46; }
-
-// Linux XP2 RVA 0x2d9d740
-ExecuteScript::~ExecuteScript() = default;
-
 // Linux XP2 RVA 0x2d9d760
-ExecuteScript::ClassParameters* ExecuteScript::EditParameters(Simulation::SkipTurn::Parameters* input) const {
-    return static_cast<ClassParameters*>(input);
+ExecuteScript::ClassParameters * ExecuteScript::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
 }
 
 // Linux XP2 RVA 0x2d9d770
-const ExecuteScript::ClassParameters* ExecuteScript::GetParameters(const Simulation::SkipTurn::Parameters* input) const {
-    return static_cast<const ClassParameters*>(input);
-}
-
-// Linux XP2 RVA 0x2d9d160
-bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
-    Simulation::UnitScript::WriteFields(out, [&](auto& bytes) { WriteStream(bytes); });
-    return true;
+const ExecuteScript::ClassParameters * ExecuteScript::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
 }
 
 // Linux XP2 RVA 0x2d9d1b0
 bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
-    Simulation::UnitScript::ReadFields(in, [&](auto& bytes) { ReadStream(bytes); });
+    int version;
+    in >> version;
+    in >> uiModifiers;
+    kParameters.Unserialize(in, nullptr);
     return true;
 }
 
 // Linux XP2 RVA 0x2d9d1f0
-bool ExecuteScript::ClassParameters::Read(const Lua::Parameters& input) {
-    kParameters = input;
+bool ExecuteScript::ClassParameters::Read(const Data::TypedVariantMap& input) {
+    kParameters.Copy(input, nullptr, false);
     return true;
 }
 
-// Linux XP2 RVA 0x2d9d640
-ExecuteScript::ClassParameters::ClassParameters() = default;
-
-// Linux XP2 RVA 0x2d9d6f0
-// Linux XP2 RVA 0x2d9d720
-ExecuteScript::ClassParameters::~ClassParameters() = default;
-
-bool ExecuteScript::ClassParameters::Read(const Simulation::UnitOperations::Arguments& input) {
-    Lua::Parameters copy;
-    for (const auto& [key, value] : input) copy.SetVariant(key, value);
-    return Read(copy);
-}
-
-void ExecuteScript::ClassParameters::WriteStream(std::ostream& out) const {
-    Simulation::MessageStream::Write(out, 1);
-    Simulation::MessageStream::Write(out, modifiers);
-    Simulation::UnitScript::WriteMap(out, kParameters);
-}
-
-void ExecuteScript::ClassParameters::ReadStream(std::istream& in) {
-    int version;
-    Simulation::MessageStream::Read(in, version);
-    Simulation::MessageStream::Read(in, modifiers);
-    Simulation::UnitScript::ReadMap(in, kParameters);
-}
-
-bool ExecuteScript::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
-              std::optional<Simulation::PlotCoord> plot, bool preview) const {
-    return CanStart(&actor, order, plot, preview);
+// Linux XP2 RVA 0x2d9d160
+bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
+    out << CurrentVersion;
+    out << uiModifiers;
+    kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
+    return true;
 }
 
 } // namespace GameCore::Unit::Operations
-
-namespace GameCore::Lua {
-
-std::string FunctionName(const Parameters& map, std::uint32_t key) {
-    const auto& value = map.GetVariant(key);
-    const auto* data = value.AsString();
-    if (!data) return {};
-    return {data, std::find(data, data + value.GetElementCount(), '\0')};
-}
-
-} // namespace GameCore::Lua
-
-namespace Simulation::UnitScript {
-namespace {
-void normalize_strings(GameCore::Lua::Parameters& map) {
-    // Property saves preserve the original empty string wire representation.
-    // The host's inline32 reader clears the array bit after consuming the word.
-    for (auto& [key, value] : map) {
-        if (value.entries) normalize_strings(*value.entries);
-        if (value.type == 5 && value.flags == 0x20000000) {
-            value.flags = 0;
-            value.bits = 0;
-        }
-    }
-}
-
-// The message codecs consume exact spans and individual octets, with no read-ahead.
-class OutputBuffer final : public std::streambuf {
-    Serialization::OStream::Service& service;
-public:
-    explicit OutputBuffer(Serialization::OStream::Service& output) : service(output) {}
-    std::streamsize xsputn(const char* data, std::streamsize size) override {
-        service.Write(data, size);
-        return size;
-    }
-    int_type overflow(int_type c) override {
-        const char byte = traits_type::to_char_type(c);
-        service.Write(&byte, 1);
-        return c;
-    }
-};
-
-class InputBuffer final : public std::streambuf {
-    Serialization::IStream& input;
-public:
-    explicit InputBuffer(Serialization::IStream& source) : input(source) {}
-    std::streamsize xsgetn(char* data, std::streamsize size) override {
-        if (input.GetSizeLeft() < static_cast<std::size_t>(size)) return 0;
-        const Serialization::IStream::ReadRequest request(size, 16);
-        input.service->Read(request, data, size);
-        input.service->Block();
-        return size;
-    }
-    int_type uflow() override {
-        char byte;
-        return xsgetn(&byte, 1) ? traits_type::to_int_type(byte) : traits_type::eof();
-    }
-};
-} // namespace
-
-void WriteFields(Serialization::OStream& out, const std::function<void(std::ostream&)>& write) {
-    if (!out.service) return write(out.bytes);
-    OutputBuffer buffer(*out.service);
-    std::ostream stream(&buffer);
-    write(stream);
-}
-
-void ReadFields(Serialization::IStream& in, const std::function<void(std::istream&)>& read) {
-    if (!in.service) return read(in.bytes);
-    InputBuffer buffer(in);
-    std::istream stream(&buffer);
-    read(stream);
-}
-
-void WriteMap(std::ostream& out, const GameCore::Lua::Parameters& map) {
-    // XP2 requests key names from the source container's manager.
-    auto* manager = const_cast<GameCore::Lua::Parameters&>(map).GetManager();
-    MessageStream::WriteProperties(out, map, MessageStream::PropertyKeys::names, {
-        .find = [manager](std::uint32_t key) {
-            if (!manager) return std::string{};
-            const auto it = manager->names.find(key);
-            return it == manager->names.end() ? std::string{} : it->second;
-        }
-    });
-}
-
-void ReadMap(std::istream& in, GameCore::Lua::Parameters& map) {
-    MessageStream::ReadProperties(in, map, {
-        .register_key = [manager = map.GetManager()](const char* name) {
-            if (manager) manager->RegisterKey(name);
-        }
-    });
-    normalize_strings(map);
-}
-
-} // namespace Simulation::UnitScript

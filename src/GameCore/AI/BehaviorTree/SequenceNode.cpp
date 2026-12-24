@@ -1,29 +1,45 @@
 #include "GameCore/AI/BehaviorTree/SequenceNode.hpp"
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/DecisionState.hpp"
+
+#include <algorithm>
 
 namespace GameCore::AI::BehaviorTree {
-using enum ACTION_STATE;
 
 // Linux XP2 RVA 0x26dcc60
-ACTION_STATE SequenceNode::Update(DecisionState & decision, NodeData & data) {
-    return BT_READY;
+ACTION_STATE SequenceNode::Update(DecisionState&, NodeData&) {
+    return ACTION_STATE::BT_READY;
 }
 
 // Linux XP2 RVA 0x26dcc70
-unsigned int SequenceNode::Next(unsigned int current, const DecisionState & decision) {
+unsigned int SequenceNode::Next(unsigned int current, const DecisionState& decision) {
     return decision.StartAt > current ? decision.StartAt : current + 1;
 }
 
 // Linux XP2 RVA 0x26dcc80
-unsigned int SequenceNode::ParentUpdate(ACTION_STATE & currentState, ACTION_STATE childState, unsigned int index, NodeData & data, DecisionState & decision, const Manager& manager) {
-    currentState = std::max({BT_SUCCESS, currentState, childState});
-    if (currentState != BT_DEFERRED && currentState >= BT_RUNNING) {
-        decision.StartAt = currentState == BT_RUNNING ? index : decision.FirstChild;
+unsigned int SequenceNode::ParentUpdate(ACTION_STATE& currentState,
+                                        ACTION_STATE childState,
+                                        unsigned int index,
+                                        NodeData&,
+                                        DecisionState& decision) {
+    currentState = std::max(std::max(ACTION_STATE::BT_SUCCESS, currentState),
+                            childState);
+    if (currentState != ACTION_STATE::BT_DEFERRED &&
+        currentState >= ACTION_STATE::BT_RUNNING) {
+        if (currentState == ACTION_STATE::BT_RUNNING) {
+            decision.StartAt = index;
+        } else {
+            decision.StartAt = decision.FirstChild;
+        }
         return decision.Jump;
     }
-    if (childState == BT_READY || decision.LastChild != index) return 0;
-    if (currentState == BT_SUCCESS) decision.StartAt = decision.FirstChild;
-    return decision.Jump;
+
+    if (decision.LastChild == index && childState != ACTION_STATE::BT_READY) {
+        if (currentState == ACTION_STATE::BT_SUCCESS) {
+            decision.StartAt = decision.FirstChild;
+        }
+        return decision.Jump;
+    }
+    return 0;
 }
 
 } // namespace GameCore::AI::BehaviorTree

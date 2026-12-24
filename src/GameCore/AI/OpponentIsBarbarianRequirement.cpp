@@ -1,8 +1,7 @@
 #include "GameCore/AI/OpponentIsBarbarianRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 
@@ -13,10 +12,10 @@ GameRequirementAnalysis::DataPtr OpponentIsBarbarianRequirement::InitializeData(
 }
 
 // Linux XP2 RVA 0x20efa50
-bool OpponentIsBarbarianRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Opponent == PlayerTypes{-1}) return true;
-    const auto& opponent = Context::Globals::GetPlayer(analysis.Opponent);
-    return opponent.game && opponent.game->IsBarbarian(opponent.GetID());
+bool OpponentIsBarbarianRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Opponent == GameCore::PlayerTypes::NO_PLAYER) return true;
+    return GameCore::Context::Globals::GetPlayer(analysis.Opponent).IsBarbarian();
 }
 
 } // namespace GameCore::AI

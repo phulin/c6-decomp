@@ -56,12 +56,12 @@ def main():
     parser.add_argument("--stage", choices=STAGES, action="append",
                         help="repeat to print multiple stages in pipeline order")
     args = parser.parse_args()
-    with (ROOT / "native/ports.tsv").open() as f:
+    with (ROOT / "data/ports.tsv").open() as f:
         row = next((r for r in csv.DictReader(f, delimiter="\t") if r["rva"] == args.rva), None)
     if not row:
-        parser.error("expected an RVA registered in native/ports.tsv")
+        parser.error("expected an RVA registered in data/ports.tsv")
     name = row["linkage"]
-    source = ROOT / "native" / row["output"]
+    source = ROOT / row["output"]
     stages = args.stage or ["ir", "isel", "greedy", "physical", "late"]
     _, context = next(source_contexts([source], args.tree))
     command = [*compiler_options(args.tree), *PROFILES[args.profile], *context,

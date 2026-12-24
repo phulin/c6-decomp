@@ -1,10 +1,11 @@
 #include "GameCore/Definition/DiscussionEmergencyReferencePropertyBuilder.hpp"
 #include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x228d150
-const char* DiscussionEmergencyReferencePropertyBuilder::GetPropertySql() {
+const char * DiscussionEmergencyReferencePropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from EmergencyAlliances as T1 "
            "inner join Emergencies_XP2 as T2 on T2.EmergencyType = T1.EmergencyType "
            "inner join Discussions as T3 on T3.EmergencyType = T2.EmergencyType "
@@ -12,8 +13,7 @@ const char* DiscussionEmergencyReferencePropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x228d1b0
-void DiscussionEmergencyReferencePropertyBuilder::AssignProperty(
-    Discussion* row, const EmergencyAlliance* value) {
+void DiscussionEmergencyReferencePropertyBuilder::AssignProperty(GameCore::Definition::Discussion * row, const GameCore::Definition::EmergencyAlliance * value) {
     row->SetEmergencyReference(value);
 }
 

@@ -1,36 +1,59 @@
+#include "GameCore/Rules/Governments/Functions.hpp"
 #include "GameCore/Rules/Governments/Instance.hpp"
-#include "Serialization/MessageStream.hpp"
+#include "Platform/Memory.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x2bea7c0
+void GameCore::Rules::Governments::Instance::InitializePostLoad() {
+}
 
 namespace GameCore::Rules::Governments {
 
-// Linux XP2 RVA 0x2bea760
-Instance::Instance() : last_read_version(0) {}
-
-// Linux XP2 RVA 0x2bea800
-Instance::~Instance() = default;
-
 // Linux XP2 RVA 0x2bea730
-bool Instance::IsKindOf(std::uint32_t type) const { return type == 0 || type == GetID(); }
+bool Instance::IsKindOf(uint type) const { return type == 0 || type == GetID(); }
 
 // Linux XP2 RVA 0x2bea750
-bool Instance::IsFinalKindOf(std::uint32_t type) const { return type == GetID(); }
+bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
 
 // Linux XP2 RVA 0x2bea820
-std::uint32_t Instance::GetID() const { return 0xbf8f7586; }
+uint Instance::GetID() const { return 0xbf8f7586; }
 
-// Linux XP2 RVA 0x2bea7b0
-void Instance::Initialize() { last_read_version = 0; }
-
-// Linux XP2 RVA 0x2bea7c0
-void Instance::InitializePostLoad() {}
-
-// Linux XP2 RVA 0x2bea7d0
-void Instance::Uninitialize() { ReleaseInstance(); }
-
-// Linux XP2 RVA 0x2bea790
-void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
+} // namespace GameCore::Rules::Governments
 
 // Linux XP2 RVA 0x2bea7a0
-void Instance::Write(std::ostream&) {}
+void GameCore::Rules::Governments::Instance::Write(::Serialization::OStream &) {}
+
+namespace GameCore::Rules::Governments {
+
+static Instance* ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2bea6a0
+IInstance* Create() {
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Governments.cpp",
+            25, 51, 0) Instance;
+    }
+    return ms_pkInstance;
+}
+
+// Linux XP2 RVA 0x2bea720
+Instance& Get() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bea760
+Instance::Instance() : m_uiLastReadVersion(0) {}
+
+// Linux XP2 RVA 0x2bea790
+void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
+
+// Linux XP2 RVA 0x2bea7b0
+void Instance::Initialize() { m_uiLastReadVersion = 0; }
+
+// Linux XP2 RVA 0x2bea7d0
+void Instance::Uninitialize() {
+    delete ms_pkInstance;
+    ms_pkInstance = nullptr;
+}
 
 } // namespace GameCore::Rules::Governments

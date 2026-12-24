@@ -1,10 +1,12 @@
+#include <utility>
 #include "GameCore/Definition/RandomAgendaLeaderCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/RandomAgenda.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x229bef0
-const char* RandomAgendaLeaderCollectionPropertyBuilder::GetPropertySql() {
+const char * RandomAgendaLeaderCollectionPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from Leaders as T1 "
            "inner join AgendaPreferredLeaders as T2 on T2.LeaderType = T1.LeaderType "
            "inner join RandomAgendas as T3 on T3.AgendaType = T2.AgendaType "
@@ -12,9 +14,8 @@ const char* RandomAgendaLeaderCollectionPropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x229bf30
-void RandomAgendaLeaderCollectionPropertyBuilder::AssignProperty(
-    RandomAgenda* row, LeaderReferenceCollection&& value) {
-    row->SetLeaderCollection(std::move(value));
+void RandomAgendaLeaderCollectionPropertyBuilder::AssignProperty(RandomAgenda * randomAgenda, LeaderReferenceCollection && leaderCollection) {
+    randomAgenda->SetLeaderCollection(std::move(leaderCollection));
 }
 
 } // namespace GameCore::Definition

@@ -1,57 +1,15 @@
-#include "GameCore/Cache/Map/Plot/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/Map/IInstance.inl"
+#include "FAutoVariableAccess.inl"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
-
-#include "GameCore/Cache/District/EventStream/Entry.hpp"
-#include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Cache/Game/Instance.hpp"
-#include "GameCore/Cache/Context/Instance.hpp"
-#include "GameCore/Cache/Map/Component/IInstance.hpp"
-
-#include "GameCore/Context/Globals.hpp"
 
 namespace GameCore::Cache::Map {
-
-// Linux XP2 RVA 0x27c3b00
-const Instance& GetInstance() {
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map || !map->cache) throw std::logic_error("no current map cache");
-    return *map->cache;
-}
-namespace {
-
-Plot::Instance* at_location(Plot::Instance* plots, const GameCore::Map::IInstance& grid, int x, int y) {
-    if (x == -9999 || y == -9999) return nullptr;
-    x = GameCore::Map::IInstance::CoordRange(x, grid.GetGridWidth(), grid.IsWrapX());
-    y = GameCore::Map::IInstance::CoordRange(y, grid.GetGridHeight(), grid.IsWrapY());
-    return plots && grid.IsPlot(x, y) ? plots + grid.GetPlotIndex(x, y) : nullptr;
-}
-
-GameCore::Map::Reflection::Constants1 constants(const GameCore::Map::IInstance& grid) {
-    return {grid.GetGridWidth(), grid.GetGridHeight(), int(grid.GetPlotCount()),
-            grid.GetTopLatitude(), grid.GetBottomLatitude(), GameCore::MapSizeTypes(grid.GetMapSize()),
-            grid.IsWrapX(), grid.IsWrapY()};
-}
-
-} // namespace
-
-// Linux XP2 RVA 0x271c900
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotByIndex(int iIndex) const {
-    if (iIndex < 0 || !m_aPlots || iIndex >= int(GetPlotCount())) return nullptr;
-    return m_aPlots.get() + iIndex;
-}
 
 // Linux XP2 RVA 0x27226f0
 const GameCore::Cache::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
     return m_kPlayerVisibility.GetVisibility(ePlayer);
-}
-
-// Linux XP2 RVA 0x2722700
-const GameCore::Cache::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() const {
-    return m_kPlayerVisibility;
 }
 
 // Linux XP2 RVA 0x2722760
@@ -59,33 +17,61 @@ GameCore::Cache::Map::Player::Visibility::Instance & Instance::EditPlayerVisibil
     return m_kPlayerVisibility.EditVisibility(ePlayer);
 }
 
-// Linux XP2 RVA 0x2722770
-GameCore::Cache::Map::Player::Visibility::Manager & Instance::EditPlayerVisibility() {
+// Linux XP2 RVA 0x27c3b20
+const GameCore::Map::Area::Container & Instance::GetAreas() const {
+    return GameCore::Map::GetInstance().GetAreas();
+}
+
+// Linux XP2 RVA 0x27c3b40
+GameCore::Map::Area::Container & Instance::EditAreas() {
+    return GameCore::Map::EditInstance().EditAreas();
+}
+
+// Linux XP2 RVA 0x27c3ba0
+const GameCore::Map::Landmass::Container & Instance::GetLandmasses() const {
+    return GameCore::Map::GetInstance().GetLandmasses();
+}
+
+// Linux XP2 RVA 0x27c3bc0
+GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
+    return GameCore::Map::EditInstance().EditLandmasses();
+}
+
+} // namespace GameCore::Cache::Map
+
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Reflection/Resources1.hpp"
+#include "GameCore/Map/Reflection/Counts1.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Cache/Context/Instance.hpp"
+#include "GameCore/Cache/District/EventStream/Entry.hpp"
+#include "GameCore/Cache/Game/Instance.hpp"
+#include "GameCore/Cache/Map/Component/IInstance.hpp"
+#include "GameCore/Cache/Map/EventStream/PlotEntry.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/Reflection/Constants1.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/PlotCoord.hpp"
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x2722700
+const GameCore::Cache::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() const {
     return m_kPlayerVisibility;
 }
 
-// Linux XP2 RVA 0x2796030
-const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(const Simulation::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
-    const auto* plot = GameCore::Map::IInstance::GetAdjacentPlot(kLocation, int(eDirection));
-    return plot && m_aPlots ? m_aPlots.get() + plot->index : nullptr;
-}
-
-// Linux XP2 RVA 0x2799020
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDelta(Simulation::PlotCoord kLoc, int iDX, int iDY) const {
-    const auto* plot = GameCore::Map::IInstance::GetPlotFromDelta(kLoc, iDX, iDY);
-    return plot && m_aPlots ? m_aPlots.get() + plot->index : nullptr;
-}
-
-// Linux XP2 RVA 0x2799080
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDeltaWithRangeCheck(Simulation::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
-    const auto* plot = GameCore::Map::IInstance::GetPlotFromDeltaWithRangeCheck(kLoc, iDX, iDY, iRange);
-    return plot && m_aPlots ? m_aPlots.get() + plot->index : nullptr;
-}
-
-// Linux XP2 RVA 0x27990d0
-const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const {
-    const auto* plot = GameCore::Map::IInstance::GetAdjacentPlot(iX, iY, int(eDirection));
-    return plot && m_aPlots ? m_aPlots.get() + plot->index : nullptr;
+// Linux XP2 RVA 0x2722770
+GameCore::Cache::Map::Player::Visibility::Manager & Instance::EditPlayerVisibility() {
+    return m_kPlayerVisibility;
 }
 
 // Linux XP2 RVA 0x2799360
@@ -94,155 +80,13 @@ const GameCore::Cache::Map::CityPlots & Instance::GetCityPlots() const {
 }
 
 // Linux XP2 RVA 0x27c2ee0
-bool Instance::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(uint uiType) const {
     return uiType == 0x49ec56a8;
 }
 
 // Linux XP2 RVA 0x27c2ef0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(uint uiType) const {
     return uiType == 0x49ec56a8;
-}
-
-// Linux XP2 RVA 0x27c2f00
-Instance::Instance(GameCore::Cache::Game::Instance * pkParent)
-    : m_pkParent(pkParent) {}
-
-// Linux XP2 RVA 0x27c3030
-// Linux XP2 RVA 0x27c3100
-Instance::~Instance() {
-    m_aPlots.reset();
-}
-
-// Linux XP2 RVA 0x27c3120
-void Instance::Initialize(const GameCore::Map::Instance * pkMap, bool bInitailizeChildObjects) {
-    game_ = &pkMap->game;
-    GameCore::Map::Reflection::Constants1 data;
-    Fill(pkMap, &data);
-    // The host geometry also owns the dense identities used by delta and adjacency lookups.
-    static_cast<GameCore::Map::IInstance&>(*this) = pkMap->grid;
-    Fill(pkMap, &m_kCounts, false);
-    Fill(pkMap, &m_kResources, false);
-    if (m_uiAllocatedGidSize != unsigned(data.m_iGridSize) || !m_aPlots) {
-        m_uiAllocatedGidSize = data.m_iGridSize;
-        m_aPlots.reset();
-        m_aPlots = std::make_unique_for_overwrite<GameCore::Cache::Map::Plot::Instance[]>(m_uiAllocatedGidSize);
-        for (unsigned i = 0; i < m_uiAllocatedGidSize; ++i) m_aPlots[i].parent = this;
-    }
-    if (bInitailizeChildObjects) {
-        m_kCityPlots.Initialize();
-        for (int i = 0; i < data.m_iGridSize; ++i) {
-            const auto plot = pkMap->View(i);
-            m_aPlots[i].Initialize(&plot, true);
-        }
-        m_kUnits.Initialize(GetGridWidth(), GetGridHeight());
-        m_kUnits.AddLayer(0);
-        const auto& units = pkMap->GetUnits();
-        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-            m_kUnits.AddLayer(units.GetLayerIndexID(layer));
-            for (int y = 0; y < GetGridHeight(); ++y)
-                for (int x = 0; x < GetGridWidth(); ++x)
-                    m_kUnits.Initialize(x, y, units.GetUnitsByIndex(x, y, layer), layer);
-        }
-        m_kPlayerVisibility.Initialize(GetPlotCount(), GetGridWidth());
-        m_kPlayerVisibility.Initialize(pkMap->GetPlayerVisibility(), true);
-        RegisterComponents();
-    }
-}
-
-// Linux XP2 RVA 0x27c3470
-void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Constants1 * pkData) {
-    *pkData = constants(pkMap->grid);
-}
-
-// Linux XP2 RVA 0x27c3480
-void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Counts1 * pkData, bool bOnlyChanged) {
-    *pkData = {pkMap->GetLandPlotCount(), pkMap->GetOwnedPlotCount(), pkMap->GetNaturalWonderCount()};
-}
-
-// Linux XP2 RVA 0x27c34a0
-void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) {
-    const auto& resources = pkMap->GetTerrainBuilder().world;
-    pkData->m_aiResourceCount.assign(resources.resource_count.data(), resources.resource_count.data() + resources.resource_count.size());
-    pkData->m_aiLandResourceCount.assign(resources.land_resource_count.data(), resources.land_resource_count.data() + resources.land_resource_count.size());
-}
-
-// Linux XP2 RVA 0x27c34d0
-void Instance::Uninitialize() {
-    m_kUnits.Uninitialize();
-    m_kCities.Uninitialize();
-    m_kCityPlots.Uninitialize();
-    m_kPlayerVisibility.Uninitialize();
-    m_aPlots.reset();
-    m_uiAllocatedGidSize = 0;
-}
-
-// Linux XP2 RVA 0x27c3580
-void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildObjects, bool bSyncCheck) {
-    Fill(pkMap, &m_kCounts, false);
-    Fill(pkMap, &m_kResources, false);
-    if (bUpdateChildObjects) {
-        for (unsigned i = 0; i < GetPlotCount(); ++i) {
-            const auto plot = pkMap->View(i);
-            m_aPlots[i].Update(&plot, true);
-        }
-        const auto& units = pkMap->GetUnits();
-        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-            m_kUnits.AddLayer(units.GetLayerIndexID(layer));
-            for (int y = 0; y < GetGridHeight(); ++y)
-                for (int x = 0; x < GetGridWidth(); ++x)
-                    m_kUnits.Update(x, y, units.GetUnitsByIndex(x, y, layer), layer, bSyncCheck);
-        }
-        m_kPlayerVisibility.Update(pkMap->GetPlayerVisibility(), true);
-        for (unsigned i = 0; i < components.size(); ++i)
-            components[i]->UpdateCache(true, false);
-    }
-}
-
-// Linux XP2 RVA 0x27c3760
-void Instance::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, const GameCore::Cache::Map::Plot::Instance & kPlot) {
-    const auto& next = kEventData.m_kVariants;
-    const int previous = kPlot.resource;
-    const int current = next.m_eResourceType;
-    // Both sides of the replacement use the old terrain.
-    auto adjust = [&](int type, int change) {
-        if (!change) return;
-        m_kResources.m_aiResourceCount[type] += change;
-        if (!kPlot.IsWater(Simulation::Map::Get(*game_).build.yields.defs))
-            m_kResources.m_aiLandResourceCount[type] += change;
-    };
-    if (previous == current) {
-        if (previous != -1) adjust(previous, next.m_iResourceNum - kPlot.resource_count);
-        return;
-    }
-    if (previous != -1) adjust(previous, -int(kPlot.resource_count));
-    if (current != -1) adjust(current, next.m_iResourceNum);
-}
-
-// Linux XP2 RVA 0x27c3880
-void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry) {
-    const auto& common = kEventEntry.m_kCommon;
-    if (common.m_eCommand != GameCore::Cache::City::EventStream::Command::CREATE) return;
-    if (auto* plot = EditPlot(common.m_kValues.m_kConstants.m_kLocation)) {
-        auto& attributes = plot->EditCityAttributes();
-        attributes.SetPlayer(int(common.m_kValues.m_kVariants.m_eOwner));
-        attributes.SetOwningCity(common.m_kValues.m_kConstants.m_id);
-    }
-}
-
-// Linux XP2 RVA 0x27c38d0
-void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry) {
-    using Command = GameCore::Cache::District::EventStream::Command;
-    if (kEventEntry.m_eCommand != Command::CREATE && kEventEntry.m_eCommand != Command::UPDATE) return;
-    if (auto* plot = EditPlot(kEventEntry.m_kConstants.m_kLocation)) {
-        auto& attributes = plot->EditCityAttributes();
-        attributes.SetPlayer(int(kEventEntry.m_kVariants.m_eOwner));
-        attributes.SetDistrict(kEventEntry.m_kConstants.m_id);
-    }
-}
-
-// Linux XP2 RVA 0x27c3930
-void Instance::Get(GameCore::Map::Reflection::Constants1 * pkData) const {
-    *pkData = constants(*this);
 }
 
 // Linux XP2 RVA 0x27c3940
@@ -256,14 +100,6 @@ void Instance::Get(GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyCha
     pkData->m_aiResourceCount = m_kResources.m_aiResourceCount;
 }
 
-// Linux XP2 RVA 0x27c3980
-void Instance::InitPlots() {
-    if (!m_aPlots && GetPlotCount()) {
-        m_aPlots = std::make_unique_for_overwrite<GameCore::Cache::Map::Plot::Instance[]>(GetPlotCount());
-        for (unsigned i = 0; i < GetPlotCount(); ++i) m_aPlots[i].parent = this;
-    }
-}
-
 // Linux XP2 RVA 0x27c3ab0
 int Instance::GetResourceCount(GameCore::ResourceTypes eIndex) const {
     return m_kResources.m_aiResourceCount[unsigned(eIndex)];
@@ -274,150 +110,9 @@ int Instance::GetLandResourceCount(GameCore::ResourceTypes eIndex) const {
     return m_kResources.m_aiLandResourceCount[unsigned(eIndex)];
 }
 
-// Linux XP2 RVA 0x27c3ae0
-int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
-    return Simulation::Map::Get(*game_).GetFeatureCount(unsigned(eFeature));
-}
-
-// Linux XP2 RVA 0x27c3b20
-const GameCore::Map::Area::Container & Instance::GetAreas() const {
-    return Simulation::Map::Get(*game_).GetAreas();
-}
-
-// Linux XP2 RVA 0x27c3b40
-GameCore::Map::Area::Container & Instance::EditAreas() {
-    return Simulation::Map::EditInstance(*game_).EditAreas();
-}
-
-// Linux XP2 RVA 0x27c3b60
-const eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator> & Instance::GetContinents() const {
-    return Simulation::Map::Get(*game_).GetContinents();
-}
-
-// Linux XP2 RVA 0x27c3b80
-eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator> & Instance::EditContinents() {
-    return Simulation::Map::EditInstance(*game_).EditContinents();
-}
-
-// Linux XP2 RVA 0x27c3ba0
-const GameCore::Map::Landmass::Container & Instance::GetLandmasses() const {
-    return Simulation::Map::Get(*game_).GetLandmasses();
-}
-
-// Linux XP2 RVA 0x27c3bc0
-GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
-    return Simulation::Map::EditInstance(*game_).EditLandmasses();
-}
-
-// Linux XP2 RVA 0x27c3be0
-const GameCore::Map::Region::Container & Instance::GetRegions() const {
-    return Simulation::Map::Get(*game_).GetRegions();
-}
-
-// Linux XP2 RVA 0x27c3c00
-GameCore::Map::Region::Container & Instance::EditRegions() {
-    return Simulation::Map::EditInstance(*game_).EditRegions();
-}
-
-// Linux XP2 RVA 0x27c3c20
-const GameCore::Cache::Game::Instance & Instance::GetParent() const {
-    return *m_pkParent;
-}
-
-// Linux XP2 RVA 0x27c3c30
-GameCore::Cache::Game::Instance & Instance::EditParent() {
-    return *m_pkParent;
-}
-
 // Linux XP2 RVA 0x27c3c40
 void Instance::RegisterComponents() {
-    if (m_pkParent) EditParent().EditParent().RegisterComponents(0x9946ba81);
-}
-
-// Linux XP2 RVA 0x27c3c70
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
-    return at_location(m_aPlots.get(), *this, iX, iY);
-}
-
-// Linux XP2 RVA 0x27c3d20
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iX, int iY) const {
-    return at_location(m_aPlots.get(), *this, iX, iY);
-}
-
-// Linux XP2 RVA 0x27c3dd0
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(const Simulation::PlotCoord & kLocation) {
-    return at_location(m_aPlots.get(), *this, kLocation.x, kLocation.y);
-}
-
-// Linux XP2 RVA 0x27c3e80
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(const Simulation::PlotCoord & kLocation) const {
-    return at_location(m_aPlots.get(), *this, kLocation.x, kLocation.y);
-}
-
-// Linux XP2 RVA 0x27c3f30
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlotCheckInvalid(int iX, int iY) {
-    if (iX == -9999 || iY == -9999) return nullptr;
-    return m_aPlots.get() + GetPlotIndex(iX, iY);
-}
-
-// Linux XP2 RVA 0x27c3f60
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotCheckInvalid(int iX, int iY) const {
-    if (iX == -9999 || iY == -9999) return nullptr;
-    return m_aPlots.get() + GetPlotIndex(iX, iY);
-}
-
-// Linux XP2 RVA 0x27c3f90
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlotCheckInvalid(const Simulation::PlotCoord & kLocation) {
-    if (kLocation.x == -9999 || kLocation.y == -9999) return nullptr;
-    return m_aPlots.get() + GetPlotIndex(kLocation.x, kLocation.y);
-}
-
-// Linux XP2 RVA 0x27c3fd0
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotCheckInvalid(const Simulation::PlotCoord & kLocation) const {
-    if (kLocation.x == -9999 || kLocation.y == -9999) return nullptr;
-    return m_aPlots.get() + GetPlotIndex(kLocation.x, kLocation.y);
-}
-
-// Linux XP2 RVA 0x27c4010
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iX, int iY) {
-    return m_aPlots.get() + GetPlotIndex(iX, iY);
-}
-
-// Linux XP2 RVA 0x27c4030
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iX, int iY) const {
-    return m_aPlots.get() + GetPlotIndex(iX, iY);
-}
-
-// Linux XP2 RVA 0x27c4050
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(const Simulation::PlotCoord & kLocation) {
-    return m_aPlots.get() + GetPlotIndex(kLocation.x, kLocation.y);
-}
-
-// Linux XP2 RVA 0x27c4080
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(const Simulation::PlotCoord & kLocation) const {
-    return m_aPlots.get() + GetPlotIndex(kLocation.x, kLocation.y);
-}
-
-// Linux XP2 RVA 0x27c41f0
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
-    if (iIndex < 0 || !m_aPlots || iIndex >= int(GetPlotCount())) return nullptr;
-    return m_aPlots.get() + iIndex;
-}
-
-// Linux XP2 RVA 0x27c4240
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
-    if (iIndex < 0 || !m_aPlots || iIndex >= int(GetPlotCount())) return nullptr;
-    return m_aPlots.get() + iIndex;
-}
-
-// Linux XP2 RVA 0x27c4290
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
-    return m_aPlots ? m_aPlots.get() + iIndex : nullptr;
-}
-
-// Linux XP2 RVA 0x27c42b0
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iIndex) const {
-    return m_aPlots ? m_aPlots.get() + iIndex : nullptr;
+    EditParent().EditParent().RegisterComponents(0x9946ba81);
 }
 
 // Linux XP2 RVA 0x27c42d0
@@ -455,6 +150,338 @@ int Instance::GetNaturalWonderCount() const {
     return m_kCounts.m_iNaturalWonderCount;
 }
 
-CityPlots& Instance::EditCityPlots() { return m_kCityPlots; }
+} // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27c4240
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x27c42b0
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iIndex) const {
+    return m_aPlots ? m_aPlots + iIndex : nullptr;
+}
+
+// Linux XP2 RVA 0x27c3d20
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iX, int iY) const {
+    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
+    const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
+    const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
+    return IsPlot(x, y) ? m_aPlots + GetPlotIndex(x, y) : nullptr;
+}
+
+// Linux XP2 RVA 0x27c3e80
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(const GameCore::PlotCoord & kLocation) const {
+    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
+    const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
+    const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
+    return IsPlot(x, y) ? m_aPlots + GetPlotIndex(x, y) : nullptr;
+}
+
+// Linux XP2 RVA 0x27c3f60
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotCheckInvalid(int iX, int iY) const {
+    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
+    return m_aPlots + GetPlotIndex(iX, iY);
+}
+
+// Linux XP2 RVA 0x27c3fd0
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotCheckInvalid(const GameCore::PlotCoord & kLocation) const {
+    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
+    return m_aPlots + GetPlotIndex(kLocation.x, kLocation.y);
+}
+
+// Linux XP2 RVA 0x27c4030
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iX, int iY) const {
+    return m_aPlots + GetPlotIndex(iX, iY);
+}
+
+// Linux XP2 RVA 0x27c4080
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(const GameCore::PlotCoord & kLocation) const {
+    return m_aPlots + GetPlotIndex(kLocation.x, kLocation.y);
+}
+
+// Linux XP2 RVA 0x27c3ae0
+int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
+    return GameCore::Map::GetInstance().GetFeatureCount(eFeature);
+}
+
+// Linux XP2 RVA 0x27c3b60
+const GameCore::Map::Continent::ContVector & Instance::GetContinents() const {
+    return GameCore::Map::GetInstance().GetContinents();
+}
+
+// Linux XP2 RVA 0x27c3b80
+GameCore::Map::Continent::ContVector & Instance::EditContinents() {
+    return GameCore::Map::EditInstance().EditContinents();
+}
+
+// Linux XP2 RVA 0x27c3be0
+const GameCore::Map::Region::Container & Instance::GetRegions() const {
+    return GameCore::Map::GetInstance().GetRegions();
+}
+
+// Linux XP2 RVA 0x27c3c00
+GameCore::Map::Region::Container & Instance::EditRegions() {
+    return GameCore::Map::EditInstance().EditRegions();
+}
+
+// Linux XP2 RVA 0x27c41f0
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x27c4290
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
+    return m_aPlots ? m_aPlots + iIndex : nullptr;
+}
+
+// Linux XP2 RVA 0x27c3c70
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
+    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
+    const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
+    const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
+    return IsPlot(x, y) ? m_aPlots + GetPlotIndex(x, y) : nullptr;
+}
+
+// Linux XP2 RVA 0x27c3dd0
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & kLocation) {
+    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
+    const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
+    const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
+    return IsPlot(x, y) ? m_aPlots + GetPlotIndex(x, y) : nullptr;
+}
+
+// Linux XP2 RVA 0x27c3f30
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlotCheckInvalid(int iX, int iY) {
+    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
+    return m_aPlots + GetPlotIndex(iX, iY);
+}
+
+// Linux XP2 RVA 0x27c3f90
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlotCheckInvalid(const GameCore::PlotCoord & kLocation) {
+    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
+    return m_aPlots + GetPlotIndex(kLocation.x, kLocation.y);
+}
+
+// Linux XP2 RVA 0x27c4010
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iX, int iY) {
+    return m_aPlots + GetPlotIndex(iX, iY);
+}
+
+// Linux XP2 RVA 0x27c4050
+GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(const GameCore::PlotCoord & kLocation) {
+    return m_aPlots + GetPlotIndex(kLocation.x, kLocation.y);
+}
+
+// Linux XP2 RVA 0x27c3c20
+const GameCore::Cache::Game::Instance & Instance::GetParent() const {
+    return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x27c3c30
+GameCore::Cache::Game::Instance & Instance::EditParent() {
+    return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x271c900
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotByIndex(int iIndex) const {
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x2799020
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) const {
+    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetPlotFromDelta(kLoc, iDX, iDY));
+}
+
+// Linux XP2 RVA 0x2799080
+const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
+    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetPlotFromDeltaWithRangeCheck(kLoc, iDX, iDY, iRange));
+}
+
+// Linux XP2 RVA 0x27990d0
+const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const {
+    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetAdjacentPlot(iX, iY, eDirection));
+}
+
+// Linux XP2 RVA 0x2796030
+const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
+    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetAdjacentPlot(kLocation, eDirection));
+}
+
+} // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27c3b00
+const Instance& GetInstance() {
+    return Context::GetMap();
+}
+
+// Linux XP2 RVA 0x27c3930
+void Instance::Get(GameCore::Map::Reflection::Constants1 * pkData) const {
+    *pkData = m_kConstants;
+}
+
+// Linux XP2 RVA 0x27c3880
+void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry) {
+    if (kEventEntry.m_kCommon.m_eCommand != City::EventStream::Command::CREATE) return;
+    const auto& values = kEventEntry.m_kCommon.m_kValues;
+    if (auto* plot = EditPlot(values.m_kConstants.m_kLocation)) {
+        auto& attributes = plot->EditCityAttributes();
+        attributes.SetPlayer(values.m_kVariants.m_eOwner);
+        attributes.SetOwningCity(values.m_kConstants.m_id);
+    }
+}
+
+// Linux XP2 RVA 0x27c38d0
+void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry) {
+    using Command = District::EventStream::Command;
+    if (kEventEntry.m_eCommand != Command::CREATE && kEventEntry.m_eCommand != Command::UPDATE) return;
+    if (auto* plot = EditPlot(kEventEntry.m_kConstants.m_kLocation)) {
+        auto& attributes = plot->EditCityAttributes();
+        attributes.SetPlayer(kEventEntry.m_kVariants.m_eOwner);
+        attributes.SetDistrict(kEventEntry.m_kConstants.m_id);
+    }
+}
+
+} // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27c2f00
+Instance::Instance(GameCore::Cache::Game::Instance* pkParent)
+    : GameCore::Map::IInstance(pkParent), m_kUnits(), m_kCities(this),
+      m_uiAllocatedGidSize(0), m_aPlots(nullptr), m_kCityPlots(this) {}
+
+// Linux XP2 RVA 0x27c3030
+// Linux XP2 RVA 0x27c3100
+Instance::~Instance() {
+    delete[] m_aPlots;
+    m_aPlots = nullptr;
+}
+
+// Linux XP2 RVA 0x27c34d0
+void Instance::Uninitialize() {
+    m_kUnits.Uninitialize();
+    m_kCities.Uninitialize();
+    m_kCityPlots.Uninitialize();
+    m_kPlayerVisibility.Uninitialize();
+    delete[] m_aPlots;
+    m_aPlots = nullptr;
+    m_uiAllocatedGidSize = 0;
+}
+
+// Linux XP2 RVA 0x27c3470
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Constants1 * pkData) {
+    *pkData = pkMap->m_kConstants;
+}
+
+// Linux XP2 RVA 0x27c3480
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Counts1 * pkData, bool) {
+    pkData->m_iLandPlots = pkMap->m_iLandPlots.get();
+    pkData->m_iOwnedPlots = pkMap->m_iOwnedPlots.get();
+    pkData->m_iNaturalWonderCount = pkMap->m_iNaturalWonderCount.get();
+}
+
+// Linux XP2 RVA 0x27c34a0
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool) {
+    pkData->m_aiResourceCount = pkMap->m_aiResourceCount.get();
+    pkData->m_aiLandResourceCount = pkMap->m_aiLandResourceCount.get();
+}
+
+} // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27c3120
+void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChildren) {
+    Fill(map, &m_kConstants);
+    Fill(map, &m_kCounts, false);
+    Fill(map, &m_kResources, false);
+    if (m_uiAllocatedGidSize != uint(m_kConstants.m_iGridSize) || !m_aPlots) {
+        m_uiAllocatedGidSize = m_kConstants.m_iGridSize;
+        delete[] m_aPlots;
+        constexpr const char* source =
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
+        m_aPlots = new (Platform::GetMemBlockType(), source, 71, 19, 0) Plot::Instance[m_kConstants.m_iGridSize];
+    }
+    if (!initializeChildren) return;
+
+    m_kCityPlots.Initialize();
+    for (int i = 0; i < m_kConstants.m_iGridSize; ++i)
+        m_aPlots[i].Initialize(map->GetPlot(i), true);
+
+    m_kUnits.GameCore::Map::UnitContainer::Initialize(m_kConstants.m_iGridWidth, m_kConstants.m_iGridHeight);
+    m_kUnits.AddLayer(0);
+    const auto& units = map->GetUnits();
+    for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+        m_kUnits.AddLayer(units.GetLayerIndexID(layer));
+        for (int y = 0; y < m_kConstants.m_iGridHeight; ++y)
+            for (int x = 0; x < m_kConstants.m_iGridWidth; ++x)
+                m_kUnits.Initialize(x, y, units.GetUnitsByIndex(x, y, layer), layer);
+    }
+    m_kPlayerVisibility.Initialize(m_kConstants.m_iGridHeight * m_kConstants.m_iGridWidth,
+                                   m_kConstants.m_iGridWidth);
+    m_kPlayerVisibility.Initialize(GameCore::Context::Globals::GetPlayerVisibility(), initializeChildren);
+    InitializeComponents();
+}
+
+// Linux XP2 RVA 0x27c3580
+void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildObjects, bool bSyncCheck) {
+    Fill(pkMap, &m_kCounts, false);
+    Fill(pkMap, &m_kResources, false);
+    if (bUpdateChildObjects) {
+        for (int i = 0; i < m_kConstants.m_iGridSize; ++i)
+            m_aPlots[i].Update(pkMap->GetPlot(i), true);
+
+        const auto& units = pkMap->GetUnits();
+        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+            m_kUnits.AddLayer(units.GetLayerIndexID(layer));
+            for (int y = 0; y < m_kConstants.m_iGridHeight; ++y)
+                for (int x = 0; x < m_kConstants.m_iGridWidth; ++x)
+                    m_kUnits.Update(x, y, units.GetUnitsByIndex(x, y, layer), layer, bSyncCheck);
+        }
+
+        m_kPlayerVisibility.Update(GameCore::Context::Globals::GetPlayerVisibility(), bUpdateChildObjects);
+        for (uint i = 0; i < GetComponentCount(); ++i)
+            static_cast<GameCore::Cache::Map::Component::IInstance *>(EditComponentByIndex(i))->UpdateCache(true, false);
+    }
+}
+
+// Linux XP2 RVA 0x27c3980
+void Instance::InitPlots() {
+    if (!m_aPlots) {
+        const int count = GetPlotCount();
+        if (!count) return;
+        constexpr const char* source =
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
+        m_aPlots = new (Platform::GetMemBlockType(), source, 280, 51, 0)
+            Plot::Instance[count];
+    }
+}
+
+// Linux XP2 RVA 0x27c3760
+void Instance::Update(const EventStream::PlotEntry& event, const Plot::Instance& plot) {
+    const int previous = int(plot.GetResourceType());
+    const int current = event.m_kVariants.m_eResourceType;
+    if (previous == current) {
+        if (previous == -1) return;
+        const int delta = event.m_kVariants.m_iResourceNum - plot.GetResourceCount();
+        if (!delta) return;
+        m_kResources.m_aiResourceCount[previous] += delta;
+        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[current] += delta;
+        return;
+    }
+    if (previous != -1) {
+        m_kResources.m_aiResourceCount[previous] -= plot.GetResourceCount();
+        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[previous] -= plot.GetResourceCount();
+    }
+    if (current != -1) {
+        m_kResources.m_aiResourceCount[current] += event.m_kVariants.m_iResourceNum;
+        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[current] += event.m_kVariants.m_iResourceNum;
+    }
+}
 
 } // namespace GameCore::Cache::Map

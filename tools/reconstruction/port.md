@@ -1,4 +1,7 @@
-# Stage verified leaf definitions
+# Staging verified leaf definitions
+
+These optional tools require a separate source audit. The [current build](README.md)
+uses `src/` directly.
 
 Run from the repository root after the source audit and declaration generator.
 Use the same source revision for AST extraction and staging. The source audit
@@ -45,7 +48,7 @@ to handle shadowing.
 
 The generator must list the owner header in `XP2.hpp`. The owner header
 must contain the exact declaration after its RVA marker and any required
-field declaration. A simulator owner can have a different overall layout
+field declaration. A source class can have a different overall layout
 because the staged code uses the proven native member by name. The log
 retains the class audit findings. Staging alone establishes neither a
 compilable dependency tree nor whole-class ABI or runtime equivalence.

@@ -8,6 +8,6 @@ TempArchaeologicalRecord::TempArchaeologicalRecord(int iPriority, int iMomentInd
 
 // Linux XP2 RVA 0x2963860
 TempArchaeologicalRecord::TempArchaeologicalRecord()
-    : TempArchaeologicalRecord(0, -1) {}
+    : m_iPriority(0), m_iMomentIndex(-1) {}
 
 } // namespace GameCore::Game

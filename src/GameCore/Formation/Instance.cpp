@@ -1,762 +1,625 @@
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Unit/IgnoreRivers.inl"
+#include "FAutoArchivePriority.inl"
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "Types/Vector.inl"
+#include "GameCore/InvalidID.hpp"
+#include "GameCore/Formation/Instance.inl"
+#include "FAutoArchive.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Formation/PathNode.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/Formations.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/Experience.hpp"
-#include "GameCore/City/UnitTraining.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "RecycledIDContainer.hpp"
-#include "GameCore/Formation/Instance.hpp"
-
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameEffects/Validation.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
-
-#include <algorithm>
-#include <stdexcept>
-
-namespace Simulation::FormationCommands {
-
-// Linux XP2 RVA 0x2d81b00
-Unit0::Unit0() : target(no_unit) {}
-
-// Linux XP2 RVA 0x2d81820
-Component Unit0::AsUnitID() const { return target; }
-
-// Linux XP2 RVA 0x2d819a0
-void Unit0::SetAsUnitID(Component unit) { target = unit; }
-
-// Linux XP2 RVA 0x2d819b0
-void Unit0::SetAsUnitID(Int owner, Hash id) {
-    target.Set(GameCore::PlayerTypes(owner), id);
-}
-
-}
-
-namespace GameCore::SharedParameters {
-
-// Linux XP2 RVA 0x2d819d0
-SingleUnit::SingleUnit() = default;
-
-// Linux XP2 RVA 0x2d51ed0
-bool SingleUnit::Read(const Simulation::UnitCommands::Values& input, Simulation::FormationCommands::Hash player_key, Simulation::FormationCommands::Hash id_key, Simulation::FormationCommands::Component& unit) {
-    const auto owner = input.scalars.find(player_key);
-    const auto id = input.scalars.find(id_key);
-    if (owner != input.scalars.end() && id != input.scalars.end()) {
-        unit.Set(GameCore::PlayerTypes(owner->second), static_cast<Simulation::FormationCommands::Hash>(id->second));
-    } else {
-        unit.Reset();
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2d51fb0
-bool SingleUnit::Read(const Simulation::UnitCommands::Values& input) {
-    return Read(input, 0xd6ee6f87, 0x438a2440, target);
-}
-
-} // namespace GameCore::SharedParameters
-
-namespace Simulation::FormationCommands {
-
-namespace {
-template<class Handler>
-GameCore::SharedParameters::SingleUnit& make_target(const GameCore::XP2::Unit::Commands::Manager& manager, Int id, GameCore::Unit::Commands::Request& request) {
-    request.runtime_id = id;
-    if (!manager.MakeParameters(request) || !request.parameters)
-        throw std::logic_error("missing formation command registration");
-    return *Handler::EditParameters(request.parameters);
-}
-
-Component target(const GameCore::Unit::Commands::Command& cmd) {
-    return cmd.parameters ? dynamic_cast<const GameCore::SharedParameters::SingleUnit&>(*cmd.parameters).AsUnitID() : no_unit;
-}
-}
-
-}
-
-namespace GameCore::Unit::Commands {
-
-// Linux XP2 RVA 0x2d828b0
-void EnterFormation::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::State& state) {
-    manager.Register(Create(state));
-}
-
-// Linux XP2 RVA 0x2d82930
-std::unique_ptr<EnterFormation> EnterFormation::Create(Simulation::FormationCommands::State& state) {
-    return std::make_unique<EnterFormation>(state);
-}
-
-// Linux XP2 RVA 0x2d83160
-void ExitFormation::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::State& state) {
-    manager.Register(Create(state));
-}
-
-// Linux XP2 RVA 0x2d831e0
-std::unique_ptr<ExitFormation> ExitFormation::Create(Simulation::FormationCommands::State& state) {
-    return std::make_unique<ExitFormation>(state);
-}
-
-// Linux XP2 RVA 0x2d81d90
-void FormCorps::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::State& state) {
-    manager.Register(Create(state));
-}
-
-// Linux XP2 RVA 0x2d81e10
-std::unique_ptr<FormCorps> FormCorps::Create(Simulation::FormationCommands::State& state) {
-    return std::make_unique<FormCorps>(state);
-}
-
-// Linux XP2 RVA 0x2d80ca0
-void FormArmy::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::State& state) {
-    manager.Register(Create(state));
-}
-
-// Linux XP2 RVA 0x2d80d20
-std::unique_ptr<FormArmy> FormArmy::Create(Simulation::FormationCommands::State& state) {
-    return std::make_unique<FormArmy>(state);
-}
-
-} // namespace GameCore::Unit::Commands
-
-namespace Simulation::FormationCommands {
-
-void State::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
-    GameCore::Unit::Commands::EnterFormation::Register(manager, *this);
-    GameCore::Unit::Commands::ExitFormation::Register(manager, *this);
-    GameCore::Unit::Commands::FormCorps::Register(manager, *this);
-    GameCore::Unit::Commands::FormArmy::Register(manager, *this);
-}
-
-}
-
-namespace GameCore::Unit::Commands {
-
-// Linux XP2 RVA 0x2d80d60
-Simulation::FormationCommands::Int FormArmy::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
-    return manager.GetHandlerIDFromHash(Simulation::FormationCommands::form_army);
-}
-
-// Linux XP2 RVA 0x2d80d80
-FormArmy::FormArmy(Simulation::FormationCommands::State& state) : BaseHandler(Simulation::FormationCommands::form_army), state(state) {}
-
-// Linux XP2 RVA 0x2d81640
-bool FormArmy::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::Component unit, Request& out) {
-    Simulation::FormationCommands::make_target<FormArmy>(manager, GetCommandType(manager), out).SetAsUnitID(unit);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d816e0
-bool FormArmy::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::Int owner, Simulation::FormationCommands::Hash id, Request& out) {
-    Simulation::FormationCommands::make_target<FormArmy>(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d81780
-std::shared_ptr<Simulation::UnitCommands::Parameters> FormArmy::MakeParameters() const {
-    return std::make_shared<GameCore::SharedParameters::SingleUnit>();
-}
-
-// Linux XP2 RVA 0x2d81e50
-Simulation::FormationCommands::Int FormCorps::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
-    return manager.GetHandlerIDFromHash(Simulation::FormationCommands::form_corps);
-}
-
-// Linux XP2 RVA 0x2d81e70
-FormCorps::FormCorps(Simulation::FormationCommands::State& state) : BaseHandler(Simulation::FormationCommands::form_corps), state(state) {}
-
-// Linux XP2 RVA 0x2d826a0
-bool FormCorps::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::Component unit, Request& out) {
-    Simulation::FormationCommands::make_target<FormCorps>(manager, GetCommandType(manager), out).SetAsUnitID(unit);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d82740
-bool FormCorps::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::Int owner, Simulation::FormationCommands::Hash id, Request& out) {
-    Simulation::FormationCommands::make_target<FormCorps>(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d827e0
-std::shared_ptr<Simulation::UnitCommands::Parameters> FormCorps::MakeParameters() const {
-    return std::make_shared<GameCore::SharedParameters::SingleUnit>();
-}
-
-// Linux XP2 RVA 0x2d82970
-Simulation::FormationCommands::Int EnterFormation::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
-    return manager.GetHandlerIDFromHash(Simulation::FormationCommands::enter);
-}
-
-// Linux XP2 RVA 0x2d82990
-EnterFormation::EnterFormation(Simulation::FormationCommands::State& state) : BaseHandler(Simulation::FormationCommands::enter), state(state) {}
-
-// Linux XP2 RVA 0x2d82f90
-bool EnterFormation::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::Component unit, Request& out) {
-    Simulation::FormationCommands::make_target<EnterFormation>(manager, GetCommandType(manager), out).SetAsUnitID(unit);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d83030
-bool EnterFormation::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::FormationCommands::Int owner, Simulation::FormationCommands::Hash id, Request& out) {
-    Simulation::FormationCommands::make_target<EnterFormation>(manager, GetCommandType(manager), out).SetAsUnitID(owner, id);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d830d0
-std::shared_ptr<Simulation::UnitCommands::Parameters> EnterFormation::MakeParameters() const {
-    return std::make_shared<GameCore::SharedParameters::SingleUnit>();
-}
-
-// Linux XP2 RVA 0x2d83220
-Simulation::FormationCommands::Int ExitFormation::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
-    return manager.GetHandlerIDFromHash(Simulation::FormationCommands::exit_formation);
-}
-
-// Linux XP2 RVA 0x2d83240
-ExitFormation::ExitFormation(Simulation::FormationCommands::State& state) : BaseHandler(Simulation::FormationCommands::exit_formation), state(state) {}
-
-// Linux XP2 RVA 0x2d83320
-bool ExitFormation::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Request& out) {
-    out.runtime_id = GetCommandType(manager);
-    out.parameters.reset();
-    return true;
-}
-
-} // namespace GameCore::Unit::Commands
-
-namespace Simulation::FormationCommands {
-
-// Linux XP2 RVA 0x1fe4e00
-Int GetParkCharges(const Unit& unit) { return unit.park_charges; }
-
-// Linux XP2 RVA 0x2d81940
-void SetParkCharges(Unit& unit, Int value) { unit.park_charges = value; }
-
-namespace {
-bool military_candidate(const Initialization::StartingGrants& grants, const Unit& actor,
-                        const Unit& other, Int rank) {
-    const auto& moving = grants.players.at(other.owner).movement.units.at(other.id);
-    if (!Fortify::IsCombat(moving) || actor.owner != other.owner || actor.type != other.type ||
-        other.levied) return false;
-    if (rank == 1) return other.military_formation == 0;
-    return (actor.military_formation == 0 && other.military_formation == 1) ||
-           (actor.military_formation == 1 && other.military_formation == 0);
-}
-
-bool military_gate(State& state, const Actor& actor, const GameCore::Unit::Commands::Command& cmd, Values* out, Int rank) {
-    const auto& unit = actor.unit;
-    const auto& training = state.military(unit.owner).RequireExecution(unit.owner).training;
-    if (!(rank == 1 ? training.corps_command : training.army_command)) return false;
-    const auto& moving = actor.operations.unit;
-    FormationUnit query{unit.type, moving.domain, unit.military_formation, Fortify::IsCombat(moving),
-                        state.air_slots(unit), moving.CanMove(), unit.levied};
-    if (!training.CanFormMilitaryFormation(moving.domain, rank, &query)) return false;
-
-    auto& grants = state.lifetime.world.grants;
-    const auto& map = *grants.game.map;
-    const auto location = unit.operations.location;
-    if (const auto key = target(cmd); key.IsValid()) {
-        const auto* other = state.lifetime.EditUnit(key);
-        if (!other) return false;
-        const auto* from = map.GetPlot(other->operations.location);
-        const auto* to = map.GetPlot(location);
-        if (!from || !to) return false;
-        for (Int d = 0; d < 6; ++d) {
-            if (map.GetAdjacentPlot(from->location, d) == to)
-                return military_candidate(grants, unit, *other, rank);
-        }
-        return false;
-    }
-
-    std::vector<Component> choices;
-    for (Int d = 0; d < 6; ++d) {
-        const auto* plot = map.GetAdjacentPlot(location, d);
-        if (!plot) continue;
-        for (auto occupant : grants.occupants.GetUnits(plot->location, unit.layer)) {
-            const auto* other = state.lifetime.EditUnit(occupant);
-            if (other && military_candidate(grants, unit, *other, rank))
-                choices.push_back(UnitLifetime::GetComponentID(*other));
-        }
-    }
-    const bool found = !choices.empty();
-    if (out) out->components[candidates] = std::move(choices);
-    return found;
-}
-
-// The Start bodies differ only in the argument to SetMilitaryFormation.
-void combine(State& state, Unit& unit, Component key, Int rank) {
-    if (!key.IsValid()) return;
-    auto* other = state.lifetime.EditUnit(key);
-    if (!other) throw std::invalid_argument("missing military formation target");
-    auto& owner = state.military(unit.owner);
-    owner.RequireExecution(unit.owner).live.SetMilitaryFormation(unit, rank);
-    const auto sum = static_cast<Hash>(unit.health.damage) + static_cast<Hash>(other->health.damage);
-    unit.health.SetDamage(static_cast<Int>(sum) / 2, owner.health);
-    const Int builds = std::max(Builder::GetBuildCharges(unit), Builder::GetBuildCharges(*other));
-    const Int parks = std::max(GetParkCharges(unit), GetParkCharges(*other));
-    Builder::SetBuildCharges(unit, builds);
-    SetParkCharges(unit, parks);
-
-    auto& xp = owner.experience(unit);
-    const auto& source = owner.experience(*other);
-    const Int points = std::max(xp.GetExperiencePoints(), source.GetExperiencePoints());
-    xp.SetLevelAndExperience(std::max(xp.GetLevel(), source.GetLevel()), points);
-    for (auto promotion : source.GetPromotions()) {
-        if (!xp.HasPromotion(int(promotion))) xp.GrantPromotion(int(promotion), true);
-    }
-    if (unit.citizen_name == -1 && other->citizen_name != -1)
-        xp.SetVeteranName(other->citizen_name);
-    for (auto ability : other->veteran.GetAbilities()) {
-        if (!unit.veteran.HasAbility(ability) && owner.abilities.at(ability).permanent)
-            owner.AddAbilityCount(unit, ability);
-    }
-
-    state.lifetime.CheckForSiegeNear(other->operations.location, unit.owner);
-    auto& world = state.lifetime.world;
-    world.DelayedDestroy(other);
-    world.grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, world.grants.reports);
-}
-}
-
-}
-
-namespace GameCore::Unit::Commands {
-
-// Linux XP2 RVA 0x2d80da0
-bool FormArmy::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool, Simulation::UnitCommands::Values* out) {
-    return Simulation::FormationCommands::military_gate(state, actor, cmd, out, 2);
-}
-
-// Linux XP2 RVA 0x2d81250
-void FormArmy::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
-    Simulation::FormationCommands::combine(state, actor.unit, Simulation::FormationCommands::target(cmd), 2);
-    BaseHandler::Start(actor, cmd);
-}
-
-// Linux XP2 RVA 0x2d81e90
-bool FormCorps::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool, Simulation::UnitCommands::Values* out) {
-    return Simulation::FormationCommands::military_gate(state, actor, cmd, out, 1);
-}
-
-// Linux XP2 RVA 0x2d822b0
-void FormCorps::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
-    Simulation::FormationCommands::combine(state, actor.unit, Simulation::FormationCommands::target(cmd), 1);
-    BaseHandler::Start(actor, cmd);
-}
-
-} // namespace GameCore::Unit::Commands
-
-namespace Simulation::FormationCommands {
-
-// Linux XP2 RVA 0x20214f0
-Hash GetUnitCount(const GameCore::Formation::Instance& group) {
-    return static_cast<Hash>(group.GetUnits().size());
-}
-
-// Linux XP2 RVA 0x2424880
-Hash GetUnitID(const GameCore::Formation::Instance& group, Hash index) {
-    return index < GetUnitCount(group) ? group.GetUnits()[index] : UINT32_MAX;
-}
-
-// Linux XP2 RVA 0x2c28340
-void SetFormation(Simulation::Movement::Unit& unit, std::optional<Hash> group) {
-    unit.formation = group;
-}
-
-namespace {
-std::optional<Hash> group_of(const State& state, const Unit& unit) {
-    const auto& roster = state.lifetime.world.grants.players.at(unit.owner).movement;
-    const auto id = roster.units.at(unit.id).formation;
-    return id && roster.formations.contains(*id) ? id : std::nullopt;
-}
-
-void refresh_view(State& state, Unit& unit, GameCore::Unit::Operations::Manager& ops) {
-    // A cached view refers to the old formation, which can have been released.
-    ops.formation = state.formation_view ? state.formation_view(unit) : nullptr;
-}
-}
-
-// Linux XP2 RVA 0x293c150
-bool State::CanAddUnit(Int owner, Hash group, Hash candidate) const {
-    return CanAddUnit(owner, group, lifetime.world.grants.players.at(owner).FindByID(candidate));
-}
-
-// Linux XP2 RVA 0x293c180
-bool State::CanAddUnit(Int owner, Hash group, const Unit* candidate) const {
-    if (!candidate) return false;
-    const auto& grants = lifetime.world.grants;
-    const auto& player = grants.players.at(owner);
-    const auto& members = player.movement.formations.at(group).GetUnits();
-    if (members.empty()) return true;
-    const auto& first = player.units.at(members.front());
-    const auto& source = grants.players.at(candidate->owner);
-    const auto& moving = source.movement.units.at(candidate->id);
-    if (moving.domain == 1 || candidate->operations.IsDelayedDeath() || candidate->health.IsDead() ||
-        candidate->operations.location != first.operations.location) return false;
-    const auto& type = grants.types.at(candidate->type);
-    if (type.IsMakeTradeRoute() || type.spy) return false;
-    const Int a = Harvest::GetFormationClass(grants, first);
-    const Int b = Harvest::GetFormationClass(grants, *candidate);
-    if (members.size() == 1 && ((a == 1 && b == 2) || (a == 2 && b == 1))) return false;
-    const auto old = group_of(*this, *candidate);
-    if (!old) return true;
-
-    std::vector<const Simulation::Movement::Unit*> others;
-    (void)source.movement.formations.at(*old).GetUnits(source.movement.units, others);
-    for (const auto member : members) {
-        if (member == candidate->id) return false;
-        const Int current = Harvest::GetFormationClass(grants, player.units.at(member));
-        for (const auto* other : others) {
-            const Int incoming = Harvest::NameToFormationClassType(grants.types.at(other->type).formation_class);
-            if (current == incoming || current == 4 || incoming == 4) return false;
-        }
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x293c450
-void State::AddUnit(Int owner, Hash group, Hash candidate) {
-    if (!CanAddUnit(owner, group, candidate)) return;
-    auto& world = lifetime.world;
-    auto& player = world.grants.players.at(owner);
-    auto& roster = player.movement;
-    auto& destination = roster.formations.at(group);
-    destination.members.push_back(candidate);
-    auto* unit = player.FindByID(candidate);
-    if (!unit) return;
-    if (const auto old = group_of(*this, *unit)) {
-        world.RemoveUnit(owner, *old, candidate);
-        if (!GetUnitCount(roster.formations.at(*old))) world.DestroyFormation(owner, old);
-    }
-    Initialization::AssignFormation(*unit, roster.units.at(candidate), group);
-    if (operations) refresh_view(*this, *unit, operations(*unit));
-    roster.UpdateAttributes(group, world.grants.reports);
-    const auto count = GetUnitCount(destination);
-    if (count < 2) return;
-    if (world.dispatch) world.dispatch(FoundCity::Step::formation_changed, nullptr, unit, -1);
-    const auto* first = count == 2 ? player.FindByID(GetUnitID(destination, 0)) : nullptr;
-    if (report) report(0x7222312b, UnitLifetime::GetComponentID(*unit),
-                       first ? UnitLifetime::GetComponentID(*first) : no_unit);
-}
-
-}
-
-namespace GameCore::Unit::Commands {
-
-// Linux XP2 RVA 0x2d829b0
-bool EnterFormation::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool, Simulation::UnitCommands::Values* out) {
-    const auto& unit = actor.unit;
-    auto& grants = state.lifetime.world.grants;
-    if (actor.operations.unit.domain == 1) return false;
-    const auto& type = grants.types.at(unit.type);
-    if (type.IsMakeTradeRoute() || type.spy || type.religious_all) return false;
-    if (out) {
-        const auto& occupants = grants.occupants.GetUnits(unit.operations.location, unit.layer);
-        const auto group = Simulation::FormationCommands::group_of(state, unit);
-        if (!group) return false;
-        std::vector<Simulation::FormationCommands::Component> choices;
-        for (auto key : occupants) {
-            if (int(key.GetOwner()) != unit.owner || key.GetID() == unit.id) continue;
-            if (state.CanAddUnit(unit.owner, *group, key.GetID()))
-                choices.push_back({key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT});
-        }
-        const bool found = !choices.empty();
-        out->components[Simulation::FormationCommands::candidates] = std::move(choices);
-        return found;
-    }
-    if (const auto key = Simulation::FormationCommands::target(cmd); key.IsValid()) {
-        const auto* other = state.lifetime.EditUnit(key);
-        if (!other) return false;
-        const auto group = Simulation::FormationCommands::group_of(state, *other);
-        return group && state.CanAddUnit(other->owner, *group, unit.id);
-    }
-
-    // With no specified target all friendly peers must belong to one group.
-    Simulation::FormationCommands::Hash chosen = UINT32_MAX;
-    for (auto key : grants.occupants.GetUnits(unit.operations.location, unit.layer)) {
-        if (int(key.GetOwner()) != unit.owner || key.GetID() == unit.id) continue;
-        const auto* other = state.lifetime.EditUnit(key);
-        if (!other) return false;
-        const auto group = Simulation::FormationCommands::group_of(state, *other);
-        if (!group || (chosen != UINT32_MAX && *group != chosen) ||
-            !state.CanAddUnit(unit.owner, *group, unit.id)) return false;
-        chosen = *group;
-    }
-    return chosen != UINT32_MAX;
-}
-
-// Linux XP2 RVA 0x2d82d90
-void EnterFormation::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
-    auto& unit = actor.unit;
-    auto& grants = state.lifetime.world.grants;
-    const auto key = Simulation::FormationCommands::target(cmd);
-    Simulation::FormationCommands::Unit* other = nullptr;
-    if (key.IsValid()) {
-        other = state.lifetime.EditUnit(key);
-        if (!other) throw std::invalid_argument("missing escort formation target");
-    } else {
-        for (auto peer : grants.occupants.GetUnits(unit.operations.location, unit.layer)) {
-            if (int(peer.GetOwner()) != unit.owner || peer.GetID() == unit.id) continue;
-            other = state.lifetime.EditUnit(peer);
-            break;
-        }
-    }
-    if (other) {
-        const auto group = Simulation::FormationCommands::group_of(state, *other).value();
-        const auto& roster = grants.players.at(other->owner).movement;
-        const bool take_peer = key.IsValid() && Simulation::FormationCommands::GetUnitCount(roster.formations.at(group)) < 2;
-        if (take_peer) state.AddUnit(unit.owner, Simulation::FormationCommands::group_of(state, unit).value(), other->id);
-        else state.AddUnit(other->owner, group, unit.id);
-        actor.operations.Clear();
-        actor.operations.SetActivityType(Simulation::SkipTurn::awake);
-        auto& peer_ops = state.operations(*other);
-        peer_ops.Clear();
-        peer_ops.SetActivityType(Simulation::SkipTurn::awake);
-    }
-    BaseHandler::Start(actor, cmd);
-}
-
-// Linux XP2 RVA 0x2d83260
-bool ExitFormation::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
-    const auto group = Simulation::FormationCommands::group_of(state, actor.unit);
-    const auto& roster = state.lifetime.world.grants.players.at(actor.unit.owner).movement;
-    return group && Simulation::FormationCommands::GetUnitCount(roster.formations.at(*group)) > 1;
-}
-
-// Linux XP2 RVA 0x2d83290
-void ExitFormation::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
-    auto& unit = actor.unit;
-    auto& world = state.lifetime.world;
-    world.RemoveUnit(unit.owner, Simulation::FormationCommands::group_of(state, unit).value(), unit.id);
-    world.grants.CreateFormation(unit);
-    world.grants.Set(unit, unit.operations.location, true);
-    Simulation::FormationCommands::refresh_view(state, unit, actor.operations);
-    BaseHandler::Start(actor, cmd);
-}
-
-} // namespace GameCore::Unit::Commands
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameEffects/Validation.hpp"
+#include "RecycledIDContainer.hpp"
 
 namespace GameCore::Formation {
 
-// Linux XP2 RVA 0x293c040
-void Instance::Initialize(std::int32_t player) {
-    location.SetInvalid();
-    members.clear();
-    embarked = false;
-    can_embark = false;
-    can_attack = false;
-    has_moved = false;
-    moved_into_zoc = false;
-    evaluating = false;
-    owner = player;
-    remaining_q8 = 0;
+template<class T, class... Args>
+T GetFormationsMoves(const GameCore::Player::Units & kUnits, const UnitIDList & kUnitIDList,
+                     T (GameCore::Unit::Instance::*query)(Args...) const, Args... args) {
+    T minimum(9001);
+    T escort(0);
+    for (const auto id : kUnitIDList) {
+        auto * pkUnit = kUnits.Find(id);
+        if (!pkUnit) continue;
+        const T moves = (pkUnit->*query)(args...);
+        if (moves < minimum) minimum = moves;
+        if (pkUnit->GetMovementModifiers().HasEscortMobility() && moves > escort) escort = moves;
+    }
+    return minimum > escort ? minimum : escort;
 }
 
-// Linux XP2 RVA 0x2a54680
-Simulation::Movement::Id Instance::GetID() const { return id; }
-
-// Linux XP2 RVA 0x26b0cb0
-std::int32_t Instance::GetOwner() const { return owner; }
-
-// Linux XP2 RVA 0x293de70
-GameCore::Player::ComponentID Instance::GetComponentID() const {
-    return {GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::FORMATION};
+// Linux XP2 RVA 0x2424880
+GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
+    const auto & kUnitIDList = m_kUnitIDList.get();
+    return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
 }
 
-// Linux XP2 RVA 0x26b0d30
-FAutoArchive& Instance::GetAutoArchive() { return m_syncArchive; }
+// Linux XP2 RVA 0x293b6f0
+Instance::Instance()
+    : m_syncArchive(*this, AutoVariableString("Formation"), AutoVariable::GetSyncManager()),
+      m_id(AutoVariableString("m_id"), m_syncArchive, GameCore::INVALID_ID, false),
+      m_kLocation(AutoVariableString("m_kLocation"), m_syncArchive),
+      m_eOwner(AutoVariableString("m_eOwner"), m_syncArchive),
+      m_xMovesRemaining(AutoVariableString("m_xMovesRemaining"), m_syncArchive),
+      m_eDomain(AutoVariableString("m_eDomain"), m_syncArchive),
+      m_bIsEmbarked(AutoVariableString("m_bIsEmbarked"), m_syncArchive, false, false),
+      m_bCanEmbark(AutoVariableString("m_bCanEmbark"), m_syncArchive, false, false),
+      m_bCanAttack(AutoVariableString("m_bCanAttack"), m_syncArchive, false, false),
+      m_bIsRangedCombat(AutoVariableString("m_bIsRangedCombat"), m_syncArchive),
+      m_bCanCapture(AutoVariableString("m_bCanCapture"), m_syncArchive),
+      m_bHasMoved(AutoVariableString("m_bHasMoved"), m_syncArchive),
+      m_bHasMovedIntoZOC(AutoVariableString("m_bHasMovedIntoZOC"), m_syncArchive, false, true),
+      m_bIgnoresZOC(AutoVariableString("m_bIgnoresZOC"), m_syncArchive, false, true),
+      m_bEvaluatingOperation(AutoVariableString("m_bEvaluatingOperation"), m_syncArchive, false, true),
+      m_kLastPath(AutoVariableString("m_kLastPath"), m_syncArchive, true),
+      m_kLastPathCacheLocation(AutoVariableString("m_kLastPathCacheLocation"), m_syncArchive),
+      m_kUnitIDList(AutoVariableString("m_kUnitIDList"), m_syncArchive) {
+    m_syncArchive.getHeader().SetPriority(0);
+}
 
-// Linux XP2 RVA 0x293da40
-void Instance::PostAutoArchiveCreate(Simulation::Initialization::StartingGrants& grants) {
-    m_syncArchive.SetID(GetComponentID().GetBits());
-    auto& player = grants.players.at(GetOwner());
-    for (const auto member : members) {
-        if (auto* unit = player.FindByID(member))
-            Simulation::Initialization::AssignFormation(*unit, player.movement.units.at(unit->id), id);
+// Linux XP2 RVA 0x293bdf0
+Instance::~Instance() {
+    auto it = m_kUnitIDList.edit().begin();
+    const auto end = m_kUnitIDList.edit().end();
+    while (it != end) {
+        auto* pkUnit = m_pPlayer->GetUnits().Find(*it);
+        if (pkUnit) pkUnit->SetFormation(nullptr);
+        ++it;
     }
 }
 
-// Linux XP2 RVA 0x28e1300
-const Simulation::PlotCoord& Instance::GetLocation() const { return location; }
+// Linux XP2 RVA 0x293c040
+void Instance::Initialize(GameCore::Player::Instance * pPlayer) {
+    m_pPlayer = pPlayer;
+    m_kLocation.edit().SetInvalid();
+    m_kUnitIDList.edit().clear();
+    m_bIsEmbarked = false;
+    m_bCanEmbark = false;
+    m_bCanAttack = false;
+    m_bHasMoved = false;
+    m_bHasMovedIntoZOC = false;
+    m_bEvaluatingOperation = false;
+    m_eOwner = m_pPlayer->GetID();
+    m_xMovesRemaining = GameCore::FixedPoint(0);
+}
 
-// Linux XP2 RVA 0x2021500
-const std::vector<Simulation::Movement::Id>& Instance::GetUnits() const { return members; }
+// Linux XP2 RVA 0x2a54680
+GameCore::IDType Instance::GetID() const { return m_id.get(); }
+
+// Linux XP2 RVA 0x213d320
+GameCore::FixedPoint Instance::GetMovesRemaining() const { return m_xMovesRemaining.get(); }
+
+// Linux XP2 RVA 0x293c150
+bool Instance::CanAddUnit(GameCore::IDType iUnitID) const {
+    return CanAddUnit(m_pPlayer->GetUnits().Find(iUnitID));
+}
+
+// Linux XP2 RVA 0x293c180
+bool Instance::CanAddUnit(const GameCore::Unit::Instance * pNewUnit) const {
+    if (!pNewUnit) return false;
+    const auto & kUnitIDList = m_kUnitIDList.get();
+    if (!kUnitIDList.size()) return true;
+
+    auto it = kUnitIDList.begin();
+    auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+    if (pNewUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR || pNewUnit->IsDelayedDeath() || pNewUnit->IsDead() ) return false;
+    if (pNewUnit->GetLocation() != pCurrentUnit->GetLocation()) return false;
+    if (pNewUnit->GetDefinition()->IsMakeTradeRoute()) return false;
+    if (pNewUnit->GetDefinition()->IsSpy()) return false;
+
+    auto eCurrentUnitFormationClass = pCurrentUnit->GetFormationClass();
+    auto eNewUnitFormationClass = pNewUnit->GetFormationClass();
+    bool bNewUnitIsSupport = eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_SUPPORT;
+    bool bNewUnitIsCivilian = eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_CIVILIAN;
+    if (kUnitIDList.size() == 1 &&
+        ((bNewUnitIsCivilian && eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_SUPPORT) ||
+         (bNewUnitIsSupport && eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
+        return false;
+
+    GameCore::Unit::ConstInstanceArray kOtherFormationUnits;
+    const auto * pkCurrentFormation = pNewUnit->GetFormation();
+    if (pkCurrentFormation) {
+        pkCurrentFormation->GetUnits(&kOtherFormationUnits);
+        for (; it != kUnitIDList.end(); ++it) {
+            if (*it == pNewUnit->GetID()) return false;
+            pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+            eCurrentUnitFormationClass = pCurrentUnit->GetFormationClass();
+            if (kOtherFormationUnits.size() > 0) {
+                for (const auto* const pkOtherUnit : kOtherFormationUnits) {
+                    eNewUnitFormationClass = pkOtherUnit->GetFormationClass();
+                    if (eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
+                        eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
+                        eNewUnitFormationClass == eCurrentUnitFormationClass) return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x293c3b0
+uint Instance::GetUnits(GameCore::Unit::ConstInstanceArray * pkDest) const {
+    pkDest->clear();
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (pkUnit) pkDest->push_back(pkUnit);
+    }
+    return pkDest->size();
+}
+
+// Linux XP2 RVA 0x293c450
+void Instance::AddUnit(GameCore::IDType iUnitID) {
+    if (!CanAddUnit(iUnitID)) return;
+    m_kUnitIDList.edit().push_back(iUnitID);
+    auto * pJoinUnit = m_pPlayer->GetUnits().Find(iUnitID);
+    if (!pJoinUnit) return;
+    if (auto * pPrevFormation = pJoinUnit->EditFormation()) {
+        pPrevFormation->RemoveUnit(pJoinUnit->GetID());
+        if (!pPrevFormation->GetUnitCount()) m_pPlayer->EditFormations().Destroy(pPrevFormation);
+    }
+    pJoinUnit->SetFormation(this);
+    UpdateAttributes();
+    const uint nUnitCount = GetUnitCount();
+    if (nUnitCount < 2) return;
+    auto * pGame = GameCore::Context::Globals::GetGame();
+    auto & formationChangedEvent = pGame->GetSignals().OnUnitFormationChanged;
+    formationChangedEvent.Dispatch(pJoinUnit);
+    const auto * pUnit = nUnitCount == 2 ? m_pPlayer->GetUnits().Find(GetUnitID(0)) : nullptr;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7222312b), pJoinUnit->GetComponentID(),
+        pUnit ? pUnit->GetComponentID() : GameCore::Player::UnitID());
+}
+
+// Linux XP2 RVA 0x293c5c0
+void Instance::RemoveUnit(GameCore::IDType iUnitID) {
+    auto iter = m_kUnitIDList.edit().begin();
+    const auto end = m_kUnitIDList.edit().end();
+    UnitIDList formationUnitList;
+    for (; iter != end; ++iter) {
+        formationUnitList.push_back(*iter);
+        if (*iter != iUnitID) continue;
+        auto * pUnit = m_pPlayer->GetUnits().Find(iUnitID);
+        if (pUnit) pUnit->SetFormation(nullptr);
+        m_kUnitIDList.edit().erase(iter);
+        UpdateAttributes();
+        const uint nUnitCount = GetUnitCount();
+        if (pUnit && nUnitCount) {
+            auto* game = GameCore::Context::Globals::GetGame();
+            auto& changed = game->GetSignals().OnUnitFormationChanged;
+            changed.Dispatch(pUnit);
+            auto* other = nUnitCount == 1 ? m_pPlayer->GetUnits().Find(GetUnitID(0)) : nullptr;
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x45b4e4f8),
+                pUnit->GetComponentID(), other ? other->GetComponentID() : GameCore::Player::UnitID());
+        }
+    }
+    for (uint i = 0; i < formationUnitList.size(); ++i) {
+        auto * pUnit = m_pPlayer->GetUnits().Find(formationUnitList[i]);
+        if (pUnit && pUnit->GetFormation())
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcc1b6864), pUnit->GetComponentID());
+    }
+}
+
+// Linux XP2 RVA 0x293c830
+void Instance::UpdateAttributes() {
+    m_bIsEmbarked = false;
+    m_bCanEmbark = false;
+    m_bCanAttack = false;
+    m_bIsRangedCombat = false;
+    m_bCanCapture = false;
+    m_bIgnoresZOC = false;
+    m_eDomain = GameCore::DomainTypes::NO_DOMAIN;
+    const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
+        m_bIsEmbarked.edit() |= pkUnit->IsEmbarked();
+        m_bCanEmbark.edit() |= pkUnit->CanEmbark();
+        m_bCanAttack.edit() |= pkUnit->CanAttack();
+        m_bIgnoresZOC.edit() |= pkUnit->IgnoresZOC();
+        m_bIsRangedCombat.edit() |= pkUnit->GetRangedCombat() > pkUnit->GetCombat(false) ||
+            pkUnit->GetBombardCombat() > pkUnit->GetCombat(false);
+        m_bHasMoved.edit() |= pkUnit->HasMoved();
+        auto unitDefinition = unitDefinitions.At(static_cast<uint32_t>(pkUnit->GetType()));
+        if (unitDefinition) m_bCanCapture.edit() |= unitDefinition->IsCanCapture();
+        else m_bCanCapture.edit() = false;
+        if (pkUnit->IsEmbarked()) m_eDomain = GameCore::DomainTypes::DOMAIN_SEA;
+        else
+            m_eDomain = m_eDomain == GameCore::DomainTypes::NO_DOMAIN ? pkUnit->GetDomain() :
+                (m_eDomain.get() < pkUnit->GetDomain() ? m_eDomain.get() : pkUnit->GetDomain());
+    }
+
+    const auto xMovesRemaining = GetFormationsMoves(m_pPlayer->GetUnits(), m_kUnitIDList.get(),
+        &GameCore::Unit::Instance::GetMovementMovesRemaining);
+    if (m_xMovesRemaining != xMovesRemaining) {
+        m_xMovesRemaining = xMovesRemaining;
+        for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+            const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc50d66d6),
+                pkUnit->GetComponentID(), m_xMovesRemaining.get());
+        }
+    }
+}
+
+// Linux XP2 RVA 0x293cbd0
+uint Instance::GetUnits(GameCore::Unit::InstanceArray * pkDest) const {
+    pkDest->clear();
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pkUnit = kUnits.Find(*it);
+        if (pkUnit) pkDest->push_back(pkUnit);
+    }
+    return pkDest->size();
+}
+
+// Linux XP2 RVA 0x293cc70
+const GameCore::Unit::Instance * Instance::GetCombatUnit() const {
+    const GameCore::Unit::Instance* pkUnit = nullptr;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        pkUnit = kUnits.Find(*it);
+        if (pkUnit->IsCombat()) break;
+    }
+    return pkUnit;
+}
+
+// Linux XP2 RVA 0x293ccf0
+GameCore::Unit::Instance * Instance::EditCombatUnit() {
+    GameCore::Unit::Instance* pkUnit = nullptr;
+    GameCore::Player::Units & kUnits = m_pPlayer->EditUnits();
+    UnitIDList & kUnitList = m_kUnitIDList.edit();
+    for (auto it = kUnitList.begin(); it != kUnitList.end(); ++it) {
+        pkUnit = kUnits.Find(*it);
+        if (pkUnit->IsCombat()) break;
+    }
+    return pkUnit;
+}
+
+// Linux XP2 RVA 0x293cd80
+bool Instance::IncludesUnitOfDomain(GameCore::DomainTypes eDomain) const {
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+        if (pCurrentUnit->GetDomain() == eDomain) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x293ce00
+bool Instance::IncludesUnitOfClass(GameCore::FormationClassTypes eFormation) const {
+    for (const auto it : m_kUnitIDList.get()) {
+        auto * pCurrentUnit = m_pPlayer->GetUnits().Find(it);
+        if (pCurrentUnit->GetFormationClass() == eFormation) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x293ce80
+bool Instance::IncludesReligiousCombatUnits() const {
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pkUnit = kUnits.Find(*it);
+        if (pkUnit && pkUnit->GetReligion().GetReligiousStrength() > 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x293cef0
+void Instance::SetHasMovedIntoZOC(bool bHasMoved) {
+    m_bHasMovedIntoZOC = bHasMoved;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc52231ab), GetComponentID(),
+        m_bHasMovedIntoZOC.get());
+}
+
+// Linux XP2 RVA 0x293cf50
+void Instance::ChangeMovesRemaining(GameCore::FixedPoint xDelta) {
+    GameCore::FixedPoint xNewMovesRemaining = GameCore::FixedPoint(0) > m_xMovesRemaining.get() + xDelta
+        ? GameCore::FixedPoint(0) : m_xMovesRemaining.get() + xDelta;
+    const bool bChanged = xNewMovesRemaining != m_xMovesRemaining.get();
+    m_xMovesRemaining = xNewMovesRemaining;
+    GameCore::Player::Units & kUnits = m_pPlayer->EditUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        pkUnit->SetEligibleToHeal(pkUnit->GetHealthModifiers().CanHealAfterAction());
+        if (!pkUnit->ChangeMovesRemaining(xDelta) && bChanged)
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d75b3ed),
+                                            GetComponentID(), m_xMovesRemaining.get());
+    }
+    UpdateAttributes();
+}
+
+// Linux XP2 RVA 0x293d100
+bool Instance::CanMove() const { return m_xMovesRemaining.get() > GameCore::FixedPoint(0); }
+
+// Linux XP2 RVA 0x293d130
+int Instance::GetBaseMoves(GameCore::DomainTypes eMovementDomain) const {
+    return GetFormationsMoves(m_pPlayer->GetUnits(), m_kUnitIDList.get(),
+        &GameCore::Unit::Instance::GetBaseMoves, GameCore::DomainTypes::NO_DOMAIN);
+}
+
+// Linux XP2 RVA 0x293d160
+int Instance::GetMaxMoves() const {
+    return GetFormationsMoves(m_pPlayer->GetUnits(), m_kUnitIDList.get(), &GameCore::Unit::Instance::GetMaxMoves);
+}
+
+// Linux XP2 RVA 0x293d190
+void Instance::RestoreMovement() {
+    const int iFormationMaxMoves = GetMaxMoves();
+    const bool bMovementPointsChange = m_xMovesRemaining != GameCore::FixedPoint(iFormationMaxMoves);
+    if (m_xMovesRemaining.get().AsInt() != iFormationMaxMoves) m_xMovesRemaining = GameCore::FixedPoint(iFormationMaxMoves);
+    SetHasMoved(false);
+    const bool bZOCChanged = m_bHasMovedIntoZOC.get();
+    m_bHasMovedIntoZOC = false;
+    UpdateAttributes();
+    if (bMovementPointsChange)
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d75b3ed), GetComponentID(),
+            m_xMovesRemaining.get());
+    if (bZOCChanged)
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc52231ab), GetComponentID(),
+            m_bHasMovedIntoZOC.get());
+}
+
+// Linux XP2 RVA 0x293d2c0
+void Instance::SetHasMoved(bool bState) {
+    m_bHasMoved = bState;
+    GameCore::Player::Units & kUnits = m_pPlayer->EditUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pkUnit = kUnits.Find(*it);
+        if (pkUnit) pkUnit->SetNeedsAttention(false);
+    }
+}
+
+// Linux XP2 RVA 0x293d350
+void Instance::FinishMoves() {
+    m_xMovesRemaining = GameCore::FixedPoint(0);
+    m_bHasMoved = true;
+    GameCore::Player::Units & kUnits = m_pPlayer->EditUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pkUnit = kUnits.Find(*it);
+        if (pkUnit) pkUnit->FinishMoves();
+    }
+    UpdateAttributes();
+}
+
+// Linux XP2 RVA 0x293d400
+void Instance::SyncMovesRemaining() { UpdateAttributes(); }
+
+// Linux XP2 RVA 0x293d410
+void Instance::UpdateTechUnlocks() { UpdateAttributes(); }
+
+// Linux XP2 RVA 0x293d420
+bool Instance::GetIgnoreCost() const {
+    bool ignoreCost = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetIgnoreTerrainCost()) ignoreCost = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
+    }
+    return ignoreCost;
+}
+
+// Linux XP2 RVA 0x293d4d0
+bool Instance::GetIgnoreCost(GameCore::TerrainTypes eTerrainType) const {
+    bool ignoreCost = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetIgnoreTerrain(eTerrainType)) ignoreCost = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
+    }
+    return ignoreCost;
+}
+
+// Linux XP2 RVA 0x293d590
+bool Instance::GetIgnoreCost(GameCore::FeatureTypes eFeatureType) const {
+    bool ignoreCost = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetIgnoreFeature(eFeatureType)) ignoreCost = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
+    }
+    return ignoreCost;
+}
 
 // Linux XP2 RVA 0x293d650
-std::int32_t Instance::GetBarbarianTribeIndex(Simulation::Initialization::StartingGrants& grants) const {
-    for (const auto member : members) {
-        const auto* unit = grants.players.at(owner).FindByID(member);
-        if (!unit) throw std::logic_error("missing formation member");
-        if (unit->IsBarbarian(grants.game)) return unit->GetBarbarianTribeIndex();
+int Instance::GetBarbarianTribeIndex() const {
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+        if (pCurrentUnit->IsBarbarian()) return pCurrentUnit->GetBarbarianTribeIndex();
     }
     return -1;
 }
 
-// Linux XP2 RVA 0x2beefa0
-bool Instance::CanEmbark() const { return can_embark; }
-
-// Linux XP2 RVA 0x293ce00
-bool Instance::IncludesUnitOfClass(Simulation::Initialization::StartingGrants& grants, std::int32_t type) const {
-    for (const auto member : members) {
-        const auto* unit = grants.players.at(owner).FindByID(member);
-        if (!unit) throw std::logic_error("missing formation member");
-        if (Simulation::Harvest::GetFormationClass(grants, *unit) == type) return true;
+// Linux XP2 RVA 0x293d6d0
+bool Instance::GetIgnoreShores() const {
+    bool ignoreShores = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetMovementModifiers().CanIgnoreShores()) ignoreShores = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
     }
-    return false;
+    return ignoreShores;
 }
 
-// Linux XP2 RVA 0x293ce70
-bool Instance::IncludesRangedCombatUnits() const { return includes_ranged; }
-
-// Linux XP2 RVA 0x293ce80
-bool Instance::IncludesReligiousCombatUnits(Simulation::Initialization::StartingGrants& grants) const {
-    auto& player = grants.players.at(owner);
-    for (const auto member : members) {
-        auto* unit = player.FindByID(member);
-        if (unit && unit->GetReligion().GetReligiousStrength(player.movement.units.at(unit->id)) > 0)
-            return true;
+// Linux XP2 RVA 0x293d780
+bool Instance::GetIgnoreCliffs() const {
+    bool ignoreCliffs = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetMovementModifiers().CanIgnoreCliffs()) ignoreCliffs = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
     }
-    return false;
+    return ignoreCliffs;
 }
+
+// Linux XP2 RVA 0x293d830
+bool Instance::GetIgnoreRivers() const {
+    bool ignoreRivers = true;
+    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
+    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
+        const auto * pkUnit = kUnits.Find(*it);
+        if (!pkUnit) continue;
+        if (!pkUnit->GetMovementModifiers().CanIgnoreRivers()) ignoreRivers = false;
+        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
+    }
+    return ignoreRivers;
+}
+
+// Linux XP2 RVA 0x293d8e0
+void Instance::ClearPathCache() {
+    m_kLastPath.edit().clear();
+    m_kLastPathCacheLocation.edit().SetInvalid();
+}
+
+// Linux XP2 RVA 0x293d910
+const GameCore::Map::Plot::Instance * Instance::GetPathFirstPlot() const {
+    const uint uiPathSize = m_kLastPath.get().size();
+    if (!uiPathSize) return nullptr;
+    const auto & kNode = uiPathSize == 1 ? m_kLastPath.get().front() : m_kLastPath.get()[uiPathSize - 2];
+    return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+}
+
+// Linux XP2 RVA 0x293d970
+const GameCore::Map::Plot::Instance * Instance::GetPathLastPlot() const {
+    if (!m_kLastPath.get().size()) return nullptr;
+    const auto & kNode = m_kLastPath.get().front();
+    return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
+}
+
+// Linux XP2 RVA 0x293d9c0
+const GameCore::Formation::PathNode * Instance::GetPathFirstNode() const {
+    const uint uiPathSize = m_kLastPath.get().size();
+    if (!uiPathSize) return nullptr;
+    if (uiPathSize == 1) return static_cast<const PathNode *>(&m_kLastPath.get().front());
+    return static_cast<const PathNode *>(&m_kLastPath.get()[uiPathSize - 2]);
+}
+
+// Linux XP2 RVA 0x293da00
+const GameCore::Formation::PathNode * Instance::GetPathLastNode() const {
+    if (!m_kLastPath.get().size()) return nullptr;
+    return static_cast<const PathNode *>(&m_kLastPath.get().front());
+}
+
+// Linux XP2 RVA 0x293da40
+void Instance::PostAutoArchiveCreate() {
+    m_syncArchive.SetID(GetComponentID().GetBits());
+    m_pPlayer = &GameCore::Context::Globals::GetPlayer(GetOwner());
+    for (auto iter = m_kUnitIDList.get().begin(); iter != m_kUnitIDList.get().end(); ++iter) {
+        auto * pkUnit = m_pPlayer->GetUnits().Find(*iter);
+        if (pkUnit) pkUnit->SetFormation(this);
+    }
+}
+
+// Linux XP2 RVA 0x293daf0
+uint Instance::GetLocationLayer() const {
+    GameCore::PlotCoord kLocation = GetLocation();
+    if (!kLocation.IsValid()) return -1;
+    const auto & kUnitIDList = m_kUnitIDList.get();
+    if (!kUnitIDList.size()) return -1;
+    const GameCore::Map::UnitContainer & kMapUnits = GameCore::Map::GetInstance().GetUnits();
+    const GameCore::Player::UnitID kUnitID(GetOwner(), m_kUnitIDList.get().at(0));
+    return kMapUnits.GetUnitLayerID(kUnitID, kLocation.x, kLocation.y);
+}
+
+// Linux XP2 RVA 0x293dba0
+GameCore::ReligionTypes Instance::GetReligionType() const {
+    for (auto itr = m_kUnitIDList.get().begin(); itr != m_kUnitIDList.get().end(); ++itr) {
+        const auto * pkUnit = m_pPlayer->GetUnits().Find(*itr);
+        if (pkUnit) return pkUnit->GetReligion().GetReligionType();
+    }
+    return GameCore::ReligionTypes(-1);
+}
+
+// Linux XP2 RVA 0x2da30d0
+void Instance::SetEvaluatingOperation(bool bState) { m_bEvaluatingOperation = bState; }
+
+// Linux XP2 RVA 0x26b0d30
+FAutoArchive & Instance::GetAutoArchive() { return m_syncArchive; }
 
 } // namespace GameCore::Formation
 
-namespace GameCore::Player {
+// Linux XP2 RVA 0x28e1300
+const GameCore::PlotCoord & GameCore::Formation::Instance::GetLocation() const { return m_kLocation.get(); }
 
-// Linux XP2 RVA 0x2b04e20
-GameCore::Formation::Instance* Formations::Create(unsigned unit) {
-    if (!roster || !roster->grants) throw std::logic_error("formation creation requires a live roster");
-    auto& grants = *roster->grants;
-    auto& member = roster->movement.units.at(unit);
-    if (member.formation && !grants.formations)
-        throw std::logic_error("reattaching a unit requires the formation manager");
-    GameCore::Formation::Instance* group = nullptr;
-    const auto id = m_kFormations.Add(&group);
-    if (!group) return nullptr;
-    group->roster = roster;
-    group->Initialize(owner);
-    group->id = id;
-    if (grants.formations) {
-        grants.formations->AddUnit(owner, id, unit);
-    } else {
-        group->members.push_back(unit);
-        Simulation::Initialization::AssignFormation(roster->units.at(unit), member, id);
-        roster->movement.UpdateAttributes(id, grants.reports);
-    }
-    group->GetAutoArchive().SetID(group->GetComponentID().GetBits());
-    return group;
+// Linux XP2 RVA 0x26b0cb0
+GameCore::PlayerTypes GameCore::Formation::Instance::GetOwner() const { return m_eOwner.get(); }
+
+// Linux XP2 RVA 0x2beefa0
+bool GameCore::Formation::Instance::CanEmbark() const { return m_bCanEmbark.get(); }
+
+// Linux XP2 RVA 0x213d050
+bool GameCore::Formation::Instance::CanCapture() const { return m_bCanCapture.get(); }
+
+// Linux XP2 RVA 0x2beefd0
+bool GameCore::Formation::Instance::IsEmbarked() const { return m_bIsEmbarked.get(); }
+
+// Linux XP2 RVA 0x294aba0
+bool GameCore::Formation::Instance::CanAttack() const { return m_bCanAttack.get(); }
+
+// Linux XP2 RVA 0x293ce70
+bool GameCore::Formation::Instance::IncludesRangedCombatUnits() const { return m_bIsRangedCombat.get(); }
+
+// Linux XP2 RVA 0x294abb0
+bool GameCore::Formation::Instance::HasMoved() const { return m_bHasMoved.get(); }
+
+// Linux XP2 RVA 0x26b0c10
+bool GameCore::Formation::Instance::HasMovedIntoZOC() const { return m_bHasMovedIntoZOC.get(); }
+
+// Linux XP2 RVA 0x2702e40
+GameCore::DomainTypes GameCore::Formation::Instance::GetDomain() const { return m_eDomain.get(); }
+
+// Linux XP2 RVA 0x294aed0
+bool GameCore::Formation::Instance::IgnoresZOC() const { return m_bIgnoresZOC.get(); }
+
+// Linux XP2 RVA 0x294ac00
+bool GameCore::Formation::Instance::IsEvaluatingOperation() const { return m_bEvaluatingOperation.get(); }
+
+// Linux XP2 RVA 0x293da30
+const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x293de70
+GameCore::Player::ComponentID Instance::GetComponentID() const {
+    return Player::ComponentID(m_eOwner.get(), m_id.get(), Player::ComponentID::FORMATION);
 }
 
-} // namespace GameCore::Player
-
-namespace GameCore::Unit::Commands {
-
-// Linux XP2 RVA 0x2d81810
-const GameCore::SharedParameters::SingleUnit* FormArmy::GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
-    return static_cast<const GameCore::SharedParameters::SingleUnit*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d81990
-GameCore::SharedParameters::SingleUnit* FormArmy::EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
-    return static_cast<GameCore::SharedParameters::SingleUnit*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d82870
-const GameCore::SharedParameters::SingleUnit* FormCorps::GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
-    return static_cast<const GameCore::SharedParameters::SingleUnit*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d82880
-GameCore::SharedParameters::SingleUnit* FormCorps::EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
-    return static_cast<GameCore::SharedParameters::SingleUnit*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d833c0
-const GameCore::SharedParameters::SingleUnit* EnterFormation::GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
-    return static_cast<const GameCore::SharedParameters::SingleUnit*>(parameters.get());
-}
-
-// Linux XP2 RVA 0x2d833d0
-GameCore::SharedParameters::SingleUnit* EnterFormation::EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
-    return static_cast<GameCore::SharedParameters::SingleUnit*>(parameters.get());
-}
-
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::SharedParameters {
-
-// XP2 pending 0x2d51f40
-std::string SingleUnit::toString() const {
-    /* XP2 assembly
-    0x2d51f40: push   rbp
-    0x2d51f41: push   r15
-    0x2d51f43: push   r14
-    0x2d51f45: push   rbx
-    0x2d51f46: push   rax
-    0x2d51f47: mov    r14,rsi
-    0x2d51f4a: mov    r15,rdi
-    0x2d51f4d: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2d51f52: mov    esi,0x80
-    0x2d51f57: mov    rdi,r15
-    0x2d51f5a: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2d51f5f: lea    rbx,[r14+0x10]
-    0x2d51f63: mov    rdi,rbx
-    0x2d51f66: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x2d51f6b: mov    ebp,eax
-    0x2d51f6d: mov    rdi,rbx
-    0x2d51f70: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2d51f75: mov    ecx,eax
-    0x2d51f77: mov    r8d,DWORD PTR [r14+0x8]
-    0x2d51f7b: lea    rsi,[rip+0x236fd6]        # 2f88f58 <typeinfo name for GameCore::SharedParameters::SingleUnit+0x48>
-    0x2d51f82: xor    eax,eax
-    0x2d51f84: mov    rdi,r15
-    0x2d51f87: mov    edx,ebp
-    0x2d51f89: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2d51f8e: mov    rax,r15
-    0x2d51f91: add    rsp,0x8
-    0x2d51f95: pop    rbx
-    0x2d51f96: pop    r14
-    0x2d51f98: pop    r15
-    0x2d51f9a: pop    rbp
-    0x2d51f9b: ret
-    0x2d51f9c: mov    rbx,rax
-    0x2d51f9f: mov    rdi,r15
-    0x2d51fa2: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2d51fa7: mov    rdi,rbx
-    0x2d51faa: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d51f40);
-}
-
-// Linux XP2 RVA 0x2d52040
-SingleUnit::~SingleUnit() = default;
-
-} // namespace GameCore::SharedParameters
-
-namespace GameCore::Unit::Commands {
-
-// Linux XP2 RVA 0x2d833e0
-EnterFormation::~EnterFormation() = default;
-
-// Linux XP2 RVA 0x2d83400
-ExitFormation::~ExitFormation() = default;
-
-// Linux XP2 RVA 0x2d81a70
-FormArmy::~FormArmy() = default;
-
-// Linux XP2 RVA 0x2d82890
-FormCorps::~FormCorps() = default;
-
-} // namespace GameCore::Unit::Commands
-
-namespace GameCore::SharedParameters {
-
-void SingleUnit::WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec& codec) const {
-    codec.WriteUnit(out, target, modifiers);
-}
-
-void SingleUnit::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) {
-    std::int32_t flags{};
-    codec.ReadUnit(in, target, flags);
-    modifiers = static_cast<std::uint32_t>(flags);
-}
-
-} // namespace GameCore::SharedParameters
+} // namespace GameCore::Formation

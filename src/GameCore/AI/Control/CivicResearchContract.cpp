@@ -1,92 +1,81 @@
-#include "Serialization/MessageStream.hpp"
-#include "Serialization/TradeGraphStream.hpp"
-#include "Serialization/Hash.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "FixedPointT.inl"
+#include "Serialization/FieldStreams.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/CivicResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
 
 namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c9d0
 CivicResearchContract::CivicResearchContract()
-    : m_goalCivic("m_goalCivic", m_syncArchive, CivicTypes{-1}),
-      m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}) {}
+    : m_goalCivic("m_goalCivic", m_syncArchive, CivicTypes{-1}, false),
+      m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}, false) {}
+
+} // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x26d16a0
+GameCore::CivicTypes GameCore::AI::Control::CivicResearchContract::GetCivic() const { return m_goalCivic.get(); }
+
+namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200cac0
-GameCore::AI::Control::Handle CivicResearchContract::Initialize(GameCore::CivicTypes goalCivic, int priority, int presentValue, GameCore::PlayerTypes owner) {
-    if (goalCivic == CivicTypes{-1}) SetStatus(Simulation::AICities::Progress::CP_INVALID);
-    m_goalCivic.edit() = goalCivic;
+Handle CivicResearchContract::Initialize(CivicTypes goalCivic, int priority, int presentValue, PlayerTypes owner) {
+    if (goalCivic == CivicTypes{-1}) SetStatus(decltype(GetProgress())::CP_INVALID);
+    m_goalCivic = goalCivic;
     SetPresentValue(FixedPoint{presentValue});
     return InitializeBase(owner, UINT32_MAX, priority);
 }
 
 // Linux XP2 RVA 0x200cb50
-bool CivicResearchContract::Execute(GameCore::AI::CultureAi & controller) {
-    controller.IncreasePriority(m_goalCivic.m_value, GetPresentValue());
+bool CivicResearchContract::Execute(CultureAi& controller) {
+    controller.IncreasePriority(m_goalCivic.get(), GetPresentValue());
     return true;
 }
 
 // Linux XP2 RVA 0x200cb90
-bool CivicResearchContract::Update(const GameCore::AI::CultureAi & controller) {
-    using Simulation::AICities::Progress;
+bool CivicResearchContract::Update(const CultureAi& controller) {
     const auto& culture = controller.GetCulture();
-    const auto goal = m_goalCivic.m_value;
-    if (goal == CivicTypes{-1}) return false;
-    if (culture.HasCivic(controller.civicRules(), static_cast<int>(goal))) {
-        SetStatus(Progress::CP_COMPLETED);
-    } else if (culture.IsProgressingCivic(static_cast<int>(goal))) {
-        m_nextCivic.edit() = goal;
-        SetStatus(Progress::CP_IN_PROGRESS);
+    if (m_goalCivic == CivicTypes{-1}) return false;
+    if (culture.HasCivic(m_goalCivic.get())) {
+        SetStatus(decltype(GetProgress())::CP_COMPLETED);
+    } else if (culture.IsProgressingCivic(m_goalCivic.get())) {
+        m_nextCivic = m_goalCivic.get();
+        SetStatus(decltype(GetProgress())::CP_IN_PROGRESS);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x200cc30
-bool CivicResearchContract::Validate(const GameCore::AI::CultureAi & controller) const {
-    const auto goal = m_goalCivic.m_value;
-    return goal != CivicTypes{-1} && !controller.GetCulture().HasCivic(controller.civicRules(), static_cast<int>(goal))
-        && GetProgress() != Simulation::AICities::Progress::CP_COMPLETED;
+bool CivicResearchContract::Validate(const CultureAi& controller) const {
+    return m_goalCivic != CivicTypes{-1} && !controller.GetCulture().HasCivic(m_goalCivic.get()) &&
+           GetProgress() != decltype(GetProgress())::CP_COMPLETED;
 }
 
 // Linux XP2 RVA 0x200cc90
-void CivicResearchContract::Read(Serialization::IStream & stream) {
+void CivicResearchContract::Read(Serialization::IStream& stream) {
     Contract::Read(stream);
-    auto& in = stream.bytes;
     unsigned version;
-    Simulation::MessageStream::Read(in, version);
-    if (version != 1) throw std::invalid_argument("unsupported XP2 CivicResearchContract version");
-    readPayload(in);
-}
-
-void CivicResearchContract::loadArchiveFields(Serialization::IStream& stream) {
-    Contract::loadArchiveFields(stream);
-    readPayload(stream.bytes);
-}
-
-void CivicResearchContract::readPayload(std::istream& in) {
-    m_goalCivic.edit() = CivicTypes(Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions()));
-    m_nextCivic.edit() = CivicTypes(Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions()));
+    stream >> version;
+    m_goalCivic = CivicTypes(Serialization::ReadHashToIndex(stream, Definitions::GetCivicDefinitions()));
+    m_nextCivic = CivicTypes(Serialization::ReadHashToIndex(stream, Definitions::GetCivicDefinitions()));
 }
 
 // Linux XP2 RVA 0x200cd10
-void CivicResearchContract::Write(Serialization::OStream & stream) const {
+void CivicResearchContract::Write(Serialization::OStream& stream) const {
     Contract::Write(stream);
-    auto& out = stream.bytes;
-    Simulation::MessageStream::Write(out, 1u);
-    Serialization::WriteIndexToHash(out, unsigned(m_goalCivic.m_value), Definitions::GetCivicDefinitions());
-    Serialization::WriteIndexToHash(out, unsigned(m_nextCivic.m_value), Definitions::GetCivicDefinitions());
-}
-
-// Linux XP2 RVA 0x200e760
-// Linux XP2 RVA 0x200e7a0
-CivicResearchContract::~CivicResearchContract() = default;
-
-// Linux XP2 RVA 0x26d16a0
-CivicTypes CivicResearchContract::GetCivic() const {
-    return m_goalCivic.m_value;
+    stream << 1u;
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_goalCivic.get()), Definitions::GetCivicDefinitions());
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_nextCivic.get()), Definitions::GetCivicDefinitions());
 }
 
 } // namespace GameCore::AI::Control

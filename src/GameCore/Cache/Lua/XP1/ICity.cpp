@@ -1,189 +1,30 @@
 #include "GameCore/Cache/Lua/XP1/ICity.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280d800
 void ICity::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICity>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.cpp",
+            38, 51, 0) ICity());
+    }
 }
 
 // Linux XP2 RVA 0x280d870
 void ICity::PushMethods(lua_State* L, int t) {
     GameCore::Cache::Lua::ICity::PushMethods(L, t);
-    GameCore::Lua::detail::setMethod(L, t, "GetCulturalIdentity", lGetCulturalIdentity);
-    GameCore::Lua::detail::setMethod(L, t, "GetLoyaltyAdvice", lGetLoyaltyAdvice);
-    GameCore::Lua::detail::setMethod(L, t, "GetAssignedGovernor", lGetAssignedGovernor);
-    GameCore::Lua::detail::setMethod(L, t, "GetAllAssignedGovernors", lGetAllAssignedGovernors);
+    hks_pushnamedcclosure(L, lGetCulturalIdentity, 0, "lGetCulturalIdentity", 0);
+    lua_setfield(L, t, "GetCulturalIdentity");
+    hks_pushnamedcclosure(L, lGetLoyaltyAdvice, 0, "lGetLoyaltyAdvice", 0);
+    lua_setfield(L, t, "GetLoyaltyAdvice");
+    hks_pushnamedcclosure(L, lGetAssignedGovernor, 0, "lGetAssignedGovernor", 0);
+    lua_setfield(L, t, "GetAssignedGovernor");
+    hks_pushnamedcclosure(L, lGetAllAssignedGovernors, 0, "lGetAllAssignedGovernors", 0);
+    lua_setfield(L, t, "GetAllAssignedGovernors");
 }
-
-// XP2 pending 0x280d940
-int32_t ICity::lGetCulturalIdentity(lua_State * L) {
-    /* XP2 assembly
-    0x280d940: push   rbx
-    0x280d941: mov    rbx,rdi
-    0x280d944: mov    esi,0x1
-    0x280d949: mov    edx,0x1
-    0x280d94e: call   1e239c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x280d953: mov    rdi,rax
-    0x280d956: call   1f9d490 <GameCore::Cache::City::Instance::EditCulturalIdentity()@plt>
-    0x280d95b: mov    rdi,rbx
-    0x280d95e: mov    rsi,rax
-    0x280d961: call   1e25a20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityCulturalIdentity, GameCore::Cache::City::CulturalIdentity>::Push(lua_State*, GameCore::Cache::City::CulturalIdentity*)@plt>
-    0x280d966: mov    eax,0x1
-    0x280d96b: pop    rbx
-    0x280d96c: ret
-    */
-    xp2::unimplemented(0x280d940);
-}
-
-// XP2 pending 0x280d970
-int32_t ICity::lGetLoyaltyAdvice(lua_State * L) {
-    /* XP2 assembly
-    0x280d970: push   rbx
-    0x280d971: sub    rsp,0x20
-    0x280d975: mov    rbx,rdi
-    0x280d978: mov    esi,0x1
-    0x280d97d: mov    edx,0x1
-    0x280d982: call   1e239c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x280d987: lea    rdi,[rsp+0x8]
-    0x280d98c: mov    rsi,rax
-    0x280d98f: call   1ee90d0 <GameCore::Cache::City::Instance::GetLoyaltyAdvice() const@plt>
-    0x280d994: test   BYTE PTR [rsp+0x8],0x1
-    0x280d999: lea    rsi,[rsp+0x9]
-    0x280d99e: cmovne rsi,QWORD PTR [rsp+0x18]
-    0x280d9a4: mov    rdi,rbx
-    0x280d9a7: call   1f91d40 <lua_pushstring(lua_State*, char const*)@plt>
-    0x280d9ac: lea    rdi,[rsp+0x8]
-    0x280d9b1: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x280d9b6: mov    eax,0x1
-    0x280d9bb: add    rsp,0x20
-    0x280d9bf: pop    rbx
-    0x280d9c0: ret
-    0x280d9c1: mov    rbx,rax
-    0x280d9c4: lea    rdi,[rsp+0x8]
-    0x280d9c9: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x280d9ce: mov    rdi,rbx
-    0x280d9d1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x280d970);
-}
-
-// XP2 pending 0x280d9e0
-int32_t ICity::lGetAssignedGovernor(lua_State * L) {
-    /* XP2 assembly
-    0x280d9e0: push   rbp
-    0x280d9e1: push   r15
-    0x280d9e3: push   r14
-    0x280d9e5: push   rbx
-    0x280d9e6: push   rax
-    0x280d9e7: mov    rbx,rdi
-    0x280d9ea: mov    r14d,0x1
-    0x280d9f0: mov    esi,0x1
-    0x280d9f5: mov    edx,0x1
-    0x280d9fa: call   1e239c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x280d9ff: mov    rbp,rax
-    0x280da02: test   rbp,rbp
-    0x280da05: je     280da41
-    0x280da07: call   1ed7de0 <GameCore::Cache::Player::Manager::GetInstance()@plt>
-    0x280da0c: mov    r15,rax
-    0x280da0f: mov    rdi,rbp
-    0x280da12: call   1fb9558 <GameCore::Cache::City::Instance::GetOwner() const@plt>
-    0x280da17: mov    rdi,r15
-    0x280da1a: mov    esi,eax
-    0x280da1c: call   1e09790 <GameCore::Cache::Player::Manager::GetPlayer(GameCore::PlayerTypes) const@plt>
-    0x280da21: mov    rdi,rax
-    0x280da24: call   1e9dee0 <GameCore::Cache::Player::Instance::GetGovernors() const@plt>
-    0x280da29: mov    rdi,rax
-    0x280da2c: mov    rsi,rbp
-    0x280da2f: call   1f68910 <GameCore::Cache::Player::Governors::GetAssignedGovernor(GameCore::Cache::City::Instance*) const@plt>
-    0x280da34: mov    rdi,rbx
-    0x280da37: mov    rsi,rax
-    0x280da3a: call   1e0fb30 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>::Push(lua_State*, GameCore::Cache::Governor::Instance*)@plt>
-    0x280da3f: jmp    280da44
-    0x280da41: xor    r14d,r14d
-    0x280da44: mov    eax,r14d
-    0x280da47: add    rsp,0x8
-    0x280da4b: pop    rbx
-    0x280da4c: pop    r14
-    0x280da4e: pop    r15
-    0x280da50: pop    rbp
-    0x280da51: ret
-    */
-    xp2::unimplemented(0x280d9e0);
-}
-
-// XP2 pending 0x280da60
-int32_t ICity::lGetAllAssignedGovernors(lua_State * L) {
-    /* XP2 assembly
-    0x280da60: push   rbp
-    0x280da61: push   r15
-    0x280da63: push   r14
-    0x280da65: push   r13
-    0x280da67: push   r12
-    0x280da69: push   rbx
-    0x280da6a: push   rax
-    0x280da6b: mov    r15,rdi
-    0x280da6e: mov    r13d,0x1
-    0x280da74: mov    esi,0x1
-    0x280da79: mov    edx,0x1
-    0x280da7e: call   1e239c0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x280da83: mov    r14,rax
-    0x280da86: test   r14,r14
-    0x280da89: je     280db1b
-    0x280da8f: xor    esi,esi
-    0x280da91: xor    edx,edx
-    0x280da93: mov    rdi,r15
-    0x280da96: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x280da9b: call   1ed7de0 <GameCore::Cache::Player::Manager::GetInstance()@plt>
-    0x280daa0: mov    rdi,rax
-    0x280daa3: call   1edb130 <GameCore::Cache::Player::Manager::GetAliveMajors() const@plt>
-    0x280daa8: mov    rbp,rax
-    0x280daab: mov    rdi,rbp
-    0x280daae: call   1f102c0 <eastl::vector<GameCore::Cache::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x280dab3: mov    rbx,rax
-    0x280dab6: mov    rdi,rbp
-    0x280dab9: call   1f3cf50 <eastl::vector<GameCore::Cache::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x280dabe: mov    r12,rax
-    0x280dac1: cmp    rbx,r12
-    0x280dac4: je     280db1e
-    0x280dac6: mov    r13d,0x1
-    0x280dacc: nop    DWORD PTR [rax+0x0]
-    0x280dad0: mov    rdi,QWORD PTR [rbx]
-    0x280dad3: call   1e9dee0 <GameCore::Cache::Player::Instance::GetGovernors() const@plt>
-    0x280dad8: mov    rdi,rax
-    0x280dadb: mov    rsi,r14
-    0x280dade: call   1f68910 <GameCore::Cache::Player::Governors::GetAssignedGovernor(GameCore::Cache::City::Instance*) const@plt>
-    0x280dae3: test   rax,rax
-    0x280dae6: je     280db0a
-    0x280dae8: mov    rdi,r15
-    0x280daeb: mov    rsi,rax
-    0x280daee: call   1e0fb30 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>::Push(lua_State*, GameCore::Cache::Governor::Instance*)@plt>
-    0x280daf3: lea    ebp,[r13+0x1]
-    0x280daf7: mov    esi,0xfffffffe
-    0x280dafc: mov    rdi,r15
-    0x280daff: mov    edx,r13d
-    0x280db02: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x280db07: mov    r13d,ebp
-    0x280db0a: add    rbx,0x8
-    0x280db0e: cmp    r12,rbx
-    0x280db11: jne    280dad0
-    0x280db13: mov    r13d,0x1
-    0x280db19: jmp    280db1e
-    0x280db1b: xor    r13d,r13d
-    0x280db1e: mov    eax,r13d
-    0x280db21: add    rsp,0x8
-    0x280db25: pop    rbx
-    0x280db26: pop    r12
-    0x280db28: pop    r13
-    0x280db2a: pop    r14
-    0x280db2c: pop    r15
-    0x280db2e: pop    rbp
-    0x280db2f: ret
-    */
-    xp2::unimplemented(0x280da60);
-}
-
-// Linux XP2 RVA 0x280db30
-ICity::ICity() = default;
 
 } // namespace GameCore::Cache::Lua::XP1

@@ -1,60 +1,45 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d31e40
-ReciprocalPlayer::ReciprocalPlayer() {
-    /* XP2 assembly
-    0x2d31e40: push   rbx
-    0x2d31e41: mov    rbx,rdi
-    0x2d31e44: mov    esi,0xcb8684ca
-    0x2d31e49: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d31e4e: mov    rax,QWORD PTR [rip+0xdddc83]        # 3b0fad8 <vtable for GameCore::Reporting::Notification::ReciprocalPlayer+0x19418>
-    0x2d31e55: add    rax,0x10
-    0x2d31e59: mov    QWORD PTR [rbx],rax
-    0x2d31e5c: pop    rbx
-    0x2d31e5d: ret
-    */
-    xp2::unimplemented(0x2d31e40);
-}
+static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d31f30
-Instance ReciprocalPlayer::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    auto record = Instance::Create(pool, definition, player, true, request);
-    record.duplicate_check = &IsDuplicate;
-    return record;
+// Linux XP2 RVA 0x2d31e60
+bool ReciprocalPlayer::IsDuplicate(const Instance& kCompareTo) const {
+    if (GetType() != kCompareTo.GetType()) return false;
+    const int first = m_kParameters.GetVariant(0xf06a2af2);
+    const int second = m_kParameters.GetVariant(0x876d1a64);
+    const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
+    const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
+    return (first == otherFirst && second == otherSecond) ||
+        (second == otherFirst && first == otherSecond);
 }
 
 // Linux XP2 RVA 0x2d31f50
-void ReciprocalPlayer::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x492b0432, 0x2e66c50c, 0xab7dbb2e, 0xb3eff359});
+void ReciprocalPlayer::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_MAKE_PEACE, &Create);
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_DECLARE_WAR, &Create);
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_MAKE_PEACE_CITY_STATE, &Create);
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_DECLARE_WAR_CITY_STATE, &Create);
 }
 
-// XP2 pending 0x2d32050
-ReciprocalPlayer::~ReciprocalPlayer() {
-    /* XP2 assembly
-    0x2d32050: push   rbx
-    0x2d32051: mov    rbx,rdi
-    0x2d32054: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d32059: mov    rdi,rbx
-    0x2d3205c: pop    rbx
-    0x2d3205d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d32050);
+// Linux XP2 RVA 0x2d31fc0
+void ReciprocalPlayer::Unregister() {
+    ms_InstancePool.Clear();
 }
 
-// Linux XP2 RVA 0x2d31e60
-bool ReciprocalPlayer::IsDuplicate(const Instance& candidate, const Instance& other) {
-    if (candidate.type != other.type) return false;
-    const auto first = candidate.Integer(0xf06a2af2);
-    const auto second = candidate.Integer(0x876d1a64);
-    const auto a = other.Integer(0xf06a2af2);
-    const auto b = other.Integer(0x876d1a64);
-    return (first == a && second == b) || (first == b && second == a);
+// Linux XP2 RVA 0x2d31f30
+Instance* ReciprocalPlayer::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ReciprocalPlayer.cpp",
+            57, 51, 0) ReciprocalPlayer();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

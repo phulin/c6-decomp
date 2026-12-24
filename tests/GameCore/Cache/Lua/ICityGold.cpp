@@ -1,7 +1,0 @@
-#include "GameCore/Cache/Lua/ICityGold.hpp"
-
-// XP2 test 0x277ad50 ICityGold::lGetPurchaseCost
-// XP2 test 0x277ade0 ICityGold::lGetPlotPurchaseCost
-// XP2 test 0x277ae70 ICityGold::lCanPlaceUnit
-// XP2 test 0x277aec0 ICityGold::lIsBuildingFaithPurchaseEnabled
-// XP2 test 0x277af10 ICityGold::lIsUnitFaithPurchaseEnabled

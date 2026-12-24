@@ -1,102 +1,257 @@
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include <algorithm>
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Message/Signal.inl"
+#include "Platform/Memory.hpp"
+
+// Let Clang infer that reading the unit location cannot throw during event dispatch.
+template const GameCore::PlotCoord& FAutoVariable<GameCore::PlotCoord, GameCore::Unit::IInstance>::get() const;
+
+namespace GameCore {
+extern YieldTypes YIELD_CULTURE;
+extern YieldTypes YIELD_FAITH;
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_PRODUCTION;
+extern YieldTypes YIELD_SCIENCE;
+}
 
 namespace GameCore::Unit::Operations {
-namespace ops = Simulation::SkipTurn;
-using Simulation::Builder::Hash;
-using Simulation::Builder::Id;
 
 // Linux XP2 RVA 0x2da8ad0
-bool RemoveFeature::Register(Simulation::UnitOperations::Registry& registry, World& world) {
-    return registry.Register(Create(world));
+void RemoveFeature::Register() {
+    Manager::Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2da8b00
-std::unique_ptr<RemoveFeature> RemoveFeature::Create(World& world) {
-    return std::make_unique<RemoveFeature>(world);
+RemoveFeature * RemoveFeature::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveFeature.cpp",
+        44, 51, 0) RemoveFeature();
 }
 
 // Linux XP2 RVA 0x2da8b40
-Id RemoveFeature::GetOperationType(const ops::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
+UnitOperationTypes RemoveFeature::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2da8b70
-RemoveFeature::RemoveFeature(World& world) : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), world(world) {}
+RemoveFeature::RemoveFeature() {
+    m_uiOperationTypeHash = GetOperationHash();
+}
 
 // Linux XP2 RVA 0x2da8ba0
-bool RemoveFeature::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation&,
-                             std::optional<Simulation::PlotCoord> location, bool visible_only) const {
-    const auto& unit = world.Actor(manager);
-    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || unit.IsGreatPerson()) return false;
-    const auto& rules = world.build.yields;
-    const auto* p = location ? rules.map.GetPlot(*location) : nullptr;
-    if (!p || rules.plots.at(p->index).owner != unit.owner) return false;
-    return visible_only || world.CanUnitRemoveFeature(p, &unit, false);
-}
-
-// Linux XP2 RVA 0x2da9050
-Id RemoveFeature::ObtainYield(Id player, Id feature, const StartingUnit& unit) const {
-    const auto it = world.features.find(feature);
-    if (it == world.features.end()) return 0;
-    Id total = 0;
-    for (const auto& row : it->second.yields) {
-        if (row.yield == -1) continue;
-        auto* city = world.FindClosest(player, world.Location(unit), true, unit.owner);
-        Id amount = row.amount;
-        if (amount > 0) {
-            amount = world.build.game.grants.AdjustForGameSpeed(world.Escalate(amount, player));
-            amount = world.ApplyBonus(amount, city);
+bool RemoveFeature::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &,
+    const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    bool bCanStart = false;
+    if (pkUnit->GetBuildCharges() > 0 && pkUnit->CanMove() && !pkUnit->IsGreatPerson()) {
+        bCanStart = pkUnit->GetOwner() == pkPlot->GetOwner();
+        if (bCanStart && !bIsExclusionTest) {
+            const GameCore::Map::Terrain::Builder & kBuilder =
+                GameCore::Context::Globals::GetMap()->GetTerrainBuilder();
+            bCanStart = kBuilder.CanUnitRemoveFeature(pkPlot, pkUnit, bIsExclusionTest, pkResults);
         }
-        world.Award(player, city, row.yield, amount);
-        total = Id(Hash(total) + Hash(amount));
     }
-    return total;
-}
-
-// Both handlers send the old feature again after terrain removal. A listener
-// can change the added flag before the virtual yield calculation.
-Id RemoveFeature::ClearAndAward(GameCore::Unit::Operations::Manager& manager, StartingUnit& unit, Id feature) const {
-    manager.Send({ops::EventType::started, hash, 0});
-    world.ClearFeature(world.Location(unit));
-    world.build.game.grants.game.GetSignals().feature_removed.Emit(&world.Location(unit), feature);
-    if (world.feature_removed) world.feature_removed(world.Location(unit), feature);
-    const auto tile = world.feature_plots.find(world.Location(unit).index);
-    const Id total = tile != world.feature_plots.end() && tile->second.added
-        ? 0 : ObtainYield(unit.owner, feature, unit);
-    world.BonusFaith(unit.owner, total);
-    return total;
+    return bCanStart;
 }
 
 // Linux XP2 RVA 0x2da8c30
-void RemoveFeature::Start(GameCore::Unit::Operations::Manager& manager, const Node&, ops::StartData& data) const {
-    auto& unit = world.Actor(manager);
-    const Id feature = world.build.yields.plots.at(world.Location(unit).index).feature;
-    if (feature == -1) return;
-    ClearAndAward(manager, unit, feature);
-    world.Consume(manager, unit, true);
-    data.action = true;
+void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
+    if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+    }
+
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const GameCore::FeatureTypes eFeature = pkUnit->GetPlot()->GetFeatureType();
+    if (eFeature == GameCore::FeatureTypes{-1}) return;
+
+    const bool bVisible = GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation());
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+    if (bVisible) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x981a9186u, 0xb208f5a8u), pkUnit->GetComponentID());
+    }
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x878cd252u), pkUnit->GetLocation(), 0);
+
+    GameCore::Map::Terrain::Builder & kBuilder = GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
+    kBuilder.SetFeatureType(GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()),
+        GameCore::FeatureTypes{-1}, GameCore::DirectionTypes{-1});
+    GameCore::Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(
+        GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), eFeature);
+
+    const GameCore::PlotCoord kUnitLocation(pkUnit->GetLocation());
+    int iValue = 0;
+    if (!GameCore::Context::Globals::GetMap()->GetPlot(kUnitLocation)->HasFeatureBeenAdded()) {
+        iValue = ObtainYield(&kPlayer, eFeature, pkUnit);
+    }
+
+    if (kPlayer.GetReligion().GetFaithHarvestModifier() > 0 && iValue > 0) {
+        GameCore::FixedPoint xFaithModifier(kPlayer.GetReligion().GetFaithHarvestModifier());
+        GameCore::FixedPoint xHarvestFaith = GameCore::FixedPoint(iValue) *
+            (xFaithModifier / GameCore::FixedPoint(100));
+        kPlayer.EditReligion().ChangeFaithBalance(xHarvestFaith);
+
+        if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+            Localization::String szString = Localization::Lookup("LOC_WORLD_FAITH_INCREASE_FLOATER");
+            szString << xHarvestFaith.AsInt();
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_FAITH)),
+                pkUnit->GetComponentID(), kUnitLocation, szString);
+        }
+    }
+
+    pkUnit->ChangeBuildCharges(-1);
+    if (pkUnit->GetBuildCharges() <= 0 && !pkUnit->IsCombat()) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+        kPlayer.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
+    }
+    kCallerData.bAction = true;
 }
 
 // Linux XP2 RVA 0x2da9030
-ops::Request RemoveFeature::MakeRequest(const ops::Context& context) {
-    return {{GetOperationType(context)}};
+Request RemoveFeature::MakeRequest() {
+    return Request(GetOperationType());
 }
 
-// Linux XP2 RVA 0x2da9720
-Hash RemoveFeature::GetOperationHash() {
-    return 0xd1fde2e6;
-}
+// Linux XP2 RVA 0x2da9050
+int RemoveFeature::ObtainYield(GameCore::Player::Instance * pkPlayer, GameCore::FeatureTypes eFeature,
+    GameCore::Unit::Instance * pkUnit) const {
+    const GameCore::Definition::Feature *const pkFeature =
+        GameCore::Definitions::GetFeatureDefinitions().At(static_cast<unsigned>(eFeature));
+    const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove> &
+        kFeatureRemoveCollection = pkFeature->GetFeatureRemoveCollection();
+    int iFinalValue = 0;
 
-// Linux XP2 RVA 0x2da9730
-RemoveFeature::~RemoveFeature() = default;
+    for (const GameCore::Definition::Feature_Remove *const & featureRemove : kFeatureRemoveCollection) {
+        if (featureRemove->GetYieldReference() != nullptr) {
+            const GameCore::Definition::Yield *const pYield = featureRemove->GetYieldReference();
+            int iValue = featureRemove->GetYield();
+            GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYield->GetCollectionIndex());
+            GameCore::City::Instance * pkCity = pkPlayer->GetCities().FindClosest(
+                pkUnit->GetPlot(), true, pkUnit->GetOwner());
+            if (iValue > 0) {
+                int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
+                iPercentResearched = std::max(iPercentResearched, pkPlayer->GetCulture().GetPercentCompleteAllCivics());
+                GameCore::Rules::Economic::Instance & kEconomic = GameCore::Rules::Economic::Get();
+                iValue = kEconomic.ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+                    iValue, GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
+                iValue = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iValue);
+                if (pkCity != nullptr) {
+                    int iBonusModifier = pkCity->GetResources().GetHarvestBonusModifier();
+                    iValue = (iBonusModifier + 100) * iValue / 100;
+                }
+            }
+
+            if (eYield == GameCore::YIELD_PRODUCTION) {
+                if (pkCity != nullptr) {
+                    pkCity->EditBuildQueue().AddProgress(GameCore::FixedPoint(iValue));
+                    if (iValue > 0 && GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+                        Localization::String szString = Localization::Lookup("LOC_WORLD_PRODUCTION_INCREASE_FLOATER");
+                        szString << iValue;
+                        GameCore::Reporting::Event::Send(
+                            GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_PRODUCTION)),
+                            pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                    }
+                }
+            } else if (eYield == GameCore::YIELD_FOOD) {
+                if (pkCity != nullptr) {
+                    pkCity->EditGrowth().AddGrowth(GameCore::FixedPoint(iValue));
+                    if (iValue > 0 && GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+                        Localization::String szString = Localization::Lookup("LOC_WORLD_FOOD_INCREASE_FLOATER");
+                        szString << iValue;
+                        GameCore::Reporting::Event::Send(
+                            GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_PRODUCTION)),
+                            pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                    }
+                }
+            } else if (eYield == GameCore::YIELD_CULTURE) {
+                pkPlayer->EditCulture().ChangeCurrentCulturalProgress(GameCore::FixedPoint(iValue));
+                if (iValue > 0 && GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+                    Localization::String szString = Localization::Lookup("LOC_WORLD_CULTURE_INCREASE_FLOATER");
+                    szString << iValue;
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_PRODUCTION)),
+                        pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                }
+            } else if (eYield == GameCore::YIELD_FAITH) {
+                pkPlayer->EditReligion().ChangeFaithBalance(GameCore::FixedPoint(iValue));
+                if (iValue > 0 && GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+                    Localization::String szString = Localization::Lookup("LOC_WORLD_FAITH_INCREASE_FLOATER");
+                    szString << iValue;
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_PRODUCTION)),
+                        pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                }
+            } else if (eYield == GameCore::YIELD_GOLD) {
+                pkPlayer->EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(iValue));
+                if (iValue > 0 && GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+                    Localization::String szString = Localization::Lookup("LOC_WORLD_GOLD_INCREASE_FLOATER");
+                    szString << iValue;
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_PRODUCTION)),
+                        pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                }
+            } else if (eYield == GameCore::YIELD_SCIENCE) {
+                pkPlayer->EditTechs().ChangeCurrentResearchProgress(GameCore::FixedPoint(iValue));
+                if (iValue > 0 && GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+                    Localization::String szString = Localization::Lookup("LOC_WORLD_SCIENCE_INCREASE_FLOATER");
+                    szString << iValue;
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned>(GameCore::YIELD_PRODUCTION)),
+                        pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                }
+            }
+
+            iFinalValue += iValue;
+        }
+    }
+    return iFinalValue;
+}
 
 } // namespace GameCore::Unit::Operations

@@ -1,31 +1,25 @@
-#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/IModifierObject.hpp"
-#include "GameEffects/Memory/Allocator.hpp"
-
-namespace GameEffects::Memory {
-using ObjectAllocator = Allocator<std::shared_ptr<IModifierObject>>;
-
-// Linux XP2 RVA 0x2446bc0
-template bool operator==(const ObjectAllocator&, const ObjectAllocator&) noexcept;
-
-// Linux XP2 RVA 0x24469d0
-template bool operator!=(const ObjectAllocator&, const ObjectAllocator&) noexcept;
-} // namespace GameEffects::Memory
-
-namespace Simulation::Modifiers {
-
-// Linux XP2 RVA 0x24249a0
-bool ObjectTypeId::operator==(const ObjectTypeId& other) const { return bytes == other.bytes; }
-
-// Linux XP2 RVA 0x24249f0
-bool ObjectTypeId::operator<(const ObjectTypeId& other) const { return bytes < other.bytes; }
-
-} // namespace Simulation::Modifiers
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/IBeliefInterface.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
+#include "GameEffects/IDistrictInterface.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IGovernorInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IPlotYieldsInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameEffects/IRandomInterface.hpp"
+#include "GameEffects/IReligionInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/ITradeRouteInterface.hpp"
+#include "GameEffects/IUnitDeathInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameEffects {
-
-// Linux XP2 RVA 0x241cd60
-IModifierObject::IModifierObject() = default;
 
 // Linux XP2 RVA 0x2439e10
 // Linux XP2 RVA 0x2439e20

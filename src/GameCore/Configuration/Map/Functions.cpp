@@ -1,18 +1,12 @@
 #include "GameCore/Configuration/Map/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 
 namespace GameCore::Configuration::Map {
 
-// XP2 pending 0x28eaa40
-GameCore::Configuration::Map::Instance & EditInstance() {
-    /* XP2 assembly
-    0x28eaa40: push   rax
-    0x28eaa41: call   1f4b360 <GameCore::Context::Globals::EditConfiguration()@plt>
-    0x28eaa46: mov    rdi,rax
-    0x28eaa49: call   1ecb360 <GameCore::Configuration::Game::Instance::EditMapConfiguration()@plt>
-    0x28eaa4e: pop    rcx
-    0x28eaa4f: ret
-    */
-    xp2::unimplemented(0x28eaa40);
+// Linux XP2 RVA 0x28eaa30
+const Instance& GetInstance() {
+    return Context::Globals::GetConfiguration()->GetMapConfiguration();
 }
 
 } // namespace GameCore::Configuration::Map

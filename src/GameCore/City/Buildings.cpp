@@ -1,408 +1,1426 @@
-#include "GameCore/City/Buildings.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
-#include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/City/Buildings.inl"
+#include "GameCore/ParentPtr.inl"
+
+#include "GameCore/City/BuildingName.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Building_GreatWork.inl"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereq.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/DomainMask.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.inl"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/GreatWork.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Rules/Cities/Shared/Instance.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Rules/Buildings/Functions.hpp"
+#include "GameCore/Rules/Buildings/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/City/ExtraGreatWorkSlots.hpp"
+#include "GameCore/City/GreatWorkBuilding.hpp"
+#include "GameCore/City/GreatWorkSlot.hpp"
+#include "GameCore/City/WonderYieldModifier.hpp"
+#include "GameCore/City/YieldChangeFromFeatures.hpp"
+#include "GameCore/Game/Eras.hpp"
 #include "AutoVariableString.hpp"
-#include "XP2/Types.hpp"
+#include "GameCore/City/BuildingYieldModifier.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Localization/String.hpp"
+
+#include <EASTL/algorithm.h>
+#include <algorithm>
+#include <cstring>
+
+namespace GameCore {
+extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+extern GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
+extern GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
+extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
+extern GreatWorkObjectTypes GREATWORKOBJECT_HERO;
+extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
+}
+
+// Linux XP2 RVA 0x2863e60
+void GameCore::City::Buildings::DoFoundCity() {
+}
 
 namespace GameCore::City {
 
-Buildings::Buildings(std::vector<Simulation::CityBuilding> values) : entries(std::move(values)) {}
+// Linux XP2 RVA 0x2863bf0
+void Buildings::Initialize(GameCore::City::Instance * pCity) {
+    m_pCity = pCity;
+    Reset();
+}
 
-Buildings::Buildings(const Buildings& source) { *this = source; }
+// Linux XP2 RVA 0x2863e70
+bool Buildings::HasBuilding(GameCore::BuildingTypes eBuilding) const {
+    return eBuilding != BuildingTypes::NO_BUILDING && GetBuildingLocation(eBuilding) >= 0;
+}
 
-// Linux XP2 RVA 0x2863880
-void Buildings::RemoveAllBuildings() {
-    auto& city = archive_owner ? *archive_owner : EditCity();
-    Simulation::Relics::Buildings slots{city.identity, *this};
-    const auto* production = city.queue.effects.buildings;
-    const auto count = std::ssize(entries);
-    for (std::int32_t i = 0; i < count; ++i) {
-        RemoveBuilding(i, [&](std::int32_t index) {
-            if (!production || !production->great_works)
-                slots.RemoveGreatWorkSlots(index);
-        }, &city.queue);
+// Linux XP2 RVA 0x2863e90
+int Buildings::GetBuildingLocation(GameCore::BuildingTypes eBuilding) const {
+    return static_cast<uint>(eBuilding) < m_aiBuildingLoc.size() ? m_aiBuildingLoc[int(eBuilding)] : -1;
+}
+
+// Linux XP2 RVA 0x2864b60
+bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
+    return int(eBuilding) >= 0 && int(eBuilding) < int(m_abPillaged.size()) && m_abPillaged[int(eBuilding)];
+}
+
+// Linux XP2 RVA 0x289c360
+GameCore::EraTypes Buildings::GetEraCreated(GameCore::BuildingTypes eBuilding) const {
+    return static_cast<EraTypes>(m_aeEraCreated[int(eBuilding)]);
+}
+
+// Linux XP2 RVA 0x28bcf50
+void Buildings::SetEraCreated(GameCore::BuildingTypes eBuilding, GameCore::EraTypes eNewValue) {
+    m_aeEraCreated[int(eBuilding)] = static_cast<short>(eNewValue);
+}
+
+// Linux XP2 RVA 0x1fe2700
+int Buildings::GetNumUnitsSupported(GameCore::BuildingTypes eBuilding) const {
+    return m_aiNumUnitsSupported[int(eBuilding)];
+}
+
+// Linux XP2 RVA 0x24214e0
+void Buildings::ChangeNumUnitsSupported(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_aiNumUnitsSupported[int(eBuilding)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2864f00
+void Buildings::SetEraCreatedToGameEra(GameCore::BuildingTypes eBuilding) {
+    m_aeEraCreated[int(eBuilding)] = static_cast<short>(Game::Eras::Get().GetCurrentEra());
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28631a0
+void Buildings::Reset() {
+    const int iBuildingCount = Definitions::GetBuildingDefinitions().GetCount();
+    const auto& kPrereqs = Definitions::GetUnit_BuildingPrereqDefinitions();
+
+    m_aiBuildingLoc.clear();
+    m_aiBuildingLoc.resize(iBuildingCount, -1);
+    m_abPillaged.clear();
+    m_abPillaged.resize(iBuildingCount, false);
+    m_aeEraCreated.clear();
+    m_aeEraCreated.resize(iBuildingCount, -1);
+    m_aiNumUnitsSupported.clear();
+    m_aiNumUnitsSupported.resize(iBuildingCount, -1);
+    m_aYieldModifiers.clear();
+    m_aYieldChanges.clear();
+    m_aYieldChangesCityStates.clear();
+    m_aWonderYieldChanges.clear();
+    m_aGreatWorkBuildings.clear();
+    m_aYieldChangeFromFeatures.clear();
+    m_aBuildingNameOverrides.clear();
+
+    auto kPrereq = kPrereqs.begin();
+    const auto kPrereqsEnd = kPrereqs.end();
+    for (; kPrereq != kPrereqsEnd; ++kPrereq) {
+        if (static_cast<unsigned short>((*kPrereq)->GetNumSupported()) == 0xffff) continue;
+        const auto* buildingReference = (*kPrereq)->GetPrereqBuildingReference();
+        if (!buildingReference) continue;
+        m_aiNumUnitsSupported[buildingReference->GetCollectionIndex()] =
+            static_cast<short>((*kPrereq)->GetNumSupported());
     }
 }
 
+// Linux XP2 RVA 0x28638e0
+Buildings::Buildings(const Buildings& source) {
+    Initialize(const_cast<GameCore::City::Instance*>(source.m_pCity.get()));
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+        m_aiBuildingLoc[iI] = source.m_aiBuildingLoc[iI];
+        m_abPillaged[iI] = source.m_abPillaged[iI];
+        m_aeEraCreated[iI] = source.m_aeEraCreated[iI];
+        m_aiNumUnitsSupported[iI] = source.m_aiNumUnitsSupported[iI];
+    }
+    m_aGreatWorkBuildings = source.m_aGreatWorkBuildings;
+    m_aExtraGreatWorks = source.m_aExtraGreatWorks;
+    m_aBuildingNameOverrides = source.m_aBuildingNameOverrides;
+}
+
+// Linux XP2 RVA 0x2863db0
+void Buildings::InitializePostLoad() {
+    for (auto& gwBuilding : m_aGreatWorkBuildings) {
+        for (auto& slot : gwBuilding.m_kSlots) {
+            if (slot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto& kCulture = Game::Culture::Get();
+            if (kCulture.GetGreatWorks().at(static_cast<uint>(slot.m_eGreatWorkIndex)).m_eType == GreatWorkTypes::NO_GREATWORK)
+                slot.m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2863f50
+void Buildings::SetBuildingLocation(GameCore::BuildingTypes eBuilding, int iPlotIndex) {
+    if (m_aiBuildingLoc.size() <= static_cast<uint>(eBuilding)) return;
+    const auto index = static_cast<int>(eBuilding);
+    const short prevPlotIndex = m_aiBuildingLoc[index];
+    if (prevPlotIndex == static_cast<short>(iPlotIndex)) return;
+    m_aiBuildingLoc[index] = iPlotIndex;
+
+    const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(index);
+    if (iPlotIndex != -1) {
+        if (buildingInfo->IsCapital()) EditCity().SetAsCapital(true);
+        AddGreatWorkSlots(eBuilding);
+    }
+    if (!buildingInfo->IsRequiresPlacement()) return;
+
+    if (prevPlotIndex != -1) {
+        auto* pkPlot = Context::Globals::EditMap()->EditPlot(prevPlotIndex);
+        if (CManager::GetAttributes(pkPlot).GetWonderType() == eBuilding)
+            Context::Globals::EditMap()->GetImprovementBuilder().SetWonderType(
+                pkPlot, BuildingTypes::NO_BUILDING, GetCity().GetOwner());
+    }
+    if (iPlotIndex != -1) {
+        auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
+        Context::Globals::EditMap()->GetImprovementBuilder().SetWonderType(
+            pkPlot, eBuilding, GetCity().GetOwner());
+    }
+}
+
+// Linux XP2 RVA 0x28640c0
+void Buildings::AddGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
+    const auto buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+    if (!buildingInfo) return;
+    const auto& kGreatWorks = buildingInfo->GetGreatWorkCollection();
+    if (kGreatWorks.GetCount() == 0 && GetExtraGreatWorkSlotsAnyType(eBuilding) <= 0) return;
+
+    GreatWorkBuilding kBuilding;
+    kBuilding.m_eBuilding = eBuilding;
+    for (uint jJ = 0; jJ < kGreatWorks.GetCount(); ++jJ) {
+        GreatWorkSlot kSlot;
+        const auto* pWork = kGreatWorks.At(jJ);
+        const auto eSlot = Definition::Utility::NameToGreatWorkSlotType(
+            static_cast<int>(pWork->GetGreatWorkSlotTypeHash()));
+        if (eSlot != GreatWorkSlotTypes::NO_GREATWORKSLOT) {
+            for (int iI = 0; iI < pWork->GetNumSlots(); ++iI) {
+                kSlot.m_eSlotType = eSlot;
+                kSlot.m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+                kBuilding.m_kSlots.push_back(kSlot);
+            }
+        }
+    }
+    for (const auto& kExtraGreatWorkSlots : m_aExtraGreatWorks) {
+        if (kExtraGreatWorkSlots.m_eBuilding != eBuilding) continue;
+        GreatWorkSlot kSlot;
+        for (int iI = 0; iI < kExtraGreatWorkSlots.m_iAmount; ++iI) {
+            kSlot.m_eSlotType = kExtraGreatWorkSlots.m_eSlot;
+            kSlot.m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+            kBuilding.m_kSlots.push_back(kSlot);
+        }
+    }
+    m_aGreatWorkBuildings.push_back(kBuilding);
+}
+
+// Linux XP2 RVA 0x28642c0
+void Buildings::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
+    if (m_aiBuildingLoc.size() <= static_cast<uint>(eBuilding)) return;
+    const auto index = static_cast<int>(eBuilding);
+    const short iBuildingLocation = m_aiBuildingLoc[index];
+    if (iBuildingLocation == -1) return;
+
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    signals.OnBuildingDestroyed.Dispatch(m_pCity.edit(), eBuilding, iBuildingLocation, true);
+    RemoveGreatWorkSlots(eBuilding);
+
+    if (iBuildingLocation >= 0) {
+        const auto* building = Definitions::GetBuildingDefinitions().At(index);
+        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetTypeHash());
+        if (xp2 && xp2->IsNuclearReactor())
+            Game::Fallout::Manager::GetInstance().RemoveNuclearReactor(iBuildingLocation);
+    }
+
+    auto& rules = Rules::Cities::Get();
+    rules.OnBuildingRemoved(eBuilding, Map::Get().GetPlotXY(iBuildingLocation), &EditCity(), true);
+    SetBuildingLocation(eBuilding, -1);
+    m_abPillaged[index] = false;
+    m_aeEraCreated[index] = -1;
+
+    Reporting::Event::Send(Reporting::Event::Type(0xe074eef4),
+                           Context::Globals::GetMap()->GetPlotXY(iBuildingLocation), static_cast<int>(eBuilding));
+}
+
+// Linux XP2 RVA 0x2864920
+void Buildings::ReplaceBuilding(GameCore::BuildingTypes eBuildingToReplace,
+                                GameCore::BuildingTypes eNewBuilding) {
+    const auto& kOwner = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (kOwner.GetCities().GetBuildBuilding(eBuildingToReplace) != eNewBuilding) return;
+    if (!HasBuilding(eBuildingToReplace)) return;
+    if (!kOwner.GetCities().CanEverConstruct(eNewBuilding)) return;
+
+    ExtraGreatWorkSlotsArray vReplacedBuildingExtraSlots;
+    for (const auto& it : m_aExtraGreatWorks)
+        if (it.m_eBuilding == eBuildingToReplace) vReplacedBuildingExtraSlots.push_back(it);
+
+    RemoveBuilding(eBuildingToReplace);
+    PlotCoord kBuildingPlot;
+    EditCity().EditBuildQueue().CreateBuilding(eNewBuilding, kBuildingPlot, 100, true, false);
+    if (!vReplacedBuildingExtraSlots.empty()) {
+        for (const auto& it : vReplacedBuildingExtraSlots)
+            ChangeExtraGreatWorkSlots(eNewBuilding, it.m_eSlot, it.m_iAmount);
+    }
+}
+
+// Linux XP2 RVA 0x2864ba0
+void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
+                            bool fromCityTransfer,
+                            GameCore::PlayerTypes ePillagingPlayerForNotification) {
+    if (m_abPillaged[static_cast<int>(eBuilding)] == bNewValue && !fromCityTransfer) return;
+
+    const auto* pkBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+    const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+        pkBuildingInfo->GetBuildingTypeHash());
+    auto* pkMap = Context::Globals::EditMap();
+    if (pkBuildingInfo && pkMap) {
+        const int iBuildingLocationIndex = GetBuildingLocation(eBuilding);
+        auto* pkPlot = pkMap->EditPlot(iBuildingLocationIndex);
+        if (pkPlot) {
+            m_abPillaged[static_cast<int>(eBuilding)] = bNewValue;
+            if (bNewValue) {
+                const int iPercentBuilt = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
+                EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, iPercentBuilt);
+                if (ePillagingPlayerForNotification != PlayerTypes::NO_PLAYER) {
+                    auto& kPillagingPlayer = Context::Globals::GetPlayer(ePillagingPlayerForNotification);
+                    Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_BUILDING_PILLAGED_MESSAGE");
+                    Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BUILDING_PILLAGED_SUMMARY");
+                    szSummary << pkBuildingInfo->GetName();
+                    szSummary << GetCity().GetName();
+                    szSummary << kPillagingPlayer.GetCivilizationDescription();
+                    Reporting::Notification::Send(
+                        GetCity().GetOwner(),
+                        Reporting::Notification::Type(0x0cfc1e1c), pkPlot->GetLocation(), szMessage, szSummary);
+                }
+            } else {
+                EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, 100);
+            }
+            if (buildingDefXp2 && buildingDefXp2->IsBridge())
+                pkPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_LAND, !bNewValue);
+        }
+    }
+
+    auto* pkGame = Context::Globals::GetGame();
+    if (pkGame)
+        pkGame->GetSignals().OnBuildingPillageChanged.Dispatch(m_pCity.get(), eBuilding, bNewValue);
+
+    const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(GetBuildingLocation(eBuilding));
+    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0x51330671),
+                           GetCity().GetComponentID(), kBuildingLocation, static_cast<int>(eBuilding), static_cast<int>(bNewValue));
+    Rules::Appeal::Get().Update(kBuildingLocation);
+}
+
+// Linux XP2 RVA 0x2865780
+int Buildings::GetYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
+    int iDistrictCopyBonus = 0;
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    const auto* buildingInfo = kBuildings.At(static_cast<uint>(eBuilding));
+    GameCore::YieldTypes eOldYield = YieldTypes::NO_YIELD;
+    GameCore::YieldTypes eNewYield = YieldTypes::NO_YIELD;
+    for (const auto& pCopyInfo : buildingInfo->GetYieldDistrictCopyReference()) {
+        if (!pCopyInfo) continue;
+        eOldYield = static_cast<YieldTypes>(pCopyInfo->GetOldYieldTypeReference()->GetCollectionIndex());
+        eNewYield = static_cast<YieldTypes>(pCopyInfo->GetNewYieldTypeReference()->GetCollectionIndex());
+    }
+    if (eNewYield == eYield && eOldYield != YieldTypes::NO_YIELD) {
+        const auto* districtInfo = buildingInfo->GetPrereqDistrictReference();
+        if (districtInfo) {
+            const auto eDistrict = static_cast<DistrictTypes>(districtInfo->GetCollectionIndex());
+            const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+            const auto buildingDistrict = kPlayer.GetDistricts().GetBuildDistrict(eDistrict);
+            const auto* pkDistrict = GetCity().GetDistricts().GetDistrict(buildingDistrict, false);
+            if (pkDistrict) iDistrictCopyBonus = pkDistrict->GetYield(eOldYield);
+        }
+    }
+    int iWonderBonus = 0;
+    if (buildingInfo->IsIsWonder()) {
+        for (const auto& it : m_aWonderYieldChanges) {
+            if (it.m_eYield == eYield) {
+                iWonderBonus = it.m_iModifier;
+                break;
+            }
+        }
+    }
+    int iReturnValue = iDistrictCopyBonus + iWonderBonus;
+    const auto change = FindYieldChange(eBuilding, eYield);
+    if (change != m_aYieldChanges.end()) iReturnValue += change->m_iModifier;
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2865de0
+bool Buildings::CanAddGreatWork(GameCore::GreatWorkListIndex iIndex,
+                                GameCore::BuildingTypes* pBuilding) const {
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto& culture = Game::Culture::Get();
+            const auto eGreatWork = culture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
+            if (eGreatWork == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto eSlotType = kSlot.m_eSlotType;
+            const auto* pkGreatWorkInfo = greatWorks.At(static_cast<uint>(eGreatWork));
+            const auto* object = pkGreatWorkInfo->GetGreatWorkObjectReference();
+            if (!culture.IsValidObjectForSlot(eSlotType,
+                                                            static_cast<GreatWorkObjectTypes>(object->GetCollectionIndex())))
+                continue;
+            if (pBuilding) *pBuilding = kBuilding.m_eBuilding;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2865ee0
+bool Buildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork,
+                                   GameCore::GreatWorkListIndex iTradedWork) const {
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex != iExistingWork) continue;
+            const auto& culture = Game::Culture::Get();
+            const auto eGreatWork = culture.GetGreatWorks()[static_cast<uint>(iTradedWork)].m_eType;
+            if (eGreatWork == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto eSlotType = kSlot.m_eSlotType;
+            const auto* pkGreatWorkInfo = greatWorks.At(static_cast<uint>(eGreatWork));
+            const auto* object = pkGreatWorkInfo->GetGreatWorkObjectReference();
+            if (culture.IsValidObjectForSlot(eSlotType,
+                    static_cast<GreatWorkObjectTypes>(object->GetCollectionIndex()))) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2865fe0
+bool Buildings::CanAddGreatWorkToBuilding(GameCore::GreatPersonIndividualTypes eGreatPerson,
+                                           GameCore::PlotCoord kCoord) const {
+    const int iPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kCoord);
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        if (GetBuildingLocation(kBuilding.m_eBuilding) != iPlotIndex) continue;
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto eGreatWork = Game::Culture::Get().GetFreeGreatWorkForSlot(
+                eGreatPerson, kSlot.m_eSlotType, GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE);
+            if (eGreatWork != GreatWorkTypes::NO_GREATWORK) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28660c0
+GameCore::GreatWorkTypes Buildings::AddGreatWorkToBuilding(
+    GameCore::GreatPersonIndividualTypes eGreatPerson, GameCore::PlotCoord kCoord,
+    GameCore::BuildingTypes& eReturnBuilding) {
+    const auto& kCulture = Game::Culture::Get();
+    const int iPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kCoord);
+    for (auto& kBuilding : m_aGreatWorkBuildings) {
+        if (GetBuildingLocation(kBuilding.m_eBuilding) != iPlotIndex) continue;
+        for (auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto eGreatWork = kCulture.GetFreeGreatWorkForSlot(
+                eGreatPerson, kSlot.m_eSlotType, GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE);
+            if (eGreatWork == GreatWorkTypes::NO_GREATWORK) continue;
+            kSlot.m_eGreatWorkIndex = static_cast<GreatWorkListIndex>(kCulture.GetGreatWorks().size());
+            eReturnBuilding = kBuilding.m_eBuilding;
+            return eGreatWork;
+        }
+    }
+    return GreatWorkTypes::NO_GREATWORK;
+}
+
+// Linux XP2 RVA 0x2866300
+void Buildings::CheckForThemedBuilding(GameCore::BuildingTypes eBuilding) const {
+    if (!IsBuildingThemedCorrectly(eBuilding)) return;
+    auto& signal = Context::Globals::GetGame()->GetSignals().OnBuildingThemed;
+    const auto cityID = GetCity().GetComponentID();
+    signal.Dispatch(CManager::EditCity(cityID), eBuilding);
+}
+
+// Linux XP2 RVA 0x2866360
+int Buildings::GetNumGreatWorks(GameCore::GreatWorkObjectTypes eGreatWorkObjectTypeFilter) const {
+    int iCount = 0;
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            if (eGreatWorkObjectTypeFilter == GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE) {
+                ++iCount;
+                continue;
+            }
+            const auto& kCulture = Game::Culture::Get();
+            const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
+            if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto* pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGWType));
+            if (!pkGreatWorkInfo || !pkGreatWorkInfo->GetGreatWorkObjectType()) continue;
+            const auto eGreatWorkObjectType = Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(pkGreatWorkInfo->GetGreatWorkObjectTypeHash()));
+            iCount += eGreatWorkObjectType == eGreatWorkObjectTypeFilter;
+        }
+    }
+    return iCount;
+}
+
+// Linux XP2 RVA 0x2866480
+void Buildings::GetGreatWorks(GameCore::City::GreatWorkListIndexArray& kList,
+                              GameCore::GreatWorkObjectTypes eGreatWorkObjectTypeFilter) const {
+    const auto& kGreatWorksList = Game::Culture::Get().GetGreatWorks();
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            const auto& eIndex = kSlot.m_eGreatWorkIndex;
+            if (eIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM ||
+                static_cast<int>(eIndex) >= static_cast<int>(kGreatWorksList.size())) continue;
+            const auto eGWType = kGreatWorksList[static_cast<uint>(eIndex)].m_eType;
+            if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto* pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGWType));
+            if (!pkGreatWorkInfo || !pkGreatWorkInfo->GetGreatWorkObjectType()) continue;
+            const auto eGreatWorkObjectType = Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(pkGreatWorkInfo->GetGreatWorkObjectTypeHash()));
+            if (eGreatWorkObjectTypeFilter != GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE &&
+                eGreatWorkObjectType != eGreatWorkObjectTypeFilter) continue;
+            kList.push_back(eIndex);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2867ae0
+bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) const {
+    const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+    if (buildingInfo) {
+        const auto eAutoThemedBuilding = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedBuilding();
+        if (eAutoThemedBuilding != BuildingTypes::NO_BUILDING && eAutoThemedBuilding == eBuilding) {
+            for (const auto& kBuilding : m_aGreatWorkBuildings) {
+                if (kBuilding.m_eBuilding != eBuilding) continue;
+                for (const auto& kSlot : kBuilding.m_kSlots)
+                    if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
+                return true;
+            }
+        }
+
+        const auto& kBuildingGreatWorkInfo = buildingInfo->GetGreatWorkCollection();
+        const int iRequiredSlots = buildingInfo->IsIsWonder()
+            ? Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedWondersWithXSlots()
+            : Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAutoThemedBuildingsWithXSlots();
+        int iBuildingSlots = GetExtraGreatWorkSlotsAnyType(eBuilding);
+        for (auto it = kBuildingGreatWorkInfo.begin(); it != kBuildingGreatWorkInfo.end(); ++it)
+            iBuildingSlots += (*it)->GetNumSlots();
+        if (iBuildingSlots >= iRequiredSlots) {
+            for (const auto& kBuilding : m_aGreatWorkBuildings) {
+                if (kBuilding.m_eBuilding != eBuilding) continue;
+                for (const auto& kSlot : kBuilding.m_kSlots)
+                    if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
+                return true;
+            }
+        }
+
+        if (kBuildingGreatWorkInfo.GetCount() == 0) return false;
+        if (kBuildingGreatWorkInfo.GetCount() > 1) return false;
+        if (kBuildingGreatWorkInfo.At(0)->GetThemingTourismMultiplier() <= 0 &&
+            kBuildingGreatWorkInfo.At(0)->GetThemingYieldMultiplier() <= 0) return false;
+
+        eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aWorks;
+        for (const auto& kBuilding : m_aGreatWorkBuildings) {
+            if (kBuilding.m_eBuilding != eBuilding) continue;
+            for (const auto& kSlot : kBuilding.m_kSlots) {
+                if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return false;
+                aWorks.push_back(kSlot.m_eGreatWorkIndex);
+            }
+        }
+
+        const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+        const auto& gwList = Game::Culture::Get().GetGreatWorks();
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingUniquePerson()) {
+            for (int i = 0; i < static_cast<int>(aWorks.size()) - 1; ++i) {
+                const auto eWorkType = gwList[static_cast<uint>(aWorks[i])].m_eType;
+                if (eWorkType == GreatWorkTypes::NO_GREATWORK) continue;
+                const char* person = greatWorks.At(static_cast<uint>(eWorkType))->GetGreatPersonIndividualType();
+                if (!person) continue;
+                for (int j = i + 1; j < static_cast<int>(aWorks.size()); ++j) {
+                    const auto otherType = gwList[static_cast<uint>(aWorks[j])].m_eType;
+                    if (otherType == GreatWorkTypes::NO_GREATWORK) continue;
+                    const char* otherPerson = greatWorks.At(static_cast<uint>(otherType))->GetGreatPersonIndividualType();
+                    if (otherPerson && std::strcmp(person, otherPerson) == 0) return false;
+                }
+            }
+        }
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingUniqueCivs()) {
+            for (int i = 0; i < static_cast<int>(aWorks.size()) - 1; ++i) {
+                const auto player = gwList[static_cast<uint>(aWorks[i])].m_ePlayer;
+                for (int j = i + 1; j < static_cast<int>(aWorks.size()); ++j) {
+                    const auto otherPlayer = gwList[static_cast<uint>(aWorks[j])].m_ePlayer;
+                    if (otherPlayer != PlayerTypes::NO_PLAYER && player == otherPlayer) return false;
+                }
+            }
+        }
+        // XP2 assumes a themed building has at least one filled slot and valid work definitions.
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingSameObjectType()) {
+            if (gwList[uint(aWorks[0])].m_eType != GreatWorkTypes::NO_GREATWORK) {
+                const auto eObjectToMatch = GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
+                    ->GetGreatWorkObjectReference()->GetCollectionIndex());
+                for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
+                    if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
+                        eObjectToMatch != GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                            ->GetGreatWorkObjectReference()->GetCollectionIndex()))
+                        return false;
+                }
+            }
+        }
+        if (kBuildingGreatWorkInfo.At(0)->IsThemingSameEras()) {
+            auto eEraToMatch = EraTypes(-1);
+            const auto* first = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType));
+            if (first->GetEraReference())
+                eEraToMatch = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex());
+            for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
+                auto eMatchingEra = EraTypes(-1);
+                if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
+                    greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()) {
+                    eMatchingEra = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                        ->GetEraReference()->GetCollectionIndex());
+                }
+                if (eEraToMatch == EraTypes(-1) || eEraToMatch != eMatchingEra) return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2866cd0
+int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield,
+                                               GameCore::BuildingTypes eBuilding) const {
+    int iReturnValue = 0;
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        if (kBuilding.m_eBuilding != eBuilding) continue;
+        eastl::vector<uint, eastl::allocator> aCreatorNameHashes;
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            int iThisSlotValue = 0;
+            if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto& kCulture = Game::Culture::Get();
+            const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
+            if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto* pGWRef = greatWorks.At(static_cast<uint>(eGWType));
+            const auto eObject = Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(pGWRef->GetGreatWorkObjectTypeHash()));
+            for (const auto* pYieldChangeInfo : pGWRef->GetYieldChanges()) {
+                if (!pYieldChangeInfo) continue;
+                const auto* pYield = pYieldChangeInfo->GetYieldReference();
+                if (!pYield || pYield->GetCollectionIndex() != static_cast<uint>(eYield)) continue;
+                const auto objectIndex = static_cast<int>(pGWRef->GetGreatWorkObjectReference()->GetCollectionIndex());
+                const bool bStandardObject = objectIndex == static_cast<int>(GREATWORKOBJECT_RELIC) ||
+                    objectIndex == static_cast<int>(GREATWORKOBJECT_ARTIFACT) ||
+                    objectIndex == static_cast<int>(GREATWORKOBJECT_WRITING) ||
+                    objectIndex == static_cast<int>(GREATWORKOBJECT_MUSIC) ||
+                    objectIndex == static_cast<int>(GREATWORKOBJECT_HERO) ||
+                    objectIndex == static_cast<int>(GREATWORKOBJECT_PRODUCT);
+                if (bStandardObject || IsBuildingThemedCorrectly(eBuilding)) {
+                    iThisSlotValue += pYieldChangeInfo->GetYieldChange();
+                } else if (const char* pszName = pGWRef->GetGreatPersonIndividualType()) {
+                    uint uiCreatorHash = Utilities::MakeHash(pszName);
+                    if (eastl::find(aCreatorNameHashes.begin(), aCreatorNameHashes.end(), uiCreatorHash)
+                        != aCreatorNameHashes.end()) {
+                        const auto* const buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+                        if (buildingInfo && buildingInfo->GetGreatWorkCollection().GetCount()) {
+                            const auto& info = buildingInfo->GetGreatWorkCollection();
+                            iThisSlotValue += info.At(0)->GetNonUniquePersonYield();
+                        }
+                    } else {
+                        iThisSlotValue += pYieldChangeInfo->GetYieldChange();
+                        aCreatorNameHashes.push_back(uiCreatorHash);
+                    }
+                }
+            }
+            iThisSlotValue += GetCity().GetCulture().GetGreatWorkYieldChange(eObject, eYield);
+            const int iModifier = GetCity().GetCulture().GetGreatWorkYieldModifier(eObject, eYield);
+            if (iModifier != 100) iThisSlotValue = iModifier * iThisSlotValue / 100;
+            iReturnValue += iThisSlotValue;
+        }
+
+        int iThemingModifier = 0;
+        if (IsBuildingThemedCorrectly(eBuilding)) {
+            const auto* const buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+            if (buildingInfo) {
+                const auto& info = buildingInfo->GetGreatWorkCollection();
+                int iDefinitionModifier = 0;
+                for (auto it = info.begin(); it != info.end(); ++it)
+                    iDefinitionModifier += (*it)->GetThemingYieldMultiplier();
+                const int iPlayerReplacement = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().GetAllGreatWorksYieldReplacement();
+                iThemingModifier = std::max(iDefinitionModifier, iPlayerReplacement);
+            }
+        }
+        if (iThemingModifier != 0) iReturnValue = (100 + iThemingModifier) * iReturnValue / 100;
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2867210
+int Buildings::GetBuildingTourismFromGreatWorks(bool bReligious,
+                                                 GameCore::BuildingTypes eBuilding) const {
+    int iReturnValue = 0;
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        if (kBuilding.m_eBuilding != eBuilding) continue;
+        eastl::vector<uint, eastl::allocator> aCreatorNameHashes;
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto& kCulture = Game::Culture::Get();
+            const auto& kPlayerCulture = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture();
+            const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
+            if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto* pGWRef = greatWorks.At(static_cast<uint>(eGWType));
+            const auto eObjectType = static_cast<GreatWorkObjectTypes>(
+                pGWRef->GetGreatWorkObjectReference()->GetCollectionIndex());
+            int iTourism = 0;
+            if (kPlayerCulture.GetGreatWorkObjectNoTourism(eObjectType)) continue;
+            if (eObjectType == GREATWORKOBJECT_RELIC ||
+                eObjectType == GREATWORKOBJECT_ARTIFACT || eObjectType == GREATWORKOBJECT_WRITING ||
+                eObjectType == GREATWORKOBJECT_MUSIC || eObjectType == GREATWORKOBJECT_HERO ||
+                eObjectType == GREATWORKOBJECT_PRODUCT || IsBuildingThemedCorrectly(eBuilding)) {
+                iTourism = pGWRef->GetTourism();
+            } else if (const char* pszName = pGWRef->GetGreatPersonIndividualType()) {
+                uint uiCreatorHash = Utilities::MakeHash(pszName);
+                if (eastl::find(aCreatorNameHashes.begin(), aCreatorNameHashes.end(), uiCreatorHash)
+                    != aCreatorNameHashes.end()) {
+                    const auto* const buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+                    if (buildingInfo && buildingInfo->GetGreatWorkCollection().GetCount()) {
+                        const auto& info = buildingInfo->GetGreatWorkCollection();
+                        iTourism = info.At(0)->GetNonUniquePersonTourism();
+                    }
+                } else {
+                    aCreatorNameHashes.push_back(uiCreatorHash);
+                    iTourism = pGWRef->GetTourism();
+                }
+            }
+            const bool bReligiousObject = Rules::Cities::Get().IsGreatWorkReligious(eGWType);
+            if (bReligiousObject != bReligious) continue;
+            int iModifier = GetCity().GetCulture().GetGreatWorkTourismModifier(eObjectType);
+            const int iPlayerModifier = kPlayerCulture.GetGreatWorkObjectTourismModifier(eObjectType);
+            iModifier += iPlayerModifier;
+            if (IsBuildingThemedCorrectly(eBuilding)) {
+                const auto* const buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+                if (buildingInfo) {
+                    const auto& info = buildingInfo->GetGreatWorkCollection();
+                    int iDefinitionModifier = 0;
+                    for (auto it = info.begin(); it != info.end(); ++it)
+                        iDefinitionModifier += (*it)->GetThemingTourismMultiplier();
+                    const int iPlayerReplacement = kPlayerCulture.GetAllGreatWorksTourismReplacement();
+                    iModifier += std::max(iDefinitionModifier, iPlayerReplacement);
+                }
+            }
+            if (bReligious) iModifier += GetCity().GetCulture().GetReligiousTourismModifier() - 100;
+            if (iModifier != 100) iTourism = iModifier * iTourism / 100;
+            iReturnValue += iTourism;
+        }
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2866950
+void Buildings::AddGreatWork(GameCore::GreatWorkListIndex iIndex) {
+    const auto& kCulture = Game::Culture::Get();
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    for (auto& kBuilding : m_aGreatWorkBuildings) {
+        for (auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto eGreatWork = kCulture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
+            const auto eSlotType = kSlot.m_eSlotType;
+            const auto* pGreatWork = greatWorks.At(static_cast<uint>(eGreatWork));
+            const auto eObject = Definition::Utility::NameToGreatWorkObjectType(
+                static_cast<int>(pGreatWork->GetGreatWorkObjectTypeHash()));
+            if (!kCulture.IsValidObjectForSlot(eSlotType, eObject)) continue;
+            kSlot.m_eGreatWorkIndex = iIndex;
+            CheckForThemedBuilding(kBuilding.m_eBuilding);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2868220
+bool Buildings::HasGovernmentTierBuilding(uint32_t iTier) const {
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+        if (!HasBuilding(static_cast<BuildingTypes>(iI))) continue;
+        const auto buildingInfo = Definitions::GetBuildingDefinitions().Find(iI);
+        if (!buildingInfo) continue;
+        if (buildingInfo->GetGovernmentTierRequirement() &&
+            Utilities::MakeHash(buildingInfo->GetGovernmentTierRequirement()) == iTier) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28683a0
+bool Buildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPerson,
+                                   GameCore::PlotCoord kCoord) const {
+    const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
+    const auto& individuals = Definitions::GetGreatPersonIndividualDefinitions();
+    const auto& kCulture = Game::Culture::Get();
+    const int iPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kCoord);
+    for (const auto& kBuilding : m_aGreatWorkBuildings) {
+        if (GetBuildingLocation(kBuilding.m_eBuilding) != iPlotIndex) continue;
+        for (const auto& kSlot : kBuilding.m_kSlots) {
+            if (kSlot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
+            const auto* pGWRef = greatWorks.At(static_cast<uint>(eGWType));
+            if (!pGWRef) continue;
+            if (!pGWRef->GetGreatPersonIndividualType()) continue;
+            const auto* pIndividual = individuals.Find(
+                Utilities::MakeHash(pGWRef->GetGreatPersonIndividualType()));
+            if (pIndividual && pIndividual->GetCollectionIndex() == static_cast<uint>(eGreatPerson)) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2868500
+int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
+    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+    if (!building ||
+        !HasBuilding(static_cast<BuildingTypes>(building->GetCollectionIndex())) ||
+        IsPillaged(static_cast<BuildingTypes>(building->GetCollectionIndex()))) return 0;
+    const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetBuildingTypeHash());
+    if (xp2 && xp2->GetCostMultiplierPerTile() > 0 && xp2->GetCostMultiplierPerSeaLevel() > 0)
+        return Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
+            &GetCity(), xp2->GetCostMultiplierPerTile(), xp2->GetCostMultiplierPerSeaLevel());
+    return building->GetMaintenance();
+}
+
+// Linux XP2 RVA 0x2867710
+int Buildings::GetTourismFromOneWonder(GameCore::BuildingTypes eBuilding) const {
+    const auto* buildingDef = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+    int iReturnValue = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
+    const bool bAdvancedTourism = Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER();
+    if (bAdvancedTourism) {
+        int iChronologyIndex = 1;
+        if (const auto* prereqCivic = buildingDef->GetPrereqCivicReference()) {
+            iChronologyIndex = prereqCivic->GetEraReference()->GetChronologyIndex();
+        } else if (const auto* prereqTech = buildingDef->GetPrereqTechReference()) {
+            iChronologyIndex = prereqTech->GetEraReference()->GetChronologyIndex();
+        }
+        const auto& kEras = Definitions::GetEraDefinitions();
+        const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const int iPlayerChronologyIndex = kEras.At(static_cast<uint>(kPlayer.GetEra()))->GetChronologyIndex();
+        if (iPlayerChronologyIndex > iChronologyIndex)
+            iReturnValue += iPlayerChronologyIndex - iChronologyIndex;
+        if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
+            iReturnValue = GetCity().GetCulture().GetWonderTourismModifier() * iReturnValue / 100;
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2867840
+void Buildings::RecordTourismFromGreatWorks() {
+    auto& kPlayerCulture = Context::Globals::EditPlayer(m_pCity->GetOwner()).EditCulture();
+    for (auto& kBuilding : m_aGreatWorkBuildings) {
+        const int iTourism = GetBuildingTourismFromGreatWorks(true, kBuilding.m_eBuilding) +
+                             GetBuildingTourismFromGreatWorks(false, kBuilding.m_eBuilding);
+        if (iTourism > 0)
+            kPlayerCulture.AddTourismAtPlot(GetBuildingLocation(kBuilding.m_eBuilding), iTourism);
+    }
+}
+
+// Linux XP2 RVA 0x28678f0
+void Buildings::RecordTourismFromWonders() {
+    auto& kPlayerCulture = Context::Globals::EditPlayer(m_pCity->GetOwner()).EditCulture();
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+        const auto* buildingDef = kBuildings.At(iI);
+        const auto eBuilding = static_cast<BuildingTypes>(iI);
+        if (!HasBuilding(eBuilding) || IsPillaged(eBuilding) || !buildingDef->IsIsWonder()) continue;
+        int iTourism = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
+        if (Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER()) {
+            int iEraIndex = 1;
+            if (const auto* civic = buildingDef->GetPrereqCivicReference())
+                iEraIndex = civic->GetEraReference()->GetChronologyIndex();
+            else if (const auto* tech = buildingDef->GetPrereqTechReference())
+                iEraIndex = tech->GetEraReference()->GetChronologyIndex();
+            const auto& eras = Definitions::GetEraDefinitions();
+            const auto& player = Context::Globals::GetPlayer(GetCity().GetOwner());
+            const int iPlayerEraIndex = eras.At(static_cast<uint>(player.GetEra()))->GetChronologyIndex();
+            if (iPlayerEraIndex > iEraIndex) iTourism += iPlayerEraIndex - iEraIndex;
+            if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
+                iTourism = GetCity().GetCulture().GetWonderTourismModifier() * iTourism / 100;
+        }
+        kPlayerCulture.AddTourismAtPlot(GetBuildingLocation(eBuilding), iTourism);
+    }
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2863580
+Buildings::Buildings() : m_pCity(nullptr) {}
+
 // Linux XP2 RVA 0x2863730
 Buildings::~Buildings() {
-    if (archive_owner && archive_owner->districts.world &&
-        archive_owner->districts.world->grants.game.IsInitialized() && parent)
-        RemoveAllBuildings();
+    if (Game::GetInstance().IsInitialized() && !m_pCity.IsNULL()) RemoveAllBuildings();
 }
+
+// Linux XP2 RVA 0x2863ed0
+bool Buildings::HasAnyWonders() const {
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    definitions.GetCount();
+    auto it = definitions.begin();
+    const auto end = definitions.end();
+    for (; it != end; ++it) {
+        if (m_aiBuildingLoc[(*it)->GetCollectionIndex()] >= 0 && (*it)->IsIsWonder()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2864270
+void Buildings::SetBuildingLocation(GameCore::BuildingTypes eBuilding, const GameCore::PlotCoord & kLocation) {
+    if (!kLocation.IsValid()) return;
+    if (const auto* plot = Context::Globals::GetMap()->GetPlot(kLocation))
+        SetBuildingLocation(eBuilding, plot->GetIndex());
+}
+
+// Linux XP2 RVA 0x2864470
+void Buildings::RemoveGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
+    auto previous = m_aGreatWorkBuildings;
+    m_aGreatWorkBuildings.clear();
+    for (auto row : previous)
+        if (row.m_eBuilding != eBuilding) m_aGreatWorkBuildings.push_back(row);
+}
+
+// Linux XP2 RVA 0x2864540
+uint Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::City::Buildings::BuildingTypeArray & kOut) const {
+    kOut.clear();
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    for (int i = 0; i < static_cast<int>(definitions.GetCount()); ++i)
+        if (GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) kOut.push_back(BuildingTypes(i));
+    return kOut.size();
+}
+
+// Linux XP2 RVA 0x28645d0
+uint Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::City::Buildings::PlotBuildingTypeFixedArray & kOut) const {
+    kOut.clear();
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    for (int i = 0; i < static_cast<int>(definitions.GetCount()); ++i)
+        if (GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) kOut.push_back(BuildingTypes(i));
+    return kOut.size();
+}
+
+// Linux XP2 RVA 0x2864660
+uint Buildings::GetNumBuildings() const {
+    uint count = 0;
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
+        if (!definitions.At(i)->IsIsWonder() && HasBuilding(BuildingTypes(definitions.At(i)->GetCollectionIndex()))) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2864760
+uint Buildings::GetNumWonders() const {
+    uint count = 0;
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
+        if (definitions.At(i)->IsIsWonder() && HasBuilding(BuildingTypes(definitions.At(i)->GetCollectionIndex()))) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x28646f0
+uint Buildings::GetNumBuildingsAtLocation(int iPlotIndex) const {
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    const uint uiCount = kBuildings.GetCount();
+    int iCount = 0;
+    for (int iI = 0; iI < static_cast<int>(uiCount); ++iI) {
+        const int pID = iI;
+        if (HasBuilding(static_cast<BuildingTypes>(pID)))
+            iCount += GetBuildingLocation(static_cast<BuildingTypes>(pID)) == iPlotIndex;
+    }
+    return iCount;
+}
+
+// Linux XP2 RVA 0x28647f0
+GameCore::BuildingTypes Buildings::GetWonderAtLocation(int iPlotIndex) const {
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    const int size = definitions.GetCount();
+    for (int i = 0; i < size; ++i)
+        if (definitions.At(i)->IsIsWonder() && HasBuilding(BuildingTypes(i)) &&
+            GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) return BuildingTypes(i);
+    return BuildingTypes::NO_BUILDING;
+}
+
+// Linux XP2 RVA 0x2864880
+void Buildings::CopyBuildings(GameCore::City::Buildings && rhs) {
+    m_aiBuildingLoc = std::move(rhs.m_aiBuildingLoc);
+    m_abPillaged = std::move(rhs.m_abPillaged);
+    m_aeEraCreated = std::move(rhs.m_aeEraCreated);
+    m_aiNumUnitsSupported = std::move(rhs.m_aiNumUnitsSupported);
+    m_aGreatWorkBuildings = std::move(rhs.m_aGreatWorkBuildings);
+    m_aExtraGreatWorks = std::move(rhs.m_aExtraGreatWorks);
+    m_aBuildingNameOverrides = std::move(rhs.m_aBuildingNameOverrides);
+    m_aYieldModifiers = std::move(rhs.m_aYieldModifiers);
+    m_aYieldChanges = std::move(rhs.m_aYieldChanges);
+}
+
+// Linux XP2 RVA 0x28653f0
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    m_aYieldModifiers.end();
+    auto it = m_aYieldModifiers.begin();
+    for (; it != m_aYieldModifiers.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865510
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Buildings::FindYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
+    m_aYieldModifiers.end();
+    auto it = m_aYieldModifiers.begin();
+    for (; it != m_aYieldModifiers.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865350
+void Buildings::ChangeYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
+    const auto it = FindUpdateModifier(eBuilding, eYield);
+    if (it != m_aYieldModifiers.end()) {
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) RemoveYieldModifier(eBuilding, eYield);
+        else it->m_iModifier = static_cast<int>(unsigned(it->m_iModifier) + unsigned(iChange));
+    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+        const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
+        m_aYieldModifiers.push_back(kModifier);
+    }
+}
+
+// Linux XP2 RVA 0x2865450
+void Buildings::RemoveYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    const auto it = FindUpdateModifier(eBuilding, eYield);
+    if (it == m_aYieldModifiers.end()) return;
+    if (m_aYieldModifiers.size() == 1) m_aYieldModifiers.clear();
+    else {
+        const auto last = m_aYieldModifiers.back();
+        const auto building = last.m_eBuilding;
+        const auto yield = last.m_eYield;
+        const int modifier = last.m_iModifier;
+        it->m_eBuilding = building;
+        it->m_eYield = yield;
+        it->m_iModifier = modifier;
+        m_aYieldModifiers.pop_back();
+    }
+}
+
+// Linux XP2 RVA 0x2865680
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    m_aYieldChanges.end();
+    auto it = m_aYieldChanges.begin();
+    for (; it != m_aYieldChanges.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+        const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
+        if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865970
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Buildings::FindYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
+    m_aYieldChanges.end();
+    auto it = m_aYieldChanges.begin();
+    for (; it != m_aYieldChanges.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+        const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
+        if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x28655e0
+void Buildings::ChangeYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
+    const auto it = FindUpdateChange(eBuilding, eYield);
+    if (it != m_aYieldChanges.end()) {
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) RemoveYieldChange(eBuilding, eYield);
+        else it->m_iModifier = static_cast<int>(unsigned(it->m_iModifier) + unsigned(iChange));
+    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+        const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
+        m_aYieldChanges.push_back(kModifier);
+    }
+}
+
+// Linux XP2 RVA 0x2865710
+void Buildings::RemoveYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    const auto it = FindUpdateChange(eBuilding, eYield);
+    if (it == m_aYieldChanges.end()) return;
+    if (m_aYieldChanges.size() == 1) m_aYieldChanges.clear();
+    else {
+        const auto last = m_aYieldChanges.back();
+        const auto building = last.m_eBuilding;
+        const auto yield = last.m_eYield;
+        const int modifier = last.m_iModifier;
+        it->m_eBuilding = building;
+        it->m_eYield = yield;
+        it->m_iModifier = modifier;
+        m_aYieldChanges.pop_back();
+    }
+}
+
+// Linux XP2 RVA 0x2865c10
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::iterator Buildings::FindUpdateChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    m_aYieldChangesCityStates.end();
+    auto it = m_aYieldChangesCityStates.begin();
+    for (; it != m_aYieldChangesCityStates.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+        const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
+        if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865d50
+::Types::Vector<GameCore::City::BuildingYieldModifier, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Buildings::FindYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
+    m_aYieldChangesCityStates.end();
+    auto it = m_aYieldChangesCityStates.begin();
+    for (; it != m_aYieldChangesCityStates.end(); ++it) {
+        if (it->m_eBuilding == eBuilding && it->m_eYield == eYield) return it;
+        const auto& cities = Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities();
+        if (cities.GetBuildBuilding(it->m_eBuilding) == eBuilding && it->m_eYield == eYield) return it;
+    }
+    return it;
+}
+
+// Linux XP2 RVA 0x2865b70
+void Buildings::ChangeYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
+    const auto it = FindUpdateChangeCityStates(eBuilding, eYield);
+    if (it != m_aYieldChangesCityStates.end()) {
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) RemoveYieldChangeCityStates(eBuilding, eYield);
+        else it->m_iModifier = static_cast<int>(unsigned(it->m_iModifier) + unsigned(iChange));
+    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+        const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
+        m_aYieldChangesCityStates.push_back(kModifier);
+    }
+}
+
+// Linux XP2 RVA 0x2865ca0
+void Buildings::RemoveYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) {
+    const auto it = FindUpdateChangeCityStates(eBuilding, eYield);
+    if (it == m_aYieldChangesCityStates.end()) return;
+    if (m_aYieldChangesCityStates.size() == 1) m_aYieldChangesCityStates.clear();
+    else {
+        const auto last = m_aYieldChangesCityStates.back();
+        const auto building = last.m_eBuilding;
+        const auto yield = last.m_eYield;
+        const int modifier = last.m_iModifier;
+        it->m_eBuilding = building;
+        it->m_eYield = yield;
+        it->m_iModifier = modifier;
+        m_aYieldChangesCityStates.pop_back();
+    }
+}
+
+// Linux XP2 RVA 0x28654c0
+int Buildings::GetYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
+    const auto it = FindYieldModifier(Rules::Buildings::Get().GetGenericEquivalent(eBuilding), eYield);
+    return it == m_aYieldModifiers.end() ? 0 : it->m_iModifier;
+}
+
+// Linux XP2 RVA 0x2865d10
+int Buildings::GetYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
+    const auto it = FindYieldChangeCityStates(eBuilding, eYield);
+    return it == m_aYieldChangesCityStates.end() ? 0 : it->m_iModifier;
+}
+
+// Linux XP2 RVA 0x2865570
+void Buildings::ChangeWonderYieldChange(GameCore::YieldTypes eYield, int iChange) {
+    for (auto& row : m_aWonderYieldChanges) {
+        if (row.m_eYield != eYield) continue;
+        row.m_iModifier = static_cast<int>(unsigned(row.m_iModifier) + iChange);
+        return;
+    }
+    const WonderYieldModifier row{eYield, iChange};
+    m_aWonderYieldChanges.push_back(row);
+}
+
+// Linux XP2 RVA 0x2865a00
+void Buildings::ChangeYieldChangeFromFeature(GameCore::FeatureTypes eFeature, GameCore::YieldTypes eYield, int iChange) {
+    if (iChange < 0) {
+        // XP2 discards this temporary. It only copies rows preceding the first match.
+        bool bRemoved = false;
+        YieldChangeFromFeaturesArray kYields;
+        for (auto& row : m_aYieldChangeFromFeatures) {
+            if (!bRemoved) {
+                if (row.m_eFeature == eFeature && row.m_eYield == eYield &&
+                    row.m_iAmount == static_cast<int>(0u - unsigned(iChange)))
+                    bRemoved = true;
+                else
+                    kYields.push_back(row);
+            }
+        }
+    } else if (int(eFeature) != -1 && eYield != YieldTypes::NO_YIELD) {
+        const YieldChangeFromFeatures kModifier{eFeature, eYield, iChange};
+        m_aYieldChangeFromFeatures.push_back(kModifier);
+    }
+}
+
+// Linux XP2 RVA 0x2865b00
+int Buildings::GetYieldChangeFromFeature(GameCore::FeatureTypes eFeature, GameCore::YieldTypes eYield) const {
+    unsigned total = 0;
+    for (const auto& row : m_aYieldChangeFromFeatures)
+        if (row.m_eFeature == eFeature && row.m_eYield == eYield) total += row.m_iAmount;
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2864ab0
+void Buildings::ChangeExtraGreatWorkSlots(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes eSlot, int iAmount) {
+    auto it = m_aExtraGreatWorks.begin();
+    const auto end = m_aExtraGreatWorks.end();
+    while (it != end && (it->m_eBuilding != eBuilding || it->m_eSlot != eSlot)) ++it;
+    if (it == end) {
+        const ExtraGreatWorkSlots row{eBuilding, eSlot, iAmount};
+        m_aExtraGreatWorks.push_back(row);
+    }
+    else it->m_iAmount = static_cast<int>(unsigned(it->m_iAmount) + iAmount);
+    if (iAmount && HasBuilding(eBuilding)) {
+        RemoveGreatWorkSlots(eBuilding);
+        AddGreatWorkSlots(eBuilding);
+    }
+}
+
+// Linux XP2 RVA 0x28665c0
+int Buildings::GetNumGreatWorkSlots(GameCore::BuildingTypes eBuilding) const {
+    for (const auto& row : m_aGreatWorkBuildings)
+        if (row.m_eBuilding == eBuilding) return row.m_kSlots.size();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2866620
+GameCore::GreatWorkListIndex Buildings::GetGreatWorkInSlot(GameCore::BuildingTypes eBuilding, int iSlot) const {
+    if (iSlot < 0) return GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+    for (const auto& row : m_aGreatWorkBuildings)
+        if (row.m_eBuilding == eBuilding)
+            return iSlot < static_cast<int>(row.m_kSlots.size()) ? row.m_kSlots[iSlot].m_eGreatWorkIndex : GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+    return GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+}
+
+// Linux XP2 RVA 0x28666b0
+GameCore::GreatWorkSlotTypes Buildings::GetGreatWorkSlotType(GameCore::BuildingTypes eBuilding, int iSlot) const {
+    if (iSlot < 0) return GreatWorkSlotTypes::NO_GREATWORKSLOT;
+    for (const auto& row : m_aGreatWorkBuildings)
+        if (row.m_eBuilding == eBuilding)
+            return iSlot < static_cast<int>(row.m_kSlots.size()) ? row.m_kSlots[iSlot].m_eSlotType : GreatWorkSlotTypes::NO_GREATWORKSLOT;
+    return GreatWorkSlotTypes::NO_GREATWORKSLOT;
+}
+
+// Linux XP2 RVA 0x2866740
+int Buildings::GetFreeSlot(GameCore::BuildingTypes eBuilding) const {
+    for (const auto& row : m_aGreatWorkBuildings) {
+        if (row.m_eBuilding != eBuilding) continue;
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
+            if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return i;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x28667f0
+int Buildings::GetFreeSlotOfType(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes slotType) const {
+    for (const auto& row : m_aGreatWorkBuildings) {
+        if (row.m_eBuilding != eBuilding) continue;
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
+            if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM &&
+                row.m_kSlots[i].m_eSlotType == slotType) return i;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x28668b0
+int Buildings::GetNumFreeSlots(GameCore::GreatWorkSlotTypes slotType) const {
+    int count = 0;
+    for (const auto& row : m_aGreatWorkBuildings)
+        for (const auto& slot : row.m_kSlots)
+            if (slot.m_eSlotType == slotType && slot.m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM)
+                ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x28661e0
+void Buildings::AddGreatWorkToSlot(GameCore::GreatWorkListIndex iIndex, GameCore::BuildingTypes eBuilding, int iSlot) {
+    for (auto& row : m_aGreatWorkBuildings) {
+        if (row.m_eBuilding == eBuilding) {
+            if (iSlot < 0) {
+                for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i) {
+                    if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                        iSlot = i;
+                        break;
+                    }
+                }
+            }
+            if (!(iSlot >= 0 && iSlot < static_cast<int>(row.m_kSlots.size()))) return;
+            if (iSlot >= 0 && iSlot < static_cast<int>(row.m_kSlots.size())) {
+                row.m_kSlots[iSlot].m_eGreatWorkIndex = iIndex;
+                CheckForThemedBuilding(eBuilding);
+                return;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2866a50
+int Buildings::RemoveGreatWork(GameCore::GreatWorkListIndex iIndex) {
+    for (auto& row : m_aGreatWorkBuildings) {
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i) {
+            if (row.m_kSlots[i].m_eGreatWorkIndex != iIndex) continue;
+            row.m_kSlots[i].m_eGreatWorkIndex = GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2866b00
+bool Buildings::IsInCity(GameCore::GreatWorkListIndex iIndex) const {
+    for (const auto& row : m_aGreatWorkBuildings) {
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
+            if (row.m_kSlots[i].m_eGreatWorkIndex == iIndex) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2866ba0
+int Buildings::GetExtraGreatWorkSlotsAnyType(GameCore::BuildingTypes eBuilding) const {
+    unsigned total = 0;
+    for (const auto& row : m_aExtraGreatWorks)
+        if (row.m_eBuilding == eBuilding) total += row.m_iAmount;
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2866bf0
+int Buildings::GetExtraGreatWorkSlots(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes eSlot) const {
+    for (const auto& row : m_aExtraGreatWorks)
+        if (row.m_eBuilding == eBuilding && row.m_eSlot == eSlot) return row.m_iAmount;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2866c60
+int Buildings::GetYieldFromGreatWorks(GameCore::YieldTypes eYield) const {
+    unsigned total = 0;
+    for (const auto& row : m_aGreatWorkBuildings) total += GetBuildingYieldFromGreatWorks(eYield, row.m_eBuilding);
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x28671a0
+int Buildings::GetTourismFromGreatWorks(bool bReligious) const {
+    unsigned total = 0;
+    for (const auto& row : m_aGreatWorkBuildings) total += GetBuildingTourismFromGreatWorks(bReligious, row.m_eBuilding);
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2867670
+int Buildings::GetTourismFromWonders() const {
+    unsigned total = 0;
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    for (int i = 0; i < static_cast<int>(definitions.GetCount()); ++i) {
+        const auto* def = definitions.At(i);
+        if (HasBuilding(BuildingTypes(i)) && !IsPillaged(BuildingTypes(i)) && def->IsIsWonder())
+            total += GetTourismFromOneWonder(BuildingTypes(i));
+    }
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x28685f0
+bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
+    if (eBuilding == BuildingTypes::NO_BUILDING) return false;
+    for (const auto row : m_aBuildingNameOverrides) {
+        if (row.m_eBuilding != eBuilding) continue;
+        OutNameLocString = row.m_sNameLocString;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x28686b0
+void Buildings::SetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String NameLocString) {
+    if (eBuilding == BuildingTypes::NO_BUILDING) return;
+    auto& names = m_aBuildingNameOverrides;
+    for (auto it = names.rbegin(); it != names.rend(); it++) {
+        if ((*it).m_eBuilding != eBuilding) continue;
+        if (NameLocString.IsEmpty()) names.erase(it);
+        else (*it).m_sNameLocString = NameLocString;
+        return;
+    }
+    BuildingName row;
+    row.m_eBuilding = eBuilding;
+    row.m_sNameLocString = NameLocString;
+    names.push_back(row);
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2863880
+void Buildings::RemoveAllBuildings() {
+    Context::Globals::GetGame()->GetSignals();
+    Map::GetInstance();
+    const auto begin = m_aiBuildingLoc.begin();
+    const auto end = m_aiBuildingLoc.end();
+    int index = 0;
+    for (auto it = begin; it != end; ++it, ++index) RemoveBuilding(BuildingTypes(index));
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x2863c30
 Buildings& Buildings::operator=(const Buildings& source) {
-    // Reset destination modifiers before reading the source, even for
-    // self-assignment. Only the four per-definition fields survive.
-    auto* yields = archive_owner && archive_owner->yields ? &*archive_owner->yields : nullptr;
-    parent = source.parent;
-    Reset(source.entries.size(), source.prerequisites, yields);
-    entries = source.entries;
-    works = source.works;
-    extra = source.extra;
-    names = source.names;
+    Initialize(const_cast<Instance*>(source.m_pCity.get()));
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (int i = 0; i < int(buildings.GetCount()); ++i) {
+        m_aiBuildingLoc[i] = source.m_aiBuildingLoc[i];
+        m_abPillaged[i] = source.m_abPillaged[i];
+        m_aeEraCreated[i] = source.m_aeEraCreated[i];
+        m_aiNumUnitsSupported[i] = source.m_aiNumUnitsSupported[i];
+    }
+    m_aGreatWorkBuildings = source.m_aGreatWorkBuildings;
+    m_aExtraGreatWorks = source.m_aExtraGreatWorks;
+    m_aBuildingNameOverrides = source.m_aBuildingNameOverrides;
     return *this;
-}
-
-// XP2 pending 0x2864f30
-void Buildings::RestoreVisualState() {
-    /* XP2 assembly
-    0x2864f30: push   rbp
-    0x2864f31: push   r15
-    0x2864f33: push   r14
-    0x2864f35: push   r13
-    0x2864f37: push   r12
-    0x2864f39: push   rbx
-    0x2864f3a: sub    rsp,0x48
-    0x2864f3e: mov    QWORD PTR [rsp+0x10],rdi
-    0x2864f43: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
-    0x2864f48: mov    rdi,rax
-    0x2864f4b: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x2864f50: mov    QWORD PTR [rsp+0x20],rax
-    0x2864f55: lea    rdi,[rip+0x139ebd4]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
-    0x2864f5c: call   1dfe620 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::capacity() const@plt>
-    0x2864f61: cmp    eax,0xe
-    0x2864f64: ja     2864f77
-    0x2864f66: lea    rdi,[rip+0x139ebc3]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
-    0x2864f6d: mov    esi,0xf
-    0x2864f72: call   1fae1f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2864f77: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2864f7c: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
-    0x2864f81: mov    rdi,rax
-    0x2864f84: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x2864f89: mov    r14,rax
-    0x2864f8c: mov    rdi,r14
-    0x2864f8f: call   1e04420 <GameCore::City::Districts::Begin() const@plt>
-    0x2864f94: mov    rbx,rax
-    0x2864f97: mov    rdi,r14
-    0x2864f9a: call   1efbd10 <GameCore::City::Districts::End() const@plt>
-    0x2864f9f: cmp    rbx,rax
-    0x2864fa2: je     2865249
-    0x2864fa8: mov    rax,QWORD PTR [rsp+0x10]
-    0x2864fad: lea    rax,[rax+0x8]
-    0x2864fb1: mov    QWORD PTR [rsp+0x18],rax
-    0x2864fb6: lea    r15,[rip+0x139eb73]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
-    0x2864fbd: mov    QWORD PTR [rsp+0x28],r14
-    0x2864fc2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2864fd0: mov    QWORD PTR [rsp+0x38],rbx
-    0x2864fd5: mov    esi,DWORD PTR [rbx]
-    0x2864fd7: mov    rdi,r14
-    0x2864fda: call   1f03be0 <GameCore::City::Districts::GetDistrictByID(unsigned int) const@plt>
-    0x2864fdf: mov    rbp,rax
-    0x2864fe2: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2864fe7: mov    rbx,rax
-    0x2864fea: mov    QWORD PTR [rsp+0x30],rbp
-    0x2864fef: mov    rdi,rbp
-    0x2864ff2: call   1f9b530 <GameCore::District::Instance::GetLocation() const@plt>
-    0x2864ff7: mov    rdi,rbx
-    0x2864ffa: mov    rsi,rax
-    0x2864ffd: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
-    0x2865002: mov    ebp,eax
-    0x2865004: mov    rdi,r15
-    0x2865007: call   1f4ad20 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::clear()@plt>
-    0x286500c: mov    rbx,QWORD PTR [rsp+0x18]
-    0x2865011: mov    rdi,rbx
-    0x2865014: call   1eef630 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2865019: mov    r12,rax
-    0x286501c: mov    rdi,rbx
-    0x286501f: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2865024: cmp    r12,rax
-    0x2865027: je     2865177
-    0x286502d: xor    r14d,r14d
-    0x2865030: movsx  ebx,WORD PTR [r12]
-    0x2865035: mov    rdi,QWORD PTR [rsp+0x20]
-    0x286503a: mov    esi,r14d
-    0x286503d: call   1e40a10 <GameCore::City::BuildQueue::GetConstructionPlot(GameCore::BuildingTypes) const@plt>
-    0x2865042: mov    DWORD PTR [rsp+0xc],eax
-    0x2865046: cmp    ebp,ebx
-    0x2865048: je     2865054
-    0x286504a: cmp    DWORD PTR [rsp+0xc],ebp
-    0x286504e: jne    286515c
-    0x2865054: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x2865059: mov    rdi,rax
-    0x286505c: mov    esi,r14d
-    0x286505f: call   1e931b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::At(unsigned int) const@plt>
-    0x2865064: mov    rdi,rax
-    0x2865067: call   1eaa200 <GameCore::Definition::Building::GetMutuallyExclusiveBuildingReference() const@plt>
-    0x286506c: mov    r15d,ebp
-    0x286506f: mov    rbp,rax
-    0x2865072: mov    rdi,rbp
-    0x2865075: call   1ee9330 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::MutuallyExclusiveBuilding>::begin() const@plt>
-    0x286507a: mov    rbx,rax
-    0x286507d: mov    rdi,rbp
-    0x2865080: mov    ebp,r15d
-    0x2865083: call   1e7ae10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::MutuallyExclusiveBuilding>::end() const@plt>
-    0x2865088: cmp    rbx,rax
-    0x286508b: je     2865100
-    0x286508d: nop    DWORD PTR [rax]
-    0x2865090: mov    rdi,QWORD PTR [rbx]
-    0x2865093: test   rdi,rdi
-    0x2865096: jne    28650a3
-    0x2865098: add    rbx,0x8
-    0x286509c: cmp    rax,rbx
-    0x286509f: jne    2865090
-    0x28650a1: jmp    2865100
-    0x28650a3: call   1f5ae70 <GameCore::Definition::MutuallyExclusiveBuilding::GetMutuallyExclusiveBuildingReference() const@plt>
-    0x28650a8: mov    rdi,rax
-    0x28650ab: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
-    0x28650b0: mov    r13d,eax
-    0x28650b3: lea    rbp,[rip+0x139ea76]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
-    0x28650ba: mov    rdi,rbp
-    0x28650bd: call   1f788c0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::begin()@plt>
-    0x28650c2: mov    rbx,rax
-    0x28650c5: mov    rdi,rbp
-    0x28650c8: mov    ebp,r15d
-    0x28650cb: call   1fa2bd0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::end()@plt>
-    0x28650d0: cmp    rbx,rax
-    0x28650d3: je     2865100
-    0x28650d5: add    rbx,0x10
-    0x28650d9: xor    ecx,ecx
-    0x28650db: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28650e0: lea    rsi,[rbx+0x10]
-    0x28650e4: cmp    DWORD PTR [rbx-0x10],r13d
-    0x28650e8: mov    dl,0x1
-    0x28650ea: je     28650ee
-    0x28650ec: mov    edx,ecx
-    0x28650ee: je     28650fa
-    0x28650f0: cmp    rax,rbx
-    0x28650f3: mov    rbx,rsi
-    0x28650f6: mov    ecx,edx
-    0x28650f8: jne    28650e0
-    0x28650fa: test   dl,0x1
-    0x28650fd: jne    286515c
-    0x28650ff: nop
-    0x2865100: lea    rbx,[rip+0x139ea29]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
-    0x2865107: mov    rdi,rbx
-    0x286510a: call   1f44810 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::push_back_uninitialized()@plt>
-    0x286510f: mov    rdi,rbx
-    0x2865112: call   1ecf7f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::back()@plt>
-    0x2865117: mov    rbx,rax
-    0x286511a: mov    DWORD PTR [rbx],r14d
-    0x286511d: cmp    DWORD PTR [rsp+0xc],0xffffffff
-    0x2865122: je     2865133
-    0x2865124: mov    rdi,QWORD PTR [rsp+0x20]
-    0x2865129: mov    esi,r14d
-    0x286512c: call   1f05a70 <GameCore::City::BuildQueue::GetPercentComplete(GameCore::BuildingTypes) const@plt>
-    0x2865131: jmp    2865138
-    0x2865133: mov    eax,0x64
-    0x2865138: mov    DWORD PTR [rbx+0x8],eax
-    0x286513b: call   1ef3910 <GameCore::Context::Globals::GetLocalPlayerVisibility()@plt>
-    0x2865140: mov    rdi,rax
-    0x2865143: mov    esi,ebp
-    0x2865145: call   1e2b620 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(unsigned int) const@plt>
-    0x286514a: mov    DWORD PTR [rbx+0x4],eax
-    0x286514d: mov    esi,DWORD PTR [rbx]
-    0x286514f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2865154: call   1fb8f40 <GameCore::City::Buildings::IsPillaged(GameCore::BuildingTypes) const@plt>
-    0x2865159: mov    BYTE PTR [rbx+0xc],al
-    0x286515c: add    r12,0x2
-    0x2865160: add    r14d,0x1
-    0x2865164: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2865169: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x286516e: cmp    r12,rax
-    0x2865171: jne    2865030
-    0x2865177: lea    r15,[rip+0x139e9b2]        # 3c03b30 <GameCore::City::ms_VisualStateArray>
-    0x286517e: mov    rdi,r15
-    0x2865181: call   1fb42f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::size() const@plt>
-    0x2865186: test   eax,eax
-    0x2865188: je     286522a
-    0x286518e: lea    rbx,[rsp+0x40]
-    0x2865193: mov    rdi,rbx
-    0x2865196: mov    rsi,QWORD PTR [rsp+0x30]
-    0x286519b: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
-    0x28651a0: mov    esi,0xf343dc5a
-    0x28651a5: mov    ecx,0x400
-    0x28651aa: mov    r8d,0x1000000
-    0x28651b0: lea    r14,[rip+0x139e999]        # 3c03b50 <GameCore::City::ms_VisualStateRestore>
-    0x28651b7: mov    rdi,r14
-    0x28651ba: mov    rdx,rbx
-    0x28651bd: call   1e1f6d0 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Player::DistrictID>(unsigned int, GameCore::Player::DistrictID const&, Data::VariantValueType, unsigned int)@plt>
-    0x28651c2: mov    rdi,QWORD PTR [rsp+0x10]
-    0x28651c7: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
-    0x28651cc: mov    rdi,rbx
-    0x28651cf: mov    rsi,rax
-    0x28651d2: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x28651d7: mov    esi,0x23739f42
-    0x28651dc: mov    ecx,0x400
-    0x28651e1: mov    r8d,0x1000000
-    0x28651e7: mov    rdi,r14
-    0x28651ea: mov    rdx,rbx
-    0x28651ed: call   1f8eab0 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Player::CityID>(unsigned int, GameCore::Player::CityID const&, Data::VariantValueType, unsigned int)@plt>
-    0x28651f2: mov    rdi,r15
-    0x28651f5: call   1e75010 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::data()@plt>
-    0x28651fa: mov    rbx,rax
-    0x28651fd: mov    rdi,r15
-    0x2865200: call   1fb42f0 <eastl::vector<GameCore::Events::BuildingEvent::BuildingVisState1, eastl::allocator>::size() const@plt>
-    0x2865205: mov    esi,0xc1641d80
-    0x286520a: xor    r8d,r8d
-    0x286520d: xor    r9d,r9d
-    0x2865210: mov    rdi,r14
-    0x2865213: mov    rdx,rbx
-    0x2865216: mov    ecx,eax
-    0x2865218: call   1e172c0 <Data::TypedVariant* Data::TypedVariantMap::SetVariant<GameCore::Events::BuildingEvent::BuildingVisState1>(unsigned int, GameCore::Events::BuildingEvent::BuildingVisState1 const*, unsigned int, Data::VariantValueType, unsigned int)@plt>
-    0x286521d: mov    edi,0xd4d926b0
-    0x2865222: mov    rsi,r14
-    0x2865225: call   1ec7440 <GameCore::Reporting::Event::Send(unsigned int, Data::TypedVariantMap const&)@plt>
-    0x286522a: mov    rbx,QWORD PTR [rsp+0x38]
-    0x286522f: add    rbx,0x4
-    0x2865233: mov    r14,QWORD PTR [rsp+0x28]
-    0x2865238: mov    rdi,r14
-    0x286523b: call   1efbd10 <GameCore::City::Districts::End() const@plt>
-    0x2865240: cmp    rbx,rax
-    0x2865243: jne    2864fd0
-    0x2865249: add    rsp,0x48
-    0x286524d: pop    rbx
-    0x286524e: pop    r12
-    0x2865250: pop    r13
-    0x2865252: pop    r14
-    0x2865254: pop    r15
-    0x2865256: pop    rbp
-    0x2865257: ret
-    */
-    ::xp2::unimplemented(0x2864f30);
-}
-
-// XP2 pending 0x2865260
-void Buildings::RestoreVisibility() {
-    /* XP2 assembly
-    0x2865260: push   rbp
-    0x2865261: push   r15
-    0x2865263: push   r14
-    0x2865265: push   r13
-    0x2865267: push   r12
-    0x2865269: push   rbx
-    0x286526a: sub    rsp,0x18
-    0x286526e: mov    r15,rdi
-    0x2865271: call   1f2f930 <GameCore::City::Buildings::GetCity() const@plt>
-    0x2865276: mov    rdi,rax
-    0x2865279: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x286527e: mov    r14,rax
-    0x2865281: add    r15,0x8
-    0x2865285: mov    rdi,r15
-    0x2865288: call   1eef630 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x286528d: mov    rbx,rax
-    0x2865290: mov    rdi,r15
-    0x2865293: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2865298: cmp    rbx,rax
-    0x286529b: je     286533d
-    0x28652a1: xor    ebp,ebp
-    0x28652a3: lea    r12,[rsp+0x10]
-    0x28652a8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28652b0: mov    rdi,r14
-    0x28652b3: mov    esi,ebp
-    0x28652b5: call   1e40a10 <GameCore::City::BuildQueue::GetConstructionPlot(GameCore::BuildingTypes) const@plt>
-    0x28652ba: mov    r13d,eax
-    0x28652bd: cmp    r13d,0xffffffff
-    0x28652c1: jne    28652cd
-    0x28652c3: movsx  r13d,WORD PTR [rbx]
-    0x28652c7: cmp    r13d,0xffffffff
-    0x28652cb: je     2865325
-    0x28652cd: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28652d2: mov    rdi,r12
-    0x28652d5: mov    rsi,rax
-    0x28652d8: mov    edx,r13d
-    0x28652db: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
-    0x28652e0: mov    rdi,r12
-    0x28652e3: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x28652e8: test   al,al
-    0x28652ea: je     2865325
-    0x28652ec: call   1ef3910 <GameCore::Context::Globals::GetLocalPlayerVisibility()@plt>
-    0x28652f1: mov    rdi,rax
-    0x28652f4: mov    rsi,r12
-    0x28652f7: call   1e1bc70 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(GameCore::PlotCoord const&) const@plt>
-    0x28652fc: mov    r13d,eax
-    0x28652ff: test   r13d,r13d
-    0x2865302: je     2865325
-    0x2865304: mov    esi,0x37a1bee
-    0x2865309: lea    rdi,[rsp+0x8]
-    0x286530e: mov    edx,ebp
-    0x2865310: call   1ee2720 <GameCore::Reporting::Event::Type::Type(unsigned int, unsigned int)@plt>
-    0x2865315: mov    rdi,QWORD PTR [rsp+0x8]
-    0x286531a: mov    rsi,r12
-    0x286531d: mov    edx,r13d
-    0x2865320: call   1e09b60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&, int)@plt>
-    0x2865325: add    rbx,0x2
-    0x2865329: add    ebp,0x1
-    0x286532c: mov    rdi,r15
-    0x286532f: call   1f1fb40 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2865334: cmp    rbx,rax
-    0x2865337: jne    28652b0
-    0x286533d: add    rsp,0x18
-    0x2865341: pop    rbx
-    0x2865342: pop    r12
-    0x2865344: pop    r13
-    0x2865346: pop    r14
-    0x2865348: pop    r15
-    0x286534a: pop    rbp
-    0x286534b: ret
-    */
-    ::xp2::unimplemented(0x2865260);
-}
-
-// XP2 pending 0x28682c0
-AutoVariableString Buildings::toString() const {
-    /* XP2 assembly
-    0x28682c0: push   r14
-    0x28682c2: push   rbx
-    0x28682c3: push   rax
-    0x28682c4: mov    r14,rsi
-    0x28682c7: mov    rbx,rdi
-    0x28682ca: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x28682cf: lea    rsi,[rip+0x6b9001]        # 2f212d7 <Serialization::CurrentVersion+0xe7>
-    0x28682d6: mov    rdi,rbx
-    0x28682d9: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x28682de: lea    rsi,[r14+0x8]
-    0x28682e2: mov    rdi,rbx
-    0x28682e5: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x28682ea: lea    rsi,[rip+0x6b8ff7]        # 2f212e8 <Serialization::CurrentVersion+0xf8>
-    0x28682f1: mov    rdi,rbx
-    0x28682f4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x28682f9: lea    rsi,[r14+0x20]
-    0x28682fd: mov    rdi,rbx
-    0x2868300: call   1e039b0 <AutoVariableString& operator<< <bool, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2868305: lea    rsi,[rip+0x6b8fec]        # 2f212f8 <Serialization::CurrentVersion+0x108>
-    0x286830c: mov    rdi,rbx
-    0x286830f: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2868314: lea    rsi,[r14+0x38]
-    0x2868318: mov    rdi,rbx
-    0x286831b: call   1e38c30 <AutoVariableString& operator<< <short, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2868320: lea    rsi,[rip+0x6b8fe3]        # 2f2130a <Serialization::CurrentVersion+0x11a>
-    0x2868327: mov    rdi,rbx
-    0x286832a: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x286832f: lea    rsi,[r14+0x68]
-    0x2868333: mov    rdi,rbx
-    0x2868336: call   1ec85e0 <AutoVariableString& operator<< <GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x286833b: lea    rsi,[rip+0x6b8fdd]        # 2f2131f <Serialization::CurrentVersion+0x12f>
-    0x2868342: mov    rdi,rbx
-    0x2868345: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x286834a: mov    rsi,r14
-    0x286834d: sub    rsi,0xffffffffffffff80
-    0x2868351: mov    rdi,rbx
-    0x2868354: call   1ec85e0 <AutoVariableString& operator<< <GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2868359: lea    rsi,[rip+0x6b8fd2]        # 2f21332 <Serialization::CurrentVersion+0x142>
-    0x2868360: mov    rdi,rbx
-    0x2868363: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2868368: add    r14,0x98
-    0x286836f: mov    rdi,rbx
-    0x2868372: mov    rsi,r14
-    0x2868375: call   1ec85e0 <AutoVariableString& operator<< <GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> >(AutoVariableString&, Types::Vector<GameCore::City::BuildingYieldModifier, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x286837a: mov    rax,rbx
-    0x286837d: add    rsp,0x8
-    0x2868381: pop    rbx
-    0x2868382: pop    r14
-    0x2868384: ret
-    0x2868385: mov    r14,rax
-    0x2868388: mov    rdi,rbx
-    0x286838b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2868390: mov    rdi,r14
-    0x2868393: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x28682c0);
 }
 
 } // namespace GameCore::City

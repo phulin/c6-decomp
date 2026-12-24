@@ -13,7 +13,7 @@ conditional availability and RNG before porting it. A registration can point
 at a fallback, a getter can collapse into field access, and multiple native
 predicates can belong in one simulation method.
 
-## Which functions to connect first
+## Gameplay entry points
 
 | Group | XP2 entry RVAs and dependencies |
 |---|---|
@@ -26,8 +26,7 @@ predicates can belong in one simulation method.
 | End the game | `VictoryManager::InitializePlayer` `0x2a32420` installs callbacks `0x2a34540` and `0x2a34650` for team victory `0x2a337c0` and player defeat `0x2a32df0`. Check default defeat `0x237d810`, invalidation `0x233a290` and requirement-set changes `0x2337510`. |
 
 The call sites show possible order. Conditions, early returns and asynchronous
-callbacks still need individual checks. The Granary test supplies plot food,
-worker choices and production rates. The damage formula alone cannot resolve
+callbacks still need individual checks. The damage formula alone cannot resolve
 an attack. Preserve state and RNG on both accepted and rejected actions.
 
 ## Function counts

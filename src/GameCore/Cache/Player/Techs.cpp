@@ -1,13 +1,13 @@
+#include "GameCore/Optional.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/Player/Techs.hpp"
-
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "Localization/String.hpp"
+#include "FixedPointT.inl"
 
 namespace GameCore::Cache::Player {
-
-// Linux XP2 RVA 0x27a8b00
-const Techs::ResearchQueue& Techs::GetResearchQueue() const {
-    return m_kValues.m_kResearchQueue;
-}
 
 // Linux XP2 RVA 0x27a8b30
 int Techs::GetTurnsLeft() const {
@@ -16,13 +16,9 @@ int Techs::GetTurnsLeft() const {
 
 // Linux XP2 RVA 0x27a8b40
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abHasTech.size() && m_kValues.m_abHasTech[index];
-}
-
-// Linux XP2 RVA 0x27a8be0
-FixedPointT<8> Techs::GetScienceYield() const {
-    return m_kValues.m_ScienceYield.Value();
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abHasTech.size() &&
+           m_kValues.m_abHasTech[index];
 }
 
 // Linux XP2 RVA 0x27a8d50
@@ -30,83 +26,25 @@ GameCore::TechTypes Techs::GetResearchingTech() const {
     return m_kValues.m_kVariants.m_eCurrentResearch;
 }
 
-// Linux XP2 RVA 0x27a8e50
-FixedPointT<8> Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    if (index >= m_kValues.m_axResearchProgress.size()) return FixedPointT<8>{-1};
-    return m_kValues.m_axResearchProgress[index];
-}
-
 // Linux XP2 RVA 0x27a8ea0
 bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abBoostTriggered[index];
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
+           m_kValues.m_abBoostTriggered[index];
 }
 
 // Linux XP2 RVA 0x27a8ee0
 bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abCanTriggerBoost[index];
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
+           m_kValues.m_abCanTriggerBoost[index];
 }
 
 // Linux XP2 RVA 0x27a8f20
 bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abTechRevealed.size() && m_kValues.m_abTechRevealed[index];
-}
-
-// Linux XP2 RVA 0x27ec5d0
-Techs::Techs(Instance* player) : m_pkPlayer(player) {}
-
-// Linux XP2 RVA 0x27ec600
-Techs::~Techs() = default;
-
-// XP2 pending 0x27ec620
-void Techs::Initialize(const GameCore::Player::Techs * pkTechs, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x27ec620: xor    ecx,ecx
-    0x27ec622: jmp    1e26f30 <GameCore::Cache::Player::Techs::Update(GameCore::Player::Techs const*, bool, bool)@plt>
-    */
-    xp2::unimplemented(0x27ec620);
-}
-
-// XP2 pending 0x27ec630
-void Techs::Update(const GameCore::Player::Techs * pkTechs, bool bUpdateChildObjects, bool bSyncCheck) {
-    /* XP2 assembly
-    0x27ec630: push   r15
-    0x27ec632: push   r14
-    0x27ec634: push   r12
-    0x27ec636: push   rbx
-    0x27ec637: push   rax
-    0x27ec638: mov    r14,rsi
-    0x27ec63b: mov    rbx,rdi
-    0x27ec63e: test   ecx,ecx
-    0x27ec640: je     27ec64e
-    0x27ec642: lea    rsi,[rbx+0x8]
-    0x27ec646: mov    rdi,r14
-    0x27ec649: call   1e60e60 <GameCore::Cache::Player::Techs::Check(GameCore::Player::Techs const*, GameCore::Cache::Player::Techs::Values const&)@plt>
-    0x27ec64e: lea    rsi,[rbx+0x8]
-    0x27ec652: xor    edx,edx
-    0x27ec654: mov    rdi,r14
-    0x27ec657: call   1e81d80 <GameCore::Cache::Player::Techs::Fill(GameCore::Player::Techs const*, GameCore::Cache::Player::Techs::Values&, bool)@plt>
-    0x27ec65c: lea    r15,[rbx+0x100]
-    0x27ec663: add    rbx,0x98
-    0x27ec66a: mov    r12,rsp
-    0x27ec66d: mov    rdi,r12
-    0x27ec670: mov    rsi,rbx
-    0x27ec673: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27ec678: mov    rdi,r14
-    0x27ec67b: mov    rsi,r15
-    0x27ec67e: mov    rdx,r12
-    0x27ec681: call   1f004e0 <GameCore::Cache::Player::Techs::GetTurnsLeftForTechs(GameCore::Player::Techs const*, std::__1::vector<int, std::__1::allocator<int> >&, FixedPointT<8u>)@plt>
-    0x27ec686: add    rsp,0x8
-    0x27ec68a: pop    rbx
-    0x27ec68b: pop    r12
-    0x27ec68d: pop    r14
-    0x27ec68f: pop    r15
-    0x27ec691: ret
-    */
-    xp2::unimplemented(0x27ec630);
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abTechRevealed.size() &&
+           m_kValues.m_abTechRevealed[index];
 }
 
 // Linux XP2 RVA 0x27ec6a0
@@ -114,251 +52,8 @@ void Techs::Uninitialize() {
     m_kValues.m_kResearchQueue.clear();
 }
 
-// XP2 pending 0x27ec6b0
-void Techs::Check(const GameCore::Player::Techs * pkTechs, const GameCore::Cache::Player::Techs::Values & kValues) {
-    /* XP2 assembly
-    0x27ec6b0: push   r15
-    0x27ec6b2: push   r14
-    0x27ec6b4: push   rbx
-    0x27ec6b5: sub    rsp,0x130
-    0x27ec6bc: mov    rbx,rsi
-    0x27ec6bf: mov    r14,rdi
-    0x27ec6c2: lea    r15,[rsp+0x38]
-    0x27ec6c7: mov    rdi,r15
-    0x27ec6ca: call   1e60e10 <GameCore::Cache::Player::Techs::Values::Values()@plt>
-    0x27ec6cf: xor    edx,edx
-    0x27ec6d1: mov    rdi,r14
-    0x27ec6d4: mov    rsi,r15
-    0x27ec6d7: call   1e81d80 <GameCore::Cache::Player::Techs::Fill(GameCore::Player::Techs const*, GameCore::Cache::Player::Techs::Values&, bool)@plt>
-    0x27ec6dc: add    rbx,0x90
-    0x27ec6e3: lea    rdi,[rsp+0x8]
-    0x27ec6e8: mov    rsi,rbx
-    0x27ec6eb: call   1f16a20 <GameAttribute::GenerateToolTip() const@plt>
-    0x27ec6f0: lea    rsi,[rsp+0xc8]
-    0x27ec6f8: lea    rdi,[rsp+0x20]
-    0x27ec6fd: call   1f16a20 <GameAttribute::GenerateToolTip() const@plt>
-    0x27ec702: lea    rdi,[rsp+0x20]
-    0x27ec707: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x27ec70c: lea    rdi,[rsp+0x8]
-    0x27ec711: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x27ec716: lea    rdi,[rsp+0x38]
-    0x27ec71b: call   1f17be0 <GameCore::Cache::Player::Techs::Values::~Values()@plt>
-    0x27ec720: add    rsp,0x130
-    0x27ec727: pop    rbx
-    0x27ec728: pop    r14
-    0x27ec72a: pop    r15
-    0x27ec72c: ret
-    0x27ec72d: mov    rbx,rax
-    0x27ec730: lea    rdi,[rsp+0x8]
-    0x27ec735: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x27ec73a: jmp    27ec741
-    0x27ec73c: jmp    27ec73e
-    0x27ec73e: mov    rbx,rax
-    0x27ec741: lea    rdi,[rsp+0x38]
-    0x27ec746: call   1f17be0 <GameCore::Cache::Player::Techs::Values::~Values()@plt>
-    0x27ec74b: mov    rdi,rbx
-    0x27ec74e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27ec6b0);
-}
-
-// XP2 pending 0x27ec760
-void Techs::Fill(const GameCore::Player::Techs * pkTechs, GameCore::Cache::Player::Techs::Values & kValues, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27ec760: push   rbp
-    0x27ec761: push   r15
-    0x27ec763: push   r14
-    0x27ec765: push   r13
-    0x27ec767: push   r12
-    0x27ec769: push   rbx
-    0x27ec76a: sub    rsp,0x68
-    0x27ec76e: mov    r14,rsi
-    0x27ec771: mov    r15,rdi
-    0x27ec774: call   1f1bdd0 <GameCore::Player::Techs::GetResearchQueue() const@plt>
-    0x27ec779: mov    rdi,rax
-    0x27ec77c: call   1fabec0 <GameCore::Utilities::Queue<GameCore::TechTypes, 4>::GetSize() const@plt>
-    0x27ec781: lea    r12,[r14+0x78]
-    0x27ec785: mov    ebx,eax
-    0x27ec787: mov    rdi,r12
-    0x27ec78a: mov    rsi,rbx
-    0x27ec78d: call   1e02cf0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x27ec792: mov    rdi,r12
-    0x27ec795: call   1f36f60 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x27ec79a: mov    r12,rax
-    0x27ec79d: mov    rdi,r15
-    0x27ec7a0: call   1f1bdd0 <GameCore::Player::Techs::GetResearchQueue() const@plt>
-    0x27ec7a5: mov    rdi,rax
-    0x27ec7a8: call   1f9e040 <GameCore::Utilities::Queue<GameCore::TechTypes, 4>::Front() const@plt>
-    0x27ec7ad: shl    rbx,0x2
-    0x27ec7b1: mov    rdi,r12
-    0x27ec7b4: mov    rsi,rax
-    0x27ec7b7: mov    rdx,rbx
-    0x27ec7ba: call   1e25e30 <memcpy@plt>
-    0x27ec7bf: lea    rsi,[r14+0xf0]
-    0x27ec7c6: mov    rdi,r15
-    0x27ec7c9: call   1ec6560 <GameCore::Cache::Player::Techs::Fill(GameCore::Player::Techs const*, GameCore::PlayerTechs::Reflection::Variants1*)@plt>
-    0x27ec7ce: call   1f5c360 <GameCore::Game::Techs::Get()@plt>
-    0x27ec7d3: mov    rdi,rax
-    0x27ec7d6: call   1e4c6d0 <GameCore::Game::Techs::GetNumTechs() const@plt>
-    0x27ec7db: mov    ebp,eax
-    0x27ec7dd: lea    rbx,[r14+0x30]
-    0x27ec7e1: mov    r12d,ebp
-    0x27ec7e4: mov    rdi,rbx
-    0x27ec7e7: mov    rsi,r12
-    0x27ec7ea: call   1ea5b40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x27ec7ef: mov    rdi,rbx
-    0x27ec7f2: call   1efab60 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x27ec7f7: mov    rbx,rax
-    0x27ec7fa: lea    rdi,[r15+0x168]
-    0x27ec801: call   1f02b50 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x27ec806: mov    rdi,rbx
-    0x27ec809: mov    rsi,rax
-    0x27ec80c: mov    rdx,r12
-    0x27ec80f: call   1e25e30 <memcpy@plt>
-    0x27ec814: lea    r13,[r14+0x48]
-    0x27ec818: mov    rdi,r13
-    0x27ec81b: mov    rsi,r12
-    0x27ec81e: call   1ea5b40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x27ec823: test   ebp,ebp
-    0x27ec825: je     27ec853
-    0x27ec827: xor    ebx,ebx
-    0x27ec829: nop    DWORD PTR [rax+0x0]
-    0x27ec830: mov    rdi,r15
-    0x27ec833: mov    esi,ebx
-    0x27ec835: call   1f98d90 <GameCore::Player::Techs::CanTriggerBoost(GameCore::TechTypes) const@plt>
-    0x27ec83a: mov    ebp,eax
-    0x27ec83c: mov    rdi,r13
-    0x27ec83f: mov    rsi,rbx
-    0x27ec842: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x27ec847: mov    BYTE PTR [rax],bpl
-    0x27ec84a: add    rbx,0x1
-    0x27ec84e: cmp    r12,rbx
-    0x27ec851: jne    27ec830
-    0x27ec853: mov    rdi,r14
-    0x27ec856: mov    rsi,r12
-    0x27ec859: call   1ea5b40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x27ec85e: mov    rdi,r14
-    0x27ec861: call   1efab60 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x27ec866: mov    rbx,rax
-    0x27ec869: lea    rdi,[r15+0x140]
-    0x27ec870: call   1f02b50 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x27ec875: mov    rdi,rbx
-    0x27ec878: mov    rsi,rax
-    0x27ec87b: mov    rdx,r12
-    0x27ec87e: call   1e25e30 <memcpy@plt>
-    0x27ec883: lea    r13,[r14+0x18]
-    0x27ec887: mov    rdi,r13
-    0x27ec88a: mov    rsi,r12
-    0x27ec88d: call   1ea5b40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x27ec892: test   r12d,r12d
-    0x27ec895: je     27ec8c3
-    0x27ec897: xor    ebx,ebx
-    0x27ec899: nop    DWORD PTR [rax+0x0]
-    0x27ec8a0: mov    rdi,r15
-    0x27ec8a3: mov    esi,ebx
-    0x27ec8a5: call   1f08b10 <GameCore::Player::Techs::IsTechRevealed(GameCore::TechTypes) const@plt>
-    0x27ec8aa: mov    ebp,eax
-    0x27ec8ac: mov    rdi,r13
-    0x27ec8af: mov    rsi,rbx
-    0x27ec8b2: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x27ec8b7: mov    BYTE PTR [rax],bpl
-    0x27ec8ba: add    rbx,0x1
-    0x27ec8be: cmp    r12,rbx
-    0x27ec8c1: jne    27ec8a0
-    0x27ec8c3: lea    rbx,[r14+0x60]
-    0x27ec8c7: mov    rdi,rbx
-    0x27ec8ca: mov    rsi,r12
-    0x27ec8cd: call   1f74be0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x27ec8d2: mov    rdi,rbx
-    0x27ec8d5: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x27ec8da: mov    rbx,rax
-    0x27ec8dd: lea    rdi,[r15+0x190]
-    0x27ec8e4: call   1e01130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x27ec8e9: shl    r12,0x2
-    0x27ec8ed: mov    rdi,rbx
-    0x27ec8f0: mov    rsi,rax
-    0x27ec8f3: mov    rdx,r12
-    0x27ec8f6: call   1e25e30 <memcpy@plt>
-    0x27ec8fb: lea    rbx,[rsp+0x8]
-    0x27ec900: mov    edx,0x1
-    0x27ec905: mov    rdi,rbx
-    0x27ec908: mov    rsi,r15
-    0x27ec90b: call   1fa2ff0 <GameCore::Player::Techs::CalculateScienceYield(bool) const@plt>
-    0x27ec910: add    r14,0x90
-    0x27ec917: mov    rdi,r14
-    0x27ec91a: mov    rsi,rbx
-    0x27ec91d: call   1e98aa0 <GameAttribute::operator=(GameAttribute&&)@plt>
-    0x27ec922: lea    rdi,[rsp+0x8]
-    0x27ec927: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27ec92c: add    rsp,0x68
-    0x27ec930: pop    rbx
-    0x27ec931: pop    r12
-    0x27ec933: pop    r13
-    0x27ec935: pop    r14
-    0x27ec937: pop    r15
-    0x27ec939: pop    rbp
-    0x27ec93a: ret
-    0x27ec93b: mov    rbx,rax
-    0x27ec93e: lea    rdi,[rsp+0x8]
-    0x27ec943: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27ec948: mov    rdi,rbx
-    0x27ec94b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27ec760);
-}
-
-// XP2 pending 0x27ec950
-void Techs::GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::vector<int> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield) {
-    /* XP2 assembly
-    0x27ec950: push   rbp
-    0x27ec951: push   r15
-    0x27ec953: push   r14
-    0x27ec955: push   r13
-    0x27ec957: push   r12
-    0x27ec959: push   rbx
-    0x27ec95a: push   rax
-    0x27ec95b: mov    r14,rdx
-    0x27ec95e: mov    r12,rsi
-    0x27ec961: mov    r15,rdi
-    0x27ec964: call   1f5c360 <GameCore::Game::Techs::Get()@plt>
-    0x27ec969: mov    rdi,rax
-    0x27ec96c: call   1e4c6d0 <GameCore::Game::Techs::GetNumTechs() const@plt>
-    0x27ec971: mov    ebx,eax
-    0x27ec973: mov    r13d,ebx
-    0x27ec976: mov    rdi,r12
-    0x27ec979: mov    rsi,r13
-    0x27ec97c: call   1e5b3f0 <std::__1::vector<int, std::__1::allocator<int> >::resize(unsigned long)@plt>
-    0x27ec981: test   ebx,ebx
-    0x27ec983: je     27ec9b8
-    0x27ec985: xor    ebx,ebx
-    0x27ec987: mov    rbp,rsp
-    0x27ec98a: nop    WORD PTR [rax+rax*1+0x0]
-    0x27ec990: mov    rdi,rbp
-    0x27ec993: mov    rsi,r14
-    0x27ec996: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27ec99b: mov    rdi,r15
-    0x27ec99e: mov    esi,ebx
-    0x27ec9a0: mov    rdx,rbp
-    0x27ec9a3: call   1faa090 <GameCore::Player::Techs::GetTurnsLeft(GameCore::TechTypes, FixedPointT<8u>) const@plt>
-    0x27ec9a8: mov    rcx,QWORD PTR [r12]
-    0x27ec9ac: mov    DWORD PTR [rcx+rbx*4],eax
-    0x27ec9af: add    rbx,0x1
-    0x27ec9b3: cmp    r13,rbx
-    0x27ec9b6: jne    27ec990
-    0x27ec9b8: add    rsp,0x8
-    0x27ec9bc: pop    rbx
-    0x27ec9bd: pop    r12
-    0x27ec9bf: pop    r13
-    0x27ec9c1: pop    r14
-    0x27ec9c3: pop    r15
-    0x27ec9c5: pop    rbp
-    0x27ec9c6: ret
-    */
-    xp2::unimplemented(0x27ec950);
-}
-
 // Linux XP2 RVA 0x27ec9d0
-void Techs::Update(const PlayerTechs::EventStream::Entry& event, bool) {
+void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & event, bool) {
     const auto& values = event.m_kValues;
     m_kValues.m_kResearchQueue = values.m_kResearchQueue;
     m_kValues.m_kVariants = values.m_kVariants;
@@ -371,92 +66,6 @@ void Techs::Update(const PlayerTechs::EventStream::Entry& event, bool) {
     m_TurnsLeftForTech = event.m_TurnsLeftForTech;
 }
 
-// XP2 pending 0x27eca90
-std::string Techs::GetScienceYieldToolTip() const {
-    /* XP2 assembly
-    0x27eca90: push   rbx
-    0x27eca91: mov    rbx,rdi
-    0x27eca94: add    rsi,0x98
-    0x27eca9b: call   1f16a20 <GameAttribute::GenerateToolTip() const@plt>
-    0x27ecaa0: mov    rax,rbx
-    0x27ecaa3: pop    rbx
-    0x27ecaa4: ret
-    */
-    xp2::unimplemented(0x27eca90);
-}
-
-// XP2 pending 0x27ecab0
-void Techs::Fill(const GameCore::Player::Techs * pkTechs, GameCore::PlayerTechs::Reflection::Variants1 * pkBuffer) {
-    /* XP2 assembly
-    0x27ecab0: push   r14
-    0x27ecab2: push   rbx
-    0x27ecab3: push   rax
-    0x27ecab4: mov    r14,rsi
-    0x27ecab7: mov    rbx,rdi
-    0x27ecaba: call   1fb9360 <GameCore::Player::Techs::GetResearchingTech() const@plt>
-    0x27ecabf: mov    DWORD PTR [r14],eax
-    0x27ecac2: mov    rdi,rbx
-    0x27ecac5: call   1e6ce10 <GameCore::Player::Techs::GetTurnsLeft() const@plt>
-    0x27ecaca: mov    DWORD PTR [r14+0x4],eax
-    0x27ecace: add    rsp,0x8
-    0x27ecad2: pop    rbx
-    0x27ecad3: pop    r14
-    0x27ecad5: ret
-    */
-    xp2::unimplemented(0x27ecab0);
-}
-
-// XP2 pending 0x27ecae0
-bool Techs::IsResearchingTech(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27ecae0: push   rbp
-    0x27ecae1: push   rbx
-    0x27ecae2: push   rax
-    0x27ecae3: mov    ebp,esi
-    0x27ecae5: mov    rbx,rdi
-    0x27ecae8: sub    rbx,0xffffffffffffff80
-    0x27ecaec: mov    rdi,rbx
-    0x27ecaef: call   1f14080 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27ecaf4: test   eax,eax
-    0x27ecaf6: je     27ecb07
-    0x27ecaf8: mov    rdi,rbx
-    0x27ecafb: call   1e0f7f0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::front() const@plt>
-    0x27ecb00: cmp    DWORD PTR [rax],ebp
-    0x27ecb02: sete   al
-    0x27ecb05: jmp    27ecb09
-    0x27ecb07: xor    eax,eax
-    0x27ecb09: add    rsp,0x8
-    0x27ecb0d: pop    rbx
-    0x27ecb0e: pop    rbp
-    0x27ecb0f: ret
-    */
-    xp2::unimplemented(0x27ecae0);
-}
-
-// XP2 pending 0x27ecb10
-int Techs::GetResearchCost(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27ecb10: push   rbx
-    0x27ecb11: mov    ebx,esi
-    0x27ecb13: cmp    ebx,0xffffffff
-    0x27ecb16: je     27ecb3a
-    0x27ecb18: mov    rdi,QWORD PTR [rdi]
-    0x27ecb1b: call   1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    0x27ecb20: mov    edi,eax
-    0x27ecb22: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x27ecb27: mov    rdi,rax
-    0x27ecb2a: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x27ecb2f: mov    rdi,rax
-    0x27ecb32: mov    esi,ebx
-    0x27ecb34: pop    rbx
-    0x27ecb35: jmp    1fb9178 <GameCore::Player::Techs::GetResearchCost(GameCore::TechTypes) const@plt>
-    0x27ecb3a: xor    eax,eax
-    0x27ecb3c: pop    rbx
-    0x27ecb3d: ret
-    */
-    xp2::unimplemented(0x27ecb10);
-}
-
 // Linux XP2 RVA 0x27ecb40
 int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
     const auto index = static_cast<int>(eTech);
@@ -464,29 +73,40 @@ int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
     return m_TurnsLeftForTech[index];
 }
 
-// XP2 pending 0x27ecb70
-bool Techs::CanResearch(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27ecb70: push   rbx
-    0x27ecb71: mov    ebx,esi
-    0x27ecb73: mov    rdi,QWORD PTR [rdi]
-    0x27ecb76: call   1e4f0b0 <GameCore::Cache::Player::Instance::GetID() const@plt>
-    0x27ecb7b: mov    edi,eax
-    0x27ecb7d: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x27ecb82: mov    rdi,rax
-    0x27ecb85: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x27ecb8a: mov    rdi,rax
-    0x27ecb8d: mov    esi,ebx
-    0x27ecb8f: pop    rbx
-    0x27ecb90: jmp    1fb8ef0 <GameCore::Player::Techs::CanResearch(GameCore::TechTypes) const@plt>
-    */
-    xp2::unimplemented(0x27ecb70);
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ec600
+Techs::~Techs() = default;
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27a8be0
+GameCore::FixedPoint Techs::GetScienceYield() const {
+    return m_kValues.m_ScienceYield.Value();
 }
 
-// Linux XP2 RVA 0x27ecba0
-Techs::Values::Values() : m_ScienceYield(true, {}, {}) {}
+// Linux XP2 RVA 0x27a8e50
+GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
+    const int index = static_cast<int>(eTech);
+    if (static_cast<unsigned>(index) >= m_kValues.m_axResearchProgress.size())
+        return FixedPointT<8>{-1};
+    return m_kValues.m_axResearchProgress[index];
+}
 
-// Linux XP2 RVA 0x27ecca0
-Techs::Values::~Values() = default;
+// Linux XP2 RVA 0x27a8b00
+const GameCore::Cache::Player::Techs::ResearchQueue & Techs::GetResearchQueue() const {
+    return m_kValues.m_kResearchQueue;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ec5d0
+Techs::Techs(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer) {}
 
 } // namespace GameCore::Cache::Player

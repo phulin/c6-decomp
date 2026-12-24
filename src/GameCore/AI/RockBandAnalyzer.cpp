@@ -1,143 +1,184 @@
+#include "GameCore/PlotCoordOperations.inl"
+#include "FixedPointT.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Instance.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/RockBandAnalyzer.hpp"
-
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Unit/RockBand.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-
 #include <algorithm>
+
+#include "GameCore/AI/RockBandAnalysis.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/City/BuildingTypeArray.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Rules/Tourism.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+
+// Linux XP2 RVA 0x20362a0
+void GameCore::AI::RockBandAnalyzer::ResetTurn() {
+    this->m_isUpdated = false;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x202b690
-RockBandAnalyzer::RockBandAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
+RockBandAnalyzer::RockBandAnalyzer()
+    : m_analyzers(nullptr), m_isUpdated(false) {}
 
 // Linux XP2 RVA 0x202b6c0
-void RockBandAnalyzer::Initialize(RockBandAnalysis::Rows & analyzers, GameCore::PlayerTypes owner) {
+void RockBandAnalyzer::Initialize(::Types::Vector<GameCore::AI::RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers, GameCore::PlayerTypes owner) {
     m_analyzers = &analyzers;
     m_owner = owner;
 }
 
-namespace {
-
-void collectVenues(RockBandAnalysis::Rows& rows, const Map::Instance& map, int owner,
-                   const Simulation::CultureOperations::Tourism* tourism) {
-    const auto& visibility = map.GetPlayerVisibility(owner);
-    const auto& yields = map.GetImprovementYields();
-    const auto* parks = tourism ? &tourism->parks : map.parks;
-    for (unsigned index = 0; index < map.GetPlotCount(); ++index) {
-        if (!visibility.IsRevealed(index)) continue;
-        const auto& tile = yields.plots.at(index);
-        const int opponent = tile.GetOwner();
-        if (opponent == -1 || opponent == owner || !map.game.IsMajor(opponent)) continue;
-        const auto* city = City::CManager::GetCity(Simulation::TeleportOperations::GetOwningCity(tile), map.build);
-        if (!city) continue;
-
-        FixedPoint value{0};
-        std::vector<int> buildings;
-        (void)yields.GetBuildingsAtLocation(city->GetBuildings(), index, buildings);
-        if (tourism) {
-            for (int type : buildings) value += FixedPoint{tourism->GetTourismBombValueBuilding(type)};
-            if (!tile.IsDistrictPillaged() && yields.IsWonderComplete(tile))
-                value += FixedPoint{tourism->GetTourismBombValueWonders()};
-        }
-        const auto* districts = city->GetDistricts().production;
-        const auto* placed = districts ? districts->GetDistrictAt(static_cast<int>(index)) : nullptr;
-        const int district = placed ? placed->GetType() : -1;
-        const int improvement = tile.GetImprovementType();
-        const auto location = map.GetPlotXY(index);
-        const bool park = parks && parks->IsNationalPark(location);
-        if (value > FixedPoint{0} || district != -1 || improvement != -1 || park)
-            rows.emplace_back().Initialize(PlayerTypes{opponent}, location, value, DistrictTypes{district},
-                                           ImprovementTypes{improvement}, park);
-    }
-}
-
-void assignBands(RockBandAnalysis::Rows& rows, const Map::Instance& map, const Player::Instance& player,
-                 const Simulation::CultureOperations::Tourism& tourism) {
-    using namespace GENERALIZEDASSIGNMENT_ALGORITHM;
-    const auto* units = player.GetUnits();
-    if (!units) return;
-    ::Types::Vector<const Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> bands;
-    bands.reserve(units->GetCount());
-    for (const auto& unit : units->GetList().Native())
-        if (tourism.CanEverTourismBomb(&unit)) bands.push_back(&unit);
-    if (bands.empty()) return;
-
-    // Linux XP2 RVA 0x2031b40
-    const auto profit = [&](unsigned i, unsigned j, int) -> unsigned {
-        const auto& row = rows.at(j);
-        const auto location = row.Location();
-        if (!location.IsValid()) return 0;
-        const auto* plot = map.GetPlot(location);
-        Simulation::CultureOperations::Requirement requirement;
-        if (!tourism.CanTourismBomb(plot, bands[i], requirement)) return 0;
-        auto value = row.BaseValue();
-        const auto& band = bands[i]->GetRockBand();
-        if (row.District() != DistrictTypes{-1})
-            value += FixedPoint{band.GetModifiedTourismBombValueDistrict(int(row.District()))};
-        if (row.Improvement() != ImprovementTypes{-1})
-            value += FixedPoint{band.GetModifiedRockbandLevelImprovement(int(row.Improvement()))};
-        if (row.IsNationalPark()) value += FixedPoint{band.GetModifiedRockbandLevelNationaPark()};
-        const auto& yields = map.GetImprovementYields();
-        if (yields.plots.at(plot->index).IsNaturalWonder(yields.defs))
-            value += FixedPoint{band.GetModifiedRockbandLevelNaturalWonder()};
-        const auto* culture = map.game.GetPlayer(int(row.Opponent()))->GetCulture();
-        if (culture) value += FixedPoint{culture->GetStaycationers()};
-        value -= FixedPoint{2 * map.GetPlotDistance(bands[i]->GetLocation(), location)};
-        return value.AsInt();
-    };
-    // Linux XP2 RVA 0x2031fe0
-    const auto assign = [&](unsigned i, int destination, int previous, int) {
-        if (previous >= 0) rows.at(previous).BestUnit() = UINT32_MAX;
-        rows.at(destination).BestUnit() = bands[i]->GetID();
-        return -1;
-    };
-    // Linux XP2 RVA 0x2032180
-    const auto select = [](IntVector weights, IntVector profits, unsigned capacity) {
-        IntVector selected(weights.size(), 0);
-        if (capacity) {
-            const auto best = std::max_element(profits.begin(), profits.end());
-            if (best != profits.end() && *best > 0) selected[best - profits.begin()] = 1;
-        }
-        return selected;
-    };
-    generalized_assignment(bands.size(), rows.size(), [](IntVector&) {}, profit,
-        [](unsigned, unsigned) { return 1u; }, [](unsigned) { return 1u; }, assign, select, 1);
-}
-
-} // namespace
-
 // Linux XP2 RVA 0x202b6d0
-void RockBandAnalyzer::Execute(const uint32_t) {
-    const auto* map = Context::Globals::GetMap();
+void RockBandAnalyzer::Execute(const uint32 nThreadID) {
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
     if (m_analyzers) {
         m_analyzers->clear();
-        if (map) {
-            const auto* worlds = map->game.operation_worlds;
-            const auto* tourism = worlds ? worlds->culture : nullptr;
-            collectVenues(*m_analyzers, *map, int(m_owner), tourism);
-            const auto* player = map->game.GetPlayer(int(m_owner));
-            if (tourism && player) assignBands(*m_analyzers, *map, *player, *tourism);
+        const GameCore::Map::Player::Visibility::Instance & playerVis = map->GetPlayerVisibility(m_owner);
+        for (int i = 0; i < map->GetPlotCount(); ++i) {
+            if (playerVis.IsRevealed(i)) {
+                const GameCore::Map::Plot::Instance * const plot = map->GetPlot(i);
+                if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && plot->GetOwner() != m_owner) {
+                    if (GameCore::Player::Manager::GetInstance().IsMajor(plot->GetOwner())) {
+                        GameCore::FixedPoint baseValue{0};
+                        GameCore::DistrictTypes toursimDistrict = GameCore::DistrictTypes::NO_DISTRICT;
+                        GameCore::ImprovementTypes tourismImprovement = GameCore::ImprovementTypes::NO_IMPROVEMENT;
+                        bool isNationalPark = false;
+                        GameCore::City::BuildingTypeArray buildingList;
+                        const GameCore::City::Instance * city =
+                            GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+                        if (city) {
+                            city->GetBuildings().GetBuildingsAtLocation(i, buildingList);
+                            for (GameCore::BuildingTypes buildingType : buildingList) {
+                                baseValue += GameCore::FixedPoint{
+                                    GameCore::Rules::Tourism::GetTourismBombValueBuilding(buildingType)};
+                            }
+                            if (!plot->GetCityAttributes().IsDistrictPillaged() &&
+                                plot->GetCityAttributes().IsWonderComplete()) {
+                                baseValue += GameCore::FixedPoint{
+                                    GameCore::Rules::Tourism::GetTourismBombValueWonders()};
+                            }
+
+                            const GameCore::District::Instance * district = city->GetDistricts().GetDistrictAt(i);
+                            if (district)
+                                toursimDistrict = district->GetType();
+                            tourismImprovement = plot->GetImprovementType();
+                            isNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation());
+                            if (baseValue > GameCore::FixedPoint{0} ||
+                                toursimDistrict != GameCore::DistrictTypes::NO_DISTRICT ||
+                                tourismImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT ||
+                                isNationalPark) {
+                                m_analyzers->emplace_back().Initialize(
+                                    plot->GetOwner(), plot->GetLocation(), baseValue, toursimDistrict,
+                                    tourismImprovement, isNationalPark);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        m_analyzers->resize(m_analyzers->size());
+        ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > rockBandUnits;
+        const GameCore::Player::Instance & player = GameCore::Player::Manager::GetInstance().GetPlayer(m_owner);
+        rockBandUnits.reserve(player.GetUnits().GetCount());
+        for (const GameCore::Unit::Instance & unit : player.GetUnits()) {
+            if (GameCore::Rules::Tourism::CanEverTourismBomb(&unit)) {
+                rockBandUnits.push_back(&unit);
+            }
+        }
+
+        if (rockBandUnits.size() > 0) {
+            const auto setup = [](GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector &) {};
+            // Linux XP2 RVA 0x2031b40
+            const auto profit = [&rockBandUnits, this, map](unsigned int unitIndex, unsigned int analyzerIndex, int) {
+                const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
+                const GameCore::AI::RockBandAnalysis & analyzerInfo = m_analyzers->at(analyzerIndex);
+                GameCore::Requirements::Results res;
+                if (analyzerInfo.Location().IsValid() &&
+                    GameCore::Rules::Tourism::CanTourismBomb(
+                        map->GetPlot(analyzerInfo.Location()), unit, res)) {
+                    GameCore::FixedPoint score = analyzerInfo.BaseValue();
+                    if (analyzerInfo.District() != GameCore::DistrictTypes::NO_DISTRICT) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedTourismBombValueDistrict(analyzerInfo.District())};
+                    }
+                    if (analyzerInfo.Improvement() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelImprovement(analyzerInfo.Improvement())};
+                    }
+                    if (analyzerInfo.IsNationalPark()) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelNationaPark()};
+                    }
+                    if (map->GetPlot(analyzerInfo.Location())->IsNaturalWonder()) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelNaturalWonder()};
+                    }
+
+                    const GameCore::Player::Instance & opponent =
+                        GameCore::Player::Manager::GetInstance().GetPlayer(analyzerInfo.Opponent());
+                    score += GameCore::FixedPoint{opponent.GetCulture().GetStaycationers()};
+                    score -= GameCore::FixedPoint{
+                        map->GetPlotDistance(unit->GetLocation(), analyzerInfo.Location()) * 2};
+                    return score.AsInt();
+                }
+                return 0;
+            };
+            const auto unitWeight = [](unsigned int, unsigned int) { return 1u; };
+            const auto plotCapacity = [](unsigned int) { return 1u; };
+            // Linux XP2 RVA 0x2031fe0
+            const auto assign = [&rockBandUnits, this](unsigned int unitIndex, int analyzerIndex,
+                                                       int oldAnalyzerIndex, int) {
+                const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
+                if (oldAnalyzerIndex >= 0) {
+                    GameCore::AI::RockBandAnalysis & analyzerInfo =
+                        m_analyzers->at(static_cast<unsigned long>(oldAnalyzerIndex));
+                    analyzerInfo.BestUnit() = 0xffffffff;
+                }
+                GameCore::AI::RockBandAnalysis & analyzerInfo =
+                    m_analyzers->at(static_cast<unsigned long>(analyzerIndex));
+                analyzerInfo.BestUnit() = unit->GetID();
+                return -1;
+            };
+            // Linux XP2 RVA 0x2032180
+            const auto singleKnapsack = [](GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector weights,
+                                           GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector profits,
+                                           unsigned int capacity) {
+                GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector selected;
+                selected.assign(static_cast<unsigned int>(weights.size()), 0);
+                if (capacity) {
+                    const auto best = std::max_element(profits.begin(), profits.end());
+                    if (best != profits.end() && *best > 0) {
+                        selected[static_cast<unsigned int>(best - profits.begin())] = 1;
+                    }
+                }
+                return selected;
+            };
+            GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector assignments =
+                GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+                    static_cast<unsigned int>(rockBandUnits.size()), static_cast<unsigned int>(m_analyzers->size()),
+                    setup, profit, unitWeight, plotCapacity, assign, singleKnapsack, 1);
         }
     }
     m_isUpdated = true;
 }
-
-// Linux XP2 RVA 0x20362a0
-void RockBandAnalyzer::ResetTurn() {
-    m_isUpdated = false;
-}
-
-// Linux XP2 RVA 0x203bc80
-RockBandAnalyzer::~RockBandAnalyzer() = default;
-
 } // namespace GameCore::AI
