@@ -1,12 +1,14 @@
 #include "GameCore/AI/RegionEvaluator.inl"
 #include "GameCore/Map/SparsePlotData.inl"
 #include "GameCore/TPlotCoord2.inl"
+#include "HEXVec.inl"
 #include "Hex/DynamicHexGrid.inl"
 #include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
 #include "Platform/HeapAllocator.inl"
 
 #include <cassert>
 #include <climits>
+#include <limits>
 #include <utility>
 
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
@@ -33,6 +35,17 @@ void coordinates() {
     assert(static_cast<const int*>(saved) == &saved.x);
     point = saved;
     assert(point == saved);
+}
+
+void battleLineVectors() {
+    HEXVec current(5.0f, -2.0f);
+    const HEXVec rally(1.0f, 1.0f);
+    const HEXVec delta = current - rally;
+    assert(delta.x == 4.0f && delta.y == -3.0f && delta.z == -1.0f);
+    const HEXVec result = current -= delta;
+    assert(!(current != rally) && !(result != rally));
+    current.z = std::numeric_limits<float>::quiet_NaN();
+    assert(current != rally && current != current);
 }
 
 void grids() {
@@ -136,6 +149,7 @@ void evaluation() {
 
 int main() {
     coordinates();
+    battleLineVectors();
     grids();
     gridLifetime();
     sparse();
