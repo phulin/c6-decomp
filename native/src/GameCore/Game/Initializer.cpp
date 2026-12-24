@@ -1296,18 +1296,19 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         GameCore::Scripting::Manager::GetInstance().LoadGameplayScripts();
         if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive())
             InitializeVictoryConditions(pkInstance);
-        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
             GameCore::Lua::Utility::SendLuaEvent(GameCore::Context::Globals::GetScriptSystem(),
                                                   GameCore::Interfaces::IScriptSystem1::EventTarget::GAMECORE,
                                                   "NewGameInitialized", nullptr);
-        GameCore::Context::Globals::GetGame()->GetSignals().OnGameStarted.Dispatch();
-        Telemetry::TagData event(4);
-        event.SetTelemetryEventType("GameCore");
-        event.SetTelemetryEventName("GameStartItems");
-        const auto& gameConfig = *GameCore::Context::Globals::GetConfiguration();
-        event.Add("Session", Telemetry::GetSessionHash());
-        event.Add("Realism", static_cast<long>(gameConfig.GetRealism()));
-        Telemetry::PublishEvent(event);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnGameStarted.Dispatch();
+            Telemetry::TagData event(4);
+            event.SetTelemetryEventType("GameCore");
+            event.SetTelemetryEventName("GameStartItems");
+            const auto& gameConfig = *GameCore::Context::Globals::GetConfiguration();
+            event.Add("Session", Telemetry::GetSessionHash());
+            event.Add("Realism", static_cast<long>(gameConfig.GetRealism()));
+            Telemetry::PublishEvent(event);
+        }
     }
 
     CloseWorldBuilderMap();
