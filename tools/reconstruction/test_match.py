@@ -1155,6 +1155,43 @@ class MatcherTest(unittest.TestCase):
         self.image.functions[name][0] = self.sym._replace(name=name)
         self.assertEqual(linked_aliases(self.image)[name], (peer, "XP2"))
 
+    def test_stable_sort_recursion_needs_both_bodies_and_an_independent_predicate(self):
+        sort = Symbol("_ZNSt3__113__stable_sortI3$_0El", 2, 3, 0, 11)
+        move = Symbol("_ZNSt3__118__stable_sort_moveI3$_0E", 2, 4, 0, 11)
+        pred = Symbol("_ZZ4testvENK3$_0clEii", 2, 5, 0, 1)
+        self.obj.functions = {s.name: [s] for s in (sort, move, pred)}
+        self.image.vtables = {}
+        self.image.functions = {s.name: [s._replace(value=s.section * 0x1000)]
+                                for s in (sort, move, pred)}
+        self.obj.relocations = {3: [Relocation(1, PC32, pred, -4), Relocation(6, PC32, move, -4)],
+                                4: [Relocation(1, PC32, pred, -4), Relocation(6, PC32, sort, -4)],
+                                5: []}
+        self.obj.literal = lambda s: None
+        self.obj.code = lambda s: b"\xc3" if s == pred else (b"\xe8" + bytes(4)) * 2 + b"\xc3"
+
+        def calls(start, other):
+            return (b"\xe8" + struct.pack("<i", 0x5000 - start - 5)
+                    + b"\xe8" + struct.pack("<i", other - start - 10) + b"\xc3")
+
+        code = {3: calls(0x3000, 0x4000), 4: calls(0x4000, 0x3000), 5: b"\xc3"}
+        self.image.code = lambda s: code[s.section]
+
+        def resolve():
+            return local_target(self.image, self.obj, Relocation(1, PC32, sort, -4), {}, 0, self.rva, {})
+
+        target, proof = resolve()
+        self.assertEqual(target, 0x3000)
+        backedge = proof["references"][6]["references"][6]
+        self.assertEqual(backedge["address"], "0x3000")
+        json.dumps(proof)
+        code[4] = calls(0x4000, 0x3001)
+        self.assertIsNone(resolve())
+        code[4] = calls(0x4000, 0x3000)[:-1] + b"\x90"
+        self.assertIsNone(resolve())
+        code[4] = calls(0x4000, 0x3000)
+        code[5] = b"\x90"
+        self.assertIsNone(resolve())
+
     def test_recursive_helper_is_checked_once_per_depth_and_cannot_prove_itself(self):
         helper = Symbol("sort", 2, 3, 0, 11)
         peer = helper._replace(value=0x3000)
