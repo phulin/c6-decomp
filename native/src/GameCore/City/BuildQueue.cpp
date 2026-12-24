@@ -3239,7 +3239,7 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
         Rules::Cities::Get().MarkAdjacentCitiesNavigable(pkDistrictPlot);
     }
 
-    bool bCaptureOwnedTiles = false;
+    bool bCaptureOwnedTiles;
     if (kPlayer.GetCulture().IsCultureBombTrigger(eDistrict, &bCaptureOwnedTiles))
         Rules::Economic::Get().DoCultureBombAt(kLocation, bCaptureOwnedTiles);
     if (kPlayer.GetMoveCapitalDistict() == eDistrict)

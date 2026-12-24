@@ -372,11 +372,10 @@ bool Manager::IsDiplomacyAllowed(DiplomacyAllowedTypes eType) {
 
 // Linux XP2 RVA 0x2911fa0
 bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
-    bool result = false;
     const bool allowed = IsDiplomacyAllowed(CURRENT_GAME);
-    if (!allowed || !Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor()) return result;
+    if (!allowed || !Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor()) return false;
     const bool isMajor = Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor();
-    if (!pkInitialStatement || !isMajor) return result;
+    if (!pkInitialStatement || !isMajor) return false;
     Log(pkInitialStatement, "Requesting Session (B)");
     if (!Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsHuman() &&
         !Context::Globals::GetPlayer(pkInitialStatement->GetToPlayer()).IsHuman()) {
@@ -385,16 +384,15 @@ bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
         pkInitialStatement->Process(nullptr);
         Log(pkInitialStatement, "Requesting session between two AIs!");
         delete pkInitialStatement;
-        result = true;
+        return true;
     } else {
-        const PlayerTypes from = pkInitialStatement->GetFromPlayer();
-        const PlayerTypes to = pkInitialStatement->GetToPlayer();
-        const SessionID id = Session::MakeID(from, to);
-        if (FindOpenSession(id)) {
+        const SessionID id = Session::MakeID(pkInitialStatement->GetFromPlayer(), pkInitialStatement->GetToPlayer());
+        auto * session = FindOpenSession(id);
+        if (session) {
             Log(pkInitialStatement, "Already has open session!");
             delete pkInitialStatement;
         } else {
-            auto * session = new (Platform::GetMemBlockType(),
+            session = new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x21a, 0x33, 0)
                 Session::Instance();
             session->SetID(id);
@@ -404,10 +402,10 @@ bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
             if (pkInitialStatement->GetResponseType() == Statement::ResponseTypes::Type(0))
                 pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
             session->Add(pkInitialStatement);
-            result = true;
+            return true;
         }
     }
-    return result;
+    return false;
 }
 
 // Linux XP2 RVA 0x29124f0
