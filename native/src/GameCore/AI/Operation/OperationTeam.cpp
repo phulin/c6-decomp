@@ -30,7 +30,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
-#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiInfoHash.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -59,6 +59,16 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "HEXVec.inl"
 #include "HEXVec_i.hpp"
+
+// Operation.cpp:913,926 and the recruiting calls use the out-of-line copy.
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
+// XP2 sees the underlying accessors before checking the team requirements
+// and unit definitions. The dependency flags are indexed before the first
+// implicit instantiation of their pointer conversion.
+template Types::ptr64<GameCore::AI::Operation::TeamRequirement>::operator GameCore::AI::Operation::TeamRequirement*() const;
+template GameCore::Definition::Unit* const& std::vector<GameCore::Definition::Unit*>::operator[](size_type) const;
+template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_CIVILIAN;
@@ -400,15 +410,11 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
     for (auto id : m_teamMembers) {
         const auto * unit = m_player->GetUnits().Find(id);
         if (unit) {
-            const int combat = unit->GetCombat(false);
-            const int ranged = unit->GetRangedCombat();
-            strength += combat > ranged ? combat : ranged;
+            strength += std::max(unit->GetCombat(false), unit->GetRangedCombat());
         }
     }
     for (const auto & unit : desiredUnits) {
-        const int combat = unit->GetCombat(false);
-        const int ranged = unit->GetRangedCombat();
-        strength += combat > ranged ? combat : ranged;
+        strength += std::max(unit->GetCombat(false), unit->GetRangedCombat());
     }
     RecruitVector choices;
     choices.reserve(recruitFrom.size());
@@ -416,29 +422,30 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
         const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(unsigned(unit->GetType()));
         const auto & roles = definition->GetAiInfoCollection();
         bool possibleUnit = false;
-        if (!unit || unit->IsDelayedDeath()) continue;
-        for (unsigned int i = 0; i < m_teamDef->Requirements.size(); ++i) {
-            const auto & requirement = m_teamDef->Requirements[i];
-            const auto matchingTypes = std::count_if(
-                roles.begin(), roles.end(), [&requirement](const GameCore::Definition::UnitAiInfo * const & role) {
-                    return role->GetAiTypeHash() == requirement.UnitTagHash;
-                });
-            if (matchingTypes != 0) {
-                if (requirement.MaxUnits >= 0 && m_perRequirement[i] >= requirement.MaxUnits) {
-                    possibleUnit = false;
-                    break;
-                }
-                if (requirement.MaxPercentage >= 0.0f) {
-                    const float projected = static_cast<float>(m_perRequirement[i] + 1);
-                    if (projected > requirement.MaxPercentage * static_cast<float>(members + 1)) {
+        if (unit && !unit->IsDelayedDeath()) {
+            for (unsigned int i = 0; i < m_teamDef->Requirements.size(); ++i) {
+                const auto & requirement = m_teamDef->Requirements[i];
+                const auto matchingTypes = std::count_if(
+                    roles.begin(), roles.end(), [&requirement](const GameCore::Definition::UnitAiInfo * const & role) {
+                        return role->GetAiTypeHash() == requirement.UnitTagHash;
+                    });
+                if (matchingTypes != 0) {
+                    if (requirement.MaxUnits >= 0 && m_perRequirement[i] >= requirement.MaxUnits) {
                         possibleUnit = false;
                         break;
                     }
+                    if (requirement.MaxPercentage >= 0.0f) {
+                        const float projected = static_cast<float>(m_perRequirement[i] + 1);
+                        if (projected > requirement.MaxPercentage * static_cast<float>(members + 1)) {
+                            possibleUnit = false;
+                            break;
+                        }
+                    }
+                    possibleUnit = true;
+                } else if (requirement.MinPercentage > 0.0f && requirement.MinPercentage == 1.0f) {
+                    possibleUnit = false;
+                    break;
                 }
-                possibleUnit = true;
-            } else if (requirement.MinPercentage > 0.0f && requirement.MinPercentage == 1.0f) {
-                possibleUnit = false;
-                break;
             }
         }
         if (possibleUnit) choices.push_back(unit);
@@ -457,9 +464,7 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
                 best = it;
             }
         }
-        const int combat = (*best)->GetCombat(false);
-        const int ranged = (*best)->GetRangedCombat();
-        strength += combat > ranged ? combat : ranged;
+        strength += std::max((*best)->GetCombat(false), (*best)->GetRangedCombat());
         desiredUnits.push_back(*best);
         choices.erase(best);
     }
