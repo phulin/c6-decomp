@@ -736,6 +736,59 @@ class MatcherTest(unittest.TestCase):
         self.obj.relocations[2][0] = call._replace(addend=-8)
         self.assertIsNone(resolve())
 
+    def test_local_algorithm_requires_independent_predicate_and_unique_complete_body(self):
+        # A different name is allowed only for a local helper using the
+        # enclosing function's verified predicate, as at 0x2165720.
+        self.sym = self.sym._replace(name="_Z4testv")
+        self.candidate = self.candidate._replace(name=self.sym.name)
+        helper = Symbol("_ZN4game5mergeIZ4testvE3$_1EEvT_", 2, 3, 0, 6)
+        peer = Symbol("_ZN3lib4diffIZ4testvE3$_7EEvT_", 2, 3, 0x3000, 6)
+        pred = Symbol("_ZZ4testvENK3$_1clEii", 2, 4, 0, 1)
+        original = pred._replace(name="_ZZ4testvENK3$_7clEii", value=0x4000)
+        self.image.functions = {s.name: [s] for s in (self.sym, peer, original)}
+        self.image.vtables = {}
+        self.image.local_files = {peer: "test.cpp", original: "test.cpp"}
+        self.image.unit_file = lambda addr: "test.cpp"
+        self.obj.functions = {s.name: [s] for s in (self.candidate, helper, pred)}
+        self.obj.relocations = {2: [Relocation(0x11, PC32, helper, -4)],
+                                3: [Relocation(1, PC32, pred, -4)], 4: []}
+        self.obj.literal = lambda sym: None
+        self.obj.code = lambda s: b"\xc3" if s == pred else b"\xe8" + bytes(4) + b"\xc3"
+
+        def call(start, dest):
+            return b"\xe8" + struct.pack("<i", dest - start - 5) + b"\xc3"
+
+        code = {self.sym: call(self.rva, peer.value), peer: call(peer.value, original.value),
+                original: b"\xc3"}
+        self.image.code = code.__getitem__
+        result = self.check()
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["peer"], peer.name)
+        self.assertEqual(result.evidence[1]["references"][1]["peer"], original.name)
+        code[self.sym] = call(self.rva, peer.value + 1)
+        self.assertEqual(self.check().status, "different")
+        code[self.sym] = call(self.rva, peer.value)
+        code[original] = b"\x90"
+        self.assertEqual(self.check().status, "unresolved")
+        code[original] = b"\xc3"
+        code[peer] = call(peer.value, original.value + 1)
+        self.assertEqual(self.check().status, "unresolved")
+        code[peer] = call(peer.value, original.value)
+        self.image.local_files[peer] = "other.cpp"
+        self.assertEqual(self.check().status, "unresolved")
+        self.image.local_files[peer] = "test.cpp"
+        other = peer._replace(name=peer.name.replace("4diff", "4more"), value=0x5000)
+        self.image.functions[other.name] = [other]
+        self.image.local_files[other] = "test.cpp"
+        code[other] = call(other.value, original.value)
+        self.assertEqual(self.check().status, "unresolved")
+        # A reference to a different ordinal cannot rescue either candidate.
+        code[other] = call(other.value, original.value + 1)
+        self.assertEqual(self.check().status, "relocated")
+        self.obj.relocations[3] = []
+        code[peer] = self.obj.code(helper)
+        self.assertEqual(self.check().status, "unresolved")
+
     def test_short_tail_comparator_siblings_require_unique_nested_destination(self):
         # The call site has no role in deciding which sibling owns the
         # short jump. Both jumps have the same bytes but only the second

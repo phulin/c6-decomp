@@ -940,6 +940,63 @@ def stable_sort_target(image, obj, sym, targets, aliases, depth):
     return proofs[0] if len(proofs) == 1 else None
 
 
+def local_algorithm(image, obj, sym, aliases, caller, memo, enclosing):
+    """Identify a renamed file-local algorithm by its verified predicate.
+
+    An in-place merge can have the same code as a library algorithm whose
+    public interface forbids overlapping ranges (ChooseForRecruiting). The
+    two local templates have different names. Require an unambiguous owner
+    and the same lambda in the template arguments and the calls in its body.
+    Never use the displacement in the caller to find or select a candidate.
+    """
+    if (not enclosing or enclosing[0] != enclosing[1] or not enclosing[0].startswith("_Z")
+            or not sym.name.startswith("_ZN") or not closure_key(sym.name)):
+        return None
+    owner = enclosing[0]
+    originals = image.functions.get(owner, ())
+    if (len(originals) != 1 or originals[0].value != caller
+            or len(obj.functions.get(owner, ())) != 1):
+        return None
+    unit = image.unit_file(caller)
+    if not unit:
+        return None
+    # Template substitution indices vary with the enclosing namespace.
+    # The separately compiled lambda retains the complete owner signature.
+    prefix = "_ZZ" + owner[2:] + "ENK"
+
+    def predicate(name):
+        token = re.search(r"\d+\$_\d+", name)
+        return prefix + token.group() + "clE"
+
+    local = predicate(sym.name)
+    if not any(name.startswith(local) for name in obj.functions):
+        return None
+    matches = []
+    for peer, filename in image.local_files.items():
+        if (peer.info != 2 or peer.size != sym.size or filename != unit
+                or not peer.name.startswith("_ZN") or not closure_key(peer.name)
+                or peer.name in obj.functions or len(image.functions[peer.name]) != 1):
+            continue
+        target = predicate(peer.name)
+        body = compare(image, peer, obj, sym, aliases, 1, memo)
+        if body.status != "relocated":
+            continue
+        refs = [(offset, ref) for offset, ref in body.evidence.items() if ref["kind"] == "function"]
+        if not refs or not all(
+                offset and body.original[offset - 1] == 0xe8
+                and ref["symbol"].startswith(local)
+                and ref.get("peer", ref["symbol"]).startswith(target)
+                and closure_key(ref["symbol"]) == closure_key(ref.get("peer", ref["symbol"]))
+                for offset, ref in refs):
+            continue
+        matches.append((peer, body))
+    if len(matches) != 1:
+        return None
+    peer, body = matches[0]
+    return peer.value, dict(kind="function", symbol=sym.name, peer=peer.name, unit=unit,
+                            address=hex(peer.value), references=body.evidence)
+
+
 def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=None, partner=None):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
@@ -994,6 +1051,8 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
         if kind == "vtable" and (not targets or len(peers) > 1):
             return closure_table(image, obj, sym, peers, aliases, depth)
         targets = peers
+        if kind == "function" and not targets and depth == 0:
+            return local_algorithm(image, obj, sym, aliases, caller, memo, enclosing)
     if kind == "function":
         if len(targets) == 1 and targets[0].size != sym.size:
             # A template thunk can itself be the destination of a short

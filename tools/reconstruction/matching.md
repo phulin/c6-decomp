@@ -163,6 +163,16 @@ a registered method references it through a verified relocation. The
 matcher rechecks the helper body and all its relocations in every object
 that emits it. A helper can match even when its caller differs.
 
+A local template's name can change when its replacement must support
+overlapping input and output. For example, recruitment at `0x2163db0`
+uses an in-place merge. XP2's local `__set_difference` at `0x2165720`
+has identical machine code. If no original matches by name, a direct
+caller can use a unique local helper of the same size in the same original
+compilation unit. The complete helper and all its relocations must match.
+Its local calls must use the verified lambda operator of the enclosing
+function, with the respective template's ordinal on each side. The original
+call displacement cannot select between candidates.
+
 For constructors, destructors and assignments of named local classes,
 the symbol encodes the complete enclosing function signature. The matcher
 can identify these members independently when both objects also define
