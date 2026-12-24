@@ -38,7 +38,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include <algorithm>
 #include <functional>
 #include <utility>

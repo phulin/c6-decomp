@@ -75,7 +75,8 @@ bool Manager::LoadState(const ::Types::IOPath* path, bool allowRedirection,
 
     String::Buffer<260, String::UTF8> name;
     name.TranslateFrom<String::WIDE_CHAR>(title.c_str());
-    if (!scripts->FileExists(path, allowRedirection)) return false;
+    const bool found = scripts->FileExists(path, allowRedirection);
+    if (!found) return false;
 
     auto* state = scripts->CreateLuaThread(name.c_str(), false);
     if (!scripts->LoadFile(state, path)) {
@@ -93,17 +94,17 @@ bool Manager::LoadState(const ::Types::IOPath* path, bool allowRedirection,
 
 // Linux XP2 RVA 0x2d4d450
 void Manager::UnloadState(const ::Types::IOPath* path) {
-    if (!path || !*path) return;
+    if (path && *path) {
+        auto* scripts = Context::Globals::GetScriptSystem();
+        Path::FixedBuffer title;
+        Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
 
-    auto* scripts = Context::Globals::GetScriptSystem();
-    Path::FixedBuffer title;
-    Path::GetFileTitle(path, title.GetBufferWriter(), title.GetBufferSize());
-
-    for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it) {
-        if (Platform::_wcsicmp(title.c_str(), (*it).m_szPath.c_str()) != 0) continue;
-        scripts->FreeLuaThread((*it).m_pkState);
-        m_aLuaStates.erase(it);
-        break;
+        for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it) {
+            if (Platform::_wcsicmp(title.c_str(), (*it).m_szPath.c_str()) != 0) continue;
+            scripts->FreeLuaThread((*it).m_pkState);
+            m_aLuaStates.erase(it);
+            break;
+        }
     }
 }
 

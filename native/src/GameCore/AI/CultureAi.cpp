@@ -686,10 +686,10 @@ GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(
                 for (const GameCore::City::GreatWorkSlot & slot : building.m_kSlots) {
                     if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM)
                         continue;
-                    const auto & greatWork = GameCore::Game::Culture::Get().GetGreatWorks().at(
-                        static_cast<unsigned int>(slot.m_eGreatWorkIndex));
+                    const GameCore::GreatWorkTypes greatWork = GameCore::Game::Culture::Get().GetGreatWorks().at(
+                        static_cast<unsigned int>(slot.m_eGreatWorkIndex)).m_eType;
                     const auto * definition = Definitions::GetGreatWorkDefinitions().At(
-                        static_cast<unsigned int>(greatWork.m_eType));
+                        static_cast<unsigned int>(greatWork));
                     const auto index = static_cast<std::size_t>(
                         definition->GetGreatWorkObjectReference()->GetCollectionIndex());
                     if (m_pseudoYieldPreferences.get().at(index) == GameCore::FixedPoint{0})

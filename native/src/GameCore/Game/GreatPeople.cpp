@@ -1213,7 +1213,7 @@ void GreatPeople::PatronizePerson(GameCore::PlayerTypes ePlayer,
     kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, xDelta);
     if (eYield == GameCore::YIELD_GOLD)
         kPlayer.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(-iPrice));
-    else
+    else if (eYield == GameCore::YIELD_FAITH)
         kPlayer.EditReligion().ChangeFaithBalance(GameCore::FixedPoint(-iPrice));
 }
 

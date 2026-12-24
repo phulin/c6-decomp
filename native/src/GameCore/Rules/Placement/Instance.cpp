@@ -307,9 +307,8 @@ ExpelOptions::ExpelFailedHandlerFunc Instance::GetExpelFailedFunction(Player::Di
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
             szSummary << pkUnit->GetName();
-            const GameCore::PlayerTypes eOwner = pkUnit->GetOwner();
-            const GameCore::Reporting::Notification::Type kType(0xf9daff70);
-            GameCore::Reporting::Notification::Send(eOwner, kType, kLocation, szMessage, szSummary);
+            GameCore::Reporting::Notification::Send(pkUnit->GetOwner(),
+                GameCore::Reporting::Notification::Type(0xf9daff70), kLocation, szMessage, szSummary);
         }
         return pkOptions ? pkOptions->eOnFailureAction : ExpelOptions::KILL_ON_FAILURE;
     };
