@@ -13,14 +13,14 @@ const GameCore::AI::WarKnowledge & CivKnowledge::GetWarKnowledge(GameCore::Playe
     return m_warKnowledge[int(opponent)];
 }
 
-// Linux XP2 RVA 0x21aca50
-GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes opponent) {
-    return m_warKnowledge[int(opponent)];
-}
-
 // Linux XP2 RVA 0x2167550
 const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
     return m_knownCities[i];
+}
+
+// Linux XP2 RVA 0x21aca50
+GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes opponent) {
+    return m_warKnowledge[int(opponent)];
 }
 
 } // namespace GameCore::AI
@@ -86,14 +86,25 @@ uint CivKnowledge::NumKnownCities() const {
 CivKnowledge::CivKnowledge()
     : m_owner(PlayerTypes{-1}) {}
 
-// Linux XP2 RVA 0x2000840
-void CivKnowledge::InitLogging() {
-    GameCore::Context::Globals::GetLogging()->SetLogFileName(
-        AI_CIV_KNOWLEDGE, L"AI_Knowledge.csv", 0,
-        "Game Turn, Player, KnowledgeType, Location, Other");
-    auto * logging = GameCore::Context::Globals::GetLogging();
-    logging->SetTypeEnabled(AI_CIV_KNOWLEDGE,
-                            GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+// Linux XP2 RVA 0x20004f0
+CivKnowledge::~CivKnowledge() {
+    Uninitialize();
+}
+
+// Linux XP2 RVA 0x2000600
+void CivKnowledge::Uninitialize() {
+    m_owner = PlayerTypes{-1};
+    m_knownCities.deallocate();
+    m_yieldAverage.deallocate();
+    m_yieldError.deallocate();
+    m_barbarians.deallocate();
+    m_playerKnowledge.clear();
+    m_warKnowledge.clear();
+
+    const auto & pConfiguration = GameCore::Context::Globals::GetConfiguration();
+    if (!pConfiguration) return;
+    for (GameCore::PlayerTypes ePlayer : pConfiguration->GetParticipantsIDs())
+        m_playerArmies[int(ePlayer)].Uninitialize();
 }
 
 // Linux XP2 RVA 0x20006c0
@@ -118,50 +129,19 @@ void CivKnowledge::Initialize(GameCore::Player::Instance * player) {
         m_playerArmies[int(ePlayer)].Initialize();
 }
 
-// Linux XP2 RVA 0x2000600
-void CivKnowledge::Uninitialize() {
-    m_owner = PlayerTypes{-1};
-    m_knownCities.deallocate();
-    m_yieldAverage.deallocate();
-    m_yieldError.deallocate();
-    m_barbarians.deallocate();
-    m_playerKnowledge.clear();
-    m_warKnowledge.clear();
-
-    const auto & pConfiguration = GameCore::Context::Globals::GetConfiguration();
-    if (!pConfiguration) return;
-    for (GameCore::PlayerTypes ePlayer : pConfiguration->GetParticipantsIDs())
-        m_playerArmies[int(ePlayer)].Uninitialize();
-}
-
-// Linux XP2 RVA 0x20004f0
-CivKnowledge::~CivKnowledge() {
-    Uninitialize();
+// Linux XP2 RVA 0x2000840
+void CivKnowledge::InitLogging() {
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        AI_CIV_KNOWLEDGE, L"AI_Knowledge.csv", 0,
+        "Game Turn, Player, KnowledgeType, Location, Other");
+    auto * logging = GameCore::Context::Globals::GetLogging();
+    logging->SetTypeEnabled(AI_CIV_KNOWLEDGE,
+                            GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
 // Linux XP2 RVA 0x2004570
 CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num)
     : UnitType(unit), Num(num) {}
-
-// Linux XP2 RVA 0x20bd100
-int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const {
-    return m_totalHostileArmiesOfType[int(eUnitType)];
-}
-
-// Linux XP2 RVA 0x2167530
-const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnownBarbCamps() const {
-    return m_barbarians;
-}
-
-// Linux XP2 RVA 0x2004220
-const GameCore::AI::ArmyKnowledge & CivKnowledge::GetArmyKnowledge(GameCore::PlayerTypes player) const {
-    return m_playerArmies[int(player)];
-}
-
-// Linux XP2 RVA 0x2001520
-int CivKnowledge::GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const {
-    return m_playerArmies[int(player)][unsigned(unit)];
-}
 
 // Linux XP2 RVA 0x1fe5730
 GameCore::FixedPoint CivKnowledge::GetAverageYield(GameCore::YieldTypes yield) const {
@@ -173,20 +153,76 @@ GameCore::FixedPoint CivKnowledge::GetYieldError(GameCore::YieldTypes yield) con
     return m_yieldError[int(yield)];
 }
 
-// Linux XP2 RVA 0x2001230
-void CivKnowledge::UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit,
-                              const GameCore::PlotCoord & location, uint damage,
-                              GameCore::MilitaryFormationTypes formation, uint unitId) {
-    if (location.IsValid())
-        m_playerArmies[int(owner)].AddUnit(unit, location, damage, formation, unitId);
+// Linux XP2 RVA 0x1ffd320
+void CivKnowledge::Write(Serialization::OStream & stream) const {
+    uint version = 7;
+    stream << version;
+    stream << m_owner;
+    stream << m_knownCities;
+    stream << m_barbarians;
+    stream << m_playerKnowledge;
+    stream << m_totalHostileArmiesOfType;
+    stream << m_warKnowledge;
+    Serialization::WriteArray(stream, m_playerArmies, 64);
+    stream << m_tradeKnowledge;
+    Serialization::WriteIndexHashArray(stream, m_yieldAverage.data(),
+                                       GameCore::Definitions::GetYieldDefinitions());
+    Serialization::WriteIndexHashArray(stream, m_yieldError.data(),
+                                       GameCore::Definitions::GetYieldDefinitions());
 }
 
-// Linux XP2 RVA 0x2000fb0
-void CivKnowledge::DestroyCity(const GameCore::Player::ComponentID & id) {
-    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(), [&id](const CityKnowledge & city) {
-        return city.m_id == id;
-    });
-    if (it != m_knownCities.end()) m_knownCities.erase(it);
+// Linux XP2 RVA 0x1ffd430
+void CivKnowledge::Read(Serialization::IStream & stream) {
+    uint version;
+    stream >> version;
+    int owner;
+    stream >> owner;
+    m_owner = GameCore::PlayerTypes{owner};
+    stream >> m_knownCities;
+    stream >> m_barbarians;
+
+    Serialization::ReadVersioned(stream, m_playerKnowledge, version, 3, m_playerKnowledge);
+    m_totalHostileArmiesOfType.Reset(0);
+    Serialization::ReadVersioned(stream, m_totalHostileArmiesOfType, version,
+                                 7, m_totalHostileArmiesOfType);
+    Serialization::ReadVersioned(stream, m_warKnowledge, version, 4, m_warKnowledge);
+    Serialization::ReadArray(stream, m_playerArmies, 64);
+
+    if (version >= 6)
+        stream >> m_tradeKnowledge;
+    else
+        m_tradeKnowledge.Initialize(m_owner);
+
+    m_playerKnowledge.resize(64, PlayerKnowledge());
+    m_warKnowledge.resize(64, WarKnowledge());
+
+    m_yieldAverage.assign(GameCore::Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
+    m_yieldError.assign(GameCore::Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
+
+    if (version <= 4) {
+        ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0> > temp;
+        temp.assign(GameCore::Definitions::GetYieldDefinitions().GetCount(), 0.0f);
+        Serialization::ReadIndexHashArrayVersioned(stream, temp.data(),
+                                                   GameCore::Definitions::GetYieldDefinitions(),
+                                                   version, 2, 0.0f);
+        Serialization::ReadIndexHashArrayVersioned(stream, temp.data(),
+                                                   GameCore::Definitions::GetYieldDefinitions(),
+                                                   version, 2, 0.0f);
+    }
+    Serialization::ReadIndexHashArrayVersioned(stream, m_yieldAverage.data(),
+                                               GameCore::Definitions::GetYieldDefinitions(),
+                                               version, 5, FixedPointT<8>(0));
+    Serialization::ReadIndexHashArrayVersioned(stream, m_yieldError.data(),
+                                               GameCore::Definitions::GetYieldDefinitions(),
+                                               version, 5, FixedPointT<8>(0));
+}
+
+// Linux XP2 RVA 0x1fff580
+void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes, GameCore::FixedPoint goalScore) {
+    m_opponent = opponent;
+    m_goalScore = goalScore;
+    m_currentTally = 0;
+    m_isActive = true;
 }
 
 // Linux XP2 RVA 0x20008a0
@@ -194,90 +230,6 @@ const GameCore::AI::CityKnowledge * CivKnowledge::GetKnownCity(GameCore::Player:
     const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(),
                                  [id](const CityKnowledge & city) { return city.GetId() == id; });
     return it == m_knownCities.end() ? nullptr : &*it;
-}
-
-// Linux XP2 RVA 0x2001490
-bool CivKnowledge::IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const {
-    for (auto it = m_knownCities.begin(); it != m_knownCities.end(); ++it) {
-        const auto & city = *it;
-        if ((city.m_buildingsInProgress[int(building)] || city.m_hasBuildings[int(building)]) &&
-            (!onlyConsiderOthers || city.m_id.GetOwner() != m_owner))
-            return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x20012b0
-void CivKnowledge::UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plot) {
-    const auto it = std::find_if(m_barbarians.begin(), m_barbarians.end(),
-                                 [&plot](const BarbarianKnowledge & camp) {
-                                     return camp.m_campLocation == plot.GetLocation();
-                                 });
-    auto camp = it;
-    if (camp == m_barbarians.end()) {
-        camp = m_barbarians.get_iterator(m_barbarians.push_back(BarbarianKnowledge(plot)));
-    }
-    camp->UpdateCamp(plot);
-}
-
-// Linux XP2 RVA 0x2001030
-void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id) {
-    const auto * district = GameCore::City::CManager::GetDistrict(id);
-    if (!district) return;
-
-    const GameCore::Player::CityID & cityId = district->GetCity()->GetComponentID();
-    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(),
-                                 [&cityId](const CityKnowledge & city) { return city.m_id == cityId; });
-    auto city = it;
-    if (city == m_knownCities.end()) {
-        city = m_knownCities.get_iterator(m_knownCities.push_back(CityKnowledge(cityId)));
-    }
-    city->Update(*district);
-}
-
-// Linux XP2 RVA 0x2001130
-void CivKnowledge::UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location) {
-    const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
-    const GameCore::Player::CityID & cityId = plot->GetCityAttributes().GetOwningCity();
-    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(),
-                                 [&cityId](const CityKnowledge & city) { return city.m_id == cityId; });
-    auto city = it;
-    if (city == m_knownCities.end()) {
-        city = m_knownCities.get_iterator(m_knownCities.push_back(CityKnowledge(cityId)));
-    }
-    city->Update(wonder, location);
-}
-
-// Linux XP2 RVA 0x2001370
-void CivKnowledge::IntroducePlayer(GameCore::PlayerTypes player) {
-    if (player == GameCore::PlayerTypes{-1}) return;
-    auto & army = m_playerArmies[int(player)];
-    army.Initialize();
-    army.Reset();
-}
-
-// Linux XP2 RVA 0x20013a0
-void CivKnowledge::RemovePlayer(GameCore::PlayerTypes player) {
-    m_playerArmies[int(player)].Reset();
-    const auto last = std::remove_if(m_knownCities.begin(), m_knownCities.end(), [player](const CityKnowledge & city) {
-        return city.GetOwner() == player;
-    });
-    m_knownCities.erase(last, m_knownCities.end());
-}
-
-// Linux XP2 RVA 0x2000e90
-void CivKnowledge::GenerateCalculatedValues() {
-    const auto & thisPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(m_owner);
-    const auto & thisPlayersDiplomacy = thisPlayer.GetDiplomacy();
-    for (int eUnitType = 0; eUnitType < int(GameCore::Definitions::GetUnitDefinitions().GetCount()); ++eUnitType) {
-        int numUnits = 0;
-        for (const GameCore::PlayerTypes otherPlayerID : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-            if (otherPlayerID == m_owner) continue;
-            if (thisPlayersDiplomacy.IsAtWarWith(otherPlayerID))
-                numUnits += GetArmyKnowledge(otherPlayerID)[unsigned(eUnitType)];
-        }
-        m_totalHostileArmiesOfType[eUnitType] = numUnits;
-    }
 }
 
 // Linux XP2 RVA 0x2000920
@@ -338,6 +290,111 @@ void CivKnowledge::IncrementTurn() {
 
     m_tradeKnowledge.IncrementTurn();
     GenerateCalculatedValues();
+}
+
+// Linux XP2 RVA 0x2000e90
+void CivKnowledge::GenerateCalculatedValues() {
+    const auto & thisPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(m_owner);
+    const auto & thisPlayersDiplomacy = thisPlayer.GetDiplomacy();
+    for (int eUnitType = 0; eUnitType < int(GameCore::Definitions::GetUnitDefinitions().GetCount()); ++eUnitType) {
+        int numUnits = 0;
+        for (const GameCore::PlayerTypes otherPlayerID : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+            if (otherPlayerID == m_owner) continue;
+            if (thisPlayersDiplomacy.IsAtWarWith(otherPlayerID))
+                numUnits += GetArmyKnowledge(otherPlayerID)[unsigned(eUnitType)];
+        }
+        m_totalHostileArmiesOfType[eUnitType] = numUnits;
+    }
+}
+
+// Linux XP2 RVA 0x2000fb0
+void CivKnowledge::DestroyCity(const GameCore::Player::ComponentID & id) {
+    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(), [&id](const CityKnowledge & city) {
+        return city.m_id == id;
+    });
+    if (it != m_knownCities.end()) m_knownCities.erase(it);
+}
+
+// Linux XP2 RVA 0x2001030
+void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id) {
+    const auto * district = GameCore::City::CManager::GetDistrict(id);
+    if (!district) return;
+
+    const GameCore::Player::CityID & cityId = district->GetCity()->GetComponentID();
+    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(),
+                                 [&cityId](const CityKnowledge & city) { return city.m_id == cityId; });
+    auto city = it;
+    if (city == m_knownCities.end()) {
+        city = m_knownCities.get_iterator(m_knownCities.push_back(CityKnowledge(cityId)));
+    }
+    city->Update(*district);
+}
+
+// Linux XP2 RVA 0x2001130
+void CivKnowledge::UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location) {
+    const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
+    const GameCore::Player::CityID & cityId = plot->GetCityAttributes().GetOwningCity();
+    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(),
+                                 [&cityId](const CityKnowledge & city) { return city.m_id == cityId; });
+    auto city = it;
+    if (city == m_knownCities.end()) {
+        city = m_knownCities.get_iterator(m_knownCities.push_back(CityKnowledge(cityId)));
+    }
+    city->Update(wonder, location);
+}
+
+// Linux XP2 RVA 0x2001230
+void CivKnowledge::UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit,
+                              const GameCore::PlotCoord & location, uint damage,
+                              GameCore::MilitaryFormationTypes formation, uint unitId) {
+    if (location.IsValid())
+        m_playerArmies[int(owner)].AddUnit(unit, location, damage, formation, unitId);
+}
+
+// Linux XP2 RVA 0x20012b0
+void CivKnowledge::UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plot) {
+    const auto it = std::find_if(m_barbarians.begin(), m_barbarians.end(),
+                                 [&plot](const BarbarianKnowledge & camp) {
+                                     return camp.m_campLocation == plot.GetLocation();
+                                 });
+    auto camp = it;
+    if (camp == m_barbarians.end()) {
+        camp = m_barbarians.get_iterator(m_barbarians.push_back(BarbarianKnowledge(plot)));
+    }
+    camp->UpdateCamp(plot);
+}
+
+// Linux XP2 RVA 0x2001370
+void CivKnowledge::IntroducePlayer(GameCore::PlayerTypes player) {
+    if (player == GameCore::PlayerTypes{-1}) return;
+    auto & army = m_playerArmies[int(player)];
+    army.Initialize();
+    army.Reset();
+}
+
+// Linux XP2 RVA 0x20013a0
+void CivKnowledge::RemovePlayer(GameCore::PlayerTypes player) {
+    m_playerArmies[int(player)].Reset();
+    const auto last = std::remove_if(m_knownCities.begin(), m_knownCities.end(), [player](const CityKnowledge & city) {
+        return city.GetOwner() == player;
+    });
+    m_knownCities.erase(last, m_knownCities.end());
+}
+
+// Linux XP2 RVA 0x2001490
+bool CivKnowledge::IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const {
+    for (auto it = m_knownCities.begin(); it != m_knownCities.end(); ++it) {
+        const auto & city = *it;
+        if ((city.m_buildingsInProgress[int(building)] || city.m_hasBuildings[int(building)]) &&
+            (!onlyConsiderOthers || city.m_id.GetOwner() != m_owner))
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2001520
+int CivKnowledge::GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const {
+    return m_playerArmies[int(player)][unsigned(unit)];
 }
 
 // Linux XP2 RVA 0x2001540
@@ -473,78 +530,6 @@ void CivKnowledge::GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & inf
     }
 }
 
-// Linux XP2 RVA 0x1ffd320
-void CivKnowledge::Write(Serialization::OStream & stream) const {
-    uint version = 7;
-    stream << version;
-    stream << m_owner;
-    stream << m_knownCities;
-    stream << m_barbarians;
-    stream << m_playerKnowledge;
-    stream << m_totalHostileArmiesOfType;
-    stream << m_warKnowledge;
-    Serialization::WriteArray(stream, m_playerArmies, 64);
-    stream << m_tradeKnowledge;
-    Serialization::WriteIndexHashArray(stream, m_yieldAverage.data(),
-                                       GameCore::Definitions::GetYieldDefinitions());
-    Serialization::WriteIndexHashArray(stream, m_yieldError.data(),
-                                       GameCore::Definitions::GetYieldDefinitions());
-}
-
-// Linux XP2 RVA 0x1ffd430
-void CivKnowledge::Read(Serialization::IStream & stream) {
-    uint version;
-    stream >> version;
-    int owner;
-    stream >> owner;
-    m_owner = GameCore::PlayerTypes{owner};
-    stream >> m_knownCities;
-    stream >> m_barbarians;
-
-    Serialization::ReadVersioned(stream, m_playerKnowledge, version, 3, m_playerKnowledge);
-    m_totalHostileArmiesOfType.Reset(0);
-    Serialization::ReadVersioned(stream, m_totalHostileArmiesOfType, version,
-                                 7, m_totalHostileArmiesOfType);
-    Serialization::ReadVersioned(stream, m_warKnowledge, version, 4, m_warKnowledge);
-    Serialization::ReadArray(stream, m_playerArmies, 64);
-
-    if (version >= 6)
-        stream >> m_tradeKnowledge;
-    else
-        m_tradeKnowledge.Initialize(m_owner);
-
-    m_playerKnowledge.resize(64, PlayerKnowledge());
-    m_warKnowledge.resize(64, WarKnowledge());
-
-    m_yieldAverage.assign(GameCore::Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
-    m_yieldError.assign(GameCore::Definitions::GetYieldDefinitions().GetCount(), FixedPointT<8>(0));
-
-    if (version <= 4) {
-        ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0> > temp;
-        temp.assign(GameCore::Definitions::GetYieldDefinitions().GetCount(), 0.0f);
-        Serialization::ReadIndexHashArrayVersioned(stream, temp.data(),
-                                                   GameCore::Definitions::GetYieldDefinitions(),
-                                                   version, 2, 0.0f);
-        Serialization::ReadIndexHashArrayVersioned(stream, temp.data(),
-                                                   GameCore::Definitions::GetYieldDefinitions(),
-                                                   version, 2, 0.0f);
-    }
-    Serialization::ReadIndexHashArrayVersioned(stream, m_yieldAverage.data(),
-                                               GameCore::Definitions::GetYieldDefinitions(),
-                                               version, 5, FixedPointT<8>(0));
-    Serialization::ReadIndexHashArrayVersioned(stream, m_yieldError.data(),
-                                               GameCore::Definitions::GetYieldDefinitions(),
-                                               version, 5, FixedPointT<8>(0));
-}
-
-// Linux XP2 RVA 0x1fff580
-void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes, GameCore::FixedPoint goalScore) {
-    m_opponent = opponent;
-    m_goalScore = goalScore;
-    m_currentTally = 0;
-    m_isActive = true;
-}
-
 // Linux XP2 RVA 0x2001ed0
 void CivKnowledge::StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType,
                             GameCore::FixedPoint goalScore) {
@@ -571,6 +556,21 @@ void CivKnowledge::InitializePlayer(GameCore::PlayerTypes player) {
 // Linux XP2 RVA 0x2002030
 const GameCore::AI::PlayerKnowledge & CivKnowledge::GetPlayerKnowledge(GameCore::PlayerTypes player) const {
     return m_playerKnowledge[GameCore::Player::Manager::GetInstance().GetPlayerToIndex()[int(player)]];
+}
+
+// Linux XP2 RVA 0x2004220
+const GameCore::AI::ArmyKnowledge & CivKnowledge::GetArmyKnowledge(GameCore::PlayerTypes player) const {
+    return m_playerArmies[int(player)];
+}
+
+// Linux XP2 RVA 0x20bd100
+int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const {
+    return m_totalHostileArmiesOfType[int(eUnitType)];
+}
+
+// Linux XP2 RVA 0x2167530
+const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnownBarbCamps() const {
+    return m_barbarians;
 }
 
 // Linux XP2 RVA 0x21d6870
