@@ -177,25 +177,24 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
         }
     }
 
-    if (improvement != GameCore::ImprovementTypes{-1}) {
-        if (builder.CanHaveImprovement(plot, improvement, owner.GetID(), false) ||
-            (plot->IsImprovementPillaged() && improvement == plot->GetImprovementType())) {
-            if (plot->IsImpassable() && moveLocation) {
-                bool ownedAdjacentSpot = false;
-                const GameCore::PlayerTypes ownerId = owner.GetID();
-                const auto checkForAdjacent = [moveLocation, ownerId, &ownedAdjacentSpot](
-                    const GameCore::Map::Plot::Instance * adjacent) {
-                    if (ownedAdjacentSpot) return;
-                    if (adjacent->IsImpassable()) return;
-                    if (adjacent->GetUnitCount() != 0) return;
-                    *moveLocation = adjacent->GetLocation();
-                    ownedAdjacentSpot = adjacent->GetOwner() == ownerId;
-                };
-                const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
-                map.IterateRing(plot, 1, checkForAdjacent);
-            }
-            return ACTION_STATE::BT_SUCCESS;
+    if ((improvement != GameCore::ImprovementTypes{-1} &&
+         builder.CanHaveImprovement(plot, improvement, owner.GetID(), false)) ||
+        (plot->IsImprovementPillaged() && improvement == plot->GetImprovementType())) {
+        if (plot->IsImpassable() && moveLocation) {
+            bool ownedAdjacentSpot = false;
+            const GameCore::PlayerTypes ownerId = owner.GetID();
+            const auto checkForAdjacent = [moveLocation, ownerId, &ownedAdjacentSpot](
+                const GameCore::Map::Plot::Instance * adjacent) {
+                if (ownedAdjacentSpot) return;
+                if (adjacent->IsImpassable()) return;
+                if (adjacent->GetUnitCount() != 0) return;
+                *moveLocation = adjacent->GetLocation();
+                ownedAdjacentSpot = adjacent->GetOwner() == ownerId;
+            };
+            const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
+            map.IterateRing(plot, 1, checkForAdjacent);
         }
+        return ACTION_STATE::BT_SUCCESS;
     }
 
     if (plot->GetImprovementType() != GameCore::ImprovementTypes{-1})
