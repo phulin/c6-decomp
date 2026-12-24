@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/LandmassAccess.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Feature.hpp"
@@ -487,11 +488,6 @@ bool Plot::Instance::HasCityAttributes() const {
 // Linux XP2 RVA 0x2bc9820
 GameCore::IDType Plot::Instance::GetAreaID() const {
     return GetArea()->GetID();
-}
-
-// Linux XP2 RVA 0x28bdf40
-const GameCore::Map::Landmass::Instance * Plot::Instance::GetLandmass() const {
-    return m_pkLandmass;
 }
 
 // Linux XP2 RVA 0x2bca9f0

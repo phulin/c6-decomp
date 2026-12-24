@@ -32,11 +32,6 @@ Instance::~Instance() = default;
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2907710
-int Landmass::Instance::GetID() const {
-    return m_iID;
-}
-
 // Linux XP2 RVA 0x2cefcd0
 void Landmass::Instance::SetID(int iID) {
     m_iID = iID;

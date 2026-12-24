@@ -429,7 +429,7 @@ rva	output	evidence	linkage
 0x1fe6c30	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8PlotXToXEii
 0x1fe6c50	src/GameCore/Map/Hexspace/Direction.cpp	native	_ZN8GameCore3Map8Hexspace9Direction1XENS_14DirectionTypesE
 0x1fe6c60	src/GameCore/Map/Hexspace/Direction.cpp	native	_ZN8GameCore3Map8Hexspace9Direction1YENS_14DirectionTypesE
-0x1fe6c70	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8XToPlotXEii
+0x1fe6c70	src/GameCore/Map/MapAnalysis.cpp	included	_ZN8GameCore3Map8Hexspace8XToPlotXEii
 0x1fe6e30	src/GameCore/City/CityHexspace.cpp	included	_ZN8GameCore4City12CityHexspace22ComputePlotsFromRadiusEi
 0x1fe6ee0	src/GameCore/City/BuildQueue.cpp	included	_ZN8GameCore4City10BuildQueue8GetQueueEv
 0x1fe6f30	src/GameCore/City/Operations/Operation.cpp	native	_ZN8GameCore4City10Operations9OperationC2Ev
@@ -3032,7 +3032,7 @@ rva	output	evidence	linkage
 0x2166960	src/GameCore/Definition/Unit.cpp	native	_ZNK8GameCore10Definition4Unit19GetAiInfoCollectionEv
 0x2166b00	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8PlotXToXERKNS_9PlotCoordE
 0x2166b20	src/GameCore/Unit/Operations/TeleportTo.cpp	included	_ZNK8GameCore6Player11ComponentID7GetTypeEv
-0x2166bb0	src/HEXVec.cpp	native	_ZN6HEXVecC2Eff
+0x2166bb0	src/GameCore/Map/MapAnalysis.cpp	included	_ZN6HEXVecC2Eff
 0x2166be0	src/Hex/Functions.cpp	native	_ZN3Hex10RoundToIntERK6HEXVec
 0x2166c40	src/GameCore/Player/Diplomacy.cpp	accessor	_ZNK8GameCore6Player9Diplomacy17CanEnforceBordersEv
 0x2166e60	src/GameCore/Map/IInstance.cpp	included	_ZNK8GameCore3Map9IInstance7IsWrapYEv
@@ -3057,7 +3057,7 @@ rva	output	evidence	linkage
 0x21678a0	src/GameCore/Combat/Results.cpp	native	_ZNK8GameCore6Combat7Results11GetDamageToENS0_17CombatMemberTypesE
 0x21678c0	src/GameCore/Combat/Results.cpp	native	_ZNK8GameCore6Combat7Results18GetDefenseDamageToENS0_17CombatMemberTypesE
 0x2167940	src/GameCore/Map/UnitContainer.cpp	source	_ZNK8GameCore3Map13UnitContainer12GetUnitCountERKNS_9PlotCoordE
-0x2167980	src/HEXVec.cpp	native	_ZN6HEXVecC2ERKS_
+0x2167980	src/GameCore/Map/MapAnalysis.cpp	included	_ZN6HEXVecC2ERKS_
 0x21679a0	src/HEXVec.cpp	native	_ZN6HEXVecC2Ev
 0x21679b0	src/Hex/Functions.cpp	native	_ZN3Hex10RoundArrayEP6HEXVecPKS0_j
 0x2167b40	src/Math/Functions.cpp	source	_ZN4Math12float_to_intEf
@@ -24785,7 +24785,7 @@ rva	output	evidence	linkage
 0x28bdee0	src/GameCore/Player/TurnManager.cpp	included	_ZN8GameCore4City8Instance15EditTurnManagerEv
 0x28bdf10	src/GameCore/Definition/Feature.cpp	native	_ZNK8GameCore10Definition7Feature12IsSettlementEv
 0x28bdf20	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance10IsDistrictEv
-0x28bdf40	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance11GetLandmassEv
+0x28bdf40	src/GameCore/Map/MapAnalysis.cpp	included	_ZNK8GameCore3Map4Plot8Instance11GetLandmassEv
 0x28bdf50	src/GameCore/Map/Player/Visibility/Instance.cpp	native	_ZNK8GameCore3Map6Player10Visibility8Instance16GetRevealedStateEii
 0x28bdf70	src/Serialization/GameCore/City/Power.cpp	stream	_ZN13SerializationlsERNS_7OStreamERKN8GameCore4City15FreePowerSourceE
 0x28bdfd0	src/Serialization/GameCore/City/Power.cpp	native	_ZN13SerializationrsERNS_7IStreamERN8GameCore4City15FreePowerSourceE
@@ -25403,7 +25403,7 @@ rva	output	evidence	linkage
 0x2907600	src/GameCore/Map/Feature/Manager.cpp	included	_ZNK8GameCore10Definition12NamedVolcano18GetCollectionIndexEv
 0x2907630	src/GameCore/Definition/Happiness.cpp	source	_ZNK8GameCore10Definition9Happiness16GetHappinessTypeEv
 0x2907700	src/GameCore/Map/Landmass/Container.cpp	included	_ZNK8GameCore3Map8Landmass8Instance12GetPlotCountEv
-0x2907710	src/GameCore/Map/Landmass/Instance.cpp	native	_ZNK8GameCore3Map8Landmass8Instance5GetIDEv
+0x2907710	src/GameCore/Map/MapAnalysis.cpp	included	_ZNK8GameCore3Map8Landmass8Instance5GetIDEv
 0x2907720	src/GameCore/Unit/CombatModifiers.cpp	accessor	_ZNK8GameCore4Unit15CombatModifiers26GetPerLuxuryAttackModifierEv
 0x2907750	src/GameCore/Definition/Religion.cpp	instructions	_ZNK8GameCore10Definition8Religion19GetReligionTypeHashEv
 0x29077a0	src/GameCore/Player/Governors.cpp	native	_ZNK8GameCore6Player9Governors15GetNumGovernorsEv
@@ -35936,7 +35936,7 @@ rva	output	evidence	linkage
 0x2cfbda0	src/GameCore/Map/RegionCell.cpp	native	_ZN8GameCore3Map10RegionCell3SetERKNS_11TPlotCoord2I11FixedPointTILj8EEEES4_j
 0x2cfbdf0	src/GameCore/Map/RegionCell.cpp	native	_ZN8GameCore3Map10RegionCell6LinkToEj
 0x2cfc3e0	src/Hex/Functions.cpp	native	_ZN3Hex5RoundERK6HEXVec
-0x2cfc410	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8XToPlotXERKNS_9PlotCoordE
+0x2cfc410	src/GameCore/Map/MapAnalysis.cpp	included	_ZN8GameCore3Map8Hexspace8XToPlotXERKNS_9PlotCoordE
 0x2cfc4f0	src/GameCore/Map/RegionCell.cpp	native	_ZNK8GameCore3Map10RegionCell12IsChokePointEv
 0x2cfc500	src/GameCore/Map/RegionCell.cpp	native	_ZNK8GameCore3Map10RegionCell8IsRegionEv
 0x2cfc6c0	src/GameCore/Map/RegionCell.cpp	native	_ZNK8GameCore3Map10RegionCell5OrderEv
