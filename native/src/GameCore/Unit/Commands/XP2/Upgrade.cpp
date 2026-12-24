@@ -36,7 +36,7 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
-#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbilityPermanent.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
