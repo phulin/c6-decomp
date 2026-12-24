@@ -3449,11 +3449,11 @@ bool BuildQueue::CreateBuilding(GameCore::BuildingTypes eBuildingType,
     if (bAllowUniqueOverride)
         eBuildingType = kPlayer.GetCities().GetBuildBuilding(eBuildingType);
 
-    FixedPoint iProgressRefund(0);
     bool bResult = false;
+    bool bQueueChanged = false;
+    FixedPoint iProgressRefund(0);
     const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
     if (pBuildingInfo) {
-        bool bQueueChanged = false;
         if (iProgressPercentage >= 100 && IsBuildingQueued(eBuildingType)) {
             if (bRefundExistingProduction)
                 iProgressRefund = m_axBuildingProgress[int(eBuildingType)];
@@ -3484,10 +3484,9 @@ bool BuildQueue::CreateBuilding(GameCore::BuildingTypes eBuildingType,
                 } else {
                     iProgressPercentage = 0;
                 }
-                const FixedPoint xProgress(iProgress);
-                m_axBuildingProgress[int(eBuildingType)] = xProgress;
+                m_axBuildingProgress[int(eBuildingType)] = FixedPoint(iProgress);
 
-                const int iBuildingPlotIndex = m_aiConstructionPlot[static_cast<unsigned>(eBuildingType)];
+                const int iBuildingPlotIndex = m_aiConstructionPlot[int(eBuildingType)];
                 if (iBuildingPlotIndex >= 0) {
                     const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(iBuildingPlotIndex);
                     Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
@@ -3497,8 +3496,8 @@ bool BuildQueue::CreateBuilding(GameCore::BuildingTypes eBuildingType,
                 }
             }
         }
-        if (bQueueChanged) CheckActiveProduction();
     }
+    if (bQueueChanged) CheckActiveProduction();
 
     return bResult;
 }
@@ -5072,25 +5071,29 @@ bool BuildQueue::CanProduce(const GameCore::City::Operations::Request & kRequest
     bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
     if (GetCity().IsDelayedDeath()) return false;
 
-    const auto* parameters = GameCore::City::Operations::Build::GetParameters(kRequest);
-    switch (kRequest.eDirective) {
-    case uint(OrderTypes::ORDER_TRAIN):
-        if (!Definitions::GetUnitDefinitions().Find(uint(parameters->GetUnitType()))) return false;
-        break;
-    case uint(OrderTypes::ORDER_CONSTRUCT):
-        if (!Definitions::GetBuildingDefinitions().Find(uint(parameters->GetBuildingType()))) return false;
-        break;
-    case uint(OrderTypes::ORDER_ZONE):
-        if (!Definitions::GetDistrictDefinitions().Find(uint(parameters->GetDistrictType()))) return false;
-        break;
-    case uint(OrderTypes::ORDER_ADVANCE):
-        if (!Definitions::GetProjectDefinitions().Find(uint(parameters->GetProjectType()))) return false;
-        break;
-    default:
-        return false;
+    const auto* const pkRequestParameters = GameCore::City::Operations::Build::GetParameters(kRequest);
+    if (kRequest.eDirective == uint(OrderTypes::ORDER_CONSTRUCT)) {
+        const auto* pDefinition = Definitions::GetBuildingDefinitions().Find(uint(pkRequestParameters->GetBuildingType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    } else if (kRequest.eDirective == uint(OrderTypes::ORDER_TRAIN)) {
+        const auto* pDefinition = Definitions::GetUnitDefinitions().Find(uint(pkRequestParameters->GetUnitType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    } else if (kRequest.eDirective == uint(OrderTypes::ORDER_ZONE)) {
+        const auto* pDefinition = Definitions::GetDistrictDefinitions().Find(uint(pkRequestParameters->GetDistrictType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    } else if (kRequest.eDirective == uint(OrderTypes::ORDER_ADVANCE)) {
+        const auto* pDefinition = Definitions::GetProjectDefinitions().Find(uint(pkRequestParameters->GetProjectType()));
+        if (pDefinition)
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
     }
-    return GameCore::City::Operations::Manager::Edit().CanStart(
-        m_pCity.get(), kRequest, bIsExclusionTest, pkResults);
+    return false;
 }
 
 // Linux XP2 RVA 0x284d820

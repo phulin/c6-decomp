@@ -313,17 +313,17 @@ void Buildings::ReplaceBuilding(GameCore::BuildingTypes eBuildingToReplace,
 void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
                             bool fromCityTransfer,
                             GameCore::PlayerTypes ePillagingPlayerForNotification) {
-    const auto index = static_cast<uint>(eBuilding);
-    if (m_abPillaged[index] == bNewValue && !fromCityTransfer) return;
+    if (m_abPillaged[static_cast<int>(eBuilding)] == bNewValue && !fromCityTransfer) return;
 
-    const auto* pkBuildingInfo = Definitions::GetBuildingDefinitions().At(index);
+    const auto* pkBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
     const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
         pkBuildingInfo->GetBuildingTypeHash());
     auto* pkMap = Context::Globals::EditMap();
     if (pkBuildingInfo && pkMap) {
-        auto* pkPlot = pkMap->EditPlot(GetBuildingLocation(eBuilding));
+        const int iBuildingLocationIndex = GetBuildingLocation(eBuilding);
+        auto* pkPlot = pkMap->EditPlot(iBuildingLocationIndex);
         if (pkPlot) {
-            m_abPillaged[index] = bNewValue;
+            m_abPillaged[static_cast<int>(eBuilding)] = bNewValue;
             if (bNewValue) {
                 const int iPercentBuilt = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
                 EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, iPercentBuilt);
@@ -335,7 +335,7 @@ void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
                     szSummary << GetCity().GetName();
                     szSummary << kPillagingPlayer.GetCivilizationDescription();
                     Reporting::Notification::Send(
-                        ePillagingPlayerForNotification,
+                        GetCity().GetOwner(),
                         Reporting::Notification::Type(0x0cfc1e1c), pkPlot->GetLocation(), szMessage, szSummary);
                 }
             } else {
@@ -598,12 +598,12 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameObjectType()) {
             if (aWorks.size() == 0) return false;
             if (gwList[uint(aWorks[0])].m_eType != GreatWorkTypes::NO_GREATWORK) {
-                const auto eObjectToMatch = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
-                    ->GetGreatWorkObjectReference()->GetCollectionIndex();
+                const auto eObjectToMatch = GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
+                    ->GetGreatWorkObjectReference()->GetCollectionIndex());
                 for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
                     if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
-                        greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
-                            ->GetGreatWorkObjectReference()->GetCollectionIndex() != eObjectToMatch)
+                        eObjectToMatch != GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                            ->GetGreatWorkObjectReference()->GetCollectionIndex()))
                         return false;
                 }
             }
