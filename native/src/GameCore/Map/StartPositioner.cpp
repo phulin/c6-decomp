@@ -597,12 +597,14 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
             }
             if (adjacent->IsMountain()) total += ms_iMountainAdjacentFertility;
         }
-        if (naturalWonder && !bAdjacentIce) total += ms_iNaturalWonderAdjacentFertility;
+        if (!bAdjacentIce) {
+            if (naturalWonder) total += ms_iNaturalWonderAdjacentFertility;
+            if (pkPlot->IsRiver()) total += ms_iRiverFertility;
+        }
     }
     if (bAdjacentIce) {
         return std::max(0, ms_iSnowIceFertility);
     }
-    if (pkPlot->IsRiver()) total += ms_iRiverFertility;
     for (uint i = 0; i < static_cast<uint>(ms_numYields); ++i) {
         const int value = pkPlot->GetYield(static_cast<YieldTypes>(i), PlayerTypes{-1}, true);
         const int rate = i == uint(GameCore::YIELD_GOLD) ? 1 : ms_iGoldExchangeRate;
