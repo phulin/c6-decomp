@@ -976,16 +976,6 @@ const SightModifiers& Instance::GetSightModifiers() const {
     return m_kSightModifiers.get();
 }
 
-// Linux XP2 RVA 0x2c48010
-bool Instance::CanSeeThroughFeatures() const {
-    return m_bCanSeeThroughFeatures.get();
-}
-
-// Linux XP2 RVA 0x2c48020
-bool Instance::CanSeeThroughTerrain() const {
-    return m_bCanSeeThroughTerrain.get();
-}
-
 // Linux XP2 RVA 0x20dee90
 bool Instance::IsCombat() const {
     return GetCombat(false) > 0 || GetRangedCombat() > 0 || GetBombardCombat() > 0;
