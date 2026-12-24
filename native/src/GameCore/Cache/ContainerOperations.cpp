@@ -40,9 +40,6 @@ template GossipList::iterator GossipList::insert(GossipList::const_iterator, con
 // Linux XP2 RVA 0x27d8080
 template void GovernorList::push_back(const GovernorList::value_type&);
 
-// Linux XP2 RVA 0x27d9a10
-template GovernorList& GovernorList::operator=(GovernorList&&);
-
 // Linux XP2 RVA 0x2706ed0
 template void GameCore::Cache::EventStreamPolicy::FreeNode(
     GameCore::Cache::AiGrandStrategic::EventStream::EventEntryVector&, unsigned);
