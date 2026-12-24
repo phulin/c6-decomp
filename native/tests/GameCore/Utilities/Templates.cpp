@@ -316,9 +316,11 @@ void vectorGrowth() {
     eastl::vector<eastl::vector<int>> rows;
     rows.reserve(1);
     rows.push_back(eastl::vector<int>{17, 29});
-    // Reallocation must preserve an argument drawn from the old storage.
+    // XP2 relocates the prefix first. The original row moves into the
+    // new buffer, then the aliased argument refers to the emptied vector.
     rows.push_back(rows.front());
-    assert(rows.size() == 2 && rows[0][1] == 29 && rows[1] == rows[0]);
+    assert(rows.size() == 2 && rows[0][1] == 29 && rows[1].empty());
+    rows[1] = rows[0];
     rows[0][1] = 31;
     assert(rows[1][1] == 29);
     rows.set_capacity(rows.size());

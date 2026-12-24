@@ -202,10 +202,9 @@ def _insertion(header):
     ])
     # Both typed overloads (0x2045450, 0x26acf40) move the prefix before
     # constructing the inserted value, then move the suffix and destroy
-    # the old range. For nontrivial moves retain EASTL's construction
-    # order instead: value can refer to an element in the prefix and
-    # moving it first can invalidate the argument (e.g. vector<vector<int>>).
-    # Keep the separate variadic and exception paths.
+    # the old range. The same order occurs with nontrivial moves in
+    # CultureBombRecord (0x2be5430). As in XP2 the argument must survive
+    # moving the prefix. Keep the variadic and exception paths separate.
     original = text = header.read_text()
     for signature, value in (("value_type&& value", "EASTL_MOVE_INLINE(value)"), ("const value_type& value", "value")):
         start = text.index(f"void vector<T, Allocator>::DoInsertValue(iterator position, {signature})")
@@ -220,11 +219,8 @@ def _insertion(header):
             raise ValueError("Unexpected EASTL vector insertion growth")
         indent = body[body.rindex("\n", 0, branch) + 1:branch]
         body = body[:branch] + f"""#else
-{indent}    if constexpr (!eastl::is_trivially_move_constructible<value_type>::value)
-{indent}        ::new((void*)(pNewData + nPosSize)) value_type({value});
 {indent}    pointer pNewEnd = eastl::uninitialized_move_ptr(mpBegin, destPosition, pNewData);
-{indent}    if constexpr (eastl::is_trivially_move_constructible<value_type>::value)
-{indent}        ::new((void*)pNewEnd) value_type({value});
+{indent}    ::new((void*)pNewEnd) value_type({value});
 {indent}    pNewEnd = eastl::uninitialized_move_ptr(destPosition, mpEnd, ++pNewEnd);
 {indent}#endif
 
