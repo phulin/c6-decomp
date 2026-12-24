@@ -158,45 +158,25 @@ ArgumentString ArgumentProcessor::GetStringValue(ArgumentName name, const char* 
     return default_value ? default_value : "";
 }
 
-// Linux XP2 RVA 0x2326ea0
-void ArgumentProcessor::Trim(std::string& text) const {
-    std::size_t last = text.size();
-    while (last != 0 && std::isspace(static_cast<unsigned char>(text[last - 1]))) --last;
-    text.erase(last);
-    std::size_t first = 0;
-    while (first != text.size() && std::isspace(static_cast<unsigned char>(text[first]))) ++first;
-    text.erase(0, first);
-}
-
-// Linux XP2 RVA 0x23268a0
-void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::string>& out) const {
-    auto start = text.find_first_not_of(",");
-    while (start != std::string::npos) {
-        const auto end = text.find_first_of(",", start);
-        auto token = text.substr(start, end - start);
-        Trim(token);
-        out.push_back(std::move(token));
-        start = text.find_first_not_of(",", end);
-    }
-}
-
 // Linux XP2 RVA 0x23267d0
 auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& values) const
     -> ArgumentBoolList::iterator {
-    std::uint32_t counter = 0;
     if (const auto* arg = FindArgument(name)) {
         std::vector<std::string> tokens;
         tokens.reserve(MAX_ARGUMENT_ITEMS);
         Tokenize(arg->Value, tokens);
-        for (const auto& token : tokens) {
+        std::uint32_t counter = 0;
+        auto it = values.begin();
+        for (auto& token : tokens) {
             bool result;
             if (Parse(token, result)) {
                 values[counter] = result;
                 ++counter;
             }
         }
+        return it + counter;
     }
-    return values.begin() + counter;
+    return values.begin();
 }
 
 // Linux XP2 RVA 0x2326b90
@@ -231,6 +211,28 @@ auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& v
         }
     }
     return values.begin() + count;
+}
+
+// Linux XP2 RVA 0x23268a0
+void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::string>& out) const {
+    auto start = text.find_first_not_of(",");
+    while (start != std::string::npos) {
+        const auto end = text.find_first_of(",", start);
+        auto token = text.substr(start, end - start);
+        Trim(token);
+        out.push_back(std::move(token));
+        start = text.find_first_not_of(",", end);
+    }
+}
+
+// Linux XP2 RVA 0x2326ea0
+void ArgumentProcessor::Trim(std::string& text) const {
+    std::size_t last = text.size();
+    while (last != 0 && std::isspace(static_cast<unsigned char>(text[last - 1]))) --last;
+    text.erase(last);
+    std::size_t first = 0;
+    while (first != text.size() && std::isspace(static_cast<unsigned char>(text[first]))) ++first;
+    text.erase(0, first);
 }
 
 } // namespace GameEffects
