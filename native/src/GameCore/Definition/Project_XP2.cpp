@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ProjectBuilding.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -63,9 +64,6 @@ namespace GameCore::Definition {
 const char * Project_XP2::GetCreateBuilding() const {
     return m_CreateBuilding.IsValid() ? m_CreateBuilding.Get().c_str() : nullptr;
 }
-
-// Linux XP2 RVA 0x21d61c0
-const GameCore::Definition::Building * Project_XP2::GetCreateBuildingReference() const { return m_CreateBuildingReference; }
 
 // Linux XP2 RVA 0x2207020
 void Project_XP2::SetCreateBuilding(const char * createBuilding) {
@@ -133,11 +131,6 @@ GameCore::Optional<int> Project_XP2::GetMaxSimultaneousInstances() const {
 // Linux XP2 RVA 0x2243950
 void Project_XP2::SetMaxSimultaneousInstances(const GameCore::Optional<int> & maxSimultaneousInstances) {
     m_MaxSimultaneousInstances = maxSimultaneousInstances;
-}
-
-// Linux XP2 RVA 0x21d61d0
-const Project_BuildingCostReferenceCollection & Project_XP2::GetBuildingCostCollectionReference() const {
-    return m_BuildingCostCollectionReference;
 }
 
 // Linux XP2 RVA 0x229bcf0

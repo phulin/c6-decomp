@@ -1,3 +1,12 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/AI/CivKnowledge.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/ProjectBuildingCost.inl"
+#include "GameCore/Definition/ProjectBuilding.inl"
+#include "GameCore/Definition/ProjectSpaceRace.inl"
+#include "HEXVecConstructors.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/ImprovementBuild.inl"
@@ -8,7 +17,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "HEXVec_i.hpp"
+#include "HEXVec_i.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
@@ -16,7 +25,7 @@
 #include "GameCore/AI/AiMapChange.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/CityKnowledge.inl"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
@@ -84,7 +93,7 @@
 #include "GameCore/Definition/Policy.inl"
 #include "GameCore/Definition/Policy_XP1.inl"
 #include "GameCore/Definition/ProjectPrereq.hpp"
-#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Project.inl"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
 #include "GameCore/Definition/Project_XP1.hpp"
@@ -122,7 +131,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/History/Manager.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
@@ -1929,16 +1938,16 @@ GameCore::FixedPoint ValueManager::Value(
         const GameCore::FixedPoint floodPeriod = riverManager.GetFloodPeriod(plot->GetIndex(), 1);
         if (floodPeriod < GameCore::FixedPoint{endTurn}) {
             endTurn = floodPeriod.AsInt();
+            if (endTurn <= startTurn) return GameCore::FixedPoint{0};
         }
-        if (endTurn <= startTurn) return GameCore::FixedPoint{0};
     }
     const auto & featureManager = GameCore::Map::Feature::Manager::Get();
     if (featureManager.GetVolcanosEffecting(plot->GetIndex()).size() != 0) {
         const GameCore::FixedPoint eruptionPeriod = featureManager.GetVolcanicPeriod(plot->GetIndex(), 0);
         if (eruptionPeriod < GameCore::FixedPoint{endTurn}) {
             endTurn = eruptionPeriod.AsInt();
+            if (endTurn <= startTurn) return GameCore::FixedPoint{0};
         }
-        if (endTurn <= startTurn) return GameCore::FixedPoint{0};
     }
 
     const auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(city.GetOwner());
@@ -1967,8 +1976,7 @@ GameCore::FixedPoint ValueManager::Value(
             definition->GetYieldFromAppealReference()->GetCollectionIndex());
         const GameCore::FixedPoint appealPercent{
             definition->GetYieldFromAppealPercent() * 0.01f};
-        const GameCore::FixedPoint appeal{plot->GetAppeal()};
-        totalValue += NormalizeYields(appealPercent * appeal, yield, &player);
+        totalValue += NormalizeYields(appealPercent * GameCore::FixedPoint{plot->GetAppeal()}, yield, &player);
     }
     for (const auto * const & tourism : definition->GetTourismCollection()) {
         const GameCore::EraTypes playerEra = player.GetEra();
@@ -1985,22 +1993,20 @@ GameCore::FixedPoint ValueManager::Value(
     }
     const int numMajorWars = player.GetDiplomacy().NumMajorCivWars();
     totalValue += GameCore::FixedPoint{
-        std::min(std::max(1, numMajorWars), definition->GetDefenseModifier())};
+        std::min(definition->GetDefenseModifier(), std::max(1, numMajorWars))};
     totalValue += GameCore::FixedPoint{
-        std::min(numMajorWars, definition->GetGrantFortification())};
+        std::min(definition->GetGrantFortification(), numMajorWars)};
 
     const Data::TypedVariant * const damageProperty = definition->FindProperty(0x7d27db83);
     if (damageProperty && static_cast<int>(*damageProperty) > 0) {
         const GameCore::FixedPoint warScore = player.GetTargets().GetKnowledgeBase().GetWarKnowledge(
             GameCore::PlayerTypes{0x3f}).CurrentWarScore();
         if (warScore < GameCore::FixedPoint{0}) {
-            const GameCore::FixedPoint damage{static_cast<int>(*damageProperty)};
-            totalValue -= damage * warScore;
+            totalValue -= warScore * GameCore::FixedPoint{static_cast<int>(*damageProperty)};
         }
         const Data::TypedVariant * const adjacentDamage = definition->FindProperty(0x8634aa0f);
         if (adjacentDamage && static_cast<int>(*adjacentDamage) > 0) {
-            const GameCore::FixedPoint damage{static_cast<int>(*adjacentDamage)};
-            totalValue -= damage * warScore;
+            totalValue -= warScore * GameCore::FixedPoint{static_cast<int>(*adjacentDamage)};
         }
     }
 
@@ -2010,8 +2016,8 @@ GameCore::FixedPoint ValueManager::Value(
             break;
         }
     }
-    GameCore::FixedPoint income = DiscountIncomeStream(totalValue, discountRate, startTurn) -
-        DiscountIncomeStream(totalValue, discountRate, endTurn);
+    GameCore::FixedPoint income = DiscountIncomeStream(totalValue, discountRate, endTurn) -
+        DiscountIncomeStream(totalValue, discountRate, startTurn);
     if (definition->GetHousing() > 0) {
         income += HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(), discountRate,
                                        city.GetPopulation(), definition->GetHousing(), startTurn, endTurn) /
@@ -2026,7 +2032,6 @@ GameCore::FixedPoint ValueManager::Value(
     analysis.Player = &player;
     analysis.City = &city;
     analysis.Plot = plot;
-    analysis.Improvement = improvement;
     analysis.DiscountRate = discountRate.AsFloat();
     income += ModifierValue(analysis, mods, changes);
     if (!changes.size()) {
@@ -2393,20 +2398,18 @@ GameCore::FixedPoint ValueManager::Value(
         static_cast<unsigned>(project));
     const auto * const & projectDef_XP2 = GameCore::Definitions::GetProject_XP2Definitions().Find(
         projectDef->GetProjectTypeHash());
-    if (projectDef->GetMaxPlayerInstances().IsValid()) {
-        const int maxPlayerInstances = projectDef->GetMaxPlayerInstances().Get();
-        if (player.GetStats().GetNumProjectsAdvanced(project) >= maxPlayerInstances)
-            return INVALID_PV;
-    }
+    if (projectDef->GetMaxPlayerInstances().IsValid() &&
+        projectDef->GetMaxPlayerInstances().Get() <= player.GetStats().GetNumProjectsAdvanced(project))
+        return INVALID_PV;
 
     for (const auto * const & descendant : projectDef->GetAntecedantProjectCollectionReference()) {
         if (!descendant) continue;
         const auto * const descendantProject = descendant->GetProjectReference();
         const auto projectType = static_cast<GameCore::ProjectTypes>(descendantProject->GetCollectionIndex());
         const int timeToBuild = city.GetBuildQueue().GetTurnsLeft(projectType, GameCore::FixedPoint{0});
-        const auto descendantValue = Value(projectType, discountRate, startTurn + timeToBuild,
-                                           endTurn, player, city, nullptr);
-        projectValue += std::max(GameCore::FixedPoint{200}, descendantValue);
+        projectValue += std::max(
+            Value(projectType, discountRate, startTurn + timeToBuild, endTurn, player, city, nullptr),
+            GameCore::FixedPoint{200});
         if (descendantProject->GetPrereqResourceReference()) {
             projectValue += NormalizePseudoYields(GameCore::FixedPoint{250.0f},
                 GameCore::PSEUDOYIELD_NUCLEAR_WEAPON, &player, GameCore::PlayerTypes{-1});
@@ -2448,17 +2451,15 @@ GameCore::FixedPoint ValueManager::Value(
             gppPoint->GetGreatPersonClassReference()->GetPseudoYieldReference()->GetCollectionIndex());
         const int basePoints = gppPoint->GetPoints();
         const int param1 = gppPoint->GetPointProgressionParam1();
-        int data1 = player.GetTechs().GetPercentCompleteAllTechs();
-        if (data1 > player.GetCulture().GetPercentCompleteAllCivics())
-            data1 = player.GetTechs().GetPercentCompleteAllTechs();
-        else
-            data1 = player.GetCulture().GetPercentCompleteAllCivics();
+        int data1 = player.GetTechs().GetPercentCompleteAllTechs() >
+                player.GetCulture().GetPercentCompleteAllCivics()
+            ? player.GetTechs().GetPercentCompleteAllTechs()
+            : player.GetCulture().GetPercentCompleteAllCivics();
         data1 = GameCore::Rules::Economic::Get().ComputeCostEscalation(
             GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
             basePoints, param1, data1, &player);
-        const auto gppValue = NormalizePseudoYields(GameCore::FixedPoint{data1}, yieldType,
-            &player, GameCore::PlayerTypes{-1});
-        projectValue += gppValue * GameCore::FixedPoint{4};
+        projectValue += NormalizePseudoYields(GameCore::FixedPoint{data1}, yieldType,
+            &player, GameCore::PlayerTypes{-1}) * GameCore::FixedPoint{4};
     }
 
     if (projectDef->IsOuterDefenseRepair() && city.GetCombat().GetHighestOuterDefenseDamage() > 0) {
@@ -2469,32 +2470,27 @@ GameCore::FixedPoint ValueManager::Value(
 
     const GameCore::FixedPoint VALUE_PER_ERA_PER_EMERGENCY{0.5f};
     const auto & emergencyManager = GameCore::Emergency::Manager::Get();
-    if (projectDef->IsUnlocksFromEffect() ||
-        (projectDef_XP2 && projectDef_XP2->IsUnlocksFromEffect())) {
-        if (player.GetSpecialAllowedProject(project)) {
-            int eraChronology = 1;
-            if (player.GetEra() != GameCore::EraTypes{-1}) {
-                const auto * const era = GameCore::Definitions::GetEraDefinitions().At(
-                    static_cast<unsigned>(player.GetEra()));
-                eraChronology = era->GetChronologyIndex();
-            }
-            if (projectDef_XP2) {
-                for (const auto * const & scoreSource : projectDef_XP2->GetEmergencyScoreCollectionReference()) {
-                    if (!scoreSource) continue;
-                    const auto * const actualEmergency =
-                        GameCore::Definitions::GetEmergencyAllianceDefinitions().Find(
-                            scoreSource->GetEmergencyTypeHash());
-                    if (!actualEmergency) continue;
-                    const auto curEmergencies = emergencyManager.GetPlayersEmergencies(
-                        player.GetID(), static_cast<GameCore::EmergencyTypes>(
-                            actualEmergency->GetCollectionIndex()));
-                    const auto emergencyValue = NormalizePseudoYields(
-                        VALUE_PER_ERA_PER_EMERGENCY * GameCore::FixedPoint{eraChronology},
-                        GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT,
-                        &player, GameCore::PlayerTypes{-1});
-                    projectValue += emergencyValue *
-                        GameCore::FixedPoint{static_cast<int>(curEmergencies.size())};
-                }
+    if ((projectDef->IsUnlocksFromEffect() ||
+         (projectDef_XP2 && projectDef_XP2->IsUnlocksFromEffect())) &&
+        player.GetSpecialAllowedProject(project)) {
+        const int eraChronology = player.GetEra() != GameCore::EraTypes{-1}
+            ? GameCore::Definitions::GetEraDefinitions().At(
+                static_cast<unsigned>(player.GetEra()))->GetChronologyIndex() : 1;
+        if (projectDef_XP2) {
+            for (const auto * const & scoreSource : projectDef_XP2->GetEmergencyScoreCollectionReference()) {
+                if (!scoreSource) continue;
+                const auto * const actualEmergency =
+                    GameCore::Definitions::GetEmergencyAllianceDefinitions().Find(
+                        scoreSource->GetEmergencyTypeHash());
+                if (!actualEmergency) continue;
+                const auto curEmergencies = emergencyManager.GetPlayersEmergencies(
+                    player.GetID(), static_cast<GameCore::EmergencyTypes>(
+                        actualEmergency->GetCollectionIndex()));
+                projectValue += NormalizePseudoYields(
+                    VALUE_PER_ERA_PER_EMERGENCY * GameCore::FixedPoint{eraChronology},
+                    GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT,
+                    &player, GameCore::PlayerTypes{-1}) *
+                    GameCore::FixedPoint{static_cast<int>(curEmergencies.size())};
             }
         }
     }
@@ -2512,44 +2508,37 @@ GameCore::FixedPoint ValueManager::Value(
 
     GameCore::AI::AiMapChanges buildingChanges;
     if (projectDef_XP2 && projectDef_XP2->GetCreateBuilding()) {
+        int neededConsumableBuilding = 0;
+        bool hasConsumableBuilding = false;
         projectValue += Value(static_cast<GameCore::BuildingTypes>(
                                   projectDef_XP2->GetCreateBuildingReference()->GetCollectionIndex()),
                               discountRate, startTurn, endTurn, player, city,
                               GameCore::PlotCoord{}, buildingChanges);
-        const auto & buildingCosts = projectDef_XP2->GetBuildingCostCollectionReference();
-        auto cost = buildingCosts.begin();
-        const auto costEnd = buildingCosts.end();
-        if (cost != costEnd) {
-            bool hasConsumableBuilding = false;
-            for (; cost != costEnd; ++cost) {
-                if (city.GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
-                        (*cost)->GetConsumedBuildingReference()->GetCollectionIndex()))) {
-                    projectValue -= Value(static_cast<GameCore::BuildingTypes>(
-                                              (*cost)->GetConsumedBuildingReference()->GetCollectionIndex()),
-                                          discountRate, startTurn, endTurn, player, city,
-                                          GameCore::PlotCoord{}, buildingChanges);
-                    hasConsumableBuilding = true;
-                }
+        for (const auto & cost : projectDef_XP2->GetBuildingCostCollectionReference()) {
+            ++neededConsumableBuilding;
+            if (city.GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
+                    cost->GetConsumedBuildingReference()->GetCollectionIndex()))) {
+                projectValue -= Value(static_cast<GameCore::BuildingTypes>(
+                                          cost->GetConsumedBuildingReference()->GetCollectionIndex()),
+                                      discountRate, startTurn, endTurn, player, city,
+                                      GameCore::PlotCoord{}, buildingChanges);
+                hasConsumableBuilding = true;
             }
-            if (!hasConsumableBuilding) return INVALID_PV;
         }
+        if (neededConsumableBuilding && !hasConsumableBuilding) return INVALID_PV;
     }
 
-    if (!mods) {
-        const auto & projectMods = GameCore::Game::GetInstance().GetGlobalAi()
-            .GetProjectModifierAnalyzers();
-        mods = &projectMods[static_cast<size_t>(project)];
-    }
+    const auto & projectMods = mods ? *mods : GameCore::Game::GetInstance().GetGlobalAi()
+        .GetProjectModifierAnalyzers()[static_cast<size_t>(project)];
     GameCore::AI::GameModifierAnalysis modAnalysis;
-    modAnalysis.StartTurn = startTurn;
-    modAnalysis.TimeHorizon = endTurn;
     modAnalysis.Player = &player;
     modAnalysis.City = &city;
-    modAnalysis.Project = project;
+    modAnalysis.StartTurn = startTurn;
+    modAnalysis.TimeHorizon = endTurn;
     modAnalysis.DiscountRate = discountRate.AsFloat();
-    if (mods->size()) {
+    if (projectMods.size()) {
         GameCore::AI::AiMapChanges changes;
-        projectValue += ModifierValue(modAnalysis, *mods, changes);
+        projectValue += ModifierValue(modAnalysis, projectMods, changes);
     }
     return projectValue;
 }
@@ -2575,10 +2564,9 @@ GameCore::FixedPoint ValueManager::Value(
         const auto current = culture.GetCurrentGovernment();
         const auto reference = current == GameCore::GovernmentTypes{-1}
             ? GameCore::FixedPoint{0} : cultureAi.GetValueOfGovt(current);
-        for (const auto candidate : governments) {
-            const auto difference = cultureAi.GetValueOfGovt(candidate) - reference;
-            const auto half = cultureAi.GetValueOfGovt(candidate) * GameCore::FixedPoint{0.5f};
-            value += std::max(difference, half);
+        for (const auto & candidate : governments) {
+            value += std::max(cultureAi.GetValueOfGovt(candidate) - reference,
+                              cultureAi.GetValueOfGovt(candidate) * GameCore::FixedPoint{0.5f});
         }
     }
 
@@ -2607,8 +2595,8 @@ GameCore::FixedPoint ValueManager::Value(
             if (!city.GetBuildQueue().IsValidDomainForUnit(unit)) continue;
             const auto bid = city.GetCityBuildAI().PresentValueOf(unit);
             if (bid > GameCore::FixedPoint{0}) {
-                sum += bid;
                 ++count;
+                sum += bid;
             }
         }
         if (count > 0) {
@@ -2624,9 +2612,8 @@ GameCore::FixedPoint ValueManager::Value(
             if (owned <= 0) continue;
             const int cost = GameCore::Rules::Units::Get().GetUpgradeCost(
                 base, unit, &player, 0, GameCore::MilitaryFormationTypes{-1}, nullptr);
-            const auto price = NormalizeYields(
-                GameCore::FixedPoint{cost}, GameCore::YIELD_GOLD, &player);
-            value += std::max(GameCore::FixedPoint{20}, sum - price) *
+            value += std::max(sum - NormalizeYields(
+                GameCore::FixedPoint{cost}, GameCore::YIELD_GOLD, &player), GameCore::FixedPoint{20}) *
                 GameCore::FixedPoint{owned};
         }
     }
@@ -2673,20 +2660,21 @@ GameCore::FixedPoint ValueManager::Value(
         const auto policy = culture.GetSlotPolicy(i);
         if (policy == GameCore::PolicyTypes{-1}) continue;
         const auto currentValue = player.GetCultureAI().GetValueOfPolicy(policy);
-        if (!hasPolicy || currentValue < leastPolicy) leastPolicy = currentValue;
-        hasPolicy = true;
+        if (!hasPolicy || currentValue < leastPolicy) {
+            leastPolicy = currentValue;
+            hasPolicy = true;
+        }
     }
-    leastPolicy = std::max(GameCore::FixedPoint{0}, leastPolicy);
+    leastPolicy = std::max(leastPolicy, GameCore::FixedPoint{0});
     GameCore::FixedPoint bestPolicy{0};
-    for (const auto policy : policies)
+    for (const auto & policy : policies)
         bestPolicy = std::max(bestPolicy, player.GetCultureAI().GetValueOfPolicy(policy));
-    value += std::max(GameCore::FixedPoint{20}, bestPolicy - leastPolicy);
+    value += std::max(bestPolicy - leastPolicy, GameCore::FixedPoint{20});
 
     GameCore::AI::GameModifierAnalysis analysis;
     analysis.StartTurn = startTurn;
     analysis.TimeHorizon = endTurn;
     analysis.Player = &player;
-    analysis.Civic = civic;
     analysis.DiscountRate = discountRate.AsFloat();
     if (mods) {
         GameCore::AI::AiMapChanges changes;
@@ -3169,17 +3157,10 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
     const auto & opponent =
         GameCore::Player::Manager::GetInstance().GetPlayer(city.GetOwner());
     const auto & knowledge = player.GetTargets().GetKnowledgeBase();
-    const GameCore::AI::CityKnowledge * target = nullptr;
-    for (const auto & knownCity : knowledge.GetKnownCities()) {
-        if (knownCity.GetId() == city) {
-            target = &knownCity;
-            break;
-        }
-    }
-
-    if (target) {
+    for (const auto & target : knowledge.GetKnownCities()) {
+        if (!(target.GetId() == city)) continue;
         const auto * const map = GameCore::Context::Globals::GetMap();
-        value = CityValue(*target, &player);
+        value = CityValue(target, &player);
         if (!ignoreDefenses) {
             const auto warScore =
                 knowledge.GetWarKnowledge(opponent.GetID()).CurrentWarScore();
@@ -3190,36 +3171,34 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
             const int melee = player.GetStats().GetMaxMeleeStrengthTrained();
             const int enemyMelee = opponent.GetStats().GetMaxMeleeStrengthTrained();
 
-            const GameCore::City::Instance * nearestCity = nullptr;
             int nearestCityDistance = 0;
+            const GameCore::City::Instance * nearestCity = nullptr;
             for (const auto & ownCity : player.GetCities()) {
                 const int distance = map->GetPlotDistance(
-                    ownCity.GetLocation(), target->GetLocation());
+                    ownCity.GetLocation(), target.GetLocation());
                 if (nearestCityDistance == 0 || distance < nearestCityDistance) {
-                    nearestCityDistance = distance;
                     nearestCity = &ownCity;
+                    nearestCityDistance = distance;
                 }
             }
 
             GameCore::AI::CivKnowledge::ArmyInfo army;
-            const GameCore::FixedPoint cityDefense{target->GetDefense(true)};
-            const int nearbyUnits = knowledge.GetArmyAt(
-                city.GetOwner(), target->GetLocation(), 3, army, melee - 30, 2, true);
-            GameCore::FixedPoint defenders{nearbyUnits + enemyMelee};
+            const GameCore::FixedPoint cityDefense{target.GetDefense(true)};
+            GameCore::FixedPoint defenders{knowledge.GetArmyAt(
+                city.GetOwner(), target.GetLocation(), 3, army, melee - 30, 2, true) + enemyMelee};
             if (enemyStrength >
                 (defenders * GameCore::FixedPoint{2}).AsInt()) {
-                const GameCore::FixedPoint enemyArmyApproach = std::min(
+                defenders += std::min(
                     GameCore::FixedPoint{1},
                     GameCore::FixedPoint{nearestCityDistance * 2} /
                         GameCore::FixedPoint{
-                            GameCore::Rules::Economic::Get().AdjustForGameSpeed(25)});
-                defenders += enemyArmyApproach * GameCore::FixedPoint{enemyStrength};
+                            GameCore::Rules::Economic::Get().AdjustForGameSpeed(25)}) *
+                    GameCore::FixedPoint{enemyStrength};
             }
 
-            const GameCore::FixedPoint meleeStrength{melee};
-            if (melee > 0 && cityDefense >= meleeStrength) {
+            if (melee > 0 && cityDefense >= GameCore::FixedPoint{melee}) {
                 value -= NormalizePseudoYields(
-                    cityDefense / meleeStrength,
+                    cityDefense / GameCore::FixedPoint{melee},
                     GameCore::PSEUDOYIELD_CITY_DEFENSES, &player,
                     GameCore::PlayerTypes{-1});
             }
@@ -3228,65 +3207,37 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
                 const HEXVec_i startHex{
                     nearestCity->GetLocation().x, nearestCity->GetLocation().y};
                 const HEXVec_i targetHex{
-                    target->GetLocation().x, target->GetLocation().y};
-                const HEXVec_i direction{
-                    startHex.i - targetHex.i, startHex.j - targetHex.j,
-                    startHex.k - targetHex.k};
-                const int absDirectionI = direction.i < 0 ? -direction.i : direction.i;
-                const int absDirectionJ = direction.j < 0 ? -direction.j : direction.j;
-                const int absDirectionK = direction.k < 0 ? -direction.k : direction.k;
-                const int directionRange = std::min(
-                    absDirectionI + absDirectionJ,
-                    std::min(absDirectionJ + absDirectionK,
-                             absDirectionK + absDirectionI));
+                    target.GetLocation().x, target.GetLocation().y};
+                int directionRange;
+                {
+                    const auto direction = startHex - targetHex;
+                    const int i = std::abs(direction.i);
+                    const int j = std::abs(direction.j);
+                    const int k = std::abs(direction.k);
+                    directionRange = std::min(std::min(j + k, i + k), i + j);
+                }
                 for (const auto & supportingCity : knowledge.GetKnownCities()) {
-                    if (supportingCity.GetOwner() != city.GetOwner()) continue;
-                    const auto supportingCityId = supportingCity.GetId();
-                    if (supportingCityId.GetID() == city.GetID()) continue;
-                    if (map->GetPlotDistance(supportingCity.GetLocation(), target->GetLocation()) >
-                        directionRange) {
-                        continue;
-                    }
+                    if (supportingCity.GetOwner() != city.GetOwner() ||
+                        supportingCity.GetId().GetID() == city.GetID() ||
+                        map->GetPlotDistance(supportingCity.GetLocation(), target.GetLocation()) >
+                            directionRange) continue;
                     const HEXVec_i supportingLocation{
                         supportingCity.GetLocation().x, supportingCity.GetLocation().y};
-                    const HEXVec_i directionToTarget{
-                        targetHex.i - startHex.i,
-                        targetHex.j - startHex.j,
-                        targetHex.k - startHex.k};
-                    const HEXVec_i offset{
-                        targetHex.i - supportingLocation.i,
-                        targetHex.j - supportingLocation.j,
-                        targetHex.k - supportingLocation.k};
-                    const int directionDotOffset = directionToTarget.i * offset.i +
-                        directionToTarget.j * offset.j + directionToTarget.k * offset.k;
-                    if (directionDotOffset > 0) {
-                        const GameCore::FixedPoint firstSupportDefense{
-                            supportingCity.GetDefense(false)};
-                        const GameCore::FixedPoint firstDefenseValue = NormalizePseudoYields(
-                            firstSupportDefense / meleeStrength,
+                    if ((targetHex - startHex).dot(targetHex - supportingLocation) > 0) {
+                        value -= NormalizePseudoYields(
+                            GameCore::FixedPoint{supportingCity.GetDefense(false)} / GameCore::FixedPoint{melee},
                             GameCore::PSEUDOYIELD_CITY_DEFENSES, &player,
-                            GameCore::PlayerTypes{-1});
-                        value -= firstDefenseValue * GameCore::FixedPoint{2};
+                            GameCore::PlayerTypes{-1}) * GameCore::FixedPoint{2};
 
-                        const HEXVec_i closeOffset{
-                            targetHex.i - supportingLocation.i,
-                            targetHex.j - supportingLocation.j,
-                            targetHex.k - supportingLocation.k};
-                        const int absOffsetI = closeOffset.i < 0 ? -closeOffset.i : closeOffset.i;
-                        const int absOffsetJ = closeOffset.j < 0 ? -closeOffset.j : closeOffset.j;
-                        const int absOffsetK = closeOffset.k < 0 ? -closeOffset.k : closeOffset.k;
-                        const int offsetRange = std::min(
-                            absOffsetI + absOffsetJ,
-                            std::min(absOffsetJ + absOffsetK,
-                                     absOffsetK + absOffsetI));
-                        if (offsetRange <= 5) {
-                            const GameCore::FixedPoint closeSupportDefense{
-                                supportingCity.GetDefense(false)};
-                            const GameCore::FixedPoint closeDefenseValue = NormalizePseudoYields(
-                                closeSupportDefense / meleeStrength,
+                        const auto offset = supportingLocation - targetHex;
+                        const int i = std::abs(offset.i);
+                        const int j = std::abs(offset.j);
+                        const int k = std::abs(offset.k);
+                        if (std::min(std::min(j + k, i + k), i + j) <= 5) {
+                            value -= NormalizePseudoYields(
+                                GameCore::FixedPoint{supportingCity.GetDefense(false)} / GameCore::FixedPoint{melee},
                                 GameCore::PSEUDOYIELD_CITY_DEFENSES, &player,
-                                GameCore::PlayerTypes{-1});
-                            value -= closeDefenseValue * GameCore::FixedPoint{2};
+                                GameCore::PlayerTypes{-1}) * GameCore::FixedPoint{2};
                         }
                     }
                 }
@@ -3302,6 +3253,7 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
             }
             value += warScore;
         }
+        break;
     }
     (void)discountRate;
     return std::max(value, GameCore::FixedPoint{0});

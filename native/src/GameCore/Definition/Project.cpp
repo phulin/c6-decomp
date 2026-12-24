@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ProjectSpaceRace.inl"
 #include "GameCore/Definition/ProjectDistrict.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -218,11 +219,6 @@ const char * Project::GetShortName() const {
 void Project::SetShortName(const char * shortName) {
     if (shortName) m_ShortName = shortName;
     else m_ShortName.Empty();
-}
-
-// Linux XP2 RVA 0x20a0f80
-bool Project::IsSpaceRace() const {
-    return m_SpaceRace;
 }
 
 // Linux XP2 RVA 0x2242240
