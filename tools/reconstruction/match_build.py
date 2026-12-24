@@ -966,6 +966,13 @@ def source_contexts(sources, tree, includes=()):
                                     ROOT / "native/src/GameCore/Player/Processor.cpp"))
                 and constructors not in includes):
             context.extend(["-include", constructors])
+        # In BtFindAvailableUnit.cpp FindAvailableUnitNode::Update (0x26d5500) instantiates
+        # Unit lookups before At (0x26d7a1c, no unwind edge). The PlotCoord
+        # copy at 0x26d77d3 shares the cleanup for GetLocation.
+        nearest_city = source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp"
+        find_unit = "GameCore/AI/BehaviorTree/FindAvailableUnitNode.cpp"
+        if nearest_city and find_unit not in includes:
+            context.extend(["-include", find_unit])
         # GetTourismAt copies coordinates at 0x2a7aaef and 0x2a7ac69
         # without cleanup edges. Player_Culture.cpp does not see the
         # fixed-point template instantiations in PlotCoord.cpp.
@@ -980,7 +987,7 @@ def source_contexts(sources, tree, includes=()):
                 # OperationSupport.cpp retains cleanup for the goal and starting
                 # position copies at 0x26fbae0 + 0x3b8 and + 0x5ba.
                 and source.resolve() != ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp"
-                and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
+                and not nearest_city and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
             context.extend(["-include", copy_coord])
         # Tactical.cpp sees coordinate equality and the promotion discount
         # copy before their uses at 0x219db00 and 0x21a0590. Reuse their
