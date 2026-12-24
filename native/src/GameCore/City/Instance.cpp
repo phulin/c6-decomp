@@ -63,6 +63,7 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/City/InstanceYieldAccess.inl"
+#include "GameCore/City/InstanceLiberator.inl"
 #include "GameCore/City/Population.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
@@ -621,9 +622,6 @@ bool Instance::IsCityState() const {
 
 // Linux XP2 RVA 0x206e2e0
 GameCore::PlayerTypes GameCore::City::Instance::GetOwnerBeforeOccupation() const { return m_eOwnerBeforeOccupation.get(); }
-
-// Linux XP2 RVA 0x2713030
-GameCore::PlayerTypes GameCore::City::Instance::GetLiberator() const { return m_eLiberator.get(); }
 
 // Linux XP2 RVA 0x2002a40
 bool GameCore::City::Instance::IsOriginalCapital() const { return m_bOriginalCapital.get(); }

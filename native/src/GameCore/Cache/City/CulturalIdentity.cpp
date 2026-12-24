@@ -10,7 +10,7 @@
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/GreatWorkIdentityPressure.hpp"
 #include "GameCore/City/GovernorIdentityPressure.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/InstanceLiberator.inl"
 
 namespace GameCore::Cache::City {
 
