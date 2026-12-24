@@ -586,36 +586,32 @@ int Growth::GetHousingFromBuildings() const {
 
 // Linux XP2 RVA 0x288b3f0
 int Growth::GetHousingFromImprovements() const {
+    int iTotalImprovementHousing = 0;
+    int iDivisor = -1;
     const GameCore::Definition::ImprovementCollection & kImprovementInfo =
         GameCore::Definitions::GetImprovementDefinitions();
     int iNumPlotsAroundCity = GameCore::City::CityHexspace::GetNumPlots();
-    int iTotalImprovementHousing = 0;
-    int iDivisor = -1;
-    if (iNumPlotsAroundCity > 0) {
-        int iI = 0;
-        do {
-            const GameCore::Map::Plot::Instance * pPlot =
-                GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), iI);
-            if (pPlot) {
-                const GameCore::City::Instance * pWorkingCity =
-                    GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(pPlot->GetLocation());
-                if (pWorkingCity && pWorkingCity->GetID() == GetCity().GetID() &&
-                    pWorkingCity->GetOwner() == GetCity().GetOwner()) {
-                    GameCore::ImprovementTypes eImprovement = pPlot->GetImprovementType();
-                    if (eImprovement != GameCore::ImprovementTypes(-1) && !pPlot->IsImprovementPillaged()) {
-                        const int iImprovementHousing =
-                            kImprovementInfo.At(static_cast<uint32_t>(eImprovement))->GetHousing();
-                        if (iImprovementHousing > 0) {
-                            iTotalImprovementHousing += iImprovementHousing;
-                            int iTempDivisor =
-                                kImprovementInfo.At(static_cast<uint32_t>(eImprovement))->GetTilesRequired();
-                            iDivisor = iTempDivisor;
-                        }
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const GameCore::Map::Plot::Instance * pPlot =
+            GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), iI);
+        if (pPlot) {
+            const GameCore::City::Instance * pWorkingCity =
+                GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(pPlot->GetLocation());
+            if (pWorkingCity && pWorkingCity->GetID() == GetCity().GetID() &&
+                pWorkingCity->GetOwner() == GetCity().GetOwner()) {
+                GameCore::ImprovementTypes eImprovement = pPlot->GetImprovementType();
+                if (eImprovement != GameCore::ImprovementTypes(-1) && !pPlot->IsImprovementPillaged()) {
+                    const int iImprovementHousing =
+                        kImprovementInfo.At(static_cast<uint32_t>(eImprovement))->GetHousing();
+                    if (iImprovementHousing > 0) {
+                        iTotalImprovementHousing += iImprovementHousing;
+                        int iTempDivisor =
+                            kImprovementInfo.At(static_cast<uint32_t>(eImprovement))->GetTilesRequired();
+                        iDivisor = iTempDivisor;
                     }
                 }
             }
-            ++iI;
-        } while (iI != iNumPlotsAroundCity);
+        }
     }
     if (iDivisor > 1) iTotalImprovementHousing /= iDivisor;
     return iTotalImprovementHousing + m_iHousingFromImprovementsModifier;

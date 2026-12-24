@@ -4,11 +4,11 @@
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/EngineUtilityAccess.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
-#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Reporting/Value.inl"
 #include "Localization/String.hpp"
 #include "EASTL/vector.h"
 

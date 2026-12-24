@@ -87,17 +87,18 @@ GameCore::FixedPoint Treasury::ApplySiphonLosses() {
     for (; cityIt != kPlayerCities.End(); cityIt++) {
         const GameCore::City::Instance& kCity = *cityIt;
         const int iSiphonedGold = kCity.GetGold().GetSiphonedGold();
-        if (iSiphonedGold <= 0) continue;
-        int iSiphonReduction;
-        const FixedPoint xYield = kCity.GetYield(YIELD_GOLD);
-        if (iSiphonedGold > xYield.AsInt()) {
-            xLosses += FixedPoint(xYield.AsInt());
-            iSiphonReduction = xYield.AsInt();
-        } else {
-            xLosses += FixedPoint(iSiphonedGold);
-            iSiphonReduction = iSiphonedGold;
+        if (iSiphonedGold > 0) {
+            int iSiphonReduction;
+            FixedPoint xYield = kCity.GetYield(YIELD_GOLD);
+            if (iSiphonedGold > xYield.AsInt()) {
+                xLosses += FixedPoint(xYield.AsInt());
+                iSiphonReduction = xYield.AsInt();
+            } else {
+                xLosses += FixedPoint(iSiphonedGold);
+                iSiphonReduction = iSiphonedGold;
+            }
+            GameCore::City::CManager::EditCity(cityIt.operator->()->GetComponentID())->EditGold().ChangeSiphonedGold(-iSiphonReduction);
         }
-        GameCore::City::CManager::EditCity(cityIt.operator->()->GetComponentID())->EditGold().ChangeSiphonedGold(-iSiphonReduction);
     }
     return xLosses;
 }

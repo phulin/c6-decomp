@@ -2474,7 +2474,7 @@ rva	output	evidence	linkage
 0x2103f10	src/GameCore/Player/StartingValues.cpp	accessor	_ZNK8GameCore6Player14StartingValues11GetLocationEv
 0x2103f20	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance30GetPlotFromDeltaWithRangeCheckENS_9PlotCoordEiii
 0x2103f80	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance12GetPlotAtHexEii
-0x2103fb0	src/GameCore/Context/Globals.cpp	source	_ZN8GameCore7Context7Globals16GetEngineUtilityEv
+0x2103fb0	src/GameCore/Reporting/Event/Functions.cpp	included	_ZN8GameCore7Context7Globals16GetEngineUtilityEv
 0x2103fc0	src/Platform/JobSet.cpp	native	_ZN8Platform6JobSet4WaitEPKcj
 0x2103ff0	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance12WasEverAliveEv
 0x2104020	src/GameCore/Definition/Leader.cpp	instructions	_ZNK8GameCore10Definition6Leader19IsIsBarbarianLeaderEv

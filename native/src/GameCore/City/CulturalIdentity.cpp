@@ -474,9 +474,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromPopulation(
             int iNumGreatWorks = GetCity().GetBuildings().GetNumGreatWorks(GameCore::GreatWorkObjectTypes(-1));
             iGreatWorkPopulation = GetCity().GetCulture().GetLoyaltyFromGreatWorksCitizen() * iNumGreatWorks;
         }
-        const FixedPoint xIdentityPerTurnPerCitizen = GetIdentityPerTurnPerCitizen();
-        FixedPoint xPopulation(iPopulation + iGreatWorkPopulation);
-        xPressure = xIdentityPerTurnPerCitizen * xPopulation;
+        xPressure = GetIdentityPerTurnPerCitizen() * FixedPoint(iPopulation + iGreatWorkPopulation);
         const GameCore::Map::Plot::Instance*const pkToPlot = pkMap->GetPlot(kToLocation);
         if (pkToPlot) {
             GameCore::PlayerTypes ePlotOwner = pkToPlot->GetOwner();
@@ -484,7 +482,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromPopulation(
                 Context::Globals::GetPlayer(GetCity().GetOwner()).GetCulture().IsDominantOver(ePlotOwner)) {
                 const FixedPoint xCultDominanceMod(
                     100 + Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_MOD_CULTURAL_DOMINANCE());
-            xPressure = xPressure.ScaleByPercentage(xCultDominanceMod, nullptr);
+                xPressure = xPressure.ScaleByPercentage(xCultDominanceMod, nullptr);
             }
         }
     }
@@ -493,9 +491,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromPopulation(
         const FixedPoint xMaxDistance(
             Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_RADIUS_CUTOFF());
         if (xDistance <= xMaxDistance && xMaxDistance != FixedPoint(0)) {
-            const FixedPoint xDistanceFromEdge = xMaxDistance - xDistance;
-            const FixedPoint xPressureScale = xDistanceFromEdge / xMaxDistance;
-            xPressure *= xPressureScale;
+            xPressure *= (xMaxDistance - xDistance) / xMaxDistance;
             if (xPressure > FixedPoint(0)) return xPressure;
         }
     }
