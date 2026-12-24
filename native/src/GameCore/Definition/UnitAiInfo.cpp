@@ -4,11 +4,6 @@
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x216a5e0
-uint32 GameCore::Definition::UnitAiInfo::GetAiTypeHash() const {
-    return m_AiTypeHash;
-}
-
 // Linux XP2 RVA 0x22754e0
 void GameCore::Definition::UnitAiInfo::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
