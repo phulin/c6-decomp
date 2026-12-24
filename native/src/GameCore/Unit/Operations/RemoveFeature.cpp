@@ -34,7 +34,7 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
-#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "Localization/Functions.hpp"
@@ -43,6 +43,9 @@
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+
+// Let Clang infer that reading the unit location cannot throw during event dispatch.
+template const GameCore::PlotCoord& FAutoVariable<GameCore::PlotCoord, GameCore::Unit::IInstance>::get() const;
 
 namespace GameCore {
 extern YieldTypes YIELD_CULTURE;
