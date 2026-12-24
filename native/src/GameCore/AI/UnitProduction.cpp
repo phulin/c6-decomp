@@ -51,6 +51,9 @@
 #include <algorithm>
 #include <functional>
 
+// The final FixedPoint copy in the generated analysis records can unwind in XP2.
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
 namespace Types {
 template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
 using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, grow, pool>>;
