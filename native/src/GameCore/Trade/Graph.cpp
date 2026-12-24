@@ -1,5 +1,6 @@
 #include "Platform/JobSet.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAssignment.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableAccess.inl"

@@ -237,8 +237,11 @@ bool InfluenceMap::ShouldIgnorePlayer(const GameCore::Player::Instance & player)
 // Linux XP2 RVA 0x2141c10
 bool InfluenceMap::ShouldIgnoreUnit(const GameCore::Unit::Instance & unit) const {
     const auto& visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
-    return unit.IsDelayedDeath() || !unit.IsCombat() || !unit.GetLocation().IsValid() ||
-        !visibility.IsVisible(&unit);
+    if (!unit.IsDelayedDeath() && unit.IsCombat() && unit.GetLocation().IsValid() &&
+        visibility.IsVisible(&unit)) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2141c80
