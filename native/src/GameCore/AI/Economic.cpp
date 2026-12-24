@@ -1,3 +1,4 @@
+#include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
@@ -268,7 +269,7 @@ void Economic::AnalyzeIncome() {
     const GameCore::Player::Cities & cities = m_player->GetCities();
     for (auto it = cities.Begin(); it != cities.End(); ++it) {
         const GameCore::City::Instance & kCity = *it;
-        m_cityIncome = m_cityIncome.get() + kCity.GetYield(GameCore::YIELD_GOLD);
+        m_cityIncome += kCity.GetYield(GameCore::YIELD_GOLD);
     }
 
     m_religiousIncome = m_player->GetReligion().GetYieldFromBeliefs(GameCore::YIELD_GOLD);
@@ -276,7 +277,7 @@ void Economic::AnalyzeIncome() {
                          m_player->GetInfluence().GetYieldFromTributaries(GameCore::YIELD_GOLD);
 
     FixedPoint unmodifiedIncome =
-        m_cityIncome.get() + m_religiousIncome.get() + m_diplomaticIncome.get();
+        m_cityIncome + m_religiousIncome.get() + m_diplomaticIncome.get();
     FixedPoint percentBonusModifier =
         m_player->GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_GOLD);
     percentBonusModifier += m_player->GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(
@@ -317,7 +318,7 @@ bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
                         savedForPlots = savedForPlots - cost > FixedPoint{0}
                             ? savedForPlots - cost
                             : FixedPoint{0};
-                        m_currentBalance = m_currentBalance.get() - cost;
+                        m_currentBalance -= cost;
                         return true;
                     }
                 }
@@ -354,7 +355,7 @@ void Economic::PurchasePlots() {
                                 savedForPlots = savedForPlots - cost > FixedPoint{0}
                                     ? savedForPlots - cost
                                     : FixedPoint{0};
-                                m_currentBalance = m_currentBalance.get() - cost;
+                                m_currentBalance -= cost;
                             }
                         }
                     }
@@ -614,7 +615,7 @@ void Economic::Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings) {
     savedForUnits = savedForUnits - cost > FixedPoint(0)
         ? savedForUnits - cost
         : FixedPoint(0);
-    m_currentBalance = m_currentBalance.get() - cost;
+    m_currentBalance -= cost;
 }
 
 // Linux XP2 RVA 0x20a5450
@@ -730,7 +731,7 @@ bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city,
     savedForUnits = savedForUnits - cost > FixedPoint{0}
         ? savedForUnits - cost
         : FixedPoint{0};
-    m_currentBalance = m_currentBalance.get() - cost;
+    m_currentBalance -= cost;
     purchasedBuilding = true;
     return purchasedBuilding;
 }
@@ -781,7 +782,7 @@ bool Economic::TryPurchaseUnit(GameCore::City::Instance * city,
                 m_currentBalance = m_currentBalance.get() - deduction;
                 if (cost <= FixedPoint{0}) break;
             }
-            m_currentBalance = m_currentBalance.get() - cost;
+            m_currentBalance -= cost;
         } else {
             slushFund -= cost - savedForUnits > FixedPoint{0}
                 ? cost - savedForUnits
@@ -789,7 +790,7 @@ bool Economic::TryPurchaseUnit(GameCore::City::Instance * city,
             savedForUnits = savedForUnits - cost > FixedPoint{0}
                 ? savedForUnits - cost
                 : FixedPoint{0};
-            m_currentBalance = m_currentBalance.get() - cost;
+            m_currentBalance -= cost;
         }
         purchasedUnit = true;
         return purchasedUnit;
