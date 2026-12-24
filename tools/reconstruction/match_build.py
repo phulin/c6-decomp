@@ -639,6 +639,11 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/Serialization/GameCore/Player/Diplomacy.cpp"
                 and "GameCore/Player/PromiseData.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/PromiseData.cpp"])
+        # Unit_Instance.cpp contains both the reader (0x2c231f0) and
+        # the unit methods it calls during legacy promotion conversion.
+        if (source.resolve() == ROOT / "native/src/Serialization/GameCore/Unit/Instance.cpp"
+                and "GameCore/Unit/Instance.cpp" not in includes):
+            context.extend(["-include", "GameCore/Unit/Instance.cpp"])
         # _GameEffects_XP2_All.cpp exposes ModifierFlags construction
         # at 0x23caf8d. The instance reader in that unit also sees both
         # system accessors and ReleaseTemporaryRequirements at 0x23f6085.

@@ -10,6 +10,9 @@
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
 
+// The legacy pillage migration uses the shared boolean vector subscript.
+extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+
 namespace Serialization {
 
 static const int CurrentVersion = 4;

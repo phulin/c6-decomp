@@ -34,6 +34,7 @@ using ResourceVector = Vector<GameCore::ResourceTypes, LinearAlloc::Default<1, 0
 // Linux XP2 RVA 0x21c1260
 template GameCore::AI::UnitEfficiencyInfo* GameCore::AI::EfficiencyInfoList::begin();
 
+template bool& Vector<bool, LinearAlloc::Default<1, 0>>::operator[](size_t);
 template UIntVector::Vector();
 template UIntVector::Vector(const UIntVector&);
 template UIntVector::~Vector();
