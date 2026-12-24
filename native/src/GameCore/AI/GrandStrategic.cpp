@@ -196,11 +196,6 @@ int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
     return m_unitPriorityBoost[static_cast<long>(unit)];
 }
 
-// Linux XP2 RVA 0x20def80
-const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
-    return m_unitProduction;
-}
-
 // Linux XP2 RVA 0x210a6c0
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditSettlementValues() {
     return m_settlementValues;

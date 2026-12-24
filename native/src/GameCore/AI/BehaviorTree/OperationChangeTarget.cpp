@@ -3,7 +3,7 @@
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategicUnitProduction.inl"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
