@@ -372,6 +372,42 @@ class MatcherTest(unittest.TestCase):
         image.data_vptrs.clear()
         self.assertIsNone(obj.data_target(image, section))
 
+    def test_initialized_allocator_requires_the_entire_weak_vtable(self):
+        obj = Object.__new__(Object)
+        section = Symbol("", 3, 1, 0, 0)
+        local = Symbol("allocator", 1, 1, 0, 8)
+        table = Symbol("_ZTV4Heap", 33, 2, 0, 32)
+        obj.initialized = {local.name: [local]}
+        obj.vtables = {table.name: [table]}
+        obj.data = bytes(40)
+        obj.sections = [None, SimpleNamespace(name=".data.allocator", kind=1, size=8, offset=0),
+                        SimpleNamespace(name=".data.rel.ro._ZTV4Heap", kind=1, size=32, offset=8)]
+        refs = [Relocation(8, 1, Symbol("_ZTI4Heap", 33, 3, 0, 24), 0),
+                Relocation(16, 1, Symbol("_ZN4Heap8AllocateEm", 34, 4, 0, 35), 0),
+                Relocation(24, 1, Symbol("_ZN4Heap4FreeEPv", 34, 5, 0, 8), 0)]
+        obj.relocations = {1: [Relocation(0, 1, table, 16)], 2: refs}
+        image = self.image
+        image.sections = [None, SimpleNamespace(name=".data", address=0x4000, size=8, offset=0),
+                          SimpleNamespace(name=".data.rel.ro", address=0x5000, size=32, offset=8)]
+        image.initialized = {local.name: [local._replace(value=0x4000)]}
+        image.data = obj.data
+        image.data_fixups = {0x4000}
+        peer = table._replace(value=0x5000)
+        image.vtables = {table.name: [peer]}
+        image.weak_data_vptrs = {0x4000: peer}
+        image.table_relocations = lambda _: refs
+        self.assertEqual(obj.data_target(image, section), 0x4000)
+        for changed in (refs[:-1], refs + [refs[0]], [refs[0]._replace(addend=8)] + refs[1:],
+                        [refs[0], refs[2]._replace(offset=16), refs[1]._replace(offset=24)]):
+            obj.relocations[2] = changed
+            self.assertIsNone(obj.data_target(image, section))
+        obj.relocations[2] = refs
+        image.data = bytes(8) + b"\1" + bytes(31)
+        self.assertIsNone(obj.data_target(image, section))
+        image.data = obj.data
+        image.weak_data_vptrs.clear()
+        self.assertIsNone(obj.data_target(image, section))
+
     def test_dso_reference_requires_a_verified_handle(self):
         self.external = Symbol("__dso_handle", 16, 0, 0, 0)
         self.obj.literal = lambda sym: None

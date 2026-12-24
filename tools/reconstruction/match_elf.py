@@ -161,6 +161,39 @@ class Object(Elf):
             return None
         return target.value
 
+    def matching_weak_vtable(self, image, table, address):
+        """Prove a defined weak table, including its RTTI and every virtual slot."""
+        if table.info != 33:
+            return False
+        peer = image.weak_data_vptrs.get(address)
+        if (table.value or not 0 < table.section < len(self.sections) or table.size < 24
+                or table.size % 8 or not peer or peer.name != table.name
+                or peer.size != table.size or peer.info != 33 or self.vtables.get(table.name) != [table]
+                or image.vtables.get(table.name) != [peer]):
+            return False
+        sec = self.sections[table.section]
+        data = image.sections[peer.section]
+        start = peer.value - data.address
+        if (sec.name != ".data.rel.ro." + table.name or sec.kind != 1 or sec.size != table.size
+                or data.name != ".data.rel.ro" or not 0 <= start <= data.size - table.size
+                or self.data[sec.offset:sec.offset + sec.size] != bytes(table.size)
+                or image.data[data.offset + start:data.offset + start + table.size] != bytes(table.size)):
+            return False
+        refs = sorted(self.relocations.get(table.section, ()), key=lambda r: r.offset)
+        if [r.offset for r in refs] != list(range(8, table.size, 8)):
+            return False
+        if refs[0].symbol.name != "_ZTI" + table.name[4:]:
+            return False
+        if any(r.kind != 1 or r.addend or not r.symbol.section or not r.symbol.name
+               or r.symbol.info != (33 if r.offset == 8 else 34) for r in refs):
+            return False
+        linked = image.table_relocations(peer)
+        return len(refs) == len(linked) and all(
+            a.offset == b.offset and a.kind == b.kind and a.addend == b.addend
+            and a.symbol.name == b.symbol.name and a.symbol.info == b.symbol.info
+            and a.symbol.size == b.symbol.size and b.symbol.section
+            for a, b in zip(refs, linked))
+
     def data_target(self, image, sym):
         """Verify a named scalar or an object with one leading vptr and literal fields."""
         sec = self.sections[sym.section]
@@ -186,9 +219,13 @@ class Object(Elf):
             if len(relocations) != 1 or obj.size < 8 or fixups != {target.value}:
                 return None
             rel, = relocations
-            if (rel.offset or rel.kind != 1 or rel.symbol.info != 16 or rel.symbol.section
-                    or rel.symbol.value or not rel.symbol.name.startswith("_ZTV") or rel.addend != 16
-                    or image.data_vptrs.get(target.value) != (rel.symbol.name, rel.addend)):
+            if (rel.offset or rel.kind != 1 or rel.symbol.value
+                    or not rel.symbol.name.startswith("_ZTV") or rel.addend != 16):
+                return None
+            if rel.symbol.info == 16 and not rel.symbol.section:
+                if image.data_vptrs.get(target.value) != (rel.symbol.name, rel.addend):
+                    return None
+            elif not self.matching_weak_vtable(image, rel.symbol, target.value):
                 return None
         elif obj.size not in (1, 2, 4, 8) or fixups:
             return None
@@ -244,6 +281,7 @@ class Image(Elf):
         self.labels = {}
         self.data_fixups = set()
         self.data_vptrs = {}
+        self.weak_data_vptrs = {}
         self.string_pointers = {}
         relro = self.named[".data.rel.ro"]
         strings = self.named[".rodata"]
@@ -257,11 +295,15 @@ class Image(Elf):
                 if data_section.address <= address < data_section.address + data_section.size:
                     if address in self.data_fixups:
                         self.data_vptrs.pop(address, None)
+                        self.weak_data_vptrs.pop(address, None)
                     elif info & 0xffffffff == 1:  # R_X86_64_64
                         symbol = dyn[info >> 32]
                         if (symbol.name.startswith("_ZTV") and symbol.info == 17
                                 and symbol.section and 0 <= addend < symbol.size):
                             self.data_vptrs[address] = (symbol.name, addend)
+                        elif (symbol.name.startswith("_ZTV") and symbol.info == 33
+                              and symbol.section and addend == 16 and symbol.size > addend):
+                            self.weak_data_vptrs[address] = symbol
                     self.data_fixups.add(address)
                     # R_X86_64_RELATIVE with the address itself as the addend.
                     if info == 8 and addend == address and self.dso_handles == [address]:
@@ -285,6 +327,17 @@ class Image(Elf):
                         name = slots[slot]
                         self.plt[name] = addr
                         self.labels[addr] = name + "@plt"
+
+    def table_relocations(self, table):
+        # Only needed for locally defined weak tables (e.g. ms_outMsgAlloc).
+        # Compare symbols independently of their link-time values and sections.
+        dyn = list(self.symbols(self.named[".dynsym"]))
+        refs = []
+        for section in (".rela.dyn", ".rela.plt"):
+            for address, info, addend in self.entries(self.named[section], RELA):
+                if table.value - 7 <= address < table.value + table.size:
+                    refs.append(Relocation(address - table.value, info & 0xffffffff, dyn[info >> 32], addend))
+        return sorted(refs, key=lambda r: r.offset)
 
     def unit_file(self, address):
         """Use the caller's original compilation unit, independent of its operands."""
