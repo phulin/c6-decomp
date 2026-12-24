@@ -474,31 +474,30 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
     for (int dx = -range; dx <= range; ++dx) {
         for (int dy = -range; dy <= range; ++dy) {
             const auto* plot = map->GetPlotFromDeltaWithRangeCheck(center, dx, dy, range);
-            if (!plot || (notOriginalHex && dx == 0 && dy == 0)) continue;
-            if (IsValidLocation(unit, plot->GetLocation(), VALIDATE_FIND_ALTERNATE, nullptr,
-                    INT_MAX, check) == INVALID_LOCATION) continue;
-            if (!visibility.IsRevealed(plot->GetLocation())) continue;
-            bool occupied = false;
-            const auto& plotUnits = map->GetUnits().GetUnits(plot->GetLocation(), layer);
-            for (const auto& plotUnitId : plotUnits) {
-                if (plotUnitId.GetOwner() != unit->GetOwner()) {
-                    occupied = true;
-                    break;
-                }
-                if (plotUnitId != unit->GetComponentID()) {
-                    const auto* other = GameCore::Unit::CManager::GetUnit(plotUnitId);
-                    if (AreUnitsOfSameType(unit, other, false)) {
-                        occupied = true;
-                        break;
+            if (plot && (!notOriginalHex || dx != 0 || dy != 0)) {
+                if (IsValidLocation(unit, plot->GetLocation(), VALIDATE_NO_DEFENSIBLE_DISTRICTS, nullptr,
+                                    INT_MAX, check) != INVALID_LOCATION) {
+                    if (visibility.IsRevealed(plot->GetLocation())) {
+                        const auto& plotUnits = map->GetUnits().GetUnits(plot->GetLocation(), layer);
+                        bool bIsValid = true;
+                        for (const auto& plotUnitId : plotUnits) {
+                            if (plotUnitId.GetOwner() != unit->GetOwner() ||
+                                (plotUnitId != unit->GetComponentID() &&
+                                 AreUnitsOfSameType(unit, GameCore::Unit::CManager::GetUnit(plotUnitId), false))) {
+                                bIsValid = false;
+                                break;
+                            }
+                        }
+                        if (bIsValid) {
+                            int value = map->GetPlotDistance(center, plot->GetLocation());
+                            if (plot->GetArea()->GetID() != favorAreaID) value *= 3;
+                            if (value < bestValue) {
+                                bestValue = value;
+                                bestPlot = plot;
+                            }
+                        }
                     }
                 }
-            }
-            if (occupied) continue;
-            int value = map->GetPlotDistance(center, plot->GetLocation());
-            if (plot->GetArea()->GetID() != favorAreaID) value *= 3;
-            if (value < bestValue) {
-                bestValue = value;
-                bestPlot = plot;
             }
         }
     }
@@ -533,7 +532,7 @@ bool GameCore::Unit::Placement::AreUnitsOfSameType(
 // Linux XP2 RVA 0x2c432a0
 uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const GameCore::Unit::Instance* unit, const GameCore::Map::ComponentIDFixedVector& units,
-    bool) {
+    bool pretendEmbarked) {
     const auto owner = unit->GetOwner();
     const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(owner);
     const auto& diplomacy = player.GetDiplomacy();
@@ -542,7 +541,7 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
         const auto* loopUnit = GameCore::Unit::CManager::GetUnit(*itr);
         if (!loopUnit) continue;
         if (diplomacy.IsAtWarWith(loopUnit->GetOwner())) continue;
-        if (owner != loopUnit->GetOwner() || AreUnitsOfSameType(unit, loopUnit, false)) {
+        if (owner != loopUnit->GetOwner() || AreUnitsOfSameType(unit, loopUnit, pretendEmbarked)) {
             if (loopUnit->IsCargo()) continue;
             const auto* definition = loopUnit->GetDefinition();
             if (definition && definition->IsMakeTradeRoute()) continue;
@@ -563,7 +562,8 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const uint count = formation->GetUnitCount();
     uint best = 0;
     for (uint index = 0; index < count; ++index) {
-        const auto* unit = player.GetUnits().Find(formation->GetUnitID(index));
+        const uint unitID = formation->GetUnitID(index);
+        const auto* unit = player.GetUnits().Find(unitID);
         if (unit && !unit->IsDelayedDeath()) {
             const uint current = GetFriendlyUnitsOfTypeCount(unit, units, pretendEmbarked);
             if (current > best) best = current;
@@ -623,11 +623,12 @@ uint GameCore::Unit::Placement::GetVisibleOpposingUnits(
 // Linux XP2 RVA 0x2c43690
 bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
     const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units) {
-    if (!formation) return false;
-    GameCore::Unit::ConstInstanceArray opposing;
-    if (GetVisibleOpposingUnits(formation->GetOwner(), units, &opposing)) {
-        if (GameCore::Rules::Combat::Get().HasEnemyUnit(formation->GetOwner(), opposing)) return true;
-        if (GameCore::Rules::Combat::Get().HasRivalUnit(formation, opposing)) return true;
+    if (formation) {
+        GameCore::Unit::ConstInstanceArray opposing;
+        if (GetVisibleOpposingUnits(formation->GetOwner(), units, &opposing)) {
+            if (GameCore::Rules::Combat::Get().HasEnemyUnit(formation->GetOwner(), opposing)) return true;
+            if (GameCore::Rules::Combat::Get().HasRivalUnit(formation, opposing)) return true;
+        }
     }
     return false;
 }
@@ -645,11 +646,12 @@ bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
 bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
     const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
     bool* isCombatUnit) {
-    if (!formation) return false;
-    GameCore::Unit::ConstInstanceArray opposing;
-    if (GetVisibleOpposingUnits(formation->GetOwner(), units, &opposing)) {
-        if (GameCore::Rules::Combat::Get().HasEnemyUnit(formation->GetOwner(), opposing, isCombatUnit)) return true;
-        if (GameCore::Rules::Combat::Get().HasRivalUnit(formation, opposing, isCombatUnit)) return true;
+    if (formation) {
+        GameCore::Unit::ConstInstanceArray opposing;
+        if (GetVisibleOpposingUnits(formation->GetOwner(), units, &opposing)) {
+            if (GameCore::Rules::Combat::Get().HasEnemyUnit(formation->GetOwner(), opposing, isCombatUnit)) return true;
+            if (GameCore::Rules::Combat::Get().HasRivalUnit(formation, opposing, isCombatUnit)) return true;
+        }
     }
     return false;
 }
