@@ -189,7 +189,7 @@
 #include "Hex/GridPolicy_Base.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/City/Combat.hpp"
-#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/CityAttributesWonder.inl"
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/Player/Manager.inl"
