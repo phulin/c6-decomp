@@ -2166,3 +2166,29 @@ void Manager::PostUnserialize() {
 }
 
 } // namespace GameCore::Game::Climate
+
+// Linux XP2 RVA 0x296b120
+bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualStateSequence sequence) {
+    if (sequence != Component::VisualStateSequence::PostPlayer) return true;
+    for (auto id : m_kValues.EditValues().m_aActiveStorms) {
+        const auto* storm = m_kValues.GetStormByID(id);
+        if (!storm) continue;
+        Reporting::Event::Send(Reporting::Event::Type(0x13b135e4u),
+            Reporting::Value(0x57c6edu, id.GetID()),
+            Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(storm->m_iCurrentPlot)),
+            Reporting::Value(0xd6fcf3e4u, static_cast<int>(
+                Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                    Context::Globals::GetLocalObserver()).GetRevealedState(storm->m_iCurrentPlot))));
+    }
+    for (auto id : m_kValues.EditValues().m_aActiveDroughts) {
+        const auto* drought = m_kValues.GetDroughtByID(id);
+        if (!drought) continue;
+        Reporting::Event::Send(Reporting::Event::Type(0x07f2abd3u),
+            Reporting::Value(0x57c6edu, id.GetID()),
+            Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(drought->m_iCurrentPlot)),
+            Reporting::Value(0xd6fcf3e4u, static_cast<int>(
+                Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                    Context::Globals::GetLocalObserver()).GetRevealedState(drought->m_iCurrentPlot))));
+    }
+    return true;
+}
