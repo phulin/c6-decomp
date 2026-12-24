@@ -134,36 +134,23 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, co
         CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
     auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
     if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-        GameCore::Reporting::Event::Type event(0x5d0f4014);
-        const GameCore::PlotCoord location = pkPlot->GetLocation();
-        GameCore::Reporting::Event::Send(
-            event, location, nConnectivityMask.GetHighBits(),
-            nConnectivityMask.GetLowBits());
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x5d0f4014),
+            pkPlot->GetLocation(), nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
     }
 
-    const auto& players = GameCore::Player::Manager::GetInstance().GetAlive();
-    for (GameCore::Player::Instance* pkPlayer : players) {
-        const auto& playerVisibility =
-            Context::Globals::GetPlayerVisibility(pkPlayer->GetID());
-        const GameCore::PlotCoord location = pkPlot->GetLocation();
-        if (playerVisibility.IsVisible(location)) {
+    for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(pkPlot->GetLocation())) {
             kVisManager.SetRevealedRouteType(pkPlayer->GetID(), pkPlot->GetIndex(), eRoute);
         }
     }
 
     kVisManager.SetRevealedRouteType(static_cast<GameCore::PlayerTypes>(1000),
                                      pkPlot->GetIndex(), eRoute);
-    if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-        const GameCore::PlayerTypes observer = Context::Globals::GetLocalObserver();
-        if (kVisManager.GetRevealedRouteType(observer, pkPlot->GetIndex()) == eRoute) {
-            GameCore::Reporting::Event::Type event(0x33d8725a);
-            const GameCore::PlotCoord location = pkPlot->GetLocation();
-            const GameCore::PlayerTypes currentObserver =
-                Context::Globals::GetLocalObserver();
-            const auto state = kVisManager.GetVisibility(currentObserver).GetRevealedState(
-                static_cast<unsigned int>(pkPlot->GetIndex()));
-            GameCore::Reporting::Event::Send(event, location, static_cast<int>(state));
-        }
+    if (!kVisManager.AreVisibilityUpdateMessagesDisabled() &&
+        kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute) {
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x33d8725a),
+            pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
+                .GetRevealedState(static_cast<unsigned int>(pkPlot->GetIndex()))));
     }
     return true;
 }
@@ -329,8 +316,10 @@ GameCore::RouteTypes Builder::GetBestRouteToBuild(
             }
         }
 
-        eBestRoute = eRoute;
-        iBestValue = pkRouteInfo->GetPlacementValue();
+        if (iBestValue < pkRouteInfo->GetPlacementValue()) {
+            iBestValue = pkRouteInfo->GetPlacementValue();
+            eBestRoute = eRoute;
+        }
     }
 
     const GameCore::PlayerTypes eOwner = pkPlot->GetOwner();
@@ -468,7 +457,6 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
         return RestoreVisibility();
 
     const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::IInstance& kMapInterface = kMap;
     const GameCore::Map::Player::Visibility::Manager& kPlayerVisManager =
         kMap.GetPlayerVisibility();
     const GameCore::PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
@@ -478,9 +466,9 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
         Context::Globals::GetPlayerVisibility(ePlayer);
     const GameCore::Map::Player::Visibility::Instance& kPrevPlayerVis =
         Context::Globals::GetPlayerVisibility(ePrevPlayer);
-    for (int iI = 0; iI < kMapInterface.GetPlotCount(); ++iI) {
+    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
         const GameCore::Map::Plot::Instance* pkPlot =
-            kMapInterface.GetPlotUnchecked(iI);
+            kMap.GetPlotUnchecked(iI);
         const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
         if (eRoute == static_cast<GameCore::RouteTypes>(-1)) continue;
 
@@ -492,12 +480,10 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
             kPlayerVisManager.GetRevealedRouteType(ePlayer, iI) == eRoute;
         const auto eRevealedState =
             kPlayerVis.GetRevealedState(static_cast<unsigned int>(iI));
-        if (ePrevRevealedState != eRevealedState ||
-            bPrevCouldSeeRoute != bCanSeeRoute) {
-            GameCore::Reporting::Event::Type event(0x33d8725a);
-            const GameCore::PlotCoord location = pkPlot->GetLocation();
-            GameCore::Reporting::Event::Send(event, location,
-                                             static_cast<int>(eRevealedState));
+        if (bPrevCouldSeeRoute != bCanSeeRoute ||
+            ePrevRevealedState != eRevealedState) {
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x33d8725a),
+                pkPlot->GetLocation(), static_cast<int>(eRevealedState));
         }
     }
     return bResult;

@@ -240,12 +240,14 @@ bool MapAnalysis::intersects(const GameCore::PlotCoord& p1,
     const int orient2 = orientation(p1, p2, q2);
     const int orient3 = orientation(q1, q2, p1);
     const int orient4 = orientation(q1, q2, p2);
-    if (orient3 != orient4 && orient1 != orient2 &&
-        orient1 * orient2 * orient3 * orient4) return true;
-    if (!orient1 && onSegment(q1, p1, p2)) return true;
-    if (!orient2 && onSegment(q2, p1, p2)) return true;
-    if (!orient3 && onSegment(p1, q1, q2)) return true;
-    return !orient4 && onSegment(p2, q1, q2);
+    if (orient1 * orient2 * orient3 * orient4 && orient1 != orient2 && orient3 != orient4)
+        return true;
+
+    if (orient1 == 0 && onSegment(q1, p1, p2)) return true;
+    if (orient2 == 0 && onSegment(q2, p1, p2)) return true;
+    if (orient3 == 0 && onSegment(p1, q1, q2)) return true;
+    if (orient4 == 0 && onSegment(p2, q1, q2)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf53a0
@@ -365,12 +367,12 @@ void MapAnalysis::MakeDualGraph() {
         log->Message("Cleaned Voronoi Graph");
         for (auto& cell : m_graph) cell.Log(log);
     }
-    if (log) log->Message("Merging cells");
-    while (true) {
-        if (log) {
+    // XP2 skips the merge loop when the graph log is unavailable.
+    if (log) {
+        log->Message("Merging cells");
+        while (MergeGraphRegions(log)) {
             for (auto& cell : m_graph) cell.Log(log);
         }
-        if (!MergeGraphRegions(log)) break;
     }
     if (log) {
         log->Message("Final Voronoi Graph");

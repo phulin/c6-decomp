@@ -88,10 +88,10 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     if (!bIgnoreImprovement && pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT)
         return false;
 
-    const GameCore::Definition::Resource* const& pkResourceInfo =
+    const GameCore::Definition::Resource* const& pkResource =
         GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-    if (!pkResourceInfo) return false;
-    if (pkResourceInfo->GetHarvests().GetCount() == 0) return false;
+    if (!pkResource) return false;
+    if (pkResource->GetHarvests().GetCount() == 0) return false;
 
     if (GameCore::Context::Globals::GetGame()) {
         if (GameCore::Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) return false;
@@ -102,41 +102,42 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
     if (!bCanHarvest || bIsExclusionTest) return bCanHarvest;
 
     if (pkResults) {
-        const GameCore::Definition::Resource_HarvestReferenceCollection& harvests = pkResourceInfo->GetHarvests();
+        const GameCore::Definition::Resource_HarvestReferenceCollection& harvests = pkResource->GetHarvests();
         for (const GameCore::Definition::Resource_Harvest* const& pkHarvest : harvests) {
             GameCore::YieldTypes eYield = GameCore::Definition::Utility::NameToYieldType(
                 pkHarvest->GetYieldTypeHash());
             int iAmount = pkHarvest->GetAmount();
             if (iAmount <= 0) continue;
-            int iHarvestYield = GameCore::Rules::Economic::Get().CalculateHarvestYield(
+            iAmount = GameCore::Rules::Economic::Get().CalculateHarvestYield(
                 iAmount, &kPlayer, pkPlot);
             Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT");
-            szString << iHarvestYield;
+            szString << iAmount;
             szString << GameCore::Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetIconString();
             szString << GameCore::Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             GameCore::Reporting::AddString(*pkResults, 0xa3540d8d, szString);
         }
         Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_REMOVES_RESOURCE");
-        const GameCore::Definition::Resource* const& pkResource =
-            GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-        szString << pkResource->GetName();
+        szString << GameCore::Definitions::GetResourceDefinitions().At(
+            static_cast<uint>(eResource))->GetName();
         GameCore::Reporting::AddString(*pkResults, 0xa3540d8d, szString);
     }
 
-    const GameCore::Definition::Resource_Harvest* const pkHarvest = pkResourceInfo->GetHarvests().At(0);
+    bool bTechOkay = true;
+    const GameCore::Definition::Resource_Harvest* const pkHarvest = pkResource->GetHarvests().At(0);
     const GameCore::Definition::Technology* const preReqTech = pkHarvest->GetPrereqTechReference();
-    if (!preReqTech) return true;
-    const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(preReqTech->GetCollectionIndex());
-    bool bTechOkay = kPlayer.GetTechs().HasTech(eTech);
-    if (bTechOkay) return true;
-    if (pkResults) {
-        Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_REQUIRES_TECH");
-        const GameCore::Definition::Technology* pkTechInfo =
-            GameCore::Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eTech));
-        szString << pkTechInfo->GetName();
-        GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
+    if (preReqTech) {
+        const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(preReqTech->GetCollectionIndex());
+        if (!kPlayer.GetTechs().HasTech(eTech)) {
+            bTechOkay = false;
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_OPERATION_HARVEST_REQUIRES_TECH");
+                szString << GameCore::Definitions::GetTechnologyDefinitions().At(
+                    static_cast<uint>(eTech))->GetName();
+                GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
+            }
+        }
     }
-    return false;
+    return bTechOkay;
 }
 
 // Linux XP2 RVA 0x2bcbe60

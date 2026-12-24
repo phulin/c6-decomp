@@ -816,7 +816,7 @@ unsigned int StartPositioner::ComputeRowFertility(GameCore::ContinentTypes eCont
     unsigned int total = 0;
     for (int y = yMin; y <= yMax; ++y) {
         for (int x = xMin; x <= xMax; ++x) {
-            const GameCore::Map::Plot::Instance* plot = map.GetPlot(x, y);
+            const GameCore::Map::Plot::Instance* plot = m_map->GetPlot(x, y);
             if (!plot) continue;
             if (plot->GetContinentType() != eContinent) continue;
             if (plot->GetLandmass()->GetID() != int(iLandmassID)) continue;
