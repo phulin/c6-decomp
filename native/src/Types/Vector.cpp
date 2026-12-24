@@ -8,6 +8,8 @@
 #include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/EspionageCityAnalysis.hpp"
+#include "GameCore/AI/EfficiencyInfoList.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "GameCore/AI/RegionEvaluator.hpp"
 #include "GameCore/AI/RockBandAnalysis.hpp"
@@ -28,6 +30,9 @@ template LinearAlloc::Default<1, 0>::Default();
 using UIntVector = Vector<unsigned, LinearAlloc::Default<1, 0>>;
 using FixedVector = Vector<FixedPointT<8>, LinearAlloc::Default<1, 0>>;
 using ResourceVector = Vector<GameCore::ResourceTypes, LinearAlloc::Default<1, 0>>;
+
+// Linux XP2 RVA 0x21c1260
+template GameCore::AI::UnitEfficiencyInfo* GameCore::AI::EfficiencyInfoList::begin();
 
 template UIntVector::Vector();
 template UIntVector::Vector(const UIntVector&);
