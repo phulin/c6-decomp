@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/DiplomacyStatement.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
@@ -123,6 +124,18 @@ void DiplomacyStatement::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::EnumFromStream(kStream, m_eFromPlayer);
     Serialization::EnumFromStream(kStream, m_eToPlayer);
     Data::operator>>(kStream, m_kValues);
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d22fb0
+void DiplomacyStatement::DebugPrintBody(char* buffer, size_t size) const {
+    const uint type = m_kValues.GetVariant(0xbaef29beu);
+    const char* name = Diplomacy::Manager::GetKeyName(type);
+    Platform::snprintf(buffer, size, "eFromPlayer=%i, eToPlayer=%i, Type=%s (%d)", m_eFromPlayer, m_eToPlayer,
+                       name ? name : "Unknown", type);
 }
 
 } // namespace GameCore::Messages

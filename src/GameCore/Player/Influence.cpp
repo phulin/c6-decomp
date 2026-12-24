@@ -1,3 +1,4 @@
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.inl"
@@ -1437,6 +1438,39 @@ void Influence::UpdateSuzerain() {
                 resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
             if (owned > 0) newPlayer.EditResources().BeginImportResource(resource, owned);
         }
+    }
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b21550
+void Influence::LogTokenGiven(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bool hadUnique) const {
+    ::String::Basic event("");
+    event.Format("Token used by %d", tokenSender);
+    LogEvent(event.c_str(), tokenSender, tokenReceiver);
+    LogUnique(tokenSender, tokenReceiver, hadUnique);
+}
+
+// Linux XP2 RVA 0x2b24cc0
+void Influence::LogEvent(const char* sEvent, PlayerTypes tokenSender, PlayerTypes tokenReceiver) const {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x8d28d491u);
+    if (!log || !log->IsEnabled()) return;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    Context::Globals::GetPlayer(tokenSender);
+    const int tokens = Context::Globals::GetPlayer(tokenReceiver).GetInfluence().GetTokensReceived(tokenSender);
+    ::String::Basic line("");
+    line.Format("%d, %s, %d, %d, %d", turn, sEvent, tokenSender, tokenReceiver, tokens);
+    log->Message(line.c_str());
+}
+
+// Linux XP2 RVA 0x2b24dc0
+void Influence::LogUnique(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bool hadUnique) const {
+    if (Context::Globals::GetPlayer(tokenReceiver).GetInfluence().GetSuzerain() == tokenSender && !hadUnique) {
+        ::String::Basic event("");
+        event.Format("Unique Bonus received by %d", tokenSender);
+        LogEvent(event.c_str(), tokenSender, tokenReceiver);
     }
 }
 

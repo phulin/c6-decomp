@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/DiplomacyAction.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
@@ -127,6 +128,18 @@ BaseMessage* DiplomacyAction::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h",
                 30, 51, 0) DiplomacyAction();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d22440
+void DiplomacyAction::DebugPrintBody(char* buffer, size_t size) const {
+    const uint type = m_kValues.GetVariant(0xecdf8382u);
+    const char* name = Diplomacy::Manager::GetKeyName(type);
+    Platform::snprintf(buffer, size, "eFromPlayer=%i, eToPlayer=%i, Type=%s (%d)", m_eFromPlayer, m_eToPlayer,
+                       name ? name : "Unknown", type);
 }
 
 } // namespace GameCore::Messages

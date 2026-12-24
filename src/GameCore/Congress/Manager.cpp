@@ -1288,3 +1288,9 @@ bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
 }
 
 } // namespace GameCore::Congress
+
+namespace GameCore::Congress {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Congress

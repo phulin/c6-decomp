@@ -1,3 +1,5 @@
+#include "AutoVariableString.hpp"
+#include "Platform/String.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
@@ -62,6 +64,16 @@ BaseMessage* PlayerOperation::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h",
                 28, 51, 0) PlayerOperation();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d26de0
+void PlayerOperation::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i, %s", m_ePlayer,
+                       Player::Operations::Manager::toString(m_kRequest).c_str());
 }
 
 } // namespace GameCore::Messages

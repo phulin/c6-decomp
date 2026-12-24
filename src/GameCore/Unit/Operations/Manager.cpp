@@ -728,3 +728,9 @@ ProcessingData::ProcessingData()
       bTeleported(false) {}
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Unit::Operations

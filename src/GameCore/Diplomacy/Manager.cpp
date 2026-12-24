@@ -1,3 +1,4 @@
+#include "String/Buffer.inl"
 #include "GameCore/Diplomacy/Action/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
@@ -1105,6 +1106,53 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
         delete pkStatement;
         return false;
     }
+}
+
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy {
+
+// Linux XP2 RVA 0x2912990
+void Manager::Log(PlayerTypes from, PlayerTypes to, const char* text) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u);
+    if (log && log->IsEnabled())
+        log->Message("%d, %d, %d, ?, ?, ?, ?, %s\r\n", Game::GetInstance().GetCurrentGameTurn(), from, to,
+                     text ? text : "");
+}
+
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy {
+
+// Linux XP2 RVA 0x2912270
+void Manager::Log(const Statement::Instance* statement, const char* text) {
+    if (!statement) return;
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u);
+    if (!log || !log->IsEnabled()) return;
+    ::String::Buffer<256, ::String::ASCII> type;
+    ::String::Buffer<256, ::String::ASCII> subType;
+    ::String::Buffer<256, ::String::ASCII> responseType;
+    log->Message("%d, %d, %d, %d, %s, %s, %s, %s\r\n", Game::GetInstance().GetCurrentGameTurn(),
+                 statement->GetFromPlayer(), statement->GetToPlayer(), statement->GetInitiator(),
+                 GetKeyNameOrNumber(uint(statement->GetType()), type.GetBufferWriter(), type.GetBufferSize()),
+                 GetKeyNameOrNumber(uint(statement->GetSubType()), subType.GetBufferWriter(), subType.GetBufferSize()),
+                 GetKeyNameOrNumber(uint(statement->GetResponseType()), responseType.GetBufferWriter(),
+                                    responseType.GetBufferSize()),
+                 text ? text : "");
+}
+
+// Linux XP2 RVA 0x2912fe0
+void Manager::Log(const Action::Instance* action, const char* text) {
+    if (!action) return;
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u);
+    if (!log || !log->IsEnabled()) return;
+    ::String::Buffer<256, ::String::ASCII> type;
+    ::String::Buffer<256, ::String::ASCII> subType;
+    log->Message("%d, %d, %d, ?, %s, %s, ?, %s\r\n", Game::GetInstance().GetCurrentGameTurn(),
+                 action->GetFromPlayer(), action->GetToPlayer(),
+                 GetKeyNameOrNumber(uint(action->GetType()), type.GetBufferWriter(), type.GetBufferSize()),
+                 GetKeyNameOrNumber(action->GetSubType(), subType.GetBufferWriter(), subType.GetBufferSize()),
+                 text ? text : "");
 }
 
 } // namespace GameCore::Diplomacy

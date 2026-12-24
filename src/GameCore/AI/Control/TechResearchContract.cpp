@@ -1,3 +1,6 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -131,6 +134,19 @@ void TechResearchContract::Write(Serialization::OStream& stream) const {
     Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_goalTech.get()), Definitions::GetTechnologyDefinitions());
     Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_nextTech.get()), Definitions::GetTechnologyDefinitions());
     stream << m_bestController;
+}
+
+} // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200c7a0
+void TechResearchContract::LogContract(Interfaces::ILogFile1* log, const Research& controller) const {
+    if (log)
+        log->Message("%d, %d, Tech Contract %d, %s, %3.1f", Game::GetInstance().GetCurrentGameTurn(),
+                     controller.GetOwner(), GetId(),
+                     Definitions::GetTechnologyDefinitions().At(uint(m_goalTech.get()))->GetTechnologyType(),
+                     GetPresentValue().AsFloat());
 }
 
 } // namespace GameCore::AI::Control

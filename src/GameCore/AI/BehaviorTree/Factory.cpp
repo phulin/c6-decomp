@@ -602,3 +602,9 @@ void Factory::InitializeData(FactoryNodeData& data, NodeDefinition& definition,
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+namespace GameCore::AI::BehaviorTree {
+
+uint Factory::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::AI::BehaviorTree

@@ -221,6 +221,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
             # The event buffer constructs a host Data::TypedVariantMap at startup.
             "reconstruction/src/GameCore/City/BuildingVisualState.o",
             "reconstruction/src/GameCore/Map/Plot/Properties.o",
+            # The keys hash their names with the host key creator.
+            "reconstruction/src/GameCore/Configuration/Keys.o",
             "reconstruction/src/GameCore/AI/Operation/OperationEvaluator.o",
         }
         test_archive = "reconstruction/test-" + Path(archive).name

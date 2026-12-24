@@ -1,3 +1,9 @@
+#include "String/Basic.hpp"
+#include "String/BasicT.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Instance.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
@@ -326,6 +332,52 @@ ACTION_STATE DecodeTriggerNode::Update(
     else if (!addedAnything && presentValue <= 0) return ACTION_STATE::BT_FAILURE;
     currentTree.SetPresentValue(FixedPoint(presentValue));
     return ACTION_STATE::BT_SUCCESS;
+}
+
+// Linux XP2 RVA 0x26dc6a0
+const char* DecodeTriggerNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    const auto& myData = data.DecodeTrigger;
+    const auto* units = myData.OutputUnits.Get();
+    const auto* buildings = myData.OutputBuildings.Get();
+    const auto* improvements = myData.OutputImprovements.Get();
+    const auto* districts = myData.OutputDistricts.Get();
+    output = "";
+    ::String::Basic text;
+    if (units) {
+        for (auto item = units->begin(); item != units->end(); ++item) {
+            if (item->Item == UnitTypes{-1}) continue;
+            text.Format("Unit: %s; ", Definitions::GetUnitDefinitions().At(uint(item->Item))->GetUnitType());
+            output += text;
+        }
+    }
+    if (buildings) {
+        for (auto item = buildings->begin(); item != buildings->end(); ++item) {
+            if (item->Item == BuildingTypes{-1}) continue;
+            text.Format("Building: %s; ", Definitions::GetBuildingDefinitions().At(uint(item->Item))->GetBuildingType());
+            output += text;
+        }
+    }
+    if (improvements) {
+        for (auto item = improvements->begin(); item != improvements->end(); ++item) {
+            if (item->Item == ImprovementTypes{-1}) continue;
+            text.Format("Improve: %s; ", Definitions::GetImprovementDefinitions().At(uint(item->Item))->GetImprovementType());
+            output += text;
+        }
+    }
+    if (districts) {
+        for (auto item = districts->begin(); item != districts->end(); ++item) {
+            if (item->Item == DistrictTypes{-1}) continue;
+            text.Format("District: %s; ", Definitions::GetDistrictDefinitions().At(uint(item->Item))->GetDistrictType());
+            output += text;
+        }
+    }
+    if (myData.OutputPresentValue.Get()) {
+        text.Format("Value: %d", *myData.OutputPresentValue.Get());
+        output += text;
+    } else {
+        output += "NO VALUE";
+    }
+    return output.c_str();
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -186,3 +186,9 @@ void Manager::Start(GameCore::City::Instance* city, District::Instance* district
 }
 
 } // namespace GameCore::City::Commands
+
+namespace GameCore::City::Commands {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::City::Commands

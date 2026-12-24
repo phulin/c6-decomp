@@ -1696,3 +1696,9 @@ void Manager::DisableInternationalMinorsRoutesForPlayer(PlayerTypes disablePlaye
 }
 
 } // namespace GameCore::Trade
+
+namespace GameCore::Trade {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Trade

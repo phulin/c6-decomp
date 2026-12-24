@@ -1,3 +1,8 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Cache/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
 #include <EASTL/hash_map.h>
@@ -274,3 +279,24 @@ unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int entrySize) {
 
 // Linux XP2 RVA 0x2723fe0
 void GameCore::Cache::Dispatcher::DoProfile() { LogStatus(); }
+
+namespace GameCore::Cache {
+
+// Linux XP2 RVA 0x2723f40
+void Dispatcher::LogStatus() {
+    auto* log = GetLogFile();
+    if (!log || !log->IsEnabled()) return;
+    log->Message("Turn: %d", Game::GetInstance().GetCurrentGameTurn());
+    for (auto& manager : ms_kComponentManagers) manager->LogStatus();
+}
+
+} // namespace GameCore::Cache
+
+namespace GameCore::Cache {
+
+// Linux XP2 RVA 0x2723fc0
+Interfaces::ILogFile1* Dispatcher::GetLogFile() {
+    return GameCore::Context::Globals::GetLogging()->GetLogFile(0x81646182u);
+}
+
+} // namespace GameCore::Cache

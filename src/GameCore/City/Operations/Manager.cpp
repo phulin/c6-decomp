@@ -208,3 +208,9 @@ bool Manager::MakeParameters(CityOperationTypes hOperationType, Operation * pkOp
 }
 
 } // namespace GameCore::City::Operations
+
+namespace GameCore::City::Operations {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::City::Operations
