@@ -802,11 +802,6 @@ GameCore::AI::Economic & Instance::GetEconomicAI() {
     return *m_pkEconomicAI;
 }
 
-// Linux XP2 RVA 0x1fe51f0
-const GameCore::Player::Religion & Instance::GetReligion() const {
-    return *m_pkReligion;
-}
-
 // Linux XP2 RVA 0x2020230
 GameCore::AI::Planning::Manager & Instance::EditUnitPlanning() {
     return *m_pkUnitPlanningManager;

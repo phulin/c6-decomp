@@ -163,6 +163,14 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # CollectTargets (0x21a9160) sees the weak ID and exploration
+        # constructors. Its exception table skips those calls. GetBits
+        # is still opaque in Targets::InitArchive (0x21a8570).
+        if source.resolve() == ROOT / "native/src/GameCore/AI/Targets.cpp":
+            for path in ("GameCore/Player/ComponentIDConstructors.cpp", "GameCore/Player/UnitID.cpp",
+                         "GameCore/AI/ExplorationInfo.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # PlayerAllowances::Set (0x29652d0) belongs to the capabilities
         # unit. Its call at 0x29655fb has no cleanup edge.
         allowances = "GameCore/Game/Capabilities/PlayerAllowances.cpp"
@@ -531,6 +539,12 @@ def source_contexts(sources, tree, includes=()):
                 identifier = f"GameCore/Player/{source.stem}ID.cpp"
                 if identifier not in includes:
                     context.extend(["-include", identifier])
+            # The earlier TradeRoute assignments emit CityID::operator=
+            # before PotentialTradeRoute's constructor in the same unit.
+            # At 0x23ee650 the second assignment is a tail call.
+            route = "GameEffects/Objects/TradeRoute.cpp"
+            if source.name == "PotentialTradeRoute.cpp" and route not in includes:
+                context.extend(["-include", route])
             # The unity source also contains PlotYieldData's constructor
             # (0x23f1c80). At 0x23edd30 Clang can therefore tail-call it
             # without emitting a cleanup for the ModifierObject base.
@@ -557,6 +571,10 @@ def source_contexts(sources, tree, includes=()):
                 and dispatcher not in includes and source.name != "IHistoricMomentDispatcher.cpp"
                 and "Listen(" in source.read_text()):
             context = ["-include", dispatcher]
+        # Keep the constructors visible in units that see all ComponentID methods.
+        constructors = "GameCore/Player/ComponentIDConstructors.cpp"
+        if "GameCore/Player/ComponentID.cpp" in context and constructors not in includes:
+            context.extend(["-include", constructors])
         if context and len(sources) <= 20:
             print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
                   f" {shlex.join(context)}", file=sys.stderr)

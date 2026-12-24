@@ -75,9 +75,6 @@ void Manager::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2b51830
 bool GameCore::Player::Manager::IsInitialized() const { return m_Initialized; }
 
-// Linux XP2 RVA 0x1fe5640
-const GameCore::Player::IDList & GameCore::Player::Manager::GetAliveIDs() const { return m_aAlivePlayerIDs; }
-
 // Linux XP2 RVA 0x26a8ed0
 const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs() const { return m_aWasEverAlivePlayerIDs; }
 
