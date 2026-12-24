@@ -246,8 +246,13 @@ def source_contexts(sources, tree, includes=()):
         # Trade_Graph.cpp defines Edge::GetAutoArchive (0x2bf9570)
         # alongside Graph::CreateEdge (0x2bfbc80).
         edge = "GameCore/Trade/Edge.cpp"
-        if source.resolve() == ROOT / "native/src/GameCore/Trade/Graph.cpp" and edge not in includes:
-            context.extend(["-include", edge])
+        # The same unit defines PathfinderCachingJob::Initialize at
+        # line 478. UpdatePaths (0x2bfb180, line 1265) has no cleanup
+        # for Initialize and omits the unused thread ID for Execute.
+        if source.resolve() == ROOT / "native/src/GameCore/Trade/Graph.cpp":
+            for path in (edge, "GameCore/Trade/PathfinderCachingJob.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # The action vector and handler both come from DiplomaticActions.cpp.
         # At 0x208642f the callee (0x2085ad0) ignores the thread ID.
         handler = "GameCore/AI/DiplomaticActionHandler.cpp"
