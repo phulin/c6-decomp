@@ -214,6 +214,16 @@ def referenced_helpers(registered):
     pending = [row.get("evidence", {}) for row in registered]
     while pending:
         for proof in pending.pop().values():
+            if proof["kind"] == "vtable":
+                # Empty callbacks can fold into libc++'s call slot (0x2176330).
+                # Only name the slot itself when it is the verified body, never
+                # when the proof followed a forwarding thunk to another address.
+                callback = proof.get("callback", {})
+                if (callback.get("empty") and callback["address"] == proof.get("call")
+                        and closure_key(callback["symbol"])
+                        and closure_key(callback["symbol"]) == closure_key(callback["peer"])):
+                    yield callback["peer"], callback["address"]
+                continue
             if proof["kind"] != "function" or "references" not in proof:
                 continue
             pending.append(proof["references"])
