@@ -130,9 +130,6 @@ void HeroClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x265a6a0
-const GameCore::Definition::Unit * HeroClass::GetUnitReference() const { return m_UnitReference; }
-
 // Linux XP2 RVA 0x265a750
 const char * HeroClass::GetName() const {
     return m_Name.c_str();
