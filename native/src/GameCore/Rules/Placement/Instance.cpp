@@ -53,7 +53,7 @@
 #include "GameCore/Unit/Placement.hpp"
 #include "FixedPointT.inl"
 #include "Localization/Functions.hpp"
-#include "RecycledIDContainer.hpp"
+#include "RecycledIDContainer.inl"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
@@ -141,8 +141,7 @@ void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, con
         GameCore::Player::Manager::GetInstance().GetAlive();
     for (GameCore::Player::Instance* pkPlayer : players) {
         GameCore::Player::Cities& kPlayerCities = pkPlayer->EditCities();
-        RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator pCity = kPlayerCities.Begin();
-        do {
+        for (auto pCity = kPlayerCities.Begin(); pCity != kPlayerCities.End(); ++pCity) {
             if (kMap.GetPlotDistance(kWhere, pCity->GetLocation()) <= 2) {
                 if (pCity->GetLastBarbarianInvasionTurn() != -1 &&
                     iTurn < pCity->GetLastBarbarianInvasionTurn() + 10) continue;
@@ -150,11 +149,10 @@ void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, con
                 Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_MESSAGE");
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_SUMMARY");
                 szSummary.PushArgument(pCity->GetName());
-                const GameCore::PlayerTypes eOwner = pCity->GetOwner();
-                const GameCore::Reporting::Notification::Type kType(0x2a43004b);
-                GameCore::Reporting::Notification::Send(eOwner, kType, kWhere, szMessage, szSummary);
+                GameCore::Reporting::Notification::Send(pCity->GetOwner(),
+                    GameCore::Reporting::Notification::Type(0x2a43004b), kWhere, szMessage, szSummary);
             }
-        } while (++pCity != kPlayerCities.End());
+        }
     }
 }
 
@@ -170,15 +168,14 @@ void Instance::ExecuteForcedUnitRebase(const GameCore::ObjectPairing::IDArray& k
     const GameCore::Map::Instance* pkMap = GameCore::Context::Globals::GetMap();
     for (GameCore::ObjectPairing::IDArray::const_iterator it = kChildArray.begin(); it != kChildArray.end(); ++it) {
         if (it->GetType() == GameCore::Player::ComponentID::UNIT) {
-            const GameCore::Player::ComponentID kChildID(it);
-            GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(kChildID);
+            GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID(it));
             if (pkUnit && !GameCore::Unit::Manager::Edit().TryReBase(
                               pkUnit, pkMap->GetPlot(kParentLocation), true)) {
                 Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_MESSAGE");
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
                 szSummary << pkUnit->GetName();
-                const GameCore::Reporting::Notification::Type kType(0xf9daff70);
-                GameCore::Reporting::Notification::Send(pkUnit->GetOwner(), kType, kParentLocation, szMessage, szSummary);
+                GameCore::Reporting::Notification::Send(pkUnit->GetOwner(),
+                    GameCore::Reporting::Notification::Type(0xf9daff70), kParentLocation, szMessage, szSummary);
                 GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
             }
         }
