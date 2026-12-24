@@ -83,12 +83,6 @@ void Member::SetLocation(const PlotCoord& kLocation) { m_kLocation = kLocation; 
 // Linux XP2 RVA 0x28e3d20
 void Member::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kLocation = *pkLocation; }
 
-// Linux XP2 RVA 0x28e0440
-bool Member::GetFlag(Member::MemberFlags eFlag) const {
-    return static_cast<unsigned>(eFlag) < static_cast<unsigned>(MAX_FLAGS) &&
-           (m_bfFlags & (1u << eFlag));
-}
-
 // Linux XP2 RVA 0x28e05b0
 void Member::SetFlag(Member::MemberFlags eFlag, bool bValue) {
     if (static_cast<unsigned>(eFlag) >= static_cast<unsigned>(MAX_FLAGS)) return;
