@@ -176,12 +176,12 @@ void Manager::DoTurnEnd(GameCore::AI::Control::ControlPriority priority) {
     for (auto& tree : m_behaviorTrees)
         tree.DoGameCoreActions(priority);
 
-    bool hasDestroyedTree;
-    do {
+    bool hasDestroyedTree = true;
+    while (hasDestroyedTree) {
         hasDestroyedTree = false;
         for (auto& tree : m_behaviorTrees)
             hasDestroyedTree |= tree.CheckForDestroy(priority);
-    } while (hasDestroyedTree);
+    }
 }
 
 // Linux XP2 RVA 0x26e4ae0
@@ -216,12 +216,12 @@ bool Manager::DoTurn(GameCore::AI::Control::ControlPriority priority) {
     for (auto& tree : m_behaviorTrees)
         finished &= tree.Update(priority);
 
-    bool hasDestroyedTree;
-    do {
+    bool hasDestroyedTree = true;
+    while (hasDestroyedTree) {
         hasDestroyedTree = false;
         for (auto& tree : m_behaviorTrees)
             hasDestroyedTree |= tree.CheckForDestroy(priority);
-    } while (hasDestroyedTree);
+    }
     return finished;
 }
 

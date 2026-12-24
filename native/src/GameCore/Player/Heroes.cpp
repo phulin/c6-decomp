@@ -354,8 +354,10 @@ GameCore::HeroClassTypes Heroes::GoodyHutAttemptDiscoverHero(bool bForce) {
         return static_cast<GameCore::HeroClassTypes>(-1);
 
     GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
-    bool bSuccess = bForce;
-    if (!bForce) {
+    bool bSuccess = false;
+    if (bForce) {
+        bSuccess = true;
+    } else {
         FixedPoint iTotalChance(m_iGoodyHutDiscoveryChance.get());
         FixedPoint iChanceIncrement(
             Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_GOODY_HUT() < 0
@@ -365,12 +367,12 @@ GameCore::HeroClassTypes Heroes::GoodyHutAttemptDiscoverHero(bool bForce) {
         iTotalChance += iChanceIncrement;
         m_iGoodyHutDiscoveryChance = iTotalChance.AsInt();
 
-        if (m_iGoodyHutDiscoveryChance.get() > 99) {
+        if (m_iGoodyHutDiscoveryChance.get() >= 100) {
             bSuccess = true;
         } else {
             const int iRoll = pkGame->GetRandNum(
                 100, "Rolling for chance to discover a Hero via Goody Hut");
-            bSuccess = m_iGoodyHutDiscoveryChance.get() >= iRoll;
+            if (iRoll <= m_iGoodyHutDiscoveryChance.get()) bSuccess = true;
         }
     }
 
