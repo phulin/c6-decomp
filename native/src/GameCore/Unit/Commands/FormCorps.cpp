@@ -7,7 +7,7 @@
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
-#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbilityPermanent.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"

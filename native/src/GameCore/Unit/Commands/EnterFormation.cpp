@@ -11,6 +11,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/LayeredPlotCoord.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
