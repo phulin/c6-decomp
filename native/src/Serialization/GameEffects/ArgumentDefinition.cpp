@@ -21,9 +21,8 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ArgumentDefinition& read
 // Linux XP2 RVA 0x23f87e0
 IStream& operator>>(IStream& loadFrom, GameEffects::ArgumentDefinition& writeTo) {
     GameEffects::ArgumentString charVersion;
-    loadFrom >> charVersion;
-
     int version;
+    loadFrom >> charVersion;
     if (charVersion.length() == 1) {
         version = charVersion.at(0) - 'a' + 1;
         loadFrom >> writeTo.Name;

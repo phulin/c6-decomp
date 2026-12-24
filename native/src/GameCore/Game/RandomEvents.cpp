@@ -511,12 +511,11 @@ GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForT
 
     if (pkTile->GetOwner() != eTriggerPlayer &&
         pkTile->GetOwner() != GameCore::PlayerTypes(-1)) {
-        const auto& kPlayer = GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer);
-        if (!kPlayer.GetDiplomacy().IsAtWarWith(pkTile->GetOwner()))
+        if (!GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer)
+                 .GetDiplomacy().IsAtWarWith(pkTile->GetOwner()))
             return kOutputEvents;
     }
-    for (const auto& possibleEvent : m_aPossibleTriggerableEvents) {
-        auto kPossibleEvent = possibleEvent;
+    for (auto kPossibleEvent : m_aPossibleTriggerableEvents) {
         if (IsPossibleEventOkayForTile(kPossibleEvent, iTileLocation))
             kOutputEvents.push_back(kPossibleEvent);
     }

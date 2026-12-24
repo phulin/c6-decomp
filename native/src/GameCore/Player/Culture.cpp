@@ -2371,10 +2371,11 @@ void Culture::GrantRandomCivics(int iNumCivics) {
     GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
     const auto& gameCivics = GameCore::Game::Culture::Get();
     for (const auto eCivic : gameCivics) {
-        const auto* civic = GameCore::Definitions::GetCivicDefinitions().Find(
+        const auto* const civic = GameCore::Definitions::GetCivicDefinitions().Find(
             static_cast<unsigned int>(eCivic));
         if (civic && !HasCivic(eCivic) && CanProgress(eCivic)) {
-            civics.push_back(eCivic, 1);
+            const int weight = 1;
+            civics.push_back(eCivic, weight);
         }
     }
 

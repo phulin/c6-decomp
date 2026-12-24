@@ -332,8 +332,7 @@ bool CityBuild::BuildDistrict(GameCore::DistrictTypes district,
 
     GameCore::City::Operations::Request request;
     GameCore::City::Operations::Build::MakeRequest(district, location, &request);
-    const GameCore::City::Operations::Manager& manager = GameCore::City::Operations::Manager::Get();
-    if (!manager.CanStart(m_pCity, request, false, nullptr)) return false;
+    if (!GameCore::City::Operations::Manager::Get().CanStart(m_pCity, request, false, nullptr)) return false;
     GameCore::City::Operations::Manager::Edit().Add(
         m_pCity, request, GameCore::City::Operations::Request::USE_REQUEST);
     m_defaultBuildPresentValue = presentValue;
@@ -1350,8 +1349,7 @@ bool CityBuild::BuildUnit(GameCore::UnitTypes unit, GameCore::FixedPoint present
     const GameCore::MilitaryFormationTypes formation = m_pCity->GetBuildQueue().GetBestFormationFor(unit);
     GameCore::City::Operations::Request request;
     GameCore::City::Operations::Build::MakeRequest(unit, formation, &request);
-    const GameCore::City::Operations::Manager& operations = GameCore::City::Operations::Manager::Get();
-    if (!operations.CanStart(m_pCity, request, false, nullptr)) return false;
+    if (!GameCore::City::Operations::Manager::Get().CanStart(m_pCity, request, false, nullptr)) return false;
     GameCore::City::Operations::Manager::Edit().Add(
         m_pCity, request, GameCore::City::Operations::Request::USE_REQUEST);
     m_defaultBuildPresentValue = presentValue;
@@ -1364,8 +1362,7 @@ bool CityBuild::BuildProject(GameCore::ProjectTypes project, GameCore::FixedPoin
     if (!queue.CanAdvance(project, false, nullptr, false)) return false;
     GameCore::City::Operations::Request request;
     GameCore::City::Operations::Build::MakeRequest(project, &request);
-    const GameCore::City::Operations::Manager& operations = GameCore::City::Operations::Manager::Get();
-    if (!operations.CanStart(m_pCity, request, false, nullptr)) return false;
+    if (!GameCore::City::Operations::Manager::Get().CanStart(m_pCity, request, false, nullptr)) return false;
     GameCore::City::Operations::Manager::Edit().Add(
         m_pCity, request, GameCore::City::Operations::Request::USE_REQUEST);
     m_defaultBuildPresentValue = presentValue;

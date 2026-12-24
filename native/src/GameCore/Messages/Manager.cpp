@@ -369,8 +369,7 @@ void Manager::ProcessMessages() {
         Serialization::MemoryIStream kStream(kEntry.m_kData.data(), kEntry.m_kData.size());
         ReceiveMessage(kEntry.m_iSender, kStream);
         ms_kMessageQueue.pop_front();
-        GameCore::Reporting::Event::Type kEvent(0x9ea4c222);
-        GameCore::Reporting::Event::Send(kEvent);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9ea4c222));
     }
 }
 

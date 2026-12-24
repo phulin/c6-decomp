@@ -256,6 +256,42 @@ int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::P
     return coastal && tribe->IsIsCoastal() ? int(unsigned(priority) * 3u) : priority;
 }
 
+// Linux XP2 RVA 0x26378b0
+void ClansManager::DoTurnActivate(bool bFirstActivation) {
+    if (!IsActive() || !bFirstActivation) return;
+    GameCore::Utilities::WeightedVector<int, 1> aWeightedConversionCandidates;
+    for (auto& kTribe : m_pBarbarianManager->EditTribes()) {
+        if (CanTribeConvertToMinorCivNow(&kTribe) && kTribe.GetConversionPercent() >= 100) {
+            aWeightedConversionCandidates.push_back(kTribe.GetTribeIndex(), kTribe.GetConversionPoints());
+        }
+    }
+    if (aWeightedConversionCandidates.size() > 0) {
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
+            &GameCore::Game::Instance::GetRandNum);
+        const int iSelectedTribeIndex = aWeightedConversionCandidates.ChooseByWeight(
+            &fcn, "[ClansManager::DoTurnActivate] Choosing Tribe to Convert");
+        if (iSelectedTribeIndex >= 0) {
+            auto* pkTribe = m_pBarbarianManager->GetTribe(iSelectedTribeIndex);
+            if (pkTribe) ConvertTribeToMinorCiv(pkTribe);
+        }
+    }
+    int iTurnInterval = GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_UNIQUE_UNIT_CLAIM_INTERVAL_STANDARD();
+    iTurnInterval = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iTurnInterval);
+    ++m_iUniqueUnitClaimCounter;
+    if (m_iUniqueUnitClaimCounter >= iTurnInterval) {
+        const int iTribeIndex = SelectNextTribeToClaimUniqueUnit();
+        if (iTribeIndex >= 0) {
+            auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
+            if (AttemptTribeClaimUniqueUnit(pkTribe)) {
+                m_iUniqueUnitClaimCounter = 0;
+            }
+        }
+    }
+    LogStats();
+}
+
 // Linux XP2 RVA 0x2638c40
 GameCore::BarbarianTribeTypes GameCore::Barbarian::ClansManager::SelectTribeTypeForPlot(
     GameCore::Map::Plot::Instance * pkPlot) const {
@@ -303,42 +339,6 @@ void GameCore::Barbarian::ClansManager::OnGameStarted() {
 // Linux XP2 RVA 0x2638b80
 void GameCore::Barbarian::ClansManager::InitializePostLoad() {
     if (IsActive()) RefreshAllTribeConversionValidity();
-}
-
-// Linux XP2 RVA 0x26378b0
-void GameCore::Barbarian::ClansManager::DoTurnActivate(bool bFirstActivation) {
-    if (!IsActive() || !bFirstActivation) return;
-    GameCore::Utilities::WeightedVector<int, 1> aWeightedConversionCandidates;
-    for (auto& kTribe : m_pBarbarianManager->EditTribes()) {
-        if (CanTribeConvertToMinorCivNow(&kTribe) && kTribe.GetConversionPercent() >= 100) {
-            aWeightedConversionCandidates.push_back(kTribe.GetTribeIndex(), kTribe.GetConversionPoints());
-        }
-    }
-    if (aWeightedConversionCandidates.size() > 0) {
-        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-            static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
-            &GameCore::Game::Instance::GetRandNum);
-        const int iSelectedTribeIndex = aWeightedConversionCandidates.ChooseByWeight(
-            &fcn, "[ClansManager::DoTurnActivate] Choosing Tribe to Convert");
-        if (iSelectedTribeIndex >= 0) {
-            auto* pkTribe = m_pBarbarianManager->GetTribe(iSelectedTribeIndex);
-            if (pkTribe) ConvertTribeToMinorCiv(pkTribe);
-        }
-    }
-    int iTurnInterval = GameCore::Context::Globals::GetParameters()
-        ->BARBARIAN_CLANS_UNIQUE_UNIT_CLAIM_INTERVAL_STANDARD();
-    iTurnInterval = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iTurnInterval);
-    ++m_iUniqueUnitClaimCounter;
-    if (m_iUniqueUnitClaimCounter >= iTurnInterval) {
-        const int iTribeIndex = SelectNextTribeToClaimUniqueUnit();
-        if (iTribeIndex >= 0) {
-            auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
-            if (AttemptTribeClaimUniqueUnit(pkTribe)) {
-                m_iUniqueUnitClaimCounter = 0;
-            }
-        }
-    }
-    LogStats();
 }
 
 // Linux XP2 RVA 0x263a460

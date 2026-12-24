@@ -652,13 +652,9 @@ void HeroesManager::OnArtifactExtracted(Unit::Instance* pkUnit, Map::Plot::Insta
 
     String::Basic strLogString("");
     if (eHeroClass != HeroClassTypes(-1)) {
-        const auto* strGreatWorkName = pkGreatWorkInfo->GetName();
-        auto localizedName = Localization::Lookup(strGreatWorkName);
-        strLogString.Format("Artifact extracted: %s", localizedName.toUTF8());
+        strLogString.Format("Artifact extracted: %s", Localization::Lookup(pkGreatWorkInfo->GetName()).toUTF8());
     } else {
-        const auto* strGreatWorkName = pkGreatWorkInfo->GetName();
-        auto localizedName = Localization::Lookup(strGreatWorkName);
-        strLogString.Format("Unknown Hero artifact extracted: %s", localizedName.toUTF8());
+        strLogString.Format("Unknown Hero artifact extracted: %s", Localization::Lookup(pkGreatWorkInfo->GetName()).toUTF8());
     }
     LogEvent(eHeroClass, pkUnit->GetOwner(), String::Basic(strLogString.c_str()));
 }
@@ -803,7 +799,8 @@ void HeroesManager::CreateHeroAntiquitySite(const PlayerTypes eActingPlayer,
             kAntiquitySiteLocation = pkPlot->GetLocation();
     }
 
-    if (!Game::Archaeology::Edit().CreateCustomAntiquitySite(
+    auto& kArchaeology = Game::Archaeology::Edit();
+    if (!kArchaeology.CreateCustomAntiquitySite(
             Game::ArtifactType::HERO_DIED, eActingPlayer, kAntiquitySiteLocation))
         return;
     Map::Plot::Instance* pkPlot = Context::Globals::EditMap()->EditPlot(kAntiquitySiteLocation);

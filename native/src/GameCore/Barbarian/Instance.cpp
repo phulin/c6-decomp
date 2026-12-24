@@ -101,9 +101,6 @@ Instance::Instance() = default;
 // Linux XP2 RVA 0x2708f30
 GameCore::BarbarianNameTypes GameCore::Barbarian::Instance::GetTribeNameType() const { return m_tribeName; }
 
-// Linux XP2 RVA 0x263d420
-bool GameCore::Barbarian::Instance::IsAlive() const { return m_living; }
-
 // Linux XP2 RVA 0x263e070
 int GameCore::Barbarian::Instance::GetLocalFoodYield() const { return m_iLocalFoodYield; }
 
