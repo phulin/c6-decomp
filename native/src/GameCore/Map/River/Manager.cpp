@@ -187,11 +187,6 @@ GameCore::Map::River::NamedRiverTypesVector River::Manager::GetRiverTypes(int iP
     return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverTypes(iPlotIndex);
 }
 
-// Linux XP2 RVA 0x2d72880
-const GameCore::Map::River::RiverIDVector & River::Manager::GetRiverIDs(int iPlotIndex) const {
-    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDs(iPlotIndex);
-}
-
 // Linux XP2 RVA 0x2cce6b0
 GameCore::Map::River::RiverID River::Manager::GetRiverIDAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
     return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDAtEdge(iPlotIndex, eEdgeDirection);
