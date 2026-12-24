@@ -81,9 +81,6 @@ const GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::In
 // Linux XP2 RVA 0x2792270
 const GameCore::Configuration::Game::PlayerList & GameCore::Configuration::Game::Instance::GetParticipants() const { return m_aParticipants; }
 
-// Linux XP2 RVA 0x263d830
-GameCore::Configuration::Game::PlayerInstanceList & GameCore::Configuration::Game::Instance::EditPlayers() { return m_aPlayerConfigurations; }
-
 // Linux XP2 RVA 0x28eabf0
 GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance::EditMapConfiguration() { return m_kMapConfiguration; }
 
