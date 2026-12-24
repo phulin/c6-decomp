@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Definition/HeroClass.inl"
 #include "GameCore/Player/HeroesAccess.inl"
@@ -131,6 +134,20 @@ void HeroesManager::Reset() {
         m_iLowLifespanThreshold, GameSpeed_ScalingTypes(0x50b150fa));
 }
 
+// Linux XP2 RVA 0x265a630
+inline HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
+    : ePlayer(PlayerTypes(-1)), iNumDiscovered(0), iNumClaimed(0), iNumRecalled(0) {}
+
+// Linux XP2 RVA 0x265a680
+inline HeroesManager::HeroTrackingData::HeroTrackingData()
+    : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
+
+// Linux XP2 RVA 0x265a670
+inline HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {}
+
+// Linux XP2 RVA 0x265a700
+inline HeroesManager::HeroTrackingData::~HeroTrackingData() {}
+
 // Linux XP2 RVA 0x2656140
 void HeroesManager::DoTurn() {
     eastl::vector<HeroTrackingData, eastl::allocator> vHeroData;
@@ -153,20 +170,21 @@ void HeroesManager::DoTurn() {
         kNewHeroData.eClass = eHeroType;
         for (const PlayerTypes ePlayer : kMajorIDs) {
             const Player::Instance* pkPlayer = kPlayerManager.GetValidPlayer(ePlayer);
-            if (!pkPlayer || !pkPlayer->GetHeroes().IsHeroDiscovered(eHeroType))
-                continue;
-
-            ++kNewHeroData.iNumDiscoveries;
-            int iPlayerDiscoveries = 1;
+            if (!pkPlayer) continue;
+            int iPlayerDiscoveries = 0;
             int iPlayerClaims = 0;
             int iPlayerRecalls = 0;
-            if (GetHeroClaimPlayer(eHeroType) == ePlayer) {
-                int iNumAppearances = pkPlayer->GetStats().GetNumUnitsConstructed(
-                    UnitTypes(pkHeroInfo->GetUnitReference()->GetCollectionIndex()));
-                kNewHeroData.eClaimPlayer = ePlayer;
-                kNewHeroData.iNumAppearances = iNumAppearances;
-                iPlayerClaims = 1;
-                iPlayerRecalls = iNumAppearances - 1;
+            if (pkPlayer->GetHeroes().IsHeroDiscovered(eHeroType)) {
+                ++iPlayerDiscoveries;
+                ++kNewHeroData.iNumDiscoveries;
+                if (GetHeroClaimPlayer(eHeroType) == ePlayer) {
+                    ++iPlayerClaims;
+                    int iNumAppearances = pkPlayer->GetStats().GetNumUnitsConstructed(
+                        UnitTypes(pkHeroInfo->GetUnitReference()->GetCollectionIndex()));
+                    iPlayerRecalls = iNumAppearances - 1;
+                    kNewHeroData.eClaimPlayer = ePlayer;
+                    kNewHeroData.iNumAppearances = iNumAppearances;
+                }
             }
 
             for (PlayerHeroesTrackingData& kPlayerTrackingData : vPlayerData) {
@@ -181,8 +199,7 @@ void HeroesManager::DoTurn() {
         vHeroData.push_back(kNewHeroData);
     }
 
-    Interfaces::ILoggingManager1* pkLogging = Context::Globals::GetLogging();
-    Interfaces::ILogFile1* pPlayerLog = pkLogging->GetLogFile(0x5ed607b8u);
+    Interfaces::ILogFile1* pPlayerLog = Context::Globals::GetLogging()->GetLogFile(0x5ed607b8u);
     if (pPlayerLog) {
         for (const PlayerHeroesTrackingData kPlayerData : vPlayerData) {
             const Player::Instance* pkPlayer = kPlayerManager.GetValidPlayer(kPlayerData.ePlayer);
@@ -194,19 +211,19 @@ void HeroesManager::DoTurn() {
                 static_cast<int>(kPlayerData.ePlayer), sControlString.c_str(),
                 kPlayerData.iNumDiscovered, kPlayerData.iNumClaimed,
                 kPlayerData.iNumRecalled, sDiscoveryOrderString.c_str());
-            pPlayerLog->Message(sLogString.c_str());
+            pPlayerLog->MessageV("%s", sLogString.c_str());
         }
     }
 
-    Interfaces::ILogFile1* pHeroLog = pkLogging->GetLogFile(0x3eb5a126u);
+    Interfaces::ILogFile1* pHeroLog = Context::Globals::GetLogging()->GetLogFile(0x3eb5a126u);
     if (pHeroLog) {
         for (const HeroTrackingData kHeroData : vHeroData) {
             const auto* pkHeroInfo = kHeroInfos.At(static_cast<uint>(kHeroData.eClass));
             const char* strName = pkHeroInfo ? pkHeroInfo->GetName() : "None";
             String::Basic sLogString("");
-            sLogString.Format("%i, %s, %i, %i", iGameTurn, strName,
+            sLogString.Format("%i, %s, %i, %i", iGameTurn, Localization::Lookup(strName).toUTF8(),
                 kHeroData.iNumDiscoveries, kHeroData.iNumAppearances);
-            pHeroLog->Message(sLogString.c_str());
+            pHeroLog->MessageV("%s", sLogString.c_str());
         }
     }
 }
@@ -1372,14 +1389,6 @@ bool HeroesManager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes) const {
     return false;
 }
 
-// Linux XP2 RVA 0x265a630
-HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
-    : ePlayer(PlayerTypes(-1)), iNumDiscovered(0), iNumClaimed(0), iNumRecalled(0) {}
-
-// Linux XP2 RVA 0x265a680
-HeroesManager::HeroTrackingData::HeroTrackingData()
-    : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
-
 // Linux XP2 RVA 0x2654b60
 const GameCore::Game::HeroesManager & HeroesManager::Get() {
     return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
@@ -1405,15 +1414,5 @@ const GameCore::Game::Instance * HeroesManager::GetParent() const {
 GameCore::Game::Instance * HeroesManager::EditParent() {
     return static_cast<Game::Instance*>(m_pkParent);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x265a670
-HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() = default;
-
-// Linux XP2 RVA 0x265a700
-HeroesManager::HeroTrackingData::~HeroTrackingData() = default;
 
 } // namespace GameCore::Game
