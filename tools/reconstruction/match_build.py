@@ -298,6 +298,9 @@ def source_contexts(sources, tree, includes=()):
         # ExecuteForcedUnitRebase (0x2bef910) copies its destination
         # without cleanup at the PlotCoord copy constructor.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+                                 # The second moment at 0x29e2c89 constructs its
+                                 # coordinate without an unwind edge.
+                                 ROOT / "native/src/GameCore/Game/History/OnPlayersMet/Functions.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",

@@ -351,10 +351,8 @@ bool Instance::CanEmbarkTo(const GameCore::Formation::Instance* formation,
         bool override_embarked_check) {
     if (formation->IsEmbarked() && !override_embarked_check) return false;
     if (!to->IsWater() || !formation->CanEmbark() || !from->IsAdjacentToShallowWater()) return false;
-    auto* map = GameCore::Context::Globals::GetMap();
-    const auto source = from->GetLocation();
-    const auto destination = to->GetLocation();
-    GameCore::DirectionTypes direction = map->GetDirectionToPlot(source, destination);
+    GameCore::DirectionTypes direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
+        from->GetLocation(), to->GetLocation());
     bool is_cliff_crossing = from->IsCliffCrossing(direction);
     if (is_cliff_crossing && !from->IsCity() &&
         !to->IsCity() && !formation->GetIgnoreCliffs()) return false;
@@ -369,10 +367,8 @@ bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
         bool override_embarked_check, bool break_mixed_formation) {
     if (!formation->CanEmbark() || (!formation->IsEmbarked() && !override_embarked_check) ||
         !from->IsWater() || !from->IsAdjacentToLand()) return false;
-    auto* map = GameCore::Context::Globals::GetMap();
-    const auto source = from->GetLocation();
-    const auto destination = to->GetLocation();
-    GameCore::DirectionTypes direction = map->GetDirectionToPlot(source, destination);
+    GameCore::DirectionTypes direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
+        from->GetLocation(), to->GetLocation());
     bool is_cliff_crossing = from->IsCliffCrossing(direction);
     if (is_cliff_crossing && !from->IsCity() &&
         !to->IsCity() && !formation->GetIgnoreCliffs()) return false;

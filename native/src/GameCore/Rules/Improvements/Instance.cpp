@@ -398,15 +398,21 @@ int GameCore::Rules::Improvements::Instance::UnitTakeMovementDamage(
             GameCore::Definitions::GetImprovementDefinitions().Find(
                 static_cast<uint>(pkOtherPlot->GetImprovementType()));
         if (!pkImprovementDef) return;
-        uint uiPropertyType = 0x8634aa0f;
-        if (pkOtherPlot->GetLocation() == pkCenterPlot->GetLocation())
-            uiPropertyType = 0x7d27db83;
-        const GameCore::Definition::Property * pProp = pkImprovementDef->FindProperty(uiPropertyType);
-        if (!pProp) return;
-        if (static_cast<int>(*pProp) <= 0) return;
-        iDamageDealt += static_cast<int>(*pProp);
-        iPlayerDamage[static_cast<int>(pkOtherPlot->GetImprovementOwner())] +=
-            static_cast<int>(*pProp);
+        if (pkOtherPlot->GetLocation() == pkCenterPlot->GetLocation()) {
+            const GameCore::Definition::Property * pProp = pkImprovementDef->FindProperty(0x7d27db83);
+            if (!pProp) return;
+            if (static_cast<int>(*pProp) <= 0) return;
+            iDamageDealt += static_cast<int>(*pProp);
+            iPlayerDamage[static_cast<int>(pkOtherPlot->GetImprovementOwner())] +=
+                static_cast<int>(*pProp);
+        } else {
+            const GameCore::Definition::Property * pProp = pkImprovementDef->FindProperty(0x8634aa0f);
+            if (!pProp) return;
+            if (static_cast<int>(*pProp) <= 0) return;
+            iDamageDealt += static_cast<int>(*pProp);
+            iPlayerDamage[static_cast<int>(pkOtherPlot->GetImprovementOwner())] +=
+                static_cast<int>(*pProp);
+        }
         HandleImprovementVisUpdates(pkOtherPlot, iPropertyIncrementValue);
     };
     pkMap->IterateNeighbors(pkCenterPlot, 1, tilecheck);
