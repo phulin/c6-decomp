@@ -53,7 +53,7 @@
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
-#include "GameCore/SharedParameters/Instance.hpp"
+#include "GameCore/SharedParameters/Modifiers.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/FormationAccess.inl"

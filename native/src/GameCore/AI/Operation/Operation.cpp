@@ -1,3 +1,4 @@
+#include "GameCore/Game/GarrisonParameters.inl"
 #include "FAutoVariableArithmetic.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.inl"

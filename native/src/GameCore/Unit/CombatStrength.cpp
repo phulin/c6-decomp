@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitMeleeStrength.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Instance.hpp"

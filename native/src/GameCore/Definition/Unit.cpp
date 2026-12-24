@@ -1,3 +1,4 @@
+#include "GameCore/Definition/UnitMeleeStrength.inl"
 #include "GameCore/Definition/UnitPseudoYield.inl"
 #include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/Definition/UnitMaintenance.inl"
@@ -40,11 +41,6 @@ int32 GameCore::Definition::Unit::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x2179f40
 int32 GameCore::Definition::Unit::GetReligiousStrength() const {
     return m_ReligiousStrength;
-}
-
-// Linux XP2 RVA 0x21a3b60
-bool GameCore::Definition::Unit::IsUseMaxMeleeTrainedStrength() const {
-    return m_UseMaxMeleeTrainedStrength;
 }
 
 // Linux XP2 RVA 0x21d63e0

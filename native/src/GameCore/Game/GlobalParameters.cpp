@@ -1,3 +1,4 @@
+#include "GameCore/Game/GarrisonParameters.inl"
 #include "GameCore/Game/CostEscalation.inl"
 #include "GameCore/Game/GlobalParametersDistrictValue.inl"
 #include "GameCore/Game/TradeParameters.inl"
@@ -756,11 +757,6 @@ int GameCore::Game::GlobalParameters::CITY_MIN_RANGE() const {
 // Linux XP2 RVA 0x214f130
 int GameCore::Game::GlobalParameters::LEVY_MILITARY_TURN_DURATION() const {
     return m_LEVY_MILITARY_TURN_DURATION;
-}
-
-// Linux XP2 RVA 0x2167850
-int GameCore::Game::GlobalParameters::COMBAT_HEAL_CITY_GARRISON() const {
-    return m_COMBAT_HEAL_CITY_GARRISON;
 }
 
 // Linux XP2 RVA 0x21acb50
