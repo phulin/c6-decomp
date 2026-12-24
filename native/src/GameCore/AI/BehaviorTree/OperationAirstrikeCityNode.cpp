@@ -25,6 +25,7 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/AirAttack.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
