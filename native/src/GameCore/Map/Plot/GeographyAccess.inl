@@ -11,3 +11,8 @@ inline const GameCore::Map::Region::Instance* GameCore::Map::Plot::Instance::Get
 inline const GameCore::Map::Area::Instance* GameCore::Map::Plot::Instance::GetArea() const {
     return m_pkArea;
 }
+
+// Linux XP2 RVA 0x2a3ddd0
+inline GameCore::Map::Area::Instance * GameCore::Map::Plot::Instance::GetArea() {
+    return m_pkArea;
+}

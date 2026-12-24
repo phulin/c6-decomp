@@ -22,4 +22,14 @@ inline int Instance::GetID() const {
     return m_iID;
 }
 
+// Linux XP2 RVA 0x2bd0eb0
+inline bool Instance::IsMountains() const {
+    return m_bMountains;
+}
+
+// Linux XP2 RVA 0x2cc5480
+inline bool Instance::IsCanyons() const {
+    return m_bCanyons;
+}
+
 } // namespace GameCore::Map::Area

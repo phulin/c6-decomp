@@ -11,3 +11,13 @@ inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator+(const HEXVec_
 inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator*(int rhs) const {
     return HEXVec_i(i * rhs, j * rhs);
 }
+
+// Linux XP2 RVA 0x2d06b60
+inline HEXVec_i::HEXVec_i(const HEXVec_i& rhs) : i(rhs.i), j(rhs.j), k(rhs.k) {}
+
+// Inlined at Linux XP2 0x2d05736 (Math_Hex.h:399-401).
+inline __attribute__((always_inline)) void HEXVec_i::set(int rhsX, int rhsY) {
+    i = rhsX;
+    j = rhsY;
+    k = int(0u - unsigned(i) - unsigned(j));
+}

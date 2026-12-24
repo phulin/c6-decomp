@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/GeographyAccess.inl"
 #include "GameCore/Map/Plot/LandmassAccess.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -518,11 +519,6 @@ GameCore::Map::IInstance & Plot::Instance::EditMap() {
 // Linux XP2 RVA 0x2bca7e0
 void Plot::Instance::InitializeCityAttributes() {
     m_iCityAttributeIndex = 0;
-}
-
-// Linux XP2 RVA 0x2a3ddd0
-GameCore::Map::Area::Instance * Plot::Instance::GetArea() {
-    return m_pkArea;
 }
 
 // Linux XP2 RVA 0x2d06400

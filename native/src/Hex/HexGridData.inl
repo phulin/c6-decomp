@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Hex/HexGridData.hpp"
-#include "HEXVec_i.hpp"
+#include "HEXVec_i.inl"
 #include "TFGXInt2.inl"
 
 namespace Hex {

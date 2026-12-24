@@ -15,16 +15,14 @@ inline void RegionSplitter::SplitAreaIntoContinents(
     uint nSplits, uint nMinContinentSize,
     const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     if (nSplits > 253) nSplits = 253;
-    if (!nSplits) return;
-    if (nSplits == 1) {
+    switch (static_cast<uint8>(nSplits)) {
+    case 0: return;
+    case 1:
         BuildContinentFromArea(aOutContinentList, nAreaID, aContinentIndices);
         return;
     }
 
-    {
-        MarkData kBlank;
-        m_kTerrainGrid.SetAll(kBlank);
-    }
+    m_kTerrainGrid.SetAll(MarkData());
     MarkPassableAreaTiles_Padded(nAreaID, m_kTerrainGrid, 0);
 
     HEXVec_i hiSeed;
@@ -39,12 +37,11 @@ inline void RegionSplitter::SplitAreaIntoContinents(
         return;
     }
 
-    ContinentData aSingularPoints[253];
     uint nSingularPoints = 0;
+    ContinentData aSingularPoints[253];
     while (nSingularPoints < nSplits) {
         CopyMarkGrid(m_kTempGridA, m_kTerrainGrid);
-        MarkData kTempBlank;
-        m_kTempGridB.SetAll(kTempBlank);
+        m_kTempGridB.SetAll(MarkData());
         uint nSeeds = AppendFloodfillSeedLocationsFromMarkBoundary(
             0, 255, 254, m_kTempGridA, 0);
         for (uint i = 0; i < nSingularPoints; ++i) {
@@ -53,21 +50,21 @@ inline void RegionSplitter::SplitAreaIntoContinents(
         }
         nSeeds = ExecuteFloodfill(m_kTempGridA, nSeeds, 255);
         HEXVec_i hiLastSeed = m_aStack[nSeeds - 1];
-        bool bAlreadyPresent = false;
-        for (uint i = 0; i < nSingularPoints; ++i) {
-            if (aSingularPoints[i].hiSingularPoint.i == hiLastSeed.i &&
-                aSingularPoints[i].hiSingularPoint.j == hiLastSeed.j &&
-                aSingularPoints[i].hiSingularPoint.k == hiLastSeed.k) {
-                bAlreadyPresent = true;
+        uint iFound = 0;
+        for (; iFound < nSingularPoints; ++iFound) {
+            if (aSingularPoints[iFound].hiSingularPoint.i == hiLastSeed.i &&
+                aSingularPoints[iFound].hiSingularPoint.j == hiLastSeed.j &&
+                aSingularPoints[iFound].hiSingularPoint.k == hiLastSeed.k) {
                 break;
             }
         }
-        if (bAlreadyPresent) break;
-        aSingularPoints[nSingularPoints].nPlots = 0;
-        aSingularPoints[nSingularPoints].hiSingularPoint = hiLastSeed;
-        ++nSingularPoints;
+        if (iFound == nSingularPoints)
+            aSingularPoints[nSingularPoints++].hiSingularPoint = hiLastSeed;
+        else
+            break;
     }
 
+    nSingularPoints = nSplits < nSingularPoints ? nSplits : nSingularPoints;
     CopyMarkGrid(m_kTempGridA, m_kTerrainGrid);
     FloodfillFromSingularPoints(m_kTempGridA,
                                 ::Types::ArrayWrapper<ContinentData>(aSingularPoints, nSingularPoints));

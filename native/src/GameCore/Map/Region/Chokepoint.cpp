@@ -9,7 +9,7 @@
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "Hex/Functions.hpp"
-#include "HEXVec.hpp"
+#include "HEXVec.inl"
 
 #include <algorithm>
 #include <cstdlib>
@@ -31,17 +31,18 @@ void Chokepoint::Initialize(GameCore::IDType iID, const GameCore::PlotCoord & en
     const auto d = b - a;
     int steps = std::max(std::abs(d.x), std::max(std::abs(d.y), std::abs(d.x + d.y)));
 
-    HEXVec difference(static_cast<float>(d.x), static_cast<float>(d.y));
-    HEXVec step(difference.x / steps, difference.y / steps);
+    const HEXVec step = HEXVec(static_cast<float>(d.x), static_cast<float>(d.y)) / steps;
     HEXVec point(static_cast<float>(a.x), static_cast<float>(a.y));
     auto & chokepoints = m_chokepoints;
-    if (steps <= 0) return;
     for (int i = 0; i < steps; ++i) {
         point.x += step.x;
         point.y += step.y;
         point.z = -point.x - point.y;
 
-        HEXVec rounded = Hex::Round(HEXVec(point));
+        {
+            const HEXVec updated(point);
+        }
+        const HEXVec rounded = Hex::Round(point);
         GameCore::PlotCoord tile(
             GameCore::Map::Hexspace::XToPlotX(static_cast<int>(rounded.x), static_cast<int>(rounded.y)),
             static_cast<int>(rounded.y));
