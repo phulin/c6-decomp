@@ -25,7 +25,7 @@
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
 #include "GameCore/Definition/GreatWork_ValidSubType.hpp"
 #include "GameCore/Definition/GreatWork_YieldChange.inl"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
@@ -46,6 +46,9 @@
 #include "GameCore/Player/Operations/Request.hpp"
 
 #include <algorithm>
+
+// XP2 unwinds the artifact vector if constructing the art vector throws at 0x20559d2.
+extern template Types::LinearAlloc::Default<1, 0>::Default();
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;

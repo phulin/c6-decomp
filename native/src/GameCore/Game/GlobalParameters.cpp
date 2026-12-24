@@ -1262,11 +1262,6 @@ int GameCore::Game::GlobalParameters::CITIZEN_IDENTITY_PRESSURE_BASE() const {
     return m_CITIZEN_IDENTITY_PRESSURE_BASE;
 }
 
-// Linux XP2 RVA 0x2882d60
-int GameCore::Game::GlobalParameters::TOURISM_FROM_HOLY_CITY() const {
-    return m_TOURISM_FROM_HOLY_CITY;
-}
-
 // Linux XP2 RVA 0x2883080
 int GameCore::Game::GlobalParameters::CULTURE_COST_FIRST_PLOT() const {
     return m_CULTURE_COST_FIRST_PLOT;

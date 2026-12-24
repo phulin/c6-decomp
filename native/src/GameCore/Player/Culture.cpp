@@ -94,7 +94,10 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Definition/District.inl"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/ImprovementTourismSource.inl"
 #include "GameCore/Context/Parameters.inl"
+#include "GameCore/Game/GlobalParametersTourism.inl"
 #include "GameCore/Player/ReligionAccess.inl"
 #include "String/Base.inl"
 #include "FixedPointT.inl"
@@ -116,6 +119,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.inl"
+#include "GameCore/City/CultureTourism.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "Data/TypedVariant.hpp"
@@ -214,6 +218,9 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "EASTL/algorithm.h"
 #include "EASTL/sort.h"
+
+// GetTourismAt (0x2a79f20) has no cleanup at the three c_str() calls.
+template Types::ptr64<const char>::operator const char*() const;
 
 AutoVariableString& operator<<(AutoVariableString& value, const GameCore::PlayerTypes& player);
 namespace GameCore::AI { extern AiEvent AI_EVENT_GAIN_CIVIC; }
