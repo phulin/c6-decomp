@@ -2775,7 +2775,7 @@ rva	output	evidence	linkage
 0x213ccd0	src/GameCore/Unit/Instance.cpp	native	_ZNK8GameCore4Unit8Instance16GetActionChargesEv
 0x213cce0	src/GameCore/Definition/Unit.cpp	source	_ZNK8GameCore10Definition4Unit18IsEvangelizeBeliefEv
 0x213ccf0	src/GameCore/Unit/Religion.cpp	native	_ZNK8GameCore4Unit8Religion15GetEvictPercentEv
-0x213cd00	src/GameCore/AI/HomelandUnit.cpp	source	_ZN8GameCore2AI12HomelandUnit14SetUnitCommandERKNS_4Unit8Commands7RequestE
+0x213cd00	src/GameCore/AI/Homeland.cpp	included	_ZN8GameCore2AI12HomelandUnit14SetUnitCommandERKNS_4Unit8Commands7RequestE
 0x213cd10	src/GameCore/Unit/Operations/SpreadReligion.cpp	included	_ZNK8GameCore4Unit9IInstance4GetXEv
 0x213cd20	src/GameCore/Unit/Operations/SpreadReligion.cpp	included	_ZNK8GameCore4Unit9IInstance4GetYEv
 0x213cd30	src/GameCore/AI/Planning/PlotsOnly.cpp	native	_ZN8GameCore2AI8Planning9PlotsOnly5beginEv
@@ -2796,7 +2796,7 @@ rva	output	evidence	linkage
 0x213d040	src/GameCore/AI/RockBandAnalysis.cpp	source	_ZNK8GameCore2AI16RockBandAnalysis8BestUnitEv
 0x213d050	src/GameCore/Formation/Instance.cpp	accessor	_ZNK8GameCore9Formation8Instance10CanCaptureEv
 0x213d060	src/GameCore/Combat/Manager.cpp	included	_ZNK8GameCore3Map13UnitContainer8GetUnitsERKNS_9PlotCoordEj
-0x213d0f0	src/GameCore/AI/HomelandUnit.cpp	source	_ZNK8GameCore2AI12HomelandUnit5GetIDEv
+0x213d0f0	src/GameCore/AI/Homeland.cpp	included	_ZNK8GameCore2AI12HomelandUnit5GetIDEv
 0x213d100	src/GameCore/AI/HomelandUnit.cpp	source	_ZNK8GameCore2AI12HomelandUnit12GetUnitOrderEv
 0x213d110	src/GameCore/AI/HomelandUnit.cpp	instructions	_ZNK8GameCore2AI12HomelandUnit12MarkCompleteEv
 0x213d1b0	src/GameCore/AI/HomelandUnit.cpp	source	_ZNK8GameCore2AI12HomelandUnit14GetUnitCommandEv
