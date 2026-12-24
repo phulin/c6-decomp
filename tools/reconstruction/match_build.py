@@ -645,8 +645,16 @@ def source_contexts(sources, tree, includes=()):
         # The promise turn helpers and ProcessPromises (0x2aadb50)
         # share Player_Diplomacy.cpp, XP2 compilation unit 0x0866d505.
         diplomacy = ROOT / "native/src/GameCore/Player/Diplomacy.cpp"
-        if source.resolve() == diplomacy and "GameCore/Player/Functions.cpp" not in includes:
-            context.extend(["-include", "GameCore/Player/Functions.cpp"])
+        # The archive reader contributes lambda $_0 before the expulsion
+        # predicate and the six ApplyWarWeariness comparators ($_2 to $_7).
+        # The same unit emits the amenity caps at 0x2ab7b50, 0x2ab7bb0
+        # and 0x2ab7bf0, called without cleanup from 0x2aa2f80.
+        if source.resolve() == diplomacy:
+            for path in ("GameCore/Player/Functions.cpp",
+                         "Serialization/GameCore/Player/Diplomacy.cpp",
+                         "GameCore/Game/GlobalParameters.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # OnPlayerEraChanged (0x2b97ae0) constructs the player ID without
         # an unwind edge before sending the route upgrade notification.
         # The promise notifications at 0x2aafd10 and 0x2ab03b0 also
