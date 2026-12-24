@@ -472,10 +472,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 path = f"GameEffects/{definition}.cpp"
                 if use in body and path not in includes:
                     context.extend(["-include", path])
-        # The requirements construct ArgumentProcessor in the same unit
-        # as its definition. Clang can call the base constructor directly.
+        # The requirements and TextProvider::PushKnownArguments (0x233c460)
+        # share a unit with ArgumentProcessor. Its base constructor is
+        # directly visible at the call at 0x233c494.
         processor = "GameEffects/ArgumentProcessor.cpp"
-        if (source.resolve().parent == ROOT / "native/src/GameEffects/Requirements"
+        if ((source.resolve().parent == ROOT / "native/src/GameEffects/Requirements"
+             or source.resolve() == ROOT / "native/src/GameEffects/TextProvider.cpp")
                 and not standalone_plot_resource_requirement
                 and processor not in includes
                 and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
