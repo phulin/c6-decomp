@@ -76,9 +76,6 @@ Instance::Instance()
 
 } // namespace GameCore::Configuration::Player
 
-// Linux XP2 RVA 0x263d860
-GameCore::PlayerTypes GameCore::Configuration::Player::Instance::GetID() const { return m_eID; }
-
 namespace GameCore::Configuration::Player {
 
 extern Data::VariantKey Key_AgendaTypeID;
