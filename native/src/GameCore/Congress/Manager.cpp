@@ -82,6 +82,11 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 
+// The argument allocator is instantiated with ArgumentDefinition in GameEffects (0x2440250).
+extern template void GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::construct<
+    GameEffects::ArgumentDefinition, const char*, const char*>(
+        GameEffects::ArgumentDefinition*, const char*&&, const char*&&);
+
 // The favor read at 0x2c4dad2 needs no cleanup in SubmitDiscussionDecision.
 template const int& FAutoVariable<int, GameCore::Player::Congress>::get() const;
 

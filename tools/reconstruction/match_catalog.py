@@ -13,7 +13,9 @@ def factory_context(root, text):
     # ExtendArguments (0x2450b40) reads TypeInfoArgument values before
     # emplacing a default. XP2 can see that the getters preserve the vector.
     if '#include "GameEffects/Factories/RequirementFactory.inl"' in text:
-        includes.append('#include "GameEffects/TypeInfo.cpp"')
+        # The two-string allocator (0x2440250) sees the constructor body.
+        includes.extend(['#include "GameEffects/ArgumentDefinition.cpp"',
+                         '#include "GameEffects/TypeInfo.cpp"'])
     # Effects such as ExploreEntireMap inherit BaseEffect::Initialize.
     # The original unit sees its unconditional success in Create (0x24e1150).
     base = "GameEffects/Effects/BaseEffect.cpp"
