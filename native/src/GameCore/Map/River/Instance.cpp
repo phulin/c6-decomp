@@ -1,3 +1,4 @@
+#include "GameCore/Map/River/InstanceDistrictValue.inl"
 #include "GameCore/Map/River/Instance.inl"
 #include "Serialization/FieldStreams.inl"
 #include "FixedPointT.inl"
@@ -51,11 +52,6 @@ const GameCore::Map::River::PlotIndexVector & River::Instance::GetPlots() const 
 // Linux XP2 RVA 0x2d72510
 GameCore::Map::River::PlotIndexVector & River::Instance::EditPlots() {
     return m_aPlotIndices;
-}
-
-// Linux XP2 RVA 0x21d5a00
-const GameCore::Map::River::PlotIndexVector & River::Instance::GetRiverFloodplains() const {
-    return m_aFloodplainIndices;
 }
 
 // Linux XP2 RVA 0x2a13660

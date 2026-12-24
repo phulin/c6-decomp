@@ -1,3 +1,4 @@
+#include "GameCore/Game/GlobalParametersDistrictValue.inl"
 #include "GameCore/Game/TradeParameters.inl"
 #include "GameCore/Game/EconomicParameters.inl"
 #include "GameCore/Game/TreasuryParameters.inl"
@@ -799,16 +800,6 @@ int GameCore::Game::GlobalParameters::BARBARIAN_DEFENSE_ALL_UNITS() const {
 // Linux XP2 RVA 0x21acb60
 int GameCore::Game::GlobalParameters::BARBARIAN_DEFENSE_RANGED_UNITS() const {
     return m_BARBARIAN_DEFENSE_RANGED_UNITS;
-}
-
-// Linux XP2 RVA 0x21d5900
-int GameCore::Game::GlobalParameters::STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE() const {
-    return m_STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE;
-}
-
-// Linux XP2 RVA 0x21d5980
-int GameCore::Game::GlobalParameters::CITY_POPULATION_AQUEDUCT_BOOST() const {
-    return m_CITY_POPULATION_AQUEDUCT_BOOST;
 }
 
 // Linux XP2 RVA 0x21d6330

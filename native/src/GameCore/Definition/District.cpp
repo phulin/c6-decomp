@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DistrictValue.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -29,11 +30,6 @@ int32 GameCore::Definition::District::GetCost() const {
     return m_Cost;
 }
 
-// Linux XP2 RVA 0x200dd20
-uint32 GameCore::Definition::District::GetMilitaryDomainHash() const {
-    return m_MilitaryDomainHash;
-}
-
 // Linux XP2 RVA 0x20e08d0
 int32 GameCore::Definition::District::GetPlunderAmount() const {
     return m_PlunderAmount;
@@ -52,16 +48,6 @@ uint32 GameCore::Definition::District::GetDistrictTypeHash() const {
 // Linux XP2 RVA 0x21d5710
 bool GameCore::Definition::District::IsCoast() const {
     return m_Coast;
-}
-
-// Linux XP2 RVA 0x21d58d0
-bool GameCore::Definition::District::IsAqueduct() const {
-    return m_Aqueduct;
-}
-
-// Linux XP2 RVA 0x21d5970
-int32 GameCore::Definition::District::GetHousing() const {
-    return m_Housing;
 }
 
 // Linux XP2 RVA 0x222e6c0
@@ -413,11 +399,6 @@ bool District::IsTradeEmbark() const { return m_TradeEmbark; }
 // Linux XP2 RVA 0x227ae70
 District::~District() = default;
 
-// Linux XP2 RVA 0x21d58e0
-int32 District::GetAppeal() const {
-    return m_Appeal;
-}
-
 // Linux XP2 RVA 0x2870fa0
 GameCore::Optional<int> District::GetCitizenSlots() const {
     return m_CitizenSlots;
@@ -463,11 +444,6 @@ void District::SetAdjacencyAppealYieldChanges(Adjacent_AppealYieldChangeReferenc
     m_AdjacencyAppealYieldChanges = std::move(adjacencyAppealYieldChanges);
 }
 
-// Linux XP2 RVA 0x21d57f0
-const District_AdjacencyReferenceCollection & District::GetAdjacencyYieldChanges() const {
-    return m_AdjacencyYieldChanges;
-}
-
 // Linux XP2 RVA 0x228d850
 void District::SetAdjacencyYieldChanges(District_AdjacencyReferenceCollection && adjacencyYieldChanges) {
     m_AdjacencyYieldChanges = std::move(adjacencyYieldChanges);
@@ -481,11 +457,6 @@ const AppealHousingChangeReferenceCollection & District::GetAppealHousingChangeR
 // Linux XP2 RVA 0x228dbd0
 void District::SetAppealHousingChangeReference(AppealHousingChangeReferenceCollection && appealHousingChangeReference) {
     m_AppealHousingChangeReference = std::move(appealHousingChangeReference);
-}
-
-// Linux XP2 RVA 0x20dd970
-const BuildingReferenceCollection & District::GetBuildingCollectionReference() const {
-    return m_BuildingCollectionReference;
 }
 
 // Linux XP2 RVA 0x228dc90
@@ -518,11 +489,6 @@ void District::SetExclusionReference(ExcludedDistrictReferenceCollection && excl
     m_ExclusionReference = std::move(exclusionReference);
 }
 
-// Linux XP2 RVA 0x21d5920
-const District_GreatPersonPointReferenceCollection & District::GetGreatPersonPointsReference() const {
-    return m_GreatPersonPointsReference;
-}
-
 // Linux XP2 RVA 0x228ea00
 void District::SetGreatPersonPointsReference(District_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
     m_GreatPersonPointsReference = std::move(greatPersonPointsReference);
@@ -536,11 +502,6 @@ const MutuallyExclusiveDistrictReferenceCollection & District::GetMutuallyExclus
 // Linux XP2 RVA 0x228ed80
 void District::SetMutuallyExclusiveDistrictReference(MutuallyExclusiveDistrictReferenceCollection && mutuallyExclusiveDistrictReference) {
     m_MutuallyExclusiveDistrictReference = std::move(mutuallyExclusiveDistrictReference);
-}
-
-// Linux XP2 RVA 0x21d5a50
-const ProjectReferenceCollection & District::GetProjectCollection() const {
-    return m_ProjectCollection;
 }
 
 // Linux XP2 RVA 0x228f100
