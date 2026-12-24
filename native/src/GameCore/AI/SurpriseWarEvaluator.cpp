@@ -75,9 +75,4 @@ void SurpriseWarEvaluator::TakeAction(
             GameCore::WarTypes::SURPRISE_WAR, false));
 }
 
-// Linux XP2 RVA 0x20925f0
-GameCore::FixedPoint SurpriseWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *, GameCore::WarTypes) {
-    return 0;
-}
-
 } // namespace GameCore::AI
