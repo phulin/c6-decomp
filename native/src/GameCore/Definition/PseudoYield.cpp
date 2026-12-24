@@ -1,12 +1,8 @@
+#include "GameCore/Definition/PseudoYield.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x1fe4ca0
-uint32 GameCore::Definition::PseudoYield::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x1ff8340
 uint32 GameCore::Definition::PseudoYield::GetTypeHash() const {

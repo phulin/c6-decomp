@@ -1,3 +1,4 @@
+#include "GameCore/AI/CityPlotEvaluation.inl"
 #include <algorithm>
 #include "GameCore/AI/CityEvaluationJob.hpp"
 #include "GameCore/PlotCoord.inl"
@@ -55,9 +56,6 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fd58e0
 CityPlotEvaluation::CityPlotEvaluation() : m_index(-1) {}
-
-// Linux XP2 RVA 0x1fe5020
-const GameCore::AI::CityPlotInfo & CityPlotEvaluation::GetEvaluation() const { return m_evaluation; }
 
 // Linux XP2 RVA 0x1fe59a0
 GameCore::AI::CityPlotReservationInfo & CityPlotEvaluation::GetReservation() { return *m_evaluation.Reservation; }
