@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Instance.inl"
+#include "GameCore/Diplomacy/Deal/InstancePlayers.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -31,12 +32,6 @@ namespace GameCore::Diplomacy::Deal {
 
 // Linux XP2 RVA 0x2c682c0
 uint Instance::GetID() const { return m_id; }
-
-// Linux XP2 RVA 0x206f470
-PlayerTypes Instance::GetPlayer1() const { return m_ePlayer1; }
-
-// Linux XP2 RVA 0x206f480
-PlayerTypes Instance::GetPlayer2() const { return m_ePlayer2; }
 
 // Linux XP2 RVA 0x2ca9930
 ItemArray& Instance::EditItems() { return m_Items; }

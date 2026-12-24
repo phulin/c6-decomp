@@ -74,6 +74,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.inl"
+#include "GameCore/Diplomacy/Deal/InstancePlayers.inl"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.inl"
@@ -2603,10 +2604,12 @@ bool Diplomatic::CanBuildDeal(
                     if (existing == deal.GetItems().end()) value = EvaluateDealItem(*item, false);
                     break;
                 }
-                case Item::Types::FAVOR:
-                    item->SetAmount(std::min(item->GetAmount(), 30));
+                case Item::Types::FAVOR: {
+                    const int minFavor = 30;
+                    item->SetAmount(std::min(item->GetAmount(), minFavor));
                     value = EvaluateDealItem(*item, false);
                     break;
+                }
                 case Item::Types::CITIES:
                 case Item::Types::GOLD:
                     break;
@@ -2620,7 +2623,10 @@ bool Diplomatic::CanBuildDeal(
                     if (Player::Manager::GetInstance().GetPlayer(opponent).GetResources().GetResourceAmount(
                             static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())),
                             ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) > 1) {
-                        int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
+                        const int numResources = 20;
+                        const int maxResource = 200;
+                        const int maxStrategic = 750;
+                        int limit = Rules::Economic::Get().AdjustForGameSpeed(numResources);
                         const auto requested = static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()));
                         const int capacity = m_pPlayer->GetResources().GetResourceStockpileCap(requested);
                         const int owned = m_pPlayer->GetResources().GetResourceAmount(
@@ -2628,9 +2634,9 @@ bool Diplomatic::CanBuildDeal(
                         limit = std::min(limit, std::max(0, capacity - owned));
                         item->SetAmount(item->GetDuration() == 0 ? std::min(item->GetAmount(), limit) : 1);
                         if (Definition::Utility::IsResourceStrategic(requested))
-                            value = std::min(EvaluateDealItem(*item, false), FixedPoint{750});
+                            value = std::min(EvaluateDealItem(*item, false), FixedPoint{maxStrategic});
                         else
-                            value = std::min(EvaluateDealItem(*item, false), FixedPoint{200});
+                            value = std::min(EvaluateDealItem(*item, false), FixedPoint{maxResource});
                     }
                     break;
                 }
@@ -2719,12 +2725,15 @@ bool Diplomatic::CanBuildDeal(
                 case Item::Types::CITIES:
                     if (isEmergencyDeal) value = -EvaluateDealItem(*item, false);
                     break;
-                case Item::Types::FAVOR:
-                    if (item->GetAmount() >= 10) {
-                        item->SetAmount(std::min(item->GetAmount(), 25));
+                case Item::Types::FAVOR: {
+                    const int minFavor = 10;
+                    const int maxFavor = 25;
+                    if (item->GetAmount() >= minFavor) {
+                        item->SetAmount(std::min(item->GetAmount(), maxFavor));
                         value -= EvaluateDealItem(*item, false);
                     }
                     break;
+                }
                 case Item::Types::GOLD:
                     break;
                 case Item::Types::GREATWORK: {
@@ -2735,6 +2744,8 @@ bool Diplomatic::CanBuildDeal(
                     break;
                 }
                 case Item::Types::RESOURCES: {
+                    const int minResource = 100;
+                    const int minAccumulated = 5;
                     if (!Definition::Utility::IsResourceBonus(
                             static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())))) {
                         if (Definition::Utility::IsResourceLuxury(
@@ -2743,14 +2754,15 @@ bool Diplomatic::CanBuildDeal(
                                  .GetAvailableResourceAmount(
                                      static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())), true)) {
                             item->SetAmount(1);
-                            value = std::max(-EvaluateDealItem(*item, false), FixedPoint{100});
+                            value = std::max(-EvaluateDealItem(*item, false), FixedPoint{minResource});
                         } else if (Definition::Utility::IsResourceStrategic(
                                        static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()))) &&
                                    Player::Manager::GetInstance().GetPlayer(opponent).GetResources()
                                        .GetResourceAmount(
                                            static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())),
                                            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 1) {
-                            int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
+                            const int numResources = 20;
+                            int limit = Rules::Economic::Get().AdjustForGameSpeed(numResources);
                             const auto offered = static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()));
                             const auto& recipient = Player::Manager::GetInstance().GetPlayer(opponent);
                             const int capacity = recipient.GetResources().GetResourceStockpileCap(offered);
@@ -2760,7 +2772,7 @@ bool Diplomatic::CanBuildDeal(
                             item->SetAmount(std::min(item->GetAmount(), limit));
                             const auto expected = EvaluateDealItem(*item, false);
                             if (expected != ValueManager::INVALID_PV)
-                                value = std::max(-expected, FixedPoint{5});
+                                value = std::max(-expected, FixedPoint{minAccumulated});
                         }
                     } else {
                         value = -EvaluateDealItem(*item, false);
@@ -2774,8 +2786,9 @@ bool Diplomatic::CanBuildDeal(
                 if (value > FixedPoint{0}) outgoing.push_back(DealItemEval(index, value));
             }
             const auto desired = initial + received;
+            const int maxAdditional = 100;
             const auto maxValue = static_cast<unsigned>(desired.AsInt() +
-                std::min(100, m_pPlayer->GetTreasury().GetGoldBalance().AsInt() >> 1));
+                std::min(maxAdditional, m_pPlayer->GetTreasury().GetGoldBalance().AsInt() >> 1));
             const auto end = bounded_knapsack(outgoing.begin(), outgoing.end(), maxValue,
                 // Linux XP2 RVA 0x206ad10
                 [desired](const DealItemEval& a, const DealItemEval& b) {
