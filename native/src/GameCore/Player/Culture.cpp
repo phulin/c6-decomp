@@ -2112,11 +2112,11 @@ int Culture::GetCostToUnlockPolicies() const {
             iPercentResearched = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
         else
             iPercentResearched = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
-        const int iScalingFactor = GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION();
-        const int iMaxCost = definition->GetCivicUnlockMaxCost();
         iReturnValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
             GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-            iMaxCost, iScalingFactor, iPercentResearched, m_pPlayer.get());
+            definition->GetCivicUnlockMaxCost(),
+            GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(),
+            iPercentResearched, m_pPlayer.get());
         const int iMinCost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
             GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
             definition->GetCivicUnlockMinCost(),
@@ -2128,9 +2128,9 @@ int Culture::GetCostToUnlockPolicies() const {
             GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(),
             iPercentResearched, m_pPlayer.get());
         const int iTurnsSinceLastChange = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()
-            - 1 - m_iTurnAdopted.get();
+            - 1 - m_iTurnLastPolicyChange.get();
         iReturnValue -= iTurnsSinceLastChange * iPerTurnDrop;
-        if (iMinCost > iReturnValue) iReturnValue = iMinCost;
+        if (iMinCost >= iReturnValue) iReturnValue = iMinCost;
     }
     if (GameCore::Context::Globals::GetParameters()->GOVERNMENT_UNLOCK_WITH_FAITH()) {
         const int iGoldEquivalent =

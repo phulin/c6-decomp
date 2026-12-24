@@ -80,9 +80,8 @@ void Builder::Initialize(GameCore::Map::IInstance * pkParent) {
         }
     }
 
-    if (!m_pkTerritoryFinder) m_pkTerritoryFinder = new GameCore::Pathfinder::Instance;
-
-    {
+    if (!m_pkTerritoryFinder) {
+        m_pkTerritoryFinder = new GameCore::Pathfinder::Instance;
         GameCore::Pathfinder::InitializationParameters kParams;
         kParams.iColumns = m_pkParent->GetGridWidth();
         kParams.iRows = m_pkParent->GetGridHeight();
