@@ -407,7 +407,8 @@ const ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Defa
 }
 
 // Linux XP2 RVA 0x20a09a0
-GameCore::AI::ActionEvalVector & Diplomatic::EditDiploActionEvaluators() {
+// Keep the weak XP2 entry point even when the alliance support caller is absent.
+[[gnu::used]] inline GameCore::AI::ActionEvalVector& Diplomatic::EditDiploActionEvaluators() {
     return m_diploActionEvaluator.edit();
 }
 
