@@ -24,6 +24,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Unit/Operations/InsertMode.hpp"
@@ -120,7 +121,7 @@ void OperationPillageCityNode::Execute(
         for (const GameCore::AI::Operation::OperationTeam& team : *op) {
             for (const unsigned int& unitId : team) {
                 GameCore::Unit::Instance* unit = player.GetUnits().Find(unitId);
-                if (!unit || (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && !pillagingWater) ||
+                if (!unit || (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && pillagingWater) ||
                     unit->GetBombardCombat() > 0 || unit->GetFormation()->GetUnitCount() > 1)
                     continue;
                 if (unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
@@ -180,8 +181,8 @@ void OperationPillageCityNode::Execute(
             if (log) {
                 log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
                              gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                             bestUnit->GetDefinition()->GetUnitType(), bestUnit->GetLocation().x, bestUnit->GetLocation().y,
-                             target.Location.x, target.Location.y, bestMoveLocation.x, bestMoveLocation.y);
+                             bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                             target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
             }
         } else if (bestUnit->GetLocation() == target.Location) {
             GameCore::Unit::Operations::Manager::Edit().Add(
@@ -190,8 +191,8 @@ void OperationPillageCityNode::Execute(
             if (log) {
                 log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
                              gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                             bestUnit->GetDefinition()->GetUnitType(), bestUnit->GetLocation().x, bestUnit->GetLocation().y,
-                             target.Location.x, target.Location.y, bestMoveLocation.x, bestMoveLocation.y);
+                             bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                             target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
             }
         }
 
@@ -199,8 +200,8 @@ void OperationPillageCityNode::Execute(
         if (startLocation != bestUnit->GetLocation() && log) {
             log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
                          gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                         bestUnit->GetDefinition()->GetUnitType(), bestUnit->GetLocation().x, bestUnit->GetLocation().y,
-                         target.Location.x, target.Location.y, bestMoveLocation.x, bestMoveLocation.y);
+                         bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                         target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
         }
     }
     (void)movePoint;
