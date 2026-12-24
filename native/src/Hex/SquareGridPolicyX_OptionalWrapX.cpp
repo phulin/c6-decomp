@@ -1,11 +1,6 @@
-#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
+#include "Hex/SquareGridPolicyX_OptionalWrapX.inl"
 #include "HEXVec_i.inl"
 #include "TFGXInt2.inl"
-
-// Linux XP2 RVA 0x2d073c0
-void Hex::SquareGridPolicyX_OptionalWrapX::SetWrapX(bool bWrapX) {
-    this->m_bWrapX = bWrapX;
-}
 
 namespace Hex {
 

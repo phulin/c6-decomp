@@ -1,12 +1,14 @@
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Player/AliveIDs.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Context/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "FAutoVariableCopy.inl"
 #include "FAutoArchiveClassContainer.inl"
-#include "String/BasicT.inl"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/River/Manager.inl"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Climate/AtmosphereModel.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -16,16 +18,16 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
-#include "GameCore/Definition/Civilization.hpp"
-#include "GameCore/Definition/NamedRiver.hpp"
-#include "GameCore/Definition/NamedRiverCivilization.hpp"
+#include "GameCore/Definition/Civilization.inl"
+#include "GameCore/Definition/NamedRiver.inl"
+#include "GameCore/Definition/NamedRiverCivilization.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/Feature_Floodplain.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/RandomEvent_Damage.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
 #include "GameCore/Definition/RandomEvent_Yield.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -34,7 +36,6 @@
 #include "GameCore/Game/PossibleEvent.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Instance.hpp"
@@ -50,7 +51,6 @@
 #include "GameCore/Types/Functions.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
-#include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/River/Flood.hpp"
@@ -231,11 +231,6 @@ int River::Manager::GetRiverEdgesAtPlot(int iPlotIndex) const {
 // Linux XP2 RVA 0x29efc10
 bool River::Manager::CanBeFlooded(int iPlotIndex) const {
     return GetRiverModel().GameCore::Map::River::RiverDataModel::CanBeFlooded(iPlotIndex);
-}
-
-// Linux XP2 RVA 0x2dea1a0
-bool River::Manager::HasWonderOnFloodplain(GameCore::BuildingTypes eBuilding, GameCore::NamedRiverTypes eRiver, bool bMustBeCompleted, GameCore::PlayerTypes eFilterByPlayer, GameCore::PlayerTypes & eOwningPlayer) const {
-    return GetRiverModel().GameCore::Map::River::RiverDataModel::HasWonderOnFloodplain(eBuilding, eRiver, false, eFilterByPlayer, eOwningPlayer);
 }
 
 // Linux XP2 RVA 0x21d5730
@@ -909,57 +904,55 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
     const auto * pkRiver = GetRiver(eRiver);
     GameCore::PlotCoord kLocation = GetFloodplainLocation(eRiver);
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (!pEvent || !pkRiver) return false;
-
-    GameCore::DistrictTypes eFloodPreventionDistrict = GetFloodPreventionDistrict();
-    GameCore::BuildingTypes eFloodPreventionBuilding = GetFloodPreventionBuilding();
     bool bMitigated = false;
-    if (eFloodPreventionDistrict != GameCore::DistrictTypes{-1}) {
-        bMitigated = HasDistrictOnFloodplain(eFloodPreventionDistrict, eRiver, true,
-                                             GameCore::PlayerTypes{-1}, eMitigatingPlayer);
-    }
-    if (!bMitigated && eFloodPreventionBuilding != GameCore::BuildingTypes{-1}) {
-        bMitigated = HasWonderOnFloodplain(eFloodPreventionBuilding, eRiver, true,
-                                           GameCore::PlayerTypes{-1}, eMitigatingPlayer);
-    }
-    int iSeverity = pEvent->GetSeverity();
-    MarkFlooded(eRiver, iSeverity, gameTurn, bMitigated);
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<unsigned>(eEvent)),
-        GameCore::Reporting::Value(0x8c468e3cu, kLocation),
-        GameCore::Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()),
-        GameCore::Reporting::Value(0x892b274au, static_cast<int>(bMitigated)));
-    if (bMitigated) return true;
-
-    const auto & pEventDamages = pEvent->GetDamageCollection();
-    GameCore::Game::PlayerRandomDamageArray allDamageDealt;
-    bool bAvoidRandomEventNotification = false;
-    for (const auto * kDamage : pEventDamages) {
-        int iPercentChance = kDamage->GetPercentage();
-        const auto & aPlots = pkRiver->m_aFloodplainIndices;
-        for (int iPlotIndex : aPlots) {
-            if (AvoidsRandomEvent(iPlotIndex, eEvent)) {
-                if (!bAvoidRandomEventNotification) {
-                    AvoidsRandomEventNotification(iPlotIndex, eEvent);
-                    bAvoidRandomEventNotification = true;
+    if (pEvent && pkRiver) {
+        GameCore::DistrictTypes eFloodPreventionDistrict = GetFloodPreventionDistrict();
+        GameCore::BuildingTypes eFloodPreventionBuilding = GetFloodPreventionBuilding();
+        if (eFloodPreventionDistrict != GameCore::DistrictTypes{-1} &&
+            HasDistrictOnFloodplain(eFloodPreventionDistrict, eRiver, true,
+                                    GameCore::PlayerTypes{-1}, eMitigatingPlayer)) {
+            bMitigated = true;
+        } else if (eFloodPreventionBuilding != GameCore::BuildingTypes{-1} &&
+                   HasWonderOnFloodplain(eFloodPreventionBuilding, eRiver, true,
+                                         GameCore::PlayerTypes{-1}, eMitigatingPlayer)) {
+            bMitigated = true;
+        }
+        MarkFlooded(eRiver, pEvent->GetSeverity(), gameTurn, bMitigated);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<unsigned>(eEvent)),
+            GameCore::Reporting::Value(0x8c468e3cu, kLocation),
+            GameCore::Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()),
+            GameCore::Reporting::Value(0x892b274au, static_cast<int>(bMitigated)));
+        if (!bMitigated) {
+            const auto & pEventDamages = pEvent->GetDamageCollection();
+            bool bAvoidRandomEventNotification = false;
+            GameCore::Game::PlayerRandomDamageArray allDamageDealt;
+            for (const auto * kDamage : pEventDamages) {
+                int iPercentChance = kDamage->GetPercentage();
+                for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+                    if (AvoidsRandomEvent(iPlotIndex, eEvent)) {
+                        if (!bAvoidRandomEventNotification) {
+                            AvoidsRandomEventNotification(iPlotIndex, eEvent);
+                            bAvoidRandomEventNotification = true;
+                        }
+                    } else {
+                        int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
+                            100, "Pillage Improvement Chance");
+                        if (iPercentChance > iDiceRoll)
+                            kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
+                                                      allDamageDealt);
+                    }
                 }
-                continue;
             }
-            int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
-                100, "Pillage Improvement Chance");
-            if (iPercentChance > iDiceRoll)
-                kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
-                                          allDamageDealt);
+            allDamageDealt.SendSignal(eEvent);
+            for (GameCore::PlayerTypes ePlayer : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+                iTilesDamaged += allDamageDealt.GetAffectedTilesCount(ePlayer);
+                iPopLost += allDamageDealt.GetKilledPopCount(ePlayer);
+                iUnitsLost += allDamageDealt.GetKilledUnitsCount(ePlayer);
+            }
         }
     }
-    allDamageDealt.SendSignal(eEvent);
-    const auto & alivePlayers = GameCore::Player::Manager::GetInstance().GetAliveIDs();
-    for (GameCore::PlayerTypes ePlayer : alivePlayers) {
-        iTilesDamaged += allDamageDealt.GetAffectedTilesCount(ePlayer);
-        iPopLost += allDamageDealt.GetKilledPopCount(ePlayer);
-        iUnitsLost += allDamageDealt.GetKilledUnitsCount(ePlayer);
-    }
-    return false;
+    return bMitigated;
 }
 
 // Linux XP2 RVA 0x2de8410
@@ -1153,19 +1146,18 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
     if (log) {
         ::String::Basic logMessage;
         logMessage.Reserve(128);
-        int iSeverity = pEvent->GetSeverity();
         if (bMitigated) {
-            Localization::String szRiverName = GetRiverName(eRiver);
             logMessage.Format("%d, FLOOD MITIGATED, Severity=%d, %s, Floodplain at: (%d - %d)",
-                              gameTurn, iSeverity, szRiverName.toUTF8(),
+                              gameTurn, pEvent->GetSeverity(), GetRiverName(eRiver).toUTF8(),
                               kLocation.x, kLocation.y);
+            log->Message(logMessage.c_str());
         } else {
-            Localization::String szRiverName = GetRiverName(eRiver);
             logMessage.Format("%d, FLOOD, Severity = %d, %s, Floodplain at: (%d - %d), Tiles Damaged = %d, Pop Lost = %d, Units Killed = %d, Fertility Added = %d",
-                              gameTurn, iSeverity, szRiverName.toUTF8(),
+                              gameTurn, pEvent->GetSeverity(), GetRiverName(eRiver).toUTF8(),
                               kLocation.x, kLocation.y, iTilesDamaged, iPopLost,
                               iUnitsLost, iFertilityAdded);
         }
+        // XP2 logs mitigated floods at both 0x2de8f75 and 0x2de900c.
         log->Message(logMessage.c_str());
     }
 }

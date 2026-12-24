@@ -1,7 +1,7 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/NamedRiverCivilization.hpp"
+#include "GameCore/Definition/NamedRiverCivilization.inl"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Definition/NamedRiver.hpp"
+#include "GameCore/Definition/NamedRiver.inl"
 
 // Linux XP2 RVA 0x2240860
 void GameCore::Definition::NamedRiverCivilization::SetDatabaseRowId(int32 rowId) {
@@ -46,9 +46,6 @@ void NamedRiverCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) no
 
 // Linux XP2 RVA 0x2dea240
 const char * NamedRiverCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-
-// Linux XP2 RVA 0x2dea250
-const GameCore::Definition::NamedRiver * NamedRiverCivilization::GetNamedRiverReference() const { return m_NamedRiverReference; }
 
 // Linux XP2 RVA 0x227e540
 // Linux XP2 RVA 0x227e570

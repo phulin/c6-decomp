@@ -2,7 +2,7 @@
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "RecycledIDContainer.inl"
 #include "ASL/StdLib/Sort.inl"
-#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/Landmass/Container.inl"
 
 namespace GameCore::Map {
 
@@ -40,11 +40,6 @@ void Landmass::Container::Remove(int iID) {
 // Linux XP2 RVA 0x2ceeef0
 void Landmass::Container::Clear() {
     m_kLandmasses.Clear();
-}
-
-// Linux XP2 RVA 0x2d13520
-const GameCore::Map::Landmass::LandmassArray & Landmass::Container::GetLandmasses() const {
-    return m_kLandmasses;
 }
 
 } // namespace GameCore::Map

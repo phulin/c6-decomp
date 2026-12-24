@@ -1,7 +1,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include <utility>
-#include "GameCore/Definition/NamedRiver.hpp"
+#include "GameCore/Definition/NamedRiver.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -23,11 +23,6 @@ void GameCore::Definition::NamedRiver::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x22ec040
 uint32 GameCore::Definition::NamedRiver::GetTypeHash() const {
     return m_NamedRiverTypeHash;
-}
-
-// Linux XP2 RVA 0x295dd30
-uint32 GameCore::Definition::NamedRiver::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 namespace GameCore::Definition {
@@ -68,11 +63,6 @@ const char * NamedRiver::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227e4e0
 // Linux XP2 RVA 0x227e520
 NamedRiver::~NamedRiver() = default;
-
-// Linux XP2 RVA 0x2dea2f0
-const CivilizationReferenceCollection & NamedRiver::GetRiverCivilizations() const {
-    return m_RiverCivilizations;
-}
 
 // Linux XP2 RVA 0x229a380
 void NamedRiver::SetRiverCivilizations(CivilizationReferenceCollection && riverCivilizations) {

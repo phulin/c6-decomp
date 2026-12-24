@@ -14,4 +14,9 @@ inline GameCore::NamedRiverTypes River::Instance::GetType() const {
     return m_eRiver;
 }
 
+// Linux XP2 RVA 0x2d67010
+inline const String::Basic & River::Instance::GetCustomName() const {
+    return m_szCustomName;
+}
+
 } // namespace GameCore::Map

@@ -19,7 +19,7 @@
 #include "GameCore/Map/Continent/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/IInstance.inl"
-#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/Landmass/Container.inl"
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
