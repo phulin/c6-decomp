@@ -411,59 +411,57 @@ bool Instance::CanFormMilitaryFormation(
     GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain,
     GameCore::MilitaryFormationTypes eMilitaryFormation,
     const GameCore::Unit::Instance* pkUnit) {
-    if (eDomain != static_cast<GameCore::DomainTypes>(0) &&
-        eDomain != static_cast<GameCore::DomainTypes>(2))
+    if (eDomain != GameCore::DomainTypes::DOMAIN_LAND && eDomain != GameCore::DomainTypes::DOMAIN_SEA) {
         return false;
-
-    const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    bool bCheckUnlock = false;
-    bool bCorps = true;
-    if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
-        bCheckUnlock = true;
-    } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
-        bCheckUnlock = true;
-        bCorps = false;
-    }
-    if (bCheckUnlock) {
-        const bool bLand = eDomain == static_cast<GameCore::DomainTypes>(2);
-        const GameCore::CivicTypes eUnlockCivic =
-            kPlayer.GetUnits().GetCorpsArmyUnlockCivic(bLand, bCorps);
-        const GameCore::TechTypes eUnlockTech =
-            kPlayer.GetUnits().GetCorpsArmyUnlockTech(bLand, bCorps);
-        if (eUnlockCivic != static_cast<GameCore::CivicTypes>(-1) &&
-            !kPlayer.GetCulture().HasCivic(eUnlockCivic))
+    } else {
+        const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        const bool bLand = eDomain == GameCore::DomainTypes::DOMAIN_LAND;
+        auto eUnlockCivic = static_cast<GameCore::CivicTypes>(-1);
+        auto eUnlockTech = static_cast<GameCore::TechTypes>(-1);
+        if (eMilitaryFormation == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
+            eUnlockCivic = kPlayer.GetUnits().GetCorpsArmyUnlockCivic(bLand, true);
+            eUnlockTech = kPlayer.GetUnits().GetCorpsArmyUnlockTech(bLand, true);
+        } else if (eMilitaryFormation == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
+            eUnlockCivic = kPlayer.GetUnits().GetCorpsArmyUnlockCivic(bLand, false);
+            eUnlockTech = kPlayer.GetUnits().GetCorpsArmyUnlockTech(bLand, false);
+        }
+        if (eUnlockCivic != static_cast<GameCore::CivicTypes>(-1) && !kPlayer.GetCulture().HasCivic(eUnlockCivic))
             return false;
-        if (eUnlockTech != static_cast<GameCore::TechTypes>(-1) &&
-            !kPlayer.GetTechs().HasTech(eUnlockTech))
+        if (eUnlockTech != static_cast<GameCore::TechTypes>(-1) && !kPlayer.GetTechs().HasTech(eUnlockTech))
             return false;
+
+        if (pkUnit != nullptr) {
+            if (!pkUnit->IsCombat()) return false;
+            if (pkUnit->GetAirSlots() > 0) return false;
+            if (pkUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR) return false;
+
+            const auto pkUnitDefinition =
+                GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+            if (pkUnitDefinition != nullptr) {
+                const auto pkXP2Definition = GameCore::Definitions::GetUnit_XP2Definitions().Find(
+                    pkUnitDefinition->GetTypeHash());
+                if (pkXP2Definition != nullptr) {
+                    if (!pkXP2Definition->IsCanFormMilitaryFormation()) return false;
+                }
+            }
+
+            if (eMilitaryFormation == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
+                if (pkUnit->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION ||
+                    pkUnit->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
+                    return false;
+            } else if (eMilitaryFormation == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION) {
+                if (pkUnit->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
+                    return false;
+            }
+
+            const auto* pkDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
+                static_cast<uint>(pkUnit->GetType()));
+            if (pkDefinition && pkDefinition->IsUseMaxMeleeTrainedStrength()) return false;
+            if (!pkUnit->CanMove()) return false;
+            if (pkUnit->IsLevied()) return false;
+        }
     }
-
-    if (!pkUnit) return true;
-    if (!pkUnit->IsCombat() || pkUnit->GetAirSlots() > 0 ||
-        pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(1))
-        return false;
-
-    const auto* pkUnitDefinition =
-        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitDefinition) {
-        const auto* pkXP2Definition = GameCore::Definitions::GetUnit_XP2Definitions().Find(
-            pkUnitDefinition->GetTypeHash());
-        if (pkXP2Definition && !pkXP2Definition->IsCanFormMilitaryFormation()) return false;
-    }
-
-    if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
-        if (pkUnit->GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(1))
-            return false;
-    } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
-        if (pkUnit->GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(2))
-            return false;
-    }
-
-    const auto* pkDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkDefinition && pkDefinition->IsUseMaxMeleeTrainedStrength()) return false;
-    if (!pkUnit->CanMove()) return false;
-    return !pkUnit->IsLevied();
+    return true;
 }
 
 // Linux XP2 RVA 0x2bf4940
@@ -555,8 +553,8 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
 
     if (eTerritory == static_cast<GameCore::TerritoryTypes>(3) &&
         kUnitOwner.GetUnits().IsNoForeignHeal())
-        return;
-    if (eTerritory == static_cast<GameCore::TerritoryTypes>(2) &&
+        bCanHeal = false;
+    else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2) &&
         kUnitOwner.GetUnits().IsNoNeutralHeal())
         bCanHeal = false;
     if (!bCanHeal) return;
@@ -572,8 +570,6 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
         } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
             iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_NEUTRAL() +
                 pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
-        } else {
-            return;
         }
     } else {
         const auto* pPlot = pkUnit->GetPlot();
@@ -590,8 +586,7 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
                 if (pImprovementInfo && pImprovementInfo->GetReligiousUnitHealRate() > 0)
                     iImprovementHealRate = pImprovementInfo->GetReligiousUnitHealRate();
             }
-            iHealRate = iImprovementHealRate;
-            if (iDistrictHealRate >= iHealRate) iHealRate = iDistrictHealRate;
+            iHealRate = iDistrictHealRate > iImprovementHealRate ? iDistrictHealRate : iImprovementHealRate;
 
             if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
                 iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
@@ -599,8 +594,6 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
                 iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraEnemyHealReligion();
             } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
                 iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraNeutralHealReligion();
-            } else {
-                return;
             }
 
             if (pPlot->GetOwner() == pkUnit->GetOwner()) {
