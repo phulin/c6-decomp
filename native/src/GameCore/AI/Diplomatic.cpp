@@ -1165,8 +1165,9 @@ int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
     const FixedPoint threat = threats[int(opponent)];
     if (threat >= FixedPoint{0}) {
         // Linux XP2 RVA 0x20698f0
-        const auto stronger = [threat](const FixedPoint& other) { return other > threat; };
-        return 1 + std::count_if(threats.begin(), threats.end(), stronger);
+        int ranking = std::count_if(threats.begin(), threats.end(),
+            [threat](const FixedPoint& other) { return other > threat; });
+        return ranking + 1;
     }
     return -1;
 }
@@ -1211,19 +1212,18 @@ void Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes opponent, Game
     const int i = static_cast<int>(opponent);
     const int j = static_cast<int>(action);
     switch (preference) {
-    case DiplomaticPreference::DISFAVORED:
+    case DiplomaticPreference::FAVORED:
         ++m_partnerActionPreference.edit()[i][j];
         break;
-    case DiplomaticPreference::FAVORED:
+    case DiplomaticPreference::DISFAVORED:
         --m_partnerActionPreference.edit()[i][j];
         break;
-    case DiplomaticPreference::NEUTRAL: {
-        const int previous = m_partnerActionPreference.get().at(i)[j];
-        int value = m_partnerActionPreference.edit()[i][j];
-        value = previous > 0 ? value - 1 : std::min(0, value + 1);
-        m_partnerActionPreference.edit()[i][j] = value;
+    case DiplomaticPreference::NEUTRAL:
+        if (m_partnerActionPreference.get().at(i)[j] > 0)
+            m_partnerActionPreference.edit()[i][j] = std::max(0, m_partnerActionPreference.edit()[i][j] - 1);
+        else
+            m_partnerActionPreference.edit()[i][j] = std::min(0, m_partnerActionPreference.edit()[i][j] + 1);
         break;
-    }
     }
 }
 
@@ -1626,36 +1626,30 @@ GameCore::AI::OffTurnProcessingStatus Diplomatic::DoOffTurn(GameCore::AI::Should
 
 // Linux XP2 RVA 0x2061510
 void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
-    auto* owner = m_pPlayer;
-    if (owner != revivedPlayer) {
-        if (owner->IsBarbarian()) return;
-        const auto& diplomacy = owner->GetDiplomacy();
-        const auto revivedId = revivedPlayer->GetID();
-        if (!diplomacy.HasMet(revivedId)) return;
-        const int id = static_cast<int>(revivedPlayer->GetID());
-        m_diploActionEvaluator.edit()[id].Initialize(owner->GetID(), PlayerTypes{id});
-        m_diplomaticStates.edit()[id].Initialize(owner->GetID(), PlayerTypes{id}, false);
-        m_diplomaticStates.edit()[id].Activate(true);
-        return;
-    }
-
-    const auto& alive = Player::Manager::GetInstance().GetAliveIDs();
-    for (const auto other : alive) {
-        const int id = static_cast<int>(other);
-        if (Player::Manager::GetInstance().GetPlayer(other).IsBarbarian()) continue;
-        if (!owner->GetDiplomacy().HasMet(other)) continue;
-        m_diploActionEvaluator.edit()[id].Initialize(owner->GetID(), other);
-        m_diplomaticStates.edit()[id].Initialize(owner->GetID(), other, false);
-        m_diplomaticStates.edit()[id].Activate(true);
-        if (!owner->GetDiplomacy().HasPermanentAlliance(other)) continue;
-
-        const auto& world = Game::DiplomaticRelations::Get();
-        const auto& candidates = Player::Manager::GetInstance().GetAliveIDs();
-        for (const auto enemyId : candidates) {
-            if (Player::Manager::GetInstance().GetPlayer(enemyId).IsBarbarian()) continue;
-            if (!world.IsAtWar(other, enemyId)) continue;
-            owner->EditDiplomacy().IndividualDeclareWarOn(enemyId, world.GetWarType(other, enemyId), true, false);
+    if (m_pPlayer == revivedPlayer) {
+        for (const auto& other : Player::Manager::GetInstance().GetAliveIDs()) {
+            if (Player::Manager::GetInstance().GetPlayer(other).IsBarbarian()) continue;
+            if (m_pPlayer->GetDiplomacy().HasMet(other)) {
+                m_diploActionEvaluator.edit()[int(other)].Initialize(m_pPlayer->GetID(), other);
+                m_diplomaticStates.edit()[int(other)].Initialize(m_pPlayer->GetID(), other, false);
+                m_diplomaticStates.edit()[int(other)].Activate(true);
+                if (m_pPlayer->GetDiplomacy().HasPermanentAlliance(other)) {
+                    const auto& world = Game::DiplomaticRelations::Get();
+                    for (const auto& enemyId : Player::Manager::GetInstance().GetAliveIDs()) {
+                        if (Player::Manager::GetInstance().GetPlayer(enemyId).IsBarbarian()) continue;
+                        if (world.IsAtWar(other, enemyId)) {
+                            const auto warType = world.GetWarType(other, enemyId);
+                            m_pPlayer->EditDiplomacy().IndividualDeclareWarOn(enemyId, warType, true, false);
+                        }
+                    }
+                }
+            }
         }
+    } else if (!m_pPlayer->IsBarbarian() && m_pPlayer->GetDiplomacy().HasMet(revivedPlayer->GetID())) {
+        const auto id = revivedPlayer->GetID();
+        m_diploActionEvaluator.edit()[int(id)].Initialize(m_pPlayer->GetID(), id);
+        m_diplomaticStates.edit()[int(id)].Initialize(m_pPlayer->GetID(), id, false);
+        m_diplomaticStates.edit()[int(id)].Activate(true);
     }
 }
 
@@ -1803,12 +1797,12 @@ void Diplomatic::CalculateThreatAndTrust() {
     const auto& playerDiplomacy = m_pPlayer->GetDiplomacy();
     const auto& playerKnowledge = m_pPlayer->GetTargets().GetKnowledgeBase();
     const auto& playerMilitary = m_pPlayer->GetMilitaryAI();
-    const int myMilitaryStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
+    const int& myMilitaryStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
     m_numMajorsMet = 0;
     std::fill(m_playerThreats.edit().begin(), m_playerThreats.edit().end(), FixedPoint{0});
     std::fill(m_playerMajorThreats.edit().begin(), m_playerMajorThreats.edit().end(), false);
     const auto& victoryManager = Context::Globals::GetGame()->GetVictoryManager();
-    for (const auto* const& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
+    for (auto* const& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
         if (!playerDiplomacy.HasMet(majorCiv->GetID()) &&
             majorCiv->GetID() != m_pPlayer->GetID()) continue;
         ++m_numMajorsMet;
@@ -1824,12 +1818,11 @@ void Diplomatic::CalculateThreatAndTrust() {
                 const auto type = static_cast<VictoryTypes>(victory->GetCollectionIndex());
                 if (!victoryManager.IsVictoryEnabled(type)) continue;
                 const int critical = victory->GetCriticalPercentage();
-                int totalProgress, curProgress;
+                int curProgress, totalProgress;
                 (void)victoryManager.GetVictoryProgress(
                     majorCiv->GetTeam(), type, curProgress, totalProgress);
-                const bool isMajor = critical < 100 &&
-                    critical * totalProgress <= 100 * curProgress;
-                m_playerMajorThreats.edit()[static_cast<int>(majorCiv->GetID())] |= isMajor;
+                m_playerMajorThreats.edit()[static_cast<int>(majorCiv->GetID())] |=
+                    critical < 100 && critical * totalProgress <= 100 * curProgress;
             }
         }
         const int militaryDelta =
@@ -1847,10 +1840,8 @@ void Diplomatic::CalculateThreatAndTrust() {
 std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
     std::vector<std::pair<FixedPoint, Localization::String>> result;
     if (m_pPlayer->IsBarbarian()) return result;
-    auto* active = Context::Globals::GetGame();
-    auto* effects = active ? active->GetGameEffects() : nullptr;
-    if (!effects || !m_modTagQuery) return result;
-    auto modifiers = effects->GetModifierSystem().GetModifiersOwnedBy(GameEffects::MakeObject(m_pPlayer));
+    auto modifiers = Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem()
+                         .GetModifiersOwnedBy(GameEffects::MakeObject(m_pPlayer));
     // Linux XP2 RVA 0x2069880
     const auto remove = std::remove_if(modifiers.begin(), modifiers.end(), [this](GameEffects::ModifierReference modifier) {
         m_modTagQuery->Bind(1, int(modifier->GetDefinition()->GetTypeId()));
@@ -1860,17 +1851,26 @@ std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDipl
         return remove;
     });
     modifiers.erase(remove, modifiers.end());
-    auto subject = GameEffects::MakeObject(&Context::Globals::GetPlayer(player));
-    auto& metadata = effects->GetMetaDataProvider();
-    auto& text = effects->GetTextProvider();
+    const auto* pPlayer = Context::Globals::GetPlayerManager().GetValidPlayer(player);
+    auto subject = GameEffects::MakeObject(pPlayer);
+    auto& metadata = Context::Globals::GetGame()->GetGameEffects()->GetMetaDataProvider();
+    auto& text = Context::Globals::GetGame()->GetGameEffects()->GetTextProvider();
     result.reserve(modifiers.size());
     for (auto& modifier : modifiers) {
-        FixedPoint value{};
-        GameEffects::ModifierReference reference = modifier;
-        if (!metadata.GetValue(reference, "DiplomaticValue", subject, value) || value.IsZero()) continue;
-        const auto key = text.GetTextKeyByContext(modifier->GetDefinition()->GetId(), "Sample");
-        result.emplace_back(value, key.empty() ? Localization::Lookup("LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON")
-                                               : text.GetText(reference, key, subject));
+        FixedPoint value{0};
+        std::string field = "DiplomaticValue";
+        bool success = metadata.GetValue(modifier, field, subject, value);
+        if (success && !value.IsZero()) {
+            std::string sample = "Sample";
+            auto key = text.GetTextKeyByContext(modifier->GetDefinition()->GetId(), sample);
+            if (!key.empty()) {
+                auto toolTip = text.GetText(modifier, key, subject);
+                result.emplace_back(value, toolTip);
+            } else {
+                auto toolTip = Localization::Lookup("LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON");
+                result.emplace_back(value, toolTip);
+            }
+        }
     }
     return result;
 }
@@ -1880,31 +1880,28 @@ GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(con
     namespace Item = Diplomacy::Deal::Item;
     FixedPoint base{1};
     const auto owner = m_pPlayer->GetID();
-    GetTradeDiscountValue(PlayerTypes{item.GetOtherPlayer(owner)});
+    [[maybe_unused]] const auto otherPlayerDiscount = GetTradeDiscountValue(item.GetOtherPlayer(owner));
     const auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
     switch (item.GetType()) {
-    case static_cast<uint>(Item::Types::GOLD): {
-        const auto& rows = Definitions::GetYieldDefinitions();
-        const FixedPoint goldValue{rows.At(static_cast<uint>(YIELD_GOLD))->GetDefaultValue()};
-        base = ValueManager::DiscountTimedIncomeStream(
-            goldValue * FixedPoint{item.GetAmount()}, discount, 0, item.GetDuration());
+    case static_cast<uint>(Item::Types::AGREEMENTS): base = 100; break;
+    case static_cast<uint>(Item::Types::CAPTIVE): {
+        const FixedPoint spyValue = Definitions::GetPseudoYieldDefinitions()
+                                   .At(static_cast<uint>(PSEUDOYIELD_UNIT_SPY))
+                                   ->GetDefaultValue() * 7.5f;
+        base = spyValue + 100;
         break;
     }
+    case static_cast<uint>(Item::Types::CITIES): base = 1000; break;
     case static_cast<uint>(Item::Types::FAVOR):
         base = Definitions::GetPseudoYieldDefinitions()
                    .At(static_cast<uint>(PSEUDOYIELD_DIPLOMATIC_FAVOR))
                    ->GetDefaultValue();
         break;
-    case static_cast<uint>(Item::Types::RESOURCES):
-        base = ValueManager::DiscountTimedIncomeStream(5, discount, 0, item.GetDuration());
-        break;
-    case static_cast<uint>(Item::Types::CITIES): base = 1000; break;
-    case static_cast<uint>(Item::Types::AGREEMENTS): base = 100; break;
-    case static_cast<uint>(Item::Types::CAPTIVE): {
-        const float spyValue = Definitions::GetPseudoYieldDefinitions()
-                                   .At(static_cast<uint>(PSEUDOYIELD_UNIT_SPY))
-                                   ->GetDefaultValue() * 7.5f;
-        base = FixedPoint{spyValue} + 100;
+    case static_cast<uint>(Item::Types::GOLD): {
+        const auto& rows = Definitions::GetYieldDefinitions();
+        const FixedPoint goldValue{rows.At(static_cast<uint>(YIELD_GOLD))->GetDefaultValue()};
+        base = ValueManager::DiscountTimedIncomeStream(
+            goldValue * FixedPoint{item.GetAmount()}, discount, 0, item.GetDuration());
         break;
     }
     case static_cast<uint>(Item::Types::GREATWORK): {
@@ -1924,6 +1921,9 @@ GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(con
             base, discount, 0, Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon{1}));
         break;
     }
+    case static_cast<uint>(Item::Types::RESOURCES):
+        base = ValueManager::DiscountTimedIncomeStream(5, discount, 0, item.GetDuration());
+        break;
     }
     if (item.GetFromPlayer() == m_pPlayer->GetID()) base *= FixedPoint{-1};
     if (base.Abs() < 1) base = 1;
