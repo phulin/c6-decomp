@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "AutoVariable/Functions.hpp"
@@ -186,9 +187,7 @@ Espionage::Espionage()
             number.Append(extraInfo.c_str());
         }
     }
-    GameCore::Interfaces::ILoggingManager1 * logging =
-        GameCore::Context::Globals::GetLogging();
-    logging->SetLogFileName(AI_ESPIONAGE_LOGGING, L"A", 0, number.c_str());
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(AI_ESPIONAGE_LOGGING, L"AI_Espionage.csv", 0, number.c_str());
     GameCore::Context::Globals::GetLogging()->SetTypeEnabled(
         AI_ESPIONAGE_LOGGING,
         GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140u));

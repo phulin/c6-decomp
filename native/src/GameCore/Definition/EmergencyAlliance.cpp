@@ -2,7 +2,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyGoalText.hpp"
 #include "GameCore/Definition/EmergencyText.hpp"
@@ -11,11 +11,6 @@
 // Linux XP2 RVA 0x203bb60
 uint32 GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const {
     return m_EmergencyTypeHash;
-}
-
-// Linux XP2 RVA 0x206dd40
-bool GameCore::Definition::EmergencyAlliance::IsWarOnTarget() const {
-    return m_WarOnTarget;
 }
 
 // Linux XP2 RVA 0x2159930

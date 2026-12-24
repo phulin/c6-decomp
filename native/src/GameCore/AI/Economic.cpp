@@ -631,25 +631,23 @@ bool Economic::TryUpgradeUnit(GameCore::Unit::Instance * unit) {
         savedForUnits = savedForUnits - upgradeCost > FixedPoint(0)
             ? savedForUnits - upgradeCost
             : FixedPoint(0);
-        m_currentBalance = m_currentBalance.get() - upgradeCost;
+        m_currentBalance -= upgradeCost;
         if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
             GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
             return true;
         }
-        return false;
-    }
-
-    if (!(m_currentBalance.get() > upgradeCost)) return false;
-    for (FixedPoint & account : m_savings.edit()) {
-        FixedPoint deduction = upgradeCost < account ? upgradeCost : account;
-        upgradeCost -= deduction;
-        account -= deduction;
-        m_currentBalance = m_currentBalance.get() - deduction;
-        if (upgradeCost <= FixedPoint(0)) break;
-    }
-    if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
-        GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
-        return true;
+    } else if (m_currentBalance.get() > upgradeCost) {
+        for (FixedPoint & account : m_savings.edit()) {
+            FixedPoint deduction = std::min(account, upgradeCost);
+            upgradeCost -= deduction;
+            account -= deduction;
+            m_currentBalance -= deduction;
+            if (upgradeCost <= FixedPoint(0)) break;
+        }
+        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
+            GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
+            return true;
+        }
     }
     return false;
 }

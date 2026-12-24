@@ -142,8 +142,7 @@ void DiplomaticActionEvaluators::AssociateWithAllianceType(
     const int index = static_cast<int>(action);
     const int size = static_cast<int>(m_desirabilities.size());
     if (size < index) return;
-    if (index < 0) return;
-    if (allianceType == AllianceTypes{-1}) return;
+    if (index < 0 || allianceType == AllianceTypes{-1}) return;
     m_costs[index] = [allianceType](const Player::Instance & owner,
                                     const Player::Instance & other,
                                     const Diplomatic * diplomatic) {

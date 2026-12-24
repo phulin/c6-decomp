@@ -14,4 +14,9 @@ inline uint32 EmergencyAlliance::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
+// Linux XP2 RVA 0x206dd40
+inline bool EmergencyAlliance::IsWarOnTarget() const {
+    return m_WarOnTarget;
+}
+
 } // namespace GameCore::Definition

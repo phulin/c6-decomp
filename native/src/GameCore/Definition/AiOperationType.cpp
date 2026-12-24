@@ -1,12 +1,7 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/AiOperationType.hpp"
+#include "GameCore/Definition/AiOperationType.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x206ddd0
-int32 GameCore::Definition::AiOperationType::GetValue() const {
-    return m_Value;
-}
 
 // Linux XP2 RVA 0x20801f0
 uint32 GameCore::Definition::AiOperationType::GetTypeHash() const {
