@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Player/CultureAccess.inl"
+#include "GameCore/Definition/GreatPersonClassName.inl"
 #include "GameCore/Map/Plot/RouteType.inl"
 #include "GameCore/Definition/ProjectDistrict.inl"
 #include "GameCore/Player/ComponentIDEquality.inl"
@@ -747,224 +751,239 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
 
 // Linux XP2 RVA 0x28ca910
 void Manager::AwardPostCombatEffects(const Results& kResults) {
+    Unit::Instance* pkVictor = nullptr;
+    Unit::Instance* pkDefeated = nullptr;
     PlotCoord kVictorLocation;
-    bool bSupportedCombatType = false;
+    int iDefeatedStrength = -100;
+    int iDefeatedReligiousStrength = -100;
+    Unit::Instance* pkAttacker = nullptr;
+    Unit::Instance* pkDefender = nullptr;
     switch (kResults.GetType()) {
     case CombatTypes::COMBAT_MELEE:
     case CombatTypes::COMBAT_RANGED:
+        if (kResults.GetVersusType() == CombatVersusTypes::COMBAT_UNIT_VS_UNIT) {
+            pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
+            pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
+        }
+        break;
+    case CombatTypes::COMBAT_RELIGIOUS:
     case CombatTypes::COMBAT_AIR:
     case CombatTypes::COMBAT_BOMBARD:
-    case CombatTypes::COMBAT_RELIGIOUS:
-        bSupportedCombatType = true;
+        if (kResults.GetVersusType() == CombatVersusTypes::COMBAT_UNIT_VS_UNIT) {
+            pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
+            pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
+        }
         break;
     default:
         break;
     }
 
-    if (bSupportedCombatType &&
-        kResults.GetVersusType() == CombatVersusTypes::COMBAT_UNIT_VS_UNIT) {
-        Unit::Instance* pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
-        Unit::Instance* pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
-        if (pkDefender && pkAttacker) {
-            Unit::Instance* pkVictor = pkAttacker;
-            Unit::Instance* pkDefeated = pkDefender;
-            const bool bAttackerDead = pkAttacker->IsDead();
-            bool bDefenderDead = false;
-            int iDefeatedStrength;
-            int iDefeatedReligiousStrength;
-            if (bAttackerDead) {
-                pkVictor = pkDefender;
-                pkDefeated = pkAttacker;
-                kVictorLocation = pkVictor->GetLocation();
-                iDefeatedStrength = pkDefeated->GetCombat(false);
-                iDefeatedReligiousStrength =
-                    pkDefeated->GetReligion().GetReligiousStrength();
-                Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
-                Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
+    if (pkAttacker != nullptr && pkDefender != nullptr) {
+        if (pkAttacker->IsDead()) {
+            pkVictor = pkDefender;
+            pkDefeated = pkAttacker;
+            kVictorLocation = pkVictor->GetLocation();
+            iDefeatedStrength = pkDefeated->GetCombat(false);
+            iDefeatedReligiousStrength =
+                pkDefeated->GetReligion().GetReligiousStrength();
+            Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
+            Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
 
-                const auto& kGreatPersonClassDefinitions =
-                    Definitions::GetGreatPersonClassDefinitions();
-                for (auto it = kGreatPersonClassDefinitions.begin();
-                        it != kGreatPersonClassDefinitions.end(); ++it) {
-                    const auto* pkGreatPersonClass = *it;
-                    const GreatPersonClassTypes eGreatPerson =
-                        static_cast<GreatPersonClassTypes>(pkGreatPersonClass->GetCollectionIndex());
-                    if (!kPlayer.GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
-                        const int iAmount = pkVictor->GetBonusPointsPerKill(eGreatPerson);
-                        if (iAmount != 0) {
-                            kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
-                                eGreatPerson, FixedPoint(iAmount));
-                            if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
-                                Localization::String szString =
-                                    Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
-                                szString << iAmount << pkGreatPersonClass->GetName();
-                                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
-                                    pkVictor->GetComponentID(), kVictorLocation, szString);
-                            }
-                        }
-                    }
-
-                    int iPoints = pkVictor->GetBonusPointsPerKillStrength(eGreatPerson) *
-                        iDefeatedStrength / 100;
-                    iPoints = Rules::Economic::Get().AdjustForGameSpeed(iPoints);
-                    if (iPoints <= 0) continue;
-                    if (!Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
-                            eGreatPerson, true, nullptr)) continue;
-                    if (!kOtherPlayer.IsMajor() && !kOtherPlayer.IsMinor()) continue;
-
+            const auto& kGreatPersonClassDefinitions =
+                Definitions::GetGreatPersonClassDefinitions();
+            for (auto it = kGreatPersonClassDefinitions.begin();
+                    it != kGreatPersonClassDefinitions.end(); ++it) {
+                const GreatPersonClassTypes eGreatPerson =
+                    static_cast<GreatPersonClassTypes>((*it)->GetCollectionIndex());
+                const int iAmount = kPlayer.GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)
+                    ? 0 : pkVictor->GetBonusPointsPerKill(eGreatPerson);
+                if (iAmount != 0) {
                     kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
-                        eGreatPerson, FixedPoint(iPoints));
-                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
+                        eGreatPerson, FixedPoint(iAmount));
+                    const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                        .IsVisible(kVictorLocation);
+                    if (bVisible) {
+                        const char* szGreatPerson = (*it)->GetName();
                         Localization::String szString =
                             Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
-                        szString << iPoints << pkGreatPersonClass->GetName();
+                        szString << iAmount << szGreatPerson;
                         Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                             pkVictor->GetComponentID(), kVictorLocation, szString);
                     }
                 }
 
-                const int iPostCombatHealAmount =
-                    pkVictor->GetCombatModifiers().GetPostCombatHeal();
-                if (iPostCombatHealAmount > 0)
-                    pkVictor->ChangeDamage(-iPostCombatHealAmount);
-
-                const Map::Plot::Instance* pkCombatPlot = pkVictor->GetPlot();
-                if (pkCombatPlot) {
-                    auto* pkCity = City::CManager::EditCity(
-                        pkCombatPlot->GetCityAttributes().GetOwningCity());
-                    if (pkCity) {
-                        int iLoyaltyChange = 0;
-                        if (pkCity->GetOwner() == pkVictor->GetOwner()) {
-                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
-                                .GetPostCombatLocalLoyalty();
-                        } else {
-                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
-                                .GetPostCombatForeignLoyalty();
-                            if (iLoyaltyChange != 0 && kOtherPlayer.GetEras().HasGoldenAge())
-                                iLoyaltyChange += kPlayer.GetCulturalIdentity()
-                                    .GetAdditionalGoldenAgePostCombatLoyalty();
-                        }
-                        if (iLoyaltyChange != 0) {
-                            pkCity->EditCulturalIdentity().ChangeLoyalty(
-                                FixedPoint(iLoyaltyChange));
-                            if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
-                                Localization::String szString;
-                                if (iLoyaltyChange > 0) {
-                                    const Localization::String szLookup =
-                                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_PLUS");
-                                    szString = szLookup;
-                                } else {
-                                    const Localization::String szLookup =
-                                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
-                                    szString = szLookup;
-                                }
-                                szString << iLoyaltyChange;
-                                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
-                                    pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
-                            }
+                int iPoints = pkVictor->GetBonusPointsPerKillStrength(eGreatPerson) *
+                    iDefeatedStrength / 100;
+                iPoints = Rules::Economic::Get().AdjustForGameSpeed(iPoints);
+                if (iPoints > 0 &&
+                    Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
+                        eGreatPerson, true, nullptr) && pkVictor) {
+                    if (kOtherPlayer.IsMajor() || kOtherPlayer.IsMinor()) {
+                        kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
+                            eGreatPerson, FixedPoint(iPoints));
+                        const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                            .IsVisible(kVictorLocation);
+                        if (bVisible) {
+                            const char* szGreatPerson = (*it)->GetName();
+                            Localization::String szString =
+                                Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
+                            szString << iPoints << szGreatPerson;
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                                pkVictor->GetComponentID(), kVictorLocation, szString);
                         }
                     }
                 }
-            } else if ((bDefenderDead = pkDefender->IsDead())) {
-                kVictorLocation = pkVictor->GetLocation();
-                iDefeatedStrength = pkDefeated->GetCombat(false);
-                iDefeatedReligiousStrength =
-                    pkDefeated->GetReligion().GetReligiousStrength();
-                Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
-                Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
-
-                const auto& kGreatPersonClassDefinitions =
-                    Definitions::GetGreatPersonClassDefinitions();
-                for (auto it = kGreatPersonClassDefinitions.begin();
-                        it != kGreatPersonClassDefinitions.end(); ++it) {
-                    const auto* pkGreatPersonClass = *it;
-                    const GreatPersonClassTypes eGreatPerson =
-                        static_cast<GreatPersonClassTypes>(pkGreatPersonClass->GetCollectionIndex());
-                    if (!kPlayer.GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
-                        const int iAmount = pkVictor->GetBonusPointsPerKill(eGreatPerson);
-                        if (iAmount != 0) {
-                            kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
-                                eGreatPerson, FixedPoint(iAmount));
-                            if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
-                                Localization::String szString =
-                                    Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
-                                szString << iAmount << pkGreatPersonClass->GetName();
-                                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
-                                    pkVictor->GetComponentID(), kVictorLocation, szString);
-                            }
-                        }
-                    }
-
-                    int iPoints = pkVictor->GetBonusPointsPerKillStrength(eGreatPerson) *
-                        iDefeatedStrength / 100;
-                    iPoints = Rules::Economic::Get().AdjustForGameSpeed(iPoints);
-                    if (iPoints <= 0) continue;
-                    if (!Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
-                            eGreatPerson, true, nullptr)) continue;
-                    if (!kOtherPlayer.IsMajor() && !kOtherPlayer.IsMinor()) continue;
-
-                    kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
-                        eGreatPerson, FixedPoint(iPoints));
-                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
-                        Localization::String szString =
-                            Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
-                        szString << iPoints << pkGreatPersonClass->GetName();
-                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
-                            pkVictor->GetComponentID(), kVictorLocation, szString);
-                    }
-                }
-
-                const int iPostCombatHealAmount =
-                    pkVictor->GetCombatModifiers().GetPostCombatHeal();
-                if (iPostCombatHealAmount > 0)
-                    pkVictor->ChangeDamage(-iPostCombatHealAmount);
-
-                const Map::Plot::Instance* pkCombatPlot = pkVictor->GetPlot();
-                if (pkCombatPlot) {
-                    auto* pkCity = City::CManager::EditCity(
-                        pkCombatPlot->GetCityAttributes().GetOwningCity());
-                    if (pkCity) {
-                        int iLoyaltyChange = 0;
-                        if (pkCity->GetOwner() == pkVictor->GetOwner()) {
-                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
-                                .GetPostCombatLocalLoyalty();
-                        } else {
-                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
-                                .GetPostCombatForeignLoyalty();
-                            if (iLoyaltyChange != 0 && kOtherPlayer.GetEras().HasGoldenAge())
-                                iLoyaltyChange += kPlayer.GetCulturalIdentity()
-                                    .GetAdditionalGoldenAgePostCombatLoyalty();
-                        }
-                        if (iLoyaltyChange != 0) {
-                            pkCity->EditCulturalIdentity().ChangeLoyalty(
-                                FixedPoint(iLoyaltyChange));
-                            if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
-                                Localization::String szString;
-                                if (iLoyaltyChange > 0) {
-                                    const Localization::String szLookup =
-                                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_PLUS");
-                                    szString = szLookup;
-                                } else {
-                                    const Localization::String szLookup =
-                                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
-                                    szString = szLookup;
-                                }
-                                szString << iLoyaltyChange;
-                                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
-                                    pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
-                            }
-                        }
-                    }
-                }
-            } else {
-                iDefeatedStrength = -100;
-                iDefeatedReligiousStrength = -100;
             }
 
-            if ((bAttackerDead || bDefenderDead) &&
-                (kResults.GetType() == CombatTypes::COMBAT_RELIGIOUS ||
-                 pkDefender->GetReligion().GetReligiousStrength() > 0 ||
-                 pkVictor->GetReligion().IsLandVictorySpread())) {
+            const int iPostCombatHealAmount =
+                pkVictor->GetCombatModifiers().GetPostCombatHeal();
+            if (iPostCombatHealAmount > 0)
+                pkVictor->ChangeDamage(-iPostCombatHealAmount);
+
+            const Map::Plot::Instance* pkCombatPlot = pkVictor->GetPlot();
+            if (pkCombatPlot) {
+                auto* pkCity = City::CManager::EditCity(
+                    pkCombatPlot->GetCityAttributes().GetOwningCity());
+                if (pkCity) {
+                    int iLoyaltyChange = 0;
+                    if (pkCity->GetOwner() == pkVictor->GetOwner()) {
+                        iLoyaltyChange = kPlayer.GetCulturalIdentity()
+                            .GetPostCombatLocalLoyalty();
+                    } else if (pkCity->GetOwner() == pkDefeated->GetOwner()) {
+                        iLoyaltyChange = kPlayer.GetCulturalIdentity()
+                            .GetPostCombatForeignLoyalty();
+                    }
+                    if (kOtherPlayer.GetEras().HasGoldenAge() == true && iLoyaltyChange != 0)
+                        iLoyaltyChange += kPlayer.GetCulturalIdentity()
+                            .GetAdditionalGoldenAgePostCombatLoyalty();
+                    if (iLoyaltyChange != 0) {
+                        pkCity->EditCulturalIdentity().ChangeLoyalty(
+                            FixedPoint(iLoyaltyChange));
+                        const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                            .IsVisible(kVictorLocation);
+                        if (bVisible) {
+                            Localization::String szString;
+                            if (iLoyaltyChange > 0) {
+                                szString = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_PLUS");
+                                szString << iLoyaltyChange;
+                            } else {
+                                szString = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
+                                szString << iLoyaltyChange;
+                            }
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                                pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
+                        }
+                    }
+                }
+            }
+        } else if (pkDefender->IsDead()) {
+            pkVictor = pkAttacker;
+            pkDefeated = pkDefender;
+            kVictorLocation = pkVictor->GetLocation();
+            iDefeatedStrength = pkDefeated->GetCombat(false);
+            iDefeatedReligiousStrength =
+                pkDefeated->GetReligion().GetReligiousStrength();
+            Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
+            Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
+
+            const auto& kGreatPersonClassDefinitions =
+                Definitions::GetGreatPersonClassDefinitions();
+            for (auto it = kGreatPersonClassDefinitions.begin();
+                    it != kGreatPersonClassDefinitions.end(); ++it) {
+                const GreatPersonClassTypes eGreatPerson =
+                    static_cast<GreatPersonClassTypes>((*it)->GetCollectionIndex());
+                Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
+                Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
+                const int iAmount = kPlayer.GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)
+                    ? 0 : pkVictor->GetBonusPointsPerKill(eGreatPerson);
+                auto* pkGame = Context::Globals::GetGame();
+                if (iAmount > 0 && pkGame) {
+                    if (Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
+                            eGreatPerson, true, nullptr)) {
+                        kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
+                            eGreatPerson, FixedPoint(iAmount));
+                        const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                            .IsVisible(kVictorLocation);
+                        if (bVisible) {
+                            const char* szGreatPerson = (*it)->GetName();
+                            Localization::String szString =
+                                Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
+                            szString << iAmount << szGreatPerson;
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                                pkVictor->GetComponentID(), kVictorLocation, szString);
+                        }
+                    }
+                }
+
+                int iPoints = pkVictor->GetBonusPointsPerKillStrength(eGreatPerson) *
+                    iDefeatedStrength / 100;
+                iPoints = Rules::Economic::Get().AdjustForGameSpeed(iPoints);
+                if (iPoints > 0 &&
+                    Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
+                        eGreatPerson, true, nullptr)) {
+                    if (kOtherPlayer.IsMajor() || kOtherPlayer.IsMinor()) {
+                        kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
+                            eGreatPerson, FixedPoint(iPoints));
+                        const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                            .IsVisible(kVictorLocation);
+                        if (bVisible) {
+                            const char* szGreatPerson = (*it)->GetName();
+                            Localization::String szString =
+                                Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
+                            szString << iPoints << szGreatPerson;
+                            // XP2 attributes this strength award to the defeated defender.
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                                pkDefender->GetComponentID(), kVictorLocation, szString);
+                        }
+                    }
+                }
+            }
+
+            const int iPostCombatHealAmount =
+                pkVictor->GetCombatModifiers().GetPostCombatHeal();
+            if (iPostCombatHealAmount > 0)
+                pkVictor->ChangeDamage(-iPostCombatHealAmount);
+
+            const Map::Plot::Instance* pkCombatPlot = pkVictor->GetPlot();
+            auto* pkCity = City::CManager::EditCity(
+                pkCombatPlot->GetCityAttributes().GetOwningCity());
+            if (pkCity) {
+                int iLoyaltyChange = 0;
+                if (pkCity->GetOwner() == pkVictor->GetOwner()) {
+                    iLoyaltyChange = kPlayer.GetCulturalIdentity()
+                        .GetPostCombatLocalLoyalty();
+                } else if (pkCity->GetOwner() == pkDefeated->GetOwner()) {
+                    iLoyaltyChange = kPlayer.GetCulturalIdentity()
+                        .GetPostCombatForeignLoyalty();
+                }
+                if (kOtherPlayer.GetEras().HasGoldenAge() == true && iLoyaltyChange != 0)
+                    iLoyaltyChange += kPlayer.GetCulturalIdentity()
+                        .GetAdditionalGoldenAgePostCombatLoyalty();
+                if (iLoyaltyChange != 0) {
+                    pkCity->EditCulturalIdentity().ChangeLoyalty(
+                        FixedPoint(iLoyaltyChange));
+                    const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                        .IsVisible(kVictorLocation);
+                    if (bVisible) {
+                        Localization::String szString;
+                        if (iLoyaltyChange > 0) {
+                            szString = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_PLUS");
+                            szString << iLoyaltyChange;
+                        } else {
+                            szString = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
+                            szString << iLoyaltyChange;
+                        }
+                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                            pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
+                    }
+                }
+            }
+        }
+
+        if (pkAttacker->IsDead() || pkDefender->IsDead()) {
+            if (kResults.GetType() == CombatTypes::COMBAT_RELIGIOUS ||
+                pkDefender->GetReligion().GetReligiousStrength() > 0 ||
+                pkVictor->GetReligion().IsLandVictorySpread()) {
                 Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
                 Player::Instance& kPlayerDefeated =
                     Context::Globals::GetPlayer(pkDefeated->GetOwner());
@@ -974,92 +993,87 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                         eVictorReligion = kPlayer.GetReligion().GetReligionTypeCreated();
                     if (eVictorReligion == ReligionTypes::NO_RELIGION)
                         eVictorReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
-                    const ReligionTypes eDefeatedReligion =
-                        pkDefeated->GetReligion().GetReligionType();
                     kPlayer.EditReligion().ApplyReligiousCombatImpact(eVictorReligion,
-                        eDefeatedReligion, kVictorLocation, pkVictor->GetOwner(), false);
+                        pkDefeated->GetReligion().GetReligionType(), kVictorLocation,
+                        pkVictor->GetOwner(), false);
                 }
             }
 
             const Map::Plot::Instance* pkPlot =
                 Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
-            auto& combatProposals = Context::Globals::GetGame()->GetGameEffects()
-                ->GetCombatProposals();
+            auto* pInstance = Context::Globals::GetGame();
+            auto* gameEffects = pInstance->GetGameEffects();
+            auto& combatProposals = gameEffects->GetCombatProposals();
             GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot, kResults.GetType());
-            const uint uiHandle = combatProposals.ProposeCombat(combat);
-            const GameEffects::ProposedCombat* pkCombat = combatProposals.GetCombatInfo(uiHandle);
-            if (pkCombat) {
-                const auto& kEraDefinitions = Definitions::GetEraDefinitions();
-                const auto* pkVictorEra = kEraDefinitions.At(
-                    static_cast<uint>(pkVictor->GetEra()));
-                const auto* pkDefeatedEra = kEraDefinitions.At(
-                    static_cast<uint>(pkDefeated->GetEra()));
-                const int iVictorChronologyIndex = pkVictorEra->GetChronologyIndex();
-                const int iDefeatedChronologyIndex = pkDefeatedEra->GetChronologyIndex();
-                const auto& aPostCombatYields =
-                    pkCombat->GetPostCombatYields(pkVictor->GetOwner());
-                for (const auto& postCombatYield : aPostCombatYields) {
-                    const YieldTypes eYield = postCombatYield.m_eYield;
-                    const int iPercentOfStrength =
-                        postCombatYield.m_iPercentDefeatedStrength;
-                    int iStrength = iDefeatedStrength;
-                    if (postCombatYield.m_bReligiousCombat)
-                        iStrength = iDefeatedReligiousStrength > 0
-                            ? iDefeatedReligiousStrength : -100;
-                    if (postCombatYield.m_bOnlyWhenDefeatedEarlierEraUnit &&
-                        iVictorChronologyIndex <= iDefeatedChronologyIndex)
-                        continue;
-                    const int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
-                        iPercentOfStrength * iStrength / 100);
-                    if (iAmount <= 0) continue;
-
-                    Player::Instance& kPlayer =
-                        Context::Globals::GetPlayer(pkVictor->GetOwner());
-                    Localization::String szString;
-                    if (eYield == YIELD_CULTURE) {
-                        kPlayer.EditCulture().ChangeCurrentCulturalProgress(FixedPoint(iAmount));
-                        const Localization::String szLookup =
-                            Localization::Lookup("LOC_KILL_CULTURE");
-                        szString = szLookup;
-                    } else if (eYield == YIELD_FAITH) {
-                        kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iAmount));
-                        const Localization::String szLookup =
-                            Localization::Lookup("LOC_KILL_FAITH");
-                        szString = szLookup;
-                    } else if (eYield == YIELD_GOLD) {
-                        kPlayer.EditTreasury().ChangeGoldBalance(FixedPoint(iAmount));
-                        const Localization::String szLookup =
-                            Localization::Lookup("LOC_KILL_GOLD");
-                        szString = szLookup;
-                    } else if (eYield == YIELD_SCIENCE) {
-                        kPlayer.EditTechs().ChangeCurrentResearchProgress(FixedPoint(iAmount));
-                        const Localization::String szLookup =
-                            Localization::Lookup("LOC_KILL_SCIENCE");
-                        szString = szLookup;
+            const uint handle = combatProposals.ProposeCombat(combat);
+            const GameEffects::ProposedCombat* combatReference = combatProposals.GetCombatInfo(handle);
+            if (combatReference) {
+                const auto& kEras = Definitions::GetEraDefinitions();
+                const int iVictorChronologyIndex = kEras.At(
+                    static_cast<uint>(pkVictor->GetEra()))->GetChronologyIndex();
+                const int iDefeatedChronologyIndex = kEras.At(
+                    static_cast<uint>(pkDefeated->GetEra()))->GetChronologyIndex();
+                for (const auto& postCombatYield : combatReference->GetPostCombatYields(pkVictor->GetOwner())) {
+                    if (postCombatYield.m_bReligiousCombat) {
+                        if (iDefeatedReligiousStrength > 0)
+                            iDefeatedStrength = iDefeatedReligiousStrength;
+                        else
+                            iDefeatedStrength = -100;
                     }
-                    if (szString.IsEmpty()) continue;
-                    szString << iAmount;
-                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation))
-                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
-                                static_cast<uint>(eYield)),
-                            pkVictor->GetComponentID(), kVictorLocation, szString);
+                    if (postCombatYield.m_bOnlyWhenDefeatedEarlierEraUnit) {
+                        if (iVictorChronologyIndex <= iDefeatedChronologyIndex)
+                            continue;
+                    }
+                    const YieldTypes eYield = postCombatYield.m_eYield;
+                    const int iPercentOfStrength = postCombatYield.m_iPercentDefeatedStrength;
+                    int iAmount = iPercentOfStrength * iDefeatedStrength / 100;
+                    iAmount = Rules::Economic::Get().AdjustForGameSpeed(iAmount);
+                    if (iAmount > 0) {
+                        Player::Instance& kPlayer =
+                            Context::Globals::GetPlayer(pkVictor->GetOwner());
+                        Localization::String szString;
+                        if (eYield == YIELD_CULTURE) {
+                            kPlayer.EditCulture().ChangeCurrentCulturalProgress(FixedPoint(iAmount));
+                            szString = Localization::Lookup("LOC_KILL_CULTURE");
+                            szString << iAmount;
+                        } else if (eYield == YIELD_FAITH) {
+                            kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iAmount));
+                            szString = Localization::Lookup("LOC_KILL_FAITH");
+                            szString << iAmount;
+                        } else if (eYield == YIELD_GOLD) {
+                            kPlayer.EditTreasury().ChangeGoldBalance(FixedPoint(iAmount));
+                            szString = Localization::Lookup("LOC_KILL_GOLD");
+                            szString << iAmount;
+                        } else if (eYield == YIELD_SCIENCE) {
+                            kPlayer.EditTechs().ChangeCurrentResearchProgress(FixedPoint(iAmount));
+                            szString = Localization::Lookup("LOC_KILL_SCIENCE");
+                            szString << iAmount;
+                        }
+                        const bool bVisible = Context::Globals::GetLocalPlayerVisibility()
+                            .IsVisible(kVictorLocation);
+                        if (bVisible)
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
+                                    static_cast<uint>(eYield)),
+                                pkVictor->GetComponentID(), kVictorLocation, szString);
+                    }
                 }
             }
-            combatProposals.ForgetCombat(uiHandle);
+            combatProposals.ForgetCombat(handle);
         }
     }
 
-    const CombatMemberTypes combatTypes[] = {
+    CombatMemberTypes combatTypes[] = {
         MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR
     };
     for (const CombatMemberTypes eCombatType : combatTypes) {
         const Combat::Member* pMember = kResults.GetCombatMember(eCombatType);
-        if (!pMember || !pMember->IsUnit() || !pMember->GetFlag(Member::FLAG_WOULD_HAVE_DIED))
-            continue;
-        Unit::Instance* pUnit = Unit::CManager::EditUnit(pMember->GetUnitID());
-        if (!pUnit) continue;
-        const PlotCoord iRetreatPlot = FindRetreatWhenKilledPlot(pUnit, false);
-        if (iRetreatPlot.IsValid()) Unit::Placement::Set(pUnit, iRetreatPlot, 0, 0);
+        if (pMember && pMember->IsUnit() && pMember->GetFlag(Member::FLAG_WOULD_HAVE_DIED)) {
+            Unit::Instance* pUnit = Unit::CManager::EditUnit(pMember->GetUnitID());
+            if (pUnit) {
+                const PlotCoord iRetreatPlot = FindRetreatWhenKilledPlot(pUnit, false);
+                if (iRetreatPlot.IsValid()) Unit::Placement::Set(pUnit, iRetreatPlot, 0, 0);
+            }
+        }
     }
 }
 
