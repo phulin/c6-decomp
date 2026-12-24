@@ -10,6 +10,27 @@ INCLUDE = CACHE / f"EASTL-{VERSION}/include"
 SHA256 = "ef837d508c84322db6a329d9bbd9c41481c6e38cf35ea058a8e5a17a82d59dd7"
 
 
+def xp2_map_assignment(header):
+    """Use map's copy assignment for rvalues, leaving multimap alone."""
+    # DiplomacyBlackboard::operator=(DiplomacyBlackboard&&) at 0x2ac9de0
+    # moves its Types::Vector but calls three const-reference map assignments
+    # (0x2ac9e90, 0x2ac9ea0 and 0x2ac9eb0). All nine XP2 map assignments
+    # take const references. The move overload in 3.05.02 wins instead.
+    text = header.read_text()
+    start = text.index("\n\tclass map\n")
+    end = text.index("\n\tclass multimap\n", start)
+    body = text[start:end]
+    move = ("\t\t\tthis_type& operator=(this_type&& x) "
+            "{ return (this_type&)base_type::operator=(eastl::move(x)); }\n")
+    if body.count("this_type& operator=(const this_type& x)") != 1:
+        raise ValueError("Unexpected EASTL map copy assignment")
+    if "operator=(this_type&&" not in body:
+        return
+    if body.count(move) != 1:
+        raise ValueError("Unexpected EASTL map move assignment")
+    header.write_text(text[:start] + body.replace(move, "") + text[end:])
+
+
 def xp2_vector_capacity(header):
     """Allow set_capacity to shrink vectors of non-default-constructible elements."""
     # XP2 0x2cfc550 destroys the discarded range directly. Calling resize
@@ -538,6 +559,7 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h", "internal/red_black_tree.h"):
         xp2_mutable_erase(INCLUDE / "EASTL" / header)
+    xp2_map_assignment(INCLUDE / "EASTL/map.h")
     xp2_vector_capacity(INCLUDE / "EASTL/vector.h")
     xp2_vector_growth(INCLUDE / "EASTL/vector.h")
     xp2_vector_insertion(INCLUDE / "EASTL/vector.h")

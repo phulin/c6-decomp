@@ -7,6 +7,7 @@
 #include "GameCore/ResourceTypes.hpp"
 #include "GameCore/ParentPtr.inl"
 #include <EASTL/list.h>
+#include <EASTL/map.h>
 #include <EASTL/utility.h>
 #include <cassert>
 #include <memory>
@@ -298,6 +299,19 @@ void vectorRows() {
     assert(end == scores + 2 && scores[0] == 5 && scores[1] == 8);
 }
 
+void mapAssignment() {
+    // The map members of a moved diplomacy blackboard retain their contents.
+    eastl::map<long, unsigned> source;
+    source[7] = 31;
+    eastl::map<long, unsigned> destination;
+    destination[3] = 47;
+    destination = std::move(source);
+    assert(destination.size() == 1 && destination.begin()->first == 7);
+    assert(destination.begin()->second == 31);
+    destination.begin()->second = 17;
+    assert(source.size() == 1 && source.begin()->second == 31);
+}
+
 void vectorGrowth() {
     eastl::vector<eastl::vector<int>> rows;
     rows.reserve(1);
@@ -365,6 +379,7 @@ int main() {
     queues();
     weights();
     vectorRows();
+    mapAssignment();
     vectorGrowth();
     recycled();
 }
