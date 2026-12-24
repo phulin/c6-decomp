@@ -94,6 +94,13 @@ def source_contexts(sources, tree, includes=()):
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        # Route_Instance.cpp defines AreaInstance::Read before Manager.
+        # Its local callbacks precede the sparse portal table helpers
+        # reached from RemovePortalAtPlot (0x2bd06c0).
+        portal = "GameCore/Map/Route/Portal/AreaInstance.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Map/Route/Manager.cpp"
+                and portal not in includes):
+            context.extend(["-include", portal])
         # CityBuild.cpp contains both BestNetPresentValue (0x1fd5b30,
         # line 838) and its caller AnalyzeTerrain (0x1fd8e00, line 2124).
         # Compile them together to retain the original call context.
