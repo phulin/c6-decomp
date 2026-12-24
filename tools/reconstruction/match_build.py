@@ -136,6 +136,13 @@ def source_contexts(sources, tree, includes=()):
         # FAutoVariable.h:462. Expose arithmetic before Operation.hpp first
         # instantiates the operation's auto variables in OperationTeam.cpp.
         team = "GameCore/AI/Operation/OperationTeam.cpp"
+        # Operation.cpp emits PlotXToX(PlotCoord const&) at 0x2166b00.
+        # The battle line calculations at 0x21604b0 see the definition.
+        hexspace = "GameCore/Map/Hexspace/Functions.cpp"
+        if (source.resolve() in (ROOT / "native/src" / team,
+                                 ROOT / "native/src/GameCore/AI/Operation/Operation.cpp")
+                and hexspace not in includes):
+            context.extend(["-include", hexspace])
         if (source.resolve() == ROOT / "native/src/GameCore/AI/Operation/Operation.cpp"
                 and team not in includes):
             if "FAutoVariableArithmetic.inl" not in includes:

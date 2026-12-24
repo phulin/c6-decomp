@@ -712,11 +712,6 @@ bool Plot::Instance::IsCity() const {
     return GetCityAttributes().IsCity();
 }
 
-// Linux XP2 RVA 0x213d220
-int Plot::Instance::GetUnitCount() const {
-    return m_kVariants.m_cUnitCount;
-}
-
 // Linux XP2 RVA 0x20e3570
 bool Plot::Instance::IsRoute() const {
     return m_kVariants.m_eRouteType != -1;
