@@ -426,7 +426,7 @@ rva	output	evidence	linkage
 0x1fe6b70	src/GameEffects/Requirements/OpponentIsBarbarian.cpp	included	_ZNK8GameCore6Player11ComponentID8GetOwnerEv
 0x1fe6b80	src/GameCore/City/BuildQueue.cpp	included	_ZNK8GameCore4City10BuildQueue8GetQueueEv
 0x1fe6bb0	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance15GetAdjacentPlotEiiNS_14DirectionTypesE
-0x1fe6c30	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8PlotXToXEii
+0x1fe6c30	src/GameCore/Fractal/Instance.cpp	included	_ZN8GameCore3Map8Hexspace8PlotXToXEii
 0x1fe6c50	src/GameCore/Map/Hexspace/Direction.cpp	native	_ZN8GameCore3Map8Hexspace9Direction1XENS_14DirectionTypesE
 0x1fe6c60	src/GameCore/Map/Hexspace/Direction.cpp	native	_ZN8GameCore3Map8Hexspace9Direction1YENS_14DirectionTypesE
 0x1fe6c70	src/GameCore/Map/MapAnalysis.cpp	included	_ZN8GameCore3Map8Hexspace8XToPlotXEii
@@ -606,7 +606,7 @@ rva	output	evidence	linkage
 0x2004720	src/GameCore/AI/WarKnowledge.cpp	native	_ZNK8GameCore2AI12WarKnowledge4GoalEv
 0x2004750	src/GameCore/AI/TradeKnowledge.cpp	source	_ZNK8GameCore2AI14TradeKnowledge16GetBestTradeCityEv
 0x2004e60	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance15GetPlotDistanceEiiii
-0x2004ef0	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8DistanceEii
+0x2004ef0	src/GameCore/Fractal/Instance.cpp	included	_ZN8GameCore3Map8Hexspace8DistanceEii
 0x2004f10	src/GameCore/Map/Territory/OceanSplitter.cpp	included	_ZNK8GameCore3Map9IInstance7IsWrapXEv
 0x2004f20	src/GameCore/Map/IInstance.cpp	included	_ZNK8GameCore3Map9IInstance12GetGridWidthEv
 0x2004fc0	src/GameCore/Player/Manager.cpp	native	_ZNK8GameCore6Player7Manager7IsValidENS_11PlayerTypesE

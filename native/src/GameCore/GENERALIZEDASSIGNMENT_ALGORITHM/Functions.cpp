@@ -15,15 +15,15 @@ GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector generalized_assignment(uint
     setup(result);
     for (unsigned j = 0; j < M; ++j) capacities[j] = int(capacity(j));
     bool hasMadeAssignment = true;
-    for (unsigned pass = 0; pass < maxPasses && hasMadeAssignment; ++pass) {
+    for (unsigned pass = 0; pass < maxPasses; ++pass) {
+        if (!hasMadeAssignment) continue;
         hasMadeAssignment = false;
         for (unsigned j = 0; j < M; ++j) {
             for (unsigned i0 = 0; i0 < N; ++i0) {
                 if (result[i0] == -1 || result[i0] == int(j)) {
                     profits[i0] = int(profit(i0, j, -1));
                 } else {
-                    const auto proposed = profit(i0, j, result[i0]);
-                    profits[i0] = int(proposed - profit(i0, result[i0], -1));
+                    profits[i0] = int(profit(i0, j, result[i0]) - profit(i0, result[i0], -1));
                 }
                 weights[i0] = int(weight(i0, j));
             }
