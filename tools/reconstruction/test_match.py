@@ -983,6 +983,29 @@ class MatcherTest(unittest.TestCase):
         common.functions[leaf.name][0] = leaf._replace(section=4, value=17)
         self.assertEqual(score(), {"unresolved": 1, "missing": 1})
 
+    def test_catalog_rechecks_empty_vtable_slot_at_its_own_address(self):
+        name = "_ZNSt3__110__function6__funcIZ1fvE3$_4NS_9allocatorIS2_EEFvvEEclEv"
+        peer = name.replace("3$_4", "3$_1")
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2, size=1)]}
+        self.image.functions = {peer: [self.sym._replace(name=peer, info=2, size=1)]}
+        self.code = self.original = b"\xc3"
+        callback = dict(symbol=name, peer=peer, address="0x2000", empty=True, references={})
+        proof = dict(kind="vtable", call="0x2000", callback=callback)
+        rows = [dict(rva="0x3000", status="relocated", evidence={1: proof})]
+
+        def score():
+            return coverage({"0x2000": "direct"}, rows, self.image, {"a.cpp": self.obj}, {})["counts"]
+
+        self.assertEqual(score(), {"exact": 1})
+        self.code = b"\x90"
+        self.assertEqual(score(), {"different": 1})
+        self.code = self.original
+        proof["call"] = "0x4000"
+        self.assertEqual(score(), {"missing": 1})
+        proof["call"] = "0x2000"
+        del callback["empty"]
+        self.assertEqual(score(), {"missing": 1})
+
     def test_catalog_rechecks_referenced_lambda_template_copies(self):
         name = "_Z15ExecuteGameCoreIZN4Game4InitEvE3$_0EvT_"
         peer = name.replace("3$_0", "4$_23")
