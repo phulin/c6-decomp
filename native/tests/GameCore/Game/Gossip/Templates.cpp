@@ -4,29 +4,37 @@
 
 #include <cassert>
 #include <cstdlib>
+#include <cstring>
 #include <memory>
+#include <vector>
 
 namespace {
 using namespace GameCore;
 using namespace GameCore::Game::Gossip;
 
 int liveNames;
-const Occurrence* base;
 const void* payload;
 const void* stream;
 
 class Output final : public Serialization::OStream {
 public:
+    std::vector<uint> words;
     bool IsOpen() const override { return true; }
-    size_t GetOffset() const override { return 0; }
+    size_t GetOffset() const override { return sizeof(uint) * words.size(); }
     void SetOffset(size_t) override { std::abort(); }
-    int Write(const void*, size_t) override { std::abort(); }
+    int Write(const void* data, size_t size) override {
+        assert(size == sizeof(uint));
+        uint word;
+        std::memcpy(&word, data, sizeof(word));
+        words.push_back(word);
+        return 1;
+    }
     int Write(const Platform::MemoryBuffer&) override { std::abort(); }
 };
 } // namespace
 
-// Test doubles isolate the template calls from pending serialization,
-// localization and AI implementations. No stream bytes are interpreted.
+// Exercise the base stream format and isolate the template payload,
+// localization and AI calls.
 namespace Types {
 template<>
 Ptr64Support::Storage<const char>::Storage() : ptr(nullptr) {}
@@ -46,18 +54,6 @@ BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::~BasicT() { --liveNames; }
 } // namespace String
 
 namespace GameCore::Game::Gossip {
-void Occurrence::Read(Serialization::IStream& input) {
-    assert(!base && !payload);
-    base = this;
-    stream = &input;
-}
-
-void Occurrence::Write(Serialization::OStream& output) const {
-    assert(!base && !payload);
-    base = this;
-    stream = &output;
-}
-
 template<class T, GossipTypes kind>
 bool OccurrenceInstance<T, kind>::GetDescription(
     Localization::String&, const Player::Instance&, Localization::String&) const {
@@ -85,7 +81,8 @@ namespace Serialization {
 
 template<class Stream, class T>
 Stream& record(Stream& io, T& data) {
-    assert(base && !payload && stream == &io);
+    assert(!payload && stream == &io);
+    assert(io.GetOffset() == 3 * sizeof(uint));
     payload = &data;
     return io;
 }
@@ -178,14 +175,20 @@ void check(bool visible = false) {
     Occurrence& occurrence = *event;
     assert(occurrence.GetOtherPlayer() == (visible ? PlayerTypes{7} : PlayerTypes::NO_PLAYER));
 
-    Input input{};
+    occurrence.m_eType = GossipTypes::NO_GOSSIP;
+    Input input{static_cast<uint>(kind), 137, 6};
+    stream = &input;
     occurrence.Read(input);
-    assert(base == event.get() && payload == &event->data && stream == &input);
-    payload = base = nullptr;
+    assert(payload == &event->data && !input.pending && input.cursor == input.words.size());
+    assert(event->m_eType == kind && event->m_iGameTurn == 137);
+    assert(event->m_eViewedPlayer == PlayerTypes{6});
+    payload = nullptr;
+
     Output output;
+    stream = &output;
     occurrence.Write(output);
-    assert(base == event.get() && payload == &event->data && stream == &output);
-    payload = base = nullptr;
+    assert(payload == &event->data && output.words == input.words);
+    payload = stream = nullptr;
     if constexpr (std::is_same_v<T, RockConcertData>)
         assert(liveNames == 2);
 }
