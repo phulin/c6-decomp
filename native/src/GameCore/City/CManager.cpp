@@ -1,4 +1,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -206,6 +208,16 @@ const GameCore::Map::Plot::CityAttributes & CManager::GetAttributes(int x, int y
 // Linux XP2 RVA 0x286e430
 const GameCore::Map::Plot::CityAttributes & CManager::GetAttributes(const GameCore::PlotCoord & kLocation) {
     return GetAttributes(Map::Get().GetPlotIndex(kLocation));
+}
+
+// Linux XP2 RVA 0x286e4d0
+const char * CManager::GetTypeName(const GameCore::District::Instance * pkDistrict) {
+    if (pkDistrict) {
+        const auto* district = Definitions::GetDistrictDefinitions().At(
+            static_cast<uint>(pkDistrict->GetType()));
+        if (district) return district->GetName();
+    }
+    return "Unknown District Type";
 }
 
 // Linux XP2 RVA 0x286e590
