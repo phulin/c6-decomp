@@ -292,6 +292,12 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/DiplomaticActionEvaluators.cpp"
                 and surprise not in includes):
             context.extend(["-include", surprise])
+        # Deal_Item_Agreements.cpp also defines the agreement methods
+        # at 0x2c6bf10 used by CreatePossible (0x2c6c0f0).
+        agreements = "GameCore/Diplomacy/Deal/Item/AgreementsMethods.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Diplomacy/Deal/Item/Agreements.cpp"
+                and agreements not in includes):
+            context.extend(["-include", agreements])
         # Both knapsack specializations in CanBuildDeal (0x20677f0,
         # 0x2067b30) see the DealItemEval methods in Diplomatic.cpp.
         item = "GameCore/AI/DealItemEval.cpp"
