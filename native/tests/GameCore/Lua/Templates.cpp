@@ -3,6 +3,7 @@
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
+#include "GameCore/Lua/PlayerReference.hpp"
 #include "GameCore/Lua/IDealItem.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ICity.hpp"
@@ -336,6 +337,11 @@ struct Cities : IPlayerCities { using IPlayerCities::lMembers; };
 struct Units : IPlayerUnits { using IPlayerUnits::lMembers; };
 
 void playerBindings(lua_State* L) {
+    const auto& observer = IPlayer::GetPlayerReference(Player::OBSERVER_ID);
+    check(observer.m_id == Player::OBSERVER_ID &&
+          &observer == &IPlayer::GetPlayerReference(Player::OBSERVER_ID),
+          "stable observer reference without a player manager");
+
     lua_pushinteger(L, 12);
     lua_pushstring(L, "7");
     lua_pushnil(L);
