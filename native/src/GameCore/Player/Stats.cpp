@@ -75,6 +75,9 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include <algorithm>
 
+// Both terrain bit accesses in GetNumDifferentTerrainTypesForCities can unwind.
+extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::Player {
