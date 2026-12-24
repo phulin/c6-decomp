@@ -85,6 +85,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -2024,6 +2025,17 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
     return dealItems;
 }
 
+// Diplomatic.cpp:514, file-local XP2 helper 0x20601d0.
+static void LogIt(Interfaces::ILogFile1* log, PlayerTypes player, const char* message) {
+    if (log && log->IsEnabled()) {
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> line;
+        line.Format("%d, %d, %s", turn, int(player), message ? message : "");
+        // The caller formats only numeric values and fixed labels.
+        log->Message(line.c_str());
+    }
+}
+
 // Linux XP2 RVA 0x205ef60
 void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     if (m_priority != priority || !firstActivation) return;
@@ -2074,46 +2086,125 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         FixedPoint best{0};
         ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> acted;
         acted.assign(64, false);
+
+        auto* log = Context::Globals::GetLogging()->GetLogFile(0x63048aa5u);
+        if (log && !log->IsEnabled()) log = nullptr;
+        auto* const logLevel2 = log && log->GetLevel() > 1 ? log : nullptr;
+        auto* const logLevel3 = log && log->GetLevel() > 2 ? log : nullptr;
+        String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> message;
+        const PlayerTypes player = m_pPlayer->GetID();
+
         for (;;) {
+            DiplomaticActions bestAction = DiplomaticActions::NO_DIPLOMATIC_ACTION;
             PlayerTypes bestPlayer = PlayerTypes::NO_PLAYER;
-            DiplomaticActions bestAction{-1};
             bool bestFavored = false;
-            for (const auto* otherPlayer : Player::Manager::GetInstance().GetAlive()) {
+            for (Player::Instance* const& otherPlayer : Player::Manager::GetInstance().GetAlive()) {
                 if (!otherPlayer) continue;
                 const auto other = otherPlayer->GetID();
                 const int id = static_cast<int>(other);
-                if (id < 0 || id >= 64 || acted[id]) continue;
-                const auto& state = m_diplomaticStates.get()[id];
-                if (!state.IsValid() || state.HasChangedState() ||
-                    Diplomacy::Manager::HasPendingSessionStatements(
-                        m_pPlayer->GetID(), other, static_cast<Diplomacy::DiplomacyDirection>(2)))
+                if (id < 0 || id >= 64) continue;
+                if (acted[id]) {
+                    if (logLevel3) {
+                        message.Format("Has Action Against: %d", id);
+                        LogIt(logLevel3, player, message.c_str());
+                    }
                     continue;
+                }
+                const auto& state = m_diplomaticStates.get()[id];
+                if (!state.IsValid()) {
+                    if (logLevel3) {
+                        message.Format("Other player diplo invalid: %d", id);
+                        LogIt(logLevel3, player, message.c_str());
+                    }
+                    continue;
+                }
+                if (state.HasChangedState()) {
+                    if (logLevel3) {
+                        message.Format("Other player diplo changed: %d", id);
+                        LogIt(logLevel3, player, message.c_str());
+                    }
+                    continue;
+                }
+                if (Diplomacy::Manager::HasPendingSessionStatements(
+                        m_pPlayer->GetID(), other, static_cast<Diplomacy::DiplomacyDirection>(2))) {
+                    if (logLevel3) {
+                        message.Format("Pending diplo to: %d", id);
+                        LogIt(logLevel3, player, message.c_str());
+                    }
+                    continue;
+                }
                 for (const auto& action : state.GetAllowedActions()) {
                     const auto& handler = m_diploActionEvaluator.get()[id];
                     if (!handler.IsInitialized()) continue;
                     const auto value = handler.Desirability(action, nullptr, nullptr, DealDirection{0});
-                    if (m_actionPreference.get().size() <= static_cast<unsigned>(action) ||
-                        GetActionDesirability(action) == DiplomaticPreference::DISFAVORED ||
-                        GetPartnerActionPreference(other, action) == DiplomaticPreference::DISFAVORED ||
-                        !(value > FixedPoint{0}) ||
-                        !m_pPlayer->GetDiplomacy().IsDiplomaticActionValid(action, other, false, false, false, nullptr, true))
-                        continue;
-                    if (!handler.IsReady(action, true)) {
+                    if (m_actionPreference.get().size() <= static_cast<unsigned>(action)) {
+                        if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, m_actionPreference: %d : Target %d",
+                                           int(action), value.AsFloat(), int(m_actionPreference.get().size()), id);
+                            LogIt(logLevel3, player, message.c_str());
+                        }
+                    } else if (GetActionDesirability(action) == DiplomaticPreference::DISFAVORED) {
+                        if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, Desirability DISFAVORED : Target %d",
+                                           int(action), value.AsFloat(), id);
+                            LogIt(logLevel3, player, message.c_str());
+                        }
+                    } else if (GetPartnerActionPreference(other, action) == DiplomaticPreference::DISFAVORED) {
+                        if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, Partner action DISFAVORED : Target %d",
+                                           int(action), value.AsFloat(), id);
+                            LogIt(logLevel3, player, message.c_str());
+                        }
+                    } else if (!(value > FixedPoint{0})) {
+                        if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, score 0 : Target %d", int(action), value.AsFloat(), id);
+                            LogIt(logLevel3, player, message.c_str());
+                        }
+                    } else if (!m_pPlayer->GetDiplomacy().IsDiplomaticActionValid(
+                                   action, other, false, false, false, nullptr, true)) {
+                        if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, action invalid : Target %d",
+                                           int(action), value.AsFloat(), id);
+                            LogIt(logLevel3, player, message.c_str());
+                        }
+                    } else if (!handler.IsReady(action, true)) {
+                        if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, not ready : Target %d", int(action), value.AsFloat(), id);
+                            LogIt(logLevel3, player, message.c_str());
+                        }
                         m_diploActionEvaluator.edit()[id].PrepareForAction(action);
-                        continue;
-                    }
-                    const bool favored = GetActionDesirability(action) == DiplomaticPreference::FAVORED ||
-                                         GetPartnerActionPreference(other, action) == DiplomaticPreference::FAVORED;
-                    if (bestAction == DiplomaticActions::NO_DIPLOMATIC_ACTION || (favored && (!bestFavored || value > best)) ||
-                        (!bestFavored && value > best)) {
-                        best = value;
-                        bestPlayer = other;
-                        bestAction = action;
-                        bestFavored = favored;
+                    } else {
+                        const bool favored = GetActionDesirability(action) == DiplomaticPreference::FAVORED ||
+                                             GetPartnerActionPreference(other, action) == DiplomaticPreference::FAVORED;
+                        if (bestAction == DiplomaticActions::NO_DIPLOMATIC_ACTION ||
+                            (favored && (!bestFavored || value > best)) || (!bestFavored && value > best)) {
+                            if (logLevel3) {
+                                message.Format("Action %d, Score %.3f, new best : Target %d; fav : %s, "
+                                               "Prev: score %.3f ; Action %d ; Target %d ; Fav %s",
+                                               int(action), value.AsFloat(), id, favored ? "TRUE" : "FALSE",
+                                               best.AsFloat(), int(bestAction), int(bestPlayer),
+                                               bestFavored ? "TRUE" : "FALSE");
+                                LogIt(logLevel3, player, message.c_str());
+                            }
+                            best = value;
+                            bestAction = action;
+                            bestPlayer = other;
+                            bestFavored = favored;
+                        } else if (logLevel3) {
+                            message.Format("Action %d, Score %.3f, not better, "
+                                           "Prev: score %.3f ; Action %d ; Target %d ; Fav %s",
+                                           int(action), value.AsFloat(), best.AsFloat(), int(bestAction),
+                                           int(bestPlayer), bestFavored ? "TRUE" : "FALSE");
+                            LogIt(logLevel3, player, message.c_str());
+                        }
                     }
                 }
             }
             if (bestAction == DiplomaticActions::NO_DIPLOMATIC_ACTION) break;
+            if (logLevel2) {
+                message.Format("Take Action %d, %.3f, Target %d", int(bestAction), best.AsFloat(), int(bestPlayer));
+                LogIt(logLevel2, player, message.c_str());
+            }
             m_diploActionEvaluator.edit()[static_cast<int>(bestPlayer)].TakeAction(bestAction);
             acted[static_cast<int>(bestPlayer)] = true;
             best = 0;
