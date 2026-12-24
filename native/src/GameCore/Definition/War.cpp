@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/War.hpp"
+#include "GameCore/Definition/War.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -22,11 +22,6 @@ uint32 GameCore::Definition::War::GetTypeHash() const {
 // Linux XP2 RVA 0x295d020
 uint32 GameCore::Definition::War::GetCollectionIndex() const {
     return m_CollectionIndex;
-}
-
-// Linux XP2 RVA 0x2c6db10
-uint32 GameCore::Definition::War::GetWarTypeHash() const {
-    return m_WarTypeHash;
 }
 
 namespace GameCore::Definition {

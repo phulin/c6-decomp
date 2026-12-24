@@ -8,7 +8,7 @@
 #include "GameCore/Definition/Alliance.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Technology.inl"
-#include "GameCore/Definition/War.hpp"
+#include "GameCore/Definition/War.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Action/SetWarState.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
@@ -35,7 +35,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticAction.inl"
 #include "GameCore/Definition/DiplomaticActionReference.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -467,7 +467,7 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
             switch (eType) {
             case AgreementTypes::RESEARCH_AGREEMENT: {
                 Agreements kTemp;
-                kTemp.SetAgreementType(eType);
+                kTemp.SetAgreementType(AgreementTypes::RESEARCH_AGREEMENT);
                 kTemp.SetPlayers(eFromPlayer, eToPlayer);
                 bAdd = false;
                 const GameCore::Definition::TechnologyCollection& kTechnologies =
@@ -540,16 +540,16 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
             GameCore::Definitions::GetTechnologyDefinitions();
         for (const auto* kTech : kTechnologies) {
             kTemp.SetValueType(Data::TypedVariant(kTech->GetCollectionIndex()));
-            if (!kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) continue;
-
-            Agreements* pkItem = Create();
-            pkItem->SetPlayers(eFromPlayer, eToPlayer);
-            pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                kDiploActions.Find(uiSubType)->GetDuration(),
-                static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
-            pkItem->SetAgreementType(AgreementTypes::RESEARCH_AGREEMENT);
-            pkItem->SetValueType(Data::TypedVariant(kTech->GetTypeHash()));
-            kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                Agreements* pkItem = Create();
+                pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                    kDiploActions.Find(uiSubType)->GetDuration(),
+                    static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                pkItem->SetValueType(Data::TypedVariant(kTech->GetTypeHash()));
+                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            }
         }
         break;
     }
@@ -565,19 +565,19 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
             const auto& kWars = GameCore::Definitions::GetWarDefinitions();
             for (auto* const& kWar : kWars) {
                 kTemp.EditParameters().SetVariant(
-                    0xc9f3bfe3u, static_cast<int>(kWar->GetWarTypeHash()));
-                if (!kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) continue;
-
-                Agreements* pkItem = Create();
-                pkItem->SetPlayers(eFromPlayer, eToPlayer);
-                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                    kDiploActions.Find(uiSubType)->GetDuration(),
-                    static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
-                pkItem->SetAgreementType(AgreementTypes::JOINT_WAR);
-                pkItem->SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
-                pkItem->EditParameters().SetVariant(
-                    0xc9f3bfe3u, static_cast<int>(kWar->GetWarTypeHash()));
-                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+                    0xc9f3bfe3u, kWar->GetWarTypeHash());
+                if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                    Agreements* pkItem = Create();
+                    pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                    pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                        kDiploActions.Find(uiSubType)->GetDuration(),
+                        static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                    pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                    pkItem->SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+                    pkItem->EditParameters().SetVariant(
+                        0xc9f3bfe3u, kWar->GetWarTypeHash());
+                    kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+                }
             }
         }
         break;
@@ -594,19 +594,19 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
             const auto& kWars = GameCore::Definitions::GetWarDefinitions();
             for (auto* const& kWar : kWars) {
                 kTemp.EditParameters().SetVariant(
-                    0xc9f3bfe3u, static_cast<int>(kWar->GetWarTypeHash()));
-                if (!kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) continue;
-
-                Agreements* pkItem = Create();
-                pkItem->SetPlayers(eFromPlayer, eToPlayer);
-                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                    kDiploActions.Find(uiSubType)->GetDuration(),
-                    static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
-                pkItem->SetAgreementType(AgreementTypes::THIRD_PARTY_WAR);
-                pkItem->SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
-                pkItem->EditParameters().SetVariant(
-                    0xc9f3bfe3u, static_cast<int>(kWar->GetWarTypeHash()));
-                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+                    0xc9f3bfe3u, kWar->GetWarTypeHash());
+                if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                    Agreements* pkItem = Create();
+                    pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                    pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                        kDiploActions.Find(uiSubType)->GetDuration(),
+                        static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                    pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                    pkItem->SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+                    pkItem->EditParameters().SetVariant(
+                        0xc9f3bfe3u, kWar->GetWarTypeHash());
+                    kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+                }
             }
         }
         break;
@@ -619,16 +619,16 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
             GameCore::Definitions::GetAllianceDefinitions();
         for (auto* const kDiploAction : kAlliances) {
             kTemp.SetValueType(Data::TypedVariant(kDiploAction->GetCollectionIndex()));
-            if (!kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) continue;
-
-            Agreements* pkItem = Create();
-            pkItem->SetPlayers(eFromPlayer, eToPlayer);
-            pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                kDiploActions.Find(uiSubType)->GetDuration(),
-                static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
-            pkItem->SetAgreementType(AgreementTypes::ALLIANCE);
-            pkItem->SetValueType(Data::TypedVariant(kDiploAction->GetTypeHash()));
-            kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                Agreements* pkItem = Create();
+                pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                    kDiploActions.Find(uiSubType)->GetDuration(),
+                    static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                pkItem->SetValueType(Data::TypedVariant(kDiploAction->GetTypeHash()));
+                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            }
         }
         break;
     }
