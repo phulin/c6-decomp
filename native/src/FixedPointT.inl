@@ -29,10 +29,10 @@ template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator=(float source) {
     constexpr unsigned scale = 1u << Precision;
     const float whole = std::floor(source);
-    // Like XP2's Math::float_to_int, preserve the SSE indefinite result
-    // for NaN and out-of-range inputs without an invalid C++ cast.
+    // XP2 converts the whole part with SSE truncation, including on overflow.
+    // The remaining fraction is in [0, 1] for finite input.
     const unsigned integer = static_cast<unsigned>(_mm_cvttss_si32(_mm_set_ss(whole))) << Precision;
-    const auto fraction = _mm_cvttss_si32(_mm_set_ss((source - whole) * scale));
+    const int fraction = static_cast<int>((source - whole) * scale);
     m_rawValue = static_cast<int>(integer | (fraction & (scale - 1)));
     return *this;
 }
