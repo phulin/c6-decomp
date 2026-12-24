@@ -22,7 +22,7 @@
 #include "GameCore/AI/ProposePeaceEvaluator.hpp"
 #include "GameCore/AI/RequestAssistanceEvaluator.hpp"
 #include "GameCore/AI/ResearchAgreementEvaluator.hpp"
-#include "GameCore/AI/SurpriseWarEvaluator.hpp"
+#include "GameCore/AI/SurpriseWarEvaluator.inl"
 #include "GameCore/AI/ThirdPartyWarEvaluator.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
