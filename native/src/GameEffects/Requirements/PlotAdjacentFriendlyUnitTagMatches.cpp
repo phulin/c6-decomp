@@ -166,9 +166,9 @@ void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(
     if (!m_ValidUnitTypes[static_cast<int>(unit->GetType())] ||
         !IsFriendlyUnit(observer, GameCore::Context::Globals::GetPlayer(unit->GetOwner()))) return;
 
-    const GameCore::PlotCoord unitLocation(to);
+    GameCore::PlotCoord unitLocation(to);
     const GameCore::PlotCoord subjectLocation = plot->GetPlotLocation();
-    if (!unitLocation.IsValid() || !subjectLocation.IsValid()) return;
+    if (!subjectLocation.IsValid() || !unitLocation.IsValid()) return;
     if (unitLocation == subjectLocation) {
         if (m_bIncludeCenter) SetState(GameEffects::RequirementState::Met, true);
         else Invalidate();

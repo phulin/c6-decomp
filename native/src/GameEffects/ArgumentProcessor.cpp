@@ -191,35 +191,46 @@ auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& va
 // Linux XP2 RVA 0x2326b90
 auto ArgumentProcessor::GetNumericValues(ArgumentName name, ArgumentNumericList& values) const
     -> ArgumentNumericList::iterator {
-    std::size_t count = 0;
     if (const auto* arg = FindArgument(name)) {
         std::vector<std::string> tokens;
         tokens.reserve(MAX_ARGUMENT_ITEMS);
         Tokenize(arg->Value, tokens);
-        for (const auto& token : tokens) {
-            if (count == values.size()) break;
-            ArgumentNumeric base;
-            if (Parse(token, base))
-                values[count++] = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+        std::uint32_t counter = 0;
+        auto it = values.begin();
+        for (auto& token : tokens) {
+            // XP2 omits this limit. Tokenize can return more than 32 items.
+            if (counter == values.size()) break;
+            ArgumentNumeric value;
+            if (Parse(token, value)) {
+                ArgumentNumeric processed_value = ProcessNumeric(
+                    arg->Function, value, arg->Extra, arg->SecondExtra);
+                values[counter] = processed_value;
+                ++counter;
+            }
         }
+        return it + counter;
     }
-    return values.begin() + count;
+    return values.begin();
 }
 
 // Linux XP2 RVA 0x2326cd0
 auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& values) const
     -> ArgumentStringList::iterator {
-    std::size_t count = 0;
     if (const auto* arg = FindArgument(name)) {
         std::vector<std::string> tokens;
         tokens.reserve(MAX_ARGUMENT_ITEMS);
         Tokenize(arg->Value, tokens);
-        for (const auto& token : tokens) {
-            if (count == values.size()) break;
-            values[count++] = token;
+        std::uint32_t counter = 0;
+        auto it = values.begin();
+        for (auto& token : tokens) {
+            // XP2 omits this limit. Tokenize can return more than 32 items.
+            if (counter == values.size()) break;
+            values[counter] = token;
+            ++counter;
         }
+        return it + counter;
     }
-    return values.begin() + count;
+    return values.begin();
 }
 
 // Linux XP2 RVA 0x23268a0
