@@ -172,11 +172,13 @@ void MakeDeal::SetResponse(Deal::ProposalAction eAction,
 
 // Linux XP2 RVA 0x291af20
 bool MakeDeal::ActionRequiresResponse() const {
-    return GetDealAction() == Deal::ProposalAction::ADJUSTED ||
-           GetDealAction() == Deal::ProposalAction::DEMANDED ||
-           GetDealAction() == Deal::ProposalAction::PROPOSED ||
-           GetDealAction() == Deal::ProposalAction::EQUALIZE ||
-           GetDealAction() == Deal::ProposalAction::INSPECT;
+    if (GetDealAction() == Deal::ProposalAction::ADJUSTED ||
+        GetDealAction() == Deal::ProposalAction::DEMANDED ||
+        GetDealAction() == Deal::ProposalAction::PROPOSED ||
+        GetDealAction() == Deal::ProposalAction::EQUALIZE ||
+        GetDealAction() == Deal::ProposalAction::INSPECT)
+        return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x291b120

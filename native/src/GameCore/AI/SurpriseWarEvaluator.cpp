@@ -53,16 +53,15 @@ bool SurpriseWarEvaluator::IsReady(
     const GameCore::Player::Instance & other,
     bool isPrepped,
     GameCore::WarTypes) {
-    if (!owner.GetDiplomacy().CanDeclareWarOn(
+    if (owner.GetDiplomacy().CanDeclareWarOn(
             other.GetID(), GameCore::WarTypes::SURPRISE_WAR,
-            false, false, -1, nullptr))
-        return false;
-    if (isPrepped) {
-        return owner.GetMilitaryAI().HasOperationAgainst(
-            other.GetID(), true, 2,
-            GameCore::AI::Operation::OP_NONWAR_TARGET_POSITION);
+            false, false, -1, nullptr)) {
+        if (!isPrepped || owner.GetMilitaryAI().HasOperationAgainst(
+                other.GetID(), true, 2,
+                GameCore::AI::Operation::OP_NONWAR_TARGET_POSITION))
+            return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x208bb80
