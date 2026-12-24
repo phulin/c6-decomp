@@ -1,5 +1,6 @@
 """Show XP2 source locals and lexical scopes at a function address."""
 import argparse
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -55,12 +56,35 @@ def locals_at(image, address):
     return list(variables(dump(image, "--debug-info=" + entry[1], "--show-children")))
 
 
+def frame_rows(image, addresses):
+    """Query LLVM once for variable sizes and frame-relative DWARF locations."""
+    queries = "".join(f"FRAME {address:#x}\n" for address in addresses)
+    output = subprocess.check_output(
+        ["llvm-symbolizer-18", "--obj=" + str(image), "--output-style=JSON"],
+        input=queries, text=True, errors="replace")
+    for line in output.splitlines():
+        result = json.loads(line)
+        yield result["Address"]
+        for entry in result.get("Frame", ()):
+            size = entry.get("Size")
+            offset = entry.get("FrameOffset")
+            where = f"frame{offset:+#x}" if isinstance(offset, int) else "-"
+            count = str(int(size, 0)) if size else "?"
+            yield f'{entry.get("DeclLine", "-"):>5}  {count:>4} B  {where:>12}  {entry["Name"]}'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("addresses", nargs="+", type=lambda value: int(value, 16))
     parser.add_argument("--image", type=Path)
+    parser.add_argument("--frame", action="store_true",
+                        help="show byte sizes and offsets from the DWARF frame base instead of types")
     args = parser.parse_args()
     image = args.image or default_image()
+    if args.frame:
+        for row in frame_rows(image, args.addresses):
+            print(row)
+        return
     for address in args.addresses:
         print(hex(address))
         rows = locals_at(image, address)
