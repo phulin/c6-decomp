@@ -16,14 +16,14 @@
 #include <cstring>
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/UnitUpgrade.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Context/Logging.inl"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -847,7 +847,7 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
                 kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
                     ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
                 Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
-                    ResourceTypes(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount, ResourceUsageType(3));
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_UNIT);
             }
         }
 
@@ -903,14 +903,12 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
                     ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
                 Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
                     ResourceTypes(pResourceInfo->GetCollectionIndex()),
-                    iRequiredResourceAmount, ResourceUsageType(3));
+                    iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_UNIT);
             }
         }
     }
 
-    const GameCore::Definition::UnitReference pUnitInfo =
-        Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
-    kParams.itemBeingBuilt = pUnitInfo->GetUnitType();
+    kParams.itemBeingBuilt = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit))->GetUnitType();
     kParams.xCurrentProgress = m_axUnitProgress[int(eUpgradeUnit)];
     Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
         GetCity().GetComponentID(), int(eUpgradeUnit), int(eMilitaryFormation));
@@ -963,7 +961,7 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
         for (auto* const pResourceCostInfo : kResourceCosts) {
             if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
                 !pResourceCostInfo->GetResourceReference()) continue;
-            if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != int(eBuildingType)) continue;
+            if (int(eBuildingType) != pResourceCostInfo->GetBuildingReference()->GetCollectionIndex()) continue;
 
             GameCore::ResourceTypes eResource =
                 ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
@@ -987,13 +985,15 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
     int iProgressPercentage = GetPercentComplete(eBuildingType);
     Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xd8a30267),
         GetCity().GetComponentID(), int(eBuildingType));
-    int iBuildingPlotIndex = m_aiConstructionPlot[int(eBuildingType)];
-    if (iProgressPercentage < 100 && iBuildingPlotIndex >= 0) {
-        GameCore::PlotCoord kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
-        Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
-            m_pCity.edit(), iProgressPercentage, false);
-        Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
-            GetCity().GetComponentID(), kBuildingLocation, int(eBuildingType), iProgressPercentage);
+    if (iProgressPercentage < 100) {
+        int iBuildingPlotIndex = m_aiConstructionPlot[int(eBuildingType)];
+        if (iBuildingPlotIndex >= 0) {
+            GameCore::PlotCoord kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+            Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
+                m_pCity.edit(), iProgressPercentage, false);
+            Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                GetCity().GetComponentID(), kBuildingLocation, int(eBuildingType), iProgressPercentage);
+        }
     }
 
     kParams.itemBeingBuilt = buildingDef->GetBuildingType();
