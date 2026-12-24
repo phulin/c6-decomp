@@ -483,6 +483,7 @@ def _render(record, records, problems, parents, anonymous):
             ("Builder", "0x2a4fdb0, 0x2a4fe30")],
         "GameCore::Map::Player::Visibility::Instance::Layer": [
             ("Instance", "0x2bbb780, 0x2bc54a0"),
+            ("Manager", "0x2bc4188, 0x2bc4521, 0x2bc4533, 0x2bc4868"),
             ("GameCore::Cache::Map::Player::Visibility::Instance", "0x27f4b68")],
         "GameCore::Player::Culture": [("GameCore::Cache::Player::Culture", "0x27ca1f0")],
         "GameCore::Game::Instance": [("Processor", "0x2a0c192, 0x2a0c3f7")],
