@@ -24,6 +24,7 @@
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Religion.inl"
+#include "GameCore/Unit/ReligionInitiation.inl"
 #include "GameCore/YieldTypes.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
