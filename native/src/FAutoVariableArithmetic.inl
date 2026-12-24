@@ -14,6 +14,12 @@ __attribute__((always_inline)) T FAutoVariable<T, Owner>::operator+(const T& rhs
     return m_value + rhs;
 }
 
+// FAutoVariable.h:446, inlined in AnalyzeForces at 0x214a89e.
+template<class T, class Owner>
+__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator-(const T& rhs) const {
+    return m_value - rhs;
+}
+
 // FAutoVariable.h:453, inlined in TryPurchasePlot at 0x20a4a94.
 template<class T, class Owner>
 __attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator-=(const T& rhs) {
