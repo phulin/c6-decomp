@@ -35,8 +35,9 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     const uint8 margin = 0xfb;
     const uint8 shallow = 0xfa;
     m_kTerrainGrid.SetAll(MarkData(outside));
+    // Linux XP2 RVA 0x2d1de30
     if (!MarkTiles(m_kTerrainGrid, water, [this, iLandmassID](int x, int y) {
-            const GameCore::Map::Plot::Instance* plot = m_pMap->GetPlot(x, y);
+            const GameCore::Map::Plot::Instance* plot = m_pMap->GetPlotUnchecked(x, y);
             return plot->GetLandmass()->GetID() == iLandmassID;
         })) return false;
     MarkGrid& grid = m_kTempGridA;
@@ -112,9 +113,10 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     CountMark(grid, outside);
     CountMark(grid, water);
     CopyMarkGrid(m_kTerrainGrid, grid);
+    // Linux XP2 RVA 0x2d1de90
     MarkTiles(grid, 1, [this](int x, int y) {
         if (m_kTempGridA.GetValueFromIndex(x, y).mMark == 0xfe) return false;
-        return m_pMap->GetPlot(x, y)->IsImpassable();
+        return m_pMap->GetPlotUnchecked(x, y)->IsImpassable();
     });
     seeds = AppendFloodfillSeedLocationsFromMarkBoundary(0, water, outside, grid, 0);
     seeds = AppendFloodfillSeedLocationsFromMarkBoundary(seeds, water, 1, grid, 0);
