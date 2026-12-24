@@ -4,6 +4,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
 #include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/CivicReferences.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -192,11 +193,6 @@ void Civic::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
     m_UITreeRow = uITreeRow;
 }
 
-// Linux XP2 RVA 0x1fcc9f0
-const BoostReferenceCollection & Civic::GetBoostCollectionRef() const {
-    return m_BoostCollectionRef;
-}
-
 // Linux XP2 RVA 0x2288020
 void Civic::SetBoostCollectionRef(BoostReferenceCollection && boostCollectionRef) {
     m_BoostCollectionRef = std::move(boostCollectionRef);
@@ -210,11 +206,6 @@ void Civic::SetBuildingCollectionReference(BuildingReferenceCollection && buildi
 // Linux XP2 RVA 0x2288370
 void Civic::SetDistrictCollectionReference(DistrictReferenceCollection && districtCollectionReference) {
     m_DistrictCollectionReference = std::move(districtCollectionReference);
-}
-
-// Linux XP2 RVA 0x20de400
-const Era * Civic::GetEraReference() const {
-    return m_EraReference;
 }
 
 // Linux XP2 RVA 0x2288430
