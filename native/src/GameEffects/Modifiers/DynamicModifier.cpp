@@ -111,19 +111,20 @@ DynamicModifier::DynamicModifier(GameEffects::Instance& gameEffects,
       m_Subjects(AutoVariableString("m_Subjects"), m_syncArchive),
       m_GameEffects(gameEffects),
       m_Collection(collection),
-      m_Effect(effect) {
+      m_Effect(effect),
+      m_IteratingCollectionCounter(0) {
     SubscribeToDesyncCallbacks();
 
     const std::string ownerRequirementSetId = m_Definition.get()->GetOwnerRequirementSetId();
     if (!ownerRequirementSetId.empty()) {
+        auto& requirementSystem = m_GameEffects.GetRequirementSystem();
         auto ownerPrimaryObject = m_Owner.get()->GetPrimaryObject();
-        m_OwnerRequirementSet = m_GameEffects.GetRequirementSystem().GetRequirementSet(
+        m_OwnerRequirementSet = requirementSystem.GetRequirementSet(
             ownerPrimaryObject, ownerPrimaryObject, ownerRequirementSetId);
-    }
-
-    if (m_OwnerRequirementSet) {
-        m_OwnerRequirementSetStateChangedHandle = m_OwnerRequirementSet->GetOnStateChanged().Subscribe(
-            std::bind(&DynamicModifier::OnOwnerRequirementSetStateChanged, this));
+        if (m_OwnerRequirementSet) {
+            m_OwnerRequirementSetStateChangedHandle = m_OwnerRequirementSet->GetOnStateChanged().Subscribe(
+                std::bind(&DynamicModifier::OnOwnerRequirementSetStateChanged, this));
+        }
     }
     if (m_Collection && !m_Definition.get()->IsRunOnce()) {
         m_OnCollectionChangedEventHandle = m_Collection->GetOnChanged().Subscribe(
@@ -132,8 +133,8 @@ DynamicModifier::DynamicModifier(GameEffects::Instance& gameEffects,
             GameCore::Message::Slot<DynamicModifier, void, GameEffects::ModifierObjectReference&, bool>(
                 this, &DynamicModifier::OnCollectionItemAddedOrRemoved));
     }
-    if (m_Owner.get()) {
-        m_OwnerDestroyedEventHandle = m_Owner.get()->GetOnDestroyed().Subscribe(
+    if (owner) {
+        m_OwnerDestroyedEventHandle = owner->GetOnDestroyed().Subscribe(
             // Linux XP2 RVA 0x23f93e0
             [this](const GameEffects::ModifierObjectReference&) {
                 GameEffects::Logging::LogWarning(
@@ -287,36 +288,36 @@ bool DynamicModifier::LoadState(GameEffects::ModifierObjectReferenceList subject
             m_TrackedSubjects.emplace(object, std::move(trackedSubject));
         }
     }
-    for (const auto& subject : subjects) {
-        subject->MarkAsAffected(DynamicModifier::GetDefinition()->GetId(), DynamicModifier::GetInstanceId());
-        GameEffects::Modifiers::TrackedSubject trackedSubject(this, subject);
-        auto [it, inserted] = m_TrackedSubjects.emplace(subject, std::move(trackedSubject));
-        if (inserted) it->second.EffectApplied = !m_Definition.get()->IsRepeatable();
-        const auto range = std::equal_range(trackedObjects.begin(), trackedObjects.end(), subject, less);
-        if (range.first == range.second) trackedObjects.insert(range.first, subject);
+    for (auto& subject : subjects) {
+        if (subject) {
+            subject->MarkAsAffected(DynamicModifier::GetDefinition()->GetId(), DynamicModifier::GetInstanceId());
+            GameEffects::Modifiers::TrackedSubject trackedSubject(this, subject);
+            if (!DynamicModifier::GetDefinition()->IsRepeatable()) trackedSubject.EffectApplied = true;
+            m_TrackedSubjects.emplace(subject, std::move(trackedSubject));
+            const auto range = std::equal_range(trackedObjects.begin(), trackedObjects.end(), subject, less);
+            if (range.first == range.second) trackedObjects.insert(range.first, subject);
+        }
     }
     m_Subjects = std::move(subjects);
     CopyAssignment(m_IsActivated, activated);
     CopyAssignment(m_WasActivated, wasActivated);
     const unsigned int originalSubjectCount = static_cast<unsigned int>(m_Subjects.get().size());
-    const std::string& modifier = DynamicModifier::ToString();
-    const auto& definition = DynamicModifier::GetDefinition();
-    const std::string& ownerName = DynamicModifier::ToString();
     GameEffects::Logging::AttachingModifierWithState(
-        modifier, definition, ownerName, originalSubjectCount, m_IsActivated.get(), m_WasActivated.get());
+        DynamicModifier::ToString(), DynamicModifier::GetDefinition(), DynamicModifier::ToString(),
+        originalSubjectCount, activated, wasActivated);
     if (m_IsActivated != OwnerRequirementsMet()) {
         GameEffects::Logging::LogWarning(
             "Loading Modifier State - Modifier active state doesn't match owner requirements state! Correcting this.");
         if (m_IsActivated.get()) DynamicModifier::Deactivate();
         else DynamicModifier::Activate();
     } else if (m_IsActivated.get()) {
-        m_Effect->BeforeUpdate(GetInstanceId());
+        m_Effect->BeforeUpdate(DynamicModifier::GetInstanceId());
         UpdateTrackedSubjects(trackedObjects);
         if (m_IsActivated.get() && !m_Definition.get()->IsRunOnce()) TrackSubjectsFromCollection();
-        m_Effect->AfterUpdate(GetInstanceId());
+        m_Effect->AfterUpdate(DynamicModifier::GetInstanceId());
     }
     GameEffects::Logging::AttachingModifierWithStatePostReconcile(
-        DynamicModifier::ToString(), DynamicModifier::GetDefinition(), originalSubjectCount,
+        DynamicModifier::ToString(), m_Definition.get(), originalSubjectCount,
         static_cast<unsigned int>(m_Subjects.get().size()));
     return true;
 }
@@ -330,11 +331,7 @@ bool DynamicModifier::OwnerRequirementsMet() const {
 void DynamicModifier::Activate() {
     if (m_IsDisabled.get() || m_IsActivated.get() || !OwnerRequirementsMet()) return;
     m_IsActivated = true;
-    int instanceId;
-    if (m_Effect) {
-        instanceId = DynamicModifier::GetInstanceId();
-        m_Effect->AttachModifier(instanceId);
-    }
+    if (m_Effect) m_Effect->AttachModifier(DynamicModifier::GetInstanceId());
     if (!m_WasActivated.get() && m_Definition.get()->IsNewOnly()) {
         if (m_Collection) {
             GameEffects::ModifierObjectReferenceList items;
@@ -510,7 +507,7 @@ void DynamicModifier::ApplyEffect(GameEffects::ModifierObjectReference& subject)
     if (m_IsDisabled.get()) return;
     if (m_Definition.get() && m_Definition.get()->GetSubjectStackLimit()) {
         if (m_GameEffects.GetModifierSystem().GetModifierAffectedByCount(
-                DynamicModifier::GetDefinition()->GetId(), subject) >
+                m_Definition.get()->GetId(), subject) >
             m_Definition.get()->GetSubjectStackLimit())
             return;
         GameEffects::Logging::ApplyingEffect(DynamicModifier::ToString(), subject->ToString());
@@ -531,25 +528,27 @@ bool DynamicModifier::CheckApplyEffects(GameEffects::Modifiers::TrackedSubject& 
     GameEffects::RequirementSetReference& requirement = trackedSubject.RequirementSet;
     const bool met = !requirement || requirement->IsMet();
     const bool subjectTriggered = requirement && requirement->IsTriggered();
-    if (!met && !subjectTriggered) {
+    if (met || subjectTriggered) {
+        if (trackedSubject.EffectApplied != true || subjectTriggered || ownerTriggered) {
+            const GameEffects::ModifierObjectReferenceList& subjects = m_Subjects.get();
+            const auto bounds = std::equal_range(subjects.begin(), subjects.end(), subject, DynamicModifierComparator{});
+            if (bounds.first == bounds.second) {
+                auto& mutSubjects = m_Subjects.edit();
+                mutSubjects.insert(bounds.first, subject);
+            }
+            if (!m_Definition.get()->IsRepeatable()) trackedSubject.EffectApplied = true;
+            ApplyEffect(subject);
+            return true;
+        }
+    } else {
         if (requirement->GetState() == GameEffects::RequirementState::NeverMet) {
             trackedSubject.RequirementSetOnChangedHandle.Unsubscribe();
-            requirement.reset();
+            requirement = nullptr;
             trackedSubject.Ignored = true;
         }
         RemoveEffects(trackedSubject);
-        return false;
     }
-    if (trackedSubject.EffectApplied && !ownerTriggered && !subjectTriggered) return false;
-    const GameEffects::ModifierObjectReferenceList& subjects = m_Subjects.get();
-    const auto bounds = std::equal_range(subjects.begin(), subjects.end(), subject, DynamicModifierComparator{});
-    if (bounds.first == bounds.second) {
-        auto& mutSubjects = m_Subjects.edit();
-        mutSubjects.insert(bounds.first, subject);
-    }
-    if (!m_Definition.get()->IsRepeatable()) trackedSubject.EffectApplied = true;
-    ApplyEffect(subject);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2334c00
@@ -569,15 +568,16 @@ void DynamicModifier::AddTrackedSubject(GameEffects::ModifierObjectReference& it
     GameEffects::Modifiers::TrackedSubject& trackedSubject = result.first->second;
     const auto& requirementSetId = m_Definition.get()->GetSubjectRequirementSetId();
     if (!trackedSubject.Ignored && !trackedSubject.RequirementSet && !requirementSetId.empty()) {
-        auto ownerPrimaryObject = m_Owner.get()->GetPrimaryObject();
-        GameEffects::RequirementSetReference requirementSet =
-            m_GameEffects.GetRequirementSystem().GetRequirementSet(ownerPrimaryObject, item, requirementSetId);
-        trackedSubject.RequirementSet = std::move(requirementSet);
-        if (trackedSubject.RequirementSet) {
-            trackedSubject.RequirementSetOnChangedHandle = trackedSubject.RequirementSet->GetOnStateChanged().Subscribe(
+        const auto& owner = m_Owner.get();
+        auto& requirementSystem = m_GameEffects.GetRequirementSystem();
+        auto requirementSet = requirementSystem.GetRequirementSet(owner->GetPrimaryObject(), item, requirementSetId);
+        if (requirementSet) {
+            auto handle = requirementSet->GetOnStateChanged().Subscribe(
                 GameCore::Message::Slot<DynamicModifier, void, const GameEffects::IRequirementSet*,
                                        GameEffects::RequirementState, GameEffects::RequirementState>(
                     this, &DynamicModifier::OnSubjectRequirementSetStateChanged));
+            trackedSubject.RequirementSet = std::move(requirementSet);
+            trackedSubject.RequirementSetOnChangedHandle = std::move(handle);
         } else {
             trackedSubject.Ignored = true;
         }
