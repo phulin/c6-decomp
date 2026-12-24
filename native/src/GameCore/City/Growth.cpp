@@ -391,10 +391,8 @@ GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
 // Linux XP2 RVA 0x288a900
 void Growth::AddGrowth(GameCore::FixedPoint xGrowth) {
     m_xFood += xGrowth;
-    const GameCore::FixedPoint xFood = GetFood();
-    GameCore::FixedPoint xGrowthThreshold(
-        GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()));
-    if (xFood >= xGrowthThreshold) {
+    if (GetFood() >= GameCore::FixedPoint(
+            GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()))) {
         m_xFood -= GameCore::FixedPoint(
             GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()));
         EditCity().ChangePopulation(1);
@@ -402,18 +400,14 @@ void Growth::AddGrowth(GameCore::FixedPoint xGrowth) {
                 GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()))) {
             m_xFood = GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()) - 1;
         }
-    } else {
-        const GameCore::FixedPoint xFood = GetFood();
-        const GameCore::FixedPoint xZero(0);
-        if (xFood < xZero) {
-            if (GetCity().GetPopulation() >= 2) {
-                EditCity().ChangePopulation(-1);
-                const GameCore::FixedPoint xGrowthThreshold = GameCore::FixedPoint(
-                    GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation())) + xGrowth;
-                m_xFood = Platform::Max(xGrowthThreshold, GameCore::FixedPoint(0));
-            } else {
-                m_xFood = 0;
-            }
+    } else if (GetFood() < GameCore::FixedPoint(0)) {
+        if (GetCity().GetPopulation() >= 2) {
+            EditCity().ChangePopulation(-1);
+            const GameCore::FixedPoint xGrowthThreshold = GameCore::FixedPoint(
+                GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()));
+            m_xFood = Platform::Max(xGrowthThreshold + xGrowth, GameCore::FixedPoint(0));
+        } else {
+            m_xFood = 0;
         }
     }
 }
@@ -577,19 +571,15 @@ int Growth::GetHousingFromBuildings() const {
     int iTotalBuildingHousing = 0;
     const GameCore::Definition::BuildingCollection & kBuildings =
         GameCore::Definitions::GetBuildingDefinitions();
-    if (static_cast<int>(kBuildings.GetCount()) > 0) {
-        int iI = 0;
-        do {
-            const GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(iI);
-            if (GetCity().GetBuildings().HasBuilding(eBuilding) &&
-                !GetCity().GetBuildings().IsPillaged(eBuilding)) {
-                const auto * pkBuilding = kBuildings.At(static_cast<uint32_t>(eBuilding));
-                int iPopulation = pkBuilding->GetHousing();
-                if (iPopulation < 0) iPopulation = 0;
-                iTotalBuildingHousing += iPopulation;
-            }
-            ++iI;
-        } while (iI < static_cast<int>(kBuildings.GetCount()));
+    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+        const GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(iI);
+        if (GetCity().GetBuildings().HasBuilding(eBuilding) &&
+            !GetCity().GetBuildings().IsPillaged(eBuilding)) {
+            const auto * pkBuilding = kBuildings.At(static_cast<uint32_t>(eBuilding));
+            int iPopulation = pkBuilding->GetHousing();
+            if (iPopulation < 0) iPopulation = 0;
+            iTotalBuildingHousing += iPopulation;
+        }
     }
     return iTotalBuildingHousing + m_iHousingFromBuildingsModifier;
 }
@@ -758,9 +748,8 @@ int Growth::GetAmenitiesFromEntertainment() const {
             iTotalEntertainment += iBestEntertainmentFromRegional;
         } else if (GetCity().GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(iI)) &&
                    !GetCity().GetBuildings().IsPillaged(static_cast<GameCore::BuildingTypes>(iI))) {
-            int iBuildingEntertainment = iEntertainment;
-            if (GetCity().GetPower().IsFullyPowered()) iBuildingEntertainment += iEntertainmentBonusWithPower;
-            iTotalEntertainment += iBuildingEntertainment;
+            iTotalEntertainment += iEntertainment;
+            if (GetCity().GetPower().IsFullyPowered()) iTotalEntertainment += iEntertainmentBonusWithPower;
         }
     }
 
