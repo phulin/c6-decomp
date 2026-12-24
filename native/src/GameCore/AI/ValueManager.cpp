@@ -867,8 +867,8 @@ GameCore::FixedPoint ValueManager::HousingModifierValue(
     GameCore::FixedPoint discountRate, int currentPopulation, int housingIncrease,
     int startTurn, int endTurn) {
     GameCore::FixedPoint value{0};
-    int nextTurn = endTurn;
     int turn = -1;
+    int nextTurn = endTurn;
     const GameCore::FixedPoint xCityFoodSurplus = cityGrowth.GetFoodSurplus();
     const int iCityHousing = cityGrowth.GetHousing();
     GameCore::FixedPoint lostFood =
@@ -885,35 +885,34 @@ GameCore::FixedPoint ValueManager::HousingModifierValue(
         currentPopulation = nextPopulation;
     }
 
-    currentPopulation = -currentPopulation;
     while (cityAi.GetNextFoodBoundary(turn, nextTurn, nextPopulation, curLostFood) &&
            turn < endTurn) {
         GameCore::FixedPoint bonusFood =
             xCityFoodSurplus *
                 (GameCore::Rules::Economic::Get().GetHousingSurplusReduction(
-                     iCityHousing + housingIncrease + currentPopulation) -
+                     iCityHousing + housingIncrease - currentPopulation) -
                  GameCore::FixedPoint{1}) +
             lostFood;
         bonusFood = NormalizeYields(bonusFood, GameCore::YIELD_FOOD, nullptr) *
                     GameCore::FixedPoint{2};
-        value += DiscountIncomeStream(bonusFood, discountRate, std::min(nextTurn, endTurn)) -
-                 DiscountIncomeStream(bonusFood, discountRate, std::max(turn, startTurn));
+        value += DiscountIncomeStream(bonusFood, discountRate, std::min(endTurn, nextTurn)) -
+                 DiscountIncomeStream(bonusFood, discountRate, std::max(startTurn, turn));
         turn = nextTurn;
         lostFood = curLostFood;
-        currentPopulation = -nextPopulation;
+        currentPopulation = nextPopulation;
     }
 
     if (curLostFood > GameCore::FixedPoint{0}) {
         GameCore::FixedPoint bonusFood =
             xCityFoodSurplus *
                 (GameCore::Rules::Economic::Get().GetHousingSurplusReduction(
-                     iCityHousing + housingIncrease + currentPopulation) -
+                     iCityHousing + housingIncrease - currentPopulation) -
                  GameCore::FixedPoint{1}) +
             lostFood;
         bonusFood = NormalizeYields(bonusFood, GameCore::YIELD_FOOD, nullptr) *
                     GameCore::FixedPoint{2};
         value += DiscountIncomeStream(bonusFood, discountRate, endTurn) -
-                 DiscountIncomeStream(bonusFood, discountRate, std::max(turn, startTurn));
+                 DiscountIncomeStream(bonusFood, discountRate, std::max(startTurn, turn));
     }
     return value;
 }
@@ -1266,10 +1265,9 @@ GameCore::FixedPoint ValueManager::ModifierValue(
     GameCore::FixedPoint modValue{0};
     const GameCore::AI::GameEffectAnalyzer & effectAnalyzer =
         GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
-    (void)effectAnalyzer;
     for (const auto & analyzer : mods) {
         GameCore::AI::GameModifierAnalysis tempAnalysis(modInfo);
-        if (!effectAnalyzer.AnalyzeModifier(tempAnalysis, analyzer, changes)) continue;
+        if (effectAnalyzer.AnalyzeModifier(tempAnalysis, analyzer, changes)) {
         if (tempAnalysis.Yield != GameCore::YieldTypes{-1}) {
             modValue += NormalizeYields(
                 GameCore::FixedPoint{tempAnalysis.ExpectedBonusValue}, tempAnalysis.Yield, nullptr);
@@ -1279,6 +1277,7 @@ GameCore::FixedPoint ValueManager::ModifierValue(
             if (maxMag < -0x7fffff) maxMag = -0x7fffff;
             if (maxMag > 0x7fffff) maxMag = 0x7fffff;
             modValue += GameCore::FixedPoint{maxMag};
+        }
         }
     }
     return modValue;
@@ -1338,12 +1337,11 @@ GameCore::FixedPoint ValueManager::AllianceValue(
     const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
     GameCore::FixedPoint worth{0};
     const auto & playerDiplomacy = player.GetDiplomaticAI();
-    GameCore::FixedPoint initialTrust = playerDiplomacy.GetTrustValue(opponent);
-    GameCore::FixedPoint baseTrust{20};
-    GameCore::FixedPoint scaleValue{0.02f};
-    GameCore::FixedPoint trustValue = initialTrust * scaleValue * baseTrust;
-    trustValue = std::max(trustValue, -baseTrust);
-    trustValue = std::min(trustValue, baseTrust);
+    GameCore::FixedPoint baseTrust = playerDiplomacy.GetTrustValue(opponent);
+    GameCore::FixedPoint scaleValue{20};
+    GameCore::FixedPoint trustValue = baseTrust * GameCore::FixedPoint{0.02f} * scaleValue;
+    trustValue = std::max(trustValue, -scaleValue);
+    trustValue = std::min(trustValue, scaleValue);
     worth = trustValue;
     if (!(worth > GameCore::FixedPoint{0})) return worth;
 
@@ -1539,15 +1537,11 @@ GameCore::FixedPoint ValueManager::Value(
     modAnalysis.Unit = &unit;
     if (mods) {
         GameCore::AI::AiMapChanges changes;
-        const GameCore::FixedPoint bonus = ModifierValue(modAnalysis, *mods, changes);
-        if (bonus > GameCore::FixedPoint{5 * Definitions::GetUnitPromotionDefinitions()
-                                                .At(static_cast<unsigned>(promotion))->GetLevel()}) {
-            promotionValue += ModifierValue(modAnalysis, *mods, changes);
-        } else {
-            promotionValue += GameCore::FixedPoint{
-                5 * Definitions::GetUnitPromotionDefinitions()
-                        .At(static_cast<unsigned>(promotion))->GetLevel()};
-        }
+        promotionValue += ModifierValue(modAnalysis, *mods, changes) > GameCore::FixedPoint{5 * Definitions::GetUnitPromotionDefinitions()
+                .At(static_cast<unsigned>(promotion))->GetLevel()}
+            ? ModifierValue(modAnalysis, *mods, changes)
+            : GameCore::FixedPoint{5 * Definitions::GetUnitPromotionDefinitions()
+                .At(static_cast<unsigned>(promotion))->GetLevel()};
     }
     return promotionValue;
 }
