@@ -6,3 +6,8 @@
 inline bool GameCore::Definition::Feature_XP2::IsEruptable() const {
     return m_Eruptable;
 }
+
+// Linux XP2 RVA 0x2974e10
+inline bool GameCore::Definition::Feature_XP2::IsValidForReplacement() const {
+    return m_ValidForReplacement;
+}

@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Feature_XP2.hpp"
+#include "GameCore/Definition/Feature_XP2.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -51,11 +51,6 @@ void GameCore::Definition::Feature_XP2::SetIsVolcano(bool volcano) {
 // Linux XP2 RVA 0x22cca70
 void GameCore::Definition::Feature_XP2::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2974e10
-bool GameCore::Definition::Feature_XP2::IsValidForReplacement() const {
-    return m_ValidForReplacement;
 }
 
 // Linux XP2 RVA 0x2dd9880

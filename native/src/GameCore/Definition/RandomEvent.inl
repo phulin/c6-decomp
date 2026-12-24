@@ -49,3 +49,8 @@ inline int32 GameCore::Definition::RandomEvent::GetMovement() const {
 inline const GameCore::Definition::RandomEvent_YieldReferenceCollection & GameCore::Definition::RandomEvent::GetYieldCollection() const {
     return m_YieldCollection;
 }
+
+// Linux XP2 RVA 0x2974660
+inline uint32 GameCore::Definition::RandomEvent::GetRandomEventTypeHash() const {
+    return m_RandomEventTypeHash;
+}

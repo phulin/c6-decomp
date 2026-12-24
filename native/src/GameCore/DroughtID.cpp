@@ -1,10 +1,6 @@
-#include "GameCore/DroughtID.hpp"
+#include "GameCore/DroughtID.inl"
 
 namespace GameCore {
-
-// Linux XP2 RVA 0x27306a0
-DroughtID::DroughtID(uint objectID)
-    : ComponentID(PlayerTypes{-1}, objectID, GAME_DROUGHT) {}
 
 // Linux XP2 RVA 0x2973ff0
 DroughtID::DroughtID() {

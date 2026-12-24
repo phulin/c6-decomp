@@ -1,4 +1,4 @@
-#include "GameCore/Game/Climate/OneOff.hpp"
+#include "GameCore/Game/Climate/OneOff.inl"
 #include "String/BasicT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -47,16 +47,6 @@ GameCore::Game::Climate::OneOff & OneOff::operator=(GameCore::Game::Climate::One
     m_eSeverity = rhs.m_eSeverity;
     m_szName = rhs.m_szName;
     return *this;
-}
-
-// Linux XP2 RVA 0x2974dc0
-GameCore::RandomEventTypes OneOff::GetType() const {
-    return m_eEventType;
-}
-
-// Linux XP2 RVA 0x29740e0
-const GameCore::Game::Climate::PlotIndexVector & OneOff::GetPlots() const {
-    return m_vPlots;
 }
 
 // Linux XP2 RVA 0x2974680

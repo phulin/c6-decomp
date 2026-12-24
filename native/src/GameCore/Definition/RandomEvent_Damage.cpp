@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/RandomEvent_Damage.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -43,11 +43,6 @@ int32 GameCore::Definition::RandomEvent_Damage::GetDatabaseRowId() const noexcep
 // Linux XP2 RVA 0x22f9040
 void GameCore::Definition::RandomEvent_Damage::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2974aa0
-uint32 GameCore::Definition::RandomEvent_Damage::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x2a133e0
@@ -112,29 +107,14 @@ const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventRefe
 // Linux XP2 RVA 0x227f5c0
 RandomEvent_Damage::~RandomEvent_Damage() = default;
 
-// Linux XP2 RVA 0x2974a80
-GameCore::Optional<int> RandomEvent_Damage::GetCoastalLowlandPercentage() const {
-    return m_CoastalLowlandPercentage;
-}
-
 // Linux XP2 RVA 0x2245b90
 void RandomEvent_Damage::SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage) {
     m_CoastalLowlandPercentage = coastalLowlandPercentage;
 }
 
-// Linux XP2 RVA 0x2974a50
-GameCore::Optional<int> RandomEvent_Damage::GetMaxTurn() const {
-    return m_MaxTurn;
-}
-
 // Linux XP2 RVA 0x2245bd0
 void RandomEvent_Damage::SetMaxTurn(const GameCore::Optional<int> & maxTurn) {
     m_MaxTurn = maxTurn;
-}
-
-// Linux XP2 RVA 0x2974a30
-GameCore::Optional<int> RandomEvent_Damage::GetMinTurn() const {
-    return m_MinTurn;
 }
 
 // Linux XP2 RVA 0x2245bf0
