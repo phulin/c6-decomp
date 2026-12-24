@@ -335,7 +335,20 @@ def xp2_iterator_swap(header):
 
 
 def xp2_sort(header):
-    """XP2 defines both quick_sort_impl overloads directly in eastl."""
+    """Restore XP2 merge sort and the namespace of quick_sort_impl."""
+    from eastl_vector import _replace
+
+    # The scratch buffer is freed with its allocation alignment at 0x21a2d88.
+    # At 0x21a2e9e the third quarter uses signed division. XP2's 32-bit
+    # container sizes fit the sum in a 64-bit iterator difference.
+    _replace(header, [
+        ("EASTLFree(allocator, pBuffer, nCount * sizeof(value_type));",
+         "deallocate_memory(allocator, pBuffer, nCount * sizeof(value_type), EASTL_ALIGN_OF(value_type), 0);"),
+        ("const difference_type nQ3((difference_type)(((size_t)nMid + (size_t)nCount) >> 1));  "
+         "// Equivalent to (nQ3 = (nMid + nCount) / 2) but handles the case of integer rollover.",
+         "const difference_type nQ3((nMid + nCount) / 2);"),
+    ])
+
     # The recursive helpers at 0x2d0f8c0 and 0x2d11450 belong to eastl.
     # Other helpers such as Log2 still belong to eastl::Internal.
     original = header.read_text()
