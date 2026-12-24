@@ -176,7 +176,7 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
         }
 
         Route tradeRoute;
-        tradeRoute.Initialize(++m_iTotalRoutesCreated - 1, Context::Globals::GetGame()->GetCurrentGameTurn(),
+        tradeRoute.Initialize(m_iTotalRoutesCreated++, Context::Globals::GetGame()->GetCurrentGameTurn(),
                               traderUnit.GetComponentID(), originCity, destinationCity);
         traderUnit.EditTrade().SetActiveRoute(originCity, destinationCity);
         if (resourceType != ResourceTypes::NO_RESOURCE) {
