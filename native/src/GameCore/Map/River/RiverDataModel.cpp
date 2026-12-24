@@ -34,9 +34,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 
-// SparsePlotData::Size uses this index vector in the river queries.
-template unsigned Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::size() const;
-
 namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2de4640

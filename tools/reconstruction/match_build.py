@@ -885,6 +885,20 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/Game/DiplomaticRelations.cpp"
                 and relations not in includes):
             context.extend(["-include", relations])
+        # The same Game_Diplomacy.cpp reader (0x29808e0) calls GetWarType
+        # at +0x368 without a cleanup for its live joint-war array.
+        game_relations = "GameCore/Game/DiplomaticRelations.cpp"
+        if (source.resolve() == ROOT / "native/src" / relations
+                and game_relations not in includes):
+            context.extend(["-include", game_relations])
+        # SparsePlotData::Size uses the integer index vector for river
+        # queries. Diplomatic.cpp:256 (0x205bf6b) reads that vector without
+        # cleanup, and its IndexList assignment only guards edit().
+        vector_int = "Types/VectorInt.inl"
+        if (source.resolve() in (ROOT / "native/src/GameCore/Map/River/RiverDataModel.cpp",
+                                 ROOT / "native/src/Serialization/GameCore/AI/Diplomatic.cpp")
+                and vector_int not in includes):
+            context.extend(["-include", vector_int])
         # The promise turn helpers and ProcessPromises (0x2aadb50)
         # share Player_Diplomacy.cpp, XP2 compilation unit 0x0866d505.
         diplomacy = ROOT / "native/src/GameCore/Player/Diplomacy.cpp"
