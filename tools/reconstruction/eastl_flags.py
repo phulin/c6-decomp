@@ -131,12 +131,16 @@ def xp2_mutable_erase(header):
 
 
 def xp2_iterator_access(include):
-    """Restore XP2 exception coverage for vector and tree iteration."""
+    """Restore XP2 exception coverage for container iterators."""
     # The diplomacy reader (0x2a9c9b0) has separate cleanup entries
     # for mutable rbtree and vector_map begin/end calls. vector_map
     # inherits these accessors from vector. The river query (0x2de7750)
     # likewise has cleanup for const reverse iteration.
     signatures = {
+        # CalculatePoints (0x23929e0) has cleanup for the const hash
+        # iterators. Their definitions are inside the class.
+        "internal/hashtable.h": (None, (
+            ("const_iterator", "begin() const"), ("const_iterator", "end() const"))),
         "internal/red_black_tree.h": ("rbtree<K, V, C, A, E, bM, bU>", (
             ("iterator", "begin()"), ("iterator", "end()"))),
         "vector.h": ("vector<T, Allocator>", (
@@ -149,7 +153,9 @@ def xp2_iterator_access(include):
         original = header.read_text()
         lines = original.splitlines(keepends=True)
         for result, method in methods:
-            for signature in (f"{result} {method};", f"{owner}::{method}"):
+            declaration = f"{result} {method}"
+            forms = (declaration + ";", f"{owner}::{method}") if owner else (declaration,)
+            for signature in forms:
                 indices = [i for i, line in enumerate(lines)
                            if " ".join(line.replace(" EA_NOEXCEPT", "").split()) == signature]
                 if len(indices) != 1:
