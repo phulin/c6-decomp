@@ -132,21 +132,21 @@ void Manager::LogRouteStarted(Player::CityID originCity, Player::CityID destinat
 // Linux XP2 RVA 0x2c0bf90
 void Manager::LogRouteEnded(RouteEndedReason reason, Player::CityID originCity,
                             Player::CityID destinationCity, const Route & route) const {
-    const char * reasonText = "";
+    ::String::Basic sReason = "";
     switch (reason) {
-    case RouteEndedReason::EXPIRED: reasonText = "Expired"; break;
-    case RouteEndedReason::CANCELED: reasonText = "Canceled"; break;
-    case RouteEndedReason::PLUNDERED: reasonText = "Plundered"; break;
-    case RouteEndedReason::UNIT_DESTROYED: reasonText = "Unit Destroyed"; break;
-    case RouteEndedReason::CITY_DESTROYED: reasonText = "City Destroyed"; break;
-    case RouteEndedReason::PLAYER_DESTROYED: reasonText = "Player Destroyed"; break;
-    case RouteEndedReason::WAR_DECLARED: reasonText = "War Declared"; break;
-    case RouteEndedReason::DISABLED_BY_EFFECT: reasonText = "Disabled by Effect"; break;
+    case RouteEndedReason::EXPIRED: sReason = "Expired"; break;
+    case RouteEndedReason::CANCELED: sReason = "Canceled"; break;
+    case RouteEndedReason::PLUNDERED: sReason = "Plundered"; break;
+    case RouteEndedReason::UNIT_DESTROYED: sReason = "Unit Destroyed"; break;
+    case RouteEndedReason::CITY_DESTROYED: sReason = "City Destroyed"; break;
+    case RouteEndedReason::PLAYER_DESTROYED: sReason = "Player Destroyed"; break;
+    case RouteEndedReason::WAR_DECLARED: sReason = "War Declared"; break;
+    case RouteEndedReason::DISABLED_BY_EFFECT: sReason = "Disabled by Effect"; break;
+    default: sReason = "UNKNOWN"; break;
     }
-    ::String::Basic event("");
-    event.Format("Route Ended (%s)", reasonText);
-    const ::String::Basic routeInfo = route.toLogString();
-    LogEvent(event.c_str(), originCity, destinationCity, routeInfo.c_str());
+    ::String::Basic sEvent("");
+    sEvent.Format("Route Ended (%s)", sReason.c_str());
+    LogEvent(sEvent.c_str(), originCity, destinationCity, route.toLogString().c_str());
 }
 
 // Linux XP2 RVA 0x2c0c740
