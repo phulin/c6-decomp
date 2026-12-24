@@ -1,4 +1,7 @@
 #include "FAutoArchivePriority.inl"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Optional.inl"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/AI/CityManager.hpp"
@@ -1687,4 +1690,22 @@ void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
 // Linux XP2 RVA 0x2894b40
 const GameCore::LocalizationString& GameCore::City::Instance::GetLocalizedName() const {
     return m_szName.get();
+}
+
+// Linux XP2 RVA 0x2898500
+bool GameCore::City::Instance::RestoreVisualState() {
+    Reporting::Event::Send(Reporting::Event::Type(0xfa5b1159u), GetComponentID(), GetLocation());
+    const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
+    if (state)
+        Reporting::Event::Send(Reporting::Event::Type(0x1d355e83u), GetComponentID(), state);
+    EditGrowth().RestoreVisualState();
+    auto& districts = EditDistricts();
+    bool success = true;
+    for (auto it = districts.Begin(); it != districts.End(); ++it) {
+        if (auto* district = districts.EditDistrictByID(*it))
+            success &= district->RestoreVisualState();
+    }
+    EditBuildQueue().RestoreVisualState();
+    EditBuildings().RestoreVisualState();
+    return success;
 }

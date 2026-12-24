@@ -1,4 +1,5 @@
 #include "GameCore/Unit/GreatPersonAccess.inl"
+#include "GameCore/Reporting/Value.hpp"
 #include "FAutoArchivePriority.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/InvalidID.hpp"
@@ -1425,6 +1426,19 @@ bool GameCore::Unit::Instance::RestoreVisibility() {
     }
     if (GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE) {
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe23b112du), GetComponentID(), static_cast<int>(GetActivityType()));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c29880
+bool GameCore::Unit::Instance::RestoreVisualState() {
+    if (!IsDead() && !IsDelayedDeath() && GetLocation().IsValid()) {
+        Context::Globals::GetLocalPlayerVisibility().GetRevealedState(this);
+        Reporting::Event::Send(Reporting::Event::Type(0xb8515a41u),
+                               Reporting::Value(0xf0548bb7u, GetComponentID()),
+                               Reporting::Value(0x8c468e3cu, GetLocation()),
+                               Reporting::Value(0xd6fcf3e4u, GetLocationLayer()));
+        RestoreVisibility();
     }
     return true;
 }

@@ -1,4 +1,6 @@
 #include "FAutoArchivePriority.inl"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
@@ -1001,3 +1003,19 @@ int Instance::GetAttackRange() const {
 }
 
 } // namespace GameCore::District
+
+// Linux XP2 RVA 0x2920990
+bool GameCore::District::Instance::RestoreVisualState() {
+    const int percent = IsComplete() ? 100 : GetCity()->GetBuildQueue().GetPercentComplete(GetType());
+    Reporting::Event::Send(Reporting::Event::Type(0xc3183902u), GetComponentID(), GetLocation(), percent, 0);
+    RestoreVisibility();
+    return true;
+}
+
+// Linux XP2 RVA 0x2920a20
+bool GameCore::District::Instance::RestoreVisibility() {
+    const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
+    if (state)
+        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbeu), GetComponentID(), state);
+    return true;
+}
