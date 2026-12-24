@@ -5,6 +5,9 @@
 #include "GameCore/Lua/API.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Context/Instance.hpp"
+#ifdef C6_NATIVE_SCRIPTS
+#include "Host/Scripting/WorldCongress.hpp"
+#endif
 
 // Linux XP2 RVA 0x2d4d180
 void GameCore::Scripting::Manager::StartupGame() {
@@ -23,6 +26,10 @@ bool Manager::Initialize() {
 
 // Linux XP2 RVA 0x2d4d0c0
 void Manager::Uninitialize() {
+#ifdef C6_NATIVE_SCRIPTS
+    // Frees the C++ WorldCongress.lua with the Lua states.
+    Host::Scripting::WorldCongress::Unload();
+#endif
     auto* scripts = Context::Globals::GetScriptSystem();
     for (auto it = m_aLuaStates.begin(); it != m_aLuaStates.end(); ++it)
         scripts->FreeLuaThread((*it).m_pkState);
@@ -39,6 +46,11 @@ bool Manager::IsGameCoreState(lua_State* state) const {
 
 // Linux XP2 RVA 0x2d4d1e0
 bool Manager::LoadGameplayScripts() {
+#ifdef C6_NATIVE_SCRIPTS
+    // The expansion's Scripts/WorldCongress.lua, which this ruleset always
+    // loads, in C++. Reloading starts fresh, as LoadState does.
+    Host::Scripting::WorldCongress::Load();
+#endif
     bool success = true;
     auto* scripts = Context::Globals::GetScriptSystem();
     if (scripts) {

@@ -74,6 +74,12 @@ int32 UnitOperation::GetBaseProbability() const {
     return m_BaseProbability;
 }
 
+// No XP2 copy: DWARF declares this getter but the library never emits it.
+// The C++ World Congress script reads it in place of GameInfo.UnitOperations.
+const char * UnitOperation::GetCategoryInUI() const {
+    return m_CategoryInUI.IsValid() ? m_CategoryInUI.Get().c_str() : nullptr;
+}
+
 // Linux XP2 RVA 0x2275da0
 void UnitOperation::SetBaseProbability(int32 baseProbability) {
     m_BaseProbability = baseProbability;
