@@ -137,6 +137,7 @@ void OperationPillageCityNode::Execute(
                 GameCore::Rules::Combat::Get().GetMinimumCoastalRaidMovement(unit);
                 bool coastalRaider = unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
                     unit->GetCombatModifiers().CanConductRaid();
+                const int distToTarget = coastalRaider ? 1 : 0;
                 const GameCore::PlotCoord& curLocation = unit->GetLocation();
                 if (map->GetPlotDistance(target.Location, curLocation) >= 2 * movesRemaining.AsInt() &&
                     target.TargetType != GameCore::AI::TARGET_GOODY_HUT)
@@ -144,7 +145,7 @@ void OperationPillageCityNode::Execute(
 
                 GameCore::PlotCoord moveLocation;
                 if (unit->GetAiPlanner() &&
-                    unit->GetAiPlanner()->CanReach(target.Location, 2, true, coastalRaider, &moveLocation) &&
+                    unit->GetAiPlanner()->CanReach(target.Location, 2, true, distToTarget, &moveLocation) &&
                     GameCore::Unit::Placement::IsValidLocation(
                         unit->GetFormation(), moveLocation, 0, nullptr, 0x7fffffff, {})) {
                     if (!bestMoveLocation.IsValid() ||
