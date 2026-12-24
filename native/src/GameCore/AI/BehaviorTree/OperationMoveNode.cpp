@@ -125,8 +125,7 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
         for (unsigned int unitId : team) {
             const Unit::Instance * unit = owner.GetUnits().Find(unitId);
             if (!unit || unit->GetMovementModifiers().CanParadrop()) continue;
-            auto verified = std::find(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), unitId);
-            if (verified != nonVerifyingUnits.end()) {
+            if (std::find(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), unitId) != nonVerifyingUnits.end()) {
                 if (myData.LeaderAiType != UnitAITypes::NO_UNIT_AI &&
                     UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
                     nonVerifyingUnits.erase(
@@ -289,12 +288,12 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
             team.GetUnitList(static_cast<uint>(myData.RequestId)).clear();
         nonverifyingLeader = false;
         if (groupingDistance > 0 && nonVerifyingUnits.size()) {
-            const auto members = units.begin();
+            start = units.begin();
             auto removePt = std::remove_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(),
-                [&members, &connected, &groupingDistance, &map, &owner](const unsigned int & unitId) {
+                [&start, &connected, &groupingDistance, &map, &owner](const unsigned int & unitId) {
                     const Unit::Instance * unit = owner.GetUnits().Find(unitId);
                     if (!unit) return true;
-                    for (auto member = members; member != connected; ++member) {
+                    for (auto member = start; member != connected; ++member) {
                         if (*member && map->GetPlotDistance(unit->GetLocation(), (*member)->GetLocation()) <= groupingDistance)
                             return true;
                     }
