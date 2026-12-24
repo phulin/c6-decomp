@@ -33,7 +33,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/HistoricalEvent.hpp"
-#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"

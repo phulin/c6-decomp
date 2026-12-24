@@ -51,7 +51,7 @@
 #include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Game/HistoricalEvent.hpp"
 #include "GameCore/Game/IInstance.hpp"
-#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
