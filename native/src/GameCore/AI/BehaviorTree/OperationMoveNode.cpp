@@ -35,7 +35,7 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
@@ -396,7 +396,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
             if (!moveThroughDanger && (!unit->GetCombat(false) ||
                 unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
                 flags |= 8;
-            if (!unit->GetCombat(false) && unit->GetFormation()->GetUnitCount() == 1) flags |= 8;
+            else if (!unit->GetCombat(false) && unit->GetFormation()->GetUnitCount() == 1) flags |= 8;
             if (unit->GetDomain() == DomainTypes::DOMAIN_LAND &&
                 !unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_NAVAL)) flags |= 0x8000;
             int range = unit->GetFormation()->GetUnitCount() > 1 ||
@@ -423,6 +423,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                     const IDType goalRegion = map->GetPlot(goalPos)->GetRegion() ?
                         map->GetPlot(goalPos)->GetRegion()->GetID() : static_cast<IDType>(-1);
                     bool hasGoalInRegion = false;
+                    // Linux XP2 RVA 0x2702910
                     const auto validLocationFcn = [&closestValidDistance, &hasGoalInRegion, &map, &goalPos,
                                                    goalRegion, unit](const Map::Plot::Instance * candidate) {
                         const bool candidateInRegion =
