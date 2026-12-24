@@ -1,6 +1,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/City/IInstance.hpp"
+#include "GameCore/Governor/InstanceEstablished.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
@@ -107,11 +108,6 @@ const GameCore::PlayerTypes Instance::GetOwner() const {
 // Linux XP2 RVA 0x242fd90
 const GameCore::Player::GovernorID Instance::GetComponentID() const {
     return Player::GovernorID(m_eOwningPlayer, m_iGovernorID);
-}
-
-// Linux XP2 RVA 0x2429930
-const bool Instance::IsEstablished() const {
-    return m_bIsEstablished;
 }
 
 // Linux XP2 RVA 0x276d080

@@ -31,9 +31,6 @@ uint32 GameCore::Definition::DistrictReplace::GetCivUniqueDistrictTypeHash() con
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x20dd960
-const GameCore::Definition::District * DistrictReplace::GetBaseDistrictReference() const { return m_BaseDistrictReference; }
-
 // Linux XP2 RVA 0x20f32b0
 const GameCore::Definition::District * DistrictReplace::GetReplacementDistrictReference() const { return m_ReplacementDistrictReference; }
 

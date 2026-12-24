@@ -80,26 +80,6 @@ void Districts::InitializeLists() {
     Definitions::GetDistrictDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x285fa70
-Districts::DistrictIDList::const_iterator Districts::Begin() const {
-    return m_kDistricts.begin();
-}
-
-// Linux XP2 RVA 0x285fa80
-Districts::DistrictIDList::const_iterator Districts::End() const {
-    return m_kDistricts.end();
-}
-
-// Linux XP2 RVA 0x200dd00
-Districts::DistrictIDList::const_iterator Districts::begin() const {
-    return m_kDistricts.begin();
-}
-
-// Linux XP2 RVA 0x200dd10
-Districts::DistrictIDList::const_iterator Districts::end() const {
-    return m_kDistricts.end();
-}
-
 // Linux XP2 RVA 0x2429840
 uint Districts::size() const {
     return m_kDistricts.size();

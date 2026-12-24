@@ -1377,11 +1377,6 @@ int GameCore::Game::GlobalParameters::GOLD_PERCENTAGE_YIELD_PER_UNASSIGNED_POP()
     return m_GOLD_PERCENTAGE_YIELD_PER_UNASSIGNED_POP;
 }
 
-// Linux XP2 RVA 0x28bcf10
-int GameCore::Game::GlobalParameters::CITY_CAPTURED_DAMAGE_PERCENTAGE() const {
-    return m_CITY_CAPTURED_DAMAGE_PERCENTAGE;
-}
-
 // Linux XP2 RVA 0x28c5300
 int GameCore::Game::GlobalParameters::RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP() const {
     return m_RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP;
