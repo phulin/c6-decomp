@@ -28,23 +28,25 @@ std::uint64_t ArgumentProcessor::GetDefinitionHash(
     return fallback;
 }
 
+// XP2 requires at most 32 string tokens and at most 32 matching rows in total.
+// Repeated tokens and duplicate names each contribute to the match count.
 // Linux XP2 template ArgumentProcessor.GetDefinitionIndices
 template<class Definitions>
 auto ArgumentProcessor::GetDefinitionIndices(
     ArgumentName name, const Definitions& definitions, ArgumentIndexList& values) const
     -> ArgumentIndexList::iterator {
-    std::array<std::string, 32> types;
-    const auto end = GetStringValues(name, types);
-    auto out = values.begin();
-    for (auto type = types.begin(); type != end; ++type) {
-        for (const auto& row : definitions) {
-            if (*type != row->GetTypeName()) continue;
-            // A malformed catalog with duplicate names can exceed the native buffer.
-            if (out == values.end()) return out;
-            *out++ = row->GetCollectionIndex();
+    std::uint32_t counter = 0;
+    ArgumentStringList tokens;
+    auto endIt = GetStringValues(name, tokens);
+    for (auto it = tokens.begin(); it != endIt; ++it) {
+        for (const auto& definition : definitions) {
+            if (*it == definition->GetTypeName()) {
+                values[counter] = definition->GetCollectionIndex();
+                counter++;
+            }
         }
     }
-    return out;
+    return std::next(std::begin(values), counter);
 }
 
 } // namespace GameEffects

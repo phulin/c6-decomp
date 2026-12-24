@@ -68,13 +68,6 @@ int main() {
     std::array<bool, 32> flags{};
     assert(processor.GetBooleanValues("Flags", flags) == flags.begin() + 4);
     assert(!flags[0] && !flags[1] && flags[2] && flags[3]);
-    std::string manyFlags = "bad";
-    for (std::size_t i = 0; i < flags.size(); ++i) manyFlags += ",true";
-    manyFlags += ",false";
-    ArgumentList longList{{"Flags", manyFlags}};
-    ArgumentProcessor oversized(longList, {});
-    assert(oversized.GetBooleanValues("Flags", flags) == flags.end());
-    for (bool parsed : flags) assert(parsed);
 
     std::array<ArgumentNumeric, 32> numbers;
     assert(processor.GetNumericValues("Numbers", numbers) == numbers.begin() + 2);
@@ -88,4 +81,16 @@ int main() {
     ArgumentProcessor trimmed(padded, {});
     assert(trimmed.GetStringValues("Tokens", strings) == strings.begin() + 3);
     assert(strings[0].empty() && strings[1] == "\x80\xff" && strings[2] == longToken);
+
+    // XP2 accepts exactly 32 results. Invalid parses consume no output slot.
+    std::string items = "1";
+    for (std::size_t i = 1; i < strings.size(); ++i) items += ",1";
+    ArgumentList fullList{{"Values", items}, {"Mixed", "bad," + items}};
+    ArgumentProcessor full(fullList, {});
+    assert(full.GetBooleanValues("Mixed", flags) == flags.end());
+    assert(full.GetNumericValues("Mixed", numbers) == numbers.end());
+    assert(full.GetStringValues("Values", strings) == strings.end());
+    for (std::size_t i = 0; i < strings.size(); ++i) {
+        assert(flags[i] && numbers[i].AsInt() == 1 && strings[i] == "1");
+    }
 }
