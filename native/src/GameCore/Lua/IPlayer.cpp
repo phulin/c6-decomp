@@ -49,6 +49,9 @@
 
 namespace GameCore::Lua {
 
+inline PlayerReference::PlayerReference(PlayerTypes id) : m_id(id) {}
+
+static PlayerReference ms_kObserverReference(PlayerTypes::OBSERVER_ID);
 
 // Linux XP2 RVA 0x2cd1cf0
 void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
@@ -253,6 +256,18 @@ GameCore::PlayerTypes IPlayer::GetPlayerID(lua_State* L, int iIndex) {
     if (CheckScopedInstanceType(L, iIndex, GetTypeName()))
         return GetInstance(L, iIndex, true)->m_id;
     return static_cast<PlayerTypes>(lua_isnumber(L, iIndex) ? lua_tointeger(L, iIndex) : -1);
+}
+
+// Linux XP2 RVA 0x2cd3280
+PlayerReference& IPlayer::GetPlayerReference(PlayerTypes ePlayer) {
+    if (ePlayer == PlayerTypes::OBSERVER_ID) return ms_kObserverReference;
+
+    // XP2 uses the live ID slot itself as the Lua handle, even when the slot is empty.
+    static_assert(sizeof(PlayerReference) == sizeof(PlayerTypes));
+    static_assert(alignof(PlayerReference) == alignof(PlayerTypes));
+    const auto* ids = Player::Manager::GetInstance().GetPlayerToID();
+    auto& id = const_cast<PlayerTypes&>(ids[static_cast<int>(ePlayer)]);
+    return reinterpret_cast<PlayerReference&>(id);
 }
 
 // Linux XP2 RVA 0x2cd29d0

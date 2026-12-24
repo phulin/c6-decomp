@@ -6,6 +6,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
@@ -89,6 +90,25 @@ void CivicsCommand::Execute() const {
 
     if (policyChanged) culture.SetPolicyChangeMade(true);
     if (player.IsHuman()) GameCore::Player::Processor::Update(player);
+}
+
+// Linux XP2 RVA 0x2d21fb0
+static const char* GetCivicsCommandName(CivicsCommand::CivicsCommandType eCommand) {
+    switch (eCommand) {
+    case CivicsCommand::ENACT_POLICY: return "ENACT_POLICY";
+    case CivicsCommand::CHANGE_GOVERNMENT: return "CHANGE_GOVERNMENT";
+    case CivicsCommand::CLEAR_POLICY_SLOT: return "CLEAR_POLICY_SLOT";
+    case CivicsCommand::MULTI_POLICY_CHANGE: return "MULTI_POLICY_CHANGE";
+    default: return "?";
+    }
+}
+
+// Linux XP2 RVA 0x2d21f50
+void CivicsCommand::DebugPrintBody(char* szAddendum, size_t lenAddendum) const {
+    Platform::snprintf(szAddendum, lenAddendum,
+        "ePlayer=%i, eCivicCommandType=%s (%i), iData1=%i, iData2=%i",
+        static_cast<int>(m_ePlayer), GetCivicsCommandName(m_eCommand),
+        static_cast<int>(m_eCommand), m_iData1, m_iData2);
 }
 
 // Linux XP2 RVA 0x2d21fd0
