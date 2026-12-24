@@ -341,25 +341,23 @@ void SecretSocietyManager::AttemptDiscoverSociety(
         const Map::Instance * const pkMap = Context::Globals::GetMap();
         if (pkMap) {
             const Map::Plot::Instance * const pkDiscoveryLocation = pkMap->GetPlot(kDiscoveryLocation);
-            if (pkDiscoveryLocation) {
-                if (pkDiscoveryLocation->GetContinentType() != GameCore::ContinentTypes(-1)) {
-                    for (const GameCore::Game::SecretSociety & kSociety : m_vSecretSocieties.get()) {
-                        if (!kSociety.m_kLocationFounded.IsValid() || kSociety.m_eType == eSociety) continue;
-                        const Map::Plot::Instance * const pkLocationFounded =
-                            pkMap->GetPlot(kSociety.m_kLocationFounded);
-                        if (pkLocationFounded &&
-                            pkLocationFounded->GetContinentType() == pkDiscoveryLocation->GetContinentType()) {
-                            iDiscoverChanceProximity -= iDiscoverChanceProximityChangePerPreviousDiscovery;
-                        }
+            if (pkDiscoveryLocation &&
+                pkDiscoveryLocation->GetContinentType() != GameCore::ContinentTypes(-1)) {
+                for (const GameCore::Game::SecretSociety & kSociety : m_vSecretSocieties.get()) {
+                    if (!kSociety.m_kLocationFounded.IsValid() || kSociety.m_eType == eSociety) continue;
+                    const Map::Plot::Instance * const pkLocationFounded =
+                        pkMap->GetPlot(kSociety.m_kLocationFounded);
+                    if (pkLocationFounded &&
+                        pkLocationFounded->GetContinentType() == pkDiscoveryLocation->GetContinentType()) {
+                        iDiscoverChanceProximity -= iDiscoverChanceProximityChangePerPreviousDiscovery;
                     }
-                    if (iDiscoverChanceProximity < iDiscoverChanceProximityMin + 1)
-                        iDiscoverChanceProximity = iDiscoverChanceProximityMin;
-                    else if (iDiscoverChanceProximity > iDiscoverChanceProximityMax - 1)
-                        iDiscoverChanceProximity = iDiscoverChanceProximityMax;
                 }
             }
         }
     }
+    const int proximity = iDiscoverChanceProximity > iDiscoverChanceProximityMin
+        ? iDiscoverChanceProximity : iDiscoverChanceProximityMin;
+    iDiscoverChanceProximity = proximity < iDiscoverChanceProximityMax ? proximity : iDiscoverChanceProximityMax;
 
     const int iDiscoverChanceAwarenessMax = 50;
     const int iDiscoverChanceAwarenessMin = 10;
@@ -368,30 +366,25 @@ void SecretSocietyManager::AttemptDiscoverSociety(
     if (pkSociety) {
         int iNumAware = pkSociety->m_vAwarePlayers.size();
         int iNumMajors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
-        if (iNumMajors > 0 && iNumAware <= iNumMajors) {
+        if (iNumMajors > 0 && iNumMajors >= iNumAware) {
             FixedPoint xAwareRatio = FixedPoint(iNumAware) / FixedPoint(iNumMajors);
             FixedPoint xUnawareRatio = FixedPoint(1) - xAwareRatio;
             iDiscoverChanceAwareness =
-                (FixedPoint(iDiscoverChanceAwarenessMax) * xUnawareRatio).AsInt();
-            if (iDiscoverChanceAwareness < iDiscoverChanceAwarenessMin + 1)
-                iDiscoverChanceAwareness = iDiscoverChanceAwarenessMin;
-            else if (iDiscoverChanceAwareness > iDiscoverChanceAwarenessMax - 1)
-                iDiscoverChanceAwareness = iDiscoverChanceAwarenessMax;
+                (xUnawareRatio * FixedPoint(iDiscoverChanceAwarenessMax)).AsInt();
         }
     }
+    const int awareness = iDiscoverChanceAwareness > iDiscoverChanceAwarenessMin
+        ? iDiscoverChanceAwareness : iDiscoverChanceAwarenessMin;
+    iDiscoverChanceAwareness = awareness < iDiscoverChanceAwarenessMax ? awareness : iDiscoverChanceAwarenessMax;
 
     const int iDiscoverChanceMax = 100;
     FixedPoint xDiscoverChance(iDiscoverChanceProximity + iDiscoverChanceAwareness);
     xDiscoverChance = xDiscoverChance.ScaleByPercentage(
         FixedPoint(iFinalPercentChanceMultiplier), nullptr);
-    int iDiscoverChance;
-    if (xDiscoverChance.AsInt() <= 0) {
-        iDiscoverChance = 0;
-    } else if (xDiscoverChance.AsInt() >= iDiscoverChanceMax) {
-        iDiscoverChance = iDiscoverChanceMax;
-    } else {
-        iDiscoverChance = xDiscoverChance.AsInt();
-    }
+    // The original clamp evaluates its lower bound again on the uncapped path.
+    const int iDiscoverChance =
+        (xDiscoverChance.AsInt() > 0 ? xDiscoverChance.AsInt() : 0) < iDiscoverChanceMax
+            ? (xDiscoverChance.AsInt() > 0 ? xDiscoverChance.AsInt() : 0) : iDiscoverChanceMax;
 
     String::Basic sEvent;
     sEvent.Format("Attempted Discovery by Player %d (chance = %d out of %d)",

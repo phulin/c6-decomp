@@ -322,7 +322,11 @@ def source_contexts(sources, tree, includes=()):
         # at +0x43b without cleanup. The attack node has different coverage.
         # ExecuteForcedUnitRebase (0x2bef910) copies its destination
         # without cleanup at the PlotCoord copy constructor.
-        if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+        # AttemptDiscoverSociety (0x2dccb90) sees the coordinate copy
+        # constructor at +0x37f. JoinSociety (0x2dcd310) and OnGameEraChanged
+        # (0x2dcda30) keep cleanup edges for the default constructor.
+        societies = ROOT / "native/src/GameCore/Game/SecretSocietyManager.cpp"
+        if (source.resolve() in (societies, ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  # DesignatePark copies its base tile into the
                                  # construction signal at 0x2a05142.
                                  ROOT / "native/src/GameCore/Game/NationalParks.cpp",
@@ -393,6 +397,7 @@ def source_contexts(sources, tree, includes=()):
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Player/Religion.cpp")
+                and source.resolve() != societies
                 and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):
             context.extend(["-include", invalid])
         # XP2 compiles this requirement as its own DWARF unit at 0x2641540.

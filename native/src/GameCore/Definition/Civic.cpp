@@ -1,3 +1,4 @@
+#include "GameCore/Definition/CivicCosts.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -30,11 +31,6 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 
-// Linux XP2 RVA 0x20a0e60
-int32 GameCore::Definition::Civic::GetCost() const {
-    return m_Cost;
-}
-
 // Linux XP2 RVA 0x210bf90
 int32 GameCore::Definition::Civic::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
@@ -53,11 +49,6 @@ void GameCore::Definition::Civic::SetCost(int32 cost) {
 // Linux XP2 RVA 0x22b5ec0
 void GameCore::Definition::Civic::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x297acd0
-uint32 GameCore::Definition::Civic::GetCivicTypeHash() const {
-    return m_CivicTypeHash;
 }
 
 namespace GameCore::Definition {
@@ -236,11 +227,6 @@ void Civic::SetObsoleteCivicCollection(UnitReferenceCollection && obsoleteCivicC
 // Linux XP2 RVA 0x2288e20
 void Civic::SetPolicyCollection(PolicyReferenceCollection && policyCollection) {
     m_PolicyCollection = std::move(policyCollection);
-}
-
-// Linux XP2 RVA 0x25200d0
-const CivicPrereqReferenceCollection & Civic::GetPrereqCivicCollection() const {
-    return m_PrereqCivicCollection;
 }
 
 // Linux XP2 RVA 0x22891a0

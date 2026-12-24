@@ -1,3 +1,6 @@
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkIndex.inl"
+#include "GameCore/Definition/Civic.inl"
 #include <EASTL/algorithm.h>
 #include <EASTL/sort.h>
 #include "FAutoVariableConstructor.inl"
@@ -14,14 +17,14 @@
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/Civic.hpp"
-#include "GameCore/Definition/CivicPrereq.hpp"
-#include "GameCore/Definition/CivicRandomCost.hpp"
-#include "GameCore/Definition/Civic_XP2.hpp"
+#include "GameCore/Definition/CivicCosts.inl"
+#include "GameCore/Definition/CivicPrereq.inl"
+#include "GameCore/Definition/CivicRandomCost.inl"
+#include "GameCore/Definition/Civic_XP2.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
-#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWorkHash.inl"
 #include "GameCore/Definition/GreatWork_MODE.hpp"
 #include "GameCore/Definition/GreatWork_ValidSubType.hpp"
 #include "GameCore/Definition/Governor.hpp"
@@ -35,7 +38,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Random.hpp"
 #include "fastdelegate/MakeDelegate.inl"
@@ -126,6 +129,130 @@ void Culture::InitializeNewGame() {
     BuildCivics();
 }
 
+// Linux XP2 RVA 0x2977ab0
+void Culture::BuildCivics() {
+    ClearCivics();
+    Game::Instance * pkGame = Context::Globals::EditGame();
+    if (!pkGame) return;
+
+    const uint uiMaxNodesPerCostColumn = 5;
+    eastl::vector<eastl::pair<FixedPoint,
+        eastl::vector<CivicTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
+    for (auto * const pkCivicInfo : Definitions::GetCivicDefinitions()) {
+        if (!pkCivicInfo) continue;
+
+        CivicTypes eType = static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex());
+        bool bActive = true;
+        FixedPoint xCost(pkCivicInfo->GetCost());
+        Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
+        for (auto * const pkCivicRandomCostInfo : Definitions::GetCivicRandomCostDefinitions()) {
+            if (!pkCivicRandomCostInfo || !pkCivicRandomCostInfo->GetCivicReference()) continue;
+            if (pkCivicInfo->GetCivicTypeHash() !=
+                pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) continue;
+
+            FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
+            auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
+                // Linux XP2 RVA 0x29796b0
+                [xRandomCost](const eastl::pair<FixedPoint,
+                    eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
+                    return xRandomCost == kCostColumn.first;
+                });
+            if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
+                pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
+            vRandomCosts.push_back(xRandomCost, 1);
+        }
+
+        if (vRandomCosts.size() != 0) {
+            Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                pkGame, &Game::Instance::GetRandNum);
+            xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a civic to have");
+        }
+
+        CivicNode kCivicNode(eType, bActive, xCost);
+        m_vCivicNodes.edit().push_back(kCivicNode);
+        m_vActiveCivics.edit().push_back(eType);
+
+        auto * const pkCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
+            // Linux XP2 RVA 0x2979700
+            [xCost](const eastl::pair<FixedPoint,
+                eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
+                return xCost == kCostColumn.first;
+            });
+        if (pkCostColumn && pkCostColumn != vCostColumns.end()) {
+            pkCostColumn->second.push_back(eType);
+        } else {
+            eastl::vector<CivicTypes, eastl::allocator> vCivics;
+            vCivics.push_back(eType);
+            vCostColumns.push_back(eastl::make_pair(FixedPoint(xCost),
+                eastl::vector<CivicTypes, eastl::allocator>(vCivics)));
+        }
+    }
+
+    eastl::sort(vCostColumns.begin(), vCostColumns.end(),
+        // Linux XP2 RVA 0x2979750
+        [](const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kLeft,
+           const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kRight) {
+            return kLeft.first < kRight.first;
+        });
+
+    for (int iColumnIndex = 0; iColumnIndex < static_cast<int>(vCostColumns.size()); ++iColumnIndex) {
+        Utilities::WeightedVector<CivicTypes, 1> vPreviousColumnCivics;
+        for (int iPreviousColumnIndex = iColumnIndex - 1;
+             iPreviousColumnIndex >= 0 && vPreviousColumnCivics.size() == 0; --iPreviousColumnIndex) {
+            for (CivicTypes ePreviousColumnCivic :
+                    vCostColumns[static_cast<uint>(iPreviousColumnIndex)].second) {
+                vPreviousColumnCivics.push_back(ePreviousColumnCivic, 100);
+            }
+        }
+
+        for (const CivicTypes eType : vCostColumns[static_cast<uint>(iColumnIndex)].second) {
+            CivicNode * pkCivicNode = EditCivicNode(eType);
+            if (!pkCivicNode) continue;
+            const Definition::Civic * pkCivicInfo = Definitions::GetCivicDefinitions().Find(
+                static_cast<unsigned>(eType));
+            if (!pkCivicInfo) continue;
+            const Definition::Civic_XP2 * pkCivicInfoXP2 = Definitions::GetCivic_XP2Definitions().Find(
+                pkCivicInfo->GetCivicTypeHash());
+            if (pkCivicInfoXP2 && pkCivicInfoXP2->IsRandomPrereqs()) {
+                if (vPreviousColumnCivics.size() == 0 ||
+                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size() == 0) continue;
+
+                FixedPoint xEqualShareNumPrereqs(
+                    static_cast<float>(vPreviousColumnCivics.size()) /
+                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
+                if (xEqualShareNumPrereqs > FixedPoint(0)) {
+                    int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
+                        "Choosing how many prerequisites for a civic to have");
+                    iNumPrereqs = vPreviousColumnCivics.size() > iNumPrereqs
+                        ? iNumPrereqs + 1 : vPreviousColumnCivics.size();
+                    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+                        pkGame, &Game::Instance::GetRandNum);
+                    for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
+                        CivicTypes ePrereq = vPreviousColumnCivics.ChooseByWeight(
+                            &fcn, "Choosing a random prerequisite for a civic to have");
+                        pkCivicNode->AddPrereq(ePrereq);
+                        for (int i = 0; i < vPreviousColumnCivics.size(); ++i) {
+                            if (vPreviousColumnCivics.GetElement(static_cast<unsigned>(i)) == ePrereq) {
+                                vPreviousColumnCivics.SetWeight(static_cast<unsigned>(i), 1);
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (const Definition::CivicPrereq * const pkPrereqCivicPair : pkCivicInfo->GetPrereqCivicCollection()) {
+                    if (!pkPrereqCivicPair) continue;
+                    const Definition::Civic * pkPrereqCivicInfo =
+                        pkPrereqCivicPair->GetPrereqCivicReference();
+                    if (!pkPrereqCivicInfo) continue;
+                    CivicTypes ePrereqCivicType = static_cast<CivicTypes>(pkPrereqCivicInfo->GetCollectionIndex());
+                    pkCivicNode->AddPrereq(ePrereqCivicType);
+                }
+            }
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2978330
 const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
     if (eCivic == static_cast<CivicTypes>(-1)) return nullptr;
@@ -161,141 +288,6 @@ CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
         });
     if (pkNode && pkNode != m_vCivicNodes.edit().end()) return pkNode;
     return nullptr;
-}
-
-// Linux XP2 RVA 0x2977ab0
-void Culture::BuildCivics() {
-    ClearCivics();
-    Game::Instance * pkGame = Context::Globals::EditGame();
-    if (!pkGame) return;
-
-    const uint uiMaxNodesPerCostColumn = 5;
-    eastl::vector<eastl::pair<FixedPoint,
-        eastl::vector<CivicTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
-    const auto & civicDefinitions = Definitions::GetCivicDefinitions();
-    for (auto * const pkCivicInfo : civicDefinitions) {
-        if (!pkCivicInfo) continue;
-
-        CivicTypes eType = static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex());
-        bool bActive = true;
-        FixedPoint xCost(pkCivicInfo->GetCost());
-        Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
-        const auto & randomCostDefinitions = Definitions::GetCivicRandomCostDefinitions();
-        for (auto * const pkCivicRandomCostInfo : randomCostDefinitions) {
-            if (!pkCivicRandomCostInfo) continue;
-            if (!pkCivicRandomCostInfo->GetCivicReference()) continue;
-            if (pkCivicInfo->GetCivicTypeHash() !=
-                pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) continue;
-
-            FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
-            auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
-                // Linux XP2 RVA 0x29796b0
-                [xRandomCost](const eastl::pair<FixedPoint,
-                    eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
-                    return xRandomCost == kCostColumn.first;
-                });
-            if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
-                pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
-            vRandomCosts.push_back(xRandomCost, 1);
-        }
-
-        if (vRandomCosts.size() > 0) {
-            Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                pkGame, &Game::Instance::GetRandNum);
-            xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a civic to have");
-        }
-
-        CivicNode kCivicNode(eType, bActive, xCost);
-        m_vCivicNodes.edit().push_back(kCivicNode);
-        m_vActiveCivics.edit().push_back(eType);
-
-        auto * const pkCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
-            // Linux XP2 RVA 0x2979700
-            [xCost](const eastl::pair<FixedPoint,
-                eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
-                return xCost == kCostColumn.first;
-            });
-        if (pkCostColumn && pkCostColumn != vCostColumns.end()) {
-            pkCostColumn->second.push_back(eType);
-        } else {
-            eastl::vector<CivicTypes, eastl::allocator> vCivics;
-            vCivics.push_back(eType);
-            vCostColumns.push_back(eastl::make_pair(FixedPoint(xCost),
-                eastl::vector<CivicTypes, eastl::allocator>(vCivics)));
-        }
-    }
-
-    eastl::sort(vCostColumns.begin(), vCostColumns.end(),
-        // Linux XP2 RVA 0x2979750
-        [](const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kLeft,
-           const eastl::pair<FixedPoint, eastl::vector<CivicTypes, eastl::allocator>> & kRight) {
-            return kLeft.first < kRight.first;
-        });
-
-    for (int iColumnIndex = 0; iColumnIndex < static_cast<int>(vCostColumns.size()); ++iColumnIndex) {
-        Utilities::WeightedVector<CivicTypes, 1> vPreviousColumnCivics;
-        if (iColumnIndex > 0) {
-            int iPreviousColumnIndex = iColumnIndex;
-            while (iPreviousColumnIndex > 0 && vPreviousColumnCivics.size() == 0) {
-                --iPreviousColumnIndex;
-                for (CivicTypes ePreviousColumnCivic :
-                        vCostColumns[static_cast<uint>(iPreviousColumnIndex)].second) {
-                    vPreviousColumnCivics.push_back(ePreviousColumnCivic, 100);
-                }
-            }
-        }
-
-        for (const CivicTypes eType : vCostColumns[static_cast<uint>(iColumnIndex)].second) {
-            CivicNode * pkCivicNode = EditCivicNode(eType);
-            if (!pkCivicNode) continue;
-            const Definition::Civic * pkCivicInfo = Definitions::GetCivicDefinitions().Find(
-                static_cast<unsigned>(eType));
-            if (!pkCivicInfo) continue;
-            const Definition::Civic_XP2 * pkCivicInfoXP2 = Definitions::GetCivic_XP2Definitions().Find(
-                pkCivicInfo->GetCivicTypeHash());
-            if (pkCivicInfoXP2 && pkCivicInfoXP2->IsRandomPrereqs()) {
-                if (vPreviousColumnCivics.size() == 0 ||
-                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size() == 0) continue;
-
-                FixedPoint xEqualShareNumPrereqs(
-                    static_cast<float>(vPreviousColumnCivics.size()) /
-                    vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
-                FixedPoint xZero(0);
-                if (xEqualShareNumPrereqs > xZero) {
-                    int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
-                        "Choosing how many prerequisites for a civic to have");
-                    if (vPreviousColumnCivics.size() <= iNumPrereqs) {
-                        iNumPrereqs = vPreviousColumnCivics.size();
-                    } else {
-                        ++iNumPrereqs;
-                    }
-                    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-                        pkGame, &Game::Instance::GetRandNum);
-                    for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {
-                        CivicTypes ePrereq = vPreviousColumnCivics.ChooseByWeight(
-                            &fcn, "Choosing a random prerequisite for a civic to have");
-                        pkCivicNode->AddPrereq(ePrereq);
-                        for (int i = 0; i < vPreviousColumnCivics.size(); ++i) {
-                            if (vPreviousColumnCivics.GetElement(static_cast<unsigned>(i)) == ePrereq) {
-                                vPreviousColumnCivics.SetWeight(static_cast<unsigned>(i), 1);
-                                break;
-                            }
-                        }
-                    }
-                }
-            } else {
-                const auto & prereqDefinitions = pkCivicInfo->GetPrereqCivicCollection();
-                for (const Definition::CivicPrereq * const pkPrereqCivicPair : prereqDefinitions) {
-                    if (!pkPrereqCivicPair) continue;
-                    const Definition::Civic * pkPrereqCivicInfo =
-                        pkPrereqCivicPair->GetPrereqCivicReference();
-                    if (!pkPrereqCivicInfo) continue;
-                    CivicTypes ePrereqCivicType = static_cast<CivicTypes>(pkPrereqCivicInfo->GetCollectionIndex());
-                    pkCivicNode->AddPrereq(ePrereqCivicType);
-                }
-            }
-        }
-    }
 }
 
 // Linux XP2 RVA 0x29782e0

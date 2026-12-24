@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/CivicRandomCost.hpp"
+#include "GameCore/Definition/CivicRandomCost.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 
@@ -23,11 +23,6 @@ void GameCore::Definition::CivicRandomCost::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x297ace0
-int32 GameCore::Definition::CivicRandomCost::GetCost() const {
-    return m_Cost;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ef720
@@ -44,9 +39,6 @@ void CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic * civi
 
 // Linux XP2 RVA 0x231b320
 void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-
-// Linux XP2 RVA 0x297acc0
-const GameCore::Definition::Civic * CivicRandomCost::GetCivicReference() const { return m_CivicReference; }
 
 // Linux XP2 RVA 0x2279c80
 // Linux XP2 RVA 0x2279cb0
