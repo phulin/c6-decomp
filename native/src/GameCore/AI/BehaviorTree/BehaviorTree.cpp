@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include <algorithm>
 #include <cstring>

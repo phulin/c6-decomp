@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "GameCore/ParentPtr.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"

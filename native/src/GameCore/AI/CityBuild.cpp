@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "GameCore/Context/Logging.inl"
 #include "FixedPointT.inl"
 #include "GameCore/IndexList.inl"

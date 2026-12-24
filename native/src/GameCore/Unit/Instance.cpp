@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/ParentPtr.inl"

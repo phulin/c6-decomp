@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "FAutoArchive.hpp"
