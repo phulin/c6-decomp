@@ -22,6 +22,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Religion.inl"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include <algorithm>
 #include <utility>
