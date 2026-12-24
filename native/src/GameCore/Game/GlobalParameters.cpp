@@ -1,3 +1,4 @@
+#include "GameCore/Game/CostEscalation.inl"
 #include "GameCore/Game/GlobalParametersDistrictValue.inl"
 #include "GameCore/Game/TradeParameters.inl"
 #include "GameCore/Game/EconomicParameters.inl"
@@ -790,11 +791,6 @@ int GameCore::Game::GlobalParameters::NATIONAL_PARK_AMENITIES_OWNING_CITY() cons
 // Linux XP2 RVA 0x21d66b0
 int GameCore::Game::GlobalParameters::LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_LOYALTY() const {
     return m_LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_LOYALTY;
-}
-
-// Linux XP2 RVA 0x21d67d0
-int GameCore::Game::GlobalParameters::GAME_COST_ESCALATION() const {
-    return m_GAME_COST_ESCALATION;
 }
 
 // Linux XP2 RVA 0x21d6880

@@ -2,7 +2,7 @@
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
-#include "GameCore/Map/StartRegion/Instance.hpp"
+#include "GameCore/Map/StartRegion/Instance.inl"
 
 // Linux XP2 RVA 0x2d03e40
 unsigned int GameCore::Map::StartRegion::Instance::GetFertility() const {
@@ -51,11 +51,6 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2ccd6f0
 int StartRegion::Instance::GetLandmassID() const {
     return m_iLandmassID;
-}
-
-// Linux XP2 RVA 0x2d13020
-void StartRegion::Instance::SetLandmassID(int iID) {
-    m_iLandmassID = iID;
 }
 
 // Linux XP2 RVA 0x2d03e10
