@@ -44,6 +44,7 @@
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAiCongressSupport.inl"
 #include "GameCore/AI/GlobalAiProjectModifiers.inl"
 #include "GameCore/AI/GrandStrategicUnitProduction.inl"
 #include "GameCore/AI/Military.hpp"
@@ -762,31 +763,35 @@ GameCore::FixedPoint ValueManager::Value(
 GameCore::FixedPoint ValueManager::Value(
     GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount,
     int startTurn, int endTurn, const GameCore::Player::Instance & player) {
-    if (static_cast<unsigned>(option) - 1u < 2u) {
-        const auto & globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
-        const auto & resolutionMod = (option == 1
-            ? globalAi.GetCongressResolutionOptionOneModifierAnalyzers()
-            : globalAi.GetCongressResolutionOptionTwoModifierAnalyzers()).at(
-                static_cast<unsigned long>(static_cast<int>(resolution)));
-        const auto & resDef = GameCore::Definitions::GetResolutionDefinitions().At(
-            static_cast<unsigned>(resolution));
-
-        GameCore::AI::GameModifierAnalysis modAnalysis;
-        modAnalysis.Player = &player;
-        modAnalysis.Opponent = GameCore::PlayerTypes{player.GetID()};
-        modAnalysis.StartTurn = startTurn;
-        modAnalysis.TimeHorizon = endTurn;
-        modAnalysis.DiscountRate = discount.AsFloat();
-
-        GameCore::FixedPoint resValue{0};
-        if (GameCore::Game::GetInstance().GetGlobalAi().GetCongressSupport().FindTarget(
-                resDef->GetAITargetChooserHash(), player, option, modAnalysis)) {
-            GameCore::AI::AiMapChanges changes;
-            resValue += ModifierValue(modAnalysis, resolutionMod, changes);
-        }
-        return GameCore::FixedPoint{resValue};
+    switch (option) {
+    case 1:
+    case 2:
+        break;
+    default:
+        return INVALID_PV;
     }
-    return INVALID_PV;
+    const auto & globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
+    const auto & resolutionMod = (option == 1
+        ? globalAi.GetCongressResolutionOptionOneModifierAnalyzers()
+        : globalAi.GetCongressResolutionOptionTwoModifierAnalyzers()).at(
+            static_cast<unsigned long>(static_cast<int>(resolution)));
+    const auto & resDef = GameCore::Definitions::GetResolutionDefinitions().At(
+        static_cast<unsigned>(resolution));
+
+    GameCore::AI::GameModifierAnalysis modAnalysis;
+    modAnalysis.Player = &player;
+    modAnalysis.Opponent = GameCore::PlayerTypes{player.GetID()};
+    modAnalysis.StartTurn = startTurn;
+    modAnalysis.TimeHorizon = endTurn;
+    modAnalysis.DiscountRate = discount.AsFloat();
+
+    GameCore::FixedPoint resValue{0};
+    if (GameCore::Game::GetInstance().GetGlobalAi().GetCongressSupport().FindTarget(
+            resDef->GetAITargetChooserHash(), player, option, modAnalysis)) {
+        GameCore::AI::AiMapChanges changes;
+        resValue += ModifierValue(modAnalysis, resolutionMod, changes);
+    }
+    return resValue;
 }
 
 // Linux XP2 RVA 0x21d0b10

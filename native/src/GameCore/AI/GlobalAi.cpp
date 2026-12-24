@@ -831,11 +831,6 @@ GameCore::AI::BoostSupportFunctions & GlobalAi::GetBoostSupport() {
     return m_boostSupport;
 }
 
-// Linux XP2 RVA 0x2037ae0
-const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
-    return m_congressSupport;
-}
-
 // Linux XP2 RVA 0x203a900
 GameCore::AI::Lists::Handler<bool> & GlobalAi::GetCivicsHandler() {
     return m_favoredCivicQuery;
