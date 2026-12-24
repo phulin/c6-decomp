@@ -188,7 +188,7 @@ def xp2_iterator_access(include):
 
 
 def xp2_pair(header):
-    """Keep the implicit move ABI for pairs of trivial elements."""
+    """Preserve trivial pair copy assignment and move construction."""
     # XP2 vector_map::insert at 0x2ab5070 returns pair<iterator, bool>
     # in registers. A user-defined move ctor adds a hidden result pointer
     # at the call sites (e.g. 0x2a9e620) even when both elements are trivial.
@@ -196,11 +196,26 @@ def xp2_pair(header):
     guard = "#if (EABASE_VERSION_N >= 20040) && !defined(EA_COMPILER_NO_DEFAULTED_FUNCTIONS)"
     move = "\n\t\t\t\tpair(pair&& p) = default;"
     restricted = guard + " && defined(_MSC_VER) && (EA_COMPILER_VERSION >= 1900)" + move
-    if guard + move in original:
-        return
-    if original.count(restricted) != 1:
-        raise ValueError("Unexpected EASTL pair move constructor")
-    header.write_text(original.replace(restricted, guard + move))
+    updated = original
+    if guard + move not in updated:
+        if updated.count(restricted) != 1:
+            raise ValueError("Unexpected EASTL pair move constructor")
+        updated = updated.replace(restricted, guard + move)
+
+    # The power-resource heap at 0x2b71c10 copies pair<ResourceTypes,
+    # int> in one 64-bit load/store. Preserve memberwise assignment
+    # for nontrivial elements and let Clang derive the exception spec.
+    copy = ("pair& operator=(const pair& p) EA_NOEXCEPT_IF(eastl::is_nothrow_copy_assignable<T1>::value"
+            " && eastl::is_nothrow_copy_assignable<T2>::value)\n"
+            "\t\t{\n\t\t\tfirst  = p.first;\n\t\t\tsecond = p.second;\n"
+            "\t\t\treturn *this;\n\t\t}")
+    default = "pair& operator=(const pair&) = default;"
+    if default not in updated:
+        if updated.count(copy) != 1:
+            raise ValueError("Unexpected EASTL pair copy assignment")
+        updated = updated.replace(copy, default)
+    if updated != original:
+        header.write_text(updated)
 
 
 def xp2_make_pair(header):
