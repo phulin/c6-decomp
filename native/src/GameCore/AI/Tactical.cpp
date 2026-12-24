@@ -2278,36 +2278,41 @@ void Tactical::ExecuteLeaderFormationMoves() {
 void Tactical::ExecuteCivilianAttack(const AiTarget& target) {
     const Map::Instance* map = Context::Globals::GetMap();
     const Player::Units& unitList = m_pPlayer->GetUnits();
-    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+    ::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::const_iterator it;
+    for (it =
              m_UnitsForMove.begin();
          it != m_UnitsForMove.end(); ++it) {
         Unit::Instance* unit = unitList.Find(it->GetID());
-        if (!unit || !unit->CanMove()) continue;
-        Unit::Operations::Request request;
-        Unit::Operations::MoveTo::MakeRequest(target.Location, &request);
-        request.pkParameters->SetModifiers(0x10);
-        Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-        if (unit->GetRangedCombat() <= 0 && unit->GetBombardCombat() <= 0) {
-            unit->FinishMoves();
-            unit->SetProcessedTurn(true);
-            RemoveUnitFromTurnList(unit->GetID());
+        if (unit && unit->CanMove()) {
+            Unit::Operations::Request request;
+            Unit::Operations::MoveTo::MakeRequest(target.Location, &request);
+            request.pkParameters->SetModifiers(0x10);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            if (unit->GetRangedCombat() == 0 && unit->GetBombardCombat() == 0) {
+                unit->FinishMoves();
+                unit->SetProcessedTurn(true);
+                RemoveUnitFromTurnList(unit->GetID());
+            }
+            const Unit::Instance* targetUnit = Unit::CManager::GetUnit(target.TargetId);
+            if (!targetUnit || targetUnit->IsDelayedDeath()) return;
         }
-        const Unit::Instance* targetUnit = Unit::CManager::EditUnit(target.TargetId);
-        if (!targetUnit || targetUnit->IsDelayedDeath()) return;
     }
-    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
+    for (it =
              m_UnitsForMove.begin();
          it != m_UnitsForMove.end(); ++it) {
         Unit::Instance* unit = unitList.Find(it->GetID());
-        if (!unit || !unit->CanMove() ||
-            (unit->GetRangedCombat() <= 0 && unit->GetBombardCombat() <= 0) ||
-            map->GetPlotDistance(unit->GetLocation(), target.Location) > unit->GetRange()) continue;
-        Unit::Operations::Request request;
-        Unit::Operations::RangeAttack::MakeRequest(target.Location, &request);
-        Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-        unit->FinishMoves();
-        unit->SetProcessedTurn(true);
-        RemoveUnitFromTurnList(unit->GetID());
+        if (unit && unit->CanMove()) {
+            if (unit->GetRangedCombat() > 0 || unit->GetBombardCombat() > 0) {
+                if (map->GetPlotDistance(unit->GetLocation(), target.Location) <= unit->GetRange()) {
+                    Unit::Operations::Request request;
+                    Unit::Operations::RangeAttack::MakeRequest(target.Location, &request);
+                    Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+                    unit->FinishMoves();
+                    unit->SetProcessedTurn(true);
+                    RemoveUnitFromTurnList(unit->GetID());
+                }
+            }
+        }
     }
 }
 
