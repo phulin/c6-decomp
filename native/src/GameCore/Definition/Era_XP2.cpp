@@ -29,11 +29,6 @@ uint32 GameCore::Definition::Era_XP2::GetTypeHash() const {
     return m_EraTypeHash;
 }
 
-// Linux XP2 RVA 0x29889e0
-int32 GameCore::Definition::Era_XP2::GetGrievanceDecayRate() const {
-    return m_GrievanceDecayRate;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8110

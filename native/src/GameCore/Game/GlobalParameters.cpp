@@ -1492,16 +1492,6 @@ int GameCore::Game::GlobalParameters::ALLIANCE_POINTS_FOR_SOCIETY() const {
     return m_ALLIANCE_POINTS_FOR_SOCIETY;
 }
 
-// Linux XP2 RVA 0x29889f0
-int GameCore::Game::GlobalParameters::GRIEVANCES_POSSESS_CAPITAL_PER_TURN() const {
-    return m_GRIEVANCES_POSSESS_CAPITAL_PER_TURN;
-}
-
-// Linux XP2 RVA 0x2988a00
-int GameCore::Game::GlobalParameters::GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN() const {
-    return m_GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN;
-}
-
 // Linux XP2 RVA 0x299e3f0
 int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_INCOMPLETE_ERA_TECH() const {
     return m_THRESHOLD_SHIFT_PER_INCOMPLETE_ERA_TECH;

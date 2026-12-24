@@ -57,11 +57,6 @@ void GameCore::Definition::Era::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x24226e0
-uint32 GameCore::Definition::Era::GetEraTypeHash() const {
-    return m_EraTypeHash;
-}
-
 // Linux XP2 RVA 0x28e1270
 int32 GameCore::Definition::Era::GetWarmongerPoints() const {
     return m_WarmongerPoints;
