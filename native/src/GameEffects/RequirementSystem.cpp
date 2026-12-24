@@ -95,8 +95,10 @@ GameEffects::RequirementReference RequirementSystem::GetRequirement(
     if (context && subject && !id.empty()) {
         const int context_id = context->GetInstanceId();
         const int subject_id = subject->GetInstanceId();
-        auto req = subject->GetRequirement(id, context_id);
-        if (!req) {
+        {
+            auto req = subject->GetRequirement(id, context_id);
+            if (req) return req;
+        }
         const auto& definition = GetRequirementDefinition(id);
         if (definition) {
             const auto& factory = m_RequirementLibrary.GetRequirementFactoryByType(definition->GetTypeId());
@@ -110,9 +112,9 @@ GameEffects::RequirementReference RequirementSystem::GetRequirement(
                     subject->CacheRequirement(requirement);
                     RequirementSystem_TrimWeakList(m_Requirements, false);
                     m_Requirements.emplace_back(requirement);
-                    req = std::move(requirement);
+                    return requirement;
                 } else {
-                    const auto valid = factory->ValidateDefinition(parameters.Definition);
+                    const auto valid = factory->ValidateDefinition(definition);
                     if (valid == GameEffects::ValidateDefinitionResult::InvalidArguments) {
                         GameEffects::Logging::FailedToCreateRequirement(definition, subject->ToString(), "Invalid Arguments");
                     } else {
@@ -124,9 +126,7 @@ GameEffects::RequirementReference RequirementSystem::GetRequirement(
             }
         }
     }
-        return req;
-    }
-    return {};
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23326e0
@@ -137,8 +137,10 @@ GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(
     if (context && subject && !id.empty()) {
         const int context_id = context->GetInstanceId();
         const int subject_id = subject->GetInstanceId();
-        auto req = subject->GetRequirementSet(id, context_id);
-        if (!req) {
+        {
+            auto req = subject->GetRequirementSet(id, context_id);
+            if (req) return req;
+        }
         const auto& definition = GetRequirementSetDefinition(id);
         if (definition) {
             const auto& factory = m_RequirementLibrary.GetRequirementSetFactoryByType(definition->GetTypeId());
@@ -152,23 +154,24 @@ GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(
                     subject->CacheRequirementSet(requirementSet);
                     RequirementSystem_TrimWeakList(m_RequirementSets, false);
                     m_RequirementSets.emplace_back(requirementSet);
-                    req = std::move(requirementSet);
+                    return requirementSet;
                 } else {
-                    const auto valid = factory->ValidateDefinition(parameters.Definition);
+                    const auto valid = factory->ValidateDefinition(definition);
                     if (valid == GameEffects::ValidateDefinitionResult::InvalidArguments) {
                         GameEffects::Logging::FailedToCreateRequirementSet(definition, subject->ToString(), "Invalid Arguments");
+                        return nullptr;
                     } else {
                         GameEffects::Logging::FailedToCreateRequirementSet(definition, subject->ToString(), "Invalid Definition");
+                        return nullptr;
                     }
                 }
             } else {
                 GameEffects::Logging::FailedToCreateRequirementSet(definition, subject->ToString(), "Unsupported Type");
+                return nullptr;
             }
         }
     }
-        return req;
-    }
-    return {};
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2337fc0

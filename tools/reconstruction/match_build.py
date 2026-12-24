@@ -507,6 +507,17 @@ def source_contexts(sources, tree, includes=()):
                          "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # The parameter constructors are visible to requirement creation
+        # at 0x2332844 and 0x2336b97 in _GameEffects_XP2_All.cpp.
+        if source.resolve() == ROOT / "native/src/GameEffects/RequirementSystem.cpp":
+            for path in ("GameEffects/RequirementParameters.cpp", "GameEffects/RequirementSetParameters.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
+        # Cached modifier validation (0x2328db0) in the same unit sees
+        # that GetLogPriority cannot unwind.
+        if (source.resolve() == ROOT / "native/src/GameEffects/Validation.cpp"
+                and "GameEffects/Logging/Functions.cpp" not in includes):
+            context.extend(["-include", "GameEffects/Logging/Functions.cpp"])
         # The modifier attachment and restore paths share _GameEffects_XP2_All.cpp.
         # XP2 omits cleanup at the result constructors (0x232f500)
         # and the instance and modifier accessors (0x2330041, 0x2330054).
