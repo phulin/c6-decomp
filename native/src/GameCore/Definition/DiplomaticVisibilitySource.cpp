@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/Technology.hpp"
