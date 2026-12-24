@@ -603,6 +603,41 @@ class MatcherTest(unittest.TestCase):
         self.obj.relocations[2][0] = call._replace(addend=-8)
         self.assertIsNone(resolve())
 
+    def test_short_tail_comparator_siblings_require_unique_nested_destination(self):
+        # The call site has no role in deciding which sibling owns the
+        # short jump. Both jumps have the same bytes but only the second
+        # leads to the verified helper at its original relative offset.
+        local = Symbol("_Z4sort3$_0", 2, 3, 0, 5)
+        helper = Symbol("helper", 2, 4, 0, 1)
+        first = local._replace(name="_Z4sort3$_2", size=2, value=0x3000)
+        second = first._replace(name="_Z4sort3$_3", value=0x4000)
+        dest = helper._replace(value=0x4010)
+        self.image.vtables = {}
+        self.image.functions = {s.name: [s] for s in (first, second, dest)}
+        self.image.code = lambda s: b"\xc3" if s.name == "helper" else b"\xeb\x0e"
+        self.obj.functions = {s.name: [s] for s in (local, helper)}
+        self.obj.relocations = {3: [Relocation(1, PC32, helper, -4)], 4: []}
+        self.obj.code = lambda s: b"\xc3" if s == helper else b"\xe9" + bytes(4)
+        call = Relocation(1, PC32, local, -4)
+
+        def resolve():
+            return local_target(self.image, self.obj, call, {}, 0, self.rva)
+
+        self.assertIsNone(resolve())
+        self.assertTrue(self.obj.needs_common_text)
+        self.obj.common_text = SimpleNamespace(
+            functions={local.name: [local._replace(size=2)],
+                       helper.name: [helper._replace(section=3, value=16)]},
+            code=self.image.code, sections={3: SimpleNamespace(name=".text")}, relocations={3: []})
+        target, proof = resolve()
+        self.assertEqual(target, second.value)
+        self.assertEqual(proof["references"][1]["address"], hex(dest.value))
+        self.image.functions["helper"] = [dest._replace(value=0x4011)]
+        self.assertIsNone(resolve())
+        self.image.functions["helper"] = [dest]
+        self.obj.code = lambda s: b"\x90" if s == helper else b"\xe9" + bytes(4)
+        self.assertIsNone(resolve())
+
     def test_common_text_requires_every_local_body_at_its_original_relative_offset(self):
         original = Symbol("local", 2, 1, self.rva + 16, 1)
         local = Symbol("local", 2, 2, self.candidate.value + 16, 1)

@@ -711,7 +711,7 @@ def verify_short_tail(image, common, xp2, result, aliases):
     return body
 
 
-def shared_text_callee(image, obj, sym, peer, aliases, depth):
+def shared_text_callee(image, obj, sym, peer, aliases, depth, memo=None):
     """Verify a local callee whose tail jump shrinks in the unsplit build.
 
     For example, adjust_heap at 0x2a558a0 jumps to promote_heap with rel8.
@@ -776,7 +776,8 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
             size = 4
         else:
             return None
-        resolved = local_target(image, obj, rel, aliases, depth + 1, peer.value)
+        resolved = local_target(image, obj, rel, aliases, depth + 1, peer.value, memo,
+                                (sym.name, peer.name))
         if not resolved or resolved[1]["kind"] != "function":
             return None
         target, proof = resolved
@@ -845,7 +846,16 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
     if kind == "function":
         if len(targets) == 1 and targets[0].size != sym.size:
             return (invoke_target(image, obj, sym, targets[0], aliases, depth)
-                    or shared_text_callee(image, obj, sym, targets[0], aliases, depth))
+                    or shared_text_callee(image, obj, sym, targets[0], aliases, depth, memo))
+        # EASTL sort specializes adjust_heap for several comparators in
+        # ApplyWarWeariness. The short jump to promote_heap is identical
+        # across siblings. Only one may have the proven comparator and
+        # promote_heap at the required relative positions in both builds.
+        if len(targets) > 1 and closure_key(sym.name) and all(
+                t.size + 3 == sym.size for t in targets):
+            proofs = [proof for t in targets
+                      if (proof := shared_text_callee(image, obj, sym, t, aliases, depth, memo))]
+            return proofs[0] if len(proofs) == 1 else None
         # Require one matching body even after filtering by compilation unit.
         # Never use the caller displacement to disambiguate.
         matches = []
