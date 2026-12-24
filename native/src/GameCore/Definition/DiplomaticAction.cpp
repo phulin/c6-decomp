@@ -173,11 +173,6 @@ int32 GameCore::Definition::DiplomaticAction::GetRequiresLeadXEras() const {
     return m_RequiresLeadXEras;
 }
 
-// Linux XP2 RVA 0x2ab6dd0
-int32 GameCore::Definition::DiplomaticAction::GetDuration() const {
-    return m_Duration;
-}
-
 // Linux XP2 RVA 0x2ab6f70
 bool GameCore::Definition::DiplomaticAction::IsNoCurrentDelegation() const {
     return m_NoCurrentDelegation;
