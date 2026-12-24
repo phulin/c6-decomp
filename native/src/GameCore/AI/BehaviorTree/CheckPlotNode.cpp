@@ -43,52 +43,24 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
     if (!myData.PlotToCheck.Get() || !myData.PlotToCheck.Get()->IsValid())
         return ACTION_STATE::BT_SUCCESS;
 
-    const GameCore::Map::Instance & map = *GameCore::Context::Globals::GetMap();
-    const GameCore::Map::Plot::Instance * plot = map.GetPlot(*myData.PlotToCheck.Get());
+    const GameCore::Map::Plot::Instance * plot =
+        GameCore::Context::Globals::GetMap()->GetPlot(*myData.PlotToCheck.Get());
     if (!plot) return ACTION_STATE::BT_FAILURE;
 
     GameCore::PlotCoord * moveLocation = myData.PlotToMove.Get();
     if (moveLocation) *moveLocation = plot->GetLocation();
 
     if (myData.BuilderType == GameCore::UnitTypes{0}) {
-        GameCore::UnitTypes cheapestAvailableUnit{-1};
+        const GameCore::Definition::UnitCollection & units =
+            GameCore::Definitions::GetUnitDefinitions();
         int cheapestAvailableCost = 0;
+        GameCore::UnitTypes cheapestAvailableUnit{-1};
         GameCore::ImprovementTypes improvement{-1};
         if (myData.ImprovementsToCheck.Get() && myData.ImprovementsToCheck.Get()->size() != 0)
             improvement = myData.ImprovementsToCheck.Get()->at(0).Item;
 
-        if (improvement == GameCore::ImprovementTypes{-1}) {
-            const GameCore::Definition::UnitCollection & units =
-                GameCore::Definitions::GetUnitDefinitions();
-            for (GameCore::Definition::Unit *const & unit : units) {
-                if (unit->GetBuildCharges() <= 0) continue;
-                if (!owner.GetUnits().CanEverTrain(
-                        static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()))) {
-                    continue;
-                }
-                const int unitCost = owner.GetUnits().GetCost(
-                    static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()));
-                if (cheapestAvailableUnit != GameCore::UnitTypes{-1} &&
-                    unitCost >= cheapestAvailableCost) {
-                    continue;
-                }
-
-                bool isTrainable = true;
-                for (const GameCore::City::Instance & city : owner.GetCities()) {
-                    if (city.GetBuildQueue().CanTrain(
-                            static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()), true, nullptr,
-                            GameCore::MilitaryFormationTypes{0}, false, false)) {
-                        isTrainable = false;
-                        break;
-                    }
-                }
-                if (isTrainable) continue;
-                cheapestAvailableUnit =
-                    static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex());
-                cheapestAvailableCost = unitCost;
-            }
-        } else {
-            const GameCore::Definition::Improvement * improvementDef =
+        if (improvement != GameCore::ImprovementTypes{-1}) {
+            const GameCore::Definition::Improvement *const & improvementDef =
                 GameCore::Definitions::GetImprovementDefinitions().At(
                     static_cast<unsigned int>(improvement));
             const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection & validBuildUnits =
@@ -100,27 +72,53 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
                 const GameCore::UnitTypes builder =
                     static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex());
                 const int unitCost = owner.GetUnits().GetCost(builder);
-                if (cheapestAvailableUnit != GameCore::UnitTypes{-1} &&
-                    unitCost >= cheapestAvailableCost) {
+                if (cheapestAvailableUnit == GameCore::UnitTypes{-1} ||
+                    unitCost < cheapestAvailableCost) {
+                    bool isTrainable = false;
+                    for (const GameCore::City::Instance & city : owner.GetCities()) {
+                        if (city.GetBuildQueue().CanTrain(
+                                builder, true, nullptr, GameCore::MilitaryFormationTypes{0}, false, false)) {
+                            isTrainable = true;
+                            break;
+                        }
+                    }
+                    if (!isTrainable) continue;
+                    cheapestAvailableUnit = builder;
+                    cheapestAvailableCost = unitCost;
+                }
+            }
+            if (cheapestAvailableUnit == GameCore::UnitTypes{-1})
+                return ACTION_STATE::BT_FAILURE;
+        } else {
+            for (GameCore::Definition::Unit *const & unit : units) {
+                if (unit->GetBuildCharges() <= 0) continue;
+                if (!owner.GetUnits().CanEverTrain(
+                        static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()))) {
                     continue;
                 }
-
-                bool isTrainable = true;
-                for (const GameCore::City::Instance & city : owner.GetCities()) {
-                    if (city.GetBuildQueue().CanTrain(
-                            builder, true, nullptr, GameCore::MilitaryFormationTypes{0}, false, false)) {
-                        isTrainable = false;
-                        break;
+                const int unitCost = owner.GetUnits().GetCost(
+                    static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()));
+                if (cheapestAvailableUnit == GameCore::UnitTypes{-1} ||
+                    unitCost < cheapestAvailableCost) {
+                    bool isTrainable = false;
+                    for (const GameCore::City::Instance & city : owner.GetCities()) {
+                        if (city.GetBuildQueue().CanTrain(
+                                static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()), true, nullptr,
+                                GameCore::MilitaryFormationTypes{0}, false, false)) {
+                            isTrainable = true;
+                            break;
+                        }
                     }
+                    if (!isTrainable) continue;
+                    cheapestAvailableUnit =
+                        static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex());
+                    cheapestAvailableCost = unitCost;
                 }
-                if (isTrainable) continue;
-                cheapestAvailableUnit = builder;
-                cheapestAvailableCost = unitCost;
             }
         }
 
         myData.BuilderType = cheapestAvailableUnit;
-        if (cheapestAvailableUnit == GameCore::UnitTypes{-1})
+        if (myData.BuilderType == GameCore::UnitTypes{-1})
             return ACTION_STATE::BT_ERROR;
     }
 
@@ -131,23 +129,23 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
                 myData.BuilderType, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
     }
 
-    GameCore::DistrictTypes district{-1};
-    if (myData.DistrictToCheck.Get() && myData.DistrictToCheck.Get()->size() != 0)
-        district = myData.DistrictToCheck.Get()->at(0).Item;
-    GameCore::BuildingTypes building{-1};
-    if (myData.BuildingsToCheck.Get() && myData.BuildingsToCheck.Get()->size() != 0)
-        building = myData.BuildingsToCheck.Get()->at(0).Item;
-    GameCore::ImprovementTypes improvement{-1};
-    if (myData.ImprovementsToCheck.Get() && myData.ImprovementsToCheck.Get()->size() != 0)
-        improvement = myData.ImprovementsToCheck.Get()->at(0).Item;
+    const GameCore::DistrictTypes district =
+        myData.DistrictToCheck.Get() && myData.DistrictToCheck.Get()->size() != 0
+            ? myData.DistrictToCheck.Get()->at(0).Item : GameCore::DistrictTypes{-1};
+    const GameCore::BuildingTypes building =
+        myData.BuildingsToCheck.Get() && myData.BuildingsToCheck.Get()->size() != 0
+            ? myData.BuildingsToCheck.Get()->at(0).Item : GameCore::BuildingTypes{-1};
+    const GameCore::ImprovementTypes improvement =
+        myData.ImprovementsToCheck.Get() && myData.ImprovementsToCheck.Get()->size() != 0
+            ? myData.ImprovementsToCheck.Get()->at(0).Item : GameCore::ImprovementTypes{-1};
 
     if (district == GameCore::DistrictTypes{-1} &&
         building == GameCore::BuildingTypes{-1} &&
         improvement == GameCore::ImprovementTypes{-1}) {
-        if (myData.DistrictToCheck.Get()) return ACTION_STATE::BT_SUCCESS;
-        if (myData.BuildingsToCheck.Get()) return ACTION_STATE::BT_SUCCESS;
-        if (myData.ImprovementsToCheck.Get()) return ACTION_STATE::BT_SUCCESS;
-        return ACTION_STATE::BT_ERROR;
+        if (!myData.DistrictToCheck.Get() && !myData.BuildingsToCheck.Get() &&
+            !myData.ImprovementsToCheck.Get())
+            return ACTION_STATE::BT_ERROR;
+        return ACTION_STATE::BT_SUCCESS;
     }
 
     GameCore::Map::Improvement::Builder & builder =
@@ -181,7 +179,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
 
     if (improvement != GameCore::ImprovementTypes{-1}) {
         if (builder.CanHaveImprovement(plot, improvement, owner.GetID(), false) ||
-            (plot->IsImprovementPillaged() && plot->GetImprovementType() == improvement)) {
+            (plot->IsImprovementPillaged() && improvement == plot->GetImprovementType())) {
             if (plot->IsImpassable() && moveLocation) {
                 bool ownedAdjacentSpot = false;
                 const GameCore::PlayerTypes ownerId = owner.GetID();
@@ -193,7 +191,8 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
                     *moveLocation = adjacent->GetLocation();
                     ownedAdjacentSpot = adjacent->GetOwner() == ownerId;
                 };
-                GameCore::Map::GetInstance().IterateRing(plot, 1, checkForAdjacent);
+                const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
+                map.IterateRing(plot, 1, checkForAdjacent);
             }
             return ACTION_STATE::BT_SUCCESS;
         }
@@ -208,16 +207,11 @@ GameCore::AI::BehaviorTree::ACTION_STATE CheckPlotNode::Update(
         *myData.HarvestResource.Get() = true;
     }
 
-    if (owner.IsHuman()) return ACTION_STATE::BT_FAILURE;
-    if (plot->GetFeatureType() != GameCore::FeatureTypes{-1})
-        return ACTION_STATE::BT_FAILURE;
-    if (owner.GetResources().GetVisibleResource(plot->GetResourceType()) !=
-        GameCore::ResourceTypes{-1}) {
-        return ACTION_STATE::BT_FAILURE;
-    }
-    return plot->GetImprovementType() == GameCore::ImprovementTypes{-1}
-        ? ACTION_STATE::BT_FAILURE
-        : ACTION_STATE::BT_ERROR;
+    if (!owner.IsHuman() && plot->GetFeatureType() == GameCore::FeatureTypes{-1} &&
+        owner.GetResources().GetVisibleResource(plot->GetResourceType()) == GameCore::ResourceTypes{-1} &&
+        plot->GetImprovementType() != GameCore::ImprovementTypes{-1})
+        return ACTION_STATE::BT_ERROR;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 } // namespace GameCore::AI::BehaviorTree
