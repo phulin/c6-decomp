@@ -6,11 +6,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x21040b0
-uint32 GameCore::Definition::Agenda::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x210b400
 int32 GameCore::Definition::Agenda::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
@@ -103,11 +98,6 @@ Agenda::~Agenda() = default;
 // Linux XP2 RVA 0x2b35380
 const AgendaReferenceCollection & Agenda::GetFirstExclusions() const {
     return m_FirstExclusions;
-}
-
-// Linux XP2 RVA 0x29fbb30
-const RandomAgendaReferenceCollection & Agenda::GetRandomAgendaCollection() const {
-    return m_RandomAgendaCollection;
 }
 
 // Linux XP2 RVA 0x2282890

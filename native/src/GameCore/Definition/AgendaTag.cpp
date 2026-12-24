@@ -52,11 +52,6 @@ const char * AgendaTag::GetTypeName() const {
 // Linux XP2 RVA 0x2278320
 AgendaTag::~AgendaTag() = default;
 
-// Linux XP2 RVA 0x29fbb00
-const AgendaReferenceCollection & AgendaTag::GetRandomAgendaCollection() const {
-    return m_RandomAgendaCollection;
-}
-
 // Linux XP2 RVA 0x2282e20
 void AgendaTag::SetRandomAgendaCollection(AgendaReferenceCollection && randomAgendaCollection) {
     m_RandomAgendaCollection = std::move(randomAgendaCollection);

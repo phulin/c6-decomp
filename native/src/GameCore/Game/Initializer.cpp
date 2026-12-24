@@ -9,6 +9,10 @@
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Player/Diplomacy.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Context/Configuration.inl"
+#include "GameCore/Definition/AgendaAccess.inl"
+#include "GameCore/Definition/StartEra.inl"
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/Types/Functions.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
@@ -906,13 +910,14 @@ void Initializer::InitializePlayerRandomAgendas(
     const GameCore::Definition::AgendaTagReferenceCollection& tags,
     GameCore::DiplomaticVisibilityTypes visibility,
     GameCore::PlayerTypes ePlayer) {
-    if (numNewAgendas <= 0 || GameCore::WorldBuilder::Manager::GetInstance().IsActive()) return;
+    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()) return;
+    if (numNewAgendas <= 0) return;
 
     using AgendaIndexList = GameCore::IndexList<int, GameCore::Definition::AgendaCollection,
         &GameCore::Definitions::GetAgendaDefinitions, void>;
+    GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
     AgendaIndexList assignedAgendas;
     assignedAgendas.Initialize(0);
-    GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
     for (GameCore::Player::Instance* const& major : kPlayerManager.GetWasEverAliveMajors()) {
         for (const GameCore::AgendaTypes agendaType : major->GetAgendas()) {
             if (agendaType != static_cast<GameCore::AgendaTypes>(-1))
@@ -921,6 +926,7 @@ void Initializer::InitializePlayerRandomAgendas(
     }
 
     GameCore::Utilities::WeightedVector<int, 1> possibleAgendas;
+    using WeightedElement = std::iterator_traits<decltype(possibleAgendas.begin())>::value_type;
     possibleAgendas.reserve(GameCore::Definitions::GetRandomAgendaDefinitions().GetCount());
     GameCore::Game::Instance* pGame = GameCore::Context::Globals::GetGame();
     GameCore::Random::RandomNumberDelegate fcn =
@@ -930,22 +936,17 @@ void Initializer::InitializePlayerRandomAgendas(
             bool addAgenda = true;
             for (const GameCore::Definition::RandomAgenda* const& randomAgenda :
                  agenda->GetRandomAgendaCollection()) {
-                if (randomAgenda->GetGameLimit() >= 0) {
-                    const int agendaIndex = static_cast<int>(agenda->GetCollectionIndex());
-                    if (assignedAgendas[agendaIndex] >= randomAgenda->GetGameLimit())
-                        addAgenda = false;
-                }
-                if (randomAgenda->GetGameLimit() < 0) {
-                    const int agendaIndex = static_cast<int>(agenda->GetCollectionIndex());
-                    if (assignedAgendas[agendaIndex] > 1) addAgenda = false;
-                }
+                if (randomAgenda->GetGameLimit() >= 0 &&
+                    assignedAgendas[static_cast<int>(agenda->GetCollectionIndex())] >= randomAgenda->GetGameLimit())
+                    addAgenda = false;
+                if (randomAgenda->GetGameLimit() < 0 &&
+                    assignedAgendas[static_cast<int>(agenda->GetCollectionIndex())] > 1)
+                    addAgenda = false;
 
-                const GameCore::Configuration::Game::Instance* const pConfig =
-                    GameCore::Context::Globals::GetConfiguration();
-                const GameCore::EraTypes startEra = pConfig->GetStartEra();
-                const GameCore::Definition::StartEra* const pStartEra =
-                    GameCore::Definitions::GetStartEraDefinitions().At(
-                        static_cast<uint>(GameCore::Types::GetIndex(startEra)));
+                const auto startEra = GameCore::Types::GetIndex(
+                    GameCore::Context::Globals::GetConfiguration()->GetStartEra());
+                const auto* pStartEra =
+                    GameCore::Definitions::GetStartEraDefinitions().At(static_cast<uint>(startEra));
                 if (pStartEra && pStartEra->IsObsoleteReligion()) {
                     const GameCore::Definition::RandomAgenda_XP2* const pRandomAgendaXP2 =
                         GameCore::Definitions::GetRandomAgenda_XP2Definitions().Find(
@@ -962,211 +963,189 @@ void Initializer::InitializePlayerRandomAgendas(
     for (GameCore::Player::Instance* const& major : kPlayerManager.GetAliveMajors()) {
         if (ePlayer != static_cast<GameCore::PlayerTypes>(-1) && major->GetID() != ePlayer) continue;
 
-        AgendaIndexList originalWeights;
-        originalWeights.Initialize(0);
-        int totalBias = 0;
-        int currentBias = 0;
         const GameCore::LeaderTypes leader = GameCore::AI::GlobalAi::GetLeaderType(major);
-        const GameCore::Definition::Leader* pLeader = nullptr;
+        AgendaIndexList originalWeights(0);
         if (leader != static_cast<GameCore::LeaderTypes>(-1)) {
-            pLeader = GameCore::Definitions::GetLeaderDefinitions().At(static_cast<uint>(leader));
+            const auto& pLeader = GameCore::Definitions::GetLeaderDefinitions().At(static_cast<uint>(leader));
+            int totalBias = 0;
+            int currentBias = 0;
             for (const GameCore::Definition::AgendaPreferredLeader* const& preferredAgenda :
                  pLeader->GetPreferredAgendaCollection()) {
                 if (!preferredAgenda) continue;
-                const GameCore::Definition::RandomAgenda* const pRandomAgenda =
-                    preferredAgenda->GetRandomAgendaReference();
-                const GameCore::Definition::Agenda* const pAgenda = pRandomAgenda->GetAgendaReference();
-                const int agendaIndex = static_cast<int>(pAgenda->GetCollectionIndex());
-                const auto matchesAgenda = [agendaIndex](const auto& possibleAgenda) {
-                    return possibleAgenda.m_Element == agendaIndex;
-                };
-                auto weightedAgenda = possibleAgendas.begin();
-                for (; weightedAgenda != possibleAgendas.end(); ++weightedAgenda)
-                    if (matchesAgenda(*weightedAgenda)) break;
+                const auto preferredAgendaType = static_cast<GameCore::AgendaTypes>(
+                    preferredAgenda->GetRandomAgendaReference()->GetAgendaReference()->GetCollectionIndex());
+                auto weightedAgenda = std::find_if(possibleAgendas.begin(), possibleAgendas.end(),
+                    [preferredAgendaType](const WeightedElement& possibleAgenda) {
+                        return possibleAgenda.m_Element == static_cast<int>(preferredAgendaType);
+                    });
                 if (weightedAgenda != possibleAgendas.end()) {
                     totalBias += preferredAgenda->GetPercentageChance();
                     currentBias += weightedAgenda->m_iWeight;
                 }
             }
-        }
 
-        GameCore::AI::GrandStrategic& strategicAi = major->GetGrandStrategicAI();
-        for (auto possibleAgenda = possibleAgendas.begin(); possibleAgenda != possibleAgendas.end();
-             ++possibleAgenda) {
-            const int preference = strategicAi.GetAgendaPreference(
-                static_cast<GameCore::AgendaTypes>(possibleAgenda->m_Element));
-            if (preference > 0) {
-                totalBias += preference;
-                currentBias += preference;
+            const GameCore::AI::GrandStrategic& strategicAi = major->GetGrandStrategicAI();
+            for (const auto& possibleAgenda : possibleAgendas) {
+                const int preference = strategicAi.GetAgendaPreference(
+                    static_cast<GameCore::AgendaTypes>(possibleAgenda.m_Element));
+                if (preference > 0) {
+                    totalBias += preference;
+                    currentBias += preference;
+                }
             }
-        }
 
-        if (totalBias > 99) {
-            GameCore::Utilities::WeightedVector<int, 1> favoredAgendas;
-            favoredAgendas.reserve(GameCore::Definitions::GetRandomAgendaDefinitions().GetCount());
-            if (pLeader) {
+            if (totalBias > 99) {
+                GameCore::Utilities::WeightedVector<int, 1> favoredAgendas;
+                favoredAgendas.reserve(GameCore::Definitions::GetRandomAgendaDefinitions().GetCount());
                 for (const GameCore::Definition::AgendaPreferredLeader* const& preferredAgenda :
                      pLeader->GetPreferredAgendaCollection()) {
                     if (!preferredAgenda) continue;
-                    const GameCore::Definition::RandomAgenda* const pRandomAgenda =
-                        preferredAgenda->GetRandomAgendaReference();
-                    const GameCore::Definition::Agenda* const pAgenda = pRandomAgenda->GetAgendaReference();
-                    const int agendaIndex = static_cast<int>(pAgenda->GetCollectionIndex());
-                    const auto matchesAgenda = [agendaIndex](const auto& possibleAgenda) {
-                        return possibleAgenda.m_Element == agendaIndex;
-                    };
-                    auto weightedAgenda = possibleAgendas.begin();
-                    for (; weightedAgenda != possibleAgendas.end(); ++weightedAgenda)
-                        if (matchesAgenda(*weightedAgenda)) break;
-                    if (weightedAgenda != possibleAgendas.end())
-                        favoredAgendas.push_back(static_cast<int>(pRandomAgenda->GetCollectionIndex()),
+                    const auto preferredAgendaType = static_cast<GameCore::AgendaTypes>(
+                        preferredAgenda->GetRandomAgendaReference()->GetAgendaReference()->GetCollectionIndex());
+                    auto weightedAgenda = std::find_if(possibleAgendas.begin(), possibleAgendas.end(),
+                        [preferredAgendaType](const WeightedElement& possibleAgenda) {
+                            return possibleAgenda.m_Element == static_cast<int>(preferredAgendaType);
+                        });
+                    if (weightedAgenda != possibleAgendas.end()) {
+                        favoredAgendas.push_back(
+                            static_cast<int>(preferredAgenda->GetRandomAgendaReference()->GetCollectionIndex()),
                             preferredAgenda->GetPercentageChance());
-                }
-            }
-
-            for (auto possibleAgenda = possibleAgendas.begin(); possibleAgenda != possibleAgendas.end();
-                 ++possibleAgenda) {
-                const int preference = strategicAi.GetAgendaPreference(
-                    static_cast<GameCore::AgendaTypes>(possibleAgenda->m_Element));
-                if (preference <= 0) continue;
-                const GameCore::Definition::Agenda* const pAgenda =
-                    GameCore::Definitions::GetAgendaDefinitions().At(
-                        static_cast<uint>(possibleAgenda->m_Element));
-                for (const GameCore::Definition::RandomAgenda* const& randomAgenda :
-                     pAgenda->GetRandomAgendaCollection()) {
-                    favoredAgendas.push_back(static_cast<int>(randomAgenda->GetCollectionIndex()), preference);
-                }
-            }
-
-            for (int i = 0; i < numNewAgendas; ++i) {
-                if (favoredAgendas.GetTotalWeight() <= 0) continue;
-                int randomNum = favoredAgendas.ChooseByWeight(&fcn, "Random Agenda");
-                int randomAttempts = 1;
-                while (!major->IsAgendaAllowed(static_cast<GameCore::AgendaTypes>(randomNum)) &&
-                       randomAttempts < 5) {
-                    randomNum = favoredAgendas.ChooseByWeight(&fcn, "Random Agenda");
-                    ++randomAttempts;
-                }
-
-                const GameCore::Definition::RandomAgenda* const pRandomAgenda =
-                    GameCore::Definitions::GetRandomAgendaDefinitions().At(static_cast<uint>(randomNum));
-                const GameCore::Definition::Agenda* const pAgenda = pRandomAgenda->GetAgendaReference();
-                if (major->AddAgenda(static_cast<GameCore::AgendaTypes>(pAgenda->GetCollectionIndex()), visibility)) {
-                    ++assignedAgendas[static_cast<int>(pRandomAgenda->GetCollectionIndex())];
-                    if (pRandomAgenda->GetGameLimit() >= 0 &&
-                        assignedAgendas[static_cast<int>(pRandomAgenda->GetCollectionIndex())] >=
-                            pRandomAgenda->GetGameLimit()) {
-                        for (auto possibleAgenda = possibleAgendas.begin();
-                             possibleAgenda != possibleAgendas.end(); ++possibleAgenda) {
-                            if (possibleAgenda->m_Element == randomNum) {
-                                possibleAgenda->m_iWeight = 0;
-                                break;
-                            }
-                        }
                     }
-                } else {
-                    for (auto possibleAgenda = possibleAgendas.begin();
-                         possibleAgenda != possibleAgendas.end(); ++possibleAgenda) {
-                        if (possibleAgenda->m_iWeight <= 0) continue;
-                        const GameCore::Definition::RandomAgenda* const pFallbackAgenda =
-                            GameCore::Definitions::GetRandomAgendaDefinitions().At(
-                                static_cast<uint>(possibleAgenda->m_Element));
-                        const GameCore::Definition::Agenda* const pFallback =
-                            pFallbackAgenda->GetAgendaReference();
-                        if (!major->AddAgenda(static_cast<GameCore::AgendaTypes>(pFallback->GetCollectionIndex()),
-                                              visibility)) continue;
-                        ++assignedAgendas[static_cast<int>(pFallbackAgenda->GetCollectionIndex())];
-                        if (pFallbackAgenda->GetGameLimit() >= 0 &&
-                            assignedAgendas[static_cast<int>(pFallbackAgenda->GetCollectionIndex())] >=
-                                pFallbackAgenda->GetGameLimit()) {
-                            for (auto item = possibleAgendas.begin(); item != possibleAgendas.end(); ++item) {
-                                if (item->m_Element == randomNum) {
-                                    item->m_iWeight = 0;
+                }
+
+                for (const auto& possibleAgenda : possibleAgendas) {
+                    const int preference = strategicAi.GetAgendaPreference(
+                        static_cast<GameCore::AgendaTypes>(possibleAgenda.m_Element));
+                    if (preference <= 0) continue;
+                    const GameCore::Definition::Agenda* const pAgenda =
+                        GameCore::Definitions::GetAgendaDefinitions().At(
+                            static_cast<uint>(possibleAgenda.m_Element));
+                    for (const GameCore::Definition::RandomAgenda* const& randomAgenda :
+                         pAgenda->GetRandomAgendaCollection()) {
+                        favoredAgendas.push_back(static_cast<int>(randomAgenda->GetCollectionIndex()), preference);
+                    }
+                }
+
+                for (int i = 0; i < numNewAgendas; ++i) {
+                    int randomNum = favoredAgendas.ChooseByWeight(&fcn, "Choose random agenda");
+                    int randomAttempts = 0;
+                    while (++randomAttempts < 5 &&
+                           !major->IsAgendaAllowed(static_cast<GameCore::AgendaTypes>(randomNum))) {
+                        randomNum = favoredAgendas.ChooseByWeight(&fcn, "Choose random agenda");
+                    }
+
+                    const auto& pRandomAgenda =
+                        GameCore::Definitions::GetRandomAgendaDefinitions().At(static_cast<uint>(randomNum));
+                    const GameCore::Definition::Agenda* const pAgenda = pRandomAgenda->GetAgendaReference();
+                    const auto agenda = static_cast<GameCore::AgendaTypes>(pAgenda->GetCollectionIndex());
+                    if (major->AddAgenda(agenda, visibility)) {
+                        ++assignedAgendas[static_cast<int>(pRandomAgenda->GetCollectionIndex())];
+                        if (pRandomAgenda->GetGameLimit() >= 0 &&
+                            assignedAgendas[static_cast<int>(pRandomAgenda->GetCollectionIndex())] >=
+                                pRandomAgenda->GetGameLimit()) {
+                            for (auto& possibleAgenda : possibleAgendas) {
+                                if (possibleAgenda.m_Element == randomNum) {
+                                    possibleAgenda.m_iWeight = 0;
                                     break;
                                 }
                             }
                         }
-                        break;
+                    } else {
+                        for (auto& possibleAgenda : possibleAgendas) {
+                            if (possibleAgenda.m_iWeight <= 0) continue;
+                            const auto& pFallbackAgenda =
+                                GameCore::Definitions::GetRandomAgendaDefinitions().At(
+                                    static_cast<uint>(possibleAgenda.m_Element));
+                            const GameCore::Definition::Agenda* const pFallback =
+                                pFallbackAgenda->GetAgendaReference();
+                            const auto agenda = static_cast<GameCore::AgendaTypes>(pFallback->GetCollectionIndex());
+                            if (!major->AddAgenda(agenda, visibility)) continue;
+                            ++assignedAgendas[static_cast<int>(pFallbackAgenda->GetCollectionIndex())];
+                            if (pFallbackAgenda->GetGameLimit() >= 0 &&
+                                assignedAgendas[static_cast<int>(pFallbackAgenda->GetCollectionIndex())] >=
+                                    pFallbackAgenda->GetGameLimit()) {
+                                for (auto& item : possibleAgendas) {
+                                    if (item.m_Element == randomNum) {
+                                        item.m_iWeight = 0;
+                                        break;
+                                    }
+                                }
+                            }
+                            break;
+                        }
                     }
                 }
+                return;
             }
-            continue;
-        }
 
-        const int currentTotalWeight = possibleAgendas.GetTotalWeight();
-        const int baseWeight = currentTotalWeight - currentBias;
-        const int remainingBias = 100 - totalBias;
-        const int scaledBias = baseWeight * totalBias / remainingBias;
-        const GameCore::FixedPoint xScaledBias(scaledBias);
-        const GameCore::FixedPoint xBaseWeight(baseWeight);
-        const GameCore::FixedPoint xRemainingBias(remainingBias);
-        if (pLeader) {
+            const int currentTotalWeight = possibleAgendas.GetTotalWeight();
+            const GameCore::FixedPoint xScaledBias(
+                totalBias * (currentTotalWeight - currentBias) / (100 - totalBias));
             for (const GameCore::Definition::AgendaPreferredLeader* const& preferredAgenda :
                  pLeader->GetPreferredAgendaCollection()) {
                 if (!preferredAgenda) continue;
-                const GameCore::Definition::RandomAgenda* const pRandomAgenda =
-                    preferredAgenda->GetRandomAgendaReference();
-                if (!pRandomAgenda) continue;
-                const GameCore::Definition::Agenda* const pAgenda = pRandomAgenda->GetAgendaReference();
-                const int agendaIndex = static_cast<int>(pAgenda->GetCollectionIndex());
-                const auto matchesAgenda = [agendaIndex](const auto& possibleAgenda) {
-                    return possibleAgenda.m_Element == agendaIndex;
-                };
-                auto weightedAgenda = possibleAgendas.begin();
-                for (; weightedAgenda != possibleAgendas.end(); ++weightedAgenda)
-                    if (matchesAgenda(*weightedAgenda)) break;
+                const auto preferredAgendaType = static_cast<GameCore::AgendaTypes>(
+                    preferredAgenda->GetRandomAgendaReference()->GetAgendaReference()->GetCollectionIndex());
+                auto weightedAgenda = std::find_if(possibleAgendas.begin(), possibleAgendas.end(),
+                    [preferredAgendaType](const WeightedElement& possibleAgenda) {
+                        return possibleAgenda.m_Element == static_cast<int>(preferredAgendaType);
+                    });
                 if (weightedAgenda == possibleAgendas.end()) continue;
-                if (pRandomAgenda->GetGameLimit() >= 0 &&
-                    assignedAgendas[agendaIndex] >= pRandomAgenda->GetGameLimit()) continue;
-                const int currentChance = preferredAgenda->GetPercentageChance();
-                if (currentChance <= 0) continue;
-                const GameCore::FixedPoint desiredChance(currentChance);
-                const GameCore::FixedPoint desiredWeight = desiredChance * xBaseWeight / xRemainingBias;
-                if (desiredWeight > GameCore::FixedPoint(1)) {
-                    originalWeights[agendaIndex] = weightedAgenda->m_iWeight;
-                    weightedAgenda->m_iWeight = desiredWeight.AsInt();
+                const auto& randomAgendaRef = preferredAgenda->GetRandomAgendaReference();
+                if (!randomAgendaRef) continue;
+                if (randomAgendaRef->GetGameLimit() >= 0 &&
+                    assignedAgendas[static_cast<int>(preferredAgendaType)] >= randomAgendaRef->GetGameLimit())
+                    continue;
+                if (preferredAgenda->GetPercentageChance() > 0) {
+                    const int currentChance = weightedAgenda->m_iWeight;
+                    const GameCore::FixedPoint desiredChance(preferredAgenda->GetPercentageChance());
+                    const GameCore::FixedPoint desiredWeight =
+                        desiredChance * GameCore::FixedPoint(currentTotalWeight - currentBias) /
+                        GameCore::FixedPoint(100 - totalBias);
+                    if (desiredWeight > GameCore::FixedPoint(1)) {
+                        originalWeights[static_cast<int>(preferredAgendaType)] = currentChance;
+                        weightedAgenda->m_iWeight = desiredWeight.AsInt();
+                    }
                 }
             }
-        }
 
-        for (auto possibleAgenda = possibleAgendas.begin(); possibleAgenda != possibleAgendas.end();
-             ++possibleAgenda) {
-            const int preference = strategicAi.GetAgendaPreference(
-                static_cast<GameCore::AgendaTypes>(possibleAgenda->m_Element));
-            if (preference <= 0) continue;
-            const GameCore::Definition::Agenda* const pAgenda =
-                GameCore::Definitions::GetAgendaDefinitions().At(static_cast<uint>(possibleAgenda->m_Element));
-            for (const GameCore::Definition::RandomAgenda* const& randomAgenda :
-                 pAgenda->GetRandomAgendaCollection()) {
-                const GameCore::FixedPoint desiredChance(preference);
-                const GameCore::FixedPoint desiredWeight = desiredChance *
-                    (GameCore::FixedPoint(currentTotalWeight) + xScaledBias - GameCore::FixedPoint(currentBias));
-                const auto matchesRandomAgenda = [randomAgenda](const auto& possibleRandomAgenda) {
-                    return possibleRandomAgenda.m_Element ==
-                        static_cast<int>(randomAgenda->GetCollectionIndex());
-                };
-                auto weightedRandomAgenda = possibleAgendas.begin();
-                for (; weightedRandomAgenda != possibleAgendas.end(); ++weightedRandomAgenda)
-                    if (matchesRandomAgenda(*weightedRandomAgenda)) break;
-                if (weightedRandomAgenda == possibleAgendas.end()) continue;
-                const int randomAgendaIndex = static_cast<int>(randomAgenda->GetCollectionIndex());
-                if (originalWeights[randomAgendaIndex] > 0) {
-                    weightedRandomAgenda->m_iWeight += desiredWeight.AsInt();
-                } else {
-                    originalWeights[randomAgendaIndex] = weightedRandomAgenda->m_iWeight;
-                    weightedRandomAgenda->m_iWeight = desiredWeight.AsInt();
+            for (const auto& possibleAgenda : possibleAgendas) {
+                const GameCore::FixedPoint favor(strategicAi.GetAgendaPreference(
+                    static_cast<GameCore::AgendaTypes>(possibleAgenda.m_Element)));
+                if (favor > GameCore::FixedPoint(0)) {
+                    const GameCore::Definition::Agenda* const pAgenda =
+                        GameCore::Definitions::GetAgendaDefinitions().At(static_cast<uint>(possibleAgenda.m_Element));
+                    for (const GameCore::Definition::RandomAgenda* const& randomAgenda :
+                         pAgenda->GetRandomAgendaCollection()) {
+                        auto weightedRandomAgenda = std::find_if(possibleAgendas.begin(), possibleAgendas.end(),
+                            [&randomAgenda](const WeightedElement& possibleRandomAgenda) {
+                                return possibleRandomAgenda.m_Element ==
+                                    static_cast<int>(randomAgenda->GetCollectionIndex());
+                            });
+                        if (weightedRandomAgenda != possibleAgendas.end()) {
+                            const int currentChance = weightedRandomAgenda->m_iWeight;
+                            const GameCore::FixedPoint desiredWeight = favor *
+                                (xScaledBias + GameCore::FixedPoint(currentTotalWeight) -
+                                 GameCore::FixedPoint(currentBias));
+                            if (originalWeights[static_cast<int>(randomAgenda->GetCollectionIndex())] == 0) {
+                                originalWeights[static_cast<int>(randomAgenda->GetCollectionIndex())] = currentChance;
+                                weightedRandomAgenda->m_iWeight = desiredWeight.AsInt();
+                            } else {
+                                weightedRandomAgenda->m_iWeight += desiredWeight.AsInt();
+                            }
+                        }
+                    }
                 }
             }
         }
 
         for (int i = 0; i < numNewAgendas; ++i) {
             if (possibleAgendas.GetTotalWeight() <= 0) continue;
-            int randomNum = possibleAgendas.ChooseByWeight(&fcn, "Random Agenda");
-            int randomAttempts = 1;
-            while (!major->IsAgendaAllowed(static_cast<GameCore::AgendaTypes>(randomNum)) &&
-                   randomAttempts < 5) {
-                randomNum = possibleAgendas.ChooseByWeight(&fcn, "Random Agenda");
-                ++randomAttempts;
+            int randomNum = possibleAgendas.ChooseByWeight(&fcn, "Choose random agenda");
+            int randomAttempts = 0;
+            while (++randomAttempts < 5 &&
+                   !major->IsAgendaAllowed(static_cast<GameCore::AgendaTypes>(randomNum))) {
+                randomNum = possibleAgendas.ChooseByWeight(&fcn, "Choose random agenda");
             }
             if (major->AddAgenda(static_cast<GameCore::AgendaTypes>(randomNum), visibility)) {
                 ++assignedAgendas[randomNum];
@@ -1174,35 +1153,32 @@ void Initializer::InitializePlayerRandomAgendas(
                     GameCore::Definitions::GetAgendaDefinitions().At(static_cast<uint>(randomNum));
                 for (const GameCore::Definition::RandomAgenda* const& randomAgenda :
                      pAgenda->GetRandomAgendaCollection()) {
-                    if (randomAgenda->GetGameLimit() < 0) continue;
-                    const int agendaIndex = static_cast<int>(pAgenda->GetCollectionIndex());
-                    if (assignedAgendas[agendaIndex] >= randomAgenda->GetGameLimit()) {
-                        for (auto possibleAgenda = possibleAgendas.begin();
-                             possibleAgenda != possibleAgendas.end(); ++possibleAgenda) {
-                            if (possibleAgenda->m_Element == randomNum) {
-                                possibleAgenda->m_iWeight = 0;
+                    if (randomAgenda->GetGameLimit() >= 0 &&
+                        assignedAgendas[randomNum] >= randomAgenda->GetGameLimit()) {
+                        for (auto& possibleAgenda : possibleAgendas) {
+                            if (possibleAgenda.m_Element == randomNum) {
+                                possibleAgenda.m_iWeight = 0;
                                 break;
                             }
                         }
                     }
                 }
             } else {
-                for (auto possibleAgenda = possibleAgendas.begin();
-                     possibleAgenda != possibleAgendas.end(); ++possibleAgenda) {
-                    if (possibleAgenda->m_iWeight <= 0) continue;
-                    const GameCore::Definition::RandomAgenda* const pFallbackAgenda =
+                for (auto& possibleAgenda : possibleAgendas) {
+                    if (possibleAgenda.m_iWeight <= 0) continue;
+                    const auto& pFallbackAgenda =
                         GameCore::Definitions::GetRandomAgendaDefinitions().At(
-                            static_cast<uint>(possibleAgenda->m_Element));
+                            static_cast<uint>(possibleAgenda.m_Element));
                     const GameCore::Definition::Agenda* const pFallback = pFallbackAgenda->GetAgendaReference();
-                    if (!major->AddAgenda(static_cast<GameCore::AgendaTypes>(pFallback->GetCollectionIndex()),
-                                          visibility)) continue;
+                    const auto agenda = static_cast<GameCore::AgendaTypes>(pFallback->GetCollectionIndex());
+                    if (!major->AddAgenda(agenda, visibility)) continue;
                     ++assignedAgendas[static_cast<int>(pFallbackAgenda->GetCollectionIndex())];
                     if (pFallbackAgenda->GetGameLimit() >= 0 &&
                         assignedAgendas[static_cast<int>(pFallbackAgenda->GetCollectionIndex())] >=
                             pFallbackAgenda->GetGameLimit()) {
-                        for (auto item = possibleAgendas.begin(); item != possibleAgendas.end(); ++item) {
-                            if (item->m_Element == randomNum) {
-                                item->m_iWeight = 0;
+                        for (auto& item : possibleAgendas) {
+                            if (item.m_Element == randomNum) {
+                                item.m_iWeight = 0;
                                 break;
                             }
                         }
@@ -1212,15 +1188,12 @@ void Initializer::InitializePlayerRandomAgendas(
             }
         }
 
-        const uint numAgendaDefinitions = GameCore::Definitions::GetAgendaDefinitions().GetCount();
-        for (uint i = 0; i < numAgendaDefinitions; ++i) {
+        for (uint i = 0; i < GameCore::Definitions::GetAgendaDefinitions().GetCount(); ++i) {
             if (originalWeights[static_cast<int>(i)] <= 0) continue;
-            const auto matchesAgenda = [i](const auto& possibleAgenda) {
-                return possibleAgenda.m_Element == static_cast<int>(i);
-            };
-            auto weightedAgenda = possibleAgendas.begin();
-            for (; weightedAgenda != possibleAgendas.end(); ++weightedAgenda)
-                if (matchesAgenda(*weightedAgenda)) break;
+            const auto weightedAgenda = std::find_if(possibleAgendas.begin(), possibleAgendas.end(),
+                [i](const WeightedElement& possibleAgenda) {
+                    return possibleAgenda.m_Element == static_cast<int>(i);
+                });
             if (weightedAgenda != possibleAgendas.end() && weightedAgenda->m_iWeight > 0)
                 weightedAgenda->m_iWeight = originalWeights[static_cast<int>(i)];
         }
@@ -1243,9 +1216,9 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         InitializePlayerRandomAgendas(kConfig);
     }
 
+    GameCore::Map::Instance& map = pkInstance->GetMap();
     GameCore::Map::InitializationParameters mapParameters(
         0, 0, 90, -90, true, false, GameCore::MapSizeTypes::NO_MAPSIZE);
-    GameCore::Map::Instance& map = pkInstance->GetMap();
     const GameCore::Configuration::Map::Instance& mapConfig = kConfig.GetMapConfiguration();
     const bool previousVisibilityState =
         GameCore::Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(true);
@@ -1308,10 +1281,12 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                 printablePath.TranslateFrom<String::WIDE_CHAR>(scriptPath.c_str());
                 if (GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile())
                     log->Message("Unable to open map file %s", printablePath.c_str());
-                if (pkResults)
-                    pkResults->Add(GameCore::Error::Level::ERROR,
-                                   GameCore::Error::Cause::FILE_OPENING,
-                                   "Unable to open map file %s", printablePath.c_str());
+                if (pkResults) {
+                    const auto entry = pkResults->Add(GameCore::Error::Level::ERROR,
+                                                      GameCore::Error::Cause::FILE_OPENING,
+                                                      "Unable to open map file %s", printablePath.c_str());
+                    pkResults->AddTo(entry, GameCore::Error::Param::FILE, "%s", printablePath.c_str());
+                }
                 result = false;
             }
         }
@@ -1329,8 +1304,9 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         Telemetry::TagData event(4);
         event.SetTelemetryEventType("GameCore");
         event.SetTelemetryEventName("GameStartItems");
+        const auto& gameConfig = *GameCore::Context::Globals::GetConfiguration();
         event.Add("Session", Telemetry::GetSessionHash());
-        event.Add("Realism", static_cast<long>(GameCore::Context::Globals::GetConfiguration()->GetRealism()));
+        event.Add("Realism", static_cast<long>(gameConfig.GetRealism()));
         Telemetry::PublishEvent(event);
     }
 
@@ -1471,49 +1447,45 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
                                                        GameCore::Configuration::Game::Instance& kConfig,
                                                        bool bCallScript) {
     bool bSuccess = true;
-    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()) return bSuccess;
+    if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
+        GameCore::UnitTypes eSettlerType = static_cast<GameCore::UnitTypes>(
+            GameCore::Utilities::MakeHash("UNIT_SETTLER"));
+        const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
+        const GameCore::Map::StartPositioner& kStartPositioner = kMap.GetStartPositioner();
+        const bool bPredefinedStartPositions = kStartPositioner.GetStartPositions().size() != 0;
+        bool bMissingStartingPosition = false;
+        for (GameCore::Player::Instance* pkPlayer :
+             GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+            if (pkPlayer->IsBarbarian()) continue;
 
-    GameCore::UnitTypes eSettlerType = static_cast<GameCore::UnitTypes>(
-        GameCore::Utilities::MakeHash("UNIT_SETTLER"));
-    const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::StartPositioner& kStartPositioner = kMap.GetStartPositioner();
-    const bool bPredefinedStartPositions = kStartPositioner.GetStartPositions().size() != 0;
-    bool bMissingStartingPosition = false;
-    for (GameCore::Player::Instance* pkPlayer :
-         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
-        if (pkPlayer->IsBarbarian()) continue;
+            GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
+            if (kStartPlot.IsValid()) continue;
 
-        GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
-        if (kStartPlot.IsValid()) continue;
-
-        GameCore::Player::StartingValues* pkStartingValues = nullptr;
-        const GameCore::City::Instance* pkCity = pkPlayer->GetCities().GetCapitalCity();
-        if (pkCity) {
-            pkStartingValues = &pkPlayer->EditStartingValues();
-            kStartPlot = pkCity->GetLocation();
-        } else {
-            const GameCore::Unit::Instance* pkUnit = nullptr;
-            if (pkPlayer->GetUnits().GetCount() != 0) {
-                pkUnit = pkPlayer->GetUnits().Find(eSettlerType);
+            bool bCheckConfig = false;
+            const GameCore::City::Instance* pkCity = pkPlayer->GetCities().GetCapitalCity();
+            if (pkCity) {
+                pkPlayer->EditStartingValues().SetLocation(*pkPlayer, pkCity->GetLocation());
+            } else if (pkPlayer->GetUnits().GetCount() != 0) {
+                const GameCore::Unit::Instance* pkUnit = pkPlayer->GetUnits().Find(eSettlerType);
                 if (!pkUnit) {
                     auto itr = pkPlayer->EditUnits().Begin();
-                    const auto end = pkPlayer->EditUnits().End();
-                    if (itr != end) pkUnit = &*itr;
+                    if (itr != pkPlayer->EditUnits().End()) pkUnit = &*itr;
                 }
-            }
-            if (pkUnit) {
-                pkStartingValues = &pkPlayer->EditStartingValues();
-                kStartPlot = pkUnit->GetLocation();
+                if (pkUnit)
+                    pkPlayer->EditStartingValues().SetLocation(*pkPlayer, pkUnit->GetLocation());
+                else
+                    bCheckConfig = true;
             } else {
+                bCheckConfig = true;
+            }
+
+            if (bCheckConfig) {
                 const GameCore::Configuration::Player::Instance& kPlayerConfig =
                     kConfig.GetPlayerConfiguration(static_cast<uint>(pkPlayer->GetID()));
                 GameCore::PlotCoord kConfigStartingLocation = kPlayerConfig.GetStartingPosition();
-                bool bCheckConfig = kConfigStartingLocation.IsValid();
-                if (bCheckConfig && GameCore::Map::GetInstance().GetPlot(kConfigStartingLocation)) {
-                    pkStartingValues = &pkPlayer->EditStartingValues();
-                    kStartPlot = kConfigStartingLocation;
+                if (kConfigStartingLocation.IsValid() && GameCore::Map::GetInstance().GetPlot(kConfigStartingLocation)) {
+                    pkPlayer->EditStartingValues().SetLocation(*pkPlayer, kConfigStartingLocation);
                 } else {
-
                     int iStartPos = -1;
                     int iStartPositionCount =
                         kStartPositioner.GetStartPositionCount(kPlayerConfig.GetLeaderTypeID());
@@ -1550,55 +1522,53 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
                     }
 
                     if (kMap.IsPlot(static_cast<unsigned int>(iStartPos))) {
-                        pkStartingValues = &pkPlayer->EditStartingValues();
-                        kStartPlot = kMap.GetPlotXY(iStartPos);
+                        pkPlayer->EditStartingValues().SetLocation(*pkPlayer, kMap.GetPlotXY(iStartPos));
                     } else {
                         bMissingStartingPosition = true;
                         GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
                         if (log) log->Message("Player %i lacks a starting location", pkPlayer->GetID());
-                        continue;
                     }
                 }
             }
         }
-        pkStartingValues->SetLocation(*pkPlayer, kStartPlot);
-    }
 
-    if (bMissingStartingPosition && bCallScript) {
-        if (bPredefinedStartPositions) {
-            GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-            if (log) log->Message("There are predefined start positions for some players but not all players. Players without start positions will be removed.");
-        } else {
-            GameCore::Map::Generator kGenerator(L"SetDefaultAssignedStartingPlots.lua");
-            bSuccess = kGenerator.AssignStartingPositions();
+        if (bMissingStartingPosition && bCallScript) {
+            if (bPredefinedStartPositions) {
+                GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+                if (log) log->Message("There are predefined start positions for some players but not all players. Players without start positions will be removed.");
+            } else {
+                GameCore::Map::Generator kGenerator(L"SetDefaultAssignedStartingPlots.lua");
+                bSuccess = kGenerator.AssignStartingPositions();
+            }
+        }
+
+        for (GameCore::Player::Instance* pkPlayer :
+             GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+            if (pkPlayer->IsBarbarian() || pkPlayer->IsFreeCities()) continue;
+            const GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
+            if (!kStartPlot.IsValid()) bSuccess = false;
+        }
+        if (bSuccess) {
+            for (GameCore::Player::Instance* pkPlayer :
+                 GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+                if (!pkPlayer->IsBarbarian() && !pkPlayer->IsFreeCities()) {
+                    GameCore::Player::Initializer::InitializeStartingState(pkPlayer, kConfig);
+                    continue;
+                }
+                const GameCore::EraTypes eEra = pkPlayer->GetEra();
+                if (eEra == static_cast<GameCore::EraTypes>(-1)) continue;
+                const GameCore::Definition::Era* pkEra =
+                    GameCore::Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+                GameCore::Definitions::GetStartEraDefinitions().At(static_cast<uint>(eEra));
+                if (pkEra->GetChronologyIndex() < 2) continue;
+                pkPlayer->EditTechs().SetAllTechsByPreviousEra(eEra);
+                pkPlayer->EditCulture().SetAllCivicsByPreviousEra(eEra);
+            }
+
+            GameCore::Context::Globals::GetGame()->GetGlobalAi().InitializeFromStartPositions();
+            InitializeTeams(pkInstance);
         }
     }
-
-    for (GameCore::Player::Instance* pkPlayer :
-         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
-        if (pkPlayer->IsBarbarian() || pkPlayer->IsFreeCities()) continue;
-        if (!pkPlayer->GetStartingValues().GetLocation().IsValid()) bSuccess = false;
-    }
-    if (!bSuccess) return bSuccess;
-
-    for (GameCore::Player::Instance* pkPlayer :
-         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
-        if (!pkPlayer->IsBarbarian() && !pkPlayer->IsFreeCities()) {
-            GameCore::Player::Initializer::InitializeStartingState(pkPlayer, kConfig);
-            continue;
-        }
-        const GameCore::EraTypes eEra = pkPlayer->GetEra();
-        if (eEra == static_cast<GameCore::EraTypes>(-1)) continue;
-        const GameCore::Definition::Era* pkEra =
-            GameCore::Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-        GameCore::Definitions::GetStartEraDefinitions().At(static_cast<uint>(eEra));
-        if (pkEra->GetChronologyIndex() < 2) continue;
-        pkPlayer->EditTechs().SetAllTechsByPreviousEra(eEra);
-        pkPlayer->EditCulture().SetAllCivicsByPreviousEra(eEra);
-    }
-
-    pkInstance->GetGlobalAi().InitializeFromStartPositions();
-    InitializeTeams(pkInstance);
     return bSuccess;
 }
 

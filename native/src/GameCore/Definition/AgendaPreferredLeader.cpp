@@ -24,11 +24,6 @@ void GameCore::Definition::AgendaPreferredLeader::SetCollectionIndex(uint32 inde
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x29fbcb0
-int32 GameCore::Definition::AgendaPreferredLeader::GetPercentageChance() const {
-    return m_PercentageChance;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e81e0
@@ -57,9 +52,6 @@ void AgendaPreferredLeader::SetRandomAgendaReference(const GameCore::Definition:
 
 // Linux XP2 RVA 0x231a9d0
 void AgendaPreferredLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-
-// Linux XP2 RVA 0x29fbc70
-const GameCore::Definition::RandomAgenda * AgendaPreferredLeader::GetRandomAgendaReference() const { return m_RandomAgendaReference; }
 
 // Linux XP2 RVA 0x22782a0
 // Linux XP2 RVA 0x22782d0
