@@ -174,6 +174,7 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
     int leftSideCandidate = -1;
     while (rightSideCandidate == -1) {
         float bestCos = 0.0f, nextBestCos = 0.0f;
+        float bestSideLength = 0.0f, nextBestSideLength = 0.0f;
         int bestCandidate = -1, nextBestCandidate = -1;
         const int rightIndices = right.m_vertIndices.size();
         auto & redges = right.m_edges;
@@ -186,8 +187,11 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
         for (int i = 0; i < rightIndices; ++i) {
             if (i == rightEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
                                     != omitFromConsiderationScratch.end()) continue;
-            const bool isConnected = reverseEdgeLookup[i * rvisize + rightEnd] != 0 ||
-                                     reverseEdgeLookup[rightEnd * rvisize + i] != 0;
+            bool isConnected = false;
+            if (reverseEdgeLookup[i * rvisize + rightEnd] != 0 ||
+                reverseEdgeLookup[rightEnd * rvisize + i] != 0) {
+                isConnected = true;
+            }
             if (!isConnected) continue;
             if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
                                       m_pVerts->at(right.m_vertIndices[rightEnd]),
@@ -196,11 +200,14 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
             const float bcLength = std::sqrt(HexMagnitudeSq(bc));
             const float cosine = HexDotProduct(ab, bc) / bcLength;
             if (bestCandidate == -1 || cosine > bestCos) {
+                nextBestSideLength = bestSideLength;
                 nextBestCos = bestCos;
                 nextBestCandidate = bestCandidate;
+                bestSideLength = bcLength;
                 bestCos = cosine;
                 bestCandidate = i;
             } else if (nextBestCandidate == -1 || cosine > nextBestCos) {
+                nextBestSideLength = bcLength;
                 nextBestCos = cosine;
                 nextBestCandidate = i;
             }
@@ -252,6 +259,7 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
     omitFromConsiderationScratch.clear();
     while (leftSideCandidate == -1) {
         float bestCos = 0.0f, nextBestCos = 0.0f;
+        float bestSideLength = 0.0f, nextBestSideLength = 0.0f;
         int bestCandidate = -1, nextBestCandidate = -1;
         const int leftIndices = left.m_vertIndices.size();
         auto & ledges = left.m_edges;
@@ -264,8 +272,11 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
         for (int i = 0; i < leftIndices; ++i) {
             if (i == leftEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
                                     != omitFromConsiderationScratch.end()) continue;
-            const bool isConnected = reverseEdgeLookup[i * lvisize + leftEnd] != 0 ||
-                                     reverseEdgeLookup[leftEnd * lvisize + i] != 0;
+            bool isConnected = false;
+            if (reverseEdgeLookup[i * lvisize + leftEnd] != 0 ||
+                reverseEdgeLookup[leftEnd * lvisize + i] != 0) {
+                isConnected = true;
+            }
             if (!isConnected) continue;
             if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
                                       m_pVerts->at(right.m_vertIndices[rightEnd]),
@@ -274,11 +285,14 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
             const float bcLength = std::sqrt(HexMagnitudeSq(bc));
             const float cosine = HexDotProduct(ab, bc) / bcLength;
             if (bestCandidate == -1 || cosine > bestCos) {
+                nextBestSideLength = bestSideLength;
                 nextBestCos = bestCos;
                 nextBestCandidate = bestCandidate;
+                bestSideLength = bcLength;
                 bestCos = cosine;
                 bestCandidate = i;
             } else if (nextBestCandidate == -1 || cosine > nextBestCos) {
+                nextBestSideLength = bcLength;
                 nextBestCos = cosine;
                 nextBestCandidate = i;
             }
