@@ -21,7 +21,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Operations/Request.hpp"
 #include "Types/Vector.inl"
-#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/CultureAiAnalyzers.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/AI/Control/Handle.inl"
@@ -361,21 +361,6 @@ void CultureAi::InitializeLists() {
 // Linux XP2 RVA 0x20310b0
 void CultureAi::InitializePostLoad() {
     for (auto& handle : m_managedContracts.edit()) handle.InitializePostLoad();
-}
-
-// Linux XP2 RVA 0x2036750
-const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::GetPolicyAnalyzers() const {
-    return m_policyModifiers;
-}
-
-// Linux XP2 RVA 0x2036760
-const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::GetGovernmentAnalyzers() const {
-    return m_governmentModifiers;
-}
-
-// Linux XP2 RVA 0x2036770
-const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & CultureAi::GetCivicAnalyzers() const {
-    return m_civicModifiers;
 }
 
 // Linux XP2 RVA 0x203b850

@@ -152,13 +152,12 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         m_managedContracts.edit().end());
 
     GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
-    if (currentResearch == GameCore::TechTypes{-1}) {
-        if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
-    } else {
-        int progressBias = Context::Globals::GetParameters()->AI_CURRENT_TASK_BIAS();
-        GameCore::FixedPoint currentScore = m_treeAnalysis.get()[static_cast<int>(
-            m_researchTarget != GameCore::TechTypes{-1} ? m_researchTarget.get() : currentResearch)]
-                                      .Value();
+    if (currentResearch != GameCore::TechTypes{-1}) {
+        const int progressBias = static_cast<int>(
+            static_cast<unsigned>(Context::Globals::GetParameters()->AI_CURRENT_TASK_BIAS()) * 10u);
+        GameCore::FixedPoint currentScore = m_researchTarget != GameCore::TechTypes{-1}
+            ? m_treeAnalysis.get()[static_cast<int>(m_researchTarget.get())].Value()
+            : m_treeAnalysis.get()[static_cast<int>(currentResearch)].Value();
         auto bestScoringTech = std::max_element(
             m_treeAnalysis.get().begin(), m_treeAnalysis.get().end(),
             // Linux XP2 RVA 0x2187280
@@ -168,25 +167,26 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         if (bestScoringTech != m_treeAnalysis.get().end() &&
             bestScoringTech->NextTech() != currentResearch &&
             bestScoringTech->Value() >
-                currentScore + GameCore::FixedPoint{progressBias * 10} &&
+                currentScore + GameCore::FixedPoint{progressBias} &&
             m_pPlayer->GetTechs().CanResearch(bestScoringTech->NextTech()) &&
             bestScoringTech->NextTech() == bestScoringTech->GoalTech()) {
             for (auto& contract : m_managedContracts.edit()) contract->Update(*this);
-            if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
+            currentResearch = GameCore::TechTypes{-1};
         }
     }
+    if (currentResearch == GameCore::TechTypes{-1} && !m_pPlayer->IsHuman())
+        QueueNextTech(GameCore::TechTypes{-1});
 
     Reporting::Event::Send(Reporting::Event::Type{0x48062f97u},
                            static_cast<int>(m_pPlayer->GetID()), -1);
-    if (m_pPlayer->IsHuman()) return;
+    if (!m_pPlayer->IsHuman()) {
+        std::stable_sort(
+            m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
+            // Linux XP2 RVA 0x2187620
+            [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
+                return first.SoloValue() > second.SoloValue();
+            });
 
-    std::stable_sort(
-        m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
-        // Linux XP2 RVA 0x2187620
-        [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
-            return first.SoloValue() > second.SoloValue();
-        });
-    {
         ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>> desiredTechs;
         desiredTechs.reserve(m_treeAnalysis.edit().size());
         for (auto& analysis : m_treeAnalysis.edit()) {

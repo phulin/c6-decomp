@@ -850,24 +850,29 @@ void Economic::PurchaseGreatPeople() {
 
 // Linux XP2 RVA 0x20a7050
 void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded) {
-    int curMaintenanceDiscount = m_player->GetTreasury().GetMaintDiscountPerUnit();
     bool foundUnitToDelete = true;
+    int curMaintenanceDiscount = m_player->GetTreasury().GetMaintDiscountPerUnit();
     while (maintenanceNeeded > FixedPoint{0} && foundUnitToDelete) {
         foundUnitToDelete = false;
         GameCore::Unit::Instance * bestUnit = nullptr;
-        unsigned bestUnitNumPromotions = 0;
-        bool bestUnitInOwnTerritory = false;
         bool bestUnitUnclaimed = false;
         int bestUnitCombatStrength = 0;
+        unsigned bestUnitNumPromotions = 0;
+        bool bestUnitInOwnTerritory = false;
+
+        bool curUnitUnclaimed;
+        unsigned curUnitNumPromotions;
+        bool curUnitInOwnTerritory;
+        int curUnitCombatStrength;
 
         for (GameCore::Unit::Instance & unit : m_player->EditUnits()) {
             if (unit.IsDelayedDeath() || unit.IsDead() || !unit.GetLocation().IsValid()) continue;
 
-            const bool curUnitUnclaimed = unit.GetAiController() == GameCore::IDType{0xffffffffu};
-            const unsigned curUnitNumPromotions = unit.GetExperience().GetPromotions().size();
-            const bool curUnitInOwnTerritory =
+            curUnitUnclaimed = unit.GetAiController() == GameCore::IDType{0xffffffffu};
+            curUnitNumPromotions = unit.GetExperience().GetPromotions().size();
+            curUnitInOwnTerritory =
                 unit.GetPlot() != nullptr && unit.GetPlot()->GetOwner() == m_player->GetID();
-            const int curUnitCombatStrength = unit.GetCombat(false);
+            curUnitCombatStrength = unit.GetCombat(false);
             if (!curUnitUnclaimed) continue;
             if (unit.GetDefinition()->GetMaintenance() <= curMaintenanceDiscount) continue;
             foundUnitToDelete = true;
@@ -878,7 +883,7 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
                 bestUnitNumPromotions = curUnitNumPromotions;
                 bestUnitInOwnTerritory = curUnitInOwnTerritory;
                 bestUnitCombatStrength = curUnitCombatStrength;
-            } else if (curUnitUnclaimed != bestUnitUnclaimed) {
+            } else if (bestUnitUnclaimed != curUnitUnclaimed) {
                 if (curUnitUnclaimed) {
                     bestUnit = &unit;
                     bestUnitUnclaimed = curUnitUnclaimed;
@@ -886,7 +891,7 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
                     bestUnitInOwnTerritory = curUnitInOwnTerritory;
                     bestUnitCombatStrength = curUnitCombatStrength;
                 }
-            } else if (curUnitNumPromotions != bestUnitNumPromotions) {
+            } else if (bestUnitNumPromotions != curUnitNumPromotions) {
                 if (curUnitNumPromotions < bestUnitNumPromotions) {
                     bestUnit = &unit;
                     bestUnitUnclaimed = curUnitUnclaimed;
@@ -894,7 +899,7 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
                     bestUnitInOwnTerritory = curUnitInOwnTerritory;
                     bestUnitCombatStrength = curUnitCombatStrength;
                 }
-            } else if (curUnitInOwnTerritory != bestUnitInOwnTerritory) {
+            } else if (bestUnitInOwnTerritory != curUnitInOwnTerritory) {
                 if (curUnitInOwnTerritory) {
                     bestUnit = &unit;
                     bestUnitUnclaimed = curUnitUnclaimed;

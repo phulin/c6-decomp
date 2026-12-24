@@ -4,7 +4,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/CultureAiAnalyzers.inl"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -16,6 +16,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceCultureAI.inl"
 #include <algorithm>
 #include <utility>
 
@@ -150,7 +151,7 @@ void CivicAnalysis::Execute(const uint32) {
                 estimatedTurns += numTurnsLeft > 0 ? numTurnsLeft : gameCivics.GetCivicCost(civic, false);
                 if (!m_player->GetCulture().CanProgress(civic)) {
                     const auto & prereqs = gameCivics.GetCivicPrerequisites(civic);
-                    depthCivics.reserve(prereqs.size());
+                    depthCivics.reserve(static_cast<unsigned int>(prereqs.size()));
                     for (GameCore::CivicTypes prereq : prereqs) {
                         if (!playerCivics.HasCivic(prereq) &&
                             std::find(depthCivics.begin(), depthCivics.end(), prereq) == depthCivics.end()) {
