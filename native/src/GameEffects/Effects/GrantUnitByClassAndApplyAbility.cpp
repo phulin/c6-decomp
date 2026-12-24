@@ -57,22 +57,29 @@ bool GrantUnitByClassAndApplyAbility::Initialize(const GameEffects::EffectParame
 // Linux XP2 RVA 0x236da80
 bool GrantUnitByClassAndApplyAbility::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto * cityInterface = object->QueryInterface<GameEffects::ICityInterface>();
-    const auto * unitInterface = object->QueryInterface<GameEffects::IUnitInterface>();
-    GameCore::PlotCoord location;
+    auto * unitInterface = object->QueryInterface<GameEffects::IUnitInterface>();
     GameCore::PlayerTypes owner = GameCore::PlayerTypes(-1);
-    GameCore::City::Instance * city = cityInterface ? cityInterface->EditCity() : nullptr;
-    if (city) {
-        location = city->GetLocation();
-        owner = city->GetOwner();
+    GameCore::PlotCoord location;
+    // XP2 expects a city interface or a live unit to supply the city pointer.
+    GameCore::City::Instance * city;
+    if (cityInterface) {
+        auto * current = cityInterface->EditCity();
+        city = current;
+        if (current) {
+            location = current->GetLocation();
+            owner = current->GetOwner();
+        }
     }
-    if (const auto * unit = unitInterface ? unitInterface->GetUnit() : nullptr) {
-        location = unit->GetLocation();
-        city = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetCities().GetCapitalCity();
-        owner = unit->GetOwner();
+    if (unitInterface) {
+        if (const auto * unit = unitInterface->GetUnit()) {
+            location = unit->GetLocation();
+            city = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetCities().GetCapitalCity();
+            owner = unit->GetOwner();
+        }
     }
     if (!city || !location.IsValid() || owner == GameCore::PlayerTypes(-1)) return false;
 
-    GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(owner);
+    const GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(owner);
     GameCore::UnitTypes unitType = player.GetStats().GetBestUnitOfPromotionClass(m_eClass);
     if (!GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(unitType))) {
         const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
