@@ -38,11 +38,6 @@ bool GameCore::Definition::UnitOperation_XP2::IsIsDisabled() const {
     return m_IsDisabled;
 }
 
-// Linux XP2 RVA 0x2d99a30
-int32 GameCore::Definition::UnitOperation_XP2::GetCO2Production() const {
-    return m_CO2Production;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221d820

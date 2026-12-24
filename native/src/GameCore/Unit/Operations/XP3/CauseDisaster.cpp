@@ -2,7 +2,7 @@
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/UnitOperation_XP2.hpp"
+#include "GameCore/Definition/UnitOperation_XP2.inl"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
