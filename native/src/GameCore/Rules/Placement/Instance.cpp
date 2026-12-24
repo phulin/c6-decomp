@@ -10,6 +10,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"

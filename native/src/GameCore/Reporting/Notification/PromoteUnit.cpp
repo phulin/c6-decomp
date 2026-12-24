@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Phase/Processor.hpp"

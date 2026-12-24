@@ -22,16 +22,6 @@ bool ComponentID::IsInvalid() const {
     return m_eOwner == -1 && m_nID == INVALID_ID;
 }
 
-// Linux XP2 RVA 0x2697520
-ComponentID::ComponentID(const GameCore::Player::ComponentID * prhs)
-    : m_eOwner(-1), m_eType(UNDEFINED), m_nID(INVALID_ID) {
-    if (prhs) {
-        m_eOwner = prhs->m_eOwner;
-        m_eType = prhs->m_eType;
-        m_nID = prhs->m_nID;
-    }
-}
-
 // Linux XP2 RVA 0x2724910
 void ComponentID::SetOwner(GameCore::PlayerTypes player) { m_eOwner = static_cast<std::int16_t>(player); }
 

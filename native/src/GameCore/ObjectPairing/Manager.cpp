@@ -7,6 +7,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Utilities/Functions.hpp"
