@@ -1,0 +1,66 @@
+rva	xp2_unit	type	callers
+0x2775380	Cache_Lua_ICityBuildQueue.cpp	PKc	0x2774f80
+0x2775390	Cache_Lua_ICityBuildQueue.cpp	i	0x2774f80
+0x2779360	Cache_Lua_ICityCulturalIdentity.cpp	PKc	0x2777290 0x2777b60
+0x2779370	Cache_Lua_ICityCulturalIdentity.cpp	f	0x2777290 0x2777b60
+0x277e6e0	Cache_Lua_ICityPower.cpp	PKc	0x277cbc0 0x277d650 0x277d930 0x277dc60 0x277df40
+0x277e6f0	Cache_Lua_ICityPower.cpp	f	0x277cbc0 0x277d650 0x277d930 0x277dc60
+0x277e810	Cache_Lua_ICityPower.cpp	b	0x277e7e0
+0x2785d60	Cache_Lua_IEmergencyManager.cpp	d	0x2782560 0x27841a0
+0x2785d70	Cache_Lua_IEmergencyManager.cpp	PKc	0x2782560 0x2784090 0x27841a0
+0x2785d80	Cache_Lua_IEmergencyManager.cpp	i	0x2782560 0x2784090 0x27841a0
+0x2785d90	Cache_Lua_IEmergencyManager.cpp	b	0x2782560 0x27841a0
+0x278b700	Cache_Lua_IGameCulture.cpp	i	0x278b3b0 0x278b510
+0x278b710	Cache_Lua_IGameCulture.cpp	PKc	0x278b510
+0x278e750	Cache_Lua_IGameEras.cpp	PKc	0x278ca30 0x278cd40 0x278d320 0x278d700
+0x278e760	Cache_Lua_IGameEras.cpp	i	0x278ca30 0x278cd40 0x278d320 0x278d700
+0x2791f70	Cache_Lua_IGameHistoryManager.cpp	i	0x2790270 0x27919e0
+0x2791f80	Cache_Lua_IGameHistoryManager.cpp	PKc	0x27919e0
+0x2791f90	Cache_Lua_IGameHistoryManager.cpp	b	0x27919e0
+0x2795f00	Cache_Lua_IGameNationalParks.cpp	d	0x2795ae0
+0x2795f10	Cache_Lua_IGameNationalParks.cpp	PKc	0x2795ae0
+0x2795f20	Cache_Lua_IGameNationalParks.cpp	i	0x2795ae0
+0x2796cf0	Cache_Lua_IGameTechs.cpp	i	0x27969a0 0x2796b00
+0x2796d00	Cache_Lua_IGameTechs.cpp	PKc	0x2796b00
+0x27a0be0	Cache_Lua_IPlayerCulture.cpp	S	0x27a0140
+0x27ac590	Cache_Lua_ITradeManager.cpp	i	0x27ac250
+0x27b39c0	Cache_Lua_IUnitManager.cpp	S	0x27b3060 0x27b3890
+0x27b39e0	Cache_Lua_IUnitManager.cpp	i	0x27b26d0
+0x27b39f0	Cache_Lua_IUnitManager.cpp	PKc	0x27b26d0 0x27b3060
+0x27ba6b0	Cache_Lua_IWorldCongress.cpp	PKc	0x27b6260 0x27b6e20 0x27b6fa0 0x27b70b0 0x27b8230 0x27b8b60 0x27b9f00
+0x27ba6c0	Cache_Lua_IWorldCongress.cpp	d	0x27b6260 0x27b6e20 0x27b70b0 0x27b8230 0x27b8b60 0x27b9f00
+0x27ba6d0	Cache_Lua_IWorldCongress.cpp	i	0x27b6260 0x27b6e20 0x27b6fa0 0x27b70b0 0x27b8230 0x27b8b60 0x27b9f00
+0x27ba6e0	Cache_Lua_IWorldCongress.cpp	b	0x27b6260 0x27b8230
+0x27bb1f0	Cache_Lua_Utility.cpp	PKc	0x27bae00
+0x27bb200	Cache_Lua_Utility.cpp	S	0x27bae00
+0x280ebe0	XP1_Cache_Lua_IMap.cpp	i	0x280ea00
+0x28121a0	XP2_Cache_Lua_ICityCulturalIdentity.cpp	PKc	0x280ff20 0x2810830
+0x28121b0	XP2_Cache_Lua_ICityCulturalIdentity.cpp	f	0x280ff20 0x2810830
+0x2812610	XP2_Cache_Lua_IFalloutManager.cpp	PKc	0x28123e0
+0x2812620	XP2_Cache_Lua_IFalloutManager.cpp	i	0x28123e0
+0x2812f20	XP2_Cache_Lua_IGameDiplomacy.cpp	d	0x2812ac0
+0x2812f30	XP2_Cache_Lua_IGameDiplomacy.cpp	PKc	0x2812ac0
+0x2812f40	XP2_Cache_Lua_IGameDiplomacy.cpp	i	0x2812ac0
+0x2cb72d0	Lua_IGameClimate.cpp	PKc	0x2cb6e60 0x2cb6ff0 0x2cb7130
+0x2cb72e0	Lua_IGameClimate.cpp	i	0x2cb6e60 0x2cb6ff0 0x2cb7130
+0x2cbeac0	Lua_IGameRandomEvents.cpp	i	0x2cbe6c0
+0x2cbead0	Lua_IGameRandomEvents.cpp	PKc	0x2cbe430 0x2cbe6c0
+0x2cbeae0	Lua_IGameRandomEvents.cpp	S	0x2cbe430
+0x2cc69a0	Lua_IMapFeatureManager.cpp	PKc	0x2cc64e0
+0x2cc69b0	Lua_IMapFeatureManager.cpp	i	0x2cc64e0
+0x2ccc380	Lua_IMapRiverManager.cpp	PKc	0x2ccba40 0x2ccbd40
+0x2ccc390	Lua_IMapRiverManager.cpp	i	0x2ccb540 0x2ccba40 0x2ccbd40
+0x2cce5f0	Lua_IMapTerrainBuilder.cpp	S	0x2ccd9c0
+0x2cd6e60	Lua_IPlayerConfiguration.cpp	PKc	0x2cd6d60
+0x2cd6e70	Lua_IPlayerConfiguration.cpp	i	0x2cd6d60
+0x2ce7750	Lua_Utility.cpp	PKc	0x2ce74f0 0x2ce75d0 0x2ce7730
+0x2ce8850	Lua_Utility.cpp	S	0x2ce74f0
+0x2ce8870	Lua_Utility.cpp	i	0x2ce75d0
+0x2ceb070	XP2_Lua_IFalloutManager.cpp	PKc	0x2ceae40
+0x2ceb080	XP2_Lua_IFalloutManager.cpp	i	0x2ceae40
+0x2ceb690	XP2_Lua_IGameDiplomacy.cpp	d	0x2ceb230
+0x2ceb6a0	XP2_Lua_IGameDiplomacy.cpp	PKc	0x2ceb230
+0x2ceb6b0	XP2_Lua_IGameDiplomacy.cpp	i	0x2ceb230
+0x2d408e0	Lua_IWorldBuilderConfigurationManager.cpp	PKc	0x2d40430
+0x2d408f0	Lua_IWorldBuilderConfigurationManager.cpp	i	0x2d40430
+0x2d40900	Lua_IWorldBuilderConfigurationManager.cpp	b	0x2d40430
