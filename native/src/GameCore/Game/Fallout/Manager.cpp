@@ -630,3 +630,23 @@ void Manager::SetFalloutDamageOverride(int newOverride) {
 bool GameCore::Game::Fallout::Manager::InitializeVisualState(Component::VisualStateSequence sequence) {
     return RestoreVisualState(sequence);
 }
+
+// Linux XP2 RVA 0x29aa2c0
+bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualStateSequence sequence) {
+    if (sequence != Component::VisualStateSequence::PrePlayer) return true;
+    const auto* map = Context::Globals::GetMap();
+    const int count = static_cast<int>(m_Plots.get().size());
+    for (int i = 0; i < count; ++i) {
+        const int turns = m_Plots.get()[i].iTurnsRemaining;
+        if (turns <= 0) continue;
+        const int prevent = m_Plots.get()[i].bPreventWork;
+        const auto location = map->GetPlotXY(i);
+        Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
+        Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
+        const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+        const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
+        if (state == RevealedState::VISIBLE)
+            Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), map->GetPlotXY(i), static_cast<int>(state));
+    }
+    return true;
+}
