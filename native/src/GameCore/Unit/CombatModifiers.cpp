@@ -1,3 +1,4 @@
+#include "GameCore/Unit/ForceRetreat.inl"
 #include "GameCore/Unit/EnvironmentalResistance.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -158,9 +159,6 @@ int GameCore::Unit::CombatModifiers::GetStrengthReductionForDamageModifier() con
 void GameCore::Unit::CombatModifiers::ChangeStrengthReductionForDamageModifier(int iDelta) {
     m_iStrengthReductionForDamageModifier = std::clamp(m_iStrengthReductionForDamageModifier + iDelta, 0, 100);
 }
-
-// Linux XP2 RVA 0x28e0810
-bool GameCore::Unit::CombatModifiers::CanForceRetreat() const { return m_bCanForceRetreat; }
 
 // Linux XP2 RVA 0x2422900
 void GameCore::Unit::CombatModifiers::SetForceRetreat(bool value) { this->m_bCanForceRetreat = value; }

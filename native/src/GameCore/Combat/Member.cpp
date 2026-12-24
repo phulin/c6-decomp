@@ -14,9 +14,6 @@ Member::PreviewText::PreviewText(GameCore::Combat::Member::PreviewTextType eType
 
 } // namespace GameCore::Combat
 
-// Linux XP2 RVA 0x28e0820
-const GameCore::Player::ComponentID & GameCore::Combat::Member::GetID() const { return m_ID; }
-
 // Linux XP2 RVA 0x28e3cd0
 GameCore::CombatSubTypes GameCore::Combat::Member::GetCombatSubType() const { return m_eCombatSubType; }
 

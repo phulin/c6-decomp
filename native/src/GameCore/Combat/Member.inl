@@ -5,6 +5,9 @@
 
 namespace GameCore::Combat {
 
+// Linux XP2 RVA 0x28e0820
+inline const Player::ComponentID& Member::GetID() const { return m_ID; }
+
 // Linux XP2 RVA 0x28e0440
 inline bool Member::GetFlag(Member::MemberFlags eFlag) const {
     return static_cast<unsigned>(eFlag) < static_cast<unsigned>(MAX_FLAGS) &&
