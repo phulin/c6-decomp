@@ -10,6 +10,8 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/IInstance.inl"
+#include "GameCore/City/IInstanceID.inl"
 #include "GameCore/City/Growth.inl"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
