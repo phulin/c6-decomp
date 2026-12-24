@@ -4405,16 +4405,15 @@ void Diplomacy::UpdateAvailableCasusBelli() {
 bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarTypes warType,
                                 bool assumeDenouncement, bool assumeCause,
                                 int denounceTurnsNeeded, Data::TypedVariantMap * pkResults) const {
-    if (warType == WarTypes::SUZERAIN_WAR) {
-        if (Manager::GetInstance().GetPlayer(eRecipient).IsFreeCities()) return false;
-    } else if (IsAtWarWith(eRecipient)) {
-        return false;
-    }
+    if (warType != WarTypes::SUZERAIN_WAR && IsAtWarWith(eRecipient)) return false;
+    if (warType == WarTypes::SUZERAIN_WAR &&
+        Manager::GetInstance().GetPlayer(eRecipient).IsFreeCities()) return false;
 
     if (Rules::Players::Get().AreOnSameTeam(m_pPlayer->GetID(), eRecipient)) return false;
 
+    const char* szWarName = "";
+    const char* szCasusBelliDescription = "";
     AI::DiplomaticActions action = AI::DiplomaticActions::NO_DIPLOMATIC_ACTION;
-    const char * szCasusBelliDescription = "";
     switch (warType) {
     case WarTypes::SURPRISE_WAR:
         action = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
@@ -4424,55 +4423,58 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
         break;
     case WarTypes::HOLY_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_HOLY_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR;
         break;
     case WarTypes::RECONQUEST_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_RECONQUEST_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR;
         break;
     case WarTypes::LIBERATION_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_LIBERATION_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR;
         break;
     case WarTypes::PROTECTORATE_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_PROTECTORATE_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR;
         break;
     case WarTypes::COLONIAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_COLONIAL_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR;
         break;
     case WarTypes::TERRITORIAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_TERRITORIAL_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR;
         break;
     case WarTypes::GOLDEN_AGE_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_GOLDEN_AGE_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
         break;
     case WarTypes::WAR_OF_RETRIBUTION:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
         szCasusBelliDescription = "LOC_CASUS_BELLI_WAR_OF_RETRIBUTION_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
         break;
     case WarTypes::IDEOLOGICAL_WAR:
-        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
         szCasusBelliDescription = "LOC_CASUS_BELLI_IDEOLOGICAL_WAR_DESCRIPTION";
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
         break;
     default:
         break;
     }
 
-    const GameCore::Definition::DiplomaticAction * actionRef =
-        Definitions::GetDiplomaticActionDefinitions().Find(static_cast<unsigned>(action));
-    if (actionRef && denounceTurnsNeeded < 0)
-        denounceTurnsNeeded = actionRef->GetDenouncementTurnsRequired();
-    const char * szWarName = actionRef ? actionRef->GetName() : "";
+    if (action != AI::DiplomaticActions::NO_DIPLOMATIC_ACTION) {
+        const auto* actionRef =
+            Definitions::GetDiplomaticActionDefinitions().Find(static_cast<unsigned>(action));
+        if (actionRef) {
+            if (denounceTurnsNeeded < 0)
+                denounceTurnsNeeded = actionRef->GetDenouncementTurnsRequired();
+            szWarName = actionRef->GetName();
+        }
+    }
 
-    const int earliestWarTurn =
-        Context::Globals::GetParameters()->DIPLOMACY_EARLIEST_MAJOR_DOW_TURN();
-    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (earliestWarTurn > currentTurn && Manager::GetInstance().GetPlayer(eRecipient).IsMajor()) {
+    if (Context::Globals::GetParameters()->DIPLOMACY_EARLIEST_MAJOR_DOW_TURN() >
+            Context::Globals::GetGame()->GetCurrentGameTurn() &&
+        Manager::GetInstance().GetPlayer(eRecipient).IsMajor()) {
         if (pkResults) {
             Localization::String szString =
                 Localization::Lookup("LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_TOO_EARLY");
@@ -4493,15 +4495,12 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         return false;
     }
 
-    const int denouncementTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const int defaultDenouncementDelay = Rules::Economic::Get().AdjustForGameSpeed(
-        Context::Globals::GetParameters()->DIPLOMACY_DENOUNCE_WAR_DELAY(),
-        GameSpeed_ScalingTypes::SCALING_HALF);
-    int denouncementCutoff = denouncementTurn;
+    int denouncementCutoff = Context::Globals::GetGame()->GetCurrentGameTurn() -
+        Rules::Economic::Get().AdjustForGameSpeed(
+            Context::Globals::GetParameters()->DIPLOMACY_DENOUNCE_WAR_DELAY(),
+            GameSpeed_ScalingTypes::SCALING_HALF);
     if (denounceTurnsNeeded >= 0) {
         denouncementCutoff = Context::Globals::GetGame()->GetCurrentGameTurn() - denounceTurnsNeeded;
-    } else {
-        denouncementCutoff -= defaultDenouncementDelay;
     }
     if (!assumeDenouncement && WarTypeNeedsDenouncement(warType) &&
         !HasBeenDenouncedBy(eRecipient) &&
@@ -4509,18 +4508,16 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
          m_iDenounced.get()[static_cast<long>(eRecipient)] > denouncementCutoff)) {
         if (pkResults) {
             Localization::String szString;
-            if (HasBeenDenouncedBy(eRecipient) || HasDenounced(eRecipient)) {
-                const Localization::String reason = Localization::Lookup(
+            if (!HasBeenDenouncedBy(eRecipient) && !HasDenounced(eRecipient)) {
+                szString = Localization::Lookup(
+                    "LOC_DIPLOMACY_ACTION_FAILURE_REASON_NO_DENOUNCEMENT");
+                szString << szWarName;
+            } else {
+                szString = Localization::Lookup(
                     "LOC_DIPLOMACY_ACTION_FAILURE_REASON_DENOUNCEMENT_TOO_RECENT");
-                szString = reason;
                 szString << szWarName;
                 szString << denounceTurnsNeeded;
                 szString << m_iDenounced.get()[static_cast<long>(eRecipient)] - denouncementCutoff;
-            } else {
-                const Localization::String reason = Localization::Lookup(
-                    "LOC_DIPLOMACY_ACTION_FAILURE_REASON_NO_DENOUNCEMENT");
-                szString = reason;
-                szString << szWarName;
             }
             Reporting::AddString(*pkResults, 0xbd03bdd8u, szString);
         }
@@ -4536,18 +4533,18 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         }
         return false;
     }
-    if (static_cast<int>(AI::INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV) < 0 &&
-        !Manager::GetInstance().GetPlayer(eRecipient).IsMajor()) return false;
-    if (GetBannedDiploActions(action) ||
-        GetBannedDiploActionsSpecificCivilizations(
+    if (!Manager::GetInstance().GetPlayer(eRecipient).IsMajor() &&
+        static_cast<int>(AI::INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV) < 0) return false;
+    if (GetBannedDiploActions(action)) return false;
+    if (GetBannedDiploActionsSpecificCivilizations(
             action, Manager::GetInstance().GetPlayer(eRecipient).GetCivilizationType())) return false;
 
-    const int minimumPeaceTurns = Rules::Economic::Get().AdjustForGameSpeed(
+    bool meetsCause = assumeCause;
+    int minimumPeaceTurns = Rules::Economic::Get().AdjustForGameSpeed(
         Context::Globals::GetParameters()->DIPLOMACY_PEACE_MIN_TURNS(),
         GameSpeed_ScalingTypes::SCALING_HALF);
     const GameCore::Player::Instance & opponent = Manager::GetInstance().GetPlayer(eRecipient);
-    bool meetsCause = true;
-    if (!assumeCause) {
+    if (!meetsCause) {
         switch (warType) {
         case WarTypes::NO_WAR:
         case WarTypes::EMERGENCY_WAR:
@@ -4555,16 +4552,8 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         case WarTypes::JOINT_WAR:
         case WarTypes::SURPRISE_WAR:
         case WarTypes::FORMAL_WAR:
+            meetsCause = true;
             break;
-        case WarTypes::SUZERAIN_WAR: {
-            meetsCause = GetPlayer().GetInfluence().HasSuzerain();
-            if (meetsCause) {
-                const PlayerTypes suzerain = GetPlayer().GetInfluence().GetSuzerain();
-                meetsCause = Manager::GetInstance().GetPlayer(suzerain).GetDiplomacy()
-                                 .IsAtWarWith(eRecipient);
-            }
-            break;
-        }
         case WarTypes::HOLY_WAR:
             meetsCause = HasCityConvertedBy(opponent.GetID());
             break;
@@ -4578,71 +4567,64 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
             meetsCause = IsWarOnAlliedCityState(opponent.GetID());
             break;
         case WarTypes::COLONIAL_WAR: {
-            const auto * colonialAction = Definitions::GetDiplomaticActionDefinitions().Find(
+            const auto& actions = Definitions::GetDiplomaticActionDefinitions();
+            const Definition::DiplomaticActionReference colonialAction = actions.Find(
                 Utilities::MakeHash("DIPLOACTION_DECLARE_COLONIAL_WAR"));
-            meetsCause = GetEraLeadOver(opponent.GetID()) >=
-                colonialAction->GetRequiresLeadXEras();
+            const int minimumLead = colonialAction->GetRequiresLeadXEras();
+            meetsCause = GetEraLeadOver(opponent.GetID()) >= minimumLead;
             break;
         }
         case WarTypes::TERRITORIAL_WAR:
             meetsCause = AreAdjacentEmpires(opponent.GetID());
             break;
+        case WarTypes::SUZERAIN_WAR: {
+            if (GetPlayer().GetInfluence().HasSuzerain()) {
+                const Instance& suzerain = Manager::GetInstance().GetPlayer(GetPlayer().GetInfluence().GetSuzerain());
+                meetsCause = suzerain.GetDiplomacy().IsAtWarWith(eRecipient);
+                minimumPeaceTurns = 0;
+            }
+            break;
+        }
         case WarTypes::GOLDEN_AGE_WAR: {
-            const auto * actionRefXP1 = Definitions::GetDiplomaticAction_XP1Definitions().Find(
+            const auto* actionRefXP1 = Definitions::GetDiplomaticAction_XP1Definitions().Find(
                 static_cast<unsigned>(action));
-            const auto * commemorationTypeRef = actionRefXP1
-                ? actionRefXP1->GetRequiresGoldenAgeCommemorationTypeReference()
-                : nullptr;
-            meetsCause = commemorationTypeRef &&
-                HasGoldenAgeWithCommemorationType(static_cast<CommemorationTypes>(
-                    commemorationTypeRef->GetCollectionIndex()));
+            if (actionRefXP1) {
+                const auto* type = actionRefXP1->GetRequiresGoldenAgeCommemorationTypeReference();
+                if (type)
+                    meetsCause = HasGoldenAgeWithCommemorationType(
+                        static_cast<CommemorationTypes>(type->GetCollectionIndex()));
+            }
             break;
         }
         case WarTypes::WAR_OF_RETRIBUTION: {
-            const auto * retributionAction = Definitions::GetDiplomaticActionDefinitions().Find(
+            const auto& actions = Definitions::GetDiplomaticActionDefinitions();
+            Definition::DiplomaticActionReference retributionAction = actions.Find(
                 static_cast<unsigned>(AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION));
-            if (!retributionAction) {
-                meetsCause = false;
-                break;
+            if (retributionAction && GetBlackboard().GetBrokenPromiseTurn(eRecipient) >= 0) {
+                const int turnsAgo = Context::Globals::GetGame()->GetCurrentGameTurn() -
+                    GetBlackboard().GetBrokenPromiseTurn(eRecipient);
+                meetsCause = turnsAgo < Rules::Economic::Get().AdjustForGameSpeed(
+                    retributionAction->GetDuration(), GameSpeed_ScalingTypes::SCALING_HALF);
             }
-            const int brokenPromiseTurn = GetBlackboard().GetBrokenPromiseTurn(eRecipient);
-            if (brokenPromiseTurn < 0) {
-                meetsCause = false;
-                break;
-            }
-            const int currentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            const int turnsSinceBrokenPromise = currentGameTurn -
-                GetBlackboard().GetBrokenPromiseTurn(eRecipient);
-            const int duration = Rules::Economic::Get().AdjustForGameSpeed(
-                retributionAction->GetDuration(), GameSpeed_ScalingTypes::SCALING_HALF);
-            meetsCause = turnsSinceBrokenPromise < duration;
             break;
         }
         case WarTypes::IDEOLOGICAL_WAR: {
-            const GameCore::GovernmentTypes myGovernment = GetPlayer().GetCulture().GetCurrentGovernment();
-            const GameCore::GovernmentTypes opponentGovernment =
-                opponent.GetCulture().GetCurrentGovernment();
-            if (myGovernment == GameCore::GovernmentTypes(-1) ||
-                opponentGovernment == GameCore::GovernmentTypes(-1) ||
-                myGovernment == opponentGovernment) {
-                meetsCause = false;
-                break;
+            const GovernmentTypes myGovernment = GetPlayer().GetCulture().GetCurrentGovernment();
+            const GovernmentTypes opponentGovernment = opponent.GetCulture().GetCurrentGovernment();
+            if (myGovernment != opponentGovernment && myGovernment != GovernmentTypes(-1) &&
+                opponentGovernment != GovernmentTypes(-1)) {
+                const auto& governments = Definitions::GetGovernmentDefinitions();
+                const auto* myGov = governments.Find(static_cast<unsigned>(myGovernment));
+                const auto* oppGov = governments.Find(static_cast<unsigned>(opponentGovernment));
+                if (myGov && oppGov && myGov->GetTier() && oppGov->GetTier()) {
+                    if (std::strcmp(myGov->GetTier(), "Tier3") == 0 &&
+                        std::strcmp(oppGov->GetTier(), "Tier3") == 0)
+                        meetsCause = true;
+                }
             }
-            const auto & governments = Definitions::GetGovernmentDefinitions();
-            const auto * myGovernmentRef = governments.Find(static_cast<unsigned>(myGovernment));
-            const auto * opponentGovernmentRef =
-                governments.Find(static_cast<unsigned>(opponentGovernment));
-            if (!myGovernmentRef || !opponentGovernmentRef || !myGovernmentRef->GetTier() ||
-                !opponentGovernmentRef->GetTier()) {
-                meetsCause = false;
-                break;
-            }
-            meetsCause = std::strcmp(myGovernmentRef->GetTier(), "Tier3") == 0 &&
-                         std::strcmp(opponentGovernmentRef->GetTier(), "Tier3") == 0;
             break;
         }
         default:
-            meetsCause = false;
             break;
         }
     }
@@ -4659,9 +4641,8 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
 
     if (GetAtWarChangeTurn(eRecipient) == -1) return true;
     const int currentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const int earliestWarTurnAfterPeace = GetAtWarChangeTurn(eRecipient) + minimumPeaceTurns;
-    if (earliestWarTurnAfterPeace <= currentGameTurn) return true;
-    if (pkResults) {
+    const bool allowed = GetAtWarChangeTurn(eRecipient) + minimumPeaceTurns <= currentGameTurn;
+    if (!allowed && pkResults) {
         Localization::String szString =
             Localization::Lookup("LOC_DIPLOMACY_ACTION_FAILURE_REASON_PEACE_TOO_RECENT");
         szString << szWarName;
@@ -4669,7 +4650,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
         szString << GetAtWarChangeTurn(eRecipient) + minimumPeaceTurns - currentGameTurn;
         Reporting::AddString(*pkResults, 0xbd03bdd8u, szString);
     }
-    return false;
+    return allowed;
 }
 
 // Linux XP2 RVA 0x2aa5c00
@@ -5095,8 +5076,8 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         !HasGoldenAgeWithCommemorationType(static_cast<CommemorationTypes>(
             goldenAgeType->GetCollectionIndex()))) return false;
 
-    if (GetBannedDiploActions(action) ||
-        GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()))
+    if (GetBannedDiploActions(action)) return false;
+    if (GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()))
         return false;
 
     int iTurnPromiseMade = -1;
