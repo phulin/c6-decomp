@@ -17,7 +17,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/District/Instance.hpp"
+#include "GameCore/District/Instance.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
