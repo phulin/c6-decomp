@@ -16,7 +16,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -376,9 +376,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
         defeats = GameCore::Definitions::GetDefeatDefinitions();
     const GameCore::Definition::Defeat * defeat =
         defeats.At(static_cast<unsigned int>(defeatType));
-    if (!pDefeatedPlayer || !defeat) {
-        return;
-    }
+    if (!pDefeatedPlayer || !defeat) return;
 
     bool bShowDefeatDiplo = false;
     if (kPlayerManager.WasEverAlive(defeatedPlayer)) {
@@ -405,11 +403,8 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
             }
         }
 
-        const GameCore::Player::List & alivePlayers = kPlayerManager.GetAlive();
-        for (GameCore::Player::Instance * pkOtherPlayer : alivePlayers) {
-            if (pkOtherPlayer->GetID() == defeatedPlayer || !pkOtherPlayer->IsHuman()) {
-                continue;
-            }
+        for (GameCore::Player::Instance * pkOtherPlayer : kPlayerManager.GetAlive()) {
+            if (pkOtherPlayer->GetID() == defeatedPlayer || !pkOtherPlayer->IsHuman()) continue;
 
             Localization::String szMessage;
             Localization::String szSummary;
@@ -419,19 +414,17 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                 szSummary = static_cast<const Localization::String &>(Localization::Lookup("LOC_NOTIFICATION_PLAYER_DEFEATED_SUMMARY"));
                 szSummary << pDefeatedPlayer->GetName();
 
-                const bool atWar = pkOtherPlayer->GetDiplomacy().IsAtWarWith(defeatedPlayer);
-                const bool isRemote = pkOtherPlayer->GetID() != kPlayerManager.GetLocalPlayer();
-                if (atWar && !isRemote) {
+                bool bPlayerWasAtWar = pkOtherPlayer->GetDiplomacy().IsAtWarWith(defeatedPlayer);
+                if (pkOtherPlayer->GetID() == kPlayerManager.GetLocalPlayer() && bPlayerWasAtWar) {
                     bShowDefeatDiplo = true;
+                    bPlayerWasAtWar = false;
                 }
-                const GameCore::Reporting::Notification::Type type(0x85ace716);
-                const GameCore::Reporting::Value locationValue(0x8c468e3c, kDefeatLocation);
-                const GameCore::Reporting::Value playerValue(0xf06a2af2,
-                    static_cast<int>(defeatedPlayer));
-                const GameCore::Reporting::Value metValue(0xa4e45887, true);
-                const GameCore::Reporting::Value warValue(0x2c48e22f, atWar && isRemote);
-                GameCore::Reporting::Notification::Send(pkOtherPlayer->GetID(), type,
-                    szMessage, szSummary, locationValue, playerValue, metValue, warValue);
+                GameCore::Reporting::Notification::Send(pkOtherPlayer->GetID(),
+                    GameCore::Reporting::Notification::Type(0x85ace716), szMessage, szSummary,
+                    GameCore::Reporting::Value(0x8c468e3c, kDefeatLocation),
+                    GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(defeatedPlayer)),
+                    GameCore::Reporting::Value(0xa4e45887, true),
+                    GameCore::Reporting::Value(0x2c48e22f, bPlayerWasAtWar));
             } else {
                 szMessage = static_cast<const Localization::String &>(Localization::Lookup(
                     "LOC_NOTIFICATION_UNMET_PLAYER_DEFEATED_MESSAGE"));
@@ -442,10 +435,9 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                     szSummary = static_cast<const Localization::String &>(Localization::Lookup(
                         "LOC_NOTIFICATION_UNMET_PLAYER_DEFEATED_SUMMARY"));
                 }
-                const GameCore::Reporting::Notification::Type type(0x85ace716);
-                const GameCore::PlotCoord location;
                 GameCore::Reporting::Notification::Send(pkOtherPlayer->GetID(),
-                    type, location, szMessage, szSummary);
+                    GameCore::Reporting::Notification::Type(0x85ace716),
+                    GameCore::PlotCoord(), szMessage, szSummary);
             }
         }
     }
@@ -471,22 +463,20 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                     victory.RequirementSetEventHandle);
             }
         }
-        m_VictoryRequirements.erase(
-            std::remove_if(m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
-                // Linux XP2 RVA 0x2a34710
-                [teamId](const VictoryRequirement & victory) {
-                    return victory.TeamId == teamId;
-                }),
-            m_VictoryRequirements.end());
+        auto victories_it = std::remove_if(m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
+            // Linux XP2 RVA 0x2a34710
+            [teamId](const VictoryRequirement & victory) {
+                return victory.TeamId == teamId;
+            });
+        m_VictoryRequirements.erase(victories_it, m_VictoryRequirements.end());
     }
 
-    m_DefeatRequirements.erase(
-        std::remove_if(m_DefeatRequirements.begin(), m_DefeatRequirements.end(),
-            // Linux XP2 RVA 0x2a34720
-            [defeatedPlayer](const DefeatRequirement & entry) {
-                return entry.PlayerId == defeatedPlayer;
-            }),
-        m_DefeatRequirements.end());
+    auto defeats_it = std::remove_if(m_DefeatRequirements.begin(), m_DefeatRequirements.end(),
+        // Linux XP2 RVA 0x2a34720
+        [defeatedPlayer](const DefeatRequirement & entry) {
+            return entry.PlayerId == defeatedPlayer;
+        });
+    m_DefeatRequirements.erase(defeats_it, m_DefeatRequirements.end());
 
     {
         const auto& aliveMajors = kPlayerManager.GetAliveMajors();
@@ -499,8 +489,10 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
             teams.emplace_back(pkOtherPlayer->GetTeam());
         }
         ASL::StdLib::Sort::sort(teams.begin(), teams.end());
-        teams.erase(std::unique(teams.begin(), teams.end()), teams.end());
-        if (teams.size() <= 1) {
+        auto it = std::unique(teams.begin(), teams.end());
+        teams.erase(it, teams.end());
+        const auto team_count = teams.size();
+        if (team_count <= 1) {
             for (VictoryRequirement & victory : m_VictoryRequirements) {
                 if (victory.RequiresMultipleTeams) {
                     victory.RequirementSet->GetOnStateChanged().Unsubscribe(

@@ -1,3 +1,5 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatWorkIndex.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -23,10 +25,10 @@
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/EraReference.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWork.inl"
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
@@ -40,7 +42,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/StartingValues.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
@@ -201,9 +203,10 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
             m_kTempMap[iPlotIndex] = kRec;
             continue;
         }
+        const auto* const pSourcePlot = kMap.GetPlot(iPlotIndex);
         for (int i = 0; i < 6; ++i) {
             const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
-                pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
+                pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
             if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
             if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
                 ClearWithinOneHex(neighbor->GetIndex())) {
@@ -238,11 +241,11 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
         return first.m_iPriority > second.m_iPriority;
     });
     TrackPlayerUsage(aPossibleSites, iTargetNumber);
-    int iSitesGenerated = 1;
+    int iSitesGenerated = 0;
     for (GameCore::Game::TempVectorRecord & kSite : aPossibleSites) {
         RecordSite(kSite, eAntiquitySite, eShipwreck);
-        if (iSitesGenerated >= iTargetNumber) break;
         ++iSitesGenerated;
+        if (iSitesGenerated >= iTargetNumber) break;
     }
 }
 
@@ -302,8 +305,7 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
     GameCore::EraTypes eOldestEra = iEra1Chronology < iEra2Chronology ? eEra1 : eEra2;
 
     eastl::vector<int, eastl::allocator> aArtifactsUsed;
-    const int zero = 0;
-    aArtifactsUsed.resize(kGreatWorks.GetCount(), zero);
+    aArtifactsUsed.resize(kGreatWorks.GetCount(), 0);
     const GameCore::Game::GreatWorkList & kGWList = GameCore::Game::Culture::Get().GetGreatWorks();
     for (const GameCore::Game::GreatWork & kItem : kGWList) {
         const GameCore::GreatWorkTypes eType = kItem.m_eType;
@@ -348,7 +350,7 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
             }
         }
     }
-    if (aPossibleArtifacts.size() > 0) {
+    if (aPossibleArtifacts.size() != 0) {
         GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
             Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
         return static_cast<GameCore::GreatWorkTypes>(

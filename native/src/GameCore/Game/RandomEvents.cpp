@@ -1,3 +1,4 @@
+#include "GameCore/Definition/RandomEventIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -24,7 +25,7 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Feature.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitRetreat_XP1.hpp"
 #include "GameCore/Game/IInstance.hpp"
@@ -996,7 +997,8 @@ int RandomEvents::KillCivilian(int iPlotIndex, GameCore::RandomEventTypes eEvent
         if (!pkUnit || pkUnit->IsDelayedDeath() || pkUnit->GetFormationClass() != GameCore::FormationClassTypes(2) ||
             pkUnit->GetDefinition()->IsCanRetreatWhenCaptured())
             continue;
-        const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
+        const auto& kEvents = Definitions::GetRandomEventDefinitions();
+        const auto* pkEventDef = kEvents.Find(static_cast<unsigned int>(eEvent));
         if (!pkEventDef)
             continue;
         const auto eEventIndex = static_cast<GameCore::RandomEventTypes>(pkEventDef->GetCollectionIndex());
@@ -1235,6 +1237,7 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
     GameCore::Utilities::WeightedVector<int, 1> aWeightedEvents_scratch;
     m_aWeightedEvents.clear();
     const int iGameTurns = GetExpectedGameTurns();
+    int iTotalWeight = iGameTurns * 10;
     int iNukeChance = 0;
     const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
     for (auto* const& kEvent : pRandomEvents) {
@@ -1242,209 +1245,202 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
             static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()));
         const auto* const pNaturalWonderInfo = kEvent->GetNaturalWonderReference();
         int iClimateIncreasedWeight = 0;
-        if (fOccurrences <= 0.0f || !IsEventAllowed(*kEvent))
+        if (fOccurrences <= 0.0f) continue;
+        if (!IsEventAllowed(*kEvent))
             continue;
         GameCore::RandomEventEffectOperatorTypes::TypeHash eEffectOperator =
             static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
-            kEvent->GetEffectOperatorTypeHash());
-        GameCore::FixedPoint* pClimateChance = nullptr;
-        switch (eEffectOperator) {
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO: {
+                kEvent->GetEffectOperatorTypeHash());
+        if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO) {
             int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = kFeatureManager.PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
-            } else {
+            if (!kEvent->IsUnitTriggered()) {
                 iWeightAllocated = kFeatureManager.PopulatePossibleEvents(eRealism,
                     static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
                     &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
                 m_xEruptionPercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xEruptionClimateIncreasedChance;
-            }
-            break;
-        }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE: {
-            if (!pNaturalWonderInfo)
-                continue;
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch,
-                    static_cast<GameCore::FeatureTypes>(pNaturalWonderInfo->GetCollectionIndex()),
-                    iClimateIncreasedWeight);
+                if (iClimateIncreasedWeight > 0)
+                    m_xEruptionClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
             } else {
-                iWeightAllocated = kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism,
+                kFeatureManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = kRiverManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xFloodPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                if (iClimateIncreasedWeight > 0)
+                    m_xFloodClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
+            } else {
+                kRiverManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xStormPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                if (iClimateIncreasedWeight > 0)
+                    m_xStormClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
+            } else {
+                GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xDroughtPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                if (iClimateIncreasedWeight > 0)
+                    m_xDroughtClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
+            } else {
+                GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF ||
+                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER ||
+                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE ||
+                   eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xOneOffPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                if (iClimateIncreasedWeight > 0)
+                    m_xOneOffClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
+            } else {
+                GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xFirePercentChance += GameCore::FixedPoint(iWeightAllocated);
+                if (iClimateIncreasedWeight > 0)
+                    m_xFireClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
+            } else {
+                GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
+                    eRealism, static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()),
+                    &m_aPossibleEvents, &m_aWeightedEvents);
+                iNukeChance += iWeightAllocated;
+            } else {
+                GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
+                    eRealism, static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()),
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch);
+            }
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::SEA_LEVEL) {
+            continue;
+        } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE && pNaturalWonderInfo) {
+            if (!kEvent->IsUnitTriggered()) {
+                int iWeightAllocated = kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism,
                     static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
                     &m_aPossibleEvents, &m_aWeightedEvents,
                     static_cast<GameCore::FeatureTypes>(pNaturalWonderInfo->GetCollectionIndex()),
                     iClimateIncreasedWeight);
                 m_xEruptionPercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xEruptionClimateIncreasedChance;
-            }
-            break;
-        }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN: {
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = kRiverManager.PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+                if (iClimateIncreasedWeight > 0)
+                    m_xEruptionClimateIncreasedChance += GameCore::FixedPoint(iClimateIncreasedWeight);
             } else {
-                iWeightAllocated = kRiverManager.PopulatePossibleEvents(eRealism,
+                kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism,
                     static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
-                m_xFloodPercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xFloodClimateIncreasedChance;
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch,
+                    static_cast<GameCore::FeatureTypes>(pNaturalWonderInfo->GetCollectionIndex()),
+                    iClimateIncreasedWeight);
             }
-            break;
         }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT: {
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
-                    eRealism, static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()),
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch);
-            } else {
-                iWeightAllocated = GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
-                    eRealism, static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()),
-                    &m_aPossibleEvents, &m_aWeightedEvents);
-                iNukeChance += iWeightAllocated;
-            }
-            continue;
-        }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE: {
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
-            } else {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
-                m_xFirePercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xFireClimateIncreasedChance;
-            }
-            break;
-        }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
-            } else {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
-                m_xStormPercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xStormClimateIncreasedChance;
-            }
-            break;
-        }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT: {
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
-            } else {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
-                m_xDroughtPercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xDroughtClimateIncreasedChance;
-            }
-            break;
-        }
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER:
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE:
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE:
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF: {
-            int iWeightAllocated;
-            if (kEvent->IsUnitTriggered()) {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
-            } else {
-                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
-                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
-                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
-                m_xOneOffPercentChance += GameCore::FixedPoint(iWeightAllocated);
-                pClimateChance = &m_xOneOffClimateIncreasedChance;
-            }
-            break;
-        }
-        default:
-            continue;
-        }
-        if (pClimateChance && iClimateIncreasedWeight > 0)
-            *pClimateChance += GameCore::FixedPoint(iClimateIncreasedWeight);
     }
 
     bool bForceFlood = false;
     for (auto* const& kEvent : pRandomEvents) {
         float fOccurrences = GetFrequency(eRealism,
             static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()));
+        if (fOccurrences <= 0.0f) continue;
         GameCore::RandomEventEffectOperatorTypes::TypeHash eEffectOperator =
             static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
-                kEvent->GetEffectOperatorTypeHash());
-        if (fOccurrences <= 0.0f || eEffectOperator !=
+                    kEvent->GetEffectOperatorTypeHash());
+        if (eEffectOperator !=
                 GameCore::RandomEventEffectOperatorTypes::TypeHash::SEA_LEVEL)
             continue;
         int iClimateChangeForLastSeaLevelEvent =
             GameCore::Game::Climate::Manager::Get().GetClimateChangeForLastSeaLevelEvent();
-        int iCurrentClimateChangePoints = kEvent->GetClimateChangePoints();
-        if (iClimateChangeForLastSeaLevelEvent >= iCurrentClimateChangePoints ||
-            GameCore::Game::Climate::Manager::Get().GetClimateChangeLevel() <
-                kEvent->GetClimateChangePoints())
-            continue;
+        if (iClimateChangeForLastSeaLevelEvent >= kEvent->GetClimateChangePoints()) continue;
+        int iCurrentClimateChangePoints = GameCore::Game::Climate::Manager::Get().GetClimateChangeLevel();
+        if (iCurrentClimateChangePoints < kEvent->GetClimateChangePoints()) continue;
         m_aPossibleEvents.clear();
         m_aWeightedEvents.clear();
         GameCore::Game::PossibleEvent kNewEvent;
         kNewEvent.m_eRandomEvent = static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex());
-        kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(kEvent->GetSeverity());
         kNewEvent.m_eRiver = GameCore::NamedRiverTypes(-1);
         kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
         kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
+        kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(kEvent->GetSeverity());
         m_aPossibleEvents.push_back(kNewEvent);
-        m_aWeightedEvents.push_back(0, 1);
+        m_aWeightedEvents.push_back(static_cast<int>(m_aPossibleEvents.size()) - 1, 1);
         bForceFlood = true;
         break;
     }
 
     if (m_aPossibleEvents.size() == 0)
         return;
-    int iTotalWeight = iNukeChance + m_xEruptionPercentChance.AsInt() + m_xFloodPercentChance.AsInt() +
-        m_xStormPercentChance.AsInt() + m_xDroughtPercentChance.AsInt() + m_xFirePercentChance.AsInt() +
-        m_xOneOffPercentChance.AsInt();
-    int iChanceOfSomething = iGameTurns * 10;
-    int iDivisor;
-    if (iChanceOfSomething > iTotalWeight) {
+    int iChanceOfSomething = iNukeChance + m_xDroughtPercentChance.AsInt() + m_xEruptionPercentChance.AsInt() +
+        m_xStormPercentChance.AsInt() + m_xFloodPercentChance.AsInt() + m_xOneOffPercentChance.AsInt() +
+        m_xFirePercentChance.AsInt();
+    if (iTotalWeight > iChanceOfSomething) {
         if (!bForceFlood) {
             GameCore::Game::PossibleEvent kNewEvent;
+            kNewEvent.m_eRandomEvent = GameCore::RandomEventTypes(-1);
+            kNewEvent.m_eRiver = GameCore::NamedRiverTypes(-1);
+            kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes(-1);
+            kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes(-1);
+            kNewEvent.m_eSeverity = GameCore::RandomEventSeverityTypes(-1);
             m_aPossibleEvents.push_back(kNewEvent);
-            const int iWeightAllocated = iChanceOfSomething - iTotalWeight;
+            const int iWeightAllocated = iTotalWeight - iChanceOfSomething;
             m_aWeightedEvents.push_back(static_cast<int>(m_aPossibleEvents.size()) - 1, iWeightAllocated);
         }
-        iDivisor = iGameTurns == 0 ? 1 : iChanceOfSomething;
+        if (iTotalWeight == 0) iTotalWeight = 1;
+        m_xEruptionPercentChance = m_xEruptionPercentChance.AsInt() * 100 / iTotalWeight;
+        m_xFloodPercentChance = m_xFloodPercentChance.AsInt() * 100 / iTotalWeight;
+        m_xStormPercentChance = m_xStormPercentChance.AsInt() * 100 / iTotalWeight;
+        m_xDroughtPercentChance = m_xDroughtPercentChance.AsInt() * 100 / iTotalWeight;
+        m_xFirePercentChance = m_xFirePercentChance.AsInt() * 100 / iTotalWeight;
+        m_xOneOffPercentChance = m_xOneOffPercentChance.AsInt() * 100 / iTotalWeight;
+        m_xEruptionClimateIncreasedChance = m_xEruptionClimateIncreasedChance.AsInt() * 100 / iTotalWeight;
+        m_xFloodClimateIncreasedChance = m_xFloodClimateIncreasedChance.AsInt() * 100 / iTotalWeight;
+        m_xStormClimateIncreasedChance = m_xStormClimateIncreasedChance.AsInt() * 100 / iTotalWeight;
+        m_xDroughtClimateIncreasedChance = m_xDroughtClimateIncreasedChance.AsInt() * 100 / iTotalWeight;
+        m_xFireClimateIncreasedChance = m_xFireClimateIncreasedChance.AsInt() * 100 / iTotalWeight;
+        m_xOneOffClimateIncreasedChance = m_xOneOffClimateIncreasedChance.AsInt() * 100 / iTotalWeight;
     } else {
-        iDivisor = iTotalWeight == 0 ? 1 : iTotalWeight;
+        if (iChanceOfSomething == 0) iChanceOfSomething = 1;
+        m_xEruptionPercentChance = m_xEruptionPercentChance.AsInt() * 100 / iChanceOfSomething;
+        m_xFloodPercentChance = m_xFloodPercentChance.AsInt() * 100 / iChanceOfSomething;
+        m_xStormPercentChance = m_xStormPercentChance.AsInt() * 100 / iChanceOfSomething;
+        m_xDroughtPercentChance = m_xDroughtPercentChance.AsInt() * 100 / iChanceOfSomething;
+        m_xFirePercentChance = m_xFirePercentChance.AsInt() * 100 / iChanceOfSomething;
+        m_xOneOffPercentChance = m_xOneOffPercentChance.AsInt() * 100 / iChanceOfSomething;
+        m_xEruptionClimateIncreasedChance = m_xEruptionClimateIncreasedChance.AsInt() * 100 / iChanceOfSomething;
+        m_xFloodClimateIncreasedChance = m_xFloodClimateIncreasedChance.AsInt() * 100 / iChanceOfSomething;
+        m_xStormClimateIncreasedChance = m_xStormClimateIncreasedChance.AsInt() * 100 / iChanceOfSomething;
+        m_xDroughtClimateIncreasedChance = m_xDroughtClimateIncreasedChance.AsInt() * 100 / iChanceOfSomething;
+        m_xFireClimateIncreasedChance = m_xFireClimateIncreasedChance.AsInt() * 100 / iChanceOfSomething;
+        m_xOneOffClimateIncreasedChance = m_xOneOffClimateIncreasedChance.AsInt() * 100 / iChanceOfSomething;
     }
-    m_xEruptionPercentChance = m_xEruptionPercentChance.AsInt() * 100 / iDivisor;
-    m_xFloodPercentChance = m_xFloodPercentChance.AsInt() * 100 / iDivisor;
-    m_xStormPercentChance = m_xStormPercentChance.AsInt() * 100 / iDivisor;
-    m_xDroughtPercentChance = m_xDroughtPercentChance.AsInt() * 100 / iDivisor;
-    m_xFirePercentChance = m_xFirePercentChance.AsInt() * 100 / iDivisor;
-    m_xOneOffPercentChance = m_xOneOffPercentChance.AsInt() * 100 / iDivisor;
-    m_xEruptionClimateIncreasedChance = m_xEruptionClimateIncreasedChance.AsInt() * 100 / iDivisor;
-    m_xFloodClimateIncreasedChance = m_xFloodClimateIncreasedChance.AsInt() * 100 / iDivisor;
-    m_xStormClimateIncreasedChance = m_xStormClimateIncreasedChance.AsInt() * 100 / iDivisor;
-    m_xDroughtClimateIncreasedChance = m_xDroughtClimateIncreasedChance.AsInt() * 100 / iDivisor;
-    m_xFireClimateIncreasedChance = m_xFireClimateIncreasedChance.AsInt() * 100 / iDivisor;
-    m_xOneOffClimateIncreasedChance = m_xOneOffClimateIncreasedChance.AsInt() * 100 / iDivisor;
 }
 
 // Linux XP2 RVA 0x2a122f0

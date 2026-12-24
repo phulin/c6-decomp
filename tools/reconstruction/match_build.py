@@ -295,6 +295,13 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/BarbarianRecruitNode.cpp"
                 and recruiter not in includes):
             context.extend(["-include", recruiter])
+        # Both site record constructors are visible during the moment loop
+        # and candidate sort preparation at 0x295f060.
+        if source.resolve() == ROOT / "native/src/GameCore/Game/Archaeology.cpp":
+            for record in ("GameCore/Game/TempArchaeologicalRecord.cpp",
+                           "GameCore/Game/TempVectorRecord.cpp"):
+                if record not in includes:
+                    context.extend(["-include", record])
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
         # SecretSociety constructors (0x2dcbe30, 0x2dcbea0) see the body of
         # SetInvalid, so the vector cleanup path for that call is absent.
