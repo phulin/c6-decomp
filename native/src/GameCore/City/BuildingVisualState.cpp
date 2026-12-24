@@ -1,0 +1,86 @@
+#include "GameCore/City/Buildings.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/VariantValueType.hpp"
+#include "GameCore/City/BuildingVisStateArray.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Events/BuildingEvent/BuildingVisState1.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "Types/Vector.inl"
+#include <new>
+
+namespace GameCore::City {
+
+static BuildingVisStateArray ms_VisualStateArray;
+static Reporting::Event::ParameterMap ms_VisualStateRestore;
+
+// Linux XP2 RVA 0x2864f30
+void Buildings::RestoreVisualState() {
+    const auto& kBuildQueue = GetCity().GetBuildQueue();
+    constexpr uint DEFAULT_BUILDING_BUFFER_COUNT = 15;
+    if (ms_VisualStateArray.capacity() < DEFAULT_BUILDING_BUFFER_COUNT)
+        ms_VisualStateArray.reserve(DEFAULT_BUILDING_BUFFER_COUNT);
+
+    const auto& kDistricts = GetCity().GetDistricts();
+    for (auto itrDistrict = kDistricts.Begin(); itrDistrict != kDistricts.End(); ++itrDistrict) {
+        const auto* pkDistrict = kDistricts.GetDistrictByID(*itrDistrict);
+        int iDistrictPlotIndex = Context::Globals::GetMap()->GetPlotIndex(pkDistrict->GetLocation());
+        ms_VisualStateArray.clear();
+
+        int iBuilding = 0;
+        for (auto itr = m_aiBuildingLoc.begin(); itr != m_aiBuildingLoc.end(); ++itr, ++iBuilding) {
+            int iBuiltPlotIndex = *itr;
+            int iConstructPlotIndex = kBuildQueue.GetConstructionPlot(static_cast<BuildingTypes>(iBuilding));
+            if (iDistrictPlotIndex != iBuiltPlotIndex && iConstructPlotIndex != iDistrictPlotIndex)
+                continue;
+
+            bool bMutualExclusiveBuildingAlreadyExists = false;
+            const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(iBuilding);
+            for (const auto& sharedIt : pBuildingInfo->GetMutuallyExclusiveBuildingReference()) {
+                if (sharedIt) {
+                    const auto eOtherBuilding = static_cast<BuildingTypes>(
+                        sharedIt->GetMutuallyExclusiveBuildingReference()->GetCollectionIndex());
+                    for (auto& rBldg : ms_VisualStateArray) {
+                        if (rBldg.eBuilding == eOtherBuilding) {
+                            bMutualExclusiveBuildingAlreadyExists = true;
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+            if (bMutualExclusiveBuildingAlreadyExists) continue;
+
+            ::new (ms_VisualStateArray.push_back_uninitialized()) Events::BuildingEvent::BuildingVisState1;
+            auto& kVisState = ms_VisualStateArray.back();
+            kVisState.eBuilding = static_cast<BuildingTypes>(iBuilding);
+            kVisState.iPercentComplete = iConstructPlotIndex != -1
+                ? kBuildQueue.GetPercentComplete(kVisState.eBuilding) : 100;
+            kVisState.eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(iDistrictPlotIndex);
+            kVisState.bPillaged = IsPillaged(kVisState.eBuilding);
+        }
+        if (ms_VisualStateArray.size()) {
+            ms_VisualStateRestore.SetVariant(0xf343dc5a, pkDistrict->GetComponentID(),
+                                             Data::VariantValueType::dvt_UserType, 0x1000000);
+            ms_VisualStateRestore.SetVariant(0x23739f42, GetCity().GetComponentID(),
+                                             Data::VariantValueType::dvt_UserType, 0x1000000);
+            ms_VisualStateRestore.SetVariant(0xc1641d80, ms_VisualStateArray.data(),
+                                             ms_VisualStateArray.size(), Data::VariantValueType::dvt_None, 0);
+            Reporting::Event::Send(0xd4d926b0, ms_VisualStateRestore);
+        }
+    }
+}
+
+} // namespace GameCore::City
