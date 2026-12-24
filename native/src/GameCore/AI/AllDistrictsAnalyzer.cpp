@@ -1,3 +1,5 @@
+#include "GameCore/District/Instance.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/AllDistrictsAnalyzer.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/CivKnowledge.hpp"
