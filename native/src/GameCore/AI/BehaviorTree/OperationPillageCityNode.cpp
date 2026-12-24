@@ -48,12 +48,9 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationPillageCityNode::Update(
     const GameCore::Player::Instance& owner,
     GameCore::AI::BehaviorTree::BehaviorTree& currentTree) {
     const OperationPillageData& myData = data.OperationPillage;
-    bool pillageDistricts = true;
-    if (myData.PillageDistricts.Get()) pillageDistricts = *myData.PillageDistricts.Get();
-    bool pillageImprovements = true;
-    if (myData.PillageImprovements.Get()) pillageImprovements = *myData.PillageImprovements.Get();
-    bool getGoodyHuts = true;
-    if (myData.GoodyHuts.Get()) getGoodyHuts = *myData.GoodyHuts.Get();
+    bool pillageDistricts = myData.PillageDistricts.Get() ? *myData.PillageDistricts.Get() : true;
+    bool pillageImprovements = myData.PillageImprovements.Get() ? *myData.PillageImprovements.Get() : true;
+    bool getGoodyHuts = myData.GoodyHuts.Get() ? *myData.GoodyHuts.Get() : true;
 
     if (!pillageDistricts && !pillageImprovements && !getGoodyHuts)
         return ACTION_STATE::BT_ERROR;
@@ -84,125 +81,123 @@ void OperationPillageCityNode::Execute(
     if (targetPlot)
         cityTargetId = static_cast<GameCore::IDType>(targetPlot->GetCityAttributes().GetOwningCity().GetID());
 
-    bool pillageDistricts = true;
-    if (myData.PillageDistricts.Get()) pillageDistricts = *myData.PillageDistricts.Get();
-    bool pillageImprovements = true;
-    if (myData.PillageImprovements.Get()) pillageImprovements = *myData.PillageImprovements.Get();
-    bool getGoodyHuts = true;
-    if (myData.GoodyHuts.Get()) getGoodyHuts = *myData.GoodyHuts.Get();
+    bool pillageDistricts = myData.PillageDistricts.Get() ? *myData.PillageDistricts.Get() : true;
+    bool pillageImprovements = myData.PillageImprovements.Get() ? *myData.PillageImprovements.Get() : true;
+    bool getGoodyHuts = myData.GoodyHuts.Get() ? *myData.GoodyHuts.Get() : true;
 
     GameCore::Interfaces::ILogFile1* log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3f);
     const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     for (const GameCore::AI::AiTarget& target : player.GetTargets()) {
-        if (!(pillageImprovements && target.TargetType == GameCore::AI::TARGET_ENEMY_IMPROVEMENT) &&
-            !(pillageDistricts && target.TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT) &&
-            !(getGoodyHuts && target.TargetType == GameCore::AI::TARGET_GOODY_HUT))
-            continue;
+        bool pillagingWater = false;
+        if ((pillageImprovements && target.TargetType == GameCore::AI::TARGET_ENEMY_IMPROVEMENT) ||
+            (pillageDistricts && target.TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT) ||
+            (getGoodyHuts && target.TargetType == GameCore::AI::TARGET_GOODY_HUT)) {
+            int bestDistance = 0;
+            GameCore::PlotCoord bestMoveLocation;
+            GameCore::Unit::Instance* bestUnit = nullptr;
+            bool bestUnitIsCoastalRaider = false;
 
-        int bestDistance = 0;
-        GameCore::PlotCoord bestMoveLocation;
-        GameCore::Unit::Instance* bestUnit = nullptr;
-        bool bestUnitIsCoastalRaider = false;
+            const GameCore::Map::Plot::Instance* const plot = map->GetPlot(target.Location);
+            pillagingWater = plot->IsWater();
+            if (cityTargetId != -1 &&
+                static_cast<GameCore::IDType>(plot->GetCityAttributes().GetOwningCity().GetID()) != cityTargetId)
+                continue;
+            if (target.TargetType == GameCore::AI::TARGET_ENEMY_IMPROVEMENT && plot->IsImprovementPillaged())
+                continue;
+            if (target.TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT &&
+                (!plot->GetCityAttributes().IsDistrictComplete() ||
+                 plot->GetCityAttributes().IsDistrictPillaged() ||
+                 plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}))
+                continue;
 
-        const GameCore::Map::Plot::Instance* const plot = map->GetPlot(target.Location);
-        const bool pillagingWater = plot->IsWater();
-        if (cityTargetId != -1 &&
-            static_cast<GameCore::IDType>(plot->GetCityAttributes().GetOwningCity().GetID()) != cityTargetId)
-            continue;
-        if (target.TargetType == GameCore::AI::TARGET_ENEMY_IMPROVEMENT && plot->IsImprovementPillaged())
-            continue;
-        if (target.TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT &&
-            (!plot->GetCityAttributes().IsDistrictComplete() ||
-             plot->GetCityAttributes().IsDistrictPillaged() ||
-             plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}))
-            continue;
+            for (const GameCore::AI::Operation::OperationTeam& team : *op) {
+                for (const unsigned int& unitId : team) {
+                    GameCore::Unit::Instance* unit = player.GetUnits().Find(unitId);
+                    if (!unit || (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && pillagingWater) ||
+                        unit->GetBombardCombat() > 0 || unit->GetFormation()->GetUnitCount() > 1)
+                        continue;
+                    if (unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
+                        (target.TargetType != GameCore::AI::TARGET_GOODY_HUT &&
+                         !GameCore::Rules::Combat::Get().CanPillage(unit)))
+                        continue;
+                    if (unit->GetLocation() != target.Location ||
+                        !GameCore::Unit::Operations::Manager::Get().CanStart(
+                            unit, GameCore::Unit::Operations::Pillage::MakeRequest(), nullptr, false, nullptr))
+                        continue;
 
-        for (const GameCore::AI::Operation::OperationTeam& team : *op) {
-            for (const unsigned int& unitId : team) {
-                GameCore::Unit::Instance* unit = player.GetUnits().Find(unitId);
-                if (!unit || (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && pillagingWater) ||
-                    unit->GetBombardCombat() > 0 || unit->GetFormation()->GetUnitCount() > 1)
-                    continue;
-                if (unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
-                    (target.TargetType != GameCore::AI::TARGET_GOODY_HUT &&
-                     !GameCore::Rules::Combat::Get().CanPillage(unit)))
-                    continue;
-                if (unit->GetLocation() != target.Location ||
-                    !GameCore::Unit::Operations::Manager::Get().CanStart(
-                        unit, GameCore::Unit::Operations::Pillage::MakeRequest(), nullptr, false, nullptr))
-                    continue;
+                    GameCore::FixedPoint movesRemaining = unit->GetFormation()->GetMovesRemaining();
+                    GameCore::Rules::Combat::Get().GetMinimumCoastalRaidMovement(unit);
+                    bool coastalRaider = unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
+                        unit->GetCombatModifiers().CanConductRaid();
+                    const int distToTarget = coastalRaider ? 1 : 0;
+                    const GameCore::PlotCoord& curLocation = unit->GetLocation();
+                    if (map->GetPlotDistance(target.Location, curLocation) >= 2 * movesRemaining.AsInt() &&
+                        target.TargetType != GameCore::AI::TARGET_GOODY_HUT)
+                        continue;
 
-                GameCore::FixedPoint movesRemaining = unit->GetFormation()->GetMovesRemaining();
-                GameCore::Rules::Combat::Get().GetMinimumCoastalRaidMovement(unit);
-                bool coastalRaider = unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA &&
-                    unit->GetCombatModifiers().CanConductRaid();
-                const int distToTarget = coastalRaider ? 1 : 0;
-                const GameCore::PlotCoord& curLocation = unit->GetLocation();
-                if (map->GetPlotDistance(target.Location, curLocation) >= 2 * movesRemaining.AsInt() &&
-                    target.TargetType != GameCore::AI::TARGET_GOODY_HUT)
-                    continue;
-
-                GameCore::PlotCoord moveLocation;
-                if (unit->GetAiPlanner() &&
-                    unit->GetAiPlanner()->CanReach(target.Location, 2, true, distToTarget, &moveLocation) &&
-                    GameCore::Unit::Placement::IsValidLocation(
-                        unit->GetFormation(), moveLocation, 0, nullptr, 0x7fffffff, {})) {
-                    if (!bestMoveLocation.IsValid() ||
-                        map->GetPlotDistance(curLocation, moveLocation) < bestDistance) {
-                        bestDistance = map->GetPlotDistance(curLocation, moveLocation);
-                        bestMoveLocation = moveLocation;
+                    GameCore::PlotCoord moveLocation;
+                    if (unit->GetAiPlanner() &&
+                        unit->GetAiPlanner()->CanReach(target.Location, 2, true, distToTarget, &moveLocation) &&
+                        GameCore::Unit::Placement::IsValidLocation(
+                            unit->GetFormation(), moveLocation, 0, nullptr, 0x7fffffff, {})) {
+                        if (!bestMoveLocation.IsValid() ||
+                            map->GetPlotDistance(curLocation, moveLocation) < bestDistance) {
+                            bestDistance = map->GetPlotDistance(curLocation, moveLocation);
+                            bestMoveLocation = moveLocation;
+                            bestUnitIsCoastalRaider = coastalRaider;
+                            bestUnit = unit;
+                        }
+                    } else if (target.TargetType == GameCore::AI::TARGET_GOODY_HUT &&
+                               (!bestMoveLocation.IsValid() ||
+                                map->GetPlotDistance(curLocation, target.Location) < bestDistance)) {
+                        bestDistance = map->GetPlotDistance(curLocation, target.Location);
+                        bestMoveLocation = target.Location;
                         bestUnitIsCoastalRaider = coastalRaider;
                         bestUnit = unit;
                     }
-                } else if (target.TargetType == GameCore::AI::TARGET_GOODY_HUT &&
-                           (!bestMoveLocation.IsValid() ||
-                            map->GetPlotDistance(curLocation, target.Location) < bestDistance)) {
-                    bestDistance = map->GetPlotDistance(curLocation, target.Location);
-                    bestMoveLocation = target.Location;
-                    bestUnitIsCoastalRaider = coastalRaider;
-                    bestUnit = unit;
                 }
             }
-        }
 
-        if (!bestMoveLocation.IsValid() || !bestUnit) continue;
-        bestUnit->SetProcessedTurn(true);
-        const GameCore::PlotCoord startLocation = bestUnit->GetLocation();
-        GameCore::Unit::Operations::Manager::Edit().Add(
-            bestUnit, GameCore::Unit::Operations::MoveTo::MakeRequest(
-                          bestMoveLocation.x, bestMoveLocation.y, 0),
-            GameCore::Unit::Operations::USE_REQUEST);
+            if (bestMoveLocation.IsValid() && bestUnit) {
+                bestUnit->SetProcessedTurn(true);
+                const GameCore::PlotCoord startLocation = bestUnit->GetLocation();
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    bestUnit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                                  bestMoveLocation.x, bestMoveLocation.y, 0),
+                    GameCore::Unit::Operations::USE_REQUEST);
 
-        if (bestUnitIsCoastalRaider) {
-            GameCore::Unit::Operations::Request req;
-            GameCore::Unit::Operations::CoastalRaid::MakeRequest(target.Location, &req);
-            GameCore::Unit::Operations::Manager::Edit().Add(
-                bestUnit, req, GameCore::Unit::Operations::USE_REQUEST);
-            if (log) {
-                log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
-                             gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                             bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
-                             target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
+                if (bestUnitIsCoastalRaider) {
+                    GameCore::Unit::Operations::Request req;
+                    GameCore::Unit::Operations::CoastalRaid::MakeRequest(target.Location, &req);
+                    GameCore::Unit::Operations::Manager::Edit().Add(
+                        bestUnit, req, GameCore::Unit::Operations::USE_REQUEST);
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
+                                     gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
+                                     bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                                     target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
+                    }
+                } else if (bestUnit->GetLocation() == target.Location) {
+                    GameCore::Unit::Operations::Manager::Edit().Add(
+                        bestUnit, GameCore::Unit::Operations::Pillage::MakeRequest(),
+                        GameCore::Unit::Operations::USE_REQUEST);
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
+                                     gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
+                                     bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                                     target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
+                    }
+                }
+
+                if (bestUnit->GetLocation() == target.Location) bestUnit->FinishMoves();
+                if (startLocation != bestUnit->GetLocation() && log) {
+                    log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
+                                 gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
+                                 bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                                 target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
+                }
             }
-        } else if (bestUnit->GetLocation() == target.Location) {
-            GameCore::Unit::Operations::Manager::Edit().Add(
-                bestUnit, GameCore::Unit::Operations::Pillage::MakeRequest(),
-                GameCore::Unit::Operations::USE_REQUEST);
-            if (log) {
-                log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
-                             gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                             bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
-                             target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
-            }
-        }
-
-        if (bestUnit->GetLocation() == target.Location) bestUnit->FinishMoves();
-        if (startLocation != bestUnit->GetLocation() && log) {
-            log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
-                         gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                         bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
-                         target.Location.x, target.Location.y, bestUnit->GetLocation().x, bestUnit->GetLocation().y);
         }
     }
     (void)movePoint;
