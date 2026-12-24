@@ -16,6 +16,10 @@ def factory_context(root, text):
         # The two-string allocator (0x2440250) sees the constructor body.
         includes.extend(['#include "GameEffects/ArgumentDefinition.cpp"',
                          '#include "GameEffects/TypeInfo.cpp"'])
+    if '#include "GameEffects/Factories/RequirementSetFactory.inl"' in text:
+        # TestAll and TestAny both inherit SimpleRequirementSet::Initialize
+        # (0x2336720), whose terminal return succeeds unconditionally.
+        includes.append('#include "GameEffects/RequirementSets/SimpleRequirementSet.cpp"')
     # Effects such as ExploreEntireMap inherit BaseEffect::Initialize.
     # The original unit sees its unconditional success in Create (0x24e1150).
     base = "GameEffects/Effects/BaseEffect.cpp"
