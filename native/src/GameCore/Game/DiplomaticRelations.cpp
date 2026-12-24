@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "FAutoVariableAccess.inl"
 #include "RecycledIDContainer.inl"
 #include "FAutoVariableConstructor.inl"
@@ -52,7 +53,7 @@
 #include "GameCore/Reporting/Notification/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
 #include "Platform/Memory.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include <cstdlib>
 
 // Linux XP2 RVA 0x2982690
@@ -150,17 +151,9 @@ void DiplomaticRelations::Initialize(GameCore::Game::IInstance * pkParent) {
     if (m_pkParent) {
         auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
         m_allianceStartsHandle = signals.OnAllianceDeclared.Subscribe(
-            [this](const GameCore::Player::Instance * player1,
-                   const GameCore::Player::Instance * player2,
-                   GameCore::AllianceTypes alliance) {
-                LogAllianceMade(player1, player2, static_cast<uint>(alliance));
-            });
+            GameCore::Message::Slot(this, &DiplomaticRelations::LogAllianceMade));
         m_allianceEndsHandle = signals.OnAllianceEnded.Subscribe(
-            [this](const GameCore::Player::Instance * player1,
-                   const GameCore::Player::Instance * player2,
-                   GameCore::AllianceTypes alliance) {
-                LogAllianceEnded(player1, player2, static_cast<uint>(alliance));
-            });
+            GameCore::Message::Slot(this, &DiplomaticRelations::LogAllianceEnded));
         m_gaveInfluenceHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
             [this](GameCore::Player::Instance * player1,
                    GameCore::Player::Instance * player2, int numTokens,
