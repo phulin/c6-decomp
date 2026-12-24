@@ -14,102 +14,98 @@ Repository::~Repository() = default;
 
 // Linux XP2 RVA 0x2d52630
 Repository::Repository(::Database::IDatabaseConnection1* database) {
-    {
-        Database::QueryPtr qCounts(database->Query(
-            "select count(*), count(distinct Type) from TypeTags", -1));
-        if (qCounts && qCounts->Step()) {
-            const int typetagCount = qCounts->GetInt(0);
-            const int typeCount = qCounts->GetInt(1);
-            m_TypeTags.reserve(typetagCount);
-            m_TaggedTypes.reserve(typetagCount);
-            m_Types.reserve(typeCount);
-            m_TypesByHash.reserve(typeCount);
-        }
+    Database::QueryPtr qCounts(database->Query(
+        "select count(*), count(distinct Type) from TypeTags", -1));
+    if (qCounts && qCounts->Step()) {
+        const int typetagCount = qCounts->GetInt(0);
+        const int typeCount = qCounts->GetInt(1);
+        m_TypeTags.reserve(typetagCount);
+        m_TaggedTypes.reserve(typetagCount);
+        m_Types.reserve(typeCount);
+        m_TypesByHash.reserve(typeCount);
     }
+    qCounts.reset();
 
-    {
-        Database::QueryPtr qTypes(database->Query(
-            "select distinct TypeTags.Type, Types.Hash, Types.Kind from TypeTags inner join Types on TypeTags.Type = Types.Type order by TypeTags.Type",
-            -1));
-        if (qTypes) {
-            ContainerIndex typeIndex = 0;
-            while (qTypes->Step()) {
-                const char* szType = qTypes->GetText(0);
-                TypeHash typeHash = qTypes->GetInt(1);
-                const char* szKind = qTypes->GetText(2);
-                m_Types.emplace_back(szType, typeHash, szKind);
-                m_TypesByHash.emplace_back(typeHash, typeIndex);
-                ++typeIndex;
-            }
+    Database::QueryPtr qTypes(database->Query(
+        "select distinct TypeTags.Type, Types.Hash, Types.Kind from TypeTags inner join Types on TypeTags.Type = Types.Type order by TypeTags.Type",
+        -1));
+    if (qTypes) {
+        ContainerIndex typeIndex = 0;
+        while (qTypes->Step()) {
+            const char* szType = qTypes->GetText(0);
+            TypeHash typeHash = qTypes->GetInt(1);
+            const char* szKind = qTypes->GetText(2);
+            m_Types.emplace_back(szType, typeHash, szKind);
+            m_TypesByHash.emplace_back(typeHash, typeIndex);
+            ++typeIndex;
         }
     }
+    qTypes.reset();
     ASL::StdLib::Sort::sort(m_TypesByHash.begin(), m_TypesByHash.end());
 
-    {
-        Database::QueryPtr qVocabularyCount(database->Query(
-            "SELECT count(*) from Vocabularies", -1));
-        if (qVocabularyCount && qVocabularyCount->Step())
-            m_Vocabulary.reserve(qVocabularyCount->GetInt(0));
+    Database::QueryPtr qVocabularyCount(database->Query(
+        "SELECT count(*) from Vocabularies", -1));
+    if (qVocabularyCount && qVocabularyCount->Step()) {
+        int count = qVocabularyCount->GetInt(0);
+        m_Vocabulary.reserve(count);
     }
+    qVocabularyCount.reset();
 
-    {
-        Database::QueryPtr qVocabulary(database->Query(
-            "SELECT Vocabulary from Vocabularies order by Vocabulary", -1));
-        if (qVocabulary) {
-            while (qVocabulary->Step()) {
-                const char* szVocabulary = qVocabulary->GetText(0);
-                m_Vocabulary.emplace_back(szVocabulary);
-            }
+    Database::QueryPtr qVocabulary(database->Query(
+        "SELECT Vocabulary from Vocabularies order by Vocabulary", -1));
+    if (qVocabulary) {
+        while (qVocabulary->Step()) {
+            const char* szVocabulary = qVocabulary->GetText(0);
+            m_Vocabulary.emplace_back(szVocabulary);
         }
     }
+    qVocabulary.reset();
 
-    {
-        Database::QueryPtr qTagCount(database->Query(
-            "SELECT count(*) from Tags", -1));
-        if (qTagCount && qTagCount->Step())
-            m_Tags.reserve(qTagCount->GetInt(0));
+    Database::QueryPtr qTagCount(database->Query(
+        "SELECT count(*) from Tags", -1));
+    if (qTagCount && qTagCount->Step()) {
+        int count = qTagCount->GetInt(0);
+        m_Tags.reserve(count);
     }
+    qTagCount.reset();
 
-    {
-        Database::QueryPtr qTags(database->Query(
-            "SELECT Tag, Vocabulary from Tags order by Tag", -1));
-        if (qTags) {
-            while (qTags->Step()) {
-                const char* szTag = qTags->GetText(0);
-                const char* szVocabulary = qTags->GetText(1);
-                if (szTag && szVocabulary) {
-                    auto bounds = std::equal_range(
-                        m_Vocabulary.begin(), m_Vocabulary.end(), szVocabulary);
-                    if (bounds.first != bounds.second) {
-                        ContainerIndex index =
-                            static_cast<ContainerIndex>(bounds.first - m_Vocabulary.begin());
-                        m_Tags.emplace_back(szTag, index);
-                    }
+    Database::QueryPtr qTags(database->Query(
+        "SELECT Tag, Vocabulary from Tags order by Tag", -1));
+    if (qTags) {
+        while (qTags->Step()) {
+            const char* szTag = qTags->GetText(0);
+            const char* szVocabulary = qTags->GetText(1);
+            if (szTag && szVocabulary) {
+                auto bounds = std::equal_range(
+                    m_Vocabulary.begin(), m_Vocabulary.end(), szVocabulary);
+                if (bounds.first != bounds.second) {
+                    ContainerIndex index =
+                        static_cast<ContainerIndex>(bounds.first - m_Vocabulary.begin());
+                    m_Tags.emplace_back(szTag, index);
                 }
             }
         }
     }
+    qTags.reset();
 
-    {
-        Database::QueryPtr qTypeTags(database->Query(
-            "SELECT Type, Tag from TypeTags", -1));
-        if (qTypeTags) {
-            while (qTypeTags->Step()) {
-                const char* szType = qTypeTags->GetText(0);
-                const char* szTag = qTypeTags->GetText(1);
-                if (szType && szTag) {
-                    ContainerIndex type_index;
-                    ContainerIndex tag_index;
-                    if (GetTypeIndex(szType, type_index)) {
-                        if (GetTagIndex(szTag, tag_index)) {
-                            m_TypeTags.emplace_back(type_index, tag_index);
-                            m_TaggedTypes.emplace_back(tag_index, type_index);
-                        }
-                    }
+    Database::QueryPtr qTypeTags(database->Query(
+        "SELECT Type, Tag from TypeTags", -1));
+    if (qTypeTags) {
+        while (qTypeTags->Step()) {
+            const char* szType = qTypeTags->GetText(0);
+            const char* szTag = qTypeTags->GetText(1);
+            if (szType && szTag) {
+                ContainerIndex type_index;
+                ContainerIndex tag_index;
+                if (GetTypeIndex(szType, type_index) &&
+                    GetTagIndex(szTag, tag_index)) {
+                    m_TypeTags.emplace_back(type_index, tag_index);
+                    m_TaggedTypes.emplace_back(tag_index, type_index);
                 }
             }
         }
     }
+    qTypeTags.reset();
     ASL::StdLib::Sort::sort(m_TypeTags.begin(), m_TypeTags.end());
     ASL::StdLib::Sort::sort(m_TaggedTypes.begin(), m_TaggedTypes.end());
 }

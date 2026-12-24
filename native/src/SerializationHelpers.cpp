@@ -1,5 +1,5 @@
 #include "GameAttribute.hpp"
-#include "TrackedValue.hpp"
+#include "TrackedValueLoad.inl"
 
 // Linux XP2 RVA 0x2d4e340
 ::Serialization::OStream& operator<<(::Serialization::OStream& saveTo, const GameAttribute& readFrom) {

@@ -14,14 +14,12 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x2d4e3c0
 OStream& operator<<(OStream& saveTo, const Localization::String& readFrom) {
-    unsigned int uiVersion = static_cast<unsigned int>(-1);
-    saveTo << uiVersion;
-    unsigned char uiHasBaseString = 1;
-    saveTo << uiHasBaseString;
+    saveTo << static_cast<unsigned int>(-1);
+    saveTo << static_cast<unsigned char>(1);
     unsigned int uiBaseStringLength = 0;
     const char* szBaseString = readFrom.GetBaseString(uiBaseStringLength);
     if (!szBaseString) uiBaseStringLength = 0;
-    saveTo << uiBaseStringLength;
+    saveTo << static_cast<unsigned int>(uiBaseStringLength);
     if (uiBaseStringLength) saveTo.Write(szBaseString, uiBaseStringLength);
 
     {
@@ -55,13 +53,13 @@ OStream& operator<<(OStream& saveTo, const Localization::String& readFrom) {
                     operator<<(saveTo, *pArgument->m_str);
                     break;
                 default:
-                    goto writeEmptyArgument;
+                    saveTo << static_cast<unsigned char>(1);
+                    saveTo << 0;
+                    break;
                 }
             } else {
-writeEmptyArgument:
                 saveTo << static_cast<unsigned char>(1);
-                int zero = 0;
-                saveTo << zero;
+                saveTo << 0;
             }
         }
     }
@@ -70,17 +68,19 @@ writeEmptyArgument:
     unsigned int uiAliasCount = 0;
     for (unsigned int i = 0; i < uiArgumentCount; ++i) {
         const Localization::ParameterArgument* pArgument = readFrom.GetArgument(i);
-        if (pArgument && !pArgument->m_Name.empty()) ++uiAliasCount;
+        if (pArgument) {
+            if (!pArgument->m_Name.empty()) ++uiAliasCount;
+        }
     }
     saveTo << static_cast<unsigned char>(uiAliasCount);
     for (unsigned int i = 0; i < uiArgumentCount; ++i) {
         const Localization::ParameterArgument* pArgument = readFrom.GetArgument(i);
-        if (pArgument && pArgument->m_Name.size()) {
-            saveTo << i;
+        if (!pArgument) continue;
+        if (!pArgument->m_Name.empty()) {
+            saveTo << static_cast<unsigned int>(i);
             saveTo << static_cast<unsigned char>(1);
-            const unsigned int uiAliasLength = static_cast<unsigned int>(pArgument->m_Name.size());
-            saveTo << uiAliasLength;
-            saveTo.Write(pArgument->m_Name.data(), uiAliasLength);
+            saveTo << static_cast<unsigned int>(pArgument->m_Name.size());
+            saveTo.Write(pArgument->m_Name.c_str(), pArgument->m_Name.size());
         }
     }
     return saveTo;
