@@ -314,6 +314,12 @@ def source_contexts(sources, tree, includes=()):
                            "GameCore/Game/TempVectorRecord.cpp"):
                 if record not in includes:
                     context.extend(["-include", record])
+        # Fractal_Instance.cpp defines EstimateDirection (0x2d32a60)
+        # at line 20. RidgeBuilder sees its body at line 514.
+        fractal = "GameCore/Fractal/Functions.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Fractal/Instance.cpp"
+                and fractal not in includes):
+            context.extend(["-include", fractal])
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
         # SecretSociety constructors (0x2dcbe30, 0x2dcbea0) see the body of
         # SetInvalid, so the vector cleanup path for that call is absent.

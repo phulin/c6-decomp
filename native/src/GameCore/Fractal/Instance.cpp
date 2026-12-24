@@ -1,7 +1,7 @@
 #include "GameCore/Fractal/Instance.hpp"
 #include "GameCore/Fractal/Functions.hpp"
 #include "GameCore/Fractal/VoronoiSeed.hpp"
-#include "GameCore/Map/Hexspace/Functions.hpp"
+#include "GameCore/Map/Hexspace/Coordinates.inl"
 #include "GameCore/Random.hpp"
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
@@ -10,7 +10,6 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <cstring>
 
 // Linux XP2 RVA 0x2d32ad0
 GameCore::Fractal::Instance::Instance() {
@@ -56,17 +55,15 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
                                   int iFlags, Instance* pRifts, int iFracXExp,
                                   int iFracYExp) {
     Reset();
-    m_iFracXExp = iFracXExp < 0 ? 7 : iFracXExp;
-    m_iFracYExp = iFracYExp < 0 ? 6 : iFracYExp;
+    if (iFracXExp < 0) iFracXExp = 7;
+    if (iFracYExp < 0) iFracYExp = 6;
+    m_iFracXExp = iFracXExp;
+    m_iFracYExp = iFracYExp;
     m_iFracX = 1 << m_iFracXExp;
     m_iFracY = 1 << m_iFracYExp;
-    if (m_iFracXExp != 31) {
-        for (int i = 0; i < m_iFracX; ++i) {
-            if (m_iFracYExp != 31) {
-                const int iRows = m_iFracY < 0 ? 0 : m_iFracY;
-                std::memset(m_aaiFrac[i], 0, iRows * 4 + 4);
-            }
-        }
+    for (int iX = 0; iX <= m_iFracX; ++iX) {
+        for (int iY = 0; iY <= m_iFracY; ++iY)
+            m_aaiFrac[iX][iY] = 0;
     }
     m_iXs = iNewXs;
     m_iYs = iNewYs;
@@ -74,26 +71,30 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
     m_iXInc = (1000 << m_iFracXExp) / m_iXs;
     m_iYInc = (1000 << m_iFracYExp) / m_iYs;
 
-    int iMinExp = std::min(m_iFracXExp, m_iFracYExp);
-    int iSmooth = iMinExp - iGrain;
-    if (iSmooth < 0) iSmooth = 0;
-    if (iSmooth > iMinExp) iSmooth = iMinExp;
-    int iHintsWidth = (m_iFracX >> iSmooth) + !(m_iFlags & 1);
-    int iHintsHeight = (m_iFracY >> iSmooth) + !(m_iFlags & 2);
+    int iMinExp = m_iFracXExp < m_iFracYExp ? m_iFracXExp : m_iFracYExp;
+    int iSmooth = std::min(iMinExp, std::max(0, iMinExp - iGrain));
+    int iHintsWidth = (1 << (m_iFracXExp - iSmooth)) + !(m_iFlags & 1);
+    int iHintsHeight = (1 << (m_iFracYExp - iSmooth)) + !(m_iFlags & 2);
 
     for (int iPass = iSmooth; iPass >= 0; --iPass) {
-        for (int iX = 0; iX <= m_iFracX; ++iX) {
-            if (m_iFlags & 2) {
+        int iScreen = 0;
+        for (int iI = 0; iI <= iPass; ++iI)
+            iScreen |= 1 << iI;
+
+        if (m_iFlags & 2) {
+            for (int iX = 0; iX <= m_iFracX; ++iX)
                 m_aaiFrac[iX][m_iFracY] = m_aaiFrac[iX][0];
-            } else if (m_iFlags & 8) {
+        } else if (m_iFlags & 8) {
+            for (int iX = 0; iX <= m_iFracX; ++iX) {
                 m_aaiFrac[iX][0] = 0;
                 m_aaiFrac[iX][m_iFracY] = 0;
             }
         }
-        for (int iY = 0; iY <= m_iFracY; ++iY) {
-            if (m_iFlags & 1) {
+        if (m_iFlags & 1) {
+            for (int iY = 0; iY <= m_iFracY; ++iY)
                 m_aaiFrac[m_iFracX][iY] = m_aaiFrac[0][iY];
-            } else if (m_iFlags & 8) {
+        } else if (m_iFlags & 8) {
+            for (int iY = 0; iY <= m_iFracY; ++iY) {
                 m_aaiFrac[0][iY] = 0;
                 m_aaiFrac[m_iFracX][iY] = 0;
             }
@@ -120,52 +121,46 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
             }
         }
 
-        int iScreen = 1 << iPass;
         for (int iX = 0;
              iX < (m_iFracX >> iPass) + !(m_iFlags & 1); ++iX) {
-            int iXX = iX << iPass;
             for (int iY = 0;
                  iY < (m_iFracY >> iPass) + !(m_iFlags & 2); ++iY) {
-                int iYY = iY << iPass;
                 if (iPass == iSmooth) {
-                    if (pbyHints) {
-                        int iHintsI = (iY / iHintsHeight) * iHintsWidth +
-                                      iX % iHintsWidth;
-                        m_aaiFrac[iXX][iYY] = pbyHints[iHintsI];
+                    if (!pbyHints) {
+                        m_aaiFrac[iX << iPass][iY << iPass] = random.Get(256, "Fractal Gen");
                     } else {
-                        m_aaiFrac[iXX][iYY] = random.Get(256, "Fractal Gen");
+                        int iXX = iX % iHintsWidth;
+                        int iYY = iY % iHintsHeight;
+                        int iHintsI = iYY * iHintsWidth + iXX;
+                        m_aaiFrac[iX << iPass][iY << iPass] = pbyHints[iHintsI];
                     }
                 } else {
                     int iSum;
-                    if ((iXX & iScreen) && (iYY & iScreen)) {
-                        iSum = (m_aaiFrac[iXX - iScreen][iYY - iScreen] +
-                                m_aaiFrac[iXX + iScreen][iYY - iScreen] +
-                                m_aaiFrac[iXX - iScreen][iYY + iScreen] +
-                                m_aaiFrac[iXX + iScreen][iYY + iScreen]) >> 2;
-                        int iValue = iSum +
-                                     random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 2") -
-                                     (1 << (8 - iSmooth + iPass)) / 2;
-                        if (iValue < 0) iValue = 0;
-                        if (iValue >= 256) iValue = 255;
-                        m_aaiFrac[iXX][iYY] = iValue;
-                    } else if (iXX & iScreen) {
-                        iSum = (m_aaiFrac[iXX - iScreen][iYY] +
-                                m_aaiFrac[iXX + iScreen][iYY]) >> 1;
-                        int iValue = iSum +
-                                     random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 3") -
-                                     (1 << (8 - iSmooth + iPass)) / 2;
-                        if (iValue < 0) iValue = 0;
-                        if (iValue >= 256) iValue = 255;
-                        m_aaiFrac[iXX][iYY] = iValue;
-                    } else if (iYY & iScreen) {
-                        iSum = (m_aaiFrac[iXX][iYY - iScreen] +
-                                m_aaiFrac[iXX][iYY + iScreen]) >> 1;
-                        int iValue = iSum +
-                                     random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 4") -
-                                     (1 << (8 - iSmooth + iPass)) / 2;
-                        if (iValue < 0) iValue = 0;
-                        if (iValue >= 256) iValue = 255;
-                        m_aaiFrac[iXX][iYY] = iValue;
+                    if ((iX << iPass) & iScreen) {
+                        if ((iY << iPass) & iScreen) {
+                            iSum = (m_aaiFrac[(iX - 1) << iPass][(iY - 1) << iPass] +
+                                    m_aaiFrac[(iX + 1) << iPass][(iY - 1) << iPass] +
+                                    m_aaiFrac[(iX - 1) << iPass][(iY + 1) << iPass] +
+                                    m_aaiFrac[(iX + 1) << iPass][(iY + 1) << iPass]) >> 2;
+                            iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 2");
+                            iSum -= 1 << (7 - iSmooth + iPass);
+                            iSum = std::min(255, std::max(0, iSum));
+                            m_aaiFrac[iX << iPass][iY << iPass] = iSum;
+                        } else {
+                            iSum = (m_aaiFrac[(iX - 1) << iPass][iY << iPass] +
+                                    m_aaiFrac[(iX + 1) << iPass][iY << iPass]) >> 1;
+                            iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 3");
+                            iSum -= 1 << (7 - iSmooth + iPass);
+                            iSum = std::min(255, std::max(0, iSum));
+                            m_aaiFrac[iX << iPass][iY << iPass] = iSum;
+                        }
+                    } else if ((iY << iPass) & iScreen) {
+                        iSum = (m_aaiFrac[iX << iPass][(iY - 1) << iPass] +
+                                m_aaiFrac[iX << iPass][(iY + 1) << iPass]) >> 1;
+                        iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 4");
+                        iSum -= 1 << (7 - iSmooth + iPass);
+                        iSum = std::min(255, std::max(0, iSum));
+                        m_aaiFrac[iX << iPass][iY << iPass] = static_cast<byte>(iSum);
                     }
                 }
             }
@@ -210,10 +205,8 @@ void Instance::TectonicAction(Instance* pRifts) {
 
 // Linux XP2 RVA 0x2d335d0
 int Instance::GetHeight(int iX, int iY) {
-    if (iX < 0) return 0;
-    if (iY < 0) return 0;
-    if (m_iXs <= iX) return 0;
-    if (m_iYs <= iY) return 0;
+    if (iX < 0 || iX >= m_iXs) return 0;
+    if (iY < 0 || iY >= m_iYs) return 0;
 
     const int iScaledX = iX * m_iXInc;
     int iLowX = iScaledX / 1000;
@@ -225,15 +218,17 @@ int Instance::GetHeight(int iX, int iY) {
 
     int iErrX = iScaledX - iLowX * 1000;
     int iErrY = iScaledY - iLowY * 1000;
-    int iSum = (m_aaiFrac[iLowX][iLowY] * (1000 - iErrX) +
-                m_aaiFrac[iLowX + 1][iLowY] * iErrX) * (1000 - iErrY) +
-               (m_aaiFrac[iLowX][iLowY + 1] * (1000 - iErrX) +
-                m_aaiFrac[iLowX + 1][iLowY + 1] * iErrX) * iErrY;
+    int iSum = (1000 - iErrX) * (1000 - iErrY) * m_aaiFrac[iLowX][iLowY];
+    iSum += iErrX * (1000 - iErrY) * m_aaiFrac[iLowX + 1][iLowY];
+    iSum += (1000 - iErrX) * iErrY * m_aaiFrac[iLowX][iLowY + 1];
+    iSum += iErrX * iErrY * m_aaiFrac[iLowX + 1][iLowY + 1];
     int iHeight = iSum / 1000000;
-    if (iHeight < 0) iHeight = 0;
-    if (iHeight >= 256) iHeight = 255;
-    if (m_iFlags & 4) iHeight = (iHeight * 100) >> 8;
-    return iHeight;
+    iHeight = std::min(255, std::max(0, iHeight));
+    if (m_iFlags & 4) {
+        return iHeight * 100 / 256;
+    } else {
+        return iHeight;
+    }
 }
 
 // Linux XP2 RVA 0x2d33700
@@ -282,17 +277,11 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
         thisVoronoiSeed.m_iHexspaceX = GameCore::Map::Hexspace::PlotXToX(
             random.Get(m_iFracX, "Ridge Gen 2"), thisVoronoiSeed.m_iHexspaceY);
 
-        if (random.Get(7, "Ridge Gen 3") >= 3) {
-            thisVoronoiSeed.m_iWeakness = random.Get(7, "Ridge Gen 3") - 3;
-        } else {
-            thisVoronoiSeed.m_iWeakness = 0;
-        }
+        thisVoronoiSeed.m_iWeakness = random.Get(7, "Ridge Gen 3") < 3
+            ? 0 : random.Get(7, "Ridge Gen 3") - 3;
         thisVoronoiSeed.m_eBiasDirection = random.Get(6, "Ridge Gen 4");
-        if (random.Get(8, "Ridge Gen 5") >= 4) {
-            thisVoronoiSeed.m_iDirectionalBiasStrength = random.Get(8, "Ridge Gen 5") - 4;
-        } else {
-            thisVoronoiSeed.m_iDirectionalBiasStrength = 0;
-        }
+        thisVoronoiSeed.m_iDirectionalBiasStrength = random.Get(8, "Ridge Gen 5") < 4
+            ? 0 : random.Get(8, "Ridge Gen 5") - 4;
 
         bool bNeedToRecheck = true;
         while (bNeedToRecheck) {
@@ -319,8 +308,6 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
         vVoronoiSeeds.push_back(thisVoronoiSeed);
     }
 
-    int iWeight = iBlendRidge + iBlendFract;
-    if (iWeight <= 0) iWeight = 1;
     for (int iX = 0; iX < m_iFracX; ++iX) {
         for (int iY = 0; iY < m_iFracY; ++iY) {
             int iThisHexX = GameCore::Map::Hexspace::PlotXToX(iX, iY);
@@ -334,8 +321,8 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
                     iY - vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceY);
                 if (iRidgeFlags) {
                     iModifiedHexspaceDistance +=
-                        vVoronoiSeeds[iThisVoronoiSeedIndex].m_iWeakness +
-                        random.Get(3, "Ridge Gen 8");
+                        vVoronoiSeeds[iThisVoronoiSeedIndex].m_iWeakness;
+                    iModifiedHexspaceDistance += random.Get(3, "Ridge Gen 8");
                     GameCore::DirectionTypes eRelativeDirection =
                         GameCore::Fractal::EstimateDirection(
                             vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceX - iThisHexX,
@@ -354,14 +341,14 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
                 if (iModifiedHexspaceDistance < iClosestSeed) {
                     iNextClosestSeed = iClosestSeed;
                     iClosestSeed = iModifiedHexspaceDistance;
-                } else {
-                    iNextClosestSeed = std::min(iNextClosestSeed,
-                                                iModifiedHexspaceDistance);
+                } else if (iModifiedHexspaceDistance < iNextClosestSeed) {
+                    iNextClosestSeed = iModifiedHexspaceDistance;
                 }
             }
             int iRidgeHeight = iClosestSeed * 255 / iNextClosestSeed;
             m_aaiFrac[iX][iY] = (iRidgeHeight * iBlendRidge +
-                                 m_aaiFrac[iX][iY] * iBlendFract) / iWeight;
+                                 m_aaiFrac[iX][iY] * iBlendFract) /
+                                (iBlendRidge + iBlendFract > 0 ? iBlendRidge + iBlendFract : 1);
         }
     }
 }
