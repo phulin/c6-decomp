@@ -964,6 +964,13 @@ def source_contexts(sources, tree, includes=()):
              or source.resolve() == ROOT / "native/src/GameCore/Player/Culture.cpp")
                 and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
             context.extend(["-include", copy_coord])
+        # Tactical.cpp sees coordinate equality and the promotion discount
+        # copy before their uses at 0x219db00 and 0x21a0590. Reuse their
+        # explicit instantiations without duplicating them in the library.
+        if source.resolve() == ROOT / "native/src/GameCore/AI/Tactical.cpp":
+            for helper in ("GameCore/TPlotCoord2.cpp", "FixedPointTCopy.inl"):
+                if helper not in includes and helper not in context:
+                    context.extend(["-include", helper])
         if context and len(sources) <= 20:
             print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
                   f" {shlex.join(context)}", file=sys.stderr)
