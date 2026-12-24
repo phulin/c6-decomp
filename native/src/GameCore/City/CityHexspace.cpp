@@ -1,7 +1,7 @@
 #include "GameCore/City/CityHexspace.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/IInstance.hpp"
-#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/WrapCoordDifference.inl"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/IInstance.hpp"

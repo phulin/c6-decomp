@@ -3061,7 +3061,7 @@ rva	output	evidence	linkage
 0x21679a0	src/HEXVec.cpp	native	_ZN6HEXVecC2Ev
 0x21679b0	src/Hex/Functions.cpp	native	_ZN3Hex10RoundArrayEP6HEXVecPKS0_j
 0x2167b40	src/Math/Functions.cpp	source	_ZN4Math12float_to_intEf
-0x2167b50	src/GameCore/Map/Functions.cpp	native	_ZN8GameCore3Map19WrapCoordDifferenceEijb
+0x2167b50	src/GameCore/Map/Functions.cpp	included	_ZN8GameCore3Map19WrapCoordDifferenceEijb
 0x2168330	src/GameCore/Combat/Member.cpp	native	_ZNK8GameCore6Combat6Member11GetDamageToEv
 0x2168340	src/GameCore/Combat/Member.cpp	native	_ZNK8GameCore6Combat6Member18GetDefenseDamageToEv
 0x2169380	src/GameCore/AI/Operation/OperationsListReader.cpp	included	_ZN8GameCore2AI9Operation20OperationsListReader16GetListSizeQueryEv

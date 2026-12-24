@@ -2,7 +2,7 @@
 #include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/WrapCoordDifference.inl"
 #include "GameCore/Map/FloatCoord.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Hexspace/Direction.hpp"
@@ -70,15 +70,6 @@ int CoordRange(int iCoord, int iRange, bool bWrap) {
     return iCoord >= iRange ? iCoord % iRange : iCoord;
 }
 
-// Linux XP2 RVA 0x2167b50
-int WrapCoordDifference(int iDiff, uint uiRange, bool bWrap) {
-    if (!bWrap) return iDiff;
-    const int half = uiRange / 2;
-    if (iDiff > half) return iDiff - uiRange;
-    if (iDiff < -half) return iDiff + uiRange;
-    return iDiff;
-}
-
 } // namespace GameCore::Map
 
 
@@ -95,7 +86,7 @@ GameCore::PlotCoord GetPlotDelta(const GameCore::PlotCoord& a, const GameCore::P
     const int wrappedDY = b.y - a.y;
     const int aX = Hexspace::PlotXToX(a.x, a.y);
     const int bX = Hexspace::PlotXToX(a.x + wrappedDx, a.y + wrappedDY);
-    return {WrapCoordDifference(aX - bX, static_cast<uint>(mapWidth), wrapX), -wrappedDY};
+    return GameCore::PlotCoord(WrapCoordDifference(aX - bX, static_cast<uint>(mapWidth), wrapX), -wrappedDY);
 }
 
 // Linux XP2 RVA 0x2166f00
@@ -184,42 +175,41 @@ void InitializeUtilities() {
 // Linux XP2 RVA 0x2bbc630
 GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection,
                                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    if (eDirection != static_cast<GameCore::DirectionTypes>(-1)) {
-        const int iXHex = Hexspace::PlotXToX(iX, iY);
-        const int iXNextHex = iXHex + Hexspace::Direction::X(eDirection);
-        const int iYNext = iY + Hexspace::Direction::Y(eDirection);
-        const int iXNext = Hexspace::XToPlotX(iXNextHex, iYNext);
-        const int iXWrapped = CoordRange(iXNext, iMapWidth, bWrapX);
-        const int iYWrapped = CoordRange(iYNext, iMapHeight, bWrapY);
-        if (iXWrapped < 0 || iYWrapped >= iMapHeight ||
-            iXWrapped >= iMapWidth || iYWrapped < 0) return {};
-        return {iXWrapped, iYWrapped};
+    if (eDirection == GameCore::DirectionTypes{-1}) {
+        const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
+        const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
+        return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
+            ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
     }
-    const int iXWrapped = CoordRange(iX, iMapWidth, bWrapX);
-    const int iYWrapped = CoordRange(iY, iMapHeight, bWrapY);
-    if (iXWrapped < 0 || iYWrapped >= iMapHeight ||
-        iXWrapped >= iMapWidth || iYWrapped < 0) return {};
-    return {iXWrapped, iYWrapped};
+    iX = Hexspace::PlotXToX(iX, iY);
+    iX += Hexspace::Direction::X(eDirection);
+    iY += Hexspace::Direction::Y(eDirection);
+    iX = Hexspace::XToPlotX(iX, iY);
+    const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
+    const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
+    return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
+        ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x2c48160
 GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
                                          GameCore::DirectionTypes eDirection,
                                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    int iX = kCoord.x;
-    int iY = kCoord.y;
-    if (eDirection != static_cast<GameCore::DirectionTypes>(-1)) {
-        const int iXHex = Hexspace::PlotXToX(iX, iY);
-        iX = iXHex + Hexspace::Direction::X(eDirection);
-        iY += Hexspace::Direction::Y(eDirection);
-        iX = Hexspace::XToPlotX(iX, iY);
-        iX = CoordRange(iX, iMapWidth, bWrapX);
-    } else {
-        iX = CoordRange(iX, iMapWidth, bWrapY);
+    const int iYCoord = kCoord.y;
+    if (eDirection == GameCore::DirectionTypes{-1}) {
+        const int iMapX = CoordRange(kCoord.x, iMapWidth, bWrapX);
+        const int iMapY = CoordRange(iYCoord, iMapHeight, bWrapY);
+        return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
+            ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
     }
-    iY = CoordRange(iY, iMapHeight, bWrapY);
-    if (iX < 0 || iY >= iMapHeight || iX >= iMapWidth || iY < 0) return {};
-    return {iX, iY};
+    int iX = Hexspace::PlotXToX(kCoord.x, iYCoord);
+    iX += Hexspace::Direction::X(eDirection);
+    int iY = kCoord.y + Hexspace::Direction::Y(eDirection);
+    iX = Hexspace::XToPlotX(iX, iY);
+    const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
+    const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
+    return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
+        ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x2cf07f0
@@ -237,9 +227,9 @@ bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
 // Linux XP2 RVA 0x2cf0850
 int orientation(const FloatCoord& a, const FloatCoord& b, const GameCore::PlotCoord& c) {
     const GameCore::FixedPoint orient =
-        (b.x * 2 + b.y - (a.x * 2 + a.y)) * (GameCore::FixedPoint(c.y) - b.y) -
-        (GameCore::FixedPoint(2 * c.x + c.y) - (b.x * 2 + b.y)) * (b.y - a.y);
-    if (orient == GameCore::FixedPoint(0.0f)) return 0;
+        (b.x * 2 + b.y - a.x * 2 - a.y) * (GameCore::FixedPoint(c.y) - b.y) -
+        (GameCore::FixedPoint(2 * c.x + c.y) - b.x * 2 - b.y) * (b.y - a.y);
+    if (orient == GameCore::FixedPoint(0)) return 0;
     return orient < GameCore::FixedPoint(0) ? 1 : 2;
 }
 
