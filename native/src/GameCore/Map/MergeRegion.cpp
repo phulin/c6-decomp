@@ -171,224 +171,248 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
                                    m_pVerts->at(right.m_vertIndices[rightEnd]);
 
     int rightSideCandidate = -1;
-    for (;;) {
+    int leftSideCandidate = -1;
+    while (rightSideCandidate == -1) {
+        float bestCos = 0.0f, nextBestCos = 0.0f;
+        int bestCandidate = -1, nextBestCandidate = -1;
         const int rightIndices = right.m_vertIndices.size();
-        const uint rvisize = rightIndices;
-        const std::size_t allocSize = static_cast<std::size_t>(rvisize) * rvisize;
-        int * reverseEdgeLookup = static_cast<int *>(std::calloc(allocSize, sizeof(int)));
-        for (uint i = 0; i < right.m_edges.size(); ++i) {
-            const Edge edge = right.m_edges[i];
-            reverseEdgeLookup[edge.verts[0] * rvisize + edge.verts[1]] = 1;
+        auto & redges = right.m_edges;
+        const uint rvisize = right.m_vertIndices.size();
+        const std::size_t allocSize = static_cast<std::size_t>(rvisize) * rvisize * sizeof(int);
+        int * reverseEdgeLookup = static_cast<int *>(std::calloc(allocSize, 1));
+        for (uint i = 0; i < redges.size(); ++i) {
+            reverseEdgeLookup[redges[i].verts[0] * rvisize + redges[i].verts[1]] = 1;
         }
-
-        int bestCandidate = -1;
-        int nextBestCandidate = -1;
-        float bestCos = 0.0f;
-        float nextBestCos = 0.0f;
-        float bestSideLength = 0.0f;
-        float nextBestSideLength = 0.0f;
-        for (uint i = 0; i < rightIndices; ++i) {
-            bool omitted = false;
-            for (int omittedIndex : omitFromConsiderationScratch) {
-                if (omittedIndex == static_cast<int>(i)) {
-                    omitted = true;
-                    break;
-                }
-            }
-            if (omitted) continue;
-            const bool isConnected = reverseEdgeLookup[rightEnd * rvisize + i] != 0 ||
-                                     reverseEdgeLookup[i * rvisize + rightEnd] != 0;
+        for (int i = 0; i < rightIndices; ++i) {
+            if (i == rightEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
+                                    != omitFromConsiderationScratch.end()) continue;
+            const bool isConnected = reverseEdgeLookup[i * rvisize + rightEnd] != 0 ||
+                                     reverseEdgeLookup[rightEnd * rvisize + i] != 0;
             if (!isConnected) continue;
-
-            const GameCore::PlotCoord bc = m_pVerts->at(right.m_vertIndices[i]);
             if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
-                                         m_pVerts->at(right.m_vertIndices[rightEnd]), bc) != 2)
-                continue;
-            const GameCore::PlotCoord bcDelta = bc - m_pVerts->at(right.m_vertIndices[rightEnd]);
-            const float bcLength = std::sqrt(HexMagnitudeSq(bcDelta));
-            const float cosine = HexDotProduct(ab, bcDelta) / bcLength;
+                                      m_pVerts->at(right.m_vertIndices[rightEnd]),
+                                         m_pVerts->at(right.m_vertIndices[i])) != 2) continue;
+            const GameCore::PlotCoord bc = m_pVerts->at(right.m_vertIndices[i]) - m_pVerts->at(right.m_vertIndices[rightEnd]);
+            const float bcLength = std::sqrt(HexMagnitudeSq(bc));
+            const float cosine = HexDotProduct(ab, bc) / bcLength;
             if (bestCandidate == -1 || cosine > bestCos) {
-                nextBestCandidate = bestCandidate;
                 nextBestCos = bestCos;
-                nextBestSideLength = bestSideLength;
-                bestCandidate = i;
+                nextBestCandidate = bestCandidate;
                 bestCos = cosine;
-                bestSideLength = bcLength;
+                bestCandidate = i;
             } else if (nextBestCandidate == -1 || cosine > nextBestCos) {
-                nextBestCandidate = i;
                 nextBestCos = cosine;
-                nextBestSideLength = bcLength;
+                nextBestCandidate = i;
             }
         }
         std::free(reverseEdgeLookup);
 
-        if (bestCandidate != -1 && nextBestCandidate != -1 &&
+        if (bestCandidate == -1) break;
+        if (nextBestCandidate != -1 &&
             IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
                        m_pVerts->at(right.m_vertIndices[rightEnd]),
                        m_pVerts->at(right.m_vertIndices[bestCandidate]),
                        m_pVerts->at(right.m_vertIndices[nextBestCandidate]))) {
-            omitFromConsiderationScratch.push_back(bestCandidate);
-            uint edgeIndex = 0;
-            while (edgeIndex < right.m_edges.size()) {
-                const Edge edge = right.m_edges[edgeIndex];
-                if ((edge.verts[0] == rightEnd && edge.verts[1] == bestCandidate) ||
-                    (edge.verts[1] == rightEnd && edge.verts[0] == bestCandidate)) break;
-                ++edgeIndex;
-            }
-            for (Tri * tri = right.m_triangles.begin(); tri != right.m_triangles.end();) {
-                if (tri->edges[0] == edgeIndex || tri->edges[1] == edgeIndex ||
-                    tri->edges[2] == edgeIndex) {
-                    tri = right.m_triangles.erase(tri);
-                } else {
-                    ++tri;
-                }
-            }
-            for (TempTri * tri = m_lrTris.begin(); tri != m_lrTris.end();) {
-                bool usesEdge = false;
-                for (int i = 0; i != 3; ++i) {
-                    if (tri->right[i] && tri->edges[i] == edgeIndex) usesEdge = true;
-                }
-                if (usesEdge) tri = m_lrTris.erase(tri);
-                else ++tri;
-            }
-            for (Tri & rightTri : right.m_triangles) {
-                for (uint & edge : rightTri.edges) if (edge >= edgeIndex) --edge;
-            }
-            for (TempTri & lrTri : m_lrTris) {
-                for (int i = 0; i != 3; ++i) {
-                    if (lrTri.right[i] && lrTri.edges[i] >= edgeIndex) --lrTri.edges[i];
-                }
-            }
-            right.m_edges.erase(right.m_edges.begin() + edgeIndex);
-        } else {
-            rightSideCandidate = bestCandidate;
-            break;
-        }
-    }
-
-    int leftSideCandidate = -1;
-    for (;;) {
-        const int leftIndices = left.m_vertIndices.size();
-        const uint lvisize = leftIndices;
-        const std::size_t allocSize = static_cast<std::size_t>(lvisize) * lvisize;
-        int * reverseEdgeLookup = static_cast<int *>(std::calloc(allocSize, sizeof(int)));
-        for (uint i = 0; i < left.m_edges.size(); ++i) {
-            const Edge edge = left.m_edges[i];
-            reverseEdgeLookup[edge.verts[0] * lvisize + edge.verts[1]] = 1;
-        }
-
-        int bestCandidate = -1;
-        int nextBestCandidate = -1;
-        float bestCos = 0.0f;
-        float nextBestCos = 0.0f;
-        float bestSideLength = 0.0f;
-        float nextBestSideLength = 0.0f;
-        for (uint i = 0; i < leftIndices; ++i) {
-            bool omitted = false;
-            for (int omittedIndex : omitFromConsiderationScratch) {
-                if (omittedIndex == static_cast<int>(i)) {
-                    omitted = true;
+            omitFromConsiderationScratch.base_type::push_back(bestCandidate);
+            for (uint i = 0; i < redges.size(); ++i) {
+                const Edge edge = redges[i];
+                if ((edge.verts[0] == bestCandidate || edge.verts[1] == bestCandidate) &&
+                    (edge.verts[0] == rightEnd || edge.verts[1] == rightEnd)) {
+                    for (auto tri = right.m_triangles.begin(); tri != right.m_triangles.end();) {
+                        if (tri->edges[0] == i || tri->edges[1] == i || tri->edges[2] == i)
+                            tri = right.m_triangles.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (auto tri = m_lrTris.begin(); tri != m_lrTris.end();) {
+                        if (tri->right[0] && tri->edges[0] == i)
+                            tri = m_lrTris.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (Tri & rightTri : right.m_triangles) {
+                        if (rightTri.edges[0] >= i) --rightTri.edges[0];
+                        if (rightTri.edges[1] >= i) --rightTri.edges[1];
+                        if (rightTri.edges[2] >= i) --rightTri.edges[2];
+                    }
+                    for (TempTri & lrTri : m_lrTris) {
+                        if (lrTri.right[0] && lrTri.edges[0] >= i) --lrTri.edges[0];
+                        if (lrTri.right[1] && lrTri.edges[1] >= i) --lrTri.edges[1];
+                        if (lrTri.right[2] && lrTri.edges[2] >= i) --lrTri.edges[2];
+                    }
+                    redges.erase(redges.begin() + i);
                     break;
                 }
             }
-            if (omitted) continue;
-            const bool isConnected = reverseEdgeLookup[leftEnd * lvisize + i] != 0 ||
-                                     reverseEdgeLookup[i * lvisize + leftEnd] != 0;
-            if (!isConnected) continue;
+        } else {
+            rightSideCandidate = bestCandidate;
+        }
+    }
 
-            const GameCore::PlotCoord bc = m_pVerts->at(left.m_vertIndices[i]);
+    omitFromConsiderationScratch.clear();
+    while (leftSideCandidate == -1) {
+        float bestCos = 0.0f, nextBestCos = 0.0f;
+        int bestCandidate = -1, nextBestCandidate = -1;
+        const int leftIndices = left.m_vertIndices.size();
+        auto & ledges = left.m_edges;
+        const uint lvisize = left.m_vertIndices.size();
+        const std::size_t allocSize = static_cast<std::size_t>(lvisize) * lvisize * sizeof(int);
+        int * reverseEdgeLookup = static_cast<int *>(std::calloc(allocSize, 1));
+        for (uint i = 0; i < ledges.size(); ++i) {
+            reverseEdgeLookup[ledges[i].verts[0] * lvisize + ledges[i].verts[1]] = 1;
+        }
+        for (int i = 0; i < leftIndices; ++i) {
+            if (i == leftEnd || std::find(omitFromConsiderationScratch.begin(), omitFromConsiderationScratch.end(), i)
+                                    != omitFromConsiderationScratch.end()) continue;
+            const bool isConnected = reverseEdgeLookup[i * lvisize + leftEnd] != 0 ||
+                                     reverseEdgeLookup[leftEnd * lvisize + i] != 0;
+            if (!isConnected) continue;
             if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
-                                         m_pVerts->at(right.m_vertIndices[rightEnd]), bc) != 2)
-                continue;
-            const GameCore::PlotCoord bcDelta = m_pVerts->at(left.m_vertIndices[leftEnd]) - bc;
-            const float bcLength = std::sqrt(HexMagnitudeSq(bcDelta));
-            const float cosine = HexDotProduct(ab, bcDelta) / bcLength;
+                                      m_pVerts->at(right.m_vertIndices[rightEnd]),
+                                         m_pVerts->at(left.m_vertIndices[i])) != 2) continue;
+            const GameCore::PlotCoord bc = m_pVerts->at(left.m_vertIndices[leftEnd]) - m_pVerts->at(left.m_vertIndices[i]);
+            const float bcLength = std::sqrt(HexMagnitudeSq(bc));
+            const float cosine = HexDotProduct(ab, bc) / bcLength;
             if (bestCandidate == -1 || cosine > bestCos) {
-                nextBestCandidate = bestCandidate;
                 nextBestCos = bestCos;
-                nextBestSideLength = bestSideLength;
-                bestCandidate = i;
+                nextBestCandidate = bestCandidate;
                 bestCos = cosine;
-                bestSideLength = bcLength;
+                bestCandidate = i;
             } else if (nextBestCandidate == -1 || cosine > nextBestCos) {
-                nextBestCandidate = i;
                 nextBestCos = cosine;
-                nextBestSideLength = bcLength;
+                nextBestCandidate = i;
             }
         }
         std::free(reverseEdgeLookup);
 
-        if (bestCandidate != -1 && nextBestCandidate != -1 &&
+        if (bestCandidate == -1) break;
+        if (nextBestCandidate != -1 &&
             IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
                        m_pVerts->at(right.m_vertIndices[rightEnd]),
                        m_pVerts->at(left.m_vertIndices[bestCandidate]),
                        m_pVerts->at(left.m_vertIndices[nextBestCandidate]))) {
-            omitFromConsiderationScratch.push_back(bestCandidate);
-            uint edgeIndex = 0;
-            while (edgeIndex < left.m_edges.size()) {
-                const Edge edge = left.m_edges[edgeIndex];
-                if ((edge.verts[0] == leftEnd && edge.verts[1] == bestCandidate) ||
-                    (edge.verts[1] == leftEnd && edge.verts[0] == bestCandidate)) break;
-                ++edgeIndex;
-            }
-            for (Tri * tri = left.m_triangles.begin(); tri != left.m_triangles.end();) {
-                if (tri->edges[0] == edgeIndex || tri->edges[1] == edgeIndex ||
-                    tri->edges[2] == edgeIndex) {
-                    tri = left.m_triangles.erase(tri);
-                } else {
-                    ++tri;
+            omitFromConsiderationScratch.base_type::push_back(bestCandidate);
+            for (uint i = 0; i < ledges.size(); ++i) {
+                const Edge edge = ledges[i];
+                if ((edge.verts[0] == bestCandidate || edge.verts[1] == bestCandidate) &&
+                    (edge.verts[0] == leftEnd || edge.verts[1] == leftEnd)) {
+                    for (auto tri = left.m_triangles.begin(); tri != left.m_triangles.end();) {
+                        if (tri->edges[0] == i || tri->edges[1] == i || tri->edges[2] == i)
+                            tri = left.m_triangles.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (auto tri = m_lrTris.begin(); tri != m_lrTris.end();) {
+                        if (tri->left[0] && tri->edges[0] == i)
+                            tri = m_lrTris.erase(tri);
+                        else
+                            ++tri;
+                    }
+                    for (Tri & leftTri : left.m_triangles) {
+                        if (leftTri.edges[0] >= i) --leftTri.edges[0];
+                        if (leftTri.edges[1] >= i) --leftTri.edges[1];
+                        if (leftTri.edges[2] >= i) --leftTri.edges[2];
+                    }
+                    for (TempTri & lrTri : m_lrTris) {
+                        if (lrTri.left[0] && lrTri.edges[0] >= i) --lrTri.edges[0];
+                        if (lrTri.left[1] && lrTri.edges[1] >= i) --lrTri.edges[1];
+                        if (lrTri.left[2] && lrTri.edges[2] >= i) --lrTri.edges[2];
+                    }
+                    ledges.erase(ledges.begin() + i);
+                    break;
                 }
             }
-            for (TempTri * tri = m_lrTris.begin(); tri != m_lrTris.end();) {
-                bool usesEdge = false;
-                for (int i = 0; i != 3; ++i) {
-                    if (tri->left[i] && tri->edges[i] == edgeIndex) usesEdge = true;
-                }
-                if (usesEdge) tri = m_lrTris.erase(tri);
-                else ++tri;
-            }
-            for (Tri & leftTri : left.m_triangles) {
-                for (uint & edge : leftTri.edges) if (edge >= edgeIndex) --edge;
-            }
-            for (TempTri & lrTri : m_lrTris) {
-                for (int i = 0; i != 3; ++i) {
-                    if (lrTri.left[i] && lrTri.edges[i] >= edgeIndex) --lrTri.edges[i];
-                }
-            }
-            left.m_edges.erase(left.m_edges.begin() + edgeIndex);
         } else {
             leftSideCandidate = bestCandidate;
-            break;
         }
     }
-    if (leftSideCandidate == -1 && rightSideCandidate == -1) return false;
-    const bool useLeft = rightSideCandidate == -1 ||
-        (leftSideCandidate != -1 &&
-         IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
-                    m_pVerts->at(right.m_vertIndices[rightEnd]),
-                    m_pVerts->at(right.m_vertIndices[rightSideCandidate]),
-                    m_pVerts->at(left.m_vertIndices[leftSideCandidate])));
-    MergeRegion & part = useLeft ? left : right;
-    const int end = useLeft ? leftEnd : rightEnd;
-    const int chosen = useLeft ? leftSideCandidate : rightSideCandidate;
-    uint edgeIndex = 0;
-    while (edgeIndex < part.m_edges.size()) {
-        const Edge edge = part.m_edges[edgeIndex];
-        if ((edge.verts[0] == end && edge.verts[1] == chosen) ||
-            (edge.verts[1] == end && edge.verts[0] == chosen)) break;
-        ++edgeIndex;
-    }
 
-    const uint previous = m_lrEdges.size() - 1;
-    m_lrEdges.push_back(useLeft ? Edge{{leftSideCandidate, rightEnd}}
-                                : Edge{{leftEnd, rightSideCandidate}});
-    TempTri temp{};
-    temp.edges[0] = edgeIndex;
-    temp.left[0] = useLeft;
-    temp.right[0] = !useLeft;
-    temp.edges[1] = previous;
-    temp.edges[2] = previous + 1;
-    m_lrTris.push_back(temp);
+    if (leftSideCandidate == -1) {
+        if (rightSideCandidate == -1) return false;
+        m_lrEdges.push_back();
+        m_lrEdges.back().verts[0] = leftEnd;
+        m_lrEdges.back().verts[1] = rightSideCandidate;
+        m_lrTris.push_back();
+        m_lrTris.back().edges[0] = -1;
+        m_lrTris.back().left[0] = false;
+        m_lrTris.back().right[0] = true;
+        for (uint i = 0; i < right.m_edges.size(); ++i) {
+            if ((right.m_edges[i].verts[0] == rightEnd || right.m_edges[i].verts[0] == rightSideCandidate) &&
+                (right.m_edges[i].verts[1] == rightEnd || right.m_edges[i].verts[1] == rightSideCandidate)) {
+                m_lrTris.back().edges[0] = i;
+            }
+        }
+        m_lrTris.back().edges[1] = m_lrEdges.size() - 1;
+        m_lrTris.back().left[1] = false;
+        m_lrTris.back().right[1] = false;
+        m_lrTris.back().edges[2] = m_lrEdges.size() - 2;
+        m_lrTris.back().left[2] = false;
+        m_lrTris.back().right[2] = false;
+    } else if (rightSideCandidate == -1) {
+        m_lrEdges.push_back();
+        m_lrEdges.back().verts[0] = leftSideCandidate;
+        m_lrEdges.back().verts[1] = rightEnd;
+        m_lrTris.push_back();
+        m_lrTris.back().edges[0] = -1;
+        m_lrTris.back().left[0] = true;
+        m_lrTris.back().right[0] = false;
+        for (uint i = 0; i < left.m_edges.size(); ++i) {
+            if ((left.m_edges[i].verts[0] == leftEnd || left.m_edges[i].verts[0] == leftSideCandidate) &&
+                (left.m_edges[i].verts[1] == leftEnd || left.m_edges[i].verts[1] == leftSideCandidate)) {
+                m_lrTris.back().edges[0] = i;
+            }
+        }
+        m_lrTris.back().edges[1] = m_lrEdges.size() - 2;
+        m_lrTris.back().left[1] = false;
+        m_lrTris.back().right[1] = false;
+        m_lrTris.back().edges[2] = m_lrEdges.size() - 1;
+        m_lrTris.back().left[2] = false;
+        m_lrTris.back().right[2] = false;
+    } else {
+        m_lrEdges.push_back();
+        if (IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                          m_pVerts->at(right.m_vertIndices[rightEnd]),
+                          m_pVerts->at(right.m_vertIndices[rightSideCandidate]),
+                          m_pVerts->at(left.m_vertIndices[leftSideCandidate]))) {
+            m_lrEdges.back().verts[0] = leftSideCandidate;
+            m_lrEdges.back().verts[1] = rightEnd;
+            m_lrTris.push_back();
+            m_lrTris.back().edges[0] = -1;
+            m_lrTris.back().left[0] = true;
+            m_lrTris.back().right[0] = false;
+            for (uint i = 0; i < left.m_edges.size(); ++i) {
+                if ((left.m_edges[i].verts[0] == leftEnd || left.m_edges[i].verts[0] == leftSideCandidate) &&
+                    (left.m_edges[i].verts[1] == leftEnd || left.m_edges[i].verts[1] == leftSideCandidate)) {
+                    m_lrTris.back().edges[0] = i;
+                }
+            }
+            m_lrTris.back().edges[1] = m_lrEdges.size() - 2;
+            m_lrTris.back().left[1] = false;
+            m_lrTris.back().right[1] = false;
+            m_lrTris.back().edges[2] = m_lrEdges.size() - 1;
+            m_lrTris.back().left[2] = false;
+            m_lrTris.back().right[2] = false;
+        } else {
+            m_lrEdges.back().verts[0] = leftEnd;
+            m_lrEdges.back().verts[1] = rightSideCandidate;
+            m_lrTris.push_back();
+            m_lrTris.back().edges[0] = -1;
+            m_lrTris.back().left[0] = false;
+            m_lrTris.back().right[0] = true;
+            for (uint i = 0; i < right.m_edges.size(); ++i) {
+                if ((right.m_edges[i].verts[0] == rightEnd || right.m_edges[i].verts[0] == rightSideCandidate) &&
+                    (right.m_edges[i].verts[1] == rightEnd || right.m_edges[i].verts[1] == rightSideCandidate)) {
+                    m_lrTris.back().edges[0] = i;
+                }
+            }
+            m_lrTris.back().edges[1] = m_lrEdges.size() - 1;
+            m_lrTris.back().left[1] = false;
+            m_lrTris.back().right[1] = false;
+            m_lrTris.back().edges[2] = m_lrEdges.size() - 2;
+            m_lrTris.back().left[2] = false;
+            m_lrTris.back().right[2] = false;
+        }
+    }
     return true;
 }
 
