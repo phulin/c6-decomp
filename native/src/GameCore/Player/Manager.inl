@@ -29,4 +29,7 @@ inline const GameCore::Player::List & Manager::GetWasEverAlive() const { return 
 // Linux XP2 RVA 0x20a0d40
 inline const GameCore::Player::List & Manager::GetAliveMinors() const { return m_aAliveMinorCivs; }
 
+// Linux XP2 RVA 0x28205f0
+inline const GameCore::Player::IDList & Manager::GetAliveFreeCityIDs() const { return m_aAliveFreeCityCivIDs; }
+
 } // namespace GameCore::Player

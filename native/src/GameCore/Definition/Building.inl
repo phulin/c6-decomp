@@ -44,4 +44,9 @@ inline const Building_GreatWorkReferenceCollection & Building::GetGreatWorkColle
     return m_GreatWorkCollection;
 }
 
+// Linux XP2 RVA 0x285fb70
+inline bool Building::IsCapital() const {
+    return m_Capital;
+}
+
 } // namespace GameCore::Definition

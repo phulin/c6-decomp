@@ -1,10 +1,11 @@
+#include "GameCore/City/Buildings.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Configuration/Game/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Placement.hpp"
@@ -14,7 +15,7 @@
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
@@ -29,7 +30,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/Signals.hpp"
-#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Governor/Instance.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/CityPlots.hpp"
@@ -45,10 +46,10 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -86,7 +87,7 @@
 #include "FAutoArchive.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Manager.hpp"
 
@@ -745,49 +746,47 @@ void Manager::MoveCapital(GameCore::PlayerTypes ePlayer, GameCore::City::Instanc
         if (kBldg->IsCapital()) ePalaceBuilding = static_cast<GameCore::BuildingTypes>(kBldg->GetCollectionIndex());
     }
     GameCore::City::Instance * pkOldCapital = kPlayer.GetCities().GetCapitalCity();
-    if (ePalaceBuilding == static_cast<GameCore::BuildingTypes>(-1) || !pkNewCapital || !pkOldCapital) return;
+    if (pkOldCapital && pkNewCapital && ePalaceBuilding != GameCore::BuildingTypes::NO_BUILDING) {
 
-    GameCore::City::GreatWorkBuildingArray kGreatWorks(pkOldCapital->GetBuildings().GetGreatWorkBuildings());
-    pkOldCapital->EditBuildings().RemoveBuilding(ePalaceBuilding);
-    pkOldCapital->SetAsCapital(false);
-    pkNewCapital->EditBuildings().SetBuildingLocation(ePalaceBuilding, pkNewCapital->GetLocation());
+        GameCore::City::GreatWorkBuildingArray kGreatWorks(pkOldCapital->GetBuildings().GetGreatWorkBuildings());
+        pkOldCapital->EditBuildings().RemoveBuilding(ePalaceBuilding);
+        pkOldCapital->SetAsCapital(false);
+        pkNewCapital->EditBuildings().SetBuildingLocation(ePalaceBuilding, pkNewCapital->GetLocation());
 
-    const GameCore::Reporting::Event::Type kPalacePlaced(0x07c83dae);
-    GameCore::Reporting::Event::Send(kPalacePlaced, pkNewCapital->GetLocation(), static_cast<int>(ePalaceBuilding));
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x07c83dae),
+            pkNewCapital->GetLocation(), static_cast<int>(ePalaceBuilding));
 
-    const GameCore::Definition::BuildingCollection & kBuildingDefinitions =
-        GameCore::Definitions::GetBuildingDefinitions();
-    for (auto & kBldgWorks : kGreatWorks) {
-        const auto * pkBuilding = kBuildingDefinitions.At(static_cast<uint>(kBldgWorks.m_eBuilding));
-        if (!pkBuilding->IsCapital()) continue;
-        for (auto & kWork : kBldgWorks.m_kSlots) {
-            const GameCore::GreatWorkListIndex iGreatWork = kWork.m_eGreatWorkIndex;
-            if (iGreatWork == static_cast<GameCore::GreatWorkListIndex>(-1)) continue;
-            pkOldCapital->EditBuildings().RemoveGreatWork(iGreatWork);
-            pkNewCapital->EditBuildings().AddGreatWork(iGreatWork);
-            const GameCore::Reporting::Event::Type kWorkMoved(0x9648f000);
-            const GameCore::Player::CityID oldID = pkOldCapital->GetComponentID();
-            const GameCore::Player::CityID newID = pkNewCapital->GetComponentID();
-            GameCore::Reporting::Event::Send(kWorkMoved, oldID, newID, static_cast<int>(iGreatWork),
-                                             static_cast<int>(ePalaceBuilding));
+        const GameCore::Definition::BuildingCollection & kBuildingDefinitions =
+            GameCore::Definitions::GetBuildingDefinitions();
+        for (auto & kBldgWorks : kGreatWorks) {
+            if (!kBuildingDefinitions.At(static_cast<uint>(kBldgWorks.m_eBuilding))->IsCapital()) continue;
+            for (auto& kWork : kBldgWorks.m_kSlots) {
+                if (kWork.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+                pkOldCapital->EditBuildings().RemoveGreatWork(kWork.m_eGreatWorkIndex);
+                pkNewCapital->EditBuildings().AddGreatWork(kWork.m_eGreatWorkIndex);
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9648f000),
+                    pkOldCapital->GetComponentID(), pkNewCapital->GetComponentID(),
+                    static_cast<int>(kWork.m_eGreatWorkIndex), static_cast<int>(ePalaceBuilding));
+            }
         }
-    }
 
-    for (const GameCore::PlayerTypes playerID : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        if (playerID == ePlayer) continue;
-        GameCore::Player::Governors & kGovernors = GameCore::Player::Governors::Edit(playerID);
-        const GameCore::Governor::Instance * pkCityGovernor = kGovernors.GetAssignedGovernor(pkOldCapital);
-        if (!pkCityGovernor) continue;
-        GameCore::GovernorTypes eGovernor = pkCityGovernor->GetType();
-        if (eGovernor == static_cast<GameCore::GovernorTypes>(-1)) continue;
-        GameCore::Governor::Instance * pkGovernor = kGovernors.EditGovernor(eGovernor);
-        if (pkGovernor) kGovernors.UnassignGovernor(pkGovernor, false, true);
-    }
+        for (const GameCore::PlayerTypes playerID : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            if (playerID == ePlayer) continue;
+            GameCore::Player::Governors & kGovernors = GameCore::Player::Governors::Edit(playerID);
+            const GameCore::Governor::Instance * pkCityGovernor = kGovernors.GetAssignedGovernor(pkOldCapital);
+            if (!pkCityGovernor) continue;
+            GameCore::GovernorTypes eGovernor = pkCityGovernor->GetType();
+            if (eGovernor == static_cast<GameCore::GovernorTypes>(-1)) continue;
+            GameCore::Governor::Instance * pkGovernor = kGovernors.EditGovernor(eGovernor);
+            if (pkGovernor) kGovernors.UnassignGovernor(pkGovernor, false, true);
+        }
 
-    if (auto * pkOriginalCapital = kPlayer.EditCities().EditOriginalCapitalCity())
-        pkOriginalCapital->SetAsOriginalCapital(false);
-    kPlayer.EditCities().SetHomeContinent(pkNewCapital->GetPlot()->GetContinentType());
-    pkNewCapital->SetAsOriginalCapital(true);
+        auto* pkOriginalCapital = kPlayer.EditCities().EditOriginalCapitalCity();
+        if (pkOriginalCapital)
+            pkOriginalCapital->SetAsOriginalCapital(false);
+        kPlayer.EditCities().SetHomeContinent(pkNewCapital->GetPlot()->GetContinentType());
+        pkNewCapital->SetAsOriginalCapital(true);
+    }
 }
 
 // Linux XP2 RVA 0x28b9f30

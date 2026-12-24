@@ -1,3 +1,4 @@
+#include "RecycledIDContainer.inl"
 #include "GameCore/Context/Configuration.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableArithmetic.inl"
@@ -118,11 +119,11 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ObsoletePolicy.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
-#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWork.inl"
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "GameCore/Definition/Policy_GovernmentExclusive_XP2.hpp"
 #include "GameCore/Definition/Technology.hpp"
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/GameSpeed.hpp"
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/Policy.hpp"
@@ -140,7 +141,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Manager.inl"
@@ -160,7 +161,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Buildings.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -190,7 +191,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Buildings.inl"
 #include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -2051,30 +2052,26 @@ bool Culture::HasGreatWork(GameCore::GreatWorkListIndex iIndex,
 bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
         const GreatWorkList& itemsToRemove, GameCore::GreatWorkListIndex additionalItem) const {
     GameCore::City::GreatWorkSlotArray greatWorkSlots;
-    const auto& cities = GetPlayer().GetCities();
-    auto cityIterator = cities.begin();
-    const auto cityEnd = cities.end();
-    if (cityIterator != cityEnd) do {
-        const auto& city = *cityIterator;
+    for (const auto& city : GetPlayer().GetCities()) {
         for (const auto& building : city.GetBuildings().GetGreatWorkBuildings()) {
             for (const auto& slot : building.m_kSlots) {
-                if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM
-                    || std::find(itemsToRemove.begin(), itemsToRemove.end(), slot.m_eGreatWorkIndex)
-                        != itemsToRemove.end()) {
+                if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                    greatWorkSlots.push_back(slot);
+                } else if (std::find(itemsToRemove.begin(), itemsToRemove.end(), slot.m_eGreatWorkIndex)
+                           != itemsToRemove.end()) {
                     greatWorkSlots.push_back(slot);
                 }
             }
         }
-        ++cityIterator;
-    } while (cityIterator != cityEnd);
+    }
 
     auto& gameCulture = GameCore::Game::Culture::Edit();
     const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
-    for (const auto item : itemsToAdd) {
-        const auto& greatWork = gameCulture.GetGreatWorks()[static_cast<unsigned int>(item)];
-        if (greatWork.m_eType == GameCore::GreatWorkTypes(-1)) continue;
+    for (const auto& item : itemsToAdd) {
+        const auto eType = gameCulture.GetGreatWorks()[static_cast<unsigned int>(item)].m_eType;
+        if (eType == GameCore::GreatWorkTypes(-1)) continue;
         const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorkDefinitions.At(
-            static_cast<unsigned int>(greatWork.m_eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
+            static_cast<unsigned int>(eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
         const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
             [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
                 return gameCulture.IsValidObjectForSlot(slot.m_eSlotType, objectType);
@@ -2083,20 +2080,19 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
         greatWorkSlots.erase(availableSlot);
     }
 
-    bool bHasAdditionalSlot = true;
     if (additionalItem != GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
-        const auto& greatWork = gameCulture.GetGreatWorks()[static_cast<unsigned int>(additionalItem)];
-        if (greatWork.m_eType != GameCore::GreatWorkTypes(-1)) {
+        const auto eType = gameCulture.GetGreatWorks()[static_cast<unsigned int>(additionalItem)].m_eType;
+        if (eType != GameCore::GreatWorkTypes(-1)) {
             const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorkDefinitions.At(
-                static_cast<unsigned int>(greatWork.m_eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
+                static_cast<unsigned int>(eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
             const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
                 [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
                     return gameCulture.IsValidObjectForSlot(slot.m_eSlotType, objectType);
                 });
-            bHasAdditionalSlot = availableSlot != greatWorkSlots.end();
+            if (availableSlot == greatWorkSlots.end()) return false;
         }
     }
-    return bHasAdditionalSlot;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a78520

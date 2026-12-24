@@ -93,9 +93,6 @@ const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors(
 // Linux XP2 RVA 0x20b9e20
 const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs; }
 
-// Linux XP2 RVA 0x28205f0
-const GameCore::Player::IDList & GameCore::Player::Manager::GetAliveFreeCityIDs() const { return m_aAliveFreeCityCivIDs; }
-
 // Linux XP2 RVA 0x20b9e30
 const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs; }
 
