@@ -191,7 +191,6 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
         return bResult;
     }
 
-    bool parseMode = true;
     switch (eType) {
     case Types::RESEARCH: {
         pkRequest->m_eType = eType;
@@ -207,6 +206,7 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
                    static_cast<GameCore::TechTypes>(-1)) {
             return false;
         }
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     }
     case Types::PROGRESS_CIVIC: {
@@ -223,13 +223,20 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
                    static_cast<GameCore::CivicTypes>(-1)) {
             return false;
         }
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     }
+    case Types::DECLARE_WAR:
+    case Types::MAKE_PEACE:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0x0483191cu) || !kParameters.FindVariant(0x6f25158bu)) return false;
+        break;
     case Types::FOUND_RELIGION: {
         pkRequest->m_eType = eType;
         const Data::TypedVariant * value = kParameters.FindVariant(0x22a25b8bu);
         if (!value || GameCore::Types::GetIndex(static_cast<GameCore::ReligionTypes>(static_cast<uint>(*value))) ==
                       static_cast<GameCore::ReligionTypes>(-1)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     }
     case Types::FOUND_PANTHEON:
@@ -238,105 +245,122 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
         const Data::TypedVariant * value = kParameters.FindVariant(0xa44b2907u);
         if (!value || GameCore::Types::GetIndex(static_cast<GameCore::BeliefTypes>(static_cast<uint>(*value))) ==
                       static_cast<GameCore::BeliefTypes>(-1)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     }
+    case Types::GIVE_INFLUENCE_TOKEN:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0x0483191cu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
+        break;
+    case Types::RECRUIT_GREAT_PERSON:
+    case Types::REJECT_GREAT_PERSON:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0x385fc342u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
+        break;
+    case Types::PATRONIZE_GREAT_PERSON:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0x385fc342u) || !kParameters.FindVariant(0x2b8aba02u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
+        break;
+    case Types::UNLOCK_POLICIES:
+        pkRequest->m_eType = eType;
+        break;
+    case Types::LEVY_MILITARY:
+    case Types::RETURN_LEVIED_MILITARY:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0x0483191cu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
+        break;
     case Types::SET_ESCAPE_ROUTE: {
         pkRequest->m_eType = eType;
         const Data::TypedVariant * value = kParameters.FindVariant(0x5fae19efu);
         if (!value || GameCore::Types::GetIndex(static_cast<GameCore::DistrictTypes>(static_cast<uint>(*value))) ==
                       static_cast<GameCore::DistrictTypes>(-1)) return false;
         kParameters.FindVariant(0xc26f6f5bu);
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     }
-    case Types::DECLARE_WAR:
-    case Types::MAKE_PEACE:
-        pkRequest->m_eType = eType;
-        if (!kParameters.FindVariant(0x0483191cu) || !kParameters.FindVariant(0x6f25158bu)) return false;
-        parseMode = false;
-        break;
-    case Types::UNLOCK_POLICIES:
-        pkRequest->m_eType = eType;
-        parseMode = false;
-        break;
     case Types::CHOOSE_ARTIFACT_PLAYER:
-    case Types::LEVY_MILITARY:
-    case Types::RETURN_LEVIED_MILITARY:
-    case Types::GIVE_INFLUENCE_TOKEN:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x0483191cu)) return false;
-        break;
-    case Types::RECRUIT_GREAT_PERSON:
-    case Types::REJECT_GREAT_PERSON:
-        pkRequest->m_eType = eType;
-        if (!kParameters.FindVariant(0x385fc342u)) return false;
-        break;
-    case Types::PATRONIZE_GREAT_PERSON:
-        pkRequest->m_eType = eType;
-        if (!kParameters.FindVariant(0x385fc342u) || !kParameters.FindVariant(0x2b8aba02u)) return false;
-        break;
-    case Types::APPOINT_GOVERNOR:
-    case Types::ASSIGN_GOVERNOR:
-    case Types::PROMOTE_GOVERNOR:
-        pkRequest->m_eType = eType;
-        if (!kParameters.FindVariant(0xaf5e1625u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::MOVE_GREAT_WORK:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x0483191cu) || !kParameters.FindVariant(0x262cb79eu) ||
             !kParameters.FindVariant(0xe5f2cf9bu) || !kParameters.FindVariant(0xdc6e26b0u) ||
             !kParameters.FindVariant(0xb18e6fa8u) || !kParameters.FindVariant(0x2baddf94u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
-    case Types::NAME_CORPORATION:
+    case Types::APPOINT_GOVERNOR:
+    case Types::ASSIGN_GOVERNOR:
+    case Types::PROMOTE_GOVERNOR:
         pkRequest->m_eType = eType;
-        if (!kParameters.FindVariant(0x0483191cu) || !kParameters.FindVariant(0x1c32c6fcu) ||
-            !kParameters.FindVariant(0x71730cc2u)) return false;
+        if (!kParameters.FindVariant(0xaf5e1625u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::COMMEMORATE:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x6a475e64u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::COMPLIMENT_PRIDE_MOMENT:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0xdcbf23c7u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
-    case Types::ACCEPT_EMERGENCY:
     case Types::REJECT_EMERGENCY:
+    case Types::ACCEPT_EMERGENCY:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x15323433u) || !kParameters.FindVariant(0xba2f6c9fu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::WORLD_CONGRESS_RESOLUTION_VOTE:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x4adaf2b8u)) return false;
         if (!kParameters.FindVariant(0x0ee7635du) || !kParameters.FindVariant(0xf6c73455u) ||
             !kParameters.FindVariant(0xdf52dc5bu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::WORLD_CONGRESS_RESOLUTION_SELECTION:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x0ee7635du) || !kParameters.FindVariant(0xf6c73455u) ||
             !kParameters.FindVariant(0xdf52dc5bu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
+        break;
+    case Types::WORLD_CONGRESS_DISCUSSION_SELECTION:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0xba2f6c9fu) || !kParameters.FindVariant(0xfb44138cu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::WORLD_CONGRESS_DISCUSSION_VOTE:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x0483191cu) || !kParameters.FindVariant(0x6f25158bu) ||
             !kParameters.FindVariant(0x4adaf2b8u)) return false;
-        break;
-    case Types::WORLD_CONGRESS_DISCUSSION_SELECTION:
-        pkRequest->m_eType = eType;
-        if (!kParameters.FindVariant(0xba2f6c9fu) || !kParameters.FindVariant(0xfb44138cu)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::WORLD_CONGRESS_INDICATE_DESIRE:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0xc65a8ea6u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     case Types::WORLD_CONGRESS_LOOKED_AT_AVAILABLE:
     case Types::WORLD_CONGRESS_SUBMIT_TURN:
         pkRequest->m_eType = eType;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
+        break;
+    case Types::NAME_CORPORATION:
+        pkRequest->m_eType = eType;
+        if (!kParameters.FindVariant(0x0483191cu) || !kParameters.FindVariant(0x1c32c6fcu) ||
+            !kParameters.FindVariant(0x71730cc2u)) return false;
+        if (!GetInsertMode(kParameters, pkRequest)) return false;
         break;
     default:
         return false;
     }
 
-    if (parseMode && !GetInsertMode(kParameters, pkRequest)) return false;
     pkRequest->m_kParameters.Copy(kParameters, nullptr, false);
     return true;
 }
@@ -554,9 +578,10 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             if (iFreeSlot == -1) {
                 for (auto & kOtherUnit : kPlayer.EditUnits()) {
                     const auto uiOtherCity = kOtherUnit.GetArchaeology().GetHomeCityID();
-                    const GameCore::BuildingTypes eOtherBuilding = kOtherUnit.GetArchaeology().GetHomeBuilding();
-                    if (eHomeBuilding == eOtherBuilding && uiHomeCity == uiOtherCity &&
-                        eHomeBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+                    // XP2 checks the candidate city but rechecks the extracting unit's building.
+                    const GameCore::BuildingTypes eUnitBuilding = pkUnit->GetArchaeology().GetHomeBuilding();
+                    if (eHomeBuilding == eUnitBuilding && uiHomeCity == uiOtherCity &&
+                        eUnitBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
                         Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), kOtherUnit.GetComponentID(), 0);
                         kPlayer.EditUnits().DelayedDestroy(&kOtherUnit);
                     }
