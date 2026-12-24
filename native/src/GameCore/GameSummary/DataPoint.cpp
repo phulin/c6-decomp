@@ -6,7 +6,7 @@ namespace GameCore::GameSummary {
 int DataPoint::AdjustValue(int v) {
     if (ValueNumeric) {
         const int &numericValue = ValueNumeric.Get();
-        const int adjustedValue = int(unsigned(v) + unsigned(numericValue));
+        const int adjustedValue = int(unsigned(numericValue) + unsigned(v));
         ValueNumeric.Assign(adjustedValue);
     } else {
         ValueNumeric.Assign(v);

@@ -125,16 +125,17 @@ bool Purchase::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eDirective;
-    if (eDirective == 0) {
+    switch (eDirective) {
+    case 1:
+        Serialization::EnumToStream(saveTo, eBuildingType);
+        break;
+    case 0:
         Serialization::EnumToStream(saveTo, eUnitType);
         Serialization::EnumToStream(saveTo, eMilitaryFormationType);
-    } else {
-        if (eDirective == 2) {
-            Serialization::EnumToStream(saveTo, eDistrictType);
-        } else {
-            if (eDirective == 1)
-                Serialization::EnumToStream(saveTo, eBuildingType);
-        }
+        break;
+    case 2:
+        Serialization::EnumToStream(saveTo, eDistrictType);
+        break;
     }
     Serialization::EnumToStream(saveTo, eYieldType);
     Serialization::operator<<(saveTo, kLocation0);
@@ -147,16 +148,17 @@ bool Purchase::ClassParameters::Read(Serialization::IStream& loadFrom) {
     loadFrom >> version;
     loadFrom >> uiModifiers;
     loadFrom >> eDirective;
-    if (eDirective == 0) {
+    switch (eDirective) {
+    case 1:
+        Serialization::EnumFromStream(loadFrom, eBuildingType);
+        break;
+    case 0:
         Serialization::EnumFromStream(loadFrom, eUnitType);
         Serialization::EnumFromStream(loadFrom, eMilitaryFormationType);
-    } else {
-        if (eDirective == 2) {
-            Serialization::EnumFromStream(loadFrom, eDistrictType);
-        } else {
-            if (eDirective == 1)
-                Serialization::EnumFromStream(loadFrom, eBuildingType);
-        }
+        break;
+    case 2:
+        Serialization::EnumFromStream(loadFrom, eDistrictType);
+        break;
     }
     Serialization::EnumFromStream(loadFrom, eYieldType);
     Serialization::operator>>(loadFrom, kLocation0);

@@ -1447,9 +1447,9 @@ void Eras::DoTurn() {
          });
      m_kOnTradeRouteEndedHandle = kSignals.OnTradeRouteEnded.Subscribe(
          // Linux XP2 RVA 0x299c670
-         [this](const GameCore::Player::Instance* pkPlayer, const GameCore::Player::Instance* pkOtherPlayer,
-             GameCore::Player::CityID, GameCore::Player::CityID, bool) {
-             if (!pkPlayer || !pkOtherPlayer) return;
+         [this](const GameCore::Player::Instance* pkPlayer, const GameCore::Player::Instance*,
+             GameCore::Player::CityID, GameCore::Player::CityID, bool completed) {
+             if (!pkPlayer || !completed) return;
              const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
              const int iPlayer = static_cast<int>(ePlayer);
              if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
