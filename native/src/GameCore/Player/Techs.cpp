@@ -613,9 +613,10 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
 
     if (bCompleted && eTech == GetResearchingTech()) {
         auto& queue = m_kResearchQueue.edit();
-        do {
+        queue.PopFront();
+        while (queue.GetSize() && HasTech(*queue.Front())) {
             queue.PopFront();
-        } while (queue.GetSize() && HasTech(*queue.Front()));
+        }
     }
     return bCompleted;
 }
