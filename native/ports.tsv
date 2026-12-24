@@ -559,7 +559,7 @@ rva	output	evidence	linkage
 0x2002a90	src/GameCore/City/CulturalIdentity.cpp	native	_ZNK8GameCore4City16CulturalIdentity10GetLoyaltyEv
 0x2002b20	src/GameCore/AI/CityKnowledge.cpp	included	_ZNK8GameCore4City9Buildings21GetGreatWorkBuildingsEv
 0x2002be0	src/GameCore/City/Instance.cpp	native	_ZNK8GameCore4City8Instance12GetResourcesEv
-0x2002c90	src/GameCore/District/Instance.cpp	accessor	_ZNK8GameCore8District8Instance11GetLocationEv
+0x2002c90	src/GameCore/District/Instance.cpp	included	_ZNK8GameCore8District8Instance11GetLocationEv
 0x2002ca0	src/GameCore/District/Instance.cpp	native	_ZNK8GameCore8District8Instance8HasWallsEv
 0x2002e00	src/GameCore/AI/CityKnowledge.cpp	source	_ZNK8GameCore2AI13CityKnowledge24GetNumDefensiveDistrictsEv
 0x2003560	src/GameCore/AI/Targets.cpp	included	_ZNK8GameCore3Map4Plot8Instance7GetAreaEv

@@ -1,3 +1,6 @@
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "RecycledIDContainer.inl"
@@ -149,12 +152,9 @@ void Instance::Initialize(GameCore::Player::Instance * player,
 
     for (const auto & buildingDef : GameCore::Definitions::GetBuildingDefinitions()) {
         GameCore::BuildingTypes building = GameCore::BuildingTypes(buildingDef->GetCollectionIndex());
-        const auto outerDefenseHitPoints = buildingDef->GetOuterDefenseHitPoints();
-        if (!outerDefenseHitPoints.IsValid()) continue;
-        if (buildingDef->GetOuterDefenseHitPoints().Get() <= 0) continue;
-        const GameCore::City::BuildQueue & buildQueue = referenceCity->GetBuildQueue();
-        GameCore::PlotCoord districtLocation;
-        if (buildQueue.CanConstruct(building, false, districtLocation, nullptr,
+        if (buildingDef->GetOuterDefenseHitPoints().IsValid() &&
+            buildingDef->GetOuterDefenseHitPoints().Get() > 0 &&
+            referenceCity->GetBuildQueue().CanConstruct(building, false, GameCore::PlotCoord(), nullptr,
                 false, false, true, false, false)) {
             m_buildableWalls.edit()[static_cast<int>(building)] = true;
         }
@@ -239,24 +239,21 @@ void Instance::OnTurnActivate() {
                             return unit && map.GetPlotDistance(unit->GetLocation(), m_cityLocation) < 6;
                         });
                     if (validTargets.size() == 0) {
-                        if (numPlotsAroundCity > 0) {
-                            for (int i = 0; i < numPlotsAroundCity; ++i) {
-                                const GameCore::Map::Plot::Instance * plot =
-                                    GameCore::City::CityHexspace::GetPlotFromCityIndex(city, i);
-                                if (plot && plot->GetImprovementType() != GameCore::ImprovementTypes(-1) &&
-                                    plot->IsImprovementPillaged()) {
-                                    creatingUnit = true;
-                                    break;
-                                }
+                        for (int i = 0; i < numPlotsAroundCity; ++i) {
+                            const GameCore::Map::Plot::Instance * plot =
+                                GameCore::City::CityHexspace::GetPlotFromCityIndex(city, i);
+                            if (plot && plot->GetImprovementType() != GameCore::ImprovementTypes(-1) &&
+                                plot->IsImprovementPillaged()) {
+                                CreateUnits("CLASS_BUILDER", m_cityLocation, 3, 1);
+                                creatingUnit = true;
+                                break;
                             }
                         }
                     }
                 }
             }
 
-            if (creatingUnit) {
-                CreateUnits("CLASS_BUILDER", m_cityLocation, 3, 1);
-            } else {
+            if (!creatingUnit) {
                 GameCore::Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
                     GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
                 GameCore::Utilities::WeightedVector<const char *, 1> unitClassList;
@@ -277,68 +274,50 @@ void Instance::OnTurnActivate() {
     const GameCore::City::Districts & cityDistricts = city->GetDistricts();
     bool repairing = false;
     for (const auto & district : GameCore::Definitions::GetDistrictDefinitions()) {
-        if (cityDistricts.AreAllPillaged(
-                GameCore::DistrictTypes(district->GetCollectionIndex()))) {
-            const GameCore::City::BuildQueue & buildQueue = city->GetBuildQueue();
-            const GameCore::DistrictTypes type =
-                GameCore::DistrictTypes(district->GetCollectionIndex());
-            GameCore::PlotCoord districtLocation;
-            if (buildQueue.CanZone(type, false, districtLocation, nullptr)) {
-                const GameCore::PlotCoord districtLocationCopy =
-                    cityDistricts.GetDistrict(
-                        GameCore::DistrictTypes(district->GetCollectionIndex()), false)->GetLocation();
-                GameCore::City::Operations::Request request;
-                GameCore::City::Operations::Build::MakeRequest(
-                    GameCore::DistrictTypes(district->GetCollectionIndex()), districtLocationCopy, &request);
-                const GameCore::City::Operations::Manager & manager = GameCore::City::Operations::Manager::Get();
+        if (cityDistricts.AreAllPillaged(GameCore::DistrictTypes(district->GetCollectionIndex())) &&
+            city->GetBuildQueue().CanZone(GameCore::DistrictTypes(district->GetCollectionIndex()),
+                false, GameCore::PlotCoord(), nullptr)) {
+            const GameCore::PlotCoord districtLocation =
+                cityDistricts.GetDistrict(
+                    GameCore::DistrictTypes(district->GetCollectionIndex()), false)->GetLocation();
+            GameCore::City::Operations::Request request;
+            GameCore::City::Operations::Build::MakeRequest(
+                GameCore::DistrictTypes(district->GetCollectionIndex()), districtLocation, &request);
+            if (GameCore::City::Operations::Manager::Get().CanStart(city, request, false, nullptr)) {
+                GameCore::City::Operations::Manager::Edit().Add(city, request,
+                    GameCore::City::Operations::Request::USE_REQUEST);
                 repairing = true;
-                if (manager.CanStart(city, request, false, nullptr)) {
-                    GameCore::City::Operations::Manager::Edit().Add(city, request,
-                        GameCore::City::Operations::Request::USE_REQUEST);
-                }
+                break;
             }
         }
-        if (repairing) break;
     }
     if (repairing) return;
 
     const GameCore::City::Buildings & cityBuildings = city->GetBuildings();
     GameCore::BuildingTypes bestWall = GameCore::BuildingTypes(-1);
     for (const auto & building : GameCore::Definitions::GetBuildingDefinitions()) {
-        if (cityBuildings.IsPillaged(
-                GameCore::BuildingTypes(building->GetCollectionIndex()))) {
-            const GameCore::City::BuildQueue & buildQueue = city->GetBuildQueue();
-            const GameCore::BuildingTypes type =
-                GameCore::BuildingTypes(building->GetCollectionIndex());
-            GameCore::PlotCoord districtLocation;
-            if (buildQueue.CanConstruct(type, false, districtLocation, nullptr,
-                    false, false, false, false, false)) {
-                GameCore::City::Operations::Request request;
-                GameCore::City::Operations::Build::MakeRequest(
-                    GameCore::BuildingTypes(building->GetCollectionIndex()), &request);
-                const GameCore::City::Operations::Manager & manager = GameCore::City::Operations::Manager::Get();
-                if (manager.CanStart(city, request, false, nullptr)) {
-                    GameCore::City::Operations::Manager::Edit().Add(city, request,
-                        GameCore::City::Operations::Request::USE_REQUEST);
-                    return;
-                }
+        if (cityBuildings.IsPillaged(GameCore::BuildingTypes(building->GetCollectionIndex())) &&
+            city->GetBuildQueue().CanConstruct(GameCore::BuildingTypes(building->GetCollectionIndex()),
+                false, GameCore::PlotCoord(), nullptr, false, false, false, false, false)) {
+            GameCore::City::Operations::Request request;
+            GameCore::City::Operations::Build::MakeRequest(
+                GameCore::BuildingTypes(building->GetCollectionIndex()), &request);
+            if (GameCore::City::Operations::Manager::Get().CanStart(city, request, false, nullptr)) {
+                GameCore::City::Operations::Manager::Edit().Add(city, request,
+                    GameCore::City::Operations::Request::USE_REQUEST);
+                repairing = true;
+                break;
             }
-        } else if (m_buildableWalls.get()[building->GetCollectionIndex()]) {
-            const GameCore::City::BuildQueue & buildQueue = city->GetBuildQueue();
-            const GameCore::BuildingTypes type =
-                GameCore::BuildingTypes(building->GetCollectionIndex());
-            GameCore::PlotCoord districtLocation;
-            if (buildQueue.CanConstruct(type, false, districtLocation, nullptr,
-                    false, false, false, false, false)) {
-                bestWall = GameCore::BuildingTypes(building->GetCollectionIndex());
-            }
+        } else if (m_buildableWalls.get()[building->GetCollectionIndex()] &&
+            city->GetBuildQueue().CanConstruct(GameCore::BuildingTypes(building->GetCollectionIndex()),
+                false, GameCore::PlotCoord(), nullptr, false, false, false, false, false)) {
+            bestWall = GameCore::BuildingTypes(building->GetCollectionIndex());
         }
     }
-    if (bestWall != GameCore::BuildingTypes(-1)) {
+    if (!repairing && bestWall != GameCore::BuildingTypes(-1)) {
         GameCore::City::Operations::Request request;
         GameCore::City::Operations::Build::MakeRequest(bestWall, &request);
-        const GameCore::City::Operations::Manager & manager = GameCore::City::Operations::Manager::Get();
-        if (manager.CanStart(city, request, false, nullptr)) {
+        if (GameCore::City::Operations::Manager::Get().CanStart(city, request, false, nullptr)) {
             GameCore::City::Operations::Manager::Edit().Add(city, request,
                 GameCore::City::Operations::Request::USE_REQUEST);
         }
