@@ -671,9 +671,10 @@ void Initializer::ValidateConfiguration(GameCore::Configuration::Game::Instance&
         GameCore::Definitions::GetStartEraDefinitions();
     if (kEras.Find(static_cast<uint>(kConfig.GetStartEra()))) return;
 
-    GameCore::EraTypes eDefaultEra = static_cast<GameCore::EraTypes>(-1);
-    if (kEras.GetCount() != 0) eDefaultEra = static_cast<GameCore::EraTypes>(kEras.At(0)->GetEraTypeHash());
-    kConfig.SetStartEra(eDefaultEra);
+    if (kEras.GetCount() != 0)
+        kConfig.SetStartEra(static_cast<GameCore::EraTypes>(kEras.At(0)->GetEraTypeHash()));
+    else
+        kConfig.SetStartEra(static_cast<GameCore::EraTypes>(-1));
 }
 
 // Linux XP2 RVA 0x29f5750
