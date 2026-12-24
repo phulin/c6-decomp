@@ -6,7 +6,7 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Religion.hpp"

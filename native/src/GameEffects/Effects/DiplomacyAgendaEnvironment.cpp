@@ -4,7 +4,7 @@
 #include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"

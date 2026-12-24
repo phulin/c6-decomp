@@ -220,11 +220,6 @@ bool GameCore::Definition::District::IsRequiresPlacement() const {
     return m_RequiresPlacement;
 }
 
-// Linux XP2 RVA 0x2883220
-bool GameCore::Definition::District::IsAllowsHolyCity() const {
-    return m_AllowsHolyCity;
-}
-
 // Linux XP2 RVA 0x28e0b40
 uint32 GameCore::Definition::District::GetPlunderTypeHash() const {
     return m_PlunderTypeHash;

@@ -12,7 +12,7 @@
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"

@@ -112,7 +112,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Techs.hpp"
-#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Emergency/Instance.inl"
 #include "GameCore/BoostSource.hpp"

@@ -29,6 +29,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/DistrictCapture.inl"
+#include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/District_XP2Value.inl"
 #include "GameCore/Definition/DistrictReplace.hpp"

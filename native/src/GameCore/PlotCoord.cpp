@@ -7,9 +7,6 @@ namespace GameCore {
 // Linux XP2 RVA 0x1fe6b30
 PlotCoord::PlotCoord(int iX, int iY) : TPlotCoord2(iX, iY) {}
 
-// Linux XP2 RVA 0x1fe4d10
-PlotCoord::PlotCoord(const PlotCoord& rhs) : TPlotCoord2(rhs.x, rhs.y) {}
-
 template TPlotCoord2<int>::operator int*();
 template TPlotCoord2<int> TPlotCoord2<int>::operator-(TPlotCoord2<int>) const;
 template TPlotCoord2<FixedPointT<8>>::TPlotCoord2(FixedPointT<8>, FixedPointT<8>);

@@ -938,6 +938,14 @@ def source_contexts(sources, tree, includes=()):
                                     ROOT / "native/src/GameCore/Player/Processor.cpp"))
                 and constructors not in includes):
             context.extend(["-include", constructors])
+        # GetTourismAt copies coordinates at 0x2a7aaef and 0x2a7ac69
+        # without cleanup edges. Player_Culture.cpp does not see the
+        # fixed-point template instantiations in PlotCoord.cpp.
+        copy_coord = "GameCore/PlotCoordCopy.cpp"
+        if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
+             or source.resolve() == ROOT / "native/src/GameCore/Player/Culture.cpp")
+                and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
+            context.extend(["-include", copy_coord])
         if context and len(sources) <= 20:
             print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
                   f" {shlex.join(context)}", file=sys.stderr)
