@@ -517,6 +517,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867"),
             ("GameCore::Player::Units", "0x2ba54c8, 0x2ba54e6")],
         "GameCore::Unit::Instance": [
+            ("GameCore::Player::Units", "0x2ba7430, 0x2ba743a"),
             ("GameCore::Unit::Sight::Manager", "0x2c45a58, 0x2c45c5f, 0x2c46b04"),
             ("Manager", "0x26afbea, 0x26afc86"),
             ("GameCore::Unit::Operations::Manager", "0x2da2602, 0x2da2698, 0x2da2a31")],
