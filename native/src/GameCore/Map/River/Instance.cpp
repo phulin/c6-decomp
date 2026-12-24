@@ -38,11 +38,6 @@ void River::Instance::SetDiscoveringCiv(GameCore::CivilizationTypes eCiv) {
     m_uiDiscoveringCivHash = static_cast<uint>(eCiv);
 }
 
-// Linux XP2 RVA 0x2d67010
-const String::Basic & River::Instance::GetCustomName() const {
-    return m_szCustomName;
-}
-
 // Linux XP2 RVA 0x2de9d90
 const GameCore::Map::River::FloodPeriodVector & River::Instance::GetFloodPeriods() const {
     return m_floodPeriodsBySeverity;

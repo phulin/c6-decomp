@@ -1,13 +1,15 @@
-#include "GameCore/Map/Territory/Builder.hpp"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Map/Plot/LandmassAccess.inl"
+#include "GameCore/Map/Territory/Builder.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Functions.hpp"
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/FeatureLayout.hpp"
-#include "GameCore/Map/Hexspace/Functions.hpp"
-#include "GameCore/Map/Landmass/Container.hpp"
-#include "GameCore/Map/Landmass/Instance.hpp"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#include "GameCore/Map/Landmass/Container.inl"
+#include "GameCore/Map/Landmass/Instance.inl"
 #include "GameCore/Map/Territory/Container.hpp"
 #include "GameCore/Map/Territory/Instance.hpp"
 #include "GameCore/Map/Territory/OceanSplitter.inl"
@@ -26,7 +28,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "Hex/DynamicHexGrid.inl"
 #include "Hex/HexGridData.inl"
-#include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
+#include "Hex/SquareGridPolicyX_OptionalWrapX.inl"
 #include "Platform/Functions.hpp"
 #include "Platform/HeapAllocator.inl"
 #include "Platform/Memory.hpp"
@@ -227,40 +229,78 @@ void Builder::BuildBodiesOfWater() {
     kPlotCache.Resize(i2Dims);
     kPlotCache.SetWrapX(m_pkParent->IsWrapX());
 
-    FGXInt2 i2Curr;
-    for (int j = 0; j < i2Dims.j; ++j) {
-        i2Curr.j = j;
-        for (int i = 0; i < i2Dims.i; ++i) {
-            i2Curr.i = i;
-            const HEXVec_i hiPos = kPlotCache.ToHexFromGrid(i2Curr);
-            const GameCore::PlotCoord kPlotCoord(
-                GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-            const GameCore::Map::Plot::Instance * pPlot = m_pkParent->GetPlot(kPlotCoord);
-            if (pPlot->IsWater()) {
-                const GameCore::Map::Landmass::Instance * pLandmass = pPlot->GetLandmass();
-                CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
-                rValue.iLandmassID = pLandmass->GetID();
-            } else {
-                CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
-                rValue.iLandmassID = -1;
+    {
+        FGXInt2 i2Curr;
+        for (i2Curr.j = 0; i2Curr.j < i2Dims.j; ++i2Curr.j) {
+            for (i2Curr.i = 0; i2Curr.i < i2Dims.i; ++i2Curr.i) {
+                const HEXVec_i hiPos = kPlotCache.ToHexFromGrid(i2Curr);
+                const auto * pMap = m_pkParent;
+                const GameCore::PlotCoord kPlotCoord(
+                    GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
+                const auto * pPlot = pMap->GetPlot(kPlotCoord);
+                if (pPlot->IsWater()) {
+                    const GameCore::Map::Landmass::Instance * pLandmass = pPlot->GetLandmass();
+                    CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
+                    rValue.iLandmassID = pLandmass->GetID();
+                } else {
+                    CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
+                    rValue.iLandmassID = -1;
+                }
             }
         }
     }
 
     ::Types::Vector<WaterRegion, ::Types::LinearAlloc::DefaultInline<WaterRegion, 16, 1, 0>> aWaterRegions;
-    GameCore::Map::IInstance * pMap = &EditParent();
-    const GameCore::Map::Landmass::Container & kLandmasses = pMap->GetLandmasses();
-    for (const GameCore::Map::Landmass::Instance & kLandmass : kLandmasses.GetLandmasses()) {
-        if (!kLandmass.IsWater()) continue;
+    {
+        GameCore::Map::IInstance * pMap = &EditParent();
+        const GameCore::Map::Landmass::Container & kLandmasses = pMap->GetLandmasses();
+        for (const GameCore::Map::Landmass::Instance & kLandmass : kLandmasses.GetLandmasses()) {
+            if (kLandmass.IsWater()) {
+                if (kLandmass.IsLake()) {
+                    const int iLandmassID = kLandmass.GetID();
+                    const GameCore::TerrainClassTypes eWaterClassType =
+                        GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
+                    GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(pMap);
+                    GameCore::Map::Territory::Instance * pNewTerritory = kTerritoryContainer.Add();
+                    pNewTerritory->Initialize(pNewTerritory->GetID(), eWaterClassType);
+                    pNewTerritory->SetIsLake(true);
+                    const FGXInt2 i2Dims = pMap->GetGridDimensions();
+                    for (int j = 0; j < i2Dims.j; ++j) {
+                        for (int i = 0; i < i2Dims.i; ++i) {
+                            if (kPlotCache.GetValueFromIndex(i, j).iLandmassID != iLandmassID) continue;
+                            const GameCore::PlotCoord kPlotCoord(i, j);
+                            AddPlotToTerritory(&kTerritoryContainer, pNewTerritory, kPlotCoord);
+                        }
+                    }
+                } else {
+                    WaterRegion & rNewRegion = aWaterRegions.emplace_back();
+                    rNewRegion.iLandmassID = kLandmass.GetID();
+                    rNewRegion.iPlotCount = kLandmass.GetPlotCount();
+                }
+            }
+        }
 
-        if (kLandmass.IsLake()) {
-            const int iLandmassID = kLandmass.GetID();
+        const auto kComparator = [](const WaterRegion & lhs, const WaterRegion & rhs) {
+            return lhs.iPlotCount > rhs.iPlotCount;
+        };
+        eastl::sort(aWaterRegions.begin(), aWaterRegions.end(), kComparator);
+        for (const WaterRegion & kWaterRegion : aWaterRegions)
+            Platform::dprintf("[BuildBodiesOfWater] WaterRegion %i has %i plots\n",
+                              kWaterRegion.iLandmassID, kWaterRegion.iPlotCount);
+    }
+
+    GameCore::Map::Territory::OceanSplitter kSplitter(this);
+    for (const WaterRegion & kWaterRegion : aWaterRegions) {
+        const bool bSuccess = kSplitter.SubdivideLandmassIntoTerritories(kWaterRegion.iLandmassID);
+        if (!bSuccess) {
+            GameCore::Map::IInstance * pMap = &EditParent();
+            const int iLandmassID = kWaterRegion.iLandmassID;
             const GameCore::TerrainClassTypes eWaterClassType =
                 GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
             GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(pMap);
             GameCore::Map::Territory::Instance * pNewTerritory = kTerritoryContainer.Add();
             pNewTerritory->Initialize(pNewTerritory->GetID(), eWaterClassType);
-            pNewTerritory->SetIsLake(true);
+            pNewTerritory->SetIsSea(true);
             const FGXInt2 i2Dims = pMap->GetGridDimensions();
             for (int j = 0; j < i2Dims.j; ++j) {
                 for (int i = 0; i < i2Dims.i; ++i) {
@@ -268,41 +308,6 @@ void Builder::BuildBodiesOfWater() {
                     const GameCore::PlotCoord kPlotCoord(i, j);
                     AddPlotToTerritory(&kTerritoryContainer, pNewTerritory, kPlotCoord);
                 }
-            }
-        } else {
-            WaterRegion & rNewRegion = aWaterRegions.emplace_back();
-            rNewRegion.iLandmassID = kLandmass.GetID();
-            rNewRegion.iPlotCount = kLandmass.GetPlotCount();
-        }
-    }
-
-    const auto kComparator = [](const WaterRegion & lhs, const WaterRegion & rhs) {
-        return lhs.iPlotCount > rhs.iPlotCount;
-    };
-    eastl::sort(aWaterRegions.begin(), aWaterRegions.end(), kComparator);
-    for (const WaterRegion & kWaterRegion : aWaterRegions)
-        Platform::dprintf("[BuildBodiesOfWater] WaterRegion %i has %i plots\n",
-                          kWaterRegion.iLandmassID, kWaterRegion.iPlotCount);
-
-    GameCore::Map::Territory::OceanSplitter kSplitter(this);
-    for (const WaterRegion & kWaterRegion : aWaterRegions) {
-        const bool bSuccess = kSplitter.SubdivideLandmassIntoTerritories(kWaterRegion.iLandmassID);
-        if (bSuccess) continue;
-
-        GameCore::Map::IInstance * pMap = &EditParent();
-        const int iLandmassID = kWaterRegion.iLandmassID;
-        const GameCore::TerrainClassTypes eWaterClassType =
-            GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
-        GameCore::Map::Territory::Container & kTerritoryContainer = Container::Edit(pMap);
-        GameCore::Map::Territory::Instance * pNewTerritory = kTerritoryContainer.Add();
-        pNewTerritory->Initialize(pNewTerritory->GetID(), eWaterClassType);
-        pNewTerritory->SetIsSea(true);
-        const FGXInt2 i2Dims = pMap->GetGridDimensions();
-        for (int j = 0; j < i2Dims.j; ++j) {
-            for (int i = 0; i < i2Dims.i; ++i) {
-                if (kPlotCache.GetValueFromIndex(i, j).iLandmassID != iLandmassID) continue;
-                const GameCore::PlotCoord kPlotCoord(i, j);
-                AddPlotToTerritory(&kTerritoryContainer, pNewTerritory, kPlotCoord);
             }
         }
     }

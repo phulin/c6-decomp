@@ -19,4 +19,12 @@ inline const GameCore::Map::River::RiverIDVector & River::Manager::GetRiverIDs(i
     return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDs(iPlotIndex);
 }
 
+// Linux XP2 RVA 0x2dea1a0
+inline bool River::Manager::HasWonderOnFloodplain(
+    GameCore::BuildingTypes eBuilding, GameCore::NamedRiverTypes eRiver,
+    bool, GameCore::PlayerTypes eFilterByPlayer, GameCore::PlayerTypes & eOwningPlayer) const {
+    return GetRiverModel().River::RiverDataModel::HasWonderOnFloodplain(
+        eBuilding, eRiver, false, eFilterByPlayer, eOwningPlayer);
+}
+
 } // namespace GameCore::Map

@@ -115,71 +115,62 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
     if (newOwner != GameCore::PlayerTypes{-1} && !GameCore::Player::Manager::Get().IsValid(newOwner))
         newOwner = GameCore::PlayerTypes{-1};
 
-    if (GetOwner() == newOwner) {
+    if (GetOwner() != newOwner) {
+        GameCore::Map::Instance* pkMap = Context::Globals::EditMap();
+        GameCore::Map::Player::Visibility::Manager& kPlayerVisibility = pkMap->GetPlayerVisibility();
+        const GameCore::PlayerTypes currentOwner = GetOwner();
+        GameCore::Player::CityID kOldCityOwner;
+        if (currentOwner != GameCore::PlayerTypes{-1}) {
+            kOldCityOwner = GetCityAttributes().GetOwningCity();
+            kPlayerVisibility.ChangeVisibilityCount(currentOwner, GetIndex(), -1,
+                static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
+                GameCore::Player::ComponentID());
+            for (int iI = 0; iI < 6; ++iI) {
+                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes{iI});
+                if (pkAdjacentPlot)
+                    kPlayerVisibility.ChangeVisibilityCount(currentOwner, pkAdjacentPlot->GetIndex(), -1,
+                        static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
+                        GameCore::Player::ComponentID());
+            }
+        }
+
+        const GameCore::PlotCoord kLocation = GetLocation();
+        GameCore::Player::CityID kNewCityOwner;
+        if (newOwner != GameCore::PlayerTypes{-1}) {
+            static_cast<GameCore::Player::ComponentID&>(kNewCityOwner).Set(newOwner, city);
+            EditCityAttributes().SetOwningCity(kNewCityOwner);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xf4fe1b62u), kLocation, static_cast<int>(currentOwner));
+            GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
+                kLocation, kNewCityOwner, kOldCityOwner);
+
+            kPlayerVisibility.ChangeVisibilityCount(newOwner, GetIndex(), 1,
+                static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
+                GameCore::Player::ComponentID());
+            for (int iI = 0; iI < 6; ++iI) {
+                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes{iI});
+                if (pkAdjacentPlot)
+                    kPlayerVisibility.ChangeVisibilityCount(newOwner, pkAdjacentPlot->GetIndex(), 1,
+                        static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
+                        GameCore::Player::ComponentID());
+            }
+        } else {
+            ClearCityAttributes();
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xf4fe1b62u), GetLocation(), static_cast<int>(currentOwner));
+            GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
+                kLocation, kNewCityOwner, kOldCityOwner);
+        }
+    } else {
         if (newOwner == GameCore::PlayerTypes{-1}) return;
         if (GetCityAttributes().GetOwningCity().GetID() == city) return;
         GameCore::Player::CityID kOldCityOwner = GetCityAttributes().GetOwningCity();
         GameCore::Player::CityID kNewCityOwner(newOwner, city);
         EditCityAttributes().SetOwningCity(kNewCityOwner);
-        GameCore::Reporting::Event::Type kEventType(0xf4fe1b62u);
-        const GameCore::PlotCoord kLocation = GetLocation();
-        GameCore::Reporting::Event::Send(kEventType, kLocation, static_cast<int>(newOwner));
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xf4fe1b62u), GetLocation(), static_cast<int>(newOwner));
         GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
             GetLocation(), kNewCityOwner, kOldCityOwner);
-        return;
-    }
-
-    GameCore::Map::Instance* pkMap = Context::Globals::EditMap();
-    GameCore::Map::Player::Visibility::Manager& kPlayerVisibility = pkMap->GetPlayerVisibility();
-    const GameCore::PlayerTypes currentOwner = GetOwner();
-    GameCore::Player::CityID kOldCityOwner;
-    if (currentOwner != GameCore::PlayerTypes{-1})
-        kOldCityOwner = GetCityAttributes().GetOwningCity();
-
-    if (currentOwner != GameCore::PlayerTypes{-1}) {
-        kPlayerVisibility.ChangeVisibilityCount(currentOwner, GetIndex(), -1,
-            static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
-            GameCore::Player::ComponentID());
-        for (int iI = 0; iI < 6; ++iI) {
-            const GameCore::PlotCoord kAdjacentLocation = GetLocation();
-            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(kAdjacentLocation, DirectionTypes{iI});
-            if (pkAdjacentPlot)
-                kPlayerVisibility.ChangeVisibilityCount(currentOwner, pkAdjacentPlot->GetIndex(), -1,
-                    static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
-                    GameCore::Player::ComponentID());
-        }
-    }
-
-    GameCore::Player::CityID kNewCityOwner;
-    if (newOwner != GameCore::PlayerTypes{-1}) {
-        static_cast<GameCore::Player::ComponentID&>(kNewCityOwner).Set(newOwner, city);
-        EditCityAttributes().SetOwningCity(kNewCityOwner);
-        GameCore::Reporting::Event::Type kEventType(0xf4fe1b62u);
-        const GameCore::PlotCoord kLocation = GetLocation();
-        GameCore::Reporting::Event::Send(
-            kEventType, kLocation, static_cast<int>(newOwner));
-        GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
-            kLocation, kNewCityOwner, kOldCityOwner);
-
-        kPlayerVisibility.ChangeVisibilityCount(newOwner, GetIndex(), 1,
-            static_cast<GameCore::HiddenVisibilityTypes>(1), true, false, -1, 1,
-            GameCore::Player::ComponentID());
-        for (int iI = 0; iI < 6; ++iI) {
-            const GameCore::PlotCoord kAdjacentLocation = GetLocation();
-            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(kAdjacentLocation, DirectionTypes{iI});
-            if (pkAdjacentPlot)
-                kPlayerVisibility.ChangeVisibilityCount(newOwner, pkAdjacentPlot->GetIndex(), 1,
-                    static_cast<GameCore::HiddenVisibilityTypes>(1), true, false, -1, 1,
-                    GameCore::Player::ComponentID());
-        }
-    } else {
-        ClearCityAttributes();
-        GameCore::Reporting::Event::Type kEventType(0xf4fe1b62u);
-        const GameCore::PlotCoord kLocation = GetLocation();
-        GameCore::Reporting::Event::Send(
-            kEventType, kLocation, static_cast<int>(currentOwner));
-        GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
-            kLocation, kNewCityOwner, kOldCityOwner);
     }
 }
 
@@ -1075,7 +1066,7 @@ void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
         m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
     bool bValid = false;
-    if ((!pPlot || !pPlot->IsWater()) && !IsWater()) {
+    if (!pPlot || (!pPlot->IsWater() && !IsWater())) {
         switch (eIndex) {
         case DirectionTypes{0}:
             if (pPlot) bValid = pPlot->IsNEOfRiver();
@@ -1092,7 +1083,7 @@ void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
         default: break;
         }
     }
-    if (bValid ^ IsRiverCrossing(eIndex)) {
+    if (IsRiverCrossing(eIndex) != bValid) {
         const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
         if (bValid) {
             m_kConstants.m_cRiverCrossing |= iFlowMask;

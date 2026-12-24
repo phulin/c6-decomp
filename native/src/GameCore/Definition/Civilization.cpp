@@ -4,6 +4,7 @@
 #include "GameCore/Optional.inl"
 #include <utility>
 #include "GameCore/Definition/CivilizationAccess.inl"
+#include "GameCore/Definition/Civilization.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 

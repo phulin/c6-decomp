@@ -4,7 +4,7 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/CManager.hpp"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/NamedRiver.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -70,42 +70,38 @@ namespace GameCore::Map::River {
 Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
     const auto & kRivers = GameCore::Definitions::GetNamedRiverDefinitions();
     Localization::String szReturnValue;
-    if (iPlotIndex < 0 || iPlotIndex >= static_cast<int>(m_aRiverPlots.get().Size()))
-        return szReturnValue;
+    if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
+        const NamedRiverTypes eFloodableRiver = RiverDataModel::GetRiverForFloodplain(iPlotIndex);
+        if (eFloodableRiver != NamedRiverTypes{-1}) {
+            const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(eFloodableRiver));
+            szReturnValue = static_cast<const Localization::String &>(Localization::Lookup(pkRiverDef->GetName()));
+        } else {
+            bool bAddedOne = false;
+            for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
+                const Instance * pkRiver = GetRiverByID(riverId);
+                if (pkRiver) {
+                    Localization::String szNextName;
+                    if (pkRiver->GetType() != NamedRiverTypes{-1}) {
+                        if (pkRiver->GetCustomName().GetLength()) {
+                            szNextName = pkRiver->GetCustomName().c_str();
+                        } else {
+                            const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
+                            if (pkRiverDef) {
+                                szNextName = static_cast<const Localization::String &>(Localization::Lookup(pkRiverDef->GetName()));
+                            }
+                        }
 
-    const NamedRiverTypes eFloodableRiver = RiverDataModel::GetRiverForFloodplain(iPlotIndex);
-    if (eFloodableRiver != NamedRiverTypes{-1}) {
-        const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(eFloodableRiver));
-        Localization::String szTemp = Localization::Lookup(pkRiverDef->GetName());
-        szReturnValue = szTemp;
-        return szReturnValue;
-    }
-
-    bool bAddedOne = false;
-    for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
-        const Instance * pkRiver = GetRiverByID(riverId);
-        if (pkRiver) {
-            Localization::String szNextName;
-            if (pkRiver->GetType() != NamedRiverTypes{-1}) {
-                if (!pkRiver->GetCustomName().GetLength()) {
-                    const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
-                    if (pkRiverDef) {
-                        Localization::String szLocalizedName = Localization::Lookup(pkRiverDef->GetName());
-                        szNextName = szLocalizedName;
+                        if (!bAddedOne) {
+                            bAddedOne = true;
+                            szReturnValue = szNextName;
+                        } else {
+                            Localization::String szTemp(szReturnValue);
+                            szReturnValue = static_cast<const Localization::String &>(
+                                Localization::Lookup("LOC_RIVER_CONCATENATION_STRING"));
+                            szReturnValue << szTemp;
+                            szReturnValue << szNextName;
+                        }
                     }
-                } else {
-                    szNextName = pkRiver->GetCustomName().c_str();
-                }
-
-                if (!bAddedOne) {
-                    bAddedOne = true;
-                    szReturnValue = szNextName;
-                } else {
-                    Localization::String szTemp(szReturnValue);
-                    Localization::String szSeparator = Localization::Lookup("LOC_RIVER_CONCATENATION_STRING");
-                    szReturnValue = szSeparator;
-                    szReturnValue << szTemp;
-                    szReturnValue << szNextName;
                 }
             }
         }
