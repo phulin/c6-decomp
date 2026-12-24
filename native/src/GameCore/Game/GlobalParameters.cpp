@@ -1,3 +1,4 @@
+#include "GameCore/Game/WaterDamageParameters.inl"
 #include "GameCore/Game/GarrisonParameters.inl"
 #include "GameCore/Game/CostEscalation.inl"
 #include "GameCore/Game/GlobalParametersDistrictValue.inl"
@@ -918,11 +919,6 @@ int GameCore::Game::GlobalParameters::HERO_DISCOVER_CHANCE_NATURAL_WONDER() cons
 // Linux XP2 RVA 0x269eeb0
 int GameCore::Game::GlobalParameters::HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() const {
     return m_HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD;
-}
-
-// Linux XP2 RVA 0x2702d00
-int GameCore::Game::GlobalParameters::PLOT_WATER_DAMAGE_BASE() const {
-    return m_PLOT_WATER_DAMAGE_BASE;
 }
 
 // Linux XP2 RVA 0x2747490

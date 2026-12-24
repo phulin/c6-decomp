@@ -479,6 +479,9 @@ def source_contexts(sources, tree, includes=()):
                                  # Both expulsion paths construct their
                                  # location without a cleanup at +0xf5 / +0xed.
                                  ROOT / "native/src/GameCore/Player/Diplomacy.cpp",
+                                 # Movement constructs the normalized point and invalid
+                                 # paradrop point without cleanup (+0x970, +0x776).
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp",
                                  # Route construction (0x2bce500) and the move
                                  # to safety (0x219fe60) see coordinate copies.
                                  ROOT / "native/src/GameCore/AI/Tactical.cpp",
@@ -522,9 +525,6 @@ def source_contexts(sources, tree, includes=()):
              or source.resolve() == ROOT / "native/src/GameEffects/Objects/UnitDeath.cpp"
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp"
-             # Movement constructs the paradrop request point without a cleanup
-             # at 0x26fbae0 + 0x776. The startPosition copy at +0x5ba can unwind.
-             or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp"
              # Siege planning (0x26f7690 + 0x264) constructs adjacentLocation here.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
@@ -975,6 +975,9 @@ def source_contexts(sources, tree, includes=()):
              # see the copy initializer, but not the two-int constructor.
              or source.resolve() in (ROOT / "native/src/GameCore/Player/Culture.cpp",
                                      ROOT / "native/src/GameCore/Map/Territory/Builder.cpp"))
+                # OperationSupport.cpp retains cleanup for the goal and starting
+                # position copies at 0x26fbae0 + 0x3b8 and + 0x5ba.
+                and source.resolve() != ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp"
                 and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
             context.extend(["-include", copy_coord])
         # Tactical.cpp sees coordinate equality and the promotion discount
