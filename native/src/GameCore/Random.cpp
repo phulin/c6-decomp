@@ -1,4 +1,4 @@
-#include "GameCore/Random.hpp"
+#include "GameCore/RandomAccess.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -167,6 +167,3 @@ namespace GameCore {
 bool Random::operator!=(const GameCore::Random & other) const { return !(*this == other); }
 
 } // namespace GameCore
-
-// Linux XP2 RVA 0x2662080
-void GameCore::Random::SetSynchronous(bool value) { this->m_bSynchronous = value; }

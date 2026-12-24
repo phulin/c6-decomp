@@ -14,10 +14,11 @@
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/Technology.hpp"
-#include "GameCore/Definition/Technology_XP2.hpp"
-#include "GameCore/Definition/TechnologyPrereq.hpp"
-#include "GameCore/Definition/TechnologyRandomCost.hpp"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/TechnologyCosts.inl"
+#include "GameCore/Definition/Technology_XP2.inl"
+#include "GameCore/Definition/TechnologyPrereq.inl"
+#include "GameCore/Definition/TechnologyRandomCost.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Context/Globals.hpp"
@@ -108,8 +109,7 @@ void Techs::BuildTechs() {
         FixedPoint xCost(pkTechInfo->GetCost());
         Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
         for (auto * const pkTechRandomCostInfo : Definitions::GetTechnologyRandomCostDefinitions()) {
-            if (!pkTechRandomCostInfo) continue;
-            if (!pkTechRandomCostInfo->GetTechnologyReference()) continue;
+            if (!pkTechRandomCostInfo || !pkTechRandomCostInfo->GetTechnologyReference()) continue;
             if (pkTechInfo->GetTechnologyTypeHash() !=
                 pkTechRandomCostInfo->GetTechnologyReference()->GetTechnologyTypeHash()) continue;
 
@@ -125,7 +125,7 @@ void Techs::BuildTechs() {
             vRandomCosts.push_back(xRandomCost, 1);
         }
 
-        if (vRandomCosts.size() > 0) {
+        if (vRandomCosts.size() != 0) {
             Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
                 pkGame, &Game::Instance::GetRandNum);
             xCost = vRandomCosts.ChooseAtRandom(&fcn, "Choosing a random cost for a tech to have");
@@ -160,14 +160,11 @@ void Techs::BuildTechs() {
 
     for (int iColumnIndex = 0; iColumnIndex < static_cast<int>(vCostColumns.size()); ++iColumnIndex) {
         Utilities::WeightedVector<TechTypes, 1> vPreviousColumnTechs;
-        if (iColumnIndex > 0) {
-            int iPreviousColumnIndex = iColumnIndex;
-            while (iPreviousColumnIndex > 0 && vPreviousColumnTechs.size() == 0) {
-                --iPreviousColumnIndex;
-                for (TechTypes ePreviousColumnTech :
-                        vCostColumns[static_cast<uint>(iPreviousColumnIndex)].second) {
-                    vPreviousColumnTechs.push_back(ePreviousColumnTech, 100);
-                }
+        for (int iPreviousColumnIndex = iColumnIndex - 1;
+             iPreviousColumnIndex >= 0 && vPreviousColumnTechs.size() == 0; --iPreviousColumnIndex) {
+            for (TechTypes ePreviousColumnTech :
+                    vCostColumns[static_cast<uint>(iPreviousColumnIndex)].second) {
+                vPreviousColumnTechs.push_back(ePreviousColumnTech, 100);
             }
         }
 
@@ -186,14 +183,11 @@ void Techs::BuildTechs() {
                 FixedPoint xEqualShareNumPrereqs(
                     static_cast<float>(vPreviousColumnTechs.size()) /
                     vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
-                if (xEqualShareNumPrereqs > 0) {
+                if (xEqualShareNumPrereqs > FixedPoint(0)) {
                     int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
                         "Choosing how many prerequisites for a tech to have");
-                    if (vPreviousColumnTechs.size() <= iNumPrereqs) {
-                        iNumPrereqs = vPreviousColumnTechs.size();
-                    } else {
-                        ++iNumPrereqs;
-                    }
+                    iNumPrereqs = vPreviousColumnTechs.size() > iNumPrereqs
+                        ? iNumPrereqs + 1 : vPreviousColumnTechs.size();
                     Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
                         pkGame, &Game::Instance::GetRandNum);
                     for (int iPrereq = 0; iPrereq < iNumPrereqs; ++iPrereq) {

@@ -1,4 +1,4 @@
-#include "GameCore/Game/Gossip/TurnVisibility.hpp"
+#include "GameCore/Game/Gossip/TurnVisibility.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -6,12 +6,6 @@
 #include "GameCore/Unit/Espionage.hpp"
 
 namespace GameCore::Game::Gossip {
-
-// Linux XP2 RVA 0x2756c90
-TurnVisibility::TurnVisibility(const TurnVisibility& rhs)
-    : m_iTurn(rhs.m_iTurn), m_cViewingPlayer(rhs.m_cViewingPlayer),
-      m_cViewedPlayer(rhs.m_cViewedPlayer), m_cVisibility(rhs.m_cVisibility),
-      m_cSource(rhs.m_cSource), m_iSourceNameIndex(rhs.m_iSourceNameIndex) {}
 
 // Linux XP2 RVA 0x2756fb0
 int TurnVisibility::GetTurn() const {
@@ -41,11 +35,6 @@ GameCore::PlayerTypes TurnVisibility::GetViewedPlayer() const {
 // Linux XP2 RVA 0x29b3180
 void TurnVisibility::SetViewedPlayer(GameCore::PlayerTypes eNewValue) {
     m_cViewedPlayer = static_cast<char>(eNewValue);
-}
-
-// Linux XP2 RVA 0x2756e20
-int TurnVisibility::GetVisibility() const {
-    return m_cVisibility;
 }
 
 // Linux XP2 RVA 0x29b3190

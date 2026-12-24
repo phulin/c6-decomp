@@ -1,3 +1,4 @@
+#include "GameCore/RandomAccess.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"

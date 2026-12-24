@@ -1,3 +1,4 @@
+#include "GameCore/Definition/TechnologyCosts.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -48,11 +49,6 @@ void GameCore::Definition::Technology::SetCost(int32 cost) {
 // Linux XP2 RVA 0x2309e70
 void GameCore::Definition::Technology::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2a2e560
-uint32 GameCore::Definition::Technology::GetTechnologyTypeHash() const {
-    return m_TechnologyTypeHash;
 }
 
 namespace GameCore::Definition {
@@ -120,11 +116,6 @@ bool Technology::IsBarbarianFree() const {
 // Linux XP2 RVA 0x2270b30
 void Technology::SetIsBarbarianFree(bool barbarianFree) {
     m_BarbarianFree = barbarianFree;
-}
-
-// Linux XP2 RVA 0x2a2e470
-int32 Technology::GetCost() const {
-    return m_Cost;
 }
 
 // Linux XP2 RVA 0x2270b50
@@ -261,11 +252,6 @@ void Technology::SetObsoleteTechCollection(UnitReferenceCollection && obsoleteTe
 // Linux XP2 RVA 0x2322390
 void Technology::SetPolicyCollection(PolicyReferenceCollection && policyCollection) {
     m_PolicyCollection = std::move(policyCollection);
-}
-
-// Linux XP2 RVA 0x252ad20
-const TechnologyPrereqReferenceCollection & Technology::GetPrereqTechCollection() const {
-    return m_PrereqTechCollection;
 }
 
 // Linux XP2 RVA 0x2322680

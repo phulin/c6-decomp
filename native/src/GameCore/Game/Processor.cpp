@@ -11,13 +11,13 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Autoplay/Manager.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Alive.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -25,7 +25,7 @@
 #include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "GameCore/Stopwatch.hpp"
+#include "GameCore/Stopwatch.inl"
 #include "Platform/Functions.hpp"
 #include "Platform/Logging.hpp"
 #include "Platform/Memory.hpp"
@@ -159,7 +159,8 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
             char event[0x100]; \
             Platform::snprintf(event, 0x100, __VA_ARGS__); \
             Platform::strncat(message, event, maxMessageSize - timestampLength); \
-            Platform::LogEvent(L"net_message_debug.log", message, eventLength); \
+            Platform::LogEvent(L"net_message_debug.log", message, \
+                eventLength < maxMessageSize ? eventLength : maxMessageSize); \
         } \
     } else { \
         const uint eventLength = Platform::snprintf( \
@@ -492,23 +493,28 @@ void Processor::Update() {
         }
 
         Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-        if (!bDone && !Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-            const auto & alivePlayers = Player::Manager::GetInstance().GetAlive();
-            for (const Player::Instance * pkPlayer : alivePlayers) {
-                if (!pkPlayer->IsTurnActive()) continue;
-                const PlayerTypes ePlayer = pkPlayer->GetID();
-                if (Diplomacy::Manager::HasPendingSessionStatements(ePlayer, Diplomacy::ANY_DIRECTION) ||
-                    Diplomacy::Manager::HasPendingAction(ePlayer, Diplomacy::ANY_DIRECTION) ||
-                    Diplomacy::Manager::HasOpenSession(ePlayer, PlayerTypes::NO_PLAYER) ||
-                    Diplomacy::Manager::HasPendingDeal(ePlayer, Diplomacy::ANY_DIRECTION) ||
-                    Diplomacy::Manager::HasPendingSessionStatements(PlayerControlTypes::AI_CONTROL,
-                                                                     Diplomacy::OUTGOING)) {
-                    bDone = true;
-                    break;
+        if (!bDone) {
+            if (!Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+                const auto & alivePlayers = Player::Manager::GetInstance().GetAlive();
+                for (const Player::Instance * pkPlayer : alivePlayers) {
+                    if (!pkPlayer->IsTurnActive()) continue;
+                    const PlayerTypes ePlayer = pkPlayer->GetID();
+                    if (Diplomacy::Manager::HasPendingSessionStatements(ePlayer, Diplomacy::ANY_DIRECTION) ||
+                        Diplomacy::Manager::HasPendingAction(ePlayer, Diplomacy::ANY_DIRECTION) ||
+                        Diplomacy::Manager::HasOpenSession(ePlayer, PlayerTypes::NO_PLAYER) ||
+                        Diplomacy::Manager::HasPendingDeal(ePlayer, Diplomacy::ANY_DIRECTION) ||
+                        Diplomacy::Manager::HasPendingSessionStatements(PlayerControlTypes::AI_CONTROL,
+                                                                         Diplomacy::OUTGOING)) {
+                        bDone = true;
+                        break;
+                    }
                 }
             }
         }
-        if (!bDone && ++iLoop >= 100) break;
+        if (!bDone) {
+            ++iLoop;
+            if (iLoop >= 100) break;
+        }
     }
 
     kStopwatch.SetDisabled(!bShowProfile);

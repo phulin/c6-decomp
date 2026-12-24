@@ -198,6 +198,7 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/Game/Economic/Manager.cpp",
                                  ROOT / "native/src/GameCore/Quests/Manager.cpp",
                                  ROOT / "native/src/GameCore/Game/History/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Game/Instance.cpp",
                                  ROOT / "native/src/GameCore/Game/NationalParks.cpp",
                                  ROOT / "native/src/GameCore/Game/NameManager.cpp",
                                  ROOT / "native/src/GameCore/Game/RandomEvents.cpp",
