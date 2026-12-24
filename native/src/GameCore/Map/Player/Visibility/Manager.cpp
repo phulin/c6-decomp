@@ -149,13 +149,6 @@ bool Player::Visibility::Manager::IsVisibleToAnyHuman(const GameCore::PlotCoord 
     return IsVisibleToAnyHuman(kLocation.x + kLocation.y * m_uiGridWidth);
 }
 
-// Linux XP2 RVA 0x29fb8c0
-bool Player::Visibility::Manager::DisableVisibilityUpdateMessages(bool bState) {
-    const bool previous = m_bDisabledVisibilityUpdateMessages;
-    m_bDisabledVisibilityUpdateMessages = bState;
-    return previous;
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Player::Visibility {

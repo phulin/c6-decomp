@@ -74,7 +74,7 @@
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Map/InitializationParameters.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/VisibilityUpdates.inl"
 #include "GameCore/Map/StartPosInfo.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Player/Cities.hpp"
@@ -105,7 +105,7 @@
 #include "Path/FixedBuffer.hpp"
 #include "String/BufferIOPath.inl"
 #include "String/Functions.hpp"
-#include "Telemetry/TagData.hpp"
+#include "Telemetry/TagData.inl"
 #include "Types/Vector.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 

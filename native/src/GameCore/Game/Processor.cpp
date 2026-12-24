@@ -130,17 +130,19 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
     unsigned long loggingOptions = 1; \
     char message[0x117]; \
     const uint maxMessageSize = 0x117; \
+    uint eventLength; \
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions); \
     if (loggingEnabled) { \
         Platform::DateTime time; \
         Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch()); \
-        uint eventLength = Platform::vscprintf_dargs(__VA_ARGS__); \
+        char stackEvent[0x100]; \
+        eventLength = Platform::vscprintf_dargs(__VA_ARGS__); \
         const uint timestampLength = Platform::snprintf( \
             message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", \
             time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second); \
-        eventLength += timestampLength; \
-        if (eventLength >= 0x118) { \
-            const uint allocationSize = eventLength + 1; \
+        const uint totalLength = eventLength + timestampLength; \
+        if (totalLength >= 0x118) { \
+            const uint allocationSize = totalLength + 1; \
             const char* const allocationPath = \
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Game_Processor.cpp"; \
             char* event = static_cast<char*>(Platform::Malloc( \
@@ -149,21 +151,20 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
                 allocationSize, allocationPath, line, 3, 0)); \
             Platform::memset(event, 0, allocationSize); \
             Platform::memset(fullMessage, 0, allocationSize); \
-            Platform::snprintf(event, eventLength, __VA_ARGS__); \
-            Platform::strncat(fullMessage, message, eventLength); \
-            Platform::strncat(fullMessage, event, eventLength); \
-            Platform::LogEvent(L"net_message_debug.log", fullMessage, eventLength); \
+            Platform::snprintf(event, totalLength, __VA_ARGS__); \
+            Platform::strncat(fullMessage, message, totalLength); \
+            Platform::strncat(fullMessage, event, totalLength); \
+            Platform::LogEvent(L"net_message_debug.log", fullMessage, totalLength); \
             Platform::Free(event); \
             Platform::Free(fullMessage); \
         } else { \
-            char event[0x100]; \
-            Platform::snprintf(event, 0x100, __VA_ARGS__); \
-            Platform::strncat(message, event, maxMessageSize - timestampLength); \
+            Platform::snprintf(stackEvent, 0x100, __VA_ARGS__); \
+            Platform::strncat(message, stackEvent, maxMessageSize - timestampLength); \
             Platform::LogEvent(L"net_message_debug.log", message, \
-                eventLength < maxMessageSize ? eventLength : maxMessageSize); \
+                totalLength < maxMessageSize ? totalLength : maxMessageSize); \
         } \
     } else { \
-        const uint eventLength = Platform::snprintf( \
+        eventLength = Platform::snprintf( \
             message, maxMessageSize, __VA_ARGS__); \
         Platform::LogEvent(L"net_message_debug.log", message, eventLength); \
     } \
@@ -204,7 +205,7 @@ void Processor::InitializePostLoad() {
         }
     }
 
-    if (!ms_bAdvanceTurn && !ms_bTurnComplete && !ms_bNewGame) {
+    if (!ms_bTurnComplete && !ms_bAdvanceTurn && !ms_bNewGame) {
         for (Player::Instance * pkPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
             if (pkPlayer->IsHuman() && Player::Processor::NeedsSimultaneousActivate(*pkPlayer)) {
                 LOG_TURN(274, "Setting Simultaneous Turn Mode Player %i to Turn Active.\r\n", pkPlayer->GetID());
@@ -464,9 +465,11 @@ void Processor::Update() {
             Player::Processor::Update(kPlayer);
         }
 
+        // XP2 constructs both arrays, then clears and reuses kPlayersToProcess
+        // for the deactivation pass at Game_Processor.cpp line 689.
         GameCore::Game::PlayerArray kPlayersToDeactivate;
-        GetPlayersToDeactivate(kPlayersToDeactivate);
-        for (auto itr = kPlayersToDeactivate.begin(); itr != kPlayersToDeactivate.end(); ++itr) {
+        GetPlayersToDeactivate(kPlayersToProcess);
+        for (auto itr = kPlayersToProcess.begin(); itr != kPlayersToProcess.end(); ++itr) {
             Player::Instance & kPlayer = Context::Globals::GetPlayer(*itr);
             bShowProfile |= kPlayer.IsAlive() && !kPlayer.IsHuman();
             Player::Processor::DoTurnDeactivate(kPlayer);
@@ -495,18 +498,18 @@ void Processor::Update() {
         Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
         if (!bDone) {
             if (!Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-                const auto & alivePlayers = Player::Manager::GetInstance().GetAlive();
-                for (const Player::Instance * pkPlayer : alivePlayers) {
-                    if (!pkPlayer->IsTurnActive()) continue;
-                    const PlayerTypes ePlayer = pkPlayer->GetID();
-                    if (Diplomacy::Manager::HasPendingSessionStatements(ePlayer, Diplomacy::ANY_DIRECTION) ||
-                        Diplomacy::Manager::HasPendingAction(ePlayer, Diplomacy::ANY_DIRECTION) ||
-                        Diplomacy::Manager::HasOpenSession(ePlayer, PlayerTypes::NO_PLAYER) ||
-                        Diplomacy::Manager::HasPendingDeal(ePlayer, Diplomacy::ANY_DIRECTION) ||
-                        Diplomacy::Manager::HasPendingSessionStatements(PlayerControlTypes::AI_CONTROL,
-                                                                         Diplomacy::OUTGOING)) {
-                        bDone = true;
-                        break;
+                for (const Player::Instance * pkPlayer : Player::Manager::GetInstance().GetAlive()) {
+                    if (pkPlayer->IsTurnActive()) {
+                        const PlayerTypes ePlayer = pkPlayer->GetID();
+                        if (Diplomacy::Manager::HasPendingSessionStatements(ePlayer, Diplomacy::ANY_DIRECTION) ||
+                            Diplomacy::Manager::HasPendingAction(ePlayer, Diplomacy::ANY_DIRECTION) ||
+                            Diplomacy::Manager::HasOpenSession(ePlayer, PlayerTypes::NO_PLAYER) ||
+                            Diplomacy::Manager::HasPendingDeal(ePlayer, Diplomacy::ANY_DIRECTION) ||
+                            Diplomacy::Manager::HasPendingSessionStatements(PlayerControlTypes::AI_CONTROL,
+                                                                             Diplomacy::OUTGOING)) {
+                            bDone = true;
+                            break;
+                        }
                     }
                 }
             }
