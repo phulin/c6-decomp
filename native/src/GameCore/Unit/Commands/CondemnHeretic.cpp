@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceCoordinates.inl"
 #include "GameCore/Unit/Commands/CondemnHeretic.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"

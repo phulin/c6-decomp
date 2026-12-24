@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceCoordinates.inl"
 #include "GameCore/Unit/Commands/HeroDestroyDevelopment.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"

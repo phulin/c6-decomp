@@ -1,3 +1,6 @@
+#include "GameCore/Game/ReligionCondemnFavor.inl"
+#include "GameCore/Unit/IInstanceCoordinates.inl"
+#include "GameCore/Unit/Religion.inl"
 #include "GameCore/Unit/Commands/XP2/CondemnHeretic.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
