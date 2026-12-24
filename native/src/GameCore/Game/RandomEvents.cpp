@@ -558,12 +558,10 @@ GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForT
 
 // Linux XP2 RVA 0x2a102b0
 int RandomEvents::PillageImprovement(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    int iReturnValue = 0;
     auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
     if (pkPlot->IsOwned() &&
         pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {
-        const auto cityID = pkPlot->GetCityAttributes().GetOwningCity();
-        auto* city = GameCore::City::CManager::EditCity(cityID);
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (city) {
             auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
             const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
@@ -571,13 +569,13 @@ int RandomEvents::PillageImprovement(int iPlotIndex, GameCore::PlayerTypes& iAff
             if (!pkGovernor || !pkGovernor->IsEstablished() ||
                 !pkGovernor->GetPreventStructuralDamage()) {
                 auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
-                iReturnValue = 1;
                 kBuilder.SetImprovementPillaged(pkPlot, true, GameCore::PlayerTypes(-1));
                 iAffectedPlayer = pkPlot->GetOwner();
+                return 1;
             }
         }
     }
-    return iReturnValue;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a0fcb0

@@ -650,9 +650,10 @@ void Treasury::ChangeGoldDiplomaticDeal(uint dealId, uint dealItemId, bool addDe
     if (addDeal) {
         m_aiGoldDiplomaticDeals.edit().push_back(dealIdPair);
     } else {
-        const auto it = std::remove(m_aiGoldDiplomaticDeals.edit().begin(),
-            m_aiGoldDiplomaticDeals.edit().end(), dealIdPair);
-        m_aiGoldDiplomaticDeals.edit().erase(it, m_aiGoldDiplomaticDeals.edit().end());
+        m_aiGoldDiplomaticDeals.edit().erase(
+            std::remove(m_aiGoldDiplomaticDeals.edit().begin(),
+                        m_aiGoldDiplomaticDeals.edit().end(), dealIdPair),
+            m_aiGoldDiplomaticDeals.edit().end());
     }
     CalculateGoldYieldExcludingTrade();
 }

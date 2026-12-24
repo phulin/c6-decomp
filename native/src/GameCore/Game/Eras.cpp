@@ -1648,20 +1648,20 @@ void Eras::DoTurn() {
          szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_DISTRICT_COMPLETION_DEDICATION_NOTIFICATION"));
          SendQuestRecordedNotification(ePlayer, szString, eScoreType);
          break;
-     case 5:
-         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_CORPS_KILL_DEDICATION_NOTIFICATION"));
-         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
-         break;
-     case 6:
-         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_ARMY_KILL_DEDICATION_NOTIFICATION"));
-         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
-         break;
      case 8:
          szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_TRADE_ROUTE_DEDICATION_NOTIFICATION"));
          SendQuestRecordedNotification(ePlayer, szString, eScoreType);
          break;
      case 9:
          szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_MAP_DISCOVERY_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 5:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_CORPS_KILL_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 6:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_ARMY_KILL_DEDICATION_NOTIFICATION"));
          SendQuestRecordedNotification(ePlayer, szString, eScoreType);
          break;
      case 10:
