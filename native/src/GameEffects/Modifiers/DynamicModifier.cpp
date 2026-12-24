@@ -250,10 +250,17 @@ bool DynamicModifier::References(const GameEffects::ModifierObjectReference& obj
     if (!object) return false;
     const int objectInstanceId = object->GetInstanceId();
     if (objectInstanceId == m_Owner.get()->GetInstanceId()) return true;
-    if (m_TrackedSubjects.find(object) != m_TrackedSubjects.end()) return true;
-    const auto range = std::equal_range(m_Subjects.get().begin(), m_Subjects.get().end(), object,
-                                        DynamicModifierComparator{});
-    return range.first != range.second;
+    {
+        auto it = m_TrackedSubjects.find(object);
+        if (it != m_TrackedSubjects.end()) return true;
+    }
+    {
+        const auto& subjects = m_Subjects.get();
+        auto bounds = std::equal_range(subjects.begin(), subjects.end(), object,
+                                       DynamicModifierComparator{});
+        if (bounds.first != bounds.second) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2333620
@@ -410,7 +417,8 @@ void DynamicModifier::TrackSubjectsFromCollection() {
             ASL::StdLib::Sort::sort(items.begin(), items.end(), DynamicModifierComparator{});
             UpdateTrackedSubjects(items);
         }
-    } while (--m_IteratingCollectionCounter > 0);
+        --m_IteratingCollectionCounter;
+    } while (m_IteratingCollectionCounter > 0);
 }
 
 // Linux XP2 RVA 0x2334060
@@ -449,7 +457,7 @@ void DynamicModifier::PushTextArguments(GameEffects::LocalizedString& str,
         str.NameArgument(str.GetArgumentCount(), "SubjectName");
     }
     if (m_Collection) m_Collection->PushTextArguments(str);
-    m_Effect->PushTextArguments(str, DynamicModifier::GetInstanceId(), subject);
+    if (m_Effect) m_Effect->PushTextArguments(str, DynamicModifier::GetInstanceId(), subject);
 }
 
 // Linux XP2 RVA 0x23343d0
