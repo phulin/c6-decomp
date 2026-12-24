@@ -3481,20 +3481,26 @@ bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::Fixe
         static_cast<unsigned int>(civicIndex));
     const auto& gameCulture = GameCore::Game::Culture::Get();
     bool bConvertToOverflow = false;
-    if (civicIndex != GameCore::CivicTypes(-1) && civic && gameCulture.HasCivic(civicIndex)
-        && (!HasCivic(civicIndex) || civic->IsRepeatable())) {
+    if (civicIndex == GameCore::CivicTypes(-1) || !civic) {
+        bConvertToOverflow = true;
+    } else if (!gameCulture.HasCivic(civicIndex)) {
+        bConvertToOverflow = true;
+    } else if (HasCivic(civicIndex) && !civic->IsRepeatable()) {
+        bConvertToOverflow = true;
+    }
+
+    if (bConvertToOverflow) {
+        m_xCulturalOverflow += xChange;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x8aba2360u), static_cast<int>(GetPlayer().GetID()));
+    } else {
         const GameCore::FixedPoint xProgress =
             m_axCulturalProgress.get()[static_cast<size_t>(civicIndex)] + xChange;
         const GameCore::FixedPoint xCultureCost(GetCultureCost(civicIndex));
-        bConvertToOverflow = xProgress > xCultureCost;
-        if (bConvertToOverflow) m_xCulturalOverflow = xProgress - xCultureCost;
+        if (xProgress > xCultureCost) m_xCulturalOverflow = xProgress - xCultureCost;
         bCompleted = SetCulturalProgress(civicIndex, xProgress);
-        return bCompleted;
     }
-    m_xCulturalOverflow += xChange;
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x8aba2360u), static_cast<int>(GetPlayer().GetID()));
-    return false;
+    return bCompleted;
 }
 
 // Linux XP2 RVA 0x2a76d90
