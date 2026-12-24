@@ -790,10 +790,9 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
     if (attributes.GetDistrictType() != GameCore::DistrictTypes{-1}) return false;
     if (GameCore::Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) return false;
     if (!ignoreOwner && (ePlayer == GameCore::PlayerTypes{-1} || pkPlot->GetOwner() != ePlayer)) return false;
+    const uint purchaseCityID = attributes.GetOwningCity().GetID();
     if (pkCity) {
-        const auto owningCity = attributes.GetOwningCity();
-        const auto owningCityID = owningCity.GetID();
-        if ((owningCityID != -1 || !ignoreOwner) && owningCityID != pkCity->GetID()) return false;
+        if (pkCity->GetID() != purchaseCityID && !(ignoreOwner && purchaseCityID == 0xffffffffu)) return false;
         if (map->GetPlotDistance(pkCity->GetLocation(), pkPlot->GetLocation()) > 3) return false;
     }
     const auto resourceType = GameCore::Map::Resource::Manager::GetVisibleResource(ePlayer, pkPlot->GetResourceType());
@@ -801,7 +800,7 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
         if (!ignoreHarvestableResources) return false;
         const auto* resource = Definitions::GetResourceDefinitions().At(
             static_cast<unsigned int>(pkPlot->GetResourceType()));
-        if (!resource || !resource->GetHarvests().GetCount()) return false;
+        if (!resource->GetHarvests().GetCount()) return false;
     }
     if (attributes.GetWonderType() != GameCore::BuildingTypes{-1} && attributes.IsWonderComplete()) return false;
     if (building->IsRequiresRiver() && !pkPlot->IsRiver()) return false;
@@ -811,63 +810,31 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
     if (building->IsMustNotBeLake() && pkPlot->IsLake()) return false;
     const auto improvementType = pkPlot->GetImprovementType();
     if (improvementType != GameCore::ImprovementTypes{-1}) {
-        const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(improvementType));
-        if (!improvement || !improvement->IsRemovable()) return false;
+        const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(pkPlot->GetImprovementType()));
+        if (!improvement->IsRemovable()) return false;
     }
     if (building->IsAdjacentToMountain()) {
         bool found = false;
-        const auto location = pkPlot->GetLocation();
         for (int d = 0; d < 6; ++d) {
-            const auto* adjacent = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(d));
+            const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
             if (adjacent && adjacent->IsMountain()) found = true;
         }
         if (!found) return false;
     }
     if (building->IsAdjacentCapital()) {
         bool found = false;
-        const auto location = pkPlot->GetLocation();
         for (int d = 0; d < 6; ++d) {
-            const auto* adjacent = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(d));
+            const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
             if (!adjacent || !adjacent->IsCity()) continue;
             const auto* city = City::CManager::GetCity(adjacent->GetCityAttributes().GetOwningCity());
-            if (city && city->IsCapital() && city->GetOwner() == pkPlot->GetOwner()) found = true;
+            if (city->IsCapital() && city->GetOwner() == pkPlot->GetOwner()) found = true;
         }
         if (!found) return false;
     }
-    const auto* buildingXP2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetBuildingTypeHash());
-    if (buildingXP2 && buildingXP2->IsBridge()) {
-        if (!pkPlot->IsWater()) return false;
-        const auto location = pkPlot->GetLocation();
-        bool previousShallowWater = false;
-        int shallowWaterTransitions = 0;
-        for (int d = 0; d < 6; ++d) {
-            const auto* adjacent = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(d));
-            if (!adjacent) continue;
-            const bool shallowWater = adjacent->IsShallowWater();
-            if (d != 0 && previousShallowWater != shallowWater) ++shallowWaterTransitions;
-            previousShallowWater = shallowWater;
-        }
-        if (shallowWaterTransitions != 3 && shallowWaterTransitions != 4) return false;
-        bool hasLandAcrossWater = false;
-        for (int d = 0; d < 3; ++d) {
-            const auto* first = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(d));
-            const auto* opposite = map->GetAdjacentPlot(
-                location, static_cast<GameCore::DirectionTypes>(d + 3));
-            if (first && opposite && !first->IsWater() && !opposite->IsWater() &&
-                !first->IsImpassable() && !opposite->IsImpassable()) {
-                hasLandAcrossWater = true;
-            }
-        }
-        if (!hasLandAcrossWater) return false;
-    }
-    if (buildingXP2 && buildingXP2->IsCanalWonder()) {
-        if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, nullptr, false)) return false;
-        if (GameCore::Rules::Cities::Get().GetCanalWonderDirection(pkPlot) == GameCore::DirectionTypes{-1})
-            return false;
-    }
-
-    if (const auto* adjacentImprovement = building->GetAdjacentImprovementReference()) {
+    const auto& adjacentImprovement = building->GetAdjacentImprovementReference();
+    if (adjacentImprovement) {
         bool found = false;
+        const auto* pMap = Context::Globals::GetMap();
         const auto type = GameCore::ImprovementTypes{static_cast<int>(adjacentImprovement->GetCollectionIndex())};
         const auto adjacentImprovementPlot = [&found, type](const GameCore::Map::Plot::Instance* adjacent) {
             if (!adjacent || found) return;
@@ -879,79 +846,140 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
             if (player.GetImprovements().IsOccupiedByEnemy(adjacent->GetIndex())) return;
             found = true;
         };
-        map->IterateRing(pkPlot, 1, adjacentImprovementPlot);
+        pMap->IterateRing(pkPlot, 1, adjacentImprovementPlot);
         if (!found) return false;
     }
 
-    const auto featureType = pkPlot->GetFeatureType();
-    bool featurePlacementAllowed = false;
-    if (featureType != GameCore::FeatureTypes{-1}) {
-        const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(featureType));
-        const auto* featureXP2 = feature ? Definitions::GetFeature_XP2Definitions().Find(feature->GetFeatureTypeHash()) : nullptr;
-        featurePlacementAllowed = featureXP2 && featureXP2->IsValidWonderPlacement();
-    }
+    bool bMissingRequiredFeature = false;
+    bool bHasInvalidFeature = false;
+    bool bSkipTerrainCheck = false;
+    bool bIsWonderValidPlacement = false;
+
     const auto& requiredFeatures = building->GetRequiredFeatures();
     const auto& validFeatures = building->GetValidFeatures();
-    bool skipTerrainCheck = false;
-    if (requiredFeatures.GetCount()) {
-        const auto* feature = featureType == GameCore::FeatureTypes{-1} ? nullptr :
-            Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(featureType));
-        if (!feature || !requiredFeatures.Contains(feature)) return false;
-        skipTerrainCheck = true;
-    } else if (featureType != GameCore::FeatureTypes{-1} && !featurePlacementAllowed &&
-               !modifiedValidFeature) {
-        const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(featureType));
-        if (!ignoreRemovableFeatures || !feature || !feature->IsRemovable()) {
-            if (!feature || !validFeatures.Contains(feature)) return false;
-            skipTerrainCheck = true;
+    const auto eFeatureType = pkPlot->GetFeatureType();
+    if (eFeatureType != GameCore::FeatureTypes{-1}) {
+        const auto& pkFeatures = Definitions::GetFeatureDefinitions();
+        const auto& pkFeaturesXP2 = Definitions::GetFeature_XP2Definitions();
+        const auto* pFeature = pkFeatures.Find(static_cast<unsigned int>(eFeatureType));
+        if (pFeature) {
+            const auto* pXP2FeatureInfo = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
+            if (pXP2FeatureInfo && pXP2FeatureInfo->IsValidWonderPlacement()) bIsWonderValidPlacement = true;
         }
     }
-    if (GameCore::Game::Fallout::Manager::GetInstance().GetFalloutPreventsWork(pkPlot->GetIndex()) ||
-        GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
-    if (!skipTerrainCheck) {
+
+    if (requiredFeatures.GetCount() > 0) {
+        bMissingRequiredFeature = true;
+        if (eFeatureType == GameCore::FeatureTypes{-1}) {
+            return false;
+        } else {
+            const auto* featureInfo = Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(eFeatureType));
+            if (requiredFeatures.Contains(featureInfo)) {
+                bMissingRequiredFeature = false;
+                bSkipTerrainCheck = true;
+            }
+        }
+    } else if (!modifiedValidFeature && eFeatureType != GameCore::FeatureTypes{-1} &&
+               !(ignoreRemovableFeatures && Definitions::GetFeatureDefinitions().Find(
+                   static_cast<unsigned int>(pkPlot->GetFeatureType()))->IsRemovable()) && !bIsWonderValidPlacement) {
+        const auto* featureInfo = Definitions::GetFeatureDefinitions().Find(static_cast<unsigned int>(eFeatureType));
+        bHasInvalidFeature = true;
+        if (validFeatures.GetCount() > 0 && validFeatures.Contains(featureInfo)) {
+            bHasInvalidFeature = false;
+            bSkipTerrainCheck = true;
+        }
+    }
+    if (bHasInvalidFeature || bMissingRequiredFeature) {
+        if (bMissingRequiredFeature || !ignoreRemovableFeatures || !Definitions::GetFeatureDefinitions().Find(
+                static_cast<unsigned int>(pkPlot->GetFeatureType()))->IsRemovable()) return false;
+    }
+    if (GameCore::Game::Fallout::Manager::GetInstance().GetFalloutPreventsWork(pkPlot->GetIndex())) return false;
+    if (GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
+    if (!bSkipTerrainCheck) {
+        const auto eTerrainType = pkPlot->GetTerrainType();
+        const auto* terrainInfo = Definitions::GetTerrainDefinitions().At(static_cast<unsigned int>(eTerrainType));
         const auto& validTerrains = building->GetValidTerrains();
-        if (validTerrains.GetCount()) {
-            const auto* terrain = Definitions::GetTerrainDefinitions().At(static_cast<unsigned int>(pkPlot->GetTerrainType()));
-            if (!terrain || !validTerrains.Contains(terrain)) return false;
-        } else if (pkPlot->IsWater()) return false;
-        if ((pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsCanyon()) && !validTerrains.GetCount())
+        bool bTerrainValid = false;
+        bool bOneMoreTerrainEntries = validTerrains.GetCount() > 0;
+        if (validTerrains.GetCount() == 0 || validTerrains.Contains(terrainInfo)) bTerrainValid = true;
+        if (bOneMoreTerrainEntries && !bTerrainValid) return false;
+        if (!bOneMoreTerrainEntries && pkPlot->IsWater()) return false;
+        if ((pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsCanyon()) && validTerrains.GetCount() == 0)
             return false;
     }
 
-    const auto* adjacentDistrict = building->GetAdjacentDistrictReference();
-    const auto* adjacentResource = building->GetAdjacentResourceReference();
-    const auto requiredDistrictType = adjacentDistrict ? adjacentDistrict->GetCollectionIndex() : 0u;
-    bool districtFound = !adjacentDistrict || ignoreAdjacentDistrictRequirement;
-    bool resourceFound = !adjacentResource;
-    const auto location = pkPlot->GetLocation();
-    for (int d = 0; d < 6; ++d) {
-        const auto* adjacent = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(d));
-        if (!adjacent) continue;
-        if (adjacentResource && adjacent->GetResourceType() == GameCore::ResourceTypes{
-                static_cast<int>(adjacentResource->GetCollectionIndex())}) resourceFound = true;
-        if (!adjacentDistrict || ignoreAdjacentDistrictRequirement || adjacent->GetOwner() != pkPlot->GetOwner() ||
-            !(adjacent->GetCityAttributes().GetOwningCity() == attributes.GetOwningCity())) continue;
-        if (!adjacent->GetCityAttributes().IsDistrictComplete()) continue;
-        const auto adjacentDistrictType = adjacent->GetCityAttributes().GetDistrictType();
-        if (adjacentDistrictType == GameCore::DistrictTypes{
-                static_cast<int>(requiredDistrictType)}) {
-            districtFound = true;
-            continue;
+    const auto* buildingXP2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetBuildingTypeHash());
+    if (buildingXP2 && buildingXP2->IsBridge()) {
+        if (!pkPlot->IsWater()) return false;
+        bool previousShallowWater = false;
+        int shallowWaterTransitions = 0;
+        for (int d = 0; d < 6; ++d) {
+            const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
+            if (!adjacent) continue;
+            const bool shallowWater = adjacent->IsShallowWater();
+            if (d != 0 && previousShallowWater != shallowWater) ++shallowWaterTransitions;
+            previousShallowWater = shallowWater;
         }
-        const auto* districtDefinition = Definitions::GetDistrictDefinitions().At(
-            requiredDistrictType);
-        if (!districtDefinition) continue;
-        for (const auto* replacement : districtDefinition->GetReplacedByCollection()) {
-            if (!replacement) continue;
-            const auto* replacementDistrict = replacement->GetReplacementDistrictReference();
-            if (replacementDistrict && replacementDistrict->GetCollectionIndex() ==
-                    static_cast<unsigned int>(adjacentDistrictType)) {
-                districtFound = true;
-                break;
+        if (shallowWaterTransitions != 3 && shallowWaterTransitions != 4) return false;
+        bool hasLandAcrossWater = false;
+        for (int d = 0; d < 3 && !hasLandAcrossWater; ++d) {
+            const auto* first = map->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
+            const auto* opposite = map->GetAdjacentPlot(
+                pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d + 3));
+            if (first && opposite && !first->IsWater() && !opposite->IsWater() &&
+                !first->IsImpassable() && !opposite->IsImpassable()) {
+                hasLandAcrossWater = true;
+            }
+        }
+        if (!hasLandAcrossWater) return false;
+    } else if (buildingXP2 && buildingXP2->IsCanalWonder()) {
+        if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, nullptr, false)) return false;
+        if (GameCore::Rules::Cities::Get().GetCanalWonderDirection(pkPlot) == GameCore::DirectionTypes{-1})
+            return false;
+    }
+
+    bool bAdjacentDistrict = false;
+    bool bAdjacentResource = false;
+    bool bAdjacencyNotRequiredResource = true;
+    bool bAdjacencyNotRequiredDistrict = true;
+    const auto* pAdjacentDistrict = building->GetAdjacentDistrictReference();
+    const auto* pAdjacentResource = building->GetAdjacentResourceReference();
+    if (pAdjacentDistrict && !ignoreAdjacentDistrictRequirement) {
+        const auto eDistrict = static_cast<GameCore::DistrictTypes>(pAdjacentDistrict->GetCollectionIndex());
+        bAdjacencyNotRequiredDistrict = false;
+        const auto* pkMap = Context::Globals::GetMap();
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
+            if (pkAdjacentPlot && pkAdjacentPlot->GetOwner() == ePlayer &&
+                pkAdjacentPlot->GetCityAttributes().GetOwningCity() == pkPlot->GetCityAttributes().GetOwningCity()) {
+                if (pkAdjacentPlot->GetCityAttributes().GetDistrictType() == eDistrict &&
+                    pkAdjacentPlot->GetCityAttributes().IsDistrictComplete()) bAdjacentDistrict = true;
+
+                const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(eDistrict));
+                const auto& replacesDistrict = pDistrictInfo->GetReplacedByCollection();
+                for (const auto& pReplaceReference : replacesDistrict) {
+                    if (!pReplaceReference) continue;
+                    const auto* replacement = pReplaceReference->GetReplacementDistrictReference();
+                    if (!replacement) continue;
+                    const auto eDistrictReplacement = static_cast<GameCore::DistrictTypes>(replacement->GetCollectionIndex());
+                    if (pkAdjacentPlot->GetCityAttributes().GetDistrictType() == eDistrictReplacement &&
+                        pkAdjacentPlot->GetCityAttributes().IsDistrictComplete()) bAdjacentDistrict = true;
+                }
             }
         }
     }
-    return districtFound && resourceFound;
+    if (pAdjacentResource) {
+        const auto eResource = static_cast<GameCore::ResourceTypes>(pAdjacentResource->GetCollectionIndex());
+        bAdjacencyNotRequiredResource = false;
+        const auto* pkMap = Context::Globals::GetMap();
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
+            if (pkAdjacentPlot && pkAdjacentPlot->GetResourceType() == eResource) bAdjacentResource = true;
+        }
+    }
+    if ((bAdjacencyNotRequiredDistrict || bAdjacentDistrict) &&
+        (bAdjacencyNotRequiredResource || bAdjacentResource)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a3b570
