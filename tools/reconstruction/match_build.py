@@ -117,6 +117,17 @@ def source_contexts(sources, tree, includes=()):
             if "FAutoVariableAccess.inl" not in includes:
                 context.extend(["-include", "FAutoVariableAccess.inl"])
             context.extend(["-include", team])
+        # Tactical.cpp:113 constructs the callbacks (0x2195b40) in the
+        # same translation unit, without a cleanup at 0x21958f3.
+        # The UnitID temporary in ExecuteLeaderFormationMoves (0x219fb79)
+        # also has no cleanup when both weak constructors are visible.
+        callbacks = "GameCore/AI/TacticalAiControlCallbacks.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/Tactical.cpp"
+                and callbacks not in includes):
+            for path in ("FAutoVariableAccess.inl", callbacks, "GameCore/Player/UnitID.cpp",
+                         "GameCore/Player/ComponentIDConstructors.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # GameAttribute.h:462 and :467 define the weak constructor
         # (0x2126a00) and Value (0x1fe53a0). DoBuilds (0x284dea0) sees
         # both definitions in XP2, including the constructor's cleanup.
