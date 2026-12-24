@@ -695,16 +695,6 @@ int Diplomacy::GetAlliancePointsModifier() const {
     return m_iAlliancePointsForModifier.get();
 }
 
-// Linux XP2 RVA 0x2988960
-bool Diplomacy::IsGrievanceDecayDisabled() const {
-    return m_bGrievanceDecayDisabled.get();
-}
-
-// Linux XP2 RVA 0x2988a10
-int Diplomacy::GetGrievanceDecayModifier() const {
-    return m_iGrievanceDecayModifier.get();
-}
-
 // Linux XP2 RVA 0x2aa73f0
 bool Diplomacy::HasCityConvertedBy(GameCore::PlayerTypes ePlayer) const {
     return m_bConvertedCity.get()[static_cast<size_t>(ePlayer)];
