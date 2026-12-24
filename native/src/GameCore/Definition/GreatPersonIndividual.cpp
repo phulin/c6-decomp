@@ -365,9 +365,6 @@ const char * GreatPersonIndividual::GetTypeName() const { return m_GreatPersonIn
 // Linux XP2 RVA 0x242fa00
 const char * GreatPersonIndividual::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.c_str(); }
 
-// Linux XP2 RVA 0x242fa10
-const GameCore::Definition::District * GreatPersonIndividual::GetActionRequiresCompletedDistrictReference() const { return m_ActionRequiresCompletedDistrictReference; }
-
 // Linux XP2 RVA 0x242fa20
 const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain.IsValid() ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
 

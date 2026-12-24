@@ -548,9 +548,11 @@ def source_contexts(sources, tree, includes=()):
         # OnInitialize (0x23397e0) and the CollectionParameters
         # constructor share _GameEffects_XP2_All.cpp. Construction at
         # +0x1ae has no cleanup edge in that unit.
-        if (source.resolve() == ROOT / "native/src/GameEffects/Requirements/CollectionRequirement.cpp"
-                and "GameEffects/CollectionParameters.cpp" not in includes):
-            context.extend(["-include", "GameEffects/CollectionParameters.cpp"])
+        # UpdateRequirements (0x2339bc0) also sees GetRequirementSystem.
+        if source.resolve() == ROOT / "native/src/GameEffects/Requirements/CollectionRequirement.cpp":
+            for path in ("GameEffects/CollectionParameters.cpp", "GameEffects/Instance.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # The four Validation::Check_No*References methods (0x233d790
         # through 0x233dde0) and MakeObject overloads (e.g. 0x233e320)
         # use the same translation-unit-local pool.

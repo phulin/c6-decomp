@@ -135,62 +135,64 @@ void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnecti
         "R.RequirementType order by T.Hash", -1));
     std::unique_ptr<Database::IDatabaseQuery1> pArgumentsQuery(pDB->Query(
         "SELECT Name, Value, Type, Extra, SecondExtra from RequirementArguments where RequirementId = ?", -1));
-    if (!pQuery || !pArgumentsQuery) {
-        Logging::ErrorLoadingRequirementDefinitions();
-        return;
-    }
+    if (pQuery && pArgumentsQuery) {
+        std::vector<RequirementDefinitionReference> requirements;
+        unsigned count = 0;
+        while (pQuery->Step()) {
+            RequirementId id = StringOrEmpty(pQuery->GetText(0));
+            RequirementTypeId typeId = static_cast<RequirementTypeId>(pQuery->GetInt(1));
+            bool inverse = pQuery->GetBool(2);
+            bool persistent = pQuery->GetBool(3);
+            bool reverse = pQuery->GetBool(4);
+            bool triggered = pQuery->GetBool(5);
+            int impact = pQuery->GetInt(6);
+            int likeliness = pQuery->GetInt(7);
+            int progressweight = pQuery->GetInt(8);
+            if (!id.empty()) {
+                ArgumentList arguments;
+                pArgumentsQuery->BindText(1, id.c_str(), -1);
+                while (pArgumentsQuery->Step()) {
+                    std::string name = StringOrEmpty(pArgumentsQuery->GetText(0));
+                    std::string value = StringOrEmpty(pArgumentsQuery->GetText(1));
+                    std::string function = StringOrEmpty(pArgumentsQuery->GetText(2));
+                    std::string extra = StringOrEmpty(pArgumentsQuery->GetText(3));
+                    std::string secondExtra = StringOrEmpty(pArgumentsQuery->GetText(4));
+                    arguments.emplace_back(std::move(name), std::move(value), std::move(function),
+                                           std::move(extra), std::move(secondExtra));
+                }
+                pArgumentsQuery->Reset();
 
-    std::vector<RequirementDefinitionReference> requirements;
-    unsigned count = 0;
-    while (pQuery->Step()) {
-        RequirementId id = StringOrEmpty(pQuery->GetText(0));
-        RequirementTypeId typeId = static_cast<RequirementTypeId>(pQuery->GetInt(1));
-        bool inverse = pQuery->GetBool(2);
-        bool persistent = pQuery->GetBool(3);
-        bool reverse = pQuery->GetBool(4);
-        bool triggered = pQuery->GetBool(5);
-        int impact = pQuery->GetInt(6);
-        int likeliness = pQuery->GetInt(7);
-        int progressweight = pQuery->GetInt(8);
-        if (id.empty()) continue;
-
-        ArgumentList arguments;
-        pArgumentsQuery->BindText(1, id.c_str(), -1);
-        while (pArgumentsQuery->Step()) {
-            std::string name = StringOrEmpty(pArgumentsQuery->GetText(0));
-            std::string value = StringOrEmpty(pArgumentsQuery->GetText(1));
-            std::string function = StringOrEmpty(pArgumentsQuery->GetText(2));
-            std::string extra = StringOrEmpty(pArgumentsQuery->GetText(3));
-            std::string secondExtra = StringOrEmpty(pArgumentsQuery->GetText(4));
-            arguments.emplace_back(std::move(name), std::move(value), std::move(function),
-                                   std::move(extra), std::move(secondExtra));
-        }
-        pArgumentsQuery->Reset();
-
-        GameEffects::Memory::Allocator<SimpleRequirementDefinition> allocator;
-        RequirementDefinitionReference definition = std::allocate_shared<SimpleRequirementDefinition>(
-            allocator, std::move(id), typeId, impact, likeliness, progressweight, inverse,
-            persistent, reverse, triggered, std::move(arguments));
-        requirements.push_back(std::move(definition));
-        ++count;
-    }
-
-    for (auto first = requirements.begin(); first != requirements.end(); ++first) {
-        std::vector<std::string> aliases;
-        requirementSystem.AddRequirementDefinition(*first);
-        for (auto next = first + 1; next != requirements.end();) {
-            if ((*first)->Matches(next->get())) {
-                requirementSystem.AddRequirementDefinition(*next);
-                Logging::DuplicateRequirementDefinition(first->get(), next->get());
-                aliases.emplace_back(next->get()->GetId());
-                next = requirements.erase(next);
-            } else {
-                ++next;
+                GameEffects::Memory::Allocator<SimpleRequirementDefinition> allocator;
+                RequirementDefinitionReference definition = std::allocate_shared<SimpleRequirementDefinition>(
+                    allocator, std::move(id), typeId, impact, likeliness, progressweight, inverse,
+                    persistent, reverse, triggered, std::move(arguments));
+                requirements.push_back(std::move(definition));
+                ++count;
             }
         }
+
+        std::vector<std::string> aliases;
+        for (auto first = requirements.begin(); first != requirements.end(); ++first) {
+            aliases.clear();
+            auto& a = *first;
+            requirementSystem.AddRequirementDefinition(a);
+            for (auto next = first + 1; next != requirements.end();) {
+                auto& b = *next;
+                if (a->Matches(b.get())) {
+                    requirementSystem.AddRequirementDefinition(b);
+                    Logging::DuplicateRequirementDefinition(a.get(), b.get());
+                    aliases.emplace_back(b->GetId());
+                    next = requirements.erase(next);
+                } else {
+                    ++next;
+                }
+            }
+        }
+        Logging::LoadedRequirementDefinitions(count);
+        pQuery->Reset();
+    } else {
+        Logging::ErrorLoadingRequirementDefinitions();
     }
-    Logging::LoadedRequirementDefinitions(count);
-    pQuery->Reset();
 }
 
 // Linux XP2 RVA 0x23cba70
