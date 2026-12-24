@@ -3,6 +3,7 @@
 #include "GameCore/Optional.inl"
 #include <utility>
 #include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/EraReferences.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -157,11 +158,6 @@ const BonusMinorStartingUnitReferenceCollection & Era::GetBonusMinorStartingUnit
 // Linux XP2 RVA 0x2290f30
 void Era::SetBonusMinorStartingUnitCollection(BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection) {
     m_BonusMinorStartingUnitCollection = std::move(bonusMinorStartingUnitCollection);
-}
-
-// Linux XP2 RVA 0x20e0130
-const CivicReferenceCollection & Era::GetCivicCollectionReference() const {
-    return m_CivicCollectionReference;
 }
 
 // Linux XP2 RVA 0x2291250

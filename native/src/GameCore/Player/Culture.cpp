@@ -87,6 +87,16 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 
 } // namespace GameCore::Player
 
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/EraReferences.inl"
+#include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/CivicReferences.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Definition/District.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Player/ReligionAccess.inl"
+#include "String/Base.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/TourismLocation.hpp"
@@ -1680,7 +1690,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
     bool bOutputtingString = pkDetailsString != nullptr;
     Localization::String szTitleString("");
     Localization::String szTourismInfoString("");
-    int iReturnValue;
+    int iReturnValue = 0;
     const GameCore::PlotCoord kLocation =
         GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex)->GetLocation();
     const GameCore::Map::Plot::Instance * pkPlot =
@@ -1695,7 +1705,6 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
     const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
 
     if (eDistrict != GameCore::DistrictTypes(-1)) {
-        iReturnValue = 0;
         const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCityInstance) {
@@ -1707,78 +1716,52 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 if (GameCore::Definitions::GetDistrictDefinitions().At(
                         static_cast<unsigned int>(eDistrict))->IsInternalOnly()
                     && aBldgs.size() > 0) {
-                    const GameCore::BuildingTypes eBuilding = aBldgs[0];
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
-                        szTitleString = lookup;
-                    }
+                    szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                     szTitleString << GameCore::Definitions::GetBuildingDefinitions().At(
-                        static_cast<unsigned int>(eBuilding))->GetName();
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_WONDER_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                        static_cast<unsigned int>(aBldgs[0]))->GetName();
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_WONDER_TOOLTIP");
                 } else {
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
-                        szTitleString = lookup;
-                    }
+                    szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                     szTitleString << pkDistrict->GetName();
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_DISTRICT_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_DISTRICT_TOOLTIP");
                 }
 
-                const auto * pkDistrictDefinition = GameCore::Definitions::GetDistrictDefinitions().At(
-                    static_cast<unsigned int>(eDistrict));
-                if (pkDistrictDefinition->IsAllowsHolyCity()
+                if (GameCore::Definitions::GetDistrictDefinitions().At(
+                        static_cast<unsigned int>(eDistrict))->IsAllowsHolyCity()
                     && kPlayer.GetReligion().GetHolyCity()
                     && kPlayer.GetReligion().GetHolyCity()->GetID() == pkCityInstance->GetID()) {
                     if (kPlayer.GetReligion().GetReligionCreated()) {
-                        const int iHolyCityTourism =
+                        int iTourism =
                             GameCore::Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
+                        iTourism = iTourism * (100 + iModifier) / 100;
+                        iReturnValue += iTourism;
                         Localization::String szTemp(szTourismInfoString);
-                        {
-                            const auto lookup = Localization::Lookup(
-                                "LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
-                            szTourismInfoString = lookup;
-                        }
+                        szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
                         szTourismInfoString << szTemp;
                         szTourismInfoString << kPlayer.GetReligion().GetReligionCreated()->GetName().c_str();
-                        const int iTourism = iHolyCityTourism * (100 + iModifier) / 100;
                         szTourismInfoString << iTourism;
-                        iReturnValue += iTourism;
                     }
                 }
 
                 int iDistrictTourism = pkDistrict->GetTourismChange();
                 if (iDistrictTourism > 0) {
+                    int iTourism = iDistrictTourism * (100 + iModifier) / 100;
+                    iReturnValue += iTourism;
                     Localization::String szTemp(szTourismInfoString);
-                    {
-                        const auto lookup = Localization::Lookup(
-                            "LOC_TOURISM_LENS_GREAT_PEOPLE_LINE_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_GREAT_PEOPLE_LINE_TOOLTIP");
                     szTourismInfoString << szTemp;
-                    iDistrictTourism = iDistrictTourism * (100 + iModifier) / 100;
-                    szTourismInfoString << iDistrictTourism;
-                    iReturnValue += iDistrictTourism;
+                    szTourismInfoString << iTourism;
                 }
 
                 int iDistrictYieldTourism =
                     pkDistrict->GetAllCalculatedTourismAdjacencyYieldModifier();
                 if (iDistrictYieldTourism > 0) {
+                    int iTourism = iDistrictYieldTourism * (100 + iModifier) / 100;
+                    iReturnValue += iTourism;
                     Localization::String szTemp(szTourismInfoString);
-                    {
-                        const auto lookup = Localization::Lookup(
-                            "LOC_TOURISM_LENS_DISTRICT_YIELDS_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_DISTRICT_YIELDS_TOOLTIP");
                     szTourismInfoString << szTemp;
-                    iDistrictYieldTourism = iDistrictYieldTourism * (100 + iModifier) / 100;
-                    szTourismInfoString << iDistrictYieldTourism;
-                    iReturnValue += iDistrictYieldTourism;
+                    szTourismInfoString << iTourism;
                 }
 
                 if (GameCore::Definitions::GetDistrictDefinitions().At(
@@ -1787,15 +1770,12 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     int iWonderTourism =
                         pkCityInstance->GetBuildings().GetTourismFromOneWonder(aBldgs[0]);
                     if (iWonderTourism > 0) {
+                        int iTourism = iWonderTourism * (100 + iModifier) / 100;
+                        iReturnValue += iTourism;
                         Localization::String szTemp(szTourismInfoString);
-                        {
-                            const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_WONDER_LINE_TOOLTIP");
-                            szTourismInfoString = lookup;
-                        }
+                        szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_WONDER_LINE_TOOLTIP");
                         szTourismInfoString << szTemp;
-                        iWonderTourism = iWonderTourism * (100 + iModifier) / 100;
-                        szTourismInfoString << iWonderTourism;
-                        iReturnValue += iWonderTourism;
+                        szTourismInfoString << iTourism;
                     }
                 }
 
@@ -1804,22 +1784,18 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                         pkCityInstance->GetBuildings().GetBuildingTourismFromGreatWorks(true, eBuilding)
                         + pkCityInstance->GetBuildings().GetBuildingTourismFromGreatWorks(false, eBuilding);
                     if (iTourism <= 0) continue;
+                    iTourism = iTourism * (100 + iModifier) / 100;
+                    iReturnValue += iTourism;
                     Localization::String szTemp(szTourismInfoString);
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_GREAT_WORK_LINE_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_GREAT_WORK_LINE_TOOLTIP");
                     szTourismInfoString << szTemp;
                     szTourismInfoString << GameCore::Definitions::GetBuildingDefinitions().At(
                         static_cast<unsigned int>(eBuilding))->GetName();
-                    iTourism = iTourism * (100 + iModifier) / 100;
                     szTourismInfoString << iTourism;
-                    iReturnValue += iTourism;
                 }
             }
         }
     } else if (eImprovement != GameCore::ImprovementTypes(-1)) {
-        iReturnValue = 0;
         const auto & kImprovementInfo = GameCore::Definitions::GetImprovementDefinitions();
         const auto & kTourismInfo = GameCore::Definitions::GetImprovement_TourismDefinitions();
         const auto * pkImprovementTourism = kTourismInfo.Find(
@@ -1837,70 +1813,48 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
                     pkPlot->GetCityAttributes().GetOwningCity());
                 if (pkCityInstance) {
-                    iReturnValue = pkCityInstance->GetCulture().GetTourismFromImprovementOnPlot(
+                    int iTourism = pkCityInstance->GetCulture().GetTourismFromImprovementOnPlot(
                         eTourismType, pkPlot,
                         pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement));
-                    iReturnValue = iReturnValue * (100 + iModifier) / 100;
+                    iTourism = iTourism * (100 + iModifier) / 100;
+                    iReturnValue += iTourism;
                     if (bOutputtingString) {
-                        {
-                            const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
-                            szTitleString = lookup;
-                        }
+                        szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                         szTitleString << kImprovementInfo.At(
                             static_cast<unsigned int>(eImprovement))->GetName();
-                        if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_CULTURE) {
-                            {
-                                const auto lookup = Localization::Lookup(
-                                    "LOC_TOURISM_LENS_IMPROVEMENT_CULTURE_TOOLTIP");
-                                szTourismInfoString = lookup;
-                            }
-                            szTourismInfoString << iReturnValue;
-                        } else if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_APPEAL) {
+                        if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_APPEAL) {
                             const auto * pkImprovement = kImprovementInfo.Find(
                                 static_cast<unsigned int>(eImprovement));
                             if (pkImprovement) {
-                                {
-                                    const auto lookup = Localization::Lookup(
-                                        "LOC_TOURISM_LENS_IMPROVEMENT_APPEAL_TOOLTIP");
-                                    szTourismInfoString = lookup;
-                                }
+                                szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_APPEAL_TOOLTIP");
                                 szTourismInfoString << pkImprovement->GetName();
-                                szTourismInfoString << iReturnValue;
+                                szTourismInfoString << iTourism;
                             }
+                        } else if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_CULTURE) {
+                            szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_CULTURE_TOOLTIP");
+                            szTourismInfoString << iTourism;
                         } else {
-                            {
-                                const auto lookup = Localization::Lookup(
-                                    "LOC_TOURISM_LENS_IMPROVEMENT_OTHER_TOOLTIP");
-                                szTourismInfoString = lookup;
-                            }
-                            szTourismInfoString << iReturnValue;
+                            szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_OTHER_TOOLTIP");
+                            szTourismInfoString << iTourism;
                         }
                     }
                 }
             }
         }
     } else if (eFeature != GameCore::FeatureTypes(-1)) {
-        iReturnValue = 0;
         const auto & kFeatureInfo = GameCore::Definitions::GetFeatureDefinitions();
         const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCityInstance) {
-            iReturnValue = pkCityInstance->GetCulture().GetTourismPerFeature();
+            int iTourism = pkCityInstance->GetCulture().GetTourismPerFeature();
+            iReturnValue += iTourism;
             if (bOutputtingString) {
-                {
-                    const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
-                    szTitleString = lookup;
-                }
+                szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                 szTitleString << kFeatureInfo.At(static_cast<unsigned int>(eFeature))->GetName();
-                {
-                    const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_FEATURE_APPEAL_TOOLTIP");
-                    szTourismInfoString = lookup;
-                }
-                szTourismInfoString << iReturnValue;
+                szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_FEATURE_APPEAL_TOOLTIP");
+                szTourismInfoString << iTourism;
             }
         }
-    } else {
-        iReturnValue = 0;
     }
 
     const GameCore::Game::ParkData * pkPark =
@@ -1910,15 +1864,9 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         iTourism = iTourism * (100 + iModifier) / 100;
         iReturnValue += iTourism;
         if (bOutputtingString) {
-            {
-                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
-                szTitleString = lookup;
-            }
+            szTitleString = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
             szTitleString << pkPark->GetName().c_str();
-            {
-                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_PARK_TOOLTIP");
-                szTourismInfoString = lookup;
-            }
+            szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_PARK_TOOLTIP");
             szTourismInfoString << iTourism;
         }
     }
@@ -1935,10 +1883,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 iTourism = iTourism * (100 + iModifier) / 100;
                 iReturnValue += iTourism;
                 if (bOutputtingString) {
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_GREEN_ENERGY_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_GREEN_ENERGY_TOOLTIP");
                     szTourismInfoString << iTourism;
                 }
             }
@@ -1954,10 +1899,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     static_cast<unsigned int>(pkCity->GetCulture().GetMinEraEnhancedTourism()));
                 if (pkMinEraInfo) {
                     Localization::String szTemp(szTourismInfoString);
-                    {
-                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_ERA_TOOLTIP");
-                        szTourismInfoString = lookup;
-                    }
+                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_ERA_TOOLTIP");
                     szTourismInfoString << szTemp;
                     szTourismInfoString << pkCity->GetCulture().GetEnhancedTourismModifier();
                     szTourismInfoString << pkMinEraInfo->GetName();
@@ -1965,8 +1907,8 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     ::String::Basic szCivList(
                         Localization::Lookup("LOC_TOURISM_LENS_NO_CIVS_ELIGIBLE").toUTF8());
                     bool bFirst = true;
-                    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-                    for (GameCore::Player::Instance * const & majorCiv : aliveMajors) {
+                    for (GameCore::Player::Instance * const & majorCiv :
+                            GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                         if (majorCiv->GetID() == kPlayer.GetID()) continue;
                         const auto * const pkMajorCivEraInfo = GameCore::Definitions::GetEraDefinitions().At(
                             static_cast<unsigned int>(majorCiv->GetEras().GetEra()));
@@ -1981,19 +1923,14 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                         } else {
                             szCivList += ", ";
                         }
-                        const char * pszDescription =
-                            majorCiv->GetConfiguration().GetCivilizationShortDescription();
-                        Localization::String szDescription = Localization::Lookup(pszDescription);
-                        const char * szUtf8 = szDescription.toUTF8();
-                        szCivList += szUtf8;
+                        szCivList += Localization::Lookup(
+                            majorCiv->GetConfiguration().GetCivilizationShortDescription()).toUTF8();
                     }
                     szTourismInfoString << szCivList.c_str();
                 }
             }
         }
-    }
 
-    if (bOutputtingString) {
         const auto & locations = m_aTourismLocations.get();
         const auto it = eastl::find_if(locations.begin(), locations.end(),
             [&iPlotIndex](GameCore::Player::TourismLocation location) {
@@ -2002,24 +1939,18 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         if (it != locations.end()) {
             if (it->m_iLifetimeTourism > 0) {
                 Localization::String szTemp(szTourismInfoString);
-                {
-                    const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_INFO_TOOLTIP");
-                    szTourismInfoString = lookup;
-                }
+                szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_INFO_TOOLTIP");
                 szTourismInfoString << szTemp;
                 szTourismInfoString << it->m_iLifetimeTourism;
-            }
-            if (it->m_aTouristCounts.size() > 0) {
-                szTitleString << it->m_aTouristCounts[0].m_iTouristCount;
-            } else {
-                szTitleString << 0;
+                if (it->m_aTouristCounts.size() > 0) {
+                    szTitleString << it->m_aTouristCounts[0].m_iTouristCount;
+                } else {
+                    szTitleString << 0;
+                }
             }
         } else {
             Localization::String szTemp(szTourismInfoString);
-            {
-                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_INFO_TOOLTIP");
-                szTourismInfoString = lookup;
-            }
+            szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_INFO_TOOLTIP");
             szTourismInfoString << szTemp;
             szTourismInfoString << 0;
             szTitleString << 0;
@@ -2244,7 +2175,7 @@ void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eS
     if (!kGameCulture.HasCivic(eCivicIndex)) return;
     if (HasBoostBeenTriggered(eCivicIndex) || HasCivic(eCivicIndex)) return;
 
-    m_abBoostTriggered.edit()[static_cast<unsigned int>(eCivicIndex)] = true;
+    m_abBoostTriggered.edit()[static_cast<size_t>(eCivicIndex)] = true;
     const auto& kCivicDefinitions = GameCore::Definitions::GetCivicDefinitions();
     const auto& kBoostDefinitions = GameCore::Definitions::GetBoostDefinitions();
     GameCore::FixedPoint preBoostProgress = GetCulturalProgress(eCivicIndex);
@@ -2260,37 +2191,32 @@ void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eS
             GameCore::Reporting::Event::Type(0x3feaad02u, static_cast<unsigned int>(eCivicIndex)),
             static_cast<int>(GetPlayer().GetID()), preBoostProgress.AsInt(), static_cast<int>(eSource));
 
-        Data::TypedVariantVectorMap kVarMap;
-        kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
-        kVarMap.SetVariant(0xa5e95793u, preBoostProgress.AsInt());
-        kVarMap.SetVariant(0xe9879216u, static_cast<int>(eSource));
-        Localization::String szSummary;
-        Localization::String szMessage;
         {
-            const Localization::String messageLookup =
-                Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_MESSAGE");
-            szMessage = messageLookup;
+            Data::TypedVariantVectorMap kVarMap;
+            kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
+            kVarMap.SetVariant(0xa5e95793u, preBoostProgress.AsInt());
+            kVarMap.SetVariant(0xe9879216u, static_cast<int>(eSource));
+            Localization::String szSummary;
+            Localization::String szMessage;
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_MESSAGE");
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_SUMMARY");
+            const char* civicName = kCivicDefinitions.At(
+                static_cast<unsigned int>(eCivicIndex))->GetName();
+            szSummary << civicName;
+            szSummary << (*it)->GetBoost();
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xf94c970du),
+                szMessage, szSummary, kVarMap);
         }
-        {
-            const Localization::String summaryLookup =
-                Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_SUMMARY");
-            szSummary = summaryLookup;
-        }
-        const char* civicName = kCivicDefinitions.At(
-            static_cast<unsigned int>(eCivicIndex))->GetName();
-        szSummary << civicName << (*it)->GetBoost();
-        GameCore::Reporting::Notification::Send(
-            GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xf94c970du),
-            szMessage, szSummary, kVarMap);
 
         if (auto* game = GameCore::Context::Globals::EditGame()) {
             game->GetSignals().OnCivicBoostTriggered.Dispatch(m_pPlayer.edit(), eCivicIndex);
         }
 
         GameCore::FixedPoint xCost(GetCultureCost(eCivicIndex));
-        GameCore::FixedPoint xBoost(GameCore::Boost::Manager::GetBoostValue(*it));
-        GameCore::FixedPoint xRatio = xBoost / xCost;
-        GameCore::FixedPoint xBoostPercent = xRatio * GameCore::FixedPoint(100)
+        GameCore::FixedPoint xBoostPercent =
+            GameCore::FixedPoint(GameCore::Boost::Manager::GetBoostValue(*it)) / xCost
+            * GameCore::FixedPoint(100)
             + GameCore::FixedPoint(GetModifiedBoost());
         const int iMaximumBoost = xCost.ScaleByPercentage(xBoostPercent, nullptr).AsInt();
         GameCore::FixedPoint xCultureLeft = xCost - preBoostProgress;
@@ -2306,21 +2232,21 @@ void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eSta
         GameCore::EraTypes eEndEra) {
     GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
     const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
-    const auto* startEra = eraDefinitions.Find(static_cast<unsigned int>(eStartEra));
-    const auto* endEra = eraDefinitions.Find(static_cast<unsigned int>(eEndEra));
+    const auto& startEra = eraDefinitions.Find(static_cast<unsigned int>(eStartEra));
+    const auto& endEra = eraDefinitions.Find(static_cast<unsigned int>(eEndEra));
     const auto& gameCivics = GameCore::Game::Culture::Get();
     if (startEra && endEra) {
-        for (const auto* era : eraDefinitions) {
+        for (auto* const& era : eraDefinitions) {
             if (era->GetChronologyIndex() < startEra->GetChronologyIndex()) continue;
             if (era->GetChronologyIndex() > endEra->GetChronologyIndex()) continue;
-            const auto& civicReferences = era->GetCivicCollectionReference();
-            for (auto civic = civicReferences.begin(); civic != civicReferences.end(); ++civic) {
-                if (!*civic || !GameCore::Boost::Manager::HasBoost(*civic)) continue;
-                const auto eCivic = static_cast<GameCore::CivicTypes>(
-                    (*civic)->GetCollectionIndex());
+            for (const auto* const& civic : era->GetCivicCollectionReference()) {
+                if (!civic || !GameCore::Boost::Manager::HasBoost(civic)) continue;
+                auto eCivic = static_cast<GameCore::CivicTypes>(
+                    civic->GetCollectionIndex());
                 if (gameCivics.HasCivic(eCivic) && !HasCivic(eCivic)
                     && !HasBoostBeenTriggered(eCivic)) {
-                    civics.push_back(eCivic, 1);
+                    const int weight = 1;
+                    civics.push_back(eCivic, weight);
                 }
             }
         }
@@ -2331,8 +2257,8 @@ void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eSta
     AutoVariableString rollName("Choosing random civic boost to grant based on era, Player: ");
     rollName << GetPlayer().GetID();
     for (int i = 0; i < iNumFreeBoosts && civics.size() > 0; ++i) {
-        TriggerBoost(civics.RemoveAtRandom(&random, rollName.c_str()),
-            static_cast<GameCore::BoostSource>(2));
+        auto eCivic = civics.RemoveAtRandom(&random, rollName.c_str());
+        TriggerBoost(eCivic, static_cast<GameCore::BoostSource>(2));
     }
 }
 
@@ -2342,8 +2268,8 @@ void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource
     const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
     const auto& gameCivics = GameCore::Game::Culture::Get();
     const GameCore::Definition::Era* earliestEra = nullptr;
-    for (const auto eCivic : gameCivics) {
-        const auto* civic = GameCore::Definitions::GetCivicDefinitions().Find(
+    for (GameCore::CivicTypes eCivic : gameCivics) {
+        const auto* const civic = GameCore::Definitions::GetCivicDefinitions().Find(
             static_cast<unsigned int>(eCivic));
         if (!civic || HasCivic(eCivic) || HasBoostBeenTriggered(eCivic)) continue;
         if (earliestEra && civic->GetEraReference()->GetChronologyIndex()
@@ -2353,16 +2279,16 @@ void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource
     }
 
     if (earliestEra) {
-        for (const auto* era : eraDefinitions) {
+        for (auto* const& era : eraDefinitions) {
             if (era->GetChronologyIndex() != earliestEra->GetChronologyIndex()) continue;
-            const auto& civicReferences = era->GetCivicCollectionReference();
-            for (auto civic = civicReferences.begin(); civic != civicReferences.end(); ++civic) {
-                if (!*civic || !GameCore::Boost::Manager::HasBoost(*civic)) continue;
-                const auto eCivic = static_cast<GameCore::CivicTypes>(
-                    (*civic)->GetCollectionIndex());
+            for (const auto* const& civic : era->GetCivicCollectionReference()) {
+                if (!civic || !GameCore::Boost::Manager::HasBoost(civic)) continue;
+                auto eCivic = static_cast<GameCore::CivicTypes>(
+                    civic->GetCollectionIndex());
                 if (gameCivics.HasCivic(eCivic) && !HasCivic(eCivic)
                     && !HasBoostBeenTriggered(eCivic)) {
-                    civics.push_back(eCivic, 1);
+                    const int weight = 1;
+                    civics.push_back(eCivic, weight);
                 }
             }
         }
@@ -2875,18 +2801,18 @@ bool Culture::CanSlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) const
     const auto* policy = GameCore::Definitions::GetPolicyDefinitions().At(
         static_cast<unsigned int>(policyIndex));
     const auto ePolicyIndex = static_cast<GameCore::PolicyTypes>(policyIndex);
-    if (!policy || IsPolicyBanned(ePolicyIndex) || IsPolicyActive(ePolicyIndex)
-        || !CanPolicyBeSlotted(ePolicyIndex, GetCurrentGovernment())) {
-        return false;
+    if (!policy) return false;
+    if (IsPolicyBanned(ePolicyIndex)) return false;
+    if (!IsPolicyActive(ePolicyIndex) && CanPolicyBeSlotted(ePolicyIndex, GetCurrentGovernment())) {
+        const auto& governmentSlotDefinitions = GameCore::Definitions::GetGovernmentSlotDefinitions();
+        const auto* governmentSlot = governmentSlotDefinitions.At(static_cast<unsigned int>(
+            m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_eSlotType));
+        if (governmentSlot && (static_cast<unsigned int>(
+            m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_eSlotType)
+                == policy->GetSlotReference()->GetCollectionIndex()
+            || governmentSlot->IsAllowsAnyPolicy())) return true;
     }
-    const auto& governmentSlotDefinitions = GameCore::Definitions::GetGovernmentSlotDefinitions();
-    const auto* governmentSlot = governmentSlotDefinitions.At(static_cast<unsigned int>(
-        m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_eSlotType));
-    if (!governmentSlot) return false;
-    return static_cast<unsigned int>(
-        m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_eSlotType)
-            == policy->GetSlotReference()->GetCollectionIndex()
-        || governmentSlot->IsAllowsAnyPolicy();
+    return false;
 }
 
 // Linux XP2 RVA 0x2a75cb0
@@ -3508,72 +3434,63 @@ bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::Fixe
 bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPoint xNewValue) {
     const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
     const auto& kGameCulture = GameCore::Game::Culture::Get();
-    bool bCompleted;
-    if (kGameCulture.HasCivic(eCivicIndex)) {
-        const GameCore::FixedPoint xCapped = xNewValue
-            < GameCore::FixedPoint(GetCultureCost(eCivicIndex))
-            ? xNewValue : GameCore::FixedPoint(GetCultureCost(eCivicIndex));
-        xNewValue = xCapped;
-        GameCore::FixedPoint xDelta = xNewValue
-            - m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)];
-        m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = xNewValue;
-        if (xDelta > GameCore::FixedPoint(0)) {
-            m_xLifetimeCulture = m_xLifetimeCulture.get() + xDelta;
-            const int iTourismGlobal =
-                GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
-            int iExpectedStaycationers;
-            if (iTourismGlobal > 0) {
-                iExpectedStaycationers = m_xLifetimeCulture.get().AsInt() / iTourismGlobal
-                    - GetTotalTouristsFromMyCiv();
-            } else {
-                iExpectedStaycationers = 0;
-            }
-            m_iStaycationers = std::move(iExpectedStaycationers);
+    if (!kGameCulture.HasCivic(eCivicIndex)) return false;
+    xNewValue = xNewValue
+        < GameCore::FixedPoint(GetCultureCost(eCivicIndex))
+        ? xNewValue : GameCore::FixedPoint(GetCultureCost(eCivicIndex));
+    GameCore::FixedPoint xDelta = xNewValue
+        - m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)];
+    m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = xNewValue;
+    if (xDelta > GameCore::FixedPoint(0)) {
+        m_xLifetimeCulture += xDelta;
+        const int iTourismGlobal =
+            GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
+        if (iTourismGlobal > 0) {
+            int iExpectedStaycationers = m_xLifetimeCulture.get().AsInt() / iTourismGlobal;
+            m_iStaycationers = iExpectedStaycationers - GetTotalTouristsFromMyCiv();
+        } else {
+            m_iStaycationers = 0;
         }
+    }
 
-        if (m_axCulturalProgress.get()[static_cast<size_t>(eCivicIndex)]
-            >= GameCore::FixedPoint(GetCultureCost(eCivicIndex))) {
-            SetCivic(eCivicIndex, true);
-            m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = 0;
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x87667464u),
-                static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivicIndex));
+    bool bCompleted = false;
+    if (m_axCulturalProgress.get()[static_cast<size_t>(eCivicIndex)]
+        >= GameCore::FixedPoint(GetCultureCost(eCivicIndex))) {
+        SetCivic(eCivicIndex, true);
+        m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = 0;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x87667464u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivicIndex));
 
-            {
-                Data::TypedVariantVectorMap kVarMap;
-                kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
-                const GameCore::Definition::CivicCollection& kCivicDefinitions =
-                    GameCore::Definitions::GetCivicDefinitions();
-                Localization::String szSummary;
-                Localization::String szMessage;
-                szMessage = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_CIVIC_DISCOVERED_MESSAGE"));
-                szSummary = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_CIVIC_DISCOVERED_SUMMARY"));
-                szMessage << kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetName();
-                szSummary << kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetName();
-                GameCore::Reporting::Notification::Send(
-                    GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xb73826b0u),
-                    szMessage, szSummary, kVarMap);
-            }
+        {
+            Data::TypedVariantVectorMap kVarMap;
+            kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
+            const GameCore::Definition::CivicCollection& kCivicDefinitions =
+                GameCore::Definitions::GetCivicDefinitions();
+            Localization::String szSummary;
+            Localization::String szMessage;
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_CIVIC_DISCOVERED_MESSAGE");
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_CIVIC_DISCOVERED_SUMMARY");
+            szMessage << kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetName();
+            szSummary << kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetName();
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xb73826b0u),
+                szMessage, szSummary, kVarMap);
 
             m_bCivicCompletedThisTurn = true;
             m_eCivicCompletedThisTurn = eCivicIndex;
-            bCompleted = true;
-            if (GetProgressingCivic() == eCivicIndex) {
-                auto& civicQueue = m_kCivicQueue.edit();
-                do {
-                    civicQueue.PopFront();
-                } while (civicQueue.GetSize() && HasCivic(*civicQueue.Front()));
-            }
-        } else {
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xc5613042u),
-                static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivicIndex));
-            bCompleted = false;
+        }
+        bCompleted = true;
+        if (eCivicIndex == GetProgressingCivic()) {
+            auto& civicQueue = m_kCivicQueue.edit();
+            do {
+                civicQueue.PopFront();
+            } while (civicQueue.GetSize() && HasCivic(*civicQueue.Front()));
         }
     } else {
-        bCompleted = false;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xc5613042u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivicIndex));
     }
     CheckGovernmentNotifications();
     return bCompleted;
