@@ -28,6 +28,7 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "HEXVec_i.inl"
 #include "HEXVecConstructors.inl"
