@@ -2401,11 +2401,15 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     if (pUnitXP2Info && pUnitXP2Info->IsMajorCivOnly() && !kPlayer.IsMajor()) return false;
 
     const auto * prereqTech = pUnitInfo->GetPrereqTechReference();
-    if (prereqTech && !ignorePrereqs &&
-        !kPlayer.GetTechs().HasTech(TechTypes(prereqTech->GetCollectionIndex()))) return false;
+    if (prereqTech && !ignorePrereqs) {
+        const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
+        if (!kPlayer.GetTechs().HasTech(eTech)) return false;
+    }
     const auto * prereqCivic = pUnitInfo->GetPrereqCivicReference();
-    if (prereqCivic && !ignorePrereqs &&
-        !kPlayer.GetCulture().HasCivic(CivicTypes(prereqCivic->GetCollectionIndex()))) return false;
+    if (prereqCivic && !ignorePrereqs) {
+        const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
+        if (!kPlayer.GetCulture().HasCivic(eCivic)) return false;
+    }
 
     if (Rules::Units::Get().IsUnitObsolete(eUnit, kPlayer) && !ignorePrereqs) return false;
 
@@ -2422,11 +2426,17 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         }
 
         const auto * prereqUpgradeTech = pUpgradeUnitInfo->GetPrereqTechReference();
-        const bool bUpgradeTechValid = !prereqUpgradeTech ||
-            kPlayer.GetTechs().HasTech(TechTypes(prereqUpgradeTech->GetCollectionIndex()));
+        bool bUpgradeTechValid = true;
+        if (prereqUpgradeTech) {
+            const auto eTech = TechTypes(prereqUpgradeTech->GetCollectionIndex());
+            bUpgradeTechValid = kPlayer.GetTechs().HasTech(eTech);
+        }
         const auto * prereqUpgradeCivic = pUpgradeUnitInfo->GetPrereqCivicReference();
-        const bool bUpgradeCivicValid = !prereqUpgradeCivic ||
-            kPlayer.GetCulture().HasCivic(CivicTypes(prereqUpgradeCivic->GetCollectionIndex()));
+        bool bUpgradeCivicValid = true;
+        if (prereqUpgradeCivic) {
+            const auto eCivic = CivicTypes(prereqUpgradeCivic->GetCollectionIndex());
+            bUpgradeCivicValid = kPlayer.GetCulture().HasCivic(eCivic);
+        }
         const bool bUpgradeUnitCanEverTrain = kPlayer.GetUnits().CanEverTrain(eUpgradeUnit);
         if (!bUpgradeCivicValid) continue;
         if (!bUpgradeTechValid || !bUpgradeUnitCanEverTrain) continue;
@@ -2434,8 +2444,9 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
 
         const auto * strategicResource = pUpgradeUnitInfo->GetStrategicResourceReference();
         if (!strategicResource || CanIgnoreStrategicResourceRequirements()) return false;
+        const auto & kPlayerResources = kPlayer.GetResources();
         const auto eResource = ResourceTypes(strategicResource->GetCollectionIndex());
-        const int iAvailableAmount = kPlayer.GetResources().GetResourceAmount(eResource,
+        const int iAvailableAmount = kPlayerResources.GetResourceAmount(eResource,
             ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
         if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return false;
     }
@@ -2452,7 +2463,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
             continue;
         }
         if (iNumSupported <= kPlayer.GetUnits().GetNumUnitsFromCity(eUnit, GetCity().GetID())) continue;
-        if (GetCity().GetBuildings().GetNumGreatWorkSlots(ePrereqBuilding) > 0 &&
+        if (GetCity().GetBuildings().GetNumGreatWorkSlots(ePrereqBuilding) != 0 &&
             GetCity().GetBuildings().GetFreeSlot(ePrereqBuilding) == -1) continue;
         bPrereqBuildingOK = true;
     }
@@ -2510,40 +2521,60 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         }
     }
 
-    bool bDistrictValid = true;
+    const bool bHasBuildCharges = pUnitInfo->GetBuildCharges() > 0;
+    const auto & pCityDistricts = GetCity().GetDistricts();
     bool bDistrictIsPillaged = false;
     bool bDistrictIsContaminated = false;
     bool bDistrictOccupied = false;
-    const bool bHasBuildCharges = pUnitInfo->GetBuildCharges() > 0;
-    const auto & kDistricts = GetCity().GetDistricts();
     const auto * prereqDistrict = pUnitInfo->GetPrereqDistrictReference();
-    auto eDistrict = DistrictTypes(-1);
     if (prereqDistrict) {
-        eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
-        bDistrictValid = kDistricts.HasDistrict(eDistrict, true, false);
-        if (!bDistrictValid) {
+        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        if (pCityDistricts.HasDistrict(eDistrict, true, false)) {
+            if (pCityDistricts.AreAllPillaged(eDistrict)) {
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bDistrictIsPillaged = true;
+            }
+            if (pCityDistricts.IsContaminated(eDistrict)) {
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bDistrictIsContaminated = true;
+            }
+            if (pCityDistricts.IsOccupiedByEnemy(eDistrict)) {
+                if (pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bDistrictOccupied = true;
+            }
+            const bool bDistrictValid = !bDistrictIsPillaged && !bDistrictIsContaminated && !bDistrictOccupied;
+            if (std::strcmp(pUnitInfo->GetDomain(), "DOMAIN_AIR") == 0 && bDistrictValid) {
+                const auto * pkDistrict = pCityDistricts.GetDistrict(
+                    DistrictTypes(prereqDistrict->GetCollectionIndex()), false);
+                if (pkDistrict) {
+                    const int iSlotsOccupied =
+                        ObjectPairing::Manager::GetInstance().GetChildren(pkDistrict->GetComponentID()).size();
+                    if (pkDistrict->GetAirSlots() <= iSlotsOccupied) {
+                        if (!pkResults) return false;
+                        Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_NO_EMPTY_AIR_SLOTS");
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        return false;
+                    }
+                }
+            }
+        } else {
             if (!pkResults) return false;
             Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_DISTRICT");
-            szString << Definitions::GetDistrictDefinitions().At(uint(eDistrict))->GetName();
+            szString << Definitions::GetDistrictDefinitions().At(prereqDistrict->GetCollectionIndex())->GetName();
             Reporting::AddString(*pkResults, 0x87150719u, szString);
             return false;
         }
-        bDistrictIsPillaged = kDistricts.AreAllPillaged(eDistrict);
-        bDistrictIsContaminated = kDistricts.IsContaminated(eDistrict);
-        bDistrictOccupied = kDistricts.IsOccupiedByEnemy(eDistrict);
-        if (bDistrictIsPillaged && pkResults) {
-            Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
-        }
-        if (bDistrictIsContaminated && pkResults) {
-            Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
-        }
-        if (bDistrictOccupied && pkResults) {
-            Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_OCCUPIED_BY_ENEMY");
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
-        }
     } else {
+        const auto & kDistricts = GetCity().GetDistricts();
         const bool bCityCenterTrainWhenContaminated =
             Context::Globals::GetParameters()->CITY_CENTER_TRAIN_WHEN_CONTAMINATED();
         bool bCityCenterPillaged = false;
@@ -2551,19 +2582,15 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         bool bCityCenterOccupied = false;
         if (GetCity().HasDistrict()) {
             const auto & kCityCenterDistrict = GetCity().GetDistrict();
-            const auto eCityCenterDistrict = kCityCenterDistrict.GetType();
-            bCityCenterPillaged = kDistricts.AreAllPillaged(eCityCenterDistrict);
-            bCityCenterContaminated = kDistricts.IsContaminated(eCityCenterDistrict) &&
+            bCityCenterPillaged = pCityDistricts.AreAllPillaged(kCityCenterDistrict.GetType());
+            bCityCenterContaminated = pCityDistricts.IsContaminated(kCityCenterDistrict.GetType()) &&
                 !bCityCenterTrainWhenContaminated;
-            bCityCenterOccupied = kDistricts.IsOccupiedByEnemy(eCityCenterDistrict);
+            bCityCenterOccupied = pCityDistricts.IsOccupiedByEnemy(kCityCenterDistrict.GetType());
         }
 
         const bool bIsCombatUnit = pUnitInfo->GetCombat() > 0 || pUnitInfo->GetRangedCombat() > 0 ||
             pUnitInfo->GetBombard() > 0;
         bool bHasMilitaryDistrict = false;
-        bool bMilitaryDistrictPillaged = false;
-        bool bMilitaryDistrictContaminated = false;
-        bool bMilitaryDistrictOccupied = false;
         if (bIsCombatUnit) {
             const auto eUnitDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
             for (auto it = kDistricts.Begin(); it != kDistricts.End(); ++it) {
@@ -2571,78 +2598,75 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
                 if (!pDistrict || !pDistrict->IsComplete() || pDistrict->GetMilitaryDomain() != eUnitDomain)
                     continue;
                 bHasMilitaryDistrict = true;
-                const auto eMilitaryDistrict = pDistrict->GetType();
-                const bool bPillaged = kDistricts.AreAllPillaged(eMilitaryDistrict);
-                const bool bContaminated = kDistricts.IsContaminated(eMilitaryDistrict);
-                const bool bOccupied = kDistricts.IsOccupiedByEnemy(eMilitaryDistrict);
+                const bool bMilitaryDistrictPillaged = pCityDistricts.AreAllPillaged(pDistrict->GetType());
+                const bool bMilitaryDistrictContaminated = pCityDistricts.IsContaminated(pDistrict->GetType());
+                const bool bMilitaryDistrictOccupied = pCityDistricts.IsOccupiedByEnemy(pDistrict->GetType());
                 bool bOnlyConsiderMilitaryDistrict = false;
-                if (pDistrict->GetMilitaryDomain() == DomainTypes::DOMAIN_LAND) {
-                    const auto * pkCityPlot = GetCity().GetPlot();
-                    bOnlyConsiderMilitaryDistrict = pkCityPlot &&
-                        !pkCityPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
+                if (pDistrict->GetMilitaryDomain() == DomainTypes::DOMAIN_SEA) {
+                    const auto * pkPlot = GetCity().GetPlot();
+                    bOnlyConsiderMilitaryDistrict = pkPlot && pkPlot->HasCityAttributes() &&
+                        !pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
                 }
-                if (bOnlyConsiderMilitaryDistrict || bCityCenterPillaged)
-                    bMilitaryDistrictPillaged = bMilitaryDistrictPillaged || bPillaged;
-                if (bOnlyConsiderMilitaryDistrict || bCityCenterContaminated)
-                    bMilitaryDistrictContaminated = bMilitaryDistrictContaminated || bContaminated;
-                if (bOnlyConsiderMilitaryDistrict || bCityCenterOccupied)
-                    bMilitaryDistrictOccupied = bMilitaryDistrictOccupied || bOccupied;
+
+                if (bMilitaryDistrictPillaged &&
+                        (bCityCenterPillaged || bOnlyConsiderMilitaryDistrict)) {
+                    bDistrictIsPillaged = true;
+                    if (pkResults) {
+                        const char * szKey = bOnlyConsiderMilitaryDistrict ?
+                            "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED" : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED";
+                        Localization::String szString = Localization::Lookup(szKey);
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                    }
+                }
+                if (bMilitaryDistrictContaminated &&
+                        (bCityCenterContaminated || bOnlyConsiderMilitaryDistrict)) {
+                    bDistrictIsContaminated = true;
+                    if (pkResults) {
+                        Localization::String szString = Localization::Lookup(
+                            "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                    }
+                }
+                if (bMilitaryDistrictOccupied &&
+                        (bCityCenterOccupied || bOnlyConsiderMilitaryDistrict)) {
+                    bDistrictOccupied = true;
+                    if (pkResults) {
+                        Localization::String szString = Localization::Lookup(
+                            "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
+                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                    }
+                }
             }
         }
 
-        if (bHasMilitaryDistrict) {
-            bDistrictIsPillaged = bMilitaryDistrictPillaged;
-            bDistrictIsContaminated = bMilitaryDistrictContaminated;
-            bDistrictOccupied = bMilitaryDistrictOccupied;
-            if (bDistrictIsPillaged && pkResults) {
-                Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
+        if (!bHasMilitaryDistrict) {
+            if (bCityCenterPillaged) {
+                bDistrictIsPillaged = true;
+                if (!bHasBuildCharges && pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
             }
-            if (bDistrictIsContaminated && pkResults) {
-                Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
-            }
-            if (bDistrictOccupied && pkResults) {
-                Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
-            }
-        } else {
-            bDistrictIsPillaged = bCityCenterPillaged;
-            bDistrictIsContaminated = bCityCenterContaminated;
-            bDistrictOccupied = bCityCenterOccupied;
-            if (!bHasBuildCharges && bDistrictIsPillaged && pkResults) {
-                Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
-            }
-            if (!bHasBuildCharges && bDistrictIsContaminated && pkResults) {
-                Localization::String szString("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            if (bCityCenterContaminated) {
+                bDistrictIsContaminated = true;
+                if (!bHasBuildCharges && pkResults) {
+                    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRED_DISTRICT_CONTAMINATED");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
             }
         }
     }
 
-    if (bDistrictOccupied) return false;
-    if (bDistrictIsPillaged && !bDistrictIsContaminated) return false;
+    if ((bDistrictIsPillaged && !bDistrictIsContaminated) || bDistrictOccupied) return false;
     if (bDistrictIsContaminated && !bHasBuildCharges) return false;
 
-    if (prereqDistrict && std::strcmp(pUnitInfo->GetDomain(), "DOMAIN_AIR") == 0) {
-        const auto * pkDistrict = kDistricts.GetDistrict(eDistrict, false);
-        if (pkDistrict && pkDistrict->GetAirSlots() <=
-            ObjectPairing::Manager::GetInstance().GetChildren(pkDistrict->GetComponentID()).size()) {
-            if (!pkResults) return false;
-            Localization::String szString("LOC_UNIT_TRAIN_NO_EMPTY_AIR_SLOTS");
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
-            return false;
-        }
+    int iPopulationNeeded = pUnitInfo->GetPrereqPopulation().IsValid() ?
+        pUnitInfo->GetPrereqPopulation().Get() : 0;
+    if (pUnitInfo->GetPopulationCost().IsValid()) {
+        const int iPopulationCost = pUnitInfo->GetPopulationCost().Get();
+        if (iPopulationCost >= iPopulationNeeded) iPopulationNeeded = iPopulationCost + 1;
     }
-
-    int iPopulationNeeded = 0;
-    const auto prereqPopulation = pUnitInfo->GetPrereqPopulation();
-    if (prereqPopulation.IsValid()) iPopulationNeeded = prereqPopulation.Get();
-    const auto populationCost = pUnitInfo->GetPopulationCost();
-    if (populationCost.IsValid() && populationCost.Get() >= iPopulationNeeded)
-        iPopulationNeeded = populationCost.Get() + 1;
-    if (GetCity().GetPopulation() < iPopulationNeeded) {
+    if (iPopulationNeeded > GetCity().GetPopulation()) {
         if (!pkResults) return false;
         Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_POPULATION");
         szString << iPopulationNeeded;
@@ -2650,68 +2674,74 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         return false;
     }
 
-    const auto * strategic = pUnitInfo->GetStrategicResourceReference();
-    if (kPlayer.IsMajor() && !CanIgnoreStrategicResourceRequirements() && strategic &&
-        !ignoreResourceRequirements && !HasProductionProgress(eUnit)) {
-        const auto eResource = ResourceTypes(strategic->GetCollectionIndex());
-        const int iUnitResourceCost = GetUnitResourceCost(eUnit, eMilitaryFormation);
-        const int iAvailableResourceAmount = kPlayer.GetResources().GetResourceAmount(eResource,
-            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (iUnitResourceCost > iAvailableResourceAmount) {
-            if (!pkResults) return false;
-            Localization::String szString;
-            if (iAvailableResourceAmount > 0) {
-                const Localization::String szLocalizedString = Localization::Lookup(
-                    "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
-                szString = szLocalizedString;
-                szString << iUnitResourceCost - iAvailableResourceAmount;
-            } else {
-                const Localization::String szLocalizedString = Localization::Lookup(
-                    "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT");
-                szString = szLocalizedString;
-                szString << iUnitResourceCost;
+    if (kPlayer.IsMajor() && !CanIgnoreStrategicResourceRequirements()) {
+        const auto * strategic = pUnitInfo->GetStrategicResourceReference();
+        if (strategic && !ignoreResourceRequirements && m_axUnitProgress[int(eUnit)] <= FixedPoint(0)) {
+            const auto & kPlayerResources = kPlayer.GetResources();
+            const auto eResource = ResourceTypes(strategic->GetCollectionIndex());
+            const int iUnitResourceCost = GetUnitResourceCost(eUnit, eMilitaryFormation);
+            const int iAvailableResourceAmount = kPlayerResources.GetResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (iUnitResourceCost > iAvailableResourceAmount) {
+                if (!pkResults) return false;
+                Localization::String szString;
+                if (iAvailableResourceAmount > 0) {
+                    szString = Localization::Lookup(
+                        "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                    szString << iUnitResourceCost - iAvailableResourceAmount;
+                } else {
+                    szString = Localization::Lookup(
+                        "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT");
+                    szString << iUnitResourceCost;
+                }
+                szString << strategic->GetName();
+                String::Basic resourceIcon("[ICON_");
+                resourceIcon.Append(strategic->GetTypeName());
+                resourceIcon.AppendLiteral("]");
+                szString << resourceIcon.c_str();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
             }
-            szString << strategic->GetName();
-            String::Basic resourceIcon("[ICON_");
-            resourceIcon.Append(strategic->GetTypeName());
-            resourceIcon.Append("]");
-            szString << resourceIcon.c_str();
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
-            return false;
         }
     }
 
-    if (pUnitInfo->GetCombat() <= 0)
-        return eMilitaryFormation == MilitaryFormationTypes(-1) ||
-            eMilitaryFormation == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION;
+    if (pUnitInfo->GetCombat() > 0) {
+        bool bCanTrainCorps = false;
+        bool bCanTrainArmy = false;
+        bool bCorpsArmiesEnabled = true;
+        const auto eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+        const auto * pUnitXP2Info =
+            Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+        if (pUnitXP2Info) bCorpsArmiesEnabled = pUnitXP2Info->IsCanFormMilitaryFormation();
 
-    const auto eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
-    const auto * pFormationUnitXP2Info =
-        Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
-    bool bCanTrainCorps = false;
-    if (!pFormationUnitXP2Info || pFormationUnitXP2Info->IsCanFormMilitaryFormation()) {
-        const auto * pFormCorpsCommandInfo =
-            Definitions::GetUnitCommandDefinitions().Find(0x1d13421du);
-        bCanTrainCorps = pFormCorpsCommandInfo &&
-            Rules::Units::Get().CanFormMilitaryFormation(GetCity().GetOwner(), eDomain,
-                MilitaryFormationTypes::CORPS_MILITARY_FORMATION, nullptr) &&
-            GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0);
-        if (bCanTrainCorps && pkResults) pkResults->SetVariant(0x3652555au, true);
+        if (bCorpsArmiesEnabled) {
+            const auto * pFormCorpsCommandInfo =
+                Definitions::GetUnitCommandDefinitions().Find(0x1d13421du);
+            if (pFormCorpsCommandInfo && Rules::Units::Get().CanFormMilitaryFormation(
+                    GetCity().GetOwner(), eDomain, MilitaryFormationTypes::CORPS_MILITARY_FORMATION, nullptr) &&
+                GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0)) {
+                bCanTrainCorps = true;
+                if (pkResults) pkResults->SetVariant(0x3652555au, true);
+            }
+            const auto * pFormArmyCommandInfo =
+                Definitions::GetUnitCommandDefinitions().Find(0xae2337d1u);
+            if (pFormArmyCommandInfo && Rules::Units::Get().CanFormMilitaryFormation(
+                    GetCity().GetOwner(), eDomain, MilitaryFormationTypes::ARMY_MILITARY_FORMATION, nullptr) &&
+                GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0)) {
+                bCanTrainArmy = true;
+                if (pkResults) pkResults->SetVariant(0x5b6ee26bu, true);
+            }
+        }
+
+        if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION && !bCanTrainCorps)
+            return false;
+        if (eMilitaryFormation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION && !bCanTrainArmy)
+            return false;
+    } else if (eMilitaryFormation != MilitaryFormationTypes::NO_MILITARY_FORMATION &&
+        eMilitaryFormation != MilitaryFormationTypes::STANDARD_MILITARY_FORMATION) {
+        return false;
     }
-
-    bool bCanTrainArmy = false;
-    if (!pFormationUnitXP2Info || pFormationUnitXP2Info->IsCanFormMilitaryFormation()) {
-        const auto * pFormArmyCommandInfo =
-            Definitions::GetUnitCommandDefinitions().Find(0xae2337d1u);
-        bCanTrainArmy = pFormArmyCommandInfo &&
-            Rules::Units::Get().CanFormMilitaryFormation(GetCity().GetOwner(), eDomain,
-                MilitaryFormationTypes::ARMY_MILITARY_FORMATION, nullptr) &&
-            GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0);
-        if (bCanTrainArmy && pkResults) pkResults->SetVariant(0x5b6ee26bu, true);
-    }
-
-    return (eMilitaryFormation != MilitaryFormationTypes::CORPS_MILITARY_FORMATION || bCanTrainCorps) &&
-        (eMilitaryFormation != MilitaryFormationTypes::ARMY_MILITARY_FORMATION || bCanTrainArmy);
+    return true;
 }
 
 // Linux XP2 RVA 0x2853600
