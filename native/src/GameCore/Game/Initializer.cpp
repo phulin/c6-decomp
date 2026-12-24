@@ -1436,8 +1436,7 @@ bool Initializer::ResolveRandomLeader(GameCore::PlayerTypes ePlayer,
                                       GameCore::Configuration::Game::Instance& kConfig) {
     LeaderInfoList leaders;
     GetAllPossibleLeaders(kConfig, leaders);
-    const bool bResult = ResolveRandomLeaderForPlayer(static_cast<unsigned int>(ePlayer), kConfig, leaders);
-    return bResult;
+    return ResolveRandomLeaderForPlayer(static_cast<unsigned int>(ePlayer), kConfig, leaders);
 }
 
 // Linux XP2 RVA 0x29f5aa0
