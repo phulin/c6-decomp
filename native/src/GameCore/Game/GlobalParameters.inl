@@ -39,4 +39,9 @@ inline int GlobalParameters::COMBAT_MAX_HIT_POINTS() const {
     return m_COMBAT_MAX_HIT_POINTS;
 }
 
+// Linux XP2 RVA 0x2d027c0
+inline int GlobalParameters::LAKE_MAX_AREA_SIZE() const {
+    return m_LAKE_MAX_AREA_SIZE;
+}
+
 } // namespace GameCore::Game
