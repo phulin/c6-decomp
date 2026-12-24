@@ -24,7 +24,8 @@ MilitaryDefense::MilitaryDefense()
 // Linux XP2 RVA 0x21464e0
 MilitaryDefense::MilitaryDefense(MilitaryDefense&& other)
     : m_player(nullptr), m_type(DefenseType::INVALID), m_subject(UINT32_MAX),
-      m_desiredNumUnits(0), m_currentNumUnits(0) {
+      m_desiredNumUnits(0) {
+    // XP2 leaves m_currentNumUnits unset before the swap in move assignment.
     *this = std::move(other);
 }
 
