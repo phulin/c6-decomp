@@ -973,8 +973,10 @@ def source_contexts(sources, tree, includes=()):
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
              # The lake and sea loops at 0x2d1ae86 and 0x2d1b0a0 also
              # see the copy initializer, but not the two-int constructor.
+             # MarkMapCells also copies both endpoints without cleanup.
              or source.resolve() in (ROOT / "native/src/GameCore/Player/Culture.cpp",
-                                     ROOT / "native/src/GameCore/Map/Territory/Builder.cpp"))
+                                     ROOT / "native/src/GameCore/Map/Territory/Builder.cpp",
+                                     ROOT / "native/src/GameCore/Map/MapAnalysis.cpp"))
                 # OperationSupport.cpp retains cleanup for the goal and starting
                 # position copies at 0x26fbae0 + 0x3b8 and + 0x5ba.
                 and source.resolve() != ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp"
