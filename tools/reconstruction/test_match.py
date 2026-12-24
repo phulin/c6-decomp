@@ -25,6 +25,18 @@ class MatcherTest(unittest.TestCase):
         _, explicit = next(source_contexts([source], ROOT, [reader]))
         self.assertNotIn(reader, explicit)
 
+    def test_diplomatic_readers_and_river_index_context(self):
+        for path, definition in (
+                ("Serialization/GameCore/Game/DiplomaticRelations.cpp", "GameCore/Game/DiplomaticRelations.cpp"),
+                ("Serialization/GameCore/AI/Diplomatic.cpp", "Types/VectorInt.inl"),
+                ("GameCore/Map/River/RiverDataModel.cpp", "Types/VectorInt.inl")):
+            source = ROOT / "native/src" / path
+            with self.subTest(path=path):
+                _, context = next(source_contexts([source], ROOT))
+                self.assertEqual(context.count(definition), 1)
+                _, explicit = next(source_contexts([source], ROOT, [definition]))
+                self.assertNotIn(definition, explicit)
+
     def test_copy_check_selects_only_verified_unregistered_exports_per_object(self):
         rows = [dict(rva=hex(rva), group=group, status=status)
                 for rva, group, status in [(1, "direct", "exact"), (2, "template", "relocated"),

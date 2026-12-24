@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "Types/VectorInt.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/ResourceTypes.hpp"
 #include "GameCore/PlotCoord.inl"
