@@ -59,11 +59,6 @@ uint Instance::GetNumGoals() const {
     return m_DataType == eDataType ? m_Data.get_iterator_const(0) : m_Data.end();
 }
 
-// Linux XP2 RVA 0x206dd30
-::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetDataEnd() const {
-    return m_Data.end();
-}
-
 // Linux XP2 RVA 0x29338f0
 bool Instance::IsActive() const {
     return !bComplete && !bExpired && iEndingTurn != -1;
@@ -77,24 +72,6 @@ int Instance::GetTurnsRemaining() const {
 // Linux XP2 RVA 0x2430320
 int Instance::GetPlayerScore(PlayerTypes ePlayer) const {
     return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[static_cast<long>(ePlayer)] : 0;
-}
-
-// Linux XP2 RVA 0x272eb70
-::String::Basic Instance::GetStringData(uint iIndex) const {
-    return iIndex < m_sStringData.size() ? m_sStringData[iIndex] : ::String::Basic("");
-}
-
-// Linux XP2 RVA 0x292e7e0
-bool Instance::IsGoalCompleted() const {
-    for (bool success : m_Success) if (!success) return false;
-    return true;
-}
-
-// Linux XP2 RVA 0x292eca0
-bool Instance::ContainsPlayerID(PlayerTypes playerID) const {
-    if (eTarget == playerID) return true;
-    for (auto member : m_Members) if (member == playerID) return true;
-    return false;
 }
 
 // Linux XP2 RVA 0x292f240

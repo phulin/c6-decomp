@@ -16,6 +16,7 @@
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/RandomEvent_Damage.hpp"
 #include "GameCore/Definition/RandomEvent_DamagedUnit.hpp"

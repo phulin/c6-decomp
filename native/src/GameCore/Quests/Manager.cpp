@@ -216,39 +216,39 @@ void Manager::AttemptNewQuests(PlayerTypes eClient, PlayerTypes eActor) {
     int iActiveQuests = CountActiveQuestsFromPlayer(eActor, eClient);
     const int iAllowedQuests = 1;
     int iMissingQuests = iAllowedQuests - iActiveQuests;
-    if (iMissingQuests <= 0) return;
-
-    QuestTypes eMostRecentCompleted = QuestTypes::NO_QUEST;
-    int iMostRecentCompletedTurn = static_cast<int>(0x80000000u);
-    for (const QuestData& kCompletedQuestData : m_vCompletedQuestData.get()) {
-        if (kCompletedQuestData.m_eClient == eClient && kCompletedQuestData.m_eActor == eActor &&
-            kCompletedQuestData.m_iTurnCompleted > iMostRecentCompletedTurn) {
-            iMostRecentCompletedTurn = kCompletedQuestData.m_iTurnCompleted;
-            eMostRecentCompleted = kCompletedQuestData.m_eType;
+    if (iMissingQuests > 0) {
+        QuestTypes eMostRecentCompleted = QuestTypes::NO_QUEST;
+        int iMostRecentCompletedTurn = static_cast<int>(0x80000000u);
+        for (const QuestData& kCompletedQuestData : m_vCompletedQuestData.get()) {
+            if (kCompletedQuestData.m_eClient == eClient && kCompletedQuestData.m_eActor == eActor &&
+                kCompletedQuestData.m_iTurnCompleted > iMostRecentCompletedTurn) {
+                iMostRecentCompletedTurn = kCompletedQuestData.m_iTurnCompleted;
+                eMostRecentCompleted = kCompletedQuestData.m_eType;
+            }
         }
-    }
 
-    GameCore::Utilities::WeightedVector<QuestTypes, 1> vCandidates;
-    for (const auto& pQuestLogic : m_vpQuestLogic.get()) {
-        if (pQuestLogic->GetType() != eMostRecentCompleted &&
-            pQuestLogic->IsValidToStartQuest(eClient, eActor))
-            vCandidates.push_back(pQuestLogic->GetType(), 1);
-    }
+        GameCore::Utilities::WeightedVector<QuestTypes, 1> vCandidates;
+        for (const auto& pQuestLogic : m_vpQuestLogic.get()) {
+            if (pQuestLogic->GetType() != eMostRecentCompleted &&
+                pQuestLogic->IsValidToStartQuest(eClient, eActor))
+                vCandidates.push_back(pQuestLogic->GetType(), 1);
+        }
 
-    if (vCandidates.size() <= 0) return;
-    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-        &EditParent(), &GameCore::Game::Instance::GetRandNum);
-    for (int i = 0; i < iMissingQuests && vCandidates.size() > 0; ++i) {
-        const QuestTypes eNewQuest = vCandidates.RemoveAtRandom(
-            &fcn, "Selecting a random new quest");
-        auto pQuestLogic = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
-            [eNewQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-                return quest && quest->GetType() == eNewQuest;
-            });
-        if (pQuestLogic == m_vpQuestLogic.get().end() || !*pQuestLogic) break;
-        QuestData kData;
-        (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned++);
-        m_vCurrentQuestData.edit().push_back(kData);
+        if (vCandidates.size() <= 0) return;
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            &EditParent(), &GameCore::Game::Instance::GetRandNum);
+        for (int i = 0; i < iMissingQuests && vCandidates.size() > 0; ++i) {
+            const QuestTypes eNewQuest = vCandidates.RemoveAtRandom(
+                &fcn, "Selecting a random new quest");
+            auto pQuestLogic = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+                [eNewQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+                    return quest && quest->GetType() == eNewQuest;
+                });
+            if (pQuestLogic == m_vpQuestLogic.get().end() || !*pQuestLogic) break;
+            QuestData kData;
+            (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned++);
+            m_vCurrentQuestData.edit().push_back(kData);
+        }
     }
 }
 
