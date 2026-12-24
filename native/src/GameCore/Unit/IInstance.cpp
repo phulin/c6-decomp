@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceID.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
@@ -43,11 +44,6 @@ UnitAITypes IInstance::GetAIType() const {
 // Linux XP2 RVA 0x1fe4ef0
 UnitTypes IInstance::GetType() const {
     return m_eTypeIndex.get();
-}
-
-// Linux XP2 RVA 0x2021490
-uint IInstance::GetID() const {
-    return m_id.get();
 }
 
 // Linux XP2 RVA 0x20214c0

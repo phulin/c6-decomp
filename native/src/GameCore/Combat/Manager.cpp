@@ -147,6 +147,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/IInstanceID.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/UnitActivityTypes.hpp"
