@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "GameEffects/Requirements/NearCultureBorder.hpp"
 #include "GameCore/AI/ArmyKnowledge.hpp"
 #include "GameCore/AI/CivKnowledge.hpp"

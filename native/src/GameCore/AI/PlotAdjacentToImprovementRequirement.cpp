@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/PlotAdjacentToImprovementRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"

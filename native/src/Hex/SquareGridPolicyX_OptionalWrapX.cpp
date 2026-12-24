@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "Hex/SquareGridPolicyX_OptionalWrapX.inl"
 #include "HEXVec_i.inl"
 #include "TFGXInt2.inl"

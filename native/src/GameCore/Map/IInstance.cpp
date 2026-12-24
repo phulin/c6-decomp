@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/WrapCoordDifference.inl"
 #include "GameCore/Map/Hexspace/Functions.hpp"
