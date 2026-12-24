@@ -224,7 +224,7 @@ rva	output	evidence	linkage
 0x1fe08f0	src/GameCore/AI/CityBuild.cpp	native	_ZN8GameCore2AI9CityBuild14AssignDefenderEPNS_4Unit8InstanceE
 0x1fe0940	src/GameCore/AI/CityBuild.cpp	native	_ZNK8GameCore2AI9CityBuild20BestExpectedYieldForENS_13BuildingTypesE
 0x1fe2190	src/Platform/Job.cpp	native	_ZN8Platform3JobC2Ev
-0x1fe21f0	src/GameCore/Player/ComponentID.cpp	source	_ZN8GameCore6Player11ComponentIDC2Ev
+0x1fe21f0	src/GameCore/Player/ComponentIDConstructors.cpp	native	_ZN8GameCore6Player11ComponentIDC2Ev
 0x1fe2200	src/GameCore/City/IInstance.cpp	native	_ZNK8GameCore4City9IInstance14GetComponentIDEv
 0x1fe2220	src/GameCore/Game/Instance.cpp	native	_ZN8GameCore4Game8Instance6GetMapEv
 0x1fe2230	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance11GetLocationEv
@@ -306,7 +306,7 @@ rva	output	evidence	linkage
 0x1fe3ee0	src/GameCore/AI/CityPlotReservationInfo.cpp	source	_ZN8GameCore2AI23CityPlotReservationInfoC2Ev
 0x1fe3fc0	src/GameCore/AI/GlobalAi.cpp	included	_ZN8GameCore2AI14GrandStrategic14GetCityPlannerEv
 0x1fe4270	src/GameCore/AI/GlobalAi.cpp	accessor	_ZN8GameCore2AI8GlobalAi19GetCityEventHandlerEv
-0x1fe4710	src/GameCore/Player/ComponentID.cpp	source	_ZN8GameCore6Player11ComponentIDC2ENS_11PlayerTypesEjNS1_4TypeE
+0x1fe4710	src/GameCore/Player/ComponentIDConstructors.cpp	native	_ZN8GameCore6Player11ComponentIDC2ENS_11PlayerTypesEjNS1_4TypeE
 0x1fe4760	src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp	included	_ZN8GameCore2AI14GrandStrategic17GetUnitProductionEv
 0x1fe47c0	src/GameCore/Definition/Yield.cpp	source	_ZNK8GameCore10Definition5Yield12GetYieldTypeEv
 0x1fe4810	src/GameCore/Game/Instance.cpp	accessor	_ZNK8GameCore4Game8Instance18GetCurrentGameTurnEv
@@ -373,7 +373,7 @@ rva	output	evidence	linkage
 0x1fe51c0	src/GameCore/Definition/Building.cpp	instructions	_ZNK8GameCore10Definition8Building14IsMustPurchaseEv
 0x1fe51d0	src/GameCore/Definition/Building.cpp	source	_ZNK8GameCore10Definition8Building25GetPurchaseYieldReferenceEv
 0x1fe51e0	src/GameCore/AI/AddReligiousBuildingMultEffect.cpp	included	_ZNK8GameCore10Definition5Yield18GetCollectionIndexEv
-0x1fe51f0	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance11GetReligionEv
+0x1fe51f0	src/GameCore/AI/Targets.cpp	included	_ZNK8GameCore6Player8Instance11GetReligionEv
 0x1fe5240	src/GameCore/Game/Instance.cpp	native	_ZN8GameCore4Game8Instance10GetRandNumEtPKc
 0x1fe5270	src/GameCore/Definition/Unit.cpp	instructions	_ZNK8GameCore10Definition4Unit11IsFoundCityEv
 0x1fe5280	src/GameCore/Definition/Unit.cpp	native	_ZNK8GameCore10Definition4Unit15GetBuildChargesEv
@@ -387,7 +387,7 @@ rva	output	evidence	linkage
 0x1fe5470	src/TrackedValue.cpp	native	_ZN12TrackedValue11SetMinValueERK11FixedPointTILj8EE
 0x1fe5480	src/TrackedValue.cpp	native	_ZN12TrackedValue11SetMaxValueERK11FixedPointTILj8EE
 0x1fe5510	src/GameCore/PlotCoordInvalid.cpp	native	_ZN8GameCore9PlotCoord10SetInvalidEv
-0x1fe5640	src/GameCore/Player/Manager.cpp	accessor	_ZNK8GameCore6Player7Manager11GetAliveIDsEv
+0x1fe5640	src/GameCore/AI/Targets.cpp	included	_ZNK8GameCore6Player7Manager11GetAliveIDsEv
 0x1fe5670	src/GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.cpp	included	_ZNK8GameCore6Player8Instance12GetDiplomacyEv
 0x1fe56b0	src/GameCore/Barbarian/ClansManager.cpp	included	_ZNK8GameCore10Definition4Unit15GetRangedCombatEv
 0x1fe56c0	src/GameCore/City/Districts.cpp	native	_ZNK8GameCore4City9Districts7GetListEv
@@ -552,7 +552,7 @@ rva	output	evidence	linkage
 0x2002030	src/GameCore/AI/CivKnowledge.cpp	native	_ZNK8GameCore2AI12CivKnowledge18GetPlayerKnowledgeENS_11PlayerTypesE
 0x2002820	src/GameCore/Player/CityID.cpp	source	_ZN8GameCore6Player6CityIDC2Ev
 0x2002a40	src/GameCore/City/Instance.cpp	accessor	_ZNK8GameCore4City8Instance17IsOriginalCapitalEv
-0x2002a50	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance9GetRegionEv
+0x2002a50	src/GameCore/AI/Targets.cpp	included	_ZNK8GameCore3Map4Plot8Instance9GetRegionEv
 0x2002a60	src/GameCore/AI/CivKnowledge.cpp	included	_ZNK8GameCore3Map6Region8Instance5GetIDEv
 0x2002a70	src/GameCore/City/Instance.cpp	native	_ZNK8GameCore4City8Instance11GetReligionEv
 0x2002a80	src/GameCore/Unit/Operations/SpreadReligion.cpp	included	_ZNK8GameCore4City8Religion19GetMajorityReligionEv
@@ -562,7 +562,7 @@ rva	output	evidence	linkage
 0x2002c90	src/GameCore/District/Instance.cpp	accessor	_ZNK8GameCore8District8Instance11GetLocationEv
 0x2002ca0	src/GameCore/District/Instance.cpp	native	_ZNK8GameCore8District8Instance8HasWallsEv
 0x2002e00	src/GameCore/AI/CityKnowledge.cpp	source	_ZNK8GameCore2AI13CityKnowledge24GetNumDefensiveDistrictsEv
-0x2003560	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance7GetAreaEv
+0x2003560	src/GameCore/AI/Targets.cpp	included	_ZNK8GameCore3Map4Plot8Instance7GetAreaEv
 0x2003570	src/GameCore/AI/CivKnowledge.cpp	included	_ZNK8GameCore3Map4Area8Instance5GetIDEv
 0x2003680	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance15GetPlotDistanceERKNS_9PlotCoordES4_
 0x20037c0	src/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp	included	_ZNK8GameCore4Unit9IInstance13GetDefinitionEv

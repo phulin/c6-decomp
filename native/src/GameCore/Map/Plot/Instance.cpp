@@ -384,11 +384,6 @@ bool Instance::Read(::Serialization::IStream& loadFrom, int iVersion) {
 
 } // namespace GameCore::Map::Plot
 
-// Linux XP2 RVA 0x2002a50
-const GameCore::Map::Region::Instance* GameCore::Map::Plot::Instance::GetRegion() const {
-    return m_pkRegion;
-}
-
 #include "GameCore/Map/Functions.hpp"
 
 namespace GameCore::Map {
@@ -486,11 +481,6 @@ const GameCore::Map::Plot::Instance * Plot::Instance::GetNearestLandPlot() const
 // Linux XP2 RVA 0x2bca7b0
 bool Plot::Instance::HasCityAttributes() const {
     return m_iCityAttributeIndex != 0;
-}
-
-// Linux XP2 RVA 0x2003560
-const GameCore::Map::Area::Instance * Plot::Instance::GetArea() const {
-    return m_pkArea;
 }
 
 // Linux XP2 RVA 0x2bc9820
