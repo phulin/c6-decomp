@@ -1,3 +1,4 @@
+#include "GameCore/Player/InstanceEditDiplomacy.inl"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Configuration.inl"
 #include "GameCore/Game/Signals.inl"

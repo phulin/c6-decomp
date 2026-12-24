@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementHash.inl"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Definition/GreatWorkIndex.inl"
 #include "GameCore/Map/Plot/Instance.inl"

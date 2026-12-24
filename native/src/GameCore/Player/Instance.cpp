@@ -3,6 +3,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceEditDiplomacy.inl"
 #include "GameCore/Player/FormationsAccess.inl"
 #include "GameCore/Player/TreasuryAccess.inl"
 #include "GameCore/Player/CultureAccess.inl"
@@ -803,11 +804,6 @@ GameCore::AI::Targets & Instance::EditTargets() {
 // Linux XP2 RVA 0x2020890
 bool Instance::IsParticipant() const {
     return m_bWasEverAlive.get();
-}
-
-// Linux XP2 RVA 0x206da80
-GameCore::Player::Diplomacy & Instance::EditDiplomacy() {
-    return *m_pkDiplomacy;
 }
 
 // Linux XP2 RVA 0x206f260
