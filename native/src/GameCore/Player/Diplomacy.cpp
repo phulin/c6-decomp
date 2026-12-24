@@ -4901,18 +4901,18 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
                                         bool assumeDenouncement, bool assumeCorrectState,
                                         Data::TypedVariantMap * pkResults,
                                         bool checkNotifications) const {
-    const AI::DiplomaticActions eActionIndex = Types::GetIndex(action);
-    Game::Instance & kGame = Game::GetInstance();
+    action = Types::GetIndex(action);
+    const Game::Instance& kGame = Game::GetInstance();
     if (GetPlayer().IsHuman() && kGame.IsPaused() && checkNotifications) return false;
 
-    Instance & opponent = Context::Globals::GetPlayer(eTargetPlayer);
+    const Instance& opponent = Context::Globals::GetPlayer(eTargetPlayer);
     const auto & diplomaticActionDefinitions = Definitions::GetDiplomaticActionDefinitions();
-    const auto * actionRef =
-        diplomaticActionDefinitions.Find(static_cast<unsigned>(eActionIndex));
-    if (!actionRef) return false;
-
     const auto & diplomaticActionXP1Definitions = Definitions::GetDiplomaticAction_XP1Definitions();
     const auto & diplomaticActionXP2Definitions = Definitions::GetDiplomaticAction_XP2Definitions();
+    const auto * actionRef =
+        diplomaticActionDefinitions.Find(static_cast<unsigned>(action));
+    if (!actionRef) return false;
+
     const auto * actionRefXP1 =
         diplomaticActionXP1Definitions.Find(actionRef->GetDiplomaticActionTypeHash());
     const auto * actionRefXP2 =
@@ -4926,9 +4926,9 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         if (!GetPlayer().GetCulture().HasCivic(static_cast<CivicTypes>(civicRef->GetCollectionIndex()))) {
             CivicTypes eOverrideCivic = static_cast<CivicTypes>(-1);
             TechTypes eOverrideTech = static_cast<TechTypes>(-1);
-            const bool bHasOverride = GetDiploActionPrereqOverride(
-                eActionIndex, eOverrideCivic, eOverrideTech);
-            if (!bHasOverride || eOverrideCivic == static_cast<CivicTypes>(-1) ||
+            const auto eAction = static_cast<AI::DiplomaticActions>(actionRef->GetCollectionIndex());
+            if (!GetDiploActionPrereqOverride(eAction, eOverrideCivic, eOverrideTech)) return false;
+            if (eOverrideCivic == static_cast<CivicTypes>(-1) ||
                 !GetPlayer().GetCulture().HasCivic(eOverrideCivic)) return false;
         }
     }
@@ -4953,9 +4953,9 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         if (!GetPlayer().GetTechs().HasTech(static_cast<TechTypes>(techRef->GetCollectionIndex()))) {
             CivicTypes eOverrideCivic = static_cast<CivicTypes>(-1);
             TechTypes eOverrideTech = static_cast<TechTypes>(-1);
-            const bool bHasOverride = GetDiploActionPrereqOverride(
-                eActionIndex, eOverrideCivic, eOverrideTech);
-            if (!bHasOverride || eOverrideTech == static_cast<TechTypes>(-1) ||
+            const auto eAction = static_cast<AI::DiplomaticActions>(actionRef->GetCollectionIndex());
+            if (!GetDiploActionPrereqOverride(eAction, eOverrideCivic, eOverrideTech)) return false;
+            if (eOverrideTech == static_cast<TechTypes>(-1) ||
                 !GetPlayer().GetTechs().HasTech(eOverrideTech)) return false;
         }
     }
@@ -4997,61 +4997,67 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         return false;
     }
 
-    WarTypes warType = WarTypes::SURPRISE_WAR;
-    switch (actionRef->GetTypeHash()) {
-    case 0xb79338fau:
-        warType = WarTypes::RECONQUEST_WAR;
+    using Action = AI::DiplomaticActions;
+    WarTypes warType = WarTypes::NO_WAR;
+    switch (static_cast<Action>(actionRef->GetTypeHash())) {
+    case Action::DIPLOACTION_DECLARE_WAR_MINOR_CIV:
+    case Action::DIPLOACTION_DECLARE_SURPRISE_WAR:
+        warType = WarTypes::SURPRISE_WAR;
         break;
-    case 0x3d16f838u:
-        warType = WarTypes::LIBERATION_WAR;
-        break;
-    case 0x15b9a4dbu:
-        warType = WarTypes::GOLDEN_AGE_WAR;
-        break;
-    case 0x79083542u:
+    case Action::DIPLOACTION_DECLARE_COLONIAL_WAR:
         warType = WarTypes::COLONIAL_WAR;
         break;
-    case 0x8ae1da02u:
-        warType = WarTypes::TERRITORIAL_WAR;
-        break;
-    case 0x254de4eau:
-        warType = WarTypes::HOLY_WAR;
-        break;
-    case 0x1d50f1cu:
+    case Action::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION:
         warType = WarTypes::WAR_OF_RETRIBUTION;
         break;
-    case 0x49ec28f1u:
+    case Action::DIPLOACTION_DECLARE_LIBERATION_WAR:
+        warType = WarTypes::LIBERATION_WAR;
+        break;
+    case Action::DIPLOACTION_DECLARE_RECONQUEST_WAR:
+        warType = WarTypes::RECONQUEST_WAR;
+        break;
+    case Action::DIPLOACTION_DECLARE_FORMAL_WAR:
+        warType = WarTypes::FORMAL_WAR;
+        break;
+    case Action::DIPLOACTION_DECLARE_PROTECTORATE_WAR:
         warType = WarTypes::PROTECTORATE_WAR;
         break;
-    case 0x64219cd1u:
-        warType = WarTypes::IDEOLOGICAL_WAR;
+    case Action::DIPLOACTION_DECLARE_HOLY_WAR:
+        warType = WarTypes::HOLY_WAR;
         break;
-    case 0x1b4d9d8fu:
-        warType = WarTypes::SURPRISE_WAR;
+    case Action::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR:
+        warType = WarTypes::GOLDEN_AGE_WAR;
+        break;
+    case Action::DIPLOACTION_DECLARE_TERRITORIAL_WAR:
+        warType = WarTypes::TERRITORIAL_WAR;
+        break;
+    case Action::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR:
+        warType = WarTypes::IDEOLOGICAL_WAR;
         break;
     default:
         break;
     }
-    if (!CanDeclareWarOn(eTargetPlayer, warType, assumeDenouncement, false,
-                         actionRef->GetDenouncementTurnsRequired(), pkResults)) return false;
+    const int denouncementTurnsNeeded = actionRef->GetDenouncementTurnsRequired();
+    if (warType != WarTypes::NO_WAR && !CanDeclareWarOn(eTargetPlayer, warType, assumeDenouncement,
+                                                       false, denouncementTurnsNeeded, pkResults)) return false;
 
-    const AI::DiplomaticStates eState = static_cast<AI::DiplomaticStates>(
-        m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eTargetPlayer));
-    if (static_cast<int>(eState) < 0) return false;
-    if (actionRef->GetTypeHash() != 0xd6c8e272u &&
-        actionRef->GetTypeHash() != 0x4802dde8u) {
-        const auto * state = Definitions::GetDiplomaticStateDefinitions().At(
-            static_cast<unsigned>(eState));
-        bool bFoundValidAction = false;
-        for (const auto * stateAction : state->GetValidActions()) {
-            if (stateAction->GetDiplomaticActionReference()->GetCollectionIndex() !=
-                actionRef->GetCollectionIndex()) continue;
-            if (!stateAction->IsTeamOnly() || HasPermanentAlliance(eTargetPlayer)) {
-                bFoundValidAction = true;
-                break;
+    bool validInState = false;
+    const int eState = m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eTargetPlayer);
+    if (eState < 0) return false;
+    if (static_cast<Action>(actionRef->GetTypeHash()) != Action::DIPLOACTION_VIEW_TRADE &&
+        static_cast<Action>(actionRef->GetTypeHash()) != Action::DIPLOACTION_VIEW_DEMAND_TRIBUTE) {
+        const auto& state = Definitions::GetDiplomaticStateDefinitions().At(static_cast<unsigned>(eState));
+        const auto& stateActions = state->GetValidActions();
+        for (const auto* stateAction : stateActions) {
+            if (stateAction->GetDiplomaticActionReference()->GetCollectionIndex() ==
+                static_cast<unsigned>(action)) {
+                if (!stateAction->IsTeamOnly() || HasPermanentAlliance(eTargetPlayer)) {
+                    validInState = true;
+                    break;
+                }
             }
         }
-        if (!bFoundValidAction && !assumeCorrectState &&
+        if (!validInState && !assumeCorrectState &&
             m_pPlayer->IsMajor() == opponent.IsMajor()) return false;
     }
 
@@ -5075,8 +5081,8 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         }
     }
 
-    if (actionRef->GetTypeHash() == 0x209afa81u ||
-        actionRef->GetTypeHash() == 0x72f8ded3u)
+    if (static_cast<Action>(actionRef->GetTypeHash()) == Action::DIPLOACTION_MAKE_PEACE ||
+        static_cast<Action>(actionRef->GetTypeHash()) == Action::DIPLOACTION_PROPOSE_PEACE_DEAL)
         return CanMakePeaceWith(eTargetPlayer, false, pkResults);
 
     if (actionRef->IsRequiresConvertedCity() &&
@@ -5085,10 +5091,12 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         !opponent.GetDiplomacy().IsOccupyingOriginalCity(GetPlayer().GetID())) return false;
     if (actionRef->IsRequiresOccupiedFriendlyCity() &&
         !opponent.GetDiplomacy().IsOccupyingOriginalFriendCity(GetPlayer().GetID())) return false;
-    if (actionRef->IsRequiresWarOnAlliedCityState() && !IsWarOnAlliedCityState(eTargetPlayer))
+    if (actionRef->IsRequiresWarOnAlliedCityState() && !IsWarOnAlliedCityState(opponent.GetID()))
         return false;
-    if (actionRef->GetRequiresLeadXEras() > 0 &&
-        GetEraLeadOver(eTargetPlayer) < actionRef->GetRequiresLeadXEras()) return false;
+    if (actionRef->GetRequiresLeadXEras() > 0) {
+        const int requiredLead = actionRef->GetRequiresLeadXEras();
+        if (GetEraLeadOver(eTargetPlayer) < requiredLead) return false;
+    }
     if (actionRef->IsRequiresAdjacentEmpires() && !AreAdjacentEmpires(eTargetPlayer)) return false;
 
     const auto * actionRefForGoldenAge =
@@ -5103,29 +5111,34 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()))
         return false;
 
-    PromiseTypes ePromiseType = static_cast<PromiseTypes>(-1);
-    switch (actionRef->GetTypeHash()) {
-    case 0x85e6ef32u:
-        ePromiseType = static_cast<PromiseTypes>(0x1347b09fu);
+    int iTurnPromiseMade = -1;
+    bool bPromiseBroken = false;
+    PromiseTypes ePromiseType = PromiseTypes::NO_PROMISE;
+    switch (static_cast<Action>(actionRef->GetTypeHash())) {
+    case Action::DIPLOACTION_KEEP_PROMISE_DONT_SPY:
+        ePromiseType = PromiseTypes::PROMISE_DONT_SPY_ON_ME;
         break;
-    case 0x9cc51404u:
-        ePromiseType = static_cast<PromiseTypes>(0xc298a89cu);
+    case Action::DIPLOACTION_KEEP_PROMISE_DONT_CONVERT:
+        ePromiseType = PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES;
         break;
-    case 0xe05bb2e3u:
-        ePromiseType = static_cast<PromiseTypes>(0xef5ea8c1u);
+    case Action::DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS:
+        ePromiseType = PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS;
         break;
-    case 0x7a8b5428u:
-        ePromiseType = static_cast<PromiseTypes>(0xfadf5055u);
+    case Action::DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR:
+        ePromiseType = PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME;
         break;
     default:
         break;
     }
-    if (ePromiseType != static_cast<PromiseTypes>(-1)) {
-        int iPromiseTurn = -1;
-        bool bPromiseBroken = false;
-        if (!IsPromiseMade(eTargetPlayer, ePromiseType, &iPromiseTurn, &bPromiseBroken, nullptr))
-            GetLastPromiseMade(eTargetPlayer, ePromiseType, &iPromiseTurn, nullptr);
-        if (GetIncursionsSince(eTargetPlayer, ePromiseType, iPromiseTurn, nullptr) > 0) return false;
+    if (ePromiseType != PromiseTypes::NO_PROMISE) {
+        const bool bPromiseMade = IsPromiseMade(eTargetPlayer, ePromiseType, &iTurnPromiseMade,
+                                                &bPromiseBroken, nullptr);
+        if (bPromiseMade) {
+            if (GetIncursionsSince(eTargetPlayer, ePromiseType, iTurnPromiseMade, nullptr) <= 0) return false;
+        } else {
+            GetLastPromiseMade(eTargetPlayer, ePromiseType, &iTurnPromiseMade, nullptr);
+            if (GetIncursionsSince(eTargetPlayer, ePromiseType, iTurnPromiseMade, nullptr) <= 0) return false;
+        }
     }
 
     if (actionRefXP2) {
@@ -5140,12 +5153,12 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         }
         if (actionRefXP2->GetRequiredPromise()) {
             int iPromiseTurn = 0;
-            bool bPromiseBroken = false;
-            bool bPromiseRefused = false;
+            bool isBroken = false;
+            bool isSkipped = false;
             if (!IsPromiseMade(eTargetPlayer,
                                static_cast<PromiseTypes>(actionRefXP2->GetRequiredPromiseHash()),
-                               &iPromiseTurn, &bPromiseBroken, &bPromiseRefused) &&
-                (bPromiseBroken || bPromiseRefused)) return false;
+                               &iPromiseTurn, &isBroken, &isSkipped) &&
+                (isSkipped || isBroken)) return false;
         }
     }
 
