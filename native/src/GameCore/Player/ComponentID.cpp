@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
+#include "GameCore/Player/ComponentIDEquality.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "AutoVariableString.hpp"
 
@@ -45,11 +46,6 @@ void ComponentID::Set(GameCore::PlayerTypes player, uint value, GameCore::Player
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2006720
-bool ComponentID::operator==(const GameCore::Player::ComponentID & rhs) const {
-    return m_eOwner == rhs.m_eOwner && m_nID == rhs.m_nID && m_eType == rhs.m_eType;
-}
 
 // Linux XP2 RVA 0x242fef0
 bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {

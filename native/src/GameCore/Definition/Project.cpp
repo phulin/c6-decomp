@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ProjectDistrict.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -283,11 +284,6 @@ const Civic * Project::GetPrereqCivicReference() const {
 // Linux XP2 RVA 0x229b320
 void Project::SetPrereqCivicReference(const Civic * prereqCivicReference) {
     m_PrereqCivicReference = prereqCivicReference;
-}
-
-// Linux XP2 RVA 0x1fe28d0
-const District * Project::GetPrereqDistrictReference() const {
-    return m_PrereqDistrictReference;
 }
 
 // Linux XP2 RVA 0x229b350

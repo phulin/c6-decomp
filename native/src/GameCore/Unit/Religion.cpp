@@ -1,3 +1,4 @@
+#include "GameCore/Unit/PlunderFaith.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
@@ -110,16 +111,6 @@ void Religion::ChangeImprovementFaithOnPlunder(int bNewValue) {
 // Linux XP2 RVA 0x28e0430
 RelicSource Religion::IsRelicUponDeath() const {
     return m_eRelicSource;
-}
-
-// Linux XP2 RVA 0x28e0b20
-int Religion::GetDistrictFaithOnPlunder() const {
-    return m_iPlunderDistrictFaithYield;
-}
-
-// Linux XP2 RVA 0x28e0b30
-int Religion::GetImprovementFaithOnPlunder() const {
-    return m_iPlunderImprovementFaithYield;
 }
 
 // Linux XP2 RVA 0x28e1200
