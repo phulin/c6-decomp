@@ -1666,9 +1666,9 @@ void Manager::GetLowestLoyaltyCities(
     for (const auto & rCity : rPlayer.GetCities()) pCities.push_back(&rCity);
     ASL::StdLib::Sort::sort(pCities.begin(), pCities.end(), [](const City::Instance * pCity1,
             const City::Instance * pCity2) {
-        if (pCity1->GetCulturalIdentity().GetLoyalty() == pCity2->GetCulturalIdentity().GetLoyalty())
-            return pCity1->GetPopulation() < pCity2->GetPopulation();
-        return pCity1->GetCulturalIdentity().GetLoyalty() < pCity2->GetCulturalIdentity().GetLoyalty();
+        return pCity1->GetCulturalIdentity().GetLoyalty() == pCity2->GetCulturalIdentity().GetLoyalty()
+            ? pCity1->GetPopulation() < pCity2->GetPopulation()
+            : pCity1->GetCulturalIdentity().GetLoyalty() < pCity2->GetCulturalIdentity().GetLoyalty();
     });
     sortedCities.reserve(std::min(numCities, static_cast<uint>(pCities.size())));
     for (uint i = 0; i < numCities && i < pCities.size(); ++i)

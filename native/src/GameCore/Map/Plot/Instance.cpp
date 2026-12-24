@@ -1268,11 +1268,11 @@ Instance::PropertyMap& Instance::EditDynamicProperties(GameCore::Map::Properties
     Data::TypedVariant* pkPropertiesValue =
         EditDynamicProperties().FindVariant(static_cast<uint>(eType));
     if (!pkPropertiesValue) {
-        auto& properties = EditDynamicProperties();
-        auto* pkProperties = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp",
-            0x666, 0x33, 0) Data::TypedVariantMap(GameCore::Map::GetInstance().GetPropertyValueManager());
-        pkPropertiesValue = properties.SetVariant(static_cast<uint>(eType), pkProperties);
+        pkPropertiesValue = EditDynamicProperties().SetVariant(static_cast<uint>(eType),
+            new (Platform::GetMemBlockType(),
+                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Plot_Instance.cpp",
+                 0x666, 0x33, 0) Data::TypedVariantMap(
+                     GameCore::Map::GetInstance().GetPropertyValueManager()));
     }
     return *static_cast<Data::TypedVariantKeyedContainer*>(*pkPropertiesValue);
 }

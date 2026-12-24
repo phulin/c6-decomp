@@ -59,7 +59,7 @@ GameCore::Player::Instance & Techs::EditPlayer() {
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Religion.hpp"
