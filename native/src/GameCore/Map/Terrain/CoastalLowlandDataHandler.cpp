@@ -235,11 +235,12 @@ void CoastalLowlandDataHandler::FloodTile(int iPlotIndex) {
 // Linux XP2 RVA 0x2deead0
 void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlandType, GameCore::RandomEventTypes eEvent) {
     struct BestPlotEntry {
-        enum ScoreValues : unsigned { NONE = 0, REVEALED = 1, OWNER_VISIBLE = 3 };
-        int iUnused;
-        int iPlotIndex;
+        enum class ScoreValues : uint { NONE, REVEALED, VISIBLE, OWNED, BEST = OWNED };
+        bool bIsOwnedByPlayer;
+        int iIndex;
         ScoreValues eScore;
-        BestPlotEntry() : iPlotIndex(-1), eScore(NONE) {}
+        // Linux XP2 RVA 0x2df1630
+        BestPlotEntry() : iIndex(-1), eScore(ScoreValues::NONE) {}
     };
 
     const GameCore::Map::Instance& kMap = GetParent();
@@ -272,24 +273,24 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
             uint uiPlayerIndex = 0;
             for (const GameCore::PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
                 BestPlotEntry& kEntry = aBestTargetPlots[uiPlayerIndex++];
-                if (kEntry.eScore != BestPlotEntry::OWNER_VISIBLE) {
+                if (kEntry.eScore != BestPlotEntry::ScoreValues::BEST) {
                     GameCore::RevealedState ePlotRevealedState = kMap.GetPlayerVisibility(ePlayer).GetRevealedState(kTile.m_iPlotIndex);
-                    BestPlotEntry::ScoreValues eScore = BestPlotEntry::NONE;
+                    BestPlotEntry::ScoreValues eScore = BestPlotEntry::ScoreValues::NONE;
                     switch (ePlotRevealedState) {
                     case GameCore::RevealedState::REVEALED_VISIBLE: {
                         const auto* const pkPlot = kMap.GetPlot(kTile.m_iPlotIndex);
-                        if (pkPlot && pkPlot->GetOwner() == ePlayer) eScore = BestPlotEntry::OWNER_VISIBLE;
+                        if (pkPlot && pkPlot->GetOwner() == ePlayer) eScore = BestPlotEntry::ScoreValues::OWNED;
                         break;
                     }
                     case GameCore::RevealedState::REVEALED_INVISIBLE:
-                        eScore = BestPlotEntry::REVEALED;
+                        eScore = BestPlotEntry::ScoreValues::REVEALED;
                         break;
                     default:
                         break;
                     }
                     if (eScore > kEntry.eScore) {
                         kEntry.eScore = eScore;
-                        kEntry.iPlotIndex = kTile.m_iPlotIndex;
+                        kEntry.iIndex = kTile.m_iPlotIndex;
                     }
                 }
             }
@@ -326,8 +327,8 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
         uint uiPlayerIndex = 0;
         for (const GameCore::PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
             BestPlotEntry& kEntry = aBestTargetPlots[uiPlayerIndex++];
-            if (kEntry.eScore != BestPlotEntry::NONE) {
-                GameCore::PlotCoord kLocation = kMap.GetPlotXY(kEntry.iPlotIndex);
+            if (kEntry.eScore != BestPlotEntry::ScoreValues::NONE) {
+                GameCore::PlotCoord kLocation = kMap.GetPlotXY(kEntry.iIndex);
                 const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
                 if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
                 GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x604d1396),
