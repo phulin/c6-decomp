@@ -18,20 +18,20 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/Building_GreatWork.inl"
-#include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/GreatPersonIndividual.hpp"
-#include "GameCore/Definition/GreatWork.hpp"
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/GreatPersonIndividual.inl"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
 #include "GameCore/Definition/GreatWork_ValidSubType.hpp"
-#include "GameCore/Definition/GreatWork_YieldChange.hpp"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/GreatWork.hpp"
 #include "GameCore/Game/GreatWorkList.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.inl"
@@ -175,7 +175,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
         bool validObjects = true;
         for (const auto& object : work.ObjectTypes) {
             bool valid = false;
-            for (const auto* const& rule :
+            for (const auto& rule :
                     GameCore::Definitions::GetGreatWork_ValidSubTypeDefinitions()) {
                 if (GameCore::GreatWorkSlotTypes(rule->GetSlotReference()->GetCollectionIndex()) ==
                         building.SlotType &&
@@ -196,13 +196,17 @@ void CultureAi_GreatWorks::Execute(const uint32) {
             score += GameCore::FixedPoint{1};
 
         if (building.ThemedByCreator) {
-            if (work.ThemedByCreator && work.GreatWorkListIndices.size() == 3) {
-                const auto tourism = work.BaseTourismScore.ScaleByPercentage(
-                    GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr);
-                const auto yields = work.BaseYieldScore.ScaleByPercentage(
-                    GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr);
-                score += (tourism + yields) * GameCore::FixedPoint{
-                    static_cast<int>(work.GreatWorkListIndices.size())};
+            if (work.ThemedByCreator) {
+                if (work.GreatWorkListIndices.size() == 3) {
+                    score += (work.BaseTourismScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr) +
+                              work.BaseYieldScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr)) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                } else {
+                    score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                }
             } else {
                 score += (work.BaseTourismScore + work.BaseYieldScore) *
                              GameCore::FixedPoint{static_cast<int>(
@@ -212,13 +216,17 @@ void CultureAi_GreatWorks::Execute(const uint32) {
                              GameCore::FixedPoint{static_cast<int>(work.DuplicateCreators)};
             }
         } else if (building.ThemedByEra) {
-            if (work.ThemedByEra && work.GreatWorkListIndices.size() == 3) {
-                const auto tourism = work.BaseTourismScore.ScaleByPercentage(
-                    GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr);
-                const auto yields = work.BaseYieldScore.ScaleByPercentage(
-                    GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr);
-                score += (tourism + yields) * GameCore::FixedPoint{
-                    static_cast<int>(work.GreatWorkListIndices.size())};
+            if (work.ThemedByEra) {
+                if (work.GreatWorkListIndices.size() == 3) {
+                    score += (work.BaseTourismScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr) +
+                              work.BaseYieldScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr)) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                } else {
+                    score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                }
             } else {
                 score += (work.BaseTourismScore + work.BaseYieldScore) *
                              GameCore::FixedPoint{static_cast<int>(
@@ -254,7 +262,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
                     GameCore::FixedPoint{building.ThemedTourismBonus}, nullptr) +
                 (work.BaseYieldScore * GameCore::FixedPoint{3}).ScaleByPercentage(
                     GameCore::FixedPoint{building.ThemedYieldBonus}, nullptr);
-            for (const auto index : work.GreatWorkListIndices) {
+            for (const auto& index : work.GreatWorkListIndices) {
                 for (auto& other : works) {
                     auto& indices = other.GreatWorkListIndices;
                     if (std::find(indices.begin(), indices.end(), index) != indices.end())
@@ -287,13 +295,12 @@ void CultureAi_GreatWorks::Execute(const uint32) {
                 }
             }
         } else {
-            const GameCore::FixedPoint delta{1};
             for (uint i = 0; i < work.GreatWorkListIndices.size(); ++i) {
                 for (auto& other : works) {
                     auto& indices = other.GreatWorkListIndices;
                     if (std::find(indices.begin(), indices.end(), work.GreatWorkListIndices[i]) !=
                         indices.end())
-                        other.AssignedScore += delta;
+                        other.AssignedScore += GameCore::FixedPoint{1};
                 }
             }
         }
@@ -301,7 +308,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
     };
 
     // Linux XP2 RVA 0x20577d0
-    const auto knapsack = [&](IntVector, IntVector profits, uint limit) {
+    const auto knapsack = [&](IntVector weights, IntVector profits, uint limit) {
         for (uint i = 0; i < works.size(); ++i)
             works[i].WorkingScore = profits[i];
         auto candidates = works;
@@ -316,15 +323,16 @@ void CultureAi_GreatWorks::Execute(const uint32) {
         const auto last = GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
             candidates.begin(), candidates.end(), limit, better, size);
         IntVector selected;
-        selected.assign(profits.size(), 0);
-        int order = 0;
+        selected.assign(weights.size(), 0);
+        int order = 1;
         for (auto candidate = candidates.begin(); candidate != last; ++candidate) {
             // Linux XP2 RVA 0x2058a70
             const auto matches = [candidate](const Combo& work) {
                 return work.Index == candidate->Index;
             };
             const auto found = std::find_if(works.begin(), works.end(), matches);
-            selected[found - works.begin()] = ++order;
+            const auto index = found - works.begin();
+            selected[index] = order++;
         }
         return selected;
     };
@@ -432,7 +440,7 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
 
     for (const auto& city : m_player->GetCities()) {
         for (const auto& greatWorkBuilding : city.GetBuildings().GetGreatWorkBuildings()) {
-            const auto* buildingDefinition = GetBuildingDefinitions().At(
+            const auto* const& buildingDefinition = GetBuildingDefinitions().At(
                 static_cast<uint>(greatWorkBuilding.m_eBuilding));
             GameCore::FixedPoint themedYieldBonus{1};
             GameCore::FixedPoint themedTourismBonus{1};
@@ -455,30 +463,25 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
                 if (static_cast<int>(workIndex) == -1)
                     continue;
                 const auto& gameGreatWork = gameGreatWorks[static_cast<uint>(workIndex)];
-                const auto* greatWorkDefinition = GetGreatWorkDefinitions().At(
+                const auto& greatWorkDefinition = GetGreatWorkDefinitions().At(
                     static_cast<uint>(gameGreatWork.m_eType));
-                auto& value = m_workingGreatWorkValues[static_cast<uint>(workIndex)];
                 for (const auto* const& yieldChange :
                         greatWorkDefinition->GetYieldChanges()) {
                     if (!yieldChange)
                         continue;
-                    const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
-                    const auto yield = GameCore::YieldTypes(
-                        yieldChange->GetYieldReference()->GetCollectionIndex());
-                    const auto normalized = GameCore::AI::ValueManager::NormalizeYields(
-                        yieldChangeValue, yield, m_player.get());
-                    const GameCore::FixedPoint multiplier = isThemed
-                        ? themedYieldBonus : GameCore::FixedPoint{1};
-                    value += normalized * multiplier;
+                    m_workingGreatWorkValues[static_cast<int>(workIndex)] +=
+                        GameCore::AI::ValueManager::NormalizeYields(
+                            GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                            GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()),
+                            m_player.get()) *
+                        (isThemed ? themedYieldBonus : GameCore::FixedPoint{1});
                 }
 
-                const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
-                const auto normalizedTourism = GameCore::AI::ValueManager::NormalizePseudoYields(
-                    tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
-                    GameCore::PlayerTypes(-1));
-                const GameCore::FixedPoint tourismMultiplier = isThemed
-                    ? themedTourismBonus : GameCore::FixedPoint{1};
-                value += normalizedTourism * tourismMultiplier;
+                m_workingGreatWorkValues[static_cast<int>(workIndex)] +=
+                    GameCore::AI::ValueManager::NormalizePseudoYields(
+                        GameCore::FixedPoint{greatWorkDefinition->GetTourism()},
+                        GameCore::PSEUDOYIELD_TOURISM, m_player.get(), GameCore::PlayerTypes(-1)) *
+                    (isThemed ? themedTourismBonus : GameCore::FixedPoint{1});
 
                 if (isThemed)
                     continue;
@@ -486,15 +489,15 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
                     greatWorkDefinition->GetGreatWorkObjectReference()->GetCollectionIndex());
                 if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_ARTIFACT) ||
                     objectType == static_cast<int>(GameCore::GREATWORKOBJECT_HERO)) {
+                    const auto artifactCiv = gameGreatWork.m_ePlayer;
                     if (!greatWorkDefinition->GetEraReference())
                         continue;
                     const int eraIndex = static_cast<int>(
                         greatWorkDefinition->GetEraReference()->GetCollectionIndex());
                     if (eraIndex == -1)
                         continue;
-                    auto& owned = artifacts[static_cast<uint>(eraIndex)];
-                    ++owned.NumFromEra;
-                    ++owned.NumFromCiv[static_cast<int>(gameGreatWork.m_ePlayer)];
+                    ++artifacts[eraIndex].NumFromEra;
+                    ++artifacts[eraIndex].NumFromCiv[static_cast<int>(artifactCiv)];
                 } else if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_LANDSCAPE) ||
                            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_PORTRAIT) ||
                            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_SCULPTURE) ||
@@ -505,8 +508,8 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
                         greatWorkDefinition->GetGreatPersonReference()->GetCollectionIndex());
                     if (creatorIndex == -1)
                         continue;
-                    ++art[static_cast<uint>(objectType)].NumOfType;
-                    ++art[static_cast<uint>(objectType)].NumFromCreator[creatorIndex];
+                    ++art[objectType].NumOfType;
+                    ++art[objectType].NumFromCreator[creatorIndex];
                 }
             }
         }
@@ -516,10 +519,9 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
     const int horizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
         GameCore::AI::ValueHorizon::STANDARD);
     for (uint i = 0; i < gameGreatWorks.size(); ++i) {
-        auto& value = m_workingGreatWorkValues[i];
-        if (value > GameCore::FixedPoint{0}) {
-            value = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
-                value, discount, 0, horizon);
+        if (m_workingGreatWorkValues[i] > GameCore::FixedPoint{0}) {
+            m_workingGreatWorkValues[i] = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
+                m_workingGreatWorkValues[i], discount, 0, horizon);
             continue;
         }
 
@@ -538,72 +540,62 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
             for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
                 if (!yieldChange)
                     continue;
-                const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
-                const auto yield = GameCore::YieldTypes(
-                    yieldChange->GetYieldReference()->GetCollectionIndex());
-                value += GameCore::AI::ValueManager::NormalizeYields(
-                    yieldChangeValue, yield, m_player.get());
+                m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                    GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()), m_player.get());
             }
-            const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
-            value += GameCore::AI::ValueManager::NormalizePseudoYields(
-                tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+            m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{greatWorkDefinition->GetTourism()}, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
                 GameCore::PlayerTypes(-1));
         } else if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_ARTIFACT) ||
                    objectType == static_cast<int>(GameCore::GREATWORKOBJECT_HERO)) {
             for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
                 if (!yieldChange)
                     continue;
-                const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
-                const auto yield = GameCore::YieldTypes(
-                    yieldChange->GetYieldReference()->GetCollectionIndex());
-                value += GameCore::AI::ValueManager::NormalizeYields(
-                    yieldChangeValue, yield, m_player.get());
+                m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                    GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()), m_player.get());
             }
-            const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
-            value += GameCore::AI::ValueManager::NormalizePseudoYields(
-                tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+            m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{greatWorkDefinition->GetTourism()}, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
                 GameCore::PlayerTypes(-1));
+            const auto artifactCiv = gameGreatWork.m_ePlayer;
             if (greatWorkDefinition->GetEraReference()) {
                 const int eraIndex = static_cast<int>(
                     greatWorkDefinition->GetEraReference()->GetCollectionIndex());
                 if (eraIndex != -1) {
-                    const auto& owned = artifacts[static_cast<uint>(eraIndex)];
-                    const int civIndex = static_cast<int>(gameGreatWork.m_ePlayer);
-                    if (!owned.NumFromEra || owned.NumFromCiv[civIndex] > 0)
-                        value *= GameCore::FixedPoint{0.5f};
-                    else if (owned.NumFromEra >= 2)
-                        value *= GameCore::FixedPoint{2};
+                    if (!artifacts[eraIndex].NumFromEra ||
+                        artifacts[eraIndex].NumFromCiv[static_cast<int>(artifactCiv)] > 0)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{0.5f};
+                    else if (artifacts[eraIndex].NumFromEra >= 2)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{2};
                 }
             }
         } else {
             for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
                 if (!yieldChange)
                     continue;
-                const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
-                const auto yield = GameCore::YieldTypes(
-                    yieldChange->GetYieldReference()->GetCollectionIndex());
-                value += GameCore::AI::ValueManager::NormalizeYields(
-                    yieldChangeValue, yield, m_player.get());
+                m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                    GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()), m_player.get());
             }
-            const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
-            value += GameCore::AI::ValueManager::NormalizePseudoYields(
-                tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+            m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{greatWorkDefinition->GetTourism()}, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
                 GameCore::PlayerTypes(-1));
             if (greatWorkDefinition->GetGreatPersonReference()) {
                 const int creatorIndex = static_cast<int>(
                     greatWorkDefinition->GetGreatPersonReference()->GetCollectionIndex());
                 if (creatorIndex != -1) {
-                    const auto& owned = art[static_cast<uint>(objectType)];
-                    if (!owned.NumOfType || owned.NumFromCreator[creatorIndex] > 0)
-                        value *= GameCore::FixedPoint{0.5f};
-                    else if (owned.NumOfType >= 2)
-                        value *= GameCore::FixedPoint{2};
+                    if (!art[objectType].NumOfType || art[objectType].NumFromCreator[creatorIndex] > 0)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{0.5f};
+                    else if (art[objectType].NumOfType >= 2)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{2};
                 }
             }
         }
 
-        value = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
-            value, discount, 0, horizon);
+        m_workingGreatWorkValues[i] = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
+            m_workingGreatWorkValues[i], discount, 0, horizon);
     }
 }
 

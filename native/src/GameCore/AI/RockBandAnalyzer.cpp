@@ -1,4 +1,7 @@
+#include "GameCore/PlotCoord.inl"
 #include "FixedPointT.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/RockBandAnalyzer.hpp"
 #include <algorithm>
@@ -56,6 +59,9 @@ void RockBandAnalyzer::Execute(const uint32 nThreadID) {
                 if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && plot->GetOwner() != m_owner) {
                     if (GameCore::Player::Manager::GetInstance().IsMajor(plot->GetOwner())) {
                         GameCore::FixedPoint baseValue{0};
+                        GameCore::DistrictTypes toursimDistrict = GameCore::DistrictTypes::NO_DISTRICT;
+                        GameCore::ImprovementTypes tourismImprovement = GameCore::ImprovementTypes::NO_IMPROVEMENT;
+                        bool isNationalPark = false;
                         GameCore::City::BuildingTypeArray buildingList;
                         const GameCore::City::Instance * city =
                             GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
@@ -72,12 +78,10 @@ void RockBandAnalyzer::Execute(const uint32 nThreadID) {
                             }
 
                             const GameCore::District::Instance * district = city->GetDistricts().GetDistrictAt(i);
-                            const GameCore::DistrictTypes toursimDistrict = district
-                                ? district->GetType() : GameCore::DistrictTypes::NO_DISTRICT;
-                            const GameCore::ImprovementTypes tourismImprovement = plot->GetImprovementType();
-                            const GameCore::Game::NationalParks & nationalParks =
-                                GameCore::Game::NationalParks::Get();
-                            const bool isNationalPark = nationalParks.IsNationalPark(plot->GetLocation());
+                            if (district)
+                                toursimDistrict = district->GetType();
+                            tourismImprovement = plot->GetImprovementType();
+                            isNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation());
                             if (baseValue > GameCore::FixedPoint{0} ||
                                 toursimDistrict != GameCore::DistrictTypes::NO_DISTRICT ||
                                 tourismImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT ||
@@ -109,35 +113,33 @@ void RockBandAnalyzer::Execute(const uint32 nThreadID) {
                 const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
                 const GameCore::AI::RockBandAnalysis & analyzerInfo = m_analyzers->at(analyzerIndex);
                 GameCore::Requirements::Results res;
-                const GameCore::PlotCoord location = analyzerInfo.Location();
-                if (location.IsValid()) {
-                    const GameCore::Map::Plot::Instance * const plot = map->GetPlot(analyzerInfo.Location());
-                    if (GameCore::Rules::Tourism::CanTourismBomb(plot, unit, res)) {
-                        GameCore::FixedPoint score = analyzerInfo.BaseValue();
-                        if (analyzerInfo.District() != GameCore::DistrictTypes::NO_DISTRICT) {
-                            score += GameCore::FixedPoint{
-                                unit->GetRockBand().GetModifiedTourismBombValueDistrict(analyzerInfo.District())};
-                        }
-                        if (analyzerInfo.Improvement() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
-                            score += GameCore::FixedPoint{
-                                unit->GetRockBand().GetModifiedRockbandLevelImprovement(analyzerInfo.Improvement())};
-                        }
-                        if (analyzerInfo.IsNationalPark()) {
-                            score += GameCore::FixedPoint{
-                                unit->GetRockBand().GetModifiedRockbandLevelNationaPark()};
-                        }
-                        if (map->GetPlot(analyzerInfo.Location())->IsNaturalWonder()) {
-                            score += GameCore::FixedPoint{
-                                unit->GetRockBand().GetModifiedRockbandLevelNaturalWonder()};
-                        }
-
-                        const GameCore::Player::Instance & opponent =
-                            GameCore::Player::Manager::GetInstance().GetPlayer(analyzerInfo.Opponent());
-                        score += GameCore::FixedPoint{opponent.GetCulture().GetStaycationers()};
-                        const int distance = map->GetPlotDistance(unit->GetLocation(), analyzerInfo.Location());
-                        score -= GameCore::FixedPoint{distance * 2};
-                        return score.AsInt();
+                if (analyzerInfo.Location().IsValid() &&
+                    GameCore::Rules::Tourism::CanTourismBomb(
+                        map->GetPlot(analyzerInfo.Location()), unit, res)) {
+                    GameCore::FixedPoint score = analyzerInfo.BaseValue();
+                    if (analyzerInfo.District() != GameCore::DistrictTypes::NO_DISTRICT) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedTourismBombValueDistrict(analyzerInfo.District())};
                     }
+                    if (analyzerInfo.Improvement() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelImprovement(analyzerInfo.Improvement())};
+                    }
+                    if (analyzerInfo.IsNationalPark()) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelNationaPark()};
+                    }
+                    if (map->GetPlot(analyzerInfo.Location())->IsNaturalWonder()) {
+                        score += GameCore::FixedPoint{
+                            unit->GetRockBand().GetModifiedRockbandLevelNaturalWonder()};
+                    }
+
+                    const GameCore::Player::Instance & opponent =
+                        GameCore::Player::Manager::GetInstance().GetPlayer(analyzerInfo.Opponent());
+                    score += GameCore::FixedPoint{opponent.GetCulture().GetStaycationers()};
+                    score -= GameCore::FixedPoint{
+                        map->GetPlotDistance(unit->GetLocation(), analyzerInfo.Location()) * 2};
+                    return score.AsInt();
                 }
                 return 0;
             };
