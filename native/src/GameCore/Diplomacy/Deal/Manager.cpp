@@ -132,7 +132,7 @@ static WorkingDeal* EditPlayerWorkingDeals(PlayerTypes eThisPlayer, PlayerTypes 
 }
 
 // Linux XP2 RVA 0x2c73ed0
-::Data::TypedVariantManager& Manager::GetParameterManager() { return *::Data::TypedVariantManager::GetDefault(); }
+::Data::TypedVariantManager& Manager::GetParameterManager() { return ::Data::TypedVariantManager::GetDefault(); }
 
 // Linux XP2 RVA 0x2c74700
 Instance* Manager::SetWorkingDeal(Direction eDirection, PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer, const Instance& kDeal) {

@@ -59,7 +59,7 @@ Instance::Instance(Types::Type eType, uint eSubType)
 bool Instance::ShowUI() const { return (m_uiOptionFlags & 1u) == 0; }
 
 // Linux XP2 RVA 0x290e440
-::Data::TypedVariantManager& Instance::GetVariantManager() { return *::Data::TypedVariantManager::GetDefault(); }
+::Data::TypedVariantManager& Instance::GetVariantManager() { return ::Data::TypedVariantManager::GetDefault(); }
 
 // Linux XP2 RVA 0x290e390
 void Instance::Register() {

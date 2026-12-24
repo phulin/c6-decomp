@@ -95,8 +95,8 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
 // Linux XP2 RVA 0x29da1d0
 void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
     m_pkParent = pkParent;
-    Data::TypedVariantManager::GetDefault()->RegisterKey("MomentTypeHash");
-    Data::TypedVariantManager::GetDefault()->RegisterKey("MomentID");
+    Data::TypedVariantManager::GetDefault().RegisterKey("MomentTypeHash");
+    Data::TypedVariantManager::GetDefault().RegisterKey("MomentID");
     Reset();
     SubscribeToSignals();
 }
