@@ -160,4 +160,9 @@ inline const GameCore::Player::CulturalIdentity & Instance::GetCulturalIdentity(
     return *m_pkCulturalIdentity;
 }
 
+// Linux XP2 RVA 0x1fe23c0
+inline const GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() const {
+    return *m_pkGrandStrategicAI;
+}
+
 } // namespace GameCore::Player

@@ -36,7 +36,8 @@ GameCore::Player::Instance & Techs::EditPlayer() {
 #include "GameCore/Definition/Boost.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -77,7 +78,7 @@ GameCore::Player::Instance & Techs::EditPlayer() {
 AutoVariableString& operator<<(AutoVariableString& saveTo, const int& readFrom);
 
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Technology.inl"
 #include "GameCore/Definition/Technology_XP2.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -834,31 +835,31 @@ void Techs::ReverseBoost(GameCore::TechTypes eTech) {
 void Techs::GrantAllBoostsByEra(GameCore::EraTypes eStartEra, GameCore::EraTypes eEndEra) {
     GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> technologies;
     const auto& eras = Definitions::GetEraDefinitions();
-    const auto* start = eras.At(static_cast<uint>(eStartEra));
-    const auto* end = eras.At(static_cast<uint>(eEndEra));
+    const auto& start = eras.At(static_cast<uint>(eStartEra));
+    const auto& end = eras.At(static_cast<uint>(eEndEra));
+    const auto& gameTechs = Game::Techs::Get();
     if (start && end) {
-        const int firstChronology = start->GetChronologyIndex();
-        const int lastChronology = end->GetChronologyIndex();
-        const auto& gameTechs = Game::Techs::Get();
-        const auto erasEnd = eras.end();
-        for (auto era = eras.begin(); era != erasEnd; ++era) {
-            const auto* definition = *era;
-            if (definition->GetChronologyIndex() < firstChronology) continue;
-            if (definition->GetChronologyIndex() > lastChronology) continue;
-            const auto& references = definition->GetTechCollectionReference();
-            for (auto tech = references.begin(); tech != references.end(); ++tech) {
-                if (!*tech || !GameCore::Boost::Manager::HasBoost(*tech)) continue;
-                const auto index = static_cast<GameCore::TechTypes>((*tech)->GetCollectionIndex());
-                if (gameTechs.HasTech(index) && !HasTech(index) && !HasBoostBeenTriggered(index)) {
-                    technologies.push_back(index, 1);
+        for (const auto& era : eras) {
+            if (era->GetChronologyIndex() >= start->GetChronologyIndex() &&
+                era->GetChronologyIndex() <= end->GetChronologyIndex()) {
+                for (const auto& tech : era->GetTechCollectionReference()) {
+                    if (!tech) continue;
+                    if (GameCore::Boost::Manager::HasBoost(tech)) {
+                        auto index = static_cast<GameCore::TechTypes>(tech->GetCollectionIndex());
+                        if (gameTechs.HasTech(index)) {
+                            if (!HasTech(index) && !HasBoostBeenTriggered(index)) {
+                                const int weight = 1;
+                                technologies.push_back(index, weight);
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    if (technologies.size() > 0) {
-        for (uint i = 0; i < static_cast<uint>(technologies.size()); ++i) {
-            TriggerBoost(technologies.GetElement(i), static_cast<GameCore::BoostSource>(2));
-        }
+    for (int i = 0; i < technologies.size() && technologies.size() > 0; ++i) {
+        const auto tech = technologies.GetElement(i);
+        TriggerBoost(tech, static_cast<GameCore::BoostSource>(2));
     }
 }
 

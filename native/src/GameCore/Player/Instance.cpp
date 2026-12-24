@@ -781,11 +781,6 @@ GameCore::AI::CityManager & Instance::GetCityManager() {
     return *m_pkCityAIManager;
 }
 
-// Linux XP2 RVA 0x1fe23c0
-const GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() const {
-    return *m_pkGrandStrategicAI;
-}
-
 // Linux XP2 RVA 0x1fe2560
 const GameCore::AI::Research & Instance::GetResearchAI() const {
     return *m_pkResearchAI;
