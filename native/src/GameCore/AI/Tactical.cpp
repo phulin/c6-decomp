@@ -1530,7 +1530,7 @@ void Tactical::ExecuteCampDefense(const PlotCoord& campLocation) {
                 condemn = target.TargetType == TARGET_RELIGIOUS_UNIT;
                 continue;
             }
-            if (target.TargetType != TARGET_HIGH_PRIORITY_UNIT || target.NumAttackPositions <= 0) continue;
+            if (target.TargetType != TARGET_HIGH_PRIORITY_UNIT) continue;
 
             for (int index = 0; index < target.NumAttackPositions; ++index) {
                 if (target.AttackTurn[index] > 2) continue;
