@@ -206,8 +206,10 @@ Instance* Manager::AllocateInstance(PlayerTypes eID) {
             break;
         }
     }
-    if (iIndex >= static_cast<int>(m_aAllocatedPlayers.size()))
+    if (iIndex >= static_cast<int>(m_aAllocatedPlayers.size())) {
+        iIndex = static_cast<int>(m_aAllocatedPlayers.size());
         m_aAllocatedPlayers.push_back(PlayerPtr(allocated));
+    }
 
     m_aIndexToPlayer[static_cast<std::size_t>(iIndex)] = allocated;
     m_aIDToPlayer[id] = allocated;
@@ -216,11 +218,11 @@ Instance* Manager::AllocateInstance(PlayerTypes eID) {
     if (id <= 63) ++m_uiPlayerCount;
 
     if (allocated->GetComponentCount() == 0) {
-        for (const auto& component : m_kPlayerComponentRegistry)
+        for (auto& component : m_kPlayerComponentRegistry)
             allocated->AddComponent(component.m_kCreator());
     }
     if (allocated->GetAIComponentCount() == 0) {
-        for (const auto& component : m_kAIPlayerComponentRegistry)
+        for (auto& component : m_kAIPlayerComponentRegistry)
             allocated->AddComponent(component.m_kCreator());
     }
     return allocated;
@@ -360,8 +362,8 @@ bool Manager::SetLocalObserverTo(PlayerTypes ePlayer) {
 bool Manager::SetLocalPlayerAndObserver(PlayerTypes eLocalPlayer, PlayerTypes eLocalObserver,
                                          bool updateSlotStatus) {
     bool changed = false;
-    PlayerTypes eOldPlayer = m_eLocalPlayer;
-    if (eOldPlayer != eLocalPlayer) {
+    if (m_eLocalPlayer != eLocalPlayer) {
+        PlayerTypes eOldPlayer = m_eLocalPlayer;
         if (updateSlotStatus) {
             if (eOldPlayer != PlayerTypes::NO_PLAYER) SetAsAI(eOldPlayer);
             if (eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsHuman(eLocalPlayer);
@@ -369,14 +371,16 @@ bool Manager::SetLocalPlayerAndObserver(PlayerTypes eLocalPlayer, PlayerTypes eL
         m_eLocalPlayer = eLocalPlayer;
         changed = true;
     }
-    if (eLocalPlayer == PlayerTypes::NO_PLAYER) {
+    if (m_eLocalPlayer != PlayerTypes::NO_PLAYER) {
+        if (m_eLocalObserver != eLocalPlayer) {
+            m_eLocalObserver = eLocalPlayer;
+            changed = true;
+        }
+    } else {
         if (m_eLocalObserver != eLocalObserver) {
             m_eLocalObserver = eLocalObserver;
             changed = true;
         }
-    } else if (m_eLocalObserver != eLocalPlayer) {
-        m_eLocalObserver = eLocalPlayer;
-        changed = true;
     }
     if (changed) {
         if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())

@@ -390,46 +390,40 @@ int Treasury::GetWMDMaintenance() const {
 
 // Linux XP2 RVA 0x2b9ae00
 void Treasury::DisbandUnit() {
-    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
-    auto it = GetPlayer().GetUnits().Begin();
     uint bestCandidateID = 0;
     int iNumPromotionsBestCandidate = 0x7fffffff;
     int iNumChildren = 0x7fffffff;
-    while (it != GetPlayer().GetUnits().End()) {
-        const int iMaintenanceCost = unitDefinitions.At(static_cast<uint>(it.operator->()->GetType()))->GetMaintenance();
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
+        const int iMaintenanceCost = unitDefinitions.At(static_cast<uint>(it->GetType()))->GetMaintenance();
         const int iDiscount = iMaintenanceCost > 0 ? GetMaintDiscountPerUnit() : 0;
         if (iMaintenanceCost > iDiscount) {
-            const int iChildren = ObjectPairing::Manager::GetInstance().GetNumChildren(it.operator->()->GetComponentID());
+            const int iChildren = ObjectPairing::Manager::GetInstance().GetNumChildren(it->GetComponentID());
             if (iChildren < iNumChildren) {
-                bestCandidateID = it.operator->()->GetID();
+                bestCandidateID = it->GetID();
                 iNumChildren = iChildren;
             }
-            const int iNumPromotions = it.operator->()->GetExperience().GetPromotions().size();
+            const int iNumPromotions = it->GetExperience().GetPromotions().size();
             if (iNumPromotions < iNumPromotionsBestCandidate) {
-                bestCandidateID = it.operator->()->GetID();
+                bestCandidateID = it->GetID();
                 iNumPromotionsBestCandidate = iNumPromotions;
             }
         }
-        ++it;
     }
-    if (bestCandidateID == 0) return;
-    GameCore::Unit::Instance* pkUnit = GetPlayer().GetUnits().Find(bestCandidateID);
-    if (!pkUnit) return;
-    const GameCore::PlotCoord kCoord = pkUnit->GetLocation();
-    GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
-    Localization::String szSummary;
-    {
-        const Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_SUMMARY");
-        szSummary = summary;
+    if (bestCandidateID != 0) {
+        GameCore::Unit::Instance* pkUnit = GetPlayer().GetUnits().Find(bestCandidateID);
+        if (pkUnit) {
+            const GameCore::PlotCoord kCoord = pkUnit->GetLocation();
+            GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
+            Localization::String szSummary;
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_SUMMARY");
+            szSummary << GameCore::Unit::CManager::GetTypeName(pkUnit);
+            Localization::String szMessage;
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_MESSAGE");
+            Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x4d7a243b),
+                kCoord, szMessage, szSummary);
+        }
     }
-    szSummary << GameCore::Unit::CManager::GetTypeName(pkUnit);
-    Localization::String szMessage;
-    {
-        const Localization::String message = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_MESSAGE");
-        szMessage = message;
-    }
-    Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x4d7a243b),
-        kCoord, szMessage, szSummary);
 }
 
 } // namespace GameCore::Player

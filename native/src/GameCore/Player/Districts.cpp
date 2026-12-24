@@ -520,12 +520,10 @@ GameCore::TechTypes Districts::FindDistrictUnlockModifiedTech(GameCore::District
 
 // Linux XP2 RVA 0x2ae2460
 GameCore::IDType Districts::FindCityConstructing(GameCore::DistrictTypes eDistrict) {
-    auto it = m_kDistricts.Begin();
-    while (it != m_kDistricts.End()) {
+    for (auto it = m_kDistricts.Begin(); it != m_kDistricts.End(); it++) {
         if (it->GetType() == eDistrict) {
             if (!it->IsComplete()) return it->GetCityID();
         }
-        it++;
     }
     return 0xffffffffu;
 }
