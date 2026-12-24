@@ -101,21 +101,21 @@ void CivicAnalysis::CalculateFullValue(
     neededCivics.push_back(m_civic);
     const auto & gameCivics = GameCore::Game::Culture::Get();
 
-    for (int currentDepth = 0;
-        currentDepth < ALLOWED_DEPTH && neededCivics.size(); ++currentDepth) {
+    int currentDepth = 0;
+    while (currentDepth < ALLOWED_DEPTH && neededCivics.size() > 0) {
+        ++currentDepth;
         for (GameCore::CivicTypes civic : neededCivics) {
-            if (civic == GameCore::CivicTypes{-1}
-                || static_cast<int>(civic) >= static_cast<int>(civicAnalysis.size()))
-                continue;
-
-            m_fullValue += std::max(
-                civicAnalysis[static_cast<int>(civic)].m_soloValue, FixedPoint{0});
-            const auto & prereqs = gameCivics.GetCivicPrerequisites(civic);
-            depthCivics.reserve(prereqs.size());
-            for (GameCore::CivicTypes prereq : prereqs) {
-                if (std::find(depthCivics.begin(), depthCivics.end(), prereq)
-                    == depthCivics.end()) {
-                    depthCivics.push_back(prereq);
+            if (civic != GameCore::CivicTypes{-1}
+                && static_cast<int>(civic) < static_cast<int>(civicAnalysis.size())) {
+                m_fullValue += std::max(
+                    civicAnalysis[static_cast<int>(civic)].m_soloValue, FixedPoint{0});
+                const auto & prereqs = gameCivics.GetCivicPrerequisites(civic);
+                depthCivics.reserve(prereqs.size());
+                for (GameCore::CivicTypes prereq : prereqs) {
+                    if (std::find(depthCivics.begin(), depthCivics.end(), prereq)
+                        == depthCivics.end()) {
+                        depthCivics.push_back(prereq);
+                    }
                 }
             }
         }

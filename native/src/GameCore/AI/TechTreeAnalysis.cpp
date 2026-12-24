@@ -114,23 +114,21 @@ void TechTreeAnalysis::CalculateFullValue(
     neededTechs.push_back(m_tech);
     const GameCore::Game::Techs& gameTechs = GameCore::Game::Techs::Get();
 
-    for (int currentDepth = 0; currentDepth < ALLOWED_DEPTH; ++currentDepth) {
-        if (neededTechs.size() == 0) break;
+    int currentDepth = 0;
+    while (currentDepth < ALLOWED_DEPTH && neededTechs.size() > 0) {
+        ++currentDepth;
         ::Types::Vector<GameCore::TechTypes,
                         ::Types::LinearAlloc::Default<1, 0> > depthTechs;
         for (const GameCore::TechTypes tech : neededTechs) {
             if (tech != m_tech) {
-                const GameCore::FixedPoint& value =
-                    techAnalysis[static_cast<int>(tech)].m_value;
-                const GameCore::FixedPoint zero(0);
-                m_fullValue += value < zero ? zero : value;
+                m_fullValue += std::max(
+                    techAnalysis[static_cast<int>(tech)].m_value, FixedPoint{0});
             }
 
             for (const GameCore::TechTypes prereq :
                  gameTechs.GetTechPrerequisites(tech)) {
-                if (m_player->GetTechs().HasTech(prereq)) continue;
-                if (std::find(depthTechs.begin(), depthTechs.end(), prereq) ==
-                    depthTechs.end()) {
+                if (!m_player->GetTechs().HasTech(prereq) &&
+                    std::find(depthTechs.begin(), depthTechs.end(), prereq) == depthTechs.end()) {
                     depthTechs.push_back(prereq);
                 }
             }
