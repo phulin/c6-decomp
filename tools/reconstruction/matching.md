@@ -417,6 +417,14 @@ each relocation offset in the JSON results.
   function. Every four-byte entry must be a PC-relative relocation into the
   same function. The matcher relocates the entire table and checks every
   byte at the address referenced by XP2 before accepting the reference.
+* Inlining can leave file-local helpers without direct calls. For repeated
+  internal names such as `Lua::Details::Push`, the matcher can identify a
+  rebuilt file by at least two independently matched strong functions.
+  All such anchors must belong to one XP2 DWARF compilation unit. That
+  unit must agree with both the ELF file record and DWARF for the helper.
+  Every emitted copy of the overload must pair with a different original
+  and pass the normal byte and relocation checks. Unpaired originals stay
+  missing. The catalog records the supporting RVAs in `unit_anchors`.
 * Local PC-relative calls require one candidate symbol and exactly one
   matching XP2 helper body with the same name. When all same-named local
   helpers have ELF file records, the caller's DWARF compilation unit limits

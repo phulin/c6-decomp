@@ -266,14 +266,83 @@ def unit_helpers(image, registered, wanted):
         mapping = {src: next(iter(refs)) for src, refs in sources.items()}
         if set(mapping.values()) == {(unit, hex(t.value)) for unit, t in by_unit.items()}:
             result[name] = {src: by_unit[unit] for src, (unit, _) in mapping.items()}
+    return result, claims
+
+
+def local_unit_anchors(image, objects, registered, names):
+    """Identify rebuilt units independently of the local bodies being compared."""
+    candidates = {str(src): obj for src, obj in objects.items()
+                  if not names.isdisjoint(obj.functions)}
+    anchors = defaultdict(set)
+    for row in registered:
+        obj = candidates.get(row.get("source"))
+        if not obj or row["status"] not in ("exact", "relocated"):
+            continue
+        name = row.get("linkage")
+        original = image.functions.get(name, ())
+        local = obj.functions.get(name, ())
+        # Weak instantiations can be selected from any translation unit.
+        # Require the same unique strong function on both sides.
+        if (len(original) == len(local) == 1 and original[0].info == local[0].info == 18
+                and row["rva"] == hex(original[0].value)):
+            anchors[row["source"]].add(original[0].value)
+    result = {}
+    for source, addresses in anchors.items():
+        if len(addresses) < 2:
+            continue
+        units = {image.unit_file(a) for a in addresses}
+        if len(units) == 1 and None not in units:
+            result[source] = units.pop(), [hex(a) for a in sorted(addresses)]
     return result
+
+
+def local_unit_copies(image, objects, registered, wanted, scoped, claims):
+    """Pair repeated internal functions even if their original callers were inlined.
+
+    Only claim units with independently matched strong definitions. Require a
+    unique original file per local symbol and account for every emitted copy.
+    An XP2 file with no rebuilt counterpart stays missing.
+    """
+    by_name = {}
+    if not hasattr(image, "unit_file"):
+        return {}, {}
+    for name, targets in image.functions.items():
+        if (len(targets) < 2 or name in scoped or not name.startswith("_Z")
+                or "$_" in name or not any(hex(t.value) in wanted for t in targets)
+                or any(t.info != 2 or not t.size for t in targets)):
+            continue
+        files = {image.local_files.get(t): t for t in targets}
+        if all(files) and len(files) == len(targets) == len({t.value for t in targets}):
+            by_name[name] = files
+    owners = local_unit_anchors(image, objects, registered, by_name.keys())
+    mappings = {}
+    for name, files in by_name.items():
+        mapping = {}
+        for src, obj in objects.items():
+            if name not in obj.functions:
+                continue
+            unit, _ = owners.get(str(src), (None, ()))
+            target = files.get(unit)
+            if (not target or target in mapping.values()
+                    or image.unit_file(target.value) != unit):
+                break
+            mapping[str(src)] = target
+        else:
+            # Do not use compilation units to override a contradictory call.
+            if mapping and all(src in mapping and refs == {
+                    (image.local_files[mapping[src]], hex(mapping[src].value))}
+                    for src, refs in claims.get(name, {}).items()):
+                mappings[name] = mapping
+    return mappings, owners
 
 
 def scan(image, objects, aliases, wanted, registered, load_common=None):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
     helpers = set(referenced_helpers(registered))
-    scoped = unit_helpers(image, registered, wanted)
+    scoped, claims = unit_helpers(image, registered, wanted)
+    anchored, owners = local_unit_copies(image, objects, registered, wanted, scoped, claims)
+    scoped.update(anchored)
     # Implicit members can be the only callers of a file-local helper. Their
     # relocation proofs become available as we compare unregistered copies.
     # Defer the helper so object iteration order cannot affect coverage.
@@ -378,6 +447,8 @@ def scan(image, objects, aliases, wanted, registered, load_common=None):
             verified[hex(target.value)] = dict(source=str(src), linkage=name,
                                                unit=image.local_files[target], status=result.status,
                                                original_size=target.size, candidate_size=local[0].size)
+            if name in anchored:
+                verified[hex(target.value)]["unit_anchors"] = owners[str(src)][1]
         else:
             for addr, entry in verified.items():
                 if addr in wanted:

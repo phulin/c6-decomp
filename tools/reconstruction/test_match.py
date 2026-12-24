@@ -945,6 +945,52 @@ class MatcherTest(unittest.TestCase):
                                                  code=lambda _: b"\xc3")
         self.assertEqual(matches([a, b]), 0)
 
+    def test_inlined_static_helper_needs_independent_compilation_unit_evidence(self):
+        name = "_ZL6helperv"
+        first = self.sym._replace(name=name, info=2)
+        second = first._replace(value=0x4000)
+        self.image.functions = {name: [first, second]}
+        self.image.local_files = {first: "A.cpp", second: "B.cpp"}
+        units = {0x2000: "A.cpp", 0x4000: "B.cpp", 0x5000: "A.cpp", 0x6000: "A.cpp"}
+        self.image.unit_file = units.get
+        local = self.candidate._replace(name=name, info=2)
+        self.obj.functions = {name: [local]}
+        objects = {Path("one.cpp"): self.obj}
+        rows = []
+        for addr, method in [(0x5000, "foo"), (0x6000, "bar")]:
+            self.image.functions[method] = [self.sym._replace(name=method, value=addr)]
+            self.obj.functions[method] = [self.candidate._replace(name=method)]
+            rows.append(dict(source="one.cpp", rva=hex(addr), linkage=method, status="exact"))
+
+        def score():
+            return coverage({"0x2000": "direct", "0x4000": "direct"},
+                            rows, self.image, objects, {})
+
+        result = score()
+        self.assertEqual(result["counts"], {"exact": 1, "missing": 1})
+        self.assertEqual(result["copies"]["0x2000"][0]["unit_anchors"], ["0x5000", "0x6000"])
+        proof = dict(kind="function", symbol=name, unit="B.cpp", address="0x4000", references={})
+        rows[0].update(status="relocated", evidence={1: proof})
+        self.assertEqual(score()["matches"], 0)
+        rows[0].update(status="exact", evidence={})
+        units[0x2000] = "B.cpp"
+        self.assertEqual(score()["matches"], 0)
+        units[0x2000] = "A.cpp"
+        units[0x6000] = "B.cpp"
+        self.assertEqual(score()["matches"], 0)
+        units[0x6000] = "A.cpp"
+        rows[0]["status"] = "different"
+        self.assertEqual(score()["matches"], 0)
+        rows[0]["status"] = "exact"
+        self.obj.functions["foo"] = [self.candidate._replace(name="foo", info=34)]
+        self.assertEqual(score()["matches"], 0)
+        self.obj.functions["foo"] = [self.candidate._replace(name="foo")]
+        objects[Path("extra.cpp")] = self.obj
+        self.assertEqual(score()["matches"], 0)
+        del objects[Path("extra.cpp")]
+        self.code = b"\xb8\x02\x00\x00\x00\xc3"
+        self.assertEqual(score()["matches"], 0)
+
     def test_catalog_proves_callback_only_template_and_checks_all_short_jump_copies(self):
         name = "_ZZN4Game4InitEvENK3$_1clEi"
         helper = "_Z15ExecuteGameCoreIZN4Game4InitEvE3$_1EvT_"
