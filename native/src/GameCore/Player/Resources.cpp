@@ -88,6 +88,9 @@
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 
+// XP2 looks up Resource definitions without an exception cleanup.
+template GameCore::Definition::Resource* const& std::vector<GameCore::Definition::Resource*>::operator[](size_t) const;
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b6bd70

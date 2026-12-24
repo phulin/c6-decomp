@@ -100,6 +100,9 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
 
+// XP2 looks up HeroClass definitions without an exception cleanup.
+template GameCore::Definition::HeroClass* const& std::vector<GameCore::Definition::HeroClass*>::operator[](size_t) const;
+
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_HERO; }
