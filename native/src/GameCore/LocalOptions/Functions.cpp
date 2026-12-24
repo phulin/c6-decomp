@@ -1,3 +1,4 @@
+#include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/LocalOptions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"

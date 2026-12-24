@@ -14,4 +14,9 @@ inline GameCore::Map::River::RiverDataModel & River::Manager::EditRiverModel() {
     return m_kValues;
 }
 
+// Linux XP2 RVA 0x2d72880
+inline const GameCore::Map::River::RiverIDVector & River::Manager::GetRiverIDs(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDs(iPlotIndex);
+}
+
 } // namespace GameCore::Map
