@@ -2,7 +2,7 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Types/StaticArray.inl"
-#include "GameCore/Congress/Policy.hpp"
+#include "GameCore/Congress/Policy.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
 #include "GameCore/Congress/ResolutionDistrictTarget.hpp"
@@ -47,9 +47,6 @@ Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
 }
 
 } // namespace GameCore::Congress
-
-// Linux XP2 RVA 0x2038df0
-int GameCore::Congress::Policy::GetTarget() const { return eTargetItem; }
 
 // Linux XP2 RVA 0x2c4fef0
 bool GameCore::Congress::Policy::IsVotingAllowed() const { return false; }

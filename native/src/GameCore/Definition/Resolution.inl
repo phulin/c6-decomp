@@ -14,4 +14,24 @@ inline const ResolutionEffectReferenceCollection & Resolution::GetEffects() cons
     return m_Effects;
 }
 
+// Linux XP2 RVA 0x203c670
+inline uint32 Resolution::GetTypeHash() const {
+    return m_ResolutionTypeHash;
+}
+
+// Linux XP2 RVA 0x2c4f380
+inline bool Resolution::IsInjectionOnly() const {
+    return m_InjectionOnly;
+}
+
+// Linux XP2 RVA 0x2104310
+inline const char * Resolution::GetResolutionType() const {
+    return m_ResolutionType.c_str();
+}
+
+// Linux XP2 RVA 0x2c5f5f0
+inline const char * Resolution::GetValidationLua() const {
+    return m_ValidationLua.IsValid() ? m_ValidationLua.Get().c_str() : nullptr;
+}
+
 } // namespace GameCore::Definition

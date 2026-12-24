@@ -26,11 +26,6 @@ void Resolution::SetCollectionIndex(uint32 index) {
     m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x203c670
-uint32 Resolution::GetTypeHash() const {
-    return m_ResolutionTypeHash;
-}
-
 // Linux XP2 RVA 0x231dd20
 const char * Resolution::GetTypeName() const {
     return m_ResolutionType.c_str();
@@ -93,11 +88,6 @@ void Resolution::SetEffect2Description(const char * effect2Description) {
     else m_Effect2Description.Clear();
 }
 
-// Linux XP2 RVA 0x2c4f380
-bool Resolution::IsInjectionOnly() const {
-    return m_InjectionOnly;
-}
-
 // Linux XP2 RVA 0x226b1f0
 void Resolution::SetIsInjectionOnly(bool injectionOnly) {
     m_InjectionOnly = injectionOnly;
@@ -131,11 +121,6 @@ void Resolution::SetName(const char * name) {
     else m_Name.Empty();
 }
 
-// Linux XP2 RVA 0x2104310
-const char * Resolution::GetResolutionType() const {
-    return m_ResolutionType.c_str();
-}
-
 // Linux XP2 RVA 0x280cd30
 uint32 Resolution::GetResolutionTypeHash() const {
     return m_ResolutionTypeHash;
@@ -158,11 +143,6 @@ void Resolution::SetTargetKind(const char * targetKind) {
     if (targetKind) m_TargetKind = targetKind;
     else m_TargetKind.Empty();
     m_TargetKindHash = targetKind ? GameCore::Utilities::MakeHash(targetKind) : 0;
-}
-
-// Linux XP2 RVA 0x2c5f5f0
-const char * Resolution::GetValidationLua() const {
-    return m_ValidationLua.IsValid() ? m_ValidationLua.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2214cd0
