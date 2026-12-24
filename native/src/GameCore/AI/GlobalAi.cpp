@@ -35,7 +35,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CultureAi.inl"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
-#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/Diplomatic.inl"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.inl"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
