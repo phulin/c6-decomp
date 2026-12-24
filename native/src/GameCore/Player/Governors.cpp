@@ -250,9 +250,8 @@ void Governors::ChangeNeutralizedIndefinitely(int delta) {
     auto& count = m_iNeutralizedIndefinitely.edit();
     count = static_cast<int>(static_cast<unsigned>(count) + delta);
     for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
-        Reporting::Event::Type event(0xcb6c9e05u);
-        const auto id = m_pPlayer->GetID();
-        Reporting::Event::Send(event, static_cast<int>(id), static_cast<int>(itr->GetType()));
+        Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
+            static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()));
     }
 }
 

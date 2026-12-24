@@ -3878,7 +3878,7 @@ bool BuildQueue::PreCreateCanalConnection(const GameCore::Definition::District &
         GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false)) {
         auto* resourceMap = GameCore::Context::Globals::EditMap();
         auto& resourceBuilder = resourceMap->GetResourceBuilder();
-        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kCanalLocation);
+        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kLocation);
         resourceBuilder.SetResourceType(plot,
             GameCore::ResourceTypes::NO_RESOURCE, 0);
     }

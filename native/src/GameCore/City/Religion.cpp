@@ -233,9 +233,10 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
         GameCore::City::ReligionInCity religion;
         religion.m_eReligion = GameCore::ReligionTypes(-1);
         religion.m_iFollowers = 1;
-        religion.m_xPressure = FixedPoint(Context::Globals::GetParameters()->RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP());
+        FixedPoint xPressure(Context::Globals::GetParameters()->RELIGION_SPREAD_ATHEISM_PRESSURE_PER_POP());
+        religion.m_xPressure = xPressure;
         m_ReligionStatus.push_back(religion);
-        xTotalPressure = religion.m_xPressure;
+        xTotalPressure = xPressure;
     }
 
     FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
@@ -244,8 +245,7 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
         FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
         it.m_iFollowers = xNumFollowers.AsInt();
         iUnassignedFollowers -= it.m_iFollowers;
-        FixedPoint xPressure = FixedPoint(it.m_iFollowers) * xPressurePerFollower;
-        it.m_xRemainder = it.m_xPressure - xPressure;
+        it.m_xRemainder = it.m_xPressure - FixedPoint(it.m_iFollowers) * xPressurePerFollower;
     }
 
     for (int iI = 0; iI < iUnassignedFollowers; ++iI) {

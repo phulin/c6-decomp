@@ -33,11 +33,6 @@ GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
     return loggingManager->GetLogFile(0x2a318542);
 }
 
-// Linux XP2 RVA 0x2103fb0
-GameCore::Interfaces::IEngineUtility1 * Globals::GetEngineUtility() {
-    return ms_pkEngineUtility;
-}
-
 // Linux XP2 RVA 0x263d820
 GameCore::Configuration::Game::Instance * Globals::EditConfiguration() {
     return ms_pkConfiguration;
