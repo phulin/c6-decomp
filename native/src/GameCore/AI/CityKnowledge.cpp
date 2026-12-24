@@ -40,6 +40,8 @@
 
 #include <algorithm>
 
+template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+
 // Linux XP2 RVA 0x206f300
 bool GameCore::AI::CityKnowledge::IsOccupied() const {
     return m_isOccupied;
