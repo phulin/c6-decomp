@@ -124,11 +124,9 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
             if (unit->GetBombardCombat() > 0) continue;
 
             int retainMoves = 0;
-            if (unit->GetExperience().CanPromote()) {
-                const float damage = static_cast<float>(unit->GetDamage());
-                const float damageNeeded = static_cast<float>(unit->GetMaxDamage()) *
-                    (static_cast<float>(damageNeededForProtection) * 0.01f);
-                if (damage >= damageNeeded) retainMoves = 1;
+            if (unit->GetExperience().CanPromote() && unit->GetDamage() >=
+                    (damageNeededForProtection * 0.01f) * unit->GetMaxDamage()) {
+                retainMoves = 1;
             }
             if (unit->GetDefinition()->IsFoundCity() && unit->GetLocation() == op->GetTargetPoint()) continue;
             if (unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
@@ -177,12 +175,11 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
         for (unsigned int & unitId : team) {
             GameCore::Unit::Instance * const & unit = player.GetUnits().Find(unitId);
             if (!unit || unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
-                !unit->GetPlot()) continue;
-            if (minRangeNeeded >= 0 && map->GetPlotDistance(opTarget, unit->GetLocation()) < minRangeNeeded) continue;
+                !unit->GetPlot() || (minRangeNeeded >= 0 &&
+                    map->GetPlotDistance(opTarget, unit->GetLocation()) < minRangeNeeded)) continue;
 
             const uint uiLayerID = unit->GetLocationLayer();
-            bool endangered = static_cast<float>(unit->GetDamage()) >= static_cast<float>(unit->GetMaxDamage()) *
-                (static_cast<float>(damageNeededForProtection) * 0.01f);
+            bool endangered = unit->GetDamage() >= (damageNeededForProtection * 0.01f) * unit->GetMaxDamage();
             endangered |= unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && unit->GetPlot()->IsWater() &&
                 !unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) &&
                 influenceMap.GetInfluence(unit->GetPlot()->GetIndex()) > 0;
@@ -203,7 +200,7 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                     if (!experience.CanEarnPromotion(promotionType, false)) continue;
                     auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotion->GetUnitPromotionType());
                     ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> > modList;
-                    modList.reserve(modifiers.size());
+                    modList.reserve(static_cast<uint>(modifiers.size()));
                     for (std::shared_ptr<GameEffects::IModifierDefinition> & mod : modifiers) {
                         GameCore::AI::ModifierAnalyzer & modAnalyzer = modList.emplace_back();
                         GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
