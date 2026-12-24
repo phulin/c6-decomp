@@ -718,21 +718,12 @@ void Instance::WonderConstructionComplete(GameCore::BuildingTypes eBuilding,
             if (pkPlayer->GetID() == kCityPlayer.GetID()) {
                 Localization::String szMessage;
                 Localization::String szSummary;
-                {
-                    const Localization::String text =
-                        Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
-                    szMessage = text;
-                }
-                {
-                    const Localization::String text = Localization::Lookup(
-                        "LOC_NOTIFICATION_WONDER_COMPLETED_HOTSEAT_CURRENT_PLAYER_SUMMARY");
-                    szSummary = text;
-                }
+                szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_COMPLETED_MESSAGE");
+                szSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_WONDER_COMPLETED_HOTSEAT_CURRENT_PLAYER_SUMMARY");
                 szSummary << buildingDefinition->GetName();
-                const GameCore::PlayerTypes eToPlayer = pkPlayer->GetID();
-                GameCore::Reporting::Notification::Type kType(0x7cacc6ff);
-                GameCore::Reporting::Notification::Send(
-                    eToPlayer, kType, kLocation, szMessage, szSummary);
+                GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
+                    GameCore::Reporting::Notification::Type(0x7cacc6ff), kLocation, szMessage, szSummary);
             } else if (pkPlayer->GetDiplomacy().HasMet(kCityPlayer.GetID())) {
                 SendWonderCompletedByMetPlayerNotification(
                     *pkPlayer, kCityPlayer, *buildingDefinition, kLocation);

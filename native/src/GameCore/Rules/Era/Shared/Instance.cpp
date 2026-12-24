@@ -46,32 +46,31 @@ GameCore::EraTypes Instance::GetLastEra() {
 
 // Linux XP2 RVA 0x26add40
 GameCore::EraTypes Instance::GetNextEra(GameCore::EraTypes currentEra) {
-    if (currentEra == static_cast<GameCore::EraTypes>(-1))
-        return currentEra;
-
-    const auto* current = GameCore::Definitions::GetEraDefinitions().Find(
-        static_cast<std::uint32_t>(currentEra));
-    if (current == nullptr) return static_cast<GameCore::EraTypes>(-1);
-
-    const auto currentChronology = current->GetChronologyIndex();
-    auto latestChronology = 0;
-    auto nextChronology = INT_MAX;
-    auto nextEra = static_cast<GameCore::EraTypes>(-1);
-    for (const auto* era : GameCore::Definitions::GetEraDefinitions()) {
-        if (era == nullptr) continue;
-        if (era->GetChronologyIndex() > latestChronology)
-            latestChronology = era->GetChronologyIndex();
-        if (era->GetChronologyIndex() <= currentChronology) continue;
-        if (era->GetChronologyIndex() >= nextChronology) continue;
-        nextChronology = era->GetChronologyIndex();
-        nextEra = static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
+    auto nextEra = GameCore::EraTypes(-1);
+    if (currentEra != GameCore::EraTypes(-1)) {
+        const auto* current = GameCore::Definitions::GetEraDefinitions().Find(
+            static_cast<std::uint32_t>(currentEra));
+        if (current) {
+            const int currentChronology = current->GetChronologyIndex();
+            int highestChronology = 0;
+            int nextChronology = INT_MAX;
+            for (auto* era : GameCore::Definitions::GetEraDefinitions()) {
+                if (era) {
+                    if (era->GetChronologyIndex() > highestChronology)
+                        highestChronology = era->GetChronologyIndex();
+                    if (era->GetChronologyIndex() > currentChronology &&
+                        era->GetChronologyIndex() < nextChronology) {
+                        nextChronology = era->GetChronologyIndex();
+                        nextEra = static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
+                    }
+                }
+            }
+            if (currentChronology == highestChronology && nextEra == GameCore::EraTypes(-1))
+                return currentEra;
+        }
+        nextEra = nextEra != currentEra && nextEra != GameCore::EraTypes(-1) ? nextEra : currentEra;
     }
-    if (currentChronology == latestChronology) {
-        if (nextEra == static_cast<GameCore::EraTypes>(-1)) return currentEra;
-    }
-    return nextEra != currentEra
-        ? (nextEra != static_cast<GameCore::EraTypes>(-1) ? nextEra : currentEra)
-        : currentEra;
+    return nextEra;
 }
 
 // Linux XP2 RVA 0x26ade70

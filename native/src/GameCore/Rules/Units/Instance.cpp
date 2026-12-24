@@ -240,21 +240,20 @@ GameCore::UnitTypes Instance::GetAvailableUpgrade(
     const GameCore::Definition::UnitReference& pkUnit,
     const GameCore::Player::Instance* pkPlayer) {
     GameCore::UnitTypes eUpgradeUnit = GetNextUpgrade(pkUnit, pkPlayer);
-    GameCore::UnitTypes eNextUpgrade = static_cast<GameCore::UnitTypes>(-1);
     if (eUpgradeUnit != static_cast<GameCore::UnitTypes>(-1)) {
         const GameCore::Definition::UnitReference& pUpgradeUnit =
             GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
         if (HasPrerequisites(pUpgradeUnit, pkPlayer)) {
             if (!CheckForUnitUpgradeCycle(pUpgradeUnit, pkPlayer)) {
-                const GameCore::UnitTypes eHigherUpgrade =
+                const GameCore::UnitTypes eNextUpgrade =
                     GetAvailableUpgrade(pUpgradeUnit, pkPlayer);
-                if (eHigherUpgrade != static_cast<GameCore::UnitTypes>(-1))
-                    eUpgradeUnit = eHigherUpgrade;
+                if (eNextUpgrade != static_cast<GameCore::UnitTypes>(-1))
+                    eUpgradeUnit = eNextUpgrade;
             }
-            eNextUpgrade = eUpgradeUnit;
+            return eUpgradeUnit;
         }
     }
-    return eNextUpgrade;
+    return static_cast<GameCore::UnitTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2bf4190
@@ -308,9 +307,8 @@ int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTyp
 
     int iUnitUpgradeDiscountPercent =
         pkPlayer->GetTreasury().GetUnitUpgradeDiscountPercent();
-    GameCore::FixedPoint xUpgradeDiscount(
+    xUpgradeCost -= xUpgradeCost * GameCore::FixedPoint(
         static_cast<float>(iUnitUpgradeDiscountPercent) / 100.0f);
-    xUpgradeCost -= xUpgradeCost * xUpgradeDiscount;
 
     int iMin = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST();
     if (xUpgradeCost < GameCore::FixedPoint(iMin))
@@ -319,9 +317,8 @@ int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTyp
     if (pkReferenceUnit && pkReferenceUnit->IsLevied()) {
         int iLeviedUnitUpgradeDiscountPercent =
             pkPlayer->GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
-        GameCore::FixedPoint xLeviedDiscount(
+        xUpgradeCost -= xUpgradeCost * GameCore::FixedPoint(
             static_cast<float>(iLeviedUnitUpgradeDiscountPercent) / 100.0f);
-        xUpgradeCost -= xUpgradeCost * xLeviedDiscount;
 
         int iMin =
             GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
