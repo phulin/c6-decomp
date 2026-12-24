@@ -339,10 +339,10 @@ void Builder::AddPlotToTerritory(GameCore::Map::Territory::Container * pContaine
     }
 
     GameCore::Map::Territory::Boundaries kBoundaries = pTerritory->GetBoundaries();
-    kBoundaries.m_iNorthEdge = std::max(kBoundaries.m_iNorthEdge, kPlotCoord.y);
-    kBoundaries.m_iSouthEdge = std::min(kPlotCoord.y, kBoundaries.m_iSouthEdge);
-    kBoundaries.m_iEastEdge = std::max(kBoundaries.m_iEastEdge, kPlotCoord.x);
-    kBoundaries.m_iWestEdge = std::min(kPlotCoord.x, kBoundaries.m_iWestEdge);
+    kBoundaries.m_iNorthEdge = kBoundaries.m_iNorthEdge > kPlotCoord.y ? kBoundaries.m_iNorthEdge : kPlotCoord.y;
+    kBoundaries.m_iSouthEdge = kBoundaries.m_iSouthEdge < kPlotCoord.y ? kBoundaries.m_iSouthEdge : kPlotCoord.y;
+    kBoundaries.m_iEastEdge = kBoundaries.m_iEastEdge > kPlotCoord.x ? kBoundaries.m_iEastEdge : kPlotCoord.x;
+    kBoundaries.m_iWestEdge = kBoundaries.m_iWestEdge < kPlotCoord.x ? kBoundaries.m_iWestEdge : kPlotCoord.x;
     pTerritory->SetBoundaries(kBoundaries);
 }
 

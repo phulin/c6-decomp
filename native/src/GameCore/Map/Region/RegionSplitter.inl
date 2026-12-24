@@ -86,4 +86,31 @@ inline void RegionSplitter::SplitAreaIntoContinents(
     }
 }
 
+// Linux XP2 RVA 0x2d07f00
+inline void RegionSplitter::FloodfillFromSingularPoints(
+    MarkGrid &kOut, ::Types::ArrayWrapper<ContinentData> aSingularPoints) {
+    for (uint8 i = 0; i < aSingularPoints.size(); ++i) {
+        SetFloodfillSeedLocation(i, aSingularPoints[i].hiSingularPoint, kOut, i);
+    }
+    ExecuteFloodfill(m_kTempGridA, aSingularPoints.size(), 255);
+    for (uint i = 0; i < aSingularPoints.size(); ++i) {
+        aSingularPoints[i].nPlots = CountMark(kOut, i);
+    }
+}
+
+// Linux XP2 RVA 0x2d08020
+inline uint RegionSplitter::CountMark(const MarkGrid &kGrid, uint mMark) {
+    FGXInt2 dimensions = kGrid.GetDims();
+    uint nCount = 0;
+    FGXInt2 position;
+    position.j = 0;
+    for (; position.j < dimensions.j; ++position.j) {
+        position.i = 0;
+        for (; position.i < dimensions.i; ++position.i) {
+            if (kGrid.GetValue(position).mMark == mMark) ++nCount;
+        }
+    }
+    return nCount;
+}
+
 } // namespace GameCore::Map::Region

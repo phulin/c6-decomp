@@ -1123,10 +1123,11 @@ void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
 
 // Linux XP2 RVA 0x2bca080
 void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
+    bool bValid = false;
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
         m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
-    bool bValid = false;
-    if (pPlot && pPlot->IsWater() != IsWater()) {
+    if (!pPlot) return;
+    if (pPlot->IsWater() != IsWater()) {
         switch (eIndex) {
         case DirectionTypes{0}: bValid = pPlot->IsNEOfCliff(); break;
         case DirectionTypes{1}: bValid = IsWOfCliff(); break;
@@ -1137,8 +1138,7 @@ void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
         default: break;
         }
     }
-    const bool bCrossing = IsCliffCrossing(eIndex);
-    if (bValid != bCrossing) {
+    if (IsCliffCrossing(eIndex) != bValid) {
         const char iCliffMask = static_cast<char>(1u << static_cast<uint>(eIndex));
         if (bValid) m_kConstants.m_cCliffCrossing |= iCliffMask;
         else m_kConstants.m_cCliffCrossing &= static_cast<char>(~iCliffMask);
