@@ -1,7 +1,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "Database/IDatabaseConnection1.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
-#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Configuration/Player/PlayerID.inl"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Leader.hpp"
@@ -82,12 +82,8 @@ static bool ReadAttributes(GameCore::WorldBuilder::IDatabasePtr db,
             "SELECT Type, Name, Value from PlayerAttributes WHERE ID=?", -1));
         if (pQuery) {
             pQuery->Bind(1, static_cast<int>(slot.GetID()));
-            const char* szType;
-            const char* szName;
             while (pQuery->Step()) {
-                szType = pQuery->GetText(0);
-                szName = pQuery->GetText(1);
-                ApplyPlayerAttribute(slot, szType, szName, pQuery->GetText(2));
+                ApplyPlayerAttribute(slot, pQuery->GetText(0), pQuery->GetText(1), pQuery->GetText(2));
             }
             bResult = true;
         }
