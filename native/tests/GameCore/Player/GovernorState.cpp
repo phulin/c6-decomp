@@ -1,20 +1,12 @@
-#include "GameCore/Governor/GrievenceScoreModifier.hpp"
-#include "GameCore/Governor/GrievenceScoreModifierList.hpp"
+#include "GameCore/Governor/GrievanceScores.inl"
+#include "GameCore/Player/ResearchedTechs.inl"
 #include "GameCore/Player/TourismLocation.hpp"
-#include "Types/Vector.inl"
 
 #include <cassert>
+#include <functional>
 
-// Exercise the linked collection operations independently of the game context
-// needed by the owner constructors.
-namespace GameCore::Governor::Detail {
-void RemoveGrievances(GrievenceScoreModifierList& scores, int iDelta, int iTurns);
-}
 namespace GameCore::Player::Detail {
 int TouristsAt(const eastl::vector<TourismLocation>& locations, int iPlotIndex);
-}
-namespace GameCore::Player::Detail {
-int CountTechs(const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& known, int repeats);
 }
 
 int main() {
@@ -36,10 +28,12 @@ int main() {
     assert(Player::Detail::TouristsAt(locations, 9) == 0);
 
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> known;
-    assert(Player::Detail::CountTechs(known, 3) == 3);
+    const int repeated = 3;
+    assert(Player::Detail::CountTechs(known, std::cref(repeated), false) == 0);
+    assert(Player::Detail::CountTechs(known, std::cref(repeated), true) == 3);
     known.push_back(true);
     known.push_back(false);
     known.push_back(true);
-    assert(Player::Detail::CountTechs(known, 0) == 2);
-    assert(Player::Detail::CountTechs(known, 3) == 5);
+    assert(Player::Detail::CountTechs(known, std::cref(repeated), false) == 2);
+    assert(Player::Detail::CountTechs(known, std::cref(repeated), true) == 5);
 }
