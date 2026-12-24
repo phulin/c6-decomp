@@ -249,26 +249,30 @@ void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes
         break;
     }
     case ActionTypes::ACTION_HOST_MIGRATION_FINISHED: {
-        if (eRequester == PlayerTypes::NO_PLAYER) break;
-        Data::TypedVariantVectorMap values;
-        const auto& player = m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
-        Localization::String message;
-        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_CHANGED"));
-        Localization::String summary;
-        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_CHANGED_TT"));
-        summary << player.GetPlayerName();
-        Send(Context::GetLocalPlayer(), Type(0x48f3b58c), message, summary, values);
+        if (eRequester != PlayerTypes::NO_PLAYER) {
+            Data::TypedVariantVectorMap values;
+            const auto& player = m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
+            Localization::String message;
+            message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_CHANGED"));
+            Localization::String summary;
+            summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_CHANGED_TT"));
+            summary << player.GetPlayerName();
+            Send(Context::GetLocalPlayer(), Type(0x48f3b58c), message, summary, values);
+        }
         break;
     }
     case ActionTypes::ACTION_PLAYBYCLOUD_YOURTURN: {
         eastl::string gameName;
-        if (const auto* parameter = kParameters.FindVariant(0xcfcadc3e)) {
+        const auto* parameter = kParameters.FindVariant(0xcfcadc3e);
+        if (parameter) {
             if (const char* name = static_cast<const char*>(*parameter)) gameName = name;
         }
-        const auto* kind = kParameters.FindVariant(0x6065b5cf);
-        int notifyType = kind ? static_cast<int>(*kind) : 0;
-        const auto* match = kParameters.FindVariant(0xf4eda5cb);
-        const int matchID = match ? static_cast<int>(*match) : -1;
+        int notifyType = 0;
+        parameter = kParameters.FindVariant(0x6065b5cf);
+        if (parameter) notifyType = static_cast<int>(*parameter);
+        int matchID = -1;
+        parameter = kParameters.FindVariant(0xf4eda5cb);
+        if (parameter) matchID = static_cast<int>(*parameter);
         Localization::String message;
         Localization::String summary;
         if (notifyType == 1) {
@@ -287,11 +291,13 @@ void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes
     }
     case ActionTypes::ACTION_PLAYBYCLOUD_NEWCOMPLETE: {
         eastl::string gameName;
-        if (const auto* parameter = kParameters.FindVariant(0xcfcadc3e)) {
+        const auto* parameter = kParameters.FindVariant(0xcfcadc3e);
+        if (parameter) {
             if (const char* name = static_cast<const char*>(*parameter)) gameName = name;
         }
-        const auto* match = kParameters.FindVariant(0xf4eda5cb);
-        const int matchID = match ? static_cast<int>(*match) : -1;
+        int matchID = -1;
+        parameter = kParameters.FindVariant(0xf4eda5cb);
+        if (parameter) matchID = static_cast<int>(*parameter);
         Data::TypedVariantVectorMap values;
         values.SetVariant(0xb7e81d78, matchID);
         values.SetVariant(0xca3a1440, gameName.c_str());

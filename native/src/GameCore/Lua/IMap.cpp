@@ -138,16 +138,18 @@ int32 IMap::lGetPlotByIndex(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc37f0
 int32 IMap::lGetPlotXY(lua_State* L) {
+    int x, y, dx, dy;
     const int count = lua_gettop(L);
-    int x = lua_tointeger(L, 1), y = lua_tointeger(L, 2), dx, dy;
-    if (count != 2) {
-        dx = lua_tointeger(L, 3);
-        dy = lua_tointeger(L, 4);
-    } else {
-        dx = x;
-        dy = y;
+    if (count == 2) {
         x = 0;
         y = 0;
+        dx = lua_tointeger(L, 1);
+        dy = lua_tointeger(L, 2);
+    } else {
+        x = lua_tointeger(L, 1);
+        y = lua_tointeger(L, 2);
+        dx = lua_tointeger(L, 3);
+        dy = lua_tointeger(L, 4);
     }
     PlotCoord kLoc(x, y);
     const auto* pkPlot = Context::Globals::GetMap()->GetPlotFromDelta(kLoc, dx, dy);

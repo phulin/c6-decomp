@@ -109,18 +109,18 @@ int32 IUnitManager::lInitUnit(lua_State* L) {
     const PlayerTypes ePlayer = IPlayer::GetPlayerInstance(L, 1)->GetID();
     Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
     const UnitTypes eUnitType = static_cast<UnitTypes>(Utility::GetNumberOrHash(L, 2));
-    if (eUnitType == UnitTypes::NO_UNIT) return 0;
+    if (eUnitType != UnitTypes::NO_UNIT) {
+        PlotCoord kLocation;
+        if (lua_gettop(L) >= 4)
+            kLocation = PlotCoord(lua_tointeger(L, 3), lua_tointeger(L, 4));
 
-    PlotCoord kLocation;
-    if (lua_gettop(L) >= 4)
-        kLocation = PlotCoord(lua_tointeger(L, 3), lua_tointeger(L, 4));
-
-    Unit::Instance* pkUnit = Unit::Manager::Edit().InitUnit(
-        &kPlayer, eUnitType, kLocation);
-    if (pkUnit) {
-        Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
-        IUnit::Push(L, pkUnit);
-        return 1;
+        Unit::Instance* pkUnit = Unit::Manager::Edit().InitUnit(
+            &kPlayer, eUnitType, kLocation);
+        if (pkUnit) {
+            Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+            IUnit::Push(L, pkUnit);
+            return 1;
+        }
     }
     return 0;
 }
@@ -130,21 +130,22 @@ int32 IUnitManager::lInitUnitValidAdjacentHex(lua_State* L) {
     const PlayerTypes ePlayer = IPlayer::GetPlayerInstance(L, 1)->GetID();
     Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
     const UnitTypes eUnitType = static_cast<UnitTypes>(Utility::GetNumberOrHash(L, 2));
-    if (eUnitType == UnitTypes::NO_UNIT) return 0;
+    if (eUnitType != UnitTypes::NO_UNIT) {
+        PlotCoord kLocation(lua_tointeger(L, 3), lua_tointeger(L, 4));
+        const int iDistance = lua_tointeger(L, 5);
+        Unit::Instance* pkUnit = Unit::Manager::Edit().InitUnit(
+            &kPlayer, eUnitType, kLocation);
 
-    PlotCoord kLocation(lua_tointeger(L, 3), lua_tointeger(L, 4));
-    const int iDistance = lua_tointeger(L, 5);
-    Unit::Instance* pkUnit = Unit::Manager::Edit().InitUnit(
-        &kPlayer, eUnitType, kLocation);
-
-    PlotCoord kNewCoord;
-    const auto eResult = Unit::Placement::IsValidLocation(
-        pkUnit, kLocation, 0x20, &kNewCoord, iDistance, {});
-    if (eResult != 2) return 0;
-
-    Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
-    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
-    return 1;
+        PlotCoord kNewCoord;
+        const auto eResult = Unit::Placement::IsValidLocation(
+            pkUnit, kLocation, 0x20, &kNewCoord, iDistance, {});
+        if (eResult == 2) {
+            Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
+            Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+            return 1;
+        }
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua
