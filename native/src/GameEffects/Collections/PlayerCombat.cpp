@@ -50,10 +50,12 @@ bool PlayerCombat::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x2341490
 bool PlayerCombat::ObjectRelevant(const ModifierObjectReference& object) const {
-    auto* proposal = object->QueryInterface<IProposedCombatInterface>();
-    if (!proposal) return false;
-    const auto* combat = proposal->GetCombat();
-    return combat->HasPlayer(m_PlayerId);
+    auto* combatInterface = object->QueryInterface<IProposedCombatInterface>();
+    if (combatInterface) {
+        const auto* combat = combatInterface->GetCombat();
+        if (combat->HasPlayer(m_PlayerId)) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2341740
