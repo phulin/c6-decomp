@@ -893,22 +893,21 @@ void Manager::Uninitialize() {
         m_handles.clear();
         return;
     }
-    if (Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0)) {
-        const auto & kEmergencyDefinitions = Definitions::GetEmergencyAllianceDefinitions();
-        for (uint i = 0; i < m_handles.size(); i += 2) {
-            const auto * kEmergency = kEmergencyDefinitions.At(i >> 1);
-            switch (kEmergency->GetTriggerHash()) {
-            case 0x4822d7a8: case 0x48ed2676: case 0x6134199e: case 0x61a4d669:
-            case 0x7088855a: case 0x63e0b202: case 0xb8f3b387: case 0xf4a7407b:
-            case 0x193aa34e: case 0x9a428a94: case 0xa4fb4f0f:
-                m_handles[i].Unsubscribe();
-                break;
-            }
-            switch (kEmergency->GetGoalTriggerHash()) {
-            case 0x61a4d669: case 0xbbceab76: case 0xda9861cd: case 0x7088855a:
-                m_handles[i + 1].Unsubscribe();
-                break;
-            }
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0)) return;
+    const auto & kEmergencyDefinitions = Definitions::GetEmergencyAllianceDefinitions();
+    for (uint i = 0; i < m_handles.size(); i += 2) {
+        const auto * kEmergency = kEmergencyDefinitions.At(i >> 1);
+        switch (kEmergency->GetTriggerHash()) {
+        case 0x4822d7a8: case 0x48ed2676: case 0x6134199e: case 0x61a4d669:
+        case 0x7088855a: case 0x63e0b202: case 0xb8f3b387: case 0xf4a7407b:
+        case 0x193aa34e: case 0x9a428a94: case 0xa4fb4f0f:
+            m_handles[i].Unsubscribe();
+            break;
+        }
+        switch (kEmergency->GetGoalTriggerHash()) {
+        case 0x61a4d669: case 0xbbceab76: case 0xda9861cd: case 0x7088855a:
+            m_handles[i + 1].Unsubscribe();
+            break;
         }
     }
     m_handles.clear();
@@ -1884,15 +1883,15 @@ void Manager::ScoreOnFavorPerTurn(const Definition::EmergencyScoreSourceReferenc
 
 // Linux XP2 RVA 0x2932ce0
 void Manager::ScoreOnCO2PerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
-    for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
-        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID());
-        iDelta -= Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
+    for (auto* pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID()) -
+                     Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
         int iWorstScoreLastTurn = Game::Climate::Manager::Get().GetLastTurnWorstCO2();
-        iWorstScoreLastTurn -= iDelta;
-        if (iWorstScoreLastTurn <= 0) continue;
-        ChangePlayerScore(pkPlayer->GetID(),
-            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
-            iWorstScoreLastTurn * kScoreSource->GetScoreAmount());
+        if (iDelta < iWorstScoreLastTurn) {
+            ChangePlayerScore(pkPlayer->GetID(),
+                static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+                kScoreSource->GetScoreAmount() * (iWorstScoreLastTurn - iDelta));
+        }
     }
 }
 
