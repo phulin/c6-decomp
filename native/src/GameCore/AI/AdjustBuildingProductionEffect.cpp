@@ -3,11 +3,14 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/Definition/Building.inl"
-#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/BuildingPlacement.inl"
+#include "GameCore/Definition/BuildingPrerequisites.inl"
+#include "GameCore/Definition/Civic.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.inl"
-#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/DistrictPrerequisites.inl"
+#include "GameCore/Definition/Technology.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -61,15 +64,9 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData
             requiredCivic = row->GetPrereqCivicReference()->GetCollectionIndex();
         data->m_requiredCivic = CivicTypes(requiredCivic);
         data->m_requiresPlacement = row->IsRequiresPlacement();
-        bool alreadyBuilt;
-        if (row->GetMaxWorldInstances() > 0) {
-            alreadyBuilt =
-                City::Manager::GetNumBuildings(data->m_building) >= row->GetMaxWorldInstances();
-        } else {
-            alreadyBuilt = false;
-        }
-        data->m_alreadyBuilt = alreadyBuilt;
-    } else {
+        data->m_alreadyBuilt = row->GetMaxWorldInstances() > 0 &&
+            City::Manager::GetNumBuildings(data->m_building) >= row->GetMaxWorldInstances();
+    } else if (district != UINT32_MAX) {
         const auto* row = Definitions::GetDistrictDefinitions().At(district);
         data->m_requiredDistrict = DistrictTypes(-1);
         int requiredTech = -1;
@@ -80,8 +77,8 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData
         if (row->GetPrereqCivicReference())
             requiredCivic = row->GetPrereqCivicReference()->GetCollectionIndex();
         data->m_requiredCivic = CivicTypes(requiredCivic);
-        data->m_requiresPlacement = true;
         data->m_alreadyBuilt = false;
+        data->m_requiresPlacement = true;
     }
     return data;
 }

@@ -62,12 +62,12 @@ bool AdjustGreatPersonBonusEffect::Analyze(
     case GovernmentBonusTypes::GOVERNMENTBONUS_WONDER_CONSTRUCTION: { // 0x5953bf98, Wonder production
         FixedPoint totalProduction{0};
         for (const auto& city : analysis.Player->GetCities()) {
-            const FixedPoint modifierBonus = city.GetYield(YIELD_PRODUCTION);
-            totalProduction = std::max(totalProduction, modifierBonus);
+            totalProduction = std::max(totalProduction, city.GetYield(YIELD_PRODUCTION));
         }
+        const FixedPoint modifierBonus = ValueManager::NormalizePseudoYields(
+            data->m_percentageBonus, PSEUDOYIELD_WONDER, analysis.Player, PlayerTypes{-1});
         expectedValue += ValueManager::DiscountTimedIncomeStream(
-            totalProduction * ValueManager::NormalizePseudoYields(
-                data->m_percentageBonus, PSEUDOYIELD_WONDER, analysis.Player, PlayerTypes{-1}),
+            totalProduction * modifierBonus,
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         [[fallthrough]];
     }
@@ -93,46 +93,13 @@ bool AdjustGreatPersonBonusEffect::Analyze(
         }
         break;
     }
-    case GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION: { // 0x3d5ff1a2, Unit production
-        FixedPoint totalProduction{0};
-        for (const auto& city : analysis.Player->GetCities()) {
-            if (city.GetBuildQueue().GetCurrentProductionUnit() != UnitTypes{-1})
-                totalProduction += city.GetYield(YIELD_PRODUCTION);
-        }
-        const FixedPoint combatDesire = ValueManager::NormalizePseudoYields(
-            FixedPoint{1}, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, PlayerTypes{-1});
-        const FixedPoint modifierBonus = std::min(
-            data->m_percentageBonus * totalProduction *
-                std::min(combatDesire, FixedPoint{2}), FixedPoint{75});
-        const FixedPoint normalizedValue = ValueManager::NormalizeYields(
-            modifierBonus, YIELD_PRODUCTION, analysis.Player);
+    case GovernmentBonusTypes::GOVERNMENTBONUS_ENVOYS: { // 0xe96ca959, Envoy generation
+        const FixedPoint currentEnvoyGeneration = analysis.Player->GetInfluence().GetPointsPerTurn();
+        const FixedPoint bonusPoints = data->m_percentageBonus * currentEnvoyGeneration;
         expectedValue += ValueManager::DiscountTimedIncomeStream(
-            FixedPoint{normalizedValue},
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        break;
-    }
-    case GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS: { // 0xbcfe99b8, Project production
-        FixedPoint bestCityProjectValue{0};
-        FixedPoint totalProjectValue{0};
-        for (const auto& city : analysis.Player->GetCities()) {
-            city.GetCityBuildAI().GetBestProject(bestCityProjectValue);
-            if (bestCityProjectValue > FixedPoint{0}) totalProjectValue += bestCityProjectValue;
-        }
-        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
-            data->m_percentageBonus * totalProjectValue, YIELD_PRODUCTION, analysis.Player);
-        expectedValue += ValueManager::DiscountTimedIncomeStream(
-            modifierBonus,
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        break;
-    }
-    case GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION: { // 0xc1a005d2, City production
-        FixedPoint totalProduction{0};
-        for (const auto& city : analysis.Player->GetCities())
-            totalProduction += city.GetYield(YIELD_PRODUCTION);
-        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
-            data->m_percentageBonus * totalProduction, YIELD_PRODUCTION, analysis.Player);
-        expectedValue += ValueManager::DiscountTimedIncomeStream(
-            modifierBonus,
+            ValueManager::NormalizePseudoYields(
+                bonusPoints, PSEUDOYIELD_INFLUENCE,
+                analysis.Player, PlayerTypes{-1}),
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         break;
     }
@@ -151,16 +118,6 @@ bool AdjustGreatPersonBonusEffect::Analyze(
         }
         break;
     }
-    case GovernmentBonusTypes::GOVERNMENTBONUS_ENVOYS: { // 0xe96ca959, Envoy generation
-        const FixedPoint currentEnvoyGeneration = analysis.Player->GetInfluence().GetPointsPerTurn();
-        const FixedPoint bonusPoints = data->m_percentageBonus * currentEnvoyGeneration;
-        expectedValue += ValueManager::DiscountTimedIncomeStream(
-            ValueManager::NormalizePseudoYields(
-                bonusPoints, PSEUDOYIELD_INFLUENCE,
-                analysis.Player, PlayerTypes{-1}),
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        break;
-    }
     case GovernmentBonusTypes::GOVERNMENTBONUS_GOLD_PURCHASES: { // 0x7530bd65, Gold purchases
         const FixedPoint halfTreasury = analysis.Player->GetTreasury().GetGoldBalance() * FixedPoint{0.5f};
         const FixedPoint halfIncome = analysis.Player->GetTreasury().GetGoldYield() * FixedPoint{0.5f};
@@ -171,6 +128,47 @@ bool AdjustGreatPersonBonusEffect::Analyze(
         expectedValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizeYields(
                 halfIncome * data->m_percentageBonus, YIELD_GOLD, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        break;
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION: { // 0x3d5ff1a2, Unit production
+        FixedPoint totalProduction{0};
+        for (const auto& city : analysis.Player->GetCities()) {
+            if (city.GetBuildQueue().GetCurrentProductionUnit() != UnitTypes{-1})
+                totalProduction += city.GetYield(YIELD_PRODUCTION);
+        }
+        const FixedPoint combatDesire = std::min(ValueManager::NormalizePseudoYields(
+            FixedPoint{1}, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, PlayerTypes{-1}), FixedPoint{2});
+        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
+            std::min(data->m_percentageBonus * totalProduction * combatDesire, FixedPoint{75}),
+            YIELD_PRODUCTION, analysis.Player);
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus,
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        break;
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION: { // 0xc1a005d2, City production
+        FixedPoint totalProduction{0};
+        for (const auto& city : analysis.Player->GetCities())
+            totalProduction += city.GetYield(YIELD_PRODUCTION);
+        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
+            data->m_percentageBonus * totalProduction, YIELD_PRODUCTION, analysis.Player);
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus,
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        break;
+    }
+    case GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS: { // 0xbcfe99b8, Project production
+        FixedPoint bestCityProjectValue{0};
+        FixedPoint totalProjectValue{0};
+        for (const auto& city : analysis.Player->GetCities()) {
+            city.GetCityBuildAI().GetBestProject(bestCityProjectValue);
+            if (bestCityProjectValue > FixedPoint{0}) totalProjectValue += bestCityProjectValue;
+        }
+        const FixedPoint modifierBonus = ValueManager::NormalizeYields(
+            data->m_percentageBonus * totalProjectValue, YIELD_PRODUCTION, analysis.Player);
+        expectedValue += ValueManager::DiscountTimedIncomeStream(
+            modifierBonus,
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         break;
     }

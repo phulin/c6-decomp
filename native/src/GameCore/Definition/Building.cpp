@@ -17,11 +17,6 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x1fe29a0
-bool GameCore::Definition::Building::IsRequiresPlacement() const {
-    return m_RequiresPlacement;
-}
-
 // Linux XP2 RVA 0x1fe51b0
 int32 GameCore::Definition::Building::GetOuterDefenseStrength() const {
     return m_OuterDefenseStrength;
@@ -238,9 +233,6 @@ bool GameCore::Definition::Building::IsAdjacentToMountain() const {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x1fe2aa0
-const GameCore::Definition::District * Building::GetPrereqDistrictReference() const { return m_PrereqDistrictReference; }
 
 // Linux XP2 RVA 0x1fe2ae0
 const GameCore::Definition::District * Building::GetAdjacentDistrictReference() const { return m_AdjacentDistrictReference; }

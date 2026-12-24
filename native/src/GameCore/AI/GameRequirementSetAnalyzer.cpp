@@ -35,24 +35,24 @@ GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
     m_requirements.reserve(
         static_cast<unsigned int>(definition->GetRequirements().size()));
     for (const auto& req : definition->GetRequirements()) {
-        const auto requirementDef = requirementSystem.GetRequirementDefinition(req);
-        if (!requirementDef) continue;
+        const auto& requirementDef = requirementSystem.GetRequirementDefinition(req);
+        if (requirementDef) {
+            unsigned int requirementType = requirementDef->GetTypeId();
+            auto reqFcn = analyzers._Mybase::find(requirementType);
+            if (reqFcn != analyzers.end()) {
+                const auto& newArgs = requirementDef->GetArguments();
+                GameEffects::Arguments args;
+                args.reserve(newArgs.size());
+                for (const auto& arg : newArgs) {
+                    args[arg.Name] = arg.Value;
+                }
 
-        const unsigned int requirementType = requirementDef->GetTypeId();
-        const auto reqFcn = analyzers._Mybase::find(requirementType);
-        if (reqFcn == analyzers.end()) continue;
-
-        const auto& newArgs = requirementDef->GetArguments();
-        GameEffects::Arguments args;
-        args.reserve(newArgs.size());
-        for (const auto& arg : newArgs) {
-            args[arg.Name] = arg.Value;
+                auto& singleRequirement = m_requirements.emplace_back();
+                singleRequirement.Requirement = reqFcn->second;
+                singleRequirement.Data = reqFcn->second->InitializeData(args, newArgs);
+                singleRequirement.InvertResult = requirementDef->IsInverse();
+            }
         }
-
-        auto& singleRequirement = m_requirements.emplace_back();
-        singleRequirement.Requirement = reqFcn->second;
-        singleRequirement.Data = reqFcn->second->InitializeData(args, newArgs);
-        singleRequirement.InvertResult = requirementDef->IsInverse();
     }
 }
 
