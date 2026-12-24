@@ -858,16 +858,38 @@ void Movement::ApplyMovementRules(GameCore::Formation::MovementCost::Values & va
     rules.Disembarking(values);
 }
 
+namespace {
+
+using StepValues = GameCore::Formation::MovementCost::Values;
+using PlotInstance = GameCore::Map::Plot::Instance;
+
+// Both XP2 entry points forward the destination (0x29479c7 and 0x2947a3a).
+// Without modifiers the step skips zone-of-control costs. Bind the protected
+// movement rules here so both entry points can share the same calculation.
+template<void ApplyRules(StepValues&)>
+inline __attribute__((always_inline)) GameCore::FixedPoint StepCost(
+    const Formation::Instance* formation, const PlotInstance* from, const PlotInstance* to,
+    const PlotInstance* finalDestination, int baseMoves, const FixedPoint& maxMoves,
+    const FixedPoint& movesRemaining, const uint* modifiers = nullptr) {
+    using Zone = decltype(StepValues::eInZOC);
+    StepValues values(formation, from, to, baseMoves, maxMoves, movesRemaining, FixedPoint(0),
+                      modifiers ? Zone::NeedsCalculation : Zone::NotInZOC);
+    if (modifiers)
+        Movement::MovementCost(values, finalDestination, *modifiers);
+    else
+        ApplyRules(values);
+    return values.GetFinalCost();
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x2948430
 GameCore::FixedPoint Movement::MovementCostNoZOC(
     const Formation::Instance * formation, const Map::Plot::Instance * from,
-    const Map::Plot::Instance * to, const Map::Plot::Instance *, int baseMoves,
+    const Map::Plot::Instance * to, const Map::Plot::Instance * finalDestination, int baseMoves,
     GameCore::FixedPoint maxMoves, GameCore::FixedPoint movesRemaining, uint) {
-    GameCore::Formation::MovementCost::Values values(
-        formation, from, to, baseMoves, maxMoves, movesRemaining, GameCore::FixedPoint(0),
-        static_cast<decltype(GameCore::Formation::MovementCost::Values().eInZOC)>(1));
-    ApplyMovementRules(values);
-    return values.GetFinalCost();
+    return StepCost<ApplyMovementRules>(formation, from, to, finalDestination, baseMoves,
+                                       maxMoves, movesRemaining);
 }
 
 // Linux XP2 RVA 0x29484e0
@@ -876,11 +898,8 @@ GameCore::FixedPoint Movement::MovementCost(
     const Map::Plot::Instance * to, const Map::Plot::Instance * finalDestination,
     int baseMoves, GameCore::FixedPoint maxMoves, GameCore::FixedPoint movesRemaining,
     uint modifiers) {
-    GameCore::Formation::MovementCost::Values values(
-        formation, from, to, baseMoves, maxMoves, movesRemaining, GameCore::FixedPoint(0),
-        static_cast<decltype(GameCore::Formation::MovementCost::Values().eInZOC)>(0));
-    MovementCost(values, finalDestination, modifiers);
-    return values.GetFinalCost();
+    return StepCost<ApplyMovementRules>(formation, from, to, finalDestination, baseMoves,
+                                       maxMoves, movesRemaining, &modifiers);
 }
 
 // Linux XP2 RVA 0x2949170
