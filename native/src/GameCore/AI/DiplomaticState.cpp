@@ -1,4 +1,4 @@
-#include "FixedPointT.inl"
+#include "FixedPointT.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -196,28 +196,27 @@ void DiplomaticState::UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy) {
     (void)gameTurn;
 
     for (auto& transition : m_transitions) {
-        if (!transition.MustTransition()) continue;
-        const bool change = transition.RunTransitionScript();
-        if (change) {
-            if (!m_hasChangedState) ChangeState(transition.GetStateIndex(), false);
-            m_isUpdating = false;
-            return;
-        }
-        if (m_hasChangedState) {
-            m_isUpdating = false;
-            return;
+        if (transition.MustTransition()) {
+            if (transition.RunTransitionScript() && !m_hasChangedState) {
+                ChangeState(transition.GetStateIndex(), false);
+                m_isUpdating = false;
+                return;
+            }
+            if (m_hasChangedState) {
+                m_isUpdating = false;
+                return;
+            }
         }
     }
 
-    FixedPoint bestTransitionScore{0};
     DiplomaticTransition* bestTransition = nullptr;
+    FixedPoint bestTransitionScore{0};
     for (auto& transition : m_transitions) {
         if (!transition.WantsTransition()) continue;
         bool willLoseDesiredAction = false;
         for (const auto& desiredAction : m_desiredActions) {
-            const auto* actionDef = Definitions::GetDiplomaticActionDefinitions().At(unsigned(desiredAction));
             willLoseDesiredAction = true;
-            for (const auto* actionState : actionDef->GetValidStates()) {
+            for (const auto& actionState : Definitions::GetDiplomaticActionDefinitions().At(unsigned(desiredAction))->GetValidStates()) {
                 if (actionState && int(actionState->GetCollectionIndex()) == transition.GetTransitionIndex()) {
                     willLoseDesiredAction = false;
                     break;
