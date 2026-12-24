@@ -49,11 +49,13 @@ __attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator++() {
     return ++m_value;
 }
 
-// Inlined in River::Manager::AppendRiver at 0x2de68c0.
+// XP2 FAutoVariable.h:493-496 marks the value dirty before saving the
+// previous value (Quests::Manager::AttemptNewQuests at 0x26a7eb7).
 template<class T, class Owner>
 __attribute__((always_inline)) T FAutoVariable<T, Owner>::operator++(int) {
+    if (m_owner) m_owner->touch(*this);
     T previous = m_value;
-    ++*this;
+    ++m_value;
     return previous;
 }
 
