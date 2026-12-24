@@ -9,7 +9,7 @@ Start with the first different branch or computed operand. Follow both successor
 
 ## Locate the change
 
-From the slot root capture a **registered** method. Supply the same `--tree PATH` as the matcher for shared generated headers. The helper uses the default O1-noalias matcher options and automatic includes. Each label denotes the input to a pass.
+From the slot root capture a **registered** method. Supply the same `--tree PATH` as the matcher for shared generated headers. The helper uses the default O1-dwarf matcher options and automatic includes. Each label denotes the input to a pass.
 
 ~~~sh
 python3 -B tools/reconstruction/compiler_passes.py 0x2d1a4e0 \

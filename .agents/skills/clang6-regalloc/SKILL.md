@@ -11,7 +11,7 @@ For stack mismatches, run `python3 -B tools/reconstruction/dwarf_locals.py --fra
 
 ## Capture one method
 
-From the slot root, use its own compiler and native paths. Pass the same `--tree PATH` as the matcher when using shared generated declarations. For a registered RVA, the helper applies the default O1-noalias flags and automatic includes. It emits the input to each named pass. It does not run tests or update the matching cache.
+From the slot root, use its own compiler and native paths. Pass the same `--tree PATH` as the matcher when using shared generated declarations. For a registered RVA, the helper applies the default O1-dwarf flags and automatic includes. It emits the input to each named pass. It does not run tests or update the matching cache.
 
 ~~~sh
 python3 -B tools/reconstruction/compiler_passes.py 0x20c4c10 \
