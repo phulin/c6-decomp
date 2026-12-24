@@ -34,7 +34,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/UnitCommand.hpp"
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Districts.hpp"
@@ -777,8 +777,7 @@ void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoin
     kParams.xProgress = xProgress + m_xProductionOverflow;
     const FixedPoint xCurrentProgress = GetCurrentBuildProgress();
     const int iRequiredProgress = GetCurrentBuildProgressRequired();
-    const FixedPoint xRequiredProgress(iRequiredProgress);
-    FixedPoint xRemainingProgress = xRequiredProgress - xCurrentProgress;
+    FixedPoint xRemainingProgress = FixedPoint(iRequiredProgress) - xCurrentProgress;
     if (!xRemainingProgress.IsPositive()) xRemainingProgress = 0;
 
     switch (pFront->eDirective) {
@@ -794,15 +793,22 @@ void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoin
     const bool bCompleted = CheckIfBuildFinished(kBuildStatus);
     if (bCompleted) {
         if (bKeepOverflow) {
-            if (xMaxOverflowProgress >= xRemainingProgress && xMaxOverflowProgress < xProgress)
-                m_xProductionOverflow = xMaxOverflowProgress - xRemainingProgress;
-            else
-                m_xProductionOverflow = xProgress - xRemainingProgress;
-            if (!m_xProductionOverflow.IsPositive()) m_xProductionOverflow = 0;
+            if (xMaxOverflowProgress >= xRemainingProgress) {
+                if (xMaxOverflowProgress < xProgress)
+                    m_xProductionOverflow = xMaxOverflowProgress - xRemainingProgress;
+                else
+                    m_xProductionOverflow = xProgress - xRemainingProgress;
+                if (!m_xProductionOverflow.IsPositive()) m_xProductionOverflow = 0;
+            } else {
+                m_xProductionOverflow = 0;
+            }
+        } else {
+            m_xProductionOverflow = 0;
         }
     }
 
-    if (auto* log = Context::Globals::GetLogging()->GetLogFile(0)) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0);
+    if (log) {
         log->Message("%d, %s, %3.1f, %s, %3.1f, %d, %3.1f",
             Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetName(), kParams.xProgress.AsFloat(),
             kParams.itemBeingBuilt.c_str(), kParams.xCurrentProgress.AsFloat(), iRequiredProgress,
@@ -5120,8 +5126,7 @@ void BuildQueue::Reset() {
     m_axBuildingProgress.clear();
     m_axBuildingProgress.resize(buildingCount, FixedPoint(0));
     m_aiConstructionPlot.clear();
-    const short noPlot = -1;
-    m_aiConstructionPlot.resize(buildingCount, noPlot);
+    m_aiConstructionPlot.resize(buildingCount, -1);
 
     const uint unitCount = Definitions::GetUnitDefinitions().GetCount();
     m_axUnitProgress.clear();
@@ -5133,7 +5138,7 @@ void BuildQueue::Reset() {
     m_axProjectProgress.clear();
     m_axProjectProgress.resize(projectCount, FixedPoint(0));
     m_aiZoningPlot.clear();
-    m_aiZoningPlot.resize(districtCount, noPlot);
+    m_aiZoningPlot.resize(districtCount, -1);
 
     m_axBuildingProductionMultiplier.clear();
     m_axBuildingProductionMultiplier.resize(buildingCount, FixedPoint(1));
@@ -5150,7 +5155,7 @@ void BuildQueue::Reset() {
     m_aFeatureOverrides.clear();
     m_abFeaturesValidWonders.clear();
     m_abFeaturesValidWonders.resize(featureCount, false);
-    GetQueue().Clear();
+    m_kNodes.clear();
 
     m_xProductionOverflow = 0;
     m_xProductionSalvage = 0;
