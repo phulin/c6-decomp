@@ -1,3 +1,4 @@
+#include "GameCore/Game/EconomicParameters.inl"
 #include "GameCore/Game/TreasuryParameters.inl"
 #include "GameCore/Game/CombatParameters.inl"
 #include "Database/IDatabaseConnection1.hpp"
@@ -882,16 +883,6 @@ int GameCore::Game::GlobalParameters::BARBARIAN_CLANS_BRIBE_COST_PER_CITY() cons
 // Linux XP2 RVA 0x263db60
 float GameCore::Game::GlobalParameters::BARBARIAN_CLANS_RANSOM_COST_SCALAR() const {
     return m_BARBARIAN_CLANS_RANSOM_COST_SCALAR;
-}
-
-// Linux XP2 RVA 0x264cac0
-int GameCore::Game::GlobalParameters::INDUSTRY_NUM_REQUIRED_RESOURCES() const {
-    return m_INDUSTRY_NUM_REQUIRED_RESOURCES;
-}
-
-// Linux XP2 RVA 0x264caf0
-int GameCore::Game::GlobalParameters::CORPORATION_NUM_REQUIRED_RESOURCES() const {
-    return m_CORPORATION_NUM_REQUIRED_RESOURCES;
 }
 
 // Linux XP2 RVA 0x264cf40

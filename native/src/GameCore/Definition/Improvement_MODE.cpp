@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Improvement_MODE.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_MODE.hpp"
 #include "Database/IDatabaseQuery1.hpp"
@@ -26,16 +27,6 @@ void GameCore::Definition::Improvement_MODE::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x22deee0
 uint32 GameCore::Definition::Improvement_MODE::GetTypeHash() const {
     return m_ImprovementTypeHash;
-}
-
-// Linux XP2 RVA 0x264caa0
-bool GameCore::Definition::Improvement_MODE::IsIndustry() const {
-    return m_Industry;
-}
-
-// Linux XP2 RVA 0x264cab0
-bool GameCore::Definition::Improvement_MODE::IsCorporation() const {
-    return m_Corporation;
 }
 
 namespace GameCore::Definition {

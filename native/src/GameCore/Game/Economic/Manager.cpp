@@ -1,3 +1,17 @@
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Definition/GreatWorkIndex.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Definition/Improvement_ValidResource.inl"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Definition/GreatWork_ImprovementType.inl"
+#include "GameCore/Definition/Improvement_MODE.inl"
+#include "GameCore/Game/EconomicParameters.inl"
 #include "GameCore/Game/Economic/PlayerCorporation.hpp"
 #include "GameCore/Game/Economic/PlayerIndustry.hpp"
 #include "FAutoVariableAccess.inl"
@@ -261,47 +275,49 @@ void Manager::CalculatePlayerControlledResources() {
     GameCore::Player::Manager & playerManager = Context::Globals::GetPlayerManager();
     const GameCore::Map::Instance & map = Map::GetInstance();
     for (GameCore::Player::Instance * player : playerManager.GetAliveMajors()) {
-        if (!player) continue;
-        const GameCore::PlayerTypes playerID = player->GetID();
-        if (!IsAllowedToUse(playerID)) continue;
-        const unsigned int playerIndex = static_cast<unsigned int>(playerID);
-        if (playerIndex >= m_aPlayerControlledResources.get().size()) continue;
-        eastl::vector<int, eastl::allocator> & controlled =
-            m_aPlayerControlledResources.edit()[playerIndex];
-        eastl::fill(controlled.begin(), controlled.end(), 0);
-        const GameCore::Player::Resources & resources = player->GetResources();
-        for (const GameCore::City::Instance & city : player->GetCities()) {
-            eastl::vector<int, eastl::allocator> plots;
-            map.GetCityPlots().GetPurchasedPlots(
-                GameCore::Player::CityID(playerID, city.GetID()), plots);
-            for (int plotIndex : plots) {
-                const GameCore::Map::Plot::Instance * plot = map.GetPlot(plotIndex);
-                if (!plot) continue;
-                const GameCore::ResourceTypes resource = plot->GetResourceType();
-                if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
-                    !resources.IsResourceExtractableAt(plot)) continue;
-                const unsigned int resourceIndex = static_cast<unsigned int>(resource);
-                if (resourceIndex < controlled.size()) ++controlled[resourceIndex];
-            }
-        }
-        for (GameCore::Player::Instance * cityState : playerManager.GetAliveMinors()) {
-            if (!cityState) continue;
-            const GameCore::PlayerTypes suzerain = cityState->GetInfluence().GetSuzerain();
-            if (suzerain == GameCore::PlayerTypes::NO_PLAYER || suzerain != playerID) continue;
-            const GameCore::Player::Resources & cityStateResources = cityState->GetResources();
-            for (const GameCore::City::Instance & city : cityState->GetCities()) {
-                eastl::vector<int, eastl::allocator> plots;
-                map.GetCityPlots().GetPurchasedPlots(
-                    GameCore::Player::CityID(cityState->GetID(), city.GetID()), plots);
+        if (!player || !IsAllowedToUse(player->GetID())) continue;
+        const unsigned int playerIndex = static_cast<unsigned int>(player->GetID());
+        if (playerIndex < m_aPlayerControlledResources.get().size()) {
+            eastl::vector<int, eastl::allocator> & controlled =
+                m_aPlayerControlledResources.edit()[playerIndex];
+            eastl::fill<int*, int>(controlled.begin(), controlled.end(), 0);
+            const GameCore::Player::Resources & resources = player->GetResources();
+            for (const GameCore::City::Instance & city : player->GetCities()) {
+                const auto& cityPlots = map.GetCityPlots();
+                GameCore::Map::CityPlotArray plots;
+                GameCore::Player::CityID cityID(player->GetID(), city.GetID());
+                cityPlots.GetPurchasedPlots(cityID, plots);
                 for (int plotIndex : plots) {
                     const GameCore::Map::Plot::Instance * plot = map.GetPlot(plotIndex);
-                    if (!plot) continue;
-                    const GameCore::ResourceTypes resource =
-                        cityStateResources.GetVisibleResource(plot->GetResourceType());
-                    const unsigned int resourceIndex = static_cast<unsigned int>(resource);
-                    if (resource != GameCore::ResourceTypes::NO_RESOURCE &&
-                        resourceIndex < controlled.size() && controlled[resourceIndex] > 0)
-                        ++controlled[resourceIndex];
+                    if (plot) {
+                        const GameCore::ResourceTypes resource = plot->GetResourceType();
+                        if (resource != GameCore::ResourceTypes::NO_RESOURCE && resources.IsResourceExtractableAt(plot)) {
+                            const unsigned int resourceIndex = static_cast<unsigned int>(resource);
+                            if (resourceIndex < controlled.size()) ++controlled[resourceIndex];
+                        }
+                    }
+                }
+            }
+            for (GameCore::Player::Instance * cityState : playerManager.GetAliveMinors()) {
+                if (!cityState) continue;
+                const GameCore::PlayerTypes suzerain = cityState->GetInfluence().GetSuzerain();
+                if (suzerain == GameCore::PlayerTypes::NO_PLAYER || suzerain != player->GetID()) continue;
+                const GameCore::Player::Resources & cityStateResources = cityState->GetResources();
+                for (const GameCore::City::Instance & city : cityState->GetCities()) {
+                    const auto& cityPlots = map.GetCityPlots();
+                    GameCore::Map::CityPlotArray plots;
+                    GameCore::Player::CityID cityID(cityState->GetID(), city.GetID());
+                    cityPlots.GetPurchasedPlots(cityID, plots);
+                    for (int plotIndex : plots) {
+                        const GameCore::Map::Plot::Instance * plot = map.GetPlot(plotIndex);
+                        if (!plot) continue;
+                        const GameCore::ResourceTypes resource =
+                            cityStateResources.GetVisibleResource(plot->GetResourceType());
+                        const unsigned int resourceIndex = static_cast<unsigned int>(resource);
+                        if (resource != GameCore::ResourceTypes::NO_RESOURCE &&
+                            resourceIndex < controlled.size() && controlled[resourceIndex] > 0)
+                            ++controlled[resourceIndex];
+                    }
                 }
             }
         }
@@ -354,7 +370,8 @@ void Manager::CalculateResourceMonopolies() {
                 m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_ePlayer =
                     GameCore::PlayerTypes::NO_PLAYER;
                 m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_iResourceAmount = 0;
-                Context::Globals::GetGame()->GetSignals().OnResourceMonopolyLost.Dispatch(playerID,
+                // XP2 dispatches the gained signal here even though the log records a loss.
+                Context::Globals::GetGame()->GetSignals().OnResourceMonopolyGained.Dispatch(playerID,
                     static_cast<GameCore::ResourceTypes>(i));
                 HandleLogging(::String::Basic("Monopoly Lost"),
                     static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
@@ -410,26 +427,28 @@ bool Manager::HasResourceMonopolyOf(GameCore::PlayerTypes player,
     if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
     if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
     const int resourceIndex = static_cast<int>(resource);
-    if (m_iNumResources <= resourceIndex) return false;
-    const GameCore::Definition::Resource * definition =
-        Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resourceIndex));
-    const unsigned int luxuryClassHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    if (!definition || definition->GetResourceClassTypeHash() != luxuryClassHash) return false;
-    const FixedPointT<8> worldAmount(m_aMapResources.get()[static_cast<unsigned int>(resourceIndex)]);
-    if (!(worldAmount > FixedPointT<8>(0))) return false;
-    if (!(worldAmount > FixedPointT<8>(1))) return true;
-    const float requiredPercent = static_cast<float>(
-        Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
-    const FixedPointT<8> requiredPercentFixed(requiredPercent);
-    const FixedPointT<8> requiredAmount = worldAmount * requiredPercentFixed;
-    const int minimumControlledAmount = requiredAmount.Ceil();
-    const eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator> & controlled =
-        m_aPlayerControlledResources.get();
-    if (static_cast<unsigned int>(player) >= controlled.size()) return false;
-    const eastl::vector<int, eastl::allocator> & resources =
-        controlled[static_cast<unsigned int>(player)];
-    if (static_cast<unsigned int>(resourceIndex) >= resources.size()) return false;
-    if (resources[static_cast<unsigned int>(resourceIndex)] >= minimumControlledAmount) return true;
+    if (resourceIndex < m_iNumResources) {
+        const GameCore::Definition::Resource * definition =
+            Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resourceIndex));
+        const unsigned int luxuryClassHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+        if (definition && definition->GetResourceClassTypeHash() != luxuryClassHash) return false;
+        const FixedPointT<8> worldAmount(m_aMapResources.get()[static_cast<unsigned int>(resourceIndex)]);
+        if (worldAmount > FixedPointT<8>(0)) {
+            int minimumControlledAmount = 1;
+            if (worldAmount > FixedPointT<8>(1)) {
+                const float requiredPercent = static_cast<float>(
+                    Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
+                minimumControlledAmount = (worldAmount * FixedPointT<8>(requiredPercent)).Ceil();
+            }
+            if (static_cast<unsigned int>(player) < m_aPlayerControlledResources.get().size()) {
+                const auto& resources = m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)];
+                if (static_cast<unsigned int>(resourceIndex) < resources.size()) {
+                    if (resources[static_cast<unsigned int>(resourceIndex)] >= minimumControlledAmount)
+                        return true;
+                }
+            }
+        }
+    }
     return false;
 }
 
@@ -657,11 +676,11 @@ void Manager::OnImprovementConstructed(
     GameCore::Map::Plot::Instance * plot,
     const GameCore::ImprovementInitializationParameters & parameters) {
     RecalculateValues();
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(parameters.m_eType));
+    const auto eImprovement = parameters.m_eType;
+    const auto& improvement = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
     if (!improvement) return;
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
+    const auto& improvementModes = Definitions::GetImprovement_MODEDefinitions();
+    const auto& mode = improvementModes.Find(improvement->GetTypeHash());
     if (mode && mode->IsIndustry()) {
         EstablishIndustry(parameters.m_eBuilder, plot->GetLocation());
         return;
@@ -674,50 +693,52 @@ void Manager::OnImprovementConstructed(
     if (resource == GameCore::ResourceTypes::NO_RESOURCE) return;
     const GameCore::Definition::Resource * resourceInfo =
         Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
-    if (!resourceInfo) return;
     if (CanHaveIndustry(parameters.m_eBuilder, resource, nullptr)) {
         Localization::String message;
-        Localization::String summary;
         message = Localization::Lookup("LOC_NOTIFICATION_INDUSTRY_OPPORTUNITY_MESSAGE");
+        Localization::String summary;
         summary = Localization::Lookup("LOC_NOTIFICATION_INDUSTRY_OPPORTUNITY_SUMMARY");
-        message << Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
+        summary << Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
         ::String::Basic icon("[ICON_");
         icon.Append(resourceInfo->GetTypeName());
-        icon.Append("]");
-        message << icon.c_str();
-        message << resourceInfo->GetName();
+        icon.AppendLiteral<2>("]");
+        summary << icon.c_str();
+        summary << resourceInfo->GetName();
         Reporting::Notification::Send(plot->GetOwner(),
             Reporting::Notification::Type(0xa31cad92u), plot->GetLocation(), message, summary);
     }
     if (!CanHaveCorporation(parameters.m_eBuilder, resource, nullptr)) return;
     const GameCore::PlayerTypes current = GetCorporationPlayer(resource);
-    if (current == GameCore::PlayerTypes::NO_PLAYER) {
+    if (current != GameCore::PlayerTypes::NO_PLAYER) {
+        const int currentControlled = GetNumControlledResources(current, resource);
+        const int potentialControlled = GetNumControlledResources(parameters.m_eBuilder, resource);
+        if (currentControlled < potentialControlled) {
+            const auto* const takeoverResource = Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+            Localization::String message;
+            message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_TAKEOVER_MESSAGE");
+            Localization::String summary;
+            summary = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_TAKEOVER_SUMMARY");
+            ::String::Basic icon("[ICON_");
+            icon.Append(takeoverResource->GetTypeName());
+            icon.AppendLiteral<2>("]");
+            summary << icon.c_str();
+            summary << takeoverResource->GetName();
+            Reporting::Notification::Send(parameters.m_eBuilder,
+                Reporting::Notification::Type(0x013eb5b8u), message, summary, Data::TypedVariantVectorMap(nullptr));
+        }
+    } else {
         Localization::String message;
-        Localization::String summary;
         message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_MESSAGE");
+        Localization::String summary;
         summary = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_SUMMARY");
-        message << Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
+        summary << Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
         ::String::Basic icon("[ICON_");
         icon.Append(resourceInfo->GetTypeName());
-        icon.Append("]");
-        message << icon.c_str();
-        message << resourceInfo->GetName();
+        icon.AppendLiteral<2>("]");
+        summary << icon.c_str();
+        summary << resourceInfo->GetName();
         Reporting::Notification::Send(plot->GetOwner(),
             Reporting::Notification::Type(0x9f2162f6u), plot->GetLocation(), message, summary);
-    } else if (GetNumControlledResources(current, resource) <
-               GetNumControlledResources(parameters.m_eBuilder, resource)) {
-        Localization::String message;
-        Localization::String summary;
-        message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_TAKEOVER_MESSAGE");
-        summary = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_TAKEOVER_SUMMARY");
-        ::String::Basic icon("[ICON_");
-        icon.Append(resourceInfo->GetTypeName());
-        icon.Append("]");
-        message << icon.c_str();
-        message << resourceInfo->GetName();
-        Data::TypedVariantVectorMap values(nullptr);
-        Reporting::Notification::Send(parameters.m_eBuilder,
-            Reporting::Notification::Type(0x013eb5b8u), message, summary, values);
     }
 }
 
@@ -805,53 +826,41 @@ void Manager::OnTechResearched(GameCore::Player::Instance * player, GameCore::Te
     if (technology->GetTypeHash() == requiredIndustryTechHash) {
         for (const GameCore::Definition::Resource * resource : resources) {
             if (resource->GetResourceClassTypeHash() != luxuryHash) continue;
-            const GameCore::ResourceTypes resourceType =
-                static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex());
-            if (!CanHaveIndustry(player->GetID(), resourceType, nullptr)) continue;
+            if (!CanHaveIndustry(player->GetID(),
+                    static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), nullptr)) continue;
             Localization::String message;
-            const Localization::String messageText =
-                Localization::Lookup("LOC_NOTIFICATION_INDUSTRY_OPPORTUNITY_MESSAGE");
-            message = messageText;
+            message = Localization::Lookup("LOC_NOTIFICATION_INDUSTRY_OPPORTUNITY_MESSAGE");
             Localization::String summary;
-            const Localization::String summaryText =
-                Localization::Lookup("LOC_NOTIFICATION_INDUSTRY_OPPORTUNITY_SUMMARY");
-            summary = summaryText;
+            summary = Localization::Lookup("LOC_NOTIFICATION_INDUSTRY_OPPORTUNITY_SUMMARY");
             summary << Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
             ::String::Basic icon("[ICON_");
             icon.Append(resource->GetTypeName());
             icon.AppendLiteral<2>("]");
             summary << icon.c_str();
             summary << resource->GetName();
-            Data::TypedVariantVectorMap parameters(nullptr);
             Reporting::Notification::Send(
                 player->GetID(), GameCore::Reporting::Notification::Type(0xa31cad92u),
-                message, summary, parameters);
+                message, summary, Data::TypedVariantVectorMap(nullptr));
         }
     }
     if (technology->GetTypeHash() == requiredCorporationTechHash) {
         for (const GameCore::Definition::Resource * resource : resources) {
             if (resource->GetResourceClassTypeHash() != luxuryHash) continue;
-            const GameCore::ResourceTypes resourceType =
-                static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex());
-            if (!CanHaveCorporation(player->GetID(), resourceType, nullptr)) continue;
+            if (!CanHaveCorporation(player->GetID(),
+                    static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex()), nullptr)) continue;
             Localization::String message;
-            const Localization::String messageText =
-                Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_MESSAGE");
-            message = messageText;
+            message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_MESSAGE");
             Localization::String summary;
-            const Localization::String summaryText =
-                Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_SUMMARY");
-            summary = summaryText;
+            summary = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_OPPORTUNITY_SUMMARY");
             summary << Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
             ::String::Basic icon("[ICON_");
             icon.Append(resource->GetTypeName());
             icon.AppendLiteral<2>("]");
             summary << icon.c_str();
             summary << resource->GetName();
-            Data::TypedVariantVectorMap parameters(nullptr);
             Reporting::Notification::Send(
                 player->GetID(), GameCore::Reporting::Notification::Type(0x9f2162f6u),
-                message, summary, parameters);
+                message, summary, Data::TypedVariantVectorMap(nullptr));
         }
     }
 }
@@ -886,226 +895,225 @@ void Manager::EstablishIndustry(GameCore::PlayerTypes player, GameCore::PlotCoor
 
 // Linux XP2 RVA 0x2648ce0
 void Manager::FoundCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
-    if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
-    const GameCore::Map::Instance * map = Context::Globals::GetMap();
-    const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
-    const GameCore::ResourceTypes resource = plot->GetResourceType();
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return;
-    PlayerCorporation * it = m_aPlayerCorporations.edit().begin();
-    for (; it != m_aPlayerCorporations.edit().end(); ++it) {
-        if (it->m_eResource != resource) continue;
-        const GameCore::PlayerTypes previousOwner = it->m_ePlayer;
-        const GameCore::PlotCoord previousLocation = it->m_kLocation;
-        const ::String::BasicU8 corporationName = it->m_sName;
-        const GameCore::Map::Plot::Instance * previousPlot = map->GetPlot(previousLocation);
-        const GameCore::ImprovementTypes improvement = previousPlot->GetImprovementType();
-        if (improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) continue;
-        GameCore::Map::Improvement::Builder & builder =
-            Context::Globals::EditMap()->GetImprovementBuilder();
-        builder.SetImprovementType(previousLocation.x, previousLocation.y,
-                                   GameCore::ImprovementTypes::NO_IMPROVEMENT, previousOwner,
-                                   GameCore::DirectionTypes::NO_DIRECTION, false);
-        const int controlled = GetNumControlledResources(previousOwner, resource);
-        Reporting::Event::Send(GameCore::Reporting::Event::Type(0x92fe2b1fu),
-                               previousLocation, static_cast<int>(previousOwner),
-                               static_cast<int>(resource), controlled);
-        const GameCore::Definition::Resource * resourceInfo =
-            Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
-        if (!resourceInfo) continue;
-        Localization::String message;
-        {
-            const Localization::String messageText =
-                Localization::Lookup("LOC_NOTIFICATION_CORPORATION_LOST_MESSAGE");
-            message = messageText;
+    if (player != GameCore::PlayerTypes::NO_PLAYER && location.IsValid()) {
+        const GameCore::Map::Instance * map = Context::Globals::GetMap();
+        const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
+        const GameCore::ResourceTypes resource = plot->GetResourceType();
+        if (resource != GameCore::ResourceTypes::NO_RESOURCE) {
+            for (auto* it = m_aPlayerCorporations.edit().begin(); it != m_aPlayerCorporations.edit().end();) {
+                bool mustIncrementIterator = true;
+                if (it->m_eResource == resource) {
+                    const GameCore::PlayerTypes previousOwner = it->m_ePlayer;
+                    GameCore::PlotCoord previousLocation = it->m_kLocation;
+                    ::String::BasicU8 corporationName = it->m_sName;
+                    const GameCore::ImprovementTypes improvement =
+                        map->GetPlot(previousLocation)->GetImprovementType();
+                    if (improvement != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                        // The callback removes the current corporation.
+                        mustIncrementIterator = false;
+                        GameCore::Map::Improvement::Builder & builder =
+                            Context::Globals::EditMap()->GetImprovementBuilder();
+                        builder.SetImprovementType(previousLocation.x, previousLocation.y,
+                                                   GameCore::ImprovementTypes::NO_IMPROVEMENT, previousOwner,
+                                                   GameCore::DirectionTypes::NO_DIRECTION, false);
+                        const int controlled = GetNumControlledResources(previousOwner, resource);
+                        Reporting::Event::Send(GameCore::Reporting::Event::Type(0x92fe2b1fu),
+                                               previousLocation, static_cast<int>(previousOwner),
+                                               static_cast<int>(resource), controlled);
+                        const GameCore::Definition::Resource * resourceInfo =
+                            Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+                        if (resourceInfo) {
+                            Localization::String message;
+                            message = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_LOST_MESSAGE");
+                            Localization::String summary;
+                            summary = Localization::Lookup("LOC_NOTIFICATION_CORPORATION_LOST_SUMMARY");
+                            const GameCore::CivilizationTypes civilizationType =
+                                Context::Globals::GetPlayer(player).GetCivilizationType();
+                            const GameCore::Definition::Civilization * civilization =
+                                Definitions::GetCivilizationDefinitions().Find(static_cast<unsigned int>(civilizationType));
+                            if (civilization) summary << civilization->GetName();
+                            ::String::Basic resourceIcon("[ICON_");
+                            resourceIcon.Append(resourceInfo->GetTypeName());
+                            resourceIcon.AppendLiteral<2>("]");
+                            summary << resourceIcon.c_str();
+                            summary << resourceInfo->GetName();
+                            summary << corporationName.c_str();
+                            Reporting::Notification::Send(
+                                previousOwner, GameCore::Reporting::Notification::Type(0x4e8a93d6u),
+                                previousLocation, message, summary);
+                        }
+                    }
+                }
+                if (mustIncrementIterator) ++it;
+            }
+            PlayerCorporation corporation;
+            corporation.m_ePlayer = player;
+            corporation.m_eResource = resource;
+            corporation.m_bDisabled = false;
+            corporation.m_kLocation = location;
+            m_aPlayerCorporations.edit().push_back(corporation);
+            const int controlled = GetNumControlledResources(player, resource);
+            Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe5612b81u), location,
+                                   static_cast<int>(player), static_cast<int>(resource), controlled);
         }
-        Localization::String summary;
-        {
-            const Localization::String summaryText =
-                Localization::Lookup("LOC_NOTIFICATION_CORPORATION_LOST_SUMMARY");
-            summary = summaryText;
-        }
-        const GameCore::CivilizationTypes civilizationType =
-            Context::Globals::GetPlayer(previousOwner).GetCivilizationType();
-        const GameCore::Definition::Civilization * civilization =
-            Definitions::GetCivilizationDefinitions().Find(static_cast<unsigned int>(civilizationType));
-        if (civilization) summary << civilization->GetName();
-        ::String::Basic resourceIcon("[ICON_");
-        resourceIcon.Append(resourceInfo->GetTypeName());
-        resourceIcon.AppendLiteral<2>("]");
-        summary << resourceIcon.c_str();
-        summary << resourceInfo->GetName();
-        summary << corporationName.c_str();
-        Reporting::Notification::Send(
-            previousOwner, GameCore::Reporting::Notification::Type(0x4e8a93d6u),
-            previousLocation, message, summary);
     }
-    PlayerCorporation corporation;
-    corporation.m_ePlayer = player;
-    corporation.m_eResource = resource;
-    corporation.m_bDisabled = false;
-    corporation.m_kLocation = location;
-    m_aPlayerCorporations.edit().push_back(corporation);
-    const int controlled = GetNumControlledResources(player, resource);
-    Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe5612b81u), location,
-                           static_cast<int>(player), static_cast<int>(resource), controlled);
 }
 
 // Linux XP2 RVA 0x2649140
 bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTypes resource,
                               GameCore::Unit::Operations::ResultsType * results) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER || !IsAllowedToUse(player)) return false;
-    for (const PlayerIndustry & industry : m_aPlayerIndustries.get()) {
-        if (industry.m_ePlayer != player || industry.m_eResource != resource) continue;
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_INDUSTRY");
-            Reporting::AddString(*results, 0x87150719u, message);
+    if (player != GameCore::PlayerTypes::NO_PLAYER && IsAllowedToUse(player)) {
+        for (const PlayerIndustry industry : m_aPlayerIndustries.get()) {
+            if (industry.m_ePlayer == player && industry.m_eResource == resource) {
+                if (results) {
+                    Localization::String message = Localization::Lookup(
+                        "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_INDUSTRY");
+                    Reporting::AddString(*results, 0x87150719u, message);
+                }
+                return false;
+            }
         }
-        return false;
-    }
-    for (const PlayerCorporation corporation : m_aPlayerCorporations.get()) {
-        if (corporation.m_ePlayer != player || corporation.m_eResource != resource) continue;
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_CORPORATION");
-            Reporting::AddString(*results, 0x87150719u, message);
+        for (const PlayerCorporation corporation : m_aPlayerCorporations.get()) {
+            if (corporation.m_ePlayer == player && corporation.m_eResource == resource) {
+                if (results) {
+                    Localization::String message = Localization::Lookup(
+                        "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_CORPORATION");
+                    Reporting::AddString(*results, 0x87150719u, message);
+                }
+                return false;
+            }
         }
-        return false;
-    }
-    const GameCore::Definition::Resource * resourceInfo =
-        Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
-    const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(player);
-    const GameCore::Player::Techs & kPlayerTechs = kPlayer.GetTechs();
-    if (!resourceInfo) return false;
-    const GameCore::Definition::TechnologyCollection & technologies =
-        Definitions::GetTechnologyDefinitions();
-    const unsigned int requiredIndustryTechHash = Utilities::MakeHash("TECH_CURRENCY");
-    auto requiredTech = std::find_if(technologies.begin(), technologies.end(),
-        [&requiredIndustryTechHash](const GameCore::Definition::Technology * const & technology) {
-            return technology->GetTypeHash() == requiredIndustryTechHash;
-        });
-    bool bHasTech = false;
-    if (requiredTech != technologies.end())
-        bHasTech = kPlayerTechs.HasTech(
-            static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
-    if (!bHasTech) return false;
-
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
-        m_iNumResources <= static_cast<int>(resource)) return false;
-    const auto & playerResources = m_aPlayerControlledResources.get();
-    const unsigned int playerIndex = static_cast<unsigned int>(player);
-    if (playerIndex >= playerResources.size()) return false;
-    const auto & controlledResources = playerResources[playerIndex];
-    const unsigned int resourceIndex = static_cast<unsigned int>(resource);
-    if (resourceIndex >= controlledResources.size()) return false;
-
-    const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
-    const int required = Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
-    const int * const controlledResourceCount = &controlledResources[resourceIndex];
-    if (classHash != luxuryHash) {
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_CLASS");
-            Reporting::AddString(*results, 0x87150719u, message);
+        const auto& resourceInfo =
+            Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+        const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(player);
+        const GameCore::Player::Techs & kPlayerTechs = kPlayer.GetTechs();
+        const GameCore::Definition::TechnologyCollection & technologies =
+            Definitions::GetTechnologyDefinitions();
+        const unsigned int requiredIndustryTechHash = Utilities::MakeHash("TECH_CURRENCY");
+        auto requiredTech = std::find_if(technologies.begin(), technologies.end(),
+            [&requiredIndustryTechHash](const GameCore::Definition::Technology * const & technology) {
+                return technology->GetTypeHash() == requiredIndustryTechHash;
+            });
+        bool bHasTech = false;
+        if (requiredTech != technologies.end())
+            bHasTech = kPlayerTechs.HasTech(
+                static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
+        if (!bHasTech) return false;
+        if (resource != GameCore::ResourceTypes::NO_RESOURCE &&
+            static_cast<int>(resource) < m_iNumResources) {
+            // Reset sizes the player rows from the dense definition collection.
+            const unsigned int playerIndex = static_cast<unsigned int>(player);
+            if (playerIndex < m_aPlayerControlledResources.get().size()) {
+                const auto& controlledResources = m_aPlayerControlledResources.get()[playerIndex];
+                const unsigned int resourceIndex = static_cast<unsigned int>(resource);
+                if (resourceIndex < controlledResources.size()) {
+                    const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+                    const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
+                    const int required = Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
+                    if (controlledResources[resourceIndex] >= required && luxuryHash == classHash) return true;
+                    if (results) {
+                        if (luxuryHash == classHash) {
+                            Localization::String message = Localization::Lookup(
+                                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_AMOUNT");
+                            message << required;
+                            message << controlledResources[resourceIndex];
+                            Reporting::AddString(*results, 0x87150719u, message);
+                        } else {
+                            Localization::String message = Localization::Lookup(
+                                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_CLASS");
+                            Reporting::AddString(*results, 0x87150719u, message);
+                        }
+                    }
+                }
+            }
         }
-        return false;
     }
-    if (*controlledResourceCount < required) {
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_AMOUNT");
-            message << required;
-            message << controlledResources[resourceIndex];
-            Reporting::AddString(*results, 0x87150719u, message);
-        }
-        return false;
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x26494f0
 bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::ResourceTypes resource,
                                  GameCore::Unit::Operations::ResultsType * results) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER || resource == GameCore::ResourceTypes::NO_RESOURCE ||
-        !IsAllowedToUse(player)) return false;
-    for (const PlayerCorporation & corporation : m_aPlayerCorporations.get()) {
-        if (corporation.m_eResource != resource) continue;
-        if (corporation.m_ePlayer == player) {
+    if (player != GameCore::PlayerTypes::NO_PLAYER && resource != GameCore::ResourceTypes::NO_RESOURCE &&
+        IsAllowedToUse(player)) {
+        for (const PlayerCorporation & corporation : m_aPlayerCorporations.get()) {
+            if (corporation.m_eResource != resource) continue;
+            if (corporation.m_ePlayer == player) {
+                if (results) {
+                    Localization::String message = Localization::Lookup(
+                        "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_ALREADY_HAVE_RESOURCE_CORPORATION");
+                    Reporting::AddString(*results, 0x87150719u, message);
+                }
+                return false;
+            }
+
+            const int iCurrentOwnerControlled = GetNumControlledResources(corporation.m_ePlayer, resource);
+            const int iPotentialOwnerControlled = GetNumControlledResources(player, resource);
+            if (iCurrentOwnerControlled >= iPotentialOwnerControlled) {
+                if (results) {
+                    Localization::String message = Localization::Lookup(
+                        "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT_TO_STEAL");
+                    message << iCurrentOwnerControlled;
+                    message << iPotentialOwnerControlled;
+                    Reporting::AddString(*results, 0x87150719u, message);
+                }
+                return false;
+            }
+        }
+        bool bHasIndustry = false;
+        for (const PlayerIndustry & industry : m_aPlayerIndustries.get()) {
+            if (industry.m_ePlayer == player && industry.m_eResource == resource) {
+                bHasIndustry = true;
+                break;
+            }
+        }
+        if (!bHasIndustry) {
             if (results) {
                 Localization::String message = Localization::Lookup(
-                    "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_CORPORATION");
+                    "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_NEED_RESOURCE_INDUSTRY");
                 Reporting::AddString(*results, 0x87150719u, message);
             }
             return false;
         }
-
-        const int iCurrentOwnerControlled = GetNumControlledResources(corporation.m_ePlayer, resource);
-        const int iPotentialOwnerControlled = GetNumControlledResources(player, resource);
-        if (iCurrentOwnerControlled >= iPotentialOwnerControlled) {
-            if (results) {
-                Localization::String message = Localization::Lookup(
-                    "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT_TO_STEAL");
-                message << iCurrentOwnerControlled;
-                message << iPotentialOwnerControlled;
-                Reporting::AddString(*results, 0x87150719u, message);
+        const auto& resourceInfo =
+            Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+        const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(player);
+        const GameCore::Player::Techs & kPlayerTechs = kPlayer.GetTechs();
+        if (!resourceInfo) return false;
+        const GameCore::Definition::TechnologyCollection & technologies =
+            Definitions::GetTechnologyDefinitions();
+        const unsigned int requiredCorporationTechHash = Utilities::MakeHash("TECH_ECONOMICS");
+        auto requiredTech = std::find_if(technologies.begin(), technologies.end(),
+            [&requiredCorporationTechHash](const GameCore::Definition::Technology * const & technology) {
+                return technology->GetTypeHash() == requiredCorporationTechHash;
+            });
+        bool bHasTech = false;
+        if (requiredTech != technologies.end())
+            bHasTech = kPlayerTechs.HasTech(
+                static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
+        if (bHasTech) {
+            const auto & controlledResources = m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)];
+            const unsigned int resourceIndex = static_cast<unsigned int>(resource);
+            if (resourceIndex < controlledResources.size()) {
+                const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+                const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
+                if (luxuryHash == classHash) {
+                    int iNumResourcesRequired = Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
+                    if (GetNumResourceType(resource) < iNumResourcesRequired)
+                        iNumResourcesRequired = GetNumResourceType(resource);
+                    if (controlledResources[resourceIndex] >= iNumResourcesRequired) return true;
+                    if (results) {
+                        Localization::String message = Localization::Lookup(
+                            "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT");
+                        message << iNumResourcesRequired;
+                        message << controlledResources[resourceIndex];
+                        Reporting::AddString(*results, 0x87150719u, message);
+                    }
+                }
             }
-            return false;
         }
     }
-    for (const PlayerIndustry & industry : m_aPlayerIndustries.get()) {
-        if (industry.m_ePlayer != player || industry.m_eResource != resource) continue;
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_INDUSTRY");
-            Reporting::AddString(*results, 0x87150719u, message);
-        }
-        return false;
-    }
-    const GameCore::Definition::Resource * resourceInfo =
-        Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
-    const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(player);
-    const GameCore::Player::Techs & kPlayerTechs = kPlayer.GetTechs();
-    if (!resourceInfo) return false;
-    const GameCore::Definition::TechnologyCollection & technologies =
-        Definitions::GetTechnologyDefinitions();
-    const unsigned int requiredCorporationTechHash = Utilities::MakeHash("TECH_ECONOMICS");
-    auto requiredTech = std::find_if(technologies.begin(), technologies.end(),
-        [&requiredCorporationTechHash](const GameCore::Definition::Technology * const & technology) {
-            return technology->GetTypeHash() == requiredCorporationTechHash;
-        });
-    bool bHasTech = false;
-    if (requiredTech != technologies.end())
-        bHasTech = kPlayerTechs.HasTech(
-            static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
-    if (!bHasTech) return false;
-
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
-        m_iNumResources <= static_cast<int>(resource)) return false;
-    const auto & playerResources = m_aPlayerControlledResources.get();
-    const unsigned int playerIndex = static_cast<unsigned int>(player);
-    if (playerIndex >= playerResources.size()) return false;
-    const auto & controlledResources = playerResources[playerIndex];
-    const unsigned int resourceIndex = static_cast<unsigned int>(resource);
-    if (resourceIndex >= controlledResources.size()) return false;
-
-    const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
-    if (classHash != luxuryHash) return false;
-    int iNumResourcesRequired = Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
-    if (GetNumResourceType(resource) < iNumResourcesRequired)
-        iNumResourcesRequired = GetNumResourceType(resource);
-    if (controlledResources[resourceIndex] < iNumResourcesRequired) {
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_AMOUNT");
-            message << iNumResourcesRequired;
-            message << controlledResources[resourceIndex];
-            Reporting::AddString(*results, 0x87150719u, message);
-        }
-        return false;
-    }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2648a80
@@ -1172,30 +1180,35 @@ bool Manager::CityHasImprovementType(const GameCore::City::Instance * city,
 bool Manager::CityHasResourceCorporation(
     const GameCore::City::Instance * city, GameCore::ResourceTypes resource, bool finalCheck,
     GameCore::City::Operations::ResultsType * results) const {
-    if (!city) return false;
-    const GameCore::Player::CityID cityID(city->GetOwner(), city->GetID());
-    const GameCore::Map::Instance & map = Map::GetInstance();
-    const GameCore::Map::CityPlots & cityPlots = map.GetCityPlots();
-    GameCore::Map::CityPlotArray plots;
-    cityPlots.GetPurchasedPlots(cityID, plots);
-    const GameCore::HashID corporationHash(
-        static_cast<int>(Utilities::MakeHash("IMPROVEMENT_CORPORATION")));
-    const GameCore::ImprovementTypes corporationImprovement =
-        GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(corporationHash);
-    for (int plotIndex : plots) {
-        const GameCore::Map::Plot::Instance * plot = map.GetPlot(plotIndex);
-        if (!plot) continue;
-        const GameCore::Map::Improvement::Instance improvement = plot->GetImprovement();
-        if (improvement.GetType() != corporationImprovement) continue;
-        const GameCore::ResourceTypes plotResource = plot->GetResourceType();
-        if (resource == GameCore::ResourceTypes::NO_RESOURCE || plotResource != resource) continue;
-        if (!finalCheck || !improvement.IsPillaged()) return true;
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_PROJECT_FAILED_PRODUCT_CORPORATION_PILLAGED");
-            Reporting::AddString(*results, 0x87150719u, message);
+    if (city) {
+        const GameCore::Map::Instance & map = Map::GetInstance();
+        const GameCore::Map::CityPlots & cityPlots = map.GetCityPlots();
+        GameCore::Map::CityPlotArray plots;
+        GameCore::Player::CityID cityID(city->GetOwner(), city->GetID());
+        cityPlots.GetPurchasedPlots(cityID, plots);
+        const uint corporationHash = Utilities::MakeHash("IMPROVEMENT_CORPORATION");
+        const GameCore::ImprovementTypes corporationImprovement =
+            GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(GameCore::HashID(corporationHash));
+        for (int plotIndex : plots) {
+            const GameCore::Map::Plot::Instance * plot = map.GetPlot(plotIndex);
+            if (plot) {
+                const GameCore::Map::Improvement::Instance improvement = plot->GetImprovement();
+                if (improvement.GetType() == corporationImprovement) {
+                    const GameCore::ResourceTypes plotResource = plot->GetResourceType();
+                    if (resource != GameCore::ResourceTypes::NO_RESOURCE && plotResource == resource) {
+                        if (finalCheck && improvement.IsPillaged()) {
+                            if (results) {
+                                Localization::String message = Localization::Lookup(
+                                    "LOC_PROJECT_FAILED_PRODUCT_CORPORATION_PILLAGED");
+                                Reporting::AddString(*results, 0x87150719u, message);
+                            }
+                            return false;
+                        }
+                        return true;
+                    }
+                }
+            }
         }
-        return false;
     }
     return false;
 }
@@ -1300,44 +1313,59 @@ bool Manager::CanCreateIndustryAt(
     const GameCore::Map::Plot::Instance * plot,
     GameCore::Unit::Operations::ResultsType * results) const {
     if (!IsAllowedToUse(player)) return false;
-    if (player == GameCore::PlayerTypes::NO_PLAYER || !plot || plot->GetOwner() != player)
-        return false;
-    const GameCore::ResourceTypes resource = plot->GetResourceType();
-    if (!CanHaveIndustry(player, resource, results)) return false;
-    const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
-    const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(owningCity);
-    if (improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT || !city) return false;
-    const GameCore::Map::Instance & map = Map::GetInstance();
-    const GameCore::Map::CityPlots & cityPlots = map.GetCityPlots();
-    GameCore::Map::CityPlotArray plots;
-    cityPlots.GetPurchasedPlots(owningCity, plots);
-    for (int plotIndex : plots) {
-        const GameCore::Map::Plot::Instance * cityPlot = map.GetPlot(plotIndex);
-        if (!cityPlot) continue;
-        const GameCore::Player::CityID cityID = cityPlot->GetCityAttributes().GetOwningCity();
-        if (cityID.GetPlayer() != player || cityID.GetID() != city->GetID()) continue;
-        const GameCore::ImprovementTypes cityImprovement = cityPlot->GetImprovementType();
-        if (cityImprovement == GameCore::ImprovementTypes::NO_IMPROVEMENT) continue;
-        const GameCore::Definition::Improvement * cityDefinition =
-            Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(cityImprovement));
-        const GameCore::Definition::Improvement_MODE * cityMode =
-            Definitions::GetImprovement_MODEDefinitions().Find(cityDefinition->GetTypeHash());
-        if (!cityMode || (!cityMode->IsIndustry() && !cityMode->IsCorporation())) continue;
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_CITY_INDUSTRY");
-            Reporting::AddString(*results, 0x87150719u, message);
+    if (player != GameCore::PlayerTypes::NO_PLAYER && plot) {
+        if (plot->GetOwner() != player) return false;
+        const GameCore::ResourceTypes resource = plot->GetResourceType();
+        if (CanHaveIndustry(player, resource, results)) {
+            const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
+            const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(owningCity);
+            if (improvementType != GameCore::ImprovementTypes::NO_IMPROVEMENT && city != nullptr) {
+                const GameCore::Map::Instance & map = Map::GetInstance();
+                const GameCore::Map::CityPlots & cityPlots = map.GetCityPlots();
+                GameCore::Map::CityPlotArray plots;
+                cityPlots.GetPurchasedPlots(owningCity, plots);
+                for (int plotIndex : plots) {
+                    const GameCore::Map::Plot::Instance * cityPlot = map.GetPlot(plotIndex);
+                    if (cityPlot) {
+                        GameCore::Player::CityID cityID = cityPlot->GetCityAttributes().GetOwningCity();
+                        if (cityID.GetPlayer() != player || cityID.GetID() != city->GetID()) {
+                            continue;
+                        }
+                        GameCore::ImprovementTypes cityImprovement = cityPlot->GetImprovementType();
+                        if (cityImprovement == GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                            continue;
+                        }
+                        const auto& cityDefinition =
+                            Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(cityImprovement));
+                        const auto& cityMode =
+                            Definitions::GetImprovement_MODEDefinitions().Find(cityDefinition->GetTypeHash());
+                        if (cityMode) {
+                            if (cityMode->IsIndustry() || cityMode->IsCorporation()) {
+                                if (results) {
+                                    Localization::String message = Localization::Lookup(
+                                        "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_CITY_INDUSTRY");
+                                    Reporting::AddString(*results, 0x87150719u, message);
+                                }
+                                return false;
+                            }
+                        }
+                    }
+                }
+                const auto& improvement =
+                    Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
+                const auto& mode =
+                    Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
+                if (mode && mode->IsIndustry()) {
+                    const auto& validResources = improvement->GetValidResources();
+                    for (const auto* validResource : validResources) {
+                        const auto type = static_cast<GameCore::ResourceTypes>(
+                            validResource->GetResourceReference()->GetCollectionIndex());
+                        if (type == resource) return true;
+                    }
+                }
+            }
         }
-        return false;
     }
-    const GameCore::Definition::Improvement * improvement =
-        Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    const GameCore::Definition::Improvement_MODE * mode =
-        Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (!mode || !mode->IsIndustry()) return false;
-    for (const GameCore::Definition::Improvement_ValidResource * validResource : improvement->GetValidResources())
-        if (validResource->GetResourceReference()->GetCollectionIndex() ==
-            static_cast<unsigned int>(resource)) return true;
     return false;
 }
 
@@ -1418,16 +1446,15 @@ bool Manager::GrantRandomProduct(
     auto random = fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
     GameCore::Utilities::WeightedVector<int, 1> candidates;
-    const GameCore::Definition::Resource * resource =
-        Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resourceType));
-    const int resourceTypeHash = resource->GetTypeHash();
-    Definitions::GetImprovementDefinitions();
-    Definitions::GetImprovement_MODEDefinitions();
+    const uint32_t resourceTypeHash =
+        Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resourceType))->GetTypeHash();
+    [[maybe_unused]] const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
+    [[maybe_unused]] const auto& improvementModeDefinitions = Definitions::GetImprovement_MODEDefinitions();
     const GameCore::Definition::GreatWorkCollection & greatWorks = Definitions::GetGreatWorkDefinitions();
     const GameCore::Definition::GreatWork_ImprovementTypeCollection & mappings =
         Definitions::GetGreatWork_ImprovementTypeDefinitions();
     if (origin) {
-        for (const GameCore::Definition::GreatWork * greatWork : greatWorks) {
+        for (auto* const& greatWork : greatWorks) {
             if (GameCore::Definition::Utility::NameToGreatWorkObjectType(
                     greatWork->GetGreatWorkObjectTypeHash()) !=
                 GameCore::GREATWORKOBJECT_PRODUCT) continue;
@@ -1436,10 +1463,9 @@ bool Manager::GrantRandomProduct(
             const GameCore::Definition::GreatWork_ImprovementType * mapping =
                 mappings.Find(greatWork->GetTypeHash());
             if (!mapping) continue;
-            mapping->GetResourceTypeHash();
-            if (mapping->GetResourceTypeHash() != resourceTypeHash) continue;
-            int index = static_cast<int>(greatWork->GetCollectionIndex());
-            candidates.push_back(index, 1);
+            [[maybe_unused]] const uint32_t greatWorkResourceHash = mapping->GetResourceTypeHash();
+            if (static_cast<uint32_t>(mapping->GetResourceTypeHash()) != resourceTypeHash) continue;
+            candidates.push_back(static_cast<int>(greatWork->GetCollectionIndex()), 1);
         }
         if (candidates.size() > 0) {
             const int selected = candidates.ChooseAtRandom(&random, "Choosing a Corporation Product");
@@ -1459,67 +1485,63 @@ bool Manager::GrantRandomProduct(
                     origin->EditBuildings().AddGreatWorkToSlot(
                         static_cast<GameCore::GreatWorkListIndex>(index), building, slot);
                     if (building != static_cast<GameCore::BuildingTypes>(-1)) {
-                        Context::Globals::GetGame()->GetSignals().OnGreatWorkAdded.Dispatch(
+                        auto& gameSignals = Context::Globals::GetGame()->GetSignals();
+                        gameSignals.OnGreatWorkAdded.Dispatch(
                             origin, static_cast<GameCore::GreatWorkTypes>(selected));
                         const GameCore::Player::CityID cityID(actingPlayer, origin->GetID());
                         Reporting::Event::Send(
                             GameCore::Reporting::Event::Type(0x1a71e9f0u), cityID,
                             origin->GetLocation(), static_cast<int>(building), index);
-                        const GameCore::Definition::GreatWork * greatWork =
-                            Definitions::GetGreatWorkDefinitions().At(static_cast<unsigned int>(selected));
-                        const GameCore::Definition::Building * buildingInfo =
-                            Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(building));
+                        const auto& works = Definitions::GetGreatWorkDefinitions();
+                        const auto& buildings = Definitions::GetBuildingDefinitions();
                         Localization::String summary;
                         summary = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_SUMMARY");
-                        summary << greatWork->GetName();
-                        summary << buildingInfo->GetName();
+                        summary << works.At(static_cast<uint>(selected))->GetName();
+                        summary << buildings.At(static_cast<uint>(building))->GetName();
                         summary << origin->GetName();
                         Localization::String message;
                         message = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_MESSAGE");
-                        Data::TypedVariantVectorMap parameters(nullptr);
                         Reporting::Notification::Send(
                             origin->GetOwner(), GameCore::Reporting::Notification::Type(0x3fa86954u),
-                            message, summary, parameters);
+                            message, summary, Data::TypedVariantVectorMap(nullptr));
                         return true;
                     }
                 }
             }
-            GameCore::Player::Cities & cities =
-                Context::Globals::EditPlayer(origin->GetOwner()).EditCities();
-            RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator city = cities.begin();
-            const RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator end = cities.end();
-            for (; city != end; ++city) {
-                GameCore::City::Instance & cityInstance = *city;
+            GameCore::Player::Instance & player = Context::Globals::EditPlayer(origin->GetOwner());
+            for (GameCore::City::Instance & cityInstance : player.EditCities()) {
                 if (cityInstance.GetID() == origin->GetID()) continue;
-                if (!cityInstance.GetBuildings().CanAddGreatWork(listIndex, &building)) continue;
-                const int slot = cityInstance.GetBuildings().GetFreeSlot(building);
-                if (slot < 0) return false;
-                cityInstance.EditBuildings().AddGreatWorkToSlot(listIndex, building, slot);
-                if (building == static_cast<GameCore::BuildingTypes>(-1)) return false;
-                Context::Globals::GetGame()->GetSignals().OnGreatWorkAdded.Dispatch(
-                    &cityInstance, static_cast<GameCore::GreatWorkTypes>(selected));
-                const GameCore::Player::CityID cityID(actingPlayer, cityInstance.GetID());
-                Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x1a71e9f0u), cityID,
-                    cityInstance.GetLocation(), static_cast<int>(building), greatWorkIndex);
-                const GameCore::Definition::GreatWork * greatWork =
-                    Definitions::GetGreatWorkDefinitions().At(static_cast<unsigned int>(selected));
-                const GameCore::Definition::Building * buildingInfo =
-                    Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(building));
-                Localization::String summary;
-                summary = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_SUMMARY");
-                summary << greatWork->GetName();
-                summary << buildingInfo->GetName();
-                summary << cityInstance.GetName();
-                Localization::String message;
-                message = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_MESSAGE");
-                Data::TypedVariantVectorMap parameters(nullptr);
-                Reporting::Notification::Send(
-                    cityInstance.GetOwner(), GameCore::Reporting::Notification::Type(0x3fa86954u),
-                    message, summary, parameters);
-                return true;
+                if (cityInstance.GetBuildings().CanAddGreatWork(listIndex, &building)) {
+                    const int slot = cityInstance.GetBuildings().GetFreeSlot(building);
+                    if (slot >= 0) {
+                        cityInstance.EditBuildings().AddGreatWorkToSlot(listIndex, building, slot);
+                        if (building != static_cast<GameCore::BuildingTypes>(-1)) {
+                            auto& gameSignals = Context::Globals::GetGame()->GetSignals();
+                            gameSignals.OnGreatWorkAdded.Dispatch(
+                                &cityInstance, static_cast<GameCore::GreatWorkTypes>(selected));
+                            const GameCore::Player::CityID cityID(actingPlayer, cityInstance.GetID());
+                            Reporting::Event::Send(
+                                GameCore::Reporting::Event::Type(0x1a71e9f0u), cityID,
+                                cityInstance.GetLocation(), static_cast<int>(building), greatWorkIndex);
+                            const auto& works = Definitions::GetGreatWorkDefinitions();
+                            const auto& buildings = Definitions::GetBuildingDefinitions();
+                            Localization::String summary;
+                            summary = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_SUMMARY");
+                            summary << works.At(static_cast<uint>(selected))->GetName();
+                            summary << buildings.At(static_cast<uint>(building))->GetName();
+                            // The notification still names the originating city.
+                            summary << origin->GetName();
+                            Localization::String message;
+                            message = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_MESSAGE");
+                            Reporting::Notification::Send(
+                                origin->GetOwner(), GameCore::Reporting::Notification::Type(0x3fa86954u),
+                                message, summary, Data::TypedVariantVectorMap(nullptr));
+                            return true;
+                        }
+                    }
+                    break;
+                }
             }
-            return false;
         }
     }
     return false;
