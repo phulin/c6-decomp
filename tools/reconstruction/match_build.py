@@ -720,7 +720,11 @@ def source_contexts(sources, tree, includes=()):
         # _GameEffects_XP2_All.cpp defines ArgumentDefinition (0x2325d80)
         # before the factory allocator (0x2440250), so the two strings
         # need no cleanup around the nonthrowing constructor call.
-        if (source.resolve() == ROOT / "native/src/GameEffects/Factories/DynamicModifierFactory.cpp"
+        # DatabaseUtility and ModifierLibrary use the five-string form
+        # (0x25e0070) from the same unit.
+        if (source.resolve() in (ROOT / "native/src/GameEffects/Factories/DynamicModifierFactory.cpp",
+                                 ROOT / "native/src/GameEffects/DatabaseUtility.cpp",
+                                 ROOT / "native/src/GameEffects/ModifierLibrary.cpp")
                 and "GameEffects/ArgumentDefinition.cpp" not in includes):
             context.extend(["-include", "GameEffects/ArgumentDefinition.cpp"])
         if source.resolve().parent == ROOT / "native/src/GameEffects/Factories":
