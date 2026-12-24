@@ -102,11 +102,6 @@ GameCore::FixedPoint TechTreeAnalysis::SoloValue() const {
     return m_value;
 }
 
-// Linux XP2 RVA 0x218a000
-void TechTreeAnalysis::Increase(GameCore::FixedPoint amount) {
-    if (!m_hasTech) m_fullValue += amount;
-}
-
 // Linux XP2 RVA 0x2184770
 void TechTreeAnalysis::CalculateFullValue(
     const ::Types::Vector<GameCore::AI::TechTreeAnalysis,

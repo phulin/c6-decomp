@@ -10,7 +10,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/HeroDiscoverySourceData.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/HeroesManager.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
