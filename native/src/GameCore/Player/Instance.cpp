@@ -1,3 +1,4 @@
+#include "GameCore/Player/Alive.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
@@ -1416,9 +1417,6 @@ GameCore::Player::PlayerID Instance::GetComponentID() const {
 }
 
 } // namespace GameCore::Player
-
-// Linux XP2 RVA 0x2003cb0
-bool GameCore::Player::Instance::IsAlive() const { return m_bIsAlive.get(); }
 
 // Linux XP2 RVA 0x2021030
 bool GameCore::Player::Instance::IsTurnActive() const { return m_bIsTurnActive.get(); }

@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Technology_XP2.hpp"
+#include "GameCore/Definition/Technology_XP2.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -26,11 +26,6 @@ void GameCore::Definition::Technology_XP2::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x230abb0
 uint32 GameCore::Definition::Technology_XP2::GetTypeHash() const {
     return m_TechnologyTypeHash;
-}
-
-// Linux XP2 RVA 0x2a2e730
-bool GameCore::Definition::Technology_XP2::IsRandomPrereqs() const {
-    return m_RandomPrereqs;
 }
 
 // Linux XP2 RVA 0x2b8e690

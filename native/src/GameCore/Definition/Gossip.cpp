@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/Gossip.hpp"
+#include "GameCore/Definition/Gossip.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -37,11 +37,6 @@ void GameCore::Definition::Gossip::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x22d11d0
 uint32 GameCore::Definition::Gossip::GetTypeHash() const {
     return m_GossipTypeHash;
-}
-
-// Linux XP2 RVA 0x2756e30
-int32 GameCore::Definition::Gossip::GetVisibilityLevel() const {
-    return m_VisibilityLevel;
 }
 
 // Linux XP2 RVA 0x295be20

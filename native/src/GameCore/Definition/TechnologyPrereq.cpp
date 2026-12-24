@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/TechnologyPrereq.hpp"
+#include "GameCore/Definition/TechnologyPrereq.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology.hpp"
 
@@ -46,9 +46,6 @@ void TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Techno
 
 // Linux XP2 RVA 0x23227d0
 void TechnologyPrereq::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
-
-// Linux XP2 RVA 0x252ad50
-const GameCore::Definition::Technology * TechnologyPrereq::GetPrereqTechReference() const { return m_PrereqTechReference; }
 
 // Linux XP2 RVA 0x2280be0
 // Linux XP2 RVA 0x2280c10

@@ -7,7 +7,7 @@
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
-#include "GameCore/Definition/Gossip.hpp"
+#include "GameCore/Definition/Gossip.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
@@ -331,24 +331,22 @@ void Manager::OnTurnStart(const GameCore::Player::Instance *) {
             GameCore::Game::Gossip::OccurrenceList aGossips;
             for (GameCore::Game::Gossip::OccurrenceRef pkOccurrence : m_queuedGossips) {
                 const GameCore::PlayerTypes otherPlayer = pkOccurrence->GetOtherPlayer();
-                if (pkOccurrence->m_eViewedPlayer == majorCiv->GetID() ||
-                    otherPlayer == majorCiv->GetID()) {
-                    continue;
-                }
-
-                GameCore::Game::Gossip::TurnVisibility kVis(
-                    GetMostRecent(majorCiv->GetID(), pkOccurrence->m_eViewedPlayer));
-                if (otherPlayer != GameCore::PlayerTypes::NO_PLAYER) {
-                    const auto & otherPlayerVis = GetMostRecent(majorCiv->GetID(), otherPlayer);
-                    if (otherPlayerVis.GetVisibility() > kVis.GetVisibility()) {
-                        kVis = otherPlayerVis;
+                if (pkOccurrence->m_eViewedPlayer != majorCiv->GetID() &&
+                    otherPlayer != majorCiv->GetID()) {
+                    GameCore::Game::Gossip::TurnVisibility kVis(
+                        GetMostRecent(majorCiv->GetID(), pkOccurrence->m_eViewedPlayer));
+                    if (otherPlayer != GameCore::PlayerTypes::NO_PLAYER) {
+                        const auto & otherPlayerVis = GetMostRecent(majorCiv->GetID(), otherPlayer);
+                        if (otherPlayerVis.GetVisibility() > kVis.GetVisibility()) {
+                            kVis = otherPlayerVis;
+                        }
                     }
-                }
-                if (kVis.GetVisibility() != -1) {
-                    const auto * pkDef = kGossipDefinitions.Find(static_cast<unsigned>(pkOccurrence->m_eType));
-                    if (pkDef && kVis.GetVisibility() >= pkDef->GetVisibilityLevel()) {
-                        aGossips.push_back(pkOccurrence);
-                        pkOccurrence->SendGossipToAi(*majorCiv);
+                    if (kVis.GetVisibility() != -1) {
+                        const auto * pkDef = kGossipDefinitions.Find(static_cast<unsigned>(pkOccurrence->m_eType));
+                        if (pkDef && kVis.GetVisibility() >= pkDef->GetVisibilityLevel()) {
+                            aGossips.push_back(pkOccurrence);
+                            pkOccurrence->SendGossipToAi(*majorCiv);
+                        }
                     }
                 }
             }
@@ -373,8 +371,8 @@ void Manager::OnTurnStart(const GameCore::Player::Instance *) {
                 SendGossip(majorCiv->GetID(), aGossips.front());
             }
         }
+        m_queuedGossips.clear();
     }
-    m_queuedGossips.clear();
 }
 
 // Linux XP2 RVA 0x29b2c10

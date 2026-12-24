@@ -23,10 +23,9 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Gossip::Manager& writeTo)
     int iVersion;
     loadFrom >> iVersion;
 
-    auto& gossipItems = writeTo.m_gossipItems;
-    gossipItems.clear();
+    writeTo.m_gossipItems.clear();
     writeTo.m_turnVisibilities.edit().clear();
-    loadFrom >> gossipItems;
+    loadFrom >> writeTo.m_gossipItems;
     loadFrom >> writeTo.m_turnVisibilities;
     ReadVersioned(loadFrom, writeTo.m_queuedGossips, iVersion, 3, writeTo.m_queuedGossips);
 
@@ -34,14 +33,14 @@ IStream& operator>>(IStream& loadFrom, GameCore::Game::Gossip::Manager& writeTo)
     writeTo.m_queuedGossips.clear();
     for (auto& gossip : tempQueuedGossips) {
         auto gossipItem = std::find_if(
-            gossipItems.begin(), gossipItems.end(),
+            writeTo.m_gossipItems.begin(), writeTo.m_gossipItems.end(),
             [&gossip](const std::shared_ptr<GameCore::Game::Gossip::Occurrence>& item) {
                 return gossip->m_eType == item->m_eType &&
                        gossip->m_iGameTurn == item->m_iGameTurn &&
                        gossip->m_eViewedPlayer == item->m_eViewedPlayer;
             });
-        if (gossipItem != gossipItems.end())
-            writeTo.m_queuedGossips.push_back(*gossipItem);
+        if (!(gossipItem != writeTo.m_gossipItems.end())) continue;
+        writeTo.m_queuedGossips.push_back(*gossipItem);
     }
     return loadFrom;
 }

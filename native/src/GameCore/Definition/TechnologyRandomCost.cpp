@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/TechnologyRandomCost.hpp"
+#include "GameCore/Definition/TechnologyRandomCost.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology.hpp"
 
@@ -23,11 +23,6 @@ int32 GameCore::Definition::TechnologyRandomCost::GetDatabaseRowId() const noexc
     return m_DatabaseRowId;
 }
 
-// Linux XP2 RVA 0x2a2e570
-int32 GameCore::Definition::TechnologyRandomCost::GetCost() const {
-    return m_Cost;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22199e0
@@ -44,9 +39,6 @@ void TechnologyRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noex
 
 // Linux XP2 RVA 0x2322810
 void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
-
-// Linux XP2 RVA 0x2a2e550
-const GameCore::Definition::Technology * TechnologyRandomCost::GetTechnologyReference() const { return m_TechnologyReference; }
 
 // Linux XP2 RVA 0x2280c30
 // Linux XP2 RVA 0x2280c60
