@@ -1,4 +1,9 @@
 #include "FixedPointT.inl"
+#include "GameCore/Player/BoostSupportAccess.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AiTarget.hpp"
@@ -136,55 +141,58 @@ using RecruitChoices = ::Types::Vector<const GameCore::Unit::Instance *, ::Types
 bool OperationTeam::MatchUnitsForFormation(GameCore::UnitAITypes combatTag, GameCore::UnitAITypes civilianTag,
                                            GameCore::UnitAITypes supportTag, GameCore::UnitAITypes) {
     m_formationPairs.clear();
-    const bool hasPartnerTag = civilianTag != GameCore::UnitAITypes{-1} || supportTag != GameCore::UnitAITypes{-1};
-    RecruitChoices escorts;
+    bool ready = true;
+    RecruitChoices possibleUnits[4];
     if (combatTag != GameCore::UnitAITypes{-1}) {
-        for (auto id : m_teamMembers) {
-            const auto * unit = m_player->GetUnits().Find(id);
+        for (auto & id : m_teamMembers) {
+            auto * unit = m_player->GetUnits().Find(id);
             if (!unit || unit->IsDelayedDeath() || unit->GetFormationClass() != GameCore::FormationClassTypes{0} ||
-                !GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), combatTag) || !hasPartnerTag)
+                !GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), combatTag) ||
+                (civilianTag == GameCore::UnitAITypes{-1} && supportTag == GameCore::UnitAITypes{-1}))
                 continue;
-            const auto * formation = unit->GetFormation();
-            if (!formation->IncludesUnitOfClass(GameCore::FormationClassTypes{2}) &&
-                !formation->IncludesUnitOfClass(GameCore::FormationClassTypes{1}))
-                escorts.push_back(unit);
+            if (!unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{2}) &&
+                !unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{1}))
+                possibleUnits[0].push_back(unit);
         }
     }
-    if (!hasPartnerTag) return true;
-    bool ready = true;
-    for (auto id : m_teamMembers) {
-        const auto * unit = m_player->GetUnits().Find(id);
-        if (!unit || unit->IsDelayedDeath()) continue;
-        const bool eligible = GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), civilianTag) ||
-                              GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), supportTag);
-        const auto formationClass = unit->GetFormationClass();
-        if (!eligible || combatTag == GameCore::UnitAITypes{-1} ||
-            (formationClass != GameCore::FormationClassTypes{2} &&
-             formationClass != GameCore::FormationClassTypes{1}) || unit->IsDelayedDeath())
-            continue;
-        if (unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{0})) continue;
+    if (civilianTag != GameCore::UnitAITypes{-1} || supportTag != GameCore::UnitAITypes{-1}) {
+        for (auto & id : m_teamMembers) {
+            auto * unit = m_player->GetUnits().Find(id);
+            if (unit && !unit->IsDelayedDeath()) {
+                const bool eligible = GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), civilianTag) ||
+                                      GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), supportTag);
+                const bool noncombat = unit->GetFormationClass() == GameCore::FormationClassTypes{2} ||
+                                       unit->GetFormationClass() == GameCore::FormationClassTypes{1};
+                if (!unit->IsDelayedDeath() && noncombat && eligible && combatTag != GameCore::UnitAITypes{-1}) {
+                    if (unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{0})) continue;
 
-        const GameCore::Unit::Instance * best = nullptr;
-        unsigned int bestTurns = 4;
-        GameCore::FixedPoint bestMoves(0);
-        for (const auto * escort : escorts) {
-            const auto * planner = escort->GetAiPlanner();
-            unsigned int turns;
-            GameCore::FixedPoint moves(0);
-            if (!planner || !planner->TurnsTo(unit->GetLocation(), turns, moves)) continue;
-            if (turns < bestTurns || (turns == bestTurns && moves < bestMoves)) {
-                bestTurns = turns;
-                bestMoves = moves;
-                best = escort;
+                    unsigned int bestTurns = 4;
+                    GameCore::FixedPoint bestMoves(0);
+                    const GameCore::Unit::Instance * best = nullptr;
+                    for (auto & escort : possibleUnits[0]) {
+                        unsigned int turns;
+                        GameCore::FixedPoint moves;
+                        if (escort->GetAiPlanner() && escort->GetAiPlanner()->TurnsTo(unit->GetLocation(), turns, moves)) {
+                            if (turns < bestTurns || (turns == bestTurns && moves < bestMoves)) {
+                                bestTurns = turns;
+                                bestMoves = moves;
+                                best = escort;
+                            }
+                        }
+                    }
+                    if (!best) {
+                        possibleUnits[1].push_back(unit);
+                        continue;
+                    }
+                    FormationPairs meetup;
+                    meetup.FirstUnit = unit->GetID();
+                    meetup.SecondUnit = best->GetID();
+                    meetup.Location = unit->GetLocation();
+                    m_formationPairs.push_back(meetup);
+                    if (bestTurns > 1) ready = false;
+                }
             }
         }
-        if (!best) continue;
-        FormationPairs meetup;
-        meetup.FirstUnit = unit->GetID();
-        meetup.SecondUnit = best->GetID();
-        meetup.Location = unit->GetLocation();
-        m_formationPairs.push_back(meetup);
-        if (bestTurns > 1) ready = false;
     }
     return ready;
 }
@@ -202,7 +210,9 @@ void OperationTeam::UpdateMovePoints() {
     if (!rally.IsValid()) rally = target;
     const auto axis = GameCore::Map::GetPlotDelta(target, rally, width, height, wrapX, wrapY);
     const double magnitude = GameCore::Map::HexMagnitudeSq(axis);
-    GameCore::PlotCoord candidate(GameCore::Map::Hexspace::PlotXToX(rally.x, rally.y), rally.y);
+    GameCore::PlotCoord origin(rally);
+    origin.x = GameCore::Map::Hexspace::PlotXToX(rally.x, rally.y);
+    GameCore::PlotCoord candidate(origin);
     double best = 0.0;
     bool naval = false;
     for (auto id : m_teamMembers) {
@@ -214,31 +224,29 @@ void OperationTeam::UpdateMovePoints() {
         if (along > 0.0) continue;
         const auto fromTarget = GameCore::Map::GetPlotDelta(target, unit->GetLocation(), width, height, wrapX, wrapY);
         const double remaining = GameCore::Map::HexDotProduct(fromTarget, axis);
-        if (best > along && remaining * along <= 0.0) {
-            candidate.x = candidate.x - int(axis.x * along / magnitude);
-            candidate.y = candidate.y - int(axis.y * along / magnitude);
+        if (remaining * along > 0.0) continue;
+        if (best > along) {
+            candidate.x = origin.x - int(axis.x * along / magnitude);
+            candidate.y = origin.y - int(axis.y * along / magnitude);
             best = along;
         }
     }
-    candidate.x = GameCore::Map::Hexspace::XToPlotX(candidate.x, candidate.y);
+    candidate = GameCore::PlotCoord(GameCore::Map::Hexspace::XToPlotX(candidate.x, candidate.y), candidate.y);
     const auto * plot = map->GetPlot(candidate);
-    if (plot && candidate.IsValid()) {
-        if (!plot->IsImpassable() &&
-            (plot->GetOwner() == m_player->GetID() ||
-             (plot->GetOwner() == GameCore::PlayerTypes{-1} && !m_teamDef->SafeRallyPoint)))
-            rally = candidate;
-        if (naval && !plot->IsWater()) {
-            candidate.SetInvalid();
-            map->IterateNeighbors(map->GetPlot(target), 3, [&candidate](const GameCore::Map::Plot::Instance * neighbor) {
-                if (!candidate.IsValid() && neighbor->IsWater()) candidate = neighbor->GetLocation();
-            });
-            if (candidate.IsValid()) rally = candidate;
-        }
+    if (candidate.IsValid() && plot && !plot->IsImpassable() &&
+        (plot->GetOwner() == GameCore::PlayerTypes{-1} || plot->GetOwner() == m_player->GetID()) &&
+        (!m_teamDef->SafeRallyPoint || plot->GetOwner() == m_player->GetID()))
+        rally = candidate;
+    if (naval && plot && !plot->IsWater()) {
+        candidate.SetInvalid();
+        auto nearestWaterPoint = [&candidate](const GameCore::Map::Plot::Instance * neighbor) {
+            if (!candidate.IsValid() && neighbor->IsWater()) candidate = neighbor->GetLocation();
+        };
+        const auto * targetPlot = map->GetPlot(target);
+        map->IterateNeighbors(targetPlot, 3, nearestWaterPoint);
+        if (candidate.IsValid()) rally = candidate;
     }
-    if (rally.IsValid()) {
-        const auto * resolved = map->GetPlot(rally);
-        if (resolved) rally = resolved->GetLocation();
-    }
+    if (rally.IsValid() && map->GetPlot(rally)) rally = map->GetPlot(rally)->GetLocation();
 }
 
 // Linux XP2 RVA 0x215ef50
@@ -251,27 +259,23 @@ bool OperationTeam::ChooseForRecruiting(RecruitVector & possibleUnits, GameCore:
     desired.reserve(possibleUnits.size());
     if (range > 0) {
         const GameCore::PlotCoord from(ongoingRecruitment ? m_opPositions[1] : m_opPositions[0]);
-        const auto * map = GameCore::Context::Globals::GetMap();
-        auto newEnd = std::remove_if(possibleUnits.begin(), possibleUnits.end(),
+        const auto & map = GameCore::Context::Globals::GetMap();
+        possibleUnits.erase(std::remove_if(possibleUnits.begin(), possibleUnits.end(),
             [from, &map, range](GameCore::Unit::Instance * unit) {
                 return map->GetPlotDistance(unit->GetLocation(), from) > range;
-            });
-        possibleUnits.erase(newEnd, possibleUnits.end());
+            }), possibleUnits.end());
     }
     if (m_player) {
         const GameCore::Player::Instance & player = *m_player;
-        auto newEnd = std::remove_if(possibleUnits.begin(), possibleUnits.end(), [&player](const GameCore::Unit::Instance * unit) {
+        possibleUnits.erase(std::remove_if(possibleUnits.begin(), possibleUnits.end(), [&player](const GameCore::Unit::Instance * unit) {
             return GameCore::Rules::Units::Get().IsUnitObsolete(unit->GetType(), player);
-        });
-        possibleUnits.erase(newEnd, possibleUnits.end());
+        }), possibleUnits.end());
     }
-    if (m_player) {
-        if (RecruitToMinimums(possibleUnits, desired, opName) || ongoingRecruitment) {
-            const float multiplier = ongoingRecruitment ? m_teamDef->OngoingStrengthAdvantage : m_teamDef->StrengthAdvantage;
-            GameCore::FixedPoint advantage = m_player->GetMilitaryAI().GetOperationAdvantage(
-                GameCore::FixedPoint(multiplier), enemy, GameCore::FixedPoint(0));
-            RecruitToStrength(possibleUnits, desired, enemyStrength.AsInt(), advantage, opName);
-        }
+    if (m_player && (RecruitToMinimums(possibleUnits, desired, opName) || ongoingRecruitment)) {
+        GameCore::FixedPoint advantage = m_player->GetMilitaryAI().GetOperationAdvantage(
+            GameCore::FixedPoint(ongoingRecruitment ? m_teamDef->OngoingStrengthAdvantage : m_teamDef->StrengthAdvantage),
+            enemy, GameCore::FixedPoint(0));
+        RecruitToStrength(possibleUnits, desired, enemyStrength.AsInt(), advantage, opName);
     }
     possibleUnits = desired;
     for (auto * unit : desired) AssignToTeam(unit);
@@ -285,54 +289,53 @@ bool OperationTeam::RecruitToMinimums(RecruitVector & recruitFrom, RecruitVector
     if (recruitFrom.size() == 0) return m_isAtMinimums;
     auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(Operation::AI_OPERATION_LOGGING);
     const auto * map = GameCore::Context::Globals::GetMap();
-    const unsigned int members = static_cast<unsigned int>(m_teamMembers.size());
+    const int members = static_cast<int>(m_teamMembers.size());
     desiredUnits.reserve(desiredUnits.size() + recruitFrom.size());
-    const auto & requirements = m_teamDef->Requirements;
-    if (m_perRequirement.size() != requirements.size()) m_perRequirement.assign(requirements.size(), 0);
     bool enough = true;
-    for (unsigned int i = 0; i < requirements.size(); ++i) {
-        const auto & requirement = requirements[i];
+    if (m_perRequirement.size() != m_teamDef->Requirements.size())
+        m_perRequirement.assign(m_teamDef->Requirements.size(), 0);
+    for (unsigned int i = 0; i < m_teamDef->Requirements.size(); ++i) {
+        const auto & requirement = m_teamDef->Requirements[i];
         const int have = m_perRequirement[i];
         int minimum = requirement.MinUnits;
         if (minimum <= have) {
-            if (!(requirement.MinPercentage * float(members + static_cast<unsigned int>(desiredUnits.size())) > float(have)))
+            if (!(float(have) < float(members + desiredUnits.size()) * requirement.MinPercentage))
                 continue;
-            minimum = int(requirement.MinPercentage * float(int(members)));
+            minimum = int(requirement.MinPercentage * float(members));
         }
         const unsigned int needed = static_cast<unsigned int>(minimum) - static_cast<unsigned int>(have);
         RecruitVector choices;
         choices.reserve(recruitFrom.size());
-        for (auto * unit : recruitFrom) {
+        for (const auto & unit : recruitFrom) {
             const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(unsigned(unit->GetType()));
             const auto & roles = definition->GetAiInfoCollection();
-            const unsigned int matchingTypes = static_cast<unsigned int>(std::count_if(
+            const auto matchingTypes = std::count_if(
                 roles.begin(), roles.end(), [&requirement](const GameCore::Definition::UnitAiInfo * const & role) {
                     return role->GetAiTypeHash() == requirement.UnitTagHash;
-                }));
-            if (matchingTypes == 0) continue;
-            bool possibleUnit = true;
-            for (unsigned int j = 0; j < requirements.size(); ++j) {
-                const auto & secondRequirement = requirements[j];
-                const unsigned int matchingRequirement = static_cast<unsigned int>(std::count_if(
+                });
+            bool possibleUnit = matchingTypes != 0;
+            if (!possibleUnit) continue;
+            for (unsigned int j = 0; j < m_teamDef->Requirements.size(); ++j) {
+                const auto & secondRequirement = m_teamDef->Requirements[j];
+                const auto matchingRequirement = std::count_if(
                     roles.begin(), roles.end(), [&secondRequirement](
                         const GameCore::Definition::UnitAiInfo * const & role) {
                         return role->GetAiTypeHash() == secondRequirement.UnitTagHash;
-                    }));
+                    });
                 if (matchingRequirement != 0) {
-                    const int secondHave = m_perRequirement[j];
-                    if (secondRequirement.MaxUnits >= 0 && secondHave >= secondRequirement.MaxUnits) {
+                    if (secondRequirement.MaxUnits >= 0 && m_perRequirement[j] >= secondRequirement.MaxUnits) {
                         possibleUnit = false;
                         break;
                     }
                     if (secondRequirement.MaxPercentage >= 0.0f) {
-                        const unsigned int next = static_cast<unsigned int>(secondHave) + needed;
+                        const unsigned int next = static_cast<unsigned int>(m_perRequirement[j]) + needed;
                         const float projected = static_cast<float>(next);
                         if (projected > secondRequirement.MaxPercentage * static_cast<float>(members + needed)) {
                             possibleUnit = false;
                             break;
                         }
                     }
-                } else if (secondRequirement.MinPercentage == 1.0f) {
+                } else if (secondRequirement.MinPercentage > 0.0f && secondRequirement.MinPercentage == 1.0f) {
                     possibleUnit = false;
                     break;
                 }
@@ -344,8 +347,8 @@ bool OperationTeam::RecruitToMinimums(RecruitVector & recruitFrom, RecruitVector
             desiredUnits.push_back(choices.begin(), static_cast<unsigned int>(choices.size()));
         } else {
             for (unsigned int j = 0; j < needed; ++j) {
-                auto best = choices.begin();
                 int bestDistance = -1;
+                auto best = choices.begin();
                 for (auto it = choices.begin(); it != choices.end(); ++it) {
                     const int distance = map->GetPlotDistance((*it)->GetLocation(), m_opPositions[0]);
                     if (bestDistance < 0 || distance < bestDistance) {
@@ -358,14 +361,18 @@ bool OperationTeam::RecruitToMinimums(RecruitVector & recruitFrom, RecruitVector
             }
         }
     }
-    if (log && desiredUnits.size() == 0) {
+    if (desiredUnits.size() == 0 && log) {
         log->Message("%d, %d, %s, No recruits to reach minimum, , , ",
                      GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
                      opName.c_str());
     }
-    for (auto * unit : desiredUnits) {
-        auto it = std::find(recruitFrom.begin(), recruitFrom.end(), unit);
-        if (it != recruitFrom.end()) recruitFrom.erase(it);
+    for (const auto & unit : desiredUnits) {
+        for (auto it = recruitFrom.begin(); it != recruitFrom.end(); ++it) {
+            if (*it == unit) {
+                recruitFrom.erase(it);
+                break;
+            }
+        }
         if (log) {
             log->Message("%d, %d, %s, Recruiting minimums, , , %s",
                          GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
@@ -384,8 +391,7 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
         return true;
     auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(Operation::AI_OPERATION_LOGGING);
     const auto * map = GameCore::Context::Globals::GetMap();
-    const unsigned int members = static_cast<unsigned int>(m_teamMembers.size());
-    const unsigned int projectedSize = members + static_cast<unsigned int>(desiredUnits.size()) + 1;
+    const unsigned int members = static_cast<unsigned int>(m_teamMembers.size() + desiredUnits.size());
     int strength = 0;
     for (auto id : m_teamMembers) {
         const auto * unit = m_player->GetUnits().Find(id);
@@ -395,40 +401,38 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
             strength += combat > ranged ? combat : ranged;
         }
     }
-    for (auto * unit : desiredUnits) {
+    for (const auto & unit : desiredUnits) {
         const int combat = unit->GetCombat(false);
         const int ranged = unit->GetRangedCombat();
         strength += combat > ranged ? combat : ranged;
     }
     RecruitVector choices;
     choices.reserve(recruitFrom.size());
-    const auto & requirements = m_teamDef->Requirements;
-    for (auto * unit : recruitFrom) {
+    for (const auto & unit : recruitFrom) {
         const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(unsigned(unit->GetType()));
         const auto & roles = definition->GetAiInfoCollection();
-        if (!unit || unit->IsDelayedDeath()) continue;
         bool possibleUnit = false;
-        for (unsigned int i = 0; i < requirements.size(); ++i) {
-            const auto & requirement = requirements[i];
-            const unsigned int matchingTypes = static_cast<unsigned int>(std::count_if(
+        if (!unit || unit->IsDelayedDeath()) continue;
+        for (unsigned int i = 0; i < m_teamDef->Requirements.size(); ++i) {
+            const auto & requirement = m_teamDef->Requirements[i];
+            const auto matchingTypes = std::count_if(
                 roles.begin(), roles.end(), [&requirement](const GameCore::Definition::UnitAiInfo * const & role) {
                     return role->GetAiTypeHash() == requirement.UnitTagHash;
-                }));
+                });
             if (matchingTypes != 0) {
-                possibleUnit = true;
-                const int have = m_perRequirement[i];
-                if (requirement.MaxUnits >= 0 && have >= requirement.MaxUnits) {
+                if (requirement.MaxUnits >= 0 && m_perRequirement[i] >= requirement.MaxUnits) {
                     possibleUnit = false;
                     break;
                 }
                 if (requirement.MaxPercentage >= 0.0f) {
-                    const float projected = static_cast<float>(have + 1);
-                    if (projected > requirement.MaxPercentage * static_cast<float>(projectedSize)) {
+                    const float projected = static_cast<float>(m_perRequirement[i] + 1);
+                    if (projected > requirement.MaxPercentage * static_cast<float>(members + 1)) {
                         possibleUnit = false;
                         break;
                     }
                 }
-            } else if (requirement.MinPercentage == 1.0f) {
+                possibleUnit = true;
+            } else if (requirement.MinPercentage > 0.0f && requirement.MinPercentage == 1.0f) {
                 possibleUnit = false;
                 break;
             }
@@ -437,13 +441,12 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
     }
     const auto & heroManager = GameCore::Game::HeroesManager::Get();
     while (strength < (GameCore::FixedPoint(enemyStrength) + advantageNeeded).AsInt() && choices.size() != 0) {
-        auto best = choices.begin();
         int bestDistance = -1;
         bool hasHero = false;
+        auto best = choices.begin();
         for (auto it = choices.begin(); it != choices.end(); ++it) {
-            const auto * unit = *it;
-            const bool isHero = heroManager.GetUnitHeroClassType(unit->GetType()) != GameCore::HeroClassTypes{-1};
-            const int distance = map->GetPlotDistance(unit->GetLocation(), m_opPositions[0]);
+            const bool isHero = heroManager.GetUnitHeroClassType((*it)->GetType()) != GameCore::HeroClassTypes{-1};
+            const int distance = map->GetPlotDistance((*it)->GetLocation(), m_opPositions[0]);
             if (isHero || (!hasHero && (bestDistance < 0 || distance < bestDistance))) {
                 bestDistance = distance;
                 hasHero = isHero;
@@ -456,14 +459,18 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
         desiredUnits.push_back(*best);
         choices.erase(best);
     }
-    if (log && desiredUnits.size() == 0) {
+    if (desiredUnits.size() == 0 && log) {
         log->Message("%d, %d, %s, No recruits to match strength, , Enemy Str: %d / %3.1f, ",
                      GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
                      opName.c_str(), enemyStrength, advantageNeeded.AsFloat());
     }
-    for (auto * unit : desiredUnits) {
-        auto it = std::find(recruitFrom.begin(), recruitFrom.end(), unit);
-        if (it != recruitFrom.end()) recruitFrom.erase(it);
+    for (const auto & unit : desiredUnits) {
+        for (auto it = recruitFrom.begin(); it != recruitFrom.end(); ++it) {
+            if (*it == unit) {
+                recruitFrom.erase(it);
+                break;
+            }
+        }
         if (log) {
             log->Message("%d, %d, %s, Recruiting strength, , Enemy Str: %d / %3.1f, %s",
                          GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
