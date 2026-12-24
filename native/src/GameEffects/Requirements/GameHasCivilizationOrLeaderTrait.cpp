@@ -29,9 +29,10 @@ void GameHasCivilizationOrLeaderTrait::PushTextArguments(LocalizedString&) const
 // Linux XP2 RVA 0x23b5580
 bool GameHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     // GetStringValue returns a temporary. Borrow the same value from the retained definition.
+    const eastl::string_view name("TraitType");
     m_szTrait = "";
     for (const auto& argument : parameters.Definition->GetArguments()) {
-        if (argument.Name == "TraitType") {
+        if (name.compare(argument.Name.c_str()) == 0) {
             m_szTrait = argument.Value.c_str();
             break;
         }
