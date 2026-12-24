@@ -31,7 +31,8 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/Building_YieldPerEra.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
 #include "GameCore/Definition/Building_YieldChangeBonusWithPower.hpp"
@@ -39,7 +40,8 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Improvement_YieldsOutsideTerritory.hpp"
 #include "GameCore/Definition/LoyaltyLevel.hpp"
-#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.inl"
+#include "GameCore/Definition/BuildingExclusions.inl"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -63,7 +65,10 @@
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
 #include "FAutoArchive.hpp"
-#include "GameAttribute.hpp"
+#include "GameAttribute.inl"
+#include "TrackedValueShrinkToFit.inl"
+#include "GameCore/City/Religion.inl"
+#include "GameCore/Player/ReligionAccess.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -786,7 +791,7 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
         attr.Base().AddStep(GetGold().GetGoldFromCitizens(), "LOC_CITY_GOLD_FROM_POPULATION");
 
     const GameCore::ReligionTypes eMajorityReligion = GetReligion().GetMajorityReligion();
-    if (eMajorityReligion > GameCore::ReligionTypes(-1)) {
+    if (eMajorityReligion > GameCore::ReligionTypes::RELIGION_PANTHEON) {
         const GameCore::Game::ReligionData* pkReligion = GameCore::Game::Religion::Get().GetReligion(eMajorityReligion);
         if (pkReligion) {
             const GameCore::PlayerTypes eOwner = GetOwner();
@@ -795,8 +800,8 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
                 GameCore::Player::Manager::Get().GetValidPlayer(eFounder);
             if (pkFoundingPlayer) {
                 const GameCore::Player::Religion& kFoundingPlayerReligion = pkFoundingPlayer->GetReligion();
-                const GameCore::BuildingTypes eBuilding = kFoundingPlayerReligion.GetWorshipBuilding();
                 const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
+                const GameCore::BuildingTypes eBuilding = kFoundingPlayerReligion.GetWorshipBuilding();
                 if (eBuilding != GameCore::BuildingTypes(-1) && thisCityBuildings.HasBuilding(eBuilding)) {
                     const FixedPoint fromReligiousBuildings(
                         kFoundingPlayerReligion.GetReligiousBuildingYieldMultiplier(eYield, eOwner == eFounder));
@@ -836,20 +841,19 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
     FixedPoint xPowerModifier = Rules::Economic::Get().GetPowerYieldModifier(eYield, *this);
     attr.Modifier().AddStep(xPowerModifier, "LOC_CITY_YIELD_FROM_POWER");
     if (eYield != YIELD_FOOD) {
-        const GameCore::HappinessTypes eHappiness = GetGrowth().GetHappiness();
-        const FixedPoint xHappinessModifier = Rules::Economic::Get().
-            GetHappinessNonFoodYieldModifier(*this, eHappiness, eYield);
-        attr.Modifier().AddStep(xHappinessModifier, "LOC_CITY_YIELD_FROM_HAPPINESS_TOOLTIP");
-    }
+        FixedPoint xMod = Rules::Economic::Get().GetHappinessNonFoodYieldModifier(
+            *this, GetGrowth().GetHappiness(), eYield);
+        attr.Modifier().AddStep(xMod, "LOC_CITY_YIELD_FROM_HAPPINESS_TOOLTIP");
 
-    const GameCore::LoyaltyLevels eLoyaltyLevel = GetCulturalIdentity().GetLoyaltyLevel();
-    if (eLoyaltyLevel != GameCore::LoyaltyLevels(-1)) {
-        const auto& kLoyaltyLevels = Definitions::GetLoyaltyLevelDefinitions();
-        FixedPoint xMod(kLoyaltyLevels.At(unsigned(eLoyaltyLevel))->GetYieldChange());
-        if (xMod != FixedPoint(0)) {
-            const FixedPoint xLoyaltyMod(int(xMod.AsFloat() * 100.0));
-            attr.Modifier().AddStep(xLoyaltyMod, "LOC_CITY_YIELD_FROM_LOYALTY_TOOLTIP",
-                kLoyaltyLevels.At(unsigned(eLoyaltyLevel))->GetName());
+        const GameCore::LoyaltyLevels eLoyaltyLevel = GetCulturalIdentity().GetLoyaltyLevel();
+        if (eLoyaltyLevel != GameCore::LoyaltyLevels(-1)) {
+            const auto& kLoyaltyLevels = Definitions::GetLoyaltyLevelDefinitions();
+            FixedPoint xMod(kLoyaltyLevels.At(unsigned(eLoyaltyLevel))->GetYieldChange());
+            if (xMod != FixedPoint(0)) {
+                const FixedPoint xLoyaltyMod(int(xMod.AsFloat() * 100.0));
+                attr.Modifier().AddStep(xLoyaltyMod, "LOC_CITY_YIELD_FROM_LOYALTY_TOOLTIP",
+                    kLoyaltyLevels.At(unsigned(eLoyaltyLevel))->GetName());
+            }
         }
     }
 
@@ -884,14 +888,12 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
     const auto& rBuildingTypes = Definitions::GetBuildingDefinitions();
     const uint uiNumBuildingTypes = rBuildingTypes.GetCount();
     for (uint uiBuildingType = 0; uiBuildingType < uiNumBuildingTypes; ++uiBuildingType) {
-        const GameCore::Definition::Building* pkBuildingType = rBuildingTypes.At(uiBuildingType);
-        if (!pkBuildingType) return TrackedValue(bIncludeSteps, FixedPoint(0));
         const GameCore::BuildingTypes eBuildingType = GameCore::BuildingTypes(uiBuildingType);
+        const GameCore::Definition::Building* pkBuildingType = Definitions::GetBuildingDefinitions().At(uiBuildingType);
+        if (!pkBuildingType) return TrackedValue(bIncludeSteps, FixedPoint(0));
         FixedPoint xYield(0);
         const int iRange = pkBuildingType->GetRegionalRange();
-        if (iRange <= 0) {
-            xYield = CalculateYieldFromOwnedBuilding(eBuildingType, eYield);
-        } else {
+        if (iRange > 0) {
             // Linux XP2 RVA 0x2896d00
             const auto findBestRegionalYield = [this, eYield](
                 GameCore::BuildingTypes eBuildingInCategory,
@@ -934,46 +936,51 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
                 }
                 return xBestYieldFromRegional;
             };
+            GameCore::BuildingTypes eBestBuildingInCategory = eBuildingType;
             FixedPoint xTotalYieldFromRegional(0);
             FixedPoint xBestYieldInCategory =
                 findBestRegionalYield(eBuildingType, xTotalYieldFromRegional);
-            GameCore::BuildingTypes eBestBuildingInCategory = eBuildingType;
             if (IsAllowIncomingRegionalStacking(eYield)) {
-                xYield = xTotalYieldFromRegional;
+                xBestYieldInCategory = xTotalYieldFromRegional;
             } else {
-                for (const auto* pkMutuallyExclusiveInfo : pkBuildingType->GetMutuallyExclusiveBuildingReference()) {
+                for (const auto* const pkMutuallyExclusiveInfo : pkBuildingType->GetMutuallyExclusiveBuildingReference()) {
                     if (!pkMutuallyExclusiveInfo ||
                         !pkMutuallyExclusiveInfo->GetMutuallyExclusiveBuildingReference()) continue;
-                    const GameCore::BuildingTypes eBuildingInCategory = GameCore::BuildingTypes(
+                    GameCore::BuildingTypes eBuildingInCategory = GameCore::BuildingTypes(
                         pkMutuallyExclusiveInfo->GetMutuallyExclusiveBuildingReference()->GetCollectionIndex());
                     if (eBuildingInCategory == eBuildingType || eBuildingInCategory == GameCore::BuildingTypes(-1))
                         continue;
-                    const FixedPoint xYieldInCategory =
+                    FixedPoint xYieldInCategory =
                         findBestRegionalYield(eBuildingInCategory, xTotalYieldFromRegional);
                     if (xYieldInCategory > xBestYieldInCategory) {
-                        xBestYieldInCategory = xYieldInCategory;
                         eBestBuildingInCategory = eBuildingInCategory;
+                        xBestYieldInCategory = xYieldInCategory;
                     } else if (xYieldInCategory == xBestYieldInCategory) {
-                        const auto* pkBuildingInCategoryInfo =
+                        const auto* const pkBuildingInCategoryInfo =
                             Definitions::GetBuildingDefinitions().Find(unsigned(eBuildingInCategory));
-                        const auto* pkBestBuildingInCategoryInfo =
+                        const auto* const pkBestBuildingInCategoryInfo =
                             Definitions::GetBuildingDefinitions().Find(unsigned(eBestBuildingInCategory));
-                        if (pkBuildingInCategoryInfo && pkBestBuildingInCategoryInfo &&
-                            (pkBuildingInCategoryInfo->GetCost() > pkBestBuildingInCategoryInfo->GetCost() ||
-                             (pkBuildingInCategoryInfo->GetCost() == pkBestBuildingInCategoryInfo->GetCost() &&
-                              pkBuildingInCategoryInfo->GetCollectionIndex() >
-                                  pkBestBuildingInCategoryInfo->GetCollectionIndex()))) {
-                            xBestYieldInCategory = xYieldInCategory;
-                            eBestBuildingInCategory = eBuildingInCategory;
+                        if (pkBuildingInCategoryInfo && pkBestBuildingInCategoryInfo) {
+                            if (pkBuildingInCategoryInfo->GetCost() > pkBestBuildingInCategoryInfo->GetCost()) {
+                                eBestBuildingInCategory = eBuildingInCategory;
+                                xBestYieldInCategory = xYieldInCategory;
+                            } else if (pkBuildingInCategoryInfo->GetCost() == pkBestBuildingInCategoryInfo->GetCost()) {
+                                if (pkBuildingInCategoryInfo->GetCollectionIndex() >
+                                    pkBestBuildingInCategoryInfo->GetCollectionIndex()) {
+                                    eBestBuildingInCategory = eBuildingInCategory;
+                                    xBestYieldInCategory = xYieldInCategory;
+                                }
+                            }
                         }
                     }
                 }
-                if (eBestBuildingInCategory != eBuildingType) continue;
-                xYield = xBestYieldInCategory;
             }
+            if (eBestBuildingInCategory == eBuildingType) xYield += xBestYieldInCategory;
+        } else {
+            xYield = CalculateYieldFromOwnedBuilding(eBuildingType, eYield);
         }
         if (xYield != FixedPoint(0))
-            value.AddStep(xYield, "LOC_CITY_YIELD_FROM_BUILDINGS_TOOLTIP", pkBuildingType->GetName());
+            value.AddStep(xYield, "LOC_CITY_YIELD_FROM_BUILDINGS_TOOLTIP", rBuildingTypes.At(uiBuildingType)->GetName());
     }
     value.ShrinkToFit();
     return value;

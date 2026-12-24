@@ -44,7 +44,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 #include "GameCore/Definition/AppealHousingChange.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/Building_GreatPersonPoint.hpp"
 #include "GameCore/Definition/Building_GreatWork.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"

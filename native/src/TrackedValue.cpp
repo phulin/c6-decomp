@@ -107,9 +107,6 @@ void TrackedValue::ReserveSteps(unsigned int count) {
     if (IncludeSteps()) m_Steps.reserve(count);
 }
 
-// Linux XP2 RVA 0x289c250
-void TrackedValue::ShrinkToFit() { m_Steps.shrink_to_fit(); }
-
 // Linux XP2 RVA 0x2128eb0
 bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
     return std::get<3>(step) < priority;

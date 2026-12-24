@@ -20,9 +20,6 @@ void GameCore::Definition::MutuallyExclusiveBuilding::SetCollectionIndex(uint32 
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x1fe5320
-const GameCore::Definition::Building * MutuallyExclusiveBuilding::GetMutuallyExclusiveBuildingReference() const { return m_MutuallyExclusiveBuildingReference; }
-
 // Linux XP2 RVA 0x2203500
 void MutuallyExclusiveBuilding::SetBuilding(const char * building) {
     if (building) {
