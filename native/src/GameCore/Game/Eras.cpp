@@ -1091,7 +1091,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
                           kPlayer.GetCivilizationDescription(), pkMomentInfo->GetName(),
                           History::Manager::Get().GetEraScore(
                               static_cast<MomentTypes>(pkMomentInfo->GetCollectionIndex()), kPlayer.GetID()));
-        pLog->Message(sLogString.c_str());
+        pLog->Message("%s", sLogString.c_str());
     }
 }
 
