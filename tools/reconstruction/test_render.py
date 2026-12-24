@@ -2,9 +2,9 @@
 import unittest
 
 if __package__:
-    from .render import infer_access, render
+    from .render import enum_decl, infer_access, render
 else:
-    from render import infer_access, render
+    from render import enum_decl, infer_access, render
 
 
 def member(kind, name, decl, access="public", **kwargs):
@@ -22,6 +22,12 @@ class RenderTest(unittest.TestCase):
 
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
+
+    def test_alliance_signal_enum_converts_to_uint(self):
+        decl = "enum class AllianceTypes : int32 { NO_ALLIANCE = -1, };"
+        self.assertEqual(enum_decl(decl, "GameCore::AllianceTypes"),
+                         "enum AllianceTypes : int32 { NO_ALLIANCE = -1, };")
+        self.assertEqual(enum_decl(decl, "Other::AllianceTypes"), decl)
 
     def test_lua_table_can_construct_its_private_field(self):
         self.assertIn("friend class Table;", self.draw(record("Lua::Table::Field")))
