@@ -158,9 +158,8 @@ bool CityPlanner::EvaluateSettleLocation(
 
     const GameCore::PlayerTypes playerId = m_player->GetID();
     const auto & visibility = Context::Globals::GetPlayerVisibility(playerId);
-    if (!plot || !visibility.IsRevealed(plot->GetLocation())) return false;
-
-    if (!GameCore::City::Placement::IsValidFoundLocation(playerId, plot->GetLocation())) return false;
+    if (!plot || !visibility.IsRevealed(plot->GetLocation()) ||
+        !GameCore::City::Placement::IsValidFoundLocation(playerId, plot->GetLocation())) return false;
 
     scratchpad.Continent = plot->GetContinentType();
     if (plot->IsCoastalLand(-1)) scratchpad.IsCoastal = true;
@@ -186,51 +185,51 @@ bool CityPlanner::EvaluateSettleLocation(
     }
 
     scratchpad.Danger = m_player->GetInfluenceMap().GetInfluence(plot->GetIndex());
-    GameCore::Player::Instance * const player = m_player;
     scratchpad.CulturalPressure = GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
-        player->GetID(), evaluation.Location, false).AsInt();
+        m_player->GetID(), evaluation.Location, false).AsInt();
 
-    map->IterateNeighbors(plot, 5,
-        // Linux XP2 RVA 0x2124190
-        [&visibility, &scratchpad, map, plot, player, playerId](
-            const GameCore::Map::Plot::Instance * cell) {
-            if (!visibility.IsRevealed(cell->GetLocation())) return;
+    GameCore::Player::Instance * const player = m_player;
+    // Linux XP2 RVA 0x2124190
+    auto plotCheck = [&visibility, &scratchpad, map, plot, player, playerId](
+        const GameCore::Map::Plot::Instance * cell) {
+        if (!visibility.IsRevealed(cell->GetLocation())) return;
 
-            const int distance = map->GetPlotDistance(cell->GetLocation(), plot->GetLocation());
-            if (cell->GetOwner() != GameCore::PlayerTypes{-1}) {
-                if (cell->GetOwner() != playerId) {
-                    if (cell->IsCity())
-                        scratchpad.NearestEnemyCity = std::min(distance, scratchpad.NearestEnemyCity);
-                    return;
-                }
+        const int distance = map->GetPlotDistance(cell->GetLocation(), plot->GetLocation());
+        if (cell->GetOwner() != GameCore::PlayerTypes{-1}) {
+            if (cell->GetOwner() != playerId) {
+                if (cell->IsCity())
+                    scratchpad.NearestEnemyCity = std::min(distance, scratchpad.NearestEnemyCity);
+                return;
             }
-            if (!distance || distance > Context::Globals::GetParameters()->CITY_MIN_RANGE()) return;
+        }
+        if (!distance || distance > Context::Globals::GetParameters()->CITY_MIN_RANGE()) return;
 
-            ++scratchpad.NumTerrains[static_cast<int>(cell->GetTerrainType())];
-            for (const auto & yield : Definitions::GetYieldDefinitions()) {
-                const int index = yield->GetCollectionIndex();
-                const int amount = cell->GetYield(static_cast<GameCore::YieldTypes>(index), playerId, true);
-                scratchpad.FullCityYield[index] += amount;
-                if (distance == 1) scratchpad.InnerRingYield[index] += amount;
-            }
+        ++scratchpad.NumTerrains[static_cast<int>(cell->GetTerrainType())];
+        for (const auto & yield : Definitions::GetYieldDefinitions()) {
+            const int index = yield->GetCollectionIndex();
+            const int amount = cell->GetYield(static_cast<GameCore::YieldTypes>(index), playerId, true);
+            scratchpad.FullCityYield[index] += amount;
+            if (distance == 1) scratchpad.InnerRingYield[index] += amount;
+        }
 
-            const auto feature = cell->GetFeatureType();
-            if (distance <= 2 && feature != GameCore::FeatureTypes{-1})
-                ++scratchpad.NumFeatures[static_cast<unsigned long>(feature)];
+        const auto feature = cell->GetFeatureType();
+        if (distance <= 2 && feature != GameCore::FeatureTypes{-1})
+            ++scratchpad.NumFeatures[static_cast<unsigned long>(feature)];
 
-            const auto resource = player->GetResources().GetVisibleResource(cell->GetResourceType());
-            if (resource == GameCore::ResourceTypes{-1}) return;
+        const auto resource = player->GetResources().GetVisibleResource(cell->GetResourceType());
+        if (resource == GameCore::ResourceTypes{-1}) return;
 
-            const int count = cell->GetResourceCount();
-            scratchpad.NumResources[static_cast<unsigned long>(resource)] += count;
-            if (distance != 1) return;
+        const int count = cell->GetResourceCount();
+        scratchpad.NumResources[static_cast<unsigned long>(resource)] += count;
+        if (distance != 1) return;
 
-            if (!player->GetResources().GetResourceAmount(
-                    resource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) &&
-                !Definition::Utility::IsResourceBonus(resource))
-                ++scratchpad.NewResourcesInInnerRing;
-            scratchpad.NumResourcesInnerRing[static_cast<unsigned long>(resource)] += cell->GetResourceCount();
-        });
+        if (!player->GetResources().GetResourceAmount(
+                resource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) &&
+            !Definition::Utility::IsResourceBonus(resource))
+            ++scratchpad.NewResourcesInInnerRing;
+        scratchpad.NumResourcesInnerRing[static_cast<unsigned long>(resource)] += cell->GetResourceCount();
+    };
+    map->IterateNeighbors(plot, 5, plotCheck);
 
     scratchpad.IsValid = true;
     evaluation.Score = ScorePlot(scratchpad, nullptr).Value();

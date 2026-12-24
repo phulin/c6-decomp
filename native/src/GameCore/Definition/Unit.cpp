@@ -17,11 +17,6 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x1fe5270
-bool GameCore::Definition::Unit::IsFoundCity() const {
-    return m_FoundCity;
-}
-
 // Linux XP2 RVA 0x20037d0
 int32 GameCore::Definition::Unit::GetCost() const {
     return m_Cost;
