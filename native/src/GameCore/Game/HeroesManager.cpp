@@ -23,7 +23,7 @@
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -1216,14 +1216,15 @@ bool HeroesManager::CanTrain(const City::Instance& kCity, const UnitTypes eUnit,
     const Player::Instance& player = Context::Globals::GetPlayer(eClaimPlayer);
     const EraTypes eCurrentEra = player.GetHeroes().GetCurrentEra();
     const EraTypes eLastAppearanceEra = player.GetHeroes().GetHeroLastAppearanceEra(eHeroClassType);
-    if (eCurrentEra == eLastAppearanceEra && eCurrentEra != EraTypes(-1) &&
-        eLastAppearanceEra != EraTypes(-1)) {
-        if (!bIsExclusionTest && pkResults) {
+    if (eLastAppearanceEra != EraTypes(-1) && eCurrentEra != EraTypes(-1) &&
+        eCurrentEra == eLastAppearanceEra) {
+        const bool bCanTrainNow = bIsExclusionTest;
+        if (!bCanTrainNow && pkResults) {
             const Localization::String message =
                 Localization::Lookup("LOC_CAN_TRAIN_FAILURE_SAME_ERA");
             Reporting::AddString(*pkResults, 0x87150719u, message);
         }
-        return bIsExclusionTest;
+        return bCanTrainNow;
     }
     return true;
 }
@@ -1275,12 +1276,30 @@ HeroesManager::~HeroesManager() = default;
 // Linux XP2 RVA 0x2655220
 void HeroesManager::Initialize(Game::IInstance* parent) {
     m_pkParent = parent;
-    auto& syncArchive = m_syncArchive;
-    Player::ComponentID id(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_HEROESMANAGER);
-    syncArchive.SetID(id.GetBits());
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0,
+        Player::ComponentID::GAME_HEROESMANAGER).GetBits());
     HeroesManager::Reset();
     SubscribeToSignals();
     InitializeLogging();
+}
+
+// Linux XP2 RVA 0x2655c50
+void HeroesManager::InitializeLogging() {
+    ::String::Basic statsHeader(
+        "Turn, PlayerIndex, Control, HeroesDiscovered, HeroesClaimed, HeroesRecalled, DiscoveryOrder");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x5ed607b8u, L"Game_HeroesManager_PlayerStats.csv", 0, statsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x5ed607b8u, true);
+
+    statsHeader = "Turn, Hero, Discoveries, Appearances";
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x3eb5a126u, L"Game_HeroesManager_HeroStats.csv", 0, statsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x3eb5a126u, true);
+
+    ::String::Basic eventsHeader("Turn, Player, Hero, Event");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x6f716dadu, L"Game_HeroesManager_Events.csv", 0, eventsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x6f716dadu, true);
 }
 
 // Linux XP2 RVA 0x2655da0

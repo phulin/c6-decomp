@@ -117,13 +117,16 @@ void TriggerTechBoost::FindValidBoosts(PlayerTypes eActor, Utilities::WeightedVe
 // Linux XP2 RVA 0x2c99d10
 bool TriggerTechBoost::IsBoostValid(PlayerTypes eActor, TechTypes eTech) const {
     const auto& player = Context::Globals::GetPlayer(eActor);
-    if (player.GetTechs().HasTech(eTech) || player.GetTechs().HasBoostBeenTriggered(eTech)) return false;
-    const auto* info = Definitions::GetTechnologyDefinitions().At(uint(eTech));
-    if (!info || !Boost::Manager::HasBoost(info)) return false;
-    const auto* era = info->GetEraReference();
-    if (era) {
-        const auto eraType = EraTypes(era->GetCollectionIndex());
-        if (eraType == player.GetEra()) return true;
+    if (!player.GetTechs().HasTech(eTech) &&
+        !player.GetTechs().HasBoostBeenTriggered(eTech)) {
+        const auto* const info = Definitions::GetTechnologyDefinitions().At(uint(eTech));
+        if (info && Boost::Manager::HasBoost(info)) {
+            const auto* const era = info->GetEraReference();
+            if (era) {
+                const auto eraType = EraTypes(era->GetCollectionIndex());
+                if (eraType == player.GetEra()) return true;
+            }
+        }
     }
     return false;
 }

@@ -51,12 +51,16 @@ bool GameTurnMaxReached::OnInitialize(const RequirementParameters& parameters) {
 // Linux XP2 RVA 0x237a840
 RequirementState GameTurnMaxReached::IsTurnLimitReached() const {
     const auto* view = GetSubject()->QueryInterface<IGameInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* game = view->GetGame();
-    const int turn = game->GetCurrentGameTurn();
-    const int end = game->GetGameEndTurn();
-    if (end <= 0) return RequirementState::NeverMet;
-    return turn >= end ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view) {
+        const auto* game = view->GetGame();
+        const int turn = game->GetCurrentGameTurn();
+        const int end = game->GetGameEndTurn();
+        if (end <= 0)
+            return RequirementState::NeverMet;
+        if (turn >= end)
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
