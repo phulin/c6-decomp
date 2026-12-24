@@ -664,11 +664,14 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
                     }
                 };
                 map->IterateNeighbors(plot, tribe->GetResourceRange(), resourceCheck);
-                if (!hasResource || !resourcePlot ||
-                    resourcePlot->GetOwner() != PlayerTypes::NO_PLAYER) continue;
+                if (hasResource && resourcePlot && resourcePlot->GetOwner() == PlayerTypes::NO_PLAYER) {
+                    tribeType = BarbarianTribeTypes(tribe->GetCollectionIndex());
+                    break;
+                }
+            } else {
+                tribeType = BarbarianTribeTypes(tribe->GetCollectionIndex());
+                break;
             }
-            tribeType = BarbarianTribeTypes(tribe->GetCollectionIndex());
-            break;
         }
     }
 
