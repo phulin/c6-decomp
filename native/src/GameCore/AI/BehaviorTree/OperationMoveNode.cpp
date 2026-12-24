@@ -4,10 +4,11 @@
 #include "GameCore/Map/Plot/GeographyAccess.inl"
 #include "GameCore/Map/Region/Instance.inl"
 #include "GameCore/PlotCoord.inl"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "FixedPointT.inl"
-#include "Types/Vector.inl"
+#include "Types/VectorEraseRange.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.inl"
@@ -27,7 +28,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/CoordRange.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
@@ -52,6 +53,7 @@
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "HEXVec_i.inl"
+#include "HEXVecConstructors.inl"
 
 #include <algorithm>
 #include <climits>
@@ -338,7 +340,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
     if ((op->IsReady() && myData.GoodPosition && myData.LeaderAiType == UnitAITypes::NO_UNIT_AI) ||
         player.IsHuman()) return;
 
-    const bool weaker = op->GetCombatStrength() < op->GetTargetStrength();
+    const bool moveThroughDanger = op->GetCombatStrength() >= op->GetTargetStrength();
     int groupingDistance = myData.InterUnitDistance.Get() ? *myData.InterUnitDistance.Get() : 1;
     for (const auto & team : *op) {
         const PlotCoord & point = team.GetOpPosition(movePoint);
@@ -372,30 +374,32 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
         });
         for (Unit::Instance * unit : mobileUnits) {
             const AI::Planning::Instance * unitPlanning = unit->GetAiPlanner();
+            const int pointX = point.x;
+            const int pointY = point.y;
             const int mapWidth = map->GetGridWidth();
             const int mapHeight = map->GetGridHeight();
             const bool wrapX = map->IsWrapX();
             const bool wrapY = map->IsWrapY();
-            const int goalX = Map::CoordRange(point.x, mapWidth, wrapX);
-            const int goalY = Map::CoordRange(point.y, mapHeight, wrapY);
+            const int goalX = Map::CoordRange(pointX, mapWidth, wrapX);
+            const int goalY = Map::CoordRange(pointY, mapHeight, wrapY);
             PlotCoord goalPos = goalX >= 0 && goalY < mapHeight && goalX < mapWidth && goalY >= 0
                 ? PlotCoord(goalX, goalY) : PlotCoord();
-            int flags = 0x1001;
-            if (myData.CanExplore.Get() && *myData.CanExplore.Get() && !player.IsBarbarian()) flags = 0x1000;
+            int flags = myData.CanExplore.Get() && *myData.CanExplore.Get() && !player.IsBarbarian()
+                ? 0x1000 : 0x1001;
             if (Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE() > 0) flags |= 0x80;
             if (!unit || unit->IsDelayedDeath()) continue;
 
             const Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(
                 point, unit->GetLocationLayer());
-            if (weaker && (!unit->GetCombat(false) ||
-                           unit->GetFormation()->IncludesUnitOfClass(static_cast<FormationClassTypes>(2))))
+            if (!moveThroughDanger && (!unit->GetCombat(false) ||
+                unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
                 flags |= 8;
             if (!unit->GetCombat(false) && unit->GetFormation()->GetUnitCount() == 1) flags |= 8;
-            if (unit->GetDomain() == static_cast<DomainTypes>(2) &&
-                !unit->GetFormation()->IncludesUnitOfClass(static_cast<FormationClassTypes>(3))) flags |= 0x8000;
+            if (unit->GetDomain() == DomainTypes::DOMAIN_LAND &&
+                !unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_NAVAL)) flags |= 0x8000;
             int range = unit->GetFormation()->GetUnitCount() > 1 ||
                 UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType) ? 0 : unit->GetRange();
-            range = std::min(groupingDistance, range);
+            range = std::min(range, groupingDistance);
             if (unit->GetLocation() != goalPos &&
                 (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40, nullptr, INT_MAX, {}) ||
                  Unit::Placement::HasVisibleEnemyUnit(player.GetID(), plotUnits) ||

@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/UnitPromotion.inl"
@@ -180,15 +181,12 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
             if (minRangeNeeded >= 0 && map->GetPlotDistance(opTarget, unit->GetLocation()) < minRangeNeeded) continue;
 
             const uint uiLayerID = unit->GetLocationLayer();
-            const int damage = unit->GetDamage();
-            const int maxDamage = unit->GetMaxDamage();
-            bool endangered = false;
-            if (unit->GetDomain() == static_cast<GameCore::DomainTypes>(2) && unit->GetPlot()->IsWater() &&
-                !unit->GetFormation()->IncludesUnitOfClass(static_cast<GameCore::FormationClassTypes>(3))) {
-                endangered = influenceMap.GetInfluence(unit->GetPlot()->GetIndex()) > 0;
-            }
-            if (static_cast<float>(damage) < static_cast<float>(maxDamage) *
-                    (static_cast<float>(damageNeededForProtection) * 0.01f) && !endangered) continue;
+            bool endangered = static_cast<float>(unit->GetDamage()) >= static_cast<float>(unit->GetMaxDamage()) *
+                (static_cast<float>(damageNeededForProtection) * 0.01f);
+            endangered |= unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && unit->GetPlot()->IsWater() &&
+                !unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) &&
+                influenceMap.GetInfluence(unit->GetPlot()->GetIndex()) > 0;
+            if (!endangered) continue;
 
             GameEffects::DatabaseUtility & databaseUtility = GameCore::Context::Globals::GetGame()
                 ->GetGameEffects()->GetDatabaseUtility();
@@ -236,12 +234,12 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
             if (unit->GetBombardCombat() > 0) continue;
             if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA && unit->GetPlot() &&
                 GameCore::Rules::Movement::Get().GetDiplomaticTerritory(player.GetID(), unit->GetPlot()) !=
-                    static_cast<GameCore::TerritoryTypes>(1)) {
+                    GameCore::TerritoryTypes::FRIENDLY_TERRITORY) {
                 unitsToRemove.push_back(unit);
                 continue;
             }
 
-            if (unit->GetDomain() == static_cast<GameCore::DomainTypes>(2) && unit->GetPlot()->IsWater()) {
+            if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && unit->GetPlot()->IsWater()) {
                 const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
                     unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false,
                     op->GetTargetPoint(), 0);

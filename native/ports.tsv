@@ -20284,7 +20284,7 @@ rva	output	evidence	linkage
 0x243b480	src/GameCore/Player/Influence.cpp	native	_ZNK8GameCore6Player9Influence28GetTokensOnTradeRouteStartedEv
 0x243b490	src/GameCore/Player/Treasury.cpp	native	_ZN8GameCore6Player8Treasury29SetUnitUpgradeDiscountPercentEi
 0x243b960	src/GameCore/Player/Treasury.cpp	native	_ZN8GameCore6Player8Treasury23SetMaintDiscountPerUnitEi
-0x243bb00	src/GameCore/Map/Functions.cpp	native	_ZN8GameCore3Map10CoordRangeEiib
+0x243bb00	src/GameCore/Map/Functions.cpp	included	_ZN8GameCore3Map10CoordRangeEiib
 0x243bc60	src/GameEffects/Effects/BaseEffect/Lifetime.cpp	native	_ZN11GameEffects7Effects10BaseEffectC2Ev
 0x243c550	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters30UNIT_MAX_DIRECT_LOYALTY_DAMAGEEv
 0x243c600	src/Data/ArrayVariant.cpp	native	_ZN4Data12ArrayVariant5ClearEv
