@@ -59,6 +59,9 @@
 
 #include <algorithm>
 #include <cstring>
+#ifdef C6_NATIVE_SCRIPTS
+#include "Host/Scripting/WorldCongress.hpp"
+#endif
 
 namespace GameCore::Congress {
 
@@ -330,6 +333,19 @@ void Resolution::FindResolutionOptions() {
         for (const unsigned int& hash : targetHashes) values->AddVariant(hash);
         values->EndChanges();
 
+#ifdef C6_NATIVE_SCRIPTS
+        // The C++ WorldCongress.lua in place of CallProcessor. As there, a
+        // handler that leaves the options unchanged still stores them.
+        auto* script = Host::Scripting::WorldCongress::Get();
+        const char* szLua = resDef->GetValidationLua();
+        if (script && Host::Scripting::WorldCongress::Script::Handles(szLua)) {
+            const Host::Scripting::WorldCongress::Hashes input(targetHashes.begin(), targetHashes.end());
+            const auto result = script->Call(szLua, static_cast<int>(aliveId), input);
+            targetHashes.clear();
+            for (unsigned int hash : result ? *result : input) targetHashes.push_back(hash);
+            m_target->SetPossibleResolutionTargetsByHashFor(aliveId, targetHashes);
+        }
+#else
         GameCore::Interfaces::IScriptSystem1* scriptSystem = Context::Globals::GetScriptSystem();
         GameCore::Lua::Args::Handle args;
         const char* szResolutionType = resDef->GetResolutionType();
@@ -350,6 +366,7 @@ void Resolution::FindResolutionOptions() {
             }
             m_target->SetPossibleResolutionTargetsByHashFor(aliveId, targetHashes);
         }
+#endif
     }
 }
 

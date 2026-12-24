@@ -83,6 +83,9 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#ifdef C6_NATIVE_SCRIPTS
+#include "Host/Scripting/WorldCongress.hpp"
+#endif
 
 // The argument allocator is instantiated with ArgumentDefinition in GameEffects (0x2440250).
 extern template void GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::construct<
@@ -181,6 +184,35 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
         Context::Globals::GetScriptSystem();
         std::vector<bool> allowed_resolutions;
         allowed_resolutions.resize(pResDefs.size(), true);
+#ifdef C6_NATIVE_SCRIPTS
+        // The C++ WorldCongress.lua in place of CallProcessor. A loaded
+        // script always replaces the mask, with the era-eligible list itself
+        // when its handler leaves the list unchanged.
+        {
+            Host::Scripting::WorldCongress::Hashes values;
+            for (const auto& resolution : pResDefs) {
+                EraTypes currentEra = Game::Eras::Get().GetCurrentEra();
+                const auto* const& currentEraDef = Definitions::GetEraDefinitions().Find(static_cast<uint>(currentEra));
+                if (resolution->GetEarliestEra()) {
+                    const auto* const& earlyEraDef = Definitions::GetEraDefinitions().Find(resolution->GetEarliestEraHash());
+                    if (earlyEraDef && earlyEraDef->GetChronologyIndex() > currentEraDef->GetChronologyIndex()) continue;
+                }
+                if (resolution->GetLatestEra()) {
+                    const auto* const& earlyEraDef = Definitions::GetEraDefinitions().Find(resolution->GetLatestEraHash());
+                    if (earlyEraDef && earlyEraDef->GetChronologyIndex() < currentEraDef->GetChronologyIndex()) continue;
+                }
+                values.push_back(resolution->GetTypeHash());
+            }
+            if (auto* script = Host::Scripting::WorldCongress::Get()) {
+                const auto result = script->CanUseResolutions(values);
+                allowed_resolutions.assign(pResDefs.size(), false);
+                for (unsigned int hash : result ? *result : values) {
+                    const auto* def = pResDefs.Find(hash);
+                    if (def) allowed_resolutions[def->GetCollectionIndex()] = true;
+                }
+            }
+        }
+#else
         {
             Data::TypedVariantMap map;
             unsigned int key = map.GetManager()->RegisterKey("Resolutions");
@@ -220,6 +252,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
                 }
             }
         }
+#endif
 
         Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
             Context::Globals::GetGame(), &Game::Instance::GetRandNum);
