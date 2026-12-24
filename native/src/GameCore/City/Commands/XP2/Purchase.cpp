@@ -8,7 +8,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
-#include "GameCore/Definition/Building_ResourceCost.hpp"
+#include "GameCore/Definition/Building_ResourceCost.inl"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/DistrictReference.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
