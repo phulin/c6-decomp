@@ -168,10 +168,12 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
     int desiredPhaseIdx = ms_currentPhase + 1;
     for (int phaseIdx = 0; nextPhaseItr != turnPhases.end(); ++nextPhaseItr, ++phaseIdx) {
         if (phaseIdx != desiredPhaseIdx) continue;
-        const auto nextPhase =
-            static_cast<GameCore::TurnSegmentTypes>((*nextPhaseItr)->GetActiveSegmentTypeHash());
-        if (!IsTurnSegmentDisabled(nextPhase)) break;
-        desiredPhaseIdx = phaseIdx + 1;
+        {
+            const auto nextPhase =
+                static_cast<GameCore::TurnSegmentTypes>((*nextPhaseItr)->GetActiveSegmentTypeHash());
+            if (!IsTurnSegmentDisabled(nextPhase)) break;
+        }
+        ++desiredPhaseIdx;
     }
 
     if (nextPhaseItr == turnPhases.end()) {
