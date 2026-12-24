@@ -11,6 +11,8 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/City/IInstance.inl"
+#include "GameCore/City/IInstanceID.inl"
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
 #include "Types/BufferVector.inl"
@@ -707,11 +709,11 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 value += originCityTrade.GetFlatYieldBonusForDomestic(yield);
                 value += destinationCityTrade.GetFlatYieldBonusToOthersForDomestic(yield);
                 const FixedPoint localBonusYield =
-                    destinationCityTrade.GetYieldPerLocalBonusResourceForDomestic(yield);
+                    originCityTrade.GetYieldPerLocalBonusResourceForDomestic(yield);
                 if (localBonusYield > FixedPoint(0))
                     value += localBonusYield * FixedPoint(varOriginCityNumLocalBonusResources.Get());
                 const FixedPoint destinationStrategicYield =
-                    destinationCityTrade.GetYieldPerDestinationStrategicResourceForDomestic(yield);
+                    originCityTrade.GetYieldPerDestinationStrategicResourceForDomestic(yield);
                 if (destinationStrategicYield > FixedPoint(0))
                     value += destinationStrategicYield *
                              FixedPoint(varDestinationCityNumLocalStrategicResources.Get());
@@ -773,33 +775,33 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                             TRADE_ROUTE_GOLD_CULTURAL_DOMINANCE());
                     value += originPlayerTrade.GetFlatYieldBonusForCulturalDominance(yield);
                 }
-                value += destinationCityTrade.GetFlatYieldBonusForInternational(yield);
+                value += originCityTrade.GetFlatYieldBonusForInternational(yield);
                 const FixedPoint localBonusYield =
-                    destinationCityTrade.GetYieldPerLocalBonusResourceForInternational(yield);
+                    originCityTrade.GetYieldPerLocalBonusResourceForInternational(yield);
                 if (localBonusYield > FixedPoint(0))
                     value += localBonusYield * FixedPoint(varOriginCityNumLocalBonusResources.Get());
                 const FixedPoint destinationLuxuryYield =
-                    destinationCityTrade.GetYieldPerDestinationLuxuryResourceForInternational(yield);
+                    originCityTrade.GetYieldPerDestinationLuxuryResourceForInternational(yield);
                 if (destinationLuxuryYield > FixedPoint(0))
                     value += destinationLuxuryYield *
                              FixedPoint(varDestinationCityNumLocalLuxuryResources.Get());
                 const FixedPoint destinationStrategicYield =
-                    destinationCityTrade.GetYieldPerDestinationStrategicResourceForInternational(yield);
+                    originCityTrade.GetYieldPerDestinationStrategicResourceForInternational(yield);
                 if (destinationStrategicYield > FixedPoint(0))
                     value += destinationStrategicYield *
                              FixedPoint(varDestinationCityNumLocalStrategicResources.Get());
                 const FixedPoint localLuxuryYield =
-                    destinationCityTrade.GetYieldPerLocalLuxuryResourceForInternational(yield);
+                    originCityTrade.GetYieldPerLocalLuxuryResourceForInternational(yield);
                 if (localLuxuryYield > FixedPoint(0))
                     value += localLuxuryYield * FixedPoint(varOriginCityNumLocalLuxuryResources.Get());
                 const FixedPoint localStrategicYield =
-                    destinationCityTrade.GetYieldPerLocalStrategicResourceForInternational(yield);
+                    originCityTrade.GetYieldPerLocalStrategicResourceForInternational(yield);
                 if (localStrategicYield > FixedPoint(0))
                     value += localStrategicYield * FixedPoint(varOriginCityNumLocalStrategicResources.Get());
                 if (destinationOwner.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
                     FixedPoint cityStateDistrictYield =
                         originPlayerTrade.GetCityStateDistrictTradeRouteBonus(yield);
-                    cityStateDistrictYield *= FixedPoint(varDestinationCityNumDistricts.Get());
+                    cityStateDistrictYield *= FixedPoint(varOriginCityNumDistricts.Get());
                     value += cityStateDistrictYield;
                     const FixedPoint cityStateFlatYield = originPlayerTrade.GetFlatYieldBonusForCityState(yield);
                     value += cityStateFlatYield;
