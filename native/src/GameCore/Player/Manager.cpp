@@ -1,4 +1,6 @@
 #include "GameCore/Player/ManagerMinorIDs.inl"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Manager.inl"
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -792,6 +794,17 @@ int Manager::GetWasEverAliveMinorsCount() const {
 // Linux XP2 RVA 0x2cdbbf0
 int Manager::GetAliveBarbariansCount() const {
     return static_cast<int>(m_aAliveBarbarianCivs.size());
+}
+
+// Linux XP2 RVA 0x2b52e00
+const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
+    if (IsValid(ePlayer)) {
+        const auto& config = Context::Globals::GetContext()->GetConfiguration();
+        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+            static_cast<uint>(config.GetPlayerConfiguration(static_cast<uint>(ePlayer)).GetCivilizationTypeID()));
+        if (civilization) return civilization->GetTypeName();
+    }
+    return "Unknown Civ";
 }
 
 } // namespace GameCore::Player
