@@ -311,15 +311,12 @@ GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
 }
 
 // Linux XP2 RVA 0x2b60740
-
 void Religion::SpreadReligionFromOneCity(GameCore::ReligionTypes eReligion,
                                           GameCore::City::Instance* pkCity) {
     if (!pkCity) return;
-    const auto& kPlayers = GameCore::Player::Manager::GetInstance().GetWasEverAlive();
-    const auto playersEnd = kPlayers.end();
-    for (auto player = kPlayers.begin(); player != playersEnd; ++player) {
-        auto& kCities = (*player)->EditCities();
-        for (auto city = kCities.Begin(); city != kCities.End(); ++city) {
+    for (auto* pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+        auto& kPlayerCities = pkLoopPlayer->EditCities();
+        for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
             if (city->GetLocation().x == pkCity->GetLocation().x &&
                 city->GetLocation().y == pkCity->GetLocation().y) continue;
             GameCore::FixedPoint xPressure = GetAdjacentCityReligiousPressure(eReligion, pkCity, &*city);
@@ -348,13 +345,13 @@ GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(
         const auto* pAlliance = GameCore::Definitions::GetAllianceDefinitions().Find(0xd71225deu);
         if (pAlliance && allianceType ==
             static_cast<GameCore::AllianceTypes>(pAlliance->GetCollectionIndex()))
-            return xPressure;
+            return GameCore::FixedPoint(0);
     }
 
     if (pkToCity->GetReligion().IsReligionIgnorePressure()) {
         const auto* pFounded = GameCore::Context::Globals::GetPlayer(pkToCity->GetOwner())
             .GetReligion().GetReligionCreated();
-        if (pFounded && pFounded->m_eReligion != eReligion) return xPressure;
+        if (pFounded && pFounded->m_eReligion != eReligion) return GameCore::FixedPoint(0);
     }
 
     const int iSpreadDistance = GetSpreadDistance();
@@ -567,14 +564,12 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
 
 // Linux XP2 RVA 0x2b602c0
 GameCore::FixedPoint Religion::GetYieldFromBeliefs(GameCore::YieldTypes eYield) const {
-    GameCore::FixedPoint xTotal(0);
-    const auto& kBeliefYields = m_BeliefYields.get();
-    const auto beliefYieldsEnd = kBeliefYields.end();
-    for (auto it = kBeliefYields.begin(); it != beliefYieldsEnd; ++it) {
-        if (it->m_eYield != eYield) continue;
-        GameCore::FixedPoint xAmount;
+    GameCore::FixedPoint xReturnValue(0);
+    for (const auto& beliefYield : m_BeliefYields.get()) {
+        if (beliefYield.m_eYield != eYield) continue;
         int iCount = 0;
-        switch (it->m_eBeliefYield) {
+        GameCore::FixedPoint xTemp;
+        switch (beliefYield.m_eBeliefYield) {
         case GameCore::BeliefYieldTypes::BELIEF_YIELD_PER_CITY:
             iCount = GetPlayer().GetStats().GetNumCitiesFollowingReligion(false);
             break;
@@ -588,7 +583,7 @@ GameCore::FixedPoint Religion::GetYieldFromBeliefs(GameCore::YieldTypes eYield) 
             iCount = GetPlayer().GetStats().GetNumForeignFollowers(false);
             break;
         case GameCore::BeliefYieldTypes::BELIEF_YIELD_PER_DISTRICT:
-            iCount = GetPlayer().GetStats().GetNumDistrictsFollowingReligion(it->m_eDistrict, false);
+            iCount = GetPlayer().GetStats().GetNumDistrictsFollowingReligion(beliefYield.m_eDistrict, false);
             break;
         case GameCore::BeliefYieldTypes::BELIEF_YIELD_PER_CITY_WITH_WONDER:
             iCount = GetPlayer().GetStats().GetNumCitiesFollowingReligionWithWonder(false);
@@ -596,11 +591,13 @@ GameCore::FixedPoint Religion::GetYieldFromBeliefs(GameCore::YieldTypes eYield) 
         default:
             break;
         }
-        xAmount = iCount * it->m_iAmount;
-        if (it->m_iPerXItems > 0)
-            xTotal = xTotal + xAmount / GameCore::FixedPoint(it->m_iPerXItems);
+        xTemp = iCount * beliefYield.m_iAmount;
+        if (beliefYield.m_iPerXItems > 0) {
+            xTemp = xTemp / GameCore::FixedPoint(beliefYield.m_iPerXItems);
+            xReturnValue = xReturnValue + xTemp;
+        }
     }
-    return xTotal;
+    return xReturnValue;
 }
 
 // Linux XP2 RVA 0x2b5efd0
