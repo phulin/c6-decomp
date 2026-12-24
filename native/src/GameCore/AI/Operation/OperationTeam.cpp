@@ -638,11 +638,12 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                         countedForTeamStrength = true;
                     }
                 }
-                bool supported = false;
                 const auto owner = unit->GetOwner();
+                bool supported = false;
                 const unsigned int layer = unit->GetLocationLayer();
                 map->IterateRing(unit->GetPlot(), 1,
-                    [map, owner, layer, &supported](const GameCore::Map::Plot::Instance * plot) {
+                    // Linux XP2 RVA 0x21644b0
+                    [owner, &supported, map, layer](const GameCore::Map::Plot::Instance * plot) {
                         if (supported) return;
                         for (const auto & other : map->GetUnits().GetUnits(plot->GetLocation(), layer))
                             supported |= other.GetPlayer() == owner;
