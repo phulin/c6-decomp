@@ -118,14 +118,17 @@ def callback_key(name):
 
 
 def local_class_owner(name):
-    """Recover the enclosing function of a named local class special member."""
+    """Recover the enclosing function of a named local class member."""
     if not name.startswith("_ZZ"):
         return None
     # Itanium local-name: Z <function encoding> E N <source-name> C2 E ...
     # Consume the identifier length before testing for the ABI operation.
-    for match in re.finditer(r"EN([1-9][0-9]*)", name):
-        end = match.end() + int(match[1])
-        if (name[end:end + 3] in ("C2E", "D2E", "aSE")
+    # AreaSplits::operator< at 0x2d05a20 is a const member (NK).
+    # Its owner is still encoded even when sort is inlined into the caller.
+    for match in re.finditer(r"EN(K?)([1-9][0-9]*)", name):
+        end = match.end() + int(match[2])
+        operations = ("ltE",) if match[1] else ("C2E", "D2E", "aSE")
+        if (name[end:end + 3] in operations
                 and re.fullmatch(r"[a-zA-Z_]\w*", name[match.end():end])):
             return "_Z" + name[3:match.start()]
     return None
