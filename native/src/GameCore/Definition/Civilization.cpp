@@ -154,11 +154,6 @@ void Civilization::SetStartBiasTerrainCollection(StartBiasTerrainReferenceCollec
     m_StartBiasTerrainCollection = std::move(startBiasTerrainCollection);
 }
 
-// Linux XP2 RVA 0x2425a00
-const TraitReferenceCollection & Civilization::GetTraitCollection() const {
-    return m_TraitCollection;
-}
-
 // Linux XP2 RVA 0x228afa0
 void Civilization::SetTraitCollection(TraitReferenceCollection && traitCollection) {
     m_TraitCollection = std::move(traitCollection);

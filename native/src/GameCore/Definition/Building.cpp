@@ -41,11 +41,6 @@ uint32 GameCore::Definition::Building::GetPurchaseYieldHash() const {
     return m_PurchaseYieldHash;
 }
 
-// Linux XP2 RVA 0x20a1260
-uint32 GameCore::Definition::Building::GetBuildingTypeHash() const {
-    return m_BuildingTypeHash;
-}
-
 // Linux XP2 RVA 0x2112770
 int32 GameCore::Definition::Building::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
@@ -419,9 +414,6 @@ const GameCore::Definition::Terrain * Building::GetCityAdjacentTerrainReference(
 
 // Linux XP2 RVA 0x285fc20
 const char * Building::GetGovernmentTierRequirement() const { return m_GovernmentTierRequirement.IsValid() ? m_GovernmentTierRequirement.Get().c_str() : nullptr; }
-
-// Linux XP2 RVA 0x29ef7a0
-const GameCore::Definition::Trait * Building::GetTraitReference() const { return m_TraitReference; }
 
 // Linux XP2 RVA 0x2a3e380
 bool Building::IsMustBeAdjacentLand() const { return m_MustBeAdjacentLand; }
