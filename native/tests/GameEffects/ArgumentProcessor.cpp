@@ -68,6 +68,14 @@ int main() {
     std::array<bool, 32> flags{};
     assert(processor.GetBooleanValues("Flags", flags) == flags.begin() + 4);
     assert(!flags[0] && !flags[1] && flags[2] && flags[3]);
+    std::string manyFlags = "bad";
+    for (std::size_t i = 0; i < flags.size(); ++i) manyFlags += ",true";
+    manyFlags += ",false";
+    ArgumentList longList{{"Flags", manyFlags}};
+    ArgumentProcessor oversized(longList, {});
+    assert(oversized.GetBooleanValues("Flags", flags) == flags.end());
+    for (bool parsed : flags) assert(parsed);
+
     std::array<ArgumentNumeric, 32> numbers;
     assert(processor.GetNumericValues("Numbers", numbers) == numbers.begin() + 2);
     assert(numbers[0].AsInt() == 8 && numbers[1].GetRaw() == -128);

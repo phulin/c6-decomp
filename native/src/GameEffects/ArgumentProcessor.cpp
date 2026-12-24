@@ -167,7 +167,9 @@ auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& va
         Tokenize(arg->Value, tokens);
         std::uint32_t counter = 0;
         auto it = values.begin();
-        for (auto& token : tokens) {
+        for (const auto& token : tokens) {
+            // XP2 omits this limit. Tokenize can return more than 32 items.
+            if (counter == values.size()) break;
             bool result;
             if (Parse(token, result)) {
                 values[counter] = result;
