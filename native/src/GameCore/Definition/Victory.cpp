@@ -4,11 +4,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x206df20
-uint32 GameCore::Definition::Victory::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x206df30
 int32 GameCore::Definition::Victory::GetCriticalPercentage() const {
     return m_CriticalPercentage;
@@ -52,11 +47,6 @@ int32 GameCore::Definition::Victory::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x2a349f0
 bool GameCore::Definition::Victory::IsEnabledByDefault() const {
     return m_EnabledByDefault;
-}
-
-// Linux XP2 RVA 0x2a34ad0
-bool GameCore::Definition::Victory::IsRequiresMultipleTeams() const {
-    return m_RequiresMultipleTeams;
 }
 
 namespace GameCore::Definition {

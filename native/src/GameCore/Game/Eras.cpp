@@ -1059,7 +1059,8 @@ void Eras::DoTurn() {
             static_cast<int>(options.size()) < Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED()
                 ? static_cast<int>(options.size()) : Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED();
         m_vCurrentChoices.edit()[index] = choices;
-        if (Context::Globals::GetPlayer(player).IsHuman()) {
+        const Player::Instance& kPlayer = Context::Globals::GetPlayer(player);
+        if (kPlayer.IsHuman()) {
             Reporting::Notification::Send(player, Reporting::Notification::Type(0x403ba153u));
             Reporting::Notification::Send(player, Reporting::Notification::Type(0x23ec7effu));
         }

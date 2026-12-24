@@ -103,18 +103,17 @@ int Calendar::GetTurnMonthForGame(int iGameTurn, GameCore::CalendarTypes eCalend
 // Linux XP2 RVA 0x2964df0
 int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int iMonth,
                               GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra) {
-    const int iNumMonths = GameCore::Definitions::GetMonthDefinitions().GetCount();
-    const int iNumSeasons = GameCore::Definitions::GetSeasonDefinitions().GetCount();
-    const int iMonthCount = std::max(1, iNumMonths);
-    const int iSeasonCount = std::max(1, iNumSeasons);
-    int iTurnMonth = iMonth;
+    int iNumMonths = GameCore::Definitions::GetMonthDefinitions().GetCount();
+    int iNumSeasons = GameCore::Definitions::GetSeasonDefinitions().GetCount();
+    if (iNumMonths <= 0) iNumMonths = 1;
+    if (iNumSeasons <= 0) iNumSeasons = 1;
+    int iTurnMonth = 0;
     int iTurnCount = 0;
-    const int iGameSpeedIndex = static_cast<int>(GameCore::Types::GetIndex(eSpeed));
+    eSpeed = GameCore::Types::GetIndex(eSpeed);
     int iCalendarStartYear = GetStartYear(eCalendar, eStartEra);
-    iTurnMonth %= iMonthCount;
-    iYear = std::max(iCalendarStartYear, iYear);
-    iYear -= iCalendarStartYear;
-    const int iTurnMonthDelta = iYear * iMonthCount;
+    iMonth %= iNumMonths;
+    if (iYear <= iCalendarStartYear) iYear = iCalendarStartYear;
+    int iTurnMonthDelta = (iYear - iCalendarStartYear) * iNumMonths;
 
     switch (eCalendar) {
     case GameCore::CalendarTypes::CALENDAR_DEFAULT:
@@ -122,63 +121,56 @@ int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int 
     case GameCore::CalendarTypes::CALENDAR_STANDARD_FROM_START_ERA: {
         const GameCore::Definition::GameSpeedCollection & kSpeeds = GameCore::Definitions::GetGameSpeedDefinitions();
         const GameCore::Definition::GameSpeedReference gameSpeedRef = kSpeeds.At(static_cast<uint>(
-            iGameSpeedIndex == -1 ? 0 : iGameSpeedIndex));
-        if (gameSpeedRef) {
+            eSpeed == GameSpeedTypes::NO_GAMESPEED ? static_cast<GameSpeedTypes>(0) : eSpeed));
+        if (gameSpeedRef != nullptr) {
             const GameCore::Definition::GameSpeed_TurnReferenceCollection & kGameSpeedTurns = gameSpeedRef->GetGameSpeedTurnCollection();
             const int iGameSpeedNumTurnSegments = kGameSpeedTurns.GetCount();
-            if (iGameSpeedNumTurnSegments <= 0) {
-                iTurnCount = iYear;
-            } else {
-                int iAccumulatedMonths = 0;
-                int iAccumulatedTurns = 0;
-                int iI = 0;
-                bool bFound = false;
-                for (iI = 0; iI < iGameSpeedNumTurnSegments; ++iI) {
-                    const GameCore::Definition::GameSpeed_TurnReference gameSpeedTurnRef = kGameSpeedTurns.At(static_cast<uint>(iI));
+            bool bFound = false;
+            for (int iI = 0; iI < iGameSpeedNumTurnSegments; ++iI) {
+                const GameCore::Definition::GameSpeed_TurnReference gameSpeedTurnRef = kGameSpeedTurns.At(static_cast<uint>(iI));
+                if (iTurnMonthDelta > iTurnMonth + gameSpeedTurnRef->GetMonthIncrement() *
+                                                    gameSpeedTurnRef->GetTurnsPerIncrement()) {
+                    iTurnMonth += gameSpeedTurnRef->GetMonthIncrement() * gameSpeedTurnRef->GetTurnsPerIncrement();
+                    iTurnCount += gameSpeedTurnRef->GetTurnsPerIncrement();
+                } else {
                     int iMonthIncrement = gameSpeedTurnRef->GetMonthIncrement();
-                    const int iSegmentTurnCount = gameSpeedTurnRef->GetTurnsPerIncrement() * iMonthIncrement + iAccumulatedMonths;
-                    iMonthIncrement = gameSpeedTurnRef->GetMonthIncrement();
-                    if (iTurnMonthDelta <= iSegmentTurnCount) {
-                        const int iMonthDivisor = iMonthIncrement > 0 ? iMonthIncrement : 1;
-                        iTurnCount = iAccumulatedTurns + (iTurnMonthDelta - iAccumulatedMonths) / iMonthDivisor;
-                        bFound = true;
-                        break;
-                    }
-                    iAccumulatedMonths += gameSpeedTurnRef->GetTurnsPerIncrement() * iMonthIncrement;
-                    iAccumulatedTurns += gameSpeedTurnRef->GetTurnsPerIncrement();
+                    if (iMonthIncrement <= 0) iMonthIncrement = 1;
+                    int iSegmentTurnCount = (iTurnMonthDelta - iTurnMonth) / iMonthIncrement;
+                    iTurnMonth += iSegmentTurnCount * iMonthIncrement;
+                    iTurnCount += iSegmentTurnCount;
+                    bFound = true;
+                    break;
                 }
-                if (!bFound) {
+            }
+            if (!bFound) {
+                if (iGameSpeedNumTurnSegments > 0) {
                     const GameCore::Definition::GameSpeed_TurnReference gameSpeedTurnRef =
                         kGameSpeedTurns.At(static_cast<uint>(iGameSpeedNumTurnSegments - 1));
                     if (gameSpeedTurnRef) {
-                        const int iMonthIncrement = gameSpeedTurnRef->GetMonthIncrement();
-                        const int iMonthDivisor = iMonthIncrement > 0 ? iMonthIncrement : 1;
-                        iTurnCount = iAccumulatedTurns + (iTurnMonthDelta - iAccumulatedMonths) / iMonthDivisor;
-                    } else {
-                        iTurnCount = iAccumulatedTurns;
+                        int iMonthIncrement = gameSpeedTurnRef->GetMonthIncrement();
+                        if (iMonthIncrement <= 0) iMonthIncrement = 1;
+                        iTurnCount += (iTurnMonthDelta - iTurnMonth) / iMonthIncrement;
                     }
+                } else {
+                    iTurnCount = iYear - iCalendarStartYear;
                 }
             }
-        } else iTurnCount = 0;
+        }
         break;
     }
     case GameCore::CalendarTypes::CALENDAR_YEARS:
-        iTurnCount = iYear;
+        iTurnCount = iYear - iCalendarStartYear;
         break;
     case GameCore::CalendarTypes::CALENDAR_BI_YEARLY:
-        if (iNumMonths >= 2) iTurnCount = iTurnMonth / (iNumMonths / 2);
-        iTurnCount += iYear;
+        iTurnCount = (iYear - iCalendarStartYear) + (iNumMonths / 2 > 0 ? iMonth / (iNumMonths / 2) : 0);
         break;
     case GameCore::CalendarTypes::CALENDAR_SEASONS:
-        if (iSeasonCount > 0) iTurnCount = iTurnMonth / iSeasonCount;
-        else iTurnCount = 1;
-        iTurnCount *= iYear;
+        iTurnCount = (iYear - iCalendarStartYear) * (iNumSeasons > 0 ? iMonth / iNumSeasons : 1);
         break;
     case GameCore::CalendarTypes::CALENDAR_MONTHS:
         iTurnCount = iTurnMonthDelta;
         break;
     default:
-        iTurnCount = 0;
         break;
     }
     return iTurnCount + 1;
