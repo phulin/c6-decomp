@@ -354,12 +354,9 @@ void Instance::EditTurnsOnSite(const GameCore::Player::CityID cityID, int delta)
     auto itr = m_EstablishedCities.begin();
     while (itr != m_EstablishedCities.end()) {
         if (itr->first == cityID && cityID.IsValid()) {
-            if (IsEstablished()) {
-                bCityFound = true;
-                itr->second -= delta;
-            } else {
+            bCityFound = true;
+            if (!IsEstablished()) {
                 itr->second += delta;
-                bCityFound = true;
                 const int turnsOnSite = itr->second;
                 if (turnsOnSite >= kPlayerGovernors.GetTurnsToEstablish(
                                        GameCore::HashID(

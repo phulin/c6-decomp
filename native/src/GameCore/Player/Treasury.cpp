@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Building_XP2Maintenance.inl"
+#include "GameCore/Definition/BuildingMaintenance.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableDestructor.inl"
@@ -331,27 +333,28 @@ TrackedValue Treasury::CalculateBuildingMaintenance(bool bIncludeSteps) const {
             Definitions::GetBuilding_XP2Definitions().Find(bldg->GetBuildingTypeHash());
         const bool bCoastalCostBuilding = buildingDefXp2 && buildingDefXp2->GetCostMultiplierPerTile() > 0 &&
             buildingDefXp2->GetCostMultiplierPerSeaLevel() > 0;
-        if (!bCoastalCostBuilding) {
-            int iMaintPer = bldg->GetMaintenance();
-            if (iMaintPer <= 0) continue;
-            int count = stats.GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
-            const FixedPoint amount(iMaintPer * count);
-            value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
-                bldg->GetName(), iMaintPer, count);
-        } else {
+        if (bCoastalCostBuilding) {
             FixedPoint amount(0);
             int count = 0;
-            const auto& cities = m_pPlayer.operator->()->GetCities();
-            for (const GameCore::City::Instance& city : cities) {
-                if (!city.GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex())) ||
-                    city.GetBuildings().IsPillaged(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()))) continue;
-                amount += FixedPoint(GameCore::Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
-                    &city, buildingDefXp2->GetCostMultiplierPerTile(), buildingDefXp2->GetCostMultiplierPerSeaLevel()));
-                ++count;
+            for (const GameCore::City::Instance& city : m_pPlayer->GetCities()) {
+                if (city.GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex())) &&
+                    !city.GetBuildings().IsPillaged(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()))) {
+                    amount += FixedPoint(GameCore::Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
+                        &city, buildingDefXp2->GetCostMultiplierPerTile(), buildingDefXp2->GetCostMultiplierPerSeaLevel()));
+                    ++count;
+                }
             }
             if (amount > FixedPoint(0)) {
                 value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
                     bldg->GetName(), 1, count);
+            }
+        } else {
+            int iMaintPer = bldg->GetMaintenance();
+            if (iMaintPer > 0) {
+                int count = stats.GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
+                const FixedPoint amount(iMaintPer * count);
+                value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
+                    bldg->GetName(), iMaintPer, count);
             }
         }
     }

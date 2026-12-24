@@ -208,8 +208,7 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
     if (pkUnit->IsLevied()) {
         GameCore::FixedPoint xCost(iCost);
         const int iDiscount = kPlayer.GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
-        const GameCore::FixedPoint xDiscount(static_cast<float>(iDiscount) / 100.0f);
-        xCost -= xCost * xDiscount;
+        xCost -= xCost * GameCore::FixedPoint(static_cast<float>(iDiscount) / 100.0f);
 
         const int iMinimumCost = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
         if (xCost < GameCore::FixedPoint(iMinimumCost)) {
@@ -221,10 +220,9 @@ int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
 
     if (iCost <= 0) return 0;
 
-    const GameCore::FixedPoint xUpgradeCostModifier = kPlayerUnits.GetUpgradeCostModifier();
-    const GameCore::FixedPoint xCost(iCost);
-    const int iModifier = (xUpgradeCostModifier * xCost).AsInt();
-    const int iFinalCost = iCost - iModifier;
+    const GameCore::FixedPoint xCostDiscount = kPlayerUnits.GetUpgradeCostModifier() *
+                                                GameCore::FixedPoint(iCost);
+    const int iFinalCost = iCost - xCostDiscount.AsInt();
     return iFinalCost > 1 ? iFinalCost : 1;
 }
 

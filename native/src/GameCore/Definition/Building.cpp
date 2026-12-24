@@ -42,11 +42,6 @@ int32 GameCore::Definition::Building::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
-// Linux XP2 RVA 0x21d5360
-int32 GameCore::Definition::Building::GetMaintenance() const {
-    return m_Maintenance;
-}
-
 // Linux XP2 RVA 0x21d5370
 int32 GameCore::Definition::Building::GetEntertainment() const {
     return m_Entertainment;
