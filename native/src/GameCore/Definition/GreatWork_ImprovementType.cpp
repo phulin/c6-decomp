@@ -1,3 +1,4 @@
+#include "GameCore/Definition/GreatWork_ImprovementType.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
@@ -17,11 +18,6 @@ void GameCore::Definition::GreatWork_ImprovementType::SetCollectionIndex(uint32 
 // Linux XP2 RVA 0x22d95a0
 uint32 GameCore::Definition::GreatWork_ImprovementType::GetTypeHash() const {
     return m_GreatWorkTypeHash;
-}
-
-// Linux XP2 RVA 0x264cd90
-uint32 GameCore::Definition::GreatWork_ImprovementType::GetResourceTypeHash() const {
-    return m_ResourceTypeHash;
 }
 
 namespace GameCore::Definition {
