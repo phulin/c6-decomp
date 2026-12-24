@@ -1225,9 +1225,8 @@ void Tactical::PlotAirDeployMoves() {
                 if (mapPlot->GetCityAttributes().GetDistrictType() ==
                     DistrictTypes{-1})
                     return;
-                const PlotCoord location = mapPlot->GetLocation();
                 if (Combat::Manager::GetBestInterceptor(
-                        location, nullptr, owner, PlayerTypes{-1}, nullptr, 0))
+                        mapPlot->GetLocation(), nullptr, owner, PlayerTypes{-1}, nullptr, 0))
                     return;
                 defenseLocation = mapPlot->GetLocation();
             };
