@@ -19,16 +19,6 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Techs.hpp"
 
-// Linux XP2 RVA 0x2189db0
-int GameCore::AI::TechTreeAnalysis::GetNumTurns() const {
-    return m_turnsToResearch;
-}
-
-// Linux XP2 RVA 0x2189dc0
-bool GameCore::AI::TechTreeAnalysis::HasBoost() const {
-    return m_hasBoost;
-}
-
 // Linux XP2 RVA 0x2189f60
 bool GameCore::AI::TechTreeAnalysis::HasTech() const {
     return m_hasTech;
@@ -218,9 +208,6 @@ void TechTreeAnalysis::Reset() {
     m_units.clear();
     m_buildings.clear();
 }
-
-// Linux XP2 RVA 0x2189d00
-GameCore::TechTypes TechTreeAnalysis::GoalTech() const { return m_tech; }
 
 // Linux XP2 RVA 0x2189d70
 GameCore::TechTypes TechTreeAnalysis::NextTech() const { return m_nextTech; }
