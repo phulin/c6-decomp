@@ -63,6 +63,8 @@
 #include "RecycledIDContainer.inl"
 
 
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b1f5f0
@@ -903,11 +905,12 @@ int Influence::GetLevyMilitaryCost(PlayerTypes subjectPlayer) const {
         if (!kUnit.CanBeLevied(subjectPlayer)) continue;
         int productionCost = GetPlayer().GetUnits().GetCost(kUnit.GetType());
         cost += FixedPoint(Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
-            productionCost, YieldTypes::OLD_YIELD_GOLD));
+            productionCost, YIELD_GOLD));
     }
     FixedPoint percentOfPurchaseCost(Context::Globals::GetParameters()->LEVY_MILITARY_PERCENT_OF_UNIT_PURCHASE_COST());
     percentOfPurchaseCost = GetLevyDiscountPercent(percentOfPurchaseCost);
-    return ((cost * percentOfPurchaseCost) / FixedPoint(100)).AsInt();
+    cost = (cost * percentOfPurchaseCost) / FixedPoint(100);
+    return cost.AsInt();
 }
 
 // Linux XP2 RVA 0x2b22120
@@ -1118,7 +1121,7 @@ void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
         !recipient.GetInfluence().CanReceiveInfluenceFrom(owner.GetID())) return;
     if (owner.GetInfluence().GetTokensOnTradeRouteStarted() < 0) return;
     for (int i = 0; i < owner.GetInfluence().GetTokensOnTradeRouteStarted(); ++i)
-        recipient.EditInfluence().GiveFreeTokenToPlayer(owner.GetID());
+        owner.EditInfluence().GiveFreeTokenToPlayer(recipient.GetID());
 }
 
 // Linux XP2 RVA 0x2b24ed0

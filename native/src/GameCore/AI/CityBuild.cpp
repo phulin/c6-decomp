@@ -1932,8 +1932,8 @@ GameCore::BuildingTypes CityBuild::GetBestBuilding(GameCore::FixedPoint& present
                 buildingValue *= GameCore::FixedPoint(2);
         }
 
-        if (res.NeededMissingBuilding == GameCore::BuildingTypes::NO_BUILDING &&
-            res.NeededDistrict == GameCore::DistrictTypes::NO_DISTRICT && buildingValue > presentValue) {
+        if (res.NeededDistrict == GameCore::DistrictTypes::NO_DISTRICT &&
+            res.NeededBuilding == GameCore::BuildingTypes::NO_BUILDING && buildingValue > presentValue) {
             presentValue = buildingValue;
             best = buildingType;
         }
