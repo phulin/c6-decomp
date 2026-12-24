@@ -639,11 +639,18 @@ def source_contexts(sources, tree, includes=()):
                 and dispatcher not in includes and source.name != "IHistoricMomentDispatcher.cpp"
                 and "Listen(" in source.read_text()):
             context = ["-include", dispatcher]
+        # The promise turn helpers and ProcessPromises (0x2aadb50)
+        # share Player_Diplomacy.cpp, XP2 compilation unit 0x0866d505.
+        diplomacy = ROOT / "native/src/GameCore/Player/Diplomacy.cpp"
+        if source.resolve() == diplomacy and "GameCore/Player/Functions.cpp" not in includes:
+            context.extend(["-include", "GameCore/Player/Functions.cpp"])
         # OnPlayerEraChanged (0x2b97ae0) constructs the player ID without
         # an unwind edge before sending the route upgrade notification.
+        # The promise notifications at 0x2aafd10 and 0x2ab03b0 also
+        # see these constructors from GameCore_PlayerComponentID.h:143-144.
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
         if (("GameCore/Player/ComponentID.cpp" in context
-             or source.resolve() == ROOT / "native/src/GameCore/Player/Trade.cpp")
+             or source.resolve() in (diplomacy, ROOT / "native/src/GameCore/Player/Trade.cpp"))
                 and constructors not in includes):
             context.extend(["-include", constructors])
         if context and len(sources) <= 20:
