@@ -3894,10 +3894,11 @@ void BuildQueue::JustPopFront() {
 
 // Linux XP2 RVA 0x284dff0
 GameCore::City::ProductionKind BuildQueue::GetCurrentProductionKind() const {
-    if (GetCurrentProductionBuilding() != BuildingTypes::NO_BUILDING) return ProductionKind::BUILDING;
-    if (GetCurrentProductionUnit() != UnitTypes::NO_UNIT) return ProductionKind::UNIT;
-    if (GetCurrentProductionDistrict() != DistrictTypes::NO_DISTRICT) return ProductionKind::DISTRICT;
-    return static_cast<ProductionKind>(-1);
+    ProductionKind eProductionType = static_cast<ProductionKind>(-1);
+    if (GetCurrentProductionBuilding() != BuildingTypes::NO_BUILDING) eProductionType = ProductionKind::BUILDING;
+    else if (GetCurrentProductionUnit() != UnitTypes::NO_UNIT) eProductionType = ProductionKind::UNIT;
+    else if (GetCurrentProductionDistrict() != DistrictTypes::NO_DISTRICT) eProductionType = ProductionKind::DISTRICT;
+    return eProductionType;
 }
 
 // Linux XP2 RVA 0x285b610

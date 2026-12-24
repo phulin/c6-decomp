@@ -1151,9 +1151,10 @@ bool Homeland::IsValidExplorerEndTurnPlot(
         if (domain != static_cast<GameCore::DomainTypes>(0) || !plot->IsWater())
             return false;
     }
-    if (plot->GetCityAttributes().GetDistrictType() ==
-        static_cast<GameCore::DistrictTypes>(-1)) return true;
-    return plot->GetCityAttributes().GetOwningCity().GetOwner() == unit->GetOwner();
+    if (plot->GetCityAttributes().GetDistrictType() !=
+        static_cast<GameCore::DistrictTypes>(-1) &&
+        plot->GetCityAttributes().GetOwningCity().GetOwner() != unit->GetOwner()) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x213b6e0
