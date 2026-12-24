@@ -1,4 +1,5 @@
 #include "GameCore/Game/TreasuryParameters.inl"
+#include "GameCore/Game/CombatParameters.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -1456,11 +1457,6 @@ int GameCore::Game::GlobalParameters::RELIGION_SPREAD_HOLY_CITY_PRESSURE_MULTIPL
 // Linux XP2 RVA 0x28c5360
 int GameCore::Game::GlobalParameters::RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER() const {
     return m_RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER;
-}
-
-// Linux XP2 RVA 0x28e1170
-bool GameCore::Game::GlobalParameters::COMBAT_KEEP_ALL_CITIES_ON_CAPTURE() const {
-    return m_COMBAT_KEEP_ALL_CITIES_ON_CAPTURE;
 }
 
 // Linux XP2 RVA 0x28e1230
