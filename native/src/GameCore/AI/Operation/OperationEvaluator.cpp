@@ -2,6 +2,7 @@
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/AI/CityKnowledgeOwner.inl"
 #include "GameCore/AI/BarbarianKnowledge.inl"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"

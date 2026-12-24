@@ -6,6 +6,7 @@
 #include "GameCore/IndexList.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/AI/CityKnowledgeOwner.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -87,11 +88,6 @@ int CityKnowledge::GetNumDefensiveDistricts() const {
 // Linux XP2 RVA 0x2003a00
 GameCore::Player::CityID CityKnowledge::GetId() const {
     return m_id;
-}
-
-// Linux XP2 RVA 0x2004110
-bool CityKnowledge::OwnedBy(GameCore::PlayerTypes player) const {
-    return m_id.GetPlayer() == player;
 }
 
 // Linux XP2 RVA 0x20b3e40
