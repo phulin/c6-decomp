@@ -1,3 +1,8 @@
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Game/CombatParameters.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/Religion.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Combat/Results.inl"
 #include "GameCore/Combat/Member.inl"
 #include "FixedPointT.inl"
@@ -1201,7 +1206,6 @@ PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool 
                 for (const auto& city : player->GetCities()) {
                     if (!city.GetBuildings().HasBuilding(building)) continue;
                     const auto* plot = map->GetPlot(city.GetBuildings().GetBuildingLocation(building));
-                    if (!plot) continue;
                     if (plot->GetLocation() != origin &&
                         Unit::Placement::IsValidLocation(pkUnit, plot->GetLocation(), 8, nullptr,
                             INT_MAX, {}) == 1) {
@@ -1684,17 +1688,13 @@ District::Instance* Manager::Capture(District::Instance* pkDistrict,
         bool bWasOriginalCapital = pkCity->IsOriginalCapital();
         (void)bWasCapital;
         (void)bWasOriginalCapital;
-        const City::Districts& kCityDistricts = pkCity->GetDistricts();
-        auto districtId = kCityDistricts.begin();
-        const auto kCityDistrictEnd = kCityDistricts.end();
-        for (; districtId != kCityDistrictEnd; ++districtId) {
-            District::Instance* pkCityDistrict =
-                pkCity->EditDistricts().EditDistrictByID(*districtId);
-            if (!pkCityDistrict || pkCityDistrict == pkDistrict || pkCityDistrict->IsPillaged() ||
-                pkCityDistrict->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0)
-                continue;
-            KillCaptureGarrisonUnits(pkCityDistrict, eCapturingPlayer, pkCapturingUnit,
-                bIsCityCapture);
+        for (const auto& cityDistrictId : pkCity->GetDistricts()) {
+            auto* pkCityDistrict = pkCity->EditDistricts().EditDistrictByID(cityDistrictId);
+            if (pkCityDistrict && pkCityDistrict != pkDistrict && !pkCityDistrict->IsPillaged() &&
+                pkCityDistrict->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) {
+                KillCaptureGarrisonUnits(pkCityDistrict, eCapturingPlayer, pkCapturingUnit,
+                    bIsCityCapture);
+            }
         }
 
         bool bOccupiedBeforeCapture = pkCity->IsOccupied(true);
@@ -1706,7 +1706,10 @@ District::Instance* Manager::Capture(District::Instance* pkDistrict,
         const Player::Instance& kCapturingPlayer =
             Player::Manager::GetInstance().GetPlayer(eCapturingPlayer);
 
-        if (kCapturingPlayer.IsMajor()) {
+        if (!kCapturingPlayer.IsMajor()) {
+            City::Manager::Destroy(pkDistrict, false);
+            return nullptr;
+        } else {
             Context::Globals::GetGame()->GetSignals().OnPreCityConquered.Dispatch(
                 eCapturingPlayer, pkCity, pkCapturingUnit);
             pkCity = City::Manager::Transfer(pkCity, eCapturingPlayer, CityTransferTypes::BY_COMBAT);
@@ -1716,21 +1719,18 @@ District::Instance* Manager::Capture(District::Instance* pkDistrict,
             if (pkCapturingUnit &&
                 kCapturingPlayer.GetUnits().IsUpgradeMilitaryFormationOnCityConquest()) {
                 const MilitaryFormationTypes eMilitaryFormation = pkCapturingUnit->GetMilitaryFormation();
-                if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
-                    if (Rules::Units::Get().CanFormMilitaryFormation(eCapturingPlayer,
-                            pkCapturingUnit->GetDomain(), MilitaryFormationTypes::ARMY_MILITARY_FORMATION,
-                            pkCapturingUnit))
-                        pkCapturingUnit->SetMilitaryFormation(MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
-                } else if (eMilitaryFormation == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION &&
-                        Rules::Units::Get().CanFormMilitaryFormation(eCapturingPlayer,
-                            pkCapturingUnit->GetDomain(), MilitaryFormationTypes::CORPS_MILITARY_FORMATION,
-                            pkCapturingUnit)) {
+                if (eMilitaryFormation == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION &&
+                    Rules::Units::Get().CanFormMilitaryFormation(eCapturingPlayer,
+                        pkCapturingUnit->GetDomain(), MilitaryFormationTypes::CORPS_MILITARY_FORMATION,
+                        pkCapturingUnit)) {
                     pkCapturingUnit->SetMilitaryFormation(MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+                } else if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION &&
+                    Rules::Units::Get().CanFormMilitaryFormation(eCapturingPlayer,
+                        pkCapturingUnit->GetDomain(), MilitaryFormationTypes::ARMY_MILITARY_FORMATION,
+                        pkCapturingUnit)) {
+                    pkCapturingUnit->SetMilitaryFormation(MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
                 }
             }
-        } else {
-            City::Manager::Destroy(pkDistrict, false);
-            return nullptr;
         }
 
         pkCity->SetOwnerBeforeOccupation(eOwnerBeforeOccupation);
@@ -1789,29 +1789,28 @@ District::Instance* Manager::Capture(District::Instance* pkDistrict,
         Context::Globals::EditPlayer(eCapturingPlayer).EditDiplomacy().CheckIfOccupyingCities(
             eOwnerBeforeOccupation);
 
-        if (City::Commands::Manager::Edit().CanStart(pkCity, pkDistrict,
+        if (pkCity && City::Commands::Manager::Edit().CanStart(pkCity, pkDistrict,
                 aiCityDispositionCommand, false, nullptr)) {
             const PlotCoord kLocation = pkCity->GetLocation();
             City::Commands::Manager::Edit().Start(pkCity, pkDistrict, aiCityDispositionCommand);
             pkCity = City::CManager::EditCityAt(kLocation);
         }
 
-        if (pkCity && pkCapturingUnit && pkCity->GetOwner() == pkCapturingUnit->GetOwner() &&
-            pkCity->IsOccupied(false) && pkCity->HasCityBuildAI())
-            pkCity->EditCityBuildAI().AssignDefender(pkCapturingUnit);
+        if (pkCapturingUnit && pkCity && pkCity->GetOwner() == pkCapturingUnit->GetOwner() &&
+            pkCity->IsOccupied(false)) {
+            if (pkCity->HasCityBuildAI()) pkCity->EditCityBuildAI().AssignDefender(pkCapturingUnit);
+        }
 
-        return pkCity ? &pkCity->EditDistrict() : nullptr;
+        if (pkCity) return &pkCity->EditDistrict();
+        return nullptr;
     }
 
     if (pkDistrict->IsDefensible()) {
         City::Instance* pkCity = pkDistrict->EditCity();
-        City::Districts& kCityDistricts = pkCity->EditDistricts();
-        const DistrictTypes eDistrictType = pkDistrict->GetType();
-        kCityDistricts.SetPillaged(eDistrictType, pkDistrict->GetLocation(), true,
+        pkCity->EditDistricts().SetPillaged(pkDistrict->GetType(), pkDistrict->GetLocation(), true,
             PlayerTypes::NO_PLAYER, CityTransferTypes::NO_TRANSFER_TYPE);
-        return pkDistrict;
     }
-    return nullptr;
+    return pkDistrict;
 }
 
 // Linux XP2 RVA 0x28d9cf0
@@ -3210,28 +3209,27 @@ bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDa
     };
     for (CombatMemberTypes eCombatType : combatTypes) {
         auto* member = pkCombatResults->EditCombatMember(eCombatType);
-        if (!member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
+        if (!member || !member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
         const auto* unit = Unit::CManager::GetUnit(member->GetUnitID());
         if (!unit) continue;
         const auto& retreats = Definitions::GetUnitRetreat_XP1Definitions();
         const auto* definition = Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()));
         if (!definition) continue;
-        auto it = retreats.begin();
-        const auto end = retreats.end();
-        while (it != end && (*it)->GetUnitTypeHash() != definition->GetTypeHash()) ++it;
-        if (it == end) continue;
-        member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
-        if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) continue;
-        const int damage = member->GetDamageTo() + unit->GetDamage();
-        const int adjustment = member->GetMaxHitPoints() - damage;
-        member->SetDamageTo(member->GetDamageTo() + adjustment - 1);
-        member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
-        for (CombatMemberTypes eOtherCombatType : combatTypes) {
-            if (eCombatType == eOtherCombatType ||
-                !pkCombatResults->EditCombatMember(eOtherCombatType)->IsValid()) continue;
-            auto* source = pkCombatResults->EditCombatMember(eOtherCombatType);
-            // XP2 adds the adjustment again after reading the updated damage.
-            source->SetDamageFrom(member->GetDamageTo() + adjustment - 1);
+        for (const auto* retreat : retreats) {
+            if (retreat->GetUnitTypeHash() != definition->GetTypeHash()) continue;
+            member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
+            if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) break;
+            const int overkill = member->GetDamageTo() + unit->GetDamage() - member->GetMaxHitPoints();
+            member->SetDamageTo(member->GetDamageTo() - overkill - 1);
+            member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
+            for (CombatMemberTypes eOtherCombatType : combatTypes) {
+                if (eCombatType == eOtherCombatType ||
+                    !pkCombatResults->EditCombatMember(eOtherCombatType)->IsValid()) continue;
+                auto* source = pkCombatResults->EditCombatMember(eOtherCombatType);
+                // XP2 subtracts overkill again after reading the updated damage.
+                source->SetDamageFrom(member->GetDamageTo() - overkill - 1);
+                break;
+            }
             break;
         }
     }
@@ -4672,15 +4670,14 @@ bool Manager::TryForcedRetreat(Unit::Instance* pkAttacker, Unit::Instance* pkDef
 void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOpponent,
         PlotCoord kLocation, int iExperience) {
     const auto* map = Context::Globals::GetMap();
-    auto& combatant = Context::Globals::GetPlayer(eCombatant);
     int iJointExperienceRange = 0;
-    auto aPlunderPartners = combatant.GetDiplomacy().GetJointWarExperiencePartners(
+    auto aPlunderPartners = Context::Globals::GetPlayer(eCombatant).GetDiplomacy().GetJointWarExperiencePartners(
         eOpponent, iJointExperienceRange);
+    Unit::Instance* pkClosestUnit = nullptr;
+    int iClosestUnitDistance = iJointExperienceRange + 1;
     for (PlayerTypes ePartner : aPlunderPartners) {
         if (ePartner == eCombatant) continue;
         auto& kPartner = Context::Globals::EditPlayer(ePartner);
-        Unit::Instance* pkClosestUnit = nullptr;
-        int iClosestUnitDistance = iJointExperienceRange + 1;
         for (auto iterator = kPartner.EditUnits().Begin();
              iterator != kPartner.EditUnits().End(); ++iterator) {
             if (!iterator->IsCombat()) continue;
@@ -4690,29 +4687,29 @@ void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOppon
             iClosestUnitDistance = iDistance;
             pkClosestUnit = &*iterator;
         }
-        if (!pkClosestUnit) continue;
-        pkClosestUnit->EditExperience().ChangeExperience(iExperience);
-        if (!Context::Globals::ObserverCanSeePlayer(eCombatant)) continue;
-        Localization::String szMessage;
-        if (pkClosestUnit->GetExperience().CanPromote()) {
-            {
-                const Localization::String szLookup =
-                    Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
-                szMessage = szLookup;
-            }
-            szMessage << iExperience;
-        } else {
-            {
-                const Localization::String szLookup =
-                    Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
-                szMessage = szLookup;
-            }
-            szMessage << iExperience;
-        }
-        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
-            static_cast<uint>(iExperience)), pkClosestUnit->GetComponentID(),
-            pkClosestUnit->GetLocation(), szMessage);
     }
+    if (!pkClosestUnit) return;
+    pkClosestUnit->EditExperience().ChangeExperience(iExperience);
+    if (!Context::Globals::ObserverCanSeePlayer(eCombatant)) return;
+    Localization::String szMessage;
+    if (pkClosestUnit->GetExperience().CanPromote()) {
+        {
+            const Localization::String szLookup =
+                Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
+            szMessage = szLookup;
+        }
+        szMessage << iExperience;
+    } else {
+        {
+            const Localization::String szLookup =
+                Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
+            szMessage = szLookup;
+        }
+        szMessage << iExperience;
+    }
+    Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
+        static_cast<uint>(iExperience)), pkClosestUnit->GetComponentID(),
+        pkClosestUnit->GetLocation(), szMessage);
 }
 
 // Linux XP2 RVA 0x28d5eb0
@@ -5146,31 +5143,26 @@ void Manager::KillCaptureGarrisonUnits(District::Instance* pkDistrict, PlayerTyp
 
     const Map::ComponentIDFixedVector plotUnits(Map::GetInstance().GetUnits().GetUnits(
         pkDistrict->GetLocation(), uiLayerID));
-    for (int i = static_cast<int>(plotUnits.size()) - 1; i >= 0; --i) {
-        auto& player = Context::Globals::GetPlayer(
-            plotUnits[static_cast<uint>(i)].GetOwner());
-        auto* unit = player.GetUnits().Find(plotUnits[static_cast<uint>(i)].GetID());
+    for (int i = static_cast<int>(plotUnits.size() - 1); i >= 0; --i) {
+        auto* unit = Context::Globals::GetPlayer(plotUnits[i].GetOwner()).GetUnits().Find(plotUnits[i].GetID());
         if (!unit || unit->GetOwner() != eDistrictOwner) continue;
         if (TryCaptureUnit(unit, pkCapturingUnit, unit->GetLocation(), UnitTypes::NO_UNIT,
-                false, kOfflimitsCity) != CaptureResultTypes::CAPTURE_RESULT_FAILED)
-            continue;
+                false, kOfflimitsCity) == CaptureResultTypes::CAPTURE_RESULT_FAILED) {
+            Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
+            Localization::String szDeathReport;
+            szDeathReport = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+            szDeathReport << Unit::CManager::GetOwnerCivilizationAdjective(unit)
+                          << Unit::CManager::GetTypeName(unit);
+            szDeathReport << Unit::CManager::GetOwnerCivilizationAdjective(pkCapturingUnit)
+                          << Unit::CManager::GetTypeName(pkCapturingUnit) << 0;
+            SendUnitDeathNotification(unit, pkCapturingUnit, unit->GetLocation(), szDeathReport);
 
-        Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
-        Localization::String szDeathReport;
-        const Localization::String szLocalizedDeath =
-            Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
-        szDeathReport = szLocalizedDeath;
-        szDeathReport << Unit::CManager::GetOwnerCivilizationAdjective(unit);
-        szDeathReport << Unit::CManager::GetTypeName(unit);
-        szDeathReport << Unit::CManager::GetOwnerCivilizationAdjective(pkCapturingUnit);
-        szDeathReport << Unit::CManager::GetTypeName(pkCapturingUnit);
-        szDeathReport << 0;
-        SendUnitDeathNotification(unit, pkCapturingUnit, unit->GetLocation(), szDeathReport);
-
-        if (unit->GetReligion().GetReligiousStrength() > 0) {
-            Context::Globals::GetPlayer(eCapturingPlayer).EditReligion().ApplyReligiousCombatImpact(
-                ReligionTypes::NO_RELIGION, unit->GetReligion().GetReligionType(),
-                pkDistrict->GetLocation(), eCapturingPlayer, true);
+            if (unit->GetReligion().GetReligiousStrength() > 0) {
+                auto& kPlayer = Context::Globals::GetPlayer(eCapturingPlayer);
+                kPlayer.EditReligion().ApplyReligiousCombatImpact(
+                    ReligionTypes::NO_RELIGION, unit->GetReligion().GetReligionType(),
+                    pkDistrict->GetLocation(), eCapturingPlayer, true);
+            }
         }
     }
 }
@@ -5796,8 +5788,7 @@ Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& kLocation, const Unit::
         PlayerTypes eDefendingPlayer, PlayerTypes eAttackingPlayer, const District::Instance* pkAttacker,
         uint uiOptions) {
     const auto* map = Context::Globals::GetMap();
-    const auto& unitContainer = map->GetUnits();
-    const auto& units = unitContainer.GetUnits(kLocation, uint{0});
+    const auto& units = map->GetUnits().GetUnits(kLocation, uint{0});
     const auto* visibility = eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & USE_ATTACKER_VISIBLITY)
         ? &Context::Globals::GetPlayerVisibility(eAttackingPlayer) : nullptr;
     Unit::Instance* best = nullptr;
@@ -5814,8 +5805,8 @@ Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& kLocation, const Unit::
     }
     if (best) return best;
     for (int direction = 0; direction < 6; ++direction) {
-        const auto adjacent = map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(direction));
-        const auto& adjacentUnits = unitContainer.GetUnits(adjacent, uint{0});
+        const auto& adjacentUnits = map->GetUnits().GetUnits(
+            map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(direction)), uint{0});
         for (auto it = adjacentUnits.begin(); it != adjacentUnits.end(); ++it) {
             auto* unit = Unit::CManager::EditUnit(*it);
             if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
