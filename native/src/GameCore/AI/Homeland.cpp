@@ -119,7 +119,6 @@
 #include <utility>
 
 extern template GameCore::PlotCoord* Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0>>::begin();
-template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 extern template bool FixedPointT<8>::operator==(const FixedPointT&) const;
 

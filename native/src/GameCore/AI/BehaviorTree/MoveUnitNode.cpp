@@ -19,9 +19,6 @@
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/IdList.hpp"
 
-// BtMoveUnit.cpp needs equality visible when the movement checks instantiate operator!=.
-template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
-
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26d8180
