@@ -153,6 +153,10 @@ extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
 extern YieldTypes YIELD_FAITH;
 }
 
+extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
+
+template Types::ptr64<GameCore::AI::CityPlotEvaluation>::operator GameCore::AI::CityPlotEvaluation*() const;
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21d52e0

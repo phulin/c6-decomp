@@ -70,6 +70,9 @@ GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerType
 #include <algorithm>
 #include <cmath>
 
+template const GameCore::AI::CityKnowledge *
+Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1, 0>>::begin() const;
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fcd160
