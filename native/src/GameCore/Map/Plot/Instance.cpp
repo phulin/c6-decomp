@@ -17,6 +17,7 @@
 #include "GameCore/Map/Landmass/Container.hpp"
 #include "GameCore/Map/FeaturePlots.hpp"
 #include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Region/Container.hpp"
 #include "AutoVariableString.hpp"
@@ -750,11 +751,6 @@ bool Plot::Instance::IsRoutePillaged() const {
 // Linux XP2 RVA 0x2beef70
 bool Plot::Instance::IsRouteBridged() const {
     return m_kVariants.m_bRouteIsBridgey;
-}
-
-// Linux XP2 RVA 0x26b0f80
-bool Plot::Instance::IsRiverCrossing(GameCore::DirectionTypes eIndex) const {
-    return eIndex != DirectionTypes::NO_DIRECTION && (m_kConstants.m_cRiverCrossing & (1u << static_cast<uint>(eIndex)));
 }
 
 // Linux XP2 RVA 0x2424370

@@ -20,6 +20,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/District_Adjacency.hpp"
 #include "GameCore/Definition/ExcludedAdjacency.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -40,11 +41,16 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/CityAttributesAccess.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/Map/Plot/TerrainAccess.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -348,8 +354,8 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
                     total += GameCore::FixedPoint(amount);
                     includePlot = true;
                 }
-            } else if (adjacent->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(
-                           yieldChange->GetDistrictReference()->GetCollectionIndex())
+            } else if (static_cast<GameCore::DistrictTypes>(yieldChange->GetDistrictReference()->GetCollectionIndex())
+                           == adjacent->GetCityAttributes().GetDistrictType()
                 && adjacent->GetCityAttributes().IsDistrictComplete()
                 && !adjacent->GetCityAttributes().IsDistrictPillaged()) {
                 total += GameCore::FixedPoint(amount);
@@ -366,7 +372,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
         total /= GameCore::FixedPoint(yieldChange->GetTilesRequired());
     }
     if (yield == static_cast<GameCore::YieldTypes>(-1)) {
-        total = GameCore::AI::ValueManager::NormalizeYields(total, static_cast<GameCore::YieldTypes>(yieldTypeIndex), nullptr);
+        total = GameCore::AI::ValueManager::NormalizeYields(total, yield, nullptr);
     }
     return total.AsInt();
 }
@@ -572,7 +578,7 @@ bool Yields::IsBonusValid(GameCore::PlayerTypes player, const GameCore::Definiti
     auto it = excluded.begin();
     const auto end = excluded.end();
     for (; it != end; ++it) {
-        const auto * exclusion = *it;
+        const auto & exclusion = *it;
         if (std::strcmp(exclusion->GetYieldChangeId(), yieldChange->GetID()) != 0) {
             continue;
         }
@@ -602,18 +608,14 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
     const auto & playerInstance = Context::Globals::GetPlayer(player);
     const auto & resources = GameCore::Definitions::GetResourceDefinitions();
     auto * map = Context::Globals::GetMap();
-    const auto * districtDefinition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district));
+    const auto & districtDefinition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district));
     if (!districtDefinition) {
         return Bonus::NO_ADJACENCY;
     }
 
-    const int directionValue = static_cast<int>(direction);
-    const int opposite = directionValue > 2 ? directionValue - 3 : directionValue + 3;
     const auto & adjacency = districtDefinition->GetAdjacencyYieldChanges();
-    auto it = adjacency.begin();
-    const auto adjacencyEnd = adjacency.end();
-    for (; it != adjacencyEnd; ++it) {
-        const auto * row = (*it)->GetYieldChangeReference();
+    for (const auto & change : adjacency) {
+        const auto * row = change->GetYieldChangeReference();
         if (!row || !IsBonusValid(player, row)) {
             continue;
         }
@@ -638,13 +640,13 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
             }
         }
 
-        const auto & attributes = plot->GetCityAttributes();
-        if (row->IsOtherDistrictAdjacent() && attributes.GetPlayer() == player) {
-            const auto type = attributes.GetDistrictType();
+        if (row->IsOtherDistrictAdjacent() && plot->GetCityAttributes().GetPlayer() == player) {
+            const auto type = plot->GetCityAttributes().GetDistrictType();
             if (type != static_cast<GameCore::DistrictTypes>(-1)) {
                 const auto * definition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(type));
                 if (!definition->IsInternalOnly()) {
-                    const auto * districtInstance = playerInstance.GetDistricts().Find(attributes.GetDistrict().GetID());
+                    const auto districtID = plot->GetCityAttributes().GetDistrict().GetID();
+                    const auto * districtInstance = playerInstance.GetDistricts().Find(districtID);
                     if (districtInstance->IsComplete() && !districtInstance->IsPillaged()) {
                         subtype = static_cast<int>(type);
                         return Bonus::ADJACENCY_DISTRICT;
@@ -655,87 +657,88 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
         if (row->IsAdjacentNaturalWonder() && plot->IsNaturalWonder()) {
             return Bonus::ADJACENCY_NATURAL_WONDER;
         }
-        if (const auto * feature = row->GetFeatureReference()) {
-            if (feature->GetCollectionIndex() == static_cast<unsigned int>(plot->GetFeatureType())) {
-                subtype = static_cast<int>(plot->GetFeatureType());
-                return Bonus::ADJACENCY_FEATURE;
-            }
+        if (row->GetFeatureReference()
+            && row->GetFeatureReference()->GetCollectionIndex() == static_cast<unsigned int>(plot->GetFeatureType())) {
+            subtype = static_cast<int>(plot->GetFeatureType());
+            return Bonus::ADJACENCY_FEATURE;
         }
-        if (const auto * improvement = row->GetImprovementReference()) {
-            if (improvement->GetCollectionIndex() == static_cast<unsigned int>(plot->GetImprovementType())
-                && !plot->IsImprovementPillaged()) {
-                subtype = static_cast<int>(plot->GetImprovementType());
-                return Bonus::ADJACENCY_IMPROVEMENT;
-            }
+        if (row->GetImprovementReference()
+            && row->GetImprovementReference()->GetCollectionIndex() == static_cast<unsigned int>(plot->GetImprovementType())
+            && !plot->IsImprovementPillaged()) {
+            subtype = static_cast<int>(plot->GetImprovementType());
+            return Bonus::ADJACENCY_IMPROVEMENT;
         }
-        if (const auto * terrain = row->GetTerrainReference()) {
-            if (terrain->GetCollectionIndex() == static_cast<unsigned int>(plot->GetTerrainType())) {
-                subtype = static_cast<int>(plot->GetTerrainType());
-                return Bonus::ADJACENCY_TERRAIN;
-            }
+        if (row->GetTerrainReference()
+            && row->GetTerrainReference()->GetCollectionIndex() == static_cast<unsigned int>(plot->GetTerrainType())) {
+            subtype = static_cast<int>(plot->GetTerrainType());
+            return Bonus::ADJACENCY_TERRAIN;
         }
-        if (const auto * districtType = row->GetDistrictReference()) {
-            if (districtType->GetCollectionIndex() == static_cast<unsigned int>(attributes.GetDistrictType())) {
-                const auto * definition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(attributes.GetDistrictType()));
-                subtype = static_cast<int>(attributes.GetDistrictType());
-                return definition->IsInternalOnly() ? Bonus::ADJACENCY_WONDER : Bonus::ADJACENCY_DISTRICT;
-            }
+        if (row->GetDistrictReference()
+            && row->GetDistrictReference()->GetCollectionIndex() == static_cast<unsigned int>(plot->GetCityAttributes().GetDistrictType())) {
+            subtype = static_cast<int>(plot->GetCityAttributes().GetDistrictType());
+            const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
+            return districts.At(static_cast<unsigned int>(subtype))->IsInternalOnly()
+                ? Bonus::ADJACENCY_WONDER : Bonus::ADJACENCY_DISTRICT;
         }
         if (row->IsAdjacentRiver()) {
-            const auto * riverMap = Context::Globals::GetMap();
-            const auto * across = riverMap->GetAdjacentPlot(plot->GetX(), plot->GetY(),
+            const int directionValue = static_cast<int>(direction);
+            const int opposite = directionValue > 2 ? directionValue - 3 : directionValue + 3;
+            const auto * across = Context::Globals::GetMap()->GetAdjacentPlot(plot->GetX(), plot->GetY(),
                 static_cast<GameCore::DirectionTypes>(opposite));
             if (across && across->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(
                     across->GetLocation(), plot->GetLocation()))) return Bonus::ADJACENCY_RIVER;
         }
     }
 
-    auto & manager = GameCore::Player::Manager::Get();
-    if (!manager.IsValid(player)) {
-        return Bonus::NO_ADJACENCY;
-    }
-    const auto * city = Context::Globals::GetPlayer(player).GetCities().Find(cityID);
-    if (!city) {
-        return Bonus::NO_ADJACENCY;
-    }
-    auto bonuses = city->GetDynamicAdjacencyBonuses(district, static_cast<GameCore::YieldTypes>(-1));
-    auto bonus = bonuses.begin();
-    const auto bonusEnd = bonuses.end();
-    for (; bonus != bonusEnd; ++bonus) {
-        const auto & row = *bonus;
-        if (!row.m_bAdjacentDistrict && row.m_iAppeal < 0 && !row.m_bRiver) {
-            const int terrain = static_cast<int>(row.m_eTerrainType);
-            const int feature = static_cast<int>(row.m_eFeatureType);
-            const int improvement = static_cast<int>(row.m_eImprovementType);
-            if (feature == -1 && improvement == -1 && terrain == static_cast<int>(plot->GetTerrainType())) {
-                subtype = static_cast<int>(plot->GetTerrainType());
-                return Bonus::ADJACENCY_TERRAIN;
-            }
-            if (terrain == -1 && improvement == -1 && feature == static_cast<int>(plot->GetFeatureType())) {
-                subtype = static_cast<int>(plot->GetFeatureType());
-                return Bonus::ADJACENCY_FEATURE;
-            }
-            if (terrain == -1 && feature == -1 && improvement == static_cast<int>(plot->GetImprovementType())) {
-                subtype = static_cast<int>(plot->GetImprovementType());
-                return Bonus::ADJACENCY_IMPROVEMENT;
-            }
-        }
-        if (row.m_bRiver) {
-            const auto * riverMap = Context::Globals::GetMap();
-            const auto * across = riverMap->GetAdjacentPlot(plot->GetX(), plot->GetY(),
-                static_cast<GameCore::DirectionTypes>(opposite));
-            if (across && across->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(
-                    across->GetLocation(), plot->GetLocation()))) return Bonus::ADJACENCY_RIVER;
-        }
-        if (row.m_bAdjacentDistrict && plot->GetCityAttributes().GetPlayer() == player) {
-            const auto type = plot->GetCityAttributes().GetDistrictType();
-            if (type != static_cast<GameCore::DistrictTypes>(-1)) {
-                const auto * definition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(type));
-                if (!definition->IsInternalOnly()) {
-                    const auto * districtInstance = playerInstance.GetDistricts().Find(plot->GetCityAttributes().GetDistrict().GetID());
-                    if (districtInstance->IsComplete()) {
-                        subtype = static_cast<int>(type);
-                        return Bonus::ADJACENCY_DISTRICT;
+    if (GameCore::Player::Manager::Get().IsValid(player)) {
+        auto * city = Context::Globals::GetPlayer(player).GetCities().Find(cityID);
+        if (city) {
+            auto bonuses = city->GetDynamicAdjacencyBonuses(district, static_cast<GameCore::YieldTypes>(-1));
+            for (auto & row : bonuses) {
+                if (row.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
+                    && row.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
+                    && !row.m_bAdjacentDistrict && row.m_iAppeal < 0 && !row.m_bRiver) {
+                    if (plot->GetTerrainType() == row.m_eTerrainType) {
+                        subtype = static_cast<int>(plot->GetTerrainType());
+                        return Bonus::ADJACENCY_TERRAIN;
+                    }
+                }
+                if (row.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
+                    && row.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
+                    && !row.m_bAdjacentDistrict && row.m_iAppeal < 0 && !row.m_bRiver) {
+                    if (plot->GetFeatureType() == row.m_eFeatureType) {
+                        subtype = static_cast<int>(plot->GetFeatureType());
+                        return Bonus::ADJACENCY_FEATURE;
+                    }
+                }
+                if (row.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
+                    && row.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
+                    && !row.m_bAdjacentDistrict && row.m_iAppeal < 0 && !row.m_bRiver) {
+                    if (plot->GetImprovementType() == row.m_eImprovementType) {
+                        subtype = static_cast<int>(plot->GetImprovementType());
+                        return Bonus::ADJACENCY_IMPROVEMENT;
+                    }
+                }
+                if (row.m_bRiver) {
+                    const int directionValue = static_cast<int>(direction);
+                    const int opposite = directionValue > 2 ? directionValue - 3 : directionValue + 3;
+                    const auto * across = Context::Globals::GetMap()->GetAdjacentPlot(plot->GetX(), plot->GetY(),
+                        static_cast<GameCore::DirectionTypes>(opposite));
+                    if (across && across->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(
+                            across->GetLocation(), plot->GetLocation()))) return Bonus::ADJACENCY_RIVER;
+                }
+                const auto type = plot->GetCityAttributes().GetDistrictType();
+                if (plot->GetCityAttributes().GetPlayer() == player) {
+                    if (row.m_bAdjacentDistrict && type != static_cast<GameCore::DistrictTypes>(-1)) {
+                        const auto * definition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(type));
+                        if (!definition->IsInternalOnly()) {
+                            const auto districtID = plot->GetCityAttributes().GetDistrict().GetID();
+                            const auto * districtInstance = playerInstance.GetDistricts().Find(districtID);
+                            if (districtInstance->IsComplete()) {
+                                subtype = static_cast<int>(type);
+                                return Bonus::ADJACENCY_DISTRICT;
+                            }
+                        }
                     }
                 }
             }
