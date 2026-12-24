@@ -210,6 +210,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve() == ROOT / "native/src/GameCore/AI/CultureAi_GreatWorks.cpp"
                 and combo not in includes):
             context.extend(["-include", combo])
+        # The action vector and handler both come from DiplomaticActions.cpp.
+        # At 0x208642f the callee (0x2085ad0) ignores the thread ID.
+        handler = "GameCore/AI/DiplomaticActionHandler.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/ActionEvalVector.cpp"
+                and handler not in includes):
+            context.extend(["-include", handler])
         # DiplomaticActions.cpp defines GetThreatValue (0x20849e0) and
         # ProposeDealEvaluator::Desirability (0x208a8b0). Clang omits the
         # unused player argument when compiling the two together.
