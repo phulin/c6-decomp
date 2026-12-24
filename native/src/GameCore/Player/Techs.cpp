@@ -1,3 +1,4 @@
+#include "GameCore/Player/ResearchedTechs.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
@@ -183,11 +184,7 @@ uint Techs::NumTechs() const {
 
 // Linux XP2 RVA 0x2b8d970
 int Techs::GetNumTechsResearched(bool bIncludeRepeatedTechs) const {
-    std::ptrdiff_t count = 0;
-    for (bool researched : m_abHasTech.get()) count += researched;
-    int researched = static_cast<int>(count);
-    if (bIncludeRepeatedTechs) researched += m_iNumTechsRepeated.get();
-    return researched;
+    return Detail::CountTechs(m_abHasTech.get(), m_iNumTechsRepeated, bIncludeRepeatedTechs);
 }
 
 // Linux XP2 RVA 0x2b8b9b0

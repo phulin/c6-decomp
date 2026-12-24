@@ -1,3 +1,4 @@
+#include "GameCore/Governor/GrievanceScores.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/City/IInstance.hpp"
@@ -184,12 +185,7 @@ void Instance::AddModifiedGrievancePoints(int iDelta, int iTurns) {
 
 // Linux XP2 RVA 0x2a37610
 void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
-    auto original = m_aGrievanceScore;
-    m_aGrievanceScore.clear();
-    for (const auto& entry : original) {
-        if (entry.m_iScore != iDelta || entry.m_iTurns != iTurns)
-            m_aGrievanceScore.push_back(entry);
-    }
+    Detail::RemoveGrievances(m_aGrievanceScore, iDelta, iTurns);
 }
 
 // Linux XP2 RVA 0x2a36cc0
