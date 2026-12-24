@@ -808,7 +808,7 @@ rva	output	evidence	linkage
 0x2021440	src/GameCore/AI/Control/Instance.cpp	accessor	_ZNK8GameCore2AI7Control8Instance18GetRecruitPriorityEv
 0x2021450	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units5BeginEv
 0x2021470	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units3EndEv
-0x2021490	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance5GetIDEv
+0x2021490	src/GameCore/Combat/Manager.cpp	included	_ZNK8GameCore4Unit9IInstance5GetIDEv
 0x20214b0	src/GameCore/City/Instance.cpp	native	_ZNK8GameCore4City8Instance15GetAiControllerEv
 0x20214c0	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance16HasProcessedTurnEv
 0x20214d0	src/GameCore/Unit/Commands/Request.cpp	native	_ZN8GameCore4Unit8Commands7RequestC2Ev
