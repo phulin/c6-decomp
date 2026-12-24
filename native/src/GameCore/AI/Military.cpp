@@ -443,19 +443,13 @@ GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
         if (opDef.MustHaveNukes && m_player->GetWMDs().GetAllWMDCounts() <= 0) continue;
         if (city && city->GetDistrict().HasWalls() != (opDef.TargetParameter != 0)) continue;
 
-        if (bestOpDef) {
-            if (curNumUnits >= opDef.MustHaveMinUnits) {
-                if (opDef.MustHaveMinUnits <= bestOpDef->MustHaveMinUnits) continue;
-            } else {
-                if (smallestNumUnitsNeeded < 0) continue;
-                if (curNumUnits >= opDef.MustHaveMinUnits) continue;
-                if (opDef.MustHaveMinUnits >= bestOpDef->MustHaveMinUnits) continue;
-            }
+        if (!bestOpDef ||
+            (curNumUnits >= opDef.MustHaveMinUnits && opDef.MustHaveMinUnits > bestOpDef->MustHaveMinUnits) ||
+            (smallestNumUnitsNeeded >= 0 && curNumUnits < opDef.MustHaveMinUnits &&
+             opDef.MustHaveMinUnits < bestOpDef->MustHaveMinUnits)) {
+            smallestNumUnitsNeeded = curNumUnits >= opDef.MustHaveMinUnits ? -1 : opDef.MustHaveMinUnits;
+            bestOpDef = &opDef;
         }
-
-        bestOpDef = &opDef;
-        smallestNumUnitsNeeded = opDef.MustHaveMinUnits;
-        if (curNumUnits >= smallestNumUnitsNeeded) smallestNumUnitsNeeded = -1;
     }
 
     GameCore::AI::Operation::Operation* newOp = nullptr;
@@ -472,8 +466,10 @@ GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
                 trigger.Count = 1000;
                 tree->AssignTrigger(trigger);
                 tree->ChangeOwnerName("Emergency Op");
-                tree->SetRecruitPriority(static_cast<GameCore::AI::Control::ControlPriority>(
-                    std::min(4, static_cast<int>(tree->GetRecruitPriority()) + 1)));
+                tree->SetRecruitPriority(std::min(
+                    static_cast<GameCore::AI::Control::ControlPriority>(
+                        static_cast<int>(tree->GetRecruitPriority()) + 1),
+                    GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY));
             }
 
             if (bestOpDef->OpType >= 0)
