@@ -17,10 +17,16 @@ const Instance::PropertyMap& Instance::GetDynamicProperties() const {
 
 // Linux XP2 RVA 0x2bca810
 const Instance::PropertyMap& Instance::GetDynamicProperties(GameCore::Map::Properties::Types eType) const {
-    const PropertyMap& properties = GetDynamicProperties();
-    if (eType == Properties::Dynamic) return properties;
-    const PropertyMap* section = properties.GetVariant(static_cast<uint>(eType));
-    return section == nullptr ? ms_kEmptyMap : *section;
+    if (eType == Properties::Dynamic) {
+        return GetDynamicProperties();
+    } else {
+        const Data::TypedVariant& kValue = GetDynamicProperties().GetVariant(static_cast<uint>(eType));
+        const PropertyMap* pkProperties = kValue;
+        if (pkProperties != nullptr) {
+            return *pkProperties;
+        }
+    }
+    return ms_kEmptyMap;
 }
 
 } // namespace GameCore::Map::Plot
