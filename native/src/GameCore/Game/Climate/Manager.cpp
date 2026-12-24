@@ -244,12 +244,10 @@ void Manager::SequesterCarbon(GameCore::PlayerTypes ePlayer, int iAmount) {
 
 // Linux XP2 RVA 0x296bc30
 int Manager::GetCurrentTurnDeforestationPoints() {
+    if (m_kValues.GetValues().m_iTotalForestedTiles.get() <= 0) return 0;
     int iReturnValue = 0;
     int iTotalChoppedTiles = 0;
     int iTotalWoodsPlanted = 0;
-    if (m_kValues.GetValues().m_iTotalForestedTiles.get() <= 0) {
-        return iReturnValue;
-    }
     for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
         for (GameCore::Player::Instance * pkBarbarianPlayer : GameCore::Player::Manager::GetInstance().GetAliveBarbarians()) {
             if (pkBarbarianPlayer != nullptr) {
@@ -262,14 +260,12 @@ int Manager::GetCurrentTurnDeforestationPoints() {
     int iPercentDeforested = (iTotalChoppedTiles - iTotalWoodsPlanted) * 100 /
         m_kValues.GetValues().m_iTotalForestedTiles.get();
     const auto & kDeforestDefs = GameCore::Definitions::GetDeforestationLevelDefinitions();
-    auto deforestDef = kDeforestDefs.begin();
-    const auto deforestEnd = kDeforestDefs.end();
-    for (; deforestDef != deforestEnd; ++deforestDef) {
-        if (iPercentDeforested < (*deforestDef)->GetMaxDeforestationPercent()) {
+    for (const auto& deforestDef : kDeforestDefs) {
+        if (iPercentDeforested < deforestDef->GetMaxDeforestationPercent()) {
             m_kValues.EditValues().m_eDeforestationType =
-                static_cast<GameCore::DeforestationTypes>((*deforestDef)->GetCollectionIndex());
-            iReturnValue = (*deforestDef)->GetDeforestationPointsPerTurn();
-            break;
+                static_cast<GameCore::DeforestationTypes>(deforestDef->GetCollectionIndex());
+            iReturnValue = deforestDef->GetDeforestationPointsPerTurn();
+            return iReturnValue;
         }
     }
     return iReturnValue;
