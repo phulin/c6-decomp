@@ -280,7 +280,10 @@ void Manager::InitializeModel() {
 // Linux XP2 RVA 0x2de68c0
 Instance * Manager::AppendRiver() {
     InitializeModel();
-    return AddRiver(EditRiverModel().m_NextRiverID++);
+    auto & kModel = EditRiverModel();
+    const RiverID iRiverID = kModel.m_NextRiverID.get();
+    kModel.m_NextRiverID++;
+    return AddRiver(iRiverID);
 }
 
 // Linux XP2 RVA 0x2de6bf0
