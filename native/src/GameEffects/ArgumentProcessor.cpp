@@ -130,17 +130,24 @@ bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentString& out_value
 // Linux XP2 RVA 0x2326650
 bool ArgumentProcessor::GetBooleanValue(ArgumentName name, bool default_value) const {
     const auto* arg = FindArgument(name);
-    bool result;
-    return arg && Parse(arg->Value, result) ? result : default_value;
+    if (arg) {
+        bool result;
+        if (Parse(arg->Value, result)) return result;
+    }
+    return default_value;
 }
 
 // Linux XP2 RVA 0x2326690
 ArgumentNumeric ArgumentProcessor::GetNumericValue(
     ArgumentName name, const ArgumentNumeric& default_value) const {
-    if (const auto* arg = FindArgument(name)) {
-        ArgumentNumeric base(0);
-        if (Parse(arg->Value, base))
-            return ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+    const auto* arg = FindArgument(name);
+    if (arg) {
+        ArgumentNumeric base_value(0);
+        if (Parse(arg->Value, base_value)) {
+            ArgumentNumeric processed_value = ProcessNumeric(
+                arg->Function, base_value, arg->Extra, arg->SecondExtra);
+            return processed_value;
+        }
     }
     return default_value;
 }
