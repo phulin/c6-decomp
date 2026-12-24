@@ -451,6 +451,36 @@ class MatcherTest(unittest.TestCase):
         self.image.functions[thunk.name].append(target._replace(value=0x3300))
         self.assertIsNone(resolve())
 
+    def test_nested_short_jump_needs_both_destinations_in_common_text(self):
+        wrapper = Symbol("_Z4wrapIZ4GamevE3$_0EvT_", 2, 3, 0, 6)
+        thunk = Symbol("_Z4nextIZ4GamevE3$_0EvT_", 2, 4, 0, 5)
+        body = Symbol("_Z4workIZ4GamevE3$_0EvT_", 2, 5, 0, 1)
+        self.obj.functions = {s.name: [s] for s in (wrapper, thunk, body)}
+        self.obj.relocations = {3: [Relocation(2, PC32, thunk, -4)],
+                                4: [Relocation(1, PC32, body, -4)], 5: []}
+        self.obj.code = lambda s: {3: b"\x90\xe9" + bytes(4), 4: b"\xe9" + bytes(4), 5: b"\xc3"}[s.section]
+        linked = {wrapper.name: b"\x90\xeb\x0d", thunk.name: b"\xeb\x0e", body.name: b"\xc3"}
+        self.image.functions = {s.name: [s._replace(value=0x3100 + i * 16, size=len(linked[s.name]))]
+                                for i, s in enumerate((wrapper, thunk, body))}
+        self.image.vtables = {}
+        self.image.code = lambda s: linked[s.name]
+        common = self.obj.common_text = SimpleNamespace(
+            functions={n: [v[0]._replace(section=3, value=v[0].value - 0x3000)]
+                       for n, v in self.image.functions.items()},
+            sections={3: SimpleNamespace(name=".text")}, relocations={3: []}, code=self.image.code)
+
+        def resolve():
+            call = Relocation(1, PC32, wrapper, -4)
+            return local_target(self.image, self.obj, call, {}, 0, self.rva)
+
+        address, proof = resolve()
+        self.assertEqual(address, 0x3100)
+        child = proof["references"][2]
+        self.assertTrue(child["common_text"])
+        self.assertEqual(child["references"][1]["address"], "0x3120")
+        common.functions[body.name][0] = body._replace(section=3, value=0x121)
+        self.assertIsNone(resolve())
+
     def test_shared_section_callee_requires_exact_bytes_and_destinations(self):
         for local_type in ("3$_0", "4Pair"):
             with self.subTest(local_type=local_type):
