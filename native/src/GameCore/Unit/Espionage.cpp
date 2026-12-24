@@ -101,11 +101,6 @@ bool Espionage::IsCounterspyEntireCity() const {
     return m_bCounterSpyEntireCity;
 }
 
-// Linux XP2 RVA 0x2bea2a0
-void Espionage::SetIsEscaping(bool bNewValue) {
-    m_bEscaping = bNewValue;
-}
-
 // Linux XP2 RVA 0x2bea2b0
 DistrictTypes Espionage::GetEscapeRoute() const {
     return m_eEscapeRoute;

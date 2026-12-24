@@ -214,11 +214,6 @@ bool Experience::CanEarnExperience(const GameCore::Unit::Instance*) const {
 // Linux XP2 RVA 0x2c180e0
 Experience::~Experience() = default;
 
-// Linux XP2 RVA 0x213cfe0
-const Experience::NameString& Experience::GetVeteranName() const {
-    return m_sVeteranName;
-}
-
 // Linux XP2 RVA 0x2422fe0
 void Experience::ChangePromoteNoFinishMoves(int iModifier) {
     // XP2 increments once regardless of the supplied modifier.

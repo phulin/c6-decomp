@@ -25,6 +25,7 @@
 #include "GameCore/Rules/Units/Instance.hpp"
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/ExperienceVeteranName.inl"
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/CManager.hpp"

@@ -3,6 +3,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceEditEspionage.inl"
 #include "GameCore/Player/InstanceEditDiplomacy.inl"
 #include "GameCore/Player/FormationsAccess.inl"
 #include "GameCore/Player/TreasuryAccess.inl"
@@ -869,11 +870,6 @@ GameCore::Player::GreatPeoplePoints & Instance::EditGreatPeoplePoints() {
 // Linux XP2 RVA 0x24215a0
 void Instance::ChangeNumberOfModifiedCityTiles(int iModifier) {
     m_iModifiedTiles = m_iModifiedTiles.get() + iModifier;
-}
-
-// Linux XP2 RVA 0x24215d0
-GameCore::Player::Espionage & Instance::EditEspionage() {
-    return *m_pkEspionage;
 }
 
 // Linux XP2 RVA 0x2421a10
