@@ -521,11 +521,6 @@ void Feature::SetAdjacentYields(Feature_AdjacentYieldReferenceCollection && adja
     m_AdjacentYields = std::move(adjacentYields);
 }
 
-// Linux XP2 RVA 0x21d6780
-const Feature_RemoveReferenceCollection & Feature::GetFeatureRemoveCollection() const {
-    return m_FeatureRemoveCollection;
-}
-
 // Linux XP2 RVA 0x22930a0
 void Feature::SetFeatureRemoveCollection(Feature_RemoveReferenceCollection && featureRemoveCollection) {
     m_FeatureRemoveCollection = std::move(featureRemoveCollection);

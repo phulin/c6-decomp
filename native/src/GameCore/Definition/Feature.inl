@@ -24,4 +24,9 @@ inline bool Feature::IsRemovable() const {
     return m_Removable;
 }
 
+// Linux XP2 RVA 0x21d6780
+inline const Feature_RemoveReferenceCollection & Feature::GetFeatureRemoveCollection() const {
+    return m_FeatureRemoveCollection;
+}
+
 } // namespace GameCore::Definition

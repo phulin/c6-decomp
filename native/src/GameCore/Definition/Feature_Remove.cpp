@@ -4,11 +4,6 @@
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Yield.hpp"
 
-// Linux XP2 RVA 0x21d67c0
-int32 GameCore::Definition::Feature_Remove::GetYield() const {
-    return m_Yield;
-}
-
 // Linux XP2 RVA 0x2234ba0
 void GameCore::Definition::Feature_Remove::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
@@ -30,9 +25,6 @@ void GameCore::Definition::Feature_Remove::SetCollectionIndex(uint32 index) {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21d67b0
-const GameCore::Definition::Yield * Feature_Remove::GetYieldReference() const { return m_YieldReference; }
 
 // Linux XP2 RVA 0x21f9430
 void Feature_Remove::SetFeatureType(const char * featureType) {
