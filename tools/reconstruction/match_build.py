@@ -351,6 +351,15 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/BarbarianRecruitNode.cpp"
                 and recruiter not in includes):
             context.extend(["-include", recruiter])
+        # Homeland.cpp and BtMoveUnit.cpp see equality (0x1fe29c0) before
+        # instantiating operator!= (0x2127f00). In particular the call at
+        # 0x26d8b28 has no cleanup. Share a single explicit instantiation.
+        equality = "GameCore/TPlotCoord2.cpp"
+        if (source.resolve() in (ROOT / "native/src/GameCore/AI/Homeland.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/MoveUnitNode.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp")
+                and equality not in includes):
+            context.extend(["-include", equality])
         # BtMoveUnit.cpp defines MoveUnitNode::Execute (0x26d8880, line 217)
         # before MakeFormationNode::Execute (0x26d9e20, line 653). The latter
         # sees the earlier coordinate comparison instantiations.
@@ -371,14 +380,6 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/Fractal/Instance.cpp"
                 and fractal not in includes):
             context.extend(["-include", fractal])
-        # Homeland.cpp and BtMoveUnit.cpp see equality (0x1fe29c0) before
-        # instantiating operator!= (0x2127f00). In particular the call at
-        # 0x26d8b28 has no cleanup. Share a single explicit instantiation.
-        equality = "GameCore/TPlotCoord2.cpp"
-        if (source.resolve() in (ROOT / "native/src/GameCore/AI/Homeland.cpp",
-                                 ROOT / "native/src/GameCore/AI/BehaviorTree/MoveUnitNode.cpp")
-                and equality not in includes):
-            context.extend(["-include", equality])
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
         # SecretSociety constructors (0x2dcbe30, 0x2dcbea0) see the body of
         # SetInvalid, so the vector cleanup path for that call is absent.
