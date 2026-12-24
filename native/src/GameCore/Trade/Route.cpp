@@ -19,6 +19,25 @@
 
 namespace GameCore::Trade {
 
+// Linux XP2 RVA 0x2c11b40
+String::Basic Route::toLogString() const {
+    String::Basic retValue("");
+    String::Basic temp("");
+    retValue.Format("Resource %d (x%d)", static_cast<int>(m_eResourceType), m_iResourceQuantity);
+    retValue.Append(",Origin Yields");
+    const uint numYields = Definitions::GetYieldDefinitions().GetCount();
+    for (uint i = 0; i < numYields; ++i) {
+        temp.Format(",%.2f", GetOriginYieldAmount(static_cast<YieldTypes>(i)).AsFloat());
+        retValue.Append(temp);
+    }
+    retValue.Append(",Destination Yields");
+    for (uint i = 0; i < numYields; ++i) {
+        temp.Format(",%.2f", GetDestinationYieldAmount(static_cast<YieldTypes>(i)).AsFloat());
+        retValue.Append(temp);
+    }
+    return retValue;
+}
+
 // Linux XP2 RVA 0x2c117a0
 Route::~Route() = default;
 
