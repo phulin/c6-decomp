@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Game/Climate/ResourceModel.inl"
@@ -24,7 +25,7 @@
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitRetreat_XP1.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/PlayerRandomDamageArray.hpp"
@@ -839,8 +840,8 @@ int RandomEvents::PillageDistrict(int iPlotIndex, GameCore::PlayerTypes& iAffect
     if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
         auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (city) {
-            const int iPlotIndex = Context::Globals::GetMap()->GetPlotIndex(pkPlot->GetLocation());
-            if (city->GetBuildings().GetWonderAtLocation(iPlotIndex) == GameCore::BuildingTypes(-1)) {
+            if (city->GetBuildings().GetWonderAtLocation(
+                    Context::Globals::GetMap()->GetPlotIndex(pkPlot->GetLocation())) == GameCore::BuildingTypes(-1)) {
                 auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
                 const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
                 const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
@@ -848,14 +849,14 @@ int RandomEvents::PillageDistrict(int iPlotIndex, GameCore::PlayerTypes& iAffect
                     auto& kDistricts = city->EditDistricts();
                     auto* pkDistrict = kDistricts.EditDistrictAt(pkPlot->GetLocation());
                     if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
-                        const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-                        const auto& buildingXp2Definitions = Definitions::GetBuilding_XP2Definitions();
-                        for (auto* const& building : buildingDefinitions) {
+                        for (auto* const& building : Definitions::GetBuildingDefinitions()) {
                             const GameCore::BuildingTypes eBuilding =
                                 static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
                             if (city->GetBuildings().HasBuilding(eBuilding) &&
                                 city->GetBuildings().GetBuildingLocation(eBuilding) == iPlotIndex) {
-                                const auto* buildingDefXp2 = buildingXp2Definitions.Find(building->GetBuildingTypeHash());
+                                [[maybe_unused]] const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+                                const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+                                    building->GetBuildingTypeHash());
                                 if (!buildingDefXp2 || buildingDefXp2->IsPillage())
                                     city->EditBuildings().SetPillaged(eBuilding, true, false, GameCore::PlayerTypes(-1));
                             }
@@ -1020,9 +1021,7 @@ int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes
     if (!pkEventDef)
         return iNumKilled;
     const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
-    const unsigned short uiRange = static_cast<unsigned short>(iMax - iMin);
     for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
-        iNumKilled = 0;
         auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
         if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath())
             continue;
@@ -1033,7 +1032,8 @@ int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes
                 continue;
             GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
                 Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-            int iDieRoll = Context::Globals::GetGame()->GetRandNum(uiRange, "Random Event Unit Damage Roll");
+            int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+                static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
             int iDamage = iMin + iDieRoll;
             if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
                 auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
@@ -1061,7 +1061,6 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
     int iNumKilled = 0;
     const auto* pkMap = Context::Globals::GetMap();
     const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
-    const unsigned short uiRange = static_cast<unsigned short>(iMax - iMin);
     for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
         auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
         if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath() ||
@@ -1069,7 +1068,9 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
             continue;
         GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
             Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-        int iDamage = iMin + Context::Globals::GetGame()->GetRandNum(uiRange, "Random Event Unit Damage Roll");
+        int iDieRoll = Context::Globals::GetGame()->GetRandNum(
+            static_cast<unsigned short>(iMax - iMin), "Random Event Unit Damage Roll");
+        int iDamage = iMin + iDieRoll;
         if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
             auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
             if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
@@ -1078,10 +1079,13 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
                 if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID()))
                     iDamage = (100 + kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent)) * iDamage / 100;
             }
-            if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent) || pkLoopUnit->GetDisasterCharges() > 0)
+            if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
+                iDamage = 0;
+            if (pkLoopUnit->GetDisasterCharges() > 0)
                 iDamage = 0;
             const auto& unitRetreatDefinitions = Definitions::GetUnitRetreat_XP1Definitions();
-            const auto* pUnitDef = Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkLoopUnit->GetType()));
+            const auto& unitDefs = Definitions::GetUnitDefinitions();
+            const auto* pUnitDef = unitDefs.At(static_cast<unsigned int>(pkLoopUnit->GetType()));
             if (pUnitDef) {
                 for (const auto* pRetreatDef : unitRetreatDefinitions) {
                     if (pRetreatDef->GetUnitTypeHash() == pUnitDef->GetTypeHash()) {
@@ -1514,63 +1518,71 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
     const auto eEffectOperator = static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
         pkEvent->GetEffectOperatorTypeHash());
     switch (eEffectOperator) {
-    case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO: {
-        if (kPossibleEvent.m_eVolcano == GameCore::NamedVolcanoTypes(-1))
-            return false;
-        const auto iVolcanoPlot = kFeatureManager.GetVolcanoLocation(kPossibleEvent.m_eVolcano);
-        const auto* pTile = pkMap->GetPlot(iTileLocation);
-        const auto* pVolcanoTile = pkMap->GetPlot(iVolcanoPlot);
-        return pTile && pVolcanoTile && pTile->IsAdjacent(pVolcanoTile);
-    }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE: {
         if (kPossibleEvent.m_eNaturalWonderVolcano == GameCore::FeatureTypes(-1))
-            return false;
-        const auto iVolcanoPlots = kFeatureManager.GetNaturalWonderVolcanoLocation(
+            break;
+        auto iVolcanoPlots = kFeatureManager.GetNaturalWonderVolcanoLocation(
             kPossibleEvent.m_eNaturalWonderVolcano);
         const auto* pTile = pkMap->GetPlot(iTileLocation);
         if (!pTile)
-            return false;
+            break;
         for (int iVolcanoPlot : iVolcanoPlots) {
             const auto* pOtherTile = pkMap->GetPlot(iVolcanoPlot);
             if (pOtherTile && pTile->IsAdjacent(pOtherTile))
                 return true;
         }
-        return false;
+        break;
     }
-    case GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT:
-        return kPossibleEvent.m_iLocationPlotIndex != -1 && kPossibleEvent.m_iLocationPlotIndex == iTileLocation;
+    case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO: {
+        if (kPossibleEvent.m_eVolcano == GameCore::NamedVolcanoTypes(-1))
+            break;
+        const auto iVolcanoPlot = kFeatureManager.GetVolcanoLocation(kPossibleEvent.m_eVolcano);
+        const auto* pTile = pkMap->GetPlot(iTileLocation);
+        const auto* pVolcanoTile = pkMap->GetPlot(iVolcanoPlot);
+        if (pTile && pVolcanoTile && pTile->IsAdjacent(pVolcanoTile))
+            return true;
+        break;
+    }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN: {
         if (kPossibleEvent.m_eRiver == GameCore::NamedRiverTypes(-1))
-            return false;
+            break;
         const auto* pRiver = kRiverManager.GetRiver(kPossibleEvent.m_eRiver);
         if (!pRiver)
-            return false;
-        auto kRiverFloodplains = pRiver->GetFloodplains();
+            break;
+        const auto kRiverFloodplains = pRiver->GetFloodplains();
         for (const int iFloodplainLocation : kRiverFloodplains) {
             if (iFloodplainLocation == iTileLocation)
                 return true;
         }
-        return false;
+        break;
+    }
+    case GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT:
+        if (kPossibleEvent.m_iLocationPlotIndex != -1 && kPossibleEvent.m_iLocationPlotIndex == iTileLocation)
+            return true;
+        break;
+    case GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT: {
+        const auto* pkPlot = pkMap->GetPlot(iTileLocation);
+        if (!pkPlot)
+            break;
+        if (!GameCore::Game::Climate::Manager::Get().IsValidDroughtTile(
+                kPossibleEvent.m_eRandomEvent, pkPlot))
+            break;
+        if (GameCore::Game::Climate::Manager::Get().ScoreDroughtPlot(
+                kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0)
+            return true;
+        break;
     }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
         const auto* pkPlot = pkMap->GetPlot(iTileLocation);
         if (!pkPlot)
-            return false;
+            break;
         if (!GameCore::Game::Climate::Manager::Get().IsTerrainValid(
                 kPossibleEvent.m_eRandomEvent, pkPlot->GetTerrainType()))
-            return false;
-        return GameCore::Game::Climate::Manager::Get().ScoreStormPlot(
-            kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0;
-    }
-    case GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT: {
-        const auto* pkPlot = pkMap->GetPlot(iTileLocation);
-        if (!pkPlot)
-            return false;
-        if (!GameCore::Game::Climate::Manager::Get().IsValidDroughtTile(
-                kPossibleEvent.m_eRandomEvent, pkPlot))
-            return false;
-        return GameCore::Game::Climate::Manager::Get().ScoreDroughtPlot(
-            kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0;
+            break;
+        if (GameCore::Game::Climate::Manager::Get().ScoreStormPlot(
+                kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0)
+            return true;
+        break;
     }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE:
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER:
@@ -1579,16 +1591,17 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF: {
         const auto* pkPlot = pkMap->GetPlot(iTileLocation);
         if (!pkPlot)
-            return false;
+            break;
         if (!GameCore::Game::Climate::Manager::Get().IsValidOneOffTile(
                 kPossibleEvent.m_eRandomEvent, pkPlot))
-            return false;
-        return GameCore::Game::Climate::Manager::Get().ScoreOneOffPlot(
-            kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0;
+            break;
+        if (GameCore::Game::Climate::Manager::Get().ScoreOneOffPlot(
+                kPossibleEvent, pkPlot, pkEvent->GetHexes(), 0) != 0)
+            return true;
+        break;
     }
-    default:
-        return false;
     }
+    return false;
 }
 
 // Linux XP2 RVA 0x2cb7340

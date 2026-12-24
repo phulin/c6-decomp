@@ -122,11 +122,6 @@ int32 GameCore::Definition::RandomEvent::GetMinTurnAtRisk() const {
     return m_MinTurnAtRisk;
 }
 
-// Linux XP2 RVA 0x2973d40
-int32 GameCore::Definition::RandomEvent::GetDuration() const {
-    return m_Duration;
-}
-
 // Linux XP2 RVA 0x2974410
 int32 GameCore::Definition::RandomEvent::GetClimateChangePoints() const {
     return m_ClimateChangePoints;

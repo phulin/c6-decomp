@@ -34,3 +34,8 @@ inline int32 GameCore::Definition::RandomEvent::GetSeverity() const {
 inline const GameCore::Definition::RandomEvent_DamageReferenceCollection & GameCore::Definition::RandomEvent::GetDamageCollection() const {
     return m_DamageCollection;
 }
+
+// Linux XP2 RVA 0x2973d40
+inline int32 GameCore::Definition::RandomEvent::GetDuration() const {
+    return m_Duration;
+}
