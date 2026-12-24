@@ -7,6 +7,8 @@ description: Diagnose XP2 Clang 6 x86-64 register swaps, spills, stack slot orde
 
 Start with the first changed **value**. Trace its definition to its last use, including calls, loop backedges and unwind paths. At a call, identify the receiver and each argument on both sides. A consistent register permutation can be harmless. Two swapped moves into argument registers can reverse an influence transfer even if every opcode and call target matches (`0x2b24160`). For stack addresses, recover the base of the object and the member offset separately. Two accesses inside one stationary `Requirements::Results` can select different fields (`0x1fd9e00`).
 
+For stack mismatches, run `python3 -B tools/reconstruction/dwarf_locals.py --frame 0x21a7a80 0x2842cd0`. It batches requests for original local sizes and offsets. Check the frame base before comparing with `rsp`. A dash means no fixed location was reported. Use the same command without `--frame` for types and scopes. At `0x21a7a80` the 16-byte `tempField` holds a single 4-byte word. Its member DIE `0x0170b1f8` specifies 16-byte alignment. Verify the DIE before changing a shared declaration.
+
 ## Capture one method
 
 From the slot root, use its own compiler and native paths. Pass the same `--tree PATH` as the matcher when using shared generated declarations. For a registered RVA, the helper applies the default O1-noalias flags and automatic includes. It emits the input to each named pass. It does not run tests or update the matching cache.
