@@ -1,16 +1,11 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/Definition/Religion.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x217a490
 uint32 GameCore::Definition::Religion::GetCollectionIndex() const {
     return m_CollectionIndex;
-}
-
-// Linux XP2 RVA 0x217a4e0
-bool GameCore::Definition::Religion::IsRequiresCustomName() const {
-    return m_RequiresCustomName;
 }
 
 // Linux XP2 RVA 0x217a740

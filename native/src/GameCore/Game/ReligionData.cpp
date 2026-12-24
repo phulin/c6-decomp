@@ -1,5 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/Definition/Religion.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/ReligionData.inl"
