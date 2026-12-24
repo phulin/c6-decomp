@@ -1,3 +1,9 @@
+#include "GameCore/Game/TradeParameters.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
@@ -162,64 +168,60 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
     Player::Instance & originPlayer = Context::Globals::GetGame()->GetPlayer(originCity.GetOwner());
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     City::Instance * pDestinationCity = City::CManager::EditCity(destinationCity);
-    if (!pOriginCity || !pDestinationCity) return;
-    if (!CanStartRouteWithResource(originCity, destinationCity, resourceType)) return;
-
-    PlotIndexArray newPath;
-    bool foundNewPath = false;
-    if (!HasExistingPath(originCity, destinationCity)) {
-        foundNewPath = FindNewPath(originCity, destinationCity, newPath);
-        m_kGraph.AddPathToCity(originCity, destinationCity, newPath);
-    }
-
-    Route tradeRoute;
-    const int routeID = m_iTotalRoutesCreated.get();
-    m_iTotalRoutesCreated = routeID + 1;
-    tradeRoute.Initialize(routeID, Context::Globals::GetGame()->GetCurrentGameTurn(),
-                          traderUnit.GetComponentID(), originCity, destinationCity);
-    traderUnit.EditTrade().SetActiveRoute(originCity, destinationCity);
-    if (resourceType != ResourceTypes::NO_RESOURCE) {
-        const int resourceAmount = 1;
-        tradeRoute.SetResourceAttached(resourceType, resourceAmount);
-    }
-    m_kGraph.AddRouteToCity(originCity, destinationCity, tradeRoute);
-    LogRouteStarted(originCity, destinationCity, tradeRoute);
-
-    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(resourceType, originCity, destinationCity);
-    Route * rRoute = EditTempRoute(originCity, destinationCity);
-    if (rRoute) {
-        rRoute->SetFinalizing();
-        Player::Instance & destinationPlayer = Context::Globals::GetGame()->GetPlayer(pDestinationCity->GetOwner());
-        Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteEnded.Dispatch(
-            &originPlayer, &destinationPlayer, originCity, destinationCity);
-        DestroyTempRoute(*rRoute);
-    }
-
-    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
-    if (pPath) UpdateCitiesAlongPath(*pPath, originPlayer.GetID(), 1);
-
-    if (originPlayer.GetTrade().IsImmediateTradingPost()) {
-        if (!pDestinationCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
-            !pDestinationCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
-            Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
-                pDestinationCity, originPlayer);
-            pDestinationCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
-            Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
-            Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_IMMEDIATELY_CREATED_SUMMARY");
-            szSummary << pDestinationCity->GetName();
-            Reporting::Notification::Type notificationType(0xb2a63b95u);
-            Reporting::Notification::Send(originCity.GetOwner(), notificationType, pDestinationCity->GetLocation(),
-                                          szMessage, szSummary);
+    if (pOriginCity && pDestinationCity && CanStartRouteWithResource(originCity, destinationCity, resourceType)) {
+        if (!HasExistingPath(originCity, destinationCity)) {
+            PlotIndexArray newPath;
+            [[maybe_unused]] const bool foundNewPath = FindNewPath(originCity, destinationCity, newPath);
+            m_kGraph.AddPathToCity(originCity, destinationCity, newPath);
         }
-    }
 
-    Context::Globals::GetGame()->GetSignals().OnTradeRouteStarted.Dispatch(originCity, destinationCity);
-    Reporting::Event::Type routeStarted(0x20f2116eu);
-    Reporting::Event::Send(routeStarted, static_cast<int>(originPlayer.GetID()));
-    Reporting::Event::Type unitStarted(0x78932d93u);
-    Reporting::Event::Send(unitStarted, traderUnit.GetLocation(), static_cast<int>(originPlayer.GetID()));
-    Reporting::Event::Type routePair(0x5d706996u);
-    Reporting::Event::Send(routePair, originCity, destinationCity);
+        Route tradeRoute;
+        tradeRoute.Initialize(++m_iTotalRoutesCreated - 1, Context::Globals::GetGame()->GetCurrentGameTurn(),
+                              traderUnit.GetComponentID(), originCity, destinationCity);
+        traderUnit.EditTrade().SetActiveRoute(originCity, destinationCity);
+        if (resourceType != ResourceTypes::NO_RESOURCE) {
+            const int resourceAmount = 1;
+            tradeRoute.SetResourceAttached(resourceType, resourceAmount);
+        }
+        m_kGraph.AddRouteToCity(originCity, destinationCity, tradeRoute);
+        LogRouteStarted(originCity, destinationCity, tradeRoute);
+
+        Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(resourceType, originCity, destinationCity);
+        Route * rRoute = EditTempRoute(originCity, destinationCity);
+        if (rRoute) {
+            rRoute->SetFinalizing();
+            Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteEnded.Dispatch(
+                &originPlayer, &Context::Globals::GetGame()->GetPlayer(pDestinationCity->GetOwner()),
+                originCity, destinationCity);
+            DestroyTempRoute(*rRoute);
+        }
+
+        const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
+        if (pPath) {
+            UpdateCitiesAlongPath(*pPath, originPlayer.GetID(), 1);
+            if (IsInstantRoadPlacement(originPlayer.GetID()))
+                PlaceRoadAlongPath(*pPath, originPlayer.GetID());
+        }
+
+        if (originPlayer.GetTrade().IsImmediateTradingPost()) {
+            if (!pDestinationCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
+                !pDestinationCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
+                Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
+                    pDestinationCity, originPlayer);
+                pDestinationCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
+                Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
+                Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_IMMEDIATELY_CREATED_SUMMARY");
+                szSummary << pDestinationCity->GetName();
+                Reporting::Notification::Send(originCity.GetOwner(), Reporting::Notification::Type(0xb2a63b95u),
+                                              pDestinationCity->GetLocation(), szMessage, szSummary);
+            }
+        }
+
+        Context::Globals::GetGame()->GetSignals().OnTradeRouteStarted.Dispatch(originCity, destinationCity);
+        Reporting::Event::Send(Reporting::Event::Type(0x20f2116eu), static_cast<int>(originPlayer.GetID()));
+        Reporting::Event::Send(Reporting::Event::Type(0x78932d93u), traderUnit.GetLocation(), static_cast<int>(originPlayer.GetID()));
+        Reporting::Event::Send(Reporting::Event::Type(0x5d706996u), originCity, destinationCity);
+    }
 }
 
 // Linux XP2 RVA 0x2c06210
@@ -277,33 +279,28 @@ void Manager::ExpireRoute(Player::CityID originCity, Player::CityID destinationC
     if (pOriginCity && pDestinationCity) {
         if (!pOriginCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
             !pOriginCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
-            Player::Instance & owner = Context::Globals::GetPlayer(originCity.GetOwner());
             Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
-                pOriginCity, owner);
+                pOriginCity, Context::Globals::GetPlayer(originCity.GetOwner()));
             pOriginCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_SUMMARY");
             szSummary << pOriginCity->GetName();
-            Reporting::Notification::Type notificationType(0xb2a63b95u);
-            Reporting::Notification::Send(originCity.GetOwner(), notificationType, pOriginCity->GetLocation(),
-                                          szMessage, szSummary);
+            Reporting::Notification::Send(originCity.GetOwner(), Reporting::Notification::Type(0xb2a63b95u),
+                                              pOriginCity->GetLocation(), szMessage, szSummary);
         }
         if (!pDestinationCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
             !pDestinationCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
-            Player::Instance & owner = Context::Globals::GetPlayer(originCity.GetOwner());
             Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
-                pDestinationCity, owner);
+                pDestinationCity, Context::Globals::GetPlayer(originCity.GetOwner()));
             pDestinationCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_SUMMARY");
             szSummary << pDestinationCity->GetName();
-            Reporting::Notification::Type notificationType(0xb2a63b95u);
-            Reporting::Notification::Send(originCity.GetOwner(), notificationType,
-                                          pDestinationCity->GetLocation(),
-                                          szMessage, szSummary);
+            Reporting::Notification::Send(originCity.GetOwner(), Reporting::Notification::Type(0xb2a63b95u),
+                                              pDestinationCity->GetLocation(), szMessage, szSummary);
         }
+        CleanupRemovedRoute(expiredRoute, true, RouteEndedReason::EXPIRED);
     }
-    CleanupRemovedRoute(expiredRoute, true, RouteEndedReason::EXPIRED);
 }
 
 // Linux XP2 RVA 0x2c066c0
@@ -363,9 +360,10 @@ bool Manager::IsRouteAllowed(Player::CityID originCity, Player::CityID destinati
     if (!visibility.IsRevealed(pOriginCity->GetLocation())) return false;
     if (originPlayer.IsMajor() && !visibility.IsRevealed(pDestinationCity->GetLocation())) return false;
     if (HasOutgoingRoute(originCity, destinationCity)) return false;
-    if (ignoreCapacity) return true;
-    const int outgoingRoutes = CountOutgoingRoutes(originCity.GetPlayer());
-    return outgoingRoutes < originPlayer.GetTrade().GetOutgoingRouteCapacity();
+    if (!ignoreCapacity &&
+        CountOutgoingRoutes(originCity.GetPlayer()) >= originPlayer.GetTrade().GetOutgoingRouteCapacity())
+        return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2c08270
@@ -399,25 +397,27 @@ FixedPoint Manager::CalculateOriginYieldFromPotentialRoute(Player::CityID origin
                                                             Player::CityID destinationCity,
                                                             YieldTypes yield) const {
     FixedPoint value(0);
-    const PlayerTypes originOwner = originCity.GetOwner();
-    const PlayerTypes destinationOwner = destinationCity.GetOwner();
+    const bool domestic = originCity.GetOwner() == destinationCity.GetOwner();
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-    if (!pOriginCity || !pDestinationCity) return value;
-    const City::Districts & kOriginCityDistricts = pOriginCity->GetDistricts();
-    const City::Districts & kDestinationCityDistricts = pDestinationCity->GetDistricts();
-    const auto & districtTradeYields = Definitions::GetDistrict_TradeRouteYieldDefinitions();
-    const bool domestic = originOwner == destinationOwner;
-    for (auto it = districtTradeYields.begin(); it != districtTradeYields.end(); ++it) {
-        const auto * pDistrictYield = *it;
-        if (pDistrictYield->GetYieldReference()->GetCollectionIndex() != static_cast<int>(yield)) continue;
-        const DistrictTypes district = static_cast<DistrictTypes>(pDistrictYield->GetDistrictReference()->GetCollectionIndex());
-        const int originDistricts = kOriginCityDistricts.GetNumDistrictsOfType(district, true, false);
-        value += FixedPoint(pDistrictYield->GetYieldChangeAsOrigin() * originDistricts);
-        const int destinationDistricts = kDestinationCityDistricts.GetNumDistrictsOfType(district, true, false);
-        const float change = domestic ? pDistrictYield->GetYieldChangeAsDomesticDestination()
-                                      : pDistrictYield->GetYieldChangeAsInternationalDestination();
-        value += FixedPoint(change * destinationDistricts);
+    if (pOriginCity && pDestinationCity) {
+        const City::Districts & kOriginCityDistricts = pOriginCity->GetDistricts();
+        const City::Districts & kDestinationCityDistricts = pDestinationCity->GetDistricts();
+        const auto & districtTradeYields = Definitions::GetDistrict_TradeRouteYieldDefinitions();
+        for (auto it = districtTradeYields.begin(); it != districtTradeYields.end(); ++it) {
+            if ((*it)->GetYieldReference()->GetCollectionIndex() == static_cast<int>(yield)) {
+                const auto district = static_cast<DistrictTypes>((*it)->GetDistrictReference()->GetCollectionIndex());
+                value += FixedPoint(
+                    kOriginCityDistricts.GetNumDistrictsOfType(district, true, false) * (*it)->GetYieldChangeAsOrigin());
+                const int destinationDistricts = kDestinationCityDistricts.GetNumDistrictsOfType(district, true, false);
+                if (domestic)
+                    value += FixedPoint(
+                        destinationDistricts * (*it)->GetYieldChangeAsDomesticDestination());
+                else
+                    value += FixedPoint(
+                        destinationDistricts * (*it)->GetYieldChangeAsInternationalDestination());
+            }
+        }
     }
     return value;
 }
@@ -428,26 +428,28 @@ void Manager::CalculateOriginYieldsFromPotentialRoute(Player::CityID originCity,
                                                        FixedPointBufferVector * paYields) const {
     const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
     paYields->assign(uiYieldCount, FixedPoint(0));
-    const PlayerTypes originOwner = originCity.GetOwner();
-    const PlayerTypes destinationOwner = destinationCity.GetOwner();
+    const bool domestic = originCity.GetOwner() == destinationCity.GetOwner();
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-    if (!pOriginCity || !pDestinationCity) return;
-    const City::Districts & kOriginCityDistricts = pOriginCity->GetDistricts();
-    const City::Districts & kDestinationCityDistricts = pDestinationCity->GetDistricts();
-    const auto & districtTradeYields = Definitions::GetDistrict_TradeRouteYieldDefinitions();
-    const bool domestic = originOwner == destinationOwner;
-    for (auto it = districtTradeYields.begin(); it != districtTradeYields.end(); ++it) {
-        const auto * pDistrictYield = *it;
-        const uint uiYield = static_cast<uint>(pDistrictYield->GetYieldReference()->GetCollectionIndex());
-        if (uiYield >= uiYieldCount) continue;
-        const DistrictTypes district = static_cast<DistrictTypes>(pDistrictYield->GetDistrictReference()->GetCollectionIndex());
-        const int originDistricts = kOriginCityDistricts.GetNumDistrictsOfType(district, true, false);
-        (*paYields)[uiYield] += FixedPoint(pDistrictYield->GetYieldChangeAsOrigin() * originDistricts);
-        const int destinationDistricts = kDestinationCityDistricts.GetNumDistrictsOfType(district, true, false);
-        const float change = domestic ? pDistrictYield->GetYieldChangeAsDomesticDestination()
-                                      : pDistrictYield->GetYieldChangeAsInternationalDestination();
-        (*paYields)[uiYield] += FixedPoint(change * destinationDistricts);
+    if (pOriginCity && pDestinationCity) {
+        const City::Districts & kOriginCityDistricts = pOriginCity->GetDistricts();
+        const City::Districts & kDestinationCityDistricts = pDestinationCity->GetDistricts();
+        const auto & districtTradeYields = Definitions::GetDistrict_TradeRouteYieldDefinitions();
+        for (auto it = districtTradeYields.begin(); it != districtTradeYields.end(); ++it) {
+            const auto yield = static_cast<YieldTypes>((*it)->GetYieldReference()->GetCollectionIndex());
+            if (static_cast<uint>(yield) < uiYieldCount) {
+                const auto district = static_cast<DistrictTypes>((*it)->GetDistrictReference()->GetCollectionIndex());
+                (*paYields)[static_cast<int>(yield)] += FixedPoint(
+                    kOriginCityDistricts.GetNumDistrictsOfType(district, true, false) * (*it)->GetYieldChangeAsOrigin());
+                const int destinationDistricts = kDestinationCityDistricts.GetNumDistrictsOfType(district, true, false);
+                if (domestic)
+                    (*paYields)[static_cast<int>(yield)] += FixedPoint(
+                        destinationDistricts * (*it)->GetYieldChangeAsDomesticDestination());
+                else
+                    (*paYields)[static_cast<int>(yield)] += FixedPoint(
+                        destinationDistricts * (*it)->GetYieldChangeAsInternationalDestination());
+            }
+        }
     }
 }
 
@@ -578,12 +580,22 @@ void Manager::CalculateOriginYieldsFromPath(Player::CityID originCity,
                         FixedPoint(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO())
                     ? transportationEfficiencyRatio
                     : FixedPoint(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO());
-            if (transportationEfficiencyRatio > FixedPoint(0))
-                (*paYields)[uiYield] +=
-                    CalculateOriginYieldFromPotentialRoute(originCity, destinationCity, yield) *
-                    transportationEfficiencyRatio;
+            if (transportationEfficiencyRatio > FixedPoint(0)) {
+                const FixedPoint baseGoldAmount =
+                    CalculateOriginYieldFromPotentialRoute(originCity, destinationCity, yield);
+                const FixedPoint modifiedGoldAmount = baseGoldAmount * transportationEfficiencyRatio;
+                (*paYields)[uiYield] += modifiedGoldAmount;
+            }
         }
     }
+}
+
+// Linux XP2 RVA 0x2c0ab70
+Route & Manager::CreateTempRoute(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
+    Route route;
+    route.Initialize(-1, Context::Globals::GetGame()->GetCurrentGameTurn(), Player::UnitID(), originCity, destinationCity);
+    m_tempRoutes.emplace_back(route);
+    return m_tempRoutes.at(m_tempRoutes.size() - 1);
 }
 
 // Linux XP2 RVA 0x2c09600
@@ -591,13 +603,16 @@ FixedPoint Manager::CalculateOriginYieldFromModifiers(Player::CityID originCity,
                                                        Player::CityID destinationCity,
                                                        YieldTypes yield, ResourceTypes resourceType,
                                                        bool includeTempRoute) {
-    if (yield == static_cast<YieldTypes>(-1)) return FixedPoint(0);
-    const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
-    auto * storage = static_cast<FixedPoint *>(__builtin_alloca(sizeof(FixedPoint) * uiYieldCount));
-    FixedPointBufferVector aYields(storage, uiYieldCount);
-    CalculateOriginYieldsFromModifiers(originCity, destinationCity, &aYields, resourceType,
-                                       includeTempRoute, yield);
-    return aYields[static_cast<int>(yield)];
+    if (yield != static_cast<YieldTypes>(-1)) {
+        const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
+        auto * storage = static_cast<FixedPoint *>(__builtin_alloca(sizeof(FixedPoint) * uiYieldCount));
+        FixedPointBufferVector aYields(storage, uiYieldCount);
+        CalculateOriginYieldsFromModifiers(originCity, destinationCity, &aYields, resourceType,
+                                           includeTempRoute, yield);
+        const FixedPoint result = aYields[static_cast<int>(yield)];
+        return result;
+    }
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2c096f0
@@ -873,94 +888,93 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
     bool domestic = originCity.GetOwner() == destinationCity.GetOwner();
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-    if (!pOriginCity || !pDestinationCity) {
+    if (pOriginCity && pDestinationCity) {
+        Player::Instance & originOwner = Context::Globals::GetPlayer(originCity.GetOwner());
+        Player::Instance & destinationOwner = Context::Globals::GetPlayer(destinationCity.GetOwner());
+        const Player::Trade & originPlayerTrade = originOwner.GetTrade();
+        const Player::Trade & destinationPlayerTrade = destinationOwner.GetTrade();
+        const City::Trade & originCityTrade = pOriginCity->GetTrade();
+        const City::Trade & destinationCityTrade = pDestinationCity->GetTrade();
+        bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originCity.GetOwner());
+        const bool bCityOwnersSuzerain =
+            destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner() ||
+            originOwner.GetInfluence().GetSuzerain() == destinationCity.GetOwner();
+
+        Route * pRoute = nullptr;
+        if (includeTempRoute) {
+            pRoute = EditRoute(originCity, destinationCity);
+            if (!pRoute) pRoute = EditTempRoute(originCity, destinationCity);
+            if (!pRoute) {
+                pRoute = &CreateTempRoute(originCity, destinationCity, resourceType);
+                Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteStarted.Dispatch(
+                    originCity, destinationCity);
+            }
+        }
+
+        for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
+            if (onlyYield != static_cast<YieldTypes>(-1) && uiYield != static_cast<uint>(onlyYield)) continue;
+            YieldTypes yield = static_cast<YieldTypes>(uiYield);
+            FixedPoint value(0);
+            if (domestic) {
+                uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
+                for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
+                    const Map::Plot::Instance * pDestinationPlot =
+                        City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
+                    if (pDestinationPlot && pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
+                        pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() == pDestinationCity->GetID() &&
+                        pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
+                        value += destinationPlayerTrade.GetDestinationYieldPerImprovementAtDestination(
+                            yield, pDestinationPlot->GetImprovementType());
+                    }
+
+                    const Map::Plot::Instance * pOriginPlot =
+                        City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
+                    if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
+                        pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
+                        pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+                        value += destinationPlayerTrade.GetDestinationYieldPerTerrainForDomestic(
+                            yield, pOriginPlot->GetTerrainType());
+                    }
+                }
+            } else {
+                value += destinationCityTrade.GetFlatYieldBonusFromOthers(yield);
+                if (bCityOwnersAllied) {
+                    const Player::Trade & originPlayerTrade =
+                        Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();
+                    value += originPlayerTrade.GetDestinationYieldForAllyRoute(yield);
+                }
+                if (bCityOwnersSuzerain) {
+                    const Player::Trade & originPlayerTrade =
+                        Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();
+                    value += originPlayerTrade.GetDestinationYieldForSuzerainRoute(yield);
+                }
+
+                uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
+                for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
+                    const Map::Plot::Instance * pDestinationPlot =
+                        City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
+                    if (pDestinationPlot && pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
+                        pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() == pDestinationCity->GetID() &&
+                        pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
+                        value += destinationPlayerTrade.GetDestinationYieldPerImprovementAtDestination(
+                            yield, pDestinationPlot->GetImprovementType());
+                    }
+
+                    const Map::Plot::Instance * pOriginPlot =
+                        City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
+                    if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
+                        pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
+                        pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+                        value += destinationPlayerTrade.GetDestinationYieldPerTerrainForInternational(
+                            yield, pOriginPlot->GetTerrainType());
+                    }
+                }
+            }
+            if (pRoute) value += pRoute->GetOriginYieldBonus(yield);
+            (*paYields)[uiYield] = value;
+        }
+    } else {
         paYields->assign(uiYieldCount, FixedPoint(0));
-        return;
-    }
-
-    Player::Instance & originOwner = Context::Globals::GetPlayer(originCity.GetOwner());
-    Player::Instance & destinationOwner = Context::Globals::GetPlayer(destinationCity.GetOwner());
-    const Player::Trade & originPlayerTrade = originOwner.GetTrade();
-    const Player::Trade & destinationPlayerTrade = destinationOwner.GetTrade();
-    const City::Trade & originCityTrade = pOriginCity->GetTrade();
-    const City::Trade & destinationCityTrade = pDestinationCity->GetTrade();
-    bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originCity.GetOwner());
-    bool bCityOwnersSuzerain = originOwner.GetInfluence().GetSuzerain() == destinationCity.GetOwner();
-    if (!bCityOwnersSuzerain)
-        bCityOwnersSuzerain = destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner();
-
-    Route * pRoute = nullptr;
-    if (includeTempRoute) {
-        pRoute = EditRoute(originCity, destinationCity);
-        if (!pRoute) pRoute = EditTempRoute(originCity, destinationCity);
-        if (!pRoute) {
-            pRoute = &CreateTempRoute(originCity, destinationCity, resourceType);
-            Context::Globals::GetGame()->GetSignals().OnPotentialTradeRouteStarted.Dispatch(
-                originCity, destinationCity);
-        }
-    }
-
-    for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
-        if (onlyYield != static_cast<YieldTypes>(-1) && uiYield != static_cast<uint>(onlyYield)) continue;
-        YieldTypes yield = static_cast<YieldTypes>(uiYield);
-        FixedPoint value(0);
-        if (domestic) {
-            uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
-            for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
-                const Map::Plot::Instance * pDestinationPlot =
-                    City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
-                if (pDestinationPlot && pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
-                    pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() == pDestinationCity->GetID() &&
-                    pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
-                    value += destinationPlayerTrade.GetDestinationYieldPerImprovementAtDestination(
-                        yield, pDestinationPlot->GetImprovementType());
-                }
-
-                const Map::Plot::Instance * pOriginPlot =
-                    City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
-                if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
-                    pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
-                    pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-                    value += destinationPlayerTrade.GetDestinationYieldPerTerrainForDomestic(
-                        yield, pOriginPlot->GetTerrainType());
-                }
-            }
-        } else {
-            value += destinationCityTrade.GetFlatYieldBonusFromOthers(yield);
-            if (bCityOwnersAllied) {
-                const Player::Trade & originPlayerTrade =
-                    Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();
-                value += originPlayerTrade.GetDestinationYieldForAllyRoute(yield);
-            }
-            if (bCityOwnersSuzerain) {
-                const Player::Trade & originPlayerTrade =
-                    Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();
-                value += originPlayerTrade.GetDestinationYieldForSuzerainRoute(yield);
-            }
-
-            uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
-            for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
-                const Map::Plot::Instance * pDestinationPlot =
-                    City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
-                if (pDestinationPlot && pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
-                    pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() == pDestinationCity->GetID() &&
-                    pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
-                    value += destinationPlayerTrade.GetDestinationYieldPerImprovementAtDestination(
-                        yield, pDestinationPlot->GetImprovementType());
-                }
-
-                const Map::Plot::Instance * pOriginPlot =
-                    City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
-                if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
-                    pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
-                    pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-                    value += destinationPlayerTrade.GetDestinationYieldPerTerrainForInternational(
-                        yield, pOriginPlot->GetTerrainType());
-                }
-            }
-        }
-        if (pRoute) value += pRoute->GetOriginYieldBonus(yield);
-        (*paYields)[uiYield] = value;
     }
 }
 
@@ -1076,14 +1090,6 @@ size_t Manager::CountTempRoutes() const {
 // Linux XP2 RVA 0x2c0c890
 void Manager::IterateTempRoutes(const std::function<void (const Route &)> & fnCallback) const {
     for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) fnCallback(*route);
-}
-
-// Linux XP2 RVA 0x2c0ab70
-Route & Manager::CreateTempRoute(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
-    Route route;
-    route.Initialize(-1, Context::Globals::GetGame()->GetCurrentGameTurn(), Player::UnitID(), originCity, destinationCity);
-    m_tempRoutes.emplace_back(route);
-    return m_tempRoutes.at(m_tempRoutes.size() - 1);
 }
 
 // Linux XP2 RVA 0x2c06540
@@ -1399,18 +1405,17 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
                                   RouteEndedReason reason) {
     const Player::CityID & originCity = removedRoute.m_kOriginCity;
     const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
-    const Route & route = removedRoute.m_kRoute;
-    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
-    if (!destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
+    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
+        !destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
     Player::Instance * pOwner = &Context::Globals::GetPlayer(originCity.GetOwner());
     const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
     if (pPath) UpdateCitiesAlongPath(*pPath, originCity.GetOwner(), -1);
-    LogRouteEnded(reason, originCity, destinationCity, route);
+    LogRouteEnded(reason, originCity, destinationCity, removedRoute.m_kRoute);
 
-    const ResourceTypes resourceType = route.GetResourceTypeAttached();
-    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(resourceType, destinationCity, originCity);
+    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
+        removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
     const Map::Instance & kMap = Map::GetInstance();
-    const Player::UnitID traderUnit = route.GetTraderUnit();
+    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
     PlotCoord originalTraderLocation;
     originalTraderLocation.SetInvalid();
     Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
@@ -1431,25 +1436,22 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
     const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
     Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
         pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
-    Reporting::Event::Type tradeEnded(0x20f2116e);
-    Reporting::Event::Send(tradeEnded, static_cast<int>(pOwner->GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x20f2116e), static_cast<int>(pOwner->GetID()));
+    // GetPathToCity can return null when the edge has no path.
     if (pPath) {
-        const Map::Instance & map = kMap;
         for (int iPlot : *pPath) {
-            const Map::Plot::Instance * pPlot = map.GetPlot(iPlot);
-            if (!pPlot || !pPlot->IsRoute()) continue;
-            Map::Route::Connections nConnectivityMask =
-                Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
-            Reporting::Event::Type eventType(0x7b65ff2eu, 0xa5eea1c0u);
-            const PlotCoord location = pPlot->GetLocation();
-            Reporting::Event::Send(eventType, location, nConnectivityMask.GetHighBits(),
-                                   nConnectivityMask.GetLowBits());
+            const Map::Plot::Instance * pPlot = kMap.GetPlot(iPlot);
+            if (pPlot && pPlot->IsRoute()) {
+                Map::Route::Connections nConnectivityMask =
+                    Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
+                Reporting::Event::Send(Reporting::Event::Type(0x7b65ff2eu, 0xa5eea1c0u),
+                                       pPlot->GetLocation(), nConnectivityMask.GetHighBits(),
+                                       nConnectivityMask.GetLowBits());
+            }
         }
     }
-    Reporting::Event::Type routeEnded(0x67e685cau);
-    Reporting::Event::Send(routeEnded, originalTraderLocation, static_cast<int>(pOwner->GetID()));
-    Reporting::Event::Type routePair(0x5d706996u);
-    Reporting::Event::Send(routePair, originCity, destinationCity);
+    Reporting::Event::Send(Reporting::Event::Type(0x67e685cau), originalTraderLocation, static_cast<int>(pOwner->GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x5d706996u), originCity, destinationCity);
 }
 
 // Linux XP2 RVA 0x2c071a0
@@ -1466,50 +1468,40 @@ void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & tr
         const PlotCoord traderLocation = traderUnit.GetLocation();
         const Player::CityID originCity = traderUnit.GetTrade().GetLastOriginTradeCity();
         const Player::CityID destinationCity = traderUnit.GetTrade().GetLastDestinationTradeCity();
-        if (HasOutgoingRoute(originCity, destinationCity)) {
-            CityRouteInfo removedRoute;
-            m_kGraph.RemoveRouteByCityPair(originCity, destinationCity, removedRoute);
-            for (const auto * yieldDefinition : Definitions::GetYieldDefinitions()) {
-                const YieldTypes yield = static_cast<YieldTypes>(yieldDefinition->GetCollectionIndex());
-                FixedPoint originYield = removedRoute.m_kRoute.GetOriginYieldAmount(yield);
-                FixedPoint destinationYield = removedRoute.m_kRoute.GetDestinationYieldAmount(yield);
-                FixedPoint combinedYield = originYield + destinationYield;
-                int goldEquivalent = 1;
-                if (yield != YIELD_GOLD)
-                    goldEquivalent = Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS();
-                plunderGold += combinedYield * FixedPoint(goldEquivalent);
-            }
-            const int routeHalfDuration =
-                Rules::Economic::Get().AdjustForGameSpeed(
-                    Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE()) / 2;
-            plunderGold *= FixedPoint(routeHalfDuration);
-            CleanupRemovedRoute(removedRoute, false, RouteEndedReason::PLUNDERED);
-
-            const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
-            const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
-            if (pOriginCity && pDestinationCity) {
-                const Localization::String activeRouteSummary = Localization::Lookup(
-                    "LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_ACTIVE_ROUTE");
-                szSummary = activeRouteSummary;
-                szSummary << kPlunderPlayer.GetCivilizationDescription();
-                szSummary << pOriginCity->GetName();
-                szSummary << pDestinationCity->GetName();
-            }
-            const PlayerTypes traderOwner = traderUnit.GetOwner();
-            Reporting::Notification::Type notificationType(0x6aaeb91fu);
-            Reporting::Notification::Send(traderOwner, notificationType, traderUnit.GetComponentID(),
-                                          traderLocation, szMessage, szSummary);
-            Context::Globals::GetGame()->GetSignals().TradeRoutePlundered.Dispatch(
-                &plunderingUnit, &traderUnit, traderLocation);
+        if (!HasOutgoingRoute(originCity, destinationCity)) return;
+        CityRouteInfo removedRoute;
+        m_kGraph.RemoveRouteByCityPair(originCity, destinationCity, removedRoute);
+        for (const auto * yieldDefinition : Definitions::GetYieldDefinitions()) {
+            const YieldTypes yield = static_cast<YieldTypes>(yieldDefinition->GetCollectionIndex());
+            const FixedPoint baseValue = removedRoute.m_kRoute.GetOriginYieldAmount(yield) +
+                                         removedRoute.m_kRoute.GetDestinationYieldAmount(yield);
+            const FixedPoint multiplier(yield == YIELD_GOLD ? 1 :
+                Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS());
+            plunderGold += baseValue * multiplier;
         }
+        plunderGold *= FixedPoint(Rules::Economic::Get().AdjustForGameSpeed(
+            Context::Globals::GetParameters()->TRADE_ROUTE_TURN_DURATION_BASE()) / 2);
+        CleanupRemovedRoute(removedRoute, false, RouteEndedReason::PLUNDERED);
+
+        const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
+        const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
+        if (pOriginCity && pDestinationCity) {
+            szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_ACTIVE_ROUTE");
+            szSummary << kPlunderPlayer.GetCivilizationDescription();
+            szSummary << pOriginCity->GetName();
+            szSummary << pDestinationCity->GetName();
+        }
+        Reporting::Notification::Send(traderUnit.GetOwner(), Reporting::Notification::Type(0x6aaeb91fu),
+                                      traderUnit.GetComponentID(),
+                                      traderLocation, szMessage, szSummary);
+        Context::Globals::GetGame()->GetSignals().TradeRoutePlundered.Dispatch(
+            &plunderingUnit, &traderUnit, traderLocation);
     }
 
-    const int plunderGoldInteger = plunderGold.AsInt();
-    if (plunderGoldInteger < 51) plunderGold = 50;
-    else plunderGold = plunderGold.AsInt();
+    plunderGold = plunderGold.AsInt() > 50 ? plunderGold.AsInt() : 50;
     FixedPoint plunderYieldModifier(plunderingUnit.GetCombatModifiers().GetPlunderYieldModifier());
-    FixedPoint zero(0);
-    if (plunderYieldModifier > zero) {
+    if (plunderYieldModifier > FixedPoint(0)) {
         FixedPoint extraPlunderGold = plunderGold * plunderYieldModifier / FixedPoint(100);
         plunderGold += extraPlunderGold;
     }
@@ -1518,8 +1510,8 @@ void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & tr
         Context::Globals::ObserverCanSeePlayer(plunderPlayer)) {
         Localization::String szGold = Localization::Lookup("LOC_KILL_GOLD");
         szGold << plunderGold.AsInt();
-        Reporting::Event::Type eventType(0x45b517d6u, static_cast<uint>(YIELD_GOLD));
-        Reporting::Event::Send(eventType, traderUnit.GetComponentID(), traderUnit.GetLocation(), szGold);
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<uint>(YIELD_GOLD)),
+                               traderUnit.GetComponentID(), traderUnit.GetLocation(), szGold);
     }
 }
 

@@ -1,3 +1,4 @@
+#include "GameCore/Game/TradeParameters.inl"
 #include "GameCore/Game/EconomicParameters.inl"
 #include "GameCore/Game/TreasuryParameters.inl"
 #include "GameCore/Game/CombatParameters.inl"
@@ -1660,11 +1661,6 @@ int GameCore::Game::GlobalParameters::TOURISM_CULTURE_PER_CITIZEN() const {
     return m_TOURISM_CULTURE_PER_CITIZEN;
 }
 
-// Linux XP2 RVA 0x2a81330
-int GameCore::Game::GlobalParameters::GOLD_EQUIVALENT_OTHER_YIELDS() const {
-    return m_GOLD_EQUIVALENT_OTHER_YIELDS;
-}
-
 // Linux XP2 RVA 0x2a81440
 int GameCore::Game::GlobalParameters::TOURISM_DIFFERENT_RELIGION_REDUCTION() const {
     return m_TOURISM_DIFFERENT_RELIGION_REDUCTION;
@@ -2428,11 +2424,6 @@ int GameCore::Game::GlobalParameters::TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCOR
 // Linux XP2 RVA 0x2c0d0a0
 int GameCore::Game::GlobalParameters::TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_WATER_TILE() const {
     return m_TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_WATER_TILE;
-}
-
-// Linux XP2 RVA 0x2c0d510
-int GameCore::Game::GlobalParameters::TRADE_ROUTE_TURN_DURATION_BASE() const {
-    return m_TRADE_ROUTE_TURN_DURATION_BASE;
 }
 
 // Linux XP2 RVA 0x2c0d720
