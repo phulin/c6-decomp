@@ -325,7 +325,7 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
     if (bComputeForAttacker && (!pkAttacker || !pkAttacker->GetExperience().CanEarnExperience(pkDefender)))
         return 0;
     if (!bComputeForAttacker &&
-             (!pkDefender || !pkDefender->GetExperience().CanEarnExperience(pkAttacker) || !pkDefender->IsCombat()))
+        (!pkDefender || !pkDefender->GetExperience().CanEarnExperience(pkAttacker) || !pkDefender->IsCombat()))
         return 0;
 
     if (pkAttacker) {
@@ -1708,22 +1708,21 @@ FixedPoint Instance::GetDefenseStrengthModifier(
     GameEffects::CombatProposals::Handle handle,
     ::GameCore::Combat::Results* pkResults,
     ::GameCore::Combat::CombatMemberTypes eMemberType) {
-    FixedPoint xPenalty(0);
     if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT &&
         pkDefender->GetCombat(false) == 0 && pkDefender->GetAntiAirCombat() == 0) {
         return FixedPoint(0);
     }
 
+    const PlotCoord location = pkLocation ? pkLocation->GetLocation() : PlotCoord();
+    FixedPoint xPenalty(0);
     if (!pkDefender->GetCombatModifiers().IsNoReductionForDamage()) {
         const int iMaxHitPoints =
             Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
         if (iMaxHitPoints > 0) {
             const int iPercentDamaged = pkDefender->GetDamage() * 100 /
                 Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-            const int iStrengthReductionForDamageMod =
-                pkDefender->GetCombatModifiers().GetStrengthReductionForDamageModifier();
-            xPenalty = FixedPoint(0) - GetStrengthReductionForDamage(
-                iPercentDamaged, iStrengthReductionForDamageMod, -1, nullptr);
+            xPenalty = xPenalty - GetStrengthReductionForDamage(
+                iPercentDamaged, pkDefender->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
         }
     }
     if (xPenalty.Round() < 0 && pkResults) {
@@ -1760,8 +1759,8 @@ FixedPoint Instance::GetDefenseStrengthModifier(
     }
 
     if (pkDefender->IsEmbarked() &&
-        !pkDefender->GetCombatModifiers().CanFightWhileEmbarked()) {
-        if (pkResults) {
+        !pkDefender->GetCombatModifiers().CanFightWhileEmbarked() && pkResults) {
+        {
             Localization::String szString = Localization::Lookup(
                 "LOC_COMBAT_PREVIEW_EMBARKED_UNIT_STRENGTH");
             pkResults->AddPreviewText(eMemberType,
@@ -1780,7 +1779,7 @@ FixedPoint Instance::GetDefenseStrengthModifier(
         xBonus += GetAntiAirDefenseBonus(pkDefender, pkLocation, pkResults);
     } else {
         xBonus += GetTerritoryBonus(pkDefender, pkDefender->GetPlot(), eCombatType, pkResults);
-        xBonus += GetTerrainBonus(pkLocation, pkAttacker->GetPlot(), pkDefender,
+        xBonus += GetTerrainBonus(pkLocation, pkAttacker->GetPlot(), pkAttacker,
                                   eCombatType, pkResults);
         xBonus += GetFortificationBonus(pkDefender, eCombatType, pkResults);
         if (eCombatType == CombatTypes::COMBAT_RELIGIOUS) {
@@ -1813,23 +1812,22 @@ FixedPoint Instance::GetDefenseStrengthModifier(
         xBonus += FixedPoint(combatReference->DefenderStrengthModifier);
         if (pkResults) {
             GameEffects::ModifierReferenceList modifiers = combatProposals.GetModifiers(handle);
-            for (auto modifierIt = modifiers.begin(); modifierIt != modifiers.end(); ++modifierIt) {
-                std::shared_ptr<GameEffects::IModifier>& mod = *modifierIt;
+            for (std::shared_ptr<GameEffects::IModifier>& mod : modifiers) {
                 GameEffects::ModifierObjectReference owner = mod->GetOwner();
                 if (owner) {
                     GameEffects::IPlayerInterface* playerInterface =
-                        owner->QueryInterface<GameEffects::IPlayerInterface>();
+                        owner->TryQueryInterface<GameEffects::IPlayerInterface>();
                     if (playerInterface) {
-                        if (playerInterface->GetPlayer()->GetID() == defenderID) {
+                        if (defenderID == playerInterface->GetPlayer()->GetID()) {
                             Localization::String szString =
                                 gameEffects->GetTextProvider().GetTextByContext(
-                                    mod, "Preview", owner);
+                                    mod, "Preview", {});
                             pkResults->AddPreviewText(eMemberType,
                                 ::GameCore::Combat::Member::MODIFIER, szString);
                         }
                     } else {
                         GameEffects::IAllianceInterface* allianceInterface =
-                            owner->QueryInterface<GameEffects::IAllianceInterface>();
+                            owner->TryQueryInterface<GameEffects::IAllianceInterface>();
                         if (allianceInterface) {
                             const auto [firstPlayer, secondPlayer, allianceType] =
                                 allianceInterface->GetAlliance();
@@ -1837,7 +1835,7 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                             if (firstPlayer == defenderID || secondPlayer == defenderID) {
                                 Localization::String szString =
                                     gameEffects->GetTextProvider().GetTextByContext(
-                                        mod, "Preview", owner);
+                                        mod, "Preview", {});
                                 pkResults->AddPreviewText(eMemberType,
                                     ::GameCore::Combat::Member::MODIFIER, szString);
                             }
@@ -1865,10 +1863,8 @@ FixedPoint Instance::GetDefenseStrengthModifier(
 
     const int iPercentDamaged = pkDefender->GetDamage() * 100 /
         Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-    const int iStrengthReductionForDamageMod =
-        pkDefender->GetCombatModifiers().GetStrengthReductionForDamageModifier();
     FixedPoint xPenalty = FixedPoint(0) - GetDistrictStrengthReductionForDamage(
-        iPercentDamaged, iStrengthReductionForDamageMod, pkResults);
+        iPercentDamaged, pkDefender->GetCombatModifiers().GetStrengthReductionForDamageModifier(), pkResults);
     if (xPenalty.Round() < 0 && pkResults) {
         Localization::String szString = Localization::Lookup(
             "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
@@ -1915,7 +1911,7 @@ FixedPoint Instance::GetDefenseStrengthModifier(
 
     xBonus += GetBonusesVsOpponent(pkDefender, pkAttacker->GetOwner(), pkResults);
     xBonus += GetTerritoryBonus(pkDefender, pkDefender->GetPlot(), eCombatType, pkResults);
-    xBonus += GetTerrainBonus(pkLocation, pkAttacker->GetPlot(), pkDefender,
+    xBonus += GetTerrainBonus(pkLocation, pkAttacker->GetPlot(), nullptr,
                               eCombatType, pkResults);
     xBonus += GetFortificationBonus(pkDefender, eCombatType, pkResults);
     xBonus += GetSupportBonus(pkDefender, eCombatType, pkResults);
@@ -1947,10 +1943,10 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                     GameEffects::IPlayerInterface* playerInterface =
                         owner->QueryInterface<GameEffects::IPlayerInterface>();
                     if (playerInterface &&
-                        playerInterface->GetPlayer()->GetID() == defenderID) {
+                        defenderID == playerInterface->GetPlayer()->GetID()) {
                         Localization::String szString =
                             gameEffects->GetTextProvider().GetTextByContext(
-                                mod, "Preview", owner);
+                                mod, "Preview", {});
                         pkResults->AddPreviewText(eMemberType,
                             ::GameCore::Combat::Member::MODIFIER, szString);
                     }
@@ -2095,8 +2091,8 @@ FixedPoint Instance::GetAttackStrengthModifier(
     GameEffects::CombatProposals::Handle handle,
     ::GameCore::Combat::Results* pkResults,
     bool bShowDamage) {
-    if (!pkAttacker || pkAttacker->IsDelayedDeath() ||
-        !pkDefender || pkDefender->IsDelayedDeath()) {
+    if (!pkDefender || pkDefender->IsDelayedDeath()) return FixedPoint(0);
+    if (!pkAttacker || pkAttacker->IsDelayedDeath()) {
         return FixedPoint(0);
     }
 
@@ -2104,22 +2100,15 @@ FixedPoint Instance::GetAttackStrengthModifier(
     if (!pkAttacker->GetCombatModifiers().IsNoReductionForDamage()) {
         const int iPercentDamaged = pkAttacker->GetDamage() * 100 /
             Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-        const int iStrengthReductionForDamageMod =
-            pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier();
-        xPenalty = FixedPoint(0) - GetStrengthReductionForDamage(
-            iPercentDamaged, iStrengthReductionForDamageMod, -1, nullptr);
+        xPenalty = xPenalty - GetStrengthReductionForDamage(
+            iPercentDamaged, pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
     }
-    const int iRoundedPenalty = xPenalty.Round();
-    if (pkResults) {
-        if (iRoundedPenalty < 0) {
-            if (bShowDamage) {
-                Localization::String szString = Localization::Lookup(
-                    "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
-                szString << iRoundedPenalty;
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                    ::GameCore::Combat::Member::HEALTH, szString);
-            }
-        }
+    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
+        Localization::String szString = Localization::Lookup(
+            "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
+        szString << xPenalty.Round();
+        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+            ::GameCore::Combat::Member::HEALTH, szString);
     }
 
     const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
@@ -2128,7 +2117,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
             pkAttacker->GetCombatModifiers().GetFuelStrengthReductionModifier();
         if (iStrengthReductionInsufficientFuel > 0) {
             xPenalty -= FixedPoint(iStrengthReductionInsufficientFuel);
-            if (pkResults && bShowDamage) {
+            if (pkResults) {
                 const auto& pUnitInfo = Definitions::GetUnitDefinitions().At(
                     static_cast<uint32>(pkAttacker->GetType()));
                 const auto* pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(
@@ -2151,12 +2140,12 @@ FixedPoint Instance::GetAttackStrengthModifier(
         pkAttacker, pkDefender->GetPlot(), eCombatType, pkResults);
     FixedPoint xBonus(0);
     xBonus += GetBonusesVsOpponent(pkAttacker, pkDefender->GetOwner(), pkResults);
-    xBonus += GetTerritoryBonus(pkAttacker, pkAttacker->GetPlot(), eCombatType, pkResults);
+    xBonus += GetTerritoryBonus(pkAttacker, pkDefender->GetPlot(), eCombatType, pkResults);
     if (eCombatType == CombatTypes::COMBAT_RELIGIOUS) {
         xBonus += GetReligiousFlankingBonus(
-            pkAttacker, pkAttacker->GetPlot(), pkResults);
+            pkAttacker, pkDefender->GetPlot(), pkResults);
     } else {
-        xBonus += GetFlankingBonus(pkAttacker, pkAttacker->GetPlot(), eCombatType, pkResults);
+        xBonus += GetFlankingBonus(pkAttacker, pkDefender->GetPlot(), eCombatType, pkResults);
     }
     xBonus += GetMiscellaneousAttackBonus(pkAttacker, pkDefender->GetOwner(), pkResults);
     xBonus += GetNumberHolyCitiesCombatBonus(pkAttacker, eCombatType, pkResults);
@@ -2165,11 +2154,11 @@ FixedPoint Instance::GetAttackStrengthModifier(
     xBonus += GetDiplomaticCombatBonus(pkAttacker, eCombatType, true, pkResults);
     xBonus += GetEspionageCombatBonus(
         pkAttacker, eCombatType, pkDefender->GetOwner(), true, pkResults);
-    xBonus += GetCityCombatBonus(pkAttacker, pkAttacker->GetPlot(), pkResults);
+    xBonus += GetCityCombatBonus(pkAttacker, pkDefender->GetPlot(), pkResults);
     xBonus += GetAdjacentLevyBonus(pkAttacker, eCombatType, pkResults);
     xBonus += GetNumberAlliesCombatBonus(pkAttacker, eCombatType, pkResults);
     xBonus += GetUnusedMovementCombatBonus(pkAttacker, eCombatType, pkResults);
-    xBonus += GetCityFriendlyCombatBonus(pkAttacker, pkAttacker->GetPlot(), pkResults);
+    xBonus += GetCityFriendlyCombatBonus(pkAttacker, pkDefender->GetPlot(), pkResults);
     xBonus += GetPlayerReligionSpecificReligionCombatBonus(
         pkAttacker, eCombatType, pkResults);
 
@@ -2179,7 +2168,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
             Context::Globals::GetParameters()->COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER();
         if (iModifier != 0) {
             xPenalty -= FixedPoint(iModifier);
-            if (pkResults && bShowDamage) {
+            if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_LESS_EFFECTIVE_VS_LAND_UNITS_DESC");
                 szString << iModifier;
@@ -2194,7 +2183,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
             Context::Globals::GetParameters()->COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER();
         if (iModifier != 0) {
             xPenalty -= FixedPoint(iModifier);
-            if (pkResults && bShowDamage) {
+            if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_LESS_EFFECTIVE_VS_NAVAL_UNITS_DESC");
                 szString << iModifier;
@@ -2214,17 +2203,16 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xBonus += FixedPoint(combatReference->AttackerStrengthModifier);
         if (pkResults) {
             GameEffects::ModifierReferenceList modifiers = combatProposals.GetModifiers(handle);
-            for (auto modifierIt = modifiers.begin(); modifierIt != modifiers.end(); ++modifierIt) {
-                std::shared_ptr<GameEffects::IModifier>& mod = *modifierIt;
+            for (std::shared_ptr<GameEffects::IModifier>& mod : modifiers) {
                 GameEffects::ModifierObjectReference owner = mod->GetOwner();
                 if (owner) {
                     GameEffects::IPlayerInterface* playerInterface =
                         owner->QueryInterface<GameEffects::IPlayerInterface>();
                     if (playerInterface) {
-                        if (playerInterface->GetPlayer()->GetID() == attackerID) {
+                        if (attackerID == playerInterface->GetPlayer()->GetID()) {
                             Localization::String szString =
                                 gameEffects->GetTextProvider().GetTextByContext(
-                                    mod, "Preview", owner);
+                                    mod, "Preview", {});
                             pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                                 ::GameCore::Combat::Member::MODIFIER, szString);
                         }
@@ -2238,7 +2226,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
                             if (firstPlayer == attackerID || secondPlayer == attackerID) {
                                 Localization::String szString =
                                     gameEffects->GetTextProvider().GetTextByContext(
-                                        mod, "Preview", owner);
+                                        mod, "Preview", {});
                                 pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                                     ::GameCore::Combat::Member::MODIFIER, szString);
                             }
@@ -2361,22 +2349,15 @@ FixedPoint Instance::GetAttackStrengthModifier(
     if (!pkAttacker->GetCombatModifiers().IsNoReductionForDamage()) {
         const int iPercentDamaged = pkAttacker->GetDamage() * 100 /
             Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-        const int iStrengthReductionForDamageMod =
-            pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier();
-        xPenalty = FixedPoint(0) - GetStrengthReductionForDamage(
-            iPercentDamaged, iStrengthReductionForDamageMod, -1, nullptr);
+        xPenalty = xPenalty - GetStrengthReductionForDamage(
+            iPercentDamaged, pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1, nullptr);
     }
-    const int iRoundedPenalty = xPenalty.Round();
-    if (pkResults) {
-        if (iRoundedPenalty < 0) {
-            if (bShowDamage) {
-                Localization::String szString = Localization::Lookup(
-                    "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
-                szString << iRoundedPenalty;
-                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                    ::GameCore::Combat::Member::HEALTH, szString);
-            }
-        }
+    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
+        Localization::String szString = Localization::Lookup(
+            "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
+        szString << xPenalty.Round();
+        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+            ::GameCore::Combat::Member::HEALTH, szString);
     }
 
     const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
@@ -2409,7 +2390,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
     if (eCombatType == CombatTypes::COMBAT_RANGED &&
         pkAttacker->GetDomain() != DomainTypes::DOMAIN_SEA) {
         if (pkAttacker->GetCombatModifiers().GetIgnoreRangedVsDistrictPenalty()) {
-            if (pkResults && bShowDamage) {
+            if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_SIEGE_CANNON_UPGRADE");
                 pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
@@ -2419,7 +2400,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
             const int iModifier = Context::Globals::GetParameters()
                 ->COMBAT_RANGED_VS_DISTRICT_STRENGTH_MODIFIER();
             xPenalty -= FixedPoint(iModifier);
-            if (pkResults && bShowDamage) {
+            if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_LESS_EFFECTIVE_VS_WALLS_DESC");
                 szString << iModifier;
@@ -2430,7 +2411,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
     }
 
     FixedPoint xBonus(0);
-    xBonus += GetBonusesVsOpponent(pkAttacker, pkDefender->GetOwner(), pkResults);
+    xBonus += GetBonusesVsOpponent(pkAttacker, pkDefender->GetOwner(), nullptr);
     xBonus += GetTerritoryBonus(pkAttacker, pkDefender->GetPlot(), eCombatType, pkResults);
     xBonus += GetMiscellaneousAttackBonus(pkAttacker, pkDefender->GetOwner(), pkResults);
     xBonus += GetNumberHolyCitiesCombatBonus(pkAttacker, eCombatType, pkResults);
@@ -2448,7 +2429,9 @@ FixedPoint Instance::GetAttackStrengthModifier(
         pkAttacker, eCombatType, pkResults);
 
     const PlayerTypes attackerID = pkAttacker->GetOwner();
-    GameEffects::Instance* gameEffects = Context::Globals::GetGame()->GetGameEffects();
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
     GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
     const GameEffects::ProposedCombat* combatReference =
         combatProposals.GetCombatInfo(handle);
@@ -2456,16 +2439,15 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xBonus += FixedPoint(combatReference->AttackerStrengthModifier);
         if (pkResults) {
             GameEffects::ModifierReferenceList modifiers = combatProposals.GetModifiers(handle);
-            for (auto modifierIt = modifiers.begin(); modifierIt != modifiers.end(); ++modifierIt) {
-                std::shared_ptr<GameEffects::IModifier>& mod = *modifierIt;
+            for (std::shared_ptr<GameEffects::IModifier>& mod : modifiers) {
                 GameEffects::ModifierObjectReference owner = mod->GetOwner();
                 if (owner) {
                     GameEffects::IPlayerInterface* playerInterface =
                         owner->QueryInterface<GameEffects::IPlayerInterface>();
-                    if (playerInterface && playerInterface->GetPlayerId() == attackerID) {
+                    if (playerInterface && attackerID == playerInterface->GetPlayerId()) {
                         Localization::String szString =
                             gameEffects->GetTextProvider().GetTextByContext(
-                                mod, "Preview", owner);
+                                mod, "Preview", {});
                         pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                             ::GameCore::Combat::Member::MODIFIER, szString);
                     }
