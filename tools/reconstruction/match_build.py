@@ -154,6 +154,14 @@ def source_contexts(sources, tree, includes=()):
             if "FAutoVariableArithmetic.inl" not in includes:
                 context.extend(["-include", "FAutoVariableArithmetic.inl"])
             context.extend(["-include", team])
+        # Unit_Instance.h:542 and :587 read archived integers. Share the
+        # instantiation for the tribe index at Tactical.cpp:1628 (0x21993ab)
+        # and unit damage at Combat_Manager.cpp:2044 (0x28cfd2b).
+        unit_int = "GameCore/Unit/ArchivedInt.cpp"
+        if (source.resolve() in (ROOT / "native/src/GameCore/AI/Tactical.cpp",
+                                 ROOT / "native/src/GameCore/Combat/Manager.cpp")
+                and unit_int not in includes):
+            context.extend(["-include", unit_int])
         # Tactical.cpp:113 constructs the callbacks (0x2195b40) in the
         # same translation unit, without a cleanup at 0x21958f3.
         # The UnitID temporary in ExecuteLeaderFormationMoves (0x219fb79)

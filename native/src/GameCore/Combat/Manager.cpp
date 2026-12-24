@@ -163,9 +163,6 @@
 // cityPopulation vector destructor (0x28df910).
 extern template void Platform::StaticHeapAllocator<51, 0>::StaticFree(void*);
 
-// Instantiate the unit damage read before the combat result methods.
-template const int& FAutoVariable<int, GameCore::Unit::Instance>::get() const;
-
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_UNIT_CAPTURED;
 }
