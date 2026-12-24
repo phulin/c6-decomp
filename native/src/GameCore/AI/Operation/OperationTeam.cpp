@@ -5,7 +5,7 @@
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "Types/Vector.inl"
+#include "Types/VectorEraseRange.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -28,7 +28,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -317,6 +317,7 @@ bool OperationTeam::RecruitToMinimums(RecruitVector & recruitFrom, RecruitVector
             bool possibleUnit = matchingTypes != 0;
             if (!possibleUnit) continue;
             for (unsigned int j = 0; j < m_teamDef->Requirements.size(); ++j) {
+                if (i == j) continue;
                 const auto & secondRequirement = m_teamDef->Requirements[j];
                 const auto matchingRequirement = std::count_if(
                     roles.begin(), roles.end(), [&secondRequirement](
@@ -387,7 +388,7 @@ bool OperationTeam::RecruitToMinimums(RecruitVector & recruitFrom, RecruitVector
 // Linux XP2 RVA 0x215fa40
 bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector & desiredUnits, int enemyStrength,
                                       GameCore::FixedPoint advantageNeeded, const ::String::Basic & opName) {
-    if (GameCore::FixedPoint(enemyStrength) + advantageNeeded <= GameCore::FixedPoint(0.0f) ||
+    if (advantageNeeded + GameCore::FixedPoint(enemyStrength) <= GameCore::FixedPoint(0.0f) ||
         recruitFrom.size() == 0)
         return true;
     auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(Operation::AI_OPERATION_LOGGING);
@@ -441,7 +442,7 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
         if (possibleUnit) choices.push_back(unit);
     }
     const auto & heroManager = GameCore::Game::HeroesManager::Get();
-    while (strength < (GameCore::FixedPoint(enemyStrength) + advantageNeeded).AsInt() && choices.size() != 0) {
+    while (strength < (advantageNeeded + GameCore::FixedPoint(enemyStrength)).AsInt() && choices.size() != 0) {
         int bestDistance = -1;
         bool hasHero = false;
         auto best = choices.begin();
@@ -479,7 +480,7 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
                          GameCore::Definitions::GetUnitDefinitions().At(unsigned(unit->GetType()))->GetUnitType());
         }
     }
-    return strength >= (GameCore::FixedPoint(enemyStrength) + advantageNeeded).AsInt();
+    return strength >= (advantageNeeded + GameCore::FixedPoint(enemyStrength)).AsInt();
 }
 
 // Linux XP2 RVA 0x215e420

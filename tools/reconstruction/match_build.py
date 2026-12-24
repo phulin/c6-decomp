@@ -474,6 +474,12 @@ def source_contexts(sources, tree, includes=()):
                 and source.resolve() != societies
                 and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):
             context.extend(["-include", invalid])
+        # ChooseForRecruiting (Operation.cpp:969,971) sees both copies
+        # of the filter origin. OperationTeam construction (0x215e180)
+        # still has cleanup edges for the default coordinate constructor.
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/Operation/OperationTeam.cpp"
+                and "GameCore/PlotCoord.cpp" not in includes):
+            context.extend(["-include", "GameCore/PlotCoord.cpp"])
         # XP2 compiles this requirement as its own DWARF unit at 0x2641540.
         # Keep its callees opaque: visible GetSignals drops `this`, while the
         # ArgumentProcessor unit shifts its callback closure ordinals.

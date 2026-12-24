@@ -682,11 +682,6 @@ void Unit::SetPrereqPopulation(const GameCore::Optional<int> & prereqPopulation)
     m_PrereqPopulation = prereqPopulation;
 }
 
-// Linux XP2 RVA 0x2166960
-const UnitAiInfoReferenceCollection & Unit::GetAiInfoCollection() const {
-    return m_AiInfoCollection;
-}
-
 // Linux XP2 RVA 0x2323b40
 void Unit::SetAiInfoCollection(UnitAiInfoReferenceCollection && aiInfoCollection) {
     m_AiInfoCollection = std::move(aiInfoCollection);
