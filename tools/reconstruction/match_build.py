@@ -109,6 +109,16 @@ def source_contexts(sources, tree, includes=()):
             if "FAutoVariableAccess.inl" not in includes:
                 context.extend(["-include", "FAutoVariableAccess.inl"])
             context.extend(["-include", team])
+        # City_CulturalIdentity.cpp (DWARF unit 0x06714556) contains the
+        # trade route lambda (0x2875b90) before the governor visitor
+        # (0x2876440). Make the accessors visible before Trade instantiates
+        # the city's FAutoVariable members.
+        trade = "GameCore/City/CulturalIdentity/Trade.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/City/CulturalIdentity.cpp"
+                and trade not in includes):
+            if "FAutoVariableAccess.inl" not in includes:
+                context.extend(["-include", "FAutoVariableAccess.inl"])
+            context.extend(["-include", trade])
         # IInstance::GetID (0x2021490) is defined in Unit_IInstance.h:64.
         # In RansomClan::Start the visible getter lets Clang form the
         # UnitList address before calling GetID at 0x26a6779.

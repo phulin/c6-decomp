@@ -174,8 +174,9 @@ bool Citizens::TryAssignAllWorkers(bool sendEvents) {
     const auto fnPlotEnum = [kCityID](const GameCore::Map::Plot::Instance* adjacent) {
         return adjacent->GetCityAttributes().GetOwningCity() != kCityID;
     };
+    GameCore::Map::Plot::Instance* loopPlot;
     for (uint i = 0; i < CityHexspace::GetNumPlots(); ++i) {
-        GameCore::Map::Plot::Instance* loopPlot = CityHexspace::EditPlotFromCityIndex(m_pCity.get(), i);
+        loopPlot = CityHexspace::EditPlotFromCityIndex(m_pCity.get(), i);
         GameCore::Rules::Appeal::Get().UpdateAndTestAdjacent(loopPlot, fnPlotEnum);
         if (!CanWork(loopPlot)) continue;
         SimpleScoring plotScore;
@@ -206,19 +207,16 @@ void Citizens::SendPlotIndexWorkerChange(int index, int previousWorkers) const {
     if (iCurrentWorkers == previousWorkers) return;
     const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), index);
     if (!pPlot) return;
-    const GameCore::Reporting::Event::Type workerEvent(0x67001fe1);
-    const auto cityID = m_pCity->GetComponentID();
-    const GameCore::PlotCoord plotLocation = pPlot->GetLocation();
-    GameCore::Reporting::Event::Send(workerEvent, cityID, plotLocation, iCurrentWorkers, 0);
-    if (pPlot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT
-        || pPlot->GetImprovementOwner() != m_pCity->GetOwner()) return;
-    if (iCurrentWorkers != 0) {
-        if (previousWorkers != 0) return;
-        const GameCore::Reporting::Event::Type event(0x30ae2a3d, 0x6461324a);
-        GameCore::Reporting::Event::Send(event, pPlot->GetLocation());
-    } else if (previousWorkers != 0) {
-        const GameCore::Reporting::Event::Type event(0x30ae2a3d, 0xb973bf06);
-        GameCore::Reporting::Event::Send(event, pPlot->GetLocation());
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x67001fe1),
+        m_pCity->GetComponentID(), pPlot->GetLocation(), iCurrentWorkers, 0);
+    if (pPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT
+        && pPlot->GetImprovementOwner() == m_pCity->GetOwner()) {
+        if (iCurrentWorkers == 0)
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x30ae2a3d, 0xb973bf06), pPlot->GetLocation());
+        else if (previousWorkers == 0)
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x30ae2a3d, 0x6461324a), pPlot->GetLocation());
     }
 }
 
