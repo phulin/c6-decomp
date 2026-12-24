@@ -397,9 +397,6 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x1fcd140
 const char * Unit::GetDomain() const { return m_Domain.c_str(); }
 
-// Linux XP2 RVA 0x1fe2690
-const GameCore::Definition::Civic * Unit::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-
 // Linux XP2 RVA 0x1fe4b00
 const char * Unit::GetUnitType() const { return m_UnitType.c_str(); }
 

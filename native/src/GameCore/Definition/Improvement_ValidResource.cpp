@@ -4,11 +4,6 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Resource.hpp"
 
-// Linux XP2 RVA 0x21d5f60
-bool GameCore::Definition::Improvement_ValidResource::IsMustRemoveFeature() const {
-    return m_MustRemoveFeature;
-}
-
 // Linux XP2 RVA 0x223cee0
 void GameCore::Definition::Improvement_ValidResource::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
@@ -30,9 +25,6 @@ void GameCore::Definition::Improvement_ValidResource::SetCollectionIndex(uint32 
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x2194ca0
-const GameCore::Definition::Improvement * Improvement_ValidResource::GetImprovementReference() const { return m_ImprovementReference; }
 
 // Linux XP2 RVA 0x2200b40
 void Improvement_ValidResource::SetImprovementType(const char * improvementType) {

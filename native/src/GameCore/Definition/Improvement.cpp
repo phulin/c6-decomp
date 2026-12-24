@@ -590,11 +590,6 @@ void Improvement::SetValidBuildUnits(Improvement_ValidBuildUnitReferenceCollecti
     m_ValidBuildUnits = std::move(validBuildUnits);
 }
 
-// Linux XP2 RVA 0x21d5fa0
-const FeatureReferenceCollection & Improvement::GetValidFeatures() const {
-    return m_ValidFeatures;
-}
-
 // Linux XP2 RVA 0x2298270
 void Improvement::SetValidFeatures(FeatureReferenceCollection && validFeatures) {
     m_ValidFeatures = std::move(validFeatures);

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/TechGoalPrerequisites.inl"
 #include "GameCore/Definition/HarvestPrerequisite.inl"
 #include "GameCore/Definition/FeatureRemovalTech.inl"
 #include "GameCore/Definition/Feature.inl"
@@ -65,7 +66,7 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
     const GameCore::PlotCoord* neededPlot = myData.GoalPlot.Get();
     const TechPriorityList* neededTechs = myData.GoalTechs.Get();
     const CivicPriorityList* neededCivics = myData.GoalCivics.Get();
-    const bool mustPassAll = !myData.PassAll.Get() || *myData.PassAll.Get();
+    const bool mustPassAll = myData.PassAll.Get() != nullptr ? *myData.PassAll.Get() : true;
 
     myData.PresentValueAlreadyIncluded = false;
     myData.ContractOwner = owner.GetID();
@@ -124,75 +125,69 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
     const Player::Resources& playerResources = owner.GetResources();
 
     if (neededUnits) {
-        auto unitIt = neededUnits->begin();
-        if (unitIt != neededUnits->end()) {
-            do {
-                const auto& unit = *unitIt;
-                bool hasPrereq = false;
-                const Definition::Unit* const unitRef =
-                    Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit.Item));
-                const Definition::Technology* const prereqTechRef = unitRef->GetPrereqTechReference();
-                if (prereqTechRef) {
-                    const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
-                    if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
-                        currentTechList.push_back(BehaviorTreePriority<TechTypes>(
-                            prereqTech, unit.NumTurns, unit.Priority));
-                        hasPrereq = true;
-                    }
+        for (auto unitIt = neededUnits->begin(); unitIt != neededUnits->end(); ++unitIt) {
+            const auto& unit = *unitIt;
+            const Definition::Unit* const unitRef =
+                Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit.Item));
+            bool hasPrereq = false;
+            const Definition::Technology* const prereqTechRef = unitRef->GetPrereqTechReference();
+            if (prereqTechRef) {
+                const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
+                if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
+                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                        prereqTech, unit.NumTurns, unit.Priority));
+                    hasPrereq = true;
                 }
+            }
 
-                const Definition::Civic* const prereqCivicRef = unitRef->GetPrereqCivicReference();
-                if (prereqCivicRef) {
-                    const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
-                    if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
-                        currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
-                            civic, unit.NumTurns, unit.Priority));
-                        hasPrereq = true;
-                    }
+            const Definition::Civic* const prereqCivicRef = unitRef->GetPrereqCivicReference();
+            if (prereqCivicRef) {
+                const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
+                if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
+                    currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
+                        civic, unit.NumTurns, unit.Priority));
+                    hasPrereq = true;
                 }
-                if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
-            } while (++unitIt != neededUnits->end());
+            }
+            if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
         }
     }
 
     if (neededBuildings) {
-        auto buildingIt = neededBuildings->begin();
-        if (buildingIt != neededBuildings->end()) {
-            do {
-                const auto& building = *buildingIt;
-                if (building.Item == BuildingTypes(-1)) continue;
-                bool hasPrereq = false;
-                const Definition::Building* const buildingRef =
-                    Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(building.Item));
-                const Definition::Technology* const prereqTechRef = buildingRef->GetPrereqTechReference();
-                if (prereqTechRef) {
-                    const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
-                    if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
-                        currentTechList.push_back(BehaviorTreePriority<TechTypes>(
-                            prereqTech, building.NumTurns, building.Priority));
-                        hasPrereq = true;
-                    }
+        for (auto buildingIt = neededBuildings->begin(); buildingIt != neededBuildings->end(); ++buildingIt) {
+            const auto& building = *buildingIt;
+            if (building.Item == BuildingTypes(-1)) continue;
+            const Definition::Building* const buildingRef =
+                Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(building.Item));
+            bool hasPrereq = false;
+            const Definition::Technology* const prereqTechRef = buildingRef->GetPrereqTechReference();
+            if (prereqTechRef) {
+                const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());
+                if (prereqTech != TechTypes(-1) && !playerTechs.HasTech(prereqTech)) {
+                    currentTechList.push_back(BehaviorTreePriority<TechTypes>(
+                        prereqTech, building.NumTurns, building.Priority));
+                    hasPrereq = true;
                 }
+            }
 
-                const Definition::Civic* const prereqCivicRef = buildingRef->GetPrereqCivicReference();
-                if (prereqCivicRef) {
-                    const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
-                    if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
-                        currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
-                            civic, building.NumTurns, building.Priority));
-                        hasPrereq = true;
-                    }
+            const Definition::Civic* const prereqCivicRef = buildingRef->GetPrereqCivicReference();
+            if (prereqCivicRef) {
+                const CivicTypes civic = static_cast<CivicTypes>(prereqCivicRef->GetCollectionIndex());
+                if (civic != CivicTypes(-1) && !playerCivics.HasCivic(civic)) {
+                    currentCivicList.push_back(BehaviorTreePriority<CivicTypes>(
+                        civic, building.NumTurns, building.Priority));
+                    hasPrereq = true;
                 }
-                if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
-            } while (++buildingIt != neededBuildings->end());
+            }
+            if (hasPrereq && !mustPassAll) return ACTION_STATE::BT_SUCCESS;
         }
     }
 
     if (neededImprovements) {
         for (const auto improvement : *neededImprovements) {
-            bool hasPrereq = false;
             const Definition::Improvement* const improvementRef =
                 Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvement.Item));
+            bool hasPrereq = false;
             const Definition::Technology* const prereqTechRef = improvementRef->GetPrereqTechReference();
             if (prereqTechRef) {
                 const TechTypes prereqTech = static_cast<TechTypes>(prereqTechRef->GetCollectionIndex());

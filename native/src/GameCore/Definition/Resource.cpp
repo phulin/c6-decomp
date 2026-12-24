@@ -304,11 +304,6 @@ void Resource::SetSeaFrequency(int32 seaFrequency) {
     m_SeaFrequency = seaFrequency;
 }
 
-// Linux XP2 RVA 0x21d5560
-const Resource_HarvestReferenceCollection & Resource::GetHarvests() const {
-    return m_Harvests;
-}
-
 // Linux XP2 RVA 0x231fb50
 void Resource::SetHarvests(Resource_HarvestReferenceCollection && harvests) {
     m_Harvests = std::move(harvests);
@@ -317,11 +312,6 @@ void Resource::SetHarvests(Resource_HarvestReferenceCollection && harvests) {
 // Linux XP2 RVA 0x231fc10
 void Resource::SetImprovementAdjacentResourceCollection(Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection) {
     m_ImprovementAdjacentResourceCollection = std::move(improvementAdjacentResourceCollection);
-}
-
-// Linux XP2 RVA 0x2194c70
-const Improvement_ValidResourceReferenceCollection & Resource::GetImprovementCollection() const {
-    return m_ImprovementCollection;
 }
 
 // Linux XP2 RVA 0x231fc40
