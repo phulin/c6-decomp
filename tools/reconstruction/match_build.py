@@ -132,11 +132,14 @@ def source_contexts(sources, tree, includes=()):
         # XP2 Operation.cpp (DWARF unit 0x012e1418) defines OperationTeam's
         # IsFullStrengfth (0x215e410) alongside IsFullStrength (0x2163060).
         # Clang omits the unused player argument when it sees both bodies.
+        # UpdateUnits (0x2162df5) and UpdateEnemyInfo (0x2162805) inline
+        # FAutoVariable.h:462. Expose arithmetic before Operation.hpp first
+        # instantiates the operation's auto variables in OperationTeam.cpp.
         team = "GameCore/AI/Operation/OperationTeam.cpp"
         if (source.resolve() == ROOT / "native/src/GameCore/AI/Operation/Operation.cpp"
                 and team not in includes):
-            if "FAutoVariableAccess.inl" not in includes:
-                context.extend(["-include", "FAutoVariableAccess.inl"])
+            if "FAutoVariableArithmetic.inl" not in includes:
+                context.extend(["-include", "FAutoVariableArithmetic.inl"])
             context.extend(["-include", team])
         # Tactical.cpp:113 constructs the callbacks (0x2195b40) in the
         # same translation unit, without a cleanup at 0x21958f3.

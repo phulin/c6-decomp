@@ -1,3 +1,4 @@
+#include "FAutoVariableArithmetic.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/AliveIDs.inl"
@@ -16,7 +17,6 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "Types/Vector.inl"
-#include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
@@ -34,7 +34,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/IdList.hpp"
-#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/OperationTeamIterators.inl"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -489,39 +489,37 @@ bool Operation::MatchUnitsForFormation(int teamIndex, uint combatTag, uint civil
 
 // Linux XP2 RVA 0x2163470
 bool Operation::IsTargetValid(bool checkForBlocked) const {
-    const auto type = m_target.get().TargetType;
-    const auto & location = m_target.get().Location;
-    if (type == TARGET_ENEMY_COMBAT_DISTRICT) {
+    if (m_target.get().TargetType == TARGET_ENEMY_COMBAT_DISTRICT) {
         auto * district = GameCore::City::CManager::EditDistrict(m_target.get().TargetId);
         if (!district) return false;
-        const auto cityComponent = district->GetCity()->GetComponentID();
-        const GameCore::Player::ComponentID cityId(cityComponent);
+        const GameCore::Player::ComponentID cityId = district->GetCity()->GetComponentID();
         const auto & knowledge = m_player->GetTargets().GetKnowledgeBase();
         for (const auto & knownCity : knowledge.GetKnownCities()) {
             if (!(knownCity.GetId() == cityId)) continue;
             if (knownCity.GetNumDefenses() <= knownCity.GetNumDefensiveDistricts()) return true;
             if (m_opDefinition.get().TargetParameter == 1) return true;
             const int damageCutoff = Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON();
+            int numAtHalfDamage = 0;
+            int totalDamageToWalls = 0;
+            int totalDamageToGarrison = 0;
             GameCore::Combat::Results simulatedAttack;
             simulatedAttack.SetDistrict(GameCore::Combat::MEMBER_DEFENDER, district);
             const auto owner = district->GetOwner();
-            Context::Globals::GetPlayer(owner).GetCities();
+            [[maybe_unused]] const auto & enemyCities = Context::Globals::GetPlayer(owner).GetCities();
             bool hasUrbanDefenses = false;
             if (owner != GameCore::PlayerTypes{-1}) {
                 const auto & enemyPlayer = Context::Globals::GetPlayer(owner);
                 if (enemyPlayer.IsFreeCities()) {
                     if (district->IsDefensible()) {
                         const auto * city = district->GetCity();
-                        const auto * freeCity = GameCore::FreeCities::Manager::Get().GetFreeCityAt(city->GetLocation());
+                        const auto & manager = GameCore::FreeCities::Manager::Get();
+                        const auto * freeCity = manager.GetFreeCityAt(city->GetLocation());
                         if (freeCity) hasUrbanDefenses = freeCity->GetUrbanDefenses() > 0;
                     }
                 } else {
                     hasUrbanDefenses = enemyPlayer.GetCities().GetCityUrbanDefenses() > 0;
                 }
             }
-            int numAtHalfDamage = 0;
-            int totalDamageToGarrison = 0;
-            int totalDamageToWalls = 0;
             for (const auto & team : m_teams.get()) {
                 for (const auto & unitId : team) {
                     auto * unit = m_player->GetUnits().Find(unitId);
@@ -542,7 +540,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
                     totalDamageToWalls += damageToWalls;
                     if (damageToGarrison >= (damageCutoff >> 1) || damageToWalls >= (damageCutoff >> 1)) {
                         if (++numAtHalfDamage > 1) return true;
-                    } else if (totalDamageToGarrison > damageCutoff || totalDamageToWalls > damageCutoff * 2) {
+                    } else if (totalDamageToWalls > damageCutoff * 2 || totalDamageToGarrison > damageCutoff) {
                         return true;
                     }
                 }
@@ -550,48 +548,53 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
             return false;
         }
         return false;
-    }
-    if (type == TARGET_ALLY_SUPPORT) {
-        if (!location.IsValid()) return false;
+    } else if (m_target.get().TargetType == TARGET_ALLY_SUPPORT) {
+        if (!m_target.get().Location.IsValid()) return false;
+        const int searchDistance = 6;
         const auto & knowledge = m_player->GetTargets().GetKnowledgeBase();
         GameCore::AI::CivKnowledge::ArmyInfo army;
-        if (knowledge.GetArmyAt(m_target.get().Enemy, location, 6, army, 10, 2, false) <= 0)
+        if (knowledge.GetArmyAt(m_target.get().Enemy, m_target.get().Location, searchDistance, army, 10, 2, false) <= 0)
             return false;
         if (m_player->GetDiplomacy().HasAllied(m_target.get().Enemy)) {
             for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
                 if (m_player->GetDiplomacy().IsAtWarWith(other) &&
-                    knowledge.GetArmyAt(other, location, 6, army, 10, 2, false) > 0) return true;
+                    knowledge.GetArmyAt(other, m_target.get().Location, searchDistance, army, 10, 2, false) > 0) return true;
             }
-            return false;
+        } else if (m_player->GetDiplomacy().IsFightingAnyJointWarWith(m_target.get().Enemy)) {
+            const auto target = GameCore::Game::DiplomaticRelations::Get().GetJointWarTarget(
+                m_player->GetID(), m_target.get().Enemy);
+            if (knowledge.GetArmyAt(target, m_target.get().Location, searchDistance, army, 10, 2, false) > 0) return true;
         }
-        if (!m_player->GetDiplomacy().IsFightingAnyJointWarWith(m_target.get().Enemy)) return false;
-        const auto target = GameCore::Game::DiplomaticRelations::Get().GetJointWarTarget(
-            m_player->GetID(), m_target.get().Enemy);
-        return knowledge.GetArmyAt(target, location, 6, army, 10, 2, false) > 0;
-    }
-    if (type == TARGET_SETTLE_LOCATION) {
+        return false;
+    } else if (m_target.get().TargetType == TARGET_SETTLE_LOCATION) {
         const auto & visibility = Context::Globals::GetPlayerVisibility(m_player->GetID());
-        if (!location.IsValid()) return false;
-        const auto * map = Context::Globals::GetMap();
-        const auto * plot = map->GetPlot(location);
-        if (plot && !GameCore::City::Placement::IsValidFoundLocation(m_player->GetID(), plot->GetLocation())) return false;
-        if (!visibility.IsVisible(location) || !plot) return true;
-        const auto & mapUnits = Context::Globals::GetMap()->GetUnits();
-        if (mapUnits.GetUnitCount(location) <= 0) return true;
-        for (const auto unitId : mapUnits.GetUnits(location, uint{0})) {
-            const auto * unit = GameCore::Unit::CManager::GetUnit(unitId);
-            if (m_player->GetID() != unit->GetOwner() && !m_player->IsAtWarWith(unit->GetOwner()))
-                return m_blockedTurns.get() <= 2 && !checkForBlocked;
+        if (!m_target.get().Location.IsValid()) return false;
+        const auto * plot = Context::Globals::GetMap()->GetPlot(m_target.get().Location);
+        if (plot) {
+            if (!GameCore::City::Placement::IsValidFoundLocation(m_player->GetID(), plot->GetLocation())) return false;
+        }
+        if (visibility.IsVisible(m_target.get().Location) && plot) {
+            const auto & mapUnits = Context::Globals::GetMap()->GetUnits();
+            const int blockedTurnsForInvalid = 2;
+            if (mapUnits.GetUnitCount(m_target.get().Location) > 0) {
+                for (const auto unitId : mapUnits.GetUnits(m_target.get().Location, uint{0})) {
+                    const auto * unit = GameCore::Unit::CManager::GetUnit(unitId);
+                    if (m_player->GetID() != unit->GetOwner() && !m_player->IsAtWarWith(unit->GetOwner())) {
+                        if (m_blockedTurns.get() > blockedTurnsForInvalid || checkForBlocked) return false;
+                        break;
+                    }
+                }
+            }
         }
         return true;
-    }
-    if (type == TARGET_BARBARIAN_CAMP) {
+    } else if (m_target.get().TargetType == TARGET_BARBARIAN_CAMP) {
         for (const auto & camp : m_player->GetTargets().GetKnowledgeBase().GetKnownBarbCamps())
-            if (camp.GetLocation() == location) return true;
+            if (camp.GetLocation() == m_target.get().Location) return true;
         return false;
     }
-    if (type == TARGET_SCRIPT_SUPPLIED) return true;
-    return type == TARGET_DISASTER_CAPABLE;
+    if (m_target.get().TargetType == TARGET_SCRIPT_SUPPLIED ||
+        m_target.get().TargetType == TARGET_DISASTER_CAPABLE) return true;
+    return false;
 }
 
 } // namespace GameCore::AI::Operation
@@ -716,31 +719,30 @@ void Operation::UpdateEnemyInfo() {
         m_forceTargetSwitch = false;
     }
 
+    const int rangeOfConcern = 3;
     const auto & knowledge = m_player->GetTargets().GetKnowledgeBase();
     const auto * map = Context::Globals::GetMap();
     m_knownEnemyDistricts.clear();
     m_targetStrength = 0;
-    m_knownEnemies.clear();
-
     int enemyTargetStrength = 0;
+    m_knownEnemies.clear();
     GameCore::AI::CivKnowledge::ArmyInfo tempEnemies;
     for (const auto & playerId : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         if (playerId == m_target.get().Enemy ||
             (m_target.get().Enemy == GameCore::PlayerTypes{-1} && m_player->IsAtWarWith(playerId))) {
             if (playerId == m_target.get().Enemy) {
                 enemyTargetStrength = knowledge.GetArmyAt(
-                    playerId, m_target.get().Location, 3, tempEnemies, 0, 2, false);
-                m_targetStrength = int(unsigned(m_targetStrength.get()) + unsigned(enemyTargetStrength));
+                    playerId, m_target.get().Location, rangeOfConcern, tempEnemies, 0, 2, false);
+                m_targetStrength += enemyTargetStrength;
             } else {
-                const int strength = knowledge.GetArmyAt(
-                    playerId, m_target.get().Location, 3, tempEnemies, 0, 2, false);
-                m_targetStrength = int(unsigned(m_targetStrength.get()) + unsigned(strength));
+                m_targetStrength += knowledge.GetArmyAt(
+                    playerId, m_target.get().Location, rangeOfConcern, tempEnemies, 0, 2, false);
             }
 
             for (uint i = 0; i < knowledge.NumKnownCities(); ++i) {
                 const auto & city = knowledge.GetKnownCity(i);
                 if (city.OwnedBy(playerId) &&
-                    map->GetPlotDistance(city.GetLocation(), m_target.get().Location) <= 3)
+                    map->GetPlotDistance(city.GetLocation(), m_target.get().Location) <= rangeOfConcern)
                     m_knownEnemyDistricts.push_back(city);
             }
 
@@ -764,16 +766,14 @@ void Operation::UpdateEnemyInfo() {
     for (auto & cityInfo : m_knownEnemyDistricts) {
         m_targetStrength.edit() += cityInfo.GetDefense(false);
         if (cityInfo.GetDefense(false) > 0 && !isAttackingCity) {
-            isAttackingCity = true;
             if (enemyTargetStrength < GameCore::Player::Manager::GetInstance()
                     .GetPlayer(cityInfo.GetId().GetOwner())
                     .GetStats().GetMaxMeleeStrengthTrained()) {
-                const int strength = GameCore::Player::Manager::GetInstance()
+                m_targetStrength += GameCore::Player::Manager::GetInstance()
                     .GetPlayer(cityInfo.GetId().GetOwner())
-                    .GetStats().GetMaxMeleeStrengthTrained();
-                m_targetStrength = int(unsigned(m_targetStrength.get()) + unsigned(strength) -
-                                       unsigned(enemyTargetStrength));
+                    .GetStats().GetMaxMeleeStrengthTrained() - enemyTargetStrength;
             }
+            isAttackingCity = true;
         }
     }
 }
@@ -815,19 +815,16 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
         auto * const enemy = m_target.get().Enemy == GameCore::PlayerTypes{-1}
             ? nullptr
             : &GameCore::Player::Manager::GetInstance().GetPlayer(m_target.get().Enemy);
-        const int delta = team.UpdateUnits(
+        m_opStrength += team.UpdateUnits(
             m_treeControlId.get(), FixedPointT<8>(m_targetStrength.get()), enemy,
             lockTeamUnits, clearNewUnits && !addedNewUnit);
-        m_opStrength = int(unsigned(m_opStrength.get()) + unsigned(delta));
         if (m_opDefinition.get().UpdateTeamPoints) team.UpdateMovePoints();
     }
 
     m_currentCombatStrength = 0;
     for (auto & team : m_teams.edit()) {
-        const int delta = team.FindBattleLinesAgainst(
+        m_currentCombatStrength += team.FindBattleLinesAgainst(
             m_target.get().Enemy, m_opDefinition.get().OpName.c_str());
-        m_currentCombatStrength =
-            int(unsigned(m_currentCombatStrength.get()) + unsigned(delta));
     }
 }
 

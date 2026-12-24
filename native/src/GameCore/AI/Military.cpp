@@ -8,7 +8,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
-#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/OperationTeamIterators.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"

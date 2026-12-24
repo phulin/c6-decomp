@@ -843,16 +843,6 @@ int OperationTeam::AddUnitList() {
     return int(m_memberStorage.size() - 1);
 }
 
-// Linux XP2 RVA 0x214f370
-OperationTeam::const_iterator OperationTeam::begin() const {
-    return m_teamMembers.begin();
-}
-
-// Linux XP2 RVA 0x214f380
-OperationTeam::const_iterator OperationTeam::end() const {
-    return m_teamMembers.end();
-}
-
 // Linux XP2 RVA 0x26d7660
 OperationTeam::iterator OperationTeam::begin() {
     return m_teamMembers.begin();
