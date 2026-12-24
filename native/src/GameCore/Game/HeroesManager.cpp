@@ -1120,9 +1120,8 @@ void HeroesManager::SendCanFaithPurchaseHeroNotification(const City::Instance& k
         Localization::Lookup("LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_SUMMARY");
     szSummary << kHeroInfo.GetName();
     szSummary << kCity.GetName();
-    const PlayerTypes eOwner = kCity.GetOwner();
-    const Reporting::Notification::Type kType(0xd705417au);
-    Reporting::Notification::Send(eOwner, kType, kCity.GetLocation(), szMessage, szSummary);
+    Reporting::Notification::Send(kCity.GetOwner(), Reporting::Notification::Type(0xd705417au),
+                                  kCity.GetLocation(), szMessage, szSummary);
 }
 
 // Linux XP2 RVA 0x2657600

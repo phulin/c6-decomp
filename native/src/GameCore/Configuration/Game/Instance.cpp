@@ -319,11 +319,6 @@ std::vector<std::pair<const char*, const char*>> Instance::GetEnabledMods() cons
     return mods;
 }
 
-// Linux XP2 RVA 0x28e8990
-const Instance::MapType& Instance::GetGameValues() const {
-    return *m_pkGameVariants;
-}
-
 // Linux XP2 RVA 0x29fbd50
 Instance::MapType& Instance::EditGameValues() {
     return *m_pkGameVariants;

@@ -541,7 +541,6 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
 // Linux XP2 RVA 0x29790f0
 int Culture::AddArtifactToArchaeologist(Unit::Instance * pkUnit, bool bActingPlayer,
                                         GreatWorkTypes eGreatWorkType) {
-    int iGreatWorkIndex = -1;
     if (eGreatWorkType != static_cast<GreatWorkTypes>(-1)) {
         GreatWork kWork;
         kWork.m_eType = eGreatWorkType;
@@ -551,17 +550,19 @@ int Culture::AddArtifactToArchaeologist(Unit::Instance * pkUnit, bool bActingPla
         const eastl::vector<ArchaeologicalRecord, eastl::allocator> & kList =
             Archaeology::Get().GetArchaeologyList();
         if (iArtifactIndex >= 0 && iArtifactIndex < static_cast<int>(kList.size())) {
-            const ArchaeologicalRecord & kRecord = kList[static_cast<uint>(iArtifactIndex)];
-            kWork.m_ePlayer = bActingPlayer ? kRecord.m_eActingPlayerID : kRecord.m_eTargetPlayerID;
+            if (bActingPlayer)
+                kWork.m_ePlayer = kList[static_cast<uint>(iArtifactIndex)].m_eActingPlayerID;
+            else
+                kWork.m_ePlayer = kList[static_cast<uint>(iArtifactIndex)].m_eTargetPlayerID;
             kWork.m_szGreatPersonName = pkUnit->GetName();
             m_kGreatWorks.edit().push_back(kWork);
             pkUnit->EditArchaeology().SetArtifactIndex(iArtifactIndex);
             pkUnit->EditArchaeology().SetGreatWorkIndex(
                 static_cast<GreatWorkListIndex>(m_kGreatWorks.edit().size() - 1));
-            iGreatWorkIndex = static_cast<int>(m_kGreatWorks.edit().size()) - 1;
+            return static_cast<int>(m_kGreatWorks.edit().size()) - 1;
         }
     }
-    return iGreatWorkIndex;
+    return -1;
 }
 
 // Linux XP2 RVA 0x2979270

@@ -29,6 +29,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.inl"
+#include "GameCore/Configuration/Game/GameValues.inl"
 #include "GameCore/Configuration/Game/Resolver/Functions.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Configuration/Map/Functions.hpp"
@@ -861,15 +862,13 @@ void Initializer::InitializePlayer(const GameCore::Configuration::Game::Instance
 
 // Linux XP2 RVA 0x29f70f0
 void Initializer::InitializePlayerRandomAgendasForEra(GameCore::EraTypes eEra) {
-    const GameCore::Definition::RandomAgendaInEraCollection& kRandomAgendas =
-        GameCore::Definitions::GetRandomAgendaInEraDefinitions();
-    for (auto agenda = kRandomAgendas.begin(); agenda != kRandomAgendas.end(); ++agenda) {
-        if ((*agenda)->GetEraReference()->GetCollectionIndex() != static_cast<uint>(eEra)) continue;
-        InitializePlayerRandomAgendas(
-            static_cast<int>((*agenda)->GetNumAgendas()),
-            (*agenda)->GetAgendaTagCollection(),
+    int numRandomAgendas = 0;
+    for (auto* const& agenda : GameCore::Definitions::GetRandomAgendaInEraDefinitions()) {
+        if (agenda->GetEraReference()->GetCollectionIndex() != static_cast<uint>(eEra)) continue;
+        numRandomAgendas = static_cast<int>(agenda->GetNumAgendas());
+        InitializePlayerRandomAgendas(numRandomAgendas, agenda->GetAgendaTagCollection(),
             static_cast<GameCore::DiplomaticVisibilityTypes>(
-                (*agenda)->GetVisibilityReference()->GetCollectionIndex()),
+                agenda->GetVisibilityReference()->GetCollectionIndex()),
             static_cast<GameCore::PlayerTypes>(-1));
     }
 }
@@ -1372,9 +1371,10 @@ bool Initializer::ResolveScriptedValues(GameCore::Configuration::Game::Instance&
 
     GameCore::Configuration::Game::Instance kTempConfig;
     GameCore::WorldBuilder::Player::Serializer::ReadConfiguration(pkDatabase, kTempConfig);
+    int iCityStateCount = -1;
     const Data::TypedVariant* pkCityStateCount =
         kConfig.GetGameValues().FindVariant(GameCore::Utilities::MakeHash("CITY_STATE_COUNT"));
-    int iCityStateCount = pkCityStateCount ? static_cast<int>(*pkCityStateCount) : -1;
+    if (pkCityStateCount) iCityStateCount = static_cast<int>(*pkCityStateCount);
     for (GameCore::PlayerTypes playerID : kTempConfig.GetParticipantsIDs()) {
         if (iCityStateCount == 0) continue;
         const GameCore::Configuration::Player::Instance& kSourcePlayer =

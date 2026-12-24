@@ -15,7 +15,7 @@
 #include "GameCore/Definition/Properties/Types.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Combat/Results.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/History/Moment.hpp"
@@ -50,7 +50,9 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Context/EditGame.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/TurnManager.hpp"
@@ -1183,27 +1185,16 @@ void Eras::DoTurn() {
          : GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_AI);
      const int numCities = pDifficultyDef->GetProperty(uiProperty);
      const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
-     const auto& vFreeCityIDs = kPlayerManager.GetAliveFreeCityIDs();
-     auto itFreeCity = vFreeCityIDs.begin();
      GameCore::PlayerTypes eFreeCitiesPlayer = GameCore::PlayerTypes::NO_PLAYER;
-     if (itFreeCity != vFreeCityIDs.end()) {
-         if (numCities == 0) return;
-         eFreeCitiesPlayer = *itFreeCity;
-     } else {
-         return;
+     for (auto freeCityPlayer : kPlayerManager.GetAliveFreeCityIDs()) {
+         eFreeCitiesPlayer = freeCityPlayer;
+         break;
      }
-     if (eFreeCitiesPlayer == GameCore::PlayerTypes::NO_PLAYER) return;
+     if (!numCities || eFreeCitiesPlayer == GameCore::PlayerTypes::NO_PLAYER) return;
 
      ::Types::Vector<GameCore::Player::CityID, ::Types::LinearAlloc::Default<1, 0>> kCities;
-     GameCore::Player::Cities& kCityRange = kPlayer.EditCities();
-     auto itCity = kCityRange.begin();
-     const auto itCityEnd = kCityRange.end();
-     if (itCity != itCityEnd) {
-         do {
-             GameCore::City::Instance& kCity = *itCity;
-             if (!kCity.IsCapital()) kCities.push_back(kCity.GetComponentID());
-             ++itCity;
-         } while (itCity != itCityEnd);
+     for (GameCore::City::Instance& kCity : kPlayer.EditCities()) {
+         if (!kCity.IsCapital()) kCities.push_back(kCity.GetComponentID());
      }
      // Linux XP2 RVA 0x299b4e0
     eastl::sort(kCities.begin(), kCities.end(), [](
