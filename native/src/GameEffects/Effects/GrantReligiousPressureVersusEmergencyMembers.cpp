@@ -1,3 +1,4 @@
+#include "GameCore/Player/ReligionAccess.inl"
 #include "FixedPointT.inl"
 #include "RecycledIDContainer.inl"
 #include "GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.hpp"

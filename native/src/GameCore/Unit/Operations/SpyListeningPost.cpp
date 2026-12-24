@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Unit/Operations/SpyListeningPost.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
