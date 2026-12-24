@@ -5189,3 +5189,6 @@ void BuildQueue::Reset() {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x285ce10
+void GameCore::City::BuildQueue::RestoreVisualState() {}

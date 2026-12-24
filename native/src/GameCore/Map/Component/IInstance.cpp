@@ -28,3 +28,9 @@ bool IInstance::Write(::Serialization::OStream &) const { return true; }
 IInstance::~IInstance() = default;
 
 } // namespace GameCore::Map::Component
+
+// Linux XP2 RVA 0x2a426c0
+bool GameCore::Map::Component::IInstance::RestoreVisualState(VisualStateSequence) { return true; }
+
+// Linux XP2 RVA 0x2a426d0
+bool GameCore::Map::Component::IInstance::InitializeVisualState(VisualStateSequence) { return true; }

@@ -864,3 +864,6 @@ void GameCore::City::Growth::ChangeAmenitiesFromReligionAmenitiesFollowers(int v
 
 // Linux XP2 RVA 0x242cb60
 void GameCore::City::Growth::ChangeAmenitiesFromReligionMinimumFollowers(int value) { this->m_iAmenitiesFromReligionMinimumFollowers += value; }
+
+// Linux XP2 RVA 0x288c220
+void GameCore::City::Growth::RestoreVisualState() { BroadcastPopulationChange(); }

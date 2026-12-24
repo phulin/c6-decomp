@@ -20,3 +20,9 @@ void GameCore::Game::Component::IInstance::Update() {}
 
 // Linux XP2 RVA 0x2976db0
 void GameCore::Game::Component::IInstance::InitializeNewGame() {}
+
+// Linux XP2 RVA 0x2976d90
+bool GameCore::Game::Component::IInstance::RestoreVisualState(VisualStateSequence) { return true; }
+
+// Linux XP2 RVA 0x2976da0
+bool GameCore::Game::Component::IInstance::InitializeVisualState(VisualStateSequence) { return true; }

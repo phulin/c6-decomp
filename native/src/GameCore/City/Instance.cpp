@@ -1683,3 +1683,8 @@ void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2894b40
+const GameCore::LocalizationString& GameCore::City::Instance::GetLocalizedName() const {
+    return m_szName.get();
+}

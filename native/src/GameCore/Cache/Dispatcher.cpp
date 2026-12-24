@@ -271,3 +271,6 @@ unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int entrySize) {
 }
 
 } // namespace GameCore::Cache
+
+// Linux XP2 RVA 0x2723fe0
+void GameCore::Cache::Dispatcher::DoProfile() { LogStatus(); }
