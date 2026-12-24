@@ -142,8 +142,9 @@ bool ConstRequirement::References(const ModifierObjectReference& object) const {
     if (!object) return false;
     if (m_Context && m_Context->GetInstanceId() == object->GetInstanceId()) return true;
     if (m_Subject && m_Subject->GetInstanceId() == object->GetInstanceId()) return true;
-    for (const auto& inner : ConstRequirement::GetInnerRequirements()) {
-        if (inner->References(object)) return true;
+    const auto inner_requirements = ConstRequirement::GetInnerRequirements();
+    for (const auto& req : inner_requirements) {
+        if (req->References(object)) return true;
     }
     return false;
 }
