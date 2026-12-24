@@ -30,6 +30,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "HEXVec_i.inl"
+#include "HEXVecConstructors.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
