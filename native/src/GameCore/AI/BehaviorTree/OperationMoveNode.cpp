@@ -276,7 +276,9 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
             return false;
         };
         while (isFirstTeam && groupingDistance > 0 && start != connected) {
+            const auto endIndex = std::distance(start, connected);
             ASL::StdLib::Sort::sort(connected, units.end(), coherenceSort);
+            connected = start + endIndex;
             auto next = std::find_if_not(start, units.end(), inFlock);
             start = connected;
             connected = next;
