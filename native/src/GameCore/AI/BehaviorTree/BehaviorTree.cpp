@@ -433,6 +433,10 @@ void BehaviorTree::Read(Serialization::IStream& stream) {
     stream >> m_managedContracts;
 }
 
+// Linux XP2 RVA 0x26b3d20
+BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks(BehaviorTree* tree)
+    : m_parent(tree) {}
+
 // Linux XP2 RVA 0x26b3d60
 BehaviorTree::BehaviorTree()
     : m_syncArchive(*this, "BehaviorTree", AutoVariable::GetSyncManager()),
@@ -541,75 +545,69 @@ void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation
 
 // Linux XP2 RVA 0x26b66b0
 bool BehaviorTree::Update(Control::ControlPriority priority) {
-    bool result = true;
-    if (m_numNodes.get() == 0 || !m_treeManager || !(m_requestPriority == priority) ||
-        m_markForDestroy.get())
-        return result;
+    if (!m_numNodes.get()) return true;
+    if (!m_treeManager) return true;
+    if (m_requestPriority == priority && !m_markForDestroy.get()) {
+        GameCore::Player::Instance* owner = m_treeManager->GetOwner();
+        if (m_actionStates.get()[0] != ACTION_STATE::BT_READY &&
+            m_actionStates.get()[0] != ACTION_STATE::BT_DEFERRED)
+            return m_actionStates.get()[0] != ACTION_STATE::BT_READY;
 
-    GameCore::Player::Instance* owner = m_treeManager->GetOwner();
-    if (m_actionStates.get()[0] != ACTION_STATE::BT_READY &&
-        m_actionStates.get()[0] != ACTION_STATE::BT_DEFERRED) {
-        result = m_actionStates.get()[0] != ACTION_STATE::BT_READY;
-    } else {
-        for (unsigned int i = 0; i < m_numNodes.get(); i = Next(i)) {
-            NodeDefinition& definition = m_definitions.edit()[i];
-            DecisionState& decision = m_decisionStates.edit()[i];
-            m_actionStates.edit()[i] = UpdateNode(i, *owner, definition, decision);
+        for (unsigned int i = 0; i < m_numNodes.get();) {
+            m_actionStates.edit()[i] = UpdateNode(i, *owner, m_definitions.edit()[i], m_decisionStates.edit()[i]);
             if (m_actionStates.get()[i] == ACTION_STATE::BT_ERROR)
                 m_actionStates.edit()[0] = ACTION_STATE::BT_ERROR;
+            i = Next(i);
         }
 
         ACTION_STATE topActionState = m_actionStates.get()[0];
-        if (topActionState != ACTION_STATE::BT_READY && topActionState != ACTION_STATE::BT_ERROR &&
-            topActionState != ACTION_STATE::BT_DEFERRED) {
+        switch (topActionState) {
+        case ACTION_STATE::BT_READY:
+        case ACTION_STATE::BT_DEFERRED:
+        case ACTION_STATE::BT_ERROR:
+            break;
+        default:
             DoGameCoreActions(priority);
             m_actionsTaken = true;
         }
-        result = topActionState != ACTION_STATE::BT_DEFERRED;
+        return topActionState != ACTION_STATE::BT_DEFERRED;
     }
-    return result;
+    return true;
 }
 
 // Linux XP2 RVA 0x26b6890
 ACTION_STATE BehaviorTree::UpdateNode(unsigned int index, const GameCore::Player::Instance& owner,
                                       NodeDefinition& definition, DecisionState& decision) {
     unsigned int parentIndex = m_decisionStates.get()[index].Parent;
-    bool runFromDeferred = false;
-    if (parentIndex != index) {
-        runFromDeferred = true;
-        if (m_actionStates.get()[parentIndex] != ACTION_STATE::BT_DEFERRED)
-            runFromDeferred = false;
-    }
+    bool runFromDeferred = true;
+    if (parentIndex == index || m_actionStates.get()[parentIndex] != ACTION_STATE::BT_DEFERRED)
+        runFromDeferred = false;
 
-    ACTION_STATE result;
+    ACTION_STATE selectorState;
     switch (definition.NodeShape) {
+    case NODE_SHAPE::NS_PARENT:
+        if (!s_SelectorUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        selectorState = s_SelectorUpdateFunctions[definition.NodeType](decision, definition.Data);
+        return runFromDeferred ? ACTION_STATE::BT_DEFERRED : selectorState;
+    case NODE_SHAPE::NS_DECORATOR:
+        if (!s_DecoratorUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        selectorState = s_DecoratorUpdateFunctions[definition.NodeType](
+            decision, definition.Data, owner, *this);
+        return runFromDeferred ? ACTION_STATE::BT_DEFERRED : selectorState;
+    case NODE_SHAPE::NS_LEAF:
+        if (!s_LeafUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        selectorState = s_LeafUpdateFunctions[definition.NodeType](definition.Data, owner, *this);
+        return runFromDeferred ? ACTION_STATE::BT_DEFERRED : selectorState;
     case NODE_SHAPE::NS_DECISION:
     case NODE_SHAPE::NS_SUBTREE: {
         if (!s_DecisionUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
-        auto update = s_DecisionUpdateFunctions[definition.NodeType];
-        NodeData& data = definition.Data;
-        ACTION_STATE selectorState = m_actionStates.get()[index];
-        result = update(data, selectorState, runFromDeferred, owner, *this);
-        break;
+        selectorState = s_DecisionUpdateFunctions[definition.NodeType](
+            definition.Data, m_actionStates.get()[index], runFromDeferred, owner, *this);
+        return runFromDeferred ? ACTION_STATE::BT_DEFERRED : selectorState;
     }
-    case NODE_SHAPE::NS_PARENT:
-        if (!s_SelectorUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
-        result = s_SelectorUpdateFunctions[definition.NodeType](decision, definition.Data);
-        break;
-    case NODE_SHAPE::NS_LEAF:
-        if (!s_LeafUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
-        result = s_LeafUpdateFunctions[definition.NodeType](definition.Data, owner, *this);
-        break;
-    case NODE_SHAPE::NS_DECORATOR:
-        if (!s_DecoratorUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
-        result = s_DecoratorUpdateFunctions[definition.NodeType](
-            decision, definition.Data, owner, *this);
-        break;
     default:
         return ACTION_STATE::BT_ERROR;
     }
-    if (runFromDeferred) return ACTION_STATE::BT_DEFERRED;
-    return result;
 }
 
 // Linux XP2 RVA 0x26b6a20
