@@ -66,6 +66,12 @@ def sources(root, tree):
         path = directory / (name + ".cpp")
         if "Factory_" in name:
             text = factory_context(root, text)
+        elif (name.startswith("Allocator_")
+              and "GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>" in text):
+            # The XP2 GameEffects unity unit includes the constructor
+            # (0x2325d80) before Allocator::construct (e.g. 0x262ae50).
+            # The temporary strings need no unwind path around that call.
+            text = '#include "GameEffects/ArgumentDefinition.cpp"\n' + text
         elif name.startswith("BlackboardVector_"):
             # XP2 emits the priority-list subscripts in Factory.cpp, where
             # CopyBehaviorTree reads const lists. Expose it to the explicit
