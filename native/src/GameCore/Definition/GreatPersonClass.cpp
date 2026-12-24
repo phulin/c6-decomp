@@ -1,3 +1,4 @@
+#include "GameCore/Definition/GreatPersonClassName.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -135,9 +136,6 @@ void GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 
 // Linux XP2 RVA 0x26d76d0
 const char * GreatPersonClass::GetGreatPersonClassType() const { return m_GreatPersonClassType.c_str(); }
-
-// Linux XP2 RVA 0x28e11b0
-const char * GreatPersonClass::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x29d4110
 const GameCore::Definition::District * GreatPersonClass::GetDistrictReference() const { return m_DistrictReference; }
