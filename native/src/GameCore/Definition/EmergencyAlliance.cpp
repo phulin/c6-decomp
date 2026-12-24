@@ -229,11 +229,6 @@ void EmergencyAlliance::SetEffects(EmergencyBuffReferenceCollection && effects) 
     m_Effects = std::move(effects);
 }
 
-// Linux XP2 RVA 0x272e950
-const EmergencyRewardReferenceCollection & EmergencyAlliance::GetRewards() const {
-    return m_Rewards;
-}
-
 // Linux XP2 RVA 0x2290450
 void EmergencyAlliance::SetRewards(EmergencyRewardReferenceCollection && rewards) {
     m_Rewards = std::move(rewards);

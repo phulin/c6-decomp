@@ -19,4 +19,9 @@ inline bool EmergencyAlliance::IsWarOnTarget() const {
     return m_WarOnTarget;
 }
 
+// Linux XP2 RVA 0x272e950
+inline const EmergencyRewardReferenceCollection & EmergencyAlliance::GetRewards() const {
+    return m_Rewards;
+}
+
 } // namespace GameCore::Definition

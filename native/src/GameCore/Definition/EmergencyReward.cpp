@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/EmergencyReward.hpp"
+#include "GameCore/Definition/EmergencyReward.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -37,11 +37,6 @@ int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x22c7110
 void GameCore::Definition::EmergencyReward::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x272e9b0
-bool GameCore::Definition::EmergencyReward::IsOnSuccess() const {
-    return m_OnSuccess;
 }
 
 // Linux XP2 RVA 0x272e9c0
