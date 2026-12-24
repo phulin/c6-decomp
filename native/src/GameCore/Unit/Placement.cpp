@@ -15,7 +15,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingGrantFortification.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -38,9 +38,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "GameCore/Reporting/Event/UnitMoved.hpp"
+#include "GameCore/Reporting/Event/UnitMoved.inl"
 #include "GameCore/Reporting/Value.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
@@ -59,6 +60,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
+#include "GameCore/UnitStateTypes.hpp"
 #include "Types/Vector.inl"
 
 namespace GameCore::Rules::Improvements { Instance& Get(); }
@@ -76,9 +78,10 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
 // Linux XP2 RVA 0x2c41520
 GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     GameCore::Unit::Instance* unit, const GameCore::PlotCoord& where, uint options, uint validation) {
-    const auto previous = unit->GetLocation();
-    auto destination = where;
     auto result = VALID_LOCATION;
+    const auto previous = unit->GetLocation();
+    if (options & PLACEMENT_MOVEMENT_IS_JUMP) options |= PLACEMENT_ADJACENT_IS_MOVE;
+    auto destination = where;
     if (options & PLACEMENT_VALIDATE_LOCATION) {
         GameCore::PlotCoord alternate;
         result = IsValidLocation(unit, destination, validation, &alternate,
@@ -88,206 +91,206 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     }
     const auto previousLocation = unit->GetLocation();
     auto* map = GameCore::Context::Globals::EditMap();
-    if (!map) {
+    if (map) {
+        auto& localVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility();
+        auto& mapUnits = map->EditUnits();
+        const auto unitID = unit->GetComponentID();
+        bool previousVisible = false;
+        const bool previousEmbarked = unit->IsEmbarked();
+        uint previousLayer = UINT_MAX;
+        if (previousLocation.IsValid()) {
+            if (localVisibility.IsVisible(previousLocation) && localVisibility.IsVisible(unit)) {
+                previousVisible = true;
+            }
+            previousLayer = mapUnits.RemoveUnit(unitID, previousLocation.x, previousLocation.y, UINT_MAX);
+            if (previousLayer != UINT_MAX) {
+                if (previousLayer == 0) {
+                    --map->EditPlot(previousLocation.x, previousLocation.y)->m_kVariants.m_cUnitCount;
+                }
+                if (!destination.IsValid())
+                    GameCore::Unit::Sight::Manager::UpdateMap(unit, previousLocation, false);
+            }
+        }
         unit->SetLocation(destination);
-        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(unit, previous, destination);
-        return result;
-    }
-    auto& localVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility();
-    auto& mapUnits = map->EditUnits();
-    const auto unitID = unit->GetComponentID();
-    const bool previousLocationValid = previous.IsValid();
-    const bool previousVisible = previousLocationValid && localVisibility.IsVisible(previous) &&
-        localVisibility.IsVisible(unit);
-    const bool previousEmbarked = unit->IsEmbarked();
-    uint previousLayer = UINT_MAX;
-    if (previousLocationValid)
-        previousLayer = mapUnits.RemoveUnit(unitID, previousLocation.x, previousLocation.y, UINT_MAX);
-    if (previousLayer == 0) {
-        --map->EditPlot(previousLocation.x, previousLocation.y)->m_kVariants.m_cUnitCount;
-    }
-    if (previousLayer != UINT_MAX && !destination.IsValid())
-        GameCore::Unit::Sight::Manager::UpdateMap(unit, previousLocation, false);
-    unit->SetLocation(destination);
-    if (unit->EditFormation()) unit->EditFormation()->m_kLocation = destination;
-    if (!unit->GetLocation().IsValid()) return result;
-    auto* destinationPlot = map->GetPlot(destination);
-    uint intendedLayer = previousEmbarked ? 0x23c8f020u : UINT_MAX;
-    if (destinationPlot->IsWater() && !destinationPlot->GetCityAttributes().IsDomainValid(unit->GetDomain()))
-        intendedLayer = unit->CanEmbark() && !previousEmbarked ? 0x0fbb4f61u : UINT_MAX;
-    uint mapLayer = previousLayer;
-    if (mapLayer == UINT_MAX) mapLayer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit);
-    mapUnits.AddUnit(unitID, destination.x, destination.y, mapLayer);
-    if (mapLayer == 0) ++map->EditPlot(destination)->m_kVariants.m_cUnitCount;
-
-    const int charges = unit->GetBuildCharges() > unit->GetReligion().GetSpreadCharges()
-        ? unit->GetBuildCharges()
-        : unit->GetReligion().GetSpreadCharges();
-    bool currentlyVisible = true;
-    int revealedState = 2;
-    if (!previousLocation.IsValid()) {
-        const auto* definition = unit->GetDefinition();
-        if (definition && definition->IsTeamVisibility()) {
-            currentlyVisible = GameCore::Rules::Players::Get().AreOnSameTeam(
-                GameCore::Context::Globals::GetLocalObserver(), unit->GetOwner());
-        }
-    } else {
-        const auto& ownerVisibility =
-            GameCore::Context::Globals::GetPlayerVisibility(unitID.GetPlayer());
-        const auto localPlayer = GameCore::Context::Globals::GetLocalPlayer();
-        if (unitID.GetPlayer() != localPlayer &&
-            (!ownerVisibility.HasOutgoingVisibilityTo(localPlayer) ||
-             ownerVisibility.HasOutgoingVisibilityBlocker(localPlayer))) {
-            currentlyVisible = localVisibility.IsVisible(destination) && localVisibility.IsVisible(unit);
-            revealedState = currentlyVisible ? static_cast<int>(localVisibility.GetRevealedState(destination)) : 0;
-        }
-    }
-    if (!previousLocationValid) {
-        GameCore::Reporting::Event::Type placementEvent(0xb8515a41);
-        GameCore::Reporting::Value unitValue(0xf0548bb7, unitID);
-        GameCore::Reporting::Value locationValue(0x8c468e3c, unit->GetLocation());
-        GameCore::Reporting::Value mapLayerValue(0xd6fcf3e4, static_cast<int>(mapLayer));
-        GameCore::Reporting::Value chargeValue(0xa1fbc372, charges);
-        GameCore::Reporting::Value defaultLayerValue(0x15808e44, static_cast<uint>(intendedLayer));
-        GameCore::Reporting::Value visibleValue(0x6e3a8f43, currentlyVisible);
-        GameCore::Reporting::Event::Send(placementEvent, unitValue, locationValue, mapLayerValue,
-                                         chargeValue, defaultLayerValue, visibleValue);
-    }
-    if (currentlyVisible != previousVisible && currentlyVisible) {
-        CompleteMovement(unit);
-        if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-            const GameCore::Reporting::Event::Type eventType(0xc1300ee7);
-            const GameCore::Reporting::Value unitValue(0xf0548bb7, unitID);
-            const GameCore::Reporting::Value stateValue(0xd6fcf3e4, revealedState);
-            const GameCore::Reporting::Value firstPlacementValue(
-                0x6e05ff7, !previousLocation.IsValid());
-            GameCore::Reporting::Event::Send(eventType, unitValue, stateValue, firstPlacementValue);
-        }
-    }
-
-    if (previousLayer != UINT_MAX) CompleteMovement(unit);
-    const bool embarked = mapLayer == 0x0fbb4f61u;
-    if (previousLayer != UINT_MAX && previousEmbarked != embarked) {
-        unit->SetEmbarked(embarked);
-        GameCore::Rules::Placement::GetInstance().EmbarkedStateChange(unit, embarked, destination.IsValid());
-    }
-
-    bool genericMovementReport = false;
-    if (destination.IsValid() && unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND) {
-        if (options & (PLACEMENT_ADJACENT_IS_MOVE | PLACEMENT_MOVEMENT_IS_JUMP)) {
-            unit->SetNeedsMovementCompletion(true);
-            if (options & PLACEMENT_MOVEMENT_IS_CHILD) {
-                const auto parent = GameCore::ObjectPairing::Manager::GetInstance().GetParent(
-                    unit->GetComponentID());
-                GameCore::Reporting::Event::UnitMoved moved(
-                    unitID, unit->GetLocation(), previousVisible, currentlyVisible, mapLayer, parent);
-                GameCore::Reporting::Event::Send(0xbe121408, moved.Get());
-            } else {
-                GameCore::Reporting::Event::UnitMoved moved(
-                    unitID, unit->GetLocation(), previousVisible, currentlyVisible, mapLayer,
-                    GameCore::Player::ComponentID());
-                GameCore::Reporting::Event::Send(0xbe121408, moved.Get());
-            }
-        } else {
-            CompleteMovement(unit);
-            genericMovementReport = true;
-        }
-    } else if (destination.IsValid() && (options & PLACEMENT_MOVEMENT_IS_JUMP)) {
-        unit->SetNeedsMovementCompletion(true);
-        GameCore::Reporting::Event::UnitMoved moved(
-            unitID, unit->GetLocation(), previousVisible, currentlyVisible, mapLayer,
-            GameCore::Player::ComponentID());
-        GameCore::Reporting::Event::Send(0xcc6f2070, moved.Get());
-    } else if (destination.IsValid() && (options & PLACEMENT_ADJACENT_IS_MOVE) &&
-               GameCore::Context::Globals::GetMap()->GetPlotDistance(
-                   destination, unit->GetLocation()) == 1) {
-        unit->SetNeedsMovementCompletion(true);
-        GameCore::Reporting::Event::UnitMoved moved(
-            unitID, unit->GetLocation(), previousVisible, currentlyVisible, mapLayer,
-            GameCore::Player::ComponentID());
-        GameCore::Reporting::Event::Send(0xbe121408, moved.Get());
-    } else {
-        CompleteMovement(unit);
-        genericMovementReport = true;
-    }
-    if (genericMovementReport) {
-        const GameCore::Reporting::Event::Type movementEvent(0x9deb82e7);
-        GameCore::Reporting::Event::Send(movementEvent, unitID, unit->GetLocation());
-        if (!currentlyVisible && previousVisible) {
-            CompleteMovement(unit);
-            if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-                const GameCore::Reporting::Event::Type visibilityEvent(0xc1300ee7);
-                GameCore::Reporting::Event::Send(visibilityEvent, unitID, revealedState);
-            }
-        }
-    }
-    if (previousLayer != UINT_MAX) CompleteMovement(unit);
-
-    GameCore::Unit::Sight::Manager::UpdateMap(unit, destination, true);
-    GameCore::Rules::Improvements::Get().UnitMoved(unit, previous);
-    unit->SetFortifyTurns(0);
-    auto* postMovePlot = map->GetPlot(destination);
-    if (!postMovePlot) {
-        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(
-            unit, previous, destination);
-    } else {
-        if (postMovePlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
-            const auto* improvement = GameCore::Definitions::GetImprovementDefinitions().At(
-                static_cast<uint>(postMovePlot->GetImprovementType()));
-            if (improvement && improvement->GetGrantFortification() > 0 &&
-                !postMovePlot->IsImprovementPillaged())
-                unit->SetFortifyTurns(improvement->GetGrantFortification());
-        } else {
-            const auto owningCity = postMovePlot->GetCityAttributes().GetOwningCity();
-            const auto* city = GameCore::City::CManager::GetCity(owningCity);
-            if (city) {
-                GameCore::City::BuildingTypeArray buildings;
-                city->GetBuildings().GetBuildingsAtLocation(postMovePlot->GetIndex(), buildings);
-                for (const auto buildingType : buildings) {
-                    const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(
-                        static_cast<uint>(buildingType));
-                    if (building && building->GetGrantFortification() > 0)
-                        unit->SetFortifyTurns(building->GetGrantFortification());
+        if (unit->EditFormation()) unit->EditFormation()->m_kLocation = destination;
+        if (unit->GetLocation().IsValid()) {
+            auto stateChange = GameCore::UnitStateTypes::NO_UNIT_STATE;
+            {
+                const auto* destinationPlot = map->GetPlot(destination);
+                const bool newLocationIsWater = destinationPlot->IsWater() &&
+                    (!destinationPlot->HasCityAttributes() ||
+                     !destinationPlot->GetCityAttributes().IsDomainValid(unit->GetDomain()));
+                if (newLocationIsWater) {
+                    if (unit->CanEmbark() && !previousEmbarked)
+                        stateChange = GameCore::UnitStateTypes::UNIT_EMBARKED;
+                } else if (previousEmbarked) {
+                    stateChange = GameCore::UnitStateTypes::UNIT_DISEMBARKED;
                 }
             }
-        }
-        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(
-            unit, previous, destination);
+            const uint mapLayer = previousLayer != UINT_MAX ? previousLayer :
+                GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit);
+            mapUnits.AddUnit(unitID, destination.x, destination.y, mapLayer);
+            if (mapLayer == 0) ++map->EditPlot(destination)->m_kVariants.m_cUnitCount;
 
-        const auto& destinationAttributes = postMovePlot->GetCityAttributes();
-        if (destinationAttributes.IsCity()) {
-            if (auto* city = GameCore::City::CManager::EditCity(destinationAttributes.GetOwningCity()))
-                city->EditCulturalIdentity().DoCityUnitChanged();
-            GameCore::Reporting::Event::Send(0x89facdc3, unitID,
-                                             destinationAttributes.GetOwningCity());
-        } else if (destinationAttributes.GetDistrictType() !=
-                   static_cast<GameCore::DistrictTypes>(-1)) {
-            const auto cityID = destinationAttributes.GetOwningCity();
-            if (auto* city = GameCore::City::CManager::EditCity(cityID))
-                city->EditCulturalIdentity().DoCityUnitChanged();
-            GameCore::Reporting::Event::Send(0xc1f57315, unitID,
-                                             destinationAttributes.GetDistrict());
-        }
-    }
-    GameCore::Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
-    if (const auto* previousPlot = map->GetPlot(previous)) {
-        const auto& previousAttributes = previousPlot->GetCityAttributes();
-        if (previousAttributes.IsCity()) {
-            if (auto* city = GameCore::City::CManager::EditCity(previousAttributes.GetOwningCity()))
-                city->EditCulturalIdentity().DoCityUnitChanged();
-            GameCore::Reporting::Event::Send(0x8ee31e6f, unitID, previousAttributes.GetOwningCity());
-        } else if (previousAttributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
-            const auto cityID = previousAttributes.GetOwningCity();
-            if (auto* city = GameCore::City::CManager::EditCity(cityID))
-                city->EditCulturalIdentity().DoCityUnitChanged();
-            GameCore::Reporting::Event::Send(0x4ce3627a, unitID, previousAttributes.GetDistrict());
-        }
-    }
+            const int charges = unit->GetBuildCharges() > unit->GetReligion().GetSpreadCharges()
+                ? unit->GetBuildCharges()
+                : unit->GetReligion().GetSpreadCharges();
+            if (!previousLocation.IsValid()) {
+                bool observerCanSee = true;
+                if (unit->GetDefinition()->IsTeamVisibility()) {
+                    observerCanSee = GameCore::Rules::Players::Get().AreOnSameTeam(
+                        GameCore::Context::Globals::GetLocalObserver(), unit->GetOwner());
+                }
+                GameCore::Reporting::Event::Send(0xb8515a41,
+                    GameCore::Reporting::Value(0xf0548bb7, unitID),
+                    GameCore::Reporting::Value(0x8c468e3c, unit->GetLocation()),
+                    GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(mapLayer)),
+                    GameCore::Reporting::Value(0xa1fbc372, charges),
+                    GameCore::Reporting::Value(0x15808e44, static_cast<uint>(stateChange)),
+                    GameCore::Reporting::Value(0x6e3a8f43, observerCanSee));
+            }
 
-    GameCore::Rules::Placement::GetInstance().AwardPostMoveBonuses(unit, destination);
-    GameCore::Rules::Placement::GetInstance().NotifyBarbarianApproach(unit, destination);
-    GameCore::Rules::Diplomacy::Get().UnitMoved(unit, previous);
-    GameCore::Rules::Units::Get().UnitMoved(unit, previous);
+            bool currentlyVisible = false;
+            auto revealedState = GameCore::RevealedState::NOT_REVEALED;
+            const auto& ownerVisibility = GameCore::Context::Globals::GetPlayerVisibility(unitID.GetPlayer());
+            const auto localPlayer = GameCore::Context::Globals::GetLocalPlayer();
+            if (localPlayer == unitID.GetPlayer() ||
+                (ownerVisibility.HasOutgoingVisibilityTo(localPlayer) &&
+                 !ownerVisibility.HasOutgoingVisibilityBlocker(localPlayer))) {
+                currentlyVisible = true;
+                revealedState = GameCore::RevealedState::REVEALED_VISIBLE;
+            } else if (localVisibility.IsVisible(destination) && localVisibility.IsVisible(unit)) {
+                currentlyVisible = true;
+                revealedState = localVisibility.GetRevealedState(destination);
+            }
+            if (currentlyVisible != previousVisible && currentlyVisible) {
+                CompleteMovement(unit);
+                if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                    GameCore::Reporting::Event::Send(0xc1300ee7,
+                        GameCore::Reporting::Value(0xf0548bb7, unitID),
+                        GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(revealedState)),
+                        GameCore::Reporting::Value(0x6e05ff7, !previousLocation.IsValid()));
+                }
+            }
+
+            if (stateChange != GameCore::UnitStateTypes::NO_UNIT_STATE) {
+                CompleteMovement(unit);
+                const bool embarked = stateChange == GameCore::UnitStateTypes::UNIT_EMBARKED;
+                if (unit->IsEmbarked() != embarked) {
+                    unit->SetEmbarked(embarked);
+                    GameCore::Rules::Placement::GetInstance().EmbarkedStateChange(unit, embarked, previousLocation.IsValid());
+                }
+            }
+
+            if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR && previousLocation.IsValid()) {
+                if (options & PLACEMENT_ADJACENT_IS_MOVE) {
+                    unit->SetNeedsMovementCompletion(true);
+                    if (options & PLACEMENT_MOVEMENT_IS_CHILD) {
+                        const auto parent = GameCore::ObjectPairing::Manager::GetInstance().GetParent(
+                            unit->GetComponentID());
+                        GameCore::Reporting::Event::Send(0xbe121408, GameCore::Reporting::Event::UnitMoved(
+                            unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                            currentlyVisible, static_cast<uint>(stateChange), parent).Get());
+                    } else {
+                        GameCore::Reporting::Event::Send(0xbe121408, GameCore::Reporting::Event::UnitMoved(
+                            unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                            currentlyVisible, static_cast<uint>(stateChange), GameCore::Player::ComponentID()).Get());
+                    }
+                } else {
+                    CompleteMovement(unit);
+                    GameCore::Reporting::Event::Send(0x9deb82e7, unitID, unit->GetLocation());
+                }
+            } else if ((options & PLACEMENT_MOVEMENT_IS_JUMP) && previousLocation.IsValid()) {
+                unit->SetNeedsMovementCompletion(true);
+                GameCore::Reporting::Event::Send(0xcc6f2070, GameCore::Reporting::Event::UnitMoved(
+                    unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                    currentlyVisible, static_cast<uint>(stateChange), GameCore::Player::ComponentID()).Get());
+            } else if ((options & PLACEMENT_ADJACENT_IS_MOVE) &&
+                       previousLocation.IsValid() && GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                           previousLocation, unit->GetLocation()) == 1) {
+                unit->SetNeedsMovementCompletion(true);
+                GameCore::Reporting::Event::Send(0xbe121408, GameCore::Reporting::Event::UnitMoved(
+                    unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                    currentlyVisible, static_cast<uint>(stateChange), GameCore::Player::ComponentID()).Get());
+            } else {
+                CompleteMovement(unit);
+                GameCore::Reporting::Event::Send(0x9deb82e7, unitID, unit->GetLocation());
+            }
+            if (currentlyVisible != previousVisible && !currentlyVisible) {
+                CompleteMovement(unit);
+                if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                    GameCore::Reporting::Event::Send(0xc1300ee7, unitID, static_cast<int>(revealedState));
+                }
+            } else if (stateChange != GameCore::UnitStateTypes::NO_UNIT_STATE) {
+                CompleteMovement(unit);
+            }
+
+            GameCore::Unit::Sight::Manager::UpdateMap(unit, destination, true);
+            GameCore::Rules::Improvements::Get().UnitMoved(unit, previousLocation);
+            unit->SetFortifyTurns(0);
+            auto* postMovePlot = map->GetPlot(destination);
+            if (postMovePlot) {
+                if (postMovePlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+                    const auto& improvement = GameCore::Definitions::GetImprovementDefinitions().At(
+                        static_cast<uint>(postMovePlot->GetImprovementType()));
+                    if (improvement->GetGrantFortification() > 0 &&
+                        !postMovePlot->IsImprovementPillaged())
+                        unit->SetFortifyTurns(improvement->GetGrantFortification());
+                } else {
+                    GameCore::City::BuildingTypeArray buildings;
+                    const auto* city = GameCore::City::CManager::GetCity(postMovePlot->GetCityAttributes().GetOwningCity());
+                    if (city) {
+                        city->GetBuildings().GetBuildingsAtLocation(postMovePlot->GetIndex(), buildings);
+                        for (const auto buildingType : buildings) {
+                            const auto& building = GameCore::Definitions::GetBuildingDefinitions().At(
+                                static_cast<uint>(buildingType));
+                            if (building->GetGrantFortification() > 0)
+                                unit->SetFortifyTurns(building->GetGrantFortification());
+                        }
+                    }
+                }
+            }
+            GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(
+                unit, previousLocation, destination);
+            if (postMovePlot) {
+
+                const auto& destinationAttributes = postMovePlot->GetCityAttributes();
+                if (destinationAttributes.IsCity()) {
+                    if (auto* city = GameCore::City::CManager::EditCity(destinationAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0x89facdc3, unitID,
+                                                     destinationAttributes.GetOwningCity());
+                } else if (destinationAttributes.GetDistrictType() !=
+                           static_cast<GameCore::DistrictTypes>(-1)) {
+                    if (auto* city = GameCore::City::CManager::EditCity(destinationAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0xc1f57315, unitID,
+                                                     destinationAttributes.GetDistrict());
+                }
+                GameCore::Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
+            }
+            if (const auto* previousPlot = map->GetPlot(previousLocation)) {
+                const auto& previousAttributes = previousPlot->GetCityAttributes();
+                if (previousAttributes.IsCity()) {
+                    if (auto* city = GameCore::City::CManager::EditCity(previousAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0x8ee31e6f, unitID, previousAttributes.GetOwningCity());
+                } else if (previousAttributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+                    if (auto* city = GameCore::City::CManager::EditCity(previousAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0x4ce3627a, unitID, previousAttributes.GetDistrict());
+                }
+            }
+
+            GameCore::Rules::Placement::GetInstance().AwardPostMoveBonuses(unit, destination);
+            GameCore::Rules::Placement::GetInstance().NotifyBarbarianApproach(unit, destination);
+            GameCore::Rules::Diplomacy::Get().UnitMoved(unit, previousLocation);
+            GameCore::Rules::Units::Get().UnitMoved(unit, previousLocation);
+        }
+    } else {
+        unit->SetLocation(destination);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(unit, previousLocation, destination);
+    }
     return result;
 }
 

@@ -249,11 +249,6 @@ bool GameCore::Definition::Building::IsAdjacentToMountain() const {
     return m_AdjacentToMountain;
 }
 
-// Linux XP2 RVA 0x2c439f0
-int32 GameCore::Definition::Building::GetGrantFortification() const {
-    return m_GrantFortification;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x1fe26e0
