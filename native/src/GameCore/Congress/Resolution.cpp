@@ -1,4 +1,5 @@
-#include "GameCore/Congress/Resolution.hpp"
+#include "Data/TypedVariantKeyedContainer.inl"
+#include "GameCore/Congress/Resolution.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
 #include "GameCore/Congress/ResolutionDistrictTarget.hpp"
@@ -40,15 +41,15 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
-#include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Lua/Args/Handle.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "Data/TypedVariant.hpp"
-#include "Data/TypedVariant.inl"
+#include "Data/TypedVariantVectorAccess.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "Data/TypedVariantVector.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
-#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Resolution.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Phase/Processor.hpp"
 #include "Platform/Memory.hpp"
@@ -150,12 +151,6 @@ int Resolution::GetTotalVotes() const {
     unsigned total = 0;
     for (int votes : iPlayerVotes) total += static_cast<unsigned>(votes);
     return static_cast<int>(total);
-}
-
-// Linux XP2 RVA 0x280cd40
-int Resolution::GetSelectedOption() const {
-    const auto index = static_cast<int64_t>(eWinningPlayer);
-    return static_cast<uint>(index) < 64 ? iSelectedOption[static_cast<size_t>(index)] : -1;
 }
 
 // Linux XP2 RVA 0x280d040

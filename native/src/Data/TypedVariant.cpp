@@ -1,4 +1,4 @@
-#include "Data/TypedVariant.inl"
+#include "Data/TypedVariantVectorAccess.inl"
 #include "GameCore/CivicTypes.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -209,12 +209,6 @@ TypedVariant::operator uint64() const {
         }
     }
     return value;
-}
-
-// Linux XP2 RVA 0x2c4f1c0
-TypedVariant::operator TypedVariantVector*() {
-    return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
-        ? m_value.m_pkTypedVariantVector : nullptr;
 }
 
 // Linux XP2 RVA 0x2d67060
