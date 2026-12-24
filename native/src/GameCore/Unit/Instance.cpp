@@ -110,11 +110,6 @@ bool Instance::IsGreatPerson() const {
     return m_kGreatPerson.get().IsGreatPerson();
 }
 
-// Linux XP2 RVA 0x265af30
-bool Instance::IsHero() const {
-    return m_kHero.get().IsHero();
-}
-
 // Linux XP2 RVA 0x2c27640
 void Instance::ChangeTerritoryHealing(GameCore::TerritoryTypes territory, int delta) {
     switch (territory) {
@@ -224,11 +219,6 @@ void Instance::SetCanAttackAfterMoving(bool bCanAttack) {
 // Linux XP2 RVA 0x242ce30
 int Instance::GetDisasterCharges() const {
     return m_iDisasterCharges.get();
-}
-
-// Linux XP2 RVA 0x265ae30
-const Hero& Instance::GetHero() const {
-    return m_kHero.get();
 }
 
 // Linux XP2 RVA 0x265b1c0

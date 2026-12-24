@@ -426,7 +426,7 @@ bool GreatPerson::CanActivate(
             bool experienceFound = !individualDef->IsActionRequiresUnitCanGainExperience();
             for (const GameCore::Player::ComponentID unitID : plotUnits) {
                 const GameCore::Unit::Instance * plotUnit = GameCore::Unit::CManager::GetUnit(unitID);
-                if (!plotUnit || plotUnit->GetDomain() != requiredDomain || !plotUnit->IsCombat()
+                if (!plotUnit || requiredDomain != plotUnit->GetDomain() || !plotUnit->IsCombat()
                     || plotUnit->GetOwner() != ePlayer) continue;
                 militaryUnitFound = true;
                 requiredDomainFound = true;
@@ -495,7 +495,7 @@ bool GreatPerson::CanActivate(
             bool requiredFormationFound = false;
             for (const GameCore::Player::ComponentID unitID : plotUnits) {
                 const GameCore::Unit::Instance * plotUnit = GameCore::Unit::CManager::GetUnit(unitID);
-                if (!plotUnit || plotUnit->GetMilitaryFormation() != requiredFormation || !plotUnit->IsCombat()
+                if (!plotUnit || requiredFormation != plotUnit->GetMilitaryFormation() || !plotUnit->IsCombat()
                     || plotUnit->GetOwner() != ePlayer) continue;
                 if (plotUnit->GetDefinition()) {
                     const GameCore::Definition::Unit_XP2 * unitXP2Def =

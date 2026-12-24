@@ -1,7 +1,11 @@
+#include "GameCore/Unit/HeroAccess.inl"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Utilities/WeightedVectorLifetime.inl"
 #include "GameCore/Unit/EnvironmentalResistance.inl"
 #include "GameCore/Unit/IInstance.inl"
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableArithmetic.inl"
@@ -58,7 +62,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
@@ -91,14 +94,12 @@
 
 #include "GameCore/Unit/Placement.hpp"
 
+namespace Types {
+extern template const GameCore::UnitTypes& Vector<GameCore::UnitTypes, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+extern template const bool& Vector<bool, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+}
+
 namespace Platform { int strcmp(const char*, const char*); }
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ba5580
-GameCore::Unit::Instance * Units::Find(GameCore::IDType id) const { return m_kUnits.Find(id); }
-
-} // namespace GameCore::Player
 
 namespace GameCore::Player {
 
@@ -404,15 +405,6 @@ void Units::AssignBasePromotions(Unit::Instance* pkUnit) {
             pkUnit->EditExperience().SetPromotion(entry.m_ePromotion);
         }
     }
-}
-
-// Linux XP2 RVA 0x2ba7290
-uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
-    kIDs.clear();
-    if (m_kUnits.Size()) {
-        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) kIDs.push_back((*it).GetID());
-    }
-    return kIDs.size();
 }
 
 // Linux XP2 RVA 0x2020c20
@@ -1055,6 +1047,9 @@ void Units::SetCanEverTrain() {
     }
 }
 
+// Linux XP2 RVA 0x2ba5580
+GameCore::Unit::Instance * Units::Find(GameCore::IDType id) const { return m_kUnits.Find(id); }
+
 // Linux XP2 RVA 0x2ba5590
 Unit::Instance* Units::Find(UnitTypes type) const {
     auto it = std::find_if(m_kUnits.Begin(), m_kUnits.End(), [&type](const Unit::Instance& unit) {
@@ -1318,6 +1313,15 @@ eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions
     return result;
 }
 
+// Linux XP2 RVA 0x2ba7290
+uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
+    kIDs.clear();
+    if (m_kUnits.Size()) {
+        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) kIDs.push_back((*it).GetID());
+    }
+    return kIDs.size();
+}
+
 // Linux XP2 RVA 0x2ba7360
 void Units::DoTurnActivate() {
     Definitions::GetUnitDefinitions();
@@ -1521,18 +1525,20 @@ void Units::DoEndTurn() {
             }
         }
 
-        const auto* pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
-        if (pUnit->GetPlot() &&
-            (!pLastTile || static_cast<int>(*pLastTile) != pUnit->GetPlot()->GetIndex())) {
-            Rules::Improvements::Get().UnitTakeMovementDamage(
-                pUnit, pUnit->GetPlot()->GetLocation());
+        {
+            const auto* pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
+            if (pUnit->GetPlot() &&
+                (!pLastTile || static_cast<int>(*pLastTile) != pUnit->GetPlot()->GetIndex())) {
+                Rules::Improvements::Get().UnitTakeMovementDamage(
+                    pUnit, pUnit->GetPlot()->GetLocation());
+            }
+            pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
+            if (pLastTile && pUnit->GetPlot() &&
+                static_cast<int>(*pLastTile) == pUnit->GetPlot()->GetIndex()) {
+                pUnit->SetEligibleToHeal(false);
+            }
+            pUnit->EditDynamicProperties().SetVariant(0xa281ca07u, -1);
         }
-        pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
-        if (pLastTile && pUnit->GetPlot() &&
-            static_cast<int>(*pLastTile) == pUnit->GetPlot()->GetIndex()) {
-            pUnit->SetEligibleToHeal(false);
-        }
-        pUnit->EditDynamicProperties().SetVariant(0xa281ca07u, -1);
 
         if (pUnit->IsHero()) pUnit->EditHero().DoEndTurn();
         Unit::Manager::Edit().Heal(pUnit);

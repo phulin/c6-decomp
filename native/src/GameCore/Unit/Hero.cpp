@@ -123,6 +123,3 @@ Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) {
 }
 
 } // namespace GameCore::Unit
-
-// Linux XP2 RVA 0x265afc0
-GameCore::HeroClassTypes GameCore::Unit::Hero::GetClass() const { return m_eClass; }
