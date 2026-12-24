@@ -102,18 +102,12 @@ IStream& operator>>(IStream& stream, GameCore::AI::Diplomatic& value) {
                                         DiplomaticPreference::NEUTRAL);
             value.m_partnerActionPreference.edit()[i].Reset(0);
             for (unsigned int j = 0; j < GameCore::Definitions::GetDiplomaticActionDefinitions().GetCount(); ++j) {
-                int preference;
-                if (tempVector[j] == DiplomaticPreference::FAVORED) {
-                    preference = 1;
-                } else if (tempVector[j] == DiplomaticPreference::DISFAVORED) {
-                    preference = -1;
-                } else {
-                    continue;
-                }
-                value.m_partnerActionPreference.edit()[i][j] = preference;
+                if (tempVector[j] == DiplomaticPreference::FAVORED)
+                    value.m_partnerActionPreference.edit()[i][j] = 1;
+                else if (tempVector[j] == DiplomaticPreference::DISFAVORED)
+                    value.m_partnerActionPreference.edit()[i][j] = -1;
             }
-        }
-        if (version == 14) {
+        } else if (version == 14) {
             Types::Vector<int, Types::LinearAlloc::Default<1, 0>> tempVector(
                 GameCore::Definitions::GetDiplomaticActionDefinitions().GetCount());
             ReadVersioned(stream, tempVector, version, 14, tempVector);

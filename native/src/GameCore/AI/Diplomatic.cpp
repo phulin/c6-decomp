@@ -25,7 +25,7 @@
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/DealItemEval.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -78,7 +78,7 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
@@ -264,16 +264,16 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
         Message::Slot(this, &Diplomatic::OnDeclaredFriend));
     m_declaredFriendEndedHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Subscribe(
         Message::Slot(this, &Diplomatic::OnDeclaredFriendEnded));
+    struct AllianceSlot {
+        std::function<void(const Player::Instance*, const Player::Instance*, uint)> callback;
+        void operator()(const Player::Instance* first, const Player::Instance* second, AllianceTypes alliance) const {
+            callback(first, second, static_cast<uint>(alliance));
+        }
+    };
     m_allianceHandle = Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Subscribe(
-        [this](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
-               GameCore::AllianceTypes alliance) {
-            OnAlliance(first, second, static_cast<uint>(alliance));
-        });
+        AllianceSlot{Message::Slot(this, &Diplomatic::OnAlliance)});
     m_allianceEndedHandle = Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Subscribe(
-        [this](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
-               GameCore::AllianceTypes alliance) {
-            OnAllianceEnded(first, second, static_cast<uint>(alliance));
-        });
+        AllianceSlot{Message::Slot(this, &Diplomatic::OnAllianceEnded)});
     m_playerRevivedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Subscribe(
         Message::Slot(this, &Diplomatic::ReinitializeStates));
     m_playerIntroducedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Subscribe(
@@ -2170,8 +2170,8 @@ Diplomatic::Diplomatic()
       m_favorTradedThisTurn("m_favorTradedThisTurn", m_syncArchive, 0, false),
       m_managedContracts("m_managedContracts", m_syncArchive),
       m_bestPotentialFriend("m_bestPotentialFriend", m_syncArchive, PlayerTypes{-1}, false),
-      m_minForceToNotice("m_minForceToNotice", m_syncArchive, FixedPoint{}, false),
-      m_minTroublingForce("m_minTroublingForce", m_syncArchive, FixedPoint{}, false),
+      m_minForceToNotice("m_minForceToNotice", m_syncArchive, FixedPoint{0}, false),
+      m_minTroublingForce("m_minTroublingForce", m_syncArchive, FixedPoint{0}, false),
       m_tradeWithHuman(false) {}
 
 // Linux XP2 RVA 0x2067fd0
