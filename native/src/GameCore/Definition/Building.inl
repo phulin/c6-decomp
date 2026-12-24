@@ -49,4 +49,9 @@ inline bool Building::IsCapital() const {
     return m_Capital;
 }
 
+// Linux XP2 RVA 0x2bf6960
+inline const Building_CitizenYieldChangeReferenceCollection & Building::GetCitizenYieldChangesReference() const {
+    return m_CitizenYieldChangesReference;
+}
+
 } // namespace GameCore::Definition

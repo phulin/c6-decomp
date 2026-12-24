@@ -24,7 +24,7 @@
 #include "GameCore/Definition/ExcludedAdjacency.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/Improvement_Adjacency.hpp"
+#include "GameCore/Definition/Improvement_Adjacency.inl"
 #include "GameCore/Definition/Improvement_BonusYieldChange.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -100,11 +100,11 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
     int currentBonus = 0;
     const GameCore::Definition::District * const & districtDef =
         GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district));
-    if (districtDef) {
-        const auto & yieldChanges = districtDef->GetAdjacencyYieldChanges();
-        for (const auto & change : yieldChanges) {
-            currentBonus += GetPlayerYieldFrom(player, change->GetYieldChangeReference(), yield, plot, nullptr, nullptr);
-        }
+    if (!districtDef) return currentBonus;
+
+    const auto & yieldChanges = districtDef->GetAdjacencyYieldChanges();
+    for (const auto & change : yieldChanges) {
+        currentBonus += GetPlayerYieldFrom(player, change->GetYieldChangeReference(), yield, plot, nullptr, nullptr);
     }
 
     auto & manager = GameCore::Player::Manager::Get();
@@ -191,39 +191,36 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::Improveme
     (void)Context::Globals::GetMap();
     const GameCore::Definition::Improvement * const & improvementDef =
         GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvement));
-    if (improvementDef) {
-        const auto & improvementYieldChanges = improvementDef->GetYieldChanges();
-        for (const auto & improvementYield : improvementYieldChanges) {
-            if (yield == static_cast<GameCore::YieldTypes>(-1)) {
-                const int changeAmount = improvementYield->GetYieldChange();
-                const auto index = improvementYield->GetYieldReference()->GetCollectionIndex();
-                currentBonus += GameCore::AI::ValueManager::NormalizeYields(GameCore::FixedPoint(changeAmount), static_cast<GameCore::YieldTypes>(index), nullptr);
-            } else if (improvementYield->GetYieldReference()->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
-                currentBonus += GameCore::FixedPoint(improvementYield->GetYieldChange());
-                break;
-            }
+    if (!improvementDef) return 0;
+    const auto & improvementYieldChanges = improvementDef->GetYieldChanges();
+    for (const auto & improvementYield : improvementYieldChanges) {
+        if (yield == static_cast<GameCore::YieldTypes>(-1)) {
+            currentBonus += GameCore::AI::ValueManager::NormalizeYields(
+                GameCore::FixedPoint(improvementYield->GetYieldChange()),
+                static_cast<GameCore::YieldTypes>(improvementYield->GetYieldReference()->GetCollectionIndex()), nullptr);
+        } else if (improvementYield->GetYieldReference()->GetCollectionIndex() == static_cast<unsigned int>(yield)) {
+            currentBonus += GameCore::FixedPoint(improvementYield->GetYieldChange());
+            break;
         }
-
-        const auto & yieldChanges = improvementDef->GetAdjacencyYieldChanges();
-        for (const auto & change : yieldChanges) {
-            std::vector<int> kPlots;
-            auto * plotIndices = contributions ? &kPlots : nullptr;
-            const int value = GetPlayerYieldFrom(player, change->GetYieldChangeReference(), yield, plot, nullptr, plotIndices);
-            currentBonus += GameCore::FixedPoint(value);
-            if (contributions && !kPlots.empty()) {
-                YieldContributions contribution;
-                contributions->push_back(std::move(contribution));
-                contributions->back().uiAdjacencyYieldChangeType = Utilities::MakeHash(change->GetYieldChangeId());
-                contributions->back().kPlots = std::move(kPlots);
-            }
-        }
-
-        if (contributions) {
-            currentBonus += GetPlayerBonusYieldFromModifiers(improvement, plot, yield);
-        }
-        currentBonus += GetPlayerBonusTechYieldFrom(player, improvement, yield);
-        currentBonus += GetPlayerBonusCivicYieldFrom(player, improvement, yield);
     }
+
+    const auto & yieldChanges = improvementDef->GetAdjacencyYieldChanges();
+    for (const auto & change : yieldChanges) {
+        std::vector<int> kPlots;
+        currentBonus += GameCore::FixedPoint(GetPlayerYieldFrom(
+            player, change->GetYieldChangeReference(), yield, plot, nullptr, contributions ? &kPlots : nullptr));
+        if (contributions && kPlots.size() > 0) {
+            contributions->push_back(YieldContributions());
+            contributions->back().uiAdjacencyYieldChangeType = Utilities::MakeHash(change->GetYieldChangeId());
+            contributions->back().kPlots = std::move(kPlots);
+        }
+    }
+
+    if (contributions) {
+        currentBonus += GetPlayerBonusYieldFromModifiers(improvement, plot, yield);
+    }
+    currentBonus += GetPlayerBonusTechYieldFrom(player, improvement, yield);
+    currentBonus += GetPlayerBonusCivicYieldFrom(player, improvement, yield);
     return currentBonus.AsInt();
 }
 

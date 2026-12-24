@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Improvement_Adjacency.hpp"
+#include "GameCore/Definition/Improvement_Adjacency.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 
@@ -19,9 +19,6 @@ void GameCore::Definition::Improvement_Adjacency::SetCollectionIndex(uint32 inde
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21d5df0
-const GameCore::Definition::Adjacency_YieldChange * Improvement_Adjacency::GetYieldChangeReference() const { return m_YieldChangeReference; }
 
 // Linux XP2 RVA 0x21ffc60
 void Improvement_Adjacency::SetImprovementType(const char * improvementType) {

@@ -501,11 +501,6 @@ void Building::SetIsUnlocksGovernmentPolicy(const GameCore::Optional<bool> & unl
     m_UnlocksGovernmentPolicy = unlocksGovernmentPolicy;
 }
 
-// Linux XP2 RVA 0x2bf6960
-const Building_CitizenYieldChangeReferenceCollection & Building::GetCitizenYieldChangesReference() const {
-    return m_CitizenYieldChangesReference;
-}
-
 // Linux XP2 RVA 0x2284940
 void Building::SetCitizenYieldChangesReference(Building_CitizenYieldChangeReferenceCollection && citizenYieldChangesReference) {
     m_CitizenYieldChangesReference = std::move(citizenYieldChangesReference);
