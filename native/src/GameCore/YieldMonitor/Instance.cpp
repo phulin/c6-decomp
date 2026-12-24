@@ -200,8 +200,9 @@ void Instance::CheckForTradeYieldChanges() {
         if (itr == m_TradeYields.end()) return;
 
         TradeYields & rYields = *itr;
+        int i = 0;
         bool bYieldChanged = false;
-        for (int i = 0; i < NUM_YIELD_TYPES; ++i) {
+        for (; i < NUM_YIELD_TYPES; ++i) {
             const GameCore::YieldTypes eYieldType = static_cast<GameCore::YieldTypes>(i);
             const GameCore::FixedPoint xOriginYield = rRoute.GetOriginYieldAmount(eYieldType);
             if (rYields.m_axOriginYields[i] != xOriginYield) {

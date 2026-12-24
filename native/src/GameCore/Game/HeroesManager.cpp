@@ -508,9 +508,11 @@ void HeroesManager::OnUnitInitialized(Unit::Instance* pkUnit, const City::Instan
 
 // Linux XP2 RVA 0x2656d80
 void HeroesManager::OnUnitPropertyChanged(Unit::Instance* pkUnit, const uint uiKey) {
-    if (!pkUnit || !pkUnit->IsHero() || uiKey != 0xb16c65f9u)
+    if (!pkUnit || !pkUnit->IsHero())
         return;
     const auto& kHero = pkUnit->GetHero();
+    if (uiKey != 0xb16c65f9u)
+        return;
     const auto* pkLifespanProperty = pkUnit->GetDynamicProperties().FindVariant(0xb16c65f9u);
     if (!pkLifespanProperty)
         return;

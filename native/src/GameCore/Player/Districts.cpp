@@ -740,13 +740,9 @@ void Districts::OnDistrictConstructed(GameCore::District::Instance* pkDistrict,
     if (pkDistrict->IsSpecialty()) {
         if (!GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(pkDistrict->GetType()) &&
             GetFreeBuildingWhenSpecialtyDistrictConstructed()) {
-            const auto& buildings = pkDistrict->GetDefinition()->GetBuildingCollectionReference();
-            auto it = buildings.begin();
-            const auto end = buildings.end();
-            int iCheapest = 0x7fffffff;
             GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(-1);
-            for (; it != end; ++it) {
-                const auto* const districtBuilding = *it;
+            int iCheapest = 0x7fffffff;
+            for (const auto* const districtBuilding : pkDistrict->GetDefinition()->GetBuildingCollectionReference()) {
                 if (districtBuilding->GetCost() >= iCheapest) continue;
                 iCheapest = districtBuilding->GetCost();
                 GameCore::BuildingTypes eTempBuilding =

@@ -1328,9 +1328,9 @@ void Movement::BreadthFirstSearch(const Formation::Instance * formation, Plannin
         oldInitialize = finder->SetInitializeDelegate(
             fastdelegate::MakeDelegate(&movement, &Movement::CustomMovesRemainingPathInitialize));
     }
-    finder->m_pkPathFormation = formation;
     finder->m_searchTurns = turns;
     finder->m_searchMovesRemaining = 0;
+    finder->m_pkPathFormation = formation;
     finder->m_uiModifiers = modifiers | 0x800;
     if (!formation->m_bHasMoved.get()) finder->m_uiModifiers |= 0x100;
     finder->GeneratePathTo(formation, -9999, -9999, static_cast<int>(finder->m_uiModifiers), false);

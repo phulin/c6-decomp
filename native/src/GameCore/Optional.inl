@@ -78,7 +78,7 @@ void Optional<T>::Assign(const T& value) {
 template<class T>
 void Optional<T>::Clear() {
     m_bIsValid = false;
-    m_Value = T{};
+    m_Value = T();
 }
 
 // Linux XP2 template Optional.IsValid

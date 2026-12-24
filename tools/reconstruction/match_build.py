@@ -102,6 +102,13 @@ def source_contexts(sources, tree, includes=()):
             if "FAutoVariableAccess.inl" not in includes:
                 context.extend(["-include", "FAutoVariableAccess.inl"])
             context.extend(["-include", team])
+        # IInstance::GetID (0x2021490) is defined in Unit_IInstance.h:64.
+        # In RansomClan::Start the visible getter lets Clang form the
+        # UnitList address before calling GetID at 0x26a6779.
+        unit_instance = "GameCore/Unit/IInstance.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Player/Operations/RansomClan.cpp"
+                and unit_instance not in includes):
+            context.extend(["-include", unit_instance])
         # The district reader (0x2884a90) immediately precedes InitializeLists
         # (0x2884c20). Its call at 0x2884aac omits the unused receiver.
         districts = "GameCore/City/Districts.cpp"
@@ -194,6 +201,13 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/ActionEvalVector.cpp"
                 and handler not in includes):
             context.extend(["-include", handler])
+        # In XP2 DiplomaticActions.cpp (DWARF unit 0x0071fb23), the
+        # callbacks at 0x2092710, 0x2092820 and 0x2092920 can see that
+        # SurpriseWarEvaluator ignores its WarTypes argument.
+        surprise = "GameCore/AI/SurpriseWarEvaluator.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/DiplomaticActionEvaluators.cpp"
+                and surprise not in includes):
+            context.extend(["-include", surprise])
         # DiplomaticActions.cpp defines GetThreatValue (0x20849e0) and
         # ProposeDealEvaluator::Desirability (0x208a8b0). Clang omits the
         # unused player argument when compiling the two together.
