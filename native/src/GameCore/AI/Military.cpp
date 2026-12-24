@@ -105,6 +105,9 @@
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Technology.inl"
 
+// Military.cpp copies the fixed-point member through the external constructor (0x215975c).
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
 template Types::ptr64<FixedPointT<8>>::operator FixedPointT<8>*() const;
 template Types::ptr64<bool>::operator bool*() const;
 
