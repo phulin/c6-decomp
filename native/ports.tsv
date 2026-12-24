@@ -329,7 +329,7 @@ rva	output	evidence	linkage
 0x1fe4b70	src/GameCore/City/Instance.cpp	native	_ZN8GameCore4City8Instance14SetCityBuildAIEPNS_2AI9CityBuildE
 0x1fe4b80	src/GameCore/AI/Control/Contract.cpp	source	_ZN8GameCore2AI7Control8Contract14CancelContractEv
 0x1fe4ba0	src/GameCore/City/Instance.cpp	native	_ZNK8GameCore4City8Instance9GetGrowthEv
-0x1fe4bc0	src/GameCore/City/Instance.cpp	accessor	_ZNK8GameCore4City8Instance13GetPopulationEv
+0x1fe4bc0	src/GameCore/City/Instance.cpp	included	_ZNK8GameCore4City8Instance13GetPopulationEv
 0x1fe4bd0	src/GameCore/City/Citizens.cpp	native	_ZNK8GameCore4City8Instance11GetCitizensEv
 0x1fe4be0	src/GameCore/City/Commands/Request.cpp	native	_ZN8GameCore4City8Commands7RequestC2Ev
 0x1fe4c10	src/GameCore/AI/Control/UnitRequestContract.cpp	accessor	_ZNK8GameCore2AI7Control19UnitRequestContract7GetUnitEv

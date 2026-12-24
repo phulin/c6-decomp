@@ -51,10 +51,12 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Population.inl"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Context/Logging.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -185,6 +187,10 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include <algorithm>
 #include <cstring>
 #include <functional>
+
+// The population read at 0x2aa3292 has no cleanup in ApplyWarWeariness.
+// Instantiate the underlying accessor before Clang emits GetPopulation.
+template const int& FAutoVariable<int, GameCore::City::Instance>::get() const;
 
 // Player_Diplomacy.cpp emits vector::begin at 0x2ad8de0. Its definition lets
 // ProcessPromises call vector_map::begin without an unwind edge.
@@ -4748,19 +4754,21 @@ void Diplomacy::IndividualDeclareWarOn(GameCore::PlayerTypes eRecipient,
 
 // Linux XP2 RVA 0x2aa2f80
 void Diplomacy::ApplyWarWeariness() {
+    int iExcessAmenityLosses = 0;
     m_aWarWearinessAllocations.edit().clear();
-    const int iPointsPerLoss = Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
-    if (iPointsPerLoss <= 0) return;
+    if (Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS() <= 0) return;
 
     eastl::vector<PlayerTypes> aCivsAtWarWith;
     eastl::vector<PlayerTypes> aNoLongerFightingCivs;
-    const auto & aliveMajors = Manager::GetInstance().GetAliveMajors();
-    for (Instance * player : aliveMajors) {
-        const PlayerTypes ePlayer = player->GetID();
-        if (ePlayer == GetPlayer().GetID()) continue;
-        if (GetWarWearinessFrom(ePlayer) <= 0) continue;
-        if (IsAtWarWith(ePlayer)) aCivsAtWarWith.push_back(ePlayer);
-        else aNoLongerFightingCivs.push_back(ePlayer);
+    for (auto* const& player : Manager::GetInstance().GetAliveMajors()) {
+        if (player->GetID() == GetPlayer().GetID()) continue;
+        if (IsAtWarWith(player->GetID())) {
+            if (GetWarWearinessFrom(player->GetID()) > 0)
+                aCivsAtWarWith.push_back(player->GetID());
+        } else {
+            if (GetWarWearinessFrom(player->GetID()) > 0)
+                aNoLongerFightingCivs.push_back(player->GetID());
+        }
     }
 
     eastl::sort(aCivsAtWarWith.begin(), aCivsAtWarWith.end(),
@@ -4772,75 +4780,72 @@ void Diplomacy::ApplyWarWeariness() {
                     return GetWarWearinessFrom(a) > GetWarWearinessFrom(b);
                 });
 
-    int iExcessAmenityLosses = 0;
     for (PlayerTypes ePlayer : aCivsAtWarWith) {
-        int iLoss = GetWarWearinessFrom(ePlayer) / iPointsPerLoss;
-        if (iLoss <= 0) continue;
+        const int iWeariness = GetWarWearinessFrom(ePlayer);
+        int iLoss = iWeariness / Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
+        if (iLoss > 0) {
+            eastl::vector<unsigned int> aFormerCities;
+            for (const City::Instance& city : GetPlayer().GetCities()) {
+                if (city.GetOriginalOwner() == ePlayer) aFormerCities.push_back(city.GetID());
+            }
+            eastl::sort(aFormerCities.begin(), aFormerCities.end(),
+                        [this](unsigned int a, unsigned int b) {
+                            return GetPlayer().GetCities().Find(a)->GetPopulation() >
+                                   GetPlayer().GetCities().Find(b)->GetPopulation();
+                        });
 
-        eastl::vector<unsigned int> aOriginalCities;
-        const Cities & playerCities = GetPlayer().GetCities();
-        for (auto it = playerCities.begin(), end = playerCities.end(); it != end; ++it) {
-            const City::Instance & city = *it;
-            if (city.GetOriginalOwner() == ePlayer) aOriginalCities.push_back(city.GetID());
+            for (unsigned int cityID : aFormerCities) {
+                const int iPopulation = GetPlayer().GetCities().Find(cityID)->GetPopulation();
+                const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(iPopulation);
+                if (iRequiredAmenities > 0) {
+                    CityWarWeariness record;
+                    record.m_cityID = cityID;
+                    record.m_iAmenitiesLost = (std::min)(iRequiredAmenities +
+                        Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_AT_WAR_CITY(), iLoss);
+                    m_aWarWearinessAllocations.edit().push_back(record);
+                    iLoss -= record.m_iAmenitiesLost;
+                    if (iLoss <= 0) break;
+                }
+            }
+            iExcessAmenityLosses += iLoss;
         }
-        eastl::sort(aOriginalCities.begin(), aOriginalCities.end(),
-                    [this](unsigned int a, unsigned int b) {
-                        return GetPlayer().GetCities().Find(a)->GetPopulation() >
-                               GetPlayer().GetCities().Find(b)->GetPopulation();
-                    });
-
-        for (unsigned int cityID : aOriginalCities) {
-            const City::Instance * city = GetPlayer().GetCities().Find(cityID);
-            const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(city->GetPopulation());
-            if (iRequiredAmenities <= 0) continue;
-            const int iMaximumLoss = iRequiredAmenities +
-                Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_AT_WAR_CITY();
-            const int iAssignedLoss = (std::min)(iLoss, iMaximumLoss);
-            const CityWarWeariness kWearinessRecord{cityID, iAssignedLoss};
-            m_aWarWearinessAllocations.edit().push_back(kWearinessRecord);
-            iLoss -= iAssignedLoss;
-            if (iLoss <= 0) break;
-        }
-        iExcessAmenityLosses += iLoss;
     }
 
     for (PlayerTypes ePlayer : aNoLongerFightingCivs) {
-        int iLoss = GetWarWearinessFrom(ePlayer) / iPointsPerLoss;
-        if (iLoss <= 0) continue;
+        const int iWeariness = GetWarWearinessFrom(ePlayer);
+        int iLoss = iWeariness / Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
+        if (iLoss > 0) {
+            eastl::vector<unsigned int> aFormerCities;
+            for (const City::Instance& city : GetPlayer().GetCities()) {
+                if (city.GetOriginalOwner() == ePlayer) aFormerCities.push_back(city.GetID());
+            }
+            eastl::sort(aFormerCities.begin(), aFormerCities.end(),
+                        [this](unsigned int a, unsigned int b) {
+                            return GetPlayer().GetCities().Find(a)->GetPopulation() >
+                                   GetPlayer().GetCities().Find(b)->GetPopulation();
+                        });
 
-        eastl::vector<unsigned int> aOriginalCities;
-        const Cities & playerCities = GetPlayer().GetCities();
-        for (auto it = playerCities.begin(), end = playerCities.end(); it != end; ++it) {
-            const City::Instance & city = *it;
-            if (city.GetOriginalOwner() == ePlayer) aOriginalCities.push_back(city.GetID());
+            for (unsigned int cityID : aFormerCities) {
+                const int iPopulation = GetPlayer().GetCities().Find(cityID)->GetPopulation();
+                const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(iPopulation);
+                if (iRequiredAmenities > 0) {
+                    CityWarWeariness record;
+                    record.m_cityID = cityID;
+                    record.m_iAmenitiesLost = (std::min)(iRequiredAmenities +
+                        Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_NONFOUNDED_CITY(), iLoss);
+                    m_aWarWearinessAllocations.edit().push_back(record);
+                    iLoss -= record.m_iAmenitiesLost;
+                    if (iLoss <= 0) break;
+                }
+            }
+            iExcessAmenityLosses += iLoss;
         }
-        eastl::sort(aOriginalCities.begin(), aOriginalCities.end(),
-                    [this](unsigned int a, unsigned int b) {
-                        return GetPlayer().GetCities().Find(a)->GetPopulation() >
-                               GetPlayer().GetCities().Find(b)->GetPopulation();
-                    });
-
-        for (unsigned int cityID : aOriginalCities) {
-            const City::Instance * city = GetPlayer().GetCities().Find(cityID);
-            const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(city->GetPopulation());
-            if (iRequiredAmenities <= 0) continue;
-            const int iMaximumLoss = iRequiredAmenities +
-                Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_NONFOUNDED_CITY();
-            const int iAssignedLoss = (std::min)(iLoss, iMaximumLoss);
-            const CityWarWeariness kWearinessRecord{cityID, iAssignedLoss};
-            m_aWarWearinessAllocations.edit().push_back(kWearinessRecord);
-            iLoss -= iAssignedLoss;
-            if (iLoss <= 0) break;
-        }
-        iExcessAmenityLosses += iLoss;
     }
 
     if (iExcessAmenityLosses <= 0) return;
 
     eastl::vector<unsigned int> aNonOriginalCities;
-    const Cities & cities = GetPlayer().GetCities();
-    for (auto it = cities.begin(), end = cities.end(); it != end; ++it) {
-        const City::Instance & city = *it;
+    for (const City::Instance& city : GetPlayer().GetCities()) {
         const PlayerTypes eOriginalOwner = city.GetOriginalOwner();
         if (eOriginalOwner == GetPlayer().GetID()) continue;
         if (eastl::find(aCivsAtWarWith.begin(), aCivsAtWarWith.end(), eOriginalOwner) !=
@@ -4856,42 +4861,43 @@ void Diplomacy::ApplyWarWeariness() {
                 });
 
     for (unsigned int cityID : aNonOriginalCities) {
-        const City::Instance * city = GetPlayer().GetCities().Find(cityID);
-        const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(city->GetPopulation());
-        if (iRequiredAmenities <= 0) continue;
-        const int iMaximumLoss = iRequiredAmenities +
-            Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_NONFOUNDED_CITY();
-        const int iAssignedLoss = (std::min)(iExcessAmenityLosses, iMaximumLoss);
-        const CityWarWeariness kWearinessRecord{cityID, iAssignedLoss};
-        m_aWarWearinessAllocations.edit().push_back(kWearinessRecord);
-        iExcessAmenityLosses -= iAssignedLoss;
-        if (iExcessAmenityLosses <= 0) break;
+        const int iPopulation = GetPlayer().GetCities().Find(cityID)->GetPopulation();
+        const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(iPopulation);
+        if (iRequiredAmenities > 0) {
+            CityWarWeariness record;
+            record.m_cityID = cityID;
+            record.m_iAmenitiesLost = (std::min)(iRequiredAmenities +
+                Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_NONFOUNDED_CITY(), iExcessAmenityLosses);
+            m_aWarWearinessAllocations.edit().push_back(record);
+            iExcessAmenityLosses -= record.m_iAmenitiesLost;
+            if (iExcessAmenityLosses <= 0) break;
+        }
     }
 
     if (iExcessAmenityLosses <= 0) return;
 
-    eastl::vector<unsigned int> aFoundedCities;
-    for (auto it = cities.begin(), end = cities.end(); it != end; ++it) {
-        const City::Instance & city = *it;
-        if (city.GetOriginalOwner() == GetPlayer().GetID()) aFoundedCities.push_back(city.GetID());
+    eastl::vector<unsigned int> aOriginalCities;
+    for (const City::Instance& city : GetPlayer().GetCities()) {
+        if (city.GetOriginalOwner() == GetPlayer().GetID()) aOriginalCities.push_back(city.GetID());
     }
-    eastl::sort(aFoundedCities.begin(), aFoundedCities.end(),
+    eastl::sort(aOriginalCities.begin(), aOriginalCities.end(),
                 [this](unsigned int a, unsigned int b) {
                     return GetPlayer().GetCities().Find(a)->GetPopulation() >
                            GetPlayer().GetCities().Find(b)->GetPopulation();
                 });
 
-    for (unsigned int cityID : aFoundedCities) {
-        const City::Instance * city = GetPlayer().GetCities().Find(cityID);
-        const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(city->GetPopulation());
-        if (iRequiredAmenities <= 0) continue;
-        const int iMaximumLoss = iRequiredAmenities +
-            Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_FOUNDED_CITY();
-        const int iAssignedLoss = (std::min)(iExcessAmenityLosses, iMaximumLoss);
-        const CityWarWeariness kWearinessRecord{cityID, iAssignedLoss};
-        m_aWarWearinessAllocations.edit().push_back(kWearinessRecord);
-        iExcessAmenityLosses -= iAssignedLoss;
-        if (iExcessAmenityLosses <= 0) break;
+    for (unsigned int cityID : aOriginalCities) {
+        const int iPopulation = GetPlayer().GetCities().Find(cityID)->GetPopulation();
+        const int iRequiredAmenities = Rules::Economic::Get().GetAmenitiesNeeded(iPopulation);
+        if (iRequiredAmenities > 0) {
+            CityWarWeariness record;
+            record.m_cityID = cityID;
+            record.m_iAmenitiesLost = (std::min)(iRequiredAmenities +
+                Context::Globals::GetParameters()->WAR_WEARINESS_LOSS_OVER_REQ_AMENITIES_FOUNDED_CITY(), iExcessAmenityLosses);
+            m_aWarWearinessAllocations.edit().push_back(record);
+            iExcessAmenityLosses -= record.m_iAmenitiesLost;
+            if (iExcessAmenityLosses <= 0) break;
+        }
     }
 }
 
