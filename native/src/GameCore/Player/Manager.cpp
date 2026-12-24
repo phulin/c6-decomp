@@ -8,7 +8,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
@@ -409,44 +409,46 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
         return;
     }
 
-    const auto* configuration = Context::Globals::GetConfiguration();
-    if (!configuration->IsAnyMultiplayer() || !player1.IsMajor() || !player2.IsMajor() ||
-        player1.IsHuman() == player2.IsHuman()) {
-        if (pkPlot) {
-            Localization::String message;
-            message = static_cast<const Localization::String &>(Localization::Lookup(
-                player2.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
-                                  : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
-            Localization::String summary;
-            summary = static_cast<const Localization::String &>(
-                Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
-            String::BasicA name(player2.IsMajor()
-                ? player2.GetName()
-                : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8());
-            summary << name.c_str();
-            summary << player2.GetCivilizationDescription();
-            Reporting::Notification::Send(ePlayer1, Reporting::Notification::Type(0x8953b839),
-                                          pkPlot->GetLocation(), message, summary);
+    bool bSendNotification = pkPlot != nullptr;
+    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer() &&
+        player1.IsMajor() && player2.IsMajor() &&
+        player1.IsHuman() != player2.IsHuman()) {
+        bSendNotification = false;
+    }
+    if (bSendNotification) {
+        Localization::String message;
+        message = static_cast<const Localization::String &>(Localization::Lookup(
+            player2.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
+                              : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
+        Localization::String summary;
+        summary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
+        String::BasicA name(player2.IsMajor()
+            ? player2.GetName()
+            : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8());
+        summary << name.c_str();
+        summary << player2.GetCivilizationDescription();
+        Reporting::Notification::Send(ePlayer1, Reporting::Notification::Type(0x8953b839),
+                                      pkPlot->GetLocation(), message, summary);
 
-            message = static_cast<const Localization::String &>(Localization::Lookup(
-                player1.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
-                                  : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
-            summary = static_cast<const Localization::String &>(
-                Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
-            name = player1.IsMajor()
-                ? player1.GetName()
-                : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8();
-            summary << name.c_str();
-            summary << player1.GetCivilizationDescription();
-            Reporting::Notification::Send(ePlayer2, Reporting::Notification::Type(0x8953b839),
-                                          pkPlot->GetLocation(), message, summary);
-        }
+        message = static_cast<const Localization::String &>(Localization::Lookup(
+            player1.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
+                              : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
+        summary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
+        name = player1.IsMajor()
+            ? player1.GetName()
+            : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8();
+        summary << name.c_str();
+        summary << player1.GetCivilizationDescription();
+        Reporting::Notification::Send(ePlayer2, Reporting::Notification::Type(0x8953b839),
+                                      pkPlot->GetLocation(), message, summary);
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0x133d411c), kViewingObject,
                            static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
     if ((player1.IsMajor() && player2.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) ||
-        (player2.IsMajor() && player1.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE)) {
+        (player1.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE && player2.IsMajor())) {
         Reporting::Event::Send(Reporting::Event::Type(0x08b3bf96), kViewingObject,
                                static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
     }
@@ -455,16 +457,14 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
         Reporting::Event::Send(Reporting::Event::Type(0x892f171c), kViewingObject,
                                static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
         if (!Context::Globals::IsGenerating() && player1.IsHuman() != player2.IsHuman()) {
-            const Instance& first = player1;
-            const Instance& second = player2;
             int firstDistance = 0x7fffffff;
-            const auto* firstCity = first.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
+            int secondDistance = 0x7fffffff;
+            auto* firstCity = player1.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             if (firstCity) {
                 const auto* map = Context::Globals::GetMap();
                 firstDistance = map->GetPlotDistance(firstCity->GetLocation(), pkPlot->GetLocation());
             }
-            int secondDistance = 0x7fffffff;
-            const auto* secondCity = second.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
+            auto* secondCity = player2.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             if (secondCity) {
                 const auto* map = Context::Globals::GetMap();
                 secondDistance = map->GetPlotDistance(secondCity->GetLocation(), pkPlot->GetLocation());
@@ -474,17 +474,21 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
             const int hospitalityDistance = Context::Globals::GetParameters()
                 ->DIPLOMACY_FIRST_MEET_HOSPITALITY_DISTANCE();
             uint statementType = 0xd69a0de2;
-            if (firstDistance <= hospitalityDistance && firstDistance < secondDistance) {
-                hospitalityLocation = firstCity->GetLocation();
-                statementType = 0x411e77e0;
+            if (firstDistance <= hospitalityDistance) {
+                if (firstDistance < secondDistance) {
+                    hospitalityLocation = firstCity->GetLocation();
+                    statementType = 0x411e77e0;
+                } else {
+                    hospitalityLocation = secondCity->GetLocation();
+                    statementType = 0x6c01793e;
+                }
             } else if (secondDistance <= hospitalityDistance) {
                 hospitalityLocation = secondCity->GetLocation();
                 statementType = 0x6c01793e;
             }
-            const PlayerTypes fromPlayer = player1.IsHuman() ? ePlayer2 : ePlayer1;
-            const PlayerTypes toPlayer = player1.IsHuman() ? ePlayer1 : ePlayer2;
             auto* statement = GameCore::Diplomacy::Statement::FirstMeeting::Create(
-                GameCore::Diplomacy::Statement::Types::Type(statementType), fromPlayer, toPlayer);
+                GameCore::Diplomacy::Statement::Types::Type(statementType),
+                player1.IsHuman() ? ePlayer2 : ePlayer1, player1.IsHuman() ? ePlayer1 : ePlayer2);
             statement->SetHospitalityCityLocation(hospitalityLocation);
             GameCore::Diplomacy::Manager::RequestSession(statement);
         }

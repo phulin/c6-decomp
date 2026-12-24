@@ -381,12 +381,8 @@ void Processor::DoAutomation(Instance & kPlayer) {
     const bool isHuman = kPlayer.IsHuman();
     ms_ePlayerProcessingAutomation = kPlayer.GetID();
     Units & units = kPlayer.EditUnits();
-    auto unit = units.Begin();
-    char eventBuffer[0x100];
-    char message[0x117];
-
     bool hasUnitNeedingAttention = false;
-    while (unit != units.End()) {
+    for (auto unit = units.Begin(); unit != units.End(); ++unit) {
         GameCore::Unit::Instance & kUnit = *unit;
         const bool hasPendingOperations = kUnit.HasPendingOperations();
         GameCore::Unit::Operations::Manager::Edit().UpdateAutomation(&kUnit);
@@ -397,10 +393,12 @@ void Processor::DoAutomation(Instance & kPlayer) {
             !kUnit.CanCyclePast()) {
             kUnit.SetNeedsAttention(true);
 
+            char message[0x117];
             unsigned long loggingEnabled = 1;
             unsigned long loggingOptions = 1;
             Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
             if (loggingEnabled) {
+                char eventBuffer[0x100];
                 Platform::DateTime time;
                 Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
 
@@ -426,42 +424,39 @@ void Processor::DoAutomation(Instance & kPlayer) {
                         0x300, 3, 0));
                     Platform::memset(event, 0, bufferSize);
                     Platform::memset(fullMessage, 0, bufferSize);
-                    const int messagePlayerID = static_cast<int>(kPlayer.GetID());
-                    const int messageUnitID = static_cast<int>(kUnit.GetID());
                     Platform::snprintf(
                         event, combinedLength,
                         "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
-                        messagePlayerID, messageUnitID);
-                    Platform::strncat(fullMessage, message, bufferSize);
-                    Platform::strncat(fullMessage, event, bufferSize);
-                    Platform::LogEvent(L"net_message_debug", fullMessage, combinedLength);
+                        static_cast<int>(kPlayer.GetID()), static_cast<int>(kUnit.GetID()));
+                    Platform::strncat(fullMessage, message, combinedLength);
+                    Platform::strncat(fullMessage, event, combinedLength);
+                    Platform::LogEvent(L"net_message_debug.log", fullMessage, combinedLength);
                     Platform::Free(event);
                     Platform::Free(fullMessage);
                 } else {
-                    const int messagePlayerID = static_cast<int>(kPlayer.GetID());
-                    const int messageUnitID = static_cast<int>(kUnit.GetID());
                     Platform::snprintf(
                         eventBuffer, sizeof(eventBuffer),
                         "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
-                        messagePlayerID, messageUnitID);
+                        static_cast<int>(kPlayer.GetID()), static_cast<int>(kUnit.GetID()));
                     Platform::strncat(message, eventBuffer, 0x117 - timeLength);
-                    Platform::LogEvent(L"net_message_debug", message, eventLength);
+                    Platform::LogEvent(L"net_message_debug.log", message, combinedLength);
                 }
             } else {
                 const uint eventLength = Platform::snprintf(
                     message, sizeof(message),
                     "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
                     static_cast<int>(kPlayer.GetID()), static_cast<int>(kUnit.GetID()));
-                Platform::LogEvent(L"net_message_debug", message, eventLength);
+                Platform::LogEvent(L"net_message_debug.log", message, eventLength);
             }
             hasUnitNeedingAttention = true;
         }
-
-        ++unit;
     }
 
     ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
 
+    using Request = GameCore::Events::TurnRequest::RequestSubTypes;
+    bool shouldRequestUnready = false;
+    Request requestType = Request::NONE;
     const auto direction = GameCore::Diplomacy::ANY_DIRECTION;
     const bool hasDiplomacyWork =
         GameCore::Diplomacy::Manager::HasPendingSessionStatements(kPlayer.GetID(), direction) ||
@@ -472,26 +467,22 @@ void Processor::DoAutomation(Instance & kPlayer) {
         GameCore::Diplomacy::Manager::HasPendingSessionStatements(
             PlayerControlTypes::AI_CONTROL, direction);
 
-    using Request = GameCore::Events::TurnRequest::RequestSubTypes;
-    Request requestType = Request::NONE;
-    bool shouldRequestUnready = false;
     if (hasDiplomacyWork) {
-        const bool anyMultiplayer = GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer();
-        shouldRequestUnready = !anyMultiplayer;
-        if (anyMultiplayer) requestType = Request::DIPLOMACY;
-
-        if (!GameCore::Context::Globals::GetConfiguration()->IsNetworkMultiplayer() &&
-            GameCore::Context::Globals::GetEngineUtility()->IsRequestingPlayerReactivation(kPlayer.GetID())) {
+        shouldRequestUnready = !GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer();
+        if (shouldRequestUnready) requestType = Request::DIPLOMACY;
+    }
+    if (!GameCore::Context::Globals::GetConfiguration()->IsNetworkMultiplayer()) {
+        if (GameCore::Context::Globals::GetEngineUtility()->IsRequestingPlayerReactivation(kPlayer.GetID())) {
             if (requestType == Request::NONE) requestType = Request::APP_UI;
             shouldRequestUnready = true;
         }
     }
-
-    const bool noHumanUnits = !hasUnitNeedingAttention || !isHuman;
-    if (!noHumanUnits || shouldRequestUnready) {
-        Request reason = requestType == Request::NONE ? Request::UNIT_NEEDS_ORDERS : requestType;
-        if (noHumanUnits) reason = requestType;
-        if (RequestTurnUnready(kPlayer, reason)) {
+    if (isHuman && hasUnitNeedingAttention) {
+        if (requestType == Request::NONE) requestType = Request::UNIT_NEEDS_ORDERS;
+        shouldRequestUnready = true;
+    }
+    if (shouldRequestUnready) {
+        if (RequestTurnUnready(kPlayer, requestType)) {
             ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] = false;
             SetTurnActive(kPlayer, true);
         }
@@ -727,10 +718,9 @@ void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
         Localization::String szSummary;
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SIMULTANEOUS_TURNS_TT"));
-        const GameCore::Reporting::Notification::Type type(0x2f25b411u);
-        const GameCore::Player::ComponentID componentID(
-            ePlayer, 0, GameCore::Player::ComponentID::PLAYER);
-        GameCore::Reporting::Notification::Send(ePlayer, type, componentID, szMessage, szSummary);
+        GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x2f25b411u),
+            GameCore::Player::ComponentID(ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
+            szMessage, szSummary);
     } else {
         Localization::String szMessage;
         szMessage = static_cast<const Localization::String &>(
@@ -738,10 +728,9 @@ void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
         Localization::String szSummary;
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SEQUENTIAL_TURNS_TT"));
-        const GameCore::Reporting::Notification::Type type(0x798f27ffu);
-        const GameCore::Player::ComponentID componentID(
-            ePlayer, 0, GameCore::Player::ComponentID::PLAYER);
-        GameCore::Reporting::Notification::Send(ePlayer, type, componentID, szMessage, szSummary);
+        GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x798f27ffu),
+            GameCore::Player::ComponentID(ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
+            szMessage, szSummary);
     }
 }
 

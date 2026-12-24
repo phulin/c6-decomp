@@ -24,7 +24,7 @@
 #include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/MajorStartingUnit.hpp"
 #include "GameCore/Definition/StartEra.hpp"
-#include "GameCore/Definition/StartEra_XP2.hpp"
+#include "GameCore/Definition/StartEra_XP2.inl"
 #include "GameCore/Definition/StartingBoostedCivic.hpp"
 #include "GameCore/Definition/StartingBoostedTechnology.hpp"
 #include "GameCore/Definition/StartingBuilding.hpp"
@@ -122,8 +122,8 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                     if (static_cast<uint>(pkInstance->GetHandicap()) <
                         startUnit->GetDifficultyReference()->GetCollectionIndex()) continue;
                     iQuantity += static_cast<int>(std::floor(
-                        (static_cast<int>(pkInstance->GetHandicap()) -
-                            static_cast<int>(startUnit->GetDifficultyReference()->GetCollectionIndex())) *
+                        (static_cast<uint>(pkInstance->GetHandicap()) -
+                            startUnit->GetDifficultyReference()->GetCollectionIndex()) *
                         startUnit->GetDifficultyDelta()));
                 }
 
@@ -218,8 +218,8 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                         if (static_cast<uint>(pkInstance->GetHandicap()) <
                             bonusUnitRef->GetDifficultyReference()->GetCollectionIndex()) continue;
                         iQuantity += static_cast<int>(std::floor(
-                            (static_cast<int>(pkInstance->GetHandicap()) -
-                                static_cast<int>(bonusUnitRef->GetDifficultyReference()->GetCollectionIndex())) *
+                            (static_cast<uint>(pkInstance->GetHandicap()) -
+                                bonusUnitRef->GetDifficultyReference()->GetCollectionIndex()) *
                             bonusUnitRef->GetDifficultyDelta()));
                     }
 
