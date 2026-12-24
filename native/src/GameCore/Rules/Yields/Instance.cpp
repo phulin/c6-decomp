@@ -1,4 +1,5 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"

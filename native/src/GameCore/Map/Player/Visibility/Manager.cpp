@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -15,7 +16,7 @@
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -722,8 +723,9 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
         }
     }
     if (eVisibilityMask & VISIBILITY_MASK_RESOURCES) {
-        if (GameCore::Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
-                ePlayer, iPlotIndex) != GameCore::ResourceTypes(-1))
+        const auto eResource = GameCore::Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
+            ePlayer, iPlotIndex);
+        if (eResource != GameCore::ResourceTypes(-1))
             GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9aea8529),
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
@@ -754,8 +756,10 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
         if (pkPark)
             GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xd5243371),
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
-                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
-                GameCore::Reporting::Value(0x23739f42, pkPark->GetID()),
+                GameCore::Reporting::Value(0xf36f4928, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0x1c6a0a9e, pkPark->GetID()),
+                GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                GameCore::Reporting::Value(0x38f292c8, iSightRange),
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
                 GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
     }
@@ -767,6 +771,8 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
             GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x28d6ebbe),
                 GameCore::Reporting::Value(0xf343dc5a, kDistrict),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                GameCore::Reporting::Value(0x38f292c8, iSightRange),
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
                 GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
         }
@@ -790,8 +796,8 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
                     GameCore::Reporting::Value(0x38f292c8, iSightRange),
                     GameCore::Reporting::Value(0x5b55a347, kOperator),
                     GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
-            const GameCore::City::BuildQueue & cityBuildQueue = purchaseCity->GetBuildQueue();
             GameCore::City::BuildingTypeArray kConstructions;
+            const GameCore::City::BuildQueue & cityBuildQueue = purchaseCity->GetBuildQueue();
             cityBuildQueue.GetConstructionsAtLocation(iPlotIndex, kConstructions);
             for (uint iBuilding = 0; iBuilding < kConstructions.size(); ++iBuilding)
                 GameCore::Reporting::Event::Send(
@@ -822,16 +828,16 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
         const GameCore::Map::UnitContainer & kMapUnits =
             GameCore::Context::Globals::GetMap()->GetUnits();
         for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
-            const GameCore::Map::ComponentIDFixedVector vecUnits =
-                kMapUnits.GetUnitsByIndex(kPlotLocation, iLayerIndex);
-            for (auto itr = vecUnits.begin(); itr != vecUnits.end(); ++itr) {
-                const GameCore::Player::ComponentID kUnitID(&*itr);
+            GameCore::Map::ComponentIDFixedVector vecUnits =
+                kMapUnits.GetUnits(kPlotLocation.x, kPlotLocation.y, kMapUnits.GetLayerIndexID(iLayerIndex));
+            for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = vecUnits.begin();
+                 itr != vecUnits.end(); ++itr) {
                 const GameCore::Unit::Instance * pUnit =
-                    GameCore::Unit::CManager::GetUnit(kUnitID);
+                    GameCore::Unit::CManager::GetUnit(itr);
                 if (pUnit)
                     GameCore::Reporting::Event::Send(
                         GameCore::Reporting::Event::Type(0xc1300ee7),
-                        GameCore::Reporting::Value(0xf0548bb7, kUnitID),
+                        GameCore::Reporting::Value(0xf0548bb7, *itr),
                         GameCore::Reporting::Value(0xd6fcf3e4,
                             static_cast<int>(playerVisibility.GetRevealedState(pUnit))),
                         GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),

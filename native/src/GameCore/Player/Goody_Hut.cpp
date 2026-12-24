@@ -33,6 +33,7 @@
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/EventManager.hpp"
