@@ -1,3 +1,4 @@
+#include "GameCore/Map/IInstance.inl"
 #include "GameCore/Context/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "FAutoVariableCopy.inl"

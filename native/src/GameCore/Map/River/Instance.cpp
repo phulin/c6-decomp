@@ -297,15 +297,12 @@ void Instance::SetFlooded(const Flood& kFlood) {
 
     const auto& map = Map::GetInstance();
     for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Type type(0xfc5eac6eu, 0x1c8fa8d7u);
-        const PlotCoord location = map.GetPlotXY(plot);
-        Reporting::Value locationValue(0x8c468e3cu, location);
-        Reporting::Value floodedValue(0x15808e44u, true);
-        const auto& playerVisibility = Context::Globals::GetMap()->GetPlayerVisibility();
-        const auto& visibility = playerVisibility.GetVisibility(Context::Globals::GetLocalObserver());
-        Reporting::Value revealedValue(0xf36f4928u, static_cast<int>(visibility.GetRevealedState(plot)));
-        Reporting::Value mitigatedValue(0x892b274au, static_cast<int>(kFlood.m_bMitigated));
-        Reporting::Event::Send(type, locationValue, floodedValue, revealedValue, mitigatedValue);
+        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
+            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
+            Reporting::Value(0x15808e44u, true),
+            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
+                .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
+            Reporting::Value(0x892b274au, static_cast<int>(kFlood.m_bMitigated)));
     }
 }
 

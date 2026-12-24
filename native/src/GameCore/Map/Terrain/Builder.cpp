@@ -953,11 +953,11 @@ void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) 
     const auto* pkLayout = pkPlot->GetFeatureLayout();
     if (!uiMultiTileIndex && pkLayout) {
         const uint uiFeatureLayoutIndex = pkPlot->GetFeatureLayoutIndex();
-        const auto& aPlots = pkLayout->GetPlots();
         uint uiPlotLayoutIndex = 1;
-        for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it, ++uiPlotLayoutIndex) {
-            if (auto* pkLoopPlot = Map::EditInstance().EditPlot(*it))
+        for (const auto iPlot : pkLayout->GetPlots()) {
+            if (auto* pkLoopPlot = Map::EditInstance().EditPlot(iPlot))
                 RemoveFeature(pkLoopPlot, uiPlotLayoutIndex);
+            ++uiPlotLayoutIndex;
         }
         Map::EditInstance().EditFeaturePlots();
         FeaturePlots::DeallocateLayout(uiFeatureLayoutIndex);
@@ -1068,16 +1068,18 @@ bool Builder::IsNearFeature(const Map::Plot::Instance* pkPlot, FeatureTypes eNea
     const auto* pkMap = Context::Globals::GetMap();
     const FixedPointT<8> xAvoidance(Context::Globals::GetParameters()->AVOID_FEATURE_MAX_MULTIPLIER());
     const int iMaxThreshold = Context::Globals::GetParameters()->AVOID_FEATURE_MAX_THRESHOLD();
-    const int iMax = std::min(iMaxThreshold,
-        (FixedPointT<8>(pkMap->GetPlotCount()) * xAvoidance).Floor());
+    int iMax = (FixedPointT<8>(pkMap->GetPlotCount()) * xAvoidance).Floor();
+    if (iMax > iMaxThreshold) iMax = iMaxThreshold;
     const PlotCoord kLocation = pkPlot->GetLocation();
-    for (int dY = -iMax; dY <= iMax; ++dY) {
-        for (int dX = -iMax; dX <= iMax; ++dX) {
+    for (int dY = -iMax; iMax >= dY; ++dY) {
+        for (int dX = -iMax; iMax >= dX; ++dX) {
             const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
-            if (!pkNewPlot || pkNewPlot == pkPlot || pkNewPlot->GetFeatureType() != eNearToFeature)
-                continue;
-            const PlotCoord kNewLocation = pkNewPlot->GetLocation();
-            if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMax) return true;
+            if (pkNewPlot && pkNewPlot != pkPlot) {
+                if (pkNewPlot->GetFeatureType() == eNearToFeature) {
+                    if (pkMap->GetPlotDistance(kLocation, pkNewPlot->GetLocation()) <= iMax)
+                        return true;
+                }
+            }
         }
     }
     return false;

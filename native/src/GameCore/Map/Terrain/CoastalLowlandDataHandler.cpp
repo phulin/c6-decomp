@@ -171,14 +171,11 @@ void CoastalLowlandDataHandler::SetFlooded(int iPlotIndex, bool bNewValue) {
     if (!pkTile || pkTile->m_bFlooded == bNewValue) return;
     pkTile->m_bFlooded = bNewValue;
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Type kType(0xfc5eac6e, 0x1c8fa8d7);
-        GameCore::Reporting::Value kPlotValue(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex));
-        GameCore::Reporting::Value kValue(0x15808e44, bNewValue);
-        const auto& kVisibility = GetParent().GetPlayerVisibility();
-        const GameCore::PlayerTypes eObserver = GameCore::Context::Globals::GetLocalObserver();
-        const GameCore::RevealedState eRevealed = kVisibility.GetVisibility(eObserver).GetRevealedState(iPlotIndex);
-        GameCore::Reporting::Value kVisibilityValue(0xf36f4928, static_cast<int>(eRevealed));
-        GameCore::Reporting::Event::Send(kType, kPlotValue, kValue, kVisibilityValue);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfc5eac6e, 0x1c8fa8d7),
+            GameCore::Reporting::Value(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex)),
+            GameCore::Reporting::Value(0x15808e44, bNewValue),
+            GameCore::Reporting::Value(0xf36f4928, static_cast<int>(GetParent().GetPlayerVisibility()
+                .GetVisibility(GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iPlotIndex))));
     }
     GameCore::Game::Climate::Manager::Edit().ChangeTilesFlooded(bNewValue ? 1 : -1);
     GameCore::Map::CityPlots& kMapCityPlots = EditParent().GetCityPlots();
@@ -191,14 +188,11 @@ void CoastalLowlandDataHandler::SetSubmerged(int iPlotIndex, bool bNewValue) {
     if (!pkTile || pkTile->m_bSubmerged == bNewValue) return;
     pkTile->m_bSubmerged = bNewValue;
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Type kType(0xfc5eac6e, 0x9fa0d089);
-        GameCore::Reporting::Value kPlotValue(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex));
-        GameCore::Reporting::Value kValue(0x15808e44, bNewValue);
-        const auto& kVisibility = GetParent().GetPlayerVisibility();
-        const GameCore::PlayerTypes eObserver = GameCore::Context::Globals::GetLocalObserver();
-        const GameCore::RevealedState eRevealed = kVisibility.GetVisibility(eObserver).GetRevealedState(iPlotIndex);
-        GameCore::Reporting::Value kVisibilityValue(0xf36f4928, static_cast<int>(eRevealed));
-        GameCore::Reporting::Event::Send(kType, kPlotValue, kValue, kVisibilityValue);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfc5eac6e, 0x9fa0d089),
+            GameCore::Reporting::Value(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex)),
+            GameCore::Reporting::Value(0x15808e44, bNewValue),
+            GameCore::Reporting::Value(0xf36f4928, static_cast<int>(GetParent().GetPlayerVisibility()
+                .GetVisibility(GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iPlotIndex))));
     }
     GameCore::Game::Climate::Manager::Edit().ChangeTilesSubmerged(bNewValue ? 1 : -1);
     GameCore::Map::CityPlots& kMapCityPlots = EditParent().GetCityPlots();
@@ -211,14 +205,11 @@ void CoastalLowlandDataHandler::SetProtected(int iPlotIndex, bool bNewValue) {
     if (!pkTile || pkTile->m_bProtected == bNewValue) return;
     pkTile->m_bProtected = bNewValue;
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Type kType(0xfc5eac6e, 0xc86a06f6);
-        GameCore::Reporting::Value kPlotValue(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex));
-        GameCore::Reporting::Value kValue(0x15808e44, bNewValue);
-        const auto& kVisibility = GetParent().GetPlayerVisibility();
-        const GameCore::PlayerTypes eObserver = GameCore::Context::Globals::GetLocalObserver();
-        const GameCore::RevealedState eRevealed = kVisibility.GetVisibility(eObserver).GetRevealedState(iPlotIndex);
-        GameCore::Reporting::Value kVisibilityValue(0xf36f4928, static_cast<int>(eRevealed));
-        GameCore::Reporting::Event::Send(kType, kPlotValue, kValue, kVisibilityValue);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfc5eac6e, 0xc86a06f6),
+            GameCore::Reporting::Value(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex)),
+            GameCore::Reporting::Value(0x15808e44, bNewValue),
+            GameCore::Reporting::Value(0xf36f4928, static_cast<int>(GetParent().GetPlayerVisibility()
+                .GetVisibility(GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iPlotIndex))));
     }
 }
 

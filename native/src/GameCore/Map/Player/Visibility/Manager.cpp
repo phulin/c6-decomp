@@ -319,15 +319,18 @@ GameCore::Map::Player::Visibility::Manager & Manager::GetInstance() {
 
 // Linux XP2 RVA 0x2bc1060
 bool Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer) {
-    if (iPlayerIndex < 0 || !m_bIsInitialized) return false;
-    const std::size_t index = static_cast<std::size_t>(iPlayerIndex);
-    if (index >= m_aAllocatedPlayerVisibility.size())
-        m_aAllocatedPlayerVisibility.resize(index + 1);
-    auto * instance = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
-        211, 0x33, 0) Instance();
-    m_aAllocatedPlayerVisibility[index].reset(instance);
-    return instance->Initialize(this, ePlayer, m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
+    if (!m_bIsInitialized) return false;
+    if (iPlayerIndex >= 0) {
+        const std::size_t index = static_cast<std::size_t>(iPlayerIndex);
+        if (index >= m_aAllocatedPlayerVisibility.size())
+            m_aAllocatedPlayerVisibility.resize(index + 1);
+        auto * instance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
+            211, 0x33, 0) Instance();
+        m_aAllocatedPlayerVisibility[index].reset(instance);
+        return instance->Initialize(this, ePlayer, m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2bc3f90
@@ -1049,16 +1052,17 @@ bool Manager::RemoveOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
 bool Manager::IsVisibleToPlayerOfCivLevel(int iPlotIndex,
                                           GameCore::CivilizationLevelTypes eLevel) const {
     for (auto * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        if (eLevel == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV) {
-            if (pkPlayer->GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE)
-                continue;
-            if (pkPlayer->GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE)
-                continue;
-        } else if (eLevel == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
-                   pkPlayer->GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE) {
-            continue;
+        bool bLevelOkay = true;
+        if (eLevel == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
+            pkPlayer->GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE) {
+            bLevelOkay = false;
+        } else if (eLevel == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV &&
+                   (pkPlayer->GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE ||
+                    pkPlayer->GetLevel() == GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE)) {
+            bLevelOkay = false;
         }
-        if (GetVisibility(pkPlayer->GetID()).GetVisibilityCount(iPlotIndex) > 0) return true;
+        if (bLevelOkay && GetVisibility(pkPlayer->GetID()).GetVisibilityCount(iPlotIndex) > 0)
+            return true;
     }
     return false;
 }

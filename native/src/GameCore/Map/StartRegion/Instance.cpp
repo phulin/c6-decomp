@@ -83,11 +83,6 @@ void StartRegion::Instance::ChangeNumDivisions(int iDelta) {
     m_iNumDivisions += iDelta;
 }
 
-// Linux XP2 RVA 0x2d12f00
-void StartRegion::Instance::SetNumDivisions(int iNewValue) {
-    m_iNumDivisions = iNewValue;
-}
-
 // Linux XP2 RVA 0x2d03e60
 void StartRegion::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {
     m_Boundaries = newBoundaries;

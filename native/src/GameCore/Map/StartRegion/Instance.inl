@@ -29,4 +29,9 @@ inline bool Instance::WasChoppedWestEdge() const {
     return m_bChoppedWest;
 }
 
+// Linux XP2 RVA 0x2d12f00
+inline void Instance::SetNumDivisions(int iNewValue) {
+    m_iNumDivisions = iNewValue;
+}
+
 } // namespace GameCore::Map::StartRegion

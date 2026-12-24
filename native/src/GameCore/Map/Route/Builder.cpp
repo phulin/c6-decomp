@@ -107,9 +107,8 @@ void Builder::SetRoutePillaged(GameCore::Map::Plot::Instance* pkPlot, bool bPill
         RouteConnectivity nConnectivityMask = CalculateRouteConnectivity(pkPlot, 0x3f);
         auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
         if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-            GameCore::Reporting::Event::Type event(0x7b65ff2e, 0x51330671);
             GameCore::Reporting::Event::Send(
-                event, pkPlot->GetLocation(), nConnectivityMask.GetHighBits(),
+                GameCore::Reporting::Event::Type(0x7b65ff2e, 0x51330671), pkPlot->GetLocation(), nConnectivityMask.GetHighBits(),
                 nConnectivityMask.GetLowBits());
         }
     }
@@ -225,9 +224,8 @@ GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(
                 CalculateRouteConnectivity(pkNeighboringPlot, 0);
             auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
             if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-                GameCore::Reporting::Event::Type event(0x7b65ff2e, 0xa5eea1c0);
                 GameCore::Reporting::Event::Send(
-                    event, pkNeighboringPlot->GetLocation(),
+                    GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pkNeighboringPlot->GetLocation(),
                     nNeighboringConnectivityMask.GetHighBits(),
                     nNeighboringConnectivityMask.GetLowBits());
             }
