@@ -7,8 +7,28 @@
 #include "GameCore/Game/GrievanceLogItem.hpp"
 #include "Serialization/FieldStreams.inl"
 
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/IDList.hpp"
+
+// Linux XP2 RVA 0x2986e10
+// Linux XP2 RVA 0x2986fe0
+// Linux XP2 RVA 0x29871b0
 template<class T>
-void RemapSymmetricDeal(const T& from, uint fromSize, T& to, uint toSize);
+void RemapSymmetricDeal(const T& from, uint fromSize, T& to, uint) {
+    const auto& players = GameCore::Player::Manager::GetInstance().GetWasEverAliveIDs();
+    const uint toCount = to.size();
+    const uint fromCount = from.size();
+    for (uint i = 0; i < fromSize / 2; ++i) {
+        for (uint j = i + 1; j < fromSize; ++j) {
+            const int a = int(players[i]);
+            const int b = int(players[j]);
+            const auto& relationship = from[fromCount - ((j * (j + 1)) >> 1) + i];
+            const int high = a < b ? b : a;
+            const int low = a < b ? a : b;
+            to[toCount - ((high * (high + 1)) >> 1) + low] = relationship;
+        }
+    }
+}
 
 namespace Serialization {
 
