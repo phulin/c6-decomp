@@ -1,3 +1,4 @@
+#include "GameCore/City/DistrictsList.inl"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/ParentPtr.inl"
 
@@ -83,11 +84,6 @@ void Districts::InitializeLists() {
 // Linux XP2 RVA 0x2429840
 uint Districts::size() const {
     return m_kDistricts.size();
-}
-
-// Linux XP2 RVA 0x1fe56c0
-const GameCore::City::Districts::DistrictIDList & Districts::GetList() const {
-    return m_kDistricts;
 }
 
 // Linux XP2 RVA 0x285fd20

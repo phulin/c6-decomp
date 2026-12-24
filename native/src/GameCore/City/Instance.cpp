@@ -65,6 +65,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/City/Instance.inl"
+#include "GameCore/City/InstanceCulturalIdentity.inl"
 #include "GameCore/City/InstanceYieldAccess.inl"
 #include "GameCore/City/InstanceLiberator.inl"
 #include "GameCore/City/Population.inl"
@@ -550,11 +551,6 @@ const GameCore::City::Combat & Instance::GetCombat() const {
 // Linux XP2 RVA 0x20e0360
 const GameCore::City::Trade & Instance::GetTrade() const {
     return m_kTrade.get();
-}
-
-// Linux XP2 RVA 0x2428490
-GameCore::City::CulturalIdentity & Instance::EditCulturalIdentity() {
-    return m_kCulturalIdentity;
 }
 
 // Linux XP2 RVA 0x1fe5080
