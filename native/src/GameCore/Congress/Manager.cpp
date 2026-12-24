@@ -788,13 +788,10 @@ void Manager::FindDiscussionOptions(PlayerTypes sendingPlayer, PlayerTypes targe
             pEmergency->iEndingTurn != -1) continue;
         const auto* emergencyXP2Def = Definitions::GetEmergencyAlliance_XP2Definitions().Find(kDiscussion->GetEmergencyTypeHash());
         if (!emergencyXP2Def) continue;
-        if (sendingPlayer == targetPlayer) {
-            if (!emergencyXP2Def->IsHostile())
-                outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
-        }
-        if (sendingPlayer != targetPlayer) {
-            if (emergencyXP2Def->IsHostile())
-                outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        if (emergencyXP2Def->IsHostile() && sendingPlayer != targetPlayer) {
+            outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        } else if (!emergencyXP2Def->IsHostile() && sendingPlayer == targetPlayer) {
+            outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
         }
     }
 }
@@ -1029,11 +1026,8 @@ void Manager::ApplyDiscussion(Discussion& pPolicy) {
 void Manager::RefundVotes(Discussion& pPolicy) {
     auto& pPlayerManager = Player::Manager::GetInstance();
     for (auto ePlayer : pPlayerManager.GetAliveMajorIDs()) {
-        if (pPolicy.ePassed > 0) {
-            if (pPolicy.GetPlayerVotes(ePlayer) > 0) continue;
-        } else if (pPolicy.GetPlayerVotes(ePlayer) < 0) {
-            continue;
-        }
+        if ((pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) > 0) ||
+            (!pPolicy.ePassed && pPolicy.GetPlayerVotes(ePlayer) < 0)) continue;
         Player::Congress::Edit(ePlayer).ChangeDiplomaticFavor(
             Rules::Economic::Get().GetFavorCostOfVotes(pPolicy.GetPlayerVotes(ePlayer)), FavorChangeReason::REFUND);
     }
@@ -1061,22 +1055,22 @@ bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
         const Emergency::Instance* pEmergency = DiscussionToEmergency(disc);
         if (!pEmergency || pEmergency->bExpired || pEmergency->GetEndingTurn() != -1 ||
             pEmergency->eTarget == PlayerTypes::NO_PLAYER) continue;
-        const auto* emergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
-            static_cast<uint>(pEmergency->GetType()));
+        const uint emergencyHash = Definitions::GetEmergencyAllianceDefinitions().At(
+            static_cast<uint>(pEmergency->GetType()))->GetTypeHash();
         const auto* pEmergencyXP2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
-            emergencyDefinition->GetTypeHash());
+            emergencyHash);
         if (!pEmergencyXP2Definition) continue;
-        VotingRestrictionReasons reason = static_cast<VotingRestrictionReasons>(0x16032d43);
         if (!cPlayer.GetDiplomacy().HasMet(pEmergency->GetTarget()) &&
             pEmergency->GetTarget() != choosingPlayer)
-            reason = static_cast<VotingRestrictionReasons>(0x132c85af);
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x132c85af));
         else if (pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
-            reason = static_cast<VotingRestrictionReasons>(0xe828215b);
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0xe828215b));
         else if (!pEmergency->ContainsPlayerID(choosingPlayer))
-            reason = static_cast<VotingRestrictionReasons>(0x3b9d34a2);
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x3b9d34a2));
         else if (!pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
-            reason = static_cast<VotingRestrictionReasons>(0x40aeebb6);
-        eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(reason));
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x40aeebb6));
+        else
+            eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x16032d43));
         outputVec.push_back(&disc);
     }
     return true;

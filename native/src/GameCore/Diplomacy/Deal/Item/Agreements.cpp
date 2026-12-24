@@ -337,49 +337,32 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
 
 // Linux XP2 RVA 0x2c6bad0
 bool Agreements::IsStillValid() const {
-    bool bStillValid = true;
     if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
         GameCore::Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
         GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
             GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(
                 static_cast<int>(GetValueType()))));
-        if (kFromPlayer.GetTechs().HasBoostBeenTriggered(eTech)) {
-            bStillValid = false;
-        } else if (kFromPlayer.GetTechs().HasTech(eTech)) {
-            bStillValid = false;
-        } else {
-            GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
-            if (kToPlayer.GetTechs().HasBoostBeenTriggered(eTech)) {
-                bStillValid = false;
-            } else {
-                bStillValid = true;
-                if (kToPlayer.GetTechs().HasTech(eTech)) bStillValid = false;
-            }
-        }
-    }
-    if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
+        if (kFromPlayer.GetTechs().HasBoostBeenTriggered(eTech) || kFromPlayer.GetTechs().HasTech(eTech))
+            return false;
+        GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+        if (kToPlayer.GetTechs().HasBoostBeenTriggered(eTech) || kToPlayer.GetTechs().HasTech(eTech))
+            return false;
+    } else if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
         const GameCore::PlayerTypes eWarWithPlayer =
             static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
         GameCore::Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
-        if (kFromPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) {
-            GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
-            bStillValid = kToPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer);
-        } else {
-            bStillValid = false;
-        }
-    }
-    if (GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
+        if (!kFromPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+        GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+        if (!kToPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+    } else if (GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
         const GameCore::PlayerTypes eWarWithPlayer =
             static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
         GameCore::Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
-        if (kFromPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) {
-            GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
-            bStillValid = kToPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer);
-        } else {
-            bStillValid = false;
-        }
+        if (!kFromPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+        GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+        if (!kToPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
     }
-    return bStillValid;
+    return true;
 }
 
 // Linux XP2 RVA 0x2c6bd80
@@ -443,9 +426,9 @@ const Agreements* Agreements::Find(GameCore::PlayerTypes eFromPlayer,
             if (rItem->GetType() != static_cast<uint>(GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS) ||
                 !rItem->IsEnacted() || rItem->IsExpired())
                 continue;
-            if (rItem->GetOtherPlayer(eFromPlayer) != eToPlayer) continue;
             Agreements* pkAgreement = static_cast<Agreements*>(rItem.get());
-            if (pkAgreement->GetAgreementType() == eAgreementType) return pkAgreement;
+            if (pkAgreement->GetOtherPlayer(eFromPlayer) == eToPlayer &&
+                pkAgreement->GetAgreementType() == eAgreementType) return pkAgreement;
         }
     }
     return nullptr;
