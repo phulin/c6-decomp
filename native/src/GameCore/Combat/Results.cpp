@@ -1,3 +1,4 @@
+#include "GameCore/Combat/AttackType.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Unit/CManager.hpp"
@@ -35,14 +36,8 @@ Results::Results()
 // Linux XP2 RVA 0x28e07d0
 const GameCore::PlotCoord & GameCore::Combat::Results::GetAltSourceLocation() const { return m_kAltSourceLocation; }
 
-// Linux XP2 RVA 0x21b9930
-GameCore::CombatTypes GameCore::Combat::Results::GetType() const { return m_eCombatType; }
-
 // Linux XP2 RVA 0x28e09b0
 bool GameCore::Combat::Results::GetAttackerAdvances() const { return m_bAttackerAdvances; }
-
-// Linux XP2 RVA 0x28e0a20
-bool GameCore::Combat::Results::GetDefenderRetaliates() const { return m_bDefenderRetaliates; }
 
 // Linux XP2 RVA 0x28e3e10
 void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m_bDefenderCaptured = value; }
@@ -177,12 +172,6 @@ void Results::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kTarg
 void Results::SetAltSourceLocation(const PlotCoord* pkLocation) {
     if (pkLocation) m_kAltSourceLocation = *pkLocation;
 }
-
-// Linux XP2 RVA 0x28e0a00
-bool Results::GetAttackIsRanged() const { return m_eCombatType == CombatTypes::COMBAT_RANGED; }
-
-// Linux XP2 RVA 0x28e0a10
-bool Results::GetAttackIsBombard() const { return m_eCombatType == CombatTypes::COMBAT_BOMBARD; }
 
 // Linux XP2 RVA 0x28e32b0
 CombatVersusTypes Results::GetVersusType() const {

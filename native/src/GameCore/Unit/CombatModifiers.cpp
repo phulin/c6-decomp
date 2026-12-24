@@ -1,3 +1,4 @@
+#include "GameCore/Unit/DamageReduction.inl"
 #include "GameCore/Unit/ForceRetreat.inl"
 #include "GameCore/Unit/EnvironmentalResistance.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
@@ -146,14 +147,8 @@ int GameCore::Unit::CombatModifiers::GetPostCombatHeal() const { return m_iPostC
 // Linux XP2 RVA 0x2422dd0
 void GameCore::Unit::CombatModifiers::ChangePostCombatHeal(int value) { this->m_iPostCombatHeal += value; }
 
-// Linux XP2 RVA 0x28e07b0
-bool GameCore::Unit::CombatModifiers::IsNoReductionForDamage() const { return m_bNoReductionForDamage; }
-
 // Linux XP2 RVA 0x2422d40
 void GameCore::Unit::CombatModifiers::SetNoReductionForDamage(bool value) { this->m_bNoReductionForDamage = value; }
-
-// Linux XP2 RVA 0x28e07a0
-int GameCore::Unit::CombatModifiers::GetStrengthReductionForDamageModifier() const { return m_iStrengthReductionForDamageModifier; }
 
 // Linux XP2 RVA 0x2423120
 void GameCore::Unit::CombatModifiers::ChangeStrengthReductionForDamageModifier(int iDelta) {
