@@ -13,6 +13,10 @@ rva	implementation	test	status	limits
 0x20be570	GameCore::AI::AdjustBuildingPurchaseCostEffect::Analyze	tools/reconstruction/match.py 0x20be570	implemented	-
 0x20cf2c0	GameCore::AI::AdjustInvalidTerrainEffect::InitializeData	tools/reconstruction/match.py 0x20cf2c0	implemented	-
 0x20cf390	GameCore::AI::AdjustInvalidTerrainEffect::Analyze	tools/reconstruction/match.py 0x20cf390	implemented	-
+0x20dd880	GameCore::AI::AdjustBuildingPurchaseCostEffect::BuildingPurchaseData::BuildingPurchaseData	tools/reconstruction/match.py --all --catalog	implemented	Implicit base constructor from 0x20be480 InitializeData.
+0x20df310	GameCore::AI::AdjustInvalidTerrainEffect::TerrainData::TerrainData	tools/reconstruction/match.py --all --catalog	implemented	Implicit base constructor from 0x20cf2c0 InitializeData.
+0x20e0d50	GameCore::AI::AdjustBuildingPurchaseCostEffect::BuildingPurchaseData::~BuildingPurchaseData	tools/reconstruction/match.py --all --catalog	implemented	Implicit deleting destructor from 0x20be480 InitializeData via vtable slot 0x3a110e0.
+0x20e1b20	GameCore::AI::AdjustInvalidTerrainEffect::TerrainData::~TerrainData	tools/reconstruction/match.py --all --catalog	implemented	Implicit deleting destructor from 0x20cf2c0 InitializeData via vtable slot 0x3a12b60.
 0x21358a0	GameCore::AI::Homeland::PlotUnescortedCivilianAttackMoves	tools/reconstruction/match.py 0x21358a0	implemented	-
 0x2136af0	GameCore::AI::Homeland::PlotGreatPersonMoves	tools/reconstruction/match.py 0x2136af0	implemented	-
 0x2136de0	GameCore::AI::Homeland::PlotGoodyHutMoves	tools/reconstruction/match.py 0x2136de0	implemented	-
@@ -23,9 +27,12 @@ rva	implementation	test	status	limits
 0x21391d0	GameCore::AI::Homeland::PlotFoundNationalPark	tools/reconstruction/match.py 0x21391d0	implemented	-
 0x21394e0	GameCore::AI::Homeland::PlotWanderMoves	tools/reconstruction/match.py 0x21394e0	implemented	-
 0x2139860	GameCore::AI::Homeland::PlotSupportFormationMoves	tools/reconstruction/match.py 0x2139860	implemented	-
+0x213c570	GameCore::AI::Homeland::PlotReligiousCombatMoves()::$_3::operator()	tools/reconstruction/match.py --all --catalog	implemented	Lambda from 0x2138010 PlotReligiousCombatMoves via 0x213c1f0 TargetList::Filter.
+0x213c590	GameCore::AI::Homeland::PlotUnescortedCivilianAttackMoves()::$_4::operator()	tools/reconstruction/match.py --all --catalog	implemented	Lambda from 0x21358a0 PlotUnescortedCivilianAttackMoves.
 0x21466c0	GameCore::AI::MilitaryDefense::Execute	tools/reconstruction/match.py 0x21466c0	implemented	-
 0x2147e70	GameCore::AI::Military::StartEmergencyOperation	tools/reconstruction/match.py 0x2147e70	implemented	-
 0x214bcd0	GameCore::AI::Military::AnalyzeExplorers	tools/reconstruction/match.py 0x214bcd0	implemented	-
+0x214d410	GameCore::AI::Military::AnalyzeExplorers()::$_0::operator()	tools/reconstruction/match.py --all --catalog	implemented	Lambda from 0x214bcd0 AnalyzeExplorers.
 0x21738b0	GameCore::AI::Religious::GetBestCityForMissionary	tools/reconstruction/match.py 0x21738b0	implemented	-
 0x2196920	GameCore::AI::Tactical::PlotBarbarianCampMoves	tools/reconstruction/match.py 0x2196920	implemented	-
 0x21977f0	GameCore::AI::Tactical::PlotGoodyHutMoves	tools/reconstruction/match.py 0x21977f0	implemented	-
@@ -50,11 +57,14 @@ rva	implementation	test	status	limits
 0x291b750	GameCore::Diplomacy::Statement::OpenBorders::GetNotificationText	tools/reconstruction/match.py 0x291b750	implemented	-
 0x291be90	GameCore::Diplomacy::Statement::RenewAlliance::GetNotificationText	tools/reconstruction/match.py 0x291be90	implemented	-
 0x29719e0	GameCore::Game::Climate::Manager::GetDirectionString	tools/reconstruction/match.py 0x29719e0	implemented	-
+0x2974d30	GameCore::Game::Climate::NotificationData::NotificationData	tools/reconstruction/match.py --all --catalog	implemented	Inline base constructor from 0x2970410 Climate::Manager::SendNotification.
 0x2984c20	GameCore::Game::DiplomaticRelations::GetWarTypeString	tools/reconstruction/match.py 0x2984c20	implemented	-
 0x2996140	GameCore::Game::Eras::InitializeLogging	tools/reconstruction/match.py 0x2996140	implemented	-
 0x29ceaa0	GameCore::Game::GreatPeople::InitializeLogging	tools/reconstruction/match.py 0x29ceaa0	implemented	-
 0x2a0d780	GameCore::Stopwatch::SetDisabled	tools/reconstruction/match.py 0x2a0d780	implemented	-
+0x2b07300	GameCore::Player::VisualizeGoodyBonus	tools/reconstruction/match.py --all --catalog	implemented	Static from 0x2b06db0 Goody_Hut::ApplyGoodyHut.
 0x2b0ae20	GameCore::Player::Governors::HandleLogging	tools/reconstruction/match.py 0x2b0ae20	implemented	-
 0x2b20220	GameCore::Player::Influence::InitializeLogging	tools/reconstruction/match.py 0x2b20220	implemented	-
+0x2be7fc0	GameCore::Rules::Espionage::AddCityName	tools/reconstruction/match.py --all --catalog	implemented	Static from 0x2be7650 KillSpy, 0x2be7c90 AbortMission, 0x2be8070 ResetFailedSpy, 0x2be8800 RewardCounterSpy.
 0x2c055e0	GameCore::Trade::Manager::InitializeLogging	tools/reconstruction/match.py 0x2c055e0	implemented	-
 0x2dcc690	GameCore::Game::SecretSocietyManager::InitializeLogging	tools/reconstruction/match.py 0x2dcc690	implemented	-
