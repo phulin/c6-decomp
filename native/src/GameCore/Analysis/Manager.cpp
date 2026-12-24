@@ -16,7 +16,7 @@
 #include "FixedPointT.inl"
 #include "Platform/Functions.hpp"
 #include "String/Basic.hpp"
-#include "Telemetry/TagData.hpp"
+#include "Telemetry/TagData.inl"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;
