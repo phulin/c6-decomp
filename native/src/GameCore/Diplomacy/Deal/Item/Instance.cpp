@@ -120,18 +120,17 @@ void Instance::SetPossibleTableItems(lua_State * L, GameCore::PlayerTypes aiPlay
     lua_pushinteger(L, static_cast<int>(validationResult));
     lua_setfield(L, -2, "ValidationResult");
 
-    if (auto * reason = results.FindVariant(0x87150719u))
+    auto * reason = results.FindVariant(0x87150719u);
+    if (reason)
         lua_pushstring(L, static_cast<const char *>(*reason));
     else
         lua_pushnil(L);
     lua_setfield(L, -2, "ValidationReason");
 
     if (aiPlayer != GameCore::PlayerTypes(-1)) {
-        const auto desirability = Player::Manager::GetInstance()
-                                  .GetPlayer(aiPlayer)
-                                  .GetDiplomaticAI()
-                                  .EvaluateDealItemDesirability(*this);
-        lua_pushinteger(L, static_cast<int>(desirability));
+        lua_pushinteger(L, static_cast<int>(
+            Player::Manager::GetInstance().GetPlayer(aiPlayer).GetDiplomaticAI()
+                .EvaluateDealItemDesirability(*this)));
         lua_setfield(L, -2, "AiDesirability");
     }
 }

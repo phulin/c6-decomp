@@ -8,7 +8,7 @@
 #include "Types/LinearAlloc/Default.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
-#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/PushLiteral.inl"
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/IModifier.hpp"
@@ -27,20 +27,11 @@
 #include "Platform/Memory.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
-#include "lua_State.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Lua {
-
-#define PushLiteralKey(L, key, length, hash) do { \
-    HksObject obj = hks_obj_newlstringhashed(L, key, length, hash); \
-    auto* top = L->m_apistack.top; \
-    top->t = obj.t; \
-    top->v = obj.v; \
-    L->m_apistack.top = top + 1; \
-} while (false)
 
 // Linux XP2 RVA 0x2cb7bb0
 void IGameEffects::RegisterMembers(lua_State * L) {
@@ -939,5 +930,4 @@ int32_t IGameEffects::lGetRequirementSetInnerRequirements(lua_State* L) {
     return 1;
 }
 
-#undef PushLiteralKey
 } // namespace GameCore::Lua
