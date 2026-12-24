@@ -97,6 +97,8 @@
 
 #include <algorithm>
 
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 // Linux XP2 RVA 0x20a4380
