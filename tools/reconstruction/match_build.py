@@ -93,6 +93,13 @@ def source_contexts(sources, tree, includes=()):
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        # CultureAi.cpp (DWARF unit 0x004389e7) defines both DoOffTurn
+        # (0x2030810) and ResolutionAnalyzer::Execute (0x202b640).
+        # Execute ignores the thread ID, omitted at the call at 0x2030da6.
+        analyzer = "GameCore/AI/ResolutionAnalyzer.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/CultureAi.cpp"
+                and analyzer not in includes):
+            context.extend(["-include", analyzer])
         # XP2 Operation.cpp (DWARF unit 0x012e1418) defines OperationTeam's
         # IsFullStrengfth (0x215e410) alongside IsFullStrength (0x2163060).
         # Clang omits the unused player argument when it sees both bodies.

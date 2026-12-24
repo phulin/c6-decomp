@@ -9,7 +9,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/IInstance.hpp"
+#include "GameCore/City/IInstance.inl"
 #include "GameCore/City/IInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -42,11 +42,6 @@ uint IInstance::GetID() const {
     return m_id.get();
 }
 
-// Linux XP2 RVA 0x1fe2200
-GameCore::Player::CityID IInstance::GetComponentID() const {
-    return Player::CityID(m_eOwner.get(), m_id.get());
-}
-
 // Linux XP2 RVA 0x1fe29b0
 const GameCore::PlotCoord & IInstance::GetLocation() const {
     return m_kLocation.get();
@@ -60,11 +55,6 @@ int IInstance::GetX() const {
 // Linux XP2 RVA 0x285fc00
 int IInstance::GetY() const {
     return m_kLocation.get().y;
-}
-
-// Linux XP2 RVA 0x1fe2290
-GameCore::PlayerTypes IInstance::GetOwner() const {
-    return m_eOwner.get();
 }
 
 // Linux XP2 RVA 0x265afd0
