@@ -233,17 +233,15 @@ void VictoryStrategy::StartStrategy(const GameCore::Definition::Strategy & strat
                                     bool signalStart) {
     for (const GameCore::Definition::Strategy_YieldPriority * const & yieldChangeRef :
             strategy.GetYieldCollection()) {
-        if (!yieldChangeRef) continue;
-        if (yieldChangeRef->GetYieldReference()) {
-            const FixedPointT<8> delta(
-                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
-            m_yieldPriorities[yieldChangeRef->GetYieldReference()->GetCollectionIndex()] += delta;
-        }
-        if (yieldChangeRef->GetPseudoYieldReference()) {
-            const FixedPointT<8> delta(
-                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
-            m_pseudoYieldPriorities[
-                yieldChangeRef->GetPseudoYieldReference()->GetCollectionIndex()] += delta;
+        if (yieldChangeRef) {
+            if (yieldChangeRef->GetYieldReference()) {
+                m_yieldPriorities[yieldChangeRef->GetYieldReference()->GetCollectionIndex()] +=
+                    FixedPointT<8>(static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            }
+            if (yieldChangeRef->GetPseudoYieldReference()) {
+                m_pseudoYieldPriorities[yieldChangeRef->GetPseudoYieldReference()->GetCollectionIndex()] +=
+                    FixedPointT<8>(static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            }
         }
     }
 
@@ -252,68 +250,76 @@ void VictoryStrategy::StartStrategy(const GameCore::Definition::Strategy & strat
     GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
     for (const GameCore::Definition::Strategy_Priority * const & listRef :
             strategy.GetPriorityCollection()) {
-        if (!listRef) continue;
-        const char* szListType = listRef->GetListType();
-        for (GameCore::Definition::AiList * const & aiList : aiListDefinitions) {
-            if (std::strcmp(szListType, aiList->GetListType()) != 0) continue;
-            const unsigned int listHash = Utilities::MakeHash(aiList->GetSystem());
-            GameCore::AI::Lists::Handler<int>* intHandler = nullptr;
-            GameCore::AI::Lists::Handler<FixedPointT<8>>* fixedPointHandler = nullptr;
-            switch (listHash) {
-            case 0x15ed6580u:
-                intHandler = &globalAi.GetDistrictsHandler();
-                break;
-            case 0x5a1a2e0du:
-                intHandler = &globalAi.GetProjectsHandler();
-                break;
-            case 0x0751ffb9u:
-                intHandler = &globalAi.GetCommemorationsHandler();
-                break;
-            case 0x7436a90fu:
-                fixedPointHandler = &globalAi.GetYieldBonusHandler();
-                break;
-            case 0xd1258a11u:
-                fixedPointHandler = &globalAi.GetYieldSensitivityHandler();
-                break;
-            case 0xe501003fu:
-            case 0x6ffd0612u:
-                intHandler = &globalAi.GetAgendaHandler();
-                break;
-            case 0x14310ae1u:
-                globalAi.GetTriggeredTreesHandler().AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), false);
-                break;
-            case 0x54ab82b5u:
-                intHandler = &globalAi.GetDiploActionHandler();
-                break;
-            case 0x51650becu:
-                intHandler = &globalAi.GetOperationsHandler();
-                break;
-            case 0xea560de1u:
-                fixedPointHandler = &globalAi.GetScoutUseHandler();
-                break;
-            case 0xe9d065dcu:
-                intHandler = &globalAi.GetCitySettlementHandler();
-                break;
-            case 0xd83be4e8u:
-                globalAi.GetCitySiteHandler().AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), false);
-                break;
-            case 0x413f7bdeu:
-                fixedPointHandler = &globalAi.GetPseudoYieldBonusHandler();
-                break;
-            case 0xab05df1fu:
-                globalAi.GetTechsHandler().AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), false);
-                break;
-            default:
-                break;
-            }
-            if (intHandler) {
-                intHandler->AddListDirectly(szListType, *m_player, m_player->GetHandicap(), false);
-            } else if (fixedPointHandler) {
-                fixedPointHandler->AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), false);
+        if (listRef) {
+            const char* szListType = listRef->GetListType();
+            for (GameCore::Definition::AiList * const & aiList : aiListDefinitions) {
+                if (std::strcmp(szListType, aiList->GetListType()) == 0) {
+                    const unsigned int listHash = Utilities::MakeHash(aiList->GetSystem());
+                    switch (listHash) {
+                    case 0x7436a90fu:
+                        globalAi.GetYieldBonusHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0xd1258a11u:
+                        globalAi.GetYieldSensitivityHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x413f7bdeu:
+                        globalAi.GetPseudoYieldBonusHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0xd83be4e8u:
+                        globalAi.GetCitySiteHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0xab05df1fu:
+                        globalAi.GetTechsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x14310ae1u:
+                        globalAi.GetTriggeredTreesHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x51650becu:
+                        globalAi.GetOperationsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0xe9d065dcu:
+                        globalAi.GetCitySettlementHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x15ed6580u:
+                        globalAi.GetDistrictsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x5a1a2e0du:
+                        globalAi.GetProjectsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0xea560de1u:
+                        globalAi.GetScoutUseHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x54ab82b5u:
+                        globalAi.GetDiploActionHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0xe501003fu:
+                        globalAi.GetAgendaHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x6ffd0612u:
+                        globalAi.GetAgendaHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    case 0x0751ffb9u:
+                        globalAi.GetCommemorationsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), false);
+                        break;
+                    default:
+                        break;
+                    }
+                }
             }
         }
     }
@@ -334,17 +340,15 @@ void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strateg
 
     for (const GameCore::Definition::Strategy_YieldPriority * const & yieldChangeRef :
             strategy.GetYieldCollection()) {
-        if (!yieldChangeRef) continue;
-        if (yieldChangeRef->GetYieldReference()) {
-            const FixedPointT<8> delta(
-                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
-            m_yieldPriorities[yieldChangeRef->GetYieldReference()->GetCollectionIndex()] -= delta;
-        }
-        if (yieldChangeRef->GetPseudoYieldReference()) {
-            const FixedPointT<8> delta(
-                static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
-            m_pseudoYieldPriorities[
-                yieldChangeRef->GetPseudoYieldReference()->GetCollectionIndex()] -= delta;
+        if (yieldChangeRef) {
+            if (yieldChangeRef->GetYieldReference()) {
+                m_yieldPriorities[yieldChangeRef->GetYieldReference()->GetCollectionIndex()] -=
+                    FixedPointT<8>(static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            }
+            if (yieldChangeRef->GetPseudoYieldReference()) {
+                m_pseudoYieldPriorities[yieldChangeRef->GetPseudoYieldReference()->GetCollectionIndex()] -=
+                    FixedPointT<8>(static_cast<float>(yieldChangeRef->GetPercentageDelta()) * 0.01f);
+            }
         }
     }
 
@@ -353,68 +357,76 @@ void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strateg
     GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
     for (const GameCore::Definition::Strategy_Priority * const & listRef :
             strategy.GetPriorityCollection()) {
-        if (!listRef) continue;
-        const char* szListType = listRef->GetListType();
-        for (GameCore::Definition::AiList * const & aiList : aiListDefinitions) {
-            if (std::strcmp(szListType, aiList->GetListType()) != 0) continue;
-            const unsigned int listHash = Utilities::MakeHash(aiList->GetSystem());
-            GameCore::AI::Lists::Handler<int>* intHandler = nullptr;
-            GameCore::AI::Lists::Handler<FixedPointT<8>>* fixedPointHandler = nullptr;
-            switch (listHash) {
-            case 0x15ed6580u:
-                intHandler = &globalAi.GetDistrictsHandler();
-                break;
-            case 0x5a1a2e0du:
-                intHandler = &globalAi.GetProjectsHandler();
-                break;
-            case 0x0751ffb9u:
-                intHandler = &globalAi.GetCommemorationsHandler();
-                break;
-            case 0x7436a90fu:
-                fixedPointHandler = &globalAi.GetYieldBonusHandler();
-                break;
-            case 0xd1258a11u:
-                fixedPointHandler = &globalAi.GetYieldSensitivityHandler();
-                break;
-            case 0xe501003fu:
-            case 0x6ffd0612u:
-                intHandler = &globalAi.GetAgendaHandler();
-                break;
-            case 0x14310ae1u:
-                globalAi.GetTriggeredTreesHandler().AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), true);
-                break;
-            case 0x54ab82b5u:
-                intHandler = &globalAi.GetDiploActionHandler();
-                break;
-            case 0x51650becu:
-                intHandler = &globalAi.GetOperationsHandler();
-                break;
-            case 0xea560de1u:
-                fixedPointHandler = &globalAi.GetScoutUseHandler();
-                break;
-            case 0xe9d065dcu:
-                intHandler = &globalAi.GetCitySettlementHandler();
-                break;
-            case 0xd83be4e8u:
-                globalAi.GetCitySiteHandler().AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), true);
-                break;
-            case 0x413f7bdeu:
-                fixedPointHandler = &globalAi.GetPseudoYieldBonusHandler();
-                break;
-            case 0xab05df1fu:
-                globalAi.GetTechsHandler().AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), true);
-                break;
-            default:
-                break;
-            }
-            if (intHandler) {
-                intHandler->AddListDirectly(szListType, *m_player, m_player->GetHandicap(), true);
-            } else if (fixedPointHandler) {
-                fixedPointHandler->AddListDirectly(
-                    szListType, *m_player, m_player->GetHandicap(), true);
+        if (listRef) {
+            const char* szListType = listRef->GetListType();
+            for (GameCore::Definition::AiList * const & aiList : aiListDefinitions) {
+                if (std::strcmp(szListType, aiList->GetListType()) == 0) {
+                    const unsigned int listHash = Utilities::MakeHash(aiList->GetSystem());
+                    switch (listHash) {
+                    case 0x7436a90fu:
+                        globalAi.GetYieldBonusHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0xd1258a11u:
+                        globalAi.GetYieldSensitivityHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x413f7bdeu:
+                        globalAi.GetPseudoYieldBonusHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0xd83be4e8u:
+                        globalAi.GetCitySiteHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0xab05df1fu:
+                        globalAi.GetTechsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x14310ae1u:
+                        globalAi.GetTriggeredTreesHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x51650becu:
+                        globalAi.GetOperationsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0xe9d065dcu:
+                        globalAi.GetCitySettlementHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x15ed6580u:
+                        globalAi.GetDistrictsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x5a1a2e0du:
+                        globalAi.GetProjectsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0xea560de1u:
+                        globalAi.GetScoutUseHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x54ab82b5u:
+                        globalAi.GetDiploActionHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0xe501003fu:
+                        globalAi.GetAgendaHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x6ffd0612u:
+                        globalAi.GetAgendaHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    case 0x0751ffb9u:
+                        globalAi.GetCommemorationsHandler().AddListDirectly(
+                            szListType, *m_player, m_player->GetHandicap(), true);
+                        break;
+                    default:
+                        break;
+                    }
+                }
             }
         }
     }

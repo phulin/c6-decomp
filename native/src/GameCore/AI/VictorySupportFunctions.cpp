@@ -321,23 +321,21 @@ bool VictorySupportFunctions::UnconvertedCities(const GameCore::Player::Instance
 bool VictorySupportFunctions::HasScientificWonder(const GameCore::Player::Instance & player, int threshold,
                                                     const char *) {
     int numValidWonders = 0;
-    for (const GameCore::Definition::Building * const & building :
-         GameCore::Definitions::GetBuildingDefinitions()) {
-        if (!building->IsIsWonder()) continue;
-        for (const GameCore::Definition::Building_YieldChange * const & buildingYield :
-             building->GetYieldChanges()) {
-            if (!buildingYield) continue;
-            if (buildingYield->GetYieldReference()->GetCollectionIndex() !=
-                static_cast<uint32>(GameCore::YIELD_SCIENCE))
-                continue;
-            for (const auto & city : player.GetCities()) {
-                if (city.GetBuildings().HasBuilding(
-                        static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex()))) {
-                    ++numValidWonders;
+    for (auto* const& bldgDef : GameCore::Definitions::GetBuildingDefinitions()) {
+        if (bldgDef->IsIsWonder()) {
+            for (const auto& bldgYield : bldgDef->GetYieldChanges()) {
+                if (bldgYield && bldgYield->GetYieldReference()->GetCollectionIndex() ==
+                        static_cast<uint32>(GameCore::YIELD_SCIENCE)) {
+                    for (const auto& city : player.GetCities()) {
+                        if (city.GetBuildings().HasBuilding(
+                                static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()))) {
+                            ++numValidWonders;
+                            break;
+                        }
+                    }
                     break;
                 }
             }
-            break;
         }
     }
     return numValidWonders >= threshold;
