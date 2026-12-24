@@ -255,6 +255,18 @@ def xp2_min(header):
 
 def xp2_iterator_swap(header):
     """Restore XP2's direct swap for equal iterator value and reference types."""
+    # At 0x2d0fb80 the partition's cleanup covers iter_swap even for
+    # a nothrow-movable StartRegion. The newer conditional noexcept would
+    # eliminate this path, so keep the original swap declaration consistent.
+    for path, gap in ((header, " "), (header.parent / "internal/functional_base.h", "\n\t")):
+        signature = "inline void swap(T& a, T& b)"
+        qualified = (signature + " EA_NOEXCEPT_IF(eastl::is_nothrow_move_constructible<T>::value &&"
+                     + gap + "eastl::is_nothrow_move_assignable<T>::value)")
+        declaration = path.read_text()
+        if declaration.count(qualified) == 1:
+            path.write_text(declaration.replace(qualified, signature))
+        elif declaration.count(signature) != 1 or signature + " EA_NOEXCEPT" in declaration:
+            raise ValueError(f"Unexpected EASTL swap declaration in {path}")
     text = header.read_text()
     # The AreaSplits iter_swap (0x2d06090) jumps directly to swap
     # (0x2d060a0). Its three transfers use no out-of-line move helpers.
