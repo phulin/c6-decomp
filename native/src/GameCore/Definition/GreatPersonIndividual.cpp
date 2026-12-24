@@ -379,9 +379,6 @@ const char * GreatPersonIndividual::GetGreatPersonClassType() const {
 // Linux XP2 RVA 0x295c6a0
 const char * GreatPersonIndividual::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x29d3c90
-const GameCore::Definition::GreatPersonClass * GreatPersonIndividual::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
-
 // Linux XP2 RVA 0x29d3d40
 const char * GreatPersonIndividual::GetActionNameTextOverride() const { return m_ActionNameTextOverride.IsValid() ? m_ActionNameTextOverride.Get().c_str() : nullptr; }
 
@@ -433,9 +430,6 @@ const char * GreatPersonIndividual::GetBirthNameTextOverride() const {
 const char * GreatPersonIndividual::GetBirthEffectTextOverride() const {
     return m_BirthEffectTextOverride.IsValid() ? m_BirthEffectTextOverride.Get().c_str() : nullptr;
 }
-
-// Linux XP2 RVA 0x29d41a0
-const GameCore::Definition::Era * GreatPersonIndividual::GetEraReference() const { return m_EraReference; }
 
 // Linux XP2 RVA 0x227cc60
 // Linux XP2 RVA 0x227cd50
