@@ -409,6 +409,9 @@ def source_contexts(sources, tree, includes=()):
                                  # CityBuild.cpp emits the PlotCoord copy and (int, int)
                                  # constructors at 0x1fe4d10 and 0x1fe6b30.
                                  ROOT / "native/src/GameCore/AI/CityBuild.cpp",
+                                 # PlotBuilderResourceGrab (0x2139dd0) copies the
+                                 # unit location into the callback without cleanup.
+                                 ROOT / "native/src/GameCore/AI/Homeland.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
                                  # ExecuteIndex in InfluenceMap.cpp (0x2142b40) copies
                                  # coordinates at +0x216 and +0x58b without cleanup.
@@ -480,8 +483,10 @@ def source_contexts(sources, tree, includes=()):
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Player/Religion.cpp")
-                # GetBestQueueItems (0x1fdfed0) can unwind through the default constructor.
-                and source.resolve() not in (societies, ROOT / "native/src/GameCore/AI/CityBuild.cpp")
+                # GetBestQueueItems (0x1fdfed0) and PlotFirstTurnSettlerMoves (0x2136150)
+                # can unwind through the default constructor.
+                and source.resolve() not in (societies, ROOT / "native/src/GameCore/AI/CityBuild.cpp",
+                                              ROOT / "native/src/GameCore/AI/Homeland.cpp")
                 and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):
             context.extend(["-include", invalid])
         # ChooseForRecruiting (Operation.cpp:969,971) sees both copies

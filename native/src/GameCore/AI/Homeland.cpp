@@ -11,6 +11,7 @@
 #include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Unit/IInstanceID.inl"
 #include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/UnitSettlement.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Message/Functions.inl"
@@ -115,6 +116,7 @@
 #include <algorithm>
 #include <utility>
 
+template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 extern template bool FixedPointT<8>::operator==(const FixedPointT&) const;
 
@@ -384,8 +386,8 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                 if (location.NumTurns <= 1) {
                     const GameCore::Map::Plot::Instance* const plot = map->GetPlot(location.ReachablePosition);
                     const int distance = map->GetPlotDistance(location.ReachablePosition, unit->GetLocation());
-                    const int weight = plot->GetOwner() == GameCore::PlayerTypes{-1} ? 5 * distance : distance;
-                    randomMoves.push_back(location.ReachablePosition, weight);
+                    randomMoves.push_back(location.ReachablePosition,
+                        plot->GetOwner() == GameCore::PlayerTypes{-1} ? distance * 5 : distance);
                 } else if (GameCore::City::Placement::IsValidFoundLocation(unit->GetOwner(), location.ReachablePosition)) {
                     if (!knowsValidLocation) {
                         knowsValidLocation = true;
