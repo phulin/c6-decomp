@@ -2,7 +2,7 @@
 #include "ASL/StdLib/Sort.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/AI/DiplomaticState.hpp"
+#include "GameCore/AI/DiplomaticState.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -45,11 +45,6 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x206d8e0
 GameCore::PlayerTypes DiplomaticState::GetOpponent() const { return m_opponent; }
-
-// Linux XP2 RVA 0x206d950
-const GameCore::AI::ActionList & DiplomaticState::GetAllowedActions() const {
-    return m_allowedActions;
-}
 
 // Linux XP2 RVA 0x206df60
 const char * DiplomaticState::GetStateName() const {

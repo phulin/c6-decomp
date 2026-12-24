@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/AI/DiplomaticActionHandler.hpp"
+#include "GameCore/AI/DiplomaticActionHandler.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
@@ -26,11 +26,6 @@ extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
-
-// Linux XP2 RVA 0x206d990
-bool DiplomaticActionHandler::IsInitialized() const {
-    return m_owner != PlayerTypes{-1} && m_opponent != PlayerTypes{-1};
-}
 
 // Linux XP2 RVA 0x206de30
 GameCore::PlayerTypes DiplomaticActionHandler::GetOpponent() const { return m_opponent; }
