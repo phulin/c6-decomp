@@ -447,7 +447,9 @@ def run(args):
                               original_size=len(c.original), candidate_size=len(c.candidate),
                               status=c.status, relocations=c.relocations, unresolved=c.unresolved)
                 if unsplit:
-                    result["common_text_symbols"] = len(common) if xp2 in common else 2
+                    result["common_text_symbols"] = len(common) if xp2 in common else 1 + len({
+                        p["address"] for p in c.evidence.values() if p.get("common_text")
+                    })
                 if c.evidence:
                     result["evidence"] = c.evidence
                 if c.unverified_variants:
