@@ -362,12 +362,8 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
         : defendingDistrict ? results.GetCombatMember(GameCore::Combat::MEMBER_DEFENDER)->GetPlayer()
             : GameCore::PlayerTypes(-1);
 
-    if (attacker == m_player->GetID()) {
-        if (attacker == GameCore::PlayerTypes(-1) || defender == GameCore::PlayerTypes(-1)) return;
-    } else {
-        if (defender != m_player->GetID()) return;
-        if (defender == GameCore::PlayerTypes(-1) || attacker == GameCore::PlayerTypes(-1)) return;
-    }
+    if ((attacker != m_player->GetID() && defender != m_player->GetID()) ||
+        attacker == GameCore::PlayerTypes(-1) || defender == GameCore::PlayerTypes(-1)) return;
 
     if (attackingUnit && attackingUnit->IsDead()) {
         const GameCore::PlayerTypes unitOwner = attackingUnit->GetOwner();
@@ -414,11 +410,11 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
         }
     } else {
         GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(defender);
-        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
+        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) >=
             defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
-            warKnowledge.CityAttacked(cityID, *cityKnowledge, false);
-        } else {
             warKnowledge.LoseCity(cityID, *cityKnowledge, false);
+        } else {
+            warKnowledge.CityAttacked(cityID, *cityKnowledge, false);
         }
     }
 }
@@ -888,18 +884,15 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
     const GameCore::Map::SparseComponentIDGrid * const pMapPrimaryUnitLayer = mapUnits.FindLayer(0);
     const GameCore::Map::Plot::Instance * plot;
     for (int i = 0; i < numPlots; ++i) {
-        const bool visible = visibility.IsVisible(i);
-        if (visible) {
+        if (visibility.IsVisible(i)) {
             plot = map.GetPlotUnchecked(i);
-            const GameCore::Player::DistrictID district = plot->GetCityAttributes().GetDistrict();
-            if (district.IsValid()) {
+            if (plot->GetCityAttributes().GetDistrict().IsValid()) {
                 m_knowledgeBase.edit().UpdateCity(plot->GetCityAttributes().GetDistrict());
             } else {
                 if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING)
                     m_knowledgeBase.edit().UpdateWonder(plot->GetCityAttributes().GetWonderType(), plot->GetLocation());
             }
-            const GameCore::PlotCoord location = plot->GetLocation();
-            const GameCore::Map::ComponentIDFixedVector & plotUnits = mapUnits.GetUnits(location, pMapPrimaryUnitLayer);
+            const GameCore::Map::ComponentIDFixedVector & plotUnits = mapUnits.GetUnits(plot->GetLocation(), pMapPrimaryUnitLayer);
             if (plotUnits.size() != 0) {
                 for (auto it = plotUnits.begin(); it != plotUnits.end(); ++it) {
                     const GameCore::Unit::Instance * unit = GameCore::Unit::CManager::GetUnit(*it);
@@ -909,28 +902,28 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
                     }
                 }
             }
-        } else {
-            if (!visibility.IsRevealed(i)) continue;
+            if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                if (plot->GetImprovementType() == barbarianCamp)
+                    m_knowledgeBase.edit().UpdateBarbarianCamp(*plot);
+            }
+        } else if (visibility.IsRevealed(i)) {
             plot = map.GetPlotUnchecked(i);
             if (plot->GetCityAttributes().GetDistrict().IsValid()) {
                 m_knowledgeBase.edit().UpdateCity(plot->GetCityAttributes().GetDistrict());
-                continue;
+            } else if (plot->GetImprovementType() == barbarianCamp) {
+                m_knowledgeBase.edit().UpdateBarbarianCamp(*plot);
             }
         }
-        if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT &&
-            plot->GetImprovementType() == barbarianCamp)
-            m_knowledgeBase.edit().UpdateBarbarianCamp(*plot);
     }
 
-    const bool barbarian = m_player->IsBarbarian();
-    auto & operationStartPoints = m_operationStartPoints.edit();
-    operationStartPoints.clear();
-    if (barbarian) {
-        operationStartPoints.reserve(m_knowledgeBase.edit().GetKnownBarbCamps().size());
+    if (m_player->IsBarbarian()) {
+        m_operationStartPoints.edit().clear();
+        m_operationStartPoints.edit().reserve(m_knowledgeBase.edit().GetKnownBarbCamps().size());
         for (const auto & camp : m_knowledgeBase.edit().GetKnownBarbCamps())
             m_operationStartPoints.edit().push_back(camp.GetLocation());
     } else {
-        operationStartPoints.reserve(m_player->GetCities().GetCount());
+        m_operationStartPoints.edit().clear();
+        m_operationStartPoints.edit().reserve(m_player->GetCities().GetCount());
         for (const auto & city : m_player->GetCities().GetList())
             m_operationStartPoints.edit().push_back(city.GetLocation());
     }

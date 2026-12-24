@@ -674,7 +674,8 @@ void Military::AnalyzeDefenses() {
             const auto matchesLink = [chokepointId](const MilitaryDefense& row) {
                 return row.IsType(Type::CHOKE) && row.GetId() == chokepointId;
             };
-            if (std::any_of(m_civDefense.begin(), m_civDefense.end(), matchesLink)) continue;
+            auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesLink);
+            if (defIt != m_civDefense.end()) continue;
             auto& chokeDef = m_civDefense.emplace_back();
             chokeDef.Initialize(m_player, chokepointId);
             chokeDef.SetNeededDefenders(0);
@@ -990,14 +991,13 @@ void Military::EvaluateNewOps() {
         op.ClearBackupTarget();
         m_opEvaluators.push_back(
             GameCore::AI::Operation::OperationEvaluator(m_player));
-        GameCore::AI::Operation::OperationEvaluator& evaluator = m_opEvaluators.back();
-        evaluator.Initialize(op.GetOpDef(), op.GetEnemyPlayer());
-        evaluator.SetBackupTargetSearch(op.GetTargetPoint(), op.GetCombatStrength(), &op);
+        m_opEvaluators.back().Initialize(op.GetOpDef(), op.GetEnemyPlayer());
+        m_opEvaluators.back().SetBackupTargetSearch(op.GetTargetPoint(), op.GetCombatStrength(), &op);
     }
 
     const auto& alivePlayers = GameCore::Player::Manager::GetInstance().GetAliveIDs();
-    for (const GameCore::PlayerTypes& player : alivePlayers) {
-        if (player == m_player->GetID()) continue;
+    for (const GameCore::PlayerTypes player : alivePlayers) {
+        if (m_player->GetID() == player) continue;
         if (m_player->IsAtWarWith(player) ||
             m_prepareForWarWith.get()[static_cast<unsigned long>(player)] ||
             m_playerRivals.get()[static_cast<unsigned long>(player)]) {
@@ -1006,9 +1006,8 @@ void Military::EvaluateNewOps() {
                 GameCore::AI::Operation::OperationEvaluator(m_player),
                 m_allowedOperations.size());
             for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
-                const GameCore::AI::Operation::OperationDef& operation = m_allowedOperations[j];
-                if (operation.EnemyType == "WAR")
-                    m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(operation, player);
+                if (m_allowedOperations[j].EnemyType == "WAR")
+                    m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(m_allowedOperations[j], player);
             }
         } else if (m_player->GetDiplomacy().HasAllied(player) ||
                    m_player->GetDiplomacy().IsFightingAnyJointWarWith(player)) {
@@ -1017,9 +1016,8 @@ void Military::EvaluateNewOps() {
                 GameCore::AI::Operation::OperationEvaluator(m_player),
                 m_allowedOperations.size());
             for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
-                const GameCore::AI::Operation::OperationDef& operation = m_allowedOperations[j];
-                if (operation.EnemyType == "ALLY")
-                    m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(operation, player);
+                if (m_allowedOperations[j].EnemyType == "ALLY")
+                    m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(m_allowedOperations[j], player);
             }
         }
     }
@@ -1029,14 +1027,13 @@ void Military::EvaluateNewOps() {
         GameCore::AI::Operation::OperationEvaluator(m_player),
         m_allowedOperations.size());
     for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
-        const GameCore::AI::Operation::OperationDef& operation = m_allowedOperations[j];
         bool applicable = false;
-        if (operation.ActiveEmergency.GetLength() == 0) {
-            applicable = operation.EnemyType == "NONE";
+        if (m_allowedOperations[j].ActiveEmergency.GetLength() == 0) {
+            applicable = m_allowedOperations[j].EnemyType == "NONE";
         } else {
             const GameCore::Definition::EmergencyAlliance* emergencyDefinition =
                 Definitions::GetEmergencyAllianceDefinitions().Find(
-                    operation.ActiveEmergency.c_str());
+                    m_allowedOperations[j].ActiveEmergency.c_str());
             if (emergencyDefinition) {
                 const GameCore::EmergencyTypes emergency =
                     static_cast<GameCore::EmergencyTypes>(
@@ -1050,14 +1047,13 @@ void Military::EvaluateNewOps() {
         }
         if (applicable)
             m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(
-                operation, GameCore::PlayerTypes{-1});
+                m_allowedOperations[j], GameCore::PlayerTypes{-1});
     }
 
-    GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
     for (unsigned int i = 0; i < m_opEvaluators.size(); ++i)
         Context::Globals::GetGame()->GetGlobalAi().SubmitJob(
             m_opEvaluators[i], "Op Evaluation");
-    globalAi.RunJobs();
+    Context::Globals::GetGame()->GetGlobalAi().RunJobs();
 }
 
 // Linux XP2 RVA 0x2149190
@@ -1078,38 +1074,17 @@ void Military::UpdateOps() {
             m_activeOperations.Find(evaluator.GetRunningOperation());
         if (runningOperation) {
             runningOperation->SetBackupTarget(evaluator);
-        } else {
-            const GameCore::AI::Operation::OperationDef& operation = *evaluator.GetOp();
-            if (operation.SelfStart) {
-                bool bestCandidate = true;
-                if (bestEval) {
-                    const GameCore::AI::Operation::OperationDef& previous = *bestEval->GetOp();
-                    if (operation.Priority < previous.Priority ||
-                        (operation.Priority == previous.Priority &&
-                         !(evaluator.GetOdds() > bestEval->GetOdds()))) {
-                        bestCandidate = false;
-                    }
-                }
-                if (bestCandidate) {
-                    const GameCore::PlayerTypes enemy = evaluator.GetEnemy();
-                    if (numCurrentWars != 0 && enemy != GameCore::PlayerTypes{-1} &&
-                        !m_player->GetDiplomacy().IsAtWarWith(enemy) &&
-                        !m_playerRivals.get().at(static_cast<unsigned long>(enemy)) &&
-                        GameCore::Player::Manager::GetInstance().GetPlayer(enemy).IsMajor()) {
-                        bestCandidate = false;
-                    }
-                }
-                if (bestCandidate && opType >= 0) {
-                    const int allowed = m_allowedOperationTypes.get().at(
-                        static_cast<unsigned long>(opType));
-                    const int perWar = m_perWarOperationTypes.get().at(
-                        static_cast<unsigned long>(opType));
-                    const int current = m_currentOperationTypes.get().at(
-                        static_cast<unsigned long>(opType));
-                    if (current >= allowed + numCurrentWars * perWar) bestCandidate = false;
-                }
-                if (bestCandidate) bestEval = &evaluator;
-            }
+        } else if (evaluator.GetOp()->SelfStart &&
+                   (!bestEval || evaluator.GetOp()->Priority > bestEval->GetOp()->Priority ||
+                    (evaluator.GetOp()->Priority == bestEval->GetOp()->Priority &&
+                     evaluator.GetOdds() > bestEval->GetOdds())) &&
+                   (numCurrentWars == 0 || evaluator.GetEnemy() == GameCore::PlayerTypes{-1} ||
+                    m_player->GetDiplomacy().IsAtWarWith(evaluator.GetEnemy()) ||
+                    m_playerRivals.get()[static_cast<unsigned long>(evaluator.GetEnemy())] ||
+                    !GameCore::Player::Manager::GetInstance().GetPlayer(evaluator.GetEnemy()).IsMajor()) &&
+                   (opType < 0 || m_currentOperationTypes.get().at(opType) <
+                    m_allowedOperationTypes.get().at(opType) + numCurrentWars * m_perWarOperationTypes.get().at(opType))) {
+            bestEval = &evaluator;
         }
 
         if (evalLog && evalLog->IsEnabled()) {
@@ -1127,11 +1102,10 @@ void Military::UpdateOps() {
             if (knownCity.GetOwner() == playerId) continue;
             const GameCore::City::Instance* actualCity =
                 GameCore::City::CManager::GetCity(knownCity.GetId());
-            const FixedPoint captureValue = ValueManager::CityCaptureValue(
-                knownCity.GetId(), discountRate, *m_player, false, true);
-            const char* cityName = actualCity ? actualCity->GetName() : "UNKNOWN CITY";
             evalLog->Message("%d, %d, -1, CITY VALUES, %3.1f, %s", gameTurn, playerId,
-                             captureValue.AsFloat(), cityName);
+                             ValueManager::CityCaptureValue(
+                                 knownCity.GetId(), discountRate, *m_player, false, true).AsFloat(),
+                             actualCity ? actualCity->GetName() : "UNKNOWN CITY");
         }
         for (const GameCore::PlayerTypes& minorCiv :
              GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
@@ -1145,14 +1119,20 @@ void Military::UpdateOps() {
     }
 
     std::fill(m_currentOperationTypes.edit().begin(), m_currentOperationTypes.edit().end(), 0);
-    for (auto it = m_activeOperations.begin(); it != m_activeOperations.end();) {
-        GameCore::AI::Operation::Operation& operation = *it;
-        ++it;
-        if (!operation.IsActive()) m_activeOperations.Remove(operation.GetControlId());
+    auto it = m_activeOperations.begin();
+    while (it != m_activeOperations.end()) {
+        if (!it->IsActive()) {
+            const auto id = it->GetControlId();
+            ++it;
+            m_activeOperations.Remove(id);
+        } else {
+            ++it;
+        }
     }
     for (GameCore::AI::Operation::Operation& operation : m_activeOperations) {
         if (log) {
-            log->Message("%d, %d, %s running, TARGET %d:%d", gameTurn, playerId,
+            log->Message("%d, %d, %s running, TARGET %d:%d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
                          operation.GetOpDef().OpName.c_str(),
                          operation.GetTargetPoint().x, operation.GetTargetPoint().y);
         }
