@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Unit/Operations/Alert.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
@@ -122,7 +123,7 @@ bool Alert::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
 
 // Linux XP2 RVA 0x2d95a70
 bool Alert::IsEnemyVisible(const Unit::Instance * pkUnit) const {
-    const auto & map = *Context::Globals::GetMap();
+    const auto * map = Context::Globals::GetMap();
     Unit::Sight::PlotArray plots;
     plots.reserve(0x40);
     plots = pkUnit->GetSightPlots();
@@ -133,10 +134,10 @@ bool Alert::IsEnemyVisible(const Unit::Instance * pkUnit) const {
     const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (plots.size() == 0) return false;
     for (auto plotIt = plots.begin(); plotIt != plots.end(); ++plotIt) {
-        const auto * plot = map.GetPlot(static_cast<int>(plotIt->m_uiIndex));
+        const auto * plot = map->GetPlot(static_cast<int>(plotIt->m_uiIndex));
         if (!plot) continue;
 
-        const auto & units = map.GetUnits().GetUnits(plot->GetLocation(), 0u);
+        const auto & units = map->GetUnits().GetUnits(plot->GetLocation(), 0u);
         for (auto unitIt = units.begin(); unitIt != units.end(); ++unitIt) {
             const auto * other = Unit::CManager::GetUnit(*unitIt);
             if (!visibility || !other || !visibility->IsVisible(other) || other->IsDelayedDeath()) continue;

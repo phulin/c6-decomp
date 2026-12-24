@@ -41,6 +41,9 @@
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
 
+// The ASCII pointer conversion is visible before the governor name is read.
+template String::Base<String::ASCII>::operator const char*() const;
+
 namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dbe8d0
