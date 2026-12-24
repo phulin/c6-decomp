@@ -39,4 +39,9 @@ inline const BuildingReplaceReferenceCollection & Building::GetReplacesCollectio
     return m_ReplacesCollection;
 }
 
+// Linux XP2 RVA 0x2059730
+inline const Building_GreatWorkReferenceCollection & Building::GetGreatWorkCollection() const {
+    return m_GreatWorkCollection;
+}
+
 } // namespace GameCore::Definition

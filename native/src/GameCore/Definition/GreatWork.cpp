@@ -29,11 +29,6 @@ void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x264cd00
-uint32 GameCore::Definition::GreatWork::GetGreatWorkObjectTypeHash() const {
-    return m_GreatWorkObjectTypeHash;
-}
-
 // Linux XP2 RVA 0x264cd10
 uint32 GameCore::Definition::GreatWork::GetCollectionIndex() const {
     return m_CollectionIndex;

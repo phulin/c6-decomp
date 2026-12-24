@@ -1,3 +1,6 @@
+#include "RecycledIDContainer.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
@@ -8,13 +11,13 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/ValueHorizon.hpp"
-#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Buildings.inl"
 #include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Building_GreatWork.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Building_GreatWork.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
@@ -31,7 +34,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/ParameterMap.hpp"
 #include "GameCore/Player/Operations/Types/TypeHash.hpp"
@@ -124,28 +127,22 @@ void CultureAi_GreatWorks::Execute(const uint32) {
     works.reserve(GameCore::Game::Culture::Get().GetGreatWorks().size() *
                   GameCore::Game::Culture::Get().GetGreatWorks().size());
 
-    const auto& cities = m_player->GetCities();
-    for (auto cityIterator = cities.begin(); cityIterator != cities.end(); ++cityIterator) {
-        const auto& city = *cityIterator;
-        const auto& greatWorkBuildings = city.GetBuildings().GetGreatWorkBuildings();
-        for (const auto& greatWorkBuilding : greatWorkBuildings) {
-            const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
-                static_cast<uint>(greatWorkBuilding.m_eBuilding));
-            const auto& slotDefinitions = buildingDefinition->GetGreatWorkCollection();
+    for (const auto& city : m_player->GetCities()) {
+        for (const auto& greatWorkBuilding : city.GetBuildings().GetGreatWorkBuildings()) {
             uint slotIndex = 0;
-            for (const auto* const& slotDefinition : slotDefinitions) {
+            for (const auto* const& slotDefinition : GameCore::Definitions::GetBuildingDefinitions()
+                     .At(static_cast<uint>(greatWorkBuilding.m_eBuilding))->GetGreatWorkCollection()) {
                 uint buildingIndex = buildings.size();
                 buildings.emplace_back(greatWorkBuilding.m_eBuilding, city.GetID(), buildingIndex,
                                        slotDefinition, m_player.get());
                 for (uint slot = 0; slot < slotDefinition->GetNumSlots(); ++slot) {
                     const auto& currentSlot = greatWorkBuilding.m_kSlots[slotIndex + slot];
-                    const auto& workIndex = currentSlot.m_eGreatWorkIndex;
-                    if (static_cast<int>(workIndex) == -1) {
-                        buildings.back().EmptySlots.push_back(slotIndex + slot);
+                    if (currentSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                        uint workIndex = works.size();
+                        works.emplace_back(currentSlot.m_eGreatWorkIndex, workIndex, buildingIndex,
+                                           slotIndex + slot, m_player.get());
                     } else {
-                        uint workNumber = works.size();
-                        works.emplace_back(workIndex, workNumber, buildingIndex, slotIndex + slot,
-                                           m_player.get());
+                        buildings.back().EmptySlots.push_back(slotIndex + slot);
                     }
                 }
                 slotIndex += slotDefinition->GetNumSlots();
@@ -332,61 +329,57 @@ void CultureAi_GreatWorks::Execute(const uint32) {
         return selected;
     };
 
-    const auto assignments = GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+    auto assignments = GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
         works.size(), buildings.size(), [](IntVector&) {}, profit, weight, capacity,
         assign, knapsack, 1);
     for (uint i = 0; i < assignments.size(); ++i) {
         if (assignments[i] < 0)
             continue;
-        for (const auto workIndex : works[i].GreatWorkListIndices) {
-            for (uint k = 0; k < originalSize; ++k) {
-                if (works[k].GreatWorkListIndices[0] == workIndex)
-                    works[k].GoalBuilding = assignments[i];
+        const int toBuilding = assignments[i];
+        auto& greatWork = works[i];
+        for (auto& workIndex : greatWork.GreatWorkListIndices) {
+            for (auto& ownedWork : works) {
+                if (ownedWork.GreatWorkListIndices.size() > 1) break;
+                if (ownedWork.GreatWorkListIndices.size() && ownedWork.GreatWorkListIndices[0] == workIndex)
+                    ownedWork.GoalBuilding = toBuilding;
             }
         }
     }
 
-    for (uint i = 0; i < originalSize; ++i) {
-        auto& work = works[i];
-        if (work.GreatWorkListIndices.size() > 1 || work.GoalBuilding < 0 ||
-            work.GoalBuilding == work.Building)
-            continue;
+    for (auto& work : works) {
+        if (work.GreatWorkListIndices.size() > 1) break;
+        if (work.GoalBuilding < 0 || work.GoalBuilding == work.Building) continue;
 
-        auto& from = buildings[work.Building];
-        auto& to = buildings[work.GoalBuilding];
         GameCore::Player::Operations::Request request;
         Data::TypedVariantVectorMap greatWorkData;
         greatWorkData.SetVariant(0x0483191c, static_cast<int>(m_player->GetID()));
-        greatWorkData.SetVariant(0x262cb79e, from.CityId);
-        greatWorkData.SetVariant(0x84dbad68, static_cast<int>(from.BuildingType));
-        greatWorkData.SetVariant(0xe5f2cf9b, to.CityId);
-        greatWorkData.SetVariant(0xb18e6fa8, static_cast<int>(to.BuildingType));
+        greatWorkData.SetVariant(0x262cb79e, buildings[work.Building].CityId);
+        greatWorkData.SetVariant(0x84dbad68, static_cast<int>(buildings[work.Building].BuildingType));
+        greatWorkData.SetVariant(0xe5f2cf9b, buildings[work.GoalBuilding].CityId);
+        greatWorkData.SetVariant(0xb18e6fa8, static_cast<int>(buildings[work.GoalBuilding].BuildingType));
         greatWorkData.SetVariant(0xdc6e26b0,
             static_cast<int>(work.GreatWorkListIndices[0]));
 
-        if (to.EmptySlots.empty()) {
-            bool found = false;
-            for (uint k = 0; k < originalSize; ++k) {
-                auto& otherWork = works[k];
-                if (otherWork.GreatWorkListIndices.size() > 1 ||
-                    otherWork.Building != work.GoalBuilding ||
-                    otherWork.GoalBuilding == work.GoalBuilding)
-                    continue;
-                greatWorkData.SetVariant(0x2baddf94, otherWork.OriginalSlot);
-                std::swap(otherWork.Building, work.Building);
-                std::swap(otherWork.OriginalSlot, work.OriginalSlot);
-                found = true;
-                break;
-            }
-            if (!found)
-                continue;
-        } else {
-            const int slot = to.EmptySlots.back();
-            greatWorkData.SetVariant(0x2baddf94, slot);
-            to.EmptySlots.resize(to.EmptySlots.size() - 1);
-            from.EmptySlots.push_back(work.OriginalSlot);
-            work.OriginalSlot = slot;
+        if (!buildings[work.GoalBuilding].EmptySlots.empty()) {
+            const int goalSlot = buildings[work.GoalBuilding].EmptySlots.back();
+            greatWorkData.SetVariant(0x2baddf94, goalSlot);
+            buildings[work.GoalBuilding].EmptySlots.resize(buildings[work.GoalBuilding].EmptySlots.size() - 1);
+            buildings[work.Building].EmptySlots.push_back(work.OriginalSlot);
+            work.OriginalSlot = goalSlot;
             work.Building = work.GoalBuilding;
+        } else {
+            for (auto& otherWork : works) {
+                if (otherWork.GreatWorkListIndices.size() > 1) break;
+                if (otherWork.Building == work.GoalBuilding && otherWork.GoalBuilding != work.GoalBuilding) {
+                    greatWorkData.SetVariant(0x2baddf94, otherWork.OriginalSlot);
+                    const int otherWorkSlot = otherWork.OriginalSlot;
+                    otherWork.Building = work.Building;
+                    otherWork.OriginalSlot = work.OriginalSlot;
+                    work.Building = work.GoalBuilding;
+                    work.OriginalSlot = otherWorkSlot;
+                    break;
+                }
+            }
         }
 
         m_requests.push_back();
