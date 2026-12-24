@@ -137,11 +137,6 @@ CivKnowledge::~CivKnowledge() {
     Uninitialize();
 }
 
-// Linux XP2 RVA 0x20039c0
-const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCities() const {
-    return m_knownCities;
-}
-
 // Linux XP2 RVA 0x2004570
 CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num)
     : UnitType(unit), Num(num) {}

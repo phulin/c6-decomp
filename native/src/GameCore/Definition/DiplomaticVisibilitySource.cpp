@@ -7,16 +7,6 @@
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x21b6f80
-uint32 GameCore::Definition::DiplomaticVisibilitySource::GetTypeHash() const {
-    return m_VisibilitySourceTypeHash;
-}
-
-// Linux XP2 RVA 0x21b6fa0
-uint32 GameCore::Definition::DiplomaticVisibilitySource::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x222dc90
 void GameCore::Definition::DiplomaticVisibilitySource::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
