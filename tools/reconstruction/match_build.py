@@ -74,44 +74,20 @@ def inline_overlay(overlay, header, inline_get, inline_assign):
         {"type": "file", "name": str(original), "external-contents": str(header)}]}))
 
 
-def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=False,
-                    inline_assign=False, includes=(), common_text=False):
-    """Ninja tracks the full include graph. Serialize changes to the per-checkout log."""
-    if not (BUILD / "build.ninja").is_file():
-        raise SystemExit("Configure target/cpp first (see AGENTS.md)")
+def compiler_options(tree, eastl=INCLUDE, common_text=False):
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
     WORK.mkdir(exist_ok=True)
     options = [str(wrapper), *eastl_flags(BUILD, eastl), "-I" + str(ROOT / "native/src"),
                "-I" + str(tree.resolve() / "include"), "-fPIC", "-ffunction-sections",
                "-fdata-sections", "-fno-color-diagnostics", "-x", "c++"]
-    dependencies = [wrapper]
     if common_text:
         options.remove("-ffunction-sections")
-    if inline_get or inline_assign:
-        tag = "inline" + ("-get" if inline_get else "") + ("-assign" if inline_assign else "")
-        overlay, header = WORK / (tag + ".json"), WORK / (tag + ".inl")
-        dependencies.extend((overlay, header))
-        options.extend(["-ivfsoverlay", str(overlay), "-include", "FAutoVariableAccess.inl"])
-    for include in includes:
-        options.extend(["-include", include])
-    implicit = " ".join(map(quote, dependencies))
-    lines = ["builddir = match", "compiler = " + shlex.join(options).replace("$", "$$"),
-             "rule codegen",
-             "  command = $compiler $flags -MD -MF $out.d -MT $out -c $in -o $out",
-             "  depfile = $out.d", "  deps = gcc", "  description = Codegen $flags $in"]
-    objects = {}
-    sources = sorted(set(sources))
+    return options
+
+
+def source_contexts(sources, tree, includes=()):
+    """Yield each source with the definitions visible in its XP2 translation unit."""
     for source in sources:
-        inputs = (str(source.resolve()), str(eastl.resolve()), inline_get, str(tree.resolve()))
-        if inline_assign:
-            inputs += ("assign",)
-        if includes:
-            inputs += (tuple(includes),)
-        # Preserve the existing per-file objects for default builds. Ninja
-        # tracks changes to the compiler command and include paths.
-        key_input = (str(source.resolve()) if eastl == INCLUDE and not (inline_get or inline_assign or includes)
-                     else json.dumps(inputs))
-        key = sha256(key_input.encode()).hexdigest()[:16]
         # The original _GameEffects_XP2_All.cpp contains both GetSignals
         # (0x2329200) and its callers, e.g. 0x2375050. With the definition
         # visible Clang can eliminate the unused receiver, even at -O1.
@@ -584,6 +560,42 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if context and len(sources) <= 20:
             print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
                   f" {shlex.join(context)}", file=sys.stderr)
+        yield source, context
+
+
+def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=False,
+                    inline_assign=False, includes=(), common_text=False):
+    """Ninja tracks the full include graph. Serialize changes to the per-checkout log."""
+    if not (BUILD / "build.ninja").is_file():
+        raise SystemExit("Configure target/cpp first (see AGENTS.md)")
+    options = compiler_options(tree, eastl, common_text)
+    wrapper = Path(options[0])
+    dependencies = [wrapper]
+    if inline_get or inline_assign:
+        tag = "inline" + ("-get" if inline_get else "") + ("-assign" if inline_assign else "")
+        overlay, header = WORK / (tag + ".json"), WORK / (tag + ".inl")
+        dependencies.extend((overlay, header))
+        options.extend(["-ivfsoverlay", str(overlay), "-include", "FAutoVariableAccess.inl"])
+    for include in includes:
+        options.extend(["-include", include])
+    implicit = " ".join(map(quote, dependencies))
+    lines = ["builddir = match", "compiler = " + shlex.join(options).replace("$", "$$"),
+             "rule codegen",
+             "  command = $compiler $flags -MD -MF $out.d -MT $out -c $in -o $out",
+             "  depfile = $out.d", "  deps = gcc", "  description = Codegen $flags $in"]
+    objects = {}
+    sources = sorted(set(sources))
+    for source, context in source_contexts(sources, tree, includes):
+        inputs = (str(source.resolve()), str(eastl.resolve()), inline_get, str(tree.resolve()))
+        if inline_assign:
+            inputs += ("assign",)
+        if includes:
+            inputs += (tuple(includes),)
+        # Preserve the existing per-file objects for default builds. Ninja
+        # tracks changes to the compiler command and include paths.
+        key_input = (str(source.resolve()) if eastl == INCLUDE and not (inline_get or inline_assign or includes)
+                     else json.dumps(inputs))
+        key = sha256(key_input.encode()).hexdigest()[:16]
         for profile in profiles:
             directory = profile + "-common-text" if common_text else profile
             obj = Path("match") / directory / (key + ".o")
