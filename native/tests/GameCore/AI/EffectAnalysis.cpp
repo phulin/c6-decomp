@@ -1,3 +1,5 @@
+#include "GameCore/AI/GameEffectAnalysis.inl"
+#include "GameCore/AI/GameRequirementAnalysis.inl"
 #include "GameCore/AI/AdjustUnitPropertyEffect.hpp"
 #include "GameCore/AI/AdjustUnitAttackWallEffect.hpp"
 #include "GameCore/AI/AlwaysMetRequirement.hpp"

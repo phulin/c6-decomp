@@ -1,3 +1,4 @@
+#include "GameCore/AI/GameRequirementAnalysis.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/PlotAdjacentToDistrictRequirement.hpp"
 #include "GameCore/AI/AiMapChange.hpp"

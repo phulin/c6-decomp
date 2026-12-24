@@ -1,3 +1,4 @@
+#include "GameCore/AI/GameEffectAnalysis.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
 #include "FixedPointT.inl"
