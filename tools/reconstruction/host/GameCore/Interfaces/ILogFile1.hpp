@@ -15,6 +15,10 @@ public:
     virtual void SetOptions(unsigned int options) = 0;
     virtual unsigned int GetOptions() const = 0;
     virtual bool IsEnabled() const = 0;
+    // Civ6 LogFile::SetEnabled returns the old flag (0x323d1d0).
+    // XP2 compares GetLevel as unsigned at 0x205f498 and 0x205f4a4.
+    virtual bool SetEnabled(bool enabled) = 0;
+    virtual unsigned int GetLevel() const = 0;
 };
 
 } // namespace GameCore::Interfaces
