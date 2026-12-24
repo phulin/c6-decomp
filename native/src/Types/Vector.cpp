@@ -19,6 +19,7 @@
 #include "GameCore/Map/Region/ContinentMarking.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Unit/MovementNode.hpp"
+#include "GameCore/UnitTypes.hpp"
 
 namespace Types {
 
@@ -36,6 +37,9 @@ template GameCore::PlotCoord* Vector<GameCore::PlotCoord, LinearAlloc::Default<1
 template ResourceVector::Vector();
 template ResourceVector::~Vector();
 template Vector<GameCore::Player::ComponentID, LinearAlloc::Default<1, 0>>::~Vector();
+
+template const GameCore::UnitTypes& Vector<GameCore::UnitTypes, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+template const bool& Vector<bool, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 
 // Linux XP2 RVA 0x1ff1ef0
 template void Vector<GameCore::AI::Trade::CityTradeConnection, LinearAlloc::Default<1, 0>>::push_back(
