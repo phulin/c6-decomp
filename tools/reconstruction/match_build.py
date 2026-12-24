@@ -292,6 +292,12 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/DiplomaticActionEvaluators.cpp"
                 and surprise not in includes):
             context.extend(["-include", surprise])
+        # Both knapsack specializations in CanBuildDeal (0x20677f0,
+        # 0x2067b30) see the DealItemEval methods in Diplomatic.cpp.
+        item = "GameCore/AI/DealItemEval.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/Diplomatic.cpp"
+                and item not in includes):
+            context.extend(["-include", item])
         # DiplomaticActions.cpp defines GetThreatValue (0x20849e0) and
         # ProposeDealEvaluator::Desirability (0x208a8b0). Clang omits the
         # unused player argument when compiling the two together.
