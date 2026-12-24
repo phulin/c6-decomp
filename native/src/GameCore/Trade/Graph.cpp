@@ -1,3 +1,8 @@
+#include <algorithm>
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Cities.inl"
+#include "GameCore/Player/Instance.inl"
+#include "RecycledIDContainer.inl"
 #include "Platform/JobSet.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
@@ -163,76 +168,67 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
         const PlotIndexArray & path = pEdge->m_vMostRecentPath.get();
         for (uint iPlot = 0; iPlot < path.size(); ++iPlot) {
             if (path[iPlot] != nPlotIndex) continue;
-            const int nTraversalIndex = 0;
-            if (pEdge->m_iRoutesCompleted == nTraversalIndex &&
-                (!pEdge->m_bHasActiveRoute.get() ||
-                 (pEdge->m_bPathTraversalGoingForward.get() &&
-                  iPlot >= static_cast<uint>(pEdge->m_iPathTraversalIndex.get())))) continue;
-
-            if (iPlot == 0) {
-                if (path.size() != 1) {
-                    PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
-                    const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
-                    const uint64 nFlag = static_cast<uint64>(
-                        ((static_cast<int>(eDirOut) + 1) & 7) |
-                        (pEdge->m_bHasActiveRoute.get() ? 8 : 0));
-                    nConnectivityMask |= nFlag << 60;
-                    continue;
-                }
-            }
-            if (iPlot == path.size() - 1) {
-                if (path.size() != 1) {
-                    PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot - 1]);
-                    const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
-                    const uint64 nFlag = static_cast<uint64>(
-                        ((static_cast<int>(eDirOut) + 1) & 7) |
-                        (pEdge->m_bHasActiveRoute.get() ? 8 : 0));
-                    nConnectivityMask |= nFlag << 60;
-                    continue;
-                }
+            if (pEdge->m_iRoutesCompleted == 0) {
+                if (!pEdge->m_bHasActiveRoute.get()) continue;
+                if (pEdge->m_bPathTraversalGoingForward.get() &&
+                    iPlot >= static_cast<uint>(pEdge->m_iPathTraversalIndex.get())) continue;
             }
 
-            PlotCoord kPrevCoord = pkMap->GetPlotXY(path[iPlot - 1]);
-            PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
-            DirectionTypes eDirIn = pkMap->GetDirectionToPlot(kPlot, kPrevCoord);
-            DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
-            const bool bPrevAdjacent = Map::IsAdjacentPlotCoord(
-                kPlot, kPrevCoord, iMapWidth, iMapHeight, bMapWrapX, bMapWrapY);
-            const bool bNextAdjacent = Map::IsAdjacentPlotCoord(
-                kPlot, kNextCoord, iMapWidth, iMapHeight, bMapWrapX, bMapWrapY);
-            const Map::Route::Manager & kRouteManager = Map::Route::Manager::Get();
+            if (iPlot == 0 && path.size() != 1) {
+                PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
+                const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
+                nConnectivityMask |= static_cast<uint64>((static_cast<int>(eDirOut) + 1) & 7) << 60;
+                if (pEdge->m_bHasActiveRoute.get()) nConnectivityMask |= uint64(1) << 63;
+            } else if (iPlot == path.size() - 1 && path.size() != 1) {
+                PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot - 1]);
+                const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
+                nConnectivityMask |= static_cast<uint64>((static_cast<int>(eDirOut) + 1) & 7) << 60;
+                if (pEdge->m_bHasActiveRoute.get()) nConnectivityMask |= uint64(1) << 63;
+            } else {
+                if (iPlot == 0) continue; // A one-plot path has no neighbors.
+                PlotCoord kPrevCoord = pkMap->GetPlotXY(path[iPlot - 1]);
+                PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
+                DirectionTypes eDirIn = pkMap->GetDirectionToPlot(kPlot, kPrevCoord);
+                DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
+                const bool bPrevAdjacent = Map::IsAdjacentPlotCoord(
+                    kPrevCoord, kPlot, iMapWidth, iMapHeight, bMapWrapX, bMapWrapY);
+                const bool bNextAdjacent = Map::IsAdjacentPlotCoord(
+                    kPlot, kNextCoord, iMapWidth, iMapHeight, bMapWrapX, bMapWrapY);
+                const Map::Route::Manager & kRouteManager = Map::Route::Manager::Get();
 
-            if (!bPrevAdjacent) {
-                const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
-                const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kPrevCoord);
-                if (pkFromPortal && pkToPortal) {
-                    const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kPrevCoord);
-                    if (pkArea) {
-                        const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());
-                        const PlotCoord kTunnelCoord = pkMap->GetPlotXY(srcplot);
-                        eDirIn = pkMap->GetDirectionToPlot(kPlot, kTunnelCoord);
+                if (!bPrevAdjacent) {
+                    const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPrevCoord);
+                    const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kPlot);
+                    if (pkFromPortal && pkToPortal) {
+                        const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPrevCoord, kPlot);
+                        if (pkArea) {
+                            const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());
+                            const PlotCoord kTunnelCoord = pkMap->GetPlotXY(srcplot);
+                            eDirIn = pkMap->GetDirectionToPlot(kPlot, kTunnelCoord);
+                        }
                     }
                 }
-            }
 
-            if (!bNextAdjacent) {
-                const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
-                const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kNextCoord);
-                if (pkFromPortal && pkToPortal) {
-                    const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kNextCoord);
-                    if (pkArea) {
-                        const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());
-                        const PlotCoord kTunnelCoord = pkMap->GetPlotXY(srcplot);
-                        eDirOut = pkMap->GetDirectionToPlot(kPlot, kTunnelCoord);
+                if (!bNextAdjacent) {
+                    const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
+                    const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kNextCoord);
+                    if (pkFromPortal && pkToPortal) {
+                        const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kNextCoord);
+                        if (pkArea) {
+                            const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());
+                            const PlotCoord kTunnelCoord = pkMap->GetPlotXY(srcplot);
+                            eDirOut = pkMap->GetDirectionToPlot(kPlot, kTunnelCoord);
+                        }
                     }
                 }
-            }
 
-            if (eDirIn == eDirOut) continue;
-            const uint nDirInOffset = static_cast<uint>(eDirIn);
-            const uint nDirOutOffset = static_cast<uint>(eDirOut) - (eDirIn < eDirOut);
-            const uint nFlag = pEdge->m_bHasActiveRoute.get() ? 1u : 3u;
-            nConnectivityMask |= static_cast<uint64>(nFlag) << ((10 * nDirInOffset + 2 * nDirOutOffset) & 63);
+                if (eDirIn != eDirOut) {
+                    const uint64 nFlag = pEdge->m_bHasActiveRoute.get() ? 1u : 3u;
+                    const uint nDirInOffset = static_cast<uint>(eDirIn) * 10;
+                    const uint nDirOutOffset = (static_cast<uint>(eDirOut) - (eDirIn < eDirOut)) * 2;
+                    nConnectivityMask |= nFlag << ((nDirInOffset + nDirOutOffset) & 63);
+                }
+            }
         }
     }
     return nConnectivityMask;
@@ -240,7 +236,7 @@ uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
 
 // Linux XP2 RVA 0x2bfb180
 void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
-    if (fromPlayer == PlayerTypes(-1) || fromVertex.m_eType != Vertex::VertexTypes::VERTEX_CITY) return;
+    if (fromVertex.m_eType != Vertex::VertexTypes::VERTEX_CITY || fromPlayer == PlayerTypes::NO_PLAYER) return;
 
     Player::CityID kOriginCityID = fromVertex.AsCityID();
     const City::Instance *const pkOriginCity = City::CManager::GetCity(kOriginCityID);
@@ -256,29 +252,31 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
     PathfinderCachingJob kThisThreadJob;
     kThisThreadJob.Initialize(&aWorkEntries, &aAvailableEntries);
 
-    const Player::List & players = Context::Globals::GetPlayerManager().GetAlive();
-    for (Player::Instance *const pkDestinationPlayer : players) {
-        if (!pkDestinationPlayer) continue;
-        const auto & cityList = pkDestinationPlayer->GetCities().GetList();
-        for (const City::Instance & kDestinationCity : cityList) {
-            const Player::CityID kDestinationCityID = kDestinationCity.GetComponentID();
-            if (kDestinationCityID != kOriginCityID) {
-                Edge * pkEdge = EditEdge(kOriginCityID, kDestinationCityID);
-                if (!pkEdge) pkEdge = AddEdge(kOriginCityID, kDestinationCityID);
-                if (!pkEdge || pkEdge->m_bHasActiveRoute.get()) continue;
-                PathfinderCachingJob::WorkEntry kEntry;
-                kEntry.m_eOriginPlayer = fromPlayer;
-                kEntry.m_kOrigin = pkOriginCity->GetLocation();
-                kEntry.m_kDestination = kDestinationCity.GetLocation();
-                kEntry.m_pkEdge = pkEdge;
-                if (uiPathFinderCount == 1) {
-                    MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
-                    if (pkPathfinder) {
-                        kThisThreadJob.Execute(pkPathfinder, kEntry);
-                        pkPathfinder->ReleaseLock();
+    for (Player::Instance *const pkDestinationPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        if (pkDestinationPlayer) {
+            for (const City::Instance & kDestinationCity : pkDestinationPlayer->GetCities().GetList()) {
+                const Player::CityID kDestinationCityID = kDestinationCity.GetComponentID();
+                if (kOriginCityID != kDestinationCityID) {
+                    Edge * pkEdge = EditEdge(kOriginCityID, kDestinationCityID);
+                    if (!pkEdge) {
+                        pkEdge = AddEdge(kOriginCityID, kDestinationCityID);
+                        if (!pkEdge) continue;
                     }
-                } else {
-                    aWorkEntries.push_back(kEntry);
+                    if (pkEdge->m_bHasActiveRoute.get()) continue;
+                    PathfinderCachingJob::WorkEntry kEntry;
+                    kEntry.m_eOriginPlayer = fromPlayer;
+                    kEntry.m_kOrigin = pkOriginCity->GetLocation();
+                    kEntry.m_kDestination = kDestinationCity.GetLocation();
+                    kEntry.m_pkEdge = pkEdge;
+                    if (uiPathFinderCount == 1) {
+                        MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
+                        if (pkPathfinder) {
+                            kThisThreadJob.Execute(pkPathfinder, kEntry);
+                            pkPathfinder->ReleaseLock();
+                        }
+                    } else {
+                        aWorkEntries.push_back(kEntry);
+                    }
                 }
             }
         }
@@ -286,29 +284,24 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
 
     const uint uiWorkSize = aWorkEntries.size();
     if (!uiWorkSize) return;
-    if (uiWorkSize == 1) {
+    if (uiWorkSize > 1) {
+        aAvailableEntries.resize(uiWorkSize, 0L);
+        PathfinderCachingJobVector aJobs;
+        const uint uiJobCount = std::min(uiPathFinderCount - 1, uiWorkSize - 1);
+        aJobs.resize(uiJobCount);
+        for (auto & kJob : aJobs) kJob.Initialize(&aWorkEntries, &aAvailableEntries);
+        for (auto & kJob : aJobs) SubmitJob(kJob, "Trade Graph Update");
+        RunJobs();
+        kThisThreadJob.Execute(0);
+        WaitForJobs();
+    } else {
         MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
-        if (pkPathfinder) {
-            if (aAvailableEntries.size()) {
-                (void)aAvailableEntries[0];
-                kThisThreadJob.Execute(0);
-                pkPathfinder->ReleaseLock();
-            }
+        if (pkPathfinder && aAvailableEntries.size()) {
+            (void)aAvailableEntries[0];
+            kThisThreadJob.Execute(0);
+            pkPathfinder->ReleaseLock();
         }
-        return;
     }
-
-    aAvailableEntries.resize(uiWorkSize, 0L);
-    PathfinderCachingJobVector aJobs;
-    uint uiJobCount = uiWorkSize - 1;
-    const uint uiMaximumJobCount = uiPathFinderCount - 1;
-    if (uiJobCount >= uiMaximumJobCount) uiJobCount = uiMaximumJobCount;
-    aJobs.resize(uiJobCount);
-    for (auto & kJob : aJobs) kJob.Initialize(&aWorkEntries, &aAvailableEntries);
-    for (auto & kJob : aJobs) SubmitJob(kJob, "Trade Graph Update");
-    RunJobs();
-    kThisThreadJob.Execute(0);
-    WaitForJobs();
 }
 
 // Linux XP2 RVA 0x2bfb680
