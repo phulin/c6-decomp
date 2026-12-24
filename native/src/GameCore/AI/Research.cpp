@@ -159,18 +159,12 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         GameCore::FixedPoint currentScore = m_treeAnalysis.get()[static_cast<int>(
             m_researchTarget != GameCore::TechTypes{-1} ? m_researchTarget.get() : currentResearch)]
                                       .Value();
-        // Linux XP2 RVA 0x2187280
-        const auto replace = [](const TechTreeAnalysis& best,
-                                const TechTreeAnalysis& challenger) {
-            return best.Value() < challenger.Value() && !challenger.HasTech();
-        };
-        const TechTreeAnalysis* bestScoringTech = m_treeAnalysis.get().begin();
-        if (bestScoringTech != m_treeAnalysis.get().end()) {
-            for (auto* challenger = bestScoringTech + 1;
-                 challenger != m_treeAnalysis.get().end(); ++challenger) {
-                if (replace(*bestScoringTech, *challenger)) bestScoringTech = challenger;
-            }
-        }
+        auto bestScoringTech = std::max_element(
+            m_treeAnalysis.get().begin(), m_treeAnalysis.get().end(),
+            // Linux XP2 RVA 0x2187280
+            [](const TechTreeAnalysis& best, const TechTreeAnalysis& challenger) {
+                return best.Value() < challenger.Value() && !challenger.HasTech();
+            });
         if (bestScoringTech != m_treeAnalysis.get().end() &&
             bestScoringTech->NextTech() != currentResearch &&
             bestScoringTech->Value() >
