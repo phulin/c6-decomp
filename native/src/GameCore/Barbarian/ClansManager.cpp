@@ -1430,8 +1430,7 @@ void GameCore::Barbarian::ClansManager::OnTribeDestroyed(GameCore::Barbarian::In
             pkPlayer->GetID(), GameCore::Reporting::Notification::Type(0x413b5499u),
             pkTribe->GetCampLocation(), szMessage, szSummary);
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, "DESTROYED");
+    LogEvent(pkTribe->GetTribeIndex(), "DESTROYED");
 }
 
 // Linux XP2 RVA 0x263b140

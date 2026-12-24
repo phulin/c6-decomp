@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BarbarianTribeName.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -25,11 +26,6 @@ void GameCore::Definition::BarbarianTribeName::SetCollectionIndex(uint32 index) 
 // Linux XP2 RVA 0x22ae280
 uint32 GameCore::Definition::BarbarianTribeName::GetTypeHash() const {
     return m_TribeNameTypeHash;
-}
-
-// Linux XP2 RVA 0x282a3b0
-uint32 GameCore::Definition::BarbarianTribeName::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 namespace GameCore::Definition {
