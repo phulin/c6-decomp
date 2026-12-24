@@ -109,6 +109,12 @@ def source_contexts(sources, tree, includes=()):
             if "FAutoVariableAccess.inl" not in includes:
                 context.extend(["-include", "FAutoVariableAccess.inl"])
             context.extend(["-include", team])
+        # GameAttribute.h:462 and :467 define the weak constructor
+        # (0x2126a00) and Value (0x1fe53a0). DoBuilds (0x284dea0) sees
+        # both definitions in XP2, including the constructor's cleanup.
+        if (source.resolve() == ROOT / "native/src/GameCore/City/BuildQueue.cpp"
+                and "GameAttribute.cpp" not in includes):
+            context.extend(["-include", "GameAttribute.cpp"])
         # City_CulturalIdentity.cpp (DWARF unit 0x06714556) contains the
         # trade route lambda (0x2875b90) before the governor visitor
         # (0x2876440). Make the accessors visible before Trade instantiates

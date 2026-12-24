@@ -363,7 +363,7 @@ int Buildings::GetYieldChange(GameCore::BuildingTypes eBuilding, GameCore::Yield
     const auto* buildingInfo = kBuildings.At(static_cast<uint>(eBuilding));
     GameCore::YieldTypes eOldYield = YieldTypes::NO_YIELD;
     GameCore::YieldTypes eNewYield = YieldTypes::NO_YIELD;
-    for (const auto* pCopyInfo : buildingInfo->GetYieldDistrictCopyReference()) {
+    for (const auto& pCopyInfo : buildingInfo->GetYieldDistrictCopyReference()) {
         if (!pCopyInfo) continue;
         eOldYield = static_cast<YieldTypes>(pCopyInfo->GetOldYieldTypeReference()->GetCollectionIndex());
         eNewYield = static_cast<YieldTypes>(pCopyInfo->GetNewYieldTypeReference()->GetCollectionIndex());
@@ -510,9 +510,9 @@ void Buildings::GetGreatWorks(GameCore::City::GreatWorkListIndexArray& kList,
     const auto& kGreatWorksList = Game::Culture::Get().GetGreatWorks();
     for (const auto& kBuilding : m_aGreatWorkBuildings) {
         for (const auto& kSlot : kBuilding.m_kSlots) {
-            const auto eIndex = kSlot.m_eGreatWorkIndex;
+            const auto& eIndex = kSlot.m_eGreatWorkIndex;
             if (eIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM ||
-                static_cast<uint>(eIndex) >= kGreatWorksList.size()) continue;
+                static_cast<int>(eIndex) >= static_cast<int>(kGreatWorksList.size())) continue;
             const auto eGWType = kGreatWorksList[static_cast<uint>(eIndex)].m_eType;
             if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
             const auto* pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGWType));
@@ -880,11 +880,10 @@ void Buildings::RecordTourismFromWonders() {
             const auto& eras = Definitions::GetEraDefinitions();
             const auto& player = Context::Globals::GetPlayer(GetCity().GetOwner());
             const int iPlayerEraIndex = eras.At(static_cast<uint>(player.GetEra()))->GetChronologyIndex();
-            const int iBonus = std::max(iPlayerEraIndex - iEraIndex, 0);
-            iTourism += iBonus;
+            if (iPlayerEraIndex > iEraIndex) iTourism += iPlayerEraIndex - iEraIndex;
+            if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
+                iTourism = GetCity().GetCulture().GetWonderTourismModifier() * iTourism / 100;
         }
-        if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
-            iTourism = GetCity().GetCulture().GetWonderTourismModifier() * iTourism / 100;
         kPlayerCulture.AddTourismAtPlot(GetBuildingLocation(eBuilding), iTourism);
     }
 }

@@ -23961,8 +23961,8 @@ rva	output	evidence	linkage
 0x285e970	src/GameCore/City/BuildQueue.cpp	native	_ZNK8GameCore4City10BuildQueue7GetSizeEv
 0x285e980	src/GameCore/City/BuildQueue.cpp	native	_ZNK8GameCore4City10BuildQueue5GetAtEj
 0x285ed00	src/GameCore/City/BuildQueueNode.cpp	native	_ZN8GameCore4City14BuildQueueNodeC2Ev
-0x285f450	src/GameCore/City/BuildQueue.cpp	native	_ZNK8GameCore4City10BuildQueue7GetCityEv
-0x285f510	src/GameCore/City/BuildQueue.cpp	native	_ZN8GameCore4City10BuildQueue8EditCityEv
+0x285f450	src/GameCore/City/BuildQueue.cpp	included	_ZNK8GameCore4City10BuildQueue7GetCityEv
+0x285f510	src/GameCore/City/BuildQueue.cpp	included	_ZN8GameCore4City10BuildQueue8EditCityEv
 0x285f560	src/GameCore/City/BuildQueue.cpp	native	_ZN8GameCore4City10BuildQueue24ProgressUpdateParametersC2Ev
 0x285f5a0	src/GameCore/City/BuildQueue.cpp	native	_ZN8GameCore4City10BuildQueue19BuildProgressStatusC2Ev
 0x285f5e0	src/GameCore/City/BuildQueue.cpp	native	_ZNK8GameCore4City10BuildQueue38GetBuildingNonWonderProductionModifierEv
