@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ProjectBuildingCost.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
 #include "Database/IDatabaseQuery1.hpp"
@@ -26,9 +27,6 @@ uint32 GameCore::Definition::Project_BuildingCost::GetProjectTypeHash() const {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21d6200
-const GameCore::Definition::Building * Project_BuildingCost::GetConsumedBuildingReference() const { return m_ConsumedBuildingReference; }
 
 // Linux XP2 RVA 0x2206840
 void Project_BuildingCost::SetConsumedBuildingType(const char * consumedBuildingType) {
