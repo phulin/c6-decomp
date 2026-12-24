@@ -344,6 +344,7 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/Map/Feature/Manager.cpp",
                                  ROOT / "native/src/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/SpyZombify.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyDisruptRocketry.cpp",
