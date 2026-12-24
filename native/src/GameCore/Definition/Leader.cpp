@@ -125,11 +125,6 @@ const char * Leader::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227dbb0
 Leader::~Leader() = default;
 
-// Linux XP2 RVA 0x21043a0
-const CivilizationReferenceCollection & Leader::GetCivilizationCollection() const {
-    return m_CivilizationCollection;
-}
-
 // Linux XP2 RVA 0x2299330
 void Leader::SetCivilizationCollection(CivilizationReferenceCollection && civilizationCollection) {
     m_CivilizationCollection = std::move(civilizationCollection);

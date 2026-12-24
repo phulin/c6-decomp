@@ -1,9 +1,11 @@
 #include "Data/TypedVariantManager.hpp"
 #include "Data/TypedVariantMap.hpp"
+#include "Data/VariantValue.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Censorship/Functions.hpp"
-#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Game/GameValues.inl"
+#include "GameCore/Configuration/Game/MapAccess.inl"
 #include "GameCore/Configuration/Game/PlayerAccess.inl"
 #include "GameCore/Configuration/Game/Resolver/Functions.hpp"
 #include "GameCore/Configuration/Game/Resolver/CityStateTypeArray.hpp"
@@ -11,9 +13,10 @@
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CivilizationAccess.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/LeaderCivilizations.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -24,7 +27,7 @@
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
 #include "Types/HashTable.inl"
-#include "Types/HashTableForwardIterator.hpp"
+#include "Types/HashTableForwardIterator.inl"
 #include "ASL/StdLib/Sort.inl"
 
 #include <algorithm>
@@ -206,8 +209,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     out.clear();
 
     Path::FixedBuffer szScriptName;
-    const GameCore::Configuration::Map::Instance& kMapConfiguration = kConfig.GetMapConfiguration();
-    kMapConfiguration.GetScript(szScriptName.GetBufferWriter(), szScriptName.GetBufferSize());
+    kConfig.GetMapConfiguration().GetScript(szScriptName.GetBufferWriter(), szScriptName.GetBufferSize());
     String::Buffer<260, String::UTF8> strUTF8BaseName;
     strUTF8BaseName.TranslateFrom<String::WIDE_CHAR>(szScriptName.c_str());
 
@@ -215,8 +217,8 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     startPositionsByPlotIndex.Reserve(kCivs.size());
 
     Database::IDatabaseConnection1* pkDatabase = kWorldBuilder.GetSerializationDatabase();
-    bool bIsTargetMapGUID = false;
     if (pkDatabase) {
+        bool bIsTargetMapGUID = false;
         {
             Database::QueryPtr qMetaData(pkDatabase->Query("SELECT Value FROM MetaData where Name = 'ID'", -1));
             if (qMetaData && qMetaData->Step()) {
@@ -244,46 +246,54 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
             qPlayerValues->Reset();
         }
 
+        bool hasStartPositionsTable = false;
         Database::QueryPtr qHasStartPositions(pkDatabase->Query(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' and name = ? LIMIT 1", -1));
         if (qHasStartPositions) {
             qHasStartPositions->BindText(1, "StartPositions", -1);
             if (qHasStartPositions->Step()) {
+                hasStartPositionsTable = true;
                 qHasStartPositions->Reset();
-                Database::QueryPtr qStartPositions(pkDatabase->Query(
-                    "SELECT Plot, Value FROM StartPositions where Type = ?", -1));
-                if (qStartPositions) {
-                    qStartPositions->BindText(1, "LEADER", -1);
-                    while (qStartPositions->Step()) {
-                        const int iPlot = qStartPositions->GetInt(0);
-                        const char* pszLeader = qStartPositions->GetText(1);
-                        const GameCore::Definition::Leader* leader = kLeaders.Find(pszLeader);
-                        if (!leader) continue;
-                        const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&
-                            leaderCivilizations = leader->GetCivilizationCollection();
-                        for (const GameCore::Definition::Civilization* civ : leaderCivilizations) {
-                            if (!civ) continue;
-                            if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
-                                            "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
-                            if (bIsTargetMapGUID && !GameCore::Censorship::IsCivilizationAllowed(civ)) continue;
-                            startPositionsByPlotIndex.Emplace(iPlot, civ->GetCollectionIndex());
+            }
+        }
+
+        if (hasStartPositionsTable) {
+            Database::QueryPtr qStartPositions(pkDatabase->Query(
+                "SELECT Plot, Value FROM StartPositions where Type = ?", -1));
+            if (qStartPositions) {
+                qStartPositions->BindText(1, "LEADER", -1);
+                while (qStartPositions->Step()) {
+                    const int iPlot = qStartPositions->GetInt(0);
+                    const char* pszLeader = qStartPositions->GetText(1);
+                    if (pszLeader) {
+                        const auto& leader = kLeaders.Find(pszLeader);
+                        if (leader) {
+                            const auto& leaderCivilizations = leader->GetCivilizationCollection();
+                            for (const auto& civ : leaderCivilizations) {
+                                if (civ && Platform::strcmp(civ->GetStartingCivilizationLevelType(),
+                                                            "CIVILIZATION_LEVEL_CITY_STATE") == 0) {
+                                    if (!bIsTargetMapGUID || GameCore::Censorship::IsCivilizationAllowed(civ))
+                                        startPositionsByPlotIndex.Emplace(iPlot, civ->GetCollectionIndex());
+                                }
+                            }
                         }
                     }
-                    qStartPositions->Reset();
-
-                    qStartPositions->BindText(1, "CIVILIZATION", -1);
-                    while (qStartPositions->Step()) {
-                        const int iPlot = qStartPositions->GetInt(0);
-                        const char* pszCivilization = qStartPositions->GetText(1);
-                        const GameCore::Definition::Civilization* civ = kCivs.Find(pszCivilization);
-                        if (!civ) continue;
-                        if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
-                                        "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
-                        if (bIsTargetMapGUID && !GameCore::Censorship::IsCivilizationAllowed(civ)) continue;
-                        startPositionsByPlotIndex.Emplace(iPlot, civ->GetCollectionIndex());
-                    }
-                    qStartPositions->Reset();
                 }
+                qStartPositions->Reset();
+
+                qStartPositions->BindText(1, "CIVILIZATION", -1);
+                while (qStartPositions->Step()) {
+                    const int iPlot = qStartPositions->GetInt(0);
+                    const char* pszCivilization = qStartPositions->GetText(1);
+                    if (!pszCivilization) continue;
+                    const GameCore::Definition::Civilization* civ = kCivs.Find(pszCivilization);
+                    if (!civ) continue;
+                    if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
+                                    "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
+                    if (bIsTargetMapGUID && !GameCore::Censorship::IsCivilizationAllowed(civ)) continue;
+                    startPositionsByPlotIndex.Emplace(iPlot, civ->GetCollectionIndex());
+                }
+                qStartPositions->Reset();
             }
         }
     }
@@ -298,7 +308,8 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 qStartPositions->BindText(1, strUTF8BaseName.c_str(), -1);
                 qStartPositions->BindText(2, "NONE", -1);
                 while (qStartPositions->Step()) {
-                    startPositionsByPlotIndex.Erase(qStartPositions->GetInt(0));
+                    const int iPlot = qStartPositions->GetInt(0);
+                    startPositionsByPlotIndex.Erase(iPlot);
                 }
                 qStartPositions->Reset();
 
@@ -307,11 +318,12 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 while (qStartPositions->Step()) {
                     const int iPlot = qStartPositions->GetInt(0);
                     const char* pszLeader = qStartPositions->GetText(1);
-                    const GameCore::Definition::Leader* leader = kLeaders.Find(pszLeader);
+                    if (!pszLeader) continue;
+                    const GameCore::Definition::Leader* const& leader = kLeaders.Find(pszLeader);
                     if (!leader) continue;
                     const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&
                         leaderCivilizations = leader->GetCivilizationCollection();
-                    for (const GameCore::Definition::Civilization* civ : leaderCivilizations) {
+                    for (const GameCore::Definition::Civilization* const& civ : leaderCivilizations) {
                         if (!civ) continue;
                         if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
                                         "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
@@ -325,6 +337,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 while (qStartPositions->Step()) {
                     const int iPlot = qStartPositions->GetInt(0);
                     const char* pszCivilization = qStartPositions->GetText(1);
+                    if (!pszCivilization) continue;
                     const GameCore::Definition::Civilization* civ = kCivs.Find(pszCivilization);
                     if (!civ) continue;
                     if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
@@ -343,7 +356,8 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 qStartPositions->BindText(1, strUTF8BaseName.c_str(), -1);
                 qStartPositions->BindText(2, "NONE", -1);
                 while (qStartPositions->Step()) {
-                    startPositionsByPlotIndex.Erase(qStartPositions->GetInt(0));
+                    const int iPlot = qStartPositions->GetInt(0);
+                    startPositionsByPlotIndex.Erase(iPlot);
                 }
                 qStartPositions->Reset();
 
@@ -352,11 +366,12 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 while (qStartPositions->Step()) {
                     const int iPlot = qStartPositions->GetInt(0);
                     const char* pszLeader = qStartPositions->GetText(1);
-                    const GameCore::Definition::Leader* leader = kLeaders.Find(pszLeader);
+                    if (!pszLeader) continue;
+                    const GameCore::Definition::Leader* const& leader = kLeaders.Find(pszLeader);
                     if (!leader) continue;
                     const GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&
                         leaderCivilizations = leader->GetCivilizationCollection();
-                    for (const GameCore::Definition::Civilization* civ : leaderCivilizations) {
+                    for (const GameCore::Definition::Civilization* const& civ : leaderCivilizations) {
                         if (!civ) continue;
                         if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
                                         "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
@@ -370,6 +385,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 while (qStartPositions->Step()) {
                     const int iPlot = qStartPositions->GetInt(0);
                     const char* pszCivilization = qStartPositions->GetText(1);
+                    if (!pszCivilization) continue;
                     const GameCore::Definition::Civilization* civ = kCivs.Find(pszCivilization);
                     if (!civ) continue;
                     if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
@@ -381,19 +397,17 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
         }
     }
 
-    Types::HashTableForwardIterator<unsigned int> it = startPositionsByPlotIndex.begin();
-    while (it != startPositionsByPlotIndex.end()) {
+    for (auto it = startPositionsByPlotIndex.begin(); it != startPositionsByPlotIndex.end(); ++it) {
         out.reserve(startPositionsByPlotIndex.size());
         out.push_back(it.value());
-        ++it;
     }
 
     if (out.empty()) {
         out.reserve(kCivs.size());
-        for (const GameCore::Definition::Civilization* civ : kCivs) {
+        for (auto* const& civ : kCivs) {
             if (!civ) continue;
             if (Platform::strcmp(civ->GetStartingCivilizationLevelType(),
-                            "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
+                                 "CIVILIZATION_LEVEL_CITY_STATE") != 0) continue;
             if (!GameCore::Censorship::IsCivilizationAllowed(civ)) continue;
             out.push_back(civ->GetCollectionIndex());
         }
@@ -403,20 +417,21 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     out.erase(std::unique(out.begin(), out.end()), out.end());
 
     std::set<unsigned int> excluded_city_states;
-    const Data::TypedVariantManager* manager = kConfig.GetGameValues().GetManager();
-    const Data::TypedVariant* variant = nullptr;
-    if (manager) {
-        const unsigned int key = manager->CreateKey("EXCLUDE_CITY_STATES");
-        variant = kConfig.GetGameValues().FindVariant(key);
-    }
-    if (variant) {
-        const Data::TypedVariantMap* excludedCityStates = *variant;
-        if (excludedCityStates) {
-            for (const eastl::pair<const unsigned int, Data::TypedVariant>& excludedCityState : *excludedCityStates) {
-                const GameCore::Definition::Civilization* civ = kCivs.Find(
-                    static_cast<const char*>(excludedCityState.second));
-                if (!civ) continue;
-                excluded_city_states.insert(civ->GetCollectionIndex());
+    {
+        const auto* manager = kConfig.GetGameValues().GetManager();
+        if (manager) {
+            const unsigned int key = manager->CreateKey("EXCLUDE_CITY_STATES");
+            const auto* const variant = kConfig.GetGameValues().FindVariant(key);
+            if (variant) {
+                const Data::TypedVariantMap* excludedCityStates = *variant;
+                if (excludedCityStates) {
+                    for (const eastl::pair<const unsigned int, Data::TypedVariant>& excludedCityState : *excludedCityStates) {
+                        const GameCore::Definition::Civilization* civ = kCivs.Find(
+                            static_cast<const char*>(excludedCityState.second));
+                        if (!civ) continue;
+                        excluded_city_states.insert(civ->GetCollectionIndex());
+                    }
+                }
             }
         }
     }

@@ -31,11 +31,6 @@ void GameCore::Definition::Civilization::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x25e6f70
-uint32 GameCore::Definition::Civilization::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x2a02110
 int32 GameCore::Definition::Civilization::GetRandomCityNameDepth() const {
     return m_RandomCityNameDepth;
@@ -109,9 +104,6 @@ const char * Civilization::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x28e8a20
 const char * Civilization::GetDescription() const { return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr; }
-
-// Linux XP2 RVA 0x28e8a50
-const char * Civilization::GetStartingCivilizationLevelType() const { return m_StartingCivilizationLevelType.c_str(); }
 
 // Linux XP2 RVA 0x28e8a60
 const char * Civilization::GetAdjective() const { return m_Adjective.c_str(); }
