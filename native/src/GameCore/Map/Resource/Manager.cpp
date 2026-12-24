@@ -162,24 +162,25 @@ bool GameCore::Map::Resource::Manager::MoveHiddenResource(GameCore::Map::Plot::I
         if (iPlotLoop == 0) continue;
         const GameCore::Map::Plot::Instance* pkTargetPlot = GameCore::City::CityHexspace::GetPlotFromCenterLocation(
             pkPlot->GetLocation(), static_cast<int>(iPlotLoop));
-        if (!pkTargetPlot) continue;
-        int iScore = ScorePlotForResourceMove(pkPlot, pkTargetPlot, iPlotLoop);
-        if (iScore > 0) {
-            PotentialLocation kLoc;
-            kLoc.iPlotIndex = pkTargetPlot->GetIndex();
-            kLoc.iScore = iScore;
-            aLocations.push_back(kLoc);
+        if (pkTargetPlot) {
+            int iScore = ScorePlotForResourceMove(pkPlot, pkTargetPlot, iPlotLoop);
+            if (iScore > 0) {
+                PotentialLocation kLoc;
+                kLoc.iPlotIndex = pkTargetPlot->GetIndex();
+                kLoc.iScore = iScore;
+                aLocations.push_back(kLoc);
+            }
         }
     }
 
-    if (aLocations.empty()) {
+    if (aLocations.size() == 0u) {
         kBuilder.SetResourceType(pkPlot, GameCore::ResourceTypes::NO_RESOURCE, 0);
         return false;
     }
     ASL::StdLib::Sort::sort(aLocations.begin(), aLocations.end(), [](const PotentialLocation& lhs,
         const PotentialLocation& rhs) { return lhs.iScore > rhs.iScore; });
     GameCore::Map::Plot::Instance* pkTargetPlot = GameCore::Context::Globals::EditMap()->EditPlot(
-        aLocations.front().iPlotIndex);
+        aLocations[0].iPlotIndex);
     kBuilder.SetResourceType(pkTargetPlot, pkPlot->GetResourceType(), pkPlot->GetResourceCount());
     kBuilder.SetResourceType(pkPlot, GameCore::ResourceTypes::NO_RESOURCE, 0);
     return true;

@@ -618,7 +618,7 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
             for (const auto * kDamage : pEventDamages) {
                 const int iPercentChance = kDamage->GetPercentage();
                 const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-                for (int iI = 0; iI < 6; ++iI) {
+                for (uint iI = 0; iI < 6; ++iI) {
                     const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
                         kLocation, static_cast<GameCore::DirectionTypes>(iI));
                     if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
@@ -629,8 +629,9 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
                         const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
                         if (pFeature) {
                             const auto * pFeature2 = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
-                            if (pFeature->IsRemovable() ||
-                                (pFeature2 && !pFeature2->IsEruptable())) continue;
+                            if (pFeature2) {
+                                if (!pFeature->IsRemovable() && !pFeature2->IsEruptable()) continue;
+                            } else if (!pFeature->IsRemovable()) continue;
                         }
                     }
                     const int iPlotIndex = pAdjacentPlot->GetIndex();
@@ -644,11 +645,11 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
             }
         }
     }
-    if (iSize > 0) {
-        const auto * pCurrentEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
+    if (iPlots.size() > 0) {
+        const auto * pCurrentEvent = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(eEvent));
         const int iStartPlot = iPlots[0];
         const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iStartPlot);
-        if (pCurrentEvent && kLocation.IsValid())
+        if (kLocation.IsValid() && pCurrentEvent)
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
                 GameCore::Reporting::Value(0x8c468e3cu, kLocation),

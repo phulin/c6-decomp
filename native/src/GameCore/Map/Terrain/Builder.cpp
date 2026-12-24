@@ -1466,59 +1466,77 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
 void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
     const TerrainTypes eTerrain = pkPlot->GetTerrainType();
     if (eTerrain == TerrainTypes{-1}) return;
-    const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(Types::GetIndex(eTerrain)));
+    const auto* pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(eTerrain));
     if (!pkTerrain) return;
-    bool bImpassable = pkTerrain->IsImpassable();
-    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(Types::GetIndex(pkPlot->GetFeatureType())));
-    if (pkFeature) bImpassable = bImpassable || pkFeature->IsImpassable();
-    if (pkPlot->IsImpassable() == bImpassable) return;
-    pkPlot->m_kConstants.m_bIsImpassable = bImpassable;
-    auto* pkMap = &Map::GetInstance();
-    if (!pkMap->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
-        Reporting::Event::Send(Reporting::Event::Type(0x73d763a3), pkPlot->GetLocation(), bImpassable);
-    if (!bImpassable) return;
+    bool bIsImpassable = pkTerrain->IsImpassable();
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(pkPlot->GetFeatureType()));
+    if (pkFeature) bIsImpassable |= pkFeature->IsImpassable();
+    if (bIsImpassable == pkPlot->m_kConstants.m_bIsImpassable) return;
+    pkPlot->m_kConstants.m_bIsImpassable = bIsImpassable;
+    if (!Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
+        Reporting::Event::Send(Reporting::Event::Type(0x73d763a3), pkPlot->GetLocation(), bIsImpassable);
+    if (!bIsImpassable) return;
 
     Game::NationalParks::Edit().RemovePark(pkPlot->GetIndex());
-    auto* pkEditMap = Context::Globals::EditMap();
-    pkEditMap->GetResourceBuilder().SetResourceType(pkPlot, ResourceTypes{-1}, 0);
-    pkEditMap->GetRouteBuilder().SetRouteType(pkPlot, RouteTypes{-1}, PlayerTypes{-1});
+    auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+    const ResourceTypes eOldResource = pkPlot->GetResourceType();
+    (void)eOldResource;
+    kResourceBuilder.SetResourceType(pkPlot, ResourceTypes{-1}, 0);
+    Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(pkPlot, RouteTypes{-1}, PlayerTypes{-1});
     Map::Route::Manager::Edit().RemoveAllPortalsAtPlot(pkPlot->GetLocation());
 
-    const GameCore::Player::CityID kCityId = pkPlot->GetCityAttributes().GetOwningCity();
-    auto* pkCity = City::CManager::EditCity(kCityId);
-    if (pkCity) {
-        const DistrictTypes eDistrict = pkPlot->GetDistrictType();
-        if (eDistrict != DistrictTypes{-1}) {
-            auto* pkDistrict = pkCity->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
-            if (pkDistrict && pkDistrict->IsCityCenter()) {
-                City::Manager::DestroyCityAndMoveCapital(pkCity, true);
-            } else {
-                pkCity->EditDistricts().RemoveDistrict(pkDistrict);
-                pkCity->EditBuildQueue().RemoveDistrict(eDistrict);
-                const BuildingTypes eWonder = pkCity->GetBuildings().GetWonderAtLocation(pkPlot->GetIndex());
-                if (eWonder != BuildingTypes{-1}) pkCity->EditBuildings().RemoveBuilding(eWonder);
-                if (!pkCity->IsDelayedDeath()) {
-                    City::BuildingTypeArray aConstructions;
-                    pkCity->EditBuildQueue().GetConstructionsAtLocation(pkPlot->GetIndex(), aConstructions);
-                    for (auto it = aConstructions.begin(), end = aConstructions.end(); it != end; ++it)
-                        pkCity->EditBuildQueue().RemoveBuilding(*it);
-                }
-                if (!pkCity->IsDelayedDeath()) {
-                    const DistrictTypes eZoned = pkCity->EditBuildQueue().GetDistrictZonedAtLocation(pkPlot->GetIndex());
-                    if (eZoned != DistrictTypes{-1}) pkCity->EditBuildQueue().RemoveDistrict(eZoned);
-                }
+    auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+    if (city && pkPlot->GetDistrictType() != DistrictTypes{-1}) {
+        auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
+        if (pkDistrict && pkDistrict->IsCityCenter()) {
+            City::Manager::DestroyCityAndMoveCapital(city, false);
+            // The city container can destroy the instance immediately.
+            city = nullptr;
+        } else {
+            if (pkDistrict) {
+                const DistrictTypes ePlotDistrict = pkPlot->GetDistrictType();
+                city->EditDistricts().RemoveDistrict(pkDistrict);
+                city->EditBuildQueue().RemoveDistrict(ePlotDistrict);
+            }
+            const BuildingTypes eBuildingType = city->GetBuildings().GetWonderAtLocation(pkPlot->GetIndex());
+            if (eBuildingType != BuildingTypes{-1}) city->EditBuildings().RemoveBuilding(eBuildingType);
+            if (!city->IsDelayedDeath()) {
+                City::BuildingTypeArray eBuildingsHappening;
+                city->EditBuildQueue().GetConstructionsAtLocation(pkPlot->GetIndex(), eBuildingsHappening);
+                for (const BuildingTypes eBuilding : eBuildingsHappening)
+                    city->EditBuildQueue().RemoveBuilding(eBuilding);
             }
         }
     }
-    if (pkPlot->GetImprovementType() != ImprovementTypes{-1})
-        pkEditMap->GetImprovementBuilder().SetImprovementType(pkPlot, ImprovementTypes{-1}, PlayerTypes{-1}, DirectionTypes{-1}, false);
+    if (city && !city->IsDelayedDeath()) {
+        const DistrictTypes eDistrictZoned = city->EditBuildQueue().GetDistrictZonedAtLocation(pkPlot->GetIndex());
+        if (eDistrictZoned != DistrictTypes{-1}) city->EditBuildQueue().RemoveDistrict(eDistrictZoned);
+    }
+    if (pkPlot->GetImprovementType() != ImprovementTypes{-1}) {
+        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+        kBuilder.SetImprovementType(pkPlot, ImprovementTypes{-1}, PlayerTypes{-1}, DirectionTypes{-1}, false);
+    }
 
-    for (uint uiLayer = 0; uiLayer < 4; ++uiLayer) {
-        const Map::ComponentIDFixedVector aUnits(pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), uiLayer));
-        for (auto it = aUnits.begin(), end = aUnits.end(); it != end; ++it) {
-            auto* pkUnit = Unit::CManager::EditUnit(*it);
-            if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
-        }
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    const Map::ComponentIDFixedVector kPlotUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 0u);
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+    const Map::ComponentIDFixedVector kTradeUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 1u);
+    for (auto itr = kTradeUnits.begin(); itr != kTradeUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+    const Map::ComponentIDFixedVector kSpyUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 2u);
+    for (auto itr = kSpyUnits.begin(); itr != kSpyUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
+    }
+    const Map::ComponentIDFixedVector kReligiousUnits = pkMap->GetUnits().GetUnits(pkPlot->GetLocation(), 3u);
+    for (auto itr = kReligiousUnits.begin(); itr != kReligiousUnits.end(); ++itr) {
+        auto* pkUnit = Unit::CManager::EditUnit(*itr);
+        if (pkUnit && !pkUnit->IsDelayedDeath()) Unit::Manager::Edit().DestroyUnit(pkUnit, false);
     }
 }
 
