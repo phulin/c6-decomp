@@ -458,8 +458,10 @@ GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner,
         }
     }
     if (!occupiesMyCity) {
-        peaceValue = std::min(peaceValue,
-            warTrack < GameCore::FixedPoint(0) ? warTrack.Abs() : GameCore::FixedPoint(0));
+        if (warTrack < GameCore::FixedPoint(0))
+            peaceValue = std::min(peaceValue, warTrack.Abs());
+        else
+            peaceValue = std::min(peaceValue, GameCore::FixedPoint(0));
     }
 
     const int NO_NUKE_PENALTY = 1000;

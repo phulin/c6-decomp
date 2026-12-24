@@ -516,15 +516,12 @@ GameCore::AI::CityDisposition Diplomatic::DisposeOfCapturedCity(const GameCore::
     CityDisposition defaultAction{0};
     if (Rules::Players::Get().CanRaze(capturedCity, m_pPlayer->GetID()) &&
         m_pPlayer->GetCities().GetCount() >= 3) {
-        const auto loyalty = City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
-            m_pPlayer->GetID(), capturedCity->GetLocation(), true);
-        defaultAction = CityDisposition{3};
-        if (!(loyalty < FixedPoint{MINIMUM_LOYALTY_TO_KEEP})) {
-            defaultAction = CityDisposition{0};
-            if (!capturedCity->GetPlot()->IsFreshWater() &&
-                !capturedCity->GetPlot()->IsCoastalLand(-1))
-                defaultAction = CityDisposition{3};
-        }
+        if (City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
+                m_pPlayer->GetID(), capturedCity->GetLocation(), true) < MINIMUM_LOYALTY_TO_KEEP)
+            defaultAction = CityDisposition{3};
+        else if (!capturedCity->GetPlot()->IsFreshWater() &&
+                 !capturedCity->GetPlot()->IsCoastalLand(-1))
+            defaultAction = CityDisposition{3};
     }
 
     DiplomaticPreference actionFavorability =
@@ -602,18 +599,32 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
     bool forceActionValidity = false;
 
     switch (static_cast<uint>(kAction.GetType())) {
-    case 0xb4f9542du:
-        proposedAction = INDEX_DIPLOACTION_OPEN_BORDERS;
+    case 0xc08d3473u:
+        proposedAction = INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
         break;
     case 0xe7bac8f1u:
         proposedAction = INDEX_DIPLOACTION_RESIDENT_EMBASSY;
         break;
-    case 0xc08d3473u:
-        proposedAction = INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+    case 0xb4f9542du:
+        proposedAction = INDEX_DIPLOACTION_OPEN_BORDERS;
         break;
     case 0xc0b4a8bfu:
         proposedAction = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
         break;
+    case 0x0f46727fu: {
+        AllianceTypes currentAllianceType = Game::DiplomaticRelations::Get().GetAllianceType(m_pPlayer->GetID(), eFromPlayer);
+        if (currentAllianceType != AllianceTypes{-1}) {
+            forceActionValidity = true;
+            const auto * alliance = Definitions::GetAllianceDefinitions().At(static_cast<uint>(currentAllianceType));
+            for (const auto * const & actionRef : alliance->GetActionCollection()) {
+                if (actionRef) {
+                    proposedAction = DiplomaticActions{int(actionRef->GetCollectionIndex())};
+                    break;
+                }
+            }
+        }
+        break;
+    }
     case 0x7a5c1020u:
         switch (static_cast<uint>(kAction.GetSubType())) {
         case 0x9c55a0d8u:
@@ -635,20 +646,6 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
             break;
         }
         break;
-    case 0x0f46727fu: {
-        AllianceTypes currentAllianceType = Game::DiplomaticRelations::Get().GetAllianceType(m_pPlayer->GetID(), eFromPlayer);
-        if (currentAllianceType != AllianceTypes{-1}) {
-            forceActionValidity = true;
-            const auto * alliance = Definitions::GetAllianceDefinitions().At(static_cast<uint>(currentAllianceType));
-            for (const auto * const & actionRef : alliance->GetActionCollection()) {
-                if (actionRef) {
-                    proposedAction = DiplomaticActions{int(actionRef->GetCollectionIndex())};
-                    break;
-                }
-            }
-        }
-        break;
-    }
     default:
         break;
     }
@@ -1581,7 +1578,8 @@ GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::I
         if (handler.IsInitialized()) {
             const auto worth = handler.Desirability(INDEX_DIPLOACTION_MAKE_PEACE,
                                                     nullptr, nullptr, DealDirection{0});
-            isEmergency = score < 0 && worth > 0 && score.Abs() > worth / FixedPoint{2};
+            if (score < 0 && worth > 0 && score.Abs() > worth / FixedPoint{2})
+                isEmergency = true;
         }
     }
     bool hasInvalidItems = false;
