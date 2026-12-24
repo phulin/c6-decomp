@@ -155,4 +155,9 @@ inline GameCore::Player::Stats & Instance::EditStats() {
     return *m_pkStats;
 }
 
+// Linux XP2 RVA 0x27e3600
+inline const GameCore::Player::CulturalIdentity & Instance::GetCulturalIdentity() const {
+    return *m_pkCulturalIdentity;
+}
+
 } // namespace GameCore::Player

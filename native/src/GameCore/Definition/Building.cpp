@@ -219,11 +219,6 @@ bool GameCore::Definition::Building::IsInternalOnly() const {
     return m_InternalOnly;
 }
 
-// Linux XP2 RVA 0x285fb70
-bool GameCore::Definition::Building::IsCapital() const {
-    return m_Capital;
-}
-
 // Linux XP2 RVA 0x285fba0
 bool GameCore::Definition::Building::IsRequiresAdjacentRiver() const {
     return m_RequiresAdjacentRiver;

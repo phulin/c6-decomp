@@ -7,7 +7,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
-#include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/CulturalIdentity.inl"
 
 namespace GameCore::Player {
 
@@ -165,11 +165,6 @@ void CulturalIdentity::ChangeGetSkipFreeCityStep(int iChange) {
 // Linux XP2 RVA 0x2879010
 int CulturalIdentity::GetMartialLawModifier() const {
     return m_iMartialLawModifier.get();
-}
-
-// Linux XP2 RVA 0x2879300
-bool CulturalIdentity::GetSkipFreeCityStep() const {
-    return m_iGetSkipFreeCityStep.get() > 0;
 }
 
 // Linux XP2 RVA 0x28793b0
