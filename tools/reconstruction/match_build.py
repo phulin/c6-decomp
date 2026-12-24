@@ -354,9 +354,12 @@ def source_contexts(sources, tree, includes=()):
         # Trade clears coordinates at city destruction (0x2c0c2d0),
         # but its other route updates do not see the fixed-point
         # operations used in the coordinate template instantiations.
+        # CheckNewPurchases (0x2b5f550) sees the weak default constructor
+        # in GameCoreTypes.h:2688 at both faith notification calls.
         invalid = "GameCore/PlotCoordInvalid.cpp"
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
-             or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp")
+             or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
+             or source.resolve() == ROOT / "native/src/GameCore/Player/Religion.cpp")
                 and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):
             context.extend(["-include", invalid])
         # XP2 compiles this requirement as its own DWARF unit at 0x2641540.
