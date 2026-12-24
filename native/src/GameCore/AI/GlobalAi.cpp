@@ -166,6 +166,190 @@ void MayhemTracker::LogNuclearLaunch(const Unit::Instance* attacker, const Map::
     }
 }
 
+// Linux XP2 RVA 0x20f9a40
+void GlobalAi::InitializeModifierAnalyzers() {
+    if (!Context::Globals::GetGame()) return;
+
+    const auto& databaseUtility = Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const auto& alliances = Definitions::GetAllianceDefinitions();
+    for (int i = 0; i < 4; ++i)
+        m_allianceModifiers[i].reserve(alliances.GetCount());
+    const char* modQuery = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
+    for (const auto& allianceDef : alliances) {
+        ::String::Basic level;
+        for (int i = 0; i < 4; ++i) {
+            level.Format("%d", i + 1);
+            auto modifiers = databaseUtility.GetModifierDefinitions(
+                modQuery, allianceDef->GetAllianceType(), level.c_str());
+            auto& modifierList = m_allianceModifiers[i].emplace_back();
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+            for (const auto& mod : modifiers) {
+                auto& analyzer = modifierList.emplace_back();
+                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+            }
+        }
+    }
+
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    m_buildingModifiers.reserve(buildings.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetBuildingModifiersSql();
+    for (const auto& buildingDef : buildings) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, buildingDef->GetBuildingType());
+        auto& modifierList = m_buildingModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
+    m_commemorationModifiers.reserve(commemorations.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetCommemorationModifiersSql();
+    for (const auto& commemorationDef : commemorations) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, commemorationDef->GetCommemorationType());
+        auto& modifierList = m_commemorationModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& congressResolutions = Definitions::GetResolutionDefinitions();
+    m_congressResolutionOptOneModifiers.reserve(congressResolutions.GetCount());
+    m_congressResolutionOptTwoModifiers.reserve(congressResolutions.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetCongressResolutionModifiersSql();
+    for (const auto& resolutionDef : congressResolutions) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(
+            modQuery, resolutionDef->GetResolutionType(), "1");
+        auto& modifierOneList = m_congressResolutionOptOneModifiers.emplace_back();
+        modifierOneList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierOneList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+
+        modifiers = databaseUtility.GetModifierDefinitions(
+            modQuery, resolutionDef->GetResolutionType(), "2");
+        auto& modifierTwoList = m_congressResolutionOptTwoModifiers.emplace_back();
+        modifierTwoList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierTwoList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    m_districtModifiers.reserve(districts.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetDistrictModifiersSql();
+    for (const auto& districtDef : districts) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, districtDef->GetDistrictType());
+        auto& modifierList = m_districtModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& governors = Definitions::GetGovernorDefinitions();
+    m_governorModifiers.reserve(governors.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetGovernorModifiersSql();
+    for (const auto& governorDef : governors) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, governorDef->GetGovernorType());
+        auto& modifierList = m_governorModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& govPromotions = Definitions::GetGovernorPromotionDefinitions();
+    m_governorPromotionModifiers.reserve(govPromotions.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetGovernorPromotionsModifiersSql();
+    for (const auto& promotionDef : govPromotions) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotionDef->GetGovernorPromotionType());
+        auto& modifierList = m_governorPromotionModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& improvements = Definitions::GetImprovementDefinitions();
+    m_improvementModifiers.reserve(improvements.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetImprovementModifiersSql();
+    for (const auto& improvementDef : improvements) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, improvementDef->GetImprovementType());
+        auto& modifierList = m_improvementModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& leaders = Definitions::GetLeaderDefinitions();
+    m_playerModifiers.reserve(leaders.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql();
+    for (const auto& leaderDef : leaders) {
+        auto& modifierList = m_playerModifiers.emplace_back();
+        int numCivsForLeader = 0;
+        for (const auto& civilizationDef : leaderDef->GetCivilizationCollection()) {
+            if (numCivsForLeader++ != 0) break;
+            auto modifiers = databaseUtility.GetModifierDefinitions(
+                modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+            for (const auto& mod : modifiers) {
+                auto& analyzer = modifierList.emplace_back();
+                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+            }
+        }
+    }
+
+    const auto& projects = Definitions::GetProjectDefinitions();
+    m_projectModifiers.reserve(projects.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetProjectModifiersSql();
+    for (const auto& projectDef : projects) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, projectDef->GetProjectType());
+        auto& modifierList = m_projectModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    m_policyModifiers.reserve(policies.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetPolicyModifiersSql();
+    for (const auto& policyDef : policies) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, policyDef->GetPolicyType());
+        auto& modifierList = m_policyModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& units = Definitions::GetUnitDefinitions();
+    m_unitAbilityModifiers.reserve(units.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetUnitAbilityModifiersForUnitSql();
+    for (const auto& unitDef : units) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, unitDef->GetUnitType());
+        auto& modifierList = m_unitAbilityModifiers.emplace_back();
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x20f6b10
 void GlobalAi::Initialize() {
     m_eState = InitializationState::INITIALIZING;
@@ -726,190 +910,6 @@ void GlobalAi::InitializeAiSystems() {
 // Linux XP2 RVA 0x20f9a30
 void GlobalAi::InitializeAnalyzers() {
     InitializeModifierAnalyzers();
-}
-
-// Linux XP2 RVA 0x20f9a40
-void GlobalAi::InitializeModifierAnalyzers() {
-    if (!Context::Globals::GetGame()) return;
-
-    const auto& databaseUtility = Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
-    const auto& alliances = Definitions::GetAllianceDefinitions();
-    for (int i = 0; i < 4; ++i)
-        m_allianceModifiers[i].reserve(alliances.GetCount());
-    const char* modQuery = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
-    for (const auto& allianceDef : alliances) {
-        ::String::Basic level;
-        for (int i = 0; i < 4; ++i) {
-            level.Format("%d", i + 1);
-            auto modifiers = databaseUtility.GetModifierDefinitions(
-                modQuery, allianceDef->GetAllianceType(), level.c_str());
-            auto& modifierList = m_allianceModifiers[i].emplace_back();
-            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-            for (const auto& mod : modifiers) {
-                auto& analyzer = modifierList.emplace_back();
-                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-            }
-        }
-    }
-
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    m_buildingModifiers.reserve(buildings.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetBuildingModifiersSql();
-    for (const auto& buildingDef : buildings) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, buildingDef->GetBuildingType());
-        auto& modifierList = m_buildingModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
-    m_commemorationModifiers.reserve(commemorations.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetCommemorationModifiersSql();
-    for (const auto& commemorationDef : commemorations) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, commemorationDef->GetCommemorationType());
-        auto& modifierList = m_commemorationModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& congressResolutions = Definitions::GetResolutionDefinitions();
-    m_congressResolutionOptOneModifiers.reserve(congressResolutions.GetCount());
-    m_congressResolutionOptTwoModifiers.reserve(congressResolutions.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetCongressResolutionModifiersSql();
-    for (const auto& resolutionDef : congressResolutions) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(
-            modQuery, resolutionDef->GetResolutionType(), "1");
-        auto& modifierOneList = m_congressResolutionOptOneModifiers.emplace_back();
-        modifierOneList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierOneList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-
-        modifiers = databaseUtility.GetModifierDefinitions(
-            modQuery, resolutionDef->GetResolutionType(), "2");
-        auto& modifierTwoList = m_congressResolutionOptTwoModifiers.emplace_back();
-        modifierTwoList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierTwoList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    m_districtModifiers.reserve(districts.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetDistrictModifiersSql();
-    for (const auto& districtDef : districts) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, districtDef->GetDistrictType());
-        auto& modifierList = m_districtModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& governors = Definitions::GetGovernorDefinitions();
-    m_governorModifiers.reserve(governors.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetGovernorModifiersSql();
-    for (const auto& governorDef : governors) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, governorDef->GetGovernorType());
-        auto& modifierList = m_governorModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& govPromotions = Definitions::GetGovernorPromotionDefinitions();
-    m_governorPromotionModifiers.reserve(govPromotions.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetGovernorPromotionsModifiersSql();
-    for (const auto& promotionDef : govPromotions) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotionDef->GetGovernorPromotionType());
-        auto& modifierList = m_governorPromotionModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& improvements = Definitions::GetImprovementDefinitions();
-    m_improvementModifiers.reserve(improvements.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetImprovementModifiersSql();
-    for (const auto& improvementDef : improvements) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, improvementDef->GetImprovementType());
-        auto& modifierList = m_improvementModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& leaders = Definitions::GetLeaderDefinitions();
-    m_playerModifiers.reserve(leaders.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql();
-    for (const auto& leaderDef : leaders) {
-        auto& modifierList = m_playerModifiers.emplace_back();
-        int numCivsForLeader = 0;
-        for (const auto& civilizationDef : leaderDef->GetCivilizationCollection()) {
-            if (numCivsForLeader++ != 0) break;
-            auto modifiers = databaseUtility.GetModifierDefinitions(
-                modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
-            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-            for (const auto& mod : modifiers) {
-                auto& analyzer = modifierList.emplace_back();
-                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-            }
-        }
-    }
-
-    const auto& projects = Definitions::GetProjectDefinitions();
-    m_projectModifiers.reserve(projects.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetProjectModifiersSql();
-    for (const auto& projectDef : projects) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, projectDef->GetProjectType());
-        auto& modifierList = m_projectModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& policies = Definitions::GetPolicyDefinitions();
-    m_policyModifiers.reserve(policies.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetPolicyModifiersSql();
-    for (const auto& policyDef : policies) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, policyDef->GetPolicyType());
-        auto& modifierList = m_policyModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
-
-    const auto& units = Definitions::GetUnitDefinitions();
-    m_unitAbilityModifiers.reserve(units.GetCount());
-    modQuery = GameEffects::DatabaseUtility::GetUnitAbilityModifiersForUnitSql();
-    for (const auto& unitDef : units) {
-        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, unitDef->GetUnitType());
-        auto& modifierList = m_unitAbilityModifiers.emplace_back();
-        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-        for (const auto& mod : modifiers) {
-            auto& analyzer = modifierList.emplace_back();
-            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-        }
-    }
 }
 
 // Linux XP2 RVA 0x20fb200
