@@ -1053,11 +1053,28 @@ bool Instance::IsRiverCrossingFlowClockwise(GameCore::DirectionTypes eDirection)
 
 // Linux XP2 RVA 0x2bc9f80
 bool Instance::IsRiverConnection(GameCore::DirectionTypes eDirection) const {
-    const uint iDirection = static_cast<uint>(eDirection);
-    if (iDirection > 5u) return false;
-    const DirectionTypes ePrevious = static_cast<DirectionTypes>(iDirection == 0u ? 5u : iDirection - 1u);
-    const DirectionTypes eNext = static_cast<DirectionTypes>(iDirection == 5u ? 0u : iDirection + 1u);
-    return IsRiverCrossing(ePrevious) || IsRiverCrossing(eNext);
+    switch (eDirection) {
+    case DirectionTypes::DIRECTION_NORTHEAST:
+        return IsRiverCrossing(DirectionTypes::DIRECTION_NORTHWEST) ||
+               IsRiverCrossing(DirectionTypes::DIRECTION_EAST);
+    case DirectionTypes::DIRECTION_EAST:
+        return IsRiverCrossing(DirectionTypes::DIRECTION_NORTHEAST) ||
+               IsRiverCrossing(DirectionTypes::DIRECTION_SOUTHEAST);
+    case DirectionTypes::DIRECTION_SOUTHEAST:
+        return IsRiverCrossing(DirectionTypes::DIRECTION_EAST) ||
+               IsRiverCrossing(DirectionTypes::DIRECTION_SOUTHWEST);
+    case DirectionTypes::DIRECTION_SOUTHWEST:
+        return IsRiverCrossing(DirectionTypes::DIRECTION_SOUTHEAST) ||
+               IsRiverCrossing(DirectionTypes::DIRECTION_WEST);
+    case DirectionTypes::DIRECTION_WEST:
+        return IsRiverCrossing(DirectionTypes::DIRECTION_NORTHWEST) ||
+               IsRiverCrossing(DirectionTypes::DIRECTION_SOUTHWEST);
+    case DirectionTypes::DIRECTION_NORTHWEST:
+        return IsRiverCrossing(DirectionTypes::DIRECTION_NORTHEAST) ||
+               IsRiverCrossing(DirectionTypes::DIRECTION_WEST);
+    default:
+        return false;
+    }
 }
 
 // Linux XP2 RVA 0x2bc9e80

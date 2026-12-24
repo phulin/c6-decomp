@@ -2597,11 +2597,6 @@ int GameCore::Game::GlobalParameters::DIPLOMACY_SIGNIFICANTLY_LOPSIDED_DEAL() co
     return m_DIPLOMACY_SIGNIFICANTLY_LOPSIDED_DEAL;
 }
 
-// Linux XP2 RVA 0x2d027c0
-int GameCore::Game::GlobalParameters::LAKE_MAX_AREA_SIZE() const {
-    return m_LAKE_MAX_AREA_SIZE;
-}
-
 // Linux XP2 RVA 0x2d12e10
 int GameCore::Game::GlobalParameters::BONUS_RESOURCE_FERTILITY() const {
     return m_BONUS_RESOURCE_FERTILITY;
