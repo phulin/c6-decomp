@@ -4,7 +4,6 @@
 #include "GameEffects/Effects/AdjustAttackerStrengthModifier.hpp"
 #include "GameEffects/Effects/AdjustCivicBoost.hpp"
 #include "GameEffects/Effects/AdjustDefenderStrengthModifier.hpp"
-#include "GameEffects/Effects/AdjustExtraUnitCopy.hpp"
 #include "GameEffects/Effects/AdjustExtraUnitCopyTag.hpp"
 #include "GameEffects/Effects/AdjustPlayerStrengthModifier.hpp"
 #include "GameEffects/Effects/AdjustPlotYield.hpp"
@@ -58,10 +57,6 @@ AdjustDefenderStrengthModifier::AdjustDefenderStrengthModifier() = default;
 // Linux XP2 RVA 0x2435d10
 // Linux XP2 RVA 0x2435d40
 AdjustDefenderStrengthModifier::~AdjustDefenderStrengthModifier() = default;
-
-// Linux XP2 RVA 0x2431b50
-// Linux XP2 RVA 0x2431b60
-AdjustExtraUnitCopy::~AdjustExtraUnitCopy() = default;
 
 // Linux XP2 RVA 0x2431bb0
 // Linux XP2 RVA 0x2431bd0
