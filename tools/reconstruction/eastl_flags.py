@@ -172,7 +172,7 @@ def xp2_mutable_erase(header):
 
 
 def xp2_iterator_access(include):
-    """Restore XP2 exception coverage for container iterators."""
+    """Restore XP2 exception coverage for container size and iterator access."""
     # The diplomacy reader (0x2a9c9b0) has separate cleanup entries
     # for mutable rbtree and vector_map begin/end calls. vector_map
     # inherits these accessors from vector. The river query (0x2de7750)
@@ -184,7 +184,10 @@ def xp2_iterator_access(include):
             ("const_iterator", "begin() const"), ("const_iterator", "end() const"))),
         "internal/red_black_tree.h": ("rbtree<K, V, C, A, E, bM, bU>", (
             ("iterator", "begin()"), ("iterator", "end()"))),
+        # IsFloodable (0x2de9d00) saves the stack before its early return.
+        # Clang 6 would shrink-wrap the call if size() were noexcept.
         "vector.h": ("vector<T, Allocator>", (
+            ("size_type", "size() const"),
             ("iterator", "begin()"), ("iterator", "end()"),
             ("const_reverse_iterator", "rbegin() const"),
             ("const_reverse_iterator", "rend() const"))),

@@ -19,4 +19,9 @@ inline const String::Basic & River::Instance::GetCustomName() const {
     return m_szCustomName;
 }
 
+// Linux XP2 RVA 0x2de9d00
+inline bool River::Instance::IsFloodable() const {
+    return m_eRiver != NamedRiverTypes{-1} && m_aFloodplainIndices.size() > 0;
+}
+
 } // namespace GameCore::Map
