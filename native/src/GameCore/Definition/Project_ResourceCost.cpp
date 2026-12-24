@@ -61,9 +61,6 @@ void Project_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) noex
 // Linux XP2 RVA 0x285f690
 const GameCore::Definition::Project * Project_ResourceCost::GetProjectReference() const { return m_ProjectReference; }
 
-// Linux XP2 RVA 0x285f6a0
-const GameCore::Definition::Resource * Project_ResourceCost::GetResourceReference() const { return m_ResourceReference; }
-
 // Linux XP2 RVA 0x227edb0
 // Linux XP2 RVA 0x227ede0
 Project_ResourceCost::~Project_ResourceCost() = default;
