@@ -325,6 +325,57 @@ void GameCore::Barbarian::ClansManager::Reset() {
     m_iConversionPointThreshold = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_iConversionPointThreshold);
 }
 
+// Linux XP2 RVA 0x2638250
+bool GameCore::Barbarian::ClansManager::AttemptTribeClaimUniqueUnit(
+    GameCore::Barbarian::Instance * pkTribe) {
+    const auto& kUnitInfos = GameCore::Definitions::GetUnitDefinitions();
+    int iBestMeleeStrength = 0;
+    int iBestRangedStrength = 0;
+    for (const auto* pkUnitInfo : kUnitInfos) {
+        if (!pkUnitInfo) continue;
+        if (!m_pBarbarianManager->CanTribeTrainUnitNow(
+                pkTribe->GetTribeIndex(),
+                static_cast<GameCore::UnitTypes>(pkUnitInfo->GetCollectionIndex())))
+            continue;
+        if (iBestMeleeStrength <= pkUnitInfo->GetCombat())
+            iBestMeleeStrength = pkUnitInfo->GetCombat();
+        if (iBestRangedStrength <= pkUnitInfo->GetRangedCombat())
+            iBestRangedStrength = pkUnitInfo->GetRangedCombat();
+    }
+    if (iBestMeleeStrength <= 0) return false;
+    if (iBestRangedStrength <= 0) return false;
+
+    const int iStrengthPctVariance = 100 + GameCore::Context::Globals::GetParameters()
+        ->BARBARIAN_CLANS_UNIQUE_UNIT_STRENGTH_RANGE();
+    const int iMaxCombatStrength = iBestMeleeStrength * iStrengthPctVariance / 100;
+    const int iMaxRangedStrength = iBestRangedStrength * iStrengthPctVariance / 100;
+    GameCore::Utilities::WeightedVector<int, 1> aWeightedClaimIndices;
+    for (int i = 0; i < int(m_aUniqueUnitClaims.size()); ++i) {
+        auto& kClaimData = m_aUniqueUnitClaims[static_cast<uint>(i)];
+        if (int(kClaimData.m_eUnitType) == -1 || kClaimData.m_iTribeIndex >= 0) continue;
+        if (!CanTribeClaimUniqueUnit(pkTribe, kClaimData.m_eUnitType)) continue;
+        const auto* pkUniqueUnitInfo = kUnitInfos.At(static_cast<uint>(kClaimData.m_eUnitType));
+        if (!pkUniqueUnitInfo) continue;
+        if (pkUniqueUnitInfo->GetCombat() > iMaxCombatStrength) continue;
+        if (pkUniqueUnitInfo->GetRangedCombat() > iMaxRangedStrength) continue;
+        const int iMeleeWeight = iMaxCombatStrength >= pkUniqueUnitInfo->GetCombat()
+            ? iMaxCombatStrength - pkUniqueUnitInfo->GetCombat() : 0;
+        const int iRangedWeight = pkUniqueUnitInfo->GetRangedCombat() > 0 &&
+            iMaxRangedStrength >= pkUniqueUnitInfo->GetRangedCombat()
+            ? iMaxRangedStrength - pkUniqueUnitInfo->GetRangedCombat() : 0;
+        const int iBestWeight = iMeleeWeight > iRangedWeight ? iMeleeWeight : iRangedWeight;
+        aWeightedClaimIndices.push_back(i, iBestWeight);
+    }
+    if (aWeightedClaimIndices.size() == 0) return false;
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
+        &GameCore::Game::Instance::GetRandNum);
+    const int iSelectedClaimIdx = aWeightedClaimIndices.ChooseByWeight(
+        &fcn, "[ClansManager::TribeAttemptClaimUniqueUnit] Choosing Claim");
+    TribeClaimUniqueUnit(pkTribe->GetTribeIndex(), iSelectedClaimIdx);
+    return true;
+}
+
 // Linux XP2 RVA 0x263a190
 GameCore::EraTypes GameCore::Barbarian::ClansManager::GetCurrentEra() const {
     const GameCore::EraTypes eCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
@@ -1189,58 +1240,6 @@ bool GameCore::Barbarian::ClansManager::IsUnitAllowedByTribeData(
         return iCurUnitsOfType < pkUnitConditionInfo->GetMaxPerTribe();
     }
     return false;
-}
-
-// Linux XP2 RVA 0x2638250
-bool GameCore::Barbarian::ClansManager::AttemptTribeClaimUniqueUnit(
-    GameCore::Barbarian::Instance * pkTribe) {
-    const auto& kUnitInfos = GameCore::Definitions::GetUnitDefinitions();
-    int iBestMeleeStrength = 0;
-    int iBestRangedStrength = 0;
-    for (const auto* pkUnitInfo : kUnitInfos) {
-        if (!pkUnitInfo) continue;
-        if (!m_pBarbarianManager->CanTribeTrainUnitNow(
-                pkTribe->GetTribeIndex(),
-                static_cast<GameCore::UnitTypes>(pkUnitInfo->GetCollectionIndex())))
-            continue;
-        if (iBestMeleeStrength <= pkUnitInfo->GetCombat())
-            iBestMeleeStrength = pkUnitInfo->GetCombat();
-        if (iBestRangedStrength <= pkUnitInfo->GetRangedCombat())
-            iBestRangedStrength = pkUnitInfo->GetRangedCombat();
-    }
-    if (iBestRangedStrength <= 0 || iBestMeleeStrength <= 0) return false;
-
-    const int iStrengthPctVariance = 100 + GameCore::Context::Globals::GetParameters()
-        ->BARBARIAN_CLANS_UNIQUE_UNIT_STRENGTH_RANGE();
-    const int iMaxCombatStrength = iBestMeleeStrength * iStrengthPctVariance / 100;
-    const int iMaxRangedStrength = iBestRangedStrength * iStrengthPctVariance / 100;
-    GameCore::Utilities::WeightedVector<int, 1> aWeightedClaimIndices;
-    for (int i = 0; i < int(m_aUniqueUnitClaims.size()); ++i) {
-        auto& kClaimData = m_aUniqueUnitClaims[static_cast<uint>(i)];
-        if (int(kClaimData.m_eUnitType) == -1 || kClaimData.m_iTribeIndex >= 0) continue;
-        if (!CanTribeClaimUniqueUnit(pkTribe, kClaimData.m_eUnitType)) continue;
-        const auto* pkUniqueUnitInfo = kUnitInfos.At(static_cast<uint>(kClaimData.m_eUnitType));
-        if (!pkUniqueUnitInfo) continue;
-        if (pkUniqueUnitInfo->GetCombat() > iMaxCombatStrength) continue;
-        if (pkUniqueUnitInfo->GetRangedCombat() > iMaxRangedStrength) continue;
-        int iMeleeWeight = 0;
-        if (iMaxCombatStrength >= pkUniqueUnitInfo->GetCombat())
-            iMeleeWeight = iMaxCombatStrength - pkUniqueUnitInfo->GetCombat();
-        int iRangedWeight = 0;
-        if (pkUniqueUnitInfo->GetRangedCombat() > 0 &&
-            iMaxRangedStrength >= pkUniqueUnitInfo->GetRangedCombat())
-            iRangedWeight = iMaxRangedStrength - pkUniqueUnitInfo->GetRangedCombat();
-        const int iBestWeight = iMeleeWeight >= iRangedWeight ? iMeleeWeight : iRangedWeight;
-        aWeightedClaimIndices.push_back(i, iBestWeight);
-    }
-    if (aWeightedClaimIndices.size() == 0) return false;
-    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-        static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
-        &GameCore::Game::Instance::GetRandNum);
-    const int iSelectedClaimIdx = aWeightedClaimIndices.ChooseByWeight(
-        &fcn, "[ClansManager::TribeAttemptClaimUniqueUnit] Choosing Claim");
-    TribeClaimUniqueUnit(pkTribe->GetTribeIndex(), iSelectedClaimIdx);
-    return true;
 }
 
 // Linux XP2 RVA 0x26389a0

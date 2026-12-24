@@ -85,6 +85,10 @@
 #include <climits>
 #include <cmath>
 
+namespace GameCore::Utilities {
+extern template WeightedVector<PlayerTypes, 1>::const_iterator WeightedVector<PlayerTypes, 1>::begin() const;
+} // namespace GameCore::Utilities
+
 // Linux XP2 RVA 0x2825220
 void GameCore::Barbarian::Instance::InitializeSignals() {
 }
@@ -413,9 +417,10 @@ const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTarg
         if (pkPlayer) {
             const Player::Diplomacy & kPlayerDiplo = pkPlayer->GetDiplomacy();
             for (const auto & itr : m_aInciteTargets) {
-                if (itr.m_Element != eForPlayer && kPlayerDiplo.HasMet(itr.m_Element)) {
-                    aResults.push_back(itr.m_Element, itr.m_iWeight);
-                }
+                const PlayerTypes eTargetPlayer = itr.m_Element;
+                if (eTargetPlayer == eForPlayer) continue;
+                if (!kPlayerDiplo.HasMet(eTargetPlayer)) continue;
+                aResults.push_back(itr.m_Element, itr.m_iWeight);
             }
         }
     }
@@ -425,7 +430,8 @@ const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTarg
 // Linux XP2 RVA 0x2828950
 PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
     const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
-    for (const auto & itr : kTargetsForPlayer) return itr.m_Element;
+    const auto first = kTargetsForPlayer.begin();
+    if (first != kTargetsForPlayer.end()) return first->m_Element;
     return PlayerTypes::NO_PLAYER;
 }
 
@@ -933,19 +939,14 @@ void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance *
     trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
     trigger.Plot = Context::Globals::GetMap()->GetPlotUnchecked(m_campLocation);
     trigger.UnitList.push_back(unit->GetID());
-    const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const char * treeName = name->GetScoutingBehaviorTree();
+    const char * treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
+        uint(m_tribeName))->GetScoutingBehaviorTree();
     if (!treeName) {
-        const auto * fallbackName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-        treeName = fallbackName->GetTribeTypeReference()->GetScoutingBehaviorTree();
+        treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
+            uint(m_tribeName))->GetTribeTypeReference()->GetScoutingBehaviorTree();
     }
     auto & behaviorManager = m_player->GetBehaviorTreeManager();
-    AI::BehaviorTree::BehaviorTree * tree;
-    {
-        String::Basic request(treeName);
-        String::Basic owner("Barbarian Behavior");
-        tree = behaviorManager.CreateOneUseBehaviorTree(request, owner);
-    }
+    auto * tree = behaviorManager.CreateOneUseBehaviorTree(treeName, "Barbarian Behavior");
     if (tree) {
         tree->AssignTrigger(trigger);
         tree->AddToAiControl(*m_player, AI::Control::ControlPriority(3));
@@ -953,8 +954,8 @@ void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance *
     }
     const_cast<Unit::Instance *>(unit)->SetBarbarianTargetPlayer(city->GetOwner());
     Context::Globals::GetGame()->GetSignals().OnBarbarianSpottedCity.Dispatch(m_tribeName, city);
-    Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
-    Utilities::MakeHash("BARBARIAN_RAID_STARTED");
+    [[maybe_unused]] const auto spotted = Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
+    [[maybe_unused]] const auto raid = Utilities::MakeHash("BARBARIAN_RAID_STARTED");
     Reporting::Event::Send(Reporting::Event::Type(0xb19dd18bu), city->GetComponentID(), unit->GetComponentID());
 }
 

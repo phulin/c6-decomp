@@ -96,6 +96,8 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
+extern template FixedPointT<8>::FixedPointT(int);
+
 namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x263cf10
@@ -928,11 +930,11 @@ void Manager::CreateCamps() {
         }
         if (bestScore < FixedPoint(0)) return;
         chosenRegion.reserve(uint(m_campEvaluators.size()));
-        int totalWeight = 0;
         auto scoreCompare = [](const CampLocationEvaluation& a,
                                const CampLocationEvaluation& b) {
             return a.Score < b.Score;
         };
+        int totalWeight = 0;
         for (auto& eval : m_campEvaluators) {
             if (eval.back().Score == bestScore) {
                 const int count = int(eval.end() - ASL::StdLib::Lower_bound::lower_bound(
