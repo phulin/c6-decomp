@@ -620,6 +620,10 @@ def _render(record, records, problems, parents, anonymous):
             emit(member, "enum { BITS_PER_BYTE = 8, BYTE_COUNT = (BITS + BITS_PER_BYTE - 1) / BITS_PER_BYTE };")
         elif owner == "Serialization::Bitfield" and kind == "field" and member["name"] == "m_kBits":
             emit(member, "uchar m_kBits[BYTE_COUNT];")
+        elif owner == "Types::StaticBitField" and kind == "field" and member["name"] == "m_ints":
+            # Types_BitField.h:134, member DIE 0x0170b1f8 has DW_AT_alignment 16.
+            # The single int in StaticBitField<int, 16> occupies a 16-byte object.
+            emit(member, "alignas(16) " + member["decl"])
         elif kind == "field" and owner == "Types::HashTable_Base":
             # XP2 value-initializes the base, then its implicit constructor
             # clears the counters and both storage pointers.
