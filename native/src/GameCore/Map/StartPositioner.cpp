@@ -356,48 +356,37 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
                                          eastl::vector<int>& aLandStartIndices) {
     GameCore::Map::Instance& map = GameCore::Map::EditInstance();
     int radius = ms_iAllOceanRadius;
-    if (bWaterMap) {
-        radius -= 2;
-        if (radius <= 0) radius = 1;
-    }
+    if (bWaterMap) radius = std::max(1, radius - 2);
 
-    eastl::vector<int> candidates;
     int run = 0;
-    if (map.GetPlotCount() > 0) {
-        int i = 0;
-        do {
-            const GameCore::Map::Plot::Instance* plot = map.EditPlotUnchecked(i);
-            int nextRun = 0;
-            if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
-                nextRun = run + 1;
-                if (run >= radius * 2) {
-                    const int index = plot->GetIndex() - radius;
-                    candidates.push_back(index);
-                }
-            }
-            run = nextRun;
-        } while (++i < map.GetPlotCount());
+    eastl::vector<int> candidates;
+    for (int i = 0; i < map.GetPlotCount(); ++i) {
+        auto* plot = map.EditPlotUnchecked(i);
+        if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
+            ++run;
+            if (run > radius * 2) candidates.push_back(plot->GetIndex() - radius);
+        } else {
+            run = 0;
+        }
     }
 
     eastl::vector<int> eligible;
-    for (int checkRadius = radius; checkRadius >= 0 && int(eligible.size()) < iNumOceanCivs; --checkRadius) {
-        for (int candidate : candidates) {
-            const GameCore::Map::Plot::Instance* plot = map.GetPlotUnchecked(candidate);
-            const GameCore::PlotCoord location = plot->GetLocation();
+    while (int(eligible.size()) < iNumOceanCivs && radius >= 0) {
+        for (int& candidate : candidates) {
             bool clear = true;
             for (int x = -radius; x <= radius && clear; ++x) {
-                for (int y = -radius; y <= radius; ++y) {
-                    const GameCore::Map::Plot::Instance* neighbor =
-                        map.GetPlotFromDeltaWithRangeCheck(location, x, y, checkRadius);
+                for (int y = -radius; y <= radius && clear; ++y) {
+                    const auto* neighbor = map.GetPlotFromDeltaWithRangeCheck(
+                        map.GetPlot(candidate)->GetLocation(), x, y, radius);
                     if (neighbor && (neighbor->GetTerrainType() != TerrainTypes{16} ||
                                      neighbor->GetFeatureType() != FeatureTypes{-1})) {
                         clear = false;
-                        break;
                     }
                 }
             }
             if (clear) eligible.push_back(candidate);
         }
+        --radius;
     }
 
     struct FinalOceanCandidate {
@@ -405,23 +394,24 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
         int m_iDistance;
     };
     eastl::vector<int> chosen;
-    if (int(eligible.size()) >= iNumOceanCivs) {
-        while (int(chosen.size()) < iNumOceanCivs) {
-            eastl::vector<FinalOceanCandidate> ranked;
-            for (int candidate : eligible) {
-                FinalOceanCandidate item = {candidate, FindNearestCiv(candidate, aLandStartIndices, chosen)};
-                ranked.push_back(item);
-            }
-            eastl::sort(ranked.begin(), ranked.end(), [](const FinalOceanCandidate& a, const FinalOceanCandidate& b) {
-                return a.m_iDistance > b.m_iDistance;
-            });
-            chosen.push_back(ranked[0].m_iPlot);
-            eastl::vector<int> backup(eligible);
-            eligible.clear();
-            for (int candidate : backup) eligible.push_back(candidate);
+    while (int(eligible.size()) >= iNumOceanCivs && int(chosen.size()) < iNumOceanCivs) {
+        eastl::vector<FinalOceanCandidate> ranked;
+        for (int& candidate : eligible) {
+            const int distance = FindNearestCiv(candidate, aLandStartIndices, chosen);
+            FinalOceanCandidate item;
+            item.m_iPlot = candidate;
+            item.m_iDistance = distance;
+            ranked.push_back(item);
         }
+        eastl::sort(ranked.begin(), ranked.end(), [](const FinalOceanCandidate& a, const FinalOceanCandidate& b) {
+            return a.m_iDistance > b.m_iDistance;
+        });
+        chosen.push_back(ranked[0].m_iPlot);
+        eastl::vector<int> backup(eligible);
+        eligible.clear();
+        for (int& candidate : backup) eligible.push_back(candidate);
     }
-    for (int candidate : chosen) m_aOceanStartTiles.push_back(std::move(candidate));
+    for (int& candidate : chosen) m_aOceanStartTiles.push_back(candidate);
     return int(chosen.size());
 }
 
@@ -520,6 +510,8 @@ int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Inst
 // Linux XP2 RVA 0x2d0e240
 unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instance* pkPlot,
                                                int iMajorIndex, bool bCheckOthers) const {
+    bool bAdjacentIce = false;
+    int total = 0;
     const int majorDistance = GameCore::Context::Globals::GetParameters()->START_DISTANCE_MAJOR_CIVILIZATION();
     if (IsTooCloseToRegionEdge(pkPlot, iMajorIndex, majorDistance / 3)) return 0;
     int penalty = 0;
@@ -532,78 +524,88 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
     const TerrainTypes terrain = pkPlot->GetTerrainType();
     if (terrain == ms_eTERRAIN_SNOW || terrain == ms_eTERRAIN_SNOW_HILLS ||
         terrain == ms_eTERRAIN_SNOW_MOUNTAIN) {
-        return ms_iSnowIceFertility > 0 ? unsigned(ms_iSnowIceFertility) : 0u;
-    }
-    if (pkPlot->IsMountain()) return 0;
-
-    int total = 0;
-    if (pkPlot->GetResourceCount() > 0) {
-        const GameCore::Definition::Resource* resource =
-            GameCore::Definitions::GetResourceDefinitions().At(
-                static_cast<uint32_t>(pkPlot->GetResourceType()));
-        const uint32 resourceClass = resource->GetResourceClassTypeHash();
-        if (resourceClass == 0xc163880a) {
-            int requiredEra = 1;
-            const GameCore::Definition::Technology* tech = resource->GetPrereqTechReference();
-            const GameCore::Definition::Civic* civic = resource->GetPrereqCivicReference();
-            const GameCore::Configuration::Game::Instance& config =
-                GameCore::Context::Globals::GetContext()->GetConfiguration();
-            if (tech) {
-                const GameCore::Definition::Era* era = tech->GetEraReference();
-                if (era && era->GetChronologyIndex() >= 2) requiredEra = era->GetChronologyIndex();
-            }
-            if (civic) {
-                const GameCore::Definition::Era* era = civic->GetEraReference();
-                if (era && era->GetChronologyIndex() > requiredEra) requiredEra = era->GetChronologyIndex();
-            }
-            const GameCore::Definition::Era* startEra =
-                GameCore::Definitions::GetEraDefinitions().Find(
-                    static_cast<uint32_t>(config.GetStartEra()));
-            int bonus = 0;
-            if (startEra) {
-                int chronology = startEra->GetChronologyIndex();
-                if (chronology + ms_iStrategicResourceRange >= requiredEra &&
-                    chronology - ms_iStrategicResourceRange <= requiredEra) {
-                    bonus = ms_iStrategicResourceAdditional;
+        bAdjacentIce = true;
+    } else if (pkPlot->IsMountain()) {
+        return 0;
+    } else {
+        if (pkPlot->GetResourceCount() > 0) {
+            const GameCore::Definition::Resource* resource =
+                GameCore::Definitions::GetResourceDefinitions().At(
+                    static_cast<uint32_t>(pkPlot->GetResourceType()));
+            const uint32 resourceClass = resource->GetResourceClassTypeHash();
+            switch (resourceClass) {
+            case 0xa3fcd07b:
+                total = ms_iBonusResourceFertility;
+                break;
+            case 0xa9f06a65:
+                total = ms_iLuxuryResourceFertility;
+                break;
+            case 0xc163880a: {
+                total = ms_iStrategicResourceFertility;
+                int requiredEra = 1;
+                const GameCore::Definition::Technology* tech = resource->GetPrereqTechReference();
+                const GameCore::Definition::Civic* civic = resource->GetPrereqCivicReference();
+                const GameCore::Configuration::Game::Instance& config =
+                    GameCore::Context::Globals::GetContext()->GetConfiguration();
+                if (tech) {
+                    const GameCore::Definition::Era* era = tech->GetEraReference();
+                    if (era && era->GetChronologyIndex() >= 2) requiredEra = era->GetChronologyIndex();
                 }
+                if (civic) {
+                    const GameCore::Definition::Era* era = civic->GetEraReference();
+                    if (era && era->GetChronologyIndex() > requiredEra) requiredEra = era->GetChronologyIndex();
+                }
+                const auto eEra = config.GetStartEra();
+                const GameCore::Definition::Era* startEra =
+                    GameCore::Definitions::GetEraDefinitions().Find(
+                        static_cast<uint32_t>(eEra));
+                if (startEra) {
+                    int chronology = startEra->GetChronologyIndex();
+                    if (chronology - ms_iStrategicResourceRange <= requiredEra &&
+                        chronology + ms_iStrategicResourceRange >= requiredEra) {
+                        total += ms_iStrategicResourceAdditional;
+                    }
+                }
+                break;
             }
-            total = ms_iStrategicResourceFertility + bonus;
-        } else if (resourceClass == 0xa9f06a65) {
-            total = ms_iLuxuryResourceFertility;
-        } else if (resourceClass == 0xa3fcd07b) {
-            total = ms_iBonusResourceFertility;
+            }
         }
-    }
 
-    if (terrain == ms_eTERRAIN_TUNDRA || terrain == ms_eTERRAIN_TUNDRA_HILLS ||
-        terrain == ms_eTERRAIN_TUNDRA_MOUNTAIN) {
-        total += ms_iTundraFertilityModifier;
-    }
-    if (pkPlot->IsCoastalLand(-1)) total += ms_iCoastFertility;
-    if (pkPlot->IsFreshWater()) total += ms_iFreshWaterFertility;
+        if (terrain == ms_eTERRAIN_TUNDRA || terrain == ms_eTERRAIN_TUNDRA_HILLS ||
+            terrain == ms_eTERRAIN_TUNDRA_MOUNTAIN) {
+            total += ms_iTundraFertilityModifier;
+        }
+        if (pkPlot->IsCoastalLand(-1)) total += ms_iCoastFertility;
+        if (pkPlot->IsFreshWater()) total += ms_iFreshWaterFertility;
 
-    bool naturalWonder = false;
-    const GameCore::PlotCoord location = pkPlot->GetLocation();
-    for (int direction = 0; direction < 6; ++direction) {
-        const GameCore::Map::Plot::Instance* adjacent =
-            map.GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
-        if (!adjacent) continue;
-        const FeatureTypes feature = adjacent->GetFeatureType();
-        if (feature == ms_eIce) {
-            return ms_iSnowIceFertility > 0 ? unsigned(ms_iSnowIceFertility) : 0u;
+        const auto& kFeatureDefs = GameCore::Definitions::GetFeatureDefinitions();
+        bool naturalWonder = false;
+        const GameCore::PlotCoord location = pkPlot->GetLocation();
+        for (int direction = 0; direction < 6; ++direction) {
+            const GameCore::Map::Plot::Instance* adjacent =
+                map.GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
+            if (!adjacent) continue;
+            const FeatureTypes feature = adjacent->GetFeatureType();
+            if (feature == ms_eIce) {
+                bAdjacentIce = true;
+                break;
+            }
+            if (feature != FeatureTypes{-1} &&
+                kFeatureDefs.At(
+                    static_cast<uint32_t>(adjacent->GetFeatureType()))->IsNaturalWonder()) {
+                naturalWonder = true;
+            }
+            if (adjacent->IsMountain()) total += ms_iMountainAdjacentFertility;
         }
-        if (feature != FeatureTypes{-1} &&
-            GameCore::Definitions::GetFeatureDefinitions().At(
-                static_cast<uint32_t>(adjacent->GetFeatureType()))->IsNaturalWonder()) {
-            naturalWonder = true;
-        }
-        if (adjacent->IsMountain()) total += ms_iMountainAdjacentFertility;
+        if (naturalWonder && !bAdjacentIce) total += ms_iNaturalWonderAdjacentFertility;
     }
-    if (naturalWonder) total += ms_iNaturalWonderAdjacentFertility;
+    if (bAdjacentIce) {
+        return std::max(0, ms_iSnowIceFertility);
+    }
     if (pkPlot->IsRiver()) total += ms_iRiverFertility;
-    for (int i = 0; i < ms_numYields; ++i) {
+    for (uint i = 0; i < static_cast<uint>(ms_numYields); ++i) {
         const int value = pkPlot->GetYield(static_cast<YieldTypes>(i), PlayerTypes{-1}, true);
-        const int rate = i == int(GameCore::YIELD_GOLD) ? 1 : ms_iGoldExchangeRate;
+        const int rate = i == uint(GameCore::YIELD_GOLD) ? 1 : ms_iGoldExchangeRate;
         total += value * rate;
     }
     if (penalty > 0) total = total * (100 - penalty) / 100;
