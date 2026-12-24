@@ -79,7 +79,8 @@ const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager:
 // Linux XP2 RVA 0x27227b0
 bool Player::Visibility::Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<uint>(ePlayer);
-    return index < 64 && m_pPlayerToIndex && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
+    const bool hasIndex = m_pPlayerToIndex != nullptr;
+    return index < 64 && hasIndex && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
 }
 
 // Linux XP2 RVA 0x2c91ea0

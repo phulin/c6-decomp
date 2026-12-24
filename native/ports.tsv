@@ -430,7 +430,7 @@ rva	output	evidence	linkage
 0x1fe6c50	src/GameCore/Map/Hexspace/Direction.cpp	native	_ZN8GameCore3Map8Hexspace9Direction1XENS_14DirectionTypesE
 0x1fe6c60	src/GameCore/Map/Hexspace/Direction.cpp	native	_ZN8GameCore3Map8Hexspace9Direction1YENS_14DirectionTypesE
 0x1fe6c70	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8XToPlotXEii
-0x1fe6e30	src/GameCore/City/CityHexspace.cpp	native	_ZN8GameCore4City12CityHexspace22ComputePlotsFromRadiusEi
+0x1fe6e30	src/GameCore/City/CityHexspace.cpp	inline	_ZN8GameCore4City12CityHexspace22ComputePlotsFromRadiusEi
 0x1fe6ee0	src/GameCore/City/BuildQueue.cpp	included	_ZN8GameCore4City10BuildQueue8GetQueueEv
 0x1fe6f30	src/GameCore/City/Operations/Operation.cpp	native	_ZN8GameCore4City10Operations9OperationC2Ev
 0x1fe6f80	src/GameCore/City/Commands/Command.cpp	native	_ZN8GameCore4City8Commands7CommandC2Ev

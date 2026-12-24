@@ -1,4 +1,4 @@
-#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/CityHexspace.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/IInstance.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -9,13 +9,6 @@
 #include "GameCore/PlotCoord.hpp"
 
 namespace GameCore::City {
-
-// Linux XP2 RVA 0x1fe6e30
-uint CityHexspace::ComputePlotsFromRadius(int iRadius) {
-    if (iRadius == 0) return 1;
-    if (iRadius <= 0) return 0;
-    return 6 * iRadius + ComputePlotsFromRadius(iRadius - 1);
-}
 
 // Linux XP2 RVA 0x1fe3bf0
 uint CityHexspace::GetNumPlots() {
