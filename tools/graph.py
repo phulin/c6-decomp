@@ -29,9 +29,10 @@ def read(name, folder=OUT):
         yield from csv.DictReader(f, delimiter="\t")
 
 
-def symbols():
+def image_symbols(image):
+    """All defined XP2 code addresses, including aliases and size-less CRT entries."""
     aliases, sizes, tables, types = defaultdict(list), {}, {}, {}
-    for row in lines("nm", "-nCS", "--defined-only"):
+    for row in lines("nm", "-nCS", "--defined-only", image=image):
         fields = row.strip().split(maxsplit=3)
         if len(fields) < 3:
             continue
@@ -55,6 +56,12 @@ def symbols():
             sizes[a] = 14 if a == 0x1dfe238 else end - a
         require(a + sizes[a] <= end, f"overlap {a:#x}")
     require(len(starts) == 178442, "unexpected XP2 entry count")
+    return aliases, sizes, tables, types
+
+
+def symbols():
+    aliases, sizes, tables, types = image_symbols(IMAGE)
+    starts = sorted(sizes)
     table("symbols", "rva size symbol", ((hex(a), sizes[a], n) for a in starts for n in aliases[a]))
     return {a: aliases[a][0] for a in starts}, sizes, tables, types
 

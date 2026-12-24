@@ -365,7 +365,6 @@ def run(args):
         groups[source].append(row)
     if args.catalog:
         from match_catalog import catalog, coverage, sources
-        addresses = catalog(ROOT)
         for source in sources(ROOT, args.tree):
             groups.setdefault(source, [])
     profiles = args.profile or (list(PROFILES) if args.calibrate else [DEFAULT_PROFILE])
@@ -375,6 +374,8 @@ def run(args):
     else:
         objects = build(args, groups, profiles)
     image = Image(args.image, MODULE, ROOT / "target/reconstruction/match/units")
+    if args.catalog:
+        addresses, details = catalog(ROOT, image)
     host_path = args.host or args.image.with_name("Civ6")
     host = host_symbols(host_path, EXECUTABLE_SHA256) if args.host or host_path.is_file() else None
     linked = linked_aliases(image, host)
@@ -416,7 +417,8 @@ def run(args):
                     results.append(dict(rva=row["rva"], linkage=row["linkage"], split=row["split"],
                                         source=str(source.relative_to(ROOT)), status="missing", error=str(error)))
                     print(error, file=sys.stderr)
-                    matched = False
+                    if not args.catalog:
+                        matched = False
                     continue
                 obj.needs_common_text = False
                 c = ready.pop((source, rva), None)
@@ -457,7 +459,8 @@ def run(args):
                 if args.diff_report and c.status not in MATCHES:
                     result["diff"] = difference(c, rva, image.labels, args.limit, image.rodata_text)
                 results.append(result)
-                matched &= c.status in MATCHES
+                if not args.catalog:
+                    matched &= c.status in MATCHES
                 if not args.calibrate and not args.all and not args.brief:
                     print(f"{profile} {rva:#x} {c.status}  XP2 {len(c.original)} B, "
                           f"candidate {len(c.candidate)} B, {c.relocations} relocations")
@@ -476,6 +479,11 @@ def run(args):
                             print("  XP2 inline {rva} {file}:{line} {function}".format(**frame))
                     if c.status not in MATCHES and not args.quiet:
                         print(result.get("diff") or difference(c, rva, image.labels, args.limit, image.rodata_text))
+        # Keep evidence from all compiled definitions for alias and call
+        # verification. Only put in-scope functions into the mismatch list.
+        registered = results
+        if args.catalog:
+            results = [r for r in registered if details.get(r["rva"], {}).get("scope") == "in"]
         stats = summarize(results)
         splits = {split: summarize([r for r in results if r["split"] == split])
                   for split in sorted({r["split"] for r in results})}
@@ -487,18 +495,19 @@ def run(args):
                 paths = build(args, [path], [profile], common_text=True)
                 return Object(paths[profile, path])
 
-            detail = coverage(addresses, results, image,
+            detail = coverage(addresses, registered, image,
                               {src.relative_to(ROOT): obj for src, obj in compiled.items()},
-                              aliases, load_common)
+                              aliases, load_common, details)
             report["profiles"][profile]["catalog"] = detail
-            matched &= detail["matches"] == detail["total"]
-            print(profile, "catalog", {k: detail[k] for k in ("total", "matches", "registered_outside")})
+            matched &= detail["matches"] == detail["eligible"] and not detail["registered_outside"]
+            print(profile, "catalog", detail["total"], "XP2 functions", dict(detail["scope"]))
+            print(f'  {detail["matches"]}/{detail["eligible"]} in-scope functions match')
             for group, counts in detail["groups"].items():
                 print(" ", group, dict(counts))
         if args.brief:
             for line in brief_differences(profile, results):
                 print(line)
-        if args.file or args.all or args.brief:
+        if (args.file or args.all or args.brief) and not args.catalog:
             print(profile, stats)
         if args.calibrate:
             def rate(group):
@@ -534,7 +543,7 @@ def main():
     scope.add_argument("--all", action="store_true", help="all registered addresses, summaries only")
     scope.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
     parser.add_argument("--catalog", action="store_true",
-                        help="with --all, also compare unregistered catalog addresses across native objects")
+                        help="with --all, list every XP2 function and score in-scope addresses across native objects")
     parser.add_argument("--check-copies", type=Path, metavar="REPORT",
                         help="with --file, check emitted copies matched in an earlier --catalog JSON report")
     parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")

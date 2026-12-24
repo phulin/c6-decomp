@@ -2,6 +2,8 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import progress
 
@@ -20,13 +22,26 @@ class NativeSitesTest(unittest.TestCase):
         self.source.parent.mkdir(parents=True)
         self.source.write_text("// Linux XP2 RVA 0x10\n// Linux XP2 template Hash\n")
 
-    def test_native_catalog_includes_records_without_simulator_implementations(self):
+    def test_catalog_uses_all_image_addresses_even_without_source_or_scope(self):
         from match_catalog import catalog
         folder = self.root / "docs/functions"
         (folder / "native").mkdir(parents=True)
         (folder / "older.tsv").write_text("rva\tstatus\n0x20\timplemented\n")
         (folder / "native/new.tsv").write_text("rva\tstatus\n0x10\timplemented\n")
-        self.assertEqual(catalog(self.root), {"0x10": "direct", "0x20": "unmapped"})
+        aliases = {16: ["Hash()", "HashAlias()"], 32: ["Other()"], 48: ["std::swap<int>()"],
+                   64: ["New()"], 80: ["_init"]}
+        sizes = {a: 1 for a in aliases}
+        with patch("graph.image_symbols", return_value=(aliases, sizes, {}, {})) as read:
+            groups, details = catalog(self.root, SimpleNamespace(path="image.so"))
+        read.assert_called_once_with("image.so")
+        self.assertEqual(list(groups), [hex(a) for a in aliases])
+        self.assertEqual(groups["0x10"], "direct")
+        self.assertEqual(groups["0x20"], "unmapped")
+        self.assertEqual(details["0x10"]["symbols"], aliases[16])
+        self.assertEqual(details["0x20"]["scope"], "in")
+        self.assertEqual(details["0x30"]["scope"], "library")
+        self.assertEqual(details["0x40"]["scope"], "unknown")
+        self.assertEqual(details["0x50"]["scope"], "out")
 
     def test_single_specialization(self):
         direct, shared, count = progress.sites(self.root)
