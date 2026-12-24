@@ -24,9 +24,4 @@ void Manager::RegisterComponent(const char * pszComponentID, Game::CreateCompone
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x26a8d10
-Game::Instance & Manager::EditParent() {
-    return static_cast<Game::Instance&>(*m_pkParent);
-}
-
 } // namespace GameCore::Quests

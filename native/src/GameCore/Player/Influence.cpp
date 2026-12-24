@@ -1220,13 +1220,13 @@ void Influence::OnPlayerResourcesChanged(GameCore::Player::Instance * player,
                                          ResourceTypes resource,
                                          ResourceOwnershipTypes ownershipType,
                                          int amountChanged) {
-    if (!player || player->GetID() != GetPlayer().GetID() || amountChanged == 0 ||
-        ownershipType != ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED) return;
+    if (!player || player->GetID() != GetPlayer().GetID() ||
+        ownershipType != ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED || amountChanged == 0) return;
 
     if (HasSuzerain()) {
         auto & suzerain = Context::Globals::EditPlayer(GetSuzerain());
-        const auto & resourceInfo = Definitions::GetResourceDefinitions().At(unsigned(resource));
-        const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(resourceInfo->GetTypeHash());
+        const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
+            Definitions::GetResourceDefinitions().At(unsigned(resource))->GetTypeHash());
         if (consumption && consumption->IsAccumulate()) {
             if (amountChanged > 0) {
                 suzerain.EditResources().ChangeResourceAmount(
@@ -1243,20 +1243,26 @@ void Influence::OnPlayerResourcesChanged(GameCore::Player::Instance * player,
     if (Definition::Utility::IsResourceStrategic(resource)) {
         for (unsigned i = 0; i < m_aiCopyStrategicsCount.get().size(); ++i) {
             if (m_aiCopyStrategicsCount.get()[i] <= 0) continue;
-            const auto & resourceInfo = Definitions::GetResourceDefinitions().At(unsigned(resource));
-            const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(resourceInfo->GetTypeHash());
-            if (!consumption || !consumption->IsAccumulate() ||
-                PlayerTypes(i) == player->GetID() || amountChanged <= 0) continue;
-            Context::Globals::EditPlayer(PlayerTypes(i)).EditResources().ChangeResourceAmount(
-                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+            const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
+                Definitions::GetResourceDefinitions().At(unsigned(resource))->GetTypeHash());
+            if (!consumption || !consumption->IsAccumulate()) continue;
+            const PlayerTypes eStrategicRecipient = PlayerTypes(i);
+            if (eStrategicRecipient == player->GetID()) continue;
+            auto & kStrategicRecipient = Context::Globals::EditPlayer(eStrategicRecipient);
+            if (amountChanged > 0) {
+                kStrategicRecipient.EditResources().ChangeResourceAmount(
+                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+            }
         }
     }
     if (Definition::Utility::IsResourceLuxury(resource)) {
         for (unsigned i = 0; i < m_aiCopyLuxuriesCount.get().size(); ++i) {
-            if (m_aiCopyLuxuriesCount.get()[i] <= 0 || PlayerTypes(i) == player->GetID()) continue;
-            auto & recipient = Context::Globals::EditPlayer(PlayerTypes(i));
+            if (m_aiCopyLuxuriesCount.get()[i] <= 0) continue;
+            const PlayerTypes eLuxuryRecipient = PlayerTypes(i);
+            if (eLuxuryRecipient == player->GetID()) continue;
+            auto & recipient = Context::Globals::EditPlayer(eLuxuryRecipient);
             if (amountChanged > 0) recipient.EditResources().BeginImportResource(resource, amountChanged);
-            else recipient.EditResources().EndImportResource(resource, -amountChanged);
+            else if (amountChanged < 0) recipient.EditResources().EndImportResource(resource, -amountChanged);
         }
     }
 }
@@ -1283,61 +1289,69 @@ void Influence::ChangeTokensReceivedModifier(PlayerTypes fromPlayer, int iDelta)
 void Influence::OnPlayersMet(GameCore::Player::Instance * firstPlayer,
                              GameCore::Player::Instance * secondPlayer) {
     if (!firstPlayer || !secondPlayer) return;
-    GameCore::Player::Instance * dominantPlayer = firstPlayer;
-    GameCore::Player::Instance * subordinatePlayer = secondPlayer;
-    if (!dominantPlayer->GetInfluence().CanReceiveInfluence() ||
-        !subordinatePlayer->GetInfluence().CanGiveInfluence()) {
-        if (!firstPlayer->GetInfluence().CanGiveInfluence() ||
-            !secondPlayer->GetInfluence().CanReceiveInfluence()) return;
-        dominantPlayer = secondPlayer;
-        subordinatePlayer = firstPlayer;
-    }
-    if (dominantPlayer->GetID() == GetPlayer().GetID() ||
-        subordinatePlayer->GetID() == GetPlayer().GetID()) return;
+    if (firstPlayer->GetID() == GetPlayer().GetID() ||
+        secondPlayer->GetID() == GetPlayer().GetID()) {
+        GameCore::Player::Instance * subordinatePlayer = nullptr;
+        GameCore::Player::Instance * dominantPlayer = nullptr;
+        if (firstPlayer->GetInfluence().CanReceiveInfluence() &&
+            secondPlayer->GetInfluence().CanGiveInfluence()) {
+            subordinatePlayer = firstPlayer;
+            dominantPlayer = secondPlayer;
+        } else if (firstPlayer->GetInfluence().CanGiveInfluence() &&
+                   secondPlayer->GetInfluence().CanReceiveInfluence()) {
+            subordinatePlayer = secondPlayer;
+            dominantPlayer = firstPlayer;
+        }
+        if (dominantPlayer && subordinatePlayer) {
+            if (dominantPlayer->GetInfluence().GetTokensToGive() > 0) {
+                dominantPlayer->EditInfluence().SetGivingTokensConsidered(false);
+                dominantPlayer->EditInfluence().CheckSendTokenNotification();
+            }
+            if (const auto * capital = subordinatePlayer->GetCities().GetCapitalCity()) {
+                if (const auto * plot = capital->GetPlot()) {
+                    const int visibilityRadius = 1;
+                    const int visibilityPlotIndex = plot->GetIndex();
+                    auto & visManager = Context::Globals::EditPlayerVisibility();
+                    visManager.ChangeRadiusVisibilityCount(
+                        dominantPlayer->GetID(), visibilityPlotIndex, visibilityRadius, 0);
+                }
+            }
 
-    if (subordinatePlayer->GetInfluence().GetTokensToGive() > 0) {
-        subordinatePlayer->EditInfluence().SetGivingTokensConsidered(false);
-        subordinatePlayer->EditInfluence().CheckSendTokenNotification();
-    }
-    if (const auto * capital = dominantPlayer->GetCities().GetCapitalCity()) {
-        if (const auto * plot = capital->GetPlot())
-            Context::Globals::EditPlayerVisibility().ChangeRadiusVisibilityCount(
-                subordinatePlayer->GetID(), plot->GetIndex(), 1, 0);
-    }
-
-    bool firstDominantMet = false;
-    for (auto * const player : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
-        if (player && player->GetID() != subordinatePlayer->GetID() &&
-            player->GetInfluence().CanGiveInfluence() &&
-            player->GetDiplomacy().HasMet(dominantPlayer->GetID())) {
-            firstDominantMet = true;
-            break;
+            bool firstDominantMet = false;
+            for (auto * const player : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
+                if (player && player->GetID() != dominantPlayer->GetID() &&
+                    player->GetInfluence().CanGiveInfluence() &&
+                    player->GetDiplomacy().HasMet(subordinatePlayer->GetID())) {
+                    firstDominantMet = true;
+                    break;
+                }
+            }
+            if (!firstDominantMet &&
+                subordinatePlayer->GetInfluence().GetTokensReceived(dominantPlayer->GetID()) == 0) {
+                int numEnvoys = Context::Globals::GetParameters()->INFLUENCE_TOKENS_FREE_FOR_FIRST_PLAYER_MEET();
+                numEnvoys += GetTokensOnFirstToMeet();
+                if (numEnvoys > 0) {
+                    for (int i = 0; i < numEnvoys; ++i)
+                        dominantPlayer->EditInfluence().GiveFreeTokenToPlayer(subordinatePlayer->GetID());
+                    Localization::String message = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_MET_FIRST_MESSAGE");
+                    Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_MET_FIRST_SUMMARY");
+                    summary << subordinatePlayer->GetCivilizationDescription();
+                    summary << numEnvoys;
+                    GameCore::PlotCoord location;
+                    if (subordinatePlayer->GetCities().GetCapitalCity())
+                        location = subordinatePlayer->GetCities().GetCapitalCity()->GetLocation();
+                    Reporting::Notification::Send(dominantPlayer->GetID(),
+                        Reporting::Notification::Type(0x651da64au),
+                        GameCore::Player::ComponentID(subordinatePlayer->GetID(), 0, GameCore::Player::ComponentID::PLAYER),
+                        location, message, summary);
+                }
+            }
+            const PlayerTypes suzerain = subordinatePlayer->GetInfluence().GetSuzerain();
+            if (suzerain != PlayerTypes::NO_PLAYER && dominantPlayer->GetDiplomacy().IsAtWarWith(suzerain))
+                subordinatePlayer->EditDiplomacy().DeclareWarOn(
+                    dominantPlayer->GetID(), WarTypes(0x5064ce64u), false, false, false);
         }
     }
-    if (!firstDominantMet &&
-        dominantPlayer->GetInfluence().GetTokensReceived(subordinatePlayer->GetID()) == 0) {
-        int numEnvoys = Context::Globals::GetParameters()->INFLUENCE_TOKENS_FREE_FOR_FIRST_PLAYER_MEET() +
-                        subordinatePlayer->GetInfluence().GetTokensOnFirstToMeet();
-        if (numEnvoys > 0) {
-            for (int i = 0; i < numEnvoys; ++i)
-                subordinatePlayer->EditInfluence().GiveFreeTokenToPlayer(dominantPlayer->GetID());
-            Localization::String message = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_MET_FIRST_MESSAGE");
-            Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_MET_FIRST_SUMMARY");
-            summary << dominantPlayer->GetCivilizationDescription();
-            summary << numEnvoys;
-            GameCore::PlotCoord location;
-            if (const auto * capital = dominantPlayer->GetCities().GetCapitalCity())
-                location = capital->GetLocation();
-            GameCore::Player::ComponentID componentID(dominantPlayer->GetID(), 0,
-                                                       GameCore::Player::ComponentID::PLAYER);
-            Reporting::Notification::Send(subordinatePlayer->GetID(),
-                Reporting::Notification::Type(0x651da64au), componentID, location, message, summary);
-        }
-    }
-    const PlayerTypes suzerain = dominantPlayer->GetInfluence().GetSuzerain();
-    if (suzerain != PlayerTypes::NO_PLAYER && subordinatePlayer->GetDiplomacy().IsAtWarWith(suzerain))
-        dominantPlayer->EditDiplomacy().DeclareWarOn(
-            subordinatePlayer->GetID(), WarTypes(0x5064ce64u), false, false, false);
 }
 
 // Linux XP2 RVA 0x2b24460
@@ -1359,7 +1373,7 @@ void Influence::UpdateSuzerain() {
             }
         }
     }
-    if (newSuzerain == oldSuzerain) return;
+    if (oldSuzerain == newSuzerain) return;
     if (oldSuzerain != PlayerTypes::NO_PLAYER && !Manager::GetInstance().IsValid(oldSuzerain)) return;
     if (newSuzerain != PlayerTypes::NO_PLAYER && !Manager::GetInstance().IsValid(newSuzerain)) return;
 
@@ -1367,12 +1381,12 @@ void Influence::UpdateSuzerain() {
         auto & oldPlayer = Context::Globals::EditPlayer(oldSuzerain);
         const auto & gameDiplomacy = Game::DiplomaticRelations::Get();
         for (auto * player : Context::Globals::GetPlayerManager().GetAlive()) {
-            if (!player || player->GetID() == m_pPlayer->GetID() || player->IsBarbarian() ||
+            if (!player || player->GetID() == GetPlayer().GetID() || player->IsBarbarian() ||
                 player->IsFreeCities() || !GetPlayer().IsAtWarWith(player->GetID()) ||
-                player->GetID() == oldSuzerain) continue;
-            if (player->IsMajor() && gameDiplomacy.StartedWarWith(player->GetID(), GetPlayer().GetID())) continue;
+                oldSuzerain == player->GetID()) continue;
+            if (player->IsMajor() && gameDiplomacy.StartedWarWith(player->GetID(), m_pPlayer->GetID())) continue;
             EditPlayer().EditDiplomacy().MakePeaceWith(player->GetID(), false);
-            Game::DiplomaticRelations::Edit().EditWarChangedTurn(player->GetID(), GetPlayer().GetID()) = -1;
+            Game::DiplomaticRelations::Edit().EditWarChangedTurn(player->GetID(), m_pPlayer->GetID()) = -1;
         }
         Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(
             GetPlayer().GetID(), oldSuzerain);
@@ -1385,10 +1399,9 @@ void Influence::UpdateSuzerain() {
         GameCore::PlotCoord location;
         if (GetPlayer().GetCities().GetCapitalCity() != nullptr)
             location = GetPlayer().GetCities().GetCapitalCity()->GetLocation();
-        GameCore::Player::ComponentID componentID(GetPlayer().GetID(), 0,
-                                                   GameCore::Player::ComponentID::PLAYER);
         Reporting::Notification::Send(oldSuzerain, Reporting::Notification::Type(0x167aade4u),
-                                      componentID, location, message, summary);
+            GameCore::Player::ComponentID(GetPlayer().GetID(), 0, GameCore::Player::ComponentID::PLAYER),
+            location, message, summary);
     }
 
     m_eSuzerain = newSuzerain;
@@ -1396,7 +1409,7 @@ void Influence::UpdateSuzerain() {
     if (newSuzerain != PlayerTypes::NO_PLAYER) {
         auto & newPlayer = Context::Globals::EditPlayer(newSuzerain);
         for (auto * player : Context::Globals::GetPlayerManager().GetAlive()) {
-            if (player && player->GetID() != m_pPlayer->GetID() && !player->IsBarbarian() &&
+            if (player && player->GetID() != GetPlayer().GetID() && !player->IsBarbarian() &&
                 !player->IsFreeCities() && newPlayer.IsAtWarWith(player->GetID()))
                 EditPlayer().EditDiplomacy().DeclareWarOn(
                     player->GetID(), WarTypes(0x5064ce64u), false, false, false);
@@ -1406,26 +1419,24 @@ void Influence::UpdateSuzerain() {
         IncrementOpenBordersCount(newSuzerain);
     }
 
-    const auto & resources = Definitions::GetResourceDefinitions();
-    for (auto it = resources.begin(); it != resources.end(); ++it) {
-        const auto * resourceInfo = *it;
+    for (const auto * resourceInfo : Definitions::GetResourceDefinitions()) {
         if (!resourceInfo) continue;
+        const ResourceTypes resource = ResourceTypes(resourceInfo->GetCollectionIndex());
         const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
             resourceInfo->GetTypeHash());
         if (consumption && consumption->IsAccumulate()) continue;
-        const ResourceTypes resource = ResourceTypes(resourceInfo->GetCollectionIndex());
-        const int owned = GetPlayer().GetResources().GetResourceAmount(
-            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (owned <= 0) continue;
         if (oldSuzerain != PlayerTypes::NO_PLAYER) {
-            const int resourceAmount = GetPlayer().GetResources().GetResourceAmount(
+            auto & oldPlayer = Context::Globals::EditPlayer(oldSuzerain);
+            const int owned = GetPlayer().GetResources().GetResourceAmount(
                 resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-            if (resourceAmount > 0)
-                Context::Globals::EditPlayer(oldSuzerain).EditResources().EndImportResource(resource,
-                                                                                             resourceAmount);
+            if (owned > 0) oldPlayer.EditResources().EndImportResource(resource, owned);
         }
-        if (newSuzerain != PlayerTypes::NO_PLAYER)
-            Context::Globals::EditPlayer(newSuzerain).EditResources().BeginImportResource(resource, owned);
+        if (newSuzerain != PlayerTypes::NO_PLAYER) {
+            auto & newPlayer = Context::Globals::EditPlayer(newSuzerain);
+            const int owned = GetPlayer().GetResources().GetResourceAmount(
+                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (owned > 0) newPlayer.EditResources().BeginImportResource(resource, owned);
+        }
     }
 }
 

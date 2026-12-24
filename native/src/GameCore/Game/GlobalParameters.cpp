@@ -1841,11 +1841,6 @@ int GameCore::Game::GlobalParameters::ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER
     return m_ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER;
 }
 
-// Linux XP2 RVA 0x2b07d30
-int GameCore::Game::GlobalParameters::EXPERIENCE_ACTIVATE_GOODY_HUT() const {
-    return m_EXPERIENCE_ACTIVATE_GOODY_HUT;
-}
-
 // Linux XP2 RVA 0x2b0d570
 int GameCore::Game::GlobalParameters::MAX_GOVERNOR_APPOINTMENTS() const {
     return m_MAX_GOVERNOR_APPOINTMENTS;

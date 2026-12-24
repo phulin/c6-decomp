@@ -9,7 +9,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
-#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/ManagerAccess.inl"
 #include "GameCore/City/Instance.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -238,20 +238,17 @@ void Manager::AttemptNewQuests(PlayerTypes eClient, PlayerTypes eActor) {
     if (vCandidates.size() <= 0) return;
     GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         &EditParent(), &GameCore::Game::Instance::GetRandNum);
-    if (iMissingQuests <= 0) return;
-    for (int i = 0; i < iMissingQuests; ++i) {
-        if (vCandidates.size() <= 0) break;
+    for (int i = 0; i < iMissingQuests && vCandidates.size() > 0; ++i) {
         const QuestTypes eNewQuest = vCandidates.RemoveAtRandom(
             &fcn, "Selecting a random new quest");
         auto pQuestLogic = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
             [eNewQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
                 return quest && quest->GetType() == eNewQuest;
             });
-        if (pQuestLogic != m_vpQuestLogic.get().end() && *pQuestLogic) {
-            QuestData kData;
-            (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned.edit()++);
-            m_vCurrentQuestData.edit().push_back(kData);
-        }
+        if (pQuestLogic == m_vpQuestLogic.get().end() || !*pQuestLogic) break;
+        QuestData kData;
+        (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned++);
+        m_vCurrentQuestData.edit().push_back(kData);
     }
 }
 
