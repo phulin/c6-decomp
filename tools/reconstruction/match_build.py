@@ -304,6 +304,9 @@ def source_contexts(sources, tree, includes=()):
         # ExecuteForcedUnitRebase (0x2bef910) copies its destination
         # without cleanup at the PlotCoord copy constructor.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+                                 # DesignatePark copies its base tile into the
+                                 # construction signal at 0x2a05142.
+                                 ROOT / "native/src/GameCore/Game/NationalParks.cpp",
                                  # The second moment at 0x29e2c89 constructs its
                                  # coordinate without an unwind edge.
                                  ROOT / "native/src/GameCore/Game/History/OnPlayersMet/Functions.cpp",

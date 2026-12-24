@@ -27,7 +27,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -242,6 +242,18 @@ void SecretSocietyManager::Reset() {
     m_vSecretSocieties.edit().clear();
 }
 
+// Linux XP2 RVA 0x2dcc830
+bool SecretSocietyManager::IsAllowedToUse(GameCore::PlayerTypes ePlayer) const {
+    if (!IsActive()) return false;
+    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+        if (!Player::Manager::Get().IsHuman(ePlayer)) return true;
+        const auto eAllowance = Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu);
+        return eAllowance == AllowanceTypes::Full || eAllowance == AllowanceTypes::View;
+    }
+    return Game::GetInstance().GetLocalPlayer() == GameCore::PlayerTypes(-1) ||
+        Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu) == AllowanceTypes::Full;
+}
+
 // Linux XP2 RVA 0x2dcc2a0
 void SecretSocietyManager::SubscribeToSignals() {
     if (!GetParent() || !IsActive()) return;
@@ -283,18 +295,6 @@ bool SecretSocietyManager::IsMember(GameCore::PlayerTypes ePlayer,
         if (eMember == ePlayer) return true;
     }
     return false;
-}
-
-// Linux XP2 RVA 0x2dcc830
-bool SecretSocietyManager::IsAllowedToUse(GameCore::PlayerTypes ePlayer) const {
-    if (!IsActive()) return false;
-    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-        if (!Player::Manager::Get().IsHuman(ePlayer)) return true;
-        const auto eAllowance = Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu);
-        return eAllowance == AllowanceTypes::Full || eAllowance == AllowanceTypes::View;
-    }
-    return Game::GetInstance().GetLocalPlayer() == GameCore::PlayerTypes(-1) ||
-        Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu) == AllowanceTypes::Full;
 }
 
 // Linux XP2 RVA 0x2dcc8c0
@@ -570,14 +570,14 @@ GameCore::SecretSocietyTypes SecretSocietyManager::AreMembersOfSameSociety(
 // Linux XP2 RVA 0x2dce350
 bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(
     GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eOtherPlayer) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    if (vSocieties.empty() || !IsMemberOfAnySociety(eViewingPlayer) ||
-        !IsMemberOfAnySociety(eOtherPlayer)) return false;
-    for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-        const GameCore::Game::SecretSociety & kSociety = *it;
-        if (IsMember(eViewingPlayer, kSociety.m_eType)) continue;
-        if (!IsAware(eViewingPlayer, kSociety.m_eType)) continue;
-        if (IsMember(eOtherPlayer, kSociety.m_eType)) return true;
+    if (!m_vSecretSocieties.get().empty()) {
+        if (IsMemberOfAnySociety(eViewingPlayer) && IsMemberOfAnySociety(eOtherPlayer)) {
+            for (const GameCore::Game::SecretSociety & kSociety : m_vSecretSocieties.get()) {
+                if (IsMember(eViewingPlayer, kSociety.m_eType)) continue;
+                if (!IsAware(eViewingPlayer, kSociety.m_eType)) continue;
+                if (IsMember(eOtherPlayer, kSociety.m_eType)) return true;
+            }
+        }
     }
     return false;
 }

@@ -2,8 +2,9 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Game/Climate/ResourceModel.inl"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Game/HistoricalEvent.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -113,12 +114,6 @@ void RandomEvents::RegisterComponent(const char * pszComponentID, GameCore::Game
 } // namespace GameCore::Game
 
 namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2a125c0
-int RandomEvents::PillageImprovement(int plot) {
-    PlayerTypes owner;
-    return PillageImprovement(plot, owner);
-}
 
 // Linux XP2 RVA 0x2a125d0
 int RandomEvents::DestroyImprovement(int plot) {
@@ -576,6 +571,12 @@ int RandomEvents::PillageImprovement(int iPlotIndex, GameCore::PlayerTypes& iAff
         }
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x2a125c0
+int RandomEvents::PillageImprovement(int plot) {
+    PlayerTypes owner;
+    return PillageImprovement(plot, owner);
 }
 
 // Linux XP2 RVA 0x2a0fcb0
