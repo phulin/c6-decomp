@@ -411,6 +411,15 @@ def reflection_vectors(homes):
         yield "ReflectionVectors", "\n".join(headers + [""] + definitions) + "\n"
 
 
+def game_effects_signal(name):
+    # _GameEffects_XP2_All.cpp also owns the parameterless collection signal
+    # (0x241b350) and the unit movement signal (0x243d170).
+    return ("GameEffects::" in name or name.startswith((
+        "GameCore::Message::SignalBase::ProtoSignal<void (),",
+        "GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance *, "
+        "const GameCore::PlotCoord &, const GameCore::PlotCoord &),")))
+
+
 def effect_signal_members(name):
     """Emit the GameEffects signal members in their original dependency order."""
     # In the GameEffects unit Unlink precedes Dec_Ref (0x2439ff0 and
@@ -501,7 +510,7 @@ def instances(tree, batch_size=32):
                 if key in MEMBERS:
                     definitions.extend("template " + spelling(sig) for sig in methods[raw])
                     continue
-                if key.endswith("::ProtoSignal") and "GameEffects::" in name:
+                if key.endswith("::ProtoSignal") and game_effects_signal(name):
                     definitions.extend(effect_signal_members(name))
                 else:
                     definitions.append(f"template class {name};")
