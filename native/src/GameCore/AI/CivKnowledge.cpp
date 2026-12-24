@@ -28,6 +28,7 @@ const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/BarbarianKnowledge.inl"
 #include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/AI/CityKnowledgeOwner.inl"
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
 #include "GameCore/AI/UnitInfo.hpp"
@@ -42,7 +43,8 @@ const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParametersStrategy.inl"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -361,13 +363,12 @@ int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCo
                 armyStrength += combatStrength * num;
                 for (const GameCore::AI::UnitInfo & unit : units) {
                     armyStrength -= int(float(unit.KnownDamage * damageReductionMax) * 0.01f);
-                    const int formation = int(unit.MilitaryFormation);
-                    if (formation == 1) {
-                        armyStrength += playerCorpsModifier;
-                        armyStrength += GameCore::Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
-                    } else if (formation == 2) {
-                        armyStrength += playerArmyModifier;
-                        armyStrength += GameCore::Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
+                    if (int(unit.MilitaryFormation) == 1) {
+                        armyStrength += GameCore::Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER()
+                                        + playerCorpsModifier;
+                    } else if (int(unit.MilitaryFormation) == 2) {
+                        armyStrength += GameCore::Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER()
+                                        + playerArmyModifier;
                     }
                 }
 

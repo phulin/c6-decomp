@@ -87,11 +87,6 @@ GameCore::Player::CityID CityKnowledge::GetId() const {
     return m_id;
 }
 
-// Linux XP2 RVA 0x2003a10
-GameCore::PlayerTypes CityKnowledge::GetOwner() const {
-    return PlayerTypes(m_id.GetOwner());
-}
-
 // Linux XP2 RVA 0x2004110
 bool CityKnowledge::OwnedBy(GameCore::PlayerTypes player) const {
     return m_id.GetPlayer() == player;

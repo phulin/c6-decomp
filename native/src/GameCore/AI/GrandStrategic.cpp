@@ -32,7 +32,7 @@
 #include "GameCore/AI/SettleScoreInformation.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -46,10 +46,15 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/Strategy.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/UnitSettlement.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/AI/RegionEvaluator.inl"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParametersStrategy.inl"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -340,32 +345,23 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             break;
         }
 
-        const bool hasSettler = settler != GameCore::UnitTypes{-1};
-        if (hasSettler) {
-            const auto& cities = m_pPlayer->GetCities();
-            auto city = cities.begin();
-            const auto cityEnd = cities.end();
-            if (city != cityEnd) {
-                do {
-                    baseScore = std::max(baseScore, (*city).GetCityBuildAI().PresentValueOf(settler));
-                    ++city;
-                } while (city != cityEnd);
+        if (settler == GameCore::UnitTypes{-1}) {
+            treeTrigger.Count = (eraMultiplier *
+                FixedPoint(std::max(cityMultiplier * settleScore, baseScore.AsInt()))).AsInt();
+        } else {
+            for (const auto& city : m_pPlayer->GetCities()) {
+                baseScore = std::max(baseScore, city.GetCityBuildAI().PresentValueOf(settler));
             }
+            treeTrigger.Count = (eraMultiplier * baseScore).AsInt();
         }
 
-        const FixedPoint eraScaledBaseScore = hasSettler
-            ? eraMultiplier * baseScore
-            : eraMultiplier * FixedPoint(std::max(baseScore.AsInt(), cityMultiplier * settleScore));
-        treeTrigger.Count = eraScaledBaseScore.AsInt();
-
-        const FixedPoint shiftPenalty = ValueManager::NormalizePseudoYields(
+        treeTrigger.Count -= 50 * ValueManager::NormalizePseudoYields(
             FixedPoint(Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY()),
-            PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, GameCore::PlayerTypes{-1});
-        treeTrigger.Count -= 50 * shiftPenalty.Abs().AsInt();
+            PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, GameCore::PlayerTypes{-1}).Abs().AsInt();
         m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_DESIRE_SETTLE, &treeTrigger);
 
         baseScore = eraMultiplier * std::max(baseScore, FixedPoint(1));
-        basePriorityMod = std::max(FixedPoint(1), FixedPoint(settleScore) / baseScore);
+        basePriorityMod = std::max(FixedPoint(settleScore) / baseScore, FixedPoint(1));
     }
 
     m_pseudoYieldAdjustments[static_cast<int>(PSEUDOYIELD_UNIT_SETTLER)] =
@@ -412,18 +408,19 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             maxYield = std::max(maxYield, majorYield);
         }
 
-        if (numKnownMajors <= 1) continue;
-        const FixedPoint yieldAverage = yieldTotal / FixedPoint(numKnownMajors);
         FixedPoint stdDev(0);
-        for (const auto* majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (majorCiv->GetID() != m_pPlayer->GetID() &&
-                !m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID()))
-                continue;
-            const FixedPoint difference = majorCiv->GetStats().GetYield(yieldType, true) - yieldAverage;
-            stdDev += difference * difference;
-        }
+        if (numKnownMajors > 1) {
+            const FixedPoint yieldAverage = yieldTotal / FixedPoint(numKnownMajors);
+            for (const auto* majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (majorCiv->GetID() != m_pPlayer->GetID() &&
+                    !m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID()))
+                    continue;
+                const FixedPoint difference = majorCiv->GetStats().GetYield(yieldType, true) - yieldAverage;
+                stdDev += difference * difference;
+            }
 
-        stdDev = std::sqrt(stdDev.AsFloat() / (numKnownMajors - 1));
+            stdDev = std::sqrt(stdDev.AsFloat() / (numKnownMajors - 1));
+        }
         if (stdDev > FixedPoint(0) && myYield < maxYield) {
             const FixedPoint gap = (maxYield - myYield) / stdDev;
             m_yieldSensitivityBoost.edit()[yieldIndex] = m_yieldSensitivity[yieldIndex] * gap;
@@ -434,24 +431,20 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
         for (const auto& city : m_pPlayer->GetCities().GetList()) {
             const auto* area = city.GetPlot()->GetArea();
             if (!(m_pPlayer->GetTargets().GetAreaPercentRevealed(area->GetID()) > 0.5f)) continue;
-            bool islandResult = true;
-            m_doneIslandCheck = std::move(islandResult);
+            m_doneIslandCheck = true;
             const int numAreaPlots = area->GetPlotCount();
+            const int numAreaCoastPlots = area->GetCoastalPlotCount();
             const int minimum = numAreaPlots *
                 Context::Globals::GetParameters()->AI_ISLAND_COAST_PERCENTAGE() / 100;
-            const int numAreaCoastPlots = area->GetCoastalPlotCount();
             if (numAreaCoastPlots < minimum) {
-                islandResult = false;
-                m_isOnIsland = std::move(islandResult);
+                m_isOnIsland = false;
                 break;
             }
-            islandResult = true;
-            m_isOnIsland = std::move(islandResult);
+            m_isOnIsland = true;
         }
     }
 
     const auto& timeline = GameCore::Game::GreatPeople::Get();
-    const float MIN_GPP_BOOST = 0.1f;
     for (const auto& gpClass : Definitions::GetGreatPersonClassDefinitions()) {
         if (!gpClass->GetPseudoYieldReference()) continue;
         const GameCore::PseudoYieldTypes pseudoYieldType{static_cast<int>(
@@ -480,20 +473,20 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             m_pPlayer->GetGreatPeoplePoints().GetPointsEarnedThisTurn(greatPersonClass);
         int competitionNumber = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount() / 3;
         for (const auto& major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            const FixedPoint otherPoints = major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(
-                greatPersonClass);
-            if (otherPoints > pointsEarnedThisTurn) --competitionNumber;
+            if (major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(greatPersonClass) >
+                pointsEarnedThisTurn) --competitionNumber;
         }
         if (competitionNumber >= 0) {
-            const FixedPoint pseudoYieldPoints = m_pseudoYieldPriorityBoost[pseudoYieldIndex] +
-                m_victoryManager.get().PseudoYieldBonus(GameCore::PseudoYieldTypes{pseudoYieldIndex});
-            m_pseudoYieldAdjustments[pseudoYieldIndex] =
-                std::max(pseudoYieldPoints, FixedPoint(MIN_GPP_BOOST));
+            const float MIN_GPP_BOOST = 0.1f;
+            m_pseudoYieldAdjustments[pseudoYieldIndex] = std::max(
+                m_pseudoYieldPriorityBoost[pseudoYieldIndex] +
+                    m_victoryManager.get().PseudoYieldBonus(GameCore::PseudoYieldTypes{pseudoYieldIndex}),
+                FixedPoint(MIN_GPP_BOOST));
         }
     }
 
     const auto logId = GameCore::Utilities::MakeHash("PLAYER_SETTLEMENT_ANALYSIS_LOG_ID");
-    if (!Context::Globals::GetLogging()->IsEnabled(logId)) return;
+    if (!Context::Globals::GetLogging()->GetTypeLevel(logId)) return;
     GameCore::Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(logId);
     if (!log) return;
 

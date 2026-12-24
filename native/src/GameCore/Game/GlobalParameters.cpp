@@ -612,21 +612,6 @@ int GameCore::Game::GlobalParameters::AI_CURRENT_TASK_BIAS() const {
     return m_AI_CURRENT_TASK_BIAS;
 }
 
-// Linux XP2 RVA 0x20044f0
-int GameCore::Game::GlobalParameters::COMBAT_WOUNDED_DAMAGE_MULTIPLIER() const {
-    return m_COMBAT_WOUNDED_DAMAGE_MULTIPLIER;
-}
-
-// Linux XP2 RVA 0x2004500
-int GameCore::Game::GlobalParameters::COMBAT_CORPS_STRENGTH_MODIFIER() const {
-    return m_COMBAT_CORPS_STRENGTH_MODIFIER;
-}
-
-// Linux XP2 RVA 0x2004510
-int GameCore::Game::GlobalParameters::COMBAT_ARMY_STRENGTH_MODIFIER() const {
-    return m_COMBAT_ARMY_STRENGTH_MODIFIER;
-}
-
 // Linux XP2 RVA 0x206de20
 int GameCore::Game::GlobalParameters::AI_TRADE_VALUE_FOR_AID() const {
     return m_AI_TRADE_VALUE_FOR_AID;
@@ -760,11 +745,6 @@ int GameCore::Game::GlobalParameters::MAYHEM_CAPTURE_CIVILIAN() const {
 // Linux XP2 RVA 0x2101ba0
 float GameCore::Game::GlobalParameters::AI_DISCOUNT_RATE() const {
     return m_AI_DISCOUNT_RATE;
-}
-
-// Linux XP2 RVA 0x2127be0
-int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_CITY() const {
-    return m_THRESHOLD_SHIFT_PER_CITY;
 }
 
 // Linux XP2 RVA 0x2127c50
