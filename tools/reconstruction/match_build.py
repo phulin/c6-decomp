@@ -894,8 +894,11 @@ def source_contexts(sources, tree, includes=()):
         # SparsePlotData::Size uses the integer index vector for river
         # queries. Diplomatic.cpp:256 (0x205bf6b) reads that vector without
         # cleanup, and its IndexList assignment only guards edit().
+        # Emergency_Manager.cpp also indexes the score vector without
+        # cleanup at 0x2930ad0 + 0x77 and + 0x88.
         vector_int = "Types/VectorInt.inl"
         if (source.resolve() in (ROOT / "native/src/GameCore/Map/River/RiverDataModel.cpp",
+                                 ROOT / "native/src/GameCore/Emergency/Instance.cpp",
                                  ROOT / "native/src/Serialization/GameCore/AI/Diplomatic.cpp")
                 and vector_int not in includes):
             context.extend(["-include", vector_int])

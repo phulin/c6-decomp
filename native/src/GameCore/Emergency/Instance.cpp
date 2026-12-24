@@ -6,6 +6,8 @@
 #include "Types/Vector.inl"
 #include <tuple>
 
+template const GameCore::PlayerTypes* Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0>>::end() const;
+
 // Linux XP2 RVA 0x2939630
 int GameCore::Emergency::Instance::GetStartingTurn() const { return iStartingTurn; }
 
