@@ -104,6 +104,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Player/NotificationID.hpp"
 #include "GameCore/Player/PlayerDiploInitParameters.hpp"
 #include "GameCore/Player/PromiseData.hpp"
+#include "GameCore/PromiseTypes.hpp"
 #include "GameCore/Player/PromiseTypeMadeList.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -172,7 +173,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GrievanceLogItem.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
@@ -184,6 +185,11 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include <algorithm>
 #include <cstring>
 #include <functional>
+
+// Player_Diplomacy.cpp emits vector::begin at 0x2ad8de0. Its definition lets
+// ProcessPromises call vector_map::begin without an unwind edge.
+template eastl::pair<GameCore::PromiseTypes, GameCore::Player::PromiseData>*
+eastl::vector<eastl::pair<GameCore::PromiseTypes, GameCore::Player::PromiseData>>::begin();
 
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
@@ -1133,27 +1139,26 @@ bool Diplomacy::HasOpenBordersFrom(PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2aaa150
 void Diplomacy::SetHasOpenBordersFrom(PlayerTypes player, bool value) {
     int iCurrentCount = m_iOpenBordersFromCount.get()[static_cast<long>(player)];
-    int iNewCount = iCurrentCount + 2 * value - 1;
-    m_iOpenBordersFromCount.edit()[static_cast<long>(player)] = std::max(iNewCount, 0);
+    int iNewCount = iCurrentCount + (value ? 1 : -1);
+    if (iNewCount < 0) iNewCount = 0;
+    m_iOpenBordersFromCount.edit()[static_cast<long>(player)] = iNewCount;
 
-    if (iNewCount <= 0) {
+    if (iNewCount == 0) {
         m_iOpenBordersEndedTurn.edit()[static_cast<long>(player)] =
             Context::Globals::GetGame()->GetCurrentGameTurn();
     }
-    if (std::max(iNewCount, 0) == 1 && value) {
+    if (iNewCount == 1 && value) {
         Context::Globals::GetGame()->GetSignals().OnOpenBordersDeclared.Dispatch(
             &Manager::GetInstance().GetPlayer(GetPlayer().GetID()),
             &Manager::GetInstance().GetPlayer(player));
-    }
-    if (iNewCount <= 0) {
+    } else if (iNewCount == 0) {
         ExpelFromTerritory(player, ExpelReason::BORDER_CLOSED, nullptr);
         Context::Globals::GetGame()->GetSignals().OnOpenBordersEnded.Dispatch(
             &Manager::GetInstance().GetPlayer(GetPlayer().GetID()),
             &Manager::GetInstance().GetPlayer(player));
     }
 
-    Reporting::Event::Type event(0x52e2805cu);
-    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), value);
+    Reporting::Event::Send(Reporting::Event::Type(0x52e2805cu), static_cast<int>(GetPlayer().GetID()), value);
 }
 
 // Linux XP2 RVA 0x2aa7240
@@ -2365,45 +2370,41 @@ bool Diplomacy::IsVisibilitySourceActive(PlayerTypes player,
                                          DiplomaticVisibilitySources source) const {
     const auto& kSources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
     const auto* kSource = kSources.At(static_cast<unsigned>(source));
-    bool active = false;
     if (kSource->GetPrereqTechReference()) {
         DynamicBonusList kList = GetDynamicVisibility(source);
-        active = kList.size() != 0;
+        if (kList.size() != 0) return true;
     } else if (kSource->IsTrader()) {
-        active = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
-                     GetPlayer().GetID(), player) > 0;
+        if (GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(GetPlayer().GetID(), player) > 0)
+            return true;
     } else if (kSource->IsDelegate()) {
-        active = HasDelegationAt(player);
-        if (!active) active = HasEmbassyAt(player);
+        if (HasDelegationAt(player) || HasEmbassyAt(player)) return true;
     } else if (kSource->GetTraitReference()) {
         DynamicBonusList kList = GetDynamicVisibility(source);
-        active = kList.size() != 0;
+        if (kList.size() != 0) return true;
     } else if (kSource->IsAlly()) {
-        active = HasAllied(player);
+        if (HasAllied(player)) return true;
     } else if (kSource->IsSpy()) {
-        const int levelRequired = kSource->GetLevelRequired();
-        const int spyingLevel = Context::Globals::GetPlayer(m_pPlayer->GetID())
-                                    .GetEspionage().GetSpyingOnLevel(player);
-        if (levelRequired == 0) {
-            active = spyingLevel > 0;
+        if (kSource->GetLevelRequired() == 0) {
+            if (Context::Globals::GetPlayer(m_pPlayer->GetID()).GetEspionage().GetSpyingOnLevel(player) > 0)
+                return true;
         } else {
-            active = spyingLevel >= kSource->GetLevelRequired();
+            if (Context::Globals::GetPlayer(m_pPlayer->GetID()).GetEspionage().GetSpyingOnLevel(player) >=
+                kSource->GetLevelRequired()) return true;
         }
     } else if (kSource->GetGreatPersonIndividualReference()) {
         DynamicBonusList kList = GetDynamicVisibility(source);
-        active = kList.size() != 0;
+        if (kList.size() != 0) return true;
     }
-
-    if (active) return active;
 
     const auto& kSourcesXP1 = Definitions::GetDiplomaticVisibilitySource_XP1Definitions();
     const auto* kSourceXP1 = kSourcesXP1.Find(kSource->GetTypeHash());
     if (kSourceXP1 && kSourceXP1->GetTradePostTraitReference()) {
         DynamicBonusList kList = GetDynamicVisibility(source);
-        if (kList.size() != 0)
-            active = GetPlayer().GetTrade().HasTradingPostInOpponentCity(player, false);
+        if (kList.size() != 0) {
+            if (GetPlayer().GetTrade().HasTradingPostInOpponentCity(player, false)) return true;
+        }
     }
-    return active;
+    return false;
 }
 
 // Linux XP2 RVA 0x2aa63e0
@@ -3669,25 +3670,20 @@ void Diplomacy::ProcessPromises() {
         for (auto* promiseItr = PromiseList.begin(); promiseItr != PromiseList.end();
              ++promiseItr) {
             PromiseData& promise = promiseItr->second;
-            if (promise.m_bPromiseBroken) {
-                if (!promise.m_bPromiseSkipped &&
-                    !promise.m_bPromiseBrokenNotificationSent) {
-                    promise.m_bPromiseBrokenNotificationSent = true;
-                    OnPromiseBroken(promisesItr->first, promiseItr->first);
-                } else if (promise.m_bPromiseReportRepeatOffense) {
-                    OnPromiseBehaviorRepeated(promisesItr->first, promiseItr->first);
-                    promise.m_bPromiseReportRepeatOffense = false;
-                }
-            } else if (!promise.m_bPromiseSkipped) {
-                const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                if (currentTurn - promise.m_TurnMade >=
-                    GameCore::Player::GetPromiseCompletionTurns(promiseItr->first)) {
-                    OnPromiseKept(promisesItr->first, promiseItr->first);
-                }
+            if (promise.m_bPromiseBroken && !promise.m_bPromiseSkipped &&
+                !promise.m_bPromiseBrokenNotificationSent) {
+                promise.m_bPromiseBrokenNotificationSent = true;
+                OnPromiseBroken(promisesItr->first, promiseItr->first);
+            } else if (promise.m_bPromiseBroken && promise.m_bPromiseReportRepeatOffense) {
+                OnPromiseBehaviorRepeated(promisesItr->first, promiseItr->first);
+                promise.m_bPromiseReportRepeatOffense = false;
+            } else if (!promise.m_bPromiseBroken && !promise.m_bPromiseSkipped &&
+                       Context::Globals::GetGame()->GetCurrentGameTurn() - promise.m_TurnMade >=
+                           GameCore::Player::GetPromiseCompletionTurns(promiseItr->first)) {
+                OnPromiseKept(promisesItr->first, promiseItr->first);
             }
 
-            const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            if (currentTurn - promise.m_TurnMade >=
+            if (Context::Globals::GetGame()->GetCurrentGameTurn() - promise.m_TurnMade >=
                 GameCore::Player::GetPromiseCompletionTurns(promiseItr->first)) {
                 promisesToCleanup.push_back(promiseItr->first);
             }
@@ -3897,61 +3893,31 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
     DiplomacyBlackboard& blackboard = Context::Globals::EditPlayer(owningPlayer.GetID())
                                           .EditDiplomacy()
                                           .GetBlackboard();
-    const bool bPledge = static_cast<unsigned>(ePromiseType) == 0x9c55a0d8u;
+    bool bPledge = false;
 
     Localization::String szPromiseType;
-    switch (static_cast<unsigned>(ePromiseType)) {
-    case 0x1347b09fu:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ARTIFACTS"));
+    switch (ePromiseType) {
+    case PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ON_BORDER");
+        bPledge = true;
         break;
-    case 0xc298a89cu:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SPYING"));
+    case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SETTLING");
         break;
-    case 0xef5ea8c1u:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_RELIGIOUS"));
+    case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ARTIFACTS");
         break;
-    case 0xfadf5055u:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SETTLING"));
+    case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SPYING");
+        break;
+    case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_RELIGIOUS");
+        break;
+    default:
         break;
     }
 
-    if (!bPledge) {
-        blackboard.ChangeBrokenPromisesOn(eOtherPlayer, 1);
-        Localization::String szToMessage =
-            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_TO_BROKEN_MESSAGE");
-        Localization::String szToSummary =
-            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_TO_BROKEN_SUMMARY");
-        szToSummary << owningPlayer.GetCivilizationDescription();
-        szToSummary << szPromiseType;
-        const PlayerTypes toPlayerID = otherPlayer.GetID();
-        Reporting::Notification::Type toType(0x333ddd8fu);
-        ComponentID toTarget(otherPlayer.GetID(), 0, ComponentID::PLAYER);
-        Reporting::Notification::Send(
-            toPlayerID, toType, toTarget, szToMessage, szToSummary);
-
-        Localization::String szFromMessage =
-            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_FROM_BROKEN_MESSAGE");
-        Localization::String szFromSummary =
-            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_FROM_BROKEN_SUMMARY");
-        szFromSummary << otherPlayer.GetCivilizationDescription();
-        szFromSummary << szPromiseType;
-        const PlayerTypes fromPlayerID = owningPlayer.GetID();
-        Reporting::Notification::Type fromType(0xd0f64ceau);
-        ComponentID fromTarget(owningPlayer.GetID(), 0, ComponentID::PLAYER);
-        Reporting::Notification::Send(
-            fromPlayerID, fromType, fromTarget, szFromMessage, szFromSummary);
-
-        Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
-            &GetPlayer(), &Context::Globals::GetPlayer(eOtherPlayer), ePromiseType);
-        GameCore::Game::DiplomaticRelations::Edit().LogPromiseBroken(
-            &GetPlayer(), &otherPlayer, ePromiseType, true);
-    } else {
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ON_BORDER"));
+    if (bPledge) {
         blackboard.ChangeBrokenPledgesOn(eOtherPlayer, 1);
         Localization::String szToMessage =
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_TO_BROKEN_MESSAGE");
@@ -3959,11 +3925,8 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_TO_BROKEN_SUMMARY");
         szToSummary << owningPlayer.GetCivilizationDescription();
         szToSummary << szPromiseType;
-        const PlayerTypes toPlayerID = otherPlayer.GetID();
-        Reporting::Notification::Type toType(0xea548becu);
-        ComponentID toTarget(otherPlayer.GetID(), 0, ComponentID::PLAYER);
-        Reporting::Notification::Send(
-            toPlayerID, toType, toTarget, szToMessage, szToSummary);
+        Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0xea548becu),
+            ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
         Localization::String szFromMessage =
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_FROM_BROKEN_MESSAGE");
@@ -3971,11 +3934,32 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_FROM_BROKEN_SUMMARY");
         szFromSummary << otherPlayer.GetCivilizationDescription();
         szFromSummary << szPromiseType;
-        const PlayerTypes fromPlayerID = owningPlayer.GetID();
-        Reporting::Notification::Type fromType(0x1c2e5926u);
-        ComponentID fromTarget(owningPlayer.GetID(), 0, ComponentID::PLAYER);
-        Reporting::Notification::Send(
-            fromPlayerID, fromType, fromTarget, szFromMessage, szFromSummary);
+        Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0x1c2e5926u),
+            ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
+    } else {
+        blackboard.ChangeBrokenPromisesOn(eOtherPlayer, 1);
+        Localization::String szToMessage =
+            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_TO_BROKEN_MESSAGE");
+        Localization::String szToSummary =
+            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_TO_BROKEN_SUMMARY");
+        szToSummary << owningPlayer.GetCivilizationDescription();
+        szToSummary << szPromiseType;
+        Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0x333ddd8fu),
+            ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
+
+        Localization::String szFromMessage =
+            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_FROM_BROKEN_MESSAGE");
+        Localization::String szFromSummary =
+            Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_FROM_BROKEN_SUMMARY");
+        szFromSummary << otherPlayer.GetCivilizationDescription();
+        szFromSummary << szPromiseType;
+        Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0xd0f64ceau),
+            ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
+
+        Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
+            &GetPlayer(), &Context::Globals::GetPlayer(eOtherPlayer), ePromiseType);
+        GameCore::Game::DiplomaticRelations::Edit().LogPromiseBroken(
+            &GetPlayer(), &otherPlayer, ePromiseType, true);
     }
 }
 
@@ -3988,22 +3972,20 @@ void Diplomacy::OnPromiseBehaviorRepeated(PlayerTypes eOtherPlayer,
         Context::Globals::GetPlayer(owningPlayer.GetID()).GetDiplomacy().GetBlackboard();
     (void)blackboard;
     Localization::String szPromiseType;
-    switch (static_cast<unsigned>(ePromiseType)) {
-    case 0x1347b09fu:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ARTIFACTS"));
+    switch (ePromiseType) {
+    case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SETTLING");
         break;
-    case 0xc298a89cu:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SPYING"));
+    case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ARTIFACTS");
         break;
-    case 0xef5ea8c1u:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_RELIGIOUS"));
+    case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SPYING");
         break;
-    case 0xfadf5055u:
-        szPromiseType = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_SETTLING"));
+    case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES:
+        szPromiseType = Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_RELIGIOUS");
+        break;
+    default:
         break;
     }
 
@@ -4013,11 +3995,8 @@ void Diplomacy::OnPromiseBehaviorRepeated(PlayerTypes eOtherPlayer,
         Localization::Lookup("LOC_NOTIFICATION_DIPLO_NO_PROMISE_TO_BUT_REPEATED_SUMMARY");
     szToSummary << owningPlayer.GetCivilizationDescription();
     szToSummary << szPromiseType;
-    const PlayerTypes toPlayerID = otherPlayer.GetID();
-    Reporting::Notification::Type toType(0x333ddd8fu);
-    ComponentID toTarget(otherPlayer.GetID(), 0, ComponentID::PLAYER);
-    Reporting::Notification::Send(
-        toPlayerID, toType, toTarget, szToMessage, szToSummary);
+    Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0x333ddd8fu),
+        ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
     Localization::String szFromMessage =
         Localization::Lookup("LOC_NOTIFICATION_DIPLO_NO_PROMISE_FROM_BUT_REPEATED_MESSAGE");
@@ -4025,11 +4004,8 @@ void Diplomacy::OnPromiseBehaviorRepeated(PlayerTypes eOtherPlayer,
         Localization::Lookup("LOC_NOTIFICATION_DIPLO_NO_PROMISE_FROM_BUT_REPEATED_SUMMARY");
     szFromSummary << otherPlayer.GetCivilizationDescription();
     szFromSummary << szPromiseType;
-    const PlayerTypes fromPlayerID = owningPlayer.GetID();
-    Reporting::Notification::Type fromType(0xd0f64ceau);
-    ComponentID fromTarget(owningPlayer.GetID(), 0, ComponentID::PLAYER);
-    Reporting::Notification::Send(
-        fromPlayerID, fromType, fromTarget, szFromMessage, szFromSummary);
+    Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0xd0f64ceau),
+        ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
 
     Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
         &GetPlayer(), &Context::Globals::GetPlayer(eOtherPlayer), ePromiseType);

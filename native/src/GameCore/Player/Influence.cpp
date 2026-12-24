@@ -983,36 +983,38 @@ void Influence::SetTokensReceived(PlayerTypes fromPlayer, int value) {
     const int delta = value - oldValue;
     const int modifier = m_aiTokensReceivedModifier.get().at(unsigned(fromPlayer));
     const int adjustedDelta = (modifier / 100 + 1) * delta;
-    if (adjustedDelta == 0) return;
+    if (adjustedDelta != 0) {
+        const PlayerTypes oldSuzerain = GetSuzerain();
+        const bool levyActive = HasLevyActive();
+        m_aiTokensReceived.edit()[unsigned(fromPlayer)] = value;
+        UpdateSuzerain();
 
-    const PlayerTypes oldSuzerain = GetSuzerain();
-    const bool levyActive = HasLevyActive();
-    m_aiTokensReceived.edit()[unsigned(fromPlayer)] = value;
-    UpdateSuzerain();
-
-    auto & sender = Context::Globals::GetPlayer(fromPlayer);
-    const auto createdReligion = sender.GetReligion().GetReligionTypeCreated();
-    const auto * religion = sender.GetReligion().GetReligionCreated();
-    const auto * capital = GetPlayer().GetCities().GetCapitalCity();
-    if (createdReligion != ReligionTypes::NO_RELIGION && religion && capital) {
-        const FixedPoint pressure(religion->GetAwardsEnvoyReligiousPressure());
-        if (pressure > FixedPoint(0))
-            EditPlayer().EditCities().EditCapitalCity()->EditReligion().
-                AddReligiousPressure(City::ReligiousFollowerChangeReason(8), createdReligion,
-                                     pressure, fromPlayer);
+        auto & sender = Context::Globals::GetPlayer(fromPlayer);
+        const auto createdReligion = sender.GetReligion().GetReligionTypeCreated();
+        if (createdReligion != ReligionTypes::NO_RELIGION) {
+            const auto* religion = sender.GetReligion().GetReligionCreated();
+            if (religion && GetPlayer().GetCities().GetCapitalCity()) {
+                auto& cityReligion = EditPlayer().EditCities().EditCapitalCity()->EditReligion();
+                const FixedPoint pressure(religion->GetAwardsEnvoyReligiousPressure());
+                if (pressure > FixedPoint(0)) {
+                    cityReligion.AddReligiousPressure(City::ReligiousFollowerChangeReason(8),
+                        createdReligion, pressure, fromPlayer);
+                }
+            }
+        }
+        if (adjustedDelta > 0 && GetPlayer().IsMinor() && GetPlayer().GetMinorCivBonus() != MinorCivBonusTypes::NO_MINOR_CIV_BONUS) {
+            auto & congress = Congress::Edit(fromPlayer);
+            congress.ChangeDiplomaticFavor(
+                adjustedDelta * congress.GetSendInfluenceTokenFavorByBonusType(GetPlayer().GetMinorCivBonus()),
+                FavorChangeReason::RESOLUTION);
+        }
+        Context::Globals::GetGame()->GetSignals().OnPlayerGaveInfluenceToken.Dispatch(
+            &Context::Globals::GetPlayer(fromPlayer), m_pPlayer.edit(), adjustedDelta, oldSuzerain, levyActive);
+        Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
+            m_pPlayer->GetID(), adjustedDelta);
+        EditPlayer().GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, adjustedDelta);
+        Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
     }
-    if (adjustedDelta > 0 && GetPlayer().IsMinor() && GetPlayer().GetMinorCivBonus() != MinorCivBonusTypes::NO_MINOR_CIV_BONUS) {
-        auto & congress = Congress::Edit(fromPlayer);
-        congress.ChangeDiplomaticFavor(
-            adjustedDelta * congress.GetSendInfluenceTokenFavorByBonusType(GetPlayer().GetMinorCivBonus()),
-            FavorChangeReason::INFLUENCE);
-    }
-    Context::Globals::GetGame()->GetSignals().OnPlayerGaveInfluenceToken.Dispatch(
-        &sender, m_pPlayer.edit(), adjustedDelta, oldSuzerain, levyActive);
-    Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
-        m_pPlayer->GetID(), adjustedDelta);
-    EditPlayer().GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, adjustedDelta);
-    Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
 
     if (m_aiMaxTokensReceived.get().at(unsigned(fromPlayer)) < value)
         m_aiMaxTokensReceived.edit()[unsigned(fromPlayer)] = value;
@@ -1041,39 +1043,47 @@ void Influence::SetVirtualTokensReceived(PlayerTypes fromPlayer, int value) {
 
 // Linux XP2 RVA 0x2b231c0
 void Influence::IncrementCopyLuxuriesCount(PlayerTypes toPlayer) {
-    if (!(m_pPlayer != nullptr) || unsigned(toPlayer) >= 64 || GetPlayer().GetID() == toPlayer) return;
-    const int oldValue = m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)];
-    ++m_aiCopyLuxuriesCount.edit()[unsigned(toPlayer)];
-    if (oldValue > 0 || m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)] <= 0) return;
-    auto & recipient = Context::Globals::EditPlayer(toPlayer);
-    const auto & definitions = Definitions::GetResourceDefinitions();
-    for (auto it = definitions.begin(); it != definitions.end(); ++it) {
-        const auto * resourceInfo = *it;
-        if (!resourceInfo) continue;
-        auto resource = ResourceTypes(resourceInfo->GetCollectionIndex());
-        if (!Definition::Utility::IsResourceLuxury(resource)) continue;
-        const int owned = GetPlayer().GetResources().GetResourceAmount(
-            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (owned > 0) recipient.EditResources().BeginImportResource(resource, owned);
+    if (!(m_pPlayer != nullptr)) return;
+    if (unsigned(toPlayer) >= 64) return;
+    if (GetPlayer().GetID() == toPlayer) return;
+    const unsigned index = unsigned(toPlayer);
+    const bool before = m_aiCopyLuxuriesCount.get()[index] > 0;
+    auto& count = m_aiCopyLuxuriesCount.edit()[index];
+    count = int(unsigned(count) + 1u);
+    const bool after = m_aiCopyLuxuriesCount.get()[index] > 0;
+    if (!before && after) {
+        auto& recipient = Context::Globals::EditPlayer(toPlayer);
+        for (auto* const resourceInfo : Definitions::GetResourceDefinitions()) {
+            if (!resourceInfo) continue;
+            auto resource = ResourceTypes(resourceInfo->GetCollectionIndex());
+            if (!Definition::Utility::IsResourceLuxury(resource)) continue;
+            const int owned = GetPlayer().GetResources().GetResourceAmount(
+                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (owned > 0) recipient.EditResources().BeginImportResource(resource, owned);
+        }
     }
 }
 
 // Linux XP2 RVA 0x2b23330
 void Influence::DecrementCopyLuxuriesCount(PlayerTypes toPlayer) {
-    if (!(m_pPlayer != nullptr) || unsigned(toPlayer) >= 64 || GetPlayer().GetID() == toPlayer) return;
-    const int oldValue = m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)];
-    --m_aiCopyLuxuriesCount.edit()[unsigned(toPlayer)];
-    if (oldValue <= 0 || m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)] > 0) return;
-    auto & recipient = Context::Globals::EditPlayer(toPlayer);
-    const auto & definitions = Definitions::GetResourceDefinitions();
-    for (auto it = definitions.begin(); it != definitions.end(); ++it) {
-        const auto * resourceInfo = *it;
-        if (!resourceInfo) continue;
-        auto resource = ResourceTypes(resourceInfo->GetCollectionIndex());
-        if (!Definition::Utility::IsResourceLuxury(resource)) continue;
-        const int owned = GetPlayer().GetResources().GetResourceAmount(
-            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (owned > 0) recipient.EditResources().EndImportResource(resource, owned);
+    if (!(m_pPlayer != nullptr)) return;
+    if (unsigned(toPlayer) >= 64) return;
+    if (GetPlayer().GetID() == toPlayer) return;
+    const unsigned index = unsigned(toPlayer);
+    const bool before = m_aiCopyLuxuriesCount.get()[index] > 0;
+    auto& count = m_aiCopyLuxuriesCount.edit()[index];
+    count = int(unsigned(count) - 1u);
+    const bool after = m_aiCopyLuxuriesCount.get()[index] > 0;
+    if (before && !after) {
+        auto& recipient = Context::Globals::EditPlayer(toPlayer);
+        for (auto* const resourceInfo : Definitions::GetResourceDefinitions()) {
+            if (!resourceInfo) continue;
+            auto resource = ResourceTypes(resourceInfo->GetCollectionIndex());
+            if (!Definition::Utility::IsResourceLuxury(resource)) continue;
+            const int owned = GetPlayer().GetResources().GetResourceAmount(
+                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (owned > 0) recipient.EditResources().EndImportResource(resource, owned);
+        }
     }
 }
 
