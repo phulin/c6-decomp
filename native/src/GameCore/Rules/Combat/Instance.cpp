@@ -168,12 +168,10 @@ int Instance::CalculateDamage(const DamageParameters& kParams) {
         FixedPoint xOuterDefenseHitPoints =
             FixedPoint(kParams.iOuterDefenseMaxHitPoints) - FixedPoint(kParams.iOuterDefenseDamage);
         if (xOuterDefenseHitPoints > FixedPoint(0) && kParams.iOuterDefenseMaxHitPoints > 0) {
-            FixedPoint xComputedDamage(iRtnValue);
-            FixedPoint xMitigationRatio =
-                xOuterDefenseHitPoints / FixedPoint(kParams.iOuterDefenseMaxHitPoints);
-            xMitigatedDamage = xComputedDamage * xMitigationRatio;
-            iRtnValue -= xMitigatedDamage.AsInt();
+            xMitigatedDamage = FixedPoint(iRtnValue) *
+                (xOuterDefenseHitPoints / FixedPoint(kParams.iOuterDefenseMaxHitPoints));
         }
+        iRtnValue -= xMitigatedDamage.AsInt();
     }
     if (iRtnValue < kParams.iMinimumDamage) return kParams.iMinimumDamage;
     if (iRtnValue > kParams.iDefenderMaxHitPoints) iRtnValue = kParams.iDefenderMaxHitPoints;
@@ -758,19 +756,19 @@ bool Instance::CanFightWhileEmbarked(const Unit::Instance* pkUnit, CombatTypes e
 
 // Linux XP2 RVA 0x2be1250
 bool Instance::AreRivalUnits(const Unit::Instance* pkAttacker, const Unit::Instance* pkDefender) {
-    bool bAreRivalUnits = false;
-    const PlayerTypes eAttackerOwner = pkAttacker->GetOwner();
-    if (eAttackerOwner != pkDefender->GetOwner() &&
-        pkAttacker->GetReligion().GetReligiousStrength() > 0 &&
-        pkDefender->GetReligion().GetReligiousStrength() > 0 &&
-        pkAttacker->GetReligion().GetReligionType() != pkDefender->GetReligion().GetReligionType() &&
-        pkAttacker->GetOwner() != pkDefender->GetOwner()) {
-        bAreRivalUnits = true;
-        if (Rules::Players::Get().AreOnSameTeam(pkAttacker->GetOwner(), pkDefender->GetOwner())) {
-            bAreRivalUnits = false;
+    if (pkAttacker->GetOwner() != pkDefender->GetOwner()) {
+        if (pkAttacker->GetReligion().GetReligiousStrength() > 0) {
+            if (pkDefender->GetReligion().GetReligiousStrength() > 0) {
+                if (pkAttacker->GetReligion().GetReligionType() != pkDefender->GetReligion().GetReligionType()) {
+                    if (pkAttacker->GetOwner() != pkDefender->GetOwner()) {
+                        if (!Rules::Players::Get().AreOnSameTeam(pkAttacker->GetOwner(), pkDefender->GetOwner()))
+                            return true;
+                    }
+                }
+            }
         }
     }
-    return bAreRivalUnits;
+    return false;
 }
 
 // Linux XP2 RVA 0x2be1880
@@ -888,20 +886,23 @@ bool Instance::HasEnemyUnit(PlayerTypes ePlayer,
 bool Instance::CanAttackPlayer(PlayerTypes eAttackingPlayer,
                                PlayerTypes eDefendingPlayer,
                                CombatTypes) {
-    if (eAttackingPlayer == PlayerTypes::NO_PLAYER || eDefendingPlayer == PlayerTypes::NO_PLAYER) {
-        return false;
+    if (eAttackingPlayer != PlayerTypes::NO_PLAYER && eDefendingPlayer != PlayerTypes::NO_PLAYER) {
+        const Player::Instance& kPlayer = Context::Globals::GetPlayer(eAttackingPlayer);
+        if (!kPlayer.IsAtWarWith(eDefendingPlayer)) {
+            const Player::Diplomacy& kPlayerDiplomacy = kPlayer.GetDiplomacy();
+            if (!kPlayerDiplomacy.CanDeclareWarOn(eDefendingPlayer, WarTypes::NO_WAR, false, false, -1, nullptr)) {
+                return false;
+            }
+            const auto eDeclareWar = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
+            if (kPlayerDiplomacy.GetBannedDiploActions(eDeclareWar) ||
+                Context::Globals::GetPlayer(eDefendingPlayer).GetDiplomacy().GetBannedDiploActions(eDeclareWar)) {
+                return false;
+            }
+            return true;
+        }
+        return true;
     }
-    const Player::Instance& kPlayer = Context::Globals::GetPlayer(eAttackingPlayer);
-    if (kPlayer.IsAtWarWith(eDefendingPlayer)) return true;
-    const Player::Diplomacy& kPlayerDiplomacy = kPlayer.GetDiplomacy();
-    if (!kPlayerDiplomacy.CanDeclareWarOn(eDefendingPlayer, WarTypes::NO_WAR, false, false, -1, nullptr)) {
-        return false;
-    }
-    const AI::DiplomaticActions eDeclareWar = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
-    return !kPlayerDiplomacy.GetBannedDiploActions(eDeclareWar) &&
-        !Context::Globals::GetPlayer(eDefendingPlayer)
-             .GetDiplomacy()
-             .GetBannedDiploActions(eDeclareWar);
+    return false;
 }
 
 
@@ -1517,36 +1518,36 @@ FixedPoint Instance::GetCityFriendlyCombatBonus(
     const Map::Plot::Instance* pkDefensePlot,
     ::GameCore::Combat::Results* pkResults) {
     if (pkCombatant->GetReligion().GetReligiousStrength() > 0) return FixedPoint(0);
-    if (!pkCombatant || !pkDefensePlot) return FixedPoint(0);
+    if (pkCombatant && pkDefensePlot) {
+        const City::Instance* pkCity = Context::Globals::GetMap()->GetCityPlots()
+            .GetWorkingCity(pkDefensePlot->GetLocation());
+        if (pkCity) {
 
-    const City::Instance* pkCity = Context::Globals::GetMap()->GetCityPlots()
-        .GetWorkingCity(pkDefensePlot->GetLocation());
-    if (!pkCity) return FixedPoint(0);
-
-    const Player::Instance& kCityOwner =
-        Context::Globals::GetPlayer(pkCity->GetOwner());
-    const PlayerTypes eSuzerain = kCityOwner.GetInfluence().GetSuzerain();
-    if (pkCity->GetOwner() != pkCombatant->GetOwner()) {
-        const bool bTeamsFriendly =
-            kCityOwner.GetDiplomacy().AreTeamsFriendly(pkCombatant->GetOwner());
-        if (!bTeamsFriendly && pkCombatant->GetOwner() != eSuzerain) return FixedPoint(0);
-    }
-
-    const int iCityFriendlyCombatBonus =
-        pkCity->GetCombat().GetCityFriendlyCombatBonus();
-    if (pkResults && iCityFriendlyCombatBonus > 0) {
-        Localization::String szString = Localization::Lookup(
-            "LOC_COMBAT_PREVIEW_CITY_FRIENDLY_COMBAT_BONUS");
-        szString << iCityFriendlyCombatBonus;
-        if (pkCombatant->GetPlot() != pkDefensePlot) {
-            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                ::GameCore::Combat::Member::MODIFIER, szString);
-        } else {
-            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                ::GameCore::Combat::Member::MODIFIER, szString);
+            const Player::Instance& kCityOwner =
+                Context::Globals::GetPlayer(pkCity->GetOwner());
+            const PlayerTypes eSuzerain = kCityOwner.GetInfluence().GetSuzerain();
+            if (pkCity->GetOwner() == pkCombatant->GetOwner() ||
+                kCityOwner.GetDiplomacy().AreTeamsFriendly(pkCombatant->GetOwner()) ||
+                pkCombatant->GetOwner() == eSuzerain) {
+                const int iCityFriendlyCombatBonus =
+                    pkCity->GetCombat().GetCityFriendlyCombatBonus();
+                if (iCityFriendlyCombatBonus > 0 && pkResults) {
+                    Localization::String szString = Localization::Lookup(
+                        "LOC_COMBAT_PREVIEW_CITY_FRIENDLY_COMBAT_BONUS");
+                    szString << iCityFriendlyCombatBonus;
+                    if (pkCombatant->GetPlot() == pkDefensePlot) {
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                            ::GameCore::Combat::Member::MODIFIER, szString);
+                    } else {
+                        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                            ::GameCore::Combat::Member::MODIFIER, szString);
+                    }
+                }
+                return iCityFriendlyCombatBonus;
+            }
         }
     }
-    return iCityFriendlyCombatBonus;
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2bdc740
