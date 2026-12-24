@@ -871,8 +871,13 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(score(rows), {"missing": 1})
 
     def test_named_local_class_requires_unique_owner_and_every_copy(self):
+        self.check_local_class_member("_ZZ4workiEN5EntryC2Ev")
+
+    def test_const_local_comparison_requires_unique_owner_and_every_copy(self):
+        self.check_local_class_member("_ZZ4workiENK10AreaSplitsltERKS_")
+
+    def check_local_class_member(self, name):
         owner = "_Z4worki"
-        name = "_ZZ4workiEN5EntryC2Ev"
         member = self.sym._replace(name=name, info=2)
         self.image.functions = {owner: [self.sym._replace(name=owner, value=0x3000)], name: [member]}
         self.obj.functions = {owner: [self.candidate._replace(name=owner)],
