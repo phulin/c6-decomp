@@ -19,7 +19,7 @@
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "Data/TypedVariantMap.hpp"
-#include "Data/TypedVariant.hpp"
+#include "Data/VariantValue.inl"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -541,74 +541,79 @@ static bool ResolveRandomLeaderForPlayer(unsigned int ePlayer,
 static bool ResolveRandomLeaderForPlayerFromCustomPool(
     unsigned int ePlayer, GameCore::Configuration::Game::Instance& kConfig,
     const LeaderInfoList& all, GameCore::LeaderRandomPoolTypes poolID) {
+    bool bResult = true;
     GameCore::Configuration::Player::Instance& player = kConfig.EditPlayerConfiguration(ePlayer);
-    if (!player.IsMajor()) return true;
-    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-    if (log) log->Message("Resolving random leader for player %i from custom pool %i", ePlayer,
-                          static_cast<int>(poolID));
+    if (player.IsMajor()) {
+        GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+        if (log) log->Message("Resolving random leader for player %i from custom pool %i", ePlayer,
+                              static_cast<int>(poolID));
 
-    LeaderInfoList values;
-    if (!GetPossibleValuesForPlayer(player, values)) {
-        values = all;
-        if (log) log->Message("Player did not include player-specific set of leaders, using all available");
-    }
-    if (values.empty()) {
-        values = all;
-        if (log) log->Message("There are no available possible values, using all available.");
-    }
+        LeaderInfoList values;
+        if (!GetPossibleValuesForPlayer(player, values)) {
+            values = all;
+            if (log) log->Message("Player did not include player-specific set of leaders, using all available");
+        }
+        if (values.size() == 0) {
+            values = all;
+            if (log) log->Message("There are no available possible values, using all available.");
+        }
 
-    LeaderInfoList filteredValues;
-    const Data::TypedVariantMap* poolValues = nullptr;
-    const auto* manager = kConfig.GetGameValues().GetManager();
-    if (!manager) return false;
-    if (poolID == GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1) {
-        const auto key = manager->CreateKey("LEADER_POOL_1");
-        const auto* variant = kConfig.GetGameValues().FindVariant(key);
-        if (variant) poolValues = *variant;
-    } else if (poolID == GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2) {
-        const auto key = manager->CreateKey("LEADER_POOL_2");
-        const auto* variant = kConfig.GetGameValues().FindVariant(key);
-        if (variant) poolValues = *variant;
-    }
-    if (!poolValues) return false;
+        LeaderInfoList filteredValues;
+        const Data::TypedVariantMap* poolValues = nullptr;
+        const auto* manager = kConfig.GetGameValues().GetManager();
+        if (manager) {
+            if (poolID == GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1) {
+                const auto key = manager->CreateKey("LEADER_POOL_1");
+                const Data::TypedVariant* const variant = kConfig.GetGameValues().FindVariant(key);
+                if (variant) poolValues = *variant;
+            } else if (poolID == GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2) {
+                const auto key = manager->CreateKey("LEADER_POOL_2");
+                const Data::TypedVariant* const variant = kConfig.GetGameValues().FindVariant(key);
+                if (variant) poolValues = *variant;
+            }
+            if (!poolValues) return false;
 
-    for (const auto& leader : values) {
-        bool excluded = false;
-        for (const auto& poolValue : *poolValues) {
-            if (Platform::strcmp(std::get<0>(leader).c_str(), poolValue.second) == 0) {
-                excluded = true;
-                break;
+            for (const auto& leader : values) {
+                bool excluded = false;
+                for (const auto& poolValue : *poolValues) {
+                    if (Platform::strcmp(std::get<0>(leader).c_str(), poolValue.second) == 0) {
+                        excluded = true;
+                        break;
+                    }
+                }
+                if (!excluded) filteredValues.emplace_back(std::get<0>(leader), std::get<1>(leader));
             }
         }
-        if (!excluded) filteredValues.push_back(leader);
-    }
 
-    if (log) {
-        // Linux XP2 RVA 0x29fa9a0
-        auto formatLeader = [](const std::tuple<std::string, std::string>& leader) {
-            return std::get<1>(leader) + "::" + std::get<0>(leader);
-        };
-        std::stringstream str;
-        std::transform(filteredValues.begin(), filteredValues.end(), std::ostream_iterator<std::string>(str, ", "),
-                       formatLeader);
-        log->Message("Possible Values: %s", str.str().c_str());
-    }
+        if (log) {
+            // Linux XP2 RVA 0x29fa9a0
+            auto formatLeader = [](const std::tuple<std::string, std::string>& leader) {
+                return std::get<1>(leader) + "::" + std::get<0>(leader);
+            };
+            std::stringstream str;
+            std::transform(filteredValues.begin(), filteredValues.end(), std::ostream_iterator<std::string>(str, ", "),
+                           formatLeader);
+            log->Message("Possible Values: %s", str.str().c_str());
+        }
 
-    unsigned int index = 0;
-    if (!PickRandomLeader_DistinctCivilization(kConfig, filteredValues, index) &&
-        !PickRandomLeader_DistinctLeader(kConfig, filteredValues, index)) {
-        const auto key = manager->CreateKey("NO_DUPLICATE_LEADERS");
-        const auto* noDuplicates = kConfig.GetGameValues().FindVariant(key);
-        if (!noDuplicates || static_cast<bool>(noDuplicates->GetValue())) return false;
-        if (!PickRandomLeader(filteredValues, index)) return false;
-    }
+        unsigned int index = 0;
+        if (!PickRandomLeader_DistinctCivilization(kConfig, filteredValues, index)) {
+            if (!PickRandomLeader_DistinctLeader(kConfig, filteredValues, index)) {
+                // Game variant maps install ms_DefaultTypedManager on construction.
+                const unsigned int key = manager->CreateKey("NO_DUPLICATE_LEADERS");
+                const auto* variant = kConfig.GetGameValues().FindVariant(key);
+                bool noDuplicateLeaders = variant ? static_cast<bool>(variant->GetValue()) : true;
+                if (noDuplicateLeaders || !PickRandomLeader(filteredValues, index)) return false;
+            }
+        }
 
-    if (log) log->Message("Player %i is now using leader %s from custom pool %i.", ePlayer,
-                          std::get<0>(filteredValues[index]).c_str(), static_cast<int>(poolID));
-    player.SetLeaderTypeName(std::get<0>(filteredValues[index]).c_str());
-    player.SetCivilizationTypeName(std::get<1>(filteredValues[index]).c_str());
-    player.SetCivilizationDefaults();
-    return true;
+        if (log) log->Message("Player %i is now using leader %s from custom pool %i.", ePlayer,
+                              std::get<0>(filteredValues[index]).c_str(), static_cast<int>(poolID));
+        player.SetLeaderTypeName(std::get<0>(filteredValues[index]).c_str());
+        player.SetCivilizationTypeName(std::get<1>(filteredValues[index]).c_str());
+        player.SetCivilizationDefaults();
+    }
+    return bResult;
 }
 
 // Linux XP2 RVA 0x29f6e00

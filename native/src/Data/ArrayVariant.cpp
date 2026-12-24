@@ -99,9 +99,6 @@ void ArrayVariant::Set(const char* value, uint flags) {
     Platform::memcpy(m_pBuffer, value, count);
 }
 
-// Linux XP2 RVA 0x29fc1b0
-ArrayVariant::operator bool() const { return m_bValue; }
-
 // Linux XP2 RVA 0x2724920
 ArrayVariant::operator int() const { return m_iValue; }
 
