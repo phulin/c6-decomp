@@ -1192,8 +1192,9 @@ GameCore::FixedPoint Manager::GetVolcanicPeriod(int plotIndex, int minSeverity) 
     for (const auto & volcanoName : GetVolcanosEffecting(plotIndex)) {
         const Volcano * const volcano = GetVolcano(volcanoName);
         const auto & volcanoPeriods = volcano->GetEruptionPeriods();
-        if (static_cast<int>(volcanoPeriods.size()) >= minSeverity && minSeverity >= 0) {
-            for (auto period = volcanoPeriods.begin() + minSeverity; period < volcanoPeriods.end(); ++period)
+        const auto firstSeverity = static_cast<uint>(minSeverity);
+        if (firstSeverity < volcanoPeriods.size()) {
+            for (auto period = volcanoPeriods.begin() + firstSeverity; period < volcanoPeriods.end(); ++period)
                 inversePeriod += GameCore::FixedPoint(100) / *period;
         }
     }
