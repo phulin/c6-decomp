@@ -98,19 +98,9 @@ void Building_XP2::SetIsCanalWonder(bool canalWonder) {
     m_CanalWonder = canalWonder;
 }
 
-// Linux XP2 RVA 0x285f830
-int32 Building_XP2::GetCostMultiplierPerSeaLevel() const {
-    return m_CostMultiplierPerSeaLevel;
-}
-
 // Linux XP2 RVA 0x2227a20
 void Building_XP2::SetCostMultiplierPerSeaLevel(int32 costMultiplierPerSeaLevel) {
     m_CostMultiplierPerSeaLevel = costMultiplierPerSeaLevel;
-}
-
-// Linux XP2 RVA 0x285f820
-int32 Building_XP2::GetCostMultiplierPerTile() const {
-    return m_CostMultiplierPerTile;
 }
 
 // Linux XP2 RVA 0x2227a30

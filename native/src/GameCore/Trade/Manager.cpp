@@ -1,3 +1,7 @@
+#include "GameCore/Map/Plot/ContinentAccess.inl"
+#include "GameCore/Map/Plot/TerrainAccess.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Game/GlobalParametersTrade.inl"
 #include "GameCore/Game/TradeParameters.inl"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Unit/IInstance.inl"
@@ -624,9 +628,7 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                                                   YieldTypes onlyYield) {
     const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
     paYields->assign(uiYieldCount, FixedPoint(0));
-    const PlayerTypes originPlayerID = originCity.GetOwner();
-    const PlayerTypes destinationPlayerID = destinationCity.GetOwner();
-    const bool domestic = originPlayerID == destinationPlayerID;
+    const bool domestic = originCity.GetOwner() == destinationCity.GetOwner();
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
     if (pOriginCity && pDestinationCity && pOriginCity->GetPlot() && pDestinationCity->GetPlot()) {
@@ -640,46 +642,44 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
         const auto initDestinationCityNumDistricts = [pDestinationCity]() {
             return pDestinationCity->GetDistricts().GetNumDistricts(true, true, false, true, false);
         };
+        InitializeOnUse<int> varDestinationCityNumDistricts(initDestinationCityNumDistricts);
         const auto initDestinationCityNumLocalStrategicResources = [pDestinationCity]() {
             return pDestinationCity->GetResources().CountLocalResources(
                 ResourceClassTypes::RESOURCECLASS_STRATEGIC);
         };
+        InitializeOnUse<int> varDestinationCityNumLocalStrategicResources(
+            initDestinationCityNumLocalStrategicResources);
         const auto initDestinationCityNumLocalLuxuryResources = [pDestinationCity]() {
             return pDestinationCity->GetResources().CountLocalResources(
                 ResourceClassTypes::RESOURCECLASS_LUXURY);
         };
+        InitializeOnUse<int> varDestinationCityNumLocalLuxuryResources(
+            initDestinationCityNumLocalLuxuryResources);
         const auto initOriginCityNumDistricts = [pOriginCity]() {
             return pOriginCity->GetDistricts().GetNumDistricts(true, true, false, true, false);
         };
+        InitializeOnUse<int> varOriginCityNumDistricts(initOriginCityNumDistricts);
         const auto initOriginCityNumLocalBonusResources = [pOriginCity]() {
             return pOriginCity->GetResources().CountLocalResources(
                 ResourceClassTypes::RESOURCECLASS_BONUS);
         };
+        InitializeOnUse<int> varOriginCityNumLocalBonusResources(initOriginCityNumLocalBonusResources);
         const auto initOriginCityNumLocalLuxuryResources = [pOriginCity]() {
             return pOriginCity->GetResources().CountLocalResources(
                 ResourceClassTypes::RESOURCECLASS_LUXURY);
         };
+        InitializeOnUse<int> varOriginCityNumLocalLuxuryResources(initOriginCityNumLocalLuxuryResources);
         const auto initOriginCityNumLocalStrategicResources = [pOriginCity]() {
             return pOriginCity->GetResources().CountLocalResources(
                 ResourceClassTypes::RESOURCECLASS_STRATEGIC);
         };
-        InitializeOnUse<int> varDestinationCityNumDistricts(initDestinationCityNumDistricts);
-        InitializeOnUse<int> varDestinationCityNumLocalStrategicResources(
-            initDestinationCityNumLocalStrategicResources);
-        InitializeOnUse<int> varDestinationCityNumLocalLuxuryResources(
-            initDestinationCityNumLocalLuxuryResources);
-        InitializeOnUse<int> varOriginCityNumDistricts(initOriginCityNumDistricts);
-        InitializeOnUse<int> varOriginCityNumLocalBonusResources(initOriginCityNumLocalBonusResources);
-        InitializeOnUse<int> varOriginCityNumLocalLuxuryResources(initOriginCityNumLocalLuxuryResources);
         InitializeOnUse<int> varOriginCityNumLocalStrategicResources(
             initOriginCityNumLocalStrategicResources);
 
         const bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originCity.GetOwner());
-        bool bCityOwnersSuzerain =
+        const bool bCityOwnersSuzerain =
+            destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner() ||
             originOwner.GetInfluence().GetSuzerain() == destinationCity.GetOwner();
-        if (!bCityOwnersSuzerain)
-            bCityOwnersSuzerain =
-                destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner();
         const bool bIntercontinental = pOriginCity->GetPlot()->GetContinentType() !=
                                        pDestinationCity->GetPlot()->GetContinentType();
 
@@ -695,9 +695,8 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
         }
 
         for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
-            if (onlyYield != static_cast<YieldTypes>(-1) &&
-                uiYield != static_cast<uint>(onlyYield)) continue;
             const YieldTypes yield = static_cast<YieldTypes>(uiYield);
+            if (onlyYield != static_cast<YieldTypes>(-1) && yield != onlyYield) continue;
             FixedPoint value = originPlayerTrade.GetFlatYieldBonus(yield);
             if (domestic) {
                 value += originPlayerTrade.GetFlatYieldBonusForDomestic(yield, false);
@@ -729,18 +728,20 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                     if (pDestinationPlot &&
                         pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
                         pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() ==
-                            pDestinationCity->GetID() &&
-                        pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
-                        value += originPlayerTrade.GetOriginYieldPerImprovementAtDestination(
-                            yield, pDestinationPlot->GetImprovementType());
+                            pDestinationCity->GetID()) {
+                        if (pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
+                            value += originPlayerTrade.GetOriginYieldPerImprovementAtDestination(
+                                yield, pDestinationPlot->GetImprovementType());
+                        }
                     }
                     const Map::Plot::Instance * pOriginPlot =
                         City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
                     if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
-                        pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
-                        pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-                        value += originPlayerTrade.GetOriginYieldPerTerrainForDomestic(
-                            yield, pOriginPlot->GetTerrainType());
+                        pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID()) {
+                        if (pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+                            value += originPlayerTrade.GetOriginYieldPerTerrainForDomestic(
+                                yield, pOriginPlot->GetTerrainType());
+                        }
                     }
                 }
             } else {
@@ -752,17 +753,18 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 value += destinationPlayerTrade.GetFlatYieldBonusToOthers(yield);
                 const FixedPoint flatYieldBonusToOthers =
                     destinationCityTrade.GetFlatYieldBonusToOthers(yield);
-                const FixedPoint modifier = destinationOwner.IsMinor() &&
-                    destinationOwner.GetMinorCivBonus() != MinorCivBonusTypes::NO_MINOR_CIV_BONUS
-                    ? FixedPoint(Player::Congress::Get(originOwner.GetID())
-                        .GetSendTradeRouteByBonusTypeModifier(destinationOwner.GetMinorCivBonus()))
-                    : FixedPoint(0);
-                if (modifier > FixedPoint(0) && flatYieldBonusToOthers > FixedPoint(0))
-                    value += flatYieldBonusToOthers *
-                        (FixedPoint(100) + modifier) /
-                        FixedPoint(100);
-                else
+                if (destinationOwner.IsMinor() &&
+                    destinationOwner.GetMinorCivBonus() != MinorCivBonusTypes::NO_MINOR_CIV_BONUS) {
+                    const FixedPoint congressBonus(Player::Congress::Get(originOwner.GetID())
+                        .GetSendTradeRouteByBonusTypeModifier(destinationOwner.GetMinorCivBonus()));
+                    if (congressBonus > FixedPoint(0) && flatYieldBonusToOthers > FixedPoint(0)) {
+                        const FixedPoint modifier = flatYieldBonusToOthers *
+                            (FixedPoint(100) + congressBonus) / FixedPoint(100);
+                        value += modifier;
+                    }
+                } else {
                     value += flatYieldBonusToOthers;
+                }
                 if (bIntercontinental)
                     value += originPlayerTrade.GetFlatYieldBonusForInternational(yield, true);
                 if (originOwner.GetCulture().IsDominantOver(destinationOwner.GetID())) {
@@ -799,7 +801,8 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                         originPlayerTrade.GetCityStateDistrictTradeRouteBonus(yield);
                     cityStateDistrictYield *= FixedPoint(varDestinationCityNumDistricts.Get());
                     value += cityStateDistrictYield;
-                    value += originPlayerTrade.GetFlatYieldBonusForCityState(yield);
+                    const FixedPoint cityStateFlatYield = originPlayerTrade.GetFlatYieldBonusForCityState(yield);
+                    value += cityStateFlatYield;
                 }
                 if (originPlayerTrade.GetYieldPerFollower(yield) > FixedPoint(0) &&
                     originPlayerTrade.GetYieldPerFollowerReligion() != ReligionTypes::NO_RELIGION) {
@@ -817,18 +820,20 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                     if (pDestinationPlot &&
                         pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
                         pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() ==
-                            pDestinationCity->GetID() &&
-                        pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
-                        value += originPlayerTrade.GetOriginYieldPerImprovementAtDestination(
-                            yield, pDestinationPlot->GetImprovementType());
+                            pDestinationCity->GetID()) {
+                        if (pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
+                            value += originPlayerTrade.GetOriginYieldPerImprovementAtDestination(
+                                yield, pDestinationPlot->GetImprovementType());
+                        }
                     }
                     const Map::Plot::Instance * pOriginPlot =
                         City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
                     if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
-                        pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
-                        pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-                        value += originPlayerTrade.GetOriginYieldPerTerrainForInternational(
-                            yield, pOriginPlot->GetTerrainType());
+                        pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID()) {
+                        if (pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+                            value += originPlayerTrade.GetOriginYieldPerTerrainForInternational(
+                                yield, pOriginPlot->GetTerrainType());
+                        }
                     }
                 }
 
@@ -857,6 +862,8 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                     (*paYields)[uiYield] = originPlayerTrade.GetFlatYieldBonus(
                         static_cast<YieldTypes>(uiYield));
             }
+        } else {
+            paYields->assign(uiYieldCount, FixedPoint(0));
         }
     }
 }

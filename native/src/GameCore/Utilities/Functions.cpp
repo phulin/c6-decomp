@@ -60,16 +60,13 @@ int ComputeTurnsLeft(int iProgressRequired, GameCore::FixedPoint xProgressSoFar,
     GameCore::FixedPoint xRequired(iProgressRequired);
     xProductionLeft = xRequired - xProgressSoFar;
 
-    int iTurnsLeft = -1;
-    if (xProgressPerTurn <= GameCore::FixedPoint(0)) return iTurnsLeft;
-    iTurnsLeft = 1;
-    if (xProductionLeft <= GameCore::FixedPoint(0)) return iTurnsLeft;
+    if (xProgressPerTurn <= GameCore::FixedPoint(0)) return -1;
+    if (xProductionLeft <= GameCore::FixedPoint(0)) return 1;
 
     GameCore::FixedPoint xTurnsLeft = xProductionLeft / xProgressPerTurn;
-    const float fProgressMade = static_cast<float>(xTurnsLeft.AsInt()) * xProgressPerTurn.AsFloat();
-    iTurnsLeft = xProductionLeft.AsFloat() > fProgressMade;
-    iTurnsLeft = iTurnsLeft + xTurnsLeft.AsInt();
-    return iTurnsLeft;
+    if (xTurnsLeft.AsInt() * xProgressPerTurn.AsFloat() < xProductionLeft.AsFloat())
+        return xTurnsLeft.AsInt() + 1;
+    return xTurnsLeft.AsInt();
 }
 
 // Linux XP2 RVA 0x2d57aa0
