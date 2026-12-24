@@ -491,13 +491,8 @@ OStream& operator<<(OStream& saveTo,
     const auto* const unit = readFrom->GameEffects::Objects::Unit::GetUnit();
     saveTo << GameEffects_Unit_CurrentVersion;
 
-    int id = -1;
-    GameCore::PlayerTypes owner = static_cast<GameCore::PlayerTypes>(-1);
-    if (unit) owner = unit->GetOwner();
-    saveTo << owner;
-
-    if (unit) id = unit->GetID();
-    saveTo << static_cast<unsigned int>(id);
+    saveTo << (unit ? unit->GetOwner() : static_cast<GameCore::PlayerTypes>(-1));
+    saveTo << (unit ? unit->GetID() : static_cast<unsigned int>(-1));
     saveTo << static_cast<int>(readFrom->GetUnitSubType());
     saveTo << readFrom->GetUnitSubValue();
     return saveTo;

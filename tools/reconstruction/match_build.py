@@ -473,7 +473,10 @@ def source_contexts(sources, tree, includes=()):
         # constructors. The destructor (0x23284e0) likewise sees the clear
         # operations in both systems in the original unity translation unit.
         if source.resolve() == ROOT / "native/src/GameEffects/Instance.cpp":
-            for path in ("GameEffects/DatabaseUtility.cpp", "GameEffects/MetaDataProvider.cpp",
+            # The allocator at 0x25e0070 also sees the five-string
+            # ArgumentDefinition constructor (0x2325dd0) in this unit.
+            for path in ("GameEffects/ArgumentDefinition.cpp", "GameEffects/DatabaseUtility.cpp",
+                         "GameEffects/MetaDataProvider.cpp",
                          "GameEffects/TextProvider.cpp", "GameEffects/ModifierSystem.cpp",
                          "GameEffects/RequirementSystem.cpp",
                          "GameEffects/Validation.cpp", "GameEffects/ObjectPool.cpp",
@@ -526,6 +529,11 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/Serialization/GameEffects/RequirementSystem.cpp")
                 and "GameEffects/ObjectPool.cpp" not in includes):
             context.extend(["-include", "GameEffects/ObjectPool.cpp"])
+        # The modifier reader at 0x23f7030 can see the ID accessors
+        # (0x232f070 and 0x232f080) in _GameEffects_XP2_All.cpp.
+        if (source.resolve() == ROOT / "native/src/Serialization/GameEffects/ModifierSystem.cpp"
+                and "GameEffects/ModifierSystem.cpp" not in includes):
+            context.extend(["-include", "GameEffects/ModifierSystem.cpp"])
         # The Congress writer only serializes its version. In XP2 the
         # dispatch at 0x23f5379 can see that it ignores its second argument.
         if (source.resolve() == ROOT / "native/src/Serialization/GameEffects/ModifierObjectReference.cpp"

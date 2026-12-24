@@ -1,5 +1,6 @@
 #include "MSVC2012.inl"
 #include "GameEffects/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/AttachModifierResult.hpp"
 #include "GameEffects/IModifier.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -44,7 +45,8 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ModifierSystem& modifier
         persist_definitions.reserve(modifiers.size());
         for (const auto& modifier : modifiers) {
             const auto& definition = modifier->GetDefinition();
-            if (definitions.find(definition.get()) == definitions.end()) {
+            const auto it = definitions.find(definition.get());
+            if (it == definitions.end()) {
                 definitions.emplace(definition.get());
                 persist_definitions.emplace_back(definition);
             }
@@ -56,31 +58,31 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ModifierSystem& modifier
 
     saveTo << static_cast<uint32_t>(modifiers.size());
 
-    auto getInstanceId = [](const GameEffects::ModifierObjectReference& object) {
-        if (!object || object->IsTemporary()) return 0;
-        return object->GetInstanceId();
-    };
-
-    for (const auto& modifier : modifiers) {
+    for (auto& modifier : modifiers) {
         const auto& owner = modifier->GetOwner();
         const auto& definition = modifier->GetDefinition();
         const auto subjects = modifier->GetSubjects();
         const auto ignoredObjects = modifier->GetIgnoredObjects();
         const auto trackedObjects = modifier->GetTrackedObjects();
         const auto it = std::find(persist_definitions.begin(), persist_definitions.end(), definition);
-        uint32_t definitionIndex = static_cast<uint32_t>(it - persist_definitions.begin());
+        uint32_t definitionIndex = static_cast<uint32_t>(std::distance(persist_definitions.begin(), it));
 
         std::vector<int> persistSubjects;
-        std::vector<int> persistTrackedObjects;
-        std::vector<int> persistIgnoredObjects;
         persistSubjects.reserve(subjects.size());
+        std::vector<int> persistTrackedObjects;
         persistTrackedObjects.reserve(trackedObjects.size());
+        std::vector<int> persistIgnoredObjects;
         persistIgnoredObjects.reserve(ignoredObjects.size());
-        for (const auto& subject : subjects) persistSubjects.push_back(getInstanceId(subject));
-        for (const auto& trackedObject : trackedObjects)
-            persistTrackedObjects.push_back(getInstanceId(trackedObject));
-        for (const auto& ignoredObject : ignoredObjects)
-            persistIgnoredObjects.push_back(getInstanceId(ignoredObject));
+
+        auto getInstanceId = [](const GameEffects::ModifierObjectReference& object) {
+            if (!object || object->IsTemporary()) return 0;
+            return object->GetInstanceId();
+        };
+        std::transform(subjects.begin(), subjects.end(), std::back_inserter(persistSubjects), getInstanceId);
+        std::transform(trackedObjects.begin(), trackedObjects.end(),
+                       std::back_inserter(persistTrackedObjects), getInstanceId);
+        std::transform(ignoredObjects.begin(), ignoredObjects.end(),
+                       std::back_inserter(persistIgnoredObjects), getInstanceId);
 
         ASL::StdLib::Sort::sort(persistSubjects.begin(), persistSubjects.end());
         ASL::StdLib::Sort::sort(persistTrackedObjects.begin(), persistTrackedObjects.end());
@@ -92,16 +94,12 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ModifierSystem& modifier
         persistIgnoredObjects.erase(std::remove(persistIgnoredObjects.begin(), persistIgnoredObjects.end(), 0),
                                     persistIgnoredObjects.end());
 
-        int ownerId = owner->GetInstanceId();
-        saveTo << ownerId;
+        saveTo << owner->GetInstanceId();
         saveTo << definitionIndex;
         Serialization::operator<<(saveTo, persistSubjects);
-        bool bActivated = modifier->IsActivated();
-        saveTo << bActivated;
-        bool bWasActivated = modifier->WasActivated();
-        saveTo << bWasActivated;
-        int instanceId = modifier->GetInstanceId();
-        saveTo << instanceId;
+        saveTo << modifier->IsActivated();
+        saveTo << modifier->WasActivated();
+        saveTo << modifier->GetInstanceId();
         Serialization::operator<<(saveTo, persistTrackedObjects);
         Serialization::operator<<(saveTo, persistIgnoredObjects);
     }
@@ -124,7 +122,7 @@ IStream& operator>>(IStream& loadFrom, GameEffects::ModifierSystem& modifierSyst
 
     std::vector<GameEffects::ModifierDefinitionReference> definitions;
     if (version >= 5) {
-        uint32_t count = 0;
+        uint32_t count;
         loadFrom >> count;
         definitions.reserve(count);
         for (uint32_t i = 0; i < count; ++i) {
@@ -189,13 +187,13 @@ IStream& operator>>(IStream& loadFrom, GameEffects::ModifierSystem& modifierSyst
             GameEffects::ModifierObjectReferenceList ignoredObjects;
             bool bActivated = false;
             bool bWasActivated = false;
-            int instanceId = 0;
 
             loadFrom >> owner;
             loadFrom >> definition;
             loadFrom >> subjects;
             loadFrom >> bActivated;
             if (version > 0) loadFrom >> bWasActivated;
+            int instanceId = 0;
             if (version >= 3) {
                 loadFrom >> instanceId;
             } else {
