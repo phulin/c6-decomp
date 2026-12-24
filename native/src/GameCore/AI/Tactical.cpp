@@ -1,3 +1,5 @@
+#include "GameCore/Unit/BarbarianTribeIndex.inl"
+#include "GameCore/AI/TargetListAccess.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDNotEqual.inl"
@@ -135,6 +137,9 @@
 #include <cstdio>
 #include <cstring>
 #include <EASTL/vector.h>
+
+// Tactical.cpp:755 sees the archived target list read before copying the filter.
+template const GameCore::AI::TargetList& FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::get() const;
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;

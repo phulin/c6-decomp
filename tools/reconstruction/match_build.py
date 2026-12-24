@@ -146,10 +146,7 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/Tactical.cpp"
                 and callbacks not in includes):
             for path in ("FAutoVariableAccess.inl", callbacks, "GameCore/Player/UnitID.cpp",
-                         "GameCore/Player/ComponentIDConstructors.cpp",
-                         # Tactical.cpp:755 copies the target filter without a cleanup
-                         # edge at Targets::GetTargetList (0x2196f9a).
-                         "GameCore/AI/TargetListAccess.cpp"):
+                         "GameCore/Player/ComponentIDConstructors.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
         # GameAttribute.h:462 and :467 define the weak constructor
