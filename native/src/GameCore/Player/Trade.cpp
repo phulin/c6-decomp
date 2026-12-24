@@ -378,18 +378,18 @@ namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b96210
-FixedPoint Trade::GetFlatYieldBonus(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonus.get().size()) return m_axFlatYieldBonus.get()[index];
-    return FixedPoint(0);
-}
-
 // Linux XP2 RVA 0x2b96260
 void Trade::ChangeFlatYieldBonus(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axFlatYieldBonus.get().size())
         m_axFlatYieldBonus.edit()[index] = m_axFlatYieldBonus.get()[index] + xChange;
+}
+
+// Linux XP2 RVA 0x2b96210
+FixedPoint Trade::GetFlatYieldBonus(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonus.get().size()) return m_axFlatYieldBonus.get()[index];
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2b962d0
