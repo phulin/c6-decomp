@@ -251,46 +251,46 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
     bool bSomethingFlooded = false;
     const auto& aCoastalLowlands = m_aCoastalLowlands.get();
     for (const auto& kTile : aCoastalLowlands) {
-        if (kTile.m_eLowland != eLowlandType) continue;
-        if (GetParent().GetPlot(kTile.m_iPlotIndex)->IsCity()) continue;
-        bool bMitigated = false;
-        GameCore::Player::CityID kCityID =
-            kMap.GetPlotUnchecked(kTile.m_iPlotIndex)->GetCityAttributes().GetOwningCity();
-        if (kCityID.IsValid()) {
-            if (kMitigatingCities.find(kCityID) == kMitigatingCities.end()) {
-                if (HasFloodProtection(kCityID, nullptr, nullptr)) {
-                    kMitigatingCities.insert(
-                        static_cast<const GameCore::Player::CityID&>(kCityID));
+        if (kTile.m_eLowland == eLowlandType && !GetParent().GetPlot(kTile.m_iPlotIndex)->IsCity()) {
+            bool bMitigated = false;
+            GameCore::Player::CityID kCityID =
+                kMap.GetPlotUnchecked(kTile.m_iPlotIndex)->GetCityAttributes().GetOwningCity();
+            if (kCityID.IsValid()) {
+                if (kMitigatingCities.find(kCityID) == kMitigatingCities.end()) {
+                    if (HasFloodProtection(kCityID, nullptr, nullptr)) {
+                        kMitigatingCities.insert(
+                            static_cast<const GameCore::Player::CityID&>(kCityID));
+                        bMitigated = true;
+                    }
+                } else {
                     bMitigated = true;
                 }
-            } else {
-                bMitigated = true;
             }
-        }
-        if (bMitigated) continue;
-        FloodTile(kTile.m_iPlotIndex);
-        bSomethingFlooded = true;
-        uint uiPlayerIndex = 0;
-        for (const GameCore::PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
-            BestPlotEntry& kEntry = aBestTargetPlots[uiPlayerIndex++];
-            if (kEntry.eScore != BestPlotEntry::OWNER_VISIBLE) {
-                GameCore::RevealedState ePlotRevealedState = kMap.GetPlayerVisibility(ePlayer).GetRevealedState(kTile.m_iPlotIndex);
-                BestPlotEntry::ScoreValues eScore = BestPlotEntry::NONE;
-                switch (ePlotRevealedState) {
-                case GameCore::RevealedState::REVEALED_VISIBLE: {
-                    const auto* const pkPlot = kMap.GetPlot(kTile.m_iPlotIndex);
-                    if (pkPlot && pkPlot->GetOwner() == ePlayer) eScore = BestPlotEntry::OWNER_VISIBLE;
-                    break;
-                }
-                case GameCore::RevealedState::REVEALED_INVISIBLE:
-                    eScore = BestPlotEntry::REVEALED;
-                    break;
-                default:
-                    break;
-                }
-                if (eScore > kEntry.eScore) {
-                    kEntry.eScore = eScore;
-                    kEntry.iPlotIndex = kTile.m_iPlotIndex;
+            if (bMitigated) continue;
+            FloodTile(kTile.m_iPlotIndex);
+            bSomethingFlooded = true;
+            uint uiPlayerIndex = 0;
+            for (const GameCore::PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
+                BestPlotEntry& kEntry = aBestTargetPlots[uiPlayerIndex++];
+                if (kEntry.eScore != BestPlotEntry::OWNER_VISIBLE) {
+                    GameCore::RevealedState ePlotRevealedState = kMap.GetPlayerVisibility(ePlayer).GetRevealedState(kTile.m_iPlotIndex);
+                    BestPlotEntry::ScoreValues eScore = BestPlotEntry::NONE;
+                    switch (ePlotRevealedState) {
+                    case GameCore::RevealedState::REVEALED_VISIBLE: {
+                        const auto* const pkPlot = kMap.GetPlot(kTile.m_iPlotIndex);
+                        if (pkPlot && pkPlot->GetOwner() == ePlayer) eScore = BestPlotEntry::OWNER_VISIBLE;
+                        break;
+                    }
+                    case GameCore::RevealedState::REVEALED_INVISIBLE:
+                        eScore = BestPlotEntry::REVEALED;
+                        break;
+                    default:
+                        break;
+                    }
+                    if (eScore > kEntry.eScore) {
+                        kEntry.eScore = eScore;
+                        kEntry.iPlotIndex = kTile.m_iPlotIndex;
+                    }
                 }
             }
         }
@@ -326,13 +326,14 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
         uint uiPlayerIndex = 0;
         for (const GameCore::PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
             BestPlotEntry& kEntry = aBestTargetPlots[uiPlayerIndex++];
-            if (kEntry.eScore == BestPlotEntry::NONE) continue;
-            GameCore::PlotCoord kLocation = kMap.GetPlotXY(kEntry.iPlotIndex);
-            const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
-            if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
-            GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x604d1396),
-                                                    kLocation, szMessage, szSummary);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb67b6b53), static_cast<int>(ePlayer));
+            if (kEntry.eScore != BestPlotEntry::NONE) {
+                GameCore::PlotCoord kLocation = kMap.GetPlotXY(kEntry.iPlotIndex);
+                const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
+                if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
+                GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x604d1396),
+                                                        kLocation, szMessage, szSummary);
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb67b6b53), static_cast<int>(ePlayer));
+            }
         }
         int gameTurn = kGame.GetCurrentGameTurn();
         GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572);

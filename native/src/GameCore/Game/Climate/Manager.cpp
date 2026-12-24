@@ -65,7 +65,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -644,6 +644,98 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
             gameTurn, static_cast<int>(pEvent->GetSeverity()), szStormTypeName.toUTF8(),
             kLocation.x, kLocation.y, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
         log->Message(logMessage.c_str());
+    }
+}
+
+// Linux XP2 RVA 0x2970a50
+void Manager::MoveActiveStorms() {
+    GameCore::Game::Climate::PlotIndexVector aMovesMade;
+    eastl::vector<GameCore::StormID, eastl::allocator> aActiveStorms(EditValues().m_aActiveStorms);
+    for (GameCore::StormID kStormID : aActiveStorms) {
+        aMovesMade.clear();
+        GameCore::Game::Climate::Storm * const pkStorm = m_kValues.EditStormByID(kStormID);
+        if (!pkStorm) {
+            continue;
+        }
+        const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+        const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkStorm->m_eStormType));
+        GameCore::Game::PossibleEvent kEvent;
+        kEvent.m_eRandomEvent = pkStorm->m_eStormType;
+        kEvent.m_eSeverity = pkStorm->m_eSeverity;
+        if (!pkEvent) {
+            continue;
+        }
+
+        int iTilesDamaged = 0;
+        int iPopLost = 0;
+        int iFertilityAdded = 0;
+        int iUnitsLost = 0;
+        int iMovementPoints = pkEvent->GetMovement();
+        const int iDuration = pkEvent->GetDuration();
+        const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        const int iElapsedTurns = iTurn + 1 - pkStorm->m_iStartTurn;
+        const int iTurnStrength = iElapsedTurns >= iDuration ? 50 : 100;
+        int iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
+        while (iMoveToPlot != -1) {
+            pkStorm->m_iCurrentPlot = iMoveToPlot;
+            ApplyStormEffects(*pkStorm, iTurnStrength, iTilesDamaged, iPopLost,
+                              iUnitsLost, iFertilityAdded);
+            aMovesMade.push_back(iMoveToPlot);
+            iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
+        }
+        const int iNewStormPlot = pkStorm->m_iCurrentPlot;
+        pkStorm->m_aTurnEndPlots.push_back(iNewStormPlot);
+        pkStorm->m_eCurrentDirection = GetStormDirection(iNewStormPlot);
+        SendNotification(*pkStorm, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
+
+        auto& kRandEvts = GameCore::Game::RandomEvents::Edit();
+        auto pkEvents = kRandEvts.GetEventsForTurn(pkStorm->m_iStartTurn);
+        for (GameCore::Game::HistoricalEvent * const pkHistoricalEvent : pkEvents) {
+            if (pkHistoricalEvent->m_eRandomEvent == pkStorm->m_eStormType &&
+                pkHistoricalEvent->m_iStartPlot == pkStorm->m_iStartPlot) {
+                pkHistoricalEvent->m_iCurrentPlot = pkStorm->m_iCurrentPlot;
+                pkHistoricalEvent->m_eCurrentDirection = pkStorm->m_eCurrentDirection;
+                pkHistoricalEvent->m_iTilesDamaged += iTilesDamaged;
+                pkHistoricalEvent->m_iPopLost += iPopLost;
+                pkHistoricalEvent->m_iUnitsLost += iUnitsLost;
+                pkHistoricalEvent->m_iFertilityAdded += iFertilityAdded;
+                break;
+            }
+        }
+
+        Data::TypedVariantVectorMap kParams;
+        kParams.SetVariant(0xa1e5a149, 0);
+        kParams.SetVariant(0x57c6ed, kStormID.GetID());
+        kParams.SetVariant(0xd6fcf3e4, static_cast<int>(
+            GameCore::Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iNewStormPlot)));
+        kParams.SetVariant(0x0b9e7c29, aMovesMade.data(), static_cast<uint>(aMovesMade.size()));
+        kParams.SetVariant(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot),
+                           Data::VariantValueType::dvt_Coord2DInt32, 0x01000000);
+        GameCore::Reporting::Event::Send(0x21e62149, kParams);
+
+        if (iElapsedTurns >= iDuration) {
+            m_kValues.SetStormInactive(kStormID);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfee911d7),
+                GameCore::Reporting::Value(0x57c6ed, kStormID.GetID()),
+                GameCore::Reporting::Value(0x8c468e3c,
+                    GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot)));
+        }
+
+        GameCore::Interfaces::ILogFile1 * const pkLog =
+            GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
+        if (pkLog != nullptr && pkLog->IsEnabled()) {
+            ::String::Basic szLogMessage;
+            szLogMessage.Reserve(0x80);
+            szLogMessage.Format("%d, STORM MOVEMENT, ", iTurn);
+            ::String::Basic szPlot;
+            szPlot.Reserve(6);
+            for (const int iIndex : aMovesMade) {
+                szPlot.Format("%d,", iIndex);
+                szLogMessage += szPlot;
+            }
+            pkLog->Message(szLogMessage.c_str());
+        }
     }
 }
 
@@ -1360,98 +1452,6 @@ void Manager::CheckForEndingDroughts() {
     }
 }
 
-// Linux XP2 RVA 0x2970a50
-void Manager::MoveActiveStorms() {
-    GameCore::Game::Climate::PlotIndexVector aMovesMade;
-    eastl::vector<GameCore::StormID, eastl::allocator> aActiveStorms(EditValues().m_aActiveStorms);
-    for (GameCore::StormID kStormID : aActiveStorms) {
-        aMovesMade.clear();
-        GameCore::Game::Climate::Storm * const pkStorm = m_kValues.EditStormByID(kStormID);
-        if (!pkStorm) {
-            continue;
-        }
-        const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-        const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkStorm->m_eStormType));
-        GameCore::Game::PossibleEvent kEvent;
-        kEvent.m_eRandomEvent = pkStorm->m_eStormType;
-        kEvent.m_eSeverity = pkStorm->m_eSeverity;
-        if (!pkEvent) {
-            continue;
-        }
-
-        int iTilesDamaged = 0;
-        int iPopLost = 0;
-        int iFertilityAdded = 0;
-        int iUnitsLost = 0;
-        int iMovementPoints = pkEvent->GetMovement();
-        const int iDuration = pkEvent->GetDuration();
-        const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        const int iElapsedTurns = iTurn + 1 - pkStorm->m_iStartTurn;
-        const int iTurnStrength = iElapsedTurns >= iDuration ? 50 : 100;
-        int iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
-        while (iMoveToPlot != -1) {
-            pkStorm->m_iCurrentPlot = iMoveToPlot;
-            ApplyStormEffects(*pkStorm, iTurnStrength, iTilesDamaged, iPopLost,
-                              iUnitsLost, iFertilityAdded);
-            aMovesMade.push_back(iMoveToPlot);
-            iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
-        }
-        const int iNewStormPlot = pkStorm->m_iCurrentPlot;
-        pkStorm->m_aTurnEndPlots.push_back(iNewStormPlot);
-        pkStorm->m_eCurrentDirection = GetStormDirection(iNewStormPlot);
-        SendNotification(*pkStorm, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
-
-        auto& kRandEvts = GameCore::Game::RandomEvents::Edit();
-        auto pkEvents = kRandEvts.GetEventsForTurn(pkStorm->m_iStartTurn);
-        for (GameCore::Game::HistoricalEvent * const pkHistoricalEvent : pkEvents) {
-            if (pkHistoricalEvent->m_eRandomEvent == pkStorm->m_eStormType &&
-                pkHistoricalEvent->m_iStartPlot == pkStorm->m_iStartPlot) {
-                pkHistoricalEvent->m_iCurrentPlot = pkStorm->m_iCurrentPlot;
-                pkHistoricalEvent->m_eCurrentDirection = pkStorm->m_eCurrentDirection;
-                pkHistoricalEvent->m_iTilesDamaged += iTilesDamaged;
-                pkHistoricalEvent->m_iPopLost += iPopLost;
-                pkHistoricalEvent->m_iUnitsLost += iUnitsLost;
-                pkHistoricalEvent->m_iFertilityAdded += iFertilityAdded;
-                break;
-            }
-        }
-
-        Data::TypedVariantVectorMap kParams;
-        kParams.SetVariant(0xa1e5a149, 0);
-        kParams.SetVariant(0x57c6ed, kStormID.GetID());
-        kParams.SetVariant(0xd6fcf3e4, static_cast<int>(
-            GameCore::Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
-                GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iNewStormPlot)));
-        kParams.SetVariant(0x0b9e7c29, aMovesMade.data(), static_cast<uint>(aMovesMade.size()));
-        kParams.SetVariant(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot),
-                           Data::VariantValueType::dvt_Coord2DInt32, 0x01000000);
-        GameCore::Reporting::Event::Send(0x21e62149, kParams);
-
-        if (iElapsedTurns >= iDuration) {
-            m_kValues.SetStormInactive(kStormID);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfee911d7),
-                GameCore::Reporting::Value(0x57c6ed, kStormID.GetID()),
-                GameCore::Reporting::Value(0x8c468e3c,
-                    GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot)));
-        }
-
-        GameCore::Interfaces::ILogFile1 * const pkLog =
-            GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572u);
-        if (pkLog != nullptr && pkLog->IsEnabled()) {
-            ::String::Basic szLogMessage;
-            szLogMessage.Reserve(0x80);
-            szLogMessage.Format("%d, STORM MOVEMENT, ", iTurn);
-            ::String::Basic szPlot;
-            szPlot.Reserve(6);
-            for (const int iIndex : aMovesMade) {
-                szPlot.Format("%d,", iIndex);
-                szLogMessage += szPlot;
-            }
-            pkLog->Message(szLogMessage.c_str());
-        }
-    }
-}
-
 // Linux XP2 RVA 0x29712d0
 bool Manager::IsTerrainValid(GameCore::Game::PossibleEvent & kEvent, GameCore::TerrainTypes eTerrain) const {
     return IsTerrainValid(kEvent.m_eRandomEvent, eTerrain);
@@ -1925,6 +1925,19 @@ int Manager::PopulatePossibleEvents(GameCore::RealismSettingTypes eRealism,
         iClimateIncreasedWeight += iThisClimateBoost;
     }
     return iWeightAllocated;
+}
+
+// Linux XP2 RVA 0x29719e0
+::String::Basic Manager::GetDirectionString(GameCore::DirectionTypes eDirection) {
+    switch (eDirection) {
+    case DirectionTypes::DIRECTION_NORTHEAST: return "LOC_DIRECTION_NORTH_EAST";
+    case DirectionTypes::DIRECTION_EAST: return "LOC_DIRECTION_EAST";
+    case DirectionTypes::DIRECTION_SOUTHEAST: return "LOC_DIRECTION_SOUTH_EAST";
+    case DirectionTypes::DIRECTION_SOUTHWEST: return "LOC_DIRECTION_SOUTH_WEST";
+    case DirectionTypes::DIRECTION_WEST: return "LOC_DIRECTION_WEST";
+    case DirectionTypes::DIRECTION_NORTHWEST: return "LOC_DIRECTION_NORTH_WEST";
+    default: return "";
+    }
 }
 
 // Linux XP2 RVA 0x2971a50
