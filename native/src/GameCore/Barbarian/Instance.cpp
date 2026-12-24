@@ -473,36 +473,29 @@ bool Instance::CreateScouts(const PlotCoord & location, int range, int num) {
 
 // Linux XP2 RVA 0x28276a0
 const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(HandicapTypes targetHandicap, bool raidingForce) const {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    for (const Definition::BarbarianAttackForce * const & force : name->GetAttackCollection()) {
-        if (force && force->IsRaidingForce() == raidingForce) {
-            if (int(targetHandicap) == -1) return force;
-            if (!force->GetMinDifficultyReference() ||
-                int(force->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) {
-                if (!force->GetMaxDifficultyReference() ||
-                    int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) return force;
+    for (const auto& attackForce : Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetAttackCollection()) {
+        if (attackForce && attackForce->IsRaidingForce() == raidingForce) {
+            if (int(targetHandicap) == -1 ||
+                ((!attackForce->GetMinDifficultyReference() ||
+                  int(attackForce->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) &&
+                 (!attackForce->GetMaxDifficultyReference() ||
+                  int(attackForce->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)))) {
+                return attackForce;
             }
         }
     }
-    const auto* fallback = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const Definition::BarbarianAttackForce * result = nullptr;
-    for (const Definition::BarbarianAttackForce * const & force : fallback->GetTribeTypeReference()->GetAttackCollection()) {
-        if (force && force->IsRaidingForce() == raidingForce) {
-            if (int(targetHandicap) == -1) {
-                result = force;
-                break;
-            }
-            if (!force->GetMinDifficultyReference() ||
-                int(force->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) {
-                if (!force->GetMaxDifficultyReference() ||
-                    int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) {
-                    result = force;
-                    break;
-                }
+    for (const auto& attackForce : Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeTypeReference()->GetAttackCollection()) {
+        if (attackForce && attackForce->IsRaidingForce() == raidingForce) {
+            if (int(targetHandicap) == -1 ||
+                ((!attackForce->GetMinDifficultyReference() ||
+                  int(attackForce->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) &&
+                 (!attackForce->GetMaxDifficultyReference() ||
+                  int(attackForce->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)))) {
+                return attackForce;
             }
         }
     }
-    return result;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2827590

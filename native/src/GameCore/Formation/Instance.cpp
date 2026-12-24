@@ -130,35 +130,37 @@ bool Instance::CanAddUnit(const GameCore::Unit::Instance * pNewUnit) const {
     if (!kUnitIDList.size()) return true;
 
     auto it = kUnitIDList.begin();
-    auto * pFirstUnit = m_pPlayer->GetUnits().Find(*it);
-    if (pNewUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR || pNewUnit->IsDelayedDeath() || pNewUnit->IsDead() ||
-        pNewUnit->GetLocation() != pFirstUnit->GetLocation()) return false;
-    if (pNewUnit->GetDefinition()->IsMakeTradeRoute() || pNewUnit->GetDefinition()->IsSpy()) return false;
+    auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+    if (pNewUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR || pNewUnit->IsDelayedDeath() || pNewUnit->IsDead() ) return false;
+    if (pNewUnit->GetLocation() != pCurrentUnit->GetLocation()) return false;
+    if (pNewUnit->GetDefinition()->IsMakeTradeRoute()) return false;
+    if (pNewUnit->GetDefinition()->IsSpy()) return false;
 
-    const auto eFirstClass = pFirstUnit->GetFormationClass();
-    const auto eNewClass = pNewUnit->GetFormationClass();
-    if (kUnitIDList.size() == 1) {
-        const bool newSupport = eNewClass == FormationClassTypes::FORMATION_CLASS_SUPPORT;
-        const bool newCivilian = eNewClass == FormationClassTypes::FORMATION_CLASS_CIVILIAN;
-        const bool firstSupport = eFirstClass == FormationClassTypes::FORMATION_CLASS_SUPPORT;
-        const bool firstCivilian = eFirstClass == FormationClassTypes::FORMATION_CLASS_CIVILIAN;
-        if ((newSupport && firstCivilian) || (newCivilian && firstSupport)) return false;
-    }
+    auto eCurrentUnitFormationClass = pCurrentUnit->GetFormationClass();
+    auto eNewUnitFormationClass = pNewUnit->GetFormationClass();
+    bool bNewUnitIsSupport = eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_SUPPORT;
+    bool bNewUnitIsCivilian = eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_CIVILIAN;
+    if (kUnitIDList.size() == 1 &&
+        ((bNewUnitIsCivilian && eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_SUPPORT) ||
+         (bNewUnitIsSupport && eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
+        return false;
 
     GameCore::Unit::ConstInstanceArray kOtherFormationUnits;
     const auto * pkCurrentFormation = pNewUnit->GetFormation();
-    if (!pkCurrentFormation) return true;
-    pkCurrentFormation->GetUnits(&kOtherFormationUnits);
-    for (; it != kUnitIDList.end(); ++it) {
-        if (*it == pNewUnit->GetID()) return false;
-        auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
-        const auto eCurrentUnitFormationClass = pCurrentUnit->GetFormationClass();
-        if (!kOtherFormationUnits.size()) continue;
-        for (const auto * pkOtherUnit : kOtherFormationUnits) {
-            const auto eNewUnitFormationClass = pkOtherUnit->GetFormationClass();
-            if (eCurrentUnitFormationClass == eNewUnitFormationClass ||
-                eCurrentUnitFormationClass == GameCore::FormationClassTypes::FORMATION_CLASS_AIR ||
-                eNewUnitFormationClass == GameCore::FormationClassTypes::FORMATION_CLASS_AIR) return false;
+    if (pkCurrentFormation) {
+        pkCurrentFormation->GetUnits(&kOtherFormationUnits);
+        for (; it != kUnitIDList.end(); ++it) {
+            if (*it == pNewUnit->GetID()) return false;
+            pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
+            eCurrentUnitFormationClass = pCurrentUnit->GetFormationClass();
+            if (kOtherFormationUnits.size() > 0) {
+                for (const auto* const pkOtherUnit : kOtherFormationUnits) {
+                    eNewUnitFormationClass = pkOtherUnit->GetFormationClass();
+                    if (eNewUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
+                        eCurrentUnitFormationClass == FormationClassTypes::FORMATION_CLASS_AIR ||
+                        eNewUnitFormationClass == eCurrentUnitFormationClass) return false;
+                }
+            }
         }
     }
     return true;
@@ -237,7 +239,7 @@ void Instance::UpdateAttributes() {
     m_eDomain = GameCore::DomainTypes::NO_DOMAIN;
     const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
     for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-        auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
+        const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
         m_bIsEmbarked.edit() |= pkUnit->IsEmbarked();
         m_bCanEmbark.edit() |= pkUnit->CanEmbark();
         m_bCanAttack.edit() |= pkUnit->CanAttack();
@@ -245,13 +247,13 @@ void Instance::UpdateAttributes() {
         m_bIsRangedCombat.edit() |= pkUnit->GetRangedCombat() > pkUnit->GetCombat(false) ||
             pkUnit->GetBombardCombat() > pkUnit->GetCombat(false);
         m_bHasMoved.edit() |= pkUnit->HasMoved();
-        const auto * pkUnitDefinition = unitDefinitions.At(static_cast<uint32_t>(pkUnit->GetType()));
-        if (pkUnitDefinition) m_bCanCapture.edit() |= pkUnitDefinition->IsCanCapture();
+        auto unitDefinition = unitDefinitions.At(static_cast<uint32_t>(pkUnit->GetType()));
+        if (unitDefinition) m_bCanCapture.edit() |= unitDefinition->IsCanCapture();
         else m_bCanCapture.edit() = false;
         if (pkUnit->IsEmbarked()) m_eDomain = GameCore::DomainTypes::DOMAIN_SEA;
         else
-            m_eDomain = m_eDomain == GameCore::DomainTypes::NO_DOMAIN || m_eDomain.get() >= pkUnit->GetDomain()
-                ? pkUnit->GetDomain() : m_eDomain.get();
+            m_eDomain = m_eDomain == GameCore::DomainTypes::NO_DOMAIN ? pkUnit->GetDomain() :
+                (m_eDomain.get() < pkUnit->GetDomain() ? m_eDomain.get() : pkUnit->GetDomain());
     }
 
     const auto xMovesRemaining = GetFormationsMoves(m_pPlayer->GetUnits(), m_kUnitIDList.get(),
@@ -259,7 +261,7 @@ void Instance::UpdateAttributes() {
     if (m_xMovesRemaining != xMovesRemaining) {
         m_xMovesRemaining = xMovesRemaining;
         for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-            auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
+            const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
             GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc50d66d6),
                 pkUnit->GetComponentID(), m_xMovesRemaining.get());
         }
