@@ -51,14 +51,16 @@ bool Manager::IsGameCoreState(lua_State* state) const {
 
 // Linux XP2 RVA 0x2d4d1e0
 bool Manager::LoadGameplayScripts() {
+    bool success = true;
     auto* scripts = Context::Globals::GetScriptSystem();
-    bool loaded = true;
     if (scripts) {
-        const auto count = scripts->GetGameplayScriptCount();
-        for (unsigned int i = 0; i < count; ++i)
-            loaded &= LoadState(scripts->GetGameplayScript(i), true, true);
+        const unsigned int count = scripts->GetGameplayScriptCount();
+        for (unsigned int index = 0; index < count; ++index) {
+            const auto* script = scripts->GetGameplayScript(index);
+            success &= LoadState(script, true, true);
+        }
     }
-    return loaded;
+    return success;
 }
 
 // Linux XP2 RVA 0x2d4d260
