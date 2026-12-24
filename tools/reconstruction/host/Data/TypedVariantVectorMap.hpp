@@ -1,8 +1,11 @@
 #pragma once
 
+#include <cstddef>
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Data/KeyedTypedVariant.hpp"
 #include <EASTL/vector.h>
+
+class AutoVariableString;
 
 namespace Data {
 
@@ -78,7 +81,20 @@ public:
     bool Validate() const override;
     void Serialize(::Serialization::OStream&, VariantSerializationOptions) const override;
 
+    // Civ6 0x3962440 and 0x3962480 return the storage at 0x28.
+    const eastl::vector<KeyedTypedVariant>& GetMap() const;
+    eastl::vector<KeyedTypedVariant>& EditMap();
+    // Civ6 0x39660a0 and 0x39661e0.
+    AutoVariableString toString() const;
+    int DebugPrint(char*, std::size_t) const;
+
 private:
+    // Civ6 0x3964dd0, 0x3964e40, 0x3965040 and 0x3965580.
+    const KeyedTypedVariant* FindEntry(unsigned int) const;
+    KeyedTypedVariant* FindEntry(unsigned int);
+    KeyedTypedVariant* InsertEntry(unsigned int, TypedVariant&&);
+    void Clear(TypedVariant&);
+
     eastl::vector<KeyedTypedVariant> entries; // 0x28, inferred name and access
 };
 

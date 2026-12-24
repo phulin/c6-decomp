@@ -26,9 +26,9 @@ WORK = ROOT / "target/cpp/harness/match"
 CIV6 = ROOT.parent / "c6-assets-linux/Civ6"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/reconstruction")]
 from host_audit import EXECUTABLE_SHA256, TAG, sha256  # noqa: E402
-from match_elf import DISP, RELA, Elf, Object  # noqa: E402
+from match_elf import DISP, RELA, Elf, Object, abi_peer, shared_span  # noqa: E402
 
-SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL"}
+SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String"}
 GOT_LOADS = (9, 41, 42)
 
 
@@ -108,7 +108,7 @@ class File:
                 problems.append(f"+{offset:#x} {target}")
             else:
                 DISP.pack_into(actual, offset, target + rel.addend - address - offset)
-        return bytes(actual) == expected and not problems, problems
+        return bytes(actual) == expected and not problems, problems, bytes(actual)
 
     def target(self, rel, seen, actual, expected, offset):
         image, sym = self.image, rel.symbol
@@ -124,6 +124,14 @@ class File:
             return image.addresses[sym.name]
         if sym.info >> 4 and sym.name in image.plt:
             return image.plt[sym.name]
+        peer = abi_peer(sym.name)
+        if peer in image.addresses and (not sym.section or shared_span(self.object.functions, sym.name, peer)):
+            # Complete and base constructors share one body when a class has no
+            # virtual bases, as here. Civ6 may export only one of the names.
+            return image.addresses[peer]
+        if sym.name == "__dso_handle":
+            place = self.storage.setdefault(sym.name, seen)
+            return seen if place == seen else "__dso_handle moved"
         section = self.object.sections[sym.section] if 0 < sym.section < len(self.object.sections) else None
         if section is None:
             return f"{sym.name} is not in Civ6"
@@ -217,7 +225,7 @@ def main():
                 print(f"{address:#x} missing {names[address][:2]}")
                 continue
             sym = file.object.functions[found[0]][0]
-            same, problems = file.compare(sym, address, image.sizes[address])
+            same, problems, linked = file.compare(sym, address, image.sizes[address])
             matched += same
             if same:
                 continue
@@ -225,8 +233,8 @@ def main():
             if shown < args.diff:
                 shown += 1
                 diff = difflib.unified_diff(listing(image.bytes_at(address, image.sizes[address]), address),
-                                            listing(file.object.code(sym), address), "Civ6", "C++", lineterm="", n=2)
-                print("\n".join(list(diff)[2:90]))
+                                            listing(linked, address), "Civ6", "C++", lineterm="", n=2)
+                print("\n".join(list(diff)[2:400]))
     print(f"{matched} of {total} match")
     return matched != total
 

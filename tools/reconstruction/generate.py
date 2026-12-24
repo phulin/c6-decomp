@@ -411,7 +411,9 @@ class Tree:
     virtual void Block() = 0;
     virtual void Recieve(unsigned int) = 0;
     virtual unsigned int OutstandingRequests() = 0;
-    virtual bool IsMemoryStream() const;"""
+    virtual bool IsMemoryStream() const;
+    // Civ6 0x396a6f0. XP2 does not call it.
+    void Skip(size_t);"""
                 body = body.replace(request, interface)
                 self.problems.append(dict(name=name, reason="inferred IStream virtual interface",
                                           witness="Civ6 0x53cc710"))

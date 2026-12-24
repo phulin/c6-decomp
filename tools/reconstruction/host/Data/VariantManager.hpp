@@ -28,6 +28,8 @@ public:
     static void RegisterDefaultKeyCreator(VariantKey (*)(const char*));
     VariantKey RegisterKey(const char*);
     VariantKey RegisterKey(const char*, VariantValueType, VariantModifierType);
+    void RegisterKey(VariantKey, VariantValueType, VariantModifierType);
+    void RegisterKey(VariantKey, const char*, VariantValueType, VariantModifierType);
     bool FindKey(VariantKey, const VariantType**, const char**) const;
     void Clear();
 

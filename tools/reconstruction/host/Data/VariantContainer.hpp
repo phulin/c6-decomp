@@ -32,11 +32,15 @@ public:
     virtual bool SetChangedSignalState(bool);
     void SetChangedSignalHandler(std::shared_ptr<VariantChangedSignal>);
 
-private:
+protected:
+    // Civ6 VA 0x3968b60 substitutes the default manager for a null one.
+    // Derived constructors and SetManager overrides call it directly.
+    void SetManager_Base(VariantManager*);
+
     // Civ6 VA 0x39686c0 clears these fields. SignalKeyValueChanged at
     // 0x396a500 forwards to the parent via slot 7 if no signal exists.
-    // 0x39686e0 destroys the shared_ptr. SetManager_Base at 0x3968b60
-    // writes the manager. Field names and access are inferred.
+    // 0x39686e0 destroys the shared_ptr. TypedVariantVector::Clear at
+    // 0x3963e50 reads the manager directly. Field names and access are inferred.
     VariantContainer* parent;
     std::shared_ptr<VariantChangedSignal> changed;
     // XP2 0x27bde40 reads the manager directly from the keyed container.
