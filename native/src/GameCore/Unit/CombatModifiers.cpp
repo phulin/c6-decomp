@@ -1,3 +1,4 @@
+#include "GameCore/Unit/WMDBlastResistance.inl"
 #include "GameCore/Unit/DamageReduction.inl"
 #include "GameCore/Unit/ForceRetreat.inl"
 #include "GameCore/Unit/EnvironmentalResistance.inl"
@@ -224,9 +225,6 @@ bool GameCore::Unit::CombatModifiers::GetIgnoreRangedVsDistrictPenalty() const {
 
 // Linux XP2 RVA 0x242cf10
 void GameCore::Unit::CombatModifiers::SetIgnoreRangedVsDistrictPenalty(bool value) { this->m_bIgnoreRangedVsDistrictPenalty = value; }
-
-// Linux XP2 RVA 0x28e0ed0
-int GameCore::Unit::CombatModifiers::GetWMDBlastResistance() const { return m_iWMDBlastResistance; }
 
 // Linux XP2 RVA 0x24231b0
 void GameCore::Unit::CombatModifiers::ChangeWMDBlastResistance(int value) { this->m_iWMDBlastResistance += value; }

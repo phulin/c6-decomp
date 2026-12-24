@@ -1,5 +1,6 @@
 #include "GameCore/Map/Plot/GeographyAccess.inl"
 #include "GameCore/Map/Plot/LandmassAccess.inl"
+#include "GameCore/Map/Plot/RouteType.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Feature.hpp"
@@ -719,11 +720,6 @@ int Plot::Instance::GetUnitCount() const {
 // Linux XP2 RVA 0x20e3570
 bool Plot::Instance::IsRoute() const {
     return m_kVariants.m_eRouteType != -1;
-}
-
-// Linux XP2 RVA 0x242d6a0
-GameCore::RouteTypes Plot::Instance::GetRouteType() const {
-    return static_cast<RouteTypes>(m_kVariants.m_eRouteType);
 }
 
 // Linux XP2 RVA 0x2bcea10
