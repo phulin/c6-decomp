@@ -74,7 +74,7 @@ void NearestCityJob::Execute(const uint32) {
     if (isGreatPerson) {
         for (const unsigned int & plotIndex : possiblePlots) {
             int dist = map->GetPlotDistance(unitIndex, plotIndex);
-            if (bestSpotHasThreat || !foundCity || dist < bestDistance) {
+            if (!foundCity || dist < bestDistance || bestSpotHasThreat) {
                 int influence = owner.GetInfluenceMap().GetInfluence(plotIndex);
                 if (m_bestLocation.IsValid() && !bestSpotHasThreat && influence > 0) continue;
 
@@ -95,7 +95,7 @@ void NearestCityJob::Execute(const uint32) {
 
         for (const GameCore::District::Instance & district : owner.GetDistricts()) {
             int dist = map->GetPlotDistance(unitLoc, district.GetLocation());
-            if (bestSpotHasThreat || !foundCity || dist < bestDistance) {
+            if (!foundCity || dist < bestDistance || bestSpotHasThreat) {
                 int influence = owner.GetInfluenceMap().GetInfluence(district.GetLocation());
                 if (m_bestLocation.IsValid() && !bestSpotHasThreat && influence > 0) continue;
 
