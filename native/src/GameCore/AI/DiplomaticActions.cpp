@@ -398,7 +398,7 @@ GameCore::FixedPoint MakeAllianceEvaluator::Cost(
     const int ownRank = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
     const int bestThreat = std::min(
         ownRank, diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()}));
-    cost -= GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() - bestThreat + 1)};
+    cost -= GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() + 1 - bestThreat)};
     return cost;
 }
 
@@ -410,15 +410,14 @@ GameCore::FixedPoint MakeAllianceEvaluator::Desirability(
     if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
         return GameCore::FixedPoint{0};
 
-    const auto & action = INDEX_DIPLOACTION_ALLIANCE;
-    GameCore::FixedPoint worth = DiploActions::GetActionWorth(owner, other, diplo, action);
+    GameCore::FixedPoint worth = DiploActions::GetActionWorth(owner, other, diplo, INDEX_DIPLOACTION_ALLIANCE);
     worth += DiploActions::GetTrustValue(
-        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
+        owner, other, diplo, INDEX_DIPLOACTION_ALLIANCE, DiploActions::ActionScaling::MODERATE, true);
 
-    const int ownRank = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
-    const int bestThreat = std::min(
-        ownRank, diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()}));
-    worth += GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() - bestThreat + 1)};
+    int bestThreat = std::min(
+        diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()}),
+        diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()}));
+    worth += GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() + 1 - bestThreat)};
     return worth;
 }
 
