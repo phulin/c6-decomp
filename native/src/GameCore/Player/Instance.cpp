@@ -3,6 +3,8 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceEditTreasury.inl"
+#include "GameCore/Player/InstanceEditReligion.inl"
 #include "GameCore/Player/InstanceEditEspionage.inl"
 #include "GameCore/Player/InstanceEditDiplomacy.inl"
 #include "GameCore/Player/FormationsAccess.inl"
@@ -847,19 +849,9 @@ bool Instance::IsScratch() const {
     return m_bIsScratch;
 }
 
-// Linux XP2 RVA 0x241f780
-GameCore::Player::Religion & Instance::EditReligion() {
-    return *m_pkReligion;
-}
-
 // Linux XP2 RVA 0x24204c0
 GameCore::Player::Trade & Instance::EditTrade() {
     return *m_pkTrade;
-}
-
-// Linux XP2 RVA 0x24212e0
-GameCore::Player::Treasury & Instance::EditTreasury() {
-    return *m_pkTreasury;
 }
 
 // Linux XP2 RVA 0x2421350
