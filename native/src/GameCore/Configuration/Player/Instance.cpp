@@ -334,16 +334,6 @@ EraTypes Instance::GetStartingEraTypeID() const {
     return EraTypes(hash);
 }
 
-// Linux XP2 RVA 0x29fbd30
-Data::TypedVariantMap& Instance::EditValues() {
-    return *m_pkVariants;
-}
-
-// Linux XP2 RVA 0x29fbd40
-const Data::TypedVariantMap& Instance::GetValues() const {
-    return *m_pkVariants;
-}
-
 // Linux XP2 RVA 0x28ec020
 PlayerColorTypes Instance::GetColor() const {
     const auto* color = m_pkVariants->FindVariant(Key_PlayerColorType);
