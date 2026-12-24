@@ -969,7 +969,10 @@ def source_contexts(sources, tree, includes=()):
         # fixed-point template instantiations in PlotCoord.cpp.
         copy_coord = "GameCore/PlotCoordCopy.cpp"
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
-             or source.resolve() == ROOT / "native/src/GameCore/Player/Culture.cpp")
+             # The lake and sea loops at 0x2d1ae86 and 0x2d1b0a0 also
+             # see the copy initializer, but not the two-int constructor.
+             or source.resolve() in (ROOT / "native/src/GameCore/Player/Culture.cpp",
+                                     ROOT / "native/src/GameCore/Map/Territory/Builder.cpp"))
                 and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
             context.extend(["-include", copy_coord])
         # Tactical.cpp sees coordinate equality and the promotion discount

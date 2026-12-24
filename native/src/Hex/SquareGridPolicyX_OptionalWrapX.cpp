@@ -1,3 +1,4 @@
+#include "Hex/SquareGridIndex.inl"
 #include "HEXVecConstructors.inl"
 #include "Hex/SquareGridPolicyX_OptionalWrapX.inl"
 #include "HEXVec_i.inl"
@@ -13,17 +14,6 @@ SquareGridPolicyX_OptionalWrapX::SquareGridPolicyX_OptionalWrapX()
 HEXVec_i SquareGridPolicyX_OptionalWrapX::ToHexFromGrid(FGXInt2 pos) const {
     HEXVec_i hex(int(unsigned(pos.i) - unsigned(pos.j >> 1)), pos.j);
     return HEXVec_i(hex.i, hex.j);
-}
-
-// Linux XP2 RVA 0x2d08410
-FGXInt2 SquareGridPolicyX_OptionalWrapX::ToIndexFromGrid(FGXInt2 pos) const {
-    if (m_bWrapX) {
-        while (pos.i < 0) {
-            pos.i += m_i2Dims.i << 4;
-        }
-        pos.i %= m_i2Dims.i;
-    }
-    return pos;
 }
 
 // Linux XP2 RVA 0x2d084c0

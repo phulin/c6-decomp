@@ -6,13 +6,14 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/HexPlot.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/FeatureLayout.hpp"
 #include "GameCore/Map/Hexspace/Functions.inl"
 #include "GameCore/Map/Landmass/Container.inl"
 #include "GameCore/Map/Landmass/Instance.inl"
 #include "GameCore/Map/Territory/Container.hpp"
-#include "GameCore/Map/Territory/Instance.hpp"
+#include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/Map/Territory/OceanSplitter.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Message/Signal.hpp"
@@ -29,8 +30,9 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "Hex/DynamicHexGrid.inl"
 #include "Hex/HexGridData.inl"
+#include "Hex/SquareGridIndex.inl"
 #include "Hex/SquareGridPolicyX_OptionalWrapX.inl"
-#include "Platform/Functions.hpp"
+#include "Platform/DebugPrint.inl"
 #include "Platform/HeapAllocator.inl"
 #include "Platform/Memory.hpp"
 #include "Platform/SimpleTimer.hpp"
@@ -238,10 +240,7 @@ void Builder::BuildBodiesOfWater() {
         for (i2Curr.j = 0; i2Curr.j < i2Dims.j; ++i2Curr.j) {
             for (i2Curr.i = 0; i2Curr.i < i2Dims.i; ++i2Curr.i) {
                 const HEXVec_i hiPos = kPlotCache.ToHexFromGrid(i2Curr);
-                const auto * pMap = m_pkParent;
-                const GameCore::PlotCoord kPlotCoord(
-                    GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-                const auto * pPlot = pMap->GetPlot(kPlotCoord);
+                const auto * pPlot = m_pkParent->GetPlot(hiPos);
                 if (pPlot->IsWater()) {
                     const GameCore::Map::Landmass::Instance * pLandmass = pPlot->GetLandmass();
                     CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
