@@ -86,6 +86,11 @@
 #include <memory>
 #include <vector>
 
+// GetNewType (0x2b06390) uses the goody collection without exception cleanup.
+template GameCore::Definition::GoodyHut* const& std::vector<GameCore::Definition::GoodyHut*>::operator[](size_t) const;
+// Updating the player count at 0x2b0684e can still unwind both weighted vectors.
+extern template int& Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;
 extern YieldTypes YIELD_GOLD;
