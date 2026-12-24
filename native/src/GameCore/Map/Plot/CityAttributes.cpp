@@ -109,11 +109,6 @@ bool Plot::CityAttributes::IsValid() const {
     return m_kValues.m_ePlayer != -1;
 }
 
-// Linux XP2 RVA 0x2004120
-GameCore::PlayerTypes Plot::CityAttributes::GetPlayer() const {
-    return static_cast<GameCore::PlayerTypes>(m_kValues.m_ePlayer);
-}
-
 // Linux XP2 RVA 0x27c41c0
 void Plot::CityAttributes::SetPlayer(GameCore::PlayerTypes ePlayer) {
     m_kValues.m_ePlayer = static_cast<PackedPlayerType>(ePlayer);
