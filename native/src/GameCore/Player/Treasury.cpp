@@ -42,7 +42,7 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/WMD.inl"
-#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
