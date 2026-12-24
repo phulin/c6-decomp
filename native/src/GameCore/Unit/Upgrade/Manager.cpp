@@ -44,7 +44,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "Platform/StaticHeapAllocator.hpp"
-#include "String/BasicT.hpp"
+#include "String/Basic.hpp"
 #include "String/Functions.hpp"
 
 #include <vector>
@@ -125,56 +125,56 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
         }
     }
 
-    const GameCore::Definition::Unit* pkUpgradeDefinition =
+    const auto& pkUpgradeDefinition =
         GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
     const GameCore::Definition::Resource* pkResource = pkUpgradeDefinition->GetStrategicResourceReference();
-    if (!pkResource) return bCanUpgrade;
+    if (pkResource) {
+        if (const auto* pkPlot = pkUnit->GetPlot()) {
+            const GameCore::CivilizationLevelTypes ePlayerLevel = pkPlayer->GetLevel();
+            const GameCore::Definition::CivilizationLevel* pkCivilizationLevel =
+                GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(ePlayerLevel));
+            if (!pkCivilizationLevel || !pkCivilizationLevel->IsIgnoresUnitStrategicResourceRequirements()) {
+                const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
+                if (kCityID.IsValid()) {
+                    if (const auto* pkCity = GameCore::City::CManager::GetCity(kCityID)) {
+                        const GameCore::Definition::Unit_XP2* pkUpgradeXP2Definition =
+                            GameCore::Definitions::GetUnit_XP2Definitions().Find(pkUpgradeDefinition->GetTypeHash());
+                        if (pkUpgradeXP2Definition) {
+                            if (!pkCity->GetBuildQueue().CanIgnoreStrategicResourceRequirements() &&
+                                !(pkPlayer->GetIgnoreStrategicResourceLevied() && pkUnit->IsLevied())) {
+                                const GameCore::Player::Resources& kResources = pkPlayer->GetResources();
+                                const int iAvailableResource = kResources.GetResourceAmount(
+                                    static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex()),
+                                    static_cast<GameCore::ResourceOwnershipTypes>(0), true);
+                                const int iResourceCost = GetUpgradeResourceCost(pkUnit);
+                                if (iResourceCost > iAvailableResource) {
+                                    if (pkResults) {
+                                        Localization::String kMessage;
+                                        if (iAvailableResource > 0) {
+                                            kMessage = Localization::Lookup(
+                                                "LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                                            kMessage << iResourceCost - iAvailableResource;
+                                        } else {
+                                            kMessage = Localization::Lookup(
+                                                "LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT");
+                                            kMessage << iResourceCost;
+                                        }
 
-    const GameCore::Map::Plot::Instance* pkPlot = pkUnit->GetPlot();
-    if (!pkPlot) return bCanUpgrade;
-
-    const GameCore::CivilizationLevelTypes ePlayerLevel = pkPlayer->GetLevel();
-    const GameCore::Definition::CivilizationLevel* pkCivilizationLevel =
-        GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(ePlayerLevel));
-    if (pkCivilizationLevel && pkCivilizationLevel->IsIgnoresUnitStrategicResourceRequirements())
-        return bCanUpgrade;
-
-    const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
-    if (!kCityID.IsValid()) return bCanUpgrade;
-    const GameCore::City::Instance* pkCity = GameCore::City::CManager::GetCity(kCityID);
-    if (!pkCity) return bCanUpgrade;
-
-    const GameCore::Definition::Unit_XP2* pkUpgradeXP2Definition =
-        GameCore::Definitions::GetUnit_XP2Definitions().Find(pkUpgradeDefinition->GetTypeHash());
-    if (!pkUpgradeXP2Definition) return bCanUpgrade;
-
-    if (pkCity->GetBuildQueue().CanIgnoreStrategicResourceRequirements()) return bCanUpgrade;
-    if (pkPlayer->GetIgnoreStrategicResourceLevied() && pkUnit->IsLevied()) return bCanUpgrade;
-
-    const GameCore::Player::Resources& kResources = pkPlayer->GetResources();
-    const int iAvailableResource = kResources.GetResourceAmount(
-        static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex()),
-        static_cast<GameCore::ResourceOwnershipTypes>(0), true);
-    const int iResourceCost = GetUpgradeResourceCost(pkUnit);
-    if (iResourceCost > iAvailableResource) {
-        if (pkResults) {
-            Localization::String kMessage;
-            if (iAvailableResource > 0) {
-                kMessage = Localization::Lookup("LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
-                kMessage << iResourceCost - iAvailableResource;
-            } else {
-                kMessage = Localization::Lookup("LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT");
-                kMessage << iResourceCost;
+                                        String::Basic sResourceIcon("[ICON_");
+                                        sResourceIcon.Append(pkResource->GetTypeName());
+                                        sResourceIcon.Append("]");
+                                        kMessage << sResourceIcon.c_str();
+                                        kMessage << pkResource->GetName();
+                                        GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+                                    }
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
             }
-
-            String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> sResourceIcon("[ICON_");
-            sResourceIcon.Append(pkResource->GetTypeName());
-            sResourceIcon.Append("]");
-            kMessage << sResourceIcon.c_str();
-            kMessage << pkResource->GetName();
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
         }
-        return false;
     }
     return bCanUpgrade;
 }
