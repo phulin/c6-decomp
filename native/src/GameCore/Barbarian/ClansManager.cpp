@@ -1,3 +1,4 @@
+#include "RecycledIDContainer.inl"
 #include "GameCore/Context/Logging.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -36,6 +37,7 @@
 #include "GameCore/Definition/Technology.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Techs.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
@@ -378,25 +380,23 @@ void GameCore::Barbarian::ClansManager::ConvertTribeToMinorCiv(
     const auto* pkTribeNameInfo = pkTribe->GetTribeNameReference();
     if (!pkTribeNameInfo) return;
     auto* pkGameConfig = GameCore::Context::Globals::EditConfiguration();
-    auto itr = pkGameConfig->EditPlayers().begin();
-    while (itr != pkGameConfig->EditPlayers().end()) {
+    GameCore::Configuration::Player::Instance* pkNextPlayerConfig = nullptr;
+    for (auto itr = pkGameConfig->EditPlayers().begin(); itr != pkGameConfig->EditPlayers().end(); ++itr) {
         auto& kPlayerConfig = *itr;
-        if (int(kPlayerConfig.GetSlotStatus()) == 5) break;
-        ++itr;
+        if (int(kPlayerConfig.GetSlotStatus()) == 5) {
+            pkNextPlayerConfig = &kPlayerConfig;
+            break;
+        }
     }
-    if (itr == pkGameConfig->EditPlayers().end()) return;
-    auto* pkNextPlayerConfig = itr;
+    if (!pkNextPlayerConfig) return;
     const GameCore::PlayerTypes eNewPlayer = pkNextPlayerConfig->GetID();
     const GameCore::PlotCoord kTribeLocation = pkTribe->GetCampLocation();
     if (!IsTribeValidCityLocation(pkTribe)) return;
     const auto* pkCampPlot = GameCore::Context::Globals::GetMap()->GetPlot(kTribeLocation);
     pkNextPlayerConfig->SetSlotStatus(static_cast<GameCore::SlotStatus>(1));
-    GameCore::Reporting::ConfigurationEvent::Type kConfigurationEventType(
-        0x6d134254u, GameCore::Configuration::Player::Key_SlotStatus);
-    auto* pkContext = GameCore::Context::Globals::EditContext();
-    auto& kRootValues = pkContext->EditConfiguration().EditRootValues();
     GameCore::Reporting::ConfigurationEvent::Send(
-        kConfigurationEventType, eNewPlayer, kRootValues);
+        GameCore::Reporting::ConfigurationEvent::Type(0x6d134254u, GameCore::Configuration::Player::Key_SlotStatus),
+        eNewPlayer, GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues());
 
     GameCore::Player::InitializationParameters kParams;
     kParams.m_ePlayer = eNewPlayer;
@@ -430,42 +430,35 @@ void GameCore::Barbarian::ClansManager::ConvertTribeToMinorCiv(
     auto& kBarbarianPlayer = GameCore::Context::Globals::EditPlayer(
         m_pBarbarianManager->GetPlayer()->GetID());
     for (auto& kUnit : kBarbarianPlayer.EditUnits()) {
-        if (kUnit.IsDead()) continue;
-        if (kUnit.IsDelayedDeath()) continue;
-        if (kUnit.GetBarbarianTribeIndex() != iTribeIndex) continue;
-        if (IsClanExcludeUnitType(kUnit.GetType())) continue;
-        GameCore::Unit::Instance* pUnit = nullptr;
-        GameCore::Unit::Manager::Edit().ChangeOwner(
-            &kUnit, eNewPlayer, false, true, &pUnit);
-        pUnit->SetOriginalOwner(eNewPlayer);
+        if (kUnit.IsDead() || kUnit.IsDelayedDeath()) continue;
+        if (kUnit.GetBarbarianTribeIndex() == iTribeIndex) {
+            if (!IsClanExcludeUnitType(kUnit.GetType())) {
+                GameCore::Unit::Instance* pUnit = nullptr;
+                GameCore::Unit::Manager::Edit().ChangeOwner(
+                    &kUnit, eNewPlayer, false, true, &pUnit);
+                pUnit->SetOriginalOwner(eNewPlayer);
+            }
+        }
     }
     kPlayer.GetAiControlManager().InitializePostLoad();
     GameCore::Context::Globals::GetGame()->GetSignals().OnBarbarianTribeConvertedToCiv.Dispatch(
         pkTribe, eNewPlayer);
     Localization::String szMessage;
-    {
-        const auto& szMessageLookup = Localization::Lookup(
-            "LOC_NOTIFICATION_CLAN_CONVERTED_TO_CITY_STATE_MESSAGE");
-        szMessage = szMessageLookup;
-    }
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_CLAN_CONVERTED_TO_CITY_STATE_MESSAGE");
     Localization::String szSummary;
-    {
-        const auto& szSummaryLookup = Localization::Lookup(
-            "LOC_NOTIFICATION_CLAN_CONVERTED_TO_CITY_STATE_SUMMARY");
-        szSummary = szSummaryLookup;
-    }
+    szSummary = Localization::Lookup("LOC_NOTIFICATION_CLAN_CONVERTED_TO_CITY_STATE_SUMMARY");
     szSummary << pkTribeNameInfo->GetTribeDisplayName();
     szSummary << pkNextPlayerConfig->GetCivilizationShortDescription();
     for (auto* pkOtherPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        if (!pkOtherPlayer->GetVisibility().IsRevealed(kTribeLocation)) continue;
-        const auto eOtherPlayer = pkOtherPlayer->GetID();
-        GameCore::Player::ComponentID kViewingObject;
-        GameCore::Player::Manager::GetInstance().Meet(
-            eOtherPlayer, eNewPlayer, pkCampPlot, kViewingObject);
-        if (!pkOtherPlayer->IsHuman()) continue;
-        GameCore::Reporting::Notification::Send(
-            eOtherPlayer, GameCore::Reporting::Notification::Type(0xada8bc3fu),
-            kTribeLocation, szMessage, szSummary);
+        if (pkOtherPlayer->GetVisibility().IsRevealed(kTribeLocation)) {
+            GameCore::Player::Manager::GetInstance().Meet(
+                pkOtherPlayer->GetID(), eNewPlayer, pkCampPlot, GameCore::Player::ComponentID());
+            if (pkOtherPlayer->IsHuman()) {
+                GameCore::Reporting::Notification::Send(
+                    pkOtherPlayer->GetID(), GameCore::Reporting::Notification::Type(0xada8bc3fu),
+                    kTribeLocation, szMessage, szSummary);
+            }
+        }
     }
 }
 
@@ -1176,22 +1169,22 @@ bool GameCore::Barbarian::ClansManager::IsUnitAllowedByTribeData(
         const auto* pkUnitTraitInfo = pkUnitInfo->GetTraitReference();
         if (pkUnitTraitInfo) {
             for (auto* pkCivTraitInfo : GameCore::Definitions::GetCivilizationTraitDefinitions()) {
-                if (pkCivTraitInfo->GetTraitTypeHash() != pkUnitTraitInfo->GetTraitTypeHash()) continue;
-                for (auto* pkMajorPlayer : kPlayerManager.GetWasEverAliveMajors()) {
-                    const auto eMajorPlayerCiv = pkMajorPlayer->GetCivilizationType();
-                    if (int(eMajorPlayerCiv) == -1) continue;
-                    const auto* pkMajorCivInfo = kCivInfos.At(static_cast<uint>(eMajorPlayerCiv));
-                    if (pkMajorCivInfo->GetCivilizationType() == pkCivTraitInfo->GetCivilizationType())
-                        return false;
+                // XP2 compares the trait name pointers directly, as it does the civilization names.
+                if (pkCivTraitInfo->GetTraitType() == pkUnitTraitInfo->GetTraitType()) {
+                    for (auto* pkMajorPlayer : kPlayerManager.GetWasEverAliveMajors()) {
+                        const auto* pkMajorCivInfo = kCivInfos.At(
+                            static_cast<uint>(pkMajorPlayer->GetCivilizationType()));
+                        if (pkMajorCivInfo->GetCivilizationType() == pkCivTraitInfo->GetCivilizationType())
+                            return false;
+                    }
                 }
             }
         }
 
         int iCurUnitsOfType = 0;
         for (const auto& kUnit : pkPlayer->GetUnits()) {
-            if (kUnit.GetBarbarianTribeIndex() == pkTribe->GetTribeIndex() &&
-                kUnit.GetType() == eUnitType)
-                ++iCurUnitsOfType;
+            if (kUnit.GetBarbarianTribeIndex() != pkTribe->GetTribeIndex()) continue;
+            if (kUnit.GetType() == eUnitType) ++iCurUnitsOfType;
         }
         return iCurUnitsOfType < pkUnitConditionInfo->GetMaxPerTribe();
     }

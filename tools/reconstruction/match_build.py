@@ -684,9 +684,12 @@ def source_contexts(sources, tree, includes=()):
         # an unwind edge before sending the route upgrade notification.
         # The promise notifications at 0x2aafd10 and 0x2ab03b0 also
         # see these constructors from GameCore_PlayerComponentID.h:143-144.
+        # The same header supplies the temporary ID for Meet in
+        # ConvertTribeToMinorCiv (0x2637fc2).
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
         if (("GameCore/Player/ComponentID.cpp" in context
-             or source.resolve() in (diplomacy, ROOT / "native/src/GameCore/Player/Trade.cpp"))
+             or source.resolve() in (diplomacy, ROOT / "native/src/GameCore/Player/Trade.cpp",
+                                    ROOT / "native/src/GameCore/Barbarian/ClansManager.cpp"))
                 and constructors not in includes):
             context.extend(["-include", constructors])
         if context and len(sources) <= 20:
