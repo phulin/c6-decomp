@@ -370,8 +370,11 @@ def source_contexts(sources, tree, includes=()):
         # The game effects unity build also sees the Instance accessors
         # and log priority getter. Their nonthrowing bodies affect cleanup
         # at 0x23de346 and in the modifier attachment loops (0x23e2fc0).
+        # At 0x262ae50 the allocator sees the nonthrowing two-string
+        # ArgumentDefinition constructor and omits its exception cleanup.
         if source.resolve() == ROOT / "native/src/GameEffects/GameEventHandler.cpp":
-            for path in ("GameCore/Game/Signals.cpp", "GameEffects/Instance.cpp",
+            for path in ("GameCore/Game/Signals.cpp", "GameEffects/ArgumentDefinition.cpp",
+                         "GameEffects/Instance.cpp",
                          "GameEffects/Logging/Functions.cpp", "GameEffects/ObjectPool.cpp"):
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
