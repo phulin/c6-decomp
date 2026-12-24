@@ -65,6 +65,7 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameCore/Unit/Trade.hpp"
@@ -78,6 +79,9 @@
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/Religion.inl"
+
+// XP2 sees the owner variable accessor when generating IInstance::GetOwner.
+template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
 
 // Linux XP2 RVA 0x21a8f80
 bool GameCore::AI::Targets::IsInitialized() const {
