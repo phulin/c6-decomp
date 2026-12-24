@@ -86,6 +86,9 @@
 
 #include <algorithm>
 
+template Types::ptr64<unsigned>::operator unsigned*() const;
+template void Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>>::Destroy(unsigned*, unsigned);
+
 namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x201d2b0
