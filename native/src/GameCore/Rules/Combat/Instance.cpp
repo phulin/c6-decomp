@@ -1,3 +1,4 @@
+#include "GameCore/Combat/Results.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "FixedPointT.inl"
 #include <climits>

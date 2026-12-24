@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Item/GreatWork.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariant.inl"
