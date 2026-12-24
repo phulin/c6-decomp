@@ -289,38 +289,44 @@ void DiplomaticActionEvaluators::Uninitialize() {
 GameCore::FixedPoint DiplomaticActionEvaluators::Cost(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, const GameCore::AI::Diplomatic * c) const {
     const int i = static_cast<int>(action);
     if (i < 0 || i >= static_cast<int>(m_costs.size())) return FixedPoint{0};
-    const auto pFunc = m_costs[i];
-    if (!pFunc) return FixedPoint{0};
-    FixedPoint baseCost = pFunc(a, b, c);
-    const auto preference = c->GetActionDesirability(action);
-    if (preference == DiplomaticPreference::DISFAVORED) {
-        if (baseCost > FixedPoint{0}) return baseCost * FixedPoint{2};
-        return FixedPoint{0};
+    auto pFunc = m_costs[i];
+    if (pFunc) {
+        FixedPoint baseCost = pFunc(a, b, c);
+        switch (c->GetActionDesirability(action)) {
+        case DiplomaticPreference::FAVORED:
+            baseCost = baseCost < 0 ? baseCost * 2 : 0;
+            break;
+        case DiplomaticPreference::DISFAVORED:
+            baseCost = baseCost > 0 ? baseCost * 2 : 0;
+            break;
+        default:
+            break;
+        }
+        return baseCost;
     }
-    if (preference == DiplomaticPreference::FAVORED) {
-        if (baseCost < FixedPoint{0}) return baseCost * FixedPoint{2};
-        return FixedPoint{0};
-    }
-    return baseCost;
+    return FixedPoint{0};
 }
 
 // Linux XP2 RVA 0x20855c0
 GameCore::FixedPoint DiplomaticActionEvaluators::Desirability(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, const GameCore::AI::Diplomatic * c) const {
     const int i = static_cast<int>(action);
     if (i < 0 || i >= static_cast<int>(m_costs.size())) return FixedPoint{0};
-    const auto pFunc = m_desirabilities[i];
-    if (!pFunc) return FixedPoint{0};
-    FixedPoint baseDesire = pFunc(a, b, c);
-    const auto preference = c->GetActionDesirability(action);
-    if (preference == DiplomaticPreference::DISFAVORED) {
-        if (baseDesire < FixedPoint{0}) return baseDesire * FixedPoint{2};
-        return FixedPoint{0};
+    auto pFunc = m_desirabilities[i];
+    if (pFunc) {
+        FixedPoint baseDesire = pFunc(a, b, c);
+        switch (c->GetActionDesirability(action)) {
+        case DiplomaticPreference::FAVORED:
+            baseDesire = baseDesire > 0 ? baseDesire * 2 : 0;
+            break;
+        case DiplomaticPreference::DISFAVORED:
+            baseDesire = baseDesire < 0 ? baseDesire * 2 : 0;
+            break;
+        default:
+            break;
+        }
+        return baseDesire;
     }
-    if (preference == DiplomaticPreference::FAVORED) {
-        if (baseDesire > FixedPoint{0}) return baseDesire * FixedPoint{2};
-        return FixedPoint{0};
-    }
-    return baseDesire;
+    return FixedPoint{0};
 }
 
 // Linux XP2 RVA 0x2085750
