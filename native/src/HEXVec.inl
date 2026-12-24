@@ -20,3 +20,21 @@ inline __attribute__((always_inline)) HEXVec HEXVec::operator/=(float fVal) {
 inline __attribute__((always_inline)) HEXVec HEXVec::operator/(float fVal) const {
     return HEXVec(x / fVal, y / fVal);
 }
+
+// Inlined at Linux XP2 0x2160ea1 (Math_Hex.h:227).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator-(const HEXVec& rhs) const {
+    return HEXVec(x - rhs.x, y - rhs.y);
+}
+
+// Inlined at Linux XP2 0x2161092 (Math_Hex.h:242-243).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator-=(const HEXVec& rhs) {
+    x -= rhs.x;
+    y -= rhs.y;
+    z = -x - y;
+    return *this;
+}
+
+// Inlined at Linux XP2 0x2160fcb (Math_Hex.h:259).
+inline __attribute__((always_inline)) bool HEXVec::operator!=(const HEXVec& rhs) const {
+    return x != rhs.x || y != rhs.y || z != rhs.z;
+}

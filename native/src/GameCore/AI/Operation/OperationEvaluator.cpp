@@ -1,4 +1,9 @@
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/AliveIDs.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/AI/BarbarianKnowledge.inl"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -235,76 +240,106 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
     bool hasTarget = false;
     const GameCore::AI::Operation::Operation * operationBackup = m_operationBackupId == UINT32_MAX
         ? nullptr : m_owner->GetMilitaryAI().GetOperation(m_operationBackupId);
-    const int DEFAULT_ALLY_VALUE = 100;
-    bool getEnemyStrength = !m_enemy ||
-        m_enemy->GetStats().GetMaxMeleeStrengthTrained() + static_cast<int>(TARGET_STRENGTH_RATE) <
-        m_owner->GetStats().GetMaxMeleeStrengthTrained();
-
-    for (;;) {
+    while (!hasTarget) {
         float targetStrength = 0.0f;
+        bool getEnemyStrength = !m_enemy ||
+            m_enemy->GetStats().GetMaxMeleeStrengthTrained() + static_cast<int>(TARGET_STRENGTH_RATE) <
+            m_owner->GetStats().GetMaxMeleeStrengthTrained();
 
         if (m_operation->TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT ||
             m_operation->TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT) {
-            if (!m_enemy)
+            if (!m_enemy || i >= static_cast<int>(knowledge.NumKnownCities()))
+                return false;
+            const auto * city = &knowledge.GetKnownCity(static_cast<uint>(i));
+            while (i++ < static_cast<int>(knowledge.NumKnownCities())) {
+                if (city->OwnedBy(m_enemy->GetID()) && city->GetLocation().IsValid()) {
+                    if (!m_operation->TargetParameter && city->GetNumDefenses() > city->GetNumDefensiveDistricts())
+                        continue;
+                    if (operationBackup && city->GetLocation() == operationBackup->GetTargetPoint())
+                        continue;
+                    if (m_owner->GetMilitaryAI().IsActivelyTargeting(city->GetLocation()))
+                        continue;
+
+                    bool hasPath = false;
+                    for (const auto & ownCity : m_owner->GetCities()) {
+                        if (ownCity.GetCityBuildAI().GetTrade().HasTradePathTo(city->GetId())) {
+                            hasPath = true;
+                            break;
+                        }
+                    }
+                    if (!hasPath) continue;
+                    location = city->GetLocation();
+                    if (!m_operation->MustHaveNukes ||
+                        !GameCore::Game::Fallout::Manager::Get().HasFallout(location)) {
+                        targetValue = GameCore::AI::ValueManager::CityCaptureValue(
+                            city->GetId(), m_owner->GetGrandStrategicAI().GetPlayerDiscount(),
+                            *m_owner, m_operation->MustHaveNukes, true);
+                    }
+                    break;
+                }
+                if (i >= static_cast<int>(knowledge.NumKnownCities())) return false;
+                city = &knowledge.GetKnownCity(static_cast<uint>(i));
+            }
+        } else if (m_operation->TargetType == GameCore::AI::TARGET_ALLY_SUPPORT) {
+            if (!m_enemy || i >= static_cast<int>(knowledge.NumKnownCities()))
                 return false;
 
-            const int cityCount = static_cast<int>(knowledge.NumKnownCities());
-            for (;;) {
-                if (i >= cityCount)
-                    return false;
-                const GameCore::AI::CityKnowledge & city = knowledge.GetKnownCity(static_cast<uint>(i++));
-                if (!city.OwnedBy(m_enemy->GetID()) || !city.GetLocation().IsValid())
-                    continue;
-
-                bool hasPath = false;
-                for (const auto & ownCity : m_owner->GetCities()) {
-                    if (ownCity.GetCityBuildAI().GetTrade().HasTradePathTo(city.GetId())) {
-                        hasPath = true;
+            const auto * city = &knowledge.GetKnownCity(static_cast<uint>(i));
+            const int ALLY_SEARCH_RADIUS = 5;
+            const int DEFAULT_ALLY_VALUE = 100;
+            GameCore::AI::CivKnowledge::ArmyInfo enemyInfo;
+            while (i++ < static_cast<int>(knowledge.NumKnownCities())) {
+                if (city->OwnedBy(m_enemy->GetID()) && m_owner->GetDiplomacy().HasAllied(m_enemy->GetID())) {
+                    for (const auto & aliveMajor : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+                        if (m_owner->GetDiplomacy().IsAtWarWith(aliveMajor))
+                            targetStrength += static_cast<float>(knowledge.GetArmyAt(
+                                aliveMajor, city->GetLocation(), ALLY_SEARCH_RADIUS, enemyInfo, 0, 2, false));
+                    }
+                    if (targetStrength > 0.0f) {
+                        targetValue = DEFAULT_ALLY_VALUE;
+                        location = city->GetLocation();
+                        break;
+                    }
+                } else if (m_owner->GetDiplomacy().IsAtWarWith(city->GetOwner())) {
+                    targetStrength += static_cast<float>(knowledge.GetArmyAt(
+                        m_enemy->GetID(), city->GetLocation(), ALLY_SEARCH_RADIUS, enemyInfo, 0, 2, false));
+                    if (targetStrength > 0.0f) {
+                        targetValue = DEFAULT_ALLY_VALUE;
+                        location = city->GetLocation();
                         break;
                     }
                 }
-                if ((!m_operation->TargetParameter && city.GetNumDefenses() > city.GetNumDefensiveDistricts()) ||
-                    (operationBackup && operationBackup->GetTargetPoint() == city.GetLocation()) ||
-                    m_owner->GetMilitaryAI().IsActivelyTargeting(city.GetLocation()) || !hasPath) {
-                    i = cityCount + 1;
-                    break;
-                }
-
-                location = city.GetLocation();
-                if (!m_operation->MustHaveNukes ||
-                    !GameCore::Game::Fallout::Manager::Get().HasFallout(location)) {
-                    const GameCore::FixedPoint discount = m_owner->GetGrandStrategicAI().GetPlayerDiscount();
-                    targetValue = GameCore::AI::ValueManager::CityCaptureValue(
-                        city.GetId(), discount, *m_owner, m_operation->MustHaveNukes, true);
-                }
-                break;
-            }
-        } else if (m_operation->TargetType == GameCore::AI::TARGET_ALLY_SUPPORT) {
-            const int cityCount = static_cast<int>(knowledge.NumKnownCities());
-            if (!m_enemy || i >= cityCount)
-                return false;
-
-            const GameCore::AI::CityKnowledge & city = knowledge.GetKnownCity(static_cast<uint>(i));
-            const int ALLY_SEARCH_RADIUS = 5;
-            GameCore::AI::CivKnowledge::ArmyInfo enemyInfo;
-            while (i++ < cityCount) {
-                if (city.OwnedBy(m_enemy->GetID()) && m_owner->GetDiplomacy().HasAllied(m_enemy->GetID())) {
-                    for (GameCore::PlayerTypes aliveMajor : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-                        if (m_owner->GetDiplomacy().IsAtWarWith(aliveMajor))
-                            targetStrength += static_cast<float>(knowledge.GetArmyAt(
-                                aliveMajor, city.GetLocation(), ALLY_SEARCH_RADIUS, enemyInfo, 0, 2, false));
-                    }
-                } else if (m_owner->GetDiplomacy().IsAtWarWith(city.GetOwner())) {
-                    targetStrength += static_cast<float>(knowledge.GetArmyAt(
-                        m_enemy->GetID(), city.GetLocation(), ALLY_SEARCH_RADIUS, enemyInfo, 0, 2, false));
-                }
-                if (targetStrength > 0.0f) {
-                    targetValue = DEFAULT_ALLY_VALUE;
-                    location = city.GetLocation();
-                    break;
-                }
             }
             getEnemyStrength = false;
+        } else if (m_operation->TargetType == GameCore::AI::TARGET_MY_CITY) {
+            if (m_enemy || i >= static_cast<int>(knowledge.NumKnownCities())) return false;
+            const auto * city = &knowledge.GetKnownCity(static_cast<uint>(i));
+            while (i++ < static_cast<int>(knowledge.NumKnownCities())) {
+                if (city->OwnedBy(m_owner->GetID())) {
+                    const auto * cityInstance = GameCore::City::CManager::GetCity(city->GetId());
+                    if (!cityInstance || (m_operation->TargetParameter > 0 && !cityInstance->GetCityBuildAI().IsUnderThreat()))
+                        continue;
+                    targetStrength = static_cast<float>(city->GetDefense(false));
+                    if (city->GetNumDefenses() >= 2)
+                        targetStrength *= 1.5f;
+                    if (city->GetNumDefensiveDistricts() >= 2)
+                        targetStrength *= 1.5f;
+                    if (m_operation->MaxTargetStrength >= 0 &&
+                        targetStrength > static_cast<float>(m_operation->MaxTargetStrength))
+                        continue;
+                    location = city->GetLocation();
+                    break;
+                }
+                if (i >= static_cast<int>(knowledge.NumKnownCities())) return false;
+                city = &knowledge.GetKnownCity(static_cast<uint>(i));
+            }
+        } else if (m_operation->TargetType == GameCore::AI::TARGET_SETTLE_LOCATION) {
+            GameCore::PlotCoord backup = operationBackup ? operationBackup->GetTargetPoint() : GameCore::PlotCoord{};
+            if (i++)
+                return false;
+            targetValue = m_owner->GetGrandStrategicAI().GetBestSettleLocation(location, backup);
+            if (targetValue <= GameCore::FixedPoint{0})
+                return false;
         } else if (m_operation->TargetType == GameCore::AI::TARGET_BARBARIAN_CAMP) {
             const auto & camps = knowledge.GetKnownBarbCamps();
             if (i >= static_cast<int>(camps.size()))
@@ -312,7 +347,7 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
             if (!m_owner->IsBarbarian() && m_enemy && !m_enemy->IsBarbarian())
                 return false;
 
-            const GameCore::AI::BarbarianKnowledge & camp = camps[static_cast<uint>(i++)];
+            const GameCore::AI::BarbarianKnowledge & camp = camps[i++];
             targetStrength = 6.0f;
             if (!m_owner->IsBarbarian() && !m_enemy) {
                 GameCore::AI::CivKnowledge::ArmyInfo enemyInfo;
@@ -322,41 +357,6 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
             }
             location = camp.GetLocation();
             targetValue = static_cast<int>(camps.size() * 50u);
-        } else if (m_operation->TargetType == GameCore::AI::TARGET_MY_CITY) {
-            if (m_enemy)
-                return false;
-            const int cityCount = static_cast<int>(knowledge.NumKnownCities());
-            for (;;) {
-                if (i >= cityCount)
-                    return false;
-                const GameCore::AI::CityKnowledge & city = knowledge.GetKnownCity(static_cast<uint>(i++));
-                if (!city.OwnedBy(m_owner->GetID()))
-                    continue;
-
-                const GameCore::City::Instance * cityInstance = GameCore::City::CManager::GetCity(city.GetId());
-                if (!cityInstance)
-                    continue;
-                if (m_operation->TargetParameter > 0 && !cityInstance->GetCityBuildAI().IsUnderThreat())
-                    continue;
-
-                targetStrength = static_cast<float>(city.GetDefense(false));
-                if (city.GetNumDefenses() >= 2)
-                    targetStrength *= 1.5f;
-                if (city.GetNumDefensiveDistricts() >= 2)
-                    targetStrength *= 1.5f;
-                if (m_operation->MaxTargetStrength < 0 ||
-                    targetStrength <= static_cast<float>(m_operation->MaxTargetStrength)) {
-                    location = city.GetLocation();
-                    break;
-                }
-            }
-        } else if (m_operation->TargetType == GameCore::AI::TARGET_SETTLE_LOCATION) {
-            GameCore::PlotCoord backup = operationBackup ? operationBackup->GetTargetPoint() : GameCore::PlotCoord{};
-            if (i++)
-                return false;
-            targetValue = m_owner->GetGrandStrategicAI().GetBestSettleLocation(location, backup);
-            if (targetValue <= GameCore::FixedPoint{0})
-                return false;
         } else if (m_operation->TargetType == GameCore::AI::TARGET_NAVAL_SUPERIORITY) {
             if (i++)
                 return false;
@@ -377,11 +377,11 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
                 location = nearestSeaLocation;
             }
             if (location.IsValid()) {
-                for (const GameCore::Player::Instance * major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                for (const auto & major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     targetStrength = std::max(targetStrength,
                         static_cast<float>(major->GetStats().GetMaxMeleeStrengthTrained()));
                 }
-                targetValue = DEFAULT_ALLY_VALUE;
+                targetValue = 100;
             }
         } else if (m_operation->TargetType == GameCore::AI::TARGET_DISASTER_CAPABLE) {
             if (m_enemy && (m_enemy->IsBarbarian() || m_enemy->IsFreeCities()))
@@ -390,7 +390,7 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
             ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> possibleDisasterLocations;
             if (m_enemy) {
                 GameCore::Game::RandomEvents::Get().GetLocationsForPossibleTriggerableEvents(
-                    m_owner->GetID(), possibleDisasterLocations, m_enemy->GetID());
+                    m_owner->GetID(), possibleDisasterLocations, m_enemy ? m_enemy->GetID() : m_owner->GetID());
             } else {
                 GameCore::Map::Feature::Manager::Get().GetEruptionSusceptibleTiles(
                     m_owner->GetID(), possibleDisasterLocations);
@@ -398,17 +398,19 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
             if (i >= static_cast<int>(possibleDisasterLocations.size()))
                 return false;
             const GameCore::Map::Plot::Instance * plot = GameCore::Context::Globals::GetMap()->GetPlot(
-                possibleDisasterLocations[static_cast<uint>(i++)]);
+                possibleDisasterLocations[i++]);
             location = plot->GetLocation();
             targetValue = 1000;
         } else if (m_operation->TargetType == GameCore::AI::TARGET_SCRIPT_SUPPLIED) {
             if (i++)
                 return false;
 
+            const auto & scriptHook = m_operation->TargetLuaScript;
+            GameCore::PlotCoord plotIndex;
             Data::TypedVariantMap targetInfo(&ms_kVariantManager);
             GameCore::Lua::Args::Handle args;
             GameCore::Interfaces::IScriptSystem1 * scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-            if (GameCore::Lua::Utility::CallProcessor(scriptSystem, m_operation->TargetLuaScript.c_str(),
+            if (GameCore::Lua::Utility::CallProcessor(scriptSystem, scriptHook.c_str(),
                                                       args.get(), targetInfo)) {
                 if (const Data::TypedVariant * x = targetInfo.FindVariant(0x1d5666bbu)) {
                     location.x = static_cast<int>(*x);
@@ -425,8 +427,9 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
             if (m_operation->MaxTargetDefense >= 0 && strength > m_operation->MaxTargetDefense)
                 continue;
         }
-        return location.IsValid() || m_operation->TargetType == GameCore::AI::TARGET_SCRIPT_SUPPLIED;
+        hasTarget = true;
     }
+    return location.IsValid() || m_operation->TargetType == GameCore::AI::TARGET_SCRIPT_SUPPLIED;
 }
 
 } // namespace GameCore::AI::Operation
