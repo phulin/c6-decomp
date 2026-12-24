@@ -194,14 +194,9 @@ int32 IPlayerCulture::lSetProgressingCivic(lua_State* L) {
         Utility::NumberOrHashArray kArray;
         Utility::GetNumberOrHashArray(L, 2, kArray);
         if (kArray.size()) {
-            // XP2 passes the integer buffer to the enum queue. Convert each ID
-            // before insertion so the queue only reads objects of its own type.
-            const auto* ids = kArray.data();
-            auto count = kArray.size();
-            Utilities::Queue<CivicTypes, 4> kQueue;
-            do {
-                kQueue.PushBack(static_cast<CivicTypes>(*ids++));
-            } while (--count);
+            // XP2 passes its int-backed enum IDs straight to the queue constructor.
+            Utilities::Queue<CivicTypes, 4> kQueue(
+                reinterpret_cast<const CivicTypes*>(kArray.data()), kArray.size());
             Player::Culture::InsertMode eInsertMode = Player::Culture::EXCLUSIVE;
             if (lua_gettop(L) >= 3)
                 eInsertMode = static_cast<Player::Culture::InsertMode>(lua_tointeger(L, 3));
