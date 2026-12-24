@@ -2,7 +2,7 @@
 #include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "AutoVariableString.hpp"
@@ -29,6 +29,7 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/ReligionAccess.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
@@ -600,97 +601,120 @@ void Manager::ViewPlotContents(GameCore::PlayerTypes eOwner, int iPlotIndex,
                                int iRevealedFromPlotIndex, bool bFirstRevealForOwner,
                                GameCore::RevealedState eRevealedState,
                                GameCore::Player::ComponentID kViewingObject) {
-    const GameCore::Map::IInstance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+    auto & kPlayerVisibilityManager = GameCore::Context::Globals::EditPlayerVisibility();
+    const auto * pkMap = GameCore::Context::Globals::GetMap();
+    if (!pkMap) return;
+    const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
     GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eOwner);
-    const GameCore::Unit::Instance * pkViewingUnit =
+    const auto ePlotOwner = pkPlot->GetOwner();
+    const GameCore::Unit::Instance * const pkViewingUnit =
         GameCore::Unit::CManager::GetUnit(kViewingObject);
     GameCore::Rules::Diplomacy::Get().ViewPlot(eOwner, pkPlot,
         iRevealedFromPlotIndex, bFirstRevealForOwner, eRevealedState, kViewingObject);
     if (eRevealedState == GameCore::RevealedState::REVEALED_VISIBLE) {
-        const GameCore::Map::UnitContainer & kMapUnits = kMap.GetUnits();
+        const GameCore::Map::UnitContainer & kMapUnits = GameCore::Context::Globals::GetMap()->GetUnits();
         for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
             const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
-                kMapUnits.GetUnits(pkPlot->GetLocation(), kMapUnits.GetLayerIndexID(iLayerIndex));
-            for (auto it = kPlotUnits.begin(); it != kPlotUnits.end(); ++it) {
-                const GameCore::Player::ComponentID kUnitID(*it);
-                const GameCore::Unit::Instance * pkUnit =
-                    GameCore::Unit::CManager::GetUnit(kUnitID);
-                if (!pkUnit || kUnitID.GetOwner() == eOwner) continue;
-                GameCore::Rules::Diplomacy::Get().ViewUnit(eOwner, pkUnit, pkPlot,
-                    iRevealedFromPlotIndex, bFirstRevealForOwner, kViewingObject);
-                GameCore::Rules::Units::Get().ViewUnit(eOwner, pkUnit,
-                    iRevealedFromPlotIndex, bFirstRevealForOwner);
-            }
-        }
-        const GameCore::ContinentTypes eContinent = pkPlot->GetContinentType();
-        if (eContinent != GameCore::ContinentTypes(-1) &&
-            !kPlayer.HasFoundContinent(eContinent)) {
-            kPlayer.SetHasFoundContinent(eContinent, true);
-            GameCore::Game::Instance & kGame = *GameCore::Context::Globals::GetGame();
-            kGame.GetSignals().OnFindNewContinent.Dispatch(eOwner, eContinent);
-            if (pkViewingUnit)
-                kGame.GetSignals().OnUnitFindNewContinent.Dispatch(pkViewingUnit, eContinent);
-            Localization::String szMessage = Localization::Lookup(
-                "LOC_NOTIFICATION_DISCOVER_CONTINENT_MESSAGE");
-            Localization::String szSummary = Localization::Lookup(
-                "LOC_NOTIFICATION_DISCOVER_CONTINENT_SUMMARY");
-            szSummary.PushArgument(GameCore::Definitions::GetContinentDefinitions()
-                .At(static_cast<uint>(eContinent))->GetDescription());
-            GameCore::Reporting::Notification::Send(eOwner,
-                GameCore::Reporting::Notification::Type(0x342afde6),
-                pkPlot->GetLocation(), szMessage, szSummary);
-        }
-    }
-    if (bFirstRevealForOwner && eRevealedState != GameCore::RevealedState::NOT_REVEALED) {
-        if (pkPlot->IsGoodyNotify()) {
-            Localization::String szMessage = Localization::Lookup(
-                "LOC_NOTIFICATION_DISCOVER_GOODY_HUT_MESSAGE");
-            Localization::String szSummary = Localization::Lookup(
-                "LOC_NOTIFICATION_DISCOVER_GOODY_HUT_SUMMARY");
-            GameCore::Reporting::Notification::Send(eOwner,
-                GameCore::Reporting::Notification::Type(0xe5cc5a74),
-                pkPlot->GetLocation(), szMessage, szSummary);
-        }
-        if (pkPlot->IsNaturalWonder()) {
-            const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-            if (!kPlayer.GetRevealedFeature(eFeature)) {
-                kPlayer.SetRevealedFeature(eFeature, true);
-                GameCore::Game::Instance & kGame = *GameCore::Context::Globals::GetGame();
-                kGame.GetSignals().OnFindWonder.Dispatch(eOwner, eFeature, pkPlot->GetLocation());
-                if (pkViewingUnit)
-                    kGame.GetSignals().OnUnitFindWonder.Dispatch(pkViewingUnit, eFeature, pkPlot->GetLocation());
-                Localization::String szMessage = Localization::Lookup(
-                    "LOC_NOTIFICATION_DISCOVER_NATURAL_WONDER_MESSAGE");
-                Localization::String szSummary = Localization::Lookup(
-                    "LOC_NOTIFICATION_DISCOVER_NATURAL_WONDER_SUMMARY");
-                szMessage.PushArgument(GameCore::Definitions::GetFeatureDefinitions()
-                    .At(static_cast<uint>(eFeature))->GetName());
-                GameCore::Reporting::Notification::Send(eOwner,
-                    GameCore::Reporting::Notification::Type(0xb1c06f51),
-                    pkPlot->GetLocation(), szMessage, szSummary);
-                const int iRelics = kPlayer.GetReligion().GetNaturalWonderRelic();
-                if (iRelics > 0) {
-                    GameCore::City::Instance * pkCapital = kPlayer.GetCities().GetCapitalCity();
-                    if (pkCapital)
-                        for (int i = 0; i < iRelics; ++i)
-                            kPlayer.EditReligion().CreateRelic(pkCapital->GetLocation(),
-                                GameCore::RelicSource(0x28c7ddf5));
+                kMapUnits.GetUnitsByIndex(pkPlot->GetLocation(), iLayerIndex);
+            GameCore::Map::ComponentIDFixedVector::const_iterator it;
+            for (it = kPlotUnits.begin(); it != kPlotUnits.end(); ++it) {
+                auto & kOwner = GameCore::Context::Globals::GetPlayer(it->GetOwner());
+                if (kOwner.GetID() != eOwner) {
+                    auto * pkUnit = kOwner.GetUnits().Find(it->GetID());
+                    if (pkUnit) {
+                        GameCore::Rules::Diplomacy::Get().ViewUnit(eOwner, pkUnit, pkPlot,
+                            iRevealedFromPlotIndex, bFirstRevealForOwner, kViewingObject);
+                        GameCore::Rules::Units::Get().ViewUnit(eOwner, pkUnit,
+                            iRevealedFromPlotIndex, bFirstRevealForOwner);
+                    }
                 }
             }
         }
     }
-    if (eRevealedState != GameCore::RevealedState::REVEALED_VISIBLE ||
-        !bFirstRevealForOwner || kPlayer.HasCircumnavigatedWorld()) return;
-    const Instance & kPlayerVis = GetVisibility(eOwner);
-    for (int iX = 0; iX < kMap.GetGridWidth(); ++iX) {
-        int iY = 0;
-        while (iY < kMap.GetGridHeight() && !kPlayerVis.IsRevealed(iX, iY)) ++iY;
-        if (iY == kMap.GetGridHeight()) return;
+
+    const auto eContinent = pkPlot->GetContinentType();
+    if (eRevealedState == GameCore::RevealedState::REVEALED_VISIBLE &&
+        eContinent != GameCore::ContinentTypes(-1) && !kPlayer.HasFoundContinent(eContinent)) {
+        kPlayer.SetHasFoundContinent(eContinent, true);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnFindNewContinent.Dispatch(eOwner, eContinent);
+        if (pkViewingUnit) {
+            GameCore::Context::Globals::GetGame()->GetSignals().OnUnitFindNewContinent.Dispatch(
+                pkViewingUnit, pkPlot->GetContinentType());
+        }
+        Localization::String szMessage = Localization::Lookup(
+            "LOC_NOTIFICATION_DISCOVER_CONTINENT_MESSAGE");
+        Localization::String szSummary = Localization::Lookup(
+            "LOC_NOTIFICATION_DISCOVER_CONTINENT_SUMMARY");
+        szSummary.PushArgument(GameCore::Definitions::GetContinentDefinitions()
+            .At(static_cast<uint>(eContinent))->GetDescription());
+        GameCore::Reporting::Notification::Send(eOwner,
+            GameCore::Reporting::Notification::Type(0x342afde6),
+            pkPlot->GetLocation(), szMessage, szSummary);
     }
-    kPlayer.SetHasCircumnavigatedWorld(true);
-    GameCore::Context::Globals::GetGame()->GetSignals().OnWorldCircumnavigated.Dispatch(
-        eOwner, pkPlot->GetLocation());
+
+    if (pkPlot->IsGoodyNotify() && bFirstRevealForOwner &&
+        eRevealedState != GameCore::RevealedState::NOT_REVEALED) {
+        Localization::String szMessage = Localization::Lookup(
+            "LOC_NOTIFICATION_DISCOVER_GOODY_HUT_MESSAGE");
+        Localization::String szSummary = Localization::Lookup(
+            "LOC_NOTIFICATION_DISCOVER_GOODY_HUT_SUMMARY");
+        GameCore::Reporting::Notification::Send(eOwner,
+            GameCore::Reporting::Notification::Type(0xe5cc5a74),
+            pkPlot->GetLocation(), szMessage, szSummary);
+    }
+    if (pkPlot->IsNaturalWonder() && bFirstRevealForOwner &&
+        eRevealedState != GameCore::RevealedState::NOT_REVEALED) {
+        if (!kPlayer.GetRevealedFeature(pkPlot->GetFeatureType())) {
+            kPlayer.SetRevealedFeature(pkPlot->GetFeatureType(), true);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnFindWonder.Dispatch(
+                eOwner, pkPlot->GetFeatureType(), pkPlot->GetLocation());
+            if (pkViewingUnit) {
+                GameCore::Context::Globals::GetGame()->GetSignals().OnUnitFindWonder.Dispatch(
+                    pkViewingUnit, pkPlot->GetFeatureType(), pkPlot->GetLocation());
+            }
+            const auto & kFeatures = GameCore::Definitions::GetFeatureDefinitions();
+            Localization::String szSummary;
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_NATURAL_WONDER_SUMMARY");
+            szSummary.PushArgument(kFeatures.At(static_cast<uint>(pkPlot->GetFeatureType()))->GetName());
+            Localization::String szMessage;
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_NATURAL_WONDER_MESSAGE");
+            GameCore::Reporting::Notification::Send(eOwner,
+                GameCore::Reporting::Notification::Type(0xb1c06f51),
+                pkPlot->GetLocation(), szMessage, szSummary);
+            if (kPlayer.GetReligion().GetNaturalWonderRelic() > 0) {
+                auto * pkCapital = kPlayer.GetCities().GetCapitalCity();
+                if (pkCapital) {
+                    for (int i = 0; i < kPlayer.GetReligion().GetNaturalWonderRelic(); ++i)
+                        kPlayer.EditReligion().CreateRelic(pkCapital->GetLocation(),
+                            GameCore::RelicSource(0x28c7ddf5));
+                }
+            }
+        }
+    }
+
+    if (!kPlayer.HasCircumnavigatedWorld() && bFirstRevealForOwner &&
+        eRevealedState == GameCore::RevealedState::REVEALED_VISIBLE) {
+        const Instance & kPlayerVis = GetVisibility(eOwner);
+        bool bRevealedAllColumns = true;
+        for (int iX = 0; iX < pkMap->GetGridWidth(); ++iX) {
+            bool bRevealedThisColumn = false;
+            for (int iY = 0; iY < pkMap->GetGridHeight(); ++iY) {
+                if (kPlayerVis.IsRevealed(iX, iY)) {
+                    bRevealedThisColumn = true;
+                    break;
+                }
+            }
+            if (!bRevealedThisColumn) {
+                bRevealedAllColumns = false;
+                break;
+            }
+        }
+        if (bRevealedAllColumns) {
+            kPlayer.SetHasCircumnavigatedWorld(true);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnWorldCircumnavigated.Dispatch(
+                eOwner, pkPlot->GetLocation());
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2bc1b20
