@@ -63,6 +63,7 @@ class Elf:
         self.functions = defaultdict(list)
         self.bss = defaultdict(list)
         self.constants = defaultdict(list)
+        self.relro_objects = defaultdict(list)
         self.local_files = {}
         self.initialized = defaultdict(list)
         self.dso_handles = []
@@ -88,6 +89,9 @@ class Elf:
                 self.local_files[sym] = filename
             elif sym.info == 1 and sym.name and self.sections[sym.section].name in (".data", ".data." + sym.name):
                 self.initialized[sym.name].append(sym)
+            elif (sym.info == 1 and sym.name and self.sections[sym.section].name
+                  in (".data.rel.ro", ".data.rel.ro." + sym.name)):
+                self.relro_objects[sym.name].append(sym)
             elif sym.info == 1 and sym.name and self.sections[sym.section].name.startswith(".rodata"):
                 self.constants[sym.name].append(sym)
                 self.local_files[sym] = filename
@@ -1070,7 +1074,17 @@ def string_table(image, obj, candidate, rel, address):
     """Verify each absolute string relocation against a linked RELATIVE entry."""
     index = rel.symbol.section
     table = obj.sections[index]
-    if table.name != ".data.rel.ro..Lswitch.table." + candidate.name:
+    if table.name.startswith(".data.rel.ro._ZN"):
+        # A namespace-scope array (e.g. AI::Control::progressNames) has
+        # its own internal symbol. Verify its identity, span and contents.
+        name = table.name.removeprefix(".data.rel.ro.")
+        original = image.relro_objects.get(name, ())
+        rebuilt = obj.relro_objects.get(name, ())
+        if (len(original) != 1 or len(rebuilt) != 1
+                or original[0].value != address or original[0].size != table.size
+                or rebuilt[0].section != index or rebuilt[0].value or rebuilt[0].size != table.size):
+            return None
+    elif table.name != ".data.rel.ro..Lswitch.table." + candidate.name:
         # Itanium local name _ZZ<enclosing encoding>E<source name>.
         prefix = ".data.rel.ro._ZZ" + candidate.name[2:] + "E"
         if not candidate.name.startswith("_Z") or not table.name.startswith(prefix):
@@ -1160,7 +1174,7 @@ def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None, p
                     target = addr
             elif (rel.symbol.info == 3 and off + 4 <= len(expected)
                   and 0 < rel.symbol.section < len(obj.sections)
-                  and obj.sections[rel.symbol.section].name.startswith((".data.rel.ro..Lswitch.table.", ".data.rel.ro._ZZ"))):
+                  and obj.sections[rel.symbol.section].name.startswith((".data.rel.ro..Lswitch.table.", ".data.rel.ro._ZZ", ".data.rel.ro._ZN"))):
                 addr = place + 4 + DISP.unpack_from(expected, off)[0]
                 proof = string_table(image, obj, candidate, rel, addr)
                 if proof:
