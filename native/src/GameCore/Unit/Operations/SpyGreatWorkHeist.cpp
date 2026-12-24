@@ -198,41 +198,6 @@ void SpyGreatWorkHeist::ResolveOperation(Unit::Instance * pkUnit) {
     Rules::EspionageResultTypes eResult = Rules::Espionage::Get().GetEspionageResult(
         eOperation, pkUnit, pkCounterSpy);
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        iIndex = static_cast<GreatWorkListIndex>(-1);
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        iIndex = static_cast<GreatWorkListIndex>(-1);
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        iIndex = static_cast<GreatWorkListIndex>(-1);
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        goto check_notifications;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        iIndex = static_cast<GreatWorkListIndex>(-1);
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
-        iIndex = FindBestGreatWorkToSteal(pkUnit->GetOwner(),
-            pkCity->GetDistricts().GetDistrictAt(pkUnit->GetLocation()));
-        if (iIndex != static_cast<GreatWorkListIndex>(-1))
-            pkUnit->EditEspionage().SetStolenGreatWork(iIndex);
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        goto check_notifications;
-    }
-check_notifications:
-    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-    break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         iIndex = FindBestGreatWorkToSteal(pkUnit->GetOwner(),
             pkCity->GetDistricts().GetDistrictAt(pkUnit->GetLocation()));
@@ -248,48 +213,58 @@ check_notifications:
         Rules::Espionage::Get().ResetSpyData(pkUnit);
         if (iIndex != static_cast<GreatWorkListIndex>(-1)) {
             Localization::String summary;
-            {
-                const Localization::String text = Localization::Lookup(
-                    "LOC_NOTIFICATION_SPY_HEIST_GREAT_WORK_SUMMARY");
-                summary = text;
-            }
+            summary = Localization::Lookup("LOC_NOTIFICATION_SPY_HEIST_GREAT_WORK_SUMMARY");
             summary << pkUnit->GetName();
             summary << pkCity->GetName();
-            const auto * pkGreatWork = kWorks.At(
-                static_cast<uint>(Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iIndex)].m_eType));
-            summary << pkGreatWork->GetName();
+            summary << kWorks.At(
+                static_cast<uint>(Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iIndex)].m_eType))->GetName();
 
             Localization::String message;
-            {
-                const Localization::String text = Localization::Lookup(
-                    "LOC_NOTIFICATION_SPY_HEIST_GREAT_WORK_MESSAGE");
-                message = text;
-            }
-            const auto eOwner = pkUnit->GetOwner();
-            Reporting::Notification::Send(eOwner,
+            message = Localization::Lookup("LOC_NOTIFICATION_SPY_HEIST_GREAT_WORK_MESSAGE");
+            Reporting::Notification::Send(pkUnit->GetOwner(),
                 Reporting::Notification::Type(0x1bbd151du), pkUnit->GetComponentID(), message, summary);
 
-            {
-                const Localization::String text = Localization::Lookup(
-                    "LOC_NOTIFICATION_SPY_ENEMY_HEIST_GREAT_WORK_SUMMARY");
-                summary = text;
-            }
+            summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_HEIST_GREAT_WORK_SUMMARY");
             summary << pkCity->GetName();
-            const auto * pkEnemyGreatWork = kWorks.At(
-                static_cast<uint>(Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iIndex)].m_eType));
-            summary << pkEnemyGreatWork->GetName();
-            {
-                const Localization::String text = Localization::Lookup(
-                    "LOC_NOTIFICATION_SPY_ENEMY_HEIST_GREAT_WORK_MESSAGE");
-                message = text;
-            }
+            summary << kWorks.At(
+                static_cast<uint>(Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iIndex)].m_eType))->GetName();
+            message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_HEIST_GREAT_WORK_MESSAGE");
             Reporting::Notification::Send(pkCity->GetOwner(),
                 Reporting::Notification::Type(0x8d6c281au), pkUnit->GetLocation(), message, summary);
         }
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        iIndex = FindBestGreatWorkToSteal(pkUnit->GetOwner(),
+            pkCity->GetDistricts().GetDistrictAt(pkUnit->GetLocation()));
+        if (iIndex != static_cast<GreatWorkListIndex>(-1))
+            pkUnit->EditEspionage().SetStolenGreatWork(iIndex);
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
     default:
-        iIndex = static_cast<GreatWorkListIndex>(-1);
         break;
     }
 
@@ -351,25 +326,23 @@ GreatWorkListIndex SpyGreatWorkHeist::FindBestGreatWorkToSteal(PlayerTypes eSpyi
 // Linux XP2 RVA 0x2db1210
 GreatWorkListIndex SpyGreatWorkHeist::HasGreatWorkToSteal(const Unit::Instance * pkUnit,
         const City::Instance * pkCity) const {
-    GreatWorkListIndex iReturnValue = static_cast<GreatWorkListIndex>(-1);
-    if (pkCity) {
-        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
-        const auto * rOperationDef = kOperations.Find(GetHash());
-        if (rOperationDef) {
-            const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-            if (pDistrict) {
-                const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
-                if (pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) {
-                    const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
-                    const GreatWorkListIndex iIndex = FindBestGreatWorkToSteal(
-                        pkUnit->GetOwner(), pkDistrict);
-                    if (iIndex != static_cast<GreatWorkListIndex>(-1))
-                        iReturnValue = iIndex;
-                }
+    if (!pkCity) return static_cast<GreatWorkListIndex>(-1);
+    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+    const auto * rOperationDef = kOperations.Find(GetHash());
+    if (rOperationDef) {
+        const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+        if (pDistrict) {
+            const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) {
+                const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                const GreatWorkListIndex iIndex = FindBestGreatWorkToSteal(
+                    pkUnit->GetOwner(), pkDistrict);
+                if (iIndex != static_cast<GreatWorkListIndex>(-1))
+                    return iIndex;
             }
         }
     }
-    return iReturnValue;
+    return static_cast<GreatWorkListIndex>(-1);
 }
 
 } // namespace GameCore::Unit::Operations
