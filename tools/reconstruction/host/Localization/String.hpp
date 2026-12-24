@@ -52,6 +52,8 @@ public:
     bool IsEmpty() const;
     // XP2 0x23ef8ae passes the result directly to char_traits<char>::length.
     const char* toUTF8();
+    // Civ6 VA 0x3be0ae0. XP2 checks the result at 0x29e0f3f.
+    bool Compose(unsigned int);
     // Civ6 VA 0x3be1a60 appends the argument and returns true in al.
     bool PushArgument(int);
     // Civ6 0x3be1ae0, 0x3be1b60, 0x3be1be0 and 0x3be1c60.
