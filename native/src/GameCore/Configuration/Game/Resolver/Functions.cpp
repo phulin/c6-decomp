@@ -4,6 +4,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Censorship/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Game/PlayerAccess.inl"
 #include "GameCore/Configuration/Game/Resolver/Functions.hpp"
 #include "GameCore/Configuration/Game/Resolver/CityStateTypeArray.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
@@ -11,6 +12,7 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.inl"
@@ -118,41 +120,37 @@ bool CITY_STATE_COUNT(GameCore::Configuration::Game::Instance& kConfig) {
 bool RandomCityStates(GameCore::Configuration::Game::Instance& kConfig) {
     std::vector<unsigned int> kCityStates;
     GetShuffledAvailableCityStates(kConfig, kCityStates);
+    unsigned int uiIndex = 0;
     GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
     if (log) log->Message("Resolving Random City States for Game.");
 
-    auto itr = kConfig.EditPlayers().begin();
-    if (itr != kConfig.EditPlayers().end()) {
-        unsigned int uiIndex = 0;
-        do {
-            GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-            if (kPlayerConfig.IsInUse() &&
-                kPlayerConfig.GetCivilizationLevelTypeID() ==
-                    GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
-                (kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::CIVILIZATION_RANDOM ||
-                 kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::NO_CIVILIZATION)) {
-                if (uiIndex >= static_cast<unsigned int>(kCityStates.size())) {
-                    kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
-                } else {
-                    const GameCore::Definition::Civilization* pCiv =
-                        GameCore::Definitions::GetCivilizationDefinitions().At(kCityStates[uiIndex]);
-                    kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
-                    kPlayerConfig.SetLeaderTypeName(nullptr);
-                    kPlayerConfig.SetCivilizationTypeName(nullptr);
-                    kPlayerConfig.SetCivilizationTypeName(pCiv->GetTypeName());
-                    kPlayerConfig.SetHidden(true);
-                    kPlayerConfig.SetCivilizationDescription(pCiv->GetDescription());
-                    kPlayerConfig.SetCivilizationShortDescription(pCiv->GetName());
-                    kPlayerConfig.SetCivilizationDefaults();
-                    ++uiIndex;
-                    if (log) {
-                        log->Message("Player %i: Civilization - %s (%i)", kPlayerConfig.GetID(),
-                                     kPlayerConfig.GetCivilizationTypeName(false), kPlayerConfig.GetCivilizationTypeID());
-                    }
+    for (auto itr = kConfig.EditPlayers().begin(); itr != kConfig.EditPlayers().end(); ++itr) {
+        GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
+        if (kPlayerConfig.IsInUse() &&
+            kPlayerConfig.GetCivilizationLevelTypeID() ==
+                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
+            (kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::CIVILIZATION_RANDOM ||
+             kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::NO_CIVILIZATION)) {
+            if (uiIndex >= static_cast<unsigned int>(kCityStates.size())) {
+                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
+            } else {
+                const auto& kCivs = GameCore::Definitions::GetCivilizationDefinitions();
+                const GameCore::Definition::Civilization* pCiv = kCivs.At(kCityStates[uiIndex]);
+                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
+                kPlayerConfig.SetLeaderTypeName(nullptr);
+                kPlayerConfig.SetCivilizationTypeName(nullptr);
+                kPlayerConfig.SetCivilizationTypeName(pCiv->GetTypeName());
+                kPlayerConfig.SetHidden(true);
+                kPlayerConfig.SetCivilizationDescription(pCiv->GetDescription());
+                kPlayerConfig.SetCivilizationShortDescription(pCiv->GetName());
+                kPlayerConfig.SetCivilizationDefaults();
+                ++uiIndex;
+                if (log) {
+                    log->Message("Player %i: Civilization - %s (%i)", kPlayerConfig.GetID(),
+                                 kPlayerConfig.GetCivilizationTypeName(false), kPlayerConfig.GetCivilizationTypeID());
                 }
             }
-            ++itr;
-        } while (itr != kConfig.EditPlayers().end());
+        }
     }
     return true;
 }
