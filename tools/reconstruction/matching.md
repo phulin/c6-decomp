@@ -30,6 +30,14 @@ This comparison is evidence for the compiler setting. It cannot establish
 the exact original build flags. Each profile scores the whole catalog
 independently.
 
+Use `--profile O1-dwarf` to compare against a build with the default
+optimization and aliasing flags plus `-g`. Clang 6 can schedule instructions
+differently when it has debug locations. For example, the history
+dispatchers at `0x29e5230` and `0x29e7060` match with debug information.
+For a controlled comparison run `--profile O1-noalias --profile O1-dwarf`
+on the same files and headers. Keep their results separate. This option
+affects code generation for comparison only.
+
 The standard comparison puts each function in a separate text section.
 When the only remaining differences are unresolved relocations and at least
 one refers to a local text section, the matcher also compiles that file

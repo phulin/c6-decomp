@@ -18,6 +18,7 @@ PROFILES = {
     **{opt: [f"-{opt}"] for opt in ("O0", "O1", "O2", "O3", "Os", "Oz")},
     "O1-no-inline": ["-O1", "-fno-inline"],
     "O1-noalias": ["-O1", "-fno-strict-aliasing"],
+    "O1-dwarf": ["-O1", "-fno-strict-aliasing", "-g"],
     "O1-ndebug": ["-O1", "-DNDEBUG"],
     "O1-sse42": ["-O1", "-msse4.2"],
     "O1-inline": ["-O1", "-finline-functions"],
