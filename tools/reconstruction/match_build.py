@@ -637,7 +637,11 @@ def source_contexts(sources, tree, includes=()):
                     context.extend(["-include", path])
         # Cached modifier validation (0x2328db0) in the same unit sees
         # that GetLogPriority cannot unwind.
-        if (source.resolve() == ROOT / "native/src/GameEffects/Validation.cpp"
+        # The same unit exposes the post-reconciliation logger to LoadState
+        # (0x2333620), so Clang omits its unused modifier definition argument.
+        if (source.resolve() in (ROOT / "native/src/GameEffects/Validation.cpp",
+                                 ROOT / "native/src/GameEffects/Modifiers/DynamicModifier.cpp",
+                                 ROOT / "native/src/GameEffects/ModifierSystem.cpp")
                 and "GameEffects/Logging/Functions.cpp" not in includes):
             context.extend(["-include", "GameEffects/Logging/Functions.cpp"])
         # The modifier attachment and restore paths share _GameEffects_XP2_All.cpp.

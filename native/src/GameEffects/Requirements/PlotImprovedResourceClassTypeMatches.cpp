@@ -24,6 +24,8 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -170,3 +172,13 @@ void PlotImprovedResourceClassTypeMatches::OnTileResourceVisiblityChanged(
 }
 
 } // namespace GameEffects::Requirements
+
+// The GameEffects allocator unit supplies this shared constructor.
+extern template void GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::construct<
+    GameEffects::ArgumentDefinition, const char*, const char*>(
+        GameEffects::ArgumentDefinition*, const char*&&, const char*&&);
+
+// XP2 emits this registration in the standalone requirement translation unit.
+// The TypeInfo getters are external here, unlike in the GameEffects unity unit.
+template class GameEffects::AutoRegister<GameEffects::IRequirementFactory,
+    GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotImprovedResourceClassTypeMatches>>;

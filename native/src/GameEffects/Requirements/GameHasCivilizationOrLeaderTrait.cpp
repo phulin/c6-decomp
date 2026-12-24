@@ -1,6 +1,5 @@
 #include "GameEffects/Requirements/GameHasCivilizationOrLeaderTrait.hpp"
-#include "GameEffects/ArgumentDefinition.hpp"
-#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IGameInterface.hpp"
@@ -28,15 +27,10 @@ void GameHasCivilizationOrLeaderTrait::PushTextArguments(LocalizedString&) const
 
 // Linux XP2 RVA 0x23b5580
 bool GameHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    // GetStringValue returns a temporary. Borrow the same value from the retained definition.
-    const eastl::string_view name("TraitType");
-    m_szTrait = "";
-    for (const auto& argument : parameters.Definition->GetArguments()) {
-        if (name.compare(argument.Name.c_str()) == 0) {
-            m_szTrait = argument.Value.c_str();
-            break;
-        }
-    }
+    ArgumentProcessor args(parameters);
+    // XP2 stores the temporary's buffer and destroys the string immediately.
+    // The pointer is dangling when Test later hashes it.
+    m_szTrait = args.GetStringValue("TraitType", "").c_str();
     return true;
 }
 
