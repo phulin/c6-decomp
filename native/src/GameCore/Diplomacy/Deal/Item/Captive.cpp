@@ -13,6 +13,7 @@
 #include "GameCore/Reporting/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "lua_State.hpp"
@@ -177,6 +178,36 @@ bool Captive::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Ins
 // Linux XP2 RVA 0x2c6dbf0
 void Captive::SetCapturedSpyIndex(int index) {
     SetValueType(::Data::TypedVariant(index));
+}
+
+// Linux XP2 RVA 0x2c6e390
+const char* Captive::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+        const auto& player = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        const auto* spy = player.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+        const int nameIndex = spy ? spy->m_iNameIndex : -1;
+        if (nameIndex != -1) {
+            const auto& owner = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+            Platform::strcpy_s(pszBuffer, uiBufferSize,
+                               owner.GetNameManager().GetCitizenNameFromIndex(nameIndex));
+        }
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6e450
+const char* Captive::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    return GetValueTypeID(pszBuffer, uiBufferSize);
+}
+
+// Linux XP2 RVA 0x2c6e460
+const char* Captive::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    Platform::strcpy_s(pszBuffer, uiBufferSize, "Captive");
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

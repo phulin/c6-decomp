@@ -13,6 +13,7 @@
 #include "GameCore/Diplomacy/Deal/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Game/Culture.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -23,6 +24,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
@@ -234,6 +236,37 @@ void GreatWork::SetValueType(const Instance::ValueType& value) {
 // Linux XP2 RVA 0x2c71730
 bool GreatWork::IsMutuallyExclusiveWith(const Instance& other) const {
     return IsEquivalent(other);
+}
+
+// Linux XP2 RVA 0x2c71b40
+const char* GreatWork::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    if (GetGreatWorkIndex() == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) return pszBuffer;
+    const auto workType = Game::Culture::Get().GetGreatWorks()[
+        static_cast<unsigned int>(GetGreatWorkIndex())].m_eType;
+    const char* pszName = GameCore::Types::GetName(workType);
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c71bc0
+const char* GreatWork::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const auto workType = Game::Culture::Get().GetGreatWorks()[
+        static_cast<unsigned int>(GetGreatWorkIndex())].m_eType;
+    const char* pszName = GameCore::Types::GetDisplayName(workType);
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c71c30
+const char* GreatWork::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    Platform::strcpy_s(pszBuffer, uiBufferSize, "GreatWork");
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

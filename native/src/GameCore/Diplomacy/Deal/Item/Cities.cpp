@@ -34,6 +34,7 @@
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
@@ -408,6 +409,54 @@ bool Cities::ValidateAssociated(Instance& child) const {
     if (child.GetParentID() != GetID()) return false;
     child.SetLocked(true);
     return true;
+}
+
+// Linux XP2 RVA 0x2c6e970
+const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    if (const auto* city = GetCity()) {
+        Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(),
+                           GetSubType() == 1 ? "Ceded" : "Traded");
+    } else {
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "City");
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6f800
+const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6f830
+const char* Cities::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    if ((GetSubType() == 0 || GetSubType() == 2) &&
+        Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+        if (const auto* city = GetCity()) {
+            if (city->IsOccupied(true)) {
+                Localization::String szTypeName;
+                szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
+                szTypeName << city->GetName();
+                Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
+            } else {
+                Platform::strcpy_s(pszBuffer, uiBufferSize, city->GetName());
+            }
+        }
+    } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
+        if (const auto* city = GetCity()) {
+            Localization::String szTypeName;
+            szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
+            szTypeName << city->GetName();
+            Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
+        }
+    }
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

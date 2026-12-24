@@ -11,6 +11,7 @@
 #include "GameCore/Reporting/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -183,6 +184,26 @@ bool Gold::IsMutuallyExclusiveWith(const Instance& other) const {
     if (m_iDuration != 0 && other.GetDuration() != 0) return true;
     if (m_iDuration == 0 && other.GetDuration() == 0) return true;
     return false;
+}
+
+// Linux XP2 RVA 0x2c70bf0
+const char* Gold::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) Platform::strcpy_s(pszBuffer, uiBufferSize, "YIELD_GOLD");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c70c20
+const char* Gold::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) Platform::strcpy_s(pszBuffer, uiBufferSize, "LOC_YIELD_GOLD_NAME");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c70e10
+const char* Gold::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    Platform::strcpy_s(pszBuffer, uiBufferSize, "Gold");
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

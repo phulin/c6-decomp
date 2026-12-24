@@ -7,6 +7,7 @@
 #include "GameCore/Reporting/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include <algorithm>
@@ -118,6 +119,26 @@ bool Favor::IsMutuallyExclusiveWith(const Instance& other) const {
         if (other.GetDuration() == 0) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2c702b0
+const char* Favor::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) Platform::strcpy_s(pszBuffer, uiBufferSize, "FAVOR");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c702e0
+const char* Favor::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (pszBuffer) Platform::strcpy_s(pszBuffer, uiBufferSize, "LOC_DIPLOMATIC_FAVOR_NAME");
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c70400
+const char* Favor::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    Platform::strcpy_s(pszBuffer, uiBufferSize, "Favor");
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

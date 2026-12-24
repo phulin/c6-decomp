@@ -3,6 +3,7 @@
 #include "Data/TypedVariant.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/DiplomaticActions.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Definition/Alliance.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -23,6 +24,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "RecycledIDContainer.inl"
 #include "Serialization/Enum.inl"
 #include "String/Buffer.hpp"
@@ -45,10 +47,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "lua_State.hpp"
-
-namespace Platform {
-int strcpy_s(char*, std::size_t, const char*);
-}
 
 namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
@@ -723,6 +721,92 @@ void Agreements::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) con
         cedeCity->SetSubType(1);
         kList.push_back(GameCore::Diplomacy::Deal::ItemRef(cedeCity));
     }
+}
+
+// Linux XP2 RVA 0x2c6d1b0
+const char* Agreements::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = GameCore::Types::GetName(
+        static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6d230
+const char* Agreements::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        const auto tech = static_cast<TechTypes>(static_cast<int>(GetValueType()));
+        const char* pszName = GameCore::Types::GetName(tech);
+        if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    }
+    if (GetAgreementType() == AgreementTypes::ALLIANCE) {
+        const auto alliance = static_cast<AllianceTypes>(static_cast<int>(GetValueType()));
+        const char* pszName = GameCore::Types::GetName(alliance);
+        if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6d2d0
+const char* Agreements::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = nullptr;
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        const auto tech = static_cast<TechTypes>(static_cast<int>(GetValueType()));
+        pszName = GameCore::Types::GetDisplayName(tech);
+    } else if (GetAgreementType() == AgreementTypes::JOINT_WAR ||
+               GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
+        const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+        if (Player::Manager::GetInstance().IsValid(target)) {
+            const auto& player = Player::Manager::GetInstance().GetPlayer(target);
+            pszName = player.GetConfiguration().GetPlayerName();
+            if (!pszName) pszName = GameCore::Types::GetName(player.GetConfiguration().GetLeaderTypeID());
+        }
+    } else if (GetAgreementType() == AgreementTypes::ALLIANCE) {
+        const auto alliance = static_cast<AllianceTypes>(static_cast<int>(GetValueType()));
+        pszName = GameCore::Types::GetDisplayName(alliance);
+    }
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6b6e0
+const char* Agreements::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    switch (GetAgreementType()) {
+    case AgreementTypes::MAKE_PEACE:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Peace");
+        break;
+    case AgreementTypes::OPEN_BORDERS:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Open Borders");
+        break;
+    case AgreementTypes::DEFENSIVE_PACT:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Defensive Pact");
+        break;
+    case AgreementTypes::RESEARCH_AGREEMENT:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Research Agreement");
+        break;
+    case AgreementTypes::JOINT_WAR:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Joint War");
+        break;
+    case AgreementTypes::THIRD_PARTY_WAR:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Third-Party War");
+        break;
+    case AgreementTypes::ALLIANCE: {
+        const auto alliance = static_cast<AllianceTypes>(static_cast<int>(GetValueType()));
+        Platform::strcpy_s(pszBuffer, uiBufferSize, GameCore::Types::GetDisplayName(alliance));
+        break;
+    }
+    default:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Unknown agreement");
+        break;
+    }
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item
