@@ -268,16 +268,17 @@ void UnitProduction::CalculateBestUnits() {
             unitInfo.EfficiencyAgainstEveryone *= FixedPoint(1.25f);
             unitInfo.EfficiencyAgainstAllEnemies *= FixedPoint(1.25f);
         }
-        if (unitInfo.MaintenainceResource == ResourceTypes{-1}) continue;
-        const auto& playerResources = m_player->GetResources();
-        FixedPoint netResource = playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource) -
-            playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource);
-        if (netResource < FixedPoint(unitInfo.NumResourceNeeded)) {
-            FixedPoint divisor = -netResource + FixedPoint(unitInfo.NumResourceNeeded);
-            if (divisor > FixedPoint(1)) {
-                unitInfo.RawEfficiency /= divisor;
-                unitInfo.EfficiencyAgainstEveryone /= divisor;
-                unitInfo.EfficiencyAgainstAllEnemies /= divisor;
+        if (unitInfo.MaintenainceResource != ResourceTypes{-1}) {
+            const auto& playerResources = m_player->GetResources();
+            FixedPoint netResource = playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource) -
+                playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource);
+            if (netResource < FixedPoint(unitInfo.NumResourceNeeded)) {
+                FixedPoint divisor = -netResource + FixedPoint(unitInfo.NumResourceNeeded);
+                if (divisor > FixedPoint(1)) {
+                    unitInfo.RawEfficiency /= divisor;
+                    unitInfo.EfficiencyAgainstEveryone /= divisor;
+                    unitInfo.EfficiencyAgainstAllEnemies /= divisor;
+                }
             }
         }
     }

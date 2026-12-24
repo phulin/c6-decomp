@@ -96,6 +96,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
+#include "GameCore/Player/Alive.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Cities.inl"
@@ -110,6 +111,9 @@ extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 template Types::ptr64<FixedPointT<8>>::operator FixedPointT<8>*() const;
 template Types::ptr64<bool>::operator bool*() const;
+
+// XP2 can read the archived alive flag without unwinding in AnalyzeForces.
+template const bool& FAutoVariable<bool,GameCore::Player::Instance>::get() const;
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
@@ -1319,8 +1323,8 @@ void Military::AnalyzeForces() {
     if (m_turnsCitiesTaken.get().size() > 0 && m_player->IsMajor()) {
         int currentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
         int scaledCityLoss = Rules::Economic::Get().AdjustForGameSpeed(CITY_LOSS_TURNS);
-        int currentScale = scaledCityLoss;
         int numCitiesLost = 0;
+        int currentScale = scaledCityLoss;
         const int* lastCityLost = m_turnsCitiesTaken.get().end();
         while (lastCityLost != m_turnsCitiesTaken.get().begin()) {
             --lastCityLost;
