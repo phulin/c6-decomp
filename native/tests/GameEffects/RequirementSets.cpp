@@ -23,7 +23,7 @@ int main() {
     assert(std::string_view(all.GetDescription()).find("*all*") != std::string_view::npos);
     assert(std::string_view(any.GetDescription()).find("*any*") != std::string_view::npos);
 
-    IRequirementSet::OnStateChangedEvent changed({});
+    IRequirementSet::OnStateChangedEvent changed;
     int calls = 0;
     auto handle = changed.Subscribe([&](const IRequirementSet*, RequirementState old, RequirementState next) {
         assert(old == RequirementState::NotMet && next == RequirementState::MetOnce);
