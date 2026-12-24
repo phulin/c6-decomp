@@ -610,18 +610,18 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
         }
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameEras()) {
             if (aWorks.size() == 0) return false;
+            auto eEraToMatch = EraTypes(-1);
             const auto* first = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType));
             if (!first) return false;
-            const auto eEraToMatch = first->GetEraReference()
-                ? EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex())
-                : EraTypes(-1);
+            if (first->GetEraReference())
+                eEraToMatch = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex());
             for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
                 if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK) return false;
+                auto eMatchingEra = EraTypes(-1);
                 const auto* work = greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType));
                 if (!work) return false;
-                const auto eMatchingEra = work->GetEraReference()
-                    ? EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()->GetCollectionIndex())
-                    : EraTypes(-1);
+                if (work->GetEraReference())
+                    eMatchingEra = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()->GetCollectionIndex());
                 if (eEraToMatch == EraTypes(-1) || eEraToMatch != eMatchingEra) return false;
             }
         }
