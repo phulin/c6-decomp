@@ -205,9 +205,8 @@ void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::Er
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_SUMMARY");
             szSummary << pkRouteInfo->GetName() << pkRouteInfo->GetMovementCost();
-            const GameCore::PlayerTypes ePlayer = GetPlayer().GetID();
             Reporting::Notification::Send(
-                ePlayer, Reporting::Notification::Type(0x5c608b27u),
+                GetPlayer().GetID(), Reporting::Notification::Type(0x5c608b27u),
                 ComponentID(player->GetID(), 0, ComponentID::PLAYER), szMessage, szSummary);
         }
         return;

@@ -495,24 +495,25 @@ bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeRead
                                    int unitRange,
                                    GameCore::AI::Operation::OPERATION_POINTS position) const {
     const GameCore::Map::Instance* const map = Context::Globals::GetMap();
-    bool found = false;
     for (const auto& op : m_activeOperations) {
-        if (!op.IsActive() || op.GetEnemyPlayer() != player) continue;
-        if (mustBeReady && (!op.IsReady() || !op.IsWarReady())) continue;
-        found = true;
-        if (position == -1) return found;
-        for (const auto& team : op) {
-            const GameCore::PlotCoord desiredLocation(team.GetOpPosition(position));
-            for (const unsigned int& unitId : team) {
-                GameCore::Unit::Instance* const unit = m_player->GetUnits().Find(unitId);
-                if (!unit || unit->IsDelayedDeath()) continue;
-                if (map->GetPlotDistance(desiredLocation, unit->GetLocation()) <= unitRange)
-                    return found;
+        if (op.IsActive() && op.GetEnemyPlayer() == player &&
+            (!mustBeReady || (op.IsReady() && op.IsWarReady()))) {
+            if (position != -1) {
+                for (const auto& team : op) {
+                    const GameCore::PlotCoord desiredLocation(team.GetOpPosition(position));
+                    for (const unsigned int& unitId : team) {
+                        GameCore::Unit::Instance* const unit = m_player->GetUnits().Find(unitId);
+                        if (unit && !unit->IsDelayedDeath() &&
+                            map->GetPlotDistance(desiredLocation, unit->GetLocation()) <= unitRange)
+                            return true;
+                    }
+                }
+                return false;
             }
+            return true;
         }
-        return found;
     }
-    return found;
+    return false;
 }
 
 // Linux XP2 RVA 0x2147540

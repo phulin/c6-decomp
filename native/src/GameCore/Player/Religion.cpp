@@ -383,13 +383,13 @@ void Religion::ApplyReligiousCombatImpact(GameCore::ReligionTypes eWinningReligi
                                            GameCore::PlotCoord kLocation,
                                            GameCore::PlayerTypes eResponsiblePlayer,
                                            bool bCapture) {
+    GameCore::FixedPoint xPressureRemoved(0);
     int iRange = GameCore::Context::Globals::GetParameters()->RELIGION_SPREAD_RANGE_COMBAT_VICTORY();
     int iPressure = GameCore::Context::Globals::GetParameters()->RELIGION_SPREAD_COMBAT_VICTORY();
     if (bCapture) {
         iRange = GameCore::Context::Globals::GetParameters()->RELIGION_SPREAD_RANGE_UNIT_CAPTURE();
         iPressure = GameCore::Context::Globals::GetParameters()->RELIGION_SPREAD_UNIT_CAPTURE();
     }
-    GameCore::FixedPoint xPressureRemoved(0);
     if (eLosingReligion != GameCore::ReligionTypes(-1)) {
         const auto* pLosingReligion = GameCore::Game::Religion::Get().GetReligion(eLosingReligion);
         if (pLosingReligion) {

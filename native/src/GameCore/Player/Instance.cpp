@@ -366,14 +366,9 @@ bool Instance::Initialize(const GameCore::Player::InitializationParameters& kPar
         m_bWasEverAlive = true;
     }
 
-    auto* syncArchive = &m_syncArchive;
-    if (!IsParticipant() || IsScratch()) {
-        syncArchive->SetID(0xffffffffu);
-    } else {
-        syncArchive->SetID(GameCore::Player::ComponentID(
-                               m_id.get(), 0, GameCore::Player::ComponentID::PLAYER)
-                               .GetBits());
-    }
+    m_syncArchive.SetID(IsParticipant() && !IsScratch()
+        ? GameCore::Player::ComponentID(m_id.get(), 0, GameCore::Player::ComponentID::PLAYER).GetBits()
+        : 0xffffffffu);
 
     const auto unitCount = GameCore::Definitions::GetUnitDefinitions().GetCount();
     m_abUnitsEncountered.edit().clear();

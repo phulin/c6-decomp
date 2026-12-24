@@ -2,7 +2,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"

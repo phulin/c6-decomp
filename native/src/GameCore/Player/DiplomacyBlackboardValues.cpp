@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"

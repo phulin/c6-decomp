@@ -1,3 +1,4 @@
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Combat/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"

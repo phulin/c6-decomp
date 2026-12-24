@@ -406,14 +406,11 @@ void Religious::CalculateMissionaryMoves() {
         const Unit::Instance* const& unit = religiousUnits[unitIdx];
         if (oldCity >= 0) {
             CityReligionAnalysis& cityInfo =
-                conversionInfo[static_cast<unsigned>(oldCity)];
-            const GameCore::FixedPoint strength{
-                unit->GetReligion().GetReligiousStrength()};
-            cityInfo.CommittedConversionScore -= strength;
+                conversionInfo[oldCity];
+            cityInfo.CommittedConversionScore -= GameCore::FixedPoint(unit->GetReligion().GetReligiousStrength());
         }
-        CityReligionAnalysis& cityInfo = conversionInfo[static_cast<unsigned>(newCity)];
-        const GameCore::FixedPoint strength{unit->GetReligion().GetReligiousStrength()};
-        cityInfo.CommittedConversionScore += strength;
+        CityReligionAnalysis& cityInfo = conversionInfo[newCity];
+        cityInfo.CommittedConversionScore += GameCore::FixedPoint(unit->GetReligion().GetReligiousStrength());
         return -1;
     };
 

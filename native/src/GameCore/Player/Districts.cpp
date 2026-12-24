@@ -404,8 +404,7 @@ GameCore::District::Instance* Districts::Create(int iX, int iY,
         district->SetCity(pkOwner);
         district->SetType(eDistrictType);
         district->GetCombat().Restore();
-        const auto component = district->GetComponentID();
-        district->m_syncArchive.SetID(component.GetBits());
+        district->m_syncArchive.SetID(district->GetComponentID().GetBits());
     }
     return district;
 }

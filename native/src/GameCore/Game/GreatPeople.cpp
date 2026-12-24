@@ -792,10 +792,10 @@ int GreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer,
     if (iMissingPoints > 0)
         iPatronageCost += iPatronageCostPerMissingPoint * iMissingPoints;
     if (kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield) > 0) {
-        const GameCore::FixedPoint xCost(iPatronageCost);
-        const GameCore::FixedPoint xDiscount(
-            kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield));
-        iPatronageCost -= (xCost * (xDiscount / GameCore::FixedPoint(100))).Floor();
+        const GameCore::FixedPoint xDiscount = GameCore::FixedPoint(iPatronageCost) *
+            (GameCore::FixedPoint(kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield)) /
+             GameCore::FixedPoint(100));
+        iPatronageCost -= xDiscount.Floor();
     }
     return iPatronageCost > 0 ? iPatronageCost : 1;
 }

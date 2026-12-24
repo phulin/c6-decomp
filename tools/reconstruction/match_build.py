@@ -190,6 +190,17 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/Game/Climate/ClimateData.cpp"
                 and drought not in includes):
             context.extend(["-include", drought])
+        # XP2 sees the SetFailureAction body at 0x2bf1090 while
+        # passing the same ExpelOptions to ExpelFromCity at 0x2bf0750.
+        expel = "GameCore/Rules/Placement/ExpelOptions.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Rules/Placement/Instance.cpp"
+                and expel not in includes):
+            context.extend(["-include", expel])
+        # CreateTempRoute (0x2c0ab70) sees the default UnitID constructor
+        # when initializing its temporary route.
+        unit_id = "GameCore/Player/UnitID.cpp"
+        if source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp" and unit_id not in includes:
+            context.extend(["-include", unit_id])
         # Trade_Graph.cpp defines Edge::GetAutoArchive (0x2bf9570)
         # alongside Graph::CreateEdge (0x2bfbc80).
         edge = "GameCore/Trade/Edge.cpp"
@@ -274,6 +285,9 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/ProtectUnitNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp",
                                  ROOT / "native/src/GameCore/Rules/Placement/Instance.cpp",
+                                 # GetConcertResult (0x2bf3690) copies the
+                                 # band's position without an unwind edge.
+                                 ROOT / "native/src/GameCore/Rules/Tourism.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  # ChangeOwner (0x26af340) and city destruction
                                  # (0x2a591e0) construct a coordinate without
@@ -588,9 +602,12 @@ def source_contexts(sources, tree, includes=()):
                 and dispatcher not in includes and source.name != "IHistoricMomentDispatcher.cpp"
                 and "Listen(" in source.read_text()):
             context = ["-include", dispatcher]
-        # Keep the constructors visible in units that see all ComponentID methods.
+        # OnPlayerEraChanged (0x2b97ae0) constructs the player ID without
+        # an unwind edge before sending the route upgrade notification.
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
-        if "GameCore/Player/ComponentID.cpp" in context and constructors not in includes:
+        if (("GameCore/Player/ComponentID.cpp" in context
+             or source.resolve() == ROOT / "native/src/GameCore/Player/Trade.cpp")
+                and constructors not in includes):
             context.extend(["-include", constructors])
         if context and len(sources) <= 20:
             print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
