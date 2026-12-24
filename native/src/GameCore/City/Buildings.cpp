@@ -1197,24 +1197,22 @@ void Buildings::ChangeWonderYieldChange(GameCore::YieldTypes eYield, int iChange
 
 // Linux XP2 RVA 0x2865a00
 void Buildings::ChangeYieldChangeFromFeature(GameCore::FeatureTypes eFeature, GameCore::YieldTypes eYield, int iChange) {
-    if (iChange >= 0) {
-        if (int(eFeature) != -1 && eYield != YieldTypes::NO_YIELD) {
-            const YieldChangeFromFeatures kModifier{eFeature, eYield, iChange};
-            m_aYieldChangeFromFeatures.push_back(kModifier);
+    if (iChange < 0) {
+        // XP2 discards this temporary. It only copies rows preceding the first match.
+        bool bRemoved = false;
+        YieldChangeFromFeaturesArray kYields;
+        for (auto& row : m_aYieldChangeFromFeatures) {
+            if (!bRemoved) {
+                if (row.m_eFeature == eFeature && row.m_eYield == eYield &&
+                    row.m_iAmount == static_cast<int>(0u - unsigned(iChange)))
+                    bRemoved = true;
+                else
+                    kYields.push_back(row);
+            }
         }
-        return;
-    }
-    // XP2 discards this temporary without replacing the original list. It omits
-    // the first matching row with the negated amount, then copies the rest.
-    bool bRemoved = false;
-    YieldChangeFromFeaturesArray kYields;
-    for (auto& kYieldChangeFromFeatures : m_aYieldChangeFromFeatures) {
-        if (!bRemoved && kYieldChangeFromFeatures.m_eFeature == eFeature &&
-            kYieldChangeFromFeatures.m_eYield == eYield &&
-            kYieldChangeFromFeatures.m_iAmount == static_cast<int>(0u - unsigned(iChange)))
-            bRemoved = true;
-        else
-            kYields.push_back(kYieldChangeFromFeatures);
+    } else if (int(eFeature) != -1 && eYield != YieldTypes::NO_YIELD) {
+        const YieldChangeFromFeatures kModifier{eFeature, eYield, iChange};
+        m_aYieldChangeFromFeatures.push_back(kModifier);
     }
 }
 
@@ -1300,25 +1298,23 @@ int Buildings::GetNumFreeSlots(GameCore::GreatWorkSlotTypes slotType) const {
 
 // Linux XP2 RVA 0x28661e0
 void Buildings::AddGreatWorkToSlot(GameCore::GreatWorkListIndex iIndex, GameCore::BuildingTypes eBuilding, int iSlot) {
-    auto building = m_aGreatWorkBuildings.begin();
-    const auto end = m_aGreatWorkBuildings.end();
-    for (; building != end; ++building) {
-        if (building->m_eBuilding != eBuilding) continue;
-        auto& row = *building;
-        if (iSlot < 0) {
-            for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i) {
-                if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
-                    iSlot = i;
-                    break;
+    for (auto& row : m_aGreatWorkBuildings) {
+        if (row.m_eBuilding == eBuilding) {
+            if (iSlot < 0) {
+                for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i) {
+                    if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                        iSlot = i;
+                        break;
+                    }
                 }
             }
+            if (!(iSlot >= 0 && iSlot < static_cast<int>(row.m_kSlots.size()))) return;
+            if (iSlot >= 0 && iSlot < static_cast<int>(row.m_kSlots.size())) {
+                row.m_kSlots[iSlot].m_eGreatWorkIndex = iIndex;
+                CheckForThemedBuilding(eBuilding);
+                return;
+            }
         }
-        if (iSlot < 0) return;
-        if (iSlot >= static_cast<int>(row.m_kSlots.size())) return;
-        if (iSlot >= static_cast<int>(row.m_kSlots.size())) continue;
-        row.m_kSlots[iSlot].m_eGreatWorkIndex = iIndex;
-        CheckForThemedBuilding(eBuilding);
-        return;
     }
 }
 
