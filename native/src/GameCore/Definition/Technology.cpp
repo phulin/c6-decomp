@@ -4,6 +4,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
 #include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/TechnologyReferences.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -207,11 +208,6 @@ void Technology::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
     m_UITreeRow = uITreeRow;
 }
 
-// Linux XP2 RVA 0x1fcca50
-const BoostReferenceCollection & Technology::GetBoostCollectionReference() const {
-    return m_BoostCollectionReference;
-}
-
 // Linux XP2 RVA 0x2321ef0
 void Technology::SetBoostCollectionReference(BoostReferenceCollection && boostCollectionReference) {
     m_BoostCollectionReference = std::move(boostCollectionReference);
@@ -235,11 +231,6 @@ const Unit * Technology::GetEmbarkUnitReference() const {
 // Linux XP2 RVA 0x2321f80
 void Technology::SetEmbarkUnitReference(const Unit * embarkUnitReference) {
     m_EmbarkUnitReference = embarkUnitReference;
-}
-
-// Linux XP2 RVA 0x20de450
-const Era * Technology::GetEraReference() const {
-    return m_EraReference;
 }
 
 // Linux XP2 RVA 0x2321fb0

@@ -79,6 +79,7 @@ AutoVariableString& operator<<(AutoVariableString& saveTo, const int& readFrom);
 
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/TechnologyReferences.inl"
 #include "GameCore/Definition/Technology_XP2.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -284,8 +285,9 @@ GameAttribute Techs::CalculateScienceYield(bool bIncludeSteps) const {
     GameCore::FixedPoint scienceRateChange = GetScienceRateChange();
     result.Base().AddStep(scienceRateChange, "LOC_PLAYER_YIELD_SCIENCE_FROM_OTHER");
 
-    result.Modifier().AddStep(
-        GetPlayer().GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_SCIENCE),
+    GameCore::FixedPoint xModifier =
+        GetPlayer().GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_SCIENCE);
+    result.Modifier().AddStep(xModifier,
         "LOC_PLAYER_YIELD_SCIENCE_MODIFIER_FROM_TRIBUTARIES");
     result.Modifier().AddStep(
         GetPlayer().GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(GameCore::YIELD_SCIENCE),
@@ -308,59 +310,60 @@ GameCore::TechTypes Techs::GetResearchingTech() const {
 }
 
 // Linux XP2 RVA 0x2b8ba90
-void Techs::SetResearchingTech(GameCore::TechTypes eTech, Techs::InsertMode eWhere) {
-    const auto eIndex = Types::GetIndex(eTech);
-    const auto* const pkTechInfo = Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eIndex));
-    const auto& kGameTechs = Game::Techs::Get();
-    if (!pkTechInfo || !kGameTechs.HasTech(eIndex)) return;
+void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
+    eTech = GameCore::Types::GetIndex(eTech);
+    const auto* tech = GameCore::Definitions::GetTechnologyDefinitions().At(
+        static_cast<unsigned int>(eTech));
+    if (!tech || !GameCore::Game::Techs::Get().HasTech(eTech)) return;
 
-    bool bCanSetResearch = true;
-    if (HasTech(eIndex)) bCanSetResearch = pkTechInfo->IsRepeatable();
-
-    const auto& queue = m_kResearchQueue.get();
     bool bFrontChanged = false;
-    if (eWhere == APPEND) {
-        if (!bCanSetResearch || queue.Contains(eIndex)) return;
-        m_kResearchQueue.edit().PushBack(eIndex);
-        bFrontChanged = m_kResearchQueue.get().GetSize() == 1;
-    } else if (eWhere == PREPEND) {
-        if (!bCanSetResearch) return;
-        if (queue.IsEmpty()) {
-            m_kResearchQueue.edit().PushBack(eIndex);
-        } else if (*queue.GetAt(0) != eIndex) {
-            m_kResearchQueue.edit().RemoveByValue(eIndex);
-            m_kResearchQueue.edit().PushFront(eIndex);
-        } else {
-            return;
-        }
-        bFrontChanged = true;
-    } else if (eWhere == EXCLUSIVE) {
-        if (queue.IsEmpty()) {
-            if (!bCanSetResearch) return;
-            m_kResearchQueue.edit().PushBack(eIndex);
-            bFrontChanged = true;
-        } else if (*queue.GetAt(0) == eIndex) {
-            if (queue.GetSize() == 1) return;
+    bool bQueueChanged = false;
+    const bool bCanSetResearch = !HasTech(eTech) || tech->IsRepeatable();
+    if (eWhere == EXCLUSIVE) {
+        if (m_kResearchQueue.get().IsEmpty()) {
+            if (bCanSetResearch) {
+                m_kResearchQueue.edit().PushBack(eTech);
+                bFrontChanged = bQueueChanged = true;
+            }
+        } else if (*m_kResearchQueue.get().GetAt(0) == eTech) {
+            if (m_kResearchQueue.get().GetSize() != 1) {
+                m_kResearchQueue.edit().Clear();
+                m_kResearchQueue.edit().PushBack(eTech);
+                bQueueChanged = true;
+            }
+        } else if (bCanSetResearch) {
             m_kResearchQueue.edit().Clear();
-            m_kResearchQueue.edit().PushBack(eIndex);
-        } else {
-            if (!bCanSetResearch) return;
-            m_kResearchQueue.edit().Clear();
-            m_kResearchQueue.edit().PushBack(eIndex);
-            bFrontChanged = true;
+            m_kResearchQueue.edit().PushBack(eTech);
+            bFrontChanged = bQueueChanged = true;
         }
-    } else {
-        return;
+    } else if (eWhere == APPEND) {
+        if (bCanSetResearch && !m_kResearchQueue.get().Contains(eTech)) {
+            m_kResearchQueue.edit().PushBack(eTech);
+            bQueueChanged = true;
+            bFrontChanged = m_kResearchQueue.get().GetSize() == 1;
+        }
+    } else if (eWhere == PREPEND && bCanSetResearch) {
+        if (!m_kResearchQueue.get().IsEmpty()) {
+            if (*m_kResearchQueue.get().GetAt(0) != eTech) {
+                m_kResearchQueue.edit().RemoveByValue(eTech);
+                m_kResearchQueue.edit().PushFront(eTech);
+                bFrontChanged = bQueueChanged = true;
+            }
+        } else {
+            m_kResearchQueue.edit().PushFront(eTech);
+            bFrontChanged = bQueueChanged = true;
+        }
     }
 
     if (bFrontChanged) {
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x48062f97u),
-            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eIndex));
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
     }
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x4378a305u),
-        static_cast<int>(GetPlayer().GetID()));
+    if (bQueueChanged) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x4378a305u), static_cast<int>(GetPlayer().GetID()));
+    }
 }
 
 // Linux XP2 RVA 0x2b8bcf0
@@ -442,10 +445,9 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
     if (eTech == GameCore::TechTypes::NO_TECH) return;
     GameCore::Game::Instance* pGame = Context::Globals::GetGame();
     auto& techResearchedEvent = pGame->GetSignals().OnTechnologyResearched;
-    const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
-    const auto& kGameTechs = Game::Techs::Get();
     const auto index = static_cast<uint>(eTech);
-    if (technologyDefinitions.GetCount() <= index || !kGameTechs.HasTech(eTech)) return;
+    if (Definitions::GetTechnologyDefinitions().GetCount() <= index) return;
+    if (!Game::Techs::Get().HasTech(eTech)) return;
 
     bool bAlreadyHadTech = m_abHasTech.get()[static_cast<std::ptrdiff_t>(eTech)];
     m_abHasTech.edit()[static_cast<std::ptrdiff_t>(eTech)] = bValue;
@@ -454,8 +456,7 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
     if (bAlreadyHadTech) {
         const auto* const pkTechInfo = Definitions::GetTechnologyDefinitions().At(index);
         if (pkTechInfo && pkTechInfo->IsRepeatable()) {
-            const int iNumTechsRepeated = m_iNumTechsRepeated.get() + 1;
-            m_iNumTechsRepeated = iNumTechsRepeated;
+            ++m_iNumTechsRepeated;
         }
     }
 
@@ -464,11 +465,11 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
     EditPlayer().EditUnits().RecomputeAllCosts();
     EditPlayer().EditUnits().DoTechUpdates();
     EditPlayer().EditDistricts().RecomputeAllCosts();
-    EditPlayer().EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
+    m_pPlayer->EditDiplomacy().CheckForEarlyResearchAgreementTrigger(eTech);
 
     for (GameCore::Player::Instance* const otherPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-        if (otherPlayer->GetID() == GetPlayer().GetID() ||
-            otherPlayer->GetTeam() != GetPlayer().GetTeam()) continue;
+        if (otherPlayer->GetID() == m_pPlayer->GetID() ||
+            otherPlayer->GetTeam() != m_pPlayer->GetTeam()) continue;
         if (!otherPlayer->GetTechs().HasBoostBeenTriggered(eTech)) {
             otherPlayer->EditTechs().TriggerBoost(eTech, static_cast<GameCore::BoostSource>(6));
         }
@@ -574,47 +575,49 @@ bool Techs::ChangeResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoi
 // Linux XP2 RVA 0x2b8acd0
 
 bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint iNewValue) {
-    if (!Game::Techs::Get().HasTech(eTech)) return false;
+    const auto& kGameTechs = Game::Techs::Get();
+    if (!kGameTechs.HasTech(eTech)) return false;
 
-    m_axResearchProgress.edit()[static_cast<std::ptrdiff_t>(eTech)] = iNewValue;
-    const GameCore::FixedPoint xCost(GetResearchCost(eTech));
-    if (m_axResearchProgress.get()[static_cast<std::ptrdiff_t>(eTech)] >= xCost) {
+    m_axResearchProgress.edit()[static_cast<size_t>(eTech)] = iNewValue;
+    bool bCompleted = false;
+    if (m_axResearchProgress.get()[static_cast<size_t>(eTech)]
+        >= GameCore::FixedPoint(GetResearchCost(eTech))) {
         SetTech(eTech, true);
-        m_axResearchProgress.edit()[static_cast<std::ptrdiff_t>(eTech)] = 0;
+        m_axResearchProgress.edit()[static_cast<size_t>(eTech)] = 0;
 
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xf621c5acu),
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
 
-        Data::TypedVariantVectorMap variables;
-        variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
-        const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
-        Localization::String message;
-        Localization::String summary;
-        message = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_TECH_DISCOVERED_MESSAGE"));
-        summary = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_TECH_DISCOVERED_SUMMARY"));
-        message << technologyDefinitions.At(static_cast<uint>(eTech))->GetName();
-        summary << technologyDefinitions.At(static_cast<uint>(eTech))->GetName();
-        GameCore::Reporting::Notification::Send(
-            GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x715a6581u),
-            message, summary, variables);
-
-        if (GetResearchingTech() == eTech) {
-            auto& queue = m_kResearchQueue.edit();
-            do {
-                queue.PopFront();
-                if (queue.GetSize() == 0) break;
-            } while (HasTech(*queue.Front()));
+        {
+            Data::TypedVariantVectorMap variables;
+            variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
+            const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
+            Localization::String summary;
+            Localization::String message;
+            message = Localization::Lookup("LOC_NOTIFICATION_TECH_DISCOVERED_MESSAGE");
+            summary = Localization::Lookup("LOC_NOTIFICATION_TECH_DISCOVERED_SUMMARY");
+            message << technologyDefinitions.At(static_cast<uint>(eTech))->GetName();
+            summary << technologyDefinitions.At(static_cast<uint>(eTech))->GetName();
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x715a6581u),
+                message, summary, variables);
         }
-        return true;
+
+        bCompleted = true;
+    } else {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x48062f97u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
     }
 
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x48062f97u),
-        static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
-    return false;
+    if (bCompleted && eTech == GetResearchingTech()) {
+        auto& queue = m_kResearchQueue.edit();
+        do {
+            queue.PopFront();
+        } while (queue.GetSize() && HasTech(*queue.Front()));
+    }
+    return bCompleted;
 }
 
 // Linux XP2 RVA 0x2b8b010
@@ -707,49 +710,48 @@ void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSourc
     if (!Game::Techs::Get().HasTech(eTech) || HasBoostBeenTriggered(eTech) || HasTech(eTech)) return;
 
     m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
-    const GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
     const auto& technologies = Definitions::GetTechnologyDefinitions();
-    const auto* technology = technologies.At(static_cast<uint>(eTech));
-    for (const auto& boost : Definitions::GetBoostDefinitions()) {
-        if (!boost->GetTechnologyReference()) continue;
-        if (std::strcmp(boost->GetTechnologyType(),
+    const auto& boosts = Definitions::GetBoostDefinitions();
+    GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
+    for (auto it = boosts.begin(); it != boosts.end(); ++it) {
+        if (!(*it)->GetTechnologyReference()) continue;
+        if (std::strcmp((*it)->GetTechnologyType(),
                         technologies.At(static_cast<uint>(eTech))->GetTechnologyType()) != 0) continue;
 
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xbf48fda8u, static_cast<uint>(eTech)),
             static_cast<int>(GetPlayer().GetID()), xProgress.AsInt(), static_cast<int>(eSource));
 
-        Data::TypedVariantVectorMap variables;
-        variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
-        variables.SetVariant(0xf9eab12fu, xProgress.AsInt());
-        variables.SetVariant(0xb5a70b6cu, static_cast<int>(eSource));
-        Localization::String message;
-        Localization::String summary;
-        message = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_MESSAGE"));
-        summary = static_cast<const Localization::String&>(
-            Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_SUMMARY"));
-        message << technology->GetName();
-        summary << boost->GetBoost();
-        GameCore::Reporting::Notification::Send(
-            GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x223fbe46u),
-            message, summary, variables);
+        {
+            Data::TypedVariantVectorMap variables;
+            variables.SetVariant(0x772a31a3u, static_cast<int>(eTech));
+            variables.SetVariant(0xf9eab12fu, xProgress.AsInt());
+            variables.SetVariant(0xb5a70b6cu, static_cast<int>(eSource));
+            Localization::String summary;
+            Localization::String message;
+            message = Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_MESSAGE");
+            summary = Localization::Lookup("LOC_NOTIFICATION_TECH_BOOST_SUMMARY");
+            summary << technologies.At(static_cast<uint>(eTech))->GetName();
+            summary << (*it)->GetBoost();
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x223fbe46u),
+                message, summary, variables);
+        }
 
         if (auto* game = Context::Globals::EditGame()) {
             game->GetSignals().OnTechnologyBoostTriggered.Dispatch(m_pPlayer.edit(), eTech);
         }
 
         GameCore::FixedPoint xCost(GetResearchCost(eTech));
-        const GameCore::FixedPoint xZero(0);
-        if (xCost > xZero) {
-            const GameCore::FixedPoint xBoost(GameCore::Boost::Manager::GetBoostValue(boost));
-            const GameCore::FixedPoint xRatio = xBoost / xCost;
-            const GameCore::FixedPoint xPercent = xRatio * GameCore::FixedPoint(100) +
-                GameCore::FixedPoint(GetModifiedBoost());
-            const int iAward = xCost.ScaleByPercentage(xPercent, nullptr).AsInt();
-            const GameCore::FixedPoint xRemaining = xCost - xProgress;
-            const GameCore::FixedPoint xAward(iAward);
-            ChangeResearchProgress(eTech, xRemaining <= xAward ? xRemaining : xAward);
+        if (xCost > GameCore::FixedPoint(0)) {
+            GameCore::FixedPoint xBoostPercent =
+                GameCore::FixedPoint(GameCore::Boost::Manager::GetBoostValue(*it)) / xCost
+                * GameCore::FixedPoint(100) + GameCore::FixedPoint(GetModifiedBoost());
+            const int iMaximumBoost = xCost.ScaleByPercentage(xBoostPercent, nullptr).AsInt();
+            GameCore::FixedPoint xResearchLeft = xCost - xProgress;
+            GameCore::FixedPoint xBoostAmount = xResearchLeft <= GameCore::FixedPoint(iMaximumBoost)
+                ? xResearchLeft : GameCore::FixedPoint(iMaximumBoost);
+            ChangeResearchProgress(eTech, xBoostAmount);
         }
         break;
     }
@@ -861,40 +863,37 @@ void Techs::GrantAllBoostsByEra(GameCore::EraTypes eStartEra, GameCore::EraTypes
 }
 
 // Linux XP2 RVA 0x2b8cd70
-
 void Techs::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eStartEra,
-                                  GameCore::EraTypes eEndEra) {
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> technologies;
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto* start = eras.Find(static_cast<uint>(eStartEra));
-    const auto* end = eras.Find(static_cast<uint>(eEndEra));
-    if (start && end) {
-        const int firstChronology = start->GetChronologyIndex();
-        const int lastChronology = end->GetChronologyIndex();
-        const auto& gameTechs = Game::Techs::Get();
-        const auto erasEnd = eras.end();
-        for (auto era = eras.begin(); era != erasEnd; ++era) {
-            const auto* definition = *era;
-            if (definition->GetChronologyIndex() < firstChronology) continue;
-            if (definition->GetChronologyIndex() > lastChronology) continue;
-            const auto& references = definition->GetTechCollectionReference();
-            for (auto tech = references.begin(); tech != references.end(); ++tech) {
-                if (!*tech || !GameCore::Boost::Manager::HasBoost(*tech)) continue;
-                GameCore::TechTypes index = static_cast<GameCore::TechTypes>((*tech)->GetCollectionIndex());
-                if (gameTechs.HasTech(index) && !HasTech(index) && !HasBoostBeenTriggered(index)) {
-                    technologies.push_back(index, 1);
+        GameCore::EraTypes eEndEra) {
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> techs;
+    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
+    const auto& startEra = eraDefinitions.Find(static_cast<unsigned int>(eStartEra));
+    const auto& endEra = eraDefinitions.Find(static_cast<unsigned int>(eEndEra));
+    const auto& gameTechs = GameCore::Game::Techs::Get();
+    if (startEra && endEra) {
+        for (auto* const& era : eraDefinitions) {
+            if (era->GetChronologyIndex() < startEra->GetChronologyIndex()) continue;
+            if (era->GetChronologyIndex() > endEra->GetChronologyIndex()) continue;
+            for (const auto* const& tech : era->GetTechCollectionReference()) {
+                if (!tech || !GameCore::Boost::Manager::HasBoost(tech)) continue;
+                auto eTech = static_cast<GameCore::TechTypes>(
+                    tech->GetCollectionIndex());
+                if (gameTechs.HasTech(eTech) && !HasTech(eTech)
+                    && !HasBoostBeenTriggered(eTech)) {
+                    const int weight = 1;
+                    techs.push_back(eTech, weight);
                 }
             }
         }
     }
 
-    auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    AutoVariableString kLogMessage("Choosing random tech boost to grant based on era");
-    const int iPlayer = static_cast<int>(GetPlayer().GetID());
-    kLogMessage << iPlayer;
-    for (int i = 0; i < iNumFreeBoosts && technologies.size() > 0; ++i) {
-        TriggerBoost(technologies.RemoveAtRandom(&random, kLogMessage.c_str()),
-                     static_cast<GameCore::BoostSource>(3));
+    auto random = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
+        &GameCore::Game::Instance::GetRandNum);
+    AutoVariableString rollName("Choosing random tech boost to grant based on era, Player: ");
+    rollName << static_cast<int>(GetPlayer().GetID());
+    for (int i = 0; i < iNumFreeBoosts && techs.size() > 0; ++i) {
+        auto eTech = techs.RemoveAtRandom(&random, rollName.c_str());
+        TriggerBoost(eTech, static_cast<GameCore::BoostSource>(3));
     }
 }
 
@@ -919,38 +918,41 @@ void Techs::GrantRandomTechs(int iNumTechs) {
 }
 
 // Linux XP2 RVA 0x2b8d220
-
 void Techs::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource eSource) {
-    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> technologies;
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto& gameTechs = Game::Techs::Get();
-    const GameCore::Definition::Era* earliest = nullptr;
-    for (auto techType = gameTechs.begin(); techType != gameTechs.end(); ++techType) {
-        const auto* technology = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(*techType));
-        if (!technology || HasTech(*techType) || HasBoostBeenTriggered(*techType)) continue;
-        if (earliest && technology->GetEraReference()->GetChronologyIndex() >= earliest->GetChronologyIndex())
-            continue;
-        if (technology->GetBoostCollectionReference().GetCount() == 0) continue;
-        earliest = technology->GetEraReference();
+    GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> techs;
+    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
+    const auto& gameTechs = GameCore::Game::Techs::Get();
+    const GameCore::Definition::Era* earliestEra = nullptr;
+    for (GameCore::TechTypes eTech : gameTechs) {
+        const auto* const tech = GameCore::Definitions::GetTechnologyDefinitions().Find(
+            static_cast<unsigned int>(eTech));
+        if (!tech || HasTech(eTech) || HasBoostBeenTriggered(eTech)) continue;
+        if (earliestEra && tech->GetEraReference()->GetChronologyIndex()
+            >= earliestEra->GetChronologyIndex()) continue;
+        if (!tech->GetBoostCollectionReference().GetCount()) continue;
+        earliestEra = tech->GetEraReference();
     }
 
-    if (earliest) {
-        for (auto era = eras.begin(); era != eras.end(); ++era) {
-            const auto* definition = *era;
-            if (definition->GetChronologyIndex() != earliest->GetChronologyIndex()) continue;
-            const auto& references = definition->GetTechCollectionReference();
-            for (auto technology = references.begin(); technology != references.end(); ++technology) {
-                if (!*technology || !GameCore::Boost::Manager::HasBoost(*technology)) continue;
-                GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>((*technology)->GetCollectionIndex());
-                if (gameTechs.HasTech(eTech) && !HasTech(eTech) && !HasBoostBeenTriggered(eTech))
-                    technologies.push_back(eTech, 1);
+    if (earliestEra) {
+        for (auto* const& era : eraDefinitions) {
+            if (era->GetChronologyIndex() != earliestEra->GetChronologyIndex()) continue;
+            for (const auto* const& tech : era->GetTechCollectionReference()) {
+                if (!tech || !GameCore::Boost::Manager::HasBoost(tech)) continue;
+                auto eTech = static_cast<GameCore::TechTypes>(
+                    tech->GetCollectionIndex());
+                if (gameTechs.HasTech(eTech) && !HasTech(eTech)
+                    && !HasBoostBeenTriggered(eTech)) {
+                    const int weight = 1;
+                    techs.push_back(eTech, weight);
+                }
             }
         }
     }
 
-    auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    for (int i = 0; i < iNumFreeBoosts && technologies.size() > 0; ++i) {
-        const auto eTech = technologies.RemoveAtRandom(
+    auto random = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
+        &GameCore::Game::Instance::GetRandNum);
+    for (int i = 0; i < iNumFreeBoosts && techs.size() > 0; ++i) {
+        const auto eTech = techs.RemoveAtRandom(
             &random, "Choosing random tech boost to grant based on era");
         if (!HasBoostBeenTriggered(eTech)) TriggerBoost(eTech, eSource);
     }
