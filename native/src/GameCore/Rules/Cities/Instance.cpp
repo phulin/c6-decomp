@@ -196,7 +196,7 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
         }
     }
 
-    bool bOwnedTiles = false;
+    bool bOwnedTiles;
     if (kPlayer.GetCulture().IsCultureBombTrigger(eBuilding, &bOwnedTiles))
         GameCore::Rules::Economic::Get().DoCultureBombAt(kBuildingLocation, bOwnedTiles);
 
@@ -225,12 +225,12 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
         };
         kCoastalLowlands.EnumerateCityCoastalLowlands(kCityID, addFloodMitigation);
     }
-    if (!buildingDefXp2) return;
-    if (buildingDefXp2->IsBridge())
+    if (buildingDefXp2 && buildingDefXp2->IsBridge())
         pkBuildingPlot->EditCityAttributes().SetDomainValid(static_cast<GameCore::DomainMask>(4), true);
-    if (buildingDefXp2->IsCanalWonder()) {
+    if (buildingDefXp2 && buildingDefXp2->IsCanalWonder()) {
         pkBuildingPlot->EditCityAttributes().SetDomainValid(static_cast<GameCore::DomainMask>(1), true);
-        const auto eCanalDistrict = pkBuildingPlot->GetDistrictType();
+        MarkAdjacentCitiesNavigable(pkBuildingPlot);
+        const auto eCanalDistrict = GetCanalDistrict();
         const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().Find(
             static_cast<std::uint32_t>(eCanalDistrict));
         if (pkCanalDef) {
@@ -239,8 +239,7 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
                     static_cast<GameCore::DirectionTypes>(iI));
                 if (!pkAdjacentPlot || pkAdjacentPlot->GetCityAttributes().GetDistrictType() != eCanalDistrict ||
                     pkAdjacentPlot->GetCityAttributes().IsDistrictComplete()) continue;
-                const GameCore::PlotCoord kAdjacentLocation = pkAdjacentPlot->GetLocation();
-                pkCity->EditBuildQueue().PostCreateDistrict(*pkCanalDef, kAdjacentLocation, false);
+                pkCity->EditBuildQueue().PostCreateDistrict(*pkCanalDef, pkAdjacentPlot->GetLocation(), false);
             }
         }
     }
@@ -288,42 +287,34 @@ void Instance::OnPlotCityOwnershipChanged(const GameCore::PlotCoord& kLocation,
     const auto* pkCity = GameCore::City::CManager::GetCity(kNewOwner);
     if (!pkCity) return;
     auto& kCoastalLowlands = GameCore::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+    GameCore::BuildingTypes eProtectingBuilding;
     GameCore::PlotCoord kProtectingBuildingLocation;
     const int iPlotIndex = GameCore::Map::GetInstance().GetPlotIndex(kLocation);
     if (iPlotIndex < 0) return;
     if (kCoastalLowlands.IsProtected(iPlotIndex)) {
-        const GameCore::Reporting::Event::Type kType(0x7c6d0e38, 0x28a6f43a);
-        const GameCore::Reporting::Value city(0x23739f42, kPrevOwner);
-        const GameCore::Reporting::Value building(0x1f17221, -1);
-        const GameCore::Reporting::Value location(0x8c468e3c, kLocation);
-        const GameCore::Reporting::Value lowland(0xfb41beaa, kLocation);
-        GameCore::Reporting::Event::Send(kType, city, building, location, lowland);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x7c6d0e38, 0x28a6f43a),
+            GameCore::Reporting::Value(0x23739f42, kPrevOwner),
+            GameCore::Reporting::Value(0x1f17221, -1),
+            GameCore::Reporting::Value(0x8c468e3c, kLocation),
+            GameCore::Reporting::Value(0xfb41beaa, kLocation));
     }
-    if (kCoastalLowlands.IsSubmerged(iPlotIndex)) {
-        kCoastalLowlands.SetProtected(iPlotIndex, false);
-        return;
-    }
-
-    GameCore::BuildingTypes eProtectingBuilding = static_cast<GameCore::BuildingTypes>(-1);
-    if (!kCoastalLowlands.HasFloodProtectionAt(
-            kNewOwner, kLocation, &eProtectingBuilding, nullptr)) {
-        kCoastalLowlands.SetProtected(iPlotIndex, false);
-        return;
-    }
-    kCoastalLowlands.SetFlooded(iPlotIndex, false);
-    kCoastalLowlands.SetProtected(iPlotIndex, true);
-    const auto& kMap = GameCore::Map::GetInstance();
-    const int iBuildingPlotIndex = pkCity->GetBuildings().GetBuildingLocation(eProtectingBuilding);
-    {
+    if (!kCoastalLowlands.IsSubmerged(iPlotIndex) &&
+        kCoastalLowlands.HasFloodProtectionAt(kNewOwner, kLocation, &eProtectingBuilding, nullptr)) {
+        kCoastalLowlands.SetFlooded(iPlotIndex, false);
+        kCoastalLowlands.SetProtected(iPlotIndex, true);
         GameCore::PlotCoord kProtectingBuildingLocation;
-        kProtectingBuildingLocation = kMap.GetPlotXY(iBuildingPlotIndex);
-        const GameCore::Reporting::Event::Type kType(0x731d8604, 0x28a6f43a);
-        const GameCore::Reporting::Value city(0x23739f42, kNewOwner);
-        const GameCore::Reporting::Value building(0x1f17221, static_cast<int>(eProtectingBuilding));
-        const GameCore::Reporting::Value construction(0x8c468e3c, kProtectingBuildingLocation);
-        const GameCore::Reporting::Value location(0xfb41beaa, kLocation);
-        const GameCore::Reporting::Value progress(0x55762793, 100);
-        GameCore::Reporting::Event::Send(kType, city, building, construction, location, progress);
+        kProtectingBuildingLocation = GameCore::Map::GetInstance().GetPlotXY(
+            pkCity->GetBuildings().GetBuildingLocation(eProtectingBuilding));
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x731d8604, 0x28a6f43a),
+            GameCore::Reporting::Value(0x23739f42, kNewOwner),
+            GameCore::Reporting::Value(0x1f17221, static_cast<int>(eProtectingBuilding)),
+            GameCore::Reporting::Value(0x8c468e3c, kProtectingBuildingLocation),
+            GameCore::Reporting::Value(0xfb41beaa, kLocation),
+            GameCore::Reporting::Value(0x55762793, 100));
+    } else {
+        kCoastalLowlands.SetProtected(iPlotIndex, false);
     }
 }
 
@@ -517,11 +508,11 @@ bool Instance::CanHaveCanal(const GameCore::Map::Plot::Instance* pkPlot,
     const GameCore::Definition::DistrictReference pkDistrictDefinition =
         GameCore::Definitions::GetDistrictDefinitions().At(
         static_cast<std::uint32_t>(eCanalDistrict));
-    if (!pkPlot || !pkDistrictDefinition || pkPlot->IsWater() || pkPlot->IsMountain() || pkPlot->IsHills())
+    if (!pkDistrictDefinition) return false;
+    if (!pkPlot || pkPlot->IsWater() || pkPlot->IsMountain() || pkPlot->IsHills())
         return false;
 
-    const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
-    const auto* pkCity = GameCore::City::CManager::GetCity(kCityID);
+    const auto* pkCity = GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
     if (!pkCity) return false;
     if (!bIgnoreDistrictCheck && pkPlot->GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1))
         return false;
@@ -534,64 +525,57 @@ bool Instance::CanHaveCanal(const GameCore::Map::Plot::Instance* pkPlot,
             return false;
     }
 
-    bool canAutomaticallyRemoveFeature = true;
-    if (pkPlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1)) {
-        canAutomaticallyRemoveFeature = kTerrainBuilder.CanCityRemoveFeature(pkPlot, *pkCity, false);
-        if (!canAutomaticallyRemoveFeature) {
-            const auto* pFeature = GameCore::Definitions::GetFeatureDefinitions().Find(
-                static_cast<std::uint32_t>(pkPlot->GetFeatureType()));
-            const auto* pXP2FeatureInfo = pFeature
-                ? GameCore::Definitions::GetFeature_XP2Definitions().Find(pFeature->GetFeatureTypeHash())
-                : nullptr;
-            canAutomaticallyRemoveFeature = pXP2FeatureInfo && pXP2FeatureInfo->IsValidDistrictPlacement();
+    bool canAutomaticallyRemoveFeature = pkPlot->GetFeatureType() == GameCore::FeatureTypes::NO_FEATURE ||
+        kTerrainBuilder.CanCityRemoveFeature(pkPlot, *pkCity, false);
+    if (!canAutomaticallyRemoveFeature) {
+        const auto& pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
+        const auto& pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
+        const auto* pFeature = pkFeatures.Find(static_cast<std::uint32_t>(pkPlot->GetFeatureType()));
+        if (pFeature) {
+            const auto* pXP2FeatureInfo = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
+            if (pXP2FeatureInfo && pXP2FeatureInfo->IsValidDistrictPlacement())
+                canAutomaticallyRemoveFeature = true;
         }
     }
-
-    bool canAutomaticallyHarvestResource = false;
-    const auto owner = pkPlot->GetOwner();
-    const auto resource = pkPlot->GetResourceType();
-    if (GameCore::Map::Resource::Manager::GetVisibleResource(owner, resource) !=
-        static_cast<GameCore::ResourceTypes>(-1)) {
-        canAutomaticallyHarvestResource = GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(
-            pkPlot, *pkCity, false);
-        if (!canAutomaticallyRemoveFeature || !canAutomaticallyHarvestResource) return false;
-    } else if (!canAutomaticallyRemoveFeature) {
+    const bool canAutomaticallyHarvestResource = GameCore::Map::Resource::Manager::GetVisibleResource(
+        pkPlot->GetOwner(), pkPlot->GetResourceType()) == GameCore::ResourceTypes::NO_RESOURCE ||
+        GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, *pkCity, false);
+    if (!canAutomaticallyHarvestResource || !canAutomaticallyRemoveFeature) {
         return false;
-    }
-
-    int iLandSeaFlips = 0;
-    bool bLastTileWater = false;
-    for (int iI = 0; iI < 6; ++iI) {
-        const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
-            static_cast<GameCore::DirectionTypes>(iI));
-        bool bCurrentTileWater = bLastTileWater;
-        if (pkAdjacentPlot) {
-            GameCore::DistrictTypes eDistrictInPlot = pkAdjacentPlot->GetDistrictType();
-            if (eDistrictInPlot != static_cast<GameCore::DistrictTypes>(-1) &&
-                pkAdjacentPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
-                const auto* pkAdjacentCity = GameCore::City::CManager::GetCity(
-                    pkAdjacentPlot->GetCityAttributes().GetOwningCity());
-                if (pkAdjacentCity) {
-                    const auto* pkDistrict = pkAdjacentCity->GetDistricts().GetDistrictAt(
-                        pkAdjacentPlot->GetLocation());
-                    if (pkDistrict && pkDistrict->IsComplete() && eDistrictInPlot == eCanalDistrict)
-                        return false;
+    } else {
+        bool bLastTileWater = false;
+        int iLandSeaFlips = 0;
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
+                static_cast<GameCore::DirectionTypes>(iI));
+            if (pkAdjacentPlot) {
+                GameCore::DistrictTypes eDistrictInPlot = pkAdjacentPlot->GetDistrictType();
+                if (eDistrictInPlot != static_cast<GameCore::DistrictTypes>(-1) &&
+                    pkAdjacentPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+                    const auto* pkAdjacentCity = GameCore::City::CManager::GetCity(
+                        pkAdjacentPlot->GetCityAttributes().GetOwningCity());
+                    if (pkAdjacentCity) {
+                        const auto* pkDistrict = pkAdjacentCity->GetDistricts().GetDistrictAt(
+                            pkAdjacentPlot->GetLocation());
+                        if (pkDistrict && pkDistrict->IsComplete() && eDistrictInPlot == eCanalDistrict)
+                            return false;
+                    }
                 }
+                const bool bCurrentTileWater = pkAdjacentPlot->IsCity() || pkAdjacentPlot->IsShallowWater() ||
+                    (pkAssumedWater && pkAdjacentPlot->GetIndex() == pkAssumedWater->GetIndex());
+                if (iI > 0 && bCurrentTileWater != bLastTileWater) ++iLandSeaFlips;
+                bLastTileWater = bCurrentTileWater;
             }
-            bCurrentTileWater = pkAdjacentPlot->IsCity() || pkAdjacentPlot->IsShallowWater();
-            if (!bCurrentTileWater && pkAssumedWater)
-                bCurrentTileWater = pkAdjacentPlot->GetIndex() == pkAssumedWater->GetIndex();
         }
-        if (iI != 0 && bCurrentTileWater != bLastTileWater) ++iLandSeaFlips;
-        bLastTileWater = bCurrentTileWater;
+        return iLandSeaFlips >= 3 && iLandSeaFlips <= 4;
     }
-    return iLandSeaFlips >= 3 && iLandSeaFlips <= 4;
 }
 
 // Linux XP2 RVA 0x2bd5f10
 GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::Plot::Instance* pkPlot) {
     const auto eOwner = pkPlot->GetOwner();
     if (eOwner == static_cast<GameCore::PlayerTypes>(-1)) return static_cast<GameCore::DirectionTypes>(-1);
+    const auto& kMap = GameCore::Map::GetInstance();
     GameCore::DistrictTypes eCanalDistrict = GetCanalDistrict();
     const GameCore::Definition::DistrictReference pkDistrictDefinition =
         GameCore::Definitions::GetDistrictDefinitions().At(
@@ -599,7 +583,6 @@ GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::
     if (!pkDistrictDefinition || pkPlot->IsWater() || pkPlot->IsHills())
         return static_cast<GameCore::DirectionTypes>(-1);
 
-    const auto& kMap = GameCore::Map::GetInstance();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkPlot->GetLocation(),
             static_cast<GameCore::DirectionTypes>(iI));
@@ -609,20 +592,22 @@ GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::
             pkAdjacentPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) continue;
         const auto* pkAdjacentCity = GameCore::City::CManager::GetCity(
             pkAdjacentPlot->GetCityAttributes().GetOwningCity());
-        if (pkAdjacentCity && eAdjacentDistrict == eCanalDistrict &&
-            pkAdjacentCity->GetDistricts().GetDistrictAt(pkAdjacentPlot->GetLocation()))
+        if (pkAdjacentCity && pkAdjacentCity->GetDistricts().GetDistrictAt(pkAdjacentPlot->GetLocation()) &&
+            eAdjacentDistrict == eCanalDistrict)
             return static_cast<GameCore::DirectionTypes>(-1);
     }
 
     for (int d = 0; d < 3; ++d) {
         const auto* a = kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
         if (!a) continue;
-        if (!a->IsShallowWater() && (a->GetOwner() != eOwner ||
-            (!a->IsCity() && !CanHaveCanal(a, pkPlot, false)))) continue;
+        const bool bCurrentTileWater = a->IsShallowWater() || (a->GetOwner() == eOwner &&
+            (a->IsCity() || CanHaveCanal(a, pkPlot, false)));
+        if (!bCurrentTileWater) continue;
         const auto* b = kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d + 3));
         if (!b) continue;
-        if (!b->IsShallowWater() && (b->GetOwner() != eOwner ||
-            (!b->IsCity() && !CanHaveCanal(b, pkPlot, false)))) continue;
+        const bool bOppositeTileWater = b->IsShallowWater() || (b->GetOwner() == eOwner &&
+            (b->IsCity() || CanHaveCanal(b, pkPlot, false)));
+        if (!bOppositeTileWater) continue;
         if ((a->IsCity() || a->IsShallowWater()) &&
             (b->IsCity() || b->IsShallowWater())) continue;
 
@@ -648,25 +633,18 @@ GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::
         if (b->IsCity() && b->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
             return static_cast<GameCore::DirectionTypes>(d);
 
-        bool haveWaterSource = false;
-        for (int i = 0; i < 3 && !haveWaterSource; ++i) {
+        for (int jJ = 5; jJ < 8; ++jJ) {
             const auto* p = kMap.GetAdjacentPlot(a->GetLocation(),
-                static_cast<GameCore::DirectionTypes>((d + 5 + i) % 6));
-            if (p && p->IsShallowWater()) {
-                haveWaterSource = true;
-            } else if (p && p->IsCity() &&
-                       p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1))) {
-                haveWaterSource = true;
-            }
+                static_cast<GameCore::DirectionTypes>((d + jJ) % 6));
+            if (p && (p->IsShallowWater() || (p->IsCity() &&
+                p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))))
+                return static_cast<GameCore::DirectionTypes>(d);
         }
-        if (haveWaterSource) return static_cast<GameCore::DirectionTypes>(d);
-
-        for (int i = 0; i < 3; ++i) {
+        for (int jJ = 2; jJ < 5; ++jJ) {
             const auto* p = kMap.GetAdjacentPlot(b->GetLocation(),
-                static_cast<GameCore::DirectionTypes>((d + 2 + i) % 6));
-            if (p && p->IsShallowWater()) return static_cast<GameCore::DirectionTypes>(d);
-            if (p && p->IsCity() &&
-                p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))
+                static_cast<GameCore::DirectionTypes>((d + jJ) % 6));
+            if (p && (p->IsShallowWater() || (p->IsCity() &&
+                p->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1)))))
                 return static_cast<GameCore::DirectionTypes>(d);
         }
     }
@@ -749,14 +727,10 @@ void Instance::RemoveWonderFromCities(
     auto& kPlayerManager = GameCore::Context::Globals::GetPlayerManager();
     for (auto* pkPlayer : kPlayerManager.GetAlive()) {
         auto& kCities = pkPlayer->EditCities();
-        auto itrCity = kCities.Begin();
-        while (itrCity != kCities.End()) {
+        for (auto itrCity = kCities.Begin(); itrCity != kCities.End(); ++itrCity) {
             int iPlotIndex = itrCity->GetBuildQueue().GetConstructionPlot(eWonderBuilding);
             bool bQueueChanged;
-            if (iPlotIndex < 0) {
-                auto& kBuildQueue = itrCity->EditBuildQueue();
-                bQueueChanged = kBuildQueue.RemoveBuilding(eWonderBuilding);
-            } else {
+            if (iPlotIndex >= 0) {
                 GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
                 GameCore::FixedPoint xProductionSalvage(0);
                 if (itrCity->GetComponentID() != kWonderCompleteCity) {
@@ -764,7 +738,7 @@ void Instance::RemoveWonderFromCities(
                     const GameCore::FixedPoint xProgress(
                         itrCity->GetBuildQueue().GetProgress(eWonderBuilding));
                     xProductionSalvage = xProgress * xHalfProduction / GameCore::FixedPoint(100);
-                    if (xProductionSalvage > GameCore::FixedPoint(0))
+                    if (xProgress > GameCore::FixedPoint(0))
                         pkPlayer->EditStats().AddWonderLostPlot(iPlotIndex);
                 }
 
@@ -786,8 +760,7 @@ void Instance::RemoveWonderFromCities(
                                 pkAdjacentPlot->GetCityAttributes().GetDistrictType() != eCanalDistrict ||
                                 pkAdjacentPlot->GetCityAttributes().IsDistrictComplete())
                                 continue;
-                            const GameCore::PlotCoord kAdjacentLocation = pkAdjacentPlot->GetLocation();
-                            auto* pkDistrict = itrCity->EditDistricts().EditDistrictAt(kAdjacentLocation);
+                            auto* pkDistrict = itrCity->EditDistricts().EditDistrictAt(pkAdjacentPlot->GetLocation());
                             if (pkDistrict && !pkDistrict->IsComplete())
                                 itrCity->EditDistricts().RemoveDistrict(pkDistrict);
                         }
@@ -798,19 +771,11 @@ void Instance::RemoveWonderFromCities(
                     itrCity->EditBuildQueue().AddSalvageProgress(xProductionSalvage);
                     Localization::String szMessage;
                     Localization::String szSummary;
-                    const auto* pkBuildingDefinition =
+                    const auto& pkBuildingDefinition =
                         GameCore::Definitions::GetBuildingDefinitions().At(
                             static_cast<std::uint32_t>(eWonderBuilding));
-                    {
-                        const Localization::String text =
-                            Localization::Lookup("LOC_NOTIFICATION_WONDER_FAILED_MESSAGE");
-                        szMessage = text;
-                    }
-                    {
-                        const Localization::String text =
-                            Localization::Lookup("LOC_NOTIFICATION_WONDER_FAILED_SUMMARY");
-                        szSummary = text;
-                    }
+                    szMessage = Localization::Lookup("LOC_NOTIFICATION_WONDER_FAILED_MESSAGE");
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_WONDER_FAILED_SUMMARY");
                     szSummary << pkBuildingDefinition->GetName();
                     szSummary << xProductionSalvage.AsInt();
                     szSummary << itrCity->GetName();
@@ -818,9 +783,10 @@ void Instance::RemoveWonderFromCities(
                         pkPlayer->GetID(), GameCore::Reporting::Notification::Type(0x068a4372),
                         itrCity->GetLocation(), szMessage, szSummary);
                 }
+            } else {
+                bQueueChanged = itrCity->EditBuildQueue().RemoveBuilding(eWonderBuilding);
             }
             if (bQueueChanged) itrCity->EditBuildQueue().CheckActiveProduction();
-            ++itrCity;
         }
     }
 }
@@ -832,24 +798,22 @@ bool Instance::OnPreCreateWonder(GameCore::BuildingTypes eWonderType,
     const auto* pkXP2BuildingInfo = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
         GameCore::Types::GetHash(eWonderType));
     if (!pkXP2BuildingInfo || !pkXP2BuildingInfo->IsCanalWonder()) return true;
+    const auto eCanalDistrict = GetCanalDistrict();
     const auto* pkCanalDef = GameCore::Definitions::GetDistrictDefinitions().At(
-        static_cast<std::uint32_t>(GetCanalDistrict()));
+        static_cast<std::uint32_t>(eCanalDistrict));
     if (!pkCanalDef) return true;
     GameCore::DirectionTypes eCanalDirection = GetCanalWonderDirection(pkWonderPlot);
     const auto& kMap = GameCore::Map::GetInstance();
     const auto* pkAdjacentPlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(), eCanalDirection);
     if (pkAdjacentPlot && !pkAdjacentPlot->IsShallowWater() && !pkAdjacentPlot->IsCity()) {
-        const auto kAdjacentLocation = pkAdjacentPlot->GetLocation();
-        const auto kWonderLocation = pkWonderPlot->GetLocation();
-        kCity.EditBuildQueue().PreCreateCanalConnection(*pkCanalDef, kAdjacentLocation, kWonderLocation);
+        kCity.EditBuildQueue().PreCreateCanalConnection(
+            *pkCanalDef, pkAdjacentPlot->GetLocation(), pkWonderPlot->GetLocation());
     }
-    const auto eOppositeDirection = GameCore::Map::Hexspace::Direction::TurnAround(
-        static_cast<int>(eCanalDirection));
-    const auto* pkOppositePlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(), eOppositeDirection);
+    const auto* pkOppositePlot = kMap.GetAdjacentPlot(pkWonderPlot->GetLocation(),
+        GameCore::Map::Hexspace::Direction::TurnAround(static_cast<int>(eCanalDirection)));
     if (pkOppositePlot && !pkOppositePlot->IsShallowWater() && !pkOppositePlot->IsCity()) {
-        const auto kOppositeLocation = pkOppositePlot->GetLocation();
-        const auto kWonderLocation = pkWonderPlot->GetLocation();
-        kCity.EditBuildQueue().PreCreateCanalConnection(*pkCanalDef, kOppositeLocation, kWonderLocation);
+        kCity.EditBuildQueue().PreCreateCanalConnection(
+            *pkCanalDef, pkOppositePlot->GetLocation(), pkWonderPlot->GetLocation());
     }
     return true;
 }
