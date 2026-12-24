@@ -2,6 +2,7 @@
 #include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Map/CoordRange.inl"
 #include "GameCore/Map/WrapCoordDifference.inl"
 #include "GameCore/Map/FloatCoord.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
@@ -59,19 +60,6 @@ GameCore::Map::Instance & Edit() {
 void UninitializeUtilities() {}
 
 } // namespace GameCore::Map
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x243bb00
-int CoordRange(int iCoord, int iRange, bool bWrap) {
-    if (!bWrap) return iCoord;
-    // XP2 adds the range even for a negative multiple with a zero remainder.
-    if (iCoord < 0) return iCoord % iRange + iRange;
-    return iCoord >= iRange ? iCoord % iRange : iCoord;
-}
-
-} // namespace GameCore::Map
-
 
 namespace GameCore::Map {
 
