@@ -3,7 +3,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/GrowthCity.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Yield.hpp"

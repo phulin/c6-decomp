@@ -235,18 +235,13 @@ void Trade::ChangeYieldPerMajorTradePartner(GameCore::YieldTypes eYield, GameCor
 
 // Linux XP2 RVA 0x28c85d0
 bool Trade::HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const {
-    bool active = false;
-    if (static_cast<int>(ePlayer) >= 0) {
-        if (static_cast<int>(ePlayer) < static_cast<int>(m_vbConstructedTradingPosts.size())) {
-            if (m_pCity != nullptr) {
-                if (!Context::Globals::GetPlayer(GetCity().GetOwner()).IsAtWarWith(ePlayer))
-                    active = m_vbConstructedTradingPosts[static_cast<unsigned long>(static_cast<int>(ePlayer))];
-            } else {
-                active = m_vbConstructedTradingPosts[static_cast<unsigned long>(static_cast<int>(ePlayer))];
-            }
-        }
+    if (int(ePlayer) < 0 || int(ePlayer) >= int(m_vbConstructedTradingPosts.size())) return false;
+    if (m_pCity != nullptr) {
+        const auto& cityOwner = Context::Globals::GetPlayer(GetCity().GetOwner());
+        if (!cityOwner.IsAtWarWith(ePlayer))
+            return m_vbConstructedTradingPosts[int(ePlayer)];
     }
-    return active;
+    return false;
 }
 
 // Linux XP2 RVA 0x28c8680

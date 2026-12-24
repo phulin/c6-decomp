@@ -170,12 +170,15 @@ bool Gold::CanPurchasePlots(GameCore::City::Commands::ResultsType* pkResults) co
     const auto owner = GetCity().GetOwner();
     const auto level = Context::Globals::GetPlayer(owner).GetLevel();
     const auto* civilizationLevel = Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(level));
-    if (!civilizationLevel || !civilizationLevel->IsCanAnnexTilesWithGold()) return false;
-
-    auto plots = GetPurchasablePlots();
-    if (plots.size() == 0) return false;
-    if (pkResults) pkResults->SetVariant(0x7341ab55u, &plots.front(), plots.size());
-    return true;
+    if (!civilizationLevel) return false;
+    if (civilizationLevel->IsCanAnnexTilesWithGold()) {
+        auto plots = GetPurchasablePlots();
+        if (plots.size() > 0) {
+            if (pkResults) pkResults->SetVariant(0x7341ab55u, &plots.front(), plots.size());
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2888fc0
@@ -197,59 +200,70 @@ bool Gold::CanPlaceAtLocation(GameCore::UnitTypes eUnit,
     const uint layer = Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
     const auto& residentIDs = map->GetUnits().GetUnits(kLocation, layer);
     const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-    if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) ==
-        static_cast<GameCore::DomainTypes>(0) &&
-        GetCity().GetPlot()->GetLocation() == kLocation &&
-        !GetCity().CanBuildUnitsOfDomain(static_cast<GameCore::DomainTypes>(0)))
-        return false;
+    const auto eDomain = Definition::Utility::NameToDomainType(unit->GetDomainHash());
+    if (eDomain == DomainTypes::DOMAIN_SEA) {
+        const auto& cityLocation = GetCity().GetPlot()->GetLocation();
+        if (cityLocation == kLocation && !GetCity().CanBuildUnitsOfDomain(DomainTypes::DOMAIN_SEA))
+            return false;
+    }
 
     const auto& manager = Unit::Manager::Get();
     for (auto resident = residentIDs.begin(); resident != residentIDs.end(); ++resident) {
-        const auto* existing = Unit::CManager::GetUnit(*resident);
-        if (manager.AreTheSameType(eUnit, existing->GetType())) return false;
+        const auto eLocationUnit = Unit::CManager::GetUnit(*resident)->GetType();
+        if (manager.AreTheSameType(eUnit, eLocationUnit)) return false;
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2888bb0
 bool Gold::CanPlaceUnit(GameCore::UnitTypes eUnit) const {
-    if (!m_pCity.get()) return false;
-    Context::Globals::GetMap();
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-    if (unit->IsStackable()) return true;
+    bool bCanPlace = false;
+    if (m_pCity.get()) {
+        [[maybe_unused]] const auto* pkMap = Context::Globals::GetMap();
+        const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        if (unit->IsStackable()) {
+            bCanPlace = true;
+        } else {
+            [[maybe_unused]] const uint uiLayerID = Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
+            const bool bSpawnAtHolySite = unit->IsTrackReligion() ||
+                Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnit);
+            if (bSpawnAtHolySite) {
+                GameCore::PlotCoord location;
+                const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+                const auto& districts = GetCity().GetDistricts();
+                for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
+                    const auto* district = districts.Find(*districtIndex);
+                    if (!district || !district->IsComplete() || district->IsPillaged()) continue;
+                    if (districts.IsOccupiedByEnemy(district->GetType())) continue;
+                    if (!districtDefinitions.At(static_cast<uint>(district->GetType()))->IsAllowsHolyCity()) continue;
+                    location = district->GetPlot()->GetLocation();
+                }
+                if (location.IsValid()) bCanPlace = CanPlaceAtLocation(eUnit, location);
+            } else if (unit->GetCombat() > 0) {
+                GameCore::PlotCoord location;
+                const auto& districts = GetCity().GetDistricts();
+                for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
+                    const auto* district = districts.Find(*districtIndex);
+                    if (!district || !district->IsComplete() || district->IsPillaged()) continue;
+                    const auto type = district->GetType();
+                    if (districts.IsOccupiedByEnemy(type)) continue;
+                    if (district->GetMilitaryDomain() !=
+                        Definition::Utility::NameToDomainType(unit->GetDomainHash())) continue;
+                    location = district->GetPlot()->GetLocation();
+                    if (location.IsValid() && CanPlaceAtLocation(eUnit, location)) {
+                        bCanPlace = true;
+                        break;
+                    }
+                }
+            }
 
-    Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
-    const bool bSpawnAtHolySite = unit->IsTrackReligion() ||
-        Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnit);
-    if (bSpawnAtHolySite) {
-        GameCore::PlotCoord location;
-        const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
-        const auto& districts = GetCity().GetDistricts();
-        for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
-            const auto* district = districts.Find(*districtIndex);
-            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
-            if (districts.IsOccupiedByEnemy(district->GetType())) continue;
-            if (!districtDefinitions.At(static_cast<uint>(district->GetType()))->IsAllowsHolyCity()) continue;
-            location = district->GetPlot()->GetLocation();
-        }
-        if (location.IsValid() && CanPlaceAtLocation(eUnit, location)) return true;
-    } else if (unit->GetCombat() > 0) {
-        GameCore::PlotCoord location;
-        const auto& districts = GetCity().GetDistricts();
-        for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
-            const auto* district = districts.Find(*districtIndex);
-            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
-            const auto type = district->GetType();
-            if (districts.IsOccupiedByEnemy(type)) continue;
-            if (district->GetMilitaryDomain() !=
-                Definition::Utility::NameToDomainType(unit->GetDomainHash())) continue;
-            location = district->GetPlot()->GetLocation();
-            if (location.IsValid() && CanPlaceAtLocation(eUnit, location)) return true;
+            if (!bCanPlace) {
+                const auto& cityLocation = GetCity().GetLocation();
+                if (cityLocation.IsValid()) bCanPlace = CanPlaceAtLocation(eUnit, cityLocation);
+            }
         }
     }
-
-    const auto& cityLocation = GetCity().GetLocation();
-    return cityLocation.IsValid() && CanPlaceAtLocation(eUnit, cityLocation);
+    return bCanPlace;
 }
 
 // Linux XP2 RVA 0x2887bc0
@@ -515,9 +529,14 @@ void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
             if (static_cast<int>(Game::HeroesManager::Get().GetUnitHeroClassType(GameCore::UnitTypes(index))) != -1)
                 continue;
         }
-        if (!Context::Globals::GetTags()->HasTag(unit->GetTypeHash(), kTag)) continue;
-        if (bNewValue) ++m_aiUnitFaithPurchaseEnabled[unit->GetCollectionIndex()];
-        else --m_aiUnitFaithPurchaseEnabled[unit->GetCollectionIndex()];
+        const uint unitType = unit->GetTypeHash();
+        const auto* tags = Context::Globals::GetTags();
+        if (tags->HasTag(unitType, kTag)) {
+            if (bNewValue)
+                m_aiUnitFaithPurchaseEnabled[unit->GetCollectionIndex()] += 1;
+            else
+                m_aiUnitFaithPurchaseEnabled[unit->GetCollectionIndex()] -= 1;
+        }
     }
 }
 
