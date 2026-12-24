@@ -591,10 +591,10 @@ void Resources::IncrementAccumulatedResources() {
             if (eResource == ResourceTypes(-1)) continue;
             const GameCore::Definition::Resource * const resourceInfo =
                 GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-            if (resourceInfo == nullptr) continue;
+            // XP2 reads the visible resource definition before checking its pointer.
             const auto & kConsumptionDefinitions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
             const auto pkConsumption = kConsumptionDefinitions.Find(resourceInfo->GetTypeHash());
-            if (pkConsumption == nullptr || IsObsolete(eResource)) continue;
+            if (!resourceInfo || !pkConsumption || IsObsolete(eResource)) continue;
             if (!pkConsumption->IsAccumulate()) continue;
 
             int iExtractionRate = pkConsumption->GetBaseExtractionRate();

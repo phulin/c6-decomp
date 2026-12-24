@@ -150,11 +150,6 @@ GameCore::Player::Governors & Governors::Edit(GameCore::Player::IInstance & kPla
     return *static_cast<Governors *>(kPlayer.EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2b0cbd0
-const int Governors::GetBaseTurnsUntilEstablished() const {
-    return Context::Globals::GetParameters()->GOVERNOR_BASE_TURNS_TO_ESTABLISH();
-}
-
 // Linux XP2 RVA 0x2b099f0
 void Governors::Reset() {
     m_iGovernorPoints = 0;
@@ -837,6 +832,11 @@ const int Governors::GetTurnsToEstablish(GameCore::HashID eGovernorHash) const {
     const int iTransitionStrength = pDefinition->GetTransitionStrength();
     const int iTurnsToEstablish = iTransitionTime / iTransitionStrength;
     return iTurnsToEstablish;
+}
+
+// Linux XP2 RVA 0x2b0cbd0
+const int Governors::GetBaseTurnsUntilEstablished() const {
+    return Context::Globals::GetParameters()->GOVERNOR_BASE_TURNS_TO_ESTABLISH();
 }
 
 // Linux XP2 RVA 0x2b0c290
