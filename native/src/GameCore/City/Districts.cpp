@@ -559,14 +559,16 @@ const GameCore::District::Instance * Districts::GetDistrict(GameCore::DistrictTy
 
 // Linux XP2 RVA 0x2885790
 bool Districts::HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const {
-    const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return false;
+    eDistrictType = Types::GetIndex(eDistrictType);
+    if (eDistrictType == DistrictTypes::NO_DISTRICT) return false;
     auto& owner = GetOwnerDistricts();
     for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
         auto* district = owner.Find(*it);
         if (!district) return false;
-        if (district->GetType() == index ||
-            (bAllowReplacements && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index))) {
+        if (district->GetType() == eDistrictType) {
+            if (!bMustBeComplete || district->IsComplete()) return true;
+        } else if (bAllowReplacements &&
+                   Rules::Districts::Get().AreSameOrReplacement(district->GetType(), eDistrictType)) {
             if (!bMustBeComplete || district->IsComplete()) return true;
         }
     }

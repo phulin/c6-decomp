@@ -1087,39 +1087,41 @@ int Instance::CalculateYieldPerTerrainType(GameCore::YieldTypes eYield) const {
 // Linux XP2 RVA 0x2897020
 GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
     GameCore::BuildingTypes eBuildingType, GameCore::YieldTypes eYield) const {
-    if (!m_kBuildings.get().HasBuilding(eBuildingType) ||
-        m_kBuildings.get().IsPillaged(eBuildingType)) return FixedPoint(0);
-    const auto* pkBuildingType = Definitions::GetBuildingDefinitions().At(unsigned(eBuildingType));
-    if (!pkBuildingType) return FixedPoint(0);
-
-    const bool bPowered = GetPower().IsFullyPowered();
-    const int iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
-    FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
-        pkBuildingType, eYield, bPowered, iPowerYield);
-    const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
-    int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
-        int(thisCityBuildings.GetEraCreated(eBuildingType));
-    if (iErasSinceConstruction > 0) {
-        const auto& kBuildingDefs = Definitions::GetBuildingDefinitions();
-        const auto& kEraDefs = Definitions::GetBuilding_YieldPerEraDefinitions();
-        for (auto* kDef : kEraDefs) {
-            if (!kBuildingDefs.Find(kDef->GetBuildingTypeHash()) ||
-                kBuildingDefs.Find(kDef->GetBuildingTypeHash())->GetCollectionIndex() != int(eBuildingType)) continue;
-            const GameCore::YieldTypes eLoopYield =
-                GameCore::Definition::Utility::NameToYieldType(kDef->GetYieldTypeHash());
-            if (eLoopYield != eYield) continue;
-            const int iYieldPerEra = kDef->GetYieldChange() * iErasSinceConstruction;
-            xBaseYield = xBaseYield + FixedPoint(iYieldPerEra);
+    if (m_kBuildings.get().HasBuilding(eBuildingType) &&
+        !m_kBuildings.get().IsPillaged(eBuildingType)) {
+        const auto* const pkBuildingType = Definitions::GetBuildingDefinitions().At(unsigned(eBuildingType));
+        if (pkBuildingType) {
+            const bool bPowered = GetPower().IsFullyPowered();
+            const int iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
+            FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
+                pkBuildingType, eYield, bPowered, iPowerYield);
+            const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
+            int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
+                int(thisCityBuildings.GetEraCreated(eBuildingType));
+            if (iErasSinceConstruction > 0) {
+                const auto& kBuildingDefs = Definitions::GetBuildingDefinitions();
+                const auto& kEraDefs = Definitions::GetBuilding_YieldPerEraDefinitions();
+                for (auto* kDef : kEraDefs) {
+                    if (!kBuildingDefs.Find(kDef->GetBuildingTypeHash()) ||
+                        kBuildingDefs.Find(kDef->GetBuildingTypeHash())->GetCollectionIndex() != int(eBuildingType)) continue;
+                    const GameCore::YieldTypes eLoopYield =
+                        GameCore::Definition::Utility::NameToYieldType(kDef->GetYieldTypeHash());
+                    if (eLoopYield != eYield) continue;
+                    const int iYieldPerEra = kDef->GetYieldChange() * iErasSinceConstruction;
+                    xBaseYield = xBaseYield + FixedPoint(iYieldPerEra);
+                }
+            }
+            FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
+                xBaseYield, eYield, eBuildingType, m_kBuildings.get());
+            if (pkBuildingType->GetRegionalRange() > 0) {
+                const int iPlotIndex = m_kBuildings.get().GetBuildingLocation(eBuildingType);
+                const GameCore::District::Instance* pkPlotDistrict = GameCore::City::CManager::GetDistrictAt(iPlotIndex);
+                if (pkPlotDistrict) xBuildingYield += FixedPoint(pkPlotDistrict->GetExtraRegionalYield(eYield));
+            }
+            return xBuildingYield;
         }
     }
-    FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
-        xBaseYield, eYield, eBuildingType, thisCityBuildings);
-    if (pkBuildingType->GetRegionalRange() > 0) {
-        const int iPlotIndex = thisCityBuildings.GetBuildingLocation(eBuildingType);
-        const GameCore::District::Instance* pkPlotDistrict = GameCore::City::CManager::GetDistrictAt(iPlotIndex);
-        if (pkPlotDistrict) xBuildingYield += FixedPoint(pkPlotDistrict->GetExtraRegionalYield(eYield));
-    }
-    return xBuildingYield;
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2897410
