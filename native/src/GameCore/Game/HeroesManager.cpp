@@ -189,8 +189,7 @@ void HeroesManager::DoTurn() {
     if (pPlayerLog) {
         for (const PlayerHeroesTrackingData kPlayerData : vPlayerData) {
             const Player::Instance* pkPlayer = kPlayerManager.GetValidPlayer(kPlayerData.ePlayer);
-            const char* strControl = pkPlayer->IsAI() ? "AI" : "Human";
-            String::Basic sControlString(strControl);
+            String::Basic sControlString(pkPlayer->IsAI() ? "AI" : "Human");
             String::Basic sDiscoveryOrderString = pkPlayer->GetHeroes().DiscoveryOrderToString();
             String::Basic sLogString("");
             sLogString.Format("%i, %i, %s, %i, %i, %i, %s", iGameTurn,
