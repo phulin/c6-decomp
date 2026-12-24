@@ -31,6 +31,8 @@ class MatcherTest(unittest.TestCase):
                 ("GameCore/Barbarian/Manager.cpp", "Types/CharPointer.inl"),
                 ("GameCore/Map/Territory/Builder.cpp", "GameCore/PlotCoordCopy.cpp"),
                 ("GameCore/Map/MapAnalysis.cpp", "GameCore/PlotCoordCopy.cpp"),
+                ("GameCore/Player/Resources.cpp", "GameCore/Player/CityID.cpp"),
+                ("GameCore/Player/Resources.cpp", "GameCore/Player/ComponentIDConstructors.cpp"),
                 ("Serialization/GameCore/Game/DiplomaticRelations.cpp", "GameCore/Game/DiplomaticRelations.cpp"),
                 ("Serialization/GameCore/AI/Diplomatic.cpp", "Types/VectorInt.inl"),
                 ("GameCore/Map/River/RiverDataModel.cpp", "Types/VectorInt.inl")):

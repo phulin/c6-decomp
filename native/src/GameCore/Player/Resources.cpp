@@ -28,6 +28,7 @@
 #include "GameCore/Definition/ResourcePower.inl"
 #include "GameCore/Definition/BuildingPower.inl"
 #include "GameCore/City/IInstance.inl"
+#include "GameCore/City/IInstanceID.inl"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/City/Instance.inl"
@@ -87,6 +88,9 @@
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
+
+// XP2 reads the city ID without an exception edge while visiting purchased plots.
+template const uint& FAutoVariable<uint, GameCore::City::IInstance>::get() const;
 
 // XP2 looks up Resource definitions without an exception cleanup.
 template GameCore::Definition::Resource* const& std::vector<GameCore::Definition::Resource*>::operator[](size_t) const;
