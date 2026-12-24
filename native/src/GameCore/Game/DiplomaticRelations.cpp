@@ -35,6 +35,11 @@
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Trade/Manager.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/TextProvider.hpp"
 #include "Localization/Functions.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -52,6 +57,7 @@
 #include "GameCore/Reporting/Value.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.hpp"
+#include <cstdio>
 #include <cstdlib>
 
 // Linux XP2 RVA 0x2982690
@@ -908,6 +914,53 @@ void DiplomaticRelations::AddGrievanceLogEntry(GameCore::Game::GrievanceLogItem 
 int DiplomaticRelations::GetGrievanceChangePerTurn(GameCore::PlayerTypes target,
                                                    GameCore::PlayerTypes initiator) {
     return ComputeGrievanceChangePerTurn(target, initiator, nullptr);
+}
+
+// Linux XP2 RVA 0x2986500
+void DiplomaticRelations::GetAllianceTypeLevelEffectText(
+    ::String::Basic & sText, GameCore::AllianceTypes eAllianceType,
+    int iAllianceLevel, bool bIncludePrevious) const {
+    sText = "";
+    if (eAllianceType == NO_ALLIANCE)
+        return;
+
+    GameCore::Game::Instance *const pkGame = GameCore::Context::Globals::GetGame();
+    const GameCore::Definition::Alliance *const pkAllianceInfo =
+        GameCore::Definitions::GetAllianceDefinitions().At(eAllianceType);
+    if (!pkGame || !pkAllianceInfo)
+        return;
+
+    GameEffects::Instance *const pkGameEffects = pkGame->GetGameEffects();
+    if (!pkGameEffects)
+        return;
+
+    const GameEffects::TextProvider & kTextProvider = pkGameEffects->GetTextProvider();
+    const GameEffects::DatabaseUtility & kDatabaseUtility = pkGameEffects->GetDatabaseUtility();
+    GameEffects::ModifierDefinitionReferenceList kModifiers;
+    char cAllianceLevel[2];
+    if (iAllianceLevel > 0 && iAllianceLevel < 10)
+        std::snprintf(cAllianceLevel, sizeof(cAllianceLevel), "%d", iAllianceLevel);
+    else
+        std::snprintf(cAllianceLevel, sizeof(cAllianceLevel), "%d", 0);
+
+    if (bIncludePrevious) {
+        kModifiers = kDatabaseUtility.GetModifierDefinitions(
+            GameEffects::DatabaseUtility::GetAllianceModifiersSql(),
+            pkAllianceInfo->GetAllianceType(), cAllianceLevel);
+    } else {
+        kModifiers = kDatabaseUtility.GetModifierDefinitions(
+            GameEffects::DatabaseUtility::GetAllianceModifiersSingleLevelSql(),
+            pkAllianceInfo->GetAllianceType(), cAllianceLevel);
+    }
+
+    for (auto & kModifierInfo : kModifiers) {
+        ::String::Basic sModifierText(kTextProvider.GetSummary(kModifierInfo->GetId()).toUTF8());
+        if (sModifierText.GetLength()) {
+            if (sText.GetLength())
+                sText += "[NEWLINE]";
+            sText += sModifierText;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2986760
