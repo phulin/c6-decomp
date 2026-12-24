@@ -47,6 +47,7 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Governor/InstanceEstablished.inl"
 #include "GameCore/Map/CityPlots.hpp"
 #include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -61,11 +62,13 @@
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/City/Instance.inl"
+#include "GameCore/City/InstanceYieldAccess.inl"
 #include "GameCore/City/Population.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
 #include "FAutoArchive.hpp"
 #include "GameAttribute.inl"
+#include "GameAttributeModifier.inl"
 #include "TrackedValueShrinkToFit.inl"
 #include "GameCore/City/Religion.inl"
 #include "GameCore/Player/ReligionAccess.inl"
@@ -535,24 +538,9 @@ const GameCore::City::BuildQueue & Instance::GetBuildQueue() const {
     return m_kBuildQueue.get();
 }
 
-// Linux XP2 RVA 0x1fe26d0
-const GameCore::City::Buildings & Instance::GetBuildings() const {
-    return m_kBuildings.get();
-}
-
 // Linux XP2 RVA 0x21d52f0
 const GameCore::City::Combat & Instance::GetCombat() const {
     return m_kCombat.get();
-}
-
-// Linux XP2 RVA 0x2002a70
-const GameCore::City::Religion & Instance::GetReligion() const {
-    return m_kReligion.get();
-}
-
-// Linux XP2 RVA 0x2002be0
-const GameCore::City::Resources & Instance::GetResources() const {
-    return m_kResources.get();
 }
 
 // Linux XP2 RVA 0x20e0360
@@ -654,9 +642,6 @@ bool GameCore::City::Instance::IsTransferring() const { return m_bTransferring.g
 
 // Linux XP2 RVA 0x2d8f8e0
 bool GameCore::City::Instance::GetProjectProduction() { return m_bProjectProduction.get(); }
-
-// Linux XP2 RVA 0x1fe5950
-int GameCore::City::Instance::GetTurnCityFounded() const { return m_iTurnCityFounded.get(); }
 
 namespace GameCore::City {
 

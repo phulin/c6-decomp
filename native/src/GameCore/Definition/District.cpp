@@ -225,11 +225,6 @@ bool GameCore::Definition::District::IsAllowsHolyCity() const {
     return m_AllowsHolyCity;
 }
 
-// Linux XP2 RVA 0x28bcf20
-bool GameCore::Definition::District::IsCaptureRemovesDistrict() const {
-    return m_CaptureRemovesDistrict;
-}
-
 // Linux XP2 RVA 0x28e0b40
 uint32 GameCore::Definition::District::GetPlunderTypeHash() const {
     return m_PlunderTypeHash;
@@ -517,11 +512,6 @@ const DistrictReplaceReferenceCollection & District::GetReplacedByCollection() c
 // Linux XP2 RVA 0x228f480
 void District::SetReplacedByCollection(DistrictReplaceReferenceCollection && replacedByCollection) {
     m_ReplacedByCollection = std::move(replacedByCollection);
-}
-
-// Linux XP2 RVA 0x20dd920
-const DistrictReplaceReferenceCollection & District::GetReplacesCollection() const {
-    return m_ReplacesCollection;
 }
 
 // Linux XP2 RVA 0x228f540
