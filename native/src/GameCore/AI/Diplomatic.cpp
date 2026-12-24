@@ -449,6 +449,7 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Resources.hpp"
@@ -2410,276 +2411,310 @@ bool Diplomatic::CanBuildDeal(
     GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
     namespace Deal = GameCore::Diplomacy::Deal;
     namespace Item = GameCore::Diplomacy::Deal::Item;
+    Deal::ItemArray offers;
+    Deal::ItemArray requests;
     const auto owner = m_pPlayer->GetID();
     const auto opponent = deal.GetOtherPlayer(owner);
-    if (deal.GetPlayer1() != owner && deal.GetPlayer2() != owner) return false;
+    if (owner != deal.GetPlayer1() && owner != deal.GetPlayer2()) return false;
 
     using GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack;
     using Evaluations = ::Types::Vector<DealItemEval, ::Types::LinearAlloc::Default<1, 0>>;
-    const auto initial = EvaluateDeal(deal, nullptr) + baseWorth;
     using DealItem = Deal::ItemArray::value_type;
-    Deal::ItemArray offers;
-    Deal::ItemArray requests;
+    const auto initial = EvaluateDeal(deal, nullptr) + baseWorth;
+    FixedPoint received{0};
     Evaluations incoming;
-    Evaluations outgoing;
-    FixedPoint received{};
-    FixedPoint given{};
 
-    // Rank up to three valuable requests by their complete score, retaining
-    // the original assembly's preference for fewer high-value items.
+    // Prefer fewer items when the combined request score exceeds 100.
     if (opponent != noChange && !goldChangeOnly) {
         Deal::Manager::GetPossibleDealItems(&deal, opponent, owner, Item::Types::ALL, requests);
         incoming.reserve(requests.size());
         requestedItems.reserve(requests.size());
-        if (initial <= FixedPoint{}) {
-            const auto& history = m_requestedItems.get();
-            const auto& excluded = m_excludedItems.get();
+        if (initial <= FixedPoint{0}) {
             for (int index = 0; index < static_cast<int>(requests.size()); ++index) {
-                auto& item = requests.at(static_cast<unsigned>(index));
+                auto& item = requests.at(index);
                 if (!item) continue;
-                if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                const auto existingItem = std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
                     // Linux XP2 RVA 0x2069ca0
                     [&item](const DealItem& term) {
                         return term->IsEquivalent(*item) || term->IsMutuallyExclusiveWith(*item);
-                    }) != deal.GetItems().end()) continue;
-                if (std::find_if(history.begin(), history.end(),
+                    });
+                if (existingItem != deal.GetItems().end()) continue;
+                const auto alreadyTried = std::find_if(m_requestedItems.get().begin(), m_requestedItems.get().end(),
                     // Linux XP2 RVA 0x2069cf0
                     [opponent, &item](const TradeItem& old) {
                         return old.OtherPlayer == opponent && old.ItemType == item->GetType() &&
                                old.ItemSubType == item->GetSubType() &&
                                old.ItemValue == static_cast<unsigned>(item->GetValueType());
-                    }) != history.end()) continue;
-                if (std::find_if(excluded.begin(), excluded.end(),
+                    });
+                if (alreadyTried != m_requestedItems.get().end()) continue;
+                const auto excludedItem = std::find_if(m_excludedItems.get().begin(), m_excludedItems.get().end(),
                     // Linux XP2 RVA 0x2069d60
                     [opponent, &item](const TradeItem& old) {
                         return old.OtherPlayer == opponent && old.ItemType == item->GetType() &&
                                old.ItemSubType == item->GetSubType();
-                    }) != excluded.end()) continue;
+                    });
+                if (excludedItem != m_excludedItems.get().end()) continue;
 
-                const auto type = item->GetType();
-                FixedPoint value{};
-                switch (static_cast<Item::Types>(type)) {
-                case Item::Types::GOLD:
-                case Item::Types::CITIES:
-                    continue;
-                case Item::Types::RESOURCES: {
-                    const auto& otherStock = Player::Manager::GetInstance().GetPlayer(opponent).GetResources();
-                    const ResourceTypes resource{static_cast<int>(static_cast<uint>(item->GetValueType()))};
-                    if (otherStock.GetResourceAmount(
-                            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < 2)
-                        continue;
-                    const int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
-                    const ResourceTypes requested{static_cast<int>(static_cast<uint>(item->GetValueType()))};
-                    const int capacity = m_pPlayer->GetResources().GetResourceStockpileCap(requested);
-                    const int owned = m_pPlayer->GetResources().GetResourceAmount(
-                        requested, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-                    const int room = std::min(limit, std::max(0, capacity - owned));
-                    item->SetAmount(item->GetDuration() ? 1 : std::min(room, item->GetAmount()));
-                    const FixedPoint cap{Definition::Utility::IsResourceStrategic(requested) ? 750 : 200};
-                    value = std::min(EvaluateDealItem(*item, false), cap);
-                    break;
-                }
-                case Item::Types::GREATWORK:
-                    if (!m_pPlayer->GetCities().HasSlotForGreatWork(
-                            GreatWorkListIndex{static_cast<int>(item->GetValueType())})) continue;
-                    break;
-                case Item::Types::FAVOR:
-                    item->SetAmount(std::min(item->GetAmount(), 30));
-                    break;
-                case Item::Types::AGREEMENTS:
-                    if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                FixedPoint value{0};
+                switch (static_cast<Item::Types>(item->GetType())) {
+                case Item::Types::AGREEMENTS: {
+                    auto existing = std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
                         // Linux XP2 RVA 0x2069db0
                         [&item](const DealItem& term) {
                             return term->GetType() == item->GetType() &&
                                    static_cast<unsigned>(term->GetValueType()) ==
                                        static_cast<unsigned>(item->GetValueType()) &&
                                    term->GetFromPlayer() == item->GetFromPlayer();
-                        }) != deal.GetItems().end()) continue;
-                    if (item->IsBidirectional() && std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
-                        // Linux XP2 RVA 0x2069e30
-                        [&item](const DealItem& term) {
-                            return term->GetType() == item->GetType() &&
-                                   static_cast<unsigned>(term->GetValueType()) ==
-                                       static_cast<unsigned>(item->GetValueType()) &&
-                                   term->GetToPlayer() == item->GetFromPlayer();
-                        }) != deal.GetItems().end()) continue;
-                    break;
-                default:
+                        });
+                    if (existing == deal.GetItems().end() && item->IsBidirectional()) {
+                        existing = std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                            // Linux XP2 RVA 0x2069e30
+                            [&item](const DealItem& term) {
+                                return term->GetType() == item->GetType() &&
+                                       static_cast<unsigned>(term->GetValueType()) ==
+                                           static_cast<unsigned>(item->GetValueType()) &&
+                                       term->GetToPlayer() == item->GetFromPlayer();
+                            });
+                    }
+                    if (existing == deal.GetItems().end()) value = EvaluateDealItem(*item, false);
                     break;
                 }
-                if (type != static_cast<uint>(Item::Types::RESOURCES))
+                case Item::Types::FAVOR:
+                    item->SetAmount(std::min(item->GetAmount(), 30));
                     value = EvaluateDealItem(*item, false);
+                    break;
+                case Item::Types::CITIES:
+                case Item::Types::GOLD:
+                    break;
+                case Item::Types::GREATWORK: {
+                    const GreatWorkListIndex work{static_cast<int>(item->GetValueType())};
+                    if (m_pPlayer->GetCulture().HasSlotForGreatWork(work, nullptr, nullptr))
+                        value = EvaluateDealItem(*item, false);
+                    break;
+                }
+                case Item::Types::RESOURCES: {
+                    const auto& otherStock = Player::Manager::GetInstance().GetPlayer(opponent).GetResources();
+                    const auto resource = static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()));
+                    if (otherStock.GetResourceAmount(
+                            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= 2) {
+                        int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
+                        const auto requested = static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()));
+                        const int capacity = m_pPlayer->GetResources().GetResourceStockpileCap(requested);
+                        const int owned = m_pPlayer->GetResources().GetResourceAmount(
+                            requested, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+                        limit = std::min(limit, std::max(0, capacity - owned));
+                        item->SetAmount(item->GetDuration() == 0 ? std::min(item->GetAmount(), limit) : 1);
+                        if (Definition::Utility::IsResourceStrategic(requested))
+                            value = std::min(EvaluateDealItem(*item, false), FixedPoint{750});
+                        else
+                            value = std::min(EvaluateDealItem(*item, false), FixedPoint{200});
+                    }
+                    break;
+                }
+                default:
+                    value = EvaluateDealItem(*item, false);
+                    break;
+                }
                 if (value > FixedPoint{25}) incoming.push_back(DealItemEval(index, value));
             }
-            // Linux XP2 RVA 0x206a000
-            const auto prefer = [](const DealItemEval& a, const DealItemEval& b) {
-                if (a.DealItemValue > FixedPoint{100}) {
-                    if (a.NumItems == b.NumItems) return a.DealItemValue > b.DealItemValue;
-                    return a.NumItems < b.NumItems;
-                }
-                return a > b;
-            };
-            const auto unitWeight = [](const DealItemEval&) { return 1u; };
-            const auto end = bounded_knapsack(incoming.begin(), incoming.end(), 3, prefer, unitWeight);
+            const unsigned maxItems = 3;
+            const auto end = bounded_knapsack(incoming.begin(), incoming.end(), maxItems,
+                // Linux XP2 RVA 0x206a000
+                [](const DealItemEval& a, const DealItemEval& b) {
+                    if (a.DealItemValue > FixedPoint{100}) {
+                        if (a.NumItems == b.NumItems) return a.DealItemValue > b.DealItemValue;
+                        return a.NumItems < b.NumItems;
+                    }
+                    return a > b;
+                },
+                [](const DealItemEval&) { return 1u; });
             for (auto it = incoming.begin(); it != end; ++it) {
-                const auto& item = requests[static_cast<unsigned>(it->DealItemIndex)];
+                auto& item = requests.at(it->DealItemIndex);
                 received += it->DealItemValue;
-                requestedItems.push_back(TradeItem{});
-                auto& record = requestedItems.back();
-                record.OtherPlayer = opponent;
-                record.GameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                record.ItemType = item->GetType();
-                record.ItemSubType = item->GetSubType();
-                record.ItemValue = static_cast<unsigned>(item->GetValueType());
+                requestedItems.push_back();
+                requestedItems.back().OtherPlayer = opponent;
+                requestedItems.back().GameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                requestedItems.back().ItemType = item->GetType();
+                requestedItems.back().ItemSubType = item->GetSubType();
+                requestedItems.back().ItemValue = static_cast<unsigned>(item->GetValueType());
             }
-            while (incoming.end() != end) incoming.erase(incoming.end() - 1);
+            incoming.erase(end, incoming.end());
         }
     }
 
     // Select owner offers by whole score points while keeping their Q8 value
     // for the final balance comparison.
+    Evaluations outgoing;
+    FixedPoint given{0};
     if (owner != noChange && !goldChangeOnly) {
         Deal::Manager::GetPossibleDealItems(&deal, owner, opponent, Item::Types::ALL, offers);
         outgoing.reserve(offers.size());
-        if (initial + received > FixedPoint{}) {
+        if (initial + received > FixedPoint{0}) {
             for (int index = 0; index < static_cast<int>(offers.size()); ++index) {
-                auto& item = offers.at(static_cast<unsigned>(index));
+                auto& item = offers.at(index);
                 if (!item) continue;
-                if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                const auto existingItem = std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
                     // Linux XP2 RVA 0x206aa40
                     [&item](const DealItem& term) {
                         return term->IsEquivalent(*item) || term->IsMutuallyExclusiveWith(*item);
-                    }) != deal.GetItems().end()) continue;
-                if (std::find_if(incoming.begin(), incoming.end(),
+                    });
+                if (existingItem != deal.GetItems().end()) continue;
+                const auto possibleDealItem = std::find_if(incoming.begin(), incoming.end(),
                     // Linux XP2 RVA 0x206aa90
                     [&item, &requests](const DealItemEval& chosen) {
                         return requests.at(chosen.DealItemIndex)->IsEquivalent(*item) ||
                                requests.at(chosen.DealItemIndex)->IsMutuallyExclusiveWith(*item);
-                    }) != incoming.end()) continue;
-                FixedPoint floor{};
-                bool strategic = false;
+                    });
+                if (possibleDealItem != incoming.end()) continue;
+                FixedPoint value{0};
                 switch (static_cast<Item::Types>(item->GetType())) {
-                case Item::Types::GOLD:
-                    continue;
-                case Item::Types::CITIES:
-                    if (!isEmergencyDeal) continue;
-                    break;
-                case Item::Types::FAVOR:
-                    if (item->GetAmount() < 10) continue;
-                    item->SetAmount(std::min(item->GetAmount(), 25));
-                    break;
-                case Item::Types::GREATWORK:
-                    if (!Context::Globals::GetPlayer(opponent).GetCities().HasSlotForGreatWork(
-                            GreatWorkListIndex{static_cast<int>(item->GetValueType())})) continue;
-                    break;
                 case Item::Types::AGREEMENTS: {
-                    if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                    auto existing = std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
                         // Linux XP2 RVA 0x206aaf0
                         [&item](const DealItem& term) {
                             return static_cast<unsigned>(term->GetValueType()) ==
                                        static_cast<unsigned>(item->GetValueType()) &&
                                    term->GetFromPlayer() == item->GetFromPlayer();
-                        }) != deal.GetItems().end()) continue;
-                    if (item->IsBidirectional() && std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
-                        // Linux XP2 RVA 0x206ab50
-                        [&item](const DealItem& term) {
-                            return static_cast<unsigned>(term->GetValueType()) ==
-                                       static_cast<unsigned>(item->GetValueType()) &&
-                                   term->GetToPlayer() == item->GetFromPlayer();
-                        }) != deal.GetItems().end()) continue;
-                    const auto agreement = static_cast<const Item::Agreements&>(*item).GetAgreementType();
-                    if (ConvertDealActionToDiplomaticAction(static_cast<Item::ActionTypes>(agreement)) ==
-                        DiplomaticActions{-1}) continue;
+                        });
+                    if (existing == deal.GetItems().end() && item->IsBidirectional()) {
+                        existing = std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                            // Linux XP2 RVA 0x206ab50
+                            [&item](const DealItem& term) {
+                                return static_cast<unsigned>(term->GetValueType()) ==
+                                           static_cast<unsigned>(item->GetValueType()) &&
+                                       term->GetToPlayer() == item->GetFromPlayer();
+                            });
+                    }
+                    if (existing == deal.GetItems().end()) {
+                        const auto agreement = ConvertDealActionToDiplomaticAction(
+                            static_cast<Item::ActionTypes>(
+                                static_cast<const Item::Agreements&>(*item).GetAgreementType()));
+                        if (agreement != DiplomaticActions{-1}) value = -EvaluateDealItem(*item, false);
+                    }
+                    break;
+                }
+                case Item::Types::CITIES:
+                    if (isEmergencyDeal) value = -EvaluateDealItem(*item, false);
+                    break;
+                case Item::Types::FAVOR:
+                    if (item->GetAmount() >= 10) {
+                        item->SetAmount(std::min(item->GetAmount(), 25));
+                        value -= EvaluateDealItem(*item, false);
+                    }
+                    break;
+                case Item::Types::GOLD:
+                    break;
+                case Item::Types::GREATWORK: {
+                    const GreatWorkListIndex work{static_cast<int>(item->GetValueType())};
+                    if (Player::Manager::GetInstance().GetPlayer(opponent).GetCulture().HasSlotForGreatWork(
+                            work, nullptr, nullptr))
+                        value = -EvaluateDealItem(*item, false);
                     break;
                 }
                 case Item::Types::RESOURCES: {
-                    const ResourceTypes resource{static_cast<int>(item->GetValueType())};
-                    if (Definition::Utility::IsResourceBonus(resource)) break;
-                    const auto& otherStock = Context::Globals::GetPlayer(opponent).GetResources();
-                    if (Definition::Utility::IsResourceLuxury(resource) &&
-                        !otherStock.GetAvailableResourceAmount(resource, true)) {
-                        item->SetAmount(1);
-                        floor = FixedPoint{100};
-                    } else if (Definition::Utility::IsResourceStrategic(resource) &&
-                               otherStock.GetResourceAmount(
-                                   resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 1) {
-                        const int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
-                        const ResourceTypes offered{static_cast<int>(static_cast<uint>(item->GetValueType()))};
-                        const auto& recipient = Player::Manager::GetInstance().GetPlayer(opponent);
-                        const int capacity = recipient.GetResources().GetResourceStockpileCap(offered);
-                        const int owned = recipient.GetResources().GetResourceAmount(
-                            offered, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-                        const int room = std::min(limit, std::max(0, capacity - owned));
-                        item->SetAmount(std::min(room, item->GetAmount()));
-                        strategic = true;
-                        floor = FixedPoint{5};
-                    } else continue;
+                    if (!Definition::Utility::IsResourceBonus(
+                            static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())))) {
+                        if (Definition::Utility::IsResourceLuxury(
+                                static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()))) &&
+                            !Player::Manager::GetInstance().GetPlayer(opponent).GetResources()
+                                 .GetAvailableResourceAmount(
+                                     static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())), true)) {
+                            item->SetAmount(1);
+                            value = std::max(-EvaluateDealItem(*item, false), FixedPoint{100});
+                        } else if (Definition::Utility::IsResourceStrategic(
+                                       static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()))) &&
+                                   Player::Manager::GetInstance().GetPlayer(opponent).GetResources()
+                                       .GetResourceAmount(
+                                           static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType())),
+                                           ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 1) {
+                            int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
+                            const auto offered = static_cast<ResourceTypes>(static_cast<uint>(item->GetValueType()));
+                            const auto& recipient = Player::Manager::GetInstance().GetPlayer(opponent);
+                            const int capacity = recipient.GetResources().GetResourceStockpileCap(offered);
+                            const int owned = recipient.GetResources().GetResourceAmount(
+                                offered, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+                            limit = std::min(limit, std::max(0, capacity - owned));
+                            item->SetAmount(std::min(item->GetAmount(), limit));
+                            const auto expected = EvaluateDealItem(*item, false);
+                            if (expected != ValueManager::INVALID_PV)
+                                value = std::max(-expected, FixedPoint{5});
+                        }
+                    } else {
+                        value = -EvaluateDealItem(*item, false);
+                    }
                     break;
                 }
                 default:
+                    value = -EvaluateDealItem(*item, false);
                     break;
                 }
-                auto value = EvaluateDealItem(*item, false);
-                if (strategic && value == ValueManager::INVALID_PV) continue;
-                value = std::max(-value, floor);
-                if (value > FixedPoint{}) outgoing.push_back(DealItemEval(index, value));
+                if (value > FixedPoint{0}) outgoing.push_back(DealItemEval(index, value));
             }
-            const auto balance = (initial + received).AsInt();
-            const auto cash = m_pPlayer->GetTreasury().GetGoldBalance().AsInt();
-            // Linux XP2 RVA 0x206ad10
-            const auto prefer = [limit = initial + received](const DealItemEval& a, const DealItemEval& b) {
-                if ((a.DealItemValue > limit) != (b.DealItemValue > limit))
-                    return a.DealItemValue <= limit;
-                return a > b;
-            };
-            // Linux XP2 RVA 0x206acf0
-            const auto weight = [](const DealItemEval& item) { return item.DealItemValue.AsInt(); };
-            const auto end = bounded_knapsack(outgoing.begin(), outgoing.end(),
-                static_cast<unsigned>(balance + std::min(100, cash >> 1)), prefer, weight);
-            for (auto it = outgoing.begin(); it != end; ++it) given += it->DealItemValue;
-            while (outgoing.end() != end) outgoing.erase(outgoing.end() - 1);
+            const auto desired = initial + received;
+            const auto maxValue = static_cast<unsigned>(desired.AsInt() +
+                std::min(100, m_pPlayer->GetTreasury().GetGoldBalance().AsInt() >> 1));
+            const auto end = bounded_knapsack(outgoing.begin(), outgoing.end(), maxValue,
+                // Linux XP2 RVA 0x206ad10
+                [desired](const DealItemEval& a, const DealItemEval& b) {
+                    if ((a.DealItemValue > desired) != (b.DealItemValue > desired))
+                        return a.DealItemValue <= desired;
+                    return a > b;
+                },
+                // Linux XP2 RVA 0x206acf0
+                [](const DealItemEval& item) { return item.DealItemValue.AsInt(); });
+            for (auto it = outgoing.begin(); it != end; ++it) {
+                [[maybe_unused]] auto& item = offers.at(it->DealItemIndex);
+                given += it->DealItemValue;
+            }
+            outgoing.erase(end, outgoing.end());
         }
     }
 
     const auto remainder = initial + received - given;
     auto target = remainder;
     bool balanceGold = true;
-    if (remainder > FixedPoint{} && owner == noChange) {
+    if (remainder > FixedPoint{0} && owner == noChange) {
         balanceGold = !deal.GetItemCount(opponent, owner, Item::Types::ALL, ~0u);
-        if (balanceGold) target = FixedPoint{-0.5f};
-    } else if (remainder < FixedPoint{} && opponent == noChange) {
+        if (balanceGold) target = -0.5f;
+    } else if (remainder < FixedPoint{0} && opponent == noChange) {
         balanceGold = !deal.GetItemCount(owner, opponent, Item::Types::ALL, ~0u);
-        if (balanceGold) target = FixedPoint{0.5f};
+        if (balanceGold) target = 0.5f;
     }
-    if (isEmergencyDeal && remainder < FixedPoint{}) balanceGold = false;
+    if (isEmergencyDeal && remainder < FixedPoint{0}) balanceGold = false;
 
-    bool mine = !outgoing.empty();
-    bool theirs = !incoming.empty();
+    bool mine = false;
+    bool theirs = false;
     for (const auto& item : deal.GetItems()) {
         mine |= item->GetFromPlayer() == owner;
         theirs |= item->GetFromPlayer() == opponent;
     }
-    bool requireItem = goldChangeOnly;
-    if (noChange == PlayerTypes{-1}) {
-        if (!goldChangeOnly && baseWorth == FixedPoint{} &&
-            ((!theirs && initial + given <= allowedDelta) || (!mine && initial + received >= allowedDelta)))
-            return false;
-    } else {
-        requireItem = (noChange == opponent && !mine) || (noChange == owner && !theirs);
+    mine |= outgoing.size() != 0;
+    theirs |= incoming.size() != 0;
+    if (noChange == PlayerTypes{-1} && !goldChangeOnly && baseWorth == FixedPoint{0}) {
+        if (!incoming.size() && !theirs && initial + given <= allowedDelta) return false;
+        if (!outgoing.size() && !mine && initial + received >= allowedDelta) return false;
     }
+    bool requireItem = goldChangeOnly;
+    if (noChange != PlayerTypes{-1})
+        requireItem = (noChange == opponent && !mine) || (noChange == owner && !theirs);
     auto gold = balanceGold
-        ? GetGoldToBalance(owner, opponent, deal, -target, requireItem, isEmergencyDeal)
+        ? GetGoldToBalance(m_pPlayer->GetID(), opponent, deal, -target, requireItem, isEmergencyDeal)
         : Deal::ItemArray{};
-    for (const auto& selected : incoming)
-        deal.AddItem(requests[static_cast<unsigned>(selected.DealItemIndex)].get());
-    for (const auto& selected : outgoing)
-        deal.AddItem(offers[static_cast<unsigned>(selected.DealItemIndex)].get());
-    deal.ClearItemsByType(owner, opponent, Item::Types::GOLD, 0);
-    deal.ClearItemsByType(opponent, owner, Item::Types::GOLD, 0);
-    for (const auto& item : gold)
-        if (item->GetAmount()) deal.AddItem(item.get());
+    for (auto& selected : incoming) {
+        auto& item = requests.at(selected.DealItemIndex);
+        deal.AddItem(item);
+    }
+    for (auto& selected : outgoing) {
+        auto& item = offers.at(selected.DealItemIndex);
+        deal.AddItem(item);
+    }
+    deal.ClearItemsByType(m_pPlayer->GetID(), opponent, Item::Types::GOLD, 0);
+    deal.ClearItemsByType(opponent, m_pPlayer->GetID(), Item::Types::GOLD, 0);
+    for (auto& item : gold)
+        if (item->GetAmount()) deal.AddItem(item);
     const auto finalValue = EvaluateDeal(deal, nullptr);
-    return isEmergencyDeal || (finalValue <= allowedDelta && finalValue >= -allowedDelta);
+    if (!isEmergencyDeal && (finalValue > allowedDelta || finalValue < -allowedDelta)) return false;
+    return true;
 }
 
 } // namespace GameCore::AI
