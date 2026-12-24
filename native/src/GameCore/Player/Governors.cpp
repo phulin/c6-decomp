@@ -282,6 +282,7 @@ void Governors::ChangeNeutralizedIndefinitely(int delta) {
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -507,6 +508,18 @@ bool Governors::IsAwareOfSecretSociety(GameCore::SecretSocietyTypes eSecretSocie
 // Linux XP2 RVA 0x2b0a800
 GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
     return GameCore::Game::SecretSocietyManager::Get().GetSocietyMembership(m_pPlayer->GetID());
+}
+
+// Linux XP2 RVA 0x2b0ae20
+void Governors::HandleLogging(::String::Basic sEventType, GameCore::Governor::Instance * pkGovernor,
+                              GameCore::City::Instance * pkCity) {
+    auto * log = Context::Globals::GetLogging()->GetLogFile(GOVERNORS_LOGGING);
+    if (log && log->IsEnabled()) {
+        const char * sCityName = pkCity ? pkCity->GetName() : "NO CITY";
+        log->Message("%d, %s, %s, %s, %s", Context::Globals::GetGame()->GetCurrentGameTurn(),
+            sEventType.c_str(), pkGovernor->GetName().c_str(),
+            Manager::GetInstance().GetCivilizationName(pkGovernor->GetOwner()), sCityName);
+    }
 }
 
 // Linux XP2 RVA 0x2b0a840
