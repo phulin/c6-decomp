@@ -248,7 +248,13 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
             const auto & governorDefinition = *it;
             const GameCore::GovernorTypes governor =
                 static_cast<GameCore::GovernorTypes>(governorDefinition->GetCollectionIndex());
-            if (playerGovernors.HasGovernor(governor)) {
+            if (!playerGovernors.HasGovernor(governor)) {
+                if (m_governorAnalyzers.get()[static_cast<int>(governor)].Value() > bestScore) {
+                    bestScore = m_governorAnalyzers.get()[static_cast<int>(governor)].Value();
+                    bestPromotion = GameCore::GovernorPromotionTypes{-1};
+                    bestGovernor = governor;
+                }
+            } else {
                 for (const auto * const & promotion : governorDefinition->GetPromotionCollection()) {
                     if (!promotion) continue;
                     if (m_governorPromotionAnalyzers.get()[
@@ -275,10 +281,6 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
                         }
                     }
                 }
-            } else if (m_governorAnalyzers.get()[static_cast<int>(governor)].Value() > bestScore) {
-                bestScore = m_governorAnalyzers.get()[static_cast<int>(governor)].Value();
-                bestPromotion = GameCore::GovernorPromotionTypes{-1};
-                bestGovernor = governor;
             }
         }
 

@@ -434,8 +434,7 @@ bool Manager::HasPlayback() {
 bool Manager::WriteRecordQueue(Serialization::OStream& out) {
     bool bResult = true;
     out << RECORD_STREAM_VERSION;
-    uint uiSize = ms_kMessageRecordQueue.size();
-    out << uiSize;
+    out << ms_kMessageRecordQueue.size();
     MessageQueue::const_iterator itr = ms_kMessageRecordQueue.begin();
     while (itr != ms_kMessageRecordQueue.end()) {
         WriteRecordQueueEntry(out, *itr);

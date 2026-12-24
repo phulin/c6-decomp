@@ -443,9 +443,8 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild& controller) co
     }
     if (m_desiredDistrict != GameCore::DistrictTypes{-1}) {
         if (controller.DefensiveBuildsOnly()) {
-            if (!Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetHitPoints().IsValid())
-                return false;
-            if (Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetHitPoints().Get() == 0)
+            if (!Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetHitPoints().IsValid() ||
+                Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetHitPoints().Get() == 0)
                 return false;
         }
         if (GetProgress() == ContractProgress::CP_IN_PROGRESS) {
@@ -497,8 +496,8 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild& controller) co
                     const auto* plot = Context::Globals::GetMap()->GetPlot(district->GetLocation());
                     if (plot->IsWater() && !plot->IsLake()) hasWaterAccess = true;
                 }
-                if (!hasWaterAccess) return false;
             }
+            if (!hasWaterAccess) return false;
         }
         if (GetProgress() == ContractProgress::CP_IN_PROGRESS &&
             controller.GetCity()->GetBuildQueue().GetCurrentProductionUnit() != m_desiredUnit.get()) return false;

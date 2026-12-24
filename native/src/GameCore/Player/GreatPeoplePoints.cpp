@@ -132,9 +132,7 @@ void GreatPeoplePoints::SetPointsTotal(GameCore::GreatPersonClassTypes eClass, G
         m_axPointsTotal.edit()[static_cast<uint>(eClass)] = xValue;
         Context::Globals::GetGame()->GetSignals().OnGreatPersonPointsChanged.Dispatch(
             m_pPlayer.edit(), eClass, xValue, xValue - xOldValue);
-        Reporting::Event::Type event(0x884c48ceu);
-        const int playerId = static_cast<int>(GetPlayer().GetID());
-        Reporting::Event::Send(event, playerId);
+        Reporting::Event::Send(Reporting::Event::Type(0x884c48ceu), static_cast<int>(GetPlayer().GetID()));
     }
 }
 

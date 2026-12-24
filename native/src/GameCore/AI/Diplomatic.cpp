@@ -1177,13 +1177,8 @@ int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
 // Linux XP2 RVA 0x20634c0
 GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
     FixedPoint baseDiscount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-    FixedPoint scale{3};
-    FixedPoint trust = GetTrustValue(opponent);
-    FixedPoint trustScale{0.05f};
-    FixedPoint discountedTrust = trust * trustScale;
-    FixedPoint discount = scale - discountedTrust;
-    const FixedPoint minimum{1};
-    return baseDiscount * std::max(discount, minimum);
+    return baseDiscount * std::max(
+        FixedPoint(3) - GetTrustValue(opponent) * FixedPoint(0.05f), FixedPoint(1));
 }
 
 // Linux XP2 RVA 0x20641a0

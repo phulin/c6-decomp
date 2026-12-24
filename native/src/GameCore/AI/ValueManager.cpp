@@ -1619,11 +1619,7 @@ GameCore::FixedPoint ValueManager::AmenityValue(
     GameCore::FixedPoint income{0};
     const GameCore::AI::CityBuild & cityAi = city.GetCityBuildAI();
 
-    if (newHappiness == currentHappiness) {
-        income = NormalizePseudoYields(
-            GameCore::FixedPoint{amenityDelta}, GameCore::PSEUDOYIELD_HAPPINESS,
-            &player, GameCore::PlayerTypes{-1});
-    } else {
+    if (newHappiness != currentHappiness) {
         income = NormalizePseudoYields(
             GameCore::FixedPoint{static_cast<int>(newHappiness) -
                                  static_cast<int>(currentHappiness)},
@@ -1648,6 +1644,10 @@ GameCore::FixedPoint ValueManager::AmenityValue(
                                       yieldType, &player);
         }
         income = std::max(income, GameCore::FixedPoint{amenityDelta});
+    } else {
+        income = NormalizePseudoYields(
+            GameCore::FixedPoint{amenityDelta}, GameCore::PSEUDOYIELD_HAPPINESS,
+            &player, GameCore::PlayerTypes{-1});
     }
 
     if (amenityDelta > 0) {
