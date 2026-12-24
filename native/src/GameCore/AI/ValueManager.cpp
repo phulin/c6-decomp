@@ -711,10 +711,9 @@ GameCore::FixedPoint ValueManager::NormalizeYields(
         GameCore::Definitions::GetYieldDefinitions().At(static_cast<unsigned>(yield));
     initial *= GameCore::FixedPoint{definition->GetDefaultValue()};
     if (player) {
-        const GameCore::FixedPoint bonus = player->GetGrandStrategicAI().YieldBonus(yield);
-        const GameCore::FixedPoint boundedBonus =
-            std::min(bonus, GameCore::FixedPoint{9});
-        initial *= boundedBonus + GameCore::FixedPoint{1};
+        const GameCore::FixedPoint bonus = std::min(
+            player->GetGrandStrategicAI().YieldBonus(yield), GameCore::FixedPoint{9});
+        initial *= bonus + GameCore::FixedPoint{1};
     }
     return initial;
 }
