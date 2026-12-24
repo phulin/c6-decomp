@@ -59,6 +59,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/City/Instance.inl"
+#include "GameCore/City/Population.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
 #include "FAutoArchive.hpp"
@@ -659,9 +660,6 @@ GameCore::PlayerTypes GameCore::City::Instance::GetOwnerBeforeOccupation() const
 
 // Linux XP2 RVA 0x2713030
 GameCore::PlayerTypes GameCore::City::Instance::GetLiberator() const { return m_eLiberator.get(); }
-
-// Linux XP2 RVA 0x1fe4bc0
-int GameCore::City::Instance::GetPopulation() const { return m_iPopulation.get(); }
 
 // Linux XP2 RVA 0x2002a40
 bool GameCore::City::Instance::IsOriginalCapital() const { return m_bOriginalCapital.get(); }
