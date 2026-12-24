@@ -44,7 +44,7 @@
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/HistoricalEvent.hpp"
-#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
