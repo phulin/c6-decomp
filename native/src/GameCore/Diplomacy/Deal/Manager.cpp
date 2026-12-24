@@ -98,11 +98,6 @@ MasterDealArray::iterator RemoveDeal(Instance* deal) {
 
 } // namespace _INTERNAL
 
-template<typename ItemType>
-Item::Instance* CreateDealItemInstance() {
-    return ItemType::Create();
-}
-
 // Linux XP2 RVA 0x2c75b90
 static WorkingDealArray* EditPlayerWorkingDeals(PlayerTypes ePlayer) {
     if (static_cast<int>(ePlayer) < 0) return nullptr;
@@ -166,9 +161,11 @@ void Manager::Initialize(GameCore::Game::Instance*) {
     Context::Globals::GetLogging()->SetTypeEnabled(0x76893986u, true);
     ms_aItemCreators.reserve(5);
 
+    // XP2 stores the derived Create functions directly in its common factory table.
+    // This relies on the XP2 ABI: each item has Instance as its sole base at offset zero.
 #define REGISTER_DEAL_ITEM(ItemType, TypeHash) \
     do { \
-        ms_aItemCreators.push_back(ItemCreator(&CreateDealItemInstance<Item::ItemType>, \
+        ms_aItemCreators.push_back(ItemCreator(reinterpret_cast<Item::CreateFunc*>(&Item::ItemType::Create), \
             &Item::ItemType::CreatePossible, &Item::ItemType::TranslateValueType)); \
         const uint index = ms_uiItemCreatorCount; \
         const uint uiTypeHash = TypeHash; \
