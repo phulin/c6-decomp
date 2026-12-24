@@ -1,4 +1,3 @@
-#include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Definition/RandomEventIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
