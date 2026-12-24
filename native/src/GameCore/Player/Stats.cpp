@@ -14,6 +14,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -1438,14 +1439,11 @@ void Stats::DoTurnActivate() {
     m_iNavalMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_SEA);
     m_iMilitaryStrengthFromGold.edit() = (GetPlayer().GetTreasury().GetGoldBalance()
         / GameCore::FixedPoint(12)).AsInt();
-    const auto& yieldDefinitions = Definitions::GetYieldDefinitions();
-    auto it = yieldDefinitions.begin();
-    const auto end = yieldDefinitions.end();
-    for (; it != end; ++it) {
-        m_axCachedYields.edit()[(*it)->GetCollectionIndex()] = GetYield(
-            static_cast<YieldTypes>((*it)->GetCollectionIndex()), false);
+    for (const auto& yieldDef : Definitions::GetYieldDefinitions()) {
+        m_axCachedYields.edit()[yieldDef->GetCollectionIndex()] = GetYield(
+            static_cast<YieldTypes>(yieldDef->GetCollectionIndex()), false);
     }
-    m_iLastTurnFavor = m_iCurrentTurnFavor.get();
+    m_iLastTurnFavor = m_iCurrentTurnFavor;
     m_iCurrentTurnFavor = Congress::Get(GetPlayer().GetID()).GetDiplomaticFavor();
     m_iLifetimeFavor.edit() += std::max(0, m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get());
     if (GetScienceVictoryPointsPerTurn() != GameCore::FixedPoint(0)) {

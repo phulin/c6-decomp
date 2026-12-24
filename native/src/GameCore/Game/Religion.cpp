@@ -151,8 +151,8 @@ void Religion::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief) {
         if (log->IsEnabled()) {
             const auto * definition = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(beliefIndex));
             if (definition) {
-                const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                log->Message("%d, %d, Found Pantheon, %s, N/A", turn, ePlayer,
+                log->Message("%d, %d, Found Pantheon, %s, N/A",
+                    Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,
                     definition->GetBeliefType());
             }
         }

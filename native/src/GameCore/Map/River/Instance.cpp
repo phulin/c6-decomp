@@ -110,10 +110,8 @@ void Instance::StoreRiverFloodingData() {
         const float frequency = randomEvents.GetFrequency(realism,
             static_cast<RandomEventTypes>(randomEvent->GetCollectionIndex()));
         if (!(frequency > 0.0f)) continue;
-        const FixedPointT<8> frequencyFixed(frequency);
-        m_floodPeriodsBySeverity[severity] = expectedTurns / frequencyFixed;
-        const FixedPointT<8> hundred(100);
-        m_floodChanceBySeverity[severity] = hundred / m_floodPeriodsBySeverity[severity];
+        m_floodPeriodsBySeverity[severity] = expectedTurns / FixedPointT<8>(frequency);
+        m_floodChanceBySeverity[severity] = FixedPointT<8>(100) / m_floodPeriodsBySeverity[severity];
     }
 }
 
