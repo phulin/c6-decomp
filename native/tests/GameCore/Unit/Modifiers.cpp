@@ -3,7 +3,7 @@
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/HealthReligionModifiers.hpp"
 #include "GameCore/Unit/MovementModifiers.hpp"
-#include "GameCore/Unit/Movement/PlotEntry.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Unit/SightModifiers.hpp"
