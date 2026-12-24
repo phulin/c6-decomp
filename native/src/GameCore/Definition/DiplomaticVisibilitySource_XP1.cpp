@@ -27,9 +27,6 @@ void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetCollectionIndex(ui
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x21b6f90
-const GameCore::Definition::Trait * DiplomaticVisibilitySource_XP1::GetTradePostTraitReference() const { return m_TradePostTraitReference; }
-
 // Linux XP2 RVA 0x21f4420
 void DiplomaticVisibilitySource_XP1::SetTradePostTrait(const char * tradePostTrait) {
     if (tradePostTrait) m_TradePostTrait = tradePostTrait;
