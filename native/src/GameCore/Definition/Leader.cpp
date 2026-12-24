@@ -130,11 +130,6 @@ void Leader::SetCivilizationCollection(CivilizationReferenceCollection && civili
     m_CivilizationCollection = std::move(civilizationCollection);
 }
 
-// Linux XP2 RVA 0x29fbc40
-const AgendaPreferredLeaderReferenceCollection & Leader::GetPreferredAgendaCollection() const {
-    return m_PreferredAgendaCollection;
-}
-
 // Linux XP2 RVA 0x22996d0
 void Leader::SetPreferredAgendaCollection(AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection) {
     m_PreferredAgendaCollection = std::move(preferredAgendaCollection);

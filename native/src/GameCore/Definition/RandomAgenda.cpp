@@ -31,19 +31,9 @@ uint32 GameCore::Definition::RandomAgenda::GetTypeHash() const {
     return m_AgendaTypeHash;
 }
 
-// Linux XP2 RVA 0x29fbb60
-int32 GameCore::Definition::RandomAgenda::GetGameLimit() const {
-    return m_GameLimit;
-}
-
 // Linux XP2 RVA 0x29fbbe0
 uint32 GameCore::Definition::RandomAgenda::GetAgendaTypeHash() const {
     return m_AgendaTypeHash;
-}
-
-// Linux XP2 RVA 0x29fbce0
-uint32 GameCore::Definition::RandomAgenda::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 namespace GameCore::Definition {
@@ -71,9 +61,6 @@ void RandomAgenda::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * RandomAgenda::GetTypeName() const {
     return m_AgendaType.c_str();
 }
-
-// Linux XP2 RVA 0x29fbc80
-const GameCore::Definition::Agenda * RandomAgenda::GetAgendaReference() const { return m_AgendaReference; }
 
 // Linux XP2 RVA 0x227f0f0
 // Linux XP2 RVA 0x227f120

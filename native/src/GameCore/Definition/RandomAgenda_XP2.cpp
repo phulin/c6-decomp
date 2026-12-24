@@ -31,11 +31,6 @@ uint32 GameCore::Definition::RandomAgenda_XP2::GetTypeHash() const {
     return m_AgendaTypeHash;
 }
 
-// Linux XP2 RVA 0x29fbbf0
-bool GameCore::Definition::RandomAgenda_XP2::IsRequiresReligion() const {
-    return m_RequiresReligion;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22083b0
