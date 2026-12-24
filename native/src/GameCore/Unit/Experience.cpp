@@ -133,46 +133,43 @@ void Experience::Promote(UnitPromotionTypes ePromotion) {
 
 // Linux XP2 RVA 0x2c18740
 void Experience::ChangeExperience(int iExperience) {
-    if (iExperience <= 0) return;
-    if (m_bExperienceLocked) return;
-    if (m_pUnit->IsDead()) return;
-    if (m_pUnit->IsBarbarian()) return;
+    if (!m_bExperienceLocked && iExperience > 0 && !m_pUnit->IsDead() && !m_pUnit->IsBarbarian()) {
+        m_iExperience += iExperience;
+        const int experienceForNextLevel = GetExperienceForNextLevel();
+        if (m_iExperience >= experienceForNextLevel) {
+            m_iExperience = experienceForNextLevel;
+            m_bExperienceLocked = true;
+            m_bCanPromote = true;
+            m_bCanPromoteNotifyNeeded = true;
 
-    m_iExperience += iExperience;
-    const int experienceForNextLevel = GetExperienceForNextLevel();
-    if (m_iExperience >= experienceForNextLevel) {
-        m_iExperience = experienceForNextLevel;
-        m_bExperienceLocked = true;
-        m_bCanPromote = true;
-        m_bCanPromoteNotifyNeeded = true;
+            const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
+                static_cast<unsigned int>(m_pUnit->GetType()));
+            if (unit->GetNumRandomChoices() != 0) {
+                const auto& units = GetPlayer().GetUnits();
+                if (!units.HasProposedPromotions(m_pUnit->GetID())) {
+                    EditPlayer().EditUnits().GenerateRandomPromotions(m_pUnit->GetType(), m_pUnit->GetID());
+                }
+            }
 
-        const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<unsigned int>(m_pUnit->GetType()));
-        if (unit->GetNumRandomChoices() != 0) {
-            const auto& units = GetPlayer().GetUnits();
-            if (!units.HasProposedPromotions(m_pUnit->GetID())) {
-                EditPlayer().EditUnits().GenerateRandomPromotions(m_pUnit->GetType(), m_pUnit->GetID());
+            if (GameCore::Context::Globals::ObserverCanSeePlayer(m_pUnit->GetOwner())) {
+                auto text = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
+                text << iExperience;
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iExperience)),
+                    m_pUnit->GetComponentID(), m_pUnit->GetLocation(), text);
+            }
+        } else {
+            if (GameCore::Context::Globals::ObserverCanSeePlayer(m_pUnit->GetOwner())) {
+                auto text = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
+                text << iExperience;
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iExperience)),
+                    m_pUnit->GetComponentID(), m_pUnit->GetLocation(), text);
             }
         }
 
-        if (GameCore::Context::Globals::ObserverCanSeePlayer(m_pUnit->GetOwner())) {
-            auto text = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
-            text << iExperience;
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iExperience)),
-                m_pUnit->GetComponentID(), m_pUnit->GetLocation(), text);
-        }
-    } else {
-        if (GameCore::Context::Globals::ObserverCanSeePlayer(m_pUnit->GetOwner())) {
-            auto text = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
-            text << iExperience;
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iExperience)),
-                m_pUnit->GetComponentID(), m_pUnit->GetLocation(), text);
-        }
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa479f83fu), m_pUnit->GetComponentID());
     }
-
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa479f83fu), m_pUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2c189f0

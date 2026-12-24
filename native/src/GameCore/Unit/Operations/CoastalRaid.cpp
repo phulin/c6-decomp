@@ -284,16 +284,15 @@ bool CoastalRaid::CanStart(
 // Linux XP2 RVA 0x2d9ab50
 bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
                               const GameCore::Map::Plot::Instance * pkPlot) {
-    bool bCanRaidPlot = false;
     if (!pkPlot || !pkUnit->GetPlot() || pkPlot->IsWater() || pkPlot->IsImpassable() ||
         !pkUnit->GetPlot()->IsWater() || !pkUnit->GetPlot()->IsAdjacentToLand())
-        return bCanRaidPlot;
+        return false;
 
     const auto * pkMap = GameCore::Context::Globals::GetMap();
     const GameCore::PlotCoord & kLocation = pkPlot->GetLocation();
     auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kLocation);
-    if (pkDistrict && pkDistrict->IsDefensible()) return bCanRaidPlot;
+    if (pkDistrict && pkDistrict->IsDefensible()) return false;
 
     const auto & kPlotUnits = pkMap->GetUnits().GetUnits(
         pkPlot->GetLocation(), pkUnit->GetLocationLayer());
@@ -302,39 +301,31 @@ bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
     for (; itr != kPlotUnits.end(); ++itr) {
         const auto * pkLoopUnit = GameCore::Unit::CManager::GetUnit(*itr);
         if (!pkLoopUnit) continue;
-        if (!attackingPlayer.IsAtWarWith(pkLoopUnit->GetOwner())) return bCanRaidPlot;
-        if (pkLoopUnit->IsCombat()) return bCanRaidPlot;
+        if (!attackingPlayer.IsAtWarWith(pkLoopUnit->GetOwner())) return false;
+        if (pkLoopUnit->IsCombat()) return false;
         if (pkLoopUnit->GetReligion().GetReligiousStrength() == 0)
             bPlotHasCapturableUnit = true;
     }
-    if (bPlotHasCapturableUnit) {
-        bCanRaidPlot = true;
-    } else {
-        const auto eImprovement = pkPlot->GetImprovementType();
-        if (eImprovement != GameCore::ImprovementTypes{-1}) {
-            if (pkPlot->IsImprovementPillaged()) return bCanRaidPlot;
-            if (pkPlot->GetImprovementOwner() == pkUnit->GetOwner()) return bCanRaidPlot;
-            bCanRaidPlot = true;
-            if (pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
-                if (!attackingPlayer.IsAtWarWith(pkPlot->GetOwner()))
-                    bCanRaidPlot = false;
-            }
-        } else if (pkDistrict) {
-            if (pkDistrict->GetOwner() != GameCore::PlayerTypes{-1} &&
-                !attackingPlayer.IsAtWarWith(pkDistrict->GetOwner())) return bCanRaidPlot;
-            if (pkDistrict->IsDefensible()) return bCanRaidPlot;
-            if (pkDistrict->IsPillaged()) return bCanRaidPlot;
-            if (!pkDistrict->IsComplete()) return bCanRaidPlot;
-            const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
-            if (kDistrictDefinitions.At(
-                    static_cast<unsigned int>(pkDistrict->GetType()))->IsInternalOnly()) {
-                bCanRaidPlot = false;
-            } else {
-                bCanRaidPlot = true;
+    if (bPlotHasCapturableUnit) return true;
+
+    const auto eImprovement = pkPlot->GetImprovementType();
+    if (eImprovement != GameCore::ImprovementTypes{-1}) {
+        if (!pkPlot->IsImprovementPillaged() && pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) {
+            if (pkPlot->GetOwner() == GameCore::PlayerTypes{-1} || attackingPlayer.IsAtWarWith(pkPlot->GetOwner()))
+                return true;
+        }
+    } else if (pkDistrict) {
+        if (pkDistrict->GetOwner() == GameCore::PlayerTypes{-1} || attackingPlayer.IsAtWarWith(pkDistrict->GetOwner())) {
+            if (!pkDistrict->IsDefensible()) {
+                if (!pkDistrict->IsPillaged() && pkDistrict->IsComplete()) {
+                    const auto& kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+                    if (!kDistrictDefinitions.At(static_cast<uint>(pkDistrict->GetType()))->IsInternalOnly())
+                        return true;
+                }
             }
         }
     }
-    return bCanRaidPlot;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9ade0
