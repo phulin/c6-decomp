@@ -558,6 +558,36 @@ void DiplomaticRelations::LogDiplomaticEvent(PlayerTypes eInitiator, PlayerTypes
     }
 }
 
+// Linux XP2 RVA 0x2985c70
+void DiplomaticRelations::LogGaveInfluence(Player::Instance* player1, Player::Instance* player2,
+                                            int iNumTokens) {
+    if (iNumTokens > 0)
+        LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Gave Influence", "");
+}
+
+// Linux XP2 RVA 0x2985d10
+void DiplomaticRelations::LogDenouncement(const Player::Instance* player1,
+                                          const Player::Instance* player2) {
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Denounced", "");
+}
+
+// Linux XP2 RVA 0x2985db0
+void DiplomaticRelations::LogCityConquered(PlayerTypes ePrevOwner, const City::Instance* pkNewCity) {
+    LogDiplomaticEvent(pkNewCity->GetOwner(), ePrevOwner, "City Capture", pkNewCity->GetName());
+}
+
+// Linux XP2 RVA 0x2985e40
+void DiplomaticRelations::LogDelegation(const Player::Instance* player1,
+                                        const Player::Instance* player2) {
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Delegation", "");
+}
+
+// Linux XP2 RVA 0x2985ee0
+void DiplomaticRelations::LogEmbassy(const Player::Instance* player1,
+                                    const Player::Instance* player2) {
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Embassy", "");
+}
+
 // Linux XP2 RVA 0x2984c20
 ::String::Basic DiplomaticRelations::GetWarTypeString(WarTypes war) const {
     ::String::Basic warString("");
