@@ -401,6 +401,9 @@ def source_contexts(sources, tree, includes=()):
                                  # The second moment at 0x29e2c89 constructs its
                                  # coordinate without an unwind edge.
                                  ROOT / "native/src/GameCore/Game/History/OnPlayersMet/Functions.cpp",
+                                 # AnnexPlot copies coordinates for city ownership and expulsion
+                                 # at 0x2880641, 0x2880696 and 0x28807e9 (City_Culture.cpp).
+                                 ROOT / "native/src/GameCore/City/Culture.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  # CityBuild.cpp emits the PlotCoord copy and (int, int)
