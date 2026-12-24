@@ -1,3 +1,12 @@
+#include "GameCore/Definition/UnitPromotion.inl"
+#include "Types/VectorSize.inl"
+#include "GameCore/Map/Region/Instance.inl"
+#include "GameCore/Map/Area/Instance.inl"
+#include "GameCore/Player/Cities.inl"
+#include "GameCore/Map/Plot/GeographyAccess.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Unit/Instance.inl"
@@ -44,7 +53,6 @@
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/Definition/Utility.hpp"
@@ -59,7 +67,6 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Message/ISignal.hpp"
 #include "GameCore/Player/Instance.inl"
-#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -377,19 +384,14 @@ void Homeland::PlotPlunderTraderMoves() {
                 });
             if (usedUnit != m_currentMoves.end()) continue;
             const GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(unitId);
-            if (!unit || unit->IsDelayedDeath()) continue;
-            if (!unit->GetAiPlanner() ||
-                !unit->GetAiPlanner()->CanReach(location, TURNS_TO_PILLAGE, false, 0, nullptr)) continue;
+            if (!unit || unit->IsDelayedDeath() || !unit->GetAiPlanner()) continue;
+            if (!unit->GetAiPlanner()->CanReach(location, TURNS_TO_PILLAGE, false, 0, nullptr)) continue;
             if (log && log->IsEnabled()) {
-                const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                const GameCore::PlayerTypes player = m_pPlayer->GetID();
-                const char * targetName = GameCore::AI::Targets::TargetName(TARGET_TRADER);
-                const char * unitTypeName = GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<unsigned>(unit->GetType()))->GetUnitType();
-                const int unitId = unit->GetID();
                 log->Message("%d, %d, %s, %s, %s, %s (%d), Available Units: %d",
-                    gameTurn, player, "Plunder Trader", targetName, unitTypeName, "?",
-                    unitId, 1);
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    m_pPlayer->GetID(), "Plunder Trader", GameCore::AI::Targets::TargetName(TARGET_TRADER),
+                    "?", GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned>(unit->GetType()))->GetUnitType(), unit->GetID(), 1);
             }
             GameCore::Unit::Operations::Request moveRequest;
             GameCore::Unit::Operations::MoveTo::MakeRequest(location, &moveRequest);
@@ -410,17 +412,16 @@ void Homeland::PlotPromotionMoves() {
     HomelandUnit order;
     GameCore::Interfaces::ILogFile1 * log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    for (unsigned int & unitId : m_CurrentTurnUnits) {
-        const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
-        if (!unit || unit->IsDelayedDeath()) continue;
-        if (!unit->GetExperience().CanPromote()) continue;
+    for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
+        const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(*it);
+        if (!unit || unit->IsDelayedDeath() || !unit->GetExperience().CanPromote()) continue;
         if (log && log->IsEnabled()) {
-            const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-            const GameCore::PlayerTypes player = m_pPlayer->GetID();
-            const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-            log->Message("%d, %d, %s, , , %s (%d), ", turn, player, "Promote",
-                         unitType, unit->GetID());
+            log->Message("%d, %d, %s, , , %s (%d), ",
+                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                m_pPlayer->GetID(), "Promote",
+                GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                unit->GetID());
         }
 
         GameEffects::DatabaseUtility & databaseUtility =
@@ -428,48 +429,40 @@ void Homeland::PlotPromotionMoves() {
         const char * const modifierQuery =
             GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
         const GameCore::Unit::Experience & experience = unit->GetExperience();
+        GameCore::UnitPromotionTypes bestPromotion{-1};
         GameCore::FixedPoint bestValue(0);
         const GameCore::FixedPoint discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-        const GameCore::Definition::UnitPromotionCollection & promotions =
-            GameCore::Definitions::GetUnitPromotionDefinitions();
-        auto promotionIt = promotions.begin();
-        const auto promotionEnd = promotions.end();
-        if (promotionIt != promotionEnd) {
-            GameCore::UnitPromotionTypes bestPromotion =
-                static_cast<GameCore::UnitPromotionTypes>(-1);
-            for (; promotionIt != promotionEnd; ++promotionIt) {
-                const GameCore::Definition::UnitPromotion * promotion = *promotionIt;
-                const GameCore::UnitPromotionTypes promotionType =
-                    static_cast<GameCore::UnitPromotionTypes>(promotion->GetCollectionIndex());
-                if (!experience.CanEarnPromotion(promotionType, false)) continue;
-                GameEffects::ModifierDefinitionReferenceList modifiers =
-                    databaseUtility.GetModifierDefinitions(
-                        modifierQuery, promotion->GetUnitPromotionType());
-                ::Types::Vector<GameCore::AI::ModifierAnalyzer,
-                                ::Types::LinearAlloc::Default<1, 0> > modifierList;
-                modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
-                for (auto modifierIt = modifiers.begin(); modifierIt != modifiers.end(); ++modifierIt) {
-                    GameCore::AI::ModifierAnalyzer & analyzer = modifierList.emplace_back();
-                    GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
-                        .InitializeModifierAnalysis(*modifierIt, analyzer);
-                }
-                const int horizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
-                    GameCore::AI::ValueHorizon::SHORT);
-                const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
-                    promotionType, discount, 0, horizon, *unit, &modifierList);
-                if (value > bestValue) {
-                    bestValue = value;
-                    bestPromotion = promotionType;
-                }
+        for (const auto * promotion : GameCore::Definitions::GetUnitPromotionDefinitions()) {
+            const GameCore::UnitPromotionTypes promotionType =
+                static_cast<GameCore::UnitPromotionTypes>(promotion->GetCollectionIndex());
+            if (!experience.CanEarnPromotion(promotionType, false)) continue;
+            GameEffects::ModifierDefinitionReferenceList modifiers =
+                databaseUtility.GetModifierDefinitions(
+                    modifierQuery, promotion->GetUnitPromotionType());
+            ::Types::Vector<GameCore::AI::ModifierAnalyzer,
+                            ::Types::LinearAlloc::Default<1, 0> > modifierList;
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+            for (auto modifierIt = modifiers.begin(); modifierIt != modifiers.end(); ++modifierIt) {
+                GameCore::AI::ModifierAnalyzer & analyzer = modifierList.emplace_back();
+                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+                    .InitializeModifierAnalysis(*modifierIt, analyzer);
             }
-            if (bestPromotion != static_cast<GameCore::UnitPromotionTypes>(-1)) {
-                GameCore::Unit::Commands::Request request;
-                GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
-                order.SetID(unitId);
-                order.SetMarkComplete(true);
-                order.SetUnitCommand(request);
-                m_currentMoves.push_back(order);
+            const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
+                promotionType, discount, 0,
+                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+                    GameCore::AI::ValueHorizon::SHORT), *unit, &modifierList);
+            if (value > bestValue) {
+                bestValue = value;
+                bestPromotion = promotionType;
             }
+        }
+        if (bestPromotion != static_cast<GameCore::UnitPromotionTypes>(-1)) {
+            GameCore::Unit::Commands::Request request;
+            GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
+            order.SetID(*it);
+            order.SetMarkComplete(true);
+            order.SetUnitCommand(request);
+            m_currentMoves.push_back(order);
         }
     }
     ExecuteCurrentMoves();
@@ -479,38 +472,7 @@ void Homeland::PlotPromotionMoves() {
 void Homeland::PlotFirstTurnSettlerMoves() {
     HomelandUnit order;
     const auto& units = GameCore::Definitions::GetUnitDefinitions();
-    if (m_pPlayer->GetCities().GetList().Size() > 0) {
-        const GameCore::Map::Instance* const map = GameCore::Context::Globals::GetMap();
-        for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
-            GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
-            if (!unit || unit->IsHuman() || unit->GetAIType() != GameCore::UnitAITypes{0}) continue;
-            GameCore::PlotCoord nearestLocation;
-            int bestDistance = 0;
-            bool shouldMove = true;
-            for (auto cityIt = m_pPlayer->GetCities().begin(); cityIt != m_pPlayer->GetCities().end(); ++cityIt) {
-                const GameCore::City::Instance& city = *cityIt;
-                const int curDistToCity = map->GetPlotDistance(unit->GetLocation(), city.GetLocation());
-                const GameCore::Map::Plot::Instance* bestPlot =
-                    GameCore::Unit::Placement::FindAlternateLocation(unit, city.GetLocation(), 3, false, {});
-                if (!bestPlot) continue;
-                const int distance = map->GetPlotDistance(city.GetLocation(), bestPlot->GetLocation());
-                if (!nearestLocation.IsValid() || distance < bestDistance) {
-                    nearestLocation = bestPlot->GetLocation();
-                    shouldMove = distance < curDistToCity;
-                    bestDistance = distance;
-                }
-            }
-            if (shouldMove && nearestLocation.IsValid()) {
-                order.SetID(*it);
-                order.SetMarkComplete(false);
-                GameCore::Unit::Operations::Request moveRequest =
-                    GameCore::Unit::Operations::MoveTo::MakeRequest(
-                    nearestLocation.x, nearestLocation.y, 0x1000);
-                order.SetUnitOrder(moveRequest);
-                m_currentMoves.push_back(order);
-            }
-        }
-    } else {
+    if (m_pPlayer->GetCities().GetList().Size() == 0) {
         GameCore::Interfaces::ILogFile1* log =
             GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
         for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
@@ -540,20 +502,9 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                     bestSpot.x, bestSpot.y, 0);
                 order.SetUnitOrder(moveRequest);
                 m_currentMoves.push_back(order);
-                if (log && log->IsEnabled()) {
-                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
-                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                        m_pPlayer->GetID(), "HL: First turn settler",
-                        GameCore::Definitions::GetUnitDefinitions().At(
-                            static_cast<unsigned>(unit->GetType()))->GetUnitType(),
-                        unit->GetID(), bestSpot.x, bestSpot.y);
-                }
             }
-            bool bGoingToSettle = bestSpot.IsValid();
-            if (!bGoingToSettle)
-                bGoingToSettle = GameCore::City::Placement::IsValidFoundLocation(
-                    unit->GetOwner(), unit->GetLocation());
-            if (bGoingToSettle) {
+            if (bestSpot.IsValid() || GameCore::City::Placement::IsValidFoundLocation(
+                    unit->GetOwner(), unit->GetLocation())) {
                 order.SetID(*it);
                 order.SetMarkComplete(true);
                 GameCore::Unit::Operations::Request request;
@@ -580,8 +531,10 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                     const int weight = plot->GetOwner() == GameCore::PlayerTypes{-1} ? 5 * distance : distance;
                     randomMoves.push_back(location.ReachablePosition, weight);
                 } else if (GameCore::City::Placement::IsValidFoundLocation(unit->GetOwner(), location.ReachablePosition)) {
-                    if (!knowsValidLocation) randomMoves.clear();
-                    knowsValidLocation = true;
+                    if (!knowsValidLocation) {
+                        knowsValidLocation = true;
+                        randomMoves.clear();
+                    }
                     randomMoves.push_back(location.ReachablePosition, 100 / location.NumTurns);
                 }
             }
@@ -598,11 +551,41 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                 if (log && log->IsEnabled()) {
                     log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
                         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                        m_pPlayer->GetID(), "HL: First turn settler",
+                        m_pPlayer->GetID(), "First Turn Settler Fallback",
                         GameCore::Definitions::GetUnitDefinitions().At(
                             static_cast<unsigned>(unit->GetType()))->GetUnitType(),
                         unit->GetID(), target.x, target.y);
                 }
+            }
+        }
+    } else {
+        const GameCore::Map::Instance* const map = GameCore::Context::Globals::GetMap();
+        for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
+            GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
+            if (!unit || unit->IsHuman() || unit->GetAIType() != GameCore::UnitAITypes{0}) continue;
+            GameCore::PlotCoord nearestLocation;
+            int bestDistance = 0;
+            bool shouldMove = true;
+            for (const GameCore::City::Instance& city : m_pPlayer->GetCities()) {
+                const int curDistToCity = map->GetPlotDistance(unit->GetLocation(), city.GetLocation());
+                const GameCore::Map::Plot::Instance* bestPlot =
+                    GameCore::Unit::Placement::FindAlternateLocation(unit, city.GetLocation(), 3, false, {});
+                if (!bestPlot) continue;
+                const int distance = map->GetPlotDistance(city.GetLocation(), bestPlot->GetLocation());
+                if (!nearestLocation.IsValid() || distance < bestDistance) {
+                    nearestLocation = bestPlot->GetLocation();
+                    shouldMove = distance < curDistToCity;
+                    bestDistance = distance;
+                }
+            }
+            if (nearestLocation.IsValid() && shouldMove) {
+                order.SetID(*it);
+                order.SetMarkComplete(false);
+                GameCore::Unit::Operations::Request moveRequest =
+                    GameCore::Unit::Operations::MoveTo::MakeRequest(
+                    nearestLocation.x, nearestLocation.y, 0x1000);
+                order.SetUnitOrder(moveRequest);
+                m_currentMoves.push_back(order);
             }
         }
     }
@@ -614,11 +597,10 @@ void Homeland::PlotBuilderResourceGrab() {
     HomelandUnit order;
     GameCore::Interfaces::ILogFile1 * log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    for (unsigned int & unitId : m_CurrentTurnUnits) {
-        GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
-        if (!unit || unit->HasProcessedTurn() || !unit->GetBuildCharges()) continue;
-        const GameCore::Map::Plot::Instance * unitPlot = unit->GetPlot();
-        if (!unitPlot) continue;
+    for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
+        GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(*it);
+        if (!unit || unit->HasProcessedTurn() || !unit->GetBuildCharges() || !unit->GetPlot())
+            continue;
         const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
         const int SEARCH_DISTANCE = 10;
         int bestDistance = SEARCH_DISTANCE + 1;
@@ -650,62 +632,57 @@ void Homeland::PlotBuilderResourceGrab() {
             }
             if (plot->GetOwner() == owner) homePlot = plot->GetLocation();
         };
-        map->IterateNeighbors(unitPlot, SEARCH_DISTANCE, search);
+        map->IterateNeighbors(unit->GetPlot(), SEARCH_DISTANCE, search);
 
-        if (!bestPlot.IsValid()) {
-            if (!homePlot.IsValid() || unitPlot->GetOwner() == owner) continue;
-            order.SetID(unitId);
+        if (bestPlot.IsValid()) {
+            order.SetID(*it);
             order.SetMarkComplete(true);
-            GameCore::Unit::Operations::Request moveRequest =
-                GameCore::Unit::Operations::MoveTo::MakeRequest(homePlot.x, homePlot.y, 0);
-            order.SetUnitOrder(moveRequest);
-            GameCore::Interfaces::ILogFile1 * fallbackLog =
-                GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-            if (fallbackLog && fallbackLog->IsEnabled()) {
-                const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                fallbackLog->Message("%d, %d, %s, , , %s, Move %d %d", turn, owner,
-                                     "HL: Build Improvement", unitType, homePlot.x, homePlot.y);
-            }
-            m_currentMoves.push_back(order);
-            continue;
-        }
-
-        order.SetID(unitId);
-        order.SetMarkComplete(true);
-        if (unit->GetLocation() != bestPlot) {
-            GameCore::Unit::Operations::Request moveRequest =
-                GameCore::Unit::Operations::MoveTo::MakeRequest(bestPlot.x, bestPlot.y, 8);
-            order.SetUnitOrder(moveRequest);
-            if (log && log->IsEnabled()) {
-                const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                log->Message("%d, %d, %s, , , %s, Move %d %d", turn, owner,
-                             "HL: Build Improvement", unitType, bestPlot.x, bestPlot.y);
-            }
-        } else {
-            GameCore::Unit::Operations::Request request;
-            const GameCore::ImprovementTypes improvement =
-                GameCore::Unit::Operations::BuildImprovement::GetBestValidImprovement(
-                    unitPlot, unit, owner);
-            if (improvement != static_cast<GameCore::ImprovementTypes>(-1)) {
-                GameCore::Unit::Operations::BuildImprovement::MakeRequest(improvement, &request);
-                order.SetUnitOrder(request);
+            if (unit->GetLocation() != bestPlot) {
+                order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(bestPlot.x, bestPlot.y, 8));
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                    const char * improvementType =
-                        GameCore::Definitions::GetImprovementDefinitions().At(
-                            static_cast<unsigned int>(improvement))->GetImprovementType();
-                    log->Message("%d, %d, %s, , , %s, Improvement %s", turn, owner,
-                                 "HL: Build Improvement", unitType, improvementType);
+                    log->Message("%d, %d, %s, , , %s, Move %d %d",
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        m_pPlayer->GetID(), "HL: Build Improvement",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                        bestPlot.x, bestPlot.y);
+                }
+            } else {
+                GameCore::Unit::Operations::Request request;
+                const GameCore::ImprovementTypes improvement =
+                    GameCore::Unit::Operations::BuildImprovement::GetBestValidImprovement(
+                        map->GetPlot(bestPlot), unit, owner);
+                if (improvement != static_cast<GameCore::ImprovementTypes>(-1)) {
+                    GameCore::Unit::Operations::BuildImprovement::MakeRequest(improvement, &request);
+                    order.SetUnitOrder(request);
+                    if (log && log->IsEnabled()) {
+                        log->Message("%d, %d, %s, , , %s, Improvement %s",
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                            m_pPlayer->GetID(), "HL: Build Improvement",
+                            GameCore::Definitions::GetUnitDefinitions().At(
+                                static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                            GameCore::Definitions::GetImprovementDefinitions().At(
+                                static_cast<unsigned int>(improvement))->GetImprovementType());
+                    }
                 }
             }
+            m_currentMoves.push_back(order);
+        } else if (homePlot.IsValid() && unit->GetPlot()->GetOwner() != owner) {
+            order.SetID(*it);
+            order.SetMarkComplete(true);
+            GameCore::Interfaces::ILogFile1 * fallbackLog =
+                GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+            // XP2 checks homePlot but uses bestPlot for this unqueued request and its log.
+            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(bestPlot.x, bestPlot.y, 0));
+            if (fallbackLog && fallbackLog->IsEnabled()) {
+                fallbackLog->Message("%d, %d, %s, , , %s, Move %d %d",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    m_pPlayer->GetID(), "HL: Build Improvement",
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                    bestPlot.x, bestPlot.y);
+            }
         }
-        m_currentMoves.push_back(order);
     }
     ExecuteCurrentMoves();
 }
@@ -714,9 +691,7 @@ void Homeland::PlotBuilderResourceGrab() {
 
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/Climate/StormModel.hpp"
-#include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
@@ -870,51 +845,43 @@ void Homeland::ExecuteCurrentMoves() {
 void Homeland::MoveToSafestPoint(
     GameCore::Unit::Instance * unit,
     ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > & usedSafetyPoints) {
-    const GameCore::AI::InfluenceMap & influenceMap = m_pPlayer->GetInfluenceMap();
-    const GameCore::Formation::Instance * formation = unit->GetFormation();
-    const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
-        unit, formation->GetMovesRemaining(), &usedSafetyPoints, false, GameCore::PlotCoord(), 0);
+    const auto * bestPlot = m_pPlayer->GetInfluenceMap().GetSafestMovePlotFor(
+        unit, unit->GetFormation()->GetMovesRemaining(), &usedSafetyPoints, false, GameCore::PlotCoord(), 0);
     if (bestPlot) {
-        GameCore::PlotCoord location = bestPlot->GetLocation();
-        usedSafetyPoints.push_back(std::move(location));
+        usedSafetyPoints.push_back(bestPlot->GetLocation());
         HomelandUnit order;
         order.SetID(unit->GetID());
         order.SetMarkComplete(true);
-        GameCore::Unit::Operations::Request request =
-            GameCore::Unit::Operations::MoveTo::MakeRequest(
-                bestPlot->GetX(), bestPlot->GetY(), 0);
-        order.SetUnitOrder(request);
+        order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+            bestPlot->GetX(), bestPlot->GetY(), 0));
         m_currentMoves.push_back(order);
 
         GameCore::Interfaces::ILogFile1 * log =
             GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
         if (log && log->IsEnabled()) {
-            const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-            const GameCore::PlayerTypes player = m_pPlayer->GetID();
-            const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-            log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                         "HL: Move To Safety", unitType, unit->GetID(),
-                         bestPlot->GetLocation().x, bestPlot->GetLocation().y);
+            log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                m_pPlayer->GetID(), "HL: Move To Safety",
+                GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                unit->GetID(), bestPlot->GetLocation().x, bestPlot->GetLocation().y);
         }
     } else if (unit->IsBarbarian()) {
         HomelandUnit order;
         order.SetID(unit->GetID());
         order.SetMarkComplete(true);
-        GameCore::Unit::Operations::Request request =
-            GameCore::Unit::Operations::Fortify::MakeRequest();
-        order.SetUnitOrder(request);
+        order.SetUnitOrder(GameCore::Unit::Operations::Fortify::MakeRequest());
         m_currentMoves.push_back(order);
 
         GameCore::Interfaces::ILogFile1 * log =
             GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
         if (log && log->IsEnabled()) {
-            const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-            const GameCore::PlayerTypes player = m_pPlayer->GetID();
-            const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-            log->Message("%d, %d, %s, , , %s (%d), Fortify in place", turn, player,
-                         "HL: Move To Safety", unitType, unit->GetID());
+            log->Message("%d, %d, %s, , , %s (%d), Fortify in place",
+                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                m_pPlayer->GetID(), "HL: Move To Safety",
+                GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                unit->GetID());
         }
     }
 }
@@ -927,26 +894,25 @@ GameCore::PlotCoord Homeland::FindExplorationPoint(
     bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log) {
     GameCore::Context::Globals::GetMap();
     const GameCore::AI::InfluenceMap & influenceMap = unitOwner.GetInfluenceMap();
-    GameCore::PlotCoord moveCoordinate;
+    const GameCore::PlotCoord moveCoordinate;
     if (!unit) return moveCoordinate;
 
     GameCore::AI::Planning::PlotsOnly movablePlots;
     movablePlots.Initialize(unit, false, 1);
     GameCore::Formation::Movement::BreadthFirstSearch(
         unit->GetFormation(), movablePlots, false, 1, moveFlags);
-    GameCore::PlotCoord bestLocation;
-    GameCore::PlotCoord bestFallbackLocation;
     int maxUnrevealedTiles = 0;
     int maxUnseenTiles = 0;
+    GameCore::PlotCoord bestLocation;
+    GameCore::PlotCoord bestFallbackLocation;
     bool hasGoodyHut = false;
     bool bestSpotHasRoad = false;
     for (const GameCore::PlotCoord & location : movablePlots) {
-        moveCoordinate = location;
         const GameCore::Map::Plot::Instance * evalPlot =
-            GameCore::Context::Globals::GetMap()->GetPlot(moveCoordinate);
+            GameCore::Context::Globals::GetMap()->GetPlot(location);
         if (!evalPlot) continue;
         if (influenceMap.GetInfluence(evalPlot->GetIndex()) > 0) continue;
-        if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), moveCoordinate) !=
+        if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), location) !=
             forbiddenLocations.end()) continue;
         if (!IsValidExplorerEndTurnPlot(unit, evalPlot)) continue;
 
@@ -956,169 +922,157 @@ GameCore::PlotCoord Homeland::FindExplorationPoint(
         const int numUnseenTiles = ExpectedNumUnseenTiles(
             evalPlot, unitOwner.GetID(), unit->GetSightRange());
         if (hasGoodyHut && unitOwner.IsMajor()) {
-            bestLocation = moveCoordinate;
+            bestLocation = location;
             break;
         }
-        if (!bestSpotHasRoad && numUnrevealedTiles > 0 && hasRoad) {
-            bestLocation = moveCoordinate;
-            bestSpotHasRoad = true;
+        if (!bestSpotHasRoad && hasRoad && numUnrevealedTiles > 0) {
+            bestLocation = location;
+            maxUnrevealedTiles = numUnrevealedTiles;
+            bestSpotHasRoad = hasRoad;
         } else if (numUnrevealedTiles > maxUnrevealedTiles) {
             maxUnrevealedTiles = numUnrevealedTiles;
-            bestLocation = moveCoordinate;
+            bestLocation = location;
         }
         if (numUnseenTiles > maxUnseenTiles || !bestFallbackLocation.IsValid()) {
             maxUnseenTiles = numUnseenTiles;
-            bestFallbackLocation = moveCoordinate;
+            bestFallbackLocation = location;
         }
     }
 
     forbiddenLocations.push_back(unit->GetLocation());
     if (bestLocation.IsValid()) {
         if (log && log->IsEnabled()) {
-            const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-            const GameCore::PlayerTypes player = unitOwner.GetID();
-            const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-            log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                         "HL: Explore", unitType, unit->GetID(), bestLocation.x, bestLocation.y);
+            log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                unitOwner.GetID(), "HL: Explore",
+                GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                unit->GetID(), bestLocation.x, bestLocation.y);
         }
         return bestLocation;
-    }
-    if (!isFirstExploreMove || !unit->GetLocation().IsValid()) return moveCoordinate;
+    } else if (isFirstExploreMove && unit->GetLocation().IsValid()) {
+        const GameCore::AI::Targets & targets = unitOwner.GetTargets();
+        const GameCore::Map::Region::Instance * curRegion = unit->GetPlot()->GetRegion();
+        const unsigned int curRegionId = curRegion
+            ? curRegion->GetID() : static_cast<unsigned int>(-1);
+        const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & primaryRegions =
+            unitOwner.GetGrandStrategicAI().GetPrimaryRegions();
+        const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & secondaryRegions =
+            unitOwner.GetGrandStrategicAI().GetSecondaryRegions();
+        const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & tertiaryRegions =
+            unitOwner.GetGrandStrategicAI().GetTertiaryRegions();
+        const GameCore::Formation::Instance * unitFormation = unit->GetFormation();
 
-    const GameCore::AI::Targets & targets = unitOwner.GetTargets();
-    const GameCore::Map::Plot::Instance * currentPlot = unit->GetPlot();
-    const GameCore::Map::Region::Instance * curRegion = currentPlot->GetRegion();
-    const unsigned int curRegionId = curRegion
-        ? curRegion->GetID() : static_cast<unsigned int>(-1);
-    const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & primaryRegions =
-        unitOwner.GetGrandStrategicAI().GetPrimaryRegions();
-    const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & secondaryRegions =
-        unitOwner.GetGrandStrategicAI().GetSecondaryRegions();
-    const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & tertiaryRegions =
-        unitOwner.GetGrandStrategicAI().GetTertiaryRegions();
-    const GameCore::Formation::Instance * unitFormation = unit->GetFormation();
-
-    if (curRegion) {
-        if (targets.GetRegionPercentRevealed(curRegion->GetID()) < 1.0f) {
+        if (curRegion) {
+            if (targets.GetRegionPercentRevealed(curRegion->GetID()) < 1.0f) {
+                GameCore::IdList curRegionList(1, curRegionId);
+                const GameCore::Map::Plot::Instance * closestPlot =
+                    GetClosestUnrevealedPlotInRegions(unit->GetLocation(), curRegionList, unit);
+                if (closestPlot &&
+                    std::find(forbiddenLocations.begin(), forbiddenLocations.end(),
+                              closestPlot->GetLocation()) == forbiddenLocations.end() &&
+                    GameCore::Formation::Movement::TestMoveTo(unitFormation, closestPlot->GetLocation(), 0)) {
+                    if (log && log->IsEnabled()) {
+                        log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                            unitOwner.GetID(), "HL: Explore cur region",
+                            GameCore::Definitions::GetUnitDefinitions().At(
+                                static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                            unit->GetID(), closestPlot->GetLocation().x, closestPlot->GetLocation().y);
+                    }
+                    return closestPlot->GetLocation();
+                }
+            }
+        } else {
+            // XP2 constructs the same one-element region list before the area search.
             GameCore::IdList curRegionList(1, curRegionId);
             const GameCore::Map::Plot::Instance * closestPlot =
-                GetClosestUnrevealedPlotInRegions(unit->GetLocation(), curRegionList, unit);
-            if (closestPlot) {
-                const GameCore::PlotCoord location = closestPlot->GetLocation();
-                if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), location) ==
-                        forbiddenLocations.end() &&
-                    GameCore::Formation::Movement::TestMoveTo(unitFormation, location, 0)) {
-                    if (log && log->IsEnabled()) {
-                        const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                        const GameCore::PlayerTypes player = unitOwner.GetID();
-                        const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                            static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                        log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                                     "HL: Explore cur region", unitType, unit->GetID(),
-                                     location.x, location.y);
-                    }
-                    return location;
-                }
-            }
-        }
-    } else {
-        const unsigned int areaId = currentPlot->GetArea()->GetID();
-        const GameCore::Map::Plot::Instance * closestPlot =
-            GetClosestUnrevealedPlotInArea(unit->GetLocation(), areaId, unit);
-        if (closestPlot) {
-            const GameCore::PlotCoord location = closestPlot->GetLocation();
-            if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), location) ==
-                    forbiddenLocations.end() &&
-                GameCore::Formation::Movement::TestMoveTo(unitFormation, location, 0)) {
+                GetClosestUnrevealedPlotInArea(
+                    unit->GetLocation(), unit->GetPlot()->GetArea()->GetID(), unit);
+            if (closestPlot &&
+                std::find(forbiddenLocations.begin(), forbiddenLocations.end(),
+                          closestPlot->GetLocation()) == forbiddenLocations.end() &&
+                GameCore::Formation::Movement::TestMoveTo(unitFormation, closestPlot->GetLocation(), 0)) {
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = unitOwner.GetID();
-                    const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                                 "HL: Explore cur area", unitType, unit->GetID(),
-                                 location.x, location.y);
+                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        unitOwner.GetID(), "HL: Explore cur area",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                        unit->GetID(), closestPlot->GetLocation().x, closestPlot->GetLocation().y);
                 }
-                return location;
+                return closestPlot->GetLocation();
             }
         }
-    }
 
-    if (primaryRegions.size() != 0) {
-        const GameCore::Map::Plot::Instance * closestPlot =
-            GetClosestUnrevealedPlotInRegions(unit->GetLocation(), primaryRegions, unit);
-        if (closestPlot) {
-            const GameCore::PlotCoord location = closestPlot->GetLocation();
-            if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), location) ==
-                    forbiddenLocations.end() &&
-                GameCore::Formation::Movement::TestMoveTo(unitFormation, location, 0)) {
+        if (primaryRegions.size() != 0) {
+            const GameCore::Map::Plot::Instance * closestPlot =
+                GetClosestUnrevealedPlotInRegions(unit->GetLocation(), primaryRegions, unit);
+            if (closestPlot &&
+                std::find(forbiddenLocations.begin(), forbiddenLocations.end(),
+                          closestPlot->GetLocation()) == forbiddenLocations.end() &&
+                GameCore::Formation::Movement::TestMoveTo(unitFormation, closestPlot->GetLocation(), 0)) {
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = unitOwner.GetID();
-                    const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                                 "HL: Explore primary regions", unitType, unit->GetID(),
-                                 location.x, location.y);
+                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        unitOwner.GetID(), "HL: Explore primary regions",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                        unit->GetID(), closestPlot->GetLocation().x, closestPlot->GetLocation().y);
                 }
-                return location;
+                return closestPlot->GetLocation();
             }
         }
-    }
-    if (secondaryRegions.size() != 0) {
-        const GameCore::Map::Plot::Instance * closestPlot =
-            GetClosestUnrevealedPlotInRegions(unit->GetLocation(), secondaryRegions, unit);
-        if (closestPlot) {
-            const GameCore::PlotCoord location = closestPlot->GetLocation();
-            if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), location) ==
-                    forbiddenLocations.end() &&
-                GameCore::Formation::Movement::TestMoveTo(unitFormation, location, 0)) {
+        if (secondaryRegions.size() != 0) {
+            const GameCore::Map::Plot::Instance * closestPlot =
+                GetClosestUnrevealedPlotInRegions(unit->GetLocation(), secondaryRegions, unit);
+            if (closestPlot &&
+                std::find(forbiddenLocations.begin(), forbiddenLocations.end(),
+                          closestPlot->GetLocation()) == forbiddenLocations.end() &&
+                GameCore::Formation::Movement::TestMoveTo(unitFormation, closestPlot->GetLocation(), 0)) {
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = unitOwner.GetID();
-                    const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                                 "HL: Explore secondary regions", unitType, unit->GetID(),
-                                 location.x, location.y);
+                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        unitOwner.GetID(), "HL: Explore secondary regions",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                        unit->GetID(), closestPlot->GetLocation().x, closestPlot->GetLocation().y);
                 }
-                return location;
+                return closestPlot->GetLocation();
             }
         }
-    }
-    if (tertiaryRegions.size() != 0) {
-        const GameCore::Map::Plot::Instance * closestPlot =
-            GetClosestUnrevealedPlotInRegions(unit->GetLocation(), tertiaryRegions, unit);
-        if (closestPlot) {
-            const GameCore::PlotCoord location = closestPlot->GetLocation();
-            if (std::find(forbiddenLocations.begin(), forbiddenLocations.end(), location) ==
-                    forbiddenLocations.end() &&
-                GameCore::Formation::Movement::TestMoveTo(unitFormation, location, 0)) {
+        if (tertiaryRegions.size() != 0) {
+            const GameCore::Map::Plot::Instance * closestPlot =
+                GetClosestUnrevealedPlotInRegions(unit->GetLocation(), tertiaryRegions, unit);
+            if (closestPlot &&
+                std::find(forbiddenLocations.begin(), forbiddenLocations.end(),
+                          closestPlot->GetLocation()) == forbiddenLocations.end() &&
+                GameCore::Formation::Movement::TestMoveTo(unitFormation, closestPlot->GetLocation(), 0)) {
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = unitOwner.GetID();
-                    const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                                 "HL: Explore tertiary regions", unitType, unit->GetID(),
-                                 location.x, location.y);
+                    log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        unitOwner.GetID(), "HL: Explore tertiary regions",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                        unit->GetID(), closestPlot->GetLocation().x, closestPlot->GetLocation().y);
                 }
-                return location;
+                return closestPlot->GetLocation();
             }
         }
-    }
 
-    if (bestFallbackLocation.IsValid() && log && log->IsEnabled()) {
-        const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        const GameCore::PlayerTypes player = unitOwner.GetID();
-        const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<unsigned int>(unit->GetType()))->GetUnitType();
-        log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d", turn, player,
-                     "HL: Explore fallback", unitType, unit->GetID(),
-                     bestFallbackLocation.x, bestFallbackLocation.y);
+        if (bestFallbackLocation.IsValid()) {
+            if (log && log->IsEnabled()) {
+                log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    unitOwner.GetID(), "HL: Explore fallback",
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                    unit->GetID(), bestFallbackLocation.x, bestFallbackLocation.y);
+            }
+            return bestFallbackLocation;
+        }
     }
-    return bestFallbackLocation;
+    return moveCoordinate;
 }
 
 // Linux XP2 RVA 0x213b490
