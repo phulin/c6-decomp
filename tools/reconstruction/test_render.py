@@ -143,6 +143,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class CivKnowledge;", self.draw(record("GameCore::AI::CityKnowledge")))
         self.assertIn("friend class CivKnowledge;", self.draw(record("GameCore::AI::BarbarianKnowledge")))
 
+    def test_action_vector_can_check_both_handler_players(self):
+        self.assertIn("friend class ActionEvalVector;",
+                      self.draw(record("GameCore::AI::DiplomaticActionHandler")))
+
     def test_diplomatic_can_trigger_private_state_transitions(self):
         self.assertIn("friend class Diplomatic;", self.draw(record("GameCore::AI::DiplomaticState")))
 
