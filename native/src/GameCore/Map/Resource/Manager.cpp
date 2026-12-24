@@ -1,6 +1,7 @@
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/NationalParks.hpp"

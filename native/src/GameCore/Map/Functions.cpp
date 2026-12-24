@@ -350,9 +350,12 @@ GameCore::PlotCoord HexVecIterate(HEXVec& curPos, const HEXVec& delta) {
     curPos.x += delta.x;
     curPos.y += delta.y;
     curPos.z = -curPos.x - curPos.y;
-    HEXVec temp = curPos;
-    const HEXVec rounded = Hex::Round(temp);
-    return {static_cast<int>(rounded.x), static_cast<int>(rounded.y)};
+    // Math_Hex.h returns the updated vector by value from operator+=.
+    {
+        const HEXVec updated(curPos);
+    }
+    const HEXVec temp = Hex::Round(curPos);
+    return {static_cast<int>(temp.x), static_cast<int>(temp.y)};
 }
 
 // Linux XP2 RVA 0x2cf9310

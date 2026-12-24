@@ -394,11 +394,15 @@ GameCore::Player::CityID Instance::FindCityWithinMinimumDistanceToCity(
     for (int iDX = -iRange; iDX <= iRange; ++iDX) {
         for (int iDY = -iRange; iDY <= iRange; ++iDY) {
             const auto* pkLoopPlot = kMap.GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, iRange);
-            if (!pkLoopPlot || !pkLoopPlot->IsCity()) continue;
-            if (pkLoopPlot->GetLandmass() != pkLandmass &&
-                kMap.GetPlotDistance(pkLoopPlot->GetLocation(), kLocation) >= iRange)
-                continue;
-            return pkLoopPlot->GetCityAttributes().GetOwningCity();
+            if (pkLoopPlot) {
+                if (pkLoopPlot->IsCity()) {
+                    if (pkLoopPlot->GetLandmass() == pkLandmass) {
+                        return pkLoopPlot->GetCityAttributes().GetOwningCity();
+                    } else if (kMap.GetPlotDistance(pkLoopPlot->GetLocation(), kLocation) < iRange) {
+                        return pkLoopPlot->GetCityAttributes().GetOwningCity();
+                    }
+                }
+            }
         }
     }
     return GameCore::Player::CityID();
