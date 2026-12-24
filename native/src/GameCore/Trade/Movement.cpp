@@ -138,13 +138,8 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
     pCacheData->m_bLandRouteAllowed = Trade::Manager::Get().IsLandRouteAllowed(
         static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer, pkFinder->GetDestX(), pkFinder->GetDestY());
     pCacheData->m_bOwnerIsMajor = kPlayer.IsMajor();
-    if (pCacheData->m_bLandRouteAllowed) {
-        pCacheData->m_iBaseRange = kPlayer.GetTrade().GetRouteRange();
-        pCacheData->m_iLandRangeRefuel = kPlayer.GetTrade().GetLandRangeRefuel();
-    } else {
-        pCacheData->m_iBaseRange = 3;
-        pCacheData->m_iLandRangeRefuel = 3;
-    }
+    pCacheData->m_iBaseRange = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetRouteRange() : 3;
+    pCacheData->m_iLandRangeRefuel = pCacheData->m_bLandRouteAllowed ? kPlayer.GetTrade().GetLandRangeRefuel() : 3;
     pCacheData->m_iWaterRangeRefuel = kPlayer.GetTrade().GetWaterRangeRefuel();
     pCacheData->m_iDestinationDistrictRangeRefuel = 3;
 
