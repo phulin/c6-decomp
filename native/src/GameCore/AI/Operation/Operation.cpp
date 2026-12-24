@@ -283,13 +283,12 @@ bool Operation::AssignToTeam(GameCore::Unit::Instance * unit, uint teamNumber) {
 // Linux XP2 RVA 0x215dec0
 void Operation::InitializeTeamDefs() {
     m_teams.edit().clear();
-    const auto & definitions = m_opDefinition.get().Teams;
-    m_teams.edit().reserve(static_cast<unsigned>(definitions.size()));
+    m_teams.edit().reserve(static_cast<unsigned>(m_opDefinition.get().Teams.size()));
     auto & conditionFunctions = Context::Globals::GetGame()->GetGlobalAi().GetOperationsSupport();
-    for (uint i = 0; i < definitions.size(); ++i) {
-        const auto conditionHash = definitions[i].ConditionHash;
-        if (conditionHash != UINT32_MAX && !conditionFunctions.MeetsCondition(conditionHash, this)) continue;
-        m_teams.edit().emplace_back().Initialize(m_player, definitions[i]);
+    for (uint i = 0; i < m_opDefinition.get().Teams.size(); ++i) {
+        const auto & teamDef = m_opDefinition.get().Teams[i];
+        if (teamDef.ConditionHash != UINT32_MAX && !conditionFunctions.MeetsCondition(teamDef.ConditionHash, this)) continue;
+        m_teams.edit().emplace_back().Initialize(m_player, m_opDefinition.get().Teams[i]);
     }
 }
 

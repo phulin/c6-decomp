@@ -397,10 +397,7 @@ void Religious::CalculateMissionaryMoves() {
 
     // Linux XP2 RVA 0x2176850
     auto cityCapacity = [&conversionInfo](unsigned cityIdx) -> unsigned {
-        int capacity = 100;
-        const int needed = conversionInfo[cityIdx].StrengthNeededForMajority.AsInt();
-        if (needed > 50) capacity = needed * 2;
-        return static_cast<unsigned>(capacity < 501 ? capacity : 500);
+        return std::min(500, std::max(100, conversionInfo[cityIdx].StrengthNeededForMajority.AsInt() * 2));
     };
 
     // Linux XP2 RVA 0x2176970
