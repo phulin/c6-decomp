@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BuildingDefense.inl"
 #include "FAutoArchivePriority.inl"
 #include "GameCore/Context/Logging.inl"
 #include "FixedPointT.inl"

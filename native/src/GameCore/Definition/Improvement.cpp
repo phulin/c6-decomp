@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementDefense.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -28,11 +29,6 @@ int32 GameCore::Definition::Improvement::GetPlunderAmount() const {
 // Linux XP2 RVA 0x21d5e20
 int32 GameCore::Definition::Improvement::GetYieldFromAppealPercent() const {
     return m_YieldFromAppealPercent;
-}
-
-// Linux XP2 RVA 0x21d5e80
-int32 GameCore::Definition::Improvement::GetDefenseModifier() const {
-    return m_DefenseModifier;
 }
 
 // Linux XP2 RVA 0x21d5e90

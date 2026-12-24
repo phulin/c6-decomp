@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Route/Portal/Instance.inl"
 #include "GameCore/Unit/Movement/PlotEntry.inl"

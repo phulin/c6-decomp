@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BuildingDefense.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -17,11 +18,6 @@
 // Linux XP2 RVA 0x1fe29a0
 bool GameCore::Definition::Building::IsRequiresPlacement() const {
     return m_RequiresPlacement;
-}
-
-// Linux XP2 RVA 0x1fe4c50
-int32 GameCore::Definition::Building::GetDefenseModifier() const {
-    return m_DefenseModifier;
 }
 
 // Linux XP2 RVA 0x1fe51b0

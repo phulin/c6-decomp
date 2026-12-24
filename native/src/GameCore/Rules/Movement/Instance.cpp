@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"

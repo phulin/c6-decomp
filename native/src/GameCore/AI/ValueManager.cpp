@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameCore/Player/ErasAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"

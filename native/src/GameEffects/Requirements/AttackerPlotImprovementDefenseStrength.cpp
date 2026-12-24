@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameEffects/Requirements/AttackerPlotImprovementDefenseStrength.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"

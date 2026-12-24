@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "AutoVariableString.hpp"

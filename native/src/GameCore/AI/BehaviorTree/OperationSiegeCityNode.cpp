@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "FixedPointT.inl"

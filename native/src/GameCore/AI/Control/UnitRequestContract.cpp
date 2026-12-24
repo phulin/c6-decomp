@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BuildingDefense.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
