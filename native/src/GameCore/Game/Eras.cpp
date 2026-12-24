@@ -38,7 +38,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/EraAccess.inl"
 #include "AutoVariableString.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/InstanceLiberator.inl"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Context/Logging.inl"
 #include "GameCore/Game/GreatPeople.hpp"

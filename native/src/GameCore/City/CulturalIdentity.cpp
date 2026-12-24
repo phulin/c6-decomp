@@ -18,7 +18,7 @@
 #include "GameCore/City/GreatWorkIdentityPressure.hpp"
 #include "GameCore/City/WonderIdentityPressure.hpp"
 #include "GameCore/City/PlayerTotalIdentityPressureList.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/InstanceLiberator.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -71,10 +71,11 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Types/LinearAlloc/Default.hpp"
 #include "Types/Vector.inl"
-#include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
+
+template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance>::get() const;
 
 namespace GameCore::City {
 

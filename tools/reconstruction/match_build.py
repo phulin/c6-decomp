@@ -405,8 +405,6 @@ def source_contexts(sources, tree, includes=()):
         # and MakeFormationNode (0x26d9e20 + 0x143) also see the constructor.
         # At 0x21676d0 the OperationTeam copy keeps its FormationPairs
         # vector alive across six PlotCoord copies without cleanup edges.
-        # The two loyalty visitor constructors (0x2878100 and 0x2878140)
-        # and the Great Works and wonder closures copy a PlotCoord here.
         # CityLocationMatches (0x2377770) has no cleanup for construction
         # at +0x1a or the subsequent IsValid call at +0xcf.
         # The XP1 spy CanStart paths (e.g. 0x2dbe290 and 0x2dc09d0)
@@ -430,7 +428,6 @@ def source_contexts(sources, tree, includes=()):
                                  # AnnexPlot copies coordinates for city ownership and expulsion
                                  # at 0x2880641, 0x2880696 and 0x28807e9 (City_Culture.cpp).
                                  ROOT / "native/src/GameCore/City/Culture.cpp",
-                                 ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  # CityBuild.cpp emits the PlotCoord copy and (int, int)
                                  # constructors at 0x1fe4d10 and 0x1fe6b30.
@@ -501,6 +498,9 @@ def source_contexts(sources, tree, includes=()):
              # Project valuation constructs two invalid building locations without
              # a cleanup edge at 0x21cbfd0 + 0x9a4 and + 0xaa4.
              or source.resolve() == ROOT / "native/src/GameCore/AI/ValueManager.cpp"
+             # The loyalty visitor's std::function constructor (0x2875760)
+             # deletes its allocation if moving the captured coordinate throws.
+             or source.resolve() == ROOT / "native/src/GameCore/City/CulturalIdentity.cpp"
              # UnitDeath (0x2373150) constructs m_PlotID without cleanup.
              or source.resolve() == ROOT / "native/src/GameEffects/Objects/UnitDeath.cpp"
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
