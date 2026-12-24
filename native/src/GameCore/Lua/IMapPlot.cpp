@@ -40,6 +40,10 @@
 
 namespace GameCore::Lua {
 
+// XP2 emits these specializations in a caller without the local type-name definition.
+extern template Map::Plot::Instance* ScopedInstance<IMapPlot, Map::Plot::Instance>::GetInstance(lua_State*, int, bool);
+extern template void ScopedInstance<IMapPlot, Map::Plot::Instance>::Push(lua_State*, Map::Plot::Instance*);
+
 // Linux XP2 RVA 0x2cc9090
 void IMapPlot::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
