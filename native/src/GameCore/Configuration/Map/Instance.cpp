@@ -5,6 +5,7 @@
 #include "Data/VariantKey.hpp"
 #include "Path/FixedBuffer.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
 
@@ -35,7 +36,6 @@ extern Data::VariantKey Key_RandomSeed;
 } // namespace GameCore::Configuration::Map
 
 namespace Platform {
-int strcpy_s(char*, std::size_t, const char*);
 int wcscpy_s(wchar_t*, std::size_t, const wchar_t*);
 namespace Details {
 template<typename T> int impl_strcpy_s(T*, std::size_t, const T*);
