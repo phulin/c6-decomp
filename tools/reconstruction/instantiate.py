@@ -411,6 +411,34 @@ def reflection_vectors(homes):
         yield "ReflectionVectors", "\n".join(headers + [""] + definitions) + "\n"
 
 
+def effect_signal_members(name):
+    """Emit the GameEffects signal members in their original dependency order."""
+    # In the GameEffects unit Unlink precedes Dec_Ref (0x2439ff0 and
+    # 0x243a030). Whole-class instantiation reverses them, leaving a
+    # spurious terminate path in ~ProtoSignal at 0x241cef0.
+    match = re.fullmatch(r"GameCore::Message::SignalBase::ProtoSignal<void \((.*)\), "
+                         r"GameCore::Message::SignalBase::CollectorDefault<void> >", name)
+    if not match:
+        raise ValueError(f"Unexpected GameEffects signal signature {name}")
+    link = name + "::SignalLink"
+    callback = name + "::CallbackFunction"
+    return (
+        f"template void {link}::Unlink();",
+        f"template void {link}::Dec_Ref();",
+        f"template {name}::~ProtoSignal();",
+        f"template {link}::SignalLink(const {callback}&);",
+        f"template {link}::~SignalLink();",
+        f"template void {link}::Inc_Ref();",
+        f"template size_t {link}::AddBefore(const {callback}&);",
+        f"template void {name}::EnsureRing();",
+        f"template {name}::ProtoSignal({callback});",
+        f"template GameCore::Message::Handle {name}::Subscribe({callback});",
+        f"template bool {name}::Unsubscribe(GameCore::Message::Handle&);",
+        f"template uint {name}::GetSubscriptionCount();",
+        f"template void {name}::Dispatch({match[1]});",
+    )
+
+
 def instances(tree, batch_size=32):
     """Use recovered declaration homes, including nested classes in their owners."""
     yield from factories(tree, batch_size)
@@ -468,7 +496,10 @@ def instances(tree, batch_size=32):
                 if key in MEMBERS:
                     definitions.extend("template " + spelling(sig) for sig in methods[raw])
                     continue
-                definitions.append(f"template class {name};")
+                if key.endswith("::ProtoSignal") and "GameEffects::" in name:
+                    definitions.extend(effect_signal_members(name))
+                else:
+                    definitions.append(f"template class {name};")
                 if key == "GameCore::Cache::KeyedBlockContainer":
                     # XP2 pairs each event pool with the policy that frees its nodes.
                     if not ai_event_pool(name):
