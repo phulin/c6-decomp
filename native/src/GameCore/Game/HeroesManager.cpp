@@ -729,35 +729,31 @@ bool HeroesManager::TryPlaceHeroEpic(const Unit::Hero& kHero,
 
 // Linux XP2 RVA 0x2659750
 bool HeroesManager::TryAddHeroArtifactToBuilding(Unit::Instance* pkUnit) {
-    const PlayerTypes eOwner = pkUnit->GetOwner();
-    Player::Instance& kPlayer = Context::Globals::EditPlayer(eOwner);
+    Player::Instance& kPlayer = Context::Globals::EditPlayer(pkUnit->GetOwner());
     GreatWorkListIndex iGreatWorkIndex = pkUnit->GetArchaeology().GetGreatWorkIndex();
-    const uint uiHomeCityID = pkUnit->GetArchaeology().GetHomeCityID();
+    const IDType kHomeCityID = pkUnit->GetArchaeology().GetHomeCityID();
     const Map::Instance& kMap = Map::Get();
     City::Instance* pkIdealCity = nullptr;
     int iNearestDistance = 0x7fffffff;
     BuildingTypes eBuildingType = static_cast<BuildingTypes>(-1);
-    int iFreeSlot = -1;
+    int iFreeSlot = 0;
     for (City::Instance& kCity : kPlayer.EditCities()) {
-        BuildingTypes eCandidateBuilding = static_cast<BuildingTypes>(-1);
-        if (!kCity.GetBuildings().CanAddGreatWork(iGreatWorkIndex, &eCandidateBuilding))
-            continue;
-        const int iCandidateSlot =
-            kCity.GetBuildings().GetFreeSlotOfType(eCandidateBuilding, GREATWORKSLOT_HERO);
-        if (iCandidateSlot < 0)
-            continue;
-        if (static_cast<uint>(kCity.GetID()) == uiHomeCityID) {
-            pkIdealCity = &kCity;
-            eBuildingType = eCandidateBuilding;
-            iFreeSlot = iCandidateSlot;
-            break;
-        }
-        int iDistance = kMap.GetPlotDistance(kCity.GetLocation(), pkUnit->GetLocation());
-        if (!pkIdealCity || iDistance < iNearestDistance) {
-            pkIdealCity = &kCity;
-            eBuildingType = eCandidateBuilding;
-            iFreeSlot = iCandidateSlot;
-            iNearestDistance = iDistance;
+        if (kCity.GetBuildings().CanAddGreatWork(iGreatWorkIndex, &eBuildingType)) {
+            int iSlot = kCity.GetBuildings().GetFreeSlotOfType(eBuildingType, GREATWORKSLOT_HERO);
+            if (iSlot >= 0) {
+                if (kCity.GetID() == kHomeCityID) {
+                    pkIdealCity = &kCity;
+                    iFreeSlot = iSlot;
+                    break;
+                } else {
+                    int iDistance = kMap.GetPlotDistance(kCity.GetLocation(), pkUnit->GetLocation());
+                    if (!pkIdealCity || iDistance < iNearestDistance) {
+                        pkIdealCity = &kCity;
+                        iNearestDistance = iDistance;
+                        iFreeSlot = iSlot;
+                    }
+                }
+            }
         }
     }
     if (!pkIdealCity)
@@ -1185,7 +1181,10 @@ bool HeroesManager::CanAdvanceProject(const City::Instance& kCity, const Project
     if (!kCity.CanBuildUnitsOfDomain(eDomain))
         return false;
     const Player::Instance& player = Context::Globals::GetPlayer(kCity.GetOwner());
-    return !player.IsAI() || player.GetHeroes().CanAIClaimHeroNow(eHeroClassType);
+    if (player.IsAI()) {
+        if (!player.GetHeroes().CanAIClaimHeroNow(eHeroClassType)) return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2658c10

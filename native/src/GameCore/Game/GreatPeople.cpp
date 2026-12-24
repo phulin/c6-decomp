@@ -16,11 +16,11 @@
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/GreatPersonClass.inl"
-#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatPersonIndividualReferences.inl"
 #include "GameCore/Definition/Map_GreatPersonClass.hpp"
 #include "GameCore/Definition/Map.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -359,22 +359,20 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
         const GameCore::Definition::Map *const pMapSizeInfo =
             GameCore::Definitions::GetMapDefinitions().At(static_cast<uint>(pMap->GetMapSize()));
         if (!pMapSizeInfo) return 0;
-        int iMaximumByMap = 0x7fffffff;
         for (const GameCore::Definition::Map_GreatPersonClass *const pMapClassInfo :
                 pMapSizeInfo->GetGreatPersonClassesReference()) {
-            if (!pMapClassInfo) continue;
-            const GameCore::Optional<int> & kMaximum = pMapClassInfo->GetMaxWorldInstances();
-            if (!kMaximum.IsValid()) continue;
+            if (!pMapClassInfo || !pMapClassInfo->GetMaxWorldInstances().IsValid()) continue;
             const GameCore::Definition::GreatPersonClass *const pClassInfo =
                 pMapClassInfo->GetGreatPersonClassReference();
             if (pClassInfo) {
                 const GameCore::GreatPersonClassTypes eRestrictedClass =
                     static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
-                if (eRestrictedClass == eClass)
-                    iMaximumByMap = std::min(iMaximumByMap, kMaximum.Get());
+                if (eRestrictedClass == eClass) {
+                    const int iMaximumByMap = pMapClassInfo->GetMaxWorldInstances().Get();
+                    if (iMaximumByMap < iMaximum) iMaximum = iMaximumByMap;
+                }
             }
         }
-        iMaximum = iMaximumByMap;
     }
     if (!GameCore::Context::Globals::GetGame()) return 0;
     const GameCore::Definition::GreatPersonClass *const pClassInfo =
@@ -383,8 +381,8 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
     const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
     if (!pUnitInfo) return 0;
     if (!pUnitInfo->IsFoundReligion()) return iMaximum;
-    int iTotalOtherBeliefs = 0;
     int iTotalFollowerBeliefs = 0;
+    int iTotalOtherBeliefs = 0;
     for (const GameCore::Definition::Belief *const pBeliefInfo :
             GameCore::Definitions::GetBeliefDefinitions()) {
         const GameCore::BeliefClassTypes eBeliefClass =
@@ -392,7 +390,7 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
         if (eBeliefClass == GameCore::BeliefClassTypes::BELIEF_CLASS_FOLLOWER) ++iTotalFollowerBeliefs;
         else if (eBeliefClass != GameCore::BeliefClassTypes::NO_BELIEF_CLASS) ++iTotalOtherBeliefs;
     }
-    const int iMaximumByBeliefs = std::min(iTotalFollowerBeliefs, iTotalOtherBeliefs);
+    const int iMaximumByBeliefs = std::min(iTotalOtherBeliefs, iTotalFollowerBeliefs);
     return std::min(iMaximum, iMaximumByBeliefs);
 }
 
@@ -446,15 +444,16 @@ const GreatPeople::TimelineEntry GreatPeople::RollNewPerson(
         GameCore::GreatPersonClassTypes eClass, GameCore::EraTypes eMinimumEra,
         bool bIgnoreClassMaximums, GameCore::PlayerTypes eIntendedRecipient) {
     CandidateList vCandidates;
+    GameCore::EraTypes eCandidateEra = eMinimumEra;
     GameCore::EraTypes ePreviousEra = GameCore::EraTypes::NO_ERA;
-    while (eMinimumEra != ePreviousEra && eMinimumEra != GameCore::EraTypes::NO_ERA &&
-           vCandidates.size() == 0) {
-        FindNewPeopleCandidates(eClass, eMinimumEra, bIgnoreClassMaximums,
+    while (vCandidates.size() == 0 && eCandidateEra != GameCore::EraTypes::NO_ERA &&
+           eCandidateEra != ePreviousEra) {
+        FindNewPeopleCandidates(eClass, eCandidateEra, bIgnoreClassMaximums,
                                 eIntendedRecipient, vCandidates);
-        ePreviousEra = eMinimumEra;
-        eMinimumEra = GameCore::Rules::Era::Get().GetNextEra(eMinimumEra);
+        ePreviousEra = eCandidateEra;
+        eCandidateEra = GameCore::Rules::Era::Get().GetNextEra(eCandidateEra);
     }
-    if (vCandidates.size() == 0) return TimelineEntry();
+    if (vCandidates.size() <= 0) return TimelineEntry();
     GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
     auto kRandomDelegate = fastdelegate::MakeDelegate(pGame, &GameCore::Game::Instance::GetRandNum);
     const GameCore::GreatPersonIndividualTypes eIndividual =
@@ -486,22 +485,20 @@ int GreatPeople::CalculatePersonCost(GameCore::GreatPersonClassTypes, GameCore::
         const GameCore::EraTypes eGameCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
         const GameCore::EraTypes eGameStartEra =
             static_cast<GameCore::EraTypes>(pGameStartEraInfo->GetCollectionIndex());
-        if (eGameCurrentEra != eEra && eGameCurrentEra != eGameStartEra &&
-            eGameCurrentEra != GameCore::EraTypes::NO_ERA &&
+        if (eGameCurrentEra != GameCore::EraTypes::NO_ERA &&
+            eGameStartEra != GameCore::EraTypes::NO_ERA && eGameCurrentEra != eGameStartEra &&
+            eEra != eGameCurrentEra &&
             GameCore::Rules::Era::Get().GetMaxEra(eEra, eGameCurrentEra) == eEra) {
             uint32 iEraDifference = 0;
             GameCore::EraTypes eEraCheck = eGameCurrentEra;
-            while (eEraCheck != GameCore::Rules::Era::Get().GetLastEra() &&
+            while (eEraCheck != eEra && eEraCheck != GameCore::Rules::Era::Get().GetLastEra() &&
                    iEraDifference <= GameCore::Definitions::GetEraDefinitions().GetCount()) {
                 ++iEraDifference;
                 eEraCheck = GameCore::Rules::Era::Get().GetNextEra(eEraCheck);
-                if (eEraCheck == eEra) break;
             }
-            const uint32 iPercentIncrease = 30 * iEraDifference;
-            while (iEraDifference != 0) {
-                iCost += static_cast<int>((iPercentIncrease * static_cast<uint32>(iCost)) / 100);
-                --iEraDifference;
-            }
+            const int iPercentIncreasePerEra = 30;
+            for (uint i = 0; i < iEraDifference; ++i)
+                iCost += static_cast<int>((iCost * iEraDifference * iPercentIncreasePerEra) / 100);
         }
     }
     iCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iCost);

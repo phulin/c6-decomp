@@ -114,15 +114,15 @@ void NameManager::Initialize(GameCore::Game::IInstance * parent) {
                 const char * szPart = q->GetText(0);
                 const char * szTextKey = q->GetText(1);
                 if (szPart && szTextKey) {
-                    std::tuple<uint, GameCore::LocalizationString> part(
-                        GameCore::Utilities::MakeHash(szPart), szTextKey);
-                    m_UnitNameParts.push_back(std::move(part));
+                    m_UnitNameParts.push_back(std::tuple<uint, GameCore::LocalizationString>(
+                        GameCore::Utilities::MakeHash(szPart), szTextKey));
                 }
             }
         }
-        ASL::StdLib::Sort::sort(m_UnitNameParts.begin(), m_UnitNameParts.end(),
-            [](const auto & lhs, const auto & rhs) { return std::get<0>(lhs) < std::get<0>(rhs); });
     }
+    using UnitNamePart = std::tuple<uint, GameCore::LocalizationString>;
+    ASL::StdLib::Sort::sort(m_UnitNameParts.begin(), m_UnitNameParts.end(),
+        [](const UnitNamePart & lhs, const UnitNamePart & rhs) { return std::get<0>(lhs) < std::get<0>(rhs); });
 }
 
 // Linux XP2 RVA 0x29ffd10
@@ -187,26 +187,31 @@ bool NameManager::GenerateCityName(const char * civilization, const char * leade
 bool NameManager::FindCapitalCityName(Database::IDatabaseConnection1 * db, bool isCapital,
                                       const char * civilization, const char * leader,
                                       GameCore::LocalizationString & name) {
-    if (!isCapital || String::IsNullOrEmpty(civilization) || String::IsNullOrEmpty(leader)) return false;
-    GameCore::LocalizationString capital;
-    const char * sql = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? AND LeaderType = ? LIMIT 1";
-    Database::QueryPtr query(db->Query(sql, -1));
-    if (query) {
-        query->BindText(1, civilization, -1);
-        query->BindText(2, leader, -1);
-        if (query->Step()) capital = query->GetText(0);
-    }
-    if (capital.GetLength() == 0) {
-        const char * sql = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1";
+    if (isCapital && !String::IsNullOrEmpty(civilization) && !String::IsNullOrEmpty(leader)) {
+        GameCore::LocalizationString capital;
+        const char * sql = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? AND LeaderType = ? LIMIT 1";
         Database::QueryPtr query(db->Query(sql, -1));
         if (query) {
             query->BindText(1, civilization, -1);
+            query->BindText(2, leader, -1);
             if (query->Step()) capital = query->GetText(0);
+            query->Reset();
+        }
+        if (capital.GetLength() == 0) {
+            const char * sql = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1";
+            Database::QueryPtr query(db->Query(sql, -1));
+            if (query) {
+                query->BindText(1, civilization, -1);
+                if (query->Step()) capital = query->GetText(0);
+                query->Reset();
+            }
+        }
+        if (!CityNameWasUsed(capital)) {
+            name = capital;
+            return true;
         }
     }
-    if (CityNameWasUsed(capital)) return false;
-    name = capital;
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a00150
@@ -238,16 +243,16 @@ void NameManager::GetPossibleCityNames(Database::IDatabaseConnection1 * db, cons
                 names.push_back(szCityName);
             }
             qFindByCivilizationAndContinent->Reset();
+        }
 
-            Database::QueryPtr qFindByContinent(db->Query(sqlFindByContinent, -1));
-            if (qFindByContinent) {
-                qFindByContinent->BindText(1, continent, -1);
-                while (qFindByContinent->Step()) {
-                    const char * szCityName = qFindByContinent->GetText(0);
-                    names.push_back(szCityName);
-                }
-                qFindByContinent->Reset();
+        Database::QueryPtr qFindByContinent(db->Query(sqlFindByContinent, -1));
+        if (qFindByContinent) {
+            qFindByContinent->BindText(1, continent, -1);
+            while (qFindByContinent->Step()) {
+                const char * szCityName = qFindByContinent->GetText(0);
+                names.push_back(szCityName);
             }
+            qFindByContinent->Reset();
         }
     }
 
