@@ -51,7 +51,7 @@ void* Platform::Malloc(std::size_t bytes, const char*, int, int, int) {
     throw std::bad_alloc();
 }
 
-void Platform::Free(void* data) noexcept { std::free(data); }
+void Platform::Free(void* data) { std::free(data); }
 
 void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const char*, int, int, int) {
     void* data;
