@@ -321,6 +321,7 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
+                                 ROOT / "native/src/GameCore/AI/Military.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/OperationGarrisonCityNode.cpp",
