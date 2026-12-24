@@ -1172,10 +1172,14 @@ def string_table(image, obj, candidate, rel, address):
 
 
 def jump_table(image, original, obj, candidate, rel, address):
-    """Check all PC-relative case destinations against the linked read-only table."""
+    """Check all PC-relative case destinations against the linked read-only section.
+
+    A function's switches share one section, so a reference may start at a later
+    table. ADDRESS is always the start of the section."""
     sym = rel.symbol
     sec = obj.sections[sym.section]
-    if (sym.info != 3 or sym.value or rel.addend != -4 or sec.kind != 1
+    start = rel.addend + 4
+    if (sym.info != 3 or sym.value or start % 4 or not 0 <= start < sec.size or sec.kind != 1
             or sec.name != ".rodata." + candidate.name or not sec.size or sec.size % 4
             or address % 4 or candidate.size != original.size):
         return None
