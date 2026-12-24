@@ -34,4 +34,9 @@ inline uint32 EmergencyAlliance::GetGoalTriggerHash() const {
     return m_GoalTriggerHash;
 }
 
+// Linux XP2 RVA 0x2938c00
+inline int32 EmergencyAlliance::GetLockoutTime() const {
+    return m_LockoutTime;
+}
+
 } // namespace GameCore::Definition

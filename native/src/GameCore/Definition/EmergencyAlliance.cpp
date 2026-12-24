@@ -78,11 +78,6 @@ int32 GameCore::Definition::EmergencyAlliance::GetDuration() const {
     return m_Duration;
 }
 
-// Linux XP2 RVA 0x2938c00
-int32 GameCore::Definition::EmergencyAlliance::GetLockoutTime() const {
-    return m_LockoutTime;
-}
-
 // Linux XP2 RVA 0x2938f30
 bool GameCore::Definition::EmergencyAlliance::IsRemovesWarState() const {
     return m_RemovesWarState;
