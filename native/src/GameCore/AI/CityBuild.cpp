@@ -1,3 +1,5 @@
+#include "GameCore/Definition/BuildingPrerequisites.inl"
+#include "GameAttributeModifier.inl"
 #include "GameCore/Definition/BuildingDefense.inl"
 #include "FAutoArchivePriority.inl"
 #include "GameCore/Context/Logging.inl"
@@ -68,7 +70,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
-#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Civic.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -80,7 +82,7 @@
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Technology.inl"
 #include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
@@ -92,7 +94,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/City/IInstance.inl"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -322,11 +324,11 @@ GameCore::DistrictTypes CityBuild::GetBestDistrict(GameCore::PlotCoord& location
         GameCore::FixedPoint reservationValue = IsValidReservation(*eval.Reservation)
             ? eval.Reservation->Value : ValueManager::INVALID_PV;
         for (int i = 0; i < numDistricts; ++i) {
-            const GameCore::FixedPoint& presentValue = eval.DistrictPresentValue[i];
-            if (presentValue > reservationValue && presentValue >= bestPresentValue) {
-                if (presentValue == bestPresentValue &&
+            if (eval.DistrictPresentValue[i] > reservationValue &&
+                eval.DistrictPresentValue[i] >= bestPresentValue) {
+                if (bestPresentValue == eval.DistrictPresentValue[i] &&
                     !Context::Globals::GetGame()->GetRandNum(2, "City Build District Choice")) continue;
-                bestPresentValue = presentValue;
+                bestPresentValue = eval.DistrictPresentValue[i];
                 location = eval.Location;
                 bestDistrict = GameCore::DistrictTypes(i);
             }
@@ -758,13 +760,10 @@ GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield,
         averageError = knowledge.GetYieldError(yield);
     }
 
-    const GameCore::FixedPoint myYield = m_pCity->GetYield(yield);
-    const GameCore::FixedPoint best = myYield > m_yields[fullPotential][yieldIndex]
+    GameCore::FixedPoint myYield = m_pCity->GetYield(yield) > m_yields[fullPotential][yieldIndex]
         ? m_pCity->GetYield(yield) : m_yields[fullPotential][yieldIndex];
-    const GameCore::FixedPoint delta = best - averageYield;
-    const GameCore::FixedPoint zero(0.0f);
-    if (averageError > zero) return delta / averageError;
-    return delta;
+    return averageError > GameCore::FixedPoint(0.0f)
+        ? (myYield - averageYield) / averageError : myYield - averageYield;
 }
 
 // Linux XP2 RVA 0x1fddef0
@@ -1056,24 +1055,24 @@ void CityBuild::DoFoundCity() {
     if (log) {
         ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> yieldSummary("");
         ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> yieldEntry;
-        uint yieldIndex = 0;
+        int yieldIndex = 0;
         for (const GameCore::FixedPoint& preference : m_yieldPreferences.get()) {
-            const char* yieldName = Definitions::GetYieldDefinitions().At(yieldIndex)->GetYieldType();
-            yieldEntry.Format("%s: %3.1f, ", yieldName, preference.AsFloat());
+            yieldEntry.Format("%s: %3.1f, ",
+                              Definitions::GetYieldDefinitions().At(yieldIndex)->GetYieldType(),
+                              preference.AsFloat());
             yieldSummary += yieldEntry;
             ++yieldIndex;
         }
-        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        const int cityOwner = static_cast<int>(m_pCity->GetOwner());
-        const float foodAdvantage =
-            yieldAdvantages[static_cast<unsigned>(GameCore::YIELD_FOOD)].AsFloat();
-        const float productionAdvantage =
-            yieldAdvantages[static_cast<unsigned>(GameCore::YIELD_PRODUCTION)].AsFloat();
-        log->Message("%d, %d, %s, %3.2f, %3.2f, , %s, ", turn, cityOwner, cityName,
-                     foodAdvantage, productionAdvantage, yieldSummary.c_str());
+        log->Message("%d, %d, %s, %3.2f, %3.2f, , %s, ",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     static_cast<int>(m_pCity->GetOwner()), cityName,
+                     yieldAdvantages[static_cast<int>(GameCore::YIELD_FOOD)].AsFloat(),
+                     yieldAdvantages[static_cast<int>(GameCore::YIELD_PRODUCTION)].AsFloat(),
+                     yieldSummary.c_str());
     }
 
-    DoOffTurn([] { return GameCore::AI::OffTurnProcessingStatus::PROCESSED_CONTINUE; });
+    auto shouldContinue = [] { return GameCore::AI::OffTurnProcessingStatus::PROCESSED_CONTINUE; };
+    DoOffTurn(shouldContinue);
     Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
     AnalyzeTerrain();
     if (Context::Globals::GetLogging()->GetTypeLevel(0x8e162635u)) LogAnalyzedPlots();
@@ -1081,17 +1080,8 @@ void CityBuild::DoFoundCity() {
     if (!m_eventHandles.get().at(0).IsEmpty()) {
         ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> cityName;
         cityName.Format("City %s", m_pCity->GetName());
-        GameCore::AI::BehaviorTree::Manager& treeManager = owner.GetBehaviorTreeManager();
-        const char* eventHandleName = m_eventHandles.get().at(0).c_str();
-        GameCore::AI::BehaviorTree::BehaviorTree* tree;
-        {
-            ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> eventHandle(
-                eventHandleName);
-            const char* treeNameValue = cityName.c_str();
-            ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> treeName(
-                treeNameValue);
-            tree = treeManager.CreateBehaviorTree(eventHandle, treeName, nullptr, nullptr);
-        }
+        auto* tree = owner.GetBehaviorTreeManager().CreateBehaviorTree(
+            m_eventHandles.get().at(0).c_str(), cityName.c_str(), nullptr, nullptr);
         if (tree) {
             tree->AddToAiControl(owner, GameCore::AI::Control::ControlPriority(2));
             m_eventTrees.edit()[0] = tree->GetTreeId();
@@ -1452,16 +1442,17 @@ void CityBuild::UpdateWorkingContract() {
     if (m_managedWorkingContract.get() != nullptr) {
         if (!m_managedWorkingContract.get()->Validate(*this)) {
             m_managedWorkingContract.edit()->CancelContract();
-        } else {
-            const bool updated = m_managedWorkingContract.edit()->Update(*this);
-            const auto progress = m_managedWorkingContract.get()->GetProgress();
-            if (updated) {
-                if (progress != GameCore::AI::Control::Contract::ContractProgress::CP_CANCELLED) return;
-            } else if (progress != GameCore::AI::Control::Contract::ContractProgress::CP_COMPLETED) {
+            m_pCity->EditBuildQueue().PopFront();
+        } else if (!m_managedWorkingContract.edit()->Update(*this)) {
+            if (m_managedWorkingContract.get()->GetProgress() !=
+                GameCore::AI::Control::Contract::ContractProgress::CP_COMPLETED)
                 m_managedWorkingContract.edit()->FailContract();
-            }
+        } else if (m_managedWorkingContract.get()->GetProgress() ==
+                   GameCore::AI::Control::Contract::ContractProgress::CP_CANCELLED) {
+            m_pCity->EditBuildQueue().PopFront();
+        } else {
+            return;
         }
-        m_pCity->EditBuildQueue().PopFront();
         m_managedWorkingContract.edit().Release();
     }
 }
@@ -1542,14 +1533,19 @@ GameCore::ProjectTypes CityBuild::GetBestProject(GameCore::FixedPoint& presentVa
 
 // Linux XP2 RVA 0x1fdaa10
 void CityBuild::CheckGrowth() {
-    const GameCore::City::Growth& growth = m_pCity->GetGrowth();
-    const bool favorFood = growth.GetFoodSurplus() < GameCore::FixedPoint(1) &&
-        growth.GetHousing() > m_pCity->GetPopulation();
-    const GameCore::YieldTypes food = GameCore::YIELD_FOOD;
-    if (favorFood == m_pCity->GetCitizens().IsYieldFavored(food)) return;
-    GameCore::City::Commands::Request request;
-    GameCore::City::Commands::SetFocus::MakeRequest(food, favorFood, &request);
-    GameCore::City::Commands::Manager::Edit().Start(m_pCity, nullptr, request);
+    const bool favorFood = m_pCity->GetGrowth().GetFoodSurplus() < GameCore::FixedPoint(1) &&
+        m_pCity->GetGrowth().GetHousing() > m_pCity->GetPopulation();
+    const bool favored = m_pCity->GetCitizens().IsYieldFavored(GameCore::YIELD_FOOD);
+    if (favorFood) {
+        if (favored) return;
+        GameCore::City::Commands::Request request;
+        GameCore::City::Commands::SetFocus::MakeRequest(GameCore::YIELD_FOOD, true, &request);
+        GameCore::City::Commands::Manager::Edit().Start(m_pCity, nullptr, request);
+    } else if (favored) {
+        GameCore::City::Commands::Request request;
+        GameCore::City::Commands::SetFocus::MakeRequest(GameCore::YIELD_FOOD, false, &request);
+        GameCore::City::Commands::Manager::Edit().Start(m_pCity, nullptr, request);
+    }
 }
 
 // Linux XP2 RVA 0x1fdeda0
@@ -1660,17 +1656,16 @@ GameCore::FixedPoint CityBuild::OddsOfBuilding(GameCore::UnitTypes unit, int) co
 bool CityBuild::BuildBuilding(GameCore::BuildingTypes building, GameCore::FixedPoint presentValue,
                               GameCore::PlotCoord location) {
     GameCore::City::BuildQueue& queue = m_pCity->EditBuildQueue();
-    const GameCore::City::Buildings& buildings = m_pCity->GetBuildings();
-    if (buildings.HasBuilding(building) && !buildings.IsPillaged(building)) return false;
-    GameCore::PlotCoord defaultLocation;
-    if (!queue.CanConstruct(building, false, defaultLocation, nullptr, false, false, false, false, false))
+    if (m_pCity->GetBuildings().HasBuilding(building) &&
+        !m_pCity->GetBuildings().IsPillaged(building)) return false;
+    if (!queue.CanConstruct(building, false, GameCore::PlotCoord(), nullptr, false, false, false, false, false))
         return false;
     GameCore::City::Operations::Request request;
     GameCore::City::Operations::Build::MakeRequest(building, &request);
     if (location.IsValid())
         GameCore::City::Operations::Build::EditParameters(request)->SetLocation(location);
-    const GameCore::City::Operations::Manager& operations = GameCore::City::Operations::Manager::Get();
-    if (!operations.CanStart(m_pCity, request, false, nullptr)) return false;
+    if (!GameCore::City::Operations::Manager::Get().CanStart(m_pCity, request, false, nullptr))
+        return false;
     GameCore::City::Operations::Manager::Edit().Add(
         m_pCity, request, GameCore::City::Operations::Request::USE_REQUEST);
     m_defaultBuildPresentValue = presentValue;
@@ -1722,21 +1717,20 @@ const GameCore::Map::Plot::Instance* CityBuild::GetBestLocationFor(
         if (!info.Location.IsValid() || IsValidReservation(*info.Reservation) ||
             !info.Owned || !info.CanBuildImprovement)
             continue;
-        const GameCore::FixedPoint& value =
-            info.ImprovementPresentValue[static_cast<int>(improvement)];
-        if (!(value > ValueManager::INVALID_PV)) continue;
+        const int index = static_cast<int>(improvement);
+        if (!(info.ImprovementPresentValue[index] > ValueManager::INVALID_PV)) continue;
         if (resource != GameCore::ResourceTypes(-1) && info.Resource != resource) continue;
-        if (bestLocation.IsValid() && !(value > bestValue)) continue;
+        if (bestLocation.IsValid() && !(info.ImprovementPresentValue[index] > bestValue)) continue;
         if (checkResource) {
+            const auto& builder = Context::Globals::GetMap()->GetImprovementBuilder();
             const GameCore::Map::Plot::Instance* const plot =
                 Context::Globals::GetMap()->GetPlot(info.Location);
-            if (info.Resource == GameCore::ResourceTypes(-1) || !plot ||
-                !Context::Globals::GetMap()->GetImprovementBuilder().CanHaveImprovement(
-                    plot, improvement, m_pCity->GetOwner(), false))
+            if (info.Resource == GameCore::ResourceTypes(-1) ||
+                !builder.CanHaveImprovement(plot, improvement, m_pCity->GetOwner(), false))
                 continue;
         }
         bestLocation = info.Location;
-        bestValue = value;
+        bestValue = info.ImprovementPresentValue[index];
     }
     return bestLocation.IsValid() ? Context::Globals::GetMap()->GetPlot(bestLocation) : nullptr;
 }
@@ -1935,7 +1929,7 @@ void CityBuild::CalculateYields() {
     }
     const GameCore::PlayerTypes ePlayer = m_pCity->GetOwner();
     const GameCore::Map::Instance* const& map = Context::Globals::GetMap();
-    const auto accumulate = [this, map, numYields, ePlayer](
+    map->IterateNeighbors(m_pCity->GetPlot(), 3, [this, map, numYields, ePlayer](
                                 const GameCore::Map::Plot::Instance* plot) {
         // Linux XP2 RVA 0x1fe1360
         const GameCore::City::Instance* workingCity =
@@ -1945,11 +1939,10 @@ void CityBuild::CalculateYields() {
             m_yields[1][i] += amount;
             if (workingCity == m_pCity) m_yields[0][i] += amount;
         }
-    };
-    map->IterateNeighbors(m_pCity->GetPlot(), 3, accumulate);
+    });
     m_cachedUnitEvaluations.edit().clear();
-    for (const GameCore::FixedPoint& value : m_unitEvaluations.get())
-        m_cachedUnitEvaluations.edit().push_back(value);
+    std::copy(m_unitEvaluations.get().begin(), m_unitEvaluations.get().end(),
+              std::back_inserter(m_cachedUnitEvaluations.edit()));
 }
 
 // Linux XP2 RVA 0x1fd9e00
@@ -2090,28 +2083,33 @@ void CityBuild::CheckForWonder() {
                         bestLocation = plotEval.Location;
                     }
                 }
-                valueIt += m_numBuildings.get();
                 ++evalIndex;
+                valueIt += m_numBuildings.get();
             } while (valueIt < m_buildingEvaluations.get().end());
         }
 
-        if (!(bestValue >= curBestWonderValue)) continue;
-        if (m_cityPlanner->GetWonderPreference(building) != GameCore::AI::BuildingPreference(1)) {
-            const GameCore::AI::BuildingPreference preference = m_cityPlanner->GetWonderPreference(building);
-            if (preference == GameCore::AI::BuildingPreference(-1) || !(bestValue > curBestWonderValue) ||
-                player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(building, true)) continue;
+        if (bestValue >= curBestWonderValue) {
+            if (m_cityPlanner->GetWonderPreference(building) == GameCore::AI::BuildingPreference(1)) {
+                bestWonder = building;
+                wonderLocation = bestLocation;
+                curBestWonderValue = bestValue;
+            } else if (m_cityPlanner->GetWonderPreference(building) != GameCore::AI::BuildingPreference(-1)) {
+                if (bestValue > curBestWonderValue &&
+                    !player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(building, true)) {
+                    bestWonder = building;
+                    wonderLocation = bestLocation;
+                    curBestWonderValue = bestValue;
+                }
+            }
         }
-        bestWonder = building;
-        wonderLocation = bestLocation;
-        curBestWonderValue = bestValue;
     }
     if (bestWonder == GameCore::BuildingTypes(-1)) return;
 
     GameCore::AI::GameModifierAnalysis trigger;
     trigger.Building = bestWonder;
-    trigger.City = m_pCity;
     trigger.Plot = Context::Globals::GetMap()->GetPlot(wonderLocation);
-    trigger.ExpectedBonusValue = curBestWonderValue.AsInt();
+    trigger.City = m_pCity;
+    trigger.Count = curBestWonderValue.AsInt();
     const auto& prereqTech = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqTechReference();
     if (prereqTech && !player.GetTechs().HasTech(GameCore::TechTypes(prereqTech->GetCollectionIndex())))
         trigger.Technology = GameCore::TechTypes(prereqTech->GetCollectionIndex());

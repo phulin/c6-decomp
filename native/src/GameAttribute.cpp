@@ -1,3 +1,4 @@
+#include "GameAttributeModifier.inl"
 #include "GameAttribute.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
@@ -17,9 +18,6 @@ GameAttribute::GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT
 
 // Linux XP2 RVA 0x271be90
 const TrackedValue& GameAttribute::Base() const { return m_Base; }
-
-// Linux XP2 RVA 0x1fe5460
-TrackedValue& GameAttribute::Modifier() { return m_Modifier; }
 
 // Linux XP2 RVA 0x271c0e0
 const TrackedValue& GameAttribute::Modifier() const { return m_Modifier; }
