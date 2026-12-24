@@ -1,5 +1,5 @@
 #include "GameCore/Cache/Player/Instance.hpp"
-#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/Cache/Player/Manager.inl"
 
 namespace GameCore::Cache::Player {
 
@@ -38,11 +38,6 @@ Manager& Manager::GetInstance() {
 // Linux XP2 RVA 0x27d3390
 bool Manager::IsInitialized() const {
     return m_bIsInitialized;
-}
-
-// Linux XP2 RVA 0x2715d10
-bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
-    return unsigned(ePlayer) < 64 && m_aIDToIndex[unsigned(ePlayer)] != -1;
 }
 
 // Linux XP2 RVA 0x271c950

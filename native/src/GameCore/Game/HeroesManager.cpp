@@ -288,14 +288,6 @@ bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
     return static_cast<int>(Capabilities::Manager::Get().GetAllowance(ePlayer, 0x82ef2304u)) == 1;
 }
 
-// Linux XP2 RVA 0x269edc0
-bool HeroesManager::IsHeroClassValid(const HeroClassTypes eHeroClassType) const {
-    bool bIsHeroClassValid = false;
-    if (eHeroClassType != HeroClassTypes(-1))
-        bIsHeroClassValid = m_abValidHeroClasses.get()[static_cast<uint>(eHeroClassType)];
-    return bIsHeroClassValid;
-}
-
 // Linux XP2 RVA 0x2658540
 HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
     if (eUnitType == UnitTypes(-1))

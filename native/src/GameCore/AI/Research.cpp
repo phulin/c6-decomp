@@ -21,7 +21,7 @@
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/Religious.hpp"
-#include "GameCore/AI/TechTreeAnalysis.hpp"
+#include "GameCore/AI/TechTreeAnalysis.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"

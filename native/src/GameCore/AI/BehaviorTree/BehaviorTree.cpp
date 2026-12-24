@@ -896,13 +896,6 @@ const ::String::Basic& BehaviorTree::GetTreeName() const {
     return m_name.get();
 }
 
-// Linux XP2 RVA 0x26b8400
-ACTION_STATE BehaviorTree::GetActionState() const {
-    ACTION_STATE result = ACTION_STATE::BT_ERROR;
-    if (m_numNodes.get()) result = m_actionStates.get()[0];
-    return result;
-}
-
 // Linux XP2 RVA 0x26d72c0
 GameCore::FixedPoint BehaviorTree::GetPresentValue() const {
     return m_presentValue.get();
