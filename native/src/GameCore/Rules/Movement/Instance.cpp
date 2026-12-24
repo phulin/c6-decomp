@@ -112,8 +112,8 @@ bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes 
     };
     map.IterateNeighbors(location, 1, check_improvement);
     if (found_improvement) return true;
-    int found = 0;
-    for (int direction = 0; direction < 6; ++direction) {
+    bool found = false;
+    for (unsigned direction = 0; direction < 6; ++direction) {
         const auto* adjacent = map.GetAdjacentPlot(location, GameCore::DirectionTypes(direction));
         if (!adjacent) continue;
         const auto& attributes = adjacent->GetCityAttributes();
@@ -131,17 +131,16 @@ bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes 
             if (layer != 3 && !diplomacy.IsAtWarWith(it->GetOwner())) continue;
             const auto* unit = GameCore::Unit::CManager::GetUnit(*it);
             if (!unit || unit->IsDead() || unit->IsDelayedDeath() || unit->GetDomain() != domain) continue;
-            if (layer == 3) {
-                if (unit->GetReligion().GetReligionType() != religion) continue;
-            } else if (!unit->ExertsZOC()) {
-                continue;
+            const bool exertsZOC = layer == 3 ? unit->GetReligion().GetReligionType() != religion : unit->ExertsZOC();
+            if (exertsZOC) {
+                if (visibility.IsVisible(unit)) {
+                    if (adjacent == final_destination && !will_be_stacked) return false;
+                    found = true;
+                }
             }
-            if (!visibility.IsVisible(unit)) continue;
-            found = true;
-            if (adjacent == final_destination && !will_be_stacked) return false;
         }
     }
-    return (found & 1) != 0;
+    return found;
 }
 
 // Linux XP2 RVA 0x2bed340
@@ -410,37 +409,34 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
     const auto range = unit->GetMaxMoves() * 2;
     const auto& districts = player.GetDistricts().GetList();
     for (auto it = districts.Begin(); it != districts.End(); it++) {
-        if (!it.operator->()->IsComplete() || it.operator->()->IsPillaged() ||
-            it.operator->()->IsMarkedForDelete() || it.operator->()->GetCity()->IsDelayedDeath()) continue;
-        if (IsOccupiedByEnemy(it.operator->()->GetOwner(), current_base->GetIndex(), true)) continue;
-        const auto district_id = it.operator->()->GetComponentID();
-        const auto unit_id = unit->GetComponentID();
-        if (!(pairing.GetParent(unit_id) == district_id) &&
-            it.operator->()->GetAirSlots() <= pairing.GetNumChildren(it.operator->()->GetComponentID())) continue;
-        const auto distance = map->GetPlotDistance(it.operator->()->GetLocation(), current_location);
+        if (!it->IsComplete() || it->IsPillaged() ||
+            it->IsMarkedForDelete() || it->GetCity()->IsDelayedDeath()) continue;
+        if (IsOccupiedByEnemy(it->GetOwner(), current_base->GetIndex(), true)) continue;
+        if (!(it->GetComponentID() == pairing.GetParent(unit->GetComponentID())) &&
+            it->GetAirSlots() <= pairing.GetNumChildren(it->GetComponentID())) continue;
+        const auto distance = map->GetPlotDistance(it->GetLocation(), current_location);
         if (distance > range) continue;
-        const auto& district_location = it.operator->()->GetLocation();
+        const auto& district_location = it->GetLocation();
         if (district_location == unit->GetLocation()) {
             if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf)) {
-                target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+                target_plots.push_back(it->GetPlot()->GetIndex());
             }
         } else {
-            target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+            target_plots.push_back(it->GetPlot()->GetIndex());
         }
     }
 
     const auto& units = player.GetUnits().GetList();
     for (auto it = units.Begin(); it != units.End(); it++) {
-        const auto unit_id = unit->GetComponentID();
-        if (!(pairing.GetParent(unit_id) == it.operator->()->GetComponentID()) &&
-            it.operator->()->GetAirSlots() <= pairing.GetNumChildren(it.operator->()->GetComponentID())) continue;
-        if (map->GetPlotDistance(it.operator->()->GetLocation(), current_location) > range) continue;
-        if (it.operator->()->GetLocation() == unit->GetLocation()) {
+        if (!(it->GetComponentID() == pairing.GetParent(unit->GetComponentID())) &&
+            it->GetAirSlots() <= pairing.GetNumChildren(it->GetComponentID())) continue;
+        if (map->GetPlotDistance(it->GetLocation(), current_location) > range) continue;
+        if (it->GetLocation() == unit->GetLocation()) {
             if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf)) {
-                target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+                target_plots.push_back(it->GetPlot()->GetIndex());
             }
         } else {
-            target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+            target_plots.push_back(it->GetPlot()->GetIndex());
         }
     }
 
