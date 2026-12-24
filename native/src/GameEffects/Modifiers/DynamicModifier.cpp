@@ -1,6 +1,6 @@
 #include "FAutoArchivePriority.inl"
 #include "FAutoVariableAccess.inl"
-#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "GameEffects/Modifiers/DynamicModifierArchive.inl"
 #include "FAutoArchive.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -25,9 +25,6 @@ namespace GameEffects::Modifiers {
 
 // Linux XP2 RVA 0x23345f0
 void DynamicModifier::Disable() { m_IsDisabled = true; }
-
-// Linux XP2 RVA 0x241bd40
-FAutoArchive & DynamicModifier::GetAutoArchive() { return m_syncArchive; }
 
 } // namespace GameEffects::Modifiers
 

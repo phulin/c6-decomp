@@ -480,6 +480,14 @@ def source_contexts(sources, tree, includes=()):
                          "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # The modifier attachment and restore paths share _GameEffects_XP2_All.cpp.
+        # XP2 omits cleanup at the result constructors (0x232f500)
+        # and the instance and modifier accessors (0x2330041, 0x2330054).
+        if source.resolve() == ROOT / "native/src/GameEffects/ModifierSystem.cpp":
+            for path in ("GameEffects/AttachModifierResult.cpp", "GameEffects/Instance.cpp",
+                         "GameEffects/Modifiers/DynamicModifier.cpp"):
+                if path not in includes and path not in context:
+                    context.extend(["-include", path])
         # The archive readers share their gameplay translation units.
         # Each initializes a record before extraction without an unwind
         # edge at the constructor (0x29ce0b0 and 0x2a9d6c5).

@@ -33,21 +33,18 @@ void ModifierLibrary::Initialize() {
     auto dynamicModifiers = m_GameEffects.GetDatabaseUtility().GetDynamicModifiers();
 
     for (auto& modifier : dynamicModifiers) {
-        bool bCollectionError;
+        bool bCollectionError = false;
         IModifierCollectionFactory* collectionFactory = nullptr;
-        if (modifier.CollectionTypeId == collection_owner) {
-            bCollectionError = false;
-        } else {
+        if (modifier.CollectionTypeId != collection_owner) {
             auto collectionIt = std::find_if(collectionFactories.begin(), collectionFactories.end(),
                 [&modifier](const std::unique_ptr<IModifierCollectionFactory>& factory) {
                     return factory->GetTypeId() == modifier.CollectionTypeId;
                 });
-            if (collectionIt == collectionFactories.end()) {
+            if (collectionIt != collectionFactories.end()) {
+                collectionFactory = collectionIt->get();
+            } else {
                 bCollectionError = true;
                 Logging::FailedToBuildFactoryMissingCollection(modifier.CollectionTypeId);
-            } else {
-                collectionFactory = collectionIt->get();
-                bCollectionError = false;
             }
         }
 
@@ -60,8 +57,8 @@ void ModifierLibrary::Initialize() {
         } else if (!bCollectionError) {
             Memory::Allocator<Factories::DynamicModifierFactory> alloc;
             std::shared_ptr<IModifierFactory> factory =
-                std::allocate_shared<Factories::DynamicModifierFactory>(
-                    alloc, m_GameEffects, collectionFactory, effectIt->get());
+                std::static_pointer_cast<IModifierFactory>(std::allocate_shared<Factories::DynamicModifierFactory>(
+                    alloc, m_GameEffects, collectionFactory, effectIt->get()));
             if (factory) {
                 m_ModifierFactories.Register(modifier.ModifierTypeId, factory);
             }
