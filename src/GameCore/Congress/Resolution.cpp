@@ -587,3 +587,23 @@ PlayerTypes Resolution::CalculateWinningPlayer() {
 }
 
 } // namespace GameCore::Congress
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c56780
+void Resolution::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int votes) {
+    if (log && log->IsEnabled())
+        log->Message("%d, VOTES, %s, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
+                     Definitions::GetResolutionDefinitions().At(uint(eResolution))->GetResolutionType(), player, votes);
+}
+
+// Linux XP2 RVA 0x2c568c0
+void Resolution::LogOptionsChosen(PlayerTypes player, int option, int target) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xab763662u);
+    if (log && log->IsEnabled())
+        log->Message("%d, OPTIONS, %s, %d, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
+                     Definitions::GetResolutionDefinitions().At(uint(eResolution))->GetResolutionType(), player, option,
+                     target);
+}
+
+} // namespace GameCore::Congress

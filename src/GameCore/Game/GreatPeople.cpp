@@ -1,3 +1,5 @@
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include <climits>
 #include <EASTL/algorithm.h>
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
@@ -1390,6 +1392,34 @@ bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8dfa08b7u),
         pUnit->GetComponentID(), static_cast<int>(eClass), static_cast<int>(eIndividual));
     return true;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29d2e40
+void GreatPeople::LogPersonAddedToPresentTimeline(const TimelineEntry& entry) const {
+    LogEvent("Added to Present Timeline", entry);
+}
+
+// Linux XP2 RVA 0x29d3040
+void GreatPeople::LogPersonGrantedToPlayer(const TimelineEntry& entry) const {
+    LogEvent("Granted to Player", entry);
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29d32c0
+void GreatPeople::LogEvent(const char* sEvent, const TimelineEntry& entry) const {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xcfaa18f0u);
+    if (!log || !log->IsEnabled()) return;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    ::String::Basic line("");
+    line.Format("%d, %s, %s", turn, sEvent, entry.toLogString().c_str());
+    log->Message(line.c_str());
 }
 
 } // namespace GameCore::Game

@@ -659,3 +659,9 @@ const EraTypes Manager::GetEra(Definition::UnitReference pUnitInfo) const {
 }
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Unit

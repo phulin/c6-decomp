@@ -1228,3 +1228,49 @@ int DiplomaticRelations::GetLastTensionIncreaseTurn(GameCore::PlayerTypes a, Gam
 }
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2985f80
+void DiplomaticRelations::LogPromiseMade(const Player::Instance* player1, const Player::Instance* player2,
+                                         PromiseTypes promise) {
+    const char* details = "";
+    switch (promise) {
+        case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES: details = "Convert Cities"; break;
+        case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS: details = "Artifacts"; break;
+        case PromiseTypes::PROMISE_DONT_SPY_ON_ME: details = "Spy"; break;
+        case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME: details = "Settle"; break;
+        default: break;
+    }
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Promise Made", details);
+}
+
+// Linux XP2 RVA 0x2986070
+void DiplomaticRelations::LogPromiseRefused(const Player::Instance* player1, const Player::Instance* player2,
+                                         PromiseTypes promise) {
+    const char* details = "";
+    switch (promise) {
+        case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES: details = "Convert Cities"; break;
+        case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS: details = "Artifacts"; break;
+        case PromiseTypes::PROMISE_DONT_SPY_ON_ME: details = "Spy"; break;
+        case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME: details = "Settle"; break;
+        default: break;
+    }
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Promise Refused", details);
+}
+
+// Linux XP2 RVA 0x29863a0
+void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiator, TeamTypes eTargetTeam,
+                                                WarTypes warType, bool start) const {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2eu);
+    if (!log || !log->IsEnabled()) return;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const float mayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
+    const ::String::Basic war = GetWarTypeString(warType);
+    ::String::Basic line("");
+    line.Format("%d, %d, Team %d, %s %s, %s, %6.1f", turn, initiator->GetID(), eTargetTeam,
+                "Individual Declaring War on Team", start ? "START" : "END", war.c_str(), mayhem);
+    log->Message(line.c_str());
+}
+
+} // namespace GameCore::Game

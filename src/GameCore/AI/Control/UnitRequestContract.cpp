@@ -1,3 +1,6 @@
+#include "String/Basic.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include <algorithm>
 #include "GameCore/Definition/BuildingDefense.inl"
 #include "FixedPointT.inl"
@@ -533,6 +536,28 @@ void UnitRequestContract::Write(Serialization::OStream& stream) const {
     stream << m_desiredLocation;
     stream << m_requiredCity;
     stream << m_keepControl;
+}
+
+} // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200bf70
+void UnitRequestContract::LogContract(Interfaces::ILogFile1* log, const CityBuild& controller) const {
+    if (!log) return;
+    const auto* city = controller.GetCity();
+    if (!city) return;
+    const auto* player = Player::Manager::GetInstance().GetValidPlayer(city->GetOwner());
+    if (!player) return;
+    const auto* owner = player->GetAiControlManager().Find(GetOwner());
+    if (!owner) return;
+    log->Message("%d, %d, %s, , CONTRACT %d, %s, %s, %s, %s, VALUE %3.1f, %s",
+                 Context::Globals::GetGame()->GetCurrentGameTurn(), city->GetOwner(), city->GetName(), GetId(),
+                 GetStatusString(GetProgress()),
+                 m_desiredUnit != UnitTypes::NO_UNIT ? Definitions::GetUnitDefinitions().At(uint(m_desiredUnit.get()))->GetUnitType() : "NO_UNIT",
+                 m_desiredBuilding != BuildingTypes::NO_BUILDING ? Definitions::GetBuildingDefinitions().At(uint(m_desiredBuilding.get()))->GetBuildingType() : "NO_BUILDING",
+                 m_desiredDistrict != DistrictTypes::NO_DISTRICT ? Definitions::GetDistrictDefinitions().At(uint(m_desiredDistrict.get()))->GetDistrictType() : "NO_DISTRICT",
+                 GetPresentValue().AsFloat(), owner->GetCallbacks().GetName().c_str());
 }
 
 } // namespace GameCore::AI::Control

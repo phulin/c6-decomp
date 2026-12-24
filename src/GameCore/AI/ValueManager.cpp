@@ -3522,3 +3522,9 @@ GameCore::FixedPoint ValueManager::Value(
 }
 
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+const GameCore::FixedPoint ValueManager::INVALID_PV(-9999);
+
+} // namespace GameCore::AI

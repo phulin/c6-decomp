@@ -1,3 +1,14 @@
+#include "GameCore/Player/TreasuryAccess.inl"
+#include "GameCore/Player/ReligionAccess.inl"
+#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameAttribute.inl"
 #include "GameCore/Definition/TerrainClass.inl"
 #include "GameCore/Definition/Terrain.inl"
@@ -1552,6 +1563,54 @@ GameCore::FixedPoint Stats::GetDistrictYields() const {
             total = total + it->GetYieldFromDistricts(YieldTypes(i));
     }
     return total;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore {
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_PRODUCTION;
+} // namespace GameCore
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b839e0
+void Stats::LogStats() {
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x766d2969u, L"Player_Stats.csv", 0,
+        "Game Turn, Player, Num Cities, Population, Techs, Civics, Land Units, corps, Armies, Naval Units, "
+        "TILES: Owned, Improved, BALANCE: Gold, Faith, YIELDS: Science, Culture, Gold, Faith, Production, Food");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x766d2969u, true);
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x3792ef4u, L"Player_Stats_2.csv", 0,
+        "Game Turn, Player, BY TYPE: Tiles, Buildings, Districts, Population, Outgoing Trade Routes, TOURISM, "
+        "Diplo Victory, BALANCE: Favor, LIFETIME: Favor, CO2 Per Turn");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x3792ef4u, true);
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x766d2969u);
+    auto* log2 = Context::Globals::GetLogging()->GetLogFile(0x3792ef4u);
+    if (!log || !log2) return;
+
+    const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
+    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(uint(
+        configuration.GetPlayerConfiguration(uint(GetPlayer().GetID())).GetCivilizationTypeID()));
+    if (!civilization) return;
+
+    log->Message("%d, %s, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d",
+                 Context::Globals::GetGame()->GetCurrentGameTurn(),
+                 Localization::Lookup(civilization->GetTypeName()).toUTF8(), GetNumCities(), GetPopulation(),
+                 GetPlayer().GetTechs().GetNumTechsResearched(false),
+                 GetPlayer().GetCulture().GetNumCivicsCompleted(false), GetNumLandUnits(), GetNumCorps(), GetNumArmy(),
+                 GetNumNavalUnits(), GetNumOwnedTiles(), GetNumImprovedTiles(),
+                 GetPlayer().GetTreasury().GetGoldBalance().AsInt(), GetPlayer().GetReligion().GetFaithBalance().AsInt(),
+                 GetPlayer().GetTechs().GetScienceYield().AsInt(), GetPlayer().GetCulture().GetCultureYield().AsInt(),
+                 GetPlayer().GetTreasury().GetGoldYield().AsInt(), GetPlayer().GetReligion().GetFaithYield().AsInt(),
+                 GetYield(YIELD_PRODUCTION, false).AsInt(), GetYield(YIELD_FOOD, false).AsInt());
+    log2->Message("%d, %s, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                  Localization::Lookup(civilization->GetTypeName()).toUTF8(), GetNumOwnedTiles(),
+                  GetBuildingYields().AsInt(), GetNumDistrictsCompleted(true, true), GetPopulationYields().AsInt(),
+                  GetOutgoingTradeRouteYields().AsInt(),
+                  Game::Climate::Manager::Get().GetPlayerThisTurnCO2(GetPlayer().GetID()) -
+                      Game::Climate::Manager::Get().GetPlayerLastTurnCO2(GetPlayer().GetID()));
 }
 
 } // namespace GameCore::Player

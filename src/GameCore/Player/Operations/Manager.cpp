@@ -1,3 +1,4 @@
+#include "String/Buffer.inl"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "AutoVariableString.hpp"
 #include "FixedPointT.inl"
@@ -964,6 +965,76 @@ bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool
 
 // Linux XP2 RVA 0x2b56d50
 void GameCore::Player::Operations::Manager::Uninitialize() {
+}
+
+} // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations {
+
+// Linux XP2 RVA 0x2b562f0
+AutoVariableString Manager::toString(const Request& kRequest) {
+    ::String::Buffer<256, ::String::ASCII> name;
+    GetKeyNameOrNumber(uint(kRequest.m_eType), name.GetBufferWriter(), name.GetBufferSize());
+    AutoVariableString text;
+    text.reserve(name.GetLength() + 64);
+    text.append_sprintf("InsertMode=%i, %s", kRequest.m_eInsertMode, name.c_str());
+    switch (kRequest.m_eType) {
+        case Types::RESEARCH:
+            if (const auto* variant = kRequest.GetParameters().FindVariant(0x14b7f8a8u)) {
+                if (variant->IsArray()) {
+                    if (variant->GetElementSize() == sizeof(TechTypes)) {
+                        if (const auto* items = variant->GetAs<TechTypes>()) {
+                            uint count = variant->GetElementCount();
+                            while (count-- > 0)
+                                text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
+                        }
+                    }
+                } else {
+                    text.append_sprintf(", %s", GameCore::Types::GetName(TechTypes(int(*variant))));
+                }
+            }
+            break;
+        case Types::PROGRESS_CIVIC:
+            if (const auto* variant = kRequest.GetParameters().FindVariant(0xa60f82f4u)) {
+                if (variant->IsArray()) {
+                    if (variant->GetElementSize() == sizeof(CivicTypes)) {
+                        if (const auto* items = variant->GetAs<CivicTypes>()) {
+                            uint count = variant->GetElementCount();
+                            while (count-- > 0)
+                                text.append_sprintf(", %s", GameCore::Types::GetName(*items++));
+                        }
+                    }
+                } else {
+                    text.append_sprintf(", %s", GameCore::Types::GetName(CivicTypes(int(*variant))));
+                }
+            }
+            break;
+        case Types::FOUND_PANTHEON:
+            text.append_sprintf(", %s", GameCore::Types::GetName(BeliefTypes(int(kRequest.GetParameters().GetVariant(0xa44b2907u)))));
+            break;
+        case Types::FOUND_RELIGION:
+            text.append_sprintf(", %s", GameCore::Types::GetName(ReligionTypes(int(kRequest.GetParameters().GetVariant(0x22a25b8bu)))));
+            break;
+        case Types::ADD_BELIEF:
+            text.append_sprintf(", %s", GameCore::Types::GetName(BeliefTypes(int(kRequest.GetParameters().GetVariant(0xa44b2907u)))));
+            break;
+        case Types::RECRUIT_GREAT_PERSON:
+        case Types::REJECT_GREAT_PERSON:
+            text.append_sprintf(", %s", GameCore::Types::GetName(GreatPersonIndividualTypes(int(kRequest.GetParameters().GetVariant(0x385fc342u)))));
+            break;
+        case Types::PATRONIZE_GREAT_PERSON:
+            text.append_sprintf(", %s", GameCore::Types::GetName(GreatPersonIndividualTypes(int(kRequest.GetParameters().GetVariant(0x385fc342u)))));
+            text.append_sprintf(", %s", GameCore::Types::GetName(YieldTypes(int(kRequest.GetParameters().GetVariant(0x2b8aba02u)))));
+            break;
+        case Types::COMMEMORATE:
+            text.append_sprintf(", %d", int(kRequest.GetParameters().GetVariant(0x6a475e64u)));
+            break;
+        case Types::COMPLIMENT_PRIDE_MOMENT:
+            text.append_sprintf(", %d", int(kRequest.GetParameters().GetVariant(0xdcbf23c7u)));
+            break;
+        default: break;
+    }
+    return text;
 }
 
 } // namespace GameCore::Player::Operations

@@ -424,3 +424,9 @@ void Congress::ChangeWantsCongressToMeet(bool wants) {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+uint Congress::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Player

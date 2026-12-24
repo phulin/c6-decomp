@@ -1,3 +1,7 @@
+#include "String/Basic.hpp"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
+#include "Types/Vector.inl"
+#include "GameCore/AI/BehaviorTree/BehaviorTreePriority.hpp"
 #include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/ContractData.hpp"
@@ -173,6 +177,38 @@ unsigned int ContractManagerDecorator::ParentUpdate(ACTION_STATE & current,
     }
     current = std::max(current, child);
     return current == ACTION_STATE::BT_READY ? 0 : decision.Jump;
+}
+
+// Linux XP2 RVA 0x26daff0
+const char* ContractManagerDecorator::Log(const NodeData& data, ACTION_STATE, const BehaviorTree& currentTree, ::String::Basic& output) {
+    const auto& myData = data.Contracts;
+    output.Empty();
+    if (myData.Contract.Get()) {
+        const int id = *myData.Contract.Get();
+        const Control::Handle contract = currentTree.GetContract(id);
+        if (id == 0 || id == -1 || !contract.get())
+            output = "No contract,";
+        else if (contract->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS)
+            output.Format("Contract %d: running,", id);
+        else
+            output.Format("Contract %d: waiting %d of %d turns,", *myData.Contract.Get(), myData.TurnsRunning,
+                          *myData.TurnsUntilRun.Get());
+    }
+    if (myData.MultiContracts.Get()) {
+        ::String::Basic text;
+        for (const auto& item : *myData.MultiContracts.Get()) {
+            const Control::Handle contract = currentTree.GetContract(item.Item);
+            if (!contract.get() || item.Item == 0 || item.Item == uint(-1))
+                text = "No contract,";
+            else if (contract->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS)
+                text.Format("Contract %d: running,", item.Item);
+            else
+                text.Format("Contract %d: waiting %d of %d turns,", item.Item, myData.TurnsRunning,
+                            *myData.TurnsUntilRun.Get());
+            output += text;
+        }
+    }
+    return output.c_str();
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -1,3 +1,10 @@
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Stopwatch.hpp"
 
 #include "Platform/SimpleTimer.hpp"
@@ -108,6 +115,39 @@ Stopwatch::TimerValueType Stopwatch::PeekTimer() { return ms_kTimer.Peek(); }
 // Linux XP2 RVA 0x2d52610
 Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
     return ms_kTimer.Peek() - dFrom;
+}
+
+} // namespace GameCore
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2d522f0
+void Stopwatch::Log(const char* szMessage, double dtSeconds) {
+    bool disabled = m_bDisable;
+    disabled |= ms_bGlobalDisable;
+    if (disabled || !(dtSeconds >= m_dtsecondsThreshold)) return;
+    if (ms_iLoggingDepth != -1 && m_nesting > ms_iLoggingDepth) return;
+
+    const ::Types::IOPath* fileName = m_szLogFile ? m_szLogFile : L"gamecore_stopwatch.csv";
+    auto* log = m_pkLogFile;
+    if (!log && fileName) log = Context::Globals::GetLogging()->GetLogFile(fileName, m_logFlags, nullptr);
+    if (log) {
+        if (m_bShowNesting) {
+            static const char ms_nestingOffset[] = ",,,,,,,,,,,,,,,,,,,,";
+            if (m_nesting)
+                log->Message("%f, %s,%s %f\r\n", m_dStartTime, szMessage,
+                             m_nesting < 20 ? &ms_nestingOffset[20 - m_nesting] : ms_nestingOffset, dtSeconds);
+            else
+                log->Message("%f, %s, %f\r\n", m_dStartTime, szMessage, dtSeconds);
+        } else {
+            log->Message("%f, %s, %f\r\n", m_dStartTime, szMessage, dtSeconds);
+        }
+    }
+    if (m_bSendEvent)
+        Reporting::Event::Send(Reporting::Event::Type(0x431bb9e4u), Reporting::Value(0x7607319au, szMessage),
+                               Reporting::Value(0x627be355u, static_cast<float>(dtSeconds)),
+                               Reporting::Value(0xebe79863u, m_nesting), Reporting::Value(0xee2c9cc5u, m_nID),
+                               Reporting::Value(0x130801b7u, m_iData0), Reporting::Value(0x640f3121u, m_iData1));
 }
 
 } // namespace GameCore

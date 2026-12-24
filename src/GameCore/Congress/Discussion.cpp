@@ -1,3 +1,8 @@
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Phase/Processor.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Congress/Discussion.hpp"
@@ -76,5 +81,20 @@ bool Discussion::IsVotingAllowed() const {
 
 // Linux XP2 RVA 0x2c4fed0
 CongressPolicyTypes Discussion::GetPolicyType() const { return CongressPolicyTypes::DISCUSSION; }
+
+} // namespace GameCore::Congress
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c4e4d0
+void Discussion::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int numVotes) {
+    if (log && log->IsEnabled())
+        log->Message("%d, DISCUSSION VOTES, %s, %d, %d", Game::GetInstance().GetCurrentGameTurn(),
+                     Definitions::GetDiscussionDefinitions().Find(uint(eDiscussionPoint))->GetDiscussionType(), player,
+                     numVotes);
+}
+
+// Linux XP2 RVA 0x2c4fec0
+void Discussion::LogOptionsChosen(Interfaces::ILogFile1*, PlayerTypes, int, int) {}
 
 } // namespace GameCore::Congress

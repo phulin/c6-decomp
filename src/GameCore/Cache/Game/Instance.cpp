@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
@@ -230,5 +232,12 @@ const GameCore::Cache::Game::History::Manager & Instance::GetHistoryManager() co
 const GameCore::Cache::Game::Eras & Instance::GetEras() const {
     return m_kEras;
 }
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2762b60
+const GameCore::Cache::Game::Instance & GetInstance() { return GameCore::Cache::Context::GetGame(); }
 
 } // namespace GameCore::Cache::Game

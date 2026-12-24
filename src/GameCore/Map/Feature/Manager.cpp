@@ -1627,3 +1627,9 @@ bool Manager::Write(Serialization::OStream& out) const {
 }
 
 } // namespace GameCore::Map::Feature
+
+namespace GameCore::Map::Feature {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Map::Feature

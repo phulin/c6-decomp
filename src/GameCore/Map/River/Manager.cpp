@@ -1166,3 +1166,9 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
 }
 
 } // namespace GameCore::Map::River
+
+namespace GameCore::Map::River {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Map::River

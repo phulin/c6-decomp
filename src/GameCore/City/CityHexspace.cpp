@@ -158,3 +158,37 @@ GameCore::Map::Plot::Instance * CityHexspace::EditClosestCityPlot(const GameCore
 }
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Offsets of each city plot from the center, ordered by ring.
+int CityHexspace::m_aiCityPlotX[61] = {
+    0,
+    0, 1, 1, 0, -1, -1,
+    0, 1, 2, 2, 2, 1, 0, -1, -2, -2, -2, -1,
+    0, 1, 2, 3, 3, 3, 3, 2, 1, 0, -1, -2, -3, -3, -3, -3, -2, -1,
+    0, 1, 2, 3, 4, 4, 4, 4, 4, 3, 2, 1, 0, -1, -2, -3, -4, -4, -4, -4, -4, -3, -2, -1,
+};
+
+int CityHexspace::m_aiCityPlotY[61] = {
+    0,
+    1, 0, -1, -1, 0, 1,
+    2, 1, 0, -1, -2, -2, -2, -1, 0, 1, 2, 2,
+    3, 2, 1, 0, -1, -2, -3, -3, -3, -3, -2, -1, 0, 1, 2, 3, 3, 3,
+    4, 3, 2, 1, 0, -1, -2, -3, -4, -4, -4, -4, -4, -3, -2, -1, 0, 1, 2, 3, 4, 4, 4, 4,
+};
+
+// City plot index by column and row, or -1 outside the city.
+int CityHexspace::m_aaiXYCityPlot[9][9] = {
+    {-1, -1, -1, -1, 53, 54, 55, 56, 57},
+    {-1, -1, -1, 52, 31, 32, 33, 34, 58},
+    {-1, -1, 51, 30, 15, 16, 17, 35, 59},
+    {-1, 50, 29, 14, 5, 6, 18, 36, 60},
+    {49, 28, 13, 4, 0, 1, 7, 19, 37},
+    {48, 27, 12, 3, 2, 8, 20, 38, -1},
+    {47, 26, 11, 10, 9, 21, 39, -1, -1},
+    {46, 25, 24, 23, 22, 40, -1, -1, -1},
+    {45, 44, 43, 42, 41, -1, -1, -1, -1},
+};
+
+} // namespace GameCore::City

@@ -192,3 +192,12 @@ bool Globals::IsShuttingDown() {
 }
 
 } // namespace GameCore::Context
+
+namespace GameCore::Context {
+
+const Game::GlobalParameters* Globals::ms_pkParameters = nullptr;
+Configuration::Game::Instance* Globals::ms_pkConfiguration = nullptr;
+Interfaces::IScriptSystem1* Globals::ms_pkScriptSystem = nullptr;
+Interfaces::ILoggingManager1* Globals::ms_pkLoggingManager = nullptr;
+
+} // namespace GameCore::Context

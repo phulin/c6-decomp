@@ -893,3 +893,9 @@ GameCore::City::Instance * Governors::EditAssignedCity(GameCore::Governor::Insta
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+uint Governors::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Player

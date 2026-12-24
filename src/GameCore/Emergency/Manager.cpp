@@ -1938,3 +1938,9 @@ void Manager::ScoreFromDistrict(const Definition::EmergencyScoreSourceReference 
 }
 
 } // namespace GameCore::Emergency
+
+namespace GameCore::Emergency {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Emergency

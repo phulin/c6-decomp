@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/PlayerTurnUnready.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "GameCore/Context/Globals.hpp"
@@ -153,3 +154,12 @@ void PlayerTurnUnready::SetFromBufferBody(Serialization::IStream& kStream) {
 
 // Linux XP2 RVA 0x2d281b0
 void GameCore::Messages::PlayerTurnUnready::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d28490
+void PlayerTurnUnready::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i", m_ePlayer);
+}
+
+} // namespace GameCore::Messages

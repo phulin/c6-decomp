@@ -118,3 +118,9 @@ void Bonuses::Initialize(GameCore::Player::IInstance* player) {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+uint Bonuses::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Player

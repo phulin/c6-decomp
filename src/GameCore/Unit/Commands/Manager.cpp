@@ -213,3 +213,9 @@ bool Manager::HoldCycling(const GameCore::Unit::Instance* pkUnit) {
 }
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Unit::Commands

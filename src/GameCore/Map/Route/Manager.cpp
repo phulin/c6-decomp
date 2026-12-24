@@ -275,3 +275,9 @@ int Route::Manager::GetSourcePlotInArea(
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Route {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Map::Route

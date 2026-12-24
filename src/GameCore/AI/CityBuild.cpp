@@ -2532,3 +2532,68 @@ bool CityBuild::DesiresGarrison(const GameCore::Unit::Instance* unit) const {
 }
 
 } // namespace GameCore::AI
+
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Unit.hpp"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fd9060
+void CityBuild::LogAnalyzedPlots() {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885acu);
+    if (!log) return;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const char* name = m_pCity->GetName();
+    log->Message("--------------");
+    log->Message("%d, %d, %s, PLOT ANALYSIS LOG", Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(),
+                 name);
+    for (const auto& plot : m_plotEvaluations) {
+        const auto& info = plot.GetEvaluation();
+        if (!info.Location.IsValid()) continue;
+        log->Message("%d,%d,,%d %d, %s, %s, %s, %s", turn, m_pCity->GetOwner(), info.Location.x, info.Location.y,
+                     info.Owned ? "OWNED" : "Unowned", info.Worked ? "WORKED" : "Unworked",
+                     info.Feature != FeatureTypes::NO_FEATURE
+                         ? Definitions::GetFeatureDefinitions().At(uint(info.Feature))->GetFeatureType()
+                         : "No feature",
+                     info.Resource != ResourceTypes::NO_RESOURCE
+                         ? Definitions::GetResourceDefinitions().At(uint(info.Resource))->GetResourceType()
+                         : "No resource");
+        ::String::Basic line("");
+        ::String::Basic value;
+        for (uint i = 0; i < Definitions::GetDistrictDefinitions().GetCount(); ++i) {
+            value.Format("%4.2f, ", info.DistrictPresentValue[i].AsFloat());
+            line += value;
+        }
+        log->Message(",,,DISTRICTS, %s, ", line.c_str());
+        line = "";
+        for (uint i = 0; i < Definitions::GetImprovementDefinitions().GetCount(); ++i) {
+            value.Format("%4.2f, ", info.ImprovementPresentValue[i].AsFloat());
+            line += value;
+        }
+        log->Message(",,,IMPROVEMENTS, %s, ", line.c_str());
+        line = "";
+        for (uint i = 0; i < Definitions::GetBuildingDefinitions().GetCount(); ++i) {
+            value.Format("%4.2f, ", info.BuildingAdjacencyBonuses[i].AsFloat());
+            line += value;
+        }
+        log->Message(",,,BUILDINGS, %s, ", line.c_str());
+        line = "";
+        if (info.UnitPresentValue) {
+            for (uint i = 0; i < Definitions::GetUnitDefinitions().GetCount(); ++i) {
+                value.Format("%4.2f, ", info.UnitPresentValue[i].AsFloat());
+                line += value;
+            }
+            log->Message(",,,UNITS, %s, ", line.c_str());
+        }
+        line = "";
+        if (info.ProjectPresentValue) {
+            for (uint i = 0; i < Definitions::GetProjectDefinitions().GetCount(); ++i) {
+                value.Format("%4.2f, ", info.ProjectPresentValue[i].AsFloat());
+                line += value;
+            }
+            log->Message(",,,PROJECTS, %s, ", line.c_str());
+        }
+    }
+}
+
+} // namespace GameCore::AI

@@ -311,3 +311,9 @@ void Manager::Reset() {
 }
 
 } // namespace GameCore::Unit::Upgrade
+
+namespace GameCore::Unit::Upgrade {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Unit::Upgrade

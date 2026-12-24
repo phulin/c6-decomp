@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/GameTurnComplete.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "GameCore/Context/Globals.hpp"
@@ -83,3 +84,12 @@ void GameCore::Messages::GameTurnComplete::SetFromBufferBody(Serialization::IStr
 
 // Linux XP2 RVA 0x2d232a0
 void GameCore::Messages::GameTurnComplete::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d23330
+void GameTurnComplete::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i", m_ePlayer);
+}
+
+} // namespace GameCore::Messages

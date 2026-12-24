@@ -57,3 +57,16 @@ int GetVersion() {
 }
 
 } // namespace GameCore::IndexSerializer
+
+namespace GameCore {
+
+// Initialize assigns these from the rules database.
+YieldTypes YIELD_CULTURE;
+YieldTypes YIELD_FAITH;
+YieldTypes YIELD_FOOD;
+YieldTypes YIELD_GOLD;
+YieldTypes YIELD_PRODUCTION;
+YieldTypes YIELD_SCIENCE;
+int NUM_YIELD_TYPES;
+
+} // namespace GameCore
