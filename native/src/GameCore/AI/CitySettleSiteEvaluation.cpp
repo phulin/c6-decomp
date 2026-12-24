@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 
 namespace GameCore::AI {

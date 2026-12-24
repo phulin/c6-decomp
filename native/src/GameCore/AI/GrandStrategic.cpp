@@ -12,7 +12,7 @@
 #include "FAutoVariable.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Message/Signal.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"

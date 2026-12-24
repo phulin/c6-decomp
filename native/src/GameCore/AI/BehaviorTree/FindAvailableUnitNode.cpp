@@ -14,7 +14,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 
 namespace GameCore::AI::BehaviorTree {

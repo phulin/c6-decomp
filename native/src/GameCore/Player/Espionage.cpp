@@ -7,7 +7,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/ComponentID.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 

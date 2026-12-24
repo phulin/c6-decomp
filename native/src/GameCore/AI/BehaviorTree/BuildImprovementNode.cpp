@@ -14,7 +14,7 @@
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"

@@ -21,7 +21,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Pathfinder/WorkingNode.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "RecycledIDContainer.inl"
 #include "TFGXInt2.inl"

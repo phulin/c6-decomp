@@ -842,7 +842,7 @@ void Influence::DoTurn() {
 
 } // namespace GameCore::Player
 
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 
 namespace GameCore::Player {
 

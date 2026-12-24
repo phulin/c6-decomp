@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/TPlotCoord2.inl"
 
 namespace GameCore {

@@ -1,4 +1,4 @@
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"

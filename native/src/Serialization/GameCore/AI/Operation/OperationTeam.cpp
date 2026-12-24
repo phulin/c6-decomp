@@ -2,7 +2,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "Serialization/ElementArray.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"

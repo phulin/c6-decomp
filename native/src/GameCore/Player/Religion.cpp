@@ -11,7 +11,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/Religion.inl"
 #include "GameCore/Game/Signals.hpp"

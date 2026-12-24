@@ -15,7 +15,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/IdList.hpp"
 
 namespace GameCore::AI::BehaviorTree {

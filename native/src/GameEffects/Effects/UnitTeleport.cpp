@@ -1,5 +1,5 @@
 #include "GameCore/Map/IInstance.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/UnitTeleport.hpp"

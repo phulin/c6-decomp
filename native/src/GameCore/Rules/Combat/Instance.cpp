@@ -61,7 +61,7 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "Localization/Functions.hpp"

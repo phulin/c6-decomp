@@ -3,7 +3,7 @@
 #include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Map/Plot/GeographyAccess.inl"
 #include "GameCore/Map/Region/Instance.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Map/IInstance.inl"

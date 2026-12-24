@@ -13,7 +13,7 @@
 #include "GameCore/Context/Configuration.inl"
 #include "GameCore/Definition/AgendaAccess.inl"
 #include "GameCore/Definition/StartEra.inl"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Types/Functions.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/WorldBuilder/Manager.inl"
