@@ -8,6 +8,7 @@
 #include "GameCore/Definition/Era_XP2.hpp"
 #include "GameCore/Definition/Era_XP1.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Moment.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -1031,9 +1032,10 @@ void Eras::DoTurn() {
     const auto previous = GetCurrentEra();
     const auto next = Rules::Era::Get().GetNextEra(GetCurrentEra());
     if (previous == next) return;
-    m_vPreviousPreviousScores = m_vPreviousScores.get();
-    m_vPreviousScores = m_vCurrentScores.get();
-    m_vPreviousThresholds = m_vCurrentThresholds.get();
+    auto& previousScores = m_vPreviousScores;
+    CopyAssignment(m_vPreviousPreviousScores, previousScores.get());
+    CopyAssignment(previousScores, m_vCurrentScores.get());
+    CopyAssignment(m_vPreviousThresholds, m_vCurrentThresholds.get());
     History::MomentList moments;
     History::Manager::Get().FindGlobalTopMoments(GetCurrentEra(), 6, moments);
     LogTopGlobalMoments(GetCurrentEra(), moments);
@@ -1072,6 +1074,26 @@ void Eras::DoTurn() {
     SetCurrentEra(next);
 }
 
+// Linux XP2 RVA 0x2997910
+void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoments) {
+    Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
+    if (!pLog || !pLog->IsEnabled() || Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) != 0)
+        return;
+    const auto* const pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+    if (!pkEraInfo) return;
+
+    ::String::Basic sLogString("");
+    for (const History::Moment& kMoment : vMoments) {
+        const Player::Instance& kPlayer = Context::Globals::GetPlayer(kMoment.GetActingPlayerID());
+        const auto* const pkMomentInfo = Definitions::GetMomentDefinitions().Find(static_cast<uint>(kMoment.GetType()));
+        if (!pkMomentInfo) continue;
+        sLogString.Format("%d, %s, %s, %s, %d", kMoment.GetTurn(), pkEraInfo->GetName(),
+                          kPlayer.GetCivilizationDescription(), pkMomentInfo->GetName(),
+                          History::Manager::Get().GetEraScore(
+                              static_cast<MomentTypes>(pkMomentInfo->GetCollectionIndex()), kPlayer.GetID()));
+        pLog->Message(sLogString.c_str());
+    }
+}
 
  // Linux XP2 RVA 0x29972b0
  void Eras::RecalculateThresholdShifts(GameCore::PlayerTypes ePlayer, GameCore::EraTypes eCurrentEra) {
