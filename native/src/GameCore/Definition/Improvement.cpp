@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Definition/ImprovementDefense.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -343,12 +344,6 @@ uint32 GameCore::Definition::Improvement::GetYieldFromAppealHash() const {
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x1fe2620
-const GameCore::Definition::Technology * Improvement::GetPrereqTechReference() const { return m_PrereqTechReference; }
-
-// Linux XP2 RVA 0x1fe2630
-const GameCore::Definition::Civic * Improvement::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-
 // Linux XP2 RVA 0x20e2c30
 const char * Improvement::GetTypeName() const { return m_ImprovementType.c_str(); }
 
@@ -480,11 +475,6 @@ const char * Improvement::GetPrereqCivic() const { return m_PrereqCivic.IsValid(
 // Linux XP2 RVA 0x227d480
 Improvement::~Improvement() = default;
 
-// Linux XP2 RVA 0x26b11a0
-int32 Improvement::GetAirSlots() const {
-    return m_AirSlots;
-}
-
 // Linux XP2 RVA 0x2bd3e20
 int32 Improvement::GetAppeal() const {
     return m_Appeal;
@@ -545,11 +535,6 @@ void Improvement::SetTilesPerGoody(const GameCore::Optional<int> & tilesPerGoody
     m_TilesPerGoody = tilesPerGoody;
 }
 
-// Linux XP2 RVA 0x21d5ef0
-int32 Improvement::GetTilesRequired() const {
-    return m_TilesRequired;
-}
-
 // Linux XP2 RVA 0x21d5dc0
 const Improvement_AdjacencyReferenceCollection & Improvement::GetAdjacencyYieldChanges() const {
     return m_AdjacencyYieldChanges;
@@ -608,11 +593,6 @@ const Improvement_ValidAdjacentTerrainReferenceCollection & Improvement::GetVali
 // Linux XP2 RVA 0x2297e30
 void Improvement::SetValidAdjacentTerrains(Improvement_ValidAdjacentTerrainReferenceCollection && validAdjacentTerrains) {
     m_ValidAdjacentTerrains = std::move(validAdjacentTerrains);
-}
-
-// Linux XP2 RVA 0x21d5ea0
-const Improvement_ValidBuildUnitReferenceCollection & Improvement::GetValidBuildUnits() const {
-    return m_ValidBuildUnits;
 }
 
 // Linux XP2 RVA 0x22981b0

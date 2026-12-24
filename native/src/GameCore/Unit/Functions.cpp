@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ImprovementReference.hpp"

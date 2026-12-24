@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/City/GrowthCity.inl"
 #include "GameCore/ParentPtr.inl"

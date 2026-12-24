@@ -1,4 +1,7 @@
 #include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
+#include "GameCore/Map/Plot/RiverCrossing.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Route/Portal/Instance.inl"
 #include "GameCore/Unit/Movement/PlotEntry.inl"

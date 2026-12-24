@@ -1,3 +1,14 @@
+#include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
+#include "GameCore/Definition/Improvement_XP2.inl"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameCore/Unit/Operations/XP2/BuildImprovement.hpp"
 #include "AutoVariableString.hpp"
@@ -235,7 +246,8 @@ bool BuildImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation & kRequest,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (pkUnit->GetBuildCharges() <= 0 || !pkUnit->CanMove()) return false;
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
 
     if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
         !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(
@@ -246,12 +258,12 @@ bool BuildImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
     const auto improvementType = parameters ? parameters->eImprovementType : ImprovementTypes{-1};
     const auto * improvement = improvementType == ImprovementTypes{-1}
         ? nullptr : GetImprovementReference(improvementType);
-    const auto * improvementXP2 = improvement
-        ? GameCore::Definitions::GetImprovement_XP2Definitions().Find(improvement->GetTypeHash())
-        : nullptr;
-    const bool canBuildOnThisPlot = !improvementXP2 || !improvementXP2->IsBuildOnAdjacentPlot();
-    if (improvement && !canBuildOnThisPlot) return false;
-    if (bIsExclusionTest) return improvement != nullptr;
+    if (improvement) {
+        const auto * improvementXP2 =
+            GameCore::Definitions::GetImprovement_XP2Definitions().Find(improvement->GetTypeHash());
+        if (improvementXP2 && improvementXP2->IsBuildOnAdjacentPlot()) return false;
+    }
+    if (bIsExclusionTest) return true;
 
     const GameCore::Game::Climate::Manager & kClimateManager = GameCore::Game::Climate::Manager::Get();
     GameCore::RandomEventTypes eEvent =
@@ -265,239 +277,270 @@ bool BuildImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
         return false;
     }
 
-    if (!improvement) {
-        if (!pkResults) return false;
+    if (improvement) {
+        if (pkResults) {
+            const auto & yieldDefinitions = GameCore::Definitions::GetYieldDefinitions();
+            for (auto * const & yieldDefinition : yieldDefinitions) {
+                const auto yieldType = static_cast<GameCore::YieldTypes>(yieldDefinition->GetCollectionIndex());
+                GameCore::Map::Improvement::Yields::YieldContributionsList contributions;
+                const int yieldAmount = GameCore::Context::Globals::GetMap()->GetImprovementYields().GetYieldFrom(
+                    improvementType, yieldType, pkPlot, &contributions);
+                if (yieldAmount > 0) {
+                    auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_YIELDS");
+                    text << yieldAmount;
+                    text << yieldDefinition->GetIconString();
+                    text << yieldDefinition->GetName();
+                    GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
+                }
+            }
+
+            const auto & playerResources = GameCore::Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner()).GetResources();
+            const auto resourceType = pkPlot->GetResourceType();
+            const auto visibleResource = playerResources.GetVisibleResource(resourceType);
+            if (visibleResource != GameCore::ResourceTypes{-1}) {
+                const auto * resource = GameCore::Definitions::GetResourceDefinitions().At(
+                    static_cast<unsigned>(visibleResource));
+                if (resource) {
+                    const auto & playerTechs =
+                        GameCore::Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner()).GetTechs();
+                    const auto * prereqTech = resource->GetPrereqTechReference();
+                    if (!prereqTech || playerTechs.HasTech(static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex()))) {
+                        const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                            resource->GetTypeHash());
+                        if (consumption && GameCore::Context::Globals::GetMap()->GetImprovementBuilder()
+                            .CanHaveImprovement(pkPlot, improvementType, pkUnit->GetOwner(), false)) {
+                            const int extractionRate = consumption->GetImprovedExtractionRate();
+                            if (extractionRate > 0) {
+                                auto text = Localization::Lookup("LOC_RESOURCE_ACCUMULATION_BUILD_IMPROVEMENT");
+                                text << extractionRate;
+                                String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> icon("[ICON_");
+                                icon.Append(resource->GetTypeName());
+                                icon.AppendLiteral("]");
+                                text << icon.c_str();
+                                text << resource->GetName();
+                                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
+                            }
+                        }
+                    }
+                }
+            }
+
+            const GameCore::YieldTypes eYieldFromAppeal = improvement->GetYieldFromAppealReference()
+                ? static_cast<GameCore::YieldTypes>(improvement->GetYieldFromAppealReference()->GetCollectionIndex())
+                : GameCore::YieldTypes{-1};
+            if (eYieldFromAppeal != GameCore::YieldTypes{-1}) {
+                const int iAppeal = pkPlot->GetAppeal();
+                int iYieldFromAppeal = (GameCore::FixedPoint(iAppeal) *
+                    GameCore::FixedPoint(improvement->GetYieldFromAppealPercent()) /
+                    GameCore::FixedPoint(100)).AsInt();
+                if (iYieldFromAppeal > 0) {
+                    const GameCore::Definition::Yield * const pkYieldDefinition =
+                        GameCore::Definitions::GetYieldDefinitions().At(static_cast<unsigned int>(eYieldFromAppeal));
+                    if (pkYieldDefinition) {
+                        auto szString = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_YIELD_FROM_APPEAL");
+                        szString << iYieldFromAppeal;
+                        szString << pkYieldDefinition->GetIconString();
+                        szString << pkYieldDefinition->GetName();
+                        GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+                    }
+                }
+            }
+
+            int iHousing = improvement->GetHousing();
+            if (iHousing > 0) {
+                auto szString = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_HOUSING");
+                if (improvement->GetTilesRequired() > 0) {
+                    szString << (static_cast<float>(iHousing) / static_cast<float>(improvement->GetTilesRequired()));
+                } else {
+                    szString << iHousing;
+                }
+                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+            }
+
+            int iDefenseModifier = improvement->GetDefenseModifier();
+            if (iDefenseModifier > 0) {
+                auto szString = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_GRANT_DEFENSE");
+                szString << iDefenseModifier;
+                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+            }
+
+            if (improvement->GetGrantFortification()) {
+                auto szString = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_GRANT_FORTIFICATION");
+                szString << iDefenseModifier;
+                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+            }
+
+            if (improvement->GetAirSlots() > 0) {
+                auto szString = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_AIR_BASE");
+                szString << improvement->GetAirSlots();
+                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+            }
+
+            const GameCore::Definition::Improvement_MODECollection & improvementModeCollection =
+                GameCore::Definitions::GetImprovement_MODEDefinitions();
+            const auto & improvementModeDef =
+                improvementModeCollection.Find(improvement->GetTypeHash());
+            if (improvementModeDef) {
+                if (improvementModeDef->IsIndustry()) {
+                    const GameCore::ResourceTypes plotResource = pkPlot->GetResourceType();
+                    const GameCore::Definition::Resource * const plotResourceDef =
+                        GameCore::Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(plotResource));
+                    if (plotResourceDef) {
+                        const GameCore::Definition::ResourceIndustry * const kResourceIndustry =
+                            GameCore::Definitions::GetResourceIndustryDefinitions().Find(plotResourceDef->GetTypeHash());
+                        if (kResourceIndustry) {
+                            auto szString = Localization::Lookup(kResourceIndustry->GetResourceEffectTExt());
+                            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+                        }
+                    }
+                }
+                if (improvementModeDef->IsCorporation()) {
+                    const GameCore::ResourceTypes plotResource = pkPlot->GetResourceType();
+                    const GameCore::Definition::Resource * const plotResourceDef =
+                        GameCore::Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(plotResource));
+                    if (plotResourceDef) {
+                        const GameCore::Definition::ResourceCorporation * const kResourceCorporation =
+                            GameCore::Definitions::GetResourceCorporationDefinitions().Find(plotResourceDef->GetTypeHash());
+                        if (kResourceCorporation) {
+                            auto szString = Localization::Lookup(kResourceCorporation->GetResourceEffectTExt());
+                            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+                        }
+                    }
+                }
+            }
+        }
+
+        const auto * const prereqTech = improvement->GetPrereqTechReference();
+        if (prereqTech) {
+            auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+            const auto tech = static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex());
+            if (!kPlayer.GetTechs().HasTech(tech)) {
+                if (pkResults) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_REQUIRES_TECH");
+                    text << GameCore::Definitions::GetTechnologyDefinitions().At(
+                        static_cast<unsigned>(tech))->GetName();
+                    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+                return false;
+            }
+        }
+        const auto * const prereqCivic = improvement->GetPrereqCivicReference();
+        if (prereqCivic) {
+            auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+            const auto civic = static_cast<GameCore::CivicTypes>(prereqCivic->GetCollectionIndex());
+            if (!kPlayer.GetCulture().HasCivic(civic)) {
+                if (pkResults) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_REQUIRES_CIVIC");
+                    text << GameCore::Definitions::GetCivicDefinitions().At(
+                        static_cast<unsigned>(civic))->GetName();
+                    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+                return false;
+            }
+        }
+        if (pkUnit->IsGreatPerson()) {
+            if (pkUnit->GetGreatPerson().HasUsedActionCharges()) {
+                if (pkResults) {
+                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_REQUIRES_NO_GREAT_PERSON_ACTIVATION");
+                    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+                return false;
+            }
+            if (pkResults) {
+                auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_GREAT_PERSON_WILL_RETIRE");
+                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            }
+        }
+
+        const GameCore::Definition::Improvement_MODE * const pkImprovementMode =
+            GameCore::Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
+        if (pkImprovementMode) {
+            const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+            if (GameCore::Game::Economic::Manager::Edit().IsAllowedToUse(ePlayer)) {
+                if (pkImprovementMode->IsIndustry()) {
+                    if (!GameCore::Game::Economic::Manager::Edit().CanCreateIndustryAt(
+                        ePlayer, improvementType, pkPlot, pkResults)) return false;
+                } else if (pkImprovementMode->IsCorporation() && !GameCore::Game::Economic::Manager::Edit().CanFoundCorporationAt(
+                    ePlayer, improvementType, pkPlot, pkResults)) {
+                    GameCore::ImprovementTypes ePlotImprovement = pkPlot->GetImprovementType();
+                    bool bPlotHasIndustry = false;
+                    if (ePlotImprovement != GameCore::ImprovementTypes{-1}) {
+                        const GameCore::Definition::Improvement * const plotImprovementInfo =
+                            GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(ePlotImprovement));
+                        (void)plotImprovementInfo;
+                        const GameCore::Definition::Improvement_MODE * const plotImprovementMODE =
+                            GameCore::Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
+                        if (plotImprovementMODE && plotImprovementMODE->IsIndustry()) {
+                            bPlotHasIndustry = true;
+                        }
+                    }
+                    if (pkResults && !bPlotHasIndustry) {
+                        auto szString = Localization::Lookup("LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_NEED_INDUSTRY_TILE");
+                        GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+                    }
+                    return false;
+                }
+            }
+        }
+
+        const GameCore::Map::Improvement::Builder & kBuilder =
+            GameCore::Context::Globals::GetMap()->GetImprovementBuilder();
+        const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection & kValidBuildUnits =
+            improvement->GetValidBuildUnits();
+        bool unitCanBuild = false;
+        for (const auto * const & validBuildUnit : kValidBuildUnits) {
+            if (validBuildUnit->GetUnitReference()->GetUnitTypeHash() == pkUnit->GetDefinition()->GetTypeHash())
+                unitCanBuild = true;
+        }
+        const auto eImprovement = static_cast<ImprovementTypes>(improvement->GetCollectionIndex());
+        if (!unitCanBuild || !kBuilder.CanHaveImprovement(pkPlot, eImprovement, pkUnit->GetOwner(), false)) {
+            return false;
+        }
+        return true;
+    } else if (pkResults) {
         const auto owner = pkUnit->GetOwner();
         const auto * where = pkPlot ? pkPlot : pkUnit->GetPlot();
         eastl::fixed_vector<int, 64, true, eastl::allocator> canBuildList;
         if (where) {
             const auto & definitions = GameCore::Definitions::GetImprovementDefinitions();
             for (auto itr = definitions.begin(); itr != definitions.end(); ++itr) {
-                const auto * candidate = *itr;
-                const auto * tech = candidate->GetPrereqTechReference();
-                if (tech && !GameCore::Player::Manager::GetInstance().GetPlayer(owner).GetTechs().HasTech(
-                    static_cast<GameCore::TechTypes>(tech->GetCollectionIndex()))) continue;
-                const auto * civic = candidate->GetPrereqCivicReference();
-                if (civic && !GameCore::Player::Manager::GetInstance().GetPlayer(owner).GetCulture().HasCivic(
-                    static_cast<GameCore::CivicTypes>(civic->GetCollectionIndex()))) continue;
+                const GameCore::Definition::Technology * const preReqTech = (*itr)->GetPrereqTechReference();
+                if (preReqTech) {
+                    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+                    const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(preReqTech->GetCollectionIndex());
+                    if (!kPlayer.GetTechs().HasTech(eTech)) continue;
+                }
+                const GameCore::Definition::Civic * const preReqCivic = (*itr)->GetPrereqCivicReference();
+                if (preReqCivic) {
+                    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+                    const GameCore::CivicTypes eCivic = static_cast<GameCore::CivicTypes>(preReqCivic->GetCollectionIndex());
+                    if (!kPlayer.GetCulture().HasCivic(eCivic)) continue;
+                }
 
-                bool unitCanBuild = false;
-                const auto & validBuildUnits = candidate->GetValidBuildUnits();
-                for (const auto * validBuildUnit : validBuildUnits) {
-                    if (validBuildUnit->GetUnitReference()->GetUnitTypeHash() ==
+                const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection & kValidBuildUnits =
+                    (*itr)->GetValidBuildUnits();
+                bool bUnitCanBuild = false;
+                for (const auto & pValidUnit : kValidBuildUnits) {
+                    if (pValidUnit->GetUnitReference()->GetUnitTypeHash() ==
                         pkUnit->GetDefinition()->GetTypeHash()) {
-                        unitCanBuild = true;
+                        bUnitCanBuild = true;
                     }
                 }
                 const auto * candidateXP2 = GameCore::Definitions::GetImprovement_XP2Definitions().Find(
-                    candidate->GetImprovementTypeHash());
+                    (*itr)->GetImprovementTypeHash());
                 if (candidateXP2 && candidateXP2->IsBuildOnAdjacentPlot()) continue;
-                const auto candidateType = candidate->GetCollectionIndex();
-                if (unitCanBuild && GameCore::Map::Improvement::Builder::CanBuildImprovement(
-                    static_cast<ImprovementTypes>(candidateType), owner, pkUnit->GetType(), false))
+                const auto candidateType = static_cast<ImprovementTypes>((*itr)->GetCollectionIndex());
+                if (bUnitCanBuild && GameCore::Map::Improvement::Builder::CanBuildImprovement(
+                    candidateType, owner, pkUnit->GetType(), false))
                     canBuildList.base_type::push_back(static_cast<int>(candidateType));
             }
         }
         const auto best = GetBestValidImprovement(pkPlot, pkUnit, owner);
         pkResults->SetVariant(0x85339de1u, &canBuildList.front(), canBuildList.size());
-        pkResults->SetVariant(0xab9bf27cu, static_cast<int>(best));
+        pkResults->SetVariant(0xab9bf27cu, static_cast<unsigned>(best));
         return canBuildList.size() != 0;
     }
-
-    if (pkResults) {
-        const auto & yieldDefinitions = GameCore::Definitions::GetYieldDefinitions();
-        for (auto * const & yieldDefinition : yieldDefinitions) {
-            GameCore::Map::Improvement::Yields::YieldContributionsList contributions;
-            const auto yieldType = static_cast<GameCore::YieldTypes>(yieldDefinition->GetCollectionIndex());
-            const int yieldAmount = GameCore::Context::Globals::GetMap()->GetImprovementYields().GetYieldFrom(
-                improvementType, yieldType, pkPlot, &contributions);
-            if (yieldAmount > 0) {
-                auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_YIELDS");
-                text << yieldAmount;
-                text << yieldDefinition->GetIconString();
-                text << yieldDefinition->GetName();
-                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-            }
-        }
-
-        const auto & playerResources = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetResources();
-        const auto resourceType = pkPlot->GetResourceType();
-        const auto visibleResource = playerResources.GetVisibleResource(resourceType);
-        if (visibleResource != GameCore::ResourceTypes{-1}) {
-            const auto * resource = GameCore::Definitions::GetResourceDefinitions().At(
-                static_cast<unsigned>(visibleResource));
-            if (resource) {
-                const auto * prereqTech = resource->GetPrereqTechReference();
-                const bool hasTech = !prereqTech || GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner())
-                    .GetTechs().HasTech(static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex()));
-                const auto * consumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
-                    resource->GetTypeHash());
-                if (hasTech && consumption && GameCore::Context::Globals::GetMap()->GetImprovementBuilder()
-                    .CanHaveImprovement(pkPlot, improvementType, pkUnit->GetOwner(), false)) {
-                    const int extractionRate = consumption->GetImprovedExtractionRate();
-                    if (extractionRate > 0) {
-                        auto text = Localization::Lookup("LOC_RESOURCE_ACCUMULATION_BUILD_IMPROVEMENT");
-                        text << extractionRate;
-                        String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> icon("[ICON_");
-                        icon.Append(resource->GetTypeName());
-                        icon.AppendLiteral("]");
-                        text << icon.c_str();
-                        text << resource->GetName();
-                        GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-                    }
-                }
-            }
-        }
-
-        if (improvement->GetYieldFromAppealReference()) {
-            const auto yieldType = static_cast<GameCore::YieldTypes>(
-                improvement->GetYieldFromAppealReference()->GetCollectionIndex());
-            if (yieldType != GameCore::YieldTypes{-1}) {
-                const FixedPointT<8> appeal{pkPlot->GetAppeal()};
-                const FixedPointT<8> percent{improvement->GetYieldFromAppealPercent()};
-                const FixedPointT<8> hundred{100};
-                const int yieldAmount = (appeal * percent / hundred).AsInt();
-                if (yieldAmount > 0) {
-                    const auto * yield = GameCore::Definitions::GetYieldDefinitions().At(
-                        static_cast<unsigned>(yieldType));
-                    if (yield) {
-                        auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_YIELD_FROM_APPEAL");
-                        text << yieldAmount;
-                        text << yield->GetIconString();
-                        text << yield->GetName();
-                        GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-                    }
-                }
-            }
-        }
-
-        const int housing = improvement->GetHousing();
-        if (housing > 0) {
-            auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_HOUSING");
-            if (improvement->GetTilesRequired() > 0)
-                text << (static_cast<float>(housing) / static_cast<float>(improvement->GetTilesRequired()));
-            else text << housing;
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        }
-        const int defenseModifier = improvement->GetDefenseModifier();
-        if (defenseModifier > 0) {
-            auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_GRANT_DEFENSE");
-            text << defenseModifier;
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        }
-        const int fortification = improvement->GetGrantFortification();
-        if (fortification != 0) {
-            auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_GRANT_FORTIFICATION");
-            text << defenseModifier;
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        }
-        if (improvement->GetAirSlots() > 0) {
-            auto text = Localization::Lookup("LOC_OPERATION_BUILD_IMPROVEMENT_AIR_BASE");
-            text << improvement->GetAirSlots();
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        }
-
-        const auto * mode = GameCore::Definitions::GetImprovement_MODEDefinitions().Find(
-            improvement->GetTypeHash());
-        if (mode && mode->IsIndustry()) {
-            const auto * resource = GameCore::Definitions::GetResourceDefinitions().At(
-                static_cast<unsigned>(pkPlot->GetResourceType()));
-            const auto * industry = resource
-                ? GameCore::Definitions::GetResourceIndustryDefinitions().Find(resource->GetTypeHash())
-                : nullptr;
-            if (industry) {
-                auto text = Localization::Lookup(industry->GetResourceEffectTExt());
-                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-            }
-        }
-        if (mode && mode->IsCorporation()) {
-            const auto * resource = GameCore::Definitions::GetResourceDefinitions().At(
-                static_cast<unsigned>(pkPlot->GetResourceType()));
-            const auto * corporation = resource
-                ? GameCore::Definitions::GetResourceCorporationDefinitions().Find(resource->GetTypeHash())
-                : nullptr;
-            if (corporation) {
-                auto text = Localization::Lookup(corporation->GetResourceEffectTExt());
-                GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-            }
-        }
-    }
-
-    if (const auto * prereqTech = improvement->GetPrereqTechReference()) {
-        const auto tech = static_cast<GameCore::TechTypes>(prereqTech->GetCollectionIndex());
-        if (!GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTechs().HasTech(tech)) {
-            if (pkResults) {
-                auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_REQUIRES_TECH");
-                text << GameCore::Definitions::GetTechnologyDefinitions().At(
-                    static_cast<unsigned>(tech))->GetName();
-                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-            }
-            return false;
-        }
-    }
-    if (const auto * prereqCivic = improvement->GetPrereqCivicReference()) {
-        const auto civic = static_cast<GameCore::CivicTypes>(prereqCivic->GetCollectionIndex());
-        if (!GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetCulture().HasCivic(civic)) {
-            if (pkResults) {
-                auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_REQUIRES_CIVIC");
-                text << GameCore::Definitions::GetCivicDefinitions().At(
-                    static_cast<unsigned>(civic))->GetName();
-                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-            }
-            return false;
-        }
-    }
-    if (pkUnit->IsGreatPerson()) {
-        if (pkUnit->GetGreatPerson().HasUsedActionCharges()) {
-            if (pkResults) {
-                auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_REQUIRES_NO_GREAT_PERSON_ACTIVATION");
-                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-            }
-            return false;
-        }
-        if (pkResults) {
-            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_GREAT_PERSON_WILL_RETIRE");
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
-        }
-    }
-
-    const auto * mode = GameCore::Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-    if (mode && GameCore::Game::Economic::Manager::Edit().IsAllowedToUse(pkUnit->GetOwner())) {
-        if (mode->IsIndustry() && !GameCore::Game::Economic::Manager::Edit().CanCreateIndustryAt(
-            pkUnit->GetOwner(), improvementType, pkPlot, pkResults)) return false;
-        if (mode->IsCorporation() && !GameCore::Game::Economic::Manager::Edit().CanFoundCorporationAt(
-            pkUnit->GetOwner(), improvementType, pkPlot, pkResults)) {
-            bool isIndustry = false;
-            const auto currentType = pkPlot->GetImprovementType();
-            if (currentType != ImprovementTypes{-1}) {
-                const auto * const plotImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().At(
-                    static_cast<unsigned>(currentType));
-                (void)plotImprovementInfo;
-                const auto * currentMode = GameCore::Definitions::GetImprovement_MODEDefinitions().Find(
-                    improvement->GetTypeHash());
-                isIndustry = currentMode && currentMode->IsIndustry();
-            }
-            if (!isIndustry) {
-                if (pkResults) {
-                    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_NEED_INDUSTRY_TILE");
-                    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-                }
-                return false;
-            }
-        }
-    }
-
-    const GameCore::Map::Improvement::Builder & kBuilder =
-        GameCore::Context::Globals::GetMap()->GetImprovementBuilder();
-    const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection & kValidBuildUnits =
-        improvement->GetValidBuildUnits();
-    bool unitCanBuild = false;
-    for (const auto * validBuildUnit : kValidBuildUnits) {
-        if (validBuildUnit->GetUnitReference()->GetUnitTypeHash() == pkUnit->GetDefinition()->GetTypeHash())
-            unitCanBuild = true;
-    }
-    const auto eImprovement = static_cast<ImprovementTypes>(improvement->GetCollectionIndex());
-    return unitCanBuild && kBuilder.CanHaveImprovement(pkPlot, eImprovement, pkUnit->GetOwner(), false);
+    return false;
 }
 
 // Linux XP2 RVA 0x2dc32f0

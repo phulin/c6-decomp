@@ -1,4 +1,5 @@
 #include "GameCore/Definition/UnitPseudoYield.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -18,11 +19,6 @@
 // Linux XP2 RVA 0x1fe5270
 bool GameCore::Definition::Unit::IsFoundCity() const {
     return m_FoundCity;
-}
-
-// Linux XP2 RVA 0x1fe5a70
-uint32 GameCore::Definition::Unit::GetUnitTypeHash() const {
-    return m_UnitTypeHash;
 }
 
 // Linux XP2 RVA 0x20037d0

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Unit/Commands/Paradrop.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"

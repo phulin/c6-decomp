@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementBuild.inl"
 #include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Boost/Manager.hpp"

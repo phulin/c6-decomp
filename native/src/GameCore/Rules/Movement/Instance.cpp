@@ -1,4 +1,6 @@
 #include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Map/Plot/RiverCrossing.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"

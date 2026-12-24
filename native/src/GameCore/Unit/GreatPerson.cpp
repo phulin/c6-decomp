@@ -1,3 +1,4 @@
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Player/UnitID.hpp"

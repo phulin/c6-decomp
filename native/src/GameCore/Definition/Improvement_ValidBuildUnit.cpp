@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "Database/IDatabaseQuery1.hpp"
@@ -39,9 +40,6 @@ bool GameCore::Definition::Improvement_ValidBuildUnit::IsValidRepairOnly() const
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21d6910
-const GameCore::Definition::Unit * Improvement_ValidBuildUnit::GetUnitReference() const { return m_UnitReference; }
 
 // Linux XP2 RVA 0x2200780
 void Improvement_ValidBuildUnit::SetImprovementType(const char * improvementType) {
