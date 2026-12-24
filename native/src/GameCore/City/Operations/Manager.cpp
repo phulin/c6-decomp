@@ -118,17 +118,13 @@ void Manager::Add(GameCore::City::Instance* pkCity, const Request& kRequest, Req
 // Linux XP2 RVA 0x2822f60
 bool Manager::CanStart(const GameCore::City::Instance* pkCity, const Operation& kOperation,
                        bool bIsExclusionTest, ResultsType* pkResults) const {
-    const auto& player = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
-    if (bIsExclusionTest) {
-        GameCore::Game::GetInstance();
-    } else {
-        if (!player.IsTurnActive() ||
-            !GameCore::Phase::Processor::IsAllowStrategicCommands(pkCity->GetOwner())) return false;
-        auto* game = &GameCore::Game::GetInstance();
-        if (player.IsHuman() && game->IsPaused()) return false;
-    }
-    return GetHandler(kOperation.eOperation)->CanStart(
-        pkCity, kOperation, bIsExclusionTest, pkResults);
+    auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
+    if (!bIsExclusionTest && kPlayer.IsTurnActive() &&
+        !GameCore::Phase::Processor::IsAllowStrategicCommands(pkCity->GetOwner())) return false;
+    const auto& kGame = GameCore::Game::GetInstance();
+    if (!bIsExclusionTest && kPlayer.IsHuman() && kGame.IsPaused()) return false;
+    const auto* pkHandler = GetHandler(kOperation.eOperation);
+    return pkHandler->CanStart(pkCity, kOperation, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2823110
