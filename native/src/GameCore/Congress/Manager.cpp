@@ -814,7 +814,7 @@ void Manager::FilterDiscussionOptions() {
                 (void)Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(eDisc));
             nDiscussion.vPossibleDiscussions.push_back(eDisc);
         }
-        nDiscussion.vPossibleDiscussions = TargetVector<DiscussionTypes>(outputVector);
+        nDiscussion.vPossibleDiscussions = TargetVector<DiscussionTypes>(nDiscussion.vPossibleDiscussions);
     }
 }
 

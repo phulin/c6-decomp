@@ -535,9 +535,8 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::Desirability(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other,
     const GameCore::AI::Diplomatic * diplo) {
-    if (owner.GetDiplomacy().NumMajorCivWars() == 0)
-        return GameCore::AI::ValueManager::INVALID_PV;
-    if (owner.GetDiplomacy().IsAtWarWith(other.GetID()))
+    if (owner.GetDiplomacy().NumMajorCivWars() == 0 ||
+        owner.GetDiplomacy().IsAtWarWith(other.GetID()))
         return GameCore::AI::ValueManager::INVALID_PV;
 
     const int VALUE_PER_MAJOR_WAR = 50;

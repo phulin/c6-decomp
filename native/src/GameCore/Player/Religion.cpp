@@ -713,7 +713,7 @@ void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource 
     GameCore::Player::UnitID kPlayerID(m_pPlayer->GetID(), uint(-1));
     const GameCore::GreatWorkListIndex iWork = pkCity->GetBuildings().GetGreatWorkInSlot(eBuilding, iSlot);
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x1a71e9f0u), kPlayerID, pkCity->GetLocation(), iSlot,
+        GameCore::Reporting::Event::Type(0x1a71e9f0u), kPlayerID, pkCity->GetLocation(), static_cast<int>(eBuilding),
         static_cast<int>(iWork));
 }
 
