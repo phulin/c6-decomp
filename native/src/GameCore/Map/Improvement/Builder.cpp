@@ -939,37 +939,31 @@ bool Builder::SetDistrictType(int iX, int iY, GameCore::DistrictTypes eNewValue,
 // Linux XP2 RVA 0x2a3b5b0
 bool Builder::SetDistrictType(GameCore::Map::Plot::Instance* pkPlot, GameCore::DistrictTypes eNewValue,
                               GameCore::PlayerTypes eBuilder) {
-    auto& attributes = City::CManager::EditAttributes(pkPlot);
-    const auto oldDistrict = attributes.GetDistrictType();
-    const auto oldImprovement = pkPlot->GetImprovementType();
-    bool result = true;
-    if (oldDistrict != eNewValue) {
-        const auto owningCity = attributes.GetOwningCity();
-        if (owningCity.GetOwner() == eBuilder) {
-            auto* city = Context::Globals::GetPlayer(eBuilder).GetCities().Find(owningCity.GetID());
-            if (!city) {
-                if (eNewValue != GameCore::DistrictTypes{-1}) return false;
-                DestroyDistrict(pkPlot->GetLocation());
-            } else {
-                DestroyDistrict(pkPlot->GetLocation());
-                city->EditDistricts().Create(pkPlot->GetLocation(), eNewValue, false, false);
-                pkPlot->GetArea();
-                const auto owner = pkPlot->GetOwner();
-                if (oldImprovement != GameCore::ImprovementTypes{-1}) {
-                    SetImprovementPillaged(pkPlot, false, GameCore::PlayerTypes{-1});
-                    SetImprovementType(pkPlot, GameCore::ImprovementTypes{-1},
-                                       eBuilder, GameCore::DirectionTypes{-1}, false);
-                }
-                Context::Globals::EditPlayer(owner).EditDistricts().AwardDistrictCreateYield(
-                    eNewValue, oldImprovement, pkPlot);
-            }
-        } else if (eNewValue == GameCore::DistrictTypes{-1}) {
+    auto& kPlotCityAttributes = City::CManager::EditAttributes(pkPlot);
+    const auto eOldDistrict = kPlotCityAttributes.GetDistrictType();
+    const auto eOldImprovement = pkPlot->GetImprovementType();
+    if (eOldDistrict != eNewValue) {
+        auto kPlotCityID = kPlotCityAttributes.GetOwningCity();
+        if (kPlotCityID.GetOwner() == eBuilder) {
+            auto* city = Context::Globals::GetPlayer(eBuilder).GetCities().Find(kPlotCityID.GetID());
+            if (!city) return false;
             DestroyDistrict(pkPlot->GetLocation());
+            city->EditDistricts().Create(pkPlot->GetLocation(), eNewValue, false, false);
+            pkPlot->GetArea();
+            const auto owner = pkPlot->GetOwner();
+            if (eOldImprovement != GameCore::ImprovementTypes{-1}) {
+                SetImprovementPillaged(pkPlot, false, GameCore::PlayerTypes{-1});
+                SetImprovementType(pkPlot, GameCore::ImprovementTypes{-1},
+                                   eBuilder, GameCore::DirectionTypes{-1}, false);
+            }
+            Context::Globals::EditPlayer(owner).EditDistricts().AwardDistrictCreateYield(
+                eNewValue, eOldImprovement, pkPlot);
         } else {
-            result = false;
+            if (eNewValue != GameCore::DistrictTypes{-1}) return false;
+            DestroyDistrict(pkPlot->GetLocation());
         }
     }
-    return result;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a3b780

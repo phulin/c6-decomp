@@ -115,7 +115,6 @@ void Manager::RegisterComponent(const char * pszComponentID,
 // Linux XP2 RVA 0x2dd2c00
 Manager::Manager(GameCore::Map::IInstance * pkParent)
     : GameCore::Map::Component::IInstance(pkParent),
-      GameCore::Map::Feature::IManager(),
       m_syncArchive(*this, AutoVariableString("Feature::Manager"),
                     AutoVariable::GetSyncManager()),
       m_aPlotExtraYields(AutoVariableString("m_aPlotExtraYields"), m_syncArchive),
@@ -150,15 +149,14 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint) {
         const int iPlotCount = GameCore::Map::GetInstance().GetPlotCount();
         GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<
             GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> zeroYields;
-        const int zero = 0;
-        zeroYields.Initialize(zero);
+        zeroYields.Initialize(0);
         m_aPlotExtraYields.edit().Initialize(iPlotCount, zeroYields);
         eastl::vector<int, eastl::allocator> emptyList;
         m_aVolcanoPlots.edit().Initialize(iPlotCount, emptyList);
 
-        eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator> oldYields;
-        loadFrom >> oldYields;
-        for (const auto & featureYield : oldYields) {
+        eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator> tempList;
+        loadFrom >> tempList;
+        for (const auto & featureYield : tempList) {
             auto & plotYieldList = m_aPlotExtraYields.edit()[featureYield.m_iPlotIndex];
             for (const auto & extraYield : featureYield.m_aExtraYields)
                 plotYieldList[static_cast<int>(extraYield.m_eYield)] += extraYield.m_iAmount;

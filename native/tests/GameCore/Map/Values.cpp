@@ -1,6 +1,6 @@
 #include "GameCore/Map/Continent/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/WrapCoordDifference.inl"
 #include "GameCore/Map/Hexspace/Direction.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Route/Portal/Instance.hpp"

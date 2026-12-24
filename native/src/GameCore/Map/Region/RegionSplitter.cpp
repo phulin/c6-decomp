@@ -1,3 +1,4 @@
+#include "HEXVec_i.inl"
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -160,23 +161,23 @@ void RegionSplitter::SetFloodfillSeedLocation(
 
 // Linux XP2 RVA 0x2d07b60
 uint RegionSplitter::ExecuteFloodfill(MarkGrid &kGrid, uint nSeedLocations, uint8 mOld) {
-    uint iEnd = nSeedLocations;
     uint iStart = 0;
-    while (iStart < iEnd) {
+    uint iEnd = nSeedLocations;
+    while (iEnd > iStart) {
         HEXVec_i hiCurr = m_aStack[iStart];
+        ++iStart;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
         for (uint i = 0; i < 6; ++i) {
-            const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[i];
-            HEXVec_i hiNeighbor(hiCurr.i + translation.i, hiCurr.j + translation.j,
-                                hiCurr.k + translation.k);
+            HEXVec_i hiNeighbor = hiCurr + HEXVec_i::TRANSLATIONS[i];
             FGXInt2 i2Neighbor = kGrid.ToGridFromHex(hiNeighbor);
-            if (!kGrid.IsPositionValid(i2Neighbor)) continue;
-            MarkData &kCell = kGrid.GetValue(i2Neighbor);
-            if (kCell.mMark != mOld) continue;
-            kCell.mMark = kGrid.GetValue(i2Curr).mMark;
-            m_aStack[iEnd++] = hiNeighbor;
+            if (kGrid.IsPositionValid(i2Neighbor)) {
+                MarkData &kCell = kGrid.GetValue(i2Neighbor);
+                if (kCell.mMark == mOld) {
+                    kCell.mMark = kGrid.GetValue(i2Curr).mMark;
+                    m_aStack[iEnd++] = hiNeighbor;
+                }
+            }
         }
-        ++iStart;
     }
     return iEnd;
 }
@@ -218,13 +219,16 @@ uint RegionSplitter::MarkPassableAreaTiles(
         i2Curr.i = 0;
         for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
             const HEXVec_i hiPos = kGrid.ToHexFromGrid(i2Curr);
-            GameCore::PlotCoord kLocation(
-                GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-            const GameCore::Map::Plot::Instance *pPlot = m_pMap->GetPlot(kLocation);
-            if (pPlot->GetArea()->GetID() != nAreaID ||
-                pPlot->IsWater() || pPlot->IsImpassable()) continue;
-            kGrid.SetValue(i2Curr, kPlotData);
-            ++nMarked;
+            const auto *pMap = m_pMap;
+            const GameCore::PlotCoord kLocation(GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
+            const GameCore::Map::Plot::Instance *pPlot = pMap->GetPlot(kLocation);
+            const auto *pArea = pPlot->GetArea();
+            if (pArea->GetID() == nAreaID) {
+                if (!pPlot->IsWater() && !pPlot->IsImpassable()) {
+                    kGrid.SetValue(i2Curr, kPlotData);
+                    ++nMarked;
+                }
+            }
         }
     }
     return nMarked;
