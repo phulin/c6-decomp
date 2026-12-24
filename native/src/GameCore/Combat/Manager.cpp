@@ -148,6 +148,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/UnitActivityTypes.hpp"
