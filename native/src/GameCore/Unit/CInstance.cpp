@@ -32,19 +32,20 @@ bool CInstance::Initialize(UnitTypes eUnitType) {
 
 // Linux XP2 RVA 0x2c12bc0
 void CInstance::InitializeDomain() {
-    auto domain = DomainTypes::NO_DOMAIN;
-    if (const auto* definition = GetDefinition()) {
-        const uint uiHash = definition->GetDomainHash();
-        switch (static_cast<DomainTypes>(uiHash)) {
-        case DomainTypes::HASH_DOMAIN_SEA: domain = DomainTypes::DOMAIN_SEA; break;
-        case DomainTypes::HASH_DOMAIN_AIR: domain = DomainTypes::DOMAIN_AIR; break;
-        case DomainTypes::HASH_DOMAIN_LAND: domain = DomainTypes::DOMAIN_LAND; break;
-        case DomainTypes::HASH_DOMAIN_IMMOBILE: domain = DomainTypes::DOMAIN_IMMOBILE; break;
-        case DomainTypes::HASH_DOMAIN_HOVER: domain = DomainTypes::DOMAIN_HOVER; break;
-        default: break;
+    const auto* const kUnitDefinition = GetDefinition();
+    if (kUnitDefinition) {
+        uint uiHash = kUnitDefinition->GetDomainHash();
+        switch (uiHash) {
+        case static_cast<uint>(DomainTypes::HASH_DOMAIN_LAND): m_eDomain.edit() = DomainTypes::DOMAIN_LAND; break;
+        case static_cast<uint>(DomainTypes::HASH_DOMAIN_SEA): m_eDomain.edit() = DomainTypes::DOMAIN_SEA; break;
+        case static_cast<uint>(DomainTypes::HASH_DOMAIN_AIR): m_eDomain.edit() = DomainTypes::DOMAIN_AIR; break;
+        case static_cast<uint>(DomainTypes::HASH_DOMAIN_IMMOBILE): m_eDomain.edit() = DomainTypes::DOMAIN_IMMOBILE; break;
+        case static_cast<uint>(DomainTypes::HASH_DOMAIN_HOVER): m_eDomain.edit() = DomainTypes::DOMAIN_HOVER; break;
+        default: m_eDomain.edit() = DomainTypes::NO_DOMAIN; break;
         }
+    } else {
+        m_eDomain.edit() = DomainTypes::NO_DOMAIN;
     }
-    m_eDomain.edit() = domain;
 }
 
 // Linux XP2 RVA 0x2c12c50

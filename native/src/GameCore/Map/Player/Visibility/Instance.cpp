@@ -576,13 +576,15 @@ bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
 
 // Linux XP2 RVA 0x2bbbac0
 RevealedState Instance::GetRevealedState(const Unit::Instance * pkUnit) const {
-    RevealedState state = RevealedState::HIDDEN;
-    if (pkUnit) {
-        const auto location = pkUnit->GetLocation();
-        if (location.IsValid() && IsRevealed(location))
-            state = IsVisible(pkUnit) ? RevealedState::VISIBLE : RevealedState::REVEALED;
+    if (pkUnit != nullptr) {
+        const PlotCoord kLocation = pkUnit->GetLocation();
+        if (kLocation.IsValid() && IsRevealed(kLocation)) {
+            if (IsVisible(pkUnit))
+                return RevealedState::VISIBLE;
+            return RevealedState::REVEALED;
+        }
     }
-    return state;
+    return RevealedState::HIDDEN;
 }
 
 // Linux XP2 RVA 0x2bbbb30

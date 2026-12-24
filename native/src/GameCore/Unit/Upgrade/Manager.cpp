@@ -67,11 +67,15 @@ void Manager::Initialize(Game::IInstance* pkParent) {
 
 // Linux XP2 RVA 0x2c48bd0
 UnitTypes Manager::GetUpgradeUnitType(const Instance* pkUnit) const {
-    if (!pkUnit) return UnitTypes::NO_UNIT;
-    const auto* pkDefinition = pkUnit->GetDefinition();
-    if (!pkDefinition) return UnitTypes::NO_UNIT;
-    const auto* pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
-    return pkPlayer ? GameCore::Rules::Units::Get().GetAvailableUpgrade(pkDefinition, pkPlayer) : UnitTypes::NO_UNIT;
+    if (pkUnit != nullptr) {
+        auto kDefinition = pkUnit->GetDefinition();
+        if (kDefinition) {
+            const auto* pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
+            if (pkPlayer)
+                return GameCore::Rules::Units::Get().GetAvailableUpgrade(kDefinition, pkPlayer);
+        }
+    }
+    return UnitTypes::NO_UNIT;
 }
 
 // Linux XP2 RVA 0x2c48c40
