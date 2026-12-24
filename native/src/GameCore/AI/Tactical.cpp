@@ -677,18 +677,19 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
     }
 
     using namespace GENERALIZEDASSIGNMENT_ALGORITHM;
+    // Linux XP2 RVA 0x21a22c0
     const auto profit = [&](unsigned int unit, unsigned int plot, unsigned int) {
         int best = 0;
         auto& attacks = potentialAttacks[plot].attacks;
         auto attack = std::find_if(attacks.begin(), attacks.end(),
             [unit](const AttackInfo& info) { return info.unit == static_cast<int>(unit); });
         while (attack != attacks.end()) {
-            TargetDamageInfo& goal = targetDamageInfo[attack->target];
+            const TargetDamageInfo& goal = targetDamageInfo[attack->target];
             if (std::find(goal.assigned.begin(), goal.assigned.end(), unit) != goal.assigned.end())
-                return static_cast<unsigned int>(attack->damage / attack->turn +
-                                                 (goal.damage >= goal.threshold ? 100 : 0));
-            attack->profit = goal.damage >= goal.threshold ? 100 - goal.damage + goal.threshold
-                                                          : attack->damage / attack->turn;
+                return static_cast<unsigned int>((goal.damage >= goal.threshold ? 100 : 0) +
+                                                 attack->damage / attack->turn);
+            attack->profit = goal.damage < goal.threshold ? attack->damage / attack->turn
+                                                         : 100 - goal.damage + goal.threshold;
             if (goal.barbarian) attack->profit = static_cast<int>(float(attack->profit) * 0.8f);
             best = std::max(best, attack->profit);
             attack = std::find_if(attack + 1, attacks.end(),
@@ -750,8 +751,10 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
         }
         return displaced;
     };
+    // Linux XP2 RVA 0x21a2bd0
     const auto singleKnapsack = [](IntVector weights, IntVector profits, unsigned int capacity) {
-        IntVector selected(weights.size(), 0);
+        IntVector selected;
+        selected.assign(weights.size(), 0);
         if (capacity) {
             const auto best = std::max_element(profits.begin(), profits.end());
             if (best != profits.end() && *best > 0) selected[best - profits.begin()] = 1;
