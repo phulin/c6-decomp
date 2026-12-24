@@ -185,9 +185,8 @@ static bool GetInsertMode(const Data::TypedVariantVectorMap & kParameters, Reque
 bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
                           const ParameterMap & kParameters, Request * pkRequest) {
     BaseHandler * pkHandler = CreateHandler(eType);
-    bool bResult = false;
     if (pkHandler) {
-        bResult = pkHandler->MakeRequest(ePlayer, kParameters, pkRequest);
+        const bool bResult = pkHandler->MakeRequest(ePlayer, kParameters, pkRequest);
         delete pkHandler;
         return bResult;
     }
@@ -201,11 +200,8 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
         if (value->IsArray()) {
             const GameCore::TechTypes * values = value->GetAs<GameCore::TechTypes>();
             if (!values) return false;
-            uint count = value->GetElementCount();
-            while (count != 0) {
-                if (GameCore::Types::GetIndex(*values) == static_cast<GameCore::TechTypes>(-1)) return false;
-                --count;
-                ++values;
+            for (uint count = value->GetElementCount(); count--;) {
+                if (GameCore::Types::GetIndex(*values++) == static_cast<GameCore::TechTypes>(-1)) return false;
             }
         } else if (GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(static_cast<uint>(*value))) ==
                    static_cast<GameCore::TechTypes>(-1)) {
@@ -220,11 +216,8 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
         if (value->IsArray()) {
             const GameCore::CivicTypes * values = value->GetAs<GameCore::CivicTypes>();
             if (!values) return false;
-            uint count = value->GetElementCount();
-            while (count != 0) {
-                if (GameCore::Types::GetIndex(*values) == static_cast<GameCore::CivicTypes>(-1)) return false;
-                --count;
-                ++values;
+            for (uint count = value->GetElementCount(); count--;) {
+                if (GameCore::Types::GetIndex(*values++) == static_cast<GameCore::CivicTypes>(-1)) return false;
             }
         } else if (GameCore::Types::GetIndex(static_cast<GameCore::CivicTypes>(static_cast<uint>(*value))) ==
                    static_cast<GameCore::CivicTypes>(-1)) {
@@ -237,7 +230,6 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
         const Data::TypedVariant * value = kParameters.FindVariant(0x22a25b8bu);
         if (!value || GameCore::Types::GetIndex(static_cast<GameCore::ReligionTypes>(static_cast<uint>(*value))) ==
                       static_cast<GameCore::ReligionTypes>(-1)) return false;
-        if (!kParameters.FindVariant(0x0addd95fu)) return false;
         break;
     }
     case Types::FOUND_PANTHEON:
@@ -315,7 +307,9 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
     case Types::WORLD_CONGRESS_RESOLUTION_VOTE:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x4adaf2b8u)) return false;
-        [[fallthrough]];
+        if (!kParameters.FindVariant(0x0ee7635du) || !kParameters.FindVariant(0xf6c73455u) ||
+            !kParameters.FindVariant(0xdf52dc5bu)) return false;
+        break;
     case Types::WORLD_CONGRESS_RESOLUTION_SELECTION:
         pkRequest->m_eType = eType;
         if (!kParameters.FindVariant(0x0ee7635du) || !kParameters.FindVariant(0xf6c73455u) ||
@@ -344,8 +338,7 @@ bool Manager::MakeRequest(PlayerTypes ePlayer, Types::TypeHash eType,
 
     if (parseMode && !GetInsertMode(kParameters, pkRequest)) return false;
     pkRequest->m_kParameters.Copy(kParameters, nullptr, false);
-    bResult = true;
-    return bResult;
+    return true;
 }
 
 // Linux XP2 RVA 0x2b577c0
@@ -907,9 +900,8 @@ bool Manager::CanStart(PlayerTypes ePlayer, Types::TypeHash eType, const Paramet
 
 // Linux XP2 RVA 0x2b57570
 bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool bIsExclusionTest, ResultsType * pkResults) {
-    bool bResult = true;
     if (!bIsExclusionTest) {
-        const auto & kPlayer = Context::Globals::GetPlayer(ePlayer);
+        auto & kPlayer = Context::Globals::GetPlayer(ePlayer);
         if (kPlayer.IsTurnActive() && !Phase::Processor::IsAllowStrategicCommands(ePlayer)) {
             switch (kRequest.m_eType) {
             case Types::RESEARCH:
@@ -939,22 +931,17 @@ bool Manager::CanStart(PlayerTypes ePlayer, const Request & kRequest, const bool
             case Types::BRIBE_CLAN:
             case Types::RANSOM_CLAN:
             case Types::INCITE_CLAN:
-                bResult = false;
-                break;
+                return false;
             default:
                 break;
             }
         }
-        if (bResult) {
-            if (!kPlayer.IsTurnActive()) {
-                bResult = false;
-            } else {
-                const auto & kGame = GameCore::Game::GetInstance();
-                if (kPlayer.IsHuman() && kGame.IsPaused()) bResult = false;
-            }
-        }
+        if (!kPlayer.IsTurnActive()) return false;
+
+        const auto & kGame = GameCore::Game::GetInstance();
+        if (kPlayer.IsHuman() && kGame.IsPaused()) return false;
     }
-    return bResult;
+    return true;
 }
 
 // Linux XP2 RVA 0x2b56d50

@@ -24,11 +24,6 @@ uint32 GameCore::Definition::StartEra_XP2::GetTypeHash() const {
     return m_EraTypeHash;
 }
 
-// Linux XP2 RVA 0x2b2c3b0
-int32 GameCore::Definition::StartEra_XP2::GetDiploVP() const {
-    return m_DiploVP;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22183e0
