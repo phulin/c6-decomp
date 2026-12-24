@@ -692,11 +692,6 @@ bool Plot::Instance::IsAllowImpassableMovement() const {
     return false;
 }
 
-// Linux XP2 RVA 0x2bd3d10
-bool Plot::Instance::HasFeatureBeenAdded() const {
-    return m_kVariants.m_bFeatureAdded;
-}
-
 // Linux XP2 RVA 0x2da6680
 void Plot::Instance::SetFeatureHasBeenAdded(bool bNewValue) {
     m_kVariants.m_bFeatureAdded = bNewValue;

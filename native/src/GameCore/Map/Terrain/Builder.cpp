@@ -29,8 +29,15 @@
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/City/Resources.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/Feature_Remove.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Map/Plot/FeatureAccess.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/Continent.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Map.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
@@ -403,44 +410,45 @@ bool Builder::CanPlayerRemoveFeature(const Map::Plot::Instance* pkPlot, const Ga
         const auto* const pYield = pkFeatureRemove->GetYieldReference();
         int iValue = pkFeatureRemove->GetYield();
         GameCore::YieldTypes eYield = static_cast<GameCore::YieldTypes>(pYield->GetCollectionIndex());
-        int iPercentResearched = kPlayer.GetTechs().GetPercentCompleteAllTechs();
-        const int iCivicProgress = kPlayer.GetCulture().GetPercentCompleteAllCivics();
-        if (iPercentResearched < iCivicProgress) iPercentResearched = iCivicProgress;
-        int iAmount = Rules::Economic::Get().ComputeCostEscalation(
+        int iPercentResearched = std::max(kPlayer.GetTechs().GetPercentCompleteAllTechs(),
+            kPlayer.GetCulture().GetPercentCompleteAllCivics());
+        iValue = Rules::Economic::Get().ComputeCostEscalation(
             CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iValue,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, &kPlayer);
-        iAmount = Rules::Economic::Get().AdjustForGameSpeed(iAmount);
-        if (auto* pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, kPlayer.GetID())) {
-            iAmount = (pkCity->GetResources().GetHarvestBonusModifier() + 100) * iAmount / 100;
+        iValue = Rules::Economic::Get().AdjustForGameSpeed(iValue);
+        auto* pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, kPlayer.GetID());
+        if (pkCity) {
+            int iBonusModifier = pkCity->GetResources().GetHarvestBonusModifier();
+            iValue = iValue * (100 + iBonusModifier) / 100;
         }
         if (eYield == GameCore::YIELD_CULTURE) {
             text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT"));
-            text << iAmount;
+            text << iValue;
             text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         } else if (eYield == GameCore::YIELD_FAITH) {
             text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT"));
-            text << iAmount;
+            text << iValue;
             text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         } else if (eYield == GameCore::YIELD_FOOD) {
             text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT"));
-            text << iAmount;
+            text << iValue;
             text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         } else if (eYield == GameCore::YIELD_GOLD) {
             text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_GOLD_AMOUNT"));
-            text << iAmount;
+            text << iValue;
             text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         } else if (eYield == GameCore::YIELD_PRODUCTION) {
             text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT"));
-            text << iAmount;
+            text << iValue;
             text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         } else if (eYield == GameCore::YIELD_SCIENCE) {
             text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_SCIENCE_AMOUNT"));
-            text << iAmount;
+            text << iValue;
             text << Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield))->GetName();
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         }
@@ -1103,8 +1111,8 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
     if (!bIsWorldBuilderMap || pkFeature->IsFollowRulesInWB()) {
         const bool bIsRiver = pkPlot->IsRiver() || pkPlot->IsRiverSide();
         const bool bIsCoastalLand = pkPlot->IsCoastalLand(-1);
-        if (bIsCoastalLand && pkFeature->IsNoCoast()) return false;
-        if (!bIsCoastalLand && pkFeature->IsCoast()) return false;
+        if (pkFeature->IsNoCoast() && bIsCoastalLand) return false;
+        if (pkFeature->IsCoast() && !bIsCoastalLand) return false;
         if (pkFeature->IsNoRiver() && (pkPlot->IsRiver() || pkPlot->IsRiverAdjacent())) return false;
         if (!bIsRiver && pkFeature->IsRequiresRiver()) return false;
         if (pkPlot->IsLake() && !pkFeature->IsLake()) return false;
@@ -1115,7 +1123,6 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         for (int iI = 0; iI < 6; ++iI)
             aAdjacentPlots[iI] = pkMap->GetAdjacentPlot(kLocation, DirectionTypes{iI});
 
-        const auto& kAdjacentFeatures = pkFeature->GetAdjacentFeatures();
         if (pkFeature->IsNoAdjacentFeatures()) {
             for (int iI = 0; iI < 6; ++iI)
                 if (aAdjacentPlots[iI] && aAdjacentPlots[iI]->GetFeatureType() != FeatureTypes{-1})
@@ -1127,12 +1134,18 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const int iMax = pkFeature->GetMaxDistanceLand();
         if (iMax > 0) {
             bool bFoundValidLand = false;
-            for (int dY = -iMax; dY <= iMax; ++dY) {
+            for (int dY = -iMax; dY <= iMax && !bFoundValidLand; ++dY) {
                 for (int dX = -iMax; dX <= iMax; ++dX) {
                     const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
-                    if (!pkNewPlot || pkNewPlot->IsWater()) continue;
-                    const PlotCoord kNewLocation = pkNewPlot->GetLocation();
-                    if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMax) bFoundValidLand = true;
+                    if (pkNewPlot) {
+                        if (!pkNewPlot->IsWater()) {
+                            const int iDistance = pkMap->GetPlotDistance(kLocation, pkNewPlot->GetLocation());
+                            if (iDistance <= iMax) {
+                                bFoundValidLand = true;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
             if (!bFoundValidLand) return false;
@@ -1140,12 +1153,18 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const int iMin = pkFeature->GetMinDistanceLand();
         if (iMin >= 2) {
             bool bInvalidLand = false;
-            for (int dY = -iMin; dY <= iMin; ++dY) {
+            for (int dY = -iMin; dY <= iMin && !bInvalidLand; ++dY) {
                 for (int dX = -iMin; dX <= iMin; ++dX) {
                     const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
-                    if (!pkNewPlot || pkNewPlot->IsWater()) continue;
-                    const PlotCoord kNewLocation = pkNewPlot->GetLocation();
-                    if (pkMap->GetPlotDistance(kLocation, kNewLocation) < iMin) bInvalidLand = true;
+                    if (pkNewPlot) {
+                        if (!pkNewPlot->IsWater()) {
+                            const int iDistance = pkMap->GetPlotDistance(pkPlot->GetLocation(), pkNewPlot->GetLocation());
+                            if (iDistance < iMin) {
+                                bInvalidLand = true;
+                                break;
+                            }
+                        }
+                    }
                 }
             }
             if (bInvalidLand) return false;
@@ -1159,8 +1178,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
                 if (!pAdjacentPlot) continue;
                 const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
-                for (auto it = kAdjacentTerrains.begin(), end = kAdjacentTerrains.end(); it != end; ++it) {
-                    const auto* pkAdjacentTerrain = *it;
+                for (const auto* const& pkAdjacentTerrain : kAdjacentTerrains) {
                     if (pkAdjacentTerrain && pkAdjacentTerrain->GetCollectionIndex() == static_cast<uint>(eAdjacentTerrainType)) {
                         bHasTerrain = true;
                         break;
@@ -1169,14 +1187,14 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
             }
             if (!bHasTerrain) return false;
         }
+        const auto& kAdjacentFeatures = pkFeature->GetAdjacentFeatures();
         if (kAdjacentFeatures.GetCount()) {
             bool bHasFeature = false;
             for (int iI = 0; iI < 6 && !bHasFeature; ++iI) {
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
                 if (!pAdjacentPlot) continue;
                 const FeatureTypes eAdjacentFeatureType = pAdjacentPlot->GetFeatureType();
-                for (auto it = kAdjacentFeatures.begin(), end = kAdjacentFeatures.end(); it != end; ++it) {
-                    const auto* pkAdjacentFeature = *it;
+                for (const auto* const& pkAdjacentFeature : kAdjacentFeatures) {
                     if (pkAdjacentFeature && pkAdjacentFeature->GetCollectionIndex() == static_cast<uint>(eAdjacentFeatureType)) {
                         bHasFeature = true;
                         break;
@@ -1191,8 +1209,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
                 if (!pAdjacentPlot) continue;
                 const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
-                for (auto it = kNotAdjacentTerrains.begin(), end = kNotAdjacentTerrains.end(); it != end; ++it) {
-                    const auto* pkNotAdjacentTerrain = *it;
+                for (const auto* const& pkNotAdjacentTerrain : kNotAdjacentTerrains) {
                     if (pkNotAdjacentTerrain && pkNotAdjacentTerrain->GetCollectionIndex() == static_cast<uint>(eAdjacentTerrainType))
                         return false;
                 }
@@ -1200,12 +1217,15 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         }
     }
 
-    if (pkFeature->GetTiles() >= 2 && static_cast<bool>(kOptions.eCheckMultiTiled) &&
-        !CanHaveMultiTiled(pkPlot, kFeature, kOptions)) return false;
+    if (pkFeature->GetTiles() >= 2 && kOptions.eCheckMultiTiled) {
+        if (!CanHaveMultiTiled(pkPlot, kFeature, kOptions)) return false;
+    }
     const auto& kNotNearFeatures = pkFeature->GetNotNearFeatures();
-    for (auto it = kNotNearFeatures.begin(), end = kNotNearFeatures.end(); it != end; ++it) {
-        const FeatureTypes eExclude = FeatureTypes(static_cast<int>((*it)->GetCollectionIndex()));
-        if (eExclude != FeatureTypes{-1} && IsNearFeature(pkPlot, eExclude)) return false;
+    if (kNotNearFeatures.GetCount()) {
+        for (const auto* const& pkNearFeature : kNotNearFeatures) {
+            const FeatureTypes eExclude = FeatureTypes(static_cast<int>(pkNearFeature->GetCollectionIndex()));
+            if (eExclude != FeatureTypes{-1} && IsNearFeature(pkPlot, eExclude)) return false;
+        }
     }
     const TerrainTypes eTerrainType = pkPlot->GetTerrainType();
     const auto* pkDefinition = Definitions::GetTerrainDefinitions().At(static_cast<uint>(eTerrainType));
@@ -1252,100 +1272,192 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
     if (!pkPlot) return false;
     const TerrainTypes eOldValue = pkPlot->GetTerrainType();
     if (eOldValue == eNewValue) return false;
-    const auto& kTerrains = Definitions::GetTerrainDefinitions();
-    const Definition::Terrain* pkNewTerrain = nullptr;
-    TerrainTypes eTerrainType = eNewValue;
+    const Definition::Terrain* pkTerrain = nullptr;
     if (eNewValue != TerrainTypes{-1}) {
-        pkNewTerrain = kTerrains.At(static_cast<uint>(Types::GetIndex(eNewValue)));
-        if (!pkNewTerrain) {
-            pkNewTerrain = kTerrains.Find(0x83e7c630u);
-            if (!pkNewTerrain && kTerrains.size()) pkNewTerrain = kTerrains.At(0);
-            eTerrainType = pkNewTerrain
-                ? TerrainTypes(static_cast<int>(pkNewTerrain->GetCollectionIndex())) : TerrainTypes{-1};
+        eNewValue = Types::GetIndex(eNewValue);
+        pkTerrain = Definitions::GetTerrainDefinitions().At(static_cast<uint>(eNewValue));
+        if (!pkTerrain) {
+            pkTerrain = Definitions::GetTerrainDefinitions().Find(static_cast<uint>(TerrainTypes::HASH_TERRAIN_GRASS));
+            if (!pkTerrain && Definitions::GetTerrainDefinitions().size() > 0)
+                pkTerrain = Definitions::GetTerrainDefinitions().At(0);
+            eNewValue = pkTerrain ? TerrainTypes(static_cast<int>(pkTerrain->GetCollectionIndex())) : TerrainTypes{-1};
+            if (eOldValue == eNewValue) return false;
         }
     }
-    if (eTerrainType == eOldValue) return false;
 
-    const bool bWasWater = pkPlot->IsWater();
-    const bool bWillBeWater = pkNewTerrain && pkNewTerrain->IsWater();
-    const bool bLandToWater = !bWasWater && eOldValue != TerrainTypes{-1} && bWillBeWater;
-    if (bLandToWater) Map::Edit().ChangeLandPlotCount(-1);
-    else if (bWasWater || eOldValue == TerrainTypes{-1}) Map::Edit().ChangeLandPlotCount(1);
-    if (!WorldBuilder::Manager::GetInstance().IsActive() &&
-        (bLandToWater || (bWasWater && eOldValue != TerrainTypes{-1}))) {
-            auto* pkMap = &Map::EditInstance();
+    const bool bIsWater = pkPlot->IsWater();
+    const bool bGoingToBeWater = pkTerrain && pkTerrain->IsWater();
+    if (!bIsWater && eOldValue != TerrainTypes{-1} && bGoingToBeWater) {
+        auto& kMap = Map::Edit();
+        kMap.ChangeLandPlotCount(-1);
+        if (!WorldBuilder::Manager::GetInstance().IsActive()) {
+            int32 nEdgeCount = 0;
             const PlotCoord kLocation = pkPlot->GetLocation();
-            if (bLandToWater) {
-                auto* pkDirection0Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{0});
-                auto* pkDirection4Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{4});
-                auto* pkDirection5Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{5});
-                const auto* pkRiverDirection1Plot = pkMap->GetAdjacentPlot(kLocation, DirectionTypes{1});
-                const auto* pkRiverDirection2Plot = pkMap->GetAdjacentPlot(kLocation, DirectionTypes{2});
-                const auto* pkRiverDirection3Plot = pkMap->GetAdjacentPlot(kLocation, DirectionTypes{3});
-                if (pkPlot->IsRiver()) {
-                    int iRemovedRiverEdges = 0;
-#define XP2_CLEAR_RIVER_EDGE(PLOT, FLAG, TEST, ADJACENT, DIRECTION) \
-                    if ((PLOT) && (ADJACENT) && (PLOT)->TEST()) { \
-                        (PLOT)->m_kConstants.FLAG = false; \
-                        ++iRemovedRiverEdges; \
-                        Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, DIRECTION, \
-                                               (ADJACENT)->GetX(), (ADJACENT)->GetY()); \
-                    }
-                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bNEOfRiver, IsNEOfRiver, pkRiverDirection3Plot, 3)
-                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bNWOfRiver, IsNWOfRiver, pkRiverDirection2Plot, 2)
-                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bWOfRiver, IsWOfRiver, pkRiverDirection1Plot, 1)
-                    XP2_CLEAR_RIVER_EDGE(pkDirection0Plot, m_bNEOfRiver, IsNEOfRiver, pkDirection0Plot, 0)
-                    XP2_CLEAR_RIVER_EDGE(pkDirection5Plot, m_bNWOfRiver, IsNWOfRiver, pkDirection5Plot, 5)
-                    XP2_CLEAR_RIVER_EDGE(pkDirection4Plot, m_bWOfRiver, IsWOfRiver, pkDirection4Plot, 4)
-#undef XP2_CLEAR_RIVER_EDGE
-                    pkPlot->UpdateRiverCrossing();
-                    for (int iDirection = 0; iDirection < 6; ++iDirection) {
-                        auto* pkNeighborPlot = pkMap->EditAdjacentPlot(
-                            kLocation, static_cast<DirectionTypes>(iDirection));
-                        if (pkNeighborPlot) pkNeighborPlot->UpdateRiverCrossing();
-                    }
-                    if (auto* pkArea = pkPlot->GetArea())
-                        pkArea->ChangeRiverEdgeCount(-iRemovedRiverEdges);
+            auto* pkNWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{5});
+            auto* pkNEPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{0});
+            auto* pkWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{4});
+            const auto* pkSEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{2});
+            const auto* pkSWPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{3});
+            const auto* pkEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{1});
+
+            if (pkPlot->IsRiver()) {
+                if (pkPlot->IsNEOfRiver() && pkSWPlot) {
+                    pkPlot->m_kConstants.m_bNEOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 3,
+                                           pkSWPlot->GetX(), pkSWPlot->GetY());
+                }
+                if (pkPlot->IsNWOfRiver() && pkSEPlot) {
+                    pkPlot->m_kConstants.m_bNWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 2,
+                                           pkSEPlot->GetX(), pkSEPlot->GetY());
+                }
+                if (pkPlot->IsWOfRiver() && pkEPlot) {
+                    pkPlot->m_kConstants.m_bWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 1,
+                                           pkEPlot->GetX(), pkEPlot->GetY());
+                }
+                if (pkNEPlot && pkNEPlot->IsNEOfRiver()) {
+                    pkNEPlot->m_kConstants.m_bNEOfRiver = false;
+                    --nEdgeCount;
+                    // XP2 sends the X coordinate of the northeast plot twice.
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 0,
+                                           pkNEPlot->GetX(), pkNEPlot->GetX());
+                }
+                if (pkNWPlot && pkNWPlot->IsNWOfRiver()) {
+                    pkNWPlot->m_kConstants.m_bNWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 5,
+                                           pkNWPlot->GetX(), pkNWPlot->GetY());
+                }
+                if (pkWPlot && pkWPlot->IsWOfRiver()) {
+                    pkWPlot->m_kConstants.m_bWOfRiver = false;
+                    --nEdgeCount;
+                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 4,
+                                           pkWPlot->GetX(), pkWPlot->GetY());
+                }
+                pkPlot->UpdateRiverCrossing();
+                for (int d = 0; d < 6; ++d) {
+                    auto* pkNeighborPlot = Context::Globals::EditMap()->EditAdjacentPlot(kLocation, DirectionTypes{d});
+                    if (pkNeighborPlot) pkNeighborPlot->UpdateRiverCrossing();
+                }
+                if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeRiverEdgeCount(nEdgeCount);
+            }
+
+            bool bCliffsRemoved = false;
+            if (pkPlot->IsNEOfCliff() && pkSWPlot) {
+                pkPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 3,
+                                       pkSWPlot->GetX(), pkSWPlot->GetY());
+            }
+            if (pkPlot->IsNWOfCliff() && pkSEPlot) {
+                pkPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 2,
+                                       pkSEPlot->GetX(), pkSEPlot->GetY());
+            }
+            if (pkPlot->IsWOfCliff() && pkEPlot) {
+                pkPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 1,
+                                       pkEPlot->GetX(), pkEPlot->GetY());
+            }
+            if (pkNEPlot && pkNEPlot->IsNEOfCliff()) {
+                pkNEPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 0,
+                                       pkNEPlot->GetX(), pkNEPlot->GetY());
+            }
+            if (pkNWPlot && pkNWPlot->IsNWOfCliff()) {
+                pkNWPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 5,
+                                       pkNWPlot->GetX(), pkNWPlot->GetY());
+            }
+            if (pkWPlot && pkWPlot->IsWOfCliff()) {
+                pkWPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 4,
+                                       pkWPlot->GetX(), pkWPlot->GetY());
+            }
+            if (bCliffsRemoved) {
+                pkPlot->UpdateCliffCrossing();
+                for (int d = 0; d < 6; ++d) {
+                    auto* pkNeighborPlot = Context::Globals::EditMap()->EditAdjacentPlot(kLocation, DirectionTypes{d});
+                    if (pkNeighborPlot) pkNeighborPlot->UpdateCliffCrossing();
                 }
             }
-            auto* pkDirection0Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{0});
-            auto* pkDirection1Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{1});
-            auto* pkDirection2Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{2});
-            auto* pkDirection3Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{3});
-            auto* pkDirection4Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{4});
-            auto* pkDirection5Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{5});
-            bool bChangedCliff = false;
-#define XP2_CLEAR_CLIFF_EDGE(PLOT, FLAG, TEST, ADJACENT, DIRECTION) \
-            if ((PLOT) && (ADJACENT) && (PLOT)->TEST()) { \
-                (PLOT)->m_kConstants.FLAG = false; \
-                bChangedCliff = true; \
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, DIRECTION, \
-                                       (ADJACENT)->GetX(), (ADJACENT)->GetY()); \
+        }
+    } else if ((bIsWater || eOldValue == TerrainTypes{-1}) && !bGoingToBeWater) {
+        auto& kMap = Map::Edit();
+        kMap.ChangeLandPlotCount(1);
+        if (!WorldBuilder::Manager::GetInstance().IsActive() && eOldValue != TerrainTypes{-1}) {
+            const PlotCoord kLocation = pkPlot->GetLocation();
+            auto* pkNWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{5});
+            auto* pkNEPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{0});
+            auto* pkWPlot = kMap.EditAdjacentPlot(kLocation, DirectionTypes{4});
+            const auto* pkSEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{2});
+            const auto* pkSWPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{3});
+            const auto* pkEPlot = kMap.GetAdjacentPlot(kLocation, DirectionTypes{1});
+
+            bool bCliffsRemoved = false;
+            if (pkPlot->IsNEOfCliff() && pkSWPlot) {
+                pkPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 3,
+                                       pkSWPlot->GetX(), pkSWPlot->GetY());
             }
-            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bNEOfCliff, IsNEOfCliff, pkDirection3Plot, 3)
-            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bNWOfCliff, IsNWOfCliff, pkDirection2Plot, 2)
-            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bWOfCliff, IsWOfCliff, pkDirection1Plot, 1)
-            XP2_CLEAR_CLIFF_EDGE(pkDirection0Plot, m_bNEOfCliff, IsNEOfCliff, pkDirection0Plot, 0)
-            XP2_CLEAR_CLIFF_EDGE(pkDirection5Plot, m_bNWOfCliff, IsNWOfCliff, pkDirection5Plot, 5)
-            XP2_CLEAR_CLIFF_EDGE(pkDirection4Plot, m_bWOfCliff, IsWOfCliff, pkDirection4Plot, 4)
-#undef XP2_CLEAR_CLIFF_EDGE
-            if (bChangedCliff) {
+            if (pkPlot->IsNWOfCliff() && pkSEPlot) {
+                pkPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 2,
+                                       pkSEPlot->GetX(), pkSEPlot->GetY());
+            }
+            if (pkPlot->IsWOfCliff() && pkEPlot) {
+                pkPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 1,
+                                       pkEPlot->GetX(), pkEPlot->GetY());
+            }
+            if (pkNEPlot && pkNEPlot->IsNEOfCliff()) {
+                pkNEPlot->m_kConstants.m_bNEOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 0,
+                                       pkNEPlot->GetX(), pkNEPlot->GetY());
+            }
+            if (pkNWPlot && pkNWPlot->IsNWOfCliff()) {
+                pkNWPlot->m_kConstants.m_bNWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 5,
+                                       pkNWPlot->GetX(), pkNWPlot->GetY());
+            }
+            if (pkWPlot && pkWPlot->IsWOfCliff()) {
+                pkWPlot->m_kConstants.m_bWOfCliff = false;
+                bCliffsRemoved = true;
+                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 4,
+                                       pkWPlot->GetX(), pkWPlot->GetY());
+            }
+            if (bCliffsRemoved) {
                 pkPlot->UpdateCliffCrossing();
-                if (pkDirection0Plot) pkDirection0Plot->UpdateCliffCrossing();
-                if (pkDirection1Plot) pkDirection1Plot->UpdateCliffCrossing();
-                if (pkDirection2Plot) pkDirection2Plot->UpdateCliffCrossing();
-                if (pkDirection3Plot) pkDirection3Plot->UpdateCliffCrossing();
-                if (pkDirection4Plot) pkDirection4Plot->UpdateCliffCrossing();
-                if (pkDirection5Plot) pkDirection5Plot->UpdateCliffCrossing();
+                for (int d = 0; d < 6; ++d) {
+                    auto* pkNeighborPlot = Context::Globals::EditMap()->EditAdjacentPlot(kLocation, DirectionTypes{d});
+                    if (pkNeighborPlot) pkNeighborPlot->UpdateCliffCrossing();
+                }
             }
+        }
     }
 
-    pkPlot->m_kConstants.m_eTerrainType = static_cast<short>(Types::GetIndex(eTerrainType));
+    pkPlot->m_kConstants.m_eTerrainType = static_cast<short>(eNewValue);
     OnTerrainOrFeatureChanged(pkPlot);
-    const ResourceTypes eResource = pkPlot->GetResourceType();
-    if (eResource != ResourceTypes{-1} && !WorldBuilder::Manager::GetInstance().IsActive() &&
-        !Map::GetInstance().GetResourceBuilder().CanHaveResource(pkPlot, eResource, true)) {
-        Map::EditInstance().GetResourceBuilder().SetResourceType(pkPlot, ResourceTypes{-1}, 0);
+    if (static_cast<int>(pkPlot->GetResourceType()) >= 0 && !WorldBuilder::Manager::GetInstance().IsActive()) {
+        const ResourceTypes eResourceType = pkPlot->GetResourceType();
+        const auto& rMap = Map::GetInstance();
+        const bool bResIsOk = rMap.GetResourceBuilder().CanHaveResource(pkPlot, eResourceType, true);
+        if (!bResIsOk)
+            Map::EditInstance().GetResourceBuilder().SetResourceType(pkPlot, ResourceTypes{-1}, 0);
     }
     return true;
 }

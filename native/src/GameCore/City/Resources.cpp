@@ -79,11 +79,6 @@ void Resources::Initialize(GameCore::City::Instance * city) {
     }
 }
 
-// Linux XP2 RVA 0x2be5980
-const int Resources::GetHarvestBonusModifier() const {
-    return m_HarvestBonusModifier;
-}
-
 // Linux XP2 RVA 0x28c6780
 int Resources::CountLocalResources(GameCore::ResourceClassTypes eResourceClass) const {
     const auto & city = GetCity();
