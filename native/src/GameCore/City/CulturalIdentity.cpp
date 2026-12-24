@@ -36,7 +36,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
