@@ -1,3 +1,4 @@
+#include "GameCore/Map/IInstance.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
@@ -249,7 +250,7 @@ void NationalParks::RemovePark(int iPlot) {
     for (ParkData & kPark : m_kParks.edit()) {
         for (int pkPlotIndex : kPark.m_aPlotIndices) {
             if (pkPlotIndex == iPlot) {
-                const Map::Plot::Instance * pPlot = pkMap->GetPlot(pkPlotIndex);
+                const Map::Plot::Instance * pPlot = pkMap->GetPlot(iPlot);
                 Reporting::Event::Send(Reporting::Event::Type(0x83aca6da),
                     Reporting::Value(0x8c468e3c, pPlot->GetLocation()),
                     Reporting::Value(0xf06a2af2, static_cast<int>(pPlot->GetOwner())),
@@ -258,7 +259,9 @@ void NationalParks::RemovePark(int iPlot) {
             }
         }
     }
-    if (!bFound) return;
+    if (!bFound) {
+        return;
+    }
 
     ParkList kTempParks = m_kParks.edit();
     ParkList kRemovedParks;
@@ -266,11 +269,13 @@ void NationalParks::RemovePark(int iPlot) {
     for (ParkData & kPark : kTempParks) {
         bool bInPlotList = false;
         for (int iPlotIndex : kPark.m_aPlotIndices) {
-            if (iPlotIndex == iPlot) bInPlotList = true;
+            if (iPlotIndex == iPlot) {
+                kRemovedParks.push_back(kPark);
+                bInPlotList = true;
+                break;
+            }
         }
-        if (bInPlotList)
-            kRemovedParks.push_back(kPark);
-        else
+        if (!bInPlotList)
             m_kParks.edit().push_back(kPark);
     }
 
@@ -297,11 +302,9 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     Map::Instance * pkMap = Context::Globals::EditMap();
     eastl::vector<int> aReturnValue;
     eastl::vector<PotentialPark> aResults;
-    if (pkMap->GetPlotCount() > 0) {
-        int iIndex = 0;
-        do {
+    for (int iIndex = 0; iIndex < pkMap->GetPlotCount(); ++iIndex) {
         const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iIndex);
-        if (!IsValidParkTile(pkPlot, ePlayer)) continue;
+        if (!pkPlot || !IsValidParkTile(pkPlot, ePlayer)) continue;
 
         const Map::Plot::Instance * nwPlot =
             pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
@@ -325,7 +328,6 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
         kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() +
             nePlot->GetAppeal() + topPlot->GetAppeal();
         aResults.push_back(kPark);
-        } while (++iIndex < pkMap->GetPlotCount());
     }
 
     eastl::sort(aResults.begin(), aResults.end(),
@@ -336,11 +338,9 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     for (PotentialPark & kPossiblePark : aResults) {
         bool bOverlap = false;
         for (int & iFinalParkIndex : aReturnValue) {
-            const Map::Plot::Instance * pkPossiblePlot = pkMap->GetPlot(kPossiblePark.iPlotIndex);
-            const Map::Plot::Instance * pkFinalPlot = pkMap->GetPlot(iFinalParkIndex);
-            if (pkPossiblePlot->GetX() == pkFinalPlot->GetX()) {
-                int iYdiff = pkPossiblePlot->GetY() - pkFinalPlot->GetY();
-                if (iYdiff == 2 || iYdiff == -2) bOverlap = true;
+            if (pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetX() == pkMap->GetPlot(iFinalParkIndex)->GetX()) {
+                int iYdiff = pkMap->GetPlot(kPossiblePark.iPlotIndex)->GetY() - pkMap->GetPlot(iFinalParkIndex)->GetY();
+                if (iYdiff == -2 || iYdiff == 2) bOverlap = true;
             }
             if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2)
                 bOverlap = true;
@@ -408,8 +408,7 @@ const Map::Plot::Instance * NationalParks::GetAssociatedBaseTile(
     const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
     Map::Instance * pkMap = Context::Globals::EditMap();
     PlotArray aPossibleTiles = GetPossibleParkTiles(ePlayer);
-    int iPlotIndex = pkPlot->GetIndex();
-    if (eastl::find(aPossibleTiles.begin(), aPossibleTiles.end(), iPlotIndex) == aPossibleTiles.end())
+    if (eastl::find(aPossibleTiles.begin(), aPossibleTiles.end(), pkPlot->GetIndex()) == aPossibleTiles.end())
         return nullptr;
 
     PlotArray aPossibleParks = GetPossibleParks(ePlayer);
@@ -422,8 +421,8 @@ const Map::Plot::Instance * NationalParks::GetAssociatedBaseTile(
             pkAdjacent = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(3));
             if (pkAdjacent && pkAdjacent->GetIndex() == iBaseIndex) return pkMap->GetPlot(iBaseIndex);
         }
-        const Map::Plot::Instance * pkBase = pkMap->GetPlot(iBaseIndex);
-        if (pkPlot->GetX() == pkBase->GetX() && pkBase->GetY() + 2 == pkPlot->GetY())
+        if (pkPlot->GetX() == pkMap->GetPlot(iBaseIndex)->GetX() &&
+            pkPlot->GetY() == pkMap->GetPlot(iBaseIndex)->GetY() + 2)
             return pkMap->GetPlot(iBaseIndex);
     }
     return nullptr;

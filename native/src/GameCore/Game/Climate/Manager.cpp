@@ -535,10 +535,9 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
     if (iCurrentLocation < 0) {
         return;
     }
-    const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iCurrentLocation);
-    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    const GameCore::PlotCoord kLocation = pkMap->GetPlot(iCurrentLocation)->GetLocation();
     const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (pEvent == nullptr) {
+    if (!pEvent) {
         return;
     }
 
@@ -547,95 +546,88 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
     Localization::String szSummary;
     const int iDuration = pEvent->GetDuration();
     const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int iElapsedTurns = iCurrentTurn - kStorm.m_iStartTurn + 1;
     const ::String::Basic szDirectionString = GetDirectionString(kStorm.m_eCurrentDirection);
-    int iElapsedTurns;
     if (iCurrentTurn == kStorm.m_iStartTurn) {
-        const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_MESSAGE");
-        szMessage = kMessage;
-        if (iFertilityAdded < 0) {
-            const Localization::String kSummary =
-                Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_LOSSES_SUMMARY");
-            szSummary = kSummary;
-        } else {
-            const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_SUMMARY");
-            szSummary = kSummary;
-        }
-        szSummary << pEvent->GetName();
-        szSummary << kStorm.m_szName.c_str();
-        szSummary << szDirectionString.c_str();
-        szSummary << iTilesDamaged;
-        szSummary << iPopLost;
-        szSummary << iUnitsLost;
-        if (iFertilityAdded < 0) {
-            szSummary << -iFertilityAdded;
-        } else {
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_MESSAGE");
+        if (iFertilityAdded >= 0) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_SUMMARY");
+            szSummary << pEvent->GetName();
+            szSummary << kStorm.m_szName.c_str();
+            szSummary << szDirectionString.c_str();
+            szSummary << iTilesDamaged;
+            szSummary << iPopLost;
+            szSummary << iUnitsLost;
             szSummary << iFertilityAdded;
+        } else {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_LOSSES_SUMMARY");
+            szSummary << pEvent->GetName();
+            szSummary << kStorm.m_szName.c_str();
+            szSummary << szDirectionString.c_str();
+            szSummary << iTilesDamaged;
+            szSummary << iPopLost;
+            szSummary << iUnitsLost;
+            szSummary << -iFertilityAdded;
         }
         for (GameCore::Player::Instance * const & kPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            const GameCore::PlayerTypes ePlayer = kPlayer->GetID();
-            if (kStorms.IsStormRevealed(kStorm, ePlayer)) {
-                GameCore::Reporting::Notification::Type kType(0xe90d955a);
-                GameCore::Reporting::Notification::Send(ePlayer, kType, kLocation, szMessage, szSummary);
+            if (kStorms.IsStormRevealed(kStorm, kPlayer->GetID())) {
+                GameCore::Reporting::Notification::Send(kPlayer->GetID(),
+                    GameCore::Reporting::Notification::Type(0xe90d955a), kLocation, szMessage, szSummary);
             }
         }
-    } else if ((iElapsedTurns = iCurrentTurn + 1 - kStorm.m_iStartTurn) < iDuration) {
-        const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_MESSAGE");
-        szMessage = kMessage;
-        if (iFertilityAdded < 0) {
-            const Localization::String kSummary =
-                Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_LOSSES_SUMMARY");
-            szSummary = kSummary;
-        } else {
-            const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_SUMMARY");
-            szSummary = kSummary;
-        }
-        szSummary << pEvent->GetName();
-        szSummary << kStorm.m_szName.c_str();
-        szSummary << szDirectionString.c_str();
-        szSummary << iTilesDamaged;
-        szSummary << iPopLost;
-        szSummary << iUnitsLost;
-        if (iFertilityAdded < 0) {
-            szSummary << -iFertilityAdded;
-        } else {
+    } else if (iElapsedTurns < iDuration) {
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_MESSAGE");
+        if (iFertilityAdded >= 0) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_SUMMARY");
+            szSummary << pEvent->GetName();
+            szSummary << kStorm.m_szName.c_str();
+            szSummary << szDirectionString.c_str();
+            szSummary << iTilesDamaged;
+            szSummary << iPopLost;
+            szSummary << iUnitsLost;
             szSummary << iFertilityAdded;
+        } else {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_LOSSES_SUMMARY");
+            szSummary << pEvent->GetName();
+            szSummary << kStorm.m_szName.c_str();
+            szSummary << szDirectionString.c_str();
+            szSummary << iTilesDamaged;
+            szSummary << iPopLost;
+            szSummary << iUnitsLost;
+            szSummary << -iFertilityAdded;
         }
         for (GameCore::Player::Instance * const & kPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            const GameCore::PlayerTypes ePlayer = kPlayer->GetID();
-            if (kStorms.IsStormRevealed(kStorm, ePlayer)) {
-                GameCore::Reporting::Notification::Type kType(0x64ef5109);
-                GameCore::Reporting::Notification::Send(ePlayer, kType, kLocation, szMessage, szSummary);
+            if (kStorms.IsStormRevealed(kStorm, kPlayer->GetID())) {
+                GameCore::Reporting::Notification::Send(kPlayer->GetID(),
+                    GameCore::Reporting::Notification::Type(0x64ef5109), kLocation, szMessage, szSummary);
             }
         }
     } else {
-        const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_MESSAGE");
-        szMessage = kMessage;
-        if (iFertilityAdded < 0) {
-            const Localization::String kSummary =
-                Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_LOSSES_SUMMARY");
-            szSummary = kSummary;
-        } else {
-            const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_SUMMARY");
-            szSummary = kSummary;
-        }
-        szSummary << pEvent->GetName();
-        szSummary << kStorm.m_szName.c_str();
-        szSummary << iTilesDamaged;
-        szSummary << iPopLost;
-        szSummary << iUnitsLost;
-        if (iFertilityAdded < 0) {
-            szSummary << -iFertilityAdded;
-        } else {
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_MESSAGE");
+        if (iFertilityAdded >= 0) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_SUMMARY");
+            szSummary << pEvent->GetName();
+            szSummary << kStorm.m_szName.c_str();
+            szSummary << iTilesDamaged;
+            szSummary << iPopLost;
+            szSummary << iUnitsLost;
             szSummary << iFertilityAdded;
+        } else {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_LOSSES_SUMMARY");
+            szSummary << pEvent->GetName();
+            szSummary << kStorm.m_szName.c_str();
+            szSummary << iTilesDamaged;
+            szSummary << iPopLost;
+            szSummary << iUnitsLost;
+            szSummary << -iFertilityAdded;
         }
         for (GameCore::Player::Instance * const & kPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            const GameCore::PlayerTypes ePlayer = kPlayer->GetID();
-            if (kStorms.IsStormRevealed(kStorm, ePlayer)) {
-                GameCore::Reporting::Notification::Type kType(0x2e409db0);
-                GameCore::Reporting::Notification::Send(ePlayer, kType, kLocation, szMessage, szSummary);
+            if (kStorms.IsStormRevealed(kStorm, kPlayer->GetID())) {
+                GameCore::Reporting::Notification::Send(kPlayer->GetID(),
+                    GameCore::Reporting::Notification::Type(0x2e409db0), kLocation, szMessage, szSummary);
             }
         }
     }
