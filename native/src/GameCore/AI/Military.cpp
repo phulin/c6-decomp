@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableCopy.inl"

@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
 #include "FAutoVariable.inl"

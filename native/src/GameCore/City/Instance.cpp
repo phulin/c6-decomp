@@ -1,3 +1,4 @@
+#include "FAutoArchivePriority.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/AI/CityManager.hpp"
