@@ -1,4 +1,5 @@
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameEffects/Requirements/PlayerSharesHomeContinent.hpp"
