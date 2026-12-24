@@ -3,7 +3,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -19,12 +19,13 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
 #include "GameCore/Definition/Religion.hpp"
@@ -188,8 +189,8 @@ void Religion::UpdatePlayerCities(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2a16650
 void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const char * szCustomName) {
-    const auto religionIndex = Types::GetIndex(eReligion);
-    if (ePlayer == PlayerTypes(-1) || religionIndex == ReligionTypes(-1)) return;
+    eReligion = Types::GetIndex(eReligion);
+    if (ePlayer == PlayerTypes(-1) || eReligion == ReligionTypes(-1)) return;
 
     auto & player = Context::Globals::GetPlayer(ePlayer);
     auto * game = Context::Globals::GetGame();
@@ -198,7 +199,7 @@ void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const
     const auto * holyCity = player.GetReligion().GetHolyCity();
     ReligionData data;
     data.m_eFounder = ePlayer;
-    data.m_eReligion = static_cast<ReligionTypes>(religionIndex);
+    data.m_eReligion = eReligion;
     if (holyCity) data.m_kHolyCityCoord = holyCity->GetLocation();
     if (szCustomName) {
         String::Basic customName(szCustomName);
@@ -209,21 +210,19 @@ void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const
 
     auto & cities = player.EditCities();
     for (auto city = cities.Begin(); city != cities.End(); ++city) {
-        if (city.operator->()->GetReligion().HasHolySite())
-            city.operator->()->EditReligion().DoReligionFounded(data.m_eReligion);
+        if (city->GetReligion().HasHolySite())
+            city->EditReligion().DoReligionFounded(eReligion);
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0x314df199u), static_cast<int>(ePlayer),
-        static_cast<int>(data.m_eReligion));
-    game->GetSignals().OnReligionFounded.Dispatch(ePlayer, data.m_eReligion);
+        static_cast<int>(eReligion));
+    game->GetSignals().OnReligionFounded.Dispatch(ePlayer, eReligion);
     player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
-    if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
-        if (log->IsEnabled()) {
-            const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            const auto * definition = Definitions::GetReligionDefinitions().At(static_cast<std::uint32_t>(religionIndex));
-            log->Message("%d, %d, Found Religion, %s, N/A", turn, ePlayer,
-                definition->GetReligionType());
-        }
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u);
+    if (log && log->IsEnabled()) {
+        log->Message("%d, %d, Found Religion, %s, N/A",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,
+            Definitions::GetReligionDefinitions().At(static_cast<uint>(eReligion))->GetReligionType());
     }
 }
 
@@ -242,12 +241,9 @@ void Religion::AddBelief(PlayerTypes ePlayer, BeliefTypes eBelief) {
         static_cast<int>(beliefIndex));
     if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
         if (log->IsEnabled()) {
-            const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            const auto name = religion->GetName();
-            const char * religionName = name.c_str();
-            const auto * definition = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(beliefIndex));
-            log->Message("%d, %d, Add belief to %s, %s, N/A", turn, ePlayer,
-                religionName, definition->GetBeliefType());
+            log->Message("%d, %d, Add belief to %s, %s, N/A",
+                Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer, religion->GetName().c_str(),
+                Definitions::GetBeliefDefinitions().At(static_cast<uint>(beliefIndex))->GetBeliefType());
         }
     }
     UpdateCitiesInReligion(religion->m_eReligion);
@@ -301,15 +297,9 @@ bool Religion::HasBeliefEachType(ReligionTypes, PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2a16f10
 bool Religion::IsInSomeReligion(BeliefTypes eBelief) const {
-    const auto & religions = m_kReligions.get();
-    auto religion = religions.begin();
-    while (religion != religions.end()) {
-        auto belief = religion->m_Beliefs.begin();
-        while (belief != religion->m_Beliefs.end()) {
-            if (*belief == eBelief) return true;
-            ++belief;
-        }
-        ++religion;
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (std::find(it->m_Beliefs.begin(), it->m_Beliefs.end(), eBelief) != it->m_Beliefs.end())
+            return true;
     }
     return false;
 }
