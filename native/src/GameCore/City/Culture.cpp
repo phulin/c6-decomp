@@ -600,10 +600,8 @@ void Culture::RecordTourismFromFeatures() {
     for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
         const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
         if (pPlot == nullptr) continue;
-        const auto kOwningCityID = pPlot->GetCityAttributes().GetOwningCity();
-        if (kOwningCityID.GetOwner() != m_pCity->GetOwner()) continue;
-        const auto kWorkingCityID = pPlot->GetCityAttributes().GetOwningCity();
-        if (kWorkingCityID.GetID() != city.GetID()) continue;
+        if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() != m_pCity->GetOwner() ||
+            pPlot->GetCityAttributes().GetOwningCity().GetID() != city.GetID()) continue;
         if (pPlot->GetFeatureType() == FeatureTypes(-1)) continue;
         const int iPlotIndex = pPlot->GetIndex();
         const int iTourism = GetTourismFromFeatureOnPlot(pPlot);
@@ -871,16 +869,27 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
         for (int iDY = -iMaxRange; iDY <= iMaxRange; ++iDY) {
             pLoopPlot = pkMap->GetPlotFromDeltaWithRangeCheck(pThisPlot->GetLocation(), iDX, iDY, iMaxRange);
             if (pLoopPlot == nullptr || pLoopPlot->GetOwner() != PlayerTypes(-1)) continue;
+            bool bFoundAdjacentOwnedByCity = false;
+            for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {
+                const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
+                    pLoopPlot->GetLocation(), static_cast<DirectionTypes>(iDirectionLoop));
+                if (pAdjacentPlot && pAdjacentPlot->GetOwner() == GetCity().GetOwner() &&
+                    pkMap->GetCityPlots().GetPurchasedByCityID(pAdjacentPlot->GetLocation()).GetID() == GetCity().GetID()) {
+                    bFoundAdjacentOwnedByCity = true;
+                    break;
+                }
+            }
+            if (!bFoundAdjacentOwnedByCity) continue;
             const int iDistanceFromCity = pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation());
-            int iInfluenceCost = iDistanceFromCity * iPLOT_INFLUENCE_DISTANCE_MULTIPLIER;
-            iInfluenceCost += iInfluenceCost;
+            int iInfluenceCost = static_cast<int>(
+                2LL * iDistanceFromCity * iPLOT_INFLUENCE_DISTANCE_MULTIPLIER);
             if (iInfluenceCost <= 0) continue;
             const ResourceTypes eResource = GetPlayer().GetResources().GetVisibleResource(pLoopPlot->GetResourceType());
             if (eResource != ResourceTypes(-1)) {
-                if (iDistanceFromCity <= 3) iInfluenceCost += iPLOT_INFLUENCE_RESOURCE_COST;
+                iInfluenceCost += iDistanceFromCity > 3 ? 0 : iPLOT_INFLUENCE_RESOURCE_COST;
             } else {
                 if (pLoopPlot->IsWater()) iInfluenceCost += iPLOT_INFLUENCE_WATER_COST;
-                if (iDistanceFromCity > 3) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
+                if (pkMap->GetPlotDistance(pLoopPlot->GetLocation(), pThisPlot->GetLocation()) > 3) iInfluenceCost += iPLOT_INFLUENCE_RING_COST;
             }
             const ImprovementTypes thisImprovement = pLoopPlot->GetImprovementType();
             if (thisImprovement != ImprovementTypes(-1)) {
@@ -888,11 +897,11 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
                 else iInfluenceCost += iPLOT_INFLUENCE_IMPROVEMENT_COST;
             }
             if (pLoopPlot->IsNaturalWonder()) iInfluenceCost += iPLOT_INFLUENCE_NW_COST;
-            for (int iYieldLoop = 0; iYieldLoop < static_cast<int>(YieldTypes::OLD_NUM_YIELD_TYPES); ++iYieldLoop)
+            for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
                 iInfluenceCost += pLoopPlot->GetYield(static_cast<YieldTypes>(iYieldLoop), ePlayer, false) *
                                   iPLOT_INFLUENCE_YIELD_POINT_COST;
 
-            bool bFoundAdjacentOwnedByCity = false;
+            bool bUnownedNaturalWonderAdjacentCount = false;
             for (int iDirectionLoop = 0; iDirectionLoop < 6; ++iDirectionLoop) {
                 const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(pLoopPlot->GetLocation(), static_cast<DirectionTypes>(iDirectionLoop));
                 if (pAdjacentPlot == nullptr || pAdjacentPlot->GetOwner() != PlayerTypes(-1)) continue;
@@ -901,17 +910,16 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
                 if (eAdjacentResource != ResourceTypes(-1)) iInfluenceCost -= 1;
                 if (pAdjacentPlot->IsNaturalWonder()) {
                     iInfluenceCost -= 1;
-                    if (iPlotDistance < 4) bFoundAdjacentOwnedByCity = true;
+                    if (iPlotDistance < 4) bUnownedNaturalWonderAdjacentCount = true;
                 }
             }
-            if (bFoundAdjacentOwnedByCity) iInfluenceCost -= 1;
+            if (bUnownedNaturalWonderAdjacentCount) iInfluenceCost -= 1;
             if (iInfluenceCost < iLowestCost) {
                 aiPlotList.clear();
                 iLowestCost = iInfluenceCost;
             }
             if (iInfluenceCost == iLowestCost) {
-                const int iPlotIndex = pkMap->GetPlotIndex(pLoopPlot->GetLocation());
-                aiPlotList.push_back(iPlotIndex);
+                aiPlotList.push_back(pkMap->GetPlotIndex(pLoopPlot->GetLocation()));
             }
         }
     }

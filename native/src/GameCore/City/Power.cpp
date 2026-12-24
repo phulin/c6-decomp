@@ -411,8 +411,7 @@ void Power::CheckNotifications() {
     szSummary << GetRequiredPower().AsInt();
     szSummary << (GetFreePower() + GetTemporaryPower()).AsInt();
 
-    const GameCore::PlayerTypes eOwner = GetCity().GetOwner();
-    GameCore::Reporting::Notification::Send(eOwner,
+    GameCore::Reporting::Notification::Send(GetCity().GetOwner(),
         GameCore::Reporting::Notification::Type(0xeb589825),
         GetCity().GetComponentID(), szMessage, szSummary);
 }
