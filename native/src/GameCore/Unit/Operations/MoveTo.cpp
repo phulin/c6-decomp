@@ -219,10 +219,12 @@ const Map::Plot::Instance * MoveTo::GetTargetPlot(Unit::Instance *, const Node &
 
 // Linux XP2 RVA 0x2da49d0
 int MoveTo::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int iBaseTime, int iSteps) {
-    const auto * pkPlot = GetTargetPlot(pkUnit, kNode);
-    return pkPlot && pkUnit->GetLocation() == pkPlot->GetLocation()
-        ? iBaseTime + iSteps
-        : std::min(iBaseTime, 2);
+    const auto* pkTargetPlot = GetTargetPlot(pkUnit, kNode);
+    if (pkTargetPlot && pkUnit->GetLocation() == pkTargetPlot->GetLocation())
+        iBaseTime += iSteps;
+    else
+        iBaseTime = iBaseTime > 2 ? 2 : iBaseTime;
+    return iBaseTime;
 }
 
 // Linux XP2 RVA 0x2da4a50
