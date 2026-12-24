@@ -13,16 +13,11 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/PlotCoord.inl"
 #include "Types/Vector.inl"
-#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Religion.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "AutoVariableString.hpp"
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b622f0
-const GameCore::Player::Instance & Religion::GetPlayer() const {
-    return *m_pPlayer;
-}
 
 // Linux XP2 RVA 0x2b624b0
 GameCore::Player::Instance & Religion::EditPlayer() {
@@ -34,7 +29,7 @@ GameCore::Player::Instance & Religion::EditPlayer() {
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Gold.hpp"
-#include "GameAttribute.hpp"
+#include "GameAttribute.inl"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -67,7 +62,7 @@ GameCore::Player::Instance & Religion::EditPlayer() {
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -282,6 +277,54 @@ GameCore::BuildingTypes Religion::GetWorshipBuilding() const {
     return GameCore::BuildingTypes(-1);
 }
 
+// Linux XP2 RVA 0x2b5fe00
+GameAttribute Religion::CalculateFaithYield(bool bIncludeSteps) const {
+    GameAttribute value(bIncludeSteps);
+    if (GetPlayer().GetCulture().IsInAnarchy()) {
+        value.Base().AddStep("LOC_PLAYER_YIELD_FAITH_FROM_ANARCHY");
+        return value;
+    }
+
+    const auto& kPlayerCities = GetPlayer().GetCities();
+    if (kPlayerCities.GetCount() != 0) {
+        TrackedValue fromCities(bIncludeSteps);
+        RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator city;
+        for (city = kPlayerCities.Begin(); city != kPlayerCities.End(); city++) {
+            const auto& kCity = *city;
+            fromCities.AddStep(kCity.GetYield(GameCore::YIELD_FAITH),
+                                "LOC_PLAYER_YIELD_FAITH_FROM_CITY", kCity.GetName());
+        }
+        value.Base().AddStep(std::move(fromCities), "LOC_PLAYER_YIELD_FAITH_FROM_CITIES");
+    }
+
+    value.Base().AddStep(GetPlayer().GetReligion().GetYieldFromBeliefs(GameCore::YIELD_FAITH),
+                          "LOC_PLAYER_YIELD_FAITH_FROM_BELIEFS");
+    value.Base().AddStep(GetPlayer().GetInfluence().GetYieldFromGivenTokens(GameCore::YIELD_FAITH),
+                          "LOC_PLAYER_YIELD_FAITH_FROM_TOKENS");
+    value.Base().AddStep(GetPlayer().GetInfluence().GetYieldFromTributaries(GameCore::YIELD_FAITH),
+                          "LOC_PLAYER_YIELD_FAITH_FROM_TRIBUTARIES");
+    value.Base().AddStep(GameCore::FixedPoint(
+        GetPlayer().GetDiplomacy().CalculateYieldPerDelegation(GameCore::YIELD_FAITH)),
+        "LOC_PLAYER_YIELD_DELEGATIONS");
+    value.Base().AddStep(GameCore::FixedPoint(
+        GetPlayer().GetDiplomacy().CalculateYieldPerEmbassy(GameCore::YIELD_FAITH)),
+        "LOC_PLAYER_YIELD_EMBASSIES");
+    value.Base().AddStep(GameCore::FixedPoint(GetFaithFromPeacefulReligionFounders()),
+                          "LOC_PLAYER_YIELD_FAITH_FROM_FOUNDERS");
+    value.Base().AddStep(GetFaithRateChange(), "LOC_PLAYER_YIELD_FAITH_FROM_OTHER");
+    value.Base().AddStep(GetPlayer().GetDiplomacy().GetFaithBonusFromAlliances(),
+                          "LOC_PLAYER_YIELD_FAITH_FROM_ALLIANCES");
+    value.Base().AddStep(GetPlayer().GetGreatPeoplePoints().GetFaithFromUnusedGreatPeoplePoints(),
+                          "LOC_PLAYER_YIELD_FAITH_FROM_UNUSED_GREAT_PEOPLE_POINTS");
+    value.Modifier().AddStep(
+        GetPlayer().GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_FAITH),
+        "LOC_PLAYER_YIELD_FAITH_MODIFIER_FROM_TRIBUTARIES");
+    value.Modifier().AddStep(
+        GetPlayer().GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(GameCore::YIELD_FAITH),
+        "LOC_PLAYER_YIELD_FAITH_MODIFIER_FROM_EARNED_GREAT_PEOPLE");
+    return value;
+}
+
 // Linux XP2 RVA 0x2b5ee50
 
 GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
@@ -446,58 +489,7 @@ GameCore::FixedPoint Religion::GetFaithYield() const {
     return CalculateFaithYield(false).Value();
 }
 
-// Linux XP2 RVA 0x2b5fe00
-
-GameAttribute Religion::CalculateFaithYield(bool bIncludeSteps) const {
-    GameAttribute kYield(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
-    if (GetPlayer().GetCulture().IsInAnarchy()) {
-        kYield.Base().AddStep("LOC_PLAYER_YIELD_FAITH_FROM_ANARCHY");
-        return kYield;
-    }
-
-    const auto& kCities = GetPlayer().GetCities();
-    if (kCities.GetCount() > 0) {
-        TrackedValue xFromCities(bIncludeSteps, GameCore::FixedPoint(0));
-        RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator city;
-        city = kCities.Begin();
-        for (; city != kCities.End(); city++) {
-            const auto& cityInstance = *city;
-            xFromCities.AddStep(cityInstance.GetYield(GameCore::YIELD_FAITH),
-                                "LOC_PLAYER_YIELD_FAITH_FROM_CITY", cityInstance.GetName());
-        }
-        kYield.Base().AddStep(std::move(xFromCities), "LOC_PLAYER_YIELD_FAITH_FROM_CITIES");
-    }
-
-    kYield.Base().AddStep(GetPlayer().GetReligion().GetYieldFromBeliefs(GameCore::YIELD_FAITH),
-                          "LOC_PLAYER_YIELD_FAITH_FROM_BELIEFS");
-    kYield.Base().AddStep(GetPlayer().GetInfluence().GetYieldFromGivenTokens(GameCore::YIELD_FAITH),
-                          "LOC_PLAYER_YIELD_FAITH_FROM_TOKENS");
-    kYield.Base().AddStep(GetPlayer().GetInfluence().GetYieldFromTributaries(GameCore::YIELD_FAITH),
-                          "LOC_PLAYER_YIELD_FAITH_FROM_TRIBUTARIES");
-    kYield.Base().AddStep(GameCore::FixedPoint(
-        GetPlayer().GetDiplomacy().CalculateYieldPerDelegation(GameCore::YIELD_FAITH)),
-        "LOC_PLAYER_YIELD_DELEGATIONS");
-    kYield.Base().AddStep(GameCore::FixedPoint(
-        GetPlayer().GetDiplomacy().CalculateYieldPerEmbassy(GameCore::YIELD_FAITH)),
-        "LOC_PLAYER_YIELD_EMBASSIES");
-    kYield.Base().AddStep(GameCore::FixedPoint(GetFaithFromPeacefulReligionFounders()),
-                          "LOC_PLAYER_YIELD_FAITH_FROM_FOUNDERS");
-    kYield.Base().AddStep(GetFaithRateChange(), "LOC_PLAYER_YIELD_FAITH_FROM_OTHER");
-    kYield.Base().AddStep(GetPlayer().GetDiplomacy().GetFaithBonusFromAlliances(),
-                          "LOC_PLAYER_YIELD_FAITH_FROM_ALLIANCES");
-    kYield.Base().AddStep(GetPlayer().GetGreatPeoplePoints().GetFaithFromUnusedGreatPeoplePoints(),
-                          "LOC_PLAYER_YIELD_FAITH_FROM_UNUSED_GREAT_PEOPLE_POINTS");
-    kYield.Modifier().AddStep(
-        GetPlayer().GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_FAITH),
-        "LOC_PLAYER_YIELD_FAITH_MODIFIER_FROM_TRIBUTARIES");
-    kYield.Modifier().AddStep(
-        GetPlayer().GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(GameCore::YIELD_FAITH),
-        "LOC_PLAYER_YIELD_FAITH_MODIFIER_FROM_EARNED_GREAT_PEOPLE");
-    return kYield;
-}
-
 // Linux XP2 RVA 0x2b5f550
-
 void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
     auto& kNotifications = GameCore::Reporting::Notification::Manager::Get();
     if (!kNotifications.AcceptsNotifications(GetPlayer().GetID())) return;
@@ -505,59 +497,65 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
     GameCore::FixedPoint xNewBalance = m_xFaithBalance.get().AddClamped(xFaithIncome, nullptr);
     const uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
     for (uint i = 0; i < numUnitTypes; ++i) {
-        const auto* pUnit = GameCore::Definitions::GetUnitDefinitions().At(i);
-        bool bFoundIt = pUnit->GetReligiousStrength() > 0;
-        if (!bFoundIt)
-            bFoundIt = GameCore::Definitions::GetUnitDefinitions().At(i)->IsEnabledByReligion();
-        if (!bFoundIt) continue;
         GameCore::UnitTypes eUnit = static_cast<GameCore::UnitTypes>(i);
+        if (GameCore::Definitions::GetUnitDefinitions().At(i)->GetReligiousStrength() <= 0 &&
+            !GameCore::Definitions::GetUnitDefinitions().At(i)->IsEnabledByReligion()) continue;
+        bool bFoundIt = false;
         for (const GameCore::City::Instance& city : GetPlayer().GetCities()) {
             if (city.GetBuildQueue().CanTrain(
                     eUnit, true, nullptr, GameCore::MilitaryFormationTypes(0), false, false)) {
                 const int iCost = city.GetGold().GetUnitPurchaseCost(
                     GameCore::YIELD_FAITH, eUnit, GameCore::MilitaryFormationTypes(0));
                 if (iCost <= xNewBalance.AsInt() && iCost > m_xFaithBalance.get().AsInt()) {
-                    Localization::String szMessage;
-                    Localization::String szSummary;
-                    szMessage = static_cast<const Localization::String&>(
-                        Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_MESSAGE"));
-                    szSummary = static_cast<const Localization::String&>(
-                        Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
-                    szSummary << GameCore::Types::GetDisplayName(eUnit);
-                    GameCore::Reporting::Notification::Send(
-                        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x0c0377c5u),
-                        GameCore::PlotCoord(), szMessage, szSummary);
+                    bFoundIt = true;
+                    break;
                 }
             }
+        }
+        if (bFoundIt) {
+            Localization::String szMessage;
+            Localization::String szSummary;
+            szMessage = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_MESSAGE"));
+            szSummary = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
+            szSummary << GameCore::Types::GetDisplayName(eUnit);
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x0c0377c5u),
+                GameCore::PlotCoord(), szMessage, szSummary);
         }
     }
 
     const uint numBuildingTypes = GameCore::Definitions::GetBuildingDefinitions().GetCount();
     for (uint i = 0; i < numBuildingTypes; ++i) {
-        const auto* pBuilding = GameCore::Definitions::GetBuildingDefinitions().At(i);
-        bool bFoundIt = pBuilding->IsEnabledByReligion();
-        if (!bFoundIt) continue;
         GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(i);
+        if (!GameCore::Definitions::GetBuildingDefinitions().At(i)->IsEnabledByReligion()) continue;
+        bool bFoundIt = false;
         for (const GameCore::City::Instance& city : GetPlayer().GetCities()) {
             GameCore::Requirements::Results kResults;
             if (city.GetBuildQueue().CanConstruct(
                     eBuilding, kResults, false, false, false, false, false)) {
                 const int iCost = city.GetGold().GetBuildingPurchaseCost(GameCore::YIELD_FAITH, eBuilding);
                 if (iCost <= xNewBalance.AsInt() && iCost > m_xFaithBalance.get().AsInt()) {
-                    Localization::String szMessage;
-                    Localization::String szSummary;
-                    szMessage = static_cast<const Localization::String&>(
-                        Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_MESSAGE"));
-                    szSummary = static_cast<const Localization::String&>(
-                        Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
-                    szSummary << GameCore::Types::GetDisplayName(eBuilding);
-                    GameCore::Reporting::Notification::Send(
-                        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x0c0377c5u),
-                        GameCore::PlotCoord(), szMessage, szSummary);
+                    bFoundIt = true;
+                    break;
                 }
             }
         }
+        if (bFoundIt) {
+            Localization::String szMessage;
+            Localization::String szSummary;
+            szMessage = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_MESSAGE"));
+            szSummary = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
+            szSummary << GameCore::Types::GetDisplayName(eBuilding);
+            GameCore::Reporting::Notification::Send(
+                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x0c0377c5u),
+                GameCore::PlotCoord(), szMessage, szSummary);
+        }
     }
+
     GameCore::Context::Globals::GetGame()->GetSignals().OnCheckNewFaithPurchases.Dispatch(
         GetPlayer().GetID(), xNewBalance, m_xFaithBalance.get());
 }
@@ -715,56 +713,52 @@ void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource 
 }
 
 // Linux XP2 RVA 0x2b613c0
-
 GameCore::City::Instance* Religion::GetNearestRelicSlot(
     GameCore::PlotCoord kInputLocation, GameCore::BuildingTypes& eReturnedBuildingType,
     int& iReturnedSlot) const {
-    const auto* pRelicType = GameCore::Definitions::GetGreatWorkObjectTypeDefinitions().Find(
-        GameCore::Utilities::MakeHash("GREATWORKOBJECT_RELIC"));
-    if (!pRelicType) return nullptr;
+    GameCore::City::Instance* pkBestRelicCity = nullptr;
+    int iBestRelicDistance = 0x7fffffff;
+    GameCore::BuildingTypes eBestRelicBuilding = GameCore::BuildingTypes::NO_BUILDING;
+    int iBestSlot = -1;
 
-    GameCore::City::Instance* pNearestCity = nullptr;
-    GameCore::BuildingTypes eNearestBuilding = GameCore::BuildingTypes(-1);
-    int iNearestSlot = -1;
-    int iNearestDistance = 0x7fffffff;
-    const auto& kCities = GetPlayer().GetCities();
-    const auto& kBuildings = pRelicType->GetBuildingCollection();
-    const auto buildingsEnd = kBuildings.end();
-    for (auto it = kBuildings.begin(); it != buildingsEnd; ++it) {
-        const auto* pBuilding = *it;
-        if (!pBuilding) continue;
-        GameCore::BuildingTypes eBuilding =
-            static_cast<GameCore::BuildingTypes>(pBuilding->GetCollectionIndex());
-        auto cityIterator = kCities.begin();
-        while (cityIterator != kCities.end()) {
-            const GameCore::City::Instance& city = *cityIterator;
-            GameCore::City::Instance* pkCity = const_cast<GameCore::City::Instance*>(&city);
-            const auto& kCityBuildings = city.GetBuildings();
-            if (kCityBuildings.HasBuilding(eBuilding)) {
-                const int iSlot = kCityBuildings.GetFreeSlot(eBuilding);
-                if (iSlot != -1) {
-                    GameCore::PlotCoord kBuildingLocation =
-                        GameCore::Context::Globals::GetMap()->GetPlotXY(kCityBuildings.GetBuildingLocation(eBuilding));
-                    if (kInputLocation.IsValid()) {
-                        int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
-                            kBuildingLocation, kInputLocation);
-                        if (iDistance <= iNearestDistance) {
-                            iNearestDistance = iDistance;
-                            pNearestCity = pkCity;
-                            eNearestBuilding = eBuilding;
-                            iNearestSlot = iSlot;
-                        }
+    const auto& greatWorkObjects = GameCore::Definitions::GetGreatWorkObjectTypeDefinitions();
+    const uint uiGreatWorkObject_Relic = GameCore::Utilities::MakeHash("GREATWORKOBJECT_RELIC");
+    const auto* const relicObject = greatWorkObjects.Find(uiGreatWorkObject_Relic);
+    if (relicObject) {
+        const auto& playerCities = GetPlayer().GetCities();
+        const auto& validBuildings = relicObject->GetBuildingCollection();
+        for (const auto* building : validBuildings) {
+            if (!building) continue;
+            const auto eBuilding = static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
+            for (const auto& city : playerCities) {
+                const auto& cityBuildings = city.GetBuildings();
+                if (!cityBuildings.HasBuilding(eBuilding)) continue;
+                const int freeSlot = cityBuildings.GetFreeSlot(eBuilding);
+                if (freeSlot == -1) continue;
+
+                const int iPlotIndex = cityBuildings.GetBuildingLocation(eBuilding);
+                const auto kBuildingLocation = GameCore::Context::Globals::GetMap()->GetPlotXY(iPlotIndex);
+                if (kInputLocation.IsValid()) {
+                    const int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                        kBuildingLocation, kInputLocation);
+                    if (iDistance < iBestRelicDistance) {
+                        pkBestRelicCity = const_cast<GameCore::City::Instance*>(&city);
+                        iBestRelicDistance = iDistance;
+                        eBestRelicBuilding = eBuilding;
+                        iBestSlot = freeSlot;
                     }
+                } else {
+                    // Callers with no origin only query whether any city has a slot.
+                    return const_cast<GameCore::City::Instance*>(&city);
                 }
             }
-            ++cityIterator;
         }
     }
-    if (pNearestCity) {
-        eReturnedBuildingType = eNearestBuilding;
-        iReturnedSlot = iNearestSlot;
+    if (pkBestRelicCity) {
+        eReturnedBuildingType = eBestRelicBuilding;
+        iReturnedSlot = iBestSlot;
     }
-    return pNearestCity;
+    return pkBestRelicCity;
 }
 
 // Linux XP2 RVA 0x217a440
