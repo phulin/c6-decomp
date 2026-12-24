@@ -1489,24 +1489,23 @@ void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
     auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
     if (city && pkPlot->GetDistrictType() != DistrictTypes{-1}) {
         auto* pkDistrict = city->EditDistricts().EditDistrictAt(pkPlot->GetLocation());
-        if (pkDistrict && pkDistrict->IsCityCenter()) {
-            City::Manager::DestroyCityAndMoveCapital(city, false);
-            // The city container can destroy the instance immediately.
-            city = nullptr;
-        } else {
-            if (pkDistrict) {
+        if (pkDistrict) {
+            if (pkDistrict->IsCityCenter()) {
+                // XP2 keeps using city below, even though removing a city center can end its lifetime.
+                City::Manager::DestroyCityAndMoveCapital(city, false);
+            } else {
                 const DistrictTypes ePlotDistrict = pkPlot->GetDistrictType();
                 city->EditDistricts().RemoveDistrict(pkDistrict);
                 city->EditBuildQueue().RemoveDistrict(ePlotDistrict);
             }
-            const BuildingTypes eBuildingType = city->GetBuildings().GetWonderAtLocation(pkPlot->GetIndex());
-            if (eBuildingType != BuildingTypes{-1}) city->EditBuildings().RemoveBuilding(eBuildingType);
-            if (!city->IsDelayedDeath()) {
-                City::BuildingTypeArray eBuildingsHappening;
-                city->EditBuildQueue().GetConstructionsAtLocation(pkPlot->GetIndex(), eBuildingsHappening);
-                for (const BuildingTypes eBuilding : eBuildingsHappening)
-                    city->EditBuildQueue().RemoveBuilding(eBuilding);
-            }
+        }
+        const BuildingTypes eBuildingType = city->GetBuildings().GetWonderAtLocation(pkPlot->GetIndex());
+        if (eBuildingType != BuildingTypes{-1}) city->EditBuildings().RemoveBuilding(eBuildingType);
+        if (!city->IsDelayedDeath()) {
+            City::BuildingTypeArray eBuildingsHappening;
+            city->EditBuildQueue().GetConstructionsAtLocation(pkPlot->GetIndex(), eBuildingsHappening);
+            for (const BuildingTypes eBuilding : eBuildingsHappening)
+                city->EditBuildQueue().RemoveBuilding(eBuilding);
         }
     }
     if (city && !city->IsDelayedDeath()) {
