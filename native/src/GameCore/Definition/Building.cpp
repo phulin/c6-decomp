@@ -22,11 +22,6 @@ int32 GameCore::Definition::Building::GetOuterDefenseStrength() const {
     return m_OuterDefenseStrength;
 }
 
-// Linux XP2 RVA 0x1fe51c0
-bool GameCore::Definition::Building::IsMustPurchase() const {
-    return m_MustPurchase;
-}
-
 // Linux XP2 RVA 0x1fe5b70
 uint32 GameCore::Definition::Building::GetTypeHash() const {
     return m_BuildingTypeHash;
@@ -465,11 +460,6 @@ void Building::SetIsUnlocksGovernmentPolicy(const GameCore::Optional<bool> & unl
 // Linux XP2 RVA 0x2284940
 void Building::SetCitizenYieldChangesReference(Building_CitizenYieldChangeReferenceCollection && citizenYieldChangesReference) {
     m_CitizenYieldChangesReference = std::move(citizenYieldChangesReference);
-}
-
-// Linux XP2 RVA 0x1fe5340
-const BuildingReferenceCollection & Building::GetDependentBuildingCollection() const {
-    return m_DependentBuildingCollection;
 }
 
 // Linux XP2 RVA 0x2284c90
