@@ -879,18 +879,19 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
     FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
     kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUpgradeUnit) * xGovernmentBonus;
     kParams.xProgress *= kParams.xTotalBonuses;
-    kParams.xProgress += xCarryoverProgress;
-    if (!CanTrain(eUpgradeUnit, false, nullptr, eMilitaryFormation, false, false)) return;
+    xCarryoverProgress += kParams.xProgress;
+    if (!CanTrain(eUpgradeUnit, false, nullptr, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION,
+            false, false)) return;
 
     PopFront();
     Operations::Request kRequest;
     Operations::Build::MakeRequest(eUpgradeUnit, eMilitaryFormation, &kRequest);
     kRequest.eInsertMode = Operations::Request::PREPEND;
     Add(kRequest);
-    m_axUnitProgress[int(eUpgradeUnit)] = kParams.xProgress;
-    m_axUnitProgress[int(eUnitType)] -= kParams.xProgress;
+    m_axUnitProgress[int(eUpgradeUnit)] = xCarryoverProgress;
+    m_axUnitProgress[int(eUnitType)] -= xCarryoverProgress;
 
-    if (kPlayer.IsMajor() && kParams.xProgress > FixedPoint(0) &&
+    if (kPlayer.IsMajor() && xCarryoverProgress > FixedPoint(0) &&
         !CanIgnoreStrategicResourceRequirements()) {
         const GameCore::Definition::UnitReference pUnitInfo =
             Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
