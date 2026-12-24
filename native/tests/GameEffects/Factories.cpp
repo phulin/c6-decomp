@@ -2,6 +2,7 @@
 #include "GameEffects/Factories/EffectFactory.inl"
 #include "GameEffects/Factories/RequirementFactory.inl"
 #include "GameEffects/Factories/RequirementSetFactory.inl"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierEffect.hpp"
 #include "GameEffects/IRequirement.hpp"
@@ -218,8 +219,8 @@ void CheckRequirements() {
     Check(!factory->ExtendArguments(definition) && args.size() == 4, "defaults are idempotent");
 }
 
-// The generated parameter types require a live GameEffects::Instance.
-// Exercise the shared creation path independently of the game systems.
+// Create requires a live GameEffects::Instance with a database. Check the
+// production allocator and shared ownership during initialization separately.
 struct Product : std::enable_shared_from_this<Product> {
     static inline int live = 0;
     Product() { ++live; }
@@ -231,16 +232,19 @@ struct Product : std::enable_shared_from_this<Product> {
     }
 };
 
-void CheckCreation() {
-    Check(!CreateInitialized<Product>(0) && Product::live == 0, "release rejected product");
+void CheckProductOwnership() {
+    Memory::Allocator<Product> alloc;
+    Check(!std::allocate_shared<Product>(alloc)->Initialize(0), "reject product");
+    Check(Product::live == 0, "release rejected product");
     try {
-        CreateInitialized<Product>(-1);
+        std::allocate_shared<Product>(alloc)->Initialize(-1);
         Unexpected();
     } catch (const std::invalid_argument&) {
         Check(Product::live == 0, "release throwing product");
     }
-    auto first = CreateInitialized<Product>(1);
-    auto second = CreateInitialized<Product>(1);
+    auto first = std::allocate_shared<Product>(alloc);
+    auto second = std::allocate_shared<Product>(alloc);
+    Check(first->Initialize(1) && second->Initialize(1), "initialize owned products");
     Check(first && second && first != second && Product::live == 2, "fresh successful products");
 }
 } // namespace
@@ -248,6 +252,6 @@ void CheckCreation() {
 int main() {
     CheckMetadata();
     CheckRequirements();
-    CheckCreation();
+    CheckProductOwnership();
     Check(Product::live == 0, "last product released");
 }

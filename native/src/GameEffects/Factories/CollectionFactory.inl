@@ -1,11 +1,13 @@
 #pragma once
 
 #include "GameEffects/Factories/CollectionFactory.hpp"
-#include "GameEffects/Factories/Factory.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/CollectionParameters.hpp"
 #include "GameEffects/IModifierCollection.hpp"
 #include "GameEffects/IModifierObject.hpp"
 
+#include <memory>
 #include <tuple>
 #include <utility>
 #include <vector>

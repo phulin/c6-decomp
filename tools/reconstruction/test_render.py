@@ -2,9 +2,9 @@
 import unittest
 
 if __package__:
-    from .render import enum_decl, infer_access, infer_effect_dispatch, render
+    from .render import enum_decl, infer_access, infer_factory_leaves, render
 else:
-    from render import enum_decl, infer_access, infer_effect_dispatch, render
+    from render import enum_decl, infer_access, infer_factory_leaves, render
 
 
 def member(kind, name, decl, access="public", **kwargs):
@@ -396,12 +396,25 @@ class RenderTest(unittest.TestCase):
         raw = [factory(base, 0x24df5d0), factory(leaf, 0x24d35f0), factory(inherited, 0x24e1150),
                factory(indirect, 0x261f770), factory(unknown, 1)]
         groups = {0x24df5d0: "F24", 0x24d35f0: "F24", 0x24e1150: "F20", 0x261f770: "F25"}
-        infer_effect_dispatch(raw, products, groups, self.problems)
+        infer_factory_leaves(raw, products, groups, self.problems)
         self.assertIn("class DiplomacyAgendaBullMoose final : public", self.draw(leaf))
         self.assertIn("class ExploreEntireMap final {", self.draw(inherited))
         for product in (base, indirect, unknown):
             self.assertNotIn("final", self.draw(product))
         self.assertIn("0x24d35f0", self.problems[0]["witness"])
+
+    def test_final_products_require_their_own_factory_group(self):
+        for family, product, address, group in (
+                ("CollectionFactory", "Collections::Owner", 0x243e1c0, "F07"),
+                ("RequirementFactory", "Requirements::AlwaysMet", 0x2450290, "F30"),
+                ("RequirementSetFactory", "RequirementSets::TestAll", 0x244d070, "F41")):
+            leaf = record("GameEffects::" + product)
+            factory = record(f"GameEffects::Factories::{family}<{leaf['name']}>",
+                             member("method", "Create", "void Create();", rva=address))
+            infer_factory_leaves([factory], [leaf], {address: "F20"}, self.problems)
+            self.assertNotIn("final", self.draw(leaf))
+            infer_factory_leaves([factory], [leaf], {address: group}, self.problems)
+            self.assertIn(" final {", self.draw(leaf))
 
     def test_only_diplomacy_initializer_is_final_on_effect_bases(self):
         decl = "virtual bool Initialize(const GameEffects::EffectParameters & parameters);"
