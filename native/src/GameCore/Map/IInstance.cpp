@@ -63,7 +63,7 @@ int IInstance::GetMaxPlotDistance() const {
 
 // Linux XP2 RVA 0x2a459a0
 ::Data::TypedVariantManager * IInstance::GetPropertyValueManager() const {
-    return Data::TypedVariantManager::GetDefault();
+    return &Data::TypedVariantManager::GetDefault();
 }
 
 } // namespace GameCore::Map

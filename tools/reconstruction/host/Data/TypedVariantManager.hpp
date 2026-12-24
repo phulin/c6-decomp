@@ -10,14 +10,14 @@ enum class VariantValueType : short;
 // Civ6 VA 0x395e230 constructs VariantManager and replaces its vptr.
 // Vtable 0x53b3618 inherits the buffer and key methods unchanged.
 // XP2 Configuration::Game::Instance stores the next field at 0x80.
-// GetDefault at 0x395ec10 returns the static manager address. Pointer
-// spelling is inferred.
+// Civ6 0x395ec10 returns the static manager address. XP2 0x2a459a0
+// takes its address, while 0x290e440 and 0x2c73ed0 return the reference.
 class TypedVariantManager : public VariantManager {
 public:
     TypedVariantManager();
     // XP2 0x28e4460 and 0x28e46d0 destroy only the base subobject.
     ~TypedVariantManager() override = default;
-    static TypedVariantManager* GetDefault();
+    static TypedVariantManager& GetDefault();
     // Civ6 0x395ec00 forwards to TypedVariant::DestroySelf(this).
     void DestroyVariant(TypedVariant&);
 

@@ -180,7 +180,7 @@ void Instance::SendNotification(const GameCore::Diplomacy::Session::Instance* pk
 
 // Linux XP2 RVA 0x2918ae0
 void Instance::Register() {
-    auto& manager = *::Data::TypedVariantManager::GetDefault();
+    auto& manager = ::Data::TypedVariantManager::GetDefault();
     manager.RegisterKey("StatementType", ::Data::VariantValueType::dvt_UInt32, ::Data::VariantModifierType::dvt_NoModifiers);
     manager.RegisterKey("StatementSubType", ::Data::VariantValueType::dvt_UInt32, ::Data::VariantModifierType::dvt_NoModifiers);
     manager.RegisterKey("Initiator", ::Data::VariantValueType::dvt_UInt32, ::Data::VariantModifierType::dvt_NoModifiers);

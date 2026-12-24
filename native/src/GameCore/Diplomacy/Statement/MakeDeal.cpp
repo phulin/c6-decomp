@@ -242,7 +242,7 @@ MakeDeal* MakeDeal::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, const
 // Linux XP2 RVA 0x291b230
 void MakeDeal::Register() {
     Manager::Register(Types::Type::MAKE_DEAL, &MakeDeal::Create);
-    auto& manager = *::Data::TypedVariantManager::GetDefault();
+    auto& manager = ::Data::TypedVariantManager::GetDefault();
     manager.RegisterKey("DealAction", ::Data::VariantValueType::dvt_UInt32, ::Data::VariantModifierType::dvt_NoModifiers);
     manager.RegisterKey("RespondingToDealAction", ::Data::VariantValueType::dvt_UInt32, ::Data::VariantModifierType::dvt_NoModifiers);
     manager.RegisterKey("DealParameters", ::Data::VariantValueType::dvt_char8, ::Data::VariantModifierType::dvt_NoModifiers);

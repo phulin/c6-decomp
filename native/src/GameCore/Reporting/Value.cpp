@@ -7,7 +7,7 @@ namespace GameCore::Reporting {
 
 // Linux XP2 RVA 0x2d4c920
 Value::~Value() {
-    ::Data::TypedVariantManager::GetDefault()->DestroyVariant(m_kVariant);
+    ::Data::TypedVariantManager::GetDefault().DestroyVariant(m_kVariant);
 }
 
 // Linux XP2 RVA 0x2d4c970
@@ -52,48 +52,48 @@ Value::Value(uint key, const char16* pszString) : m_uiKey(key) {
 
 // Linux XP2 RVA 0x2d4cb90
 Value::Value(uint key, const bool* pbValue, uint uiElementCount) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, pbValue, uiElementCount);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, pbValue, uiElementCount);
 }
 
 // Linux XP2 RVA 0x2d4cbe0
 Value::Value(uint key, const int32* piValue, uint uiElementCount) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, piValue, uiElementCount);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, piValue, uiElementCount);
 }
 
 // Linux XP2 RVA 0x2d4cc30
 Value::Value(uint key, const uint32* puiValue, uint uiElementCount) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, puiValue, uiElementCount);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, puiValue, uiElementCount);
 }
 
 // Linux XP2 RVA 0x2d4cc80
 Value::Value(uint key, const int64* piValue, uint uiElementCount) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, piValue, uiElementCount);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, piValue, uiElementCount);
 }
 
 // Linux XP2 RVA 0x2d4ccd0
 Value::Value(uint key, const uint64* puiValue, uint uiElementCount) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, puiValue, uiElementCount);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, puiValue, uiElementCount);
 }
 
 // Linux XP2 RVA 0x2d4cd20
 Value::Value(uint key, const float* pfValue, uint uiElementCount) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, pfValue, uiElementCount);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, pfValue, uiElementCount);
 }
 
 // Linux XP2 RVA 0x2d4ce30
 Value::Value(uint key, const ::Data::TypedVariant& kVariant) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(m_kVariant, kVariant);
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(m_kVariant, kVariant);
 }
 
 // Linux XP2 RVA 0x2d4cd70
 Value::Value(uint key, const Player::ComponentID& kValue) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(
         m_kVariant, ::Data::VariantValueType(0x400), &kValue, sizeof(kValue), 1, 0x1000000);
 }
 
 // Linux XP2 RVA 0x2d4cdd0
 Value::Value(uint key, const PlotCoord& kValue) : m_uiKey(key) {
-    ::Data::TypedVariantManager::GetDefault()->CreateVariant(
+    ::Data::TypedVariantManager::GetDefault().CreateVariant(
         m_kVariant, ::Data::VariantValueType(0xd), &kValue, sizeof(kValue), 1, 0x1000000);
 }
 
