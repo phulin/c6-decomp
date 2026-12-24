@@ -857,19 +857,21 @@ void Governors::RemoveGovernorFromCity(const GameCore::City::Instance * pkCity) 
 
 // Linux XP2 RVA 0x2b0c8b0
 const GameCore::City::Instance * Governors::GetAssignedCity(const GameCore::Governor::Instance * pkGovernor) const {
-    if (!pkGovernor) return nullptr;
-    GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
-    const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(cityID);
-    if (pkCity) return pkCity;
+    if (pkGovernor) {
+        GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
+        const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(cityID);
+        if (pkCity) return pkCity;
+    }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0c8e0
 GameCore::City::Instance * Governors::EditAssignedCity(GameCore::Governor::Instance * pkGovernor) {
-    if (!pkGovernor) return nullptr;
-    GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
-    GameCore::City::Instance * pkCity = GameCore::City::CManager::EditCity(cityID);
-    if (pkCity) return pkCity;
+    if (pkGovernor) {
+        GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
+        GameCore::City::Instance * pkCity = GameCore::City::CManager::EditCity(cityID);
+        if (pkCity) return pkCity;
+    }
     return nullptr;
 }
 

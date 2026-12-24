@@ -22,11 +22,14 @@ bool Instance::AreOnSameTeam(PlayerTypes first, PlayerTypes second) {
     const auto& players = Player::Manager::Get();
     const auto* a = players.GetValidPlayer(first);
     const auto* b = players.GetValidPlayer(second);
-    if (!a || !b) return false;
-    if (first == second) return true;
-    const auto teamA = a->GetTeam();
-    const auto teamB = b->GetTeam();
-    return teamA != TeamTypes::NO_TEAM && teamB != TeamTypes::NO_TEAM && teamA == teamB;
+    if (a && b) {
+        if (first == second) return true;
+        const auto teamA = a->GetTeam();
+        const auto teamB = b->GetTeam();
+        if (teamA != TeamTypes::NO_TEAM && teamB != TeamTypes::NO_TEAM && teamA == teamB)
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26ae740

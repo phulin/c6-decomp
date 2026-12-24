@@ -1286,34 +1286,21 @@ GameCore::UnitTypes ValueManager::GetCheapestBuilderForImprovement(
     const auto * const & improvementDef =
         GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(improvement));
     if (improvementDef) {
-        const auto & validBuildUnits = improvementDef->GetValidBuildUnits();
-        auto builderIterator = validBuildUnits.begin();
-        const auto validBuildUnitsEnd = validBuildUnits.end();
-        if (builderIterator != validBuildUnitsEnd) {
-            GameCore::UnitTypes bestBuilder{-1};
-            int bestCost = 0;
-            do {
-            const auto * const & validBuilder = *builderIterator;
-            if (!validBuilder) {
-                ++builderIterator;
-                continue;
-            }
+        int bestCost = 0;
+        GameCore::UnitTypes bestBuilder{-1};
+        for (const auto * const & validBuilder : improvementDef->GetValidBuildUnits()) {
+            if (!validBuilder) continue;
             const auto builder = static_cast<GameCore::UnitTypes>(
                 validBuilder->GetUnitReference()->GetCollectionIndex());
-            if (!player.GetUnits().CanEverTrain(builder) && player.GetUnits().GetNumUnitsOfType(builder) <= 0) {
-                ++builderIterator;
-                continue;
+            if (player.GetUnits().CanEverTrain(builder) || player.GetUnits().GetNumUnitsOfType(builder) > 0) {
+                const int builderCost = validBuilder->IsConsumesCharge() ? player.GetUnits().GetCost(builder) : 0;
+                if (bestBuilder == GameCore::UnitTypes{-1} || builderCost < bestCost) {
+                    bestCost = builderCost;
+                    bestBuilder = builder;
+                }
             }
-            int builderCost = 0;
-            if (validBuilder->IsConsumesCharge()) builderCost = player.GetUnits().GetCost(builder);
-            if (bestBuilder == GameCore::UnitTypes{-1} || builderCost < bestCost) {
-                bestBuilder = builder;
-                bestCost = builderCost;
-            }
-            ++builderIterator;
-            } while (builderIterator != validBuildUnitsEnd);
-            return bestBuilder;
         }
+        return bestBuilder;
     }
     return GameCore::UnitTypes{-1};
 }

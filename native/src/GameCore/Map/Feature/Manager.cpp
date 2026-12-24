@@ -1112,15 +1112,16 @@ bool Manager::CanSufferEruption(int iPlotIndex) const {
     bool bCanSufferEruption = false;
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
     const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    if (!pkPlot) return bCanSufferEruption;
-    if (pkPlot->IsImpassable()) return bCanSufferEruption;
-    if (!GameCore::Map::River::Manager::Get().CanBeFlooded(pkPlot->GetIndex())) {
+    if (pkPlot) {
+        if (pkPlot->IsImpassable()) return false;
+        if (GameCore::Map::River::Manager::Get().CanBeFlooded(pkPlot->GetIndex())) return false;
         const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
         for (int iI = 0; iI < 6; ++iI) {
             const GameCore::Map::Plot::Instance * pkAdjPlot =
                 kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
             if (pkAdjPlot && IsVolcano(pkAdjPlot->GetIndex())) {
-                return true;
+                bCanSufferEruption = true;
+                break;
             }
         }
     }
@@ -1170,16 +1171,18 @@ bool Manager::IsTileEruptionSusceptible(int iPlotIndex) const {
     bool bCanSufferEruption = false;
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
     const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    if (!pkPlot) return bCanSufferEruption;
-    if (pkPlot->IsImpassable()) return bCanSufferEruption;
-    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-    for (int iI = 0; iI < 6; ++iI) {
-        const GameCore::Map::Plot::Instance * pkAdjPlot =
-            kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
-        if (!pkAdjPlot) continue;
+    if (pkPlot) {
+        if (pkPlot->IsImpassable()) return false;
+        const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+        for (int iI = 0; iI < 6; ++iI) {
+            const GameCore::Map::Plot::Instance * pkAdjPlot =
+                kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
+            if (!pkAdjPlot) continue;
             if (IsVolcano(pkAdjPlot->GetIndex()) &&
                 GetVolcanoAt(pkAdjPlot->GetIndex())->IsActive()) {
-            return true;
+                bCanSufferEruption = true;
+                break;
+            }
         }
     }
     return bCanSufferEruption;

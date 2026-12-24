@@ -11,8 +11,9 @@ Agreements::Agreements() { m_uiSubType = static_cast<uint>(AgreementTypes::NO_DI
 
 // Linux XP2 RVA 0x2c6bc90
 bool Agreements::IsBidirectional() const {
-    return GetAgreementType() != AgreementTypes::OPEN_BORDERS &&
-           GetAgreementType() != AgreementTypes::THIRD_PARTY_WAR;
+    if (GetAgreementType() == AgreementTypes::OPEN_BORDERS ||
+        GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2c6d190

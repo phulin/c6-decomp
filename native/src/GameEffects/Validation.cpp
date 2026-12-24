@@ -48,15 +48,13 @@ void Validation::PreInit_Database_CheckDynamicModifiers() {
 
     // Linux XP2 RVA 0x233d5d0
     const auto checkMissing = [](Query & query) {
-        if (query == nullptr) return;
-        bool hasRow = query->Step();
-        auto* currentQuery = query.get();
-        while (hasRow) {
-            GameEffects::Logging::TypeNotInTypesTable(std::string(currentQuery->GetText(0)));
-            hasRow = query->Step();
-            currentQuery = query.get();
+        if (query) {
+            while (query->Step()) {
+                const char* szType = query->GetText(0);
+                GameEffects::Logging::TypeNotInTypesTable(std::string(szType));
+            }
+            query->Reset();
         }
-        currentQuery->Reset();
     };
     checkMissing(modifierTypes);
     checkMissing(collectionTypes);
@@ -71,15 +69,13 @@ void Validation::PreInit_Database_CheckDynamicModifiers() {
 
     // Linux XP2 RVA 0x233d680
     const auto checkKind = [](Query & query, const char * expected) {
-        if (query == nullptr) return;
-        bool hasRow = query->Step();
-        auto* currentQuery = query.get();
-        while (hasRow) {
-            GameEffects::Logging::TypeIsNotExpectedKind(std::string(currentQuery->GetText(0)), expected);
-            hasRow = query->Step();
-            currentQuery = query.get();
+        if (query) {
+            while (query->Step()) {
+                const char* szType = query->GetText(0);
+                GameEffects::Logging::TypeIsNotExpectedKind(std::string(szType), expected);
+            }
+            query->Reset();
         }
-        currentQuery->Reset();
     };
     checkKind(modifierTypes, "KIND_MODIFIER");
     checkKind(collectionTypes, "KIND_COLLECTION");

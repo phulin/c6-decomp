@@ -111,7 +111,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::DiplomaticRelations& value)
 
         int COUNT = (value.m_maxNumPlayers.get() - 1) * value.m_maxNumPlayers.get() >> 1;
         auto MakeIndex = [COUNT](int i, int j) {
-            int larger = (i >= j) ? i : j;
+            int larger = (i > j) ? i : j;
             int smaller = (i > j) ? j : i;
             return smaller - (larger * (larger + 1) >> 1) + COUNT;
         };

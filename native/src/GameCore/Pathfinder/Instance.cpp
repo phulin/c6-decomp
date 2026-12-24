@@ -620,10 +620,8 @@ int GameCore::Pathfinder::Instance::GetPathTurns(const GameCore::Pathfinder::Wor
 
 // Linux XP2 RVA 0x2a521f0
 bool GameCore::Pathfinder::Instance::isValid(int x, int y) {
-    if (x < 0) return false;
-    if (y < 0) return false;
-    if (x >= m_iColumns) return false;
-    return y < m_iRows;
+    if (x < 0 || x >= m_iColumns || y < 0 || y >= m_iRows) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a52340

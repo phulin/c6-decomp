@@ -594,9 +594,9 @@ GreatPeople::TimelineEntry::TimelineEntry(GameCore::GreatPersonIndividualTypes e
 
 // Linux XP2 RVA 0x29ce2b0
 bool GreatPeople::TimelineEntry::IsValid() const {
-    if (m_eIndividual == GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) return false;
-    if (m_eClass == GreatPersonClassTypes::NO_GREAT_PERSON_CLASS) return false;
-    return m_eEra != EraTypes::NO_ERA;
+    if (m_eIndividual == GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL ||
+        m_eClass == GreatPersonClassTypes::NO_GREAT_PERSON_CLASS || m_eEra == EraTypes::NO_ERA) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x29ce430
