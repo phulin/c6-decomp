@@ -138,6 +138,15 @@
 #include <cstring>
 #include <EASTL/vector.h>
 
+// Tactical.cpp:3047 calls begin() without an unwind edge at 0x219ddf1.
+using TacticalUnitPtr = const GameCore::Unit::Instance*;
+template Types::ptr64<TacticalUnitPtr>::operator TacticalUnitPtr*() const;
+template const TacticalUnitPtr*
+Types::Vector<TacticalUnitPtr, Types::LinearAlloc::Default<1, 0>>::begin() const;
+
+// The second local vector in PlanCombatMoves can unwind through the first.
+extern template Types::LinearAlloc::Default<1, 0>::Default();
+
 // Tactical.cpp:755 sees the archived target list read before copying the filter.
 template const GameCore::AI::TargetList& FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::get() const;
 
@@ -573,7 +582,7 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
     for (const AiTarget& target : targets) {
         TargetDamageInfo& current = targetDamageInfo.emplace_back();
         current.id = target.TargetId;
-        const int targetIndex = static_cast<int>(&target - targets.begin());
+        const uint targetIndex = static_cast<uint>(&target - targets.begin());
 
         if (current.id.GetType() == 1) {
             const Unit::Instance* targetUnit = Unit::CManager::GetUnit(current.id);
@@ -600,69 +609,70 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
             continue;
         }
 
+        uint source = 0;
         const Map::UnitContainer& mapUnits = Context::Globals::GetMap()->GetUnits();
-        uint unitIndex = 0;
         for (const Unit::Instance* unit : units) {
-            if (!(unit->GetMovesRemaining() > FixedPoint(0))) {
-                ++unitIndex;
-                continue;
-            }
-            const bool unitHasMoved = unit->HasMoved();
-            if (!unit->GetAiPlanner()) continue;
-            const Planning::Instance* planner = unit->GetAiPlanner();
-            const uint currentUnit = unitIndex++;
-            const Planning::Instance::TargetInformation* attackInfo =
-                planner->TargetInfo(current.id, AiTargetType{-1});
-            if (!attackInfo) continue;
+            if (unit->GetMovesRemaining() > FixedPoint(0)) {
+                const bool unitHasMoved = unit->HasMoved();
+                if (!unit->GetAiPlanner()) continue;
+                const Planning::Instance::TargetInformation* const& attackInfo =
+                    unit->GetAiPlanner()->TargetInfo(current.id, AiTargetType{-1});
+                if (!attackInfo) {
+                    ++source;
+                    continue;
+                }
 
-            const bool retreatingCombatUnit = unit->GetDefinition()->IsUseMaxMeleeTrainedStrength();
-            const uint layer = unit->GetLocationLayer();
-            for (int attack = 0; attack < attackInfo->NumAttackPositions; ++attack) {
-                const bool satisfyEqualAttack = !mustBeEqualAttack ||
-                    target.TargetType == TARGET_HIGH_PRIORITY_UNIT || retreatingCombatUnit ||
-                    attackInfo->ExpectedSelfDamage[attack] + attackInfo->ExpectedReturnDamage[attack] <=
-                    attackInfo->ExpectedDamage[attack] + attackInfo->ExpectedTargetReturnDamage[attack];
-                const bool allowSurvival = !maximizeSurvival ||
-                    target.TargetType == TARGET_HIGH_PRIORITY_UNIT || retreatingCombatUnit ||
-                    attackInfo->ExpectedSelfDamage[attack] + attackInfo->ExpectedReturnDamage[attack] <=
-                    unit->GetMaxDamage() - unit->GetDamage();
-                const PlotCoord& position = attackInfo->AttackPositions[attack];
-                const int turn = attackInfo->AttackTurn[attack];
-                if (!satisfyEqualAttack || !allowSurvival) continue;
-                if (unit->GetAIType() == UnitAITypes{4} && position != unit->GetLocation()) continue;
-                if (turn == 1 && unitHasMoved && position != unit->GetLocation()) continue;
+                const bool retreatingCombatUnit = unit->GetDefinition()->IsUseMaxMeleeTrainedStrength();
+                const uint layer = unit->GetLocationLayer();
+                for (int attack = 0; attack < attackInfo->NumAttackPositions; ++attack) {
+                    const bool satisfyEqualAttack = !mustBeEqualAttack ||
+                        target.TargetType == TARGET_HIGH_PRIORITY_UNIT || retreatingCombatUnit ||
+                        attackInfo->ExpectedSelfDamage[attack] + attackInfo->ExpectedReturnDamage[attack] <=
+                        attackInfo->ExpectedDamage[attack] + attackInfo->ExpectedTargetReturnDamage[attack];
+                    const bool allowSurvival = !maximizeSurvival ||
+                        target.TargetType == TARGET_HIGH_PRIORITY_UNIT || retreatingCombatUnit ||
+                        attackInfo->ExpectedSelfDamage[attack] + attackInfo->ExpectedReturnDamage[attack] <=
+                        unit->GetMaxDamage() - unit->GetDamage();
+                    const PlotCoord& position = attackInfo->AttackPositions[attack];
+                    const int turn = attackInfo->AttackTurn[attack];
+                    if (satisfyEqualAttack && allowSurvival) {
+                        if (unit->GetAIType() == UnitAITypes{4} && position != unit->GetLocation()) continue;
+                        if (turn == 1 && unitHasMoved && position != unit->GetLocation()) continue;
 
-                const Map::ComponentIDFixedVector& plotUnits = mapUnits.GetUnits(position, layer);
-                if (plotUnits.size()) {
-                    bool validLocation = true;
-                    for (const Player::ComponentID& unitId : plotUnits) {
-                        const Unit::Instance* plotUnit = Unit::CManager::GetUnit(unitId);
-                        if (plotUnit && !plotUnit->IsDelayedDeath() && unitId != target.TargetId &&
-                            (unitId.GetOwner() != unit->GetOwner() ||
-                             plotUnit->GetAiController() != unit->GetAiController() ||
-                             plotUnit->GetMovesRemaining() == FixedPoint(0))) {
-                            if (unit->GetFormationClass() == Unit::CManager::GetUnit(unitId)->GetFormationClass()) {
-                                validLocation = false;
-                                break;
+                        const Map::ComponentIDFixedVector& plotUnits = mapUnits.GetUnits(position, layer);
+                        if (plotUnits.size()) {
+                            bool validLocation = true;
+                            for (const Player::ComponentID& unitId : plotUnits) {
+                                const Unit::Instance* plotUnit = Unit::CManager::GetUnit(unitId);
+                                if (plotUnit && !plotUnit->IsDelayedDeath() && unitId != target.TargetId &&
+                                    (unitId.GetOwner() != unit->GetOwner() ||
+                                     plotUnit->GetAiController() != unit->GetAiController() ||
+                                     plotUnit->GetMovesRemaining() == FixedPoint(0))) {
+                                    if (unit->GetFormationClass() == Unit::CManager::GetUnit(unitId)->GetFormationClass()) {
+                                        validLocation = false;
+                                        break;
+                                    }
+                                }
                             }
+                            if (!validLocation) continue;
+                        }
+
+                        AttackInfo attackPotential(static_cast<int>(source), targetIndex,
+                                                   attackInfo->ExpectedDamage[attack], turn);
+                        auto positionInfo = std::find_if(
+                            potentialAttacks.begin(), potentialAttacks.end(),
+                            [position](const PlotInfo& plot) { return plot.location == position; });
+                        if (positionInfo != potentialAttacks.end()) {
+                            positionInfo->attacks.push_back(attackPotential);
+                        } else {
+                            PlotInfo& newPlot = potentialAttacks.emplace_back();
+                            newPlot.location = position;
+                            newPlot.attacks.push_back(attackPotential);
                         }
                     }
-                    if (!validLocation) continue;
-                }
-
-                AttackInfo attackPotential(static_cast<int>(currentUnit), targetIndex,
-                                           attackInfo->ExpectedDamage[attack], turn);
-                auto positionInfo = std::find_if(
-                    potentialAttacks.begin(), potentialAttacks.end(),
-                    [position](const PlotInfo& plot) { return plot.location == position; });
-                if (positionInfo != potentialAttacks.end()) {
-                    positionInfo->attacks.push_back(attackPotential);
-                } else {
-                    PlotInfo& newPlot = potentialAttacks.emplace_back();
-                    newPlot.location = position;
-                    newPlot.attacks.push_back(attackPotential);
                 }
             }
+            ++source;
         }
     }
 
@@ -753,8 +763,8 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
         CombatOrders& order = orders[i];
         const int assignment = assignments[i];
         if (assignment < 0) continue;
-        PlotInfo& position = potentialAttacks[static_cast<uint>(assignment)];
-        auto attack = std::find_if(position.attacks.begin(), position.attacks.end(),
+        const PlotInfo& position = potentialAttacks[assignment];
+        const AttackInfo* attack = std::find_if(position.attacks.begin(), position.attacks.end(),
             [i](const AttackInfo& info) { return info.unit == static_cast<int>(i); });
         while (attack != position.attacks.end()) {
             auto unitsAssigned = targetDamageInfo[attack->target].assigned;
