@@ -4,11 +4,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2159a40
-uint32 GameCore::Definition::UnitAiType::GetAiTypeHash() const {
-    return m_AiTypeHash;
-}
-
 // Linux XP2 RVA 0x21a6270
 uint32 GameCore::Definition::UnitAiType::GetTypeHash() const {
     return m_AiTypeHash;

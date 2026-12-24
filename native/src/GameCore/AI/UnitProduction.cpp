@@ -54,6 +54,9 @@
 // The final FixedPoint copy in the generated analysis records can unwind in XP2.
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
+// The efficiency iteration at 0x21bfedf has an unwind edge on begin().
+extern template GameCore::AI::UnitEfficiencyInfo* GameCore::AI::EfficiencyInfoList::begin();
+
 namespace Types {
 template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
 using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, grow, pool>>;
@@ -234,41 +237,41 @@ void UnitProduction::CalculateBestUnits() {
         playerUnitsCounted.assign(64, 1);
     }
 
-    for (auto it = unitList.begin(); it != unitList.end(); ++it) {
-        FixedPoint effectiveCost(m_player->GetUnits().GetCost(it->UnitType));
-        effectiveCost /= m_player->GetUnits().GetUnitProductionMultiplier(it->UnitType) *
-            FixedPoint(m_player->GetUnits().GetExtraUnitCopy(it->UnitType) + 1);
-        if (!it->HasZoneOfControl)
+    for (UnitEfficiencyInfo& unitInfo : unitList) {
+        FixedPoint effectiveCost(m_player->GetUnits().GetCost(unitInfo.UnitType));
+        effectiveCost /= m_player->GetUnits().GetUnitProductionMultiplier(unitInfo.UnitType) *
+            FixedPoint(m_player->GetUnits().GetExtraUnitCopy(unitInfo.UnitType) + 1);
+        if (!unitInfo.HasZoneOfControl)
             effectiveCost *= FixedPoint(1.0f + Context::Globals::GetParameters()->AI_ZONE_OF_CONTROL_DISCOUNT());
 
-        if (it->EfficiencyAgainstEveryone > FixedPoint(0)) {
-            it->RawEfficiency = FixedPoint(unitsCounted) / it->EfficiencyAgainstEveryone;
-            it->EfficiencyAgainstEveryone = FixedPoint(unitsCounted) / it->EfficiencyAgainstEveryone;
-            if (enemyUnitsCounted > 0 && it->EfficiencyAgainstAllEnemies > FixedPoint(0))
-                it->EfficiencyAgainstAllEnemies = FixedPoint(enemyUnitsCounted) / it->EfficiencyAgainstAllEnemies;
+        if (unitInfo.EfficiencyAgainstEveryone > FixedPoint(0)) {
+            unitInfo.RawEfficiency = FixedPoint(unitsCounted) / unitInfo.EfficiencyAgainstEveryone;
+            unitInfo.EfficiencyAgainstEveryone = FixedPoint(unitsCounted) / unitInfo.EfficiencyAgainstEveryone;
+            if (enemyUnitsCounted > 0 && unitInfo.EfficiencyAgainstAllEnemies > FixedPoint(0))
+                unitInfo.EfficiencyAgainstAllEnemies = FixedPoint(enemyUnitsCounted) / unitInfo.EfficiencyAgainstAllEnemies;
             // Linux XP2 RVA 0x21c0140
             const auto perPlayer = [](const int& count, const FixedPoint& curEfficiency) {
                 return FixedPoint(count) / std::max(curEfficiency, FixedPoint(1));
             };
             std::transform(playerUnitsCounted.begin(), playerUnitsCounted.end(),
-                           it->EfficiencyAgainstPlayer.begin(), it->EfficiencyAgainstPlayer.begin(),
+                           unitInfo.EfficiencyAgainstPlayer.begin(), unitInfo.EfficiencyAgainstPlayer.begin(),
                            perPlayer);
         }
-        if (it->CivUnique) {
-            it->RawEfficiency *= FixedPoint(1.25f);
-            it->EfficiencyAgainstEveryone *= FixedPoint(1.25f);
-            it->EfficiencyAgainstAllEnemies *= FixedPoint(1.25f);
+        if (unitInfo.CivUnique) {
+            unitInfo.RawEfficiency *= FixedPoint(1.25f);
+            unitInfo.EfficiencyAgainstEveryone *= FixedPoint(1.25f);
+            unitInfo.EfficiencyAgainstAllEnemies *= FixedPoint(1.25f);
         }
-        if (it->MaintenainceResource == ResourceTypes{-1}) continue;
+        if (unitInfo.MaintenainceResource == ResourceTypes{-1}) continue;
         const auto& playerResources = m_player->GetResources();
-        FixedPoint netResource = playerResources.GetResourceAccumulationPerTurn(it->MaintenainceResource) -
-            playerResources.GetUnitResourceDemandPerTurn(it->MaintenainceResource);
-        if (netResource < FixedPoint(it->NumResourceNeeded)) {
-            FixedPoint divisor = -netResource + FixedPoint(it->NumResourceNeeded);
+        FixedPoint netResource = playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource) -
+            playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource);
+        if (netResource < FixedPoint(unitInfo.NumResourceNeeded)) {
+            FixedPoint divisor = -netResource + FixedPoint(unitInfo.NumResourceNeeded);
             if (divisor > FixedPoint(1)) {
-                it->RawEfficiency /= divisor;
-                it->EfficiencyAgainstEveryone /= divisor;
-                it->EfficiencyAgainstAllEnemies /= divisor;
+                unitInfo.RawEfficiency /= divisor;
+                unitInfo.EfficiencyAgainstEveryone /= divisor;
+                unitInfo.EfficiencyAgainstAllEnemies /= divisor;
             }
         }
     }
@@ -324,24 +327,23 @@ bool UnitProduction::HasUnitTagHashes(
     FixedPoint bestOverallEfficiency(-1);
     FixedPoint bestEnemyEfficiency(-1);
     for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : m_offenseUnits) {
-        if (unitInfo.UnitType != unit || !unitInfo.CanBuild || unitInfo.IsObsolete) continue;
-        bool hasDesiredType = false;
-        bool hasForbiddenType = false;
-        for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
-            if (HasUnitAiType(unitInfo.UnitType, desiredType)) {
-                hasDesiredType = true;
-                break;
+        if (unitInfo.UnitType != unit) continue;
+        if (unitInfo.CanBuild && !unitInfo.IsObsolete) {
+            bool hasDesiredType = false;
+            bool hasForbiddenType = false;
+            for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
+                if (HasUnitAiType(unitInfo.UnitType, desiredType)) {
+                    hasDesiredType = true;
+                    break;
+                }
             }
-        }
-        for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
-            if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
-                hasForbiddenType = true;
-                break;
+            for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
+                if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
+                    hasForbiddenType = true;
+                    break;
+                }
             }
-        }
-        if (hasDesiredType) {
-            if (hasForbiddenType) continue;
-            return true;
+            if (hasDesiredType && !hasForbiddenType) return true;
         }
     }
     return false;
@@ -388,51 +390,50 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(
     FixedPoint bestEnemyEfficiency(-1);
     bool bestUnitIsPreferred = false;
     for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : curUnits) {
-        if (!unitInfo.CanBuild || unitInfo.IsObsolete) continue;
-        bool hasDesiredType = false;
-        bool hasForbiddenType = false;
-        bool hasPreferredType = false;
-        for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
-            if (!HasUnitAiType(unitInfo.UnitType, desiredType)) continue;
-            hasDesiredType = true;
-            if (Definitions::GetUnitAiTypeDefinitions()
-                    .At(static_cast<unsigned int>(desiredType))->IsPriority().IsValid()) {
-                hasPreferredType = Definitions::GetUnitAiTypeDefinitions()
-                    .At(static_cast<unsigned int>(desiredType))->IsPriority().Get();
+        if (unitInfo.CanBuild && !unitInfo.IsObsolete) {
+            bool hasDesiredType = false;
+            bool hasForbiddenType = false;
+            bool hasPreferredType = false;
+            for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
+                if (HasUnitAiType(unitInfo.UnitType, desiredType)) {
+                    if (Definitions::GetUnitAiTypeDefinitions()
+                        .At(static_cast<unsigned int>(desiredType))->IsPriority().IsValid() &&
+                        Definitions::GetUnitAiTypeDefinitions()
+                        .At(static_cast<unsigned int>(desiredType))->IsPriority().Get()) {
+                        hasPreferredType = true;
+                    }
+                    hasDesiredType = true;
+                    break;
+                }
             }
-            break;
-        }
-        for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
-            if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
-                hasForbiddenType = true;
-                break;
+            for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
+                if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
+                    hasForbiddenType = true;
+                    break;
+                }
+            }
+            if (!hasDesiredType || hasForbiddenType || (bestUnitIsPreferred && !hasPreferredType)) continue;
+            if (unitInfo.MaintenainceResource != GameCore::ResourceTypes{-1}) {
+                const auto & playerResources = m_player->GetResources();
+                if (playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource) <=
+                    playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource) +
+                    playerResources.GetPowerResourceDemandPerTurn(unitInfo.MaintenainceResource)) continue;
+            }
+            FixedPoint efficiencyAgainstAll = unitInfo.EfficiencyAgainstEveryone;
+            FixedPoint efficiencyAgainstEnemy = unitInfo.EfficiencyAgainstAllEnemies;
+            if ((!bestUnitIsPreferred && hasPreferredType) ||
+                (efficiencyAgainstAll > bestOverallEfficiency && efficiencyAgainstEnemy > bestEnemyEfficiency)) {
+                bestType = unitInfo.UnitType;
+                bestTypes.push_back(unitInfo.UnitType, 1);
+                bestOverallEfficiency = efficiencyAgainstAll;
+                bestEnemyEfficiency = efficiencyAgainstEnemy;
+                bestUnitIsPreferred = hasPreferredType;
             }
         }
-        if (!hasDesiredType || hasForbiddenType) continue;
-
-        if (bestUnitIsPreferred && !hasPreferredType) continue;
-        if (unitInfo.MaintenainceResource != GameCore::ResourceTypes{-1}) {
-            const auto & playerResources = m_player->GetResources();
-            const FixedPoint supply = playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource);
-            const FixedPoint unitDemand = playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource);
-            const FixedPoint powerDemand = playerResources.GetPowerResourceDemandPerTurn(unitInfo.MaintenainceResource);
-            if (supply <= unitDemand + powerDemand) continue;
-        }
-        FixedPoint efficiencyAgainstAll = unitInfo.EfficiencyAgainstEveryone;
-        FixedPoint efficiencyAgainstEnemy = unitInfo.EfficiencyAgainstAllEnemies;
-        if (bestUnitIsPreferred || !hasPreferredType) {
-            if (!(efficiencyAgainstAll > bestOverallEfficiency &&
-                  efficiencyAgainstEnemy > bestEnemyEfficiency)) continue;
-        }
-        bestTypes.push_back(unitInfo.UnitType, 1);
-        bestType = unitInfo.UnitType;
-        bestOverallEfficiency = efficiencyAgainstAll;
-        bestEnemyEfficiency = efficiencyAgainstEnemy;
-        bestUnitIsPreferred = hasPreferredType;
     }
     if (bestTypes.size() == 1) return bestType;
-    if (bestTypes.size() <= 1) bestType = GameCore::UnitTypes{-1};
-    return bestType;
+    if (bestTypes.size() > 1) return bestType;
+    return GameCore::UnitTypes{-1};
 }
 
 // Linux XP2 RVA 0x21bf7b0
