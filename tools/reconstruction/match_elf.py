@@ -733,19 +733,41 @@ def invoke_target(image, obj, thunk, target, aliases, depth):
                                             references=body.evidence))
 
 
+def short_jump_offset(result):
+    """Find a single proven tail branch, possibly before a return block."""
+    old, new = result.original, result.candidate
+    if len(old) < 2 or len(new) != len(old) + 3 or result.unresolved:
+        return None
+    for off, proof in result.evidence.items():
+        if (proof.get("kind") != "function" or not 0 < off < len(old)
+                or old[off - 1] != 0xeb or new[off - 1] != 0xe9
+                or old[off + 1:] != new[off + 4:]):
+            continue
+        if off == len(old) - 1:
+            return off if old[:off - 1] == new[:off - 1] else None
+        # In RemovePortalAtPlot (0x2bd06c0) the null and empty paths
+        # branch over the tail call. Verify both destinations explicitly.
+        from match_diff import instructions
+        prefix = bytearray(old[:off - 1])
+        for pos, size, _ in instructions(old, 0):
+            if pos >= off - 1:
+                break
+            if (size == 2 and 0x70 <= old[pos] <= 0x7f
+                    and off + 1 <= pos + 2 + old[pos + 1] < len(old) and old[pos + 1] < 125):
+                prefix[pos + 1] += 3
+        if pos == off - 1 and prefix == new[:off - 1]:
+            return off
+    return None
+
+
 def short_tail_jump(result):
-    # Only the proven local branch may differ in width. Earlier calls
-    # (e.g. c_str at 0x2ce7737) must already match after relocation.
-    off = len(result.candidate) - 4
-    return (len(result.original) >= 2 and len(result.candidate) == len(result.original) + 3
-            and result.original[-2] == 0xeb and result.candidate[-5] == 0xe9
-            and result.original[:-2] == result.candidate[:-5] and not result.unresolved
-            and result.evidence.get(off, {}).get("kind") == "function")
+    return short_jump_offset(result) is not None
 
 
 def verify_short_tail(image, common, xp2, result, aliases):
     """Require actual unsplit XP2 bytes and the same independently verified local destination."""
-    if not short_tail_jump(result):
+    off = short_jump_offset(result)
+    if off is None:
         return None
     members = common.functions.get(xp2.name, ())
     if len(members) != 1:
@@ -754,20 +776,31 @@ def verify_short_tail(image, common, xp2, result, aliases):
     if (caller.info != xp2.info or caller.size != xp2.size
             or common.sections[caller.section].name != ".text"):
         return None
-    proof = result.evidence[len(result.candidate) - 4]
-    delta = caller.size + int.from_bytes(result.original[-1:], "little", signed=True)
-    siblings = common.functions.get(proof["symbol"], ())
-    if (len(siblings) != 1 or siblings[0].info != 2 or siblings[0].section != caller.section
-            or siblings[0].value != caller.value + delta or int(proof["address"], 16) != xp2.value + delta):
-        return None
-    peers = [s for s in image.functions.get(proof["symbol"], ()) if s.value == xp2.value + delta]
-    if (len(peers) != 1 or peers[0].info != 2 or peers[0].size != siblings[0].size
-            or compare(image, peers[0], common, siblings[0], aliases).status not in ("exact", "relocated")):
-        return None
+    # All direct local calls in the same section lose their relocation
+    # records as well. Require both compilers' layouts and every target
+    # body to agree, independent of the branch displacement.
+    local = {}
+    for pos, proof in result.evidence.items():
+        if proof.get("kind") != "function":
+            continue
+        width = 1 if pos == off else 4
+        if (pos != off and not (0 < pos <= off - 5 and result.original[pos - 1] == 0xe8)):
+            return None
+        delta = pos + width + int.from_bytes(result.original[pos:pos + width], "little", signed=True)
+        siblings = common.functions.get(proof["symbol"], ())
+        if (len(siblings) != 1 or siblings[0].info != 2 or siblings[0].section != caller.section
+                or siblings[0].value != caller.value + delta or int(proof["address"], 16) != xp2.value + delta):
+            return None
+        peers = [s for s in image.functions.get(proof["symbol"], ()) if s.value == xp2.value + delta]
+        if (len(peers) != 1 or peers[0].info != 2 or peers[0].size != siblings[0].size
+                or compare(image, peers[0], common, siblings[0], aliases).status not in ("exact", "relocated")):
+            return None
+        local[pos] = dict(proof, common_text=True)
     body = compare(image, xp2, common, caller, aliases)
-    if body.status not in ("exact", "relocated") or body.relocations != result.relocations - 1:
+    if (body.status not in ("exact", "relocated") or body.relocations != result.relocations - len(local)
+            or local.keys() & body.evidence.keys()):
         return None
-    body.evidence[caller.size - 1] = dict(proof, common_text=True)
+    body.evidence.update(local)
     return body
 
 

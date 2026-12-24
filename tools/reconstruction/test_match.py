@@ -615,6 +615,43 @@ class MatcherTest(unittest.TestCase):
         self.obj.code = lambda s: self.code if s == self.candidate else b"\x90"
         self.assertIsNone(resolve())
 
+    def test_short_jump_before_return_requires_both_local_targets_and_crossing_branches(self):
+        # je return, call lookup, je return, jmp remove, ret
+        self.obj.literal = lambda sym: None
+        self.original = b"\x74\x09\xe8" + struct.pack("<i", 32 - 7) + b"\x74\x02\xeb\x05\xc3"
+        self.code = b"\x74\x0c\xe8" + bytes(4) + b"\x74\x05\xe9" + bytes(4) + b"\xc3"
+        self.sym = self.sym._replace(size=len(self.original))
+        self.candidate = self.candidate._replace(size=len(self.code))
+        self.image.code = lambda s: self.original if s == self.sym else b"\xc3"
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        caller = self.candidate._replace(size=self.sym.size)
+        common = SimpleNamespace(functions={"method": [caller]}, sections={2: SimpleNamespace(name=".text")},
+                                 relocations={2: []}, code=lambda s: self.original if s == caller else b"\xc3")
+        for name, section, offset, delta in (("lookup", 3, 3, 32), ("remove", 4, 10, 16)):
+            split = Symbol(name, 2, section, 0, 1)
+            self.obj.functions[name] = [split]
+            self.obj.relocations[section] = []
+            self.obj.relocations[2].append(Relocation(self.candidate.value + offset, PC32, split, -4))
+            self.image.functions[name] = [Symbol(name, 2, 1, self.rva + delta, 1)]
+            common.functions[name] = [Symbol(name, 2, 2, caller.value + delta, 1)]
+
+        def resolve():
+            return verify_short_tail(self.image, common, self.sym, self.check(), {})
+
+        self.assertEqual(set(resolve().evidence), {3, 10})
+        code = self.code
+        for pos in (1, 8, 14):
+            self.code = code[:pos] + bytes([code[pos] ^ 1]) + code[pos + 1:]
+            self.assertIsNone(resolve())
+        self.code = code
+        for name in ("lookup", "remove"):
+            target, = common.functions[name]
+            common.functions[name] = [target._replace(value=target.value + 1)]
+            self.assertIsNone(resolve())
+            common.functions[name] = [target]
+        common.code = lambda s: b"\x90" if s.name == "lookup" else self.original if s == caller else b"\xc3"
+        self.assertIsNone(resolve())
+
     def test_short_jump_after_plt_call_verifies_both_relocations(self):
         helper = Symbol("helper", 2, 1, self.rva + 16, 1)
         split = helper._replace(section=3, value=0)

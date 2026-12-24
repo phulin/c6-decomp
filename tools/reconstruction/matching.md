@@ -43,10 +43,14 @@ When the only remaining differences are unresolved relocations and at least
 one refers to a local text section, the matcher also compiles that file
 without `-ffunction-sections`. This lets Clang emit short jumps between
 nearby helpers, as in the civic and technology graph sorts. The second
-object has its own incremental cache. A result from it requires every
+object has its own incremental cache. The general fallback requires every
 function in its shared `.text` section to match by unique symbol, binding,
 size, bytes, verified relocations and position relative to a single XP2
-base address. The JSON field `common_text_symbols` records how many symbols
+base address. For a short tail jump the matcher can instead prove the
+caller and each local destination individually. It checks the complete
+unsplit caller, the positions and bodies of the local callees and every
+split relocation. A branch over the jump to a return block must account
+for the three-byte change in jump length. The JSON field `common_text_symbols` records how many symbols
 passed that check. Object-only comparisons and calibration skip this step.
 
 Use `--file` for every registered address in a source, or `--all` to
