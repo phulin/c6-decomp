@@ -5,3 +5,4 @@
 template FixedPointT<8>::FixedPointT();
 template FixedPointT<8>::FixedPointT(int);
 template FixedPointT<8>::FixedPointT(const FixedPointT&);
+template bool FixedPointT<8>::operator==(const FixedPointT&) const;

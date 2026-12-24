@@ -81,6 +81,10 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include <algorithm>
+#include <cstring>
+
+template GameCore::AI::Operation::OperationTeam *
+Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1, 0>>::begin();
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_MY_CITY;
@@ -300,19 +304,19 @@ void Operation::InitializeTeamDefs() {
 // Linux XP2 RVA 0x21630f0
 bool Operation::IsFinished() const {
     const auto & knowledge = m_player->GetTargets().GetKnowledgeBase();
-    const auto type = m_target.get().TargetType;
-    if (type == TARGET_BARBARIAN_CAMP) {
+    if (m_target.get().TargetType == TARGET_BARBARIAN_CAMP) {
         for (const auto & camp : knowledge.GetKnownBarbCamps())
             if (camp.GetLocation() == m_target.get().Location) return false;
         return true;
     }
-    if (type == TARGET_ENEMY_COMBAT_DISTRICT || type == TARGET_ENEMY_PASSIVE_DISTRICT) {
+    if (m_target.get().TargetType == TARGET_ENEMY_COMBAT_DISTRICT ||
+        m_target.get().TargetType == TARGET_ENEMY_PASSIVE_DISTRICT) {
         for (const auto & city : knowledge.GetKnownCities())
             if (city.GetLocation() == m_target.get().Location) return false;
         return true;
     }
-    if (type == TARGET_MY_CITY) return false;
-    if (type == TARGET_SETTLE_LOCATION) return false;
+    if (m_target.get().TargetType == TARGET_MY_CITY ||
+        m_target.get().TargetType == TARGET_SETTLE_LOCATION) return false;
     return true;
 }
 
@@ -335,21 +339,26 @@ void Operation::SwitchToBackupTarget() {
     m_forceTargetSwitch = false;
 }
 
-// XP2 0x2163f73 writes the sorted difference over its first input.
+// XP2 helper 0x2165720, called at 0x2163f73, writes the sorted difference over its first input.
 // Merge forward since std::set_difference requires disjoint output.
-template<class Iterator, class Less>
-static Iterator RemoveRecruitedUnits(Iterator possible, Iterator possibleEnd,
-                                     Iterator desired, Iterator desiredEnd,
-                                     Iterator remaining, Less less) {
-    while (possible != possibleEnd && desired != desiredEnd) {
+template<class T, class Less>
+static T** RemoveRecruitedUnits(T** possible, T** possibleEnd,
+                                T** desired, T** desiredEnd, T** remaining, Less less) {
+    while (possible != possibleEnd) {
+        if (desired == desiredEnd) {
+            const auto count = possibleEnd - possible;
+            if (count) std::memmove(remaining, possible, count * sizeof(*possible));
+            return remaining + count;
+        }
         if (less(*possible, *desired)) {
-            *remaining++ = *possible++;
+            *remaining = *possible;
+            ++remaining;
+            ++possible;
         } else {
             if (!less(*desired, *possible)) ++possible;
             ++desired;
         }
     }
-    while (possible != possibleEnd) *remaining++ = *possible++;
     return remaining;
 }
 
