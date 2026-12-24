@@ -27,21 +27,6 @@ void GameCore::Definition::PrevailingWind::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x2974810
-int32 GameCore::Definition::PrevailingWind::GetMinimumLatitude() const {
-    return m_MinimumLatitude;
-}
-
-// Linux XP2 RVA 0x2974820
-int32 GameCore::Definition::PrevailingWind::GetMaximumLatitude() const {
-    return m_MaximumLatitude;
-}
-
-// Linux XP2 RVA 0x2974830
-int32 GameCore::Definition::PrevailingWind::GetWeight() const {
-    return m_Weight;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2205c70

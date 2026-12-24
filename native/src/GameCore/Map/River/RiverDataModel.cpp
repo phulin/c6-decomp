@@ -39,6 +39,11 @@ template unsigned Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::size() 
 
 namespace GameCore::Map::River {
 
+// Linux XP2 RVA 0x2de4640
+bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
+    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
+}
+
 // Linux XP2 RVA 0x2de4c00
 RiverDataModel::RiverDataModel(FAutoArchive & kParentArchive)
     : m_NextRiverID(AutoVariableString("m_NextRiverID"), kParentArchive),
@@ -82,29 +87,27 @@ Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
             bool bAddedOne = false;
             for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
                 const Instance * pkRiver = GetRiverByID(riverId);
-                if (pkRiver) {
-                    Localization::String szNextName;
-                    if (pkRiver->GetType() != NamedRiverTypes{-1}) {
-                        if (pkRiver->GetCustomName().GetLength()) {
-                            szNextName = pkRiver->GetCustomName().c_str();
-                        } else {
-                            const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
-                            if (pkRiverDef) {
-                                szNextName = static_cast<const Localization::String &>(Localization::Lookup(pkRiverDef->GetName()));
-                            }
-                        }
-
-                        if (!bAddedOne) {
-                            bAddedOne = true;
-                            szReturnValue = szNextName;
-                        } else {
-                            Localization::String szTemp(szReturnValue);
-                            szReturnValue = static_cast<const Localization::String &>(
-                                Localization::Lookup("LOC_RIVER_CONCATENATION_STRING"));
-                            szReturnValue << szTemp;
-                            szReturnValue << szNextName;
-                        }
+                if (!pkRiver) continue;
+                Localization::String szNextName;
+                if (pkRiver->GetType() == NamedRiverTypes{-1}) continue;
+                if (pkRiver->GetCustomName().GetLength()) {
+                    szNextName = pkRiver->GetCustomName().c_str();
+                } else {
+                    const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
+                    if (pkRiverDef) {
+                        szNextName = static_cast<const Localization::String &>(Localization::Lookup(pkRiverDef->GetName()));
                     }
+                }
+
+                if (!bAddedOne) {
+                    bAddedOne = true;
+                    szReturnValue = szNextName;
+                } else {
+                    Localization::String szTemp(szReturnValue);
+                    szReturnValue = static_cast<const Localization::String &>(
+                        Localization::Lookup("LOC_RIVER_CONCATENATION_STRING"));
+                    szReturnValue << szTemp;
+                    szReturnValue << szNextName;
                 }
             }
         }
