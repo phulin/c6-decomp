@@ -91,32 +91,25 @@ void DiplomaticTransition::EvaluateTransition() {
     m_transitionScore = 0;
     if (m_opponentPlayer == GameCore::PlayerTypes{-1}) return;
 
-    bool & mustTransition = m_mustTransition;
+    bool hasRequireTransitionCondition = m_hasRequiredMax || m_hasRequiredMin || m_condition != nullptr;
+    m_mustTransition = hasRequireTransitionCondition;
     if (m_hasRequiredMax) {
-        mustTransition = true;
-        mustTransition &= m_currentScore.AsInt() >= m_requiredMax;
-    } else {
-        mustTransition = true;
-        if (!m_hasRequiredMin) {
-            const bool hasRequireTransitionCondition = m_condition != nullptr;
-            mustTransition = hasRequireTransitionCondition;
-        }
-        if (m_hasRequiredMin) {
-            mustTransition &= m_currentScore.AsInt() <= m_requiredMin;
-        }
+        m_mustTransition &= m_currentScore.AsInt() >= m_requiredMax;
+    } else if (m_hasRequiredMin) {
+        m_mustTransition &= m_currentScore.AsInt() <= m_requiredMin;
     }
 
+    bool conditionMet = true;
     if (m_condition) {
         const auto & player = Context::Globals::GetPlayer(m_playerDiplomacy->GetPlayerId());
         const auto & opponent = Context::Globals::GetPlayer(m_opponentPlayer);
-        const bool conditionMet = (*m_condition)(player, opponent);
-        mustTransition &= conditionMet;
-        if (!conditionMet) return;
+        conditionMet = (*m_condition)(player, opponent);
+        m_mustTransition &= conditionMet;
     }
 
-    if (mustTransition) return;
-    if (m_hasAllowedMax && m_currentScore.AsInt() > m_allowedMax) return;
-    if (m_hasAllowedMin && m_currentScore.AsInt() < m_allowedMin) return;
+    if (m_mustTransition || !conditionMet) return;
+    if ((m_hasAllowedMax && m_currentScore.AsInt() > m_allowedMax) ||
+        (m_hasAllowedMin && m_currentScore.AsInt() < m_allowedMin)) return;
 
     for (auto & action : m_actionsGained) {
         FixedPoint dealValue = m_playerDiplomacy->DealValue(action, m_opponentPlayer);
@@ -128,8 +121,7 @@ void DiplomaticTransition::EvaluateTransition() {
 
         FixedPoint transitionActionScore{0};
         for (auto & transitionAction : m_transitionActions) {
-            FixedPoint transitionDealValue = m_playerDiplomacy->DealValue(transitionAction, m_opponentPlayer);
-            transitionActionScore = std::max(transitionActionScore, transitionDealValue);
+            transitionActionScore = std::max(transitionActionScore, m_playerDiplomacy->DealValue(transitionAction, m_opponentPlayer));
         }
         m_transitionScore += transitionActionScore;
     }

@@ -656,10 +656,10 @@ void StartPositioner::RecomputeRegionFertility() {
 
 // Linux XP2 RVA 0x2d0d3e0
 void StartPositioner::CreateMajorRegions(unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, int iLargestLandmass) {
-    for (const auto& area : m_ContinentInfo) {
+    for (auto& area : m_ContinentInfo) {
         if (area.m_uiFertility < uiMinMinorCivFertility) continue;
-        if (area.m_uiFertility >= uiMinMajorCivFertility &&
-            (iLargestLandmass == -1 || area.m_iLandmassID == iLargestLandmass)) {
+        if ((iLargestLandmass == -1 || area.m_iLandmassID == iLargestLandmass) &&
+            area.m_uiFertility >= uiMinMajorCivFertility) {
             GameCore::Map::StartRegion::Instance region;
             region.ChangePlotCount(area.m_iPlotCount);
             region.SetContinentType(area.m_eContinent);
