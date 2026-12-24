@@ -1,8 +1,11 @@
 #pragma once
 
 #include "GameEffects/Factories/EffectFactory.hpp"
-#include "GameEffects/Factories/Factory.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "Types/Vector.inl"
+
+#include <memory>
 
 namespace GameEffects::Factories {
 
@@ -38,7 +41,10 @@ bool EffectFactory<EffectType>::GetSupportsRemove() const { return true; }
 // Linux XP2 template EffectFactory.Create
 template<class EffectType>
 ModifierEffectReference EffectFactory<EffectType>::Create(const EffectParameters& parameters) {
-    return CreateInitialized<EffectType, ModifierEffectReference>(parameters);
+    Memory::Allocator<EffectType> allocator;
+    auto effect = std::allocate_shared<EffectType>(allocator);
+    if (!effect || !effect->Initialize(parameters)) return {};
+    return effect;
 }
 
 // Linux XP2 template EffectFactory.ValidateDefinition

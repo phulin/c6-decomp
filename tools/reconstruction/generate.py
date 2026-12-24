@@ -9,7 +9,7 @@ import re
 
 from free_functions import add_functions, stream_friends
 from instantiate import member_signatures, occurrence_factories
-from render import render, enum_decl, infer_access
+from render import render, enum_decl, infer_access, infer_effect_dispatch
 from templates import canonicalize
 from strings import refine
 from packing import recover_layouts
@@ -494,6 +494,9 @@ def generate(source, out):
     refine(records, incomplete, problems)
     recover_layouts(records, aliases)
     infer_access(records, problems)
+    with (ROOT / "docs/templates/factories/addresses.tsv").open() as stream:
+        archetypes = {int(r["rva"], 16): r["archetype"] for r in csv.DictReader(stream, delimiter="\t")}
+    infer_effect_dispatch(raw, records, archetypes, problems)
     functions = rows(source, "functions") if (source / "functions.jsonl").exists() else []
     tree = Tree(records, rows(source, "enums"), aliases, incomplete,
                 functions, problems, Path(__file__).with_name("host"))
