@@ -201,116 +201,111 @@ void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
 // Linux XP2 RVA 0x205c360
 void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     m_doneOffTurn = false;
-    if (!GlobalAi::HasAiPersonality(player) || player->IsBarbarian()) return;
+    if (GlobalAi::HasAiPersonality(player) && !player->IsBarbarian()) {
+        const auto type = GlobalAi::GetLeaderType(player);
+        auto& allianceHandler = Context::Globals::GetGame()->GetGlobalAi().GetAllianceHandler();
+        auto& diploActionHandler = Context::Globals::GetGame()->GetGlobalAi().GetDiploActionHandler();
+        auto& policyListReader = Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
+        (void)policyListReader;
 
-    const auto type = GlobalAi::GetLeaderType(player);
-    auto& allianceHandler = Context::Globals::GetGame()->GetGlobalAi().GetAllianceHandler();
-    auto& diploActionHandler = Context::Globals::GetGame()->GetGlobalAi().GetDiploActionHandler();
-    auto& policyListReader = Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
-    (void)policyListReader;
+        if (type != LeaderTypes{-1}) {
+            const auto* leader = Definitions::GetLeaderDefinitions().At(static_cast<uint>(type));
+            const char* leaderName = leader->GetLeaderType();
+            allianceHandler.ExecuteLeaderQuery(m_favoredAlliances.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            diploActionHandler.ExecuteLeaderQuery(m_actionPreference.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
 
-    if (type != LeaderTypes{-1}) {
-        const auto* leader = Definitions::GetLeaderDefinitions().At(static_cast<uint>(type));
-        const char* leaderName = leader->GetLeaderType();
-        allianceHandler.ExecuteLeaderQuery(m_favoredAlliances.edit(), leaderName,
-            player->GetCivilizationType(), player->GetHandicap());
-        diploActionHandler.ExecuteLeaderQuery(m_actionPreference.edit(), leaderName,
-            player->GetCivilizationType(), player->GetHandicap());
-
-        const GameEffects::DatabaseUtility& databaseUtility =
-            Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
-        const char* modifierQuery = databaseUtility.GetPlayerTraitModifiersSql();
-        const auto playerMods = databaseUtility.GetModifierDefinitions(modifierQuery, leaderName);
-        const GameEffects::RequirementSystem& requirementSystem =
-            Context::Globals::GetGame()->GetGameEffects()->GetRequirementSystem();
-        const GameCore::Tag::Repository* const tags = Context::Globals::GetTags();
-        auto& effectAnalyzer = Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
-        m_influenceModifiers.reserve(static_cast<uint>(playerMods.size()));
-        for (const auto& mod : playerMods) {
-            const auto subjectRequirementSet =
-                requirementSystem.GetRequirementSetDefinition(mod->GetSubjectRequirementSetId());
-            if (subjectRequirementSet) {
-                for (const auto& requirement : subjectRequirementSet->GetRequirements()) {
-                    const auto requirementDef = requirementSystem.GetRequirementDefinition(requirement);
-                    if (!requirementDef || !tags->HasTag(requirementDef->GetTypeId(), "INFLUENCE_REQUIREMENT"))
-                        continue;
-                    auto& analyzer = m_influenceModifiers.emplace_back();
-                    effectAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-                    break;
+            const GameEffects::DatabaseUtility& databaseUtility =
+                Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+            const char* const& modifierQuery = databaseUtility.GetPlayerTraitModifiersSql();
+            const auto& playerMods = databaseUtility.GetModifierDefinitions(modifierQuery, leaderName);
+            const GameEffects::RequirementSystem& requirementSystem =
+                Context::Globals::GetGame()->GetGameEffects()->GetRequirementSystem();
+            const GameCore::Tag::Repository* const& tags = Context::Globals::GetTags();
+            auto& effectAnalyzer = Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
+            m_influenceModifiers.reserve(static_cast<uint>(playerMods.size()));
+            for (const auto& mod : playerMods) {
+                const auto& subjectRequirementSet =
+                    requirementSystem.GetRequirementSetDefinition(mod->GetSubjectRequirementSetId());
+                if (subjectRequirementSet) {
+                    for (const auto& requirement : subjectRequirementSet->GetRequirements()) {
+                        const auto& requirementDef = requirementSystem.GetRequirementDefinition(requirement);
+                        if (requirementDef && tags->HasTag(requirementDef->GetTypeId(), "INFLUENCE_REQUIREMENT")) {
+                            auto& analyzer = m_influenceModifiers.emplace_back();
+                            effectAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+                            break;
+                        }
+                    }
                 }
             }
+        } else {
+            m_actionPreference.edit().assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), 0);
         }
-    } else {
-        m_actionPreference.edit().assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), 0);
+
+        auto& worldBuilder = Context::Globals::GetContext()->GetWorldBuilder();
+        if (!worldBuilder.IsActive()) {
+            m_metPlayerSignal = Context::Globals::GetGame()->GetSignals().OnPlayersMet.Subscribe(
+                Message::Slot(this, &Diplomatic::OnHasMet));
+            m_warStartedSignal = Context::Globals::GetGame()->GetSignals().OnWarDeclared.Subscribe(
+                Message::Slot(this, &Diplomatic::GoToWarWith));
+            m_warEndedSignal = Context::Globals::GetGame()->GetSignals().OnPeaceDeclared.Subscribe(
+                Message::Slot(this, &Diplomatic::MakePeaceWith));
+            m_dealEnactedSignal = Context::Globals::GetGame()->GetSignals().OnDealEnacted.Subscribe(
+                Message::Slot(this, &Diplomatic::OnDealEnacted));
+            m_dealRenegedSignal = Context::Globals::GetGame()->GetSignals().OnDealItemReneged.Subscribe(
+                Message::Slot(this, &Diplomatic::OnDealReneged));
+            m_denouncementHandle = Context::Globals::GetGame()->GetSignals().OnPlayerDenounced.Subscribe(
+                Message::Slot(this, &Diplomatic::OnDenounce));
+            m_denouncementEndedHandle = Context::Globals::GetGame()->GetSignals().OnDenounceEnded.Subscribe(
+                Message::Slot(this, &Diplomatic::OnDenounceEnded));
+            m_declaredFriendHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Subscribe(
+                Message::Slot(this, &Diplomatic::OnDeclaredFriend));
+            m_declaredFriendEndedHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Subscribe(
+                Message::Slot(this, &Diplomatic::OnDeclaredFriendEnded));
+            m_allianceHandle = Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Subscribe(
+                Message::Slot(this, &Diplomatic::OnAlliance));
+            m_allianceEndedHandle = Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Subscribe(
+                Message::Slot(this, &Diplomatic::OnAllianceEnded));
+            m_playerRevivedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Subscribe(
+                Message::Slot(this, &Diplomatic::ReinitializeStates));
+            m_playerIntroducedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Subscribe(
+                Message::Slot(this, &Diplomatic::OnPlayerIntroduced));
+            m_emergencyAllianceSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyAvailable.Subscribe(
+                Message::Slot(this, &Diplomatic::OnEmergencyAllianceOffered));
+            m_emergencyStartedSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyStarted.Subscribe(
+                Message::Slot(this, &Diplomatic::OnEmergencyAllianceStarted));
+            m_emergencyEndedSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyEnded.Subscribe(
+                Message::Slot(this, &Diplomatic::OnEmergencyAllianceEnded));
+
+            m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+                Message::Slot(this, &Diplomatic::DoTurnActivate));
+            m_startTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
+                // Linux XP2 RVA 0x2069a10
+                [this](const Control::ControlPriority&) {
+                    m_diplomaticStates.edit().ResetTurn();
+                    m_diploActionEvaluator.edit().ResetTurn();
+                    m_doneOffTurn = false;
+                    return true;
+                });
+            m_offTurnSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+                Message::Slot(this, &Diplomatic::DoOffTurn));
+            m_gaveInfluenceSignal = m_pPlayer->GetSignals().OnInfluenceGivenTo.Subscribe(
+                // Linux XP2 RVA 0x2069b30
+                [this](PlayerTypes other, int amount) {
+                    m_baseDiploScores.edit()[static_cast<int>(other)] += FixedPoint{amount};
+                });
+            m_receivedInfluenceSignal = m_pPlayer->GetSignals().OnInfluenceReceivedFrom.Subscribe(
+                // Linux XP2 RVA 0x2069c50
+                [this](PlayerTypes other, int amount) {
+                    m_baseDiploScores.edit()[static_cast<int>(other)] += FixedPoint{amount};
+                });
+            m_receivedContractSignal = m_pPlayer->GetSignals().OnReceivedNewContract.Subscribe(
+                Message::Slot(this, &Diplomatic::ReceiveContract));
+            m_changedDiplomaticStateSignal = m_pPlayer->GetSignals().ChangedDiplomaticState.Subscribe(
+                Message::Slot(this, &Diplomatic::OnChangedDiplomaticState));
+        }
     }
-
-    if (Context::Globals::GetContext()->GetWorldBuilder().IsActive()) return;
-
-    m_metPlayerSignal = Context::Globals::GetGame()->GetSignals().OnPlayersMet.Subscribe(
-        Message::Slot(this, &Diplomatic::OnHasMet));
-    m_warStartedSignal = Context::Globals::GetGame()->GetSignals().OnWarDeclared.Subscribe(
-        Message::Slot(this, &Diplomatic::GoToWarWith));
-    m_warEndedSignal = Context::Globals::GetGame()->GetSignals().OnPeaceDeclared.Subscribe(
-        Message::Slot(this, &Diplomatic::MakePeaceWith));
-    m_dealEnactedSignal = Context::Globals::GetGame()->GetSignals().OnDealEnacted.Subscribe(
-        Message::Slot(this, &Diplomatic::OnDealEnacted));
-    m_dealRenegedSignal = Context::Globals::GetGame()->GetSignals().OnDealItemReneged.Subscribe(
-        Message::Slot(this, &Diplomatic::OnDealReneged));
-    m_denouncementHandle = Context::Globals::GetGame()->GetSignals().OnPlayerDenounced.Subscribe(
-        Message::Slot(this, &Diplomatic::OnDenounce));
-    m_denouncementEndedHandle = Context::Globals::GetGame()->GetSignals().OnDenounceEnded.Subscribe(
-        Message::Slot(this, &Diplomatic::OnDenounceEnded));
-    m_declaredFriendHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Subscribe(
-        Message::Slot(this, &Diplomatic::OnDeclaredFriend));
-    m_declaredFriendEndedHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Subscribe(
-        Message::Slot(this, &Diplomatic::OnDeclaredFriendEnded));
-    struct AllianceSlot {
-        std::function<void(const Player::Instance*, const Player::Instance*, uint)> callback;
-        void operator()(const Player::Instance* first, const Player::Instance* second, AllianceTypes alliance) const {
-            callback(first, second, static_cast<uint>(alliance));
-        }
-    };
-    m_allianceHandle = Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Subscribe(
-        AllianceSlot{Message::Slot(this, &Diplomatic::OnAlliance)});
-    m_allianceEndedHandle = Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Subscribe(
-        AllianceSlot{Message::Slot(this, &Diplomatic::OnAllianceEnded)});
-    m_playerRevivedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Subscribe(
-        Message::Slot(this, &Diplomatic::ReinitializeStates));
-    m_playerIntroducedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Subscribe(
-        Message::Slot(this, &Diplomatic::OnPlayerIntroduced));
-    m_emergencyAllianceSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyAvailable.Subscribe(
-        Message::Slot(this, &Diplomatic::OnEmergencyAllianceOffered));
-    m_emergencyStartedSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyStarted.Subscribe(
-        Message::Slot(this, &Diplomatic::OnEmergencyAllianceStarted));
-    m_emergencyEndedSignal = Context::Globals::GetGame()->GetSignals().OnEmergencyEnded.Subscribe(
-        Message::Slot(this, &Diplomatic::OnEmergencyAllianceEnded));
-
-    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
-        Message::Slot(this, &Diplomatic::DoTurnActivate));
-    m_startTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
-        // Linux XP2 RVA 0x2069a10
-        [this](const Control::ControlPriority&) {
-            m_diplomaticStates.edit().ResetTurn();
-            m_diploActionEvaluator.edit().ResetTurn();
-            m_doneOffTurn = false;
-            return true;
-        });
-    m_offTurnSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
-        Message::Slot(this, &Diplomatic::DoOffTurn));
-    m_gaveInfluenceSignal = m_pPlayer->GetSignals().OnInfluenceGivenTo.Subscribe(
-        // Linux XP2 RVA 0x2069b30
-        [this](PlayerTypes other, int amount) {
-            m_baseDiploScores.edit()[static_cast<int>(other)] += FixedPoint{amount};
-        });
-    m_receivedInfluenceSignal = m_pPlayer->GetSignals().OnInfluenceReceivedFrom.Subscribe(
-        // Linux XP2 RVA 0x2069c50
-        [this](PlayerTypes other, int amount) {
-            m_baseDiploScores.edit()[static_cast<int>(other)] += FixedPoint{amount};
-        });
-    m_receivedContractSignal = m_pPlayer->GetSignals().OnReceivedNewContract.Subscribe(
-        Message::Slot(this, &Diplomatic::ReceiveContract));
-    m_changedDiplomaticStateSignal = m_pPlayer->GetSignals().ChangedDiplomaticState.Subscribe(
-        Message::Slot(this, &Diplomatic::OnChangedDiplomaticState));
 
     Database::IDatabaseConnection1* connection =
         Context::Globals::GetContext()->GetGameplayDatabase();
