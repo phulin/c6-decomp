@@ -5,6 +5,7 @@
 #include "GameCore/Map/Hexspace/Direction.hpp"
 #include <cstdlib>
 #include <algorithm>
+#include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/PlotDistance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
