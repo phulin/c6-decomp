@@ -35,6 +35,13 @@
 
 namespace GameCore::Map::Region {
 
+// Linux XP2 RVA 0x2d04550
+Builder::Builder(GameCore::Map::Instance* map)
+    : m_isInitialized(false), m_map(map), m_regionFinder(nullptr) {}
+
+// Linux XP2 RVA 0x2d04570
+Builder::~Builder() = default;
+
 // Linux XP2 RVA 0x2d04580
 void Builder::Initialize() {
     m_isInitialized = true;
@@ -335,14 +342,4 @@ int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,
     return nDesiredContinents;
 }
 
-// Linux XP2 RVA 0x2d04570
-Builder::~Builder() = default;
-
 } // namespace GameCore::Map::Region
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d04550
-Region::Builder::Builder(GameCore::Map::Instance * map) : m_isInitialized(false), m_map(map), m_regionFinder(nullptr) {}
-
-} // namespace GameCore::Map
