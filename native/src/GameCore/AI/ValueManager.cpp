@@ -3184,14 +3184,7 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
                     nearestCity->GetLocation().x, nearestCity->GetLocation().y};
                 const HEXVec_i targetHex{
                     target.GetLocation().x, target.GetLocation().y};
-                int directionRange;
-                {
-                    const auto direction = startHex - targetHex;
-                    const int i = std::abs(direction.i);
-                    const int j = std::abs(direction.j);
-                    const int k = std::abs(direction.k);
-                    directionRange = std::min(std::min(j + k, i + k), i + j);
-                }
+                const int directionRange = startHex.hex_distance(targetHex);
                 for (const auto & supportingCity : knowledge.GetKnownCities()) {
                     if (supportingCity.GetOwner() != city.GetOwner() ||
                         supportingCity.GetId().GetID() == city.GetID() ||
@@ -3205,11 +3198,7 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
                             GameCore::PSEUDOYIELD_CITY_DEFENSES, &player,
                             GameCore::PlayerTypes{-1}) * GameCore::FixedPoint{2};
 
-                        const auto offset = supportingLocation - targetHex;
-                        const int i = std::abs(offset.i);
-                        const int j = std::abs(offset.j);
-                        const int k = std::abs(offset.k);
-                        if (std::min(std::min(j + k, i + k), i + j) <= 5) {
+                        if (supportingLocation.hex_distance(targetHex) <= 5) {
                             value -= NormalizePseudoYields(
                                 GameCore::FixedPoint{supportingCity.GetDefense(false)} / GameCore::FixedPoint{melee},
                                 GameCore::PSEUDOYIELD_CITY_DEFENSES, &player,
