@@ -281,12 +281,6 @@ bool GameCore::Definition::District::IsFreeEmbark() const {
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x1fe2550
-const GameCore::Definition::Technology * District::GetPrereqTechReference() const { return m_PrereqTechReference; }
-
-// Linux XP2 RVA 0x1fe2570
-const GameCore::Definition::Civic * District::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-
 // Linux XP2 RVA 0x200dcb0
 const char * District::GetDistrictType() const { return m_DistrictType.c_str(); }
 

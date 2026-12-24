@@ -744,7 +744,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
             auto modifiers = databaseUtility.GetModifierDefinitions(
                 modQuery, allianceDef->GetAllianceType(), level.c_str());
             auto& modifierList = m_allianceModifiers[i].emplace_back();
-            modifierList.reserve(modifiers.size());
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
             for (const auto& mod : modifiers) {
                 auto& analyzer = modifierList.emplace_back();
                 m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -758,7 +758,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& buildingDef : buildings) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, buildingDef->GetBuildingType());
         auto& modifierList = m_buildingModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -771,7 +771,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& commemorationDef : commemorations) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, commemorationDef->GetCommemorationType());
         auto& modifierList = m_commemorationModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -786,7 +786,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
         auto modifiers = databaseUtility.GetModifierDefinitions(
             modQuery, resolutionDef->GetResolutionType(), "1");
         auto& modifierOneList = m_congressResolutionOptOneModifiers.emplace_back();
-        modifierOneList.reserve(modifiers.size());
+        modifierOneList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierOneList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -795,7 +795,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
         modifiers = databaseUtility.GetModifierDefinitions(
             modQuery, resolutionDef->GetResolutionType(), "2");
         auto& modifierTwoList = m_congressResolutionOptTwoModifiers.emplace_back();
-        modifierTwoList.reserve(modifiers.size());
+        modifierTwoList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierTwoList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -808,7 +808,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& districtDef : districts) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, districtDef->GetDistrictType());
         auto& modifierList = m_districtModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -821,7 +821,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& governorDef : governors) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, governorDef->GetGovernorType());
         auto& modifierList = m_governorModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -834,7 +834,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& promotionDef : govPromotions) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotionDef->GetGovernorPromotionType());
         auto& modifierList = m_governorPromotionModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -847,7 +847,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& improvementDef : improvements) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, improvementDef->GetImprovementType());
         auto& modifierList = m_improvementModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -859,19 +859,16 @@ void GlobalAi::InitializeModifierAnalyzers() {
     modQuery = GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql();
     for (const auto& leaderDef : leaders) {
         auto& modifierList = m_playerModifiers.emplace_back();
-        const auto& civilizations = leaderDef->GetCivilizationCollection();
         int numCivsForLeader = 0;
-        for (const auto& civilizationDef : civilizations) {
-            if (numCivsForLeader == 0) {
-                auto modifiers = databaseUtility.GetModifierDefinitions(
-                    modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
-                modifierList.reserve(modifiers.size());
-                for (const auto& mod : modifiers) {
-                    auto& analyzer = modifierList.emplace_back();
-                    m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
-                }
+        for (const auto& civilizationDef : leaderDef->GetCivilizationCollection()) {
+            if (numCivsForLeader++ != 0) break;
+            auto modifiers = databaseUtility.GetModifierDefinitions(
+                modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
+            modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
+            for (const auto& mod : modifiers) {
+                auto& analyzer = modifierList.emplace_back();
+                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
             }
-            ++numCivsForLeader;
         }
     }
 
@@ -881,7 +878,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& projectDef : projects) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, projectDef->GetProjectType());
         auto& modifierList = m_projectModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -894,7 +891,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& policyDef : policies) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, policyDef->GetPolicyType());
         auto& modifierList = m_policyModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
@@ -907,7 +904,7 @@ void GlobalAi::InitializeModifierAnalyzers() {
     for (const auto& unitDef : units) {
         auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, unitDef->GetUnitType());
         auto& modifierList = m_unitAbilityModifiers.emplace_back();
-        modifierList.reserve(modifiers.size());
+        modifierList.reserve(static_cast<unsigned int>(modifiers.size()));
         for (const auto& mod : modifiers) {
             auto& analyzer = modifierList.emplace_back();
             m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
