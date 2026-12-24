@@ -132,9 +132,14 @@ int32 IPlayerTechs::lSetResearchingTech(lua_State* L) {
         Utility::NumberOrHashArray kArray;
         Utility::GetNumberOrHashArray(L, 2, kArray);
         if (kArray.size()) {
-            // Lua supplies integers. Convert each value before the queue reads it as an enum.
+            // XP2 passes the integer buffer to the enum queue. Convert each ID
+            // before insertion so the queue only reads objects of its own type.
+            const auto* ids = kArray.data();
+            auto count = kArray.size();
             Utilities::Queue<TechTypes, 4> kQueue;
-            for (int value : kArray) kQueue.PushBack(static_cast<TechTypes>(value));
+            do {
+                kQueue.PushBack(static_cast<TechTypes>(*ids++));
+            } while (--count);
             Player::Techs::InsertMode eInsertMode = Player::Techs::EXCLUSIVE;
             if (lua_gettop(L) >= 3)
                 eInsertMode = static_cast<Player::Techs::InsertMode>(lua_tointeger(L, 3));
