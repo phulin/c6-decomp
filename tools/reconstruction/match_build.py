@@ -891,6 +891,13 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src" / relations
                 and game_relations not in includes):
             context.extend(["-include", game_relations])
+        # DiscoveryOrderToString (0x269c3c0) sees the HeroClass vector
+        # subscript instantiated in HeroesManager.cpp. Its At lookup has
+        # no unwind edge while the temporary string is live.
+        heroes = "GameCore/Game/HeroesManager.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Player/HeroesLogging.cpp"
+                and heroes not in includes):
+            context.extend(["-include", heroes])
         # SparsePlotData::Size uses the integer index vector for river
         # queries. Diplomatic.cpp:256 (0x205bf6b) reads that vector without
         # cleanup, and its IndexList assignment only guards edit().
