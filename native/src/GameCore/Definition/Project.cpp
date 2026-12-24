@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ProjectTypeHash.inl"
 #include "GameCore/Definition/ProjectSpaceRace.inl"
 #include "GameCore/Definition/ProjectDistrict.inl"
 #include "String/BasicT.inl"
@@ -30,11 +31,6 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
-
-// Linux XP2 RVA 0x1fe2840
-uint32 GameCore::Definition::Project::GetTypeHash() const {
-    return m_ProjectTypeHash;
-}
 
 // Linux XP2 RVA 0x20a0f90
 int32 GameCore::Definition::Project::GetCost() const {

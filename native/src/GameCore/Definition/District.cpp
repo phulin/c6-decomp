@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictValue.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -18,11 +19,6 @@ bool GameCore::Definition::District::IsOnePerCity() const {
 // Linux XP2 RVA 0x1fe2af0
 bool GameCore::Definition::District::IsRequiresPopulation() const {
     return m_RequiresPopulation;
-}
-
-// Linux XP2 RVA 0x1fe5b80
-uint32 GameCore::Definition::District::GetTypeHash() const {
-    return m_DistrictTypeHash;
 }
 
 // Linux XP2 RVA 0x2003810
