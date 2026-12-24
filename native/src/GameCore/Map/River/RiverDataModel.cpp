@@ -34,6 +34,9 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 
+// SparsePlotData::Size uses this index vector in the river queries.
+template unsigned Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::size() const;
+
 namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2de4c00
@@ -73,8 +76,8 @@ Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
     if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
         const NamedRiverTypes eFloodableRiver = RiverDataModel::GetRiverForFloodplain(iPlotIndex);
         if (eFloodableRiver != NamedRiverTypes{-1}) {
-            const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(eFloodableRiver));
-            szReturnValue = static_cast<const Localization::String &>(Localization::Lookup(pkRiverDef->GetName()));
+            szReturnValue = Localization::Lookup(
+                kRivers.Find(static_cast<uint32_t>(eFloodableRiver))->GetName());
         } else {
             bool bAddedOne = false;
             for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
