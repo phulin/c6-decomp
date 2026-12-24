@@ -272,16 +272,12 @@ void Homeland::DoTurnEnd(GameCore::AI::Control::ControlPriority) {
 // Linux XP2 RVA 0x2135230
 void Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     if (!(m_priority == priority) || !firstActivation) return;
-    if (!m_pPlayer->IsBarbarian()) {
-        const auto& moves = m_prioritizedMoves.get();
-        const auto firstSettler = std::find_if(moves.begin(), moves.end(), [](const Move& move) {
+    const auto& moves = m_prioritizedMoves.get();
+    if (!m_pPlayer->IsBarbarian() &&
+        std::find_if(moves.begin(), moves.end(), [](const Move& move) {
             return move.GetType() == MOVE_FIRST_TURN_SETTLER;
-        });
-        if (firstSettler != moves.end() && m_pPlayer->GetCities().GetList().Size() == 0) {
-            m_additionalPriority = GameCore::AI::Control::ControlPriority{3};
-        } else {
-            m_additionalPriority = GameCore::AI::Control::ControlPriority{-1};
-        }
+        }) != moves.end() && m_pPlayer->GetCities().GetList().Size() == 0) {
+        m_additionalPriority = GameCore::AI::Control::ControlPriority{3};
     } else {
         m_additionalPriority = GameCore::AI::Control::ControlPriority{-1};
     }
@@ -1219,24 +1215,24 @@ const GameCore::Map::Plot::Instance * Homeland::GetClosestUnrevealedPlotInRegion
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(
             static_cast<GameCore::PlayerTypes>(unit->GetOwner()));
-    int numPlots = map->GetPlotCount();
     const GameCore::Map::Plot::Instance * bestPlot = nullptr;
     int bestDistance = 0;
+    int numPlots = map->GetPlotCount();
     for (int i = 0; i < numPlots; ++i) {
         const GameCore::Map::Plot::Instance *const plot = map->GetPlotUnchecked(i);
         unsigned int plotRegion = plot->GetRegion()
             ? plot->GetRegion()->GetID() : static_cast<unsigned int>(-1);
         if (std::find(regionIds.begin(), regionIds.end(), plotRegion) == regionIds.end())
             continue;
-        if (visibility.IsRevealed(static_cast<unsigned int>(i))) continue;
-        if (bestPlot && map->GetPlotDistance(origin, plot->GetLocation()) >= bestDistance)
-            continue;
-        if (plot->GetUnitCount() != 0) continue;
-        if (!GameCore::Unit::Placement::IsValidLocation(
-                unit, plot->GetLocation(), 0, nullptr, 0x7fffffff, {})) continue;
-        if (plot->GetUnitCount() != 0) continue;
-        bestDistance = map->GetPlotDistance(origin, plot->GetLocation());
-        bestPlot = plot;
+        if (!visibility.IsRevealed(static_cast<unsigned int>(i)) &&
+            (!bestPlot || map->GetPlotDistance(origin, plot->GetLocation()) < bestDistance) &&
+            plot->GetUnitCount() == 0 &&
+            GameCore::Unit::Placement::IsValidLocation(
+                unit, plot->GetLocation(), 0, nullptr, 0x7fffffff, {})) {
+            if (plot->GetUnitCount() != 0) continue;
+            bestDistance = map->GetPlotDistance(origin, plot->GetLocation());
+            bestPlot = plot;
+        }
     }
     return bestPlot;
 }
@@ -1249,24 +1245,24 @@ const GameCore::Map::Plot::Instance * Homeland::GetClosestUnrevealedPlotInArea(
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(
             static_cast<GameCore::PlayerTypes>(unit->GetOwner()));
-    int numPlots = map->GetPlotCount();
     const GameCore::Map::Plot::Instance * bestPlot = nullptr;
     int bestDistance = 0;
+    int numPlots = map->GetPlotCount();
     for (int i = 0; i < numPlots; ++i) {
         const GameCore::Map::Plot::Instance *const plot = map->GetPlotUnchecked(i);
         if (!plot) continue;
         unsigned int plotArea = plot->GetArea()
             ? static_cast<unsigned int>(plot->GetArea()->GetID())
             : static_cast<unsigned int>(-1);
-        if (plotArea != areaId || visibility.IsRevealed(static_cast<unsigned int>(i))) continue;
-        const bool closer = !bestPlot ||
-            map->GetPlotDistance(origin, plot->GetLocation()) < bestDistance;
-        if (plot->GetUnitCount() != 0) continue;
-        if (!GameCore::Unit::Placement::IsValidLocation(
-                unit, plot->GetLocation(), 0, nullptr, 0x7fffffff, {})) continue;
-        if (!closer) continue;
-        bestDistance = map->GetPlotDistance(origin, plot->GetLocation());
-        bestPlot = plot;
+        if (plotArea != areaId) continue;
+        if (!visibility.IsRevealed(static_cast<unsigned int>(i)) &&
+            (!bestPlot || map->GetPlotDistance(origin, plot->GetLocation()) < bestDistance) &&
+            plot->GetUnitCount() == 0 &&
+            GameCore::Unit::Placement::IsValidLocation(
+                unit, plot->GetLocation(), 0, nullptr, 0x7fffffff, {})) {
+            bestDistance = map->GetPlotDistance(origin, plot->GetLocation());
+            bestPlot = plot;
+        }
     }
     return bestPlot;
 }
