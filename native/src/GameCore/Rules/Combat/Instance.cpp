@@ -212,38 +212,37 @@ int Instance::CalculateDamage(const Unit::Instance* pkAttacker,
                               CombatTypes eCombatType,
                               bool bUseAverage) {
     DamageParameters kParams;
-    kParams.xAttackerStrength = xAttackerStrength;
     kParams.xDefenderStrength = xDefenderStrength;
+    kParams.xAttackerStrength = xAttackerStrength;
+    kParams.bUseAverage = bUseAverage;
     kParams.iOuterDefenseDamage = pkDefender->GetDamage(
         DefenseTypes::DISTRICT_DEFENSE_OUTER);
     kParams.iOuterDefenseMaxHitPoints = pkDefender->GetMaxDamage(
         DefenseTypes::DISTRICT_DEFENSE_OUTER);
     kParams.eDefenseType = eDefenseType;
-    kParams.bUseAverage = bUseAverage;
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkDefender->GetOwner());
 
     int iUrbanDefenses = 0;
-    const PlayerTypes eDistrictOwner = pkDefender->GetOwner();
-    if (eDistrictOwner != PlayerTypes::NO_PLAYER) {
-        const Player::Instance& kPlayer = Context::Globals::GetPlayer(eDistrictOwner);
+    bool bPreventBypassOuterDefenses = false;
+    bool bPreventMeleeAttackOuterDefenses = false;
+    if (pkDefender->GetOwner() != PlayerTypes::NO_PLAYER) {
         if (kPlayer.IsFreeCities()) {
             if (pkDefender->IsDefensible()) {
                 const City::Instance* pkCity = pkDefender->GetCity();
-                const FreeCities::Instance* pkFreeCity =
-                    FreeCities::Manager::Get().GetFreeCityAt(pkCity->GetLocation());
+                const FreeCities::Manager& kManager = FreeCities::Manager::Get();
+                const FreeCities::Instance* pkFreeCity = kManager.GetFreeCityAt(pkCity->GetLocation());
                 if (pkFreeCity) iUrbanDefenses = pkFreeCity->GetUrbanDefenses();
             }
         } else {
             iUrbanDefenses = kPlayer.GetCities().GetCityUrbanDefenses();
         }
-    }
 
-    bool bPreventBypassOuterDefenses = false;
-    bool bMeleeAttackOuterDefenses = false;
-    if (pkDefender->IsDefensible()) {
-        const City::Instance* pkCity = pkDefender->GetCity();
-        if (pkCity) {
-            bPreventBypassOuterDefenses = pkCity->GetPreventBypassOuterDefenses();
-            bMeleeAttackOuterDefenses = pkCity->GetPreventMeleeAttackOuterDefenses();
+        if (pkDefender->IsDefensible()) {
+            const City::Instance* pkCity = pkDefender->GetCity();
+            if (pkCity) {
+                bPreventBypassOuterDefenses = pkCity->GetPreventBypassOuterDefenses();
+                bPreventMeleeAttackOuterDefenses = pkCity->GetPreventMeleeAttackOuterDefenses();
+            }
         }
     }
     kParams.bBypassDefenses = iUrbanDefenses == 0 &&
@@ -259,64 +258,60 @@ int Instance::CalculateDamage(const Unit::Instance* pkAttacker,
     if (CanAttackTarget(pkAttacker, pkDefender, eCombatType)) {
         iDamage = CalculateDamage(kParams);
     }
-    if (eDefenseType != DefenseTypes::DISTRICT_DEFENSE_OUTER || iDamage <= 0) {
-        return iDamage;
-    }
-
-    int iPercentToDefenses = 0;
-    if (eCombatType == CombatTypes::COMBAT_BOMBARD) {
-        iPercentToDefenses =
-            Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_BOMBARD();
-    } else if (eCombatType == CombatTypes::COMBAT_RANGED) {
-        iPercentToDefenses =
-            Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_RANGED();
-        if (pkAttacker->GetCombatModifiers().GetIgnoreRangedVsDistrictPenalty()) {
-            iPercentToDefenses =
-                Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_BOMBARD();
-        }
-    } else if (eCombatType == CombatTypes::COMBAT_MELEE) {
-        bool bCanAttackOuterDefenses = iUrbanDefenses > 0 || bMeleeAttackOuterDefenses;
-        if (!bCanAttackOuterDefenses) {
-            bCanAttackOuterDefenses = CanMeleeAttackOuterDefenses(pkDefender, pkAttacker);
-        }
+    if (eDefenseType == DefenseTypes::DISTRICT_DEFENSE_OUTER && iDamage > 0) {
+        int iPercentToDefenses = 0;
         bool bWholeGamePromotionClass = false;
         bool bWholeGameSameReligion = false;
-        const PlayerTypes eAttackerOwner = pkAttacker->GetOwner();
-        if (eAttackerOwner != PlayerTypes::NO_PLAYER) {
-            const Player::Instance& kAttackingPlayer =
-                Context::Globals::GetPlayer(eAttackerOwner);
+        if (pkAttacker->GetOwner() != PlayerTypes::NO_PLAYER) {
+            const Player::Instance& kAttackingPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
             const auto& unitDefs = Definitions::GetUnitDefinitions();
             const auto* classRef = unitDefs.Find(static_cast<uint32>(pkAttacker->GetType()))
                 ->GetPromotionClassReference();
             if (classRef) {
-                const UnitPromotionClassTypes ePromotionClass =
-                    static_cast<UnitPromotionClassTypes>(classRef->GetCollectionIndex());
+                const auto ePromotionClass = static_cast<UnitPromotionClassTypes>(classRef->GetCollectionIndex());
                 bWholeGamePromotionClass =
-                    kAttackingPlayer.GetUnits().GetEnableWallAttackWholeGamePromotionClass(
-                        ePromotionClass);
-                const Player::Religion& religion = kAttackingPlayer.GetReligion();
-                const UnitPromotionClassTypes eUnitPromotionClass =
-                    static_cast<UnitPromotionClassTypes>(
-                        pkAttacker->GetDefinition()->GetPromotionClassHash());
-                if (religion.GetEnableWallAttackWholeGameSameReligion() ||
-                    religion.GetEnableWallAttackWholeGameSameReligionPromotionClass(
-                        eUnitPromotionClass)) {
-                    const City::Instance* pkCity = pkDefender->GetCity();
-                    bWholeGameSameReligion = pkCity &&
-                        religion.GetReligionTypeCreated() ==
-                            pkCity->GetReligion().GetMajorityReligion();
+                    kAttackingPlayer.GetUnits().GetEnableWallAttackWholeGamePromotionClass(ePromotionClass);
+            }
+
+            const City::Instance* pkCity = pkDefender->GetCity();
+            if (pkCity) {
+                if (kAttackingPlayer.GetReligion().GetEnableWallAttackWholeGameSameReligion() ||
+                    kAttackingPlayer.GetReligion().GetEnableWallAttackWholeGameSameReligionPromotionClass(
+                        static_cast<UnitPromotionClassTypes>(pkAttacker->GetDefinition()->GetPromotionClassHash()))) {
+                    bWholeGameSameReligion = kAttackingPlayer.GetReligion().GetReligionTypeCreated() ==
+                        pkCity->GetReligion().GetMajorityReligion();
                 }
             }
         }
-        if (bCanAttackOuterDefenses || bWholeGamePromotionClass || bWholeGameSameReligion) {
-            iPercentToDefenses =
-                Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_BOMBARD();
-        } else {
-            iPercentToDefenses =
-                Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_MELEE();
+
+        switch (eCombatType) {
+        case CombatTypes::COMBAT_MELEE:
+            if ((iUrbanDefenses == 0 && !bPreventMeleeAttackOuterDefenses &&
+                 CanMeleeAttackOuterDefenses(pkDefender, pkAttacker)) ||
+                bWholeGamePromotionClass || bWholeGameSameReligion) {
+                iPercentToDefenses =
+                    Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_BOMBARD();
+            } else {
+                iPercentToDefenses =
+                    Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_MELEE();
+            }
+            break;
+        case CombatTypes::COMBAT_RANGED:
+            iPercentToDefenses = Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_RANGED();
+            if (pkAttacker->GetCombatModifiers().GetIgnoreRangedVsDistrictPenalty()) {
+                iPercentToDefenses =
+                    Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_BOMBARD();
+            }
+            break;
+        case CombatTypes::COMBAT_BOMBARD:
+            iPercentToDefenses = Context::Globals::GetParameters()->COMBAT_DEFENSE_DAMAGE_PERCENT_BOMBARD();
+            break;
+        default:
+            break;
         }
+        iDamage = iDamage * iPercentToDefenses / 100;
     }
-    return iDamage * iPercentToDefenses / 100;
+    return iDamage;
 }
 
 // Linux XP2 RVA 0x2bd93b0
@@ -327,32 +322,24 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
                                         CombatVersusTypes eVersusType,
                                         bool bDefeated,
                                         PlayerTypes eDefendingPlayer) {
-    if (bComputeForAttacker) {
-        if (!pkAttacker) return 0;
-        if (!pkAttacker->GetExperience().CanEarnExperience(pkDefender)) return 0;
-    } else {
-        if (!pkDefender) return 0;
-        if (!pkDefender->GetExperience().CanEarnExperience(pkAttacker)) return 0;
-        if (!pkDefender->IsCombat()) return 0;
-    }
+    if (bComputeForAttacker && (!pkAttacker || !pkAttacker->GetExperience().CanEarnExperience(pkDefender)))
+        return 0;
+    if (!bComputeForAttacker &&
+             (!pkDefender || !pkDefender->GetExperience().CanEarnExperience(pkAttacker) || !pkDefender->IsCombat()))
+        return 0;
 
     if (pkAttacker) {
         if (pkDefender) {
             if (pkDefender->GetOwner() != PlayerTypes::NO_PLAYER) {
-                const Player::Instance& kAttackingPlayer =
-                    Context::Globals::GetPlayer(pkAttacker->GetOwner());
-                const Player::Instance& kDefendingPlayer =
-                    Context::Globals::GetPlayer(pkDefender->GetOwner());
-                const int iMaxBarbLevel =
-                    Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL();
+                const Player::Instance& kAttackingPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
+                const Player::Instance& kDefendingPlayer = Context::Globals::GetPlayer(pkDefender->GetOwner());
+                const int iMaxBarbLevel = Context::Globals::GetParameters()->EXPERIENCE_MAX_BARB_LEVEL();
                 const int iMaxPromotedExperienceFromBarbs =
                     Context::Globals::GetParameters()->EXPERIENCE_BARB_SOFT_CAP();
-                if (bComputeForAttacker) {
-                    if (kDefendingPlayer.IsBarbarian() || kDefendingPlayer.IsFreeCities()) {
-                        if (pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel)
-                            return iMaxPromotedExperienceFromBarbs;
-                    }
-                } else if (kAttackingPlayer.IsBarbarian() || kAttackingPlayer.IsFreeCities()) {
+                if (bComputeForAttacker && (kDefendingPlayer.IsBarbarian() || kDefendingPlayer.IsFreeCities())) {
+                    if (pkAttacker->GetExperience().GetLevel() >= iMaxBarbLevel)
+                        return iMaxPromotedExperienceFromBarbs;
+                } else if (!bComputeForAttacker && (kAttackingPlayer.IsBarbarian() || kAttackingPlayer.IsFreeCities())) {
                     if (pkDefender->GetExperience().GetLevel() >= iMaxBarbLevel)
                         return iMaxPromotedExperienceFromBarbs;
                 }
@@ -363,13 +350,14 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
     const FixedPoint xAttackerModifier = pkAttacker
         ? pkAttacker->GetExperience().GetExperienceModifier(true)
         : FixedPoint(1);
-    if (eVersusType == CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT) {
+    switch (eVersusType) {
+    case CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT:
         return Context::Globals::GetParameters()->EXPERIENCE_DISTRICT_VS_UNIT();
-    }
-    if (eVersusType == CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT) {
+    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT: {
         bool bAttackingFreeCity = false;
         if (eDefendingPlayer != PlayerTypes::NO_PLAYER) {
-            bAttackingFreeCity = Context::Globals::GetPlayer(eDefendingPlayer).IsFreeCities();
+            const Player::Instance& kDefendingPlayer = Context::Globals::GetPlayer(eDefendingPlayer);
+            bAttackingFreeCity = kDefendingPlayer.IsFreeCities();
         }
         int iVsDistrictXP = 0;
         if (bDefeated) {
@@ -406,9 +394,13 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
         if (bComputeForAttacker) {
             return (FixedPoint(iVsDistrictXP) * xAttackerModifier).Ceil();
         }
+        break;
+    }
+    default:
+        break;
     }
 
-    if (!pkAttacker || !pkDefender) return 0;
+    if (pkAttacker == nullptr || pkDefender == nullptr) return 0;
     FixedPoint xRanged(Context::Globals::GetParameters()->EXPERIENCE_NOT_COMBAT_RANGED());
     FixedPoint xAttackerStrength(pkAttacker->GetCombat(false));
     FixedPoint xDefenderStrength(pkDefender->GetCombat(false));
@@ -418,12 +410,17 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
     if (bDefeated) {
         xDefeated = Context::Globals::GetParameters()->EXPERIENCE_KILL_BONUS();
     }
-    if (eCombatType == CombatTypes::COMBAT_RANGED) {
+    switch (eCombatType) {
+    case CombatTypes::COMBAT_RANGED:
         xRanged = Context::Globals::GetParameters()->EXPERIENCE_COMBAT_RANGED();
         xAttackerStrength = pkAttacker->GetRangedCombat();
-    } else if (eCombatType == CombatTypes::COMBAT_BOMBARD) {
+        break;
+    case CombatTypes::COMBAT_BOMBARD:
         xRanged = Context::Globals::GetParameters()->EXPERIENCE_COMBAT_RANGED();
         xAttackerStrength = pkAttacker->GetBombardCombat();
+        break;
+    default:
+        break;
     }
     if (xAttackerStrength <= FixedPoint(0) || xDefenderStrength <= FixedPoint(0)) return 0;
 
@@ -431,15 +428,11 @@ int Instance::CalculateExperienceEarned(bool bComputeForAttacker,
     if (bComputeForAttacker) {
         const FixedPoint xAttackerBonus(
             Context::Globals::GetParameters()->EXPERIENCE_COMBAT_ATTACKER_BONUS());
-        const FixedPoint xStrengthRatio =
-            (xDefeated * xDefenderStrength) / xAttackerStrength;
-        iExperience = (FixedPoint((xAttackerBonus + xRanged + xStrengthRatio).Ceil()) *
-                       xDefenderModifier).Ceil();
+        iExperience = (xAttackerBonus + xRanged + xDefeated * xDefenderStrength / xAttackerStrength).Ceil();
+        iExperience = (FixedPoint(iExperience) * xAttackerModifier).Ceil();
     } else {
-        const FixedPoint xStrengthRatio =
-            (xDefeated * xAttackerStrength) / xDefenderStrength;
-        iExperience = (FixedPoint((xRanged + xStrengthRatio).Ceil()) *
-                       xDefenderModifier).Ceil();
+        iExperience = (xRanged + xDefeated * xAttackerStrength / xDefenderStrength).Ceil();
+        iExperience = (FixedPoint(iExperience) * xDefenderModifier).Ceil();
     }
     const int iMaximumExperience =
         Context::Globals::GetParameters()->EXPERIENCE_MAXIMUM_ONE_COMBAT();
@@ -686,64 +679,59 @@ bool Instance::CanAttackTarget(PlayerTypes eAttackingPlayer,
 bool Instance::CanAttackTarget(const Unit::Instance* pkAttacker,
                                const Unit::Instance* pkDefender,
                                CombatTypes eCombatType) {
+    bool bCanAttack = false;
     if (!pkAttacker->GetCanAttackAfterMoving() && pkAttacker->HasMoved()) return false;
-    if (eCombatType == CombatTypes::COMBAT_RELIGIOUS &&
-        pkAttacker->GetReligion().GetReligiousStrength() > 0) {
-        return pkDefender->GetReligion().GetReligiousStrength() > 0;
+    if (pkAttacker->GetReligion().GetReligiousStrength() > 0) {
+        if (eCombatType == CombatTypes::COMBAT_RELIGIOUS)
+            return pkDefender->GetReligion().GetReligiousStrength() > 0;
     }
-    if (!pkAttacker->IsCombat()) return false;
-    if (!pkAttacker->GetDefinition()->IsCanTargetAir() &&
-        pkDefender->GetDomain() == DomainTypes::DOMAIN_AIR) {
-        return false;
-    }
-    if (eCombatType == CombatTypes::COMBAT_MELEE) {
-        if (pkAttacker->GetRangedCombat() >= pkAttacker->GetCombat(false)) return false;
-        if (pkAttacker->GetBombardCombat() >= pkAttacker->GetCombat(false)) return false;
-        if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_LAND && pkDefender->IsEmbarked()) return false;
-        if (pkAttacker->GetDomain() != pkDefender->GetDomain() && !pkDefender->IsEmbarked()) return false;
-        bool bCanAttack = pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_LAND_COMBAT;
-        if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
-            bCanAttack = false;
-        }
-        if ((pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
-             pkDefender->IsEmbarked()) && pkAttacker->GetCombatModifiers().CanBypassCombatUnits()) {
-            bCanAttack = true;
-        }
-        if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT &&
-            pkDefender->GetCombat(true) != 0 && pkDefender->GetFormationUnitCount() == 1) {
-            bCanAttack = true;
-        }
-        if (!bCanAttack) return false;
-    } else if (eCombatType == CombatTypes::COMBAT_RANGED ||
-               eCombatType == CombatTypes::COMBAT_BOMBARD) {
-        if (pkAttacker->GetRangedCombat() <= 0 && pkAttacker->GetBombardCombat() <= 0) return false;
-        if (pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_LAND_COMBAT &&
-            pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_NAVAL) {
-            bool bCanAttack = false;
-            if (pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_SUPPORT &&
-                !pkDefender->IsEmbarked()) {
-                bCanAttack = pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN;
+    if (pkAttacker->IsCombat()) {
+        if (!pkAttacker->GetDefinition()->IsCanTargetAir() &&
+            pkDefender->GetDomain() == DomainTypes::DOMAIN_AIR) return false;
+        switch (eCombatType) {
+        case CombatTypes::COMBAT_MELEE:
+            if (pkAttacker->GetRangedCombat() < pkAttacker->GetCombat(false) &&
+                pkAttacker->GetBombardCombat() < pkAttacker->GetCombat(false)) {
+                if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_LAND && pkDefender->IsEmbarked())
+                    return false;
+                if (pkAttacker->GetDomain() == pkDefender->GetDomain()) {
+                    bCanAttack = true;
+                } else {
+                    bCanAttack = pkDefender->IsEmbarked();
+                }
             }
-            if ((pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
-                 pkDefender->IsEmbarked()) && pkAttacker->GetCombatModifiers().CanBypassCombatUnits()) {
+            break;
+        case CombatTypes::COMBAT_RANGED:
+        case CombatTypes::COMBAT_BOMBARD:
+            if (pkAttacker->GetRangedCombat() > 0 || pkAttacker->GetBombardCombat() > 0) {
+                if (pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN &&
+                    pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_SUPPORT) {
+                    bCanAttack = true;
+                }
+                if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
+                    pkDefender->IsEmbarked()) {
+                    if (pkAttacker->GetCombatModifiers().CanBypassCombatUnits()) bCanAttack = true;
+                }
+                if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT &&
+                    pkDefender->GetCombat(true) != 0 && pkDefender->GetFormationUnitCount() == 1) {
+                    bCanAttack = true;
+                }
+            }
+            break;
+        case CombatTypes::COMBAT_AIR:
+            if (pkDefender->GetDomain() == DomainTypes::DOMAIN_AIR) {
                 bCanAttack = true;
+            } else if (pkDefender->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+                if (pkAttacker->GetBombardCombat() > 0 || pkAttacker->GetRangedCombat() > 0)
+                    bCanAttack = true;
             }
-            if (pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT &&
-                pkDefender->GetCombat(true) != 0 && pkDefender->GetFormationUnitCount() == 1) {
-                bCanAttack = true;
-            }
-            if (!bCanAttack) return false;
+            break;
+        default:
+            break;
         }
-    } else if (eCombatType == CombatTypes::COMBAT_AIR) {
-        if (pkDefender->GetDomain() != DomainTypes::DOMAIN_AIR &&
-            pkDefender->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
-            return false;
-        }
-        if (pkAttacker->GetBombardCombat() <= 0 && pkAttacker->GetRangedCombat() <= 0) return false;
-    } else {
-        return false;
     }
-    return CanAttackPlayer(pkAttacker->GetOwner(), pkDefender->GetOwner(), eCombatType);
+    if (bCanAttack) return CanAttackPlayer(pkAttacker->GetOwner(), pkDefender->GetOwner(), eCombatType);
+    return false;
 }
 
 // Linux XP2 RVA 0x2be11f0
@@ -1251,8 +1239,7 @@ FixedPoint Instance::GetReligiousSupportBonus(
             if (kUnitIDs.size() > 0) {
                 for (const Player::ComponentID& unitID : kUnitIDs) {
                     const Unit::Instance* pkUnit = Unit::CManager::GetUnit(unitID);
-                    if (pkUnit && pkUnit->GetReligion().GetReligiousStrength() > 0 &&
-                        pkUnit->GetReligion().GetReligionType() ==
+                    if (pkUnit && pkUnit->GetReligion().GetReligionType() ==
                             pkDefender->GetReligion().GetReligionType() &&
                         pkUnit->GetComponentID() != pkDefender->GetComponentID()) {
                         ++iSupportCount;
@@ -1265,11 +1252,9 @@ FixedPoint Instance::GetReligiousSupportBonus(
             const int iBaseSupportBonus =
                 Context::Globals::GetParameters()->COMBAT_SUPPORT_BONUS_MODIFIER();
             xReturnValue = iSupportCount * iBaseSupportBonus;
-            const int iSupportBonusModifier =
-                pkDefender->GetCombatModifiers().GetSupportBonusModifier();
-            const FixedPoint xPercentBonus =
-                FixedPoint(iSupportBonusModifier) / FixedPoint(100);
-            xReturnValue += xReturnValue * xPercentBonus;
+            const FixedPoint xPercentBonus = xReturnValue *
+                (FixedPoint(pkDefender->GetCombatModifiers().GetSupportBonusModifier()) / FixedPoint(100));
+            xReturnValue += xPercentBonus;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_SUPPORT_BONUS_DESC");
@@ -1591,7 +1576,7 @@ FixedPoint Instance::GetFlankingBonus(
     FixedPoint xReturnValue(0);
     const bool bHasCombatAdjacency =
         Context::Globals::GetPlayer(pkAttacker->GetOwner()).HasCombatAdjacency();
-    if (eCombatType == CombatTypes::COMBAT_MELEE && bHasCombatAdjacency &&
+    if (!bHasCombatAdjacency || eCombatType != CombatTypes::COMBAT_MELEE ||
         pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR) {
         return xReturnValue;
     }
@@ -1615,11 +1600,14 @@ FixedPoint Instance::GetFlankingBonus(
                 const Player::Instance& kPlayer =
                     Context::Globals::GetPlayer(unitIt->GetOwner());
                 const Unit::Instance* pkUnit = kPlayer.GetUnits().Find(unitIt->GetID());
-                if (pkUnit && pkUnit->GetOwner() == pkAttacker->GetOwner() &&
-                    pkUnit->GetComponentID() != pkAttacker->GetComponentID() &&
-                    pkUnit->IsCombat() && pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR &&
-                    !pkUnit->IsEmbarked()) {
-                    ++iFlankingCount;
+                if (pkUnit) {
+                    if (pkUnit->GetOwner() == pkAttacker->GetOwner() &&
+                        pkUnit->GetComponentID() != pkAttacker->GetComponentID()) {
+                        if (pkUnit->IsCombat() && pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR &&
+                            !pkUnit->IsEmbarked()) {
+                            ++iFlankingCount;
+                        }
+                    }
                 }
             }
         }
@@ -1629,11 +1617,9 @@ FixedPoint Instance::GetFlankingBonus(
         const int iBaseFlankingBonus =
             Context::Globals::GetParameters()->COMBAT_FLANKING_BONUS_MODIFIER();
         xReturnValue = iFlankingCount * iBaseFlankingBonus;
-        const int iFlankingBonusModifier =
-            pkAttacker->GetCombatModifiers().GetFlankingBonusModifier();
-        const FixedPoint xPercentBonus =
-            FixedPoint(iFlankingBonusModifier) / FixedPoint(100);
-        xReturnValue += xReturnValue * xPercentBonus;
+        const FixedPoint xPercentBonus = xReturnValue *
+            (FixedPoint(pkAttacker->GetCombatModifiers().GetFlankingBonusModifier()) / FixedPoint(100));
+        xReturnValue += xPercentBonus;
         if (pkResults) {
             Localization::String szString = Localization::Lookup(
                 "LOC_COMBAT_PREVIEW_FLANKING_BONUS_DESC");
@@ -2045,9 +2031,7 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                                   ::GameCore::Combat::Member::HEALTH, szString);
     }
 
-    const Map::Plot::Instance* pkDefensePlot = pkDefender->GetPlot();
-    const Map::Plot::Instance* pkAttackPlot = pkAttacker->GetPlot();
-    xBonus += GetTerrainBonus(pkDefensePlot, pkAttackPlot, pkAttacker,
+    xBonus += GetTerrainBonus(pkDefender->GetPlot(), pkAttacker->GetPlot(), pkAttacker,
                               eCombatType, pkResults);
 
     const PlayerTypes defenderID = pkDefender->GetOwner();
@@ -2066,10 +2050,10 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                     GameEffects::IPlayerInterface* playerInterface =
                         owner->QueryInterface<GameEffects::IPlayerInterface>();
                     if (playerInterface &&
-                        playerInterface->GetPlayer()->GetID() == defenderID) {
+                        defenderID == playerInterface->GetPlayer()->GetID()) {
                         Localization::String szString =
                             gameEffects->GetTextProvider().GetTextByContext(
-                                mod, "Preview", owner);
+                                mod, "Preview", {});
                         pkResults->AddPreviewText(eMemberType,
                                                   ::GameCore::Combat::Member::MODIFIER,
                                                   szString);
@@ -2281,11 +2265,11 @@ FixedPoint Instance::GetAttackStrengthModifier(
         : DefenseTypes::DISTRICT_DEFENSE_GARRISON;
     const int iPercentDamaged = pkAttacker->GetDamage(eDefenseType) * 100 /
         pkAttacker->GetMaxDamage(eDefenseType);
-    const Unit::Instance* pkGarrisonedUnit = pkAttacker->GetGarrisonedUnit();
+    const Unit::Instance* pkAttackingUnit = pkAttacker->GetGarrisonedUnit();
     int iStrengthReductionForDamageMod = 0;
-    if (pkGarrisonedUnit) {
+    if (pkAttackingUnit) {
         iStrengthReductionForDamageMod =
-            pkGarrisonedUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier();
+            pkAttackingUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier();
     }
     FixedPoint xPenalty = FixedPoint(0) - GetDistrictStrengthReductionForDamage(
         iPercentDamaged, iStrengthReductionForDamageMod, pkResults);
@@ -2301,7 +2285,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
     const City::Instance* pkCity = pkAttacker->GetCity();
     if (pkCity) {
         xBonus += FixedPoint(pkCity->GetCombat().GetRangedStrikeStrengthModifier());
-        if (xBonus > FixedPoint(0) && pkResults && bShowDamage) {
+        if (xBonus > FixedPoint(0) && pkResults) {
             Localization::String szString = Localization::Lookup(
                 "LOC_COMBAT_PREVIEW_DISTRICT_ATTACK_BONUS");
             szString << xBonus.AsInt();
@@ -2311,7 +2295,9 @@ FixedPoint Instance::GetAttackStrengthModifier(
     }
 
     const PlayerTypes attackerID = pkAttacker->GetOwner();
-    GameEffects::Instance* gameEffects = Context::Globals::GetGame()->GetGameEffects();
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
     GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
     const GameEffects::ProposedCombat* combatReference =
         combatProposals.GetCombatInfo(handle);
@@ -2319,16 +2305,15 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xBonus += FixedPoint(combatReference->AttackerStrengthModifier);
         if (pkResults) {
             GameEffects::ModifierReferenceList modifiers = combatProposals.GetModifiers(handle);
-            for (auto modifierIt = modifiers.begin(); modifierIt != modifiers.end(); ++modifierIt) {
-                std::shared_ptr<GameEffects::IModifier>& mod = *modifierIt;
+            for (std::shared_ptr<GameEffects::IModifier>& mod : modifiers) {
                 GameEffects::ModifierObjectReference owner = mod->GetOwner();
                 if (owner) {
                     GameEffects::IPlayerInterface* playerInterface =
                         owner->QueryInterface<GameEffects::IPlayerInterface>();
-                    if (playerInterface && playerInterface->GetPlayerId() == attackerID) {
+                    if (playerInterface && attackerID == playerInterface->GetPlayerId()) {
                         Localization::String szString =
                             gameEffects->GetTextProvider().GetTextByContext(
-                                mod, "Preview", owner);
+                                mod, "Preview", {});
                         pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
                             ::GameCore::Combat::Member::MODIFIER, szString);
                     }
@@ -2711,22 +2696,21 @@ bool Instance::CanAirPillage(const Unit::Instance* pkAttacker,
     const Player::Diplomacy& kPlayerDiplomacy = kPlayer.GetDiplomacy();
     (void)kPlayerDiplomacy;
     const Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(kLocation);
-    if (!targetPlot || targetPlot->GetOwner() == eAttackingPlayer) return false;
-    const auto* pkDistrict = City::CManager::GetDistrictAt(kLocation);
-    if (pkDistrict && pkDistrict->IsComplete() && !pkDistrict->GetDefinition()->IsInternalOnly() &&
-        CanAttackPlayer(eAttackingPlayer, pkDistrict->GetOwner(), CombatTypes::NO_COMBAT)) {
-        return true;
+    if (targetPlot && targetPlot->GetOwner() != eAttackingPlayer) {
+        const auto* pkDistrict = City::CManager::GetDistrictAt(kLocation);
+        if (pkDistrict && pkDistrict->IsComplete() && !pkDistrict->GetDefinition()->IsInternalOnly()) {
+            if (CanAttackPlayer(eAttackingPlayer, pkDistrict->GetOwner(), CombatTypes::NO_COMBAT)) return true;
+        }
+        const ImprovementTypes eImprovement = targetPlot->GetImprovementType();
+        if (eImprovement != ImprovementTypes::NO_IMPROVEMENT && !targetPlot->IsImprovementPillaged() &&
+            targetPlot->GetImprovementOwner() != pkAttacker->GetOwner()) {
+            if (!targetPlot->IsImpassable()) {
+                if (CanAttackPlayer(eAttackingPlayer, targetPlot->GetImprovementOwner(), CombatTypes::NO_COMBAT))
+                    return true;
+            }
+        }
     }
-    const ImprovementTypes eImprovement = targetPlot->GetImprovementType();
-    if (eImprovement == ImprovementTypes::NO_IMPROVEMENT || targetPlot->IsImprovementPillaged() ||
-        targetPlot->GetImprovementOwner() == pkAttacker->GetOwner() || targetPlot->IsImpassable()) {
-        return false;
-    }
-    bool bCanAirPillage = false;
-    if (CanAttackPlayer(eAttackingPlayer, targetPlot->GetImprovementOwner(), CombatTypes::NO_COMBAT)) {
-        bCanAirPillage = true;
-    }
-    return bCanAirPillage;
+    return false;
 }
 
 // Linux XP2 RVA 0x2be0d80
@@ -2790,10 +2774,11 @@ bool Instance::CanWMDStrikePlot(PlayerTypes eAttacker,
                                 WMDTypes eWMD,
                                 const Map::Plot::Instance* pkPlot) {
     if (eAttacker == PlayerTypes::NO_PLAYER || !pkPlot) return false;
-    const Player::Diplomacy& kPlayerDiplomacy = Context::Globals::GetPlayer(eAttacker).GetDiplomacy();
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(eAttacker);
+    const Player::Diplomacy& kPlayerDiplomacy = kPlayer.GetDiplomacy();
     (void)kPlayerDiplomacy;
     bool bCanStrike = true;
-    const auto checkPlot = [this, eAttacker, &bCanStrike](const Map::Plot::Instance* pkTarget) {
+    const auto canStrikeFcn = [this, eAttacker, &bCanStrike](const Map::Plot::Instance* pkTarget) {
         const PlayerTypes eOwner = pkTarget->GetOwner();
         if (eOwner != PlayerTypes::NO_PLAYER && eOwner != eAttacker &&
             !CanWMDStrikePlayer(eAttacker, eOwner)) {
@@ -2813,11 +2798,13 @@ bool Instance::CanWMDStrikePlot(PlayerTypes eAttacker,
             }
         }
     };
-    checkPlot(pkPlot);
+    canStrikeFcn(pkPlot);
     if (!bCanStrike) return false;
-    if (const auto* pkWMDDefinition = Definitions::GetWMDDefinitions().At(static_cast<uint32>(eWMD))) {
+    const auto* pICBMDefinition = Definitions::GetWMDDefinitions().At(static_cast<uint32>(eWMD));
+    if (pICBMDefinition) {
+        const int iBlastRadius = pICBMDefinition->GetBlastRadius();
         ::GameCore::Map::GetInstance().IterateRing(
-            pkPlot->GetLocation(), pkWMDDefinition->GetBlastRadius(), checkPlot);
+            pkPlot->GetLocation(), iBlastRadius, canStrikeFcn);
     }
     return bCanStrike;
 }
