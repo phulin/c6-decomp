@@ -260,12 +260,20 @@ void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::strin
 
 // Linux XP2 RVA 0x2326ea0
 void ArgumentProcessor::Trim(std::string& text) const {
-    std::size_t last = text.size();
-    while (last != 0 && std::isspace(static_cast<unsigned char>(text[last - 1]))) --last;
-    text.erase(last);
-    std::size_t first = 0;
-    while (first != text.size() && std::isspace(static_cast<unsigned char>(text[first]))) ++first;
-    text.erase(0, first);
+    // The Linux XP2 sysroot's glibc ctype.h explicitly supports signed char.
+#if defined(__GLIBC__)
+    const auto isSpace = ::isspace;
+#else
+    const auto isSpace = [](unsigned char c) { return std::isspace(c); };
+#endif
+    const auto rbegin = text.rbegin();
+    const auto rend = text.rend();
+    const auto last = std::find_if_not(rbegin, rend, isSpace);
+    text.erase(rend - last, last - rbegin);
+
+    const auto eraseBegin = text.cbegin();
+    const auto searchBegin = text.begin();
+    text.erase(eraseBegin, std::find_if_not(searchBegin, searchBegin + text.size(), isSpace));
 }
 
 } // namespace GameEffects

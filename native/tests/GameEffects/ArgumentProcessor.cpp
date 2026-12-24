@@ -82,4 +82,10 @@ int main() {
     std::array<std::string, 32> strings;
     assert(processor.GetStringValues("Numbers", strings) == strings.begin() + 4);
     assert(strings[0] == "8" && strings[2].empty() && strings[3] == "-.5");
+
+    const std::string longToken(40, 'x');
+    ArgumentList padded{{"Tokens", "\t\r\n, \x80\xff ,\v" + longToken + "\f "}};
+    ArgumentProcessor trimmed(padded, {});
+    assert(trimmed.GetStringValues("Tokens", strings) == strings.begin() + 3);
+    assert(strings[0].empty() && strings[1] == "\x80\xff" && strings[2] == longToken);
 }
