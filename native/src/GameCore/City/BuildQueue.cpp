@@ -274,6 +274,35 @@ int GameCore::City::BuildQueue::GetBuildingProductionCost(
     return result;
 }
 
+// Linux XP2 RVA 0x285dc00
+int GameCore::City::BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
+    {
+        const auto& definitions = Definitions::GetBuildingDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(BuildingTypes(def->GetCollectionIndex()), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
+    }
+    {
+        const auto& definitions = Definitions::GetUnitDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(UnitTypes(def->GetCollectionIndex()), MilitaryFormationTypes(eTypeModifier), FixedPoint(0));
+    }
+    {
+        const auto& definitions = Definitions::GetDistrictDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(DistrictTypes(def->GetCollectionIndex()), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
+    }
+    {
+        const auto& definitions = Definitions::GetProjectDefinitions();
+        const auto* def = definitions.Find(eProductionHash);
+        if (def)
+            return GetTurnsLeft(ProjectTypes(def->GetCollectionIndex()), FixedPoint(0));
+    }
+    return -1;
+}
+
 // Linux XP2 RVA 0x2855510
 int GameCore::City::BuildQueue::GetDistrictProductionCost(
     GameCore::DistrictTypes eDistrict, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
@@ -454,14 +483,14 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingPro
     const auto* constructionPlot = GameCore::Context::Globals::GetMap()->GetPlot(
         GetConstructionPlot(eBuilding));
     const auto* cityPlot = GetCity().GetPlot();
-    if (!constructionPlot || !cityPlot || !constructionPlot->IsAdjacent(cityPlot))
-        return GameCore::FixedPoint(1);
-
-    const auto cityLocation = cityPlot->GetLocation();
-    const auto constructionLocation = constructionPlot->GetLocation();
-    const auto direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
-        cityLocation, constructionLocation);
-    return cityPlot->IsRiverCrossing(direction) ? multiplier : GameCore::FixedPoint(1);
+    if (constructionPlot && cityPlot) {
+        if (constructionPlot->IsAdjacent(cityPlot)) {
+            const auto* map = GameCore::Context::Globals::GetMap();
+            const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), constructionPlot->GetLocation());
+            if (cityPlot->IsRiverCrossing(direction)) return multiplier;
+        }
+    }
+    return GameCore::FixedPoint(1);
 }
 
 // Linux XP2 RVA 0x2853480
@@ -478,10 +507,8 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictPro
     if (!cityPlot || !zoningPlot || !zoningPlot->IsAdjacent(cityPlot))
         return GameCore::FixedPoint(1);
 
-    const auto cityLocation = cityPlot->GetLocation();
-    const auto districtLocation = zoningPlot->GetLocation();
-    const auto direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
-        cityLocation, districtLocation);
+    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), zoningPlot->GetLocation());
     return cityPlot->IsRiverCrossing(direction) ? multiplier : GameCore::FixedPoint(1);
 }
 
@@ -5005,19 +5032,6 @@ int BuildQueue::GetTurnsLeft() const {
         return GetTurnsLeft(node->GetProjectType(), FixedPoint(0));
     default: return -1;
     }
-}
-
-// Linux XP2 RVA 0x285dc00
-int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
-        return GetTurnsLeft(BuildingTypes(def->GetCollectionIndex()), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
-    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
-        return GetTurnsLeft(UnitTypes(def->GetCollectionIndex()), MilitaryFormationTypes(eTypeModifier), FixedPoint(0));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
-        return GetTurnsLeft(DistrictTypes(def->GetCollectionIndex()), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
-    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
-        return GetTurnsLeft(ProjectTypes(def->GetCollectionIndex()), FixedPoint(0));
-    return -1;
 }
 
 // Linux XP2 RVA 0x285d8a0

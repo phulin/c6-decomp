@@ -55,15 +55,11 @@ void BaseHandler::Register(GameCore::CityCommandTypes eRegistration) {
 void BaseHandler::Start(GameCore::City::Instance* city, District::Instance* district, const Command&) {
     if (!city || city->GetOwner() != Context::Globals::GetLocalPlayer()) return;
     if (district) {
-        const Reporting::Event::Type event(0x1d103404u);
-        const auto cityID = city->GetComponentID();
-        const auto districtID = district->GetComponentID();
-        Reporting::Event::Send(event, cityID, districtID, static_cast<int>(GetHash()), 0);
+        Reporting::Event::Send(Reporting::Event::Type(0x1d103404u), city->GetComponentID(),
+            district->GetComponentID(), static_cast<int>(GetHash()), 0);
     } else {
-        const Reporting::Event::Type event(0x1d103404u);
-        const auto cityID = city->GetComponentID();
-        const auto districtID = city->GetDistrict().GetComponentID();
-        Reporting::Event::Send(event, cityID, districtID, static_cast<int>(GetHash()), 0);
+        Reporting::Event::Send(Reporting::Event::Type(0x1d103404u), city->GetComponentID(),
+            city->GetDistrict().GetComponentID(), static_cast<int>(GetHash()), 0);
     }
 }
 
