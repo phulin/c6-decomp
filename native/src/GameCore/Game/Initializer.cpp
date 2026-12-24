@@ -34,6 +34,7 @@
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.inl"
 #include "GameCore/Configuration/Game/GameValues.inl"
+#include "GameCore/Configuration/Player/Instance.inl"
 #include "GameCore/Configuration/Game/Resolver/Functions.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Configuration/Map/Functions.hpp"
