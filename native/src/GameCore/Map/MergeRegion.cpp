@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
-#include <tuple>
 
 namespace GameCore::Map {
 extern CircumCircleFuncPtr CircumCircleFunc;
@@ -51,16 +50,18 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     : m_pVerts(&verts) {
     eastl::vector<int, eastl::allocator> leftVertsFromBottom(left.m_vertIndices);
     std::stable_sort(leftVertsFromBottom.begin(), leftVertsFromBottom.end(),
-                     [&verts](int a, int b) {
-                         return std::tie(verts[a].y, verts[a].x) <
-                                std::tie(verts[b].y, verts[b].x);
+                     // Linux XP2 RVA 0x2cf9b60
+                     [&verts](const int & a, const int & b) {
+                         if (verts[a].y != verts[b].y) return verts[a].y < verts[b].y;
+                         return verts[a].x < verts[b].x;
                      });
 
     eastl::vector<int, eastl::allocator> rightVertsFromBottom(right.m_vertIndices);
     std::stable_sort(rightVertsFromBottom.begin(), rightVertsFromBottom.end(),
-                     [&verts](int a, int b) {
-                         return std::tie(verts[a].y, verts[a].x) <
-                                std::tie(verts[b].y, verts[b].x);
+                     // Linux XP2 RVA 0x2cfa780
+                     [&verts](const int & a, const int & b) {
+                         if (verts[a].y != verts[b].y) return verts[a].y < verts[b].y;
+                         return verts[a].x < verts[b].x;
                      });
 
     uint leftVert = 0;
@@ -88,33 +89,41 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
                 }
             }
         }
-        if (validEdge) {
-            m_lrEdges.push_back();
-            int leftIndex = 0;
-            while (left.m_vertIndices[leftIndex] != leftVertsFromBottom[leftVert]) ++leftIndex;
-            m_lrEdges.back().verts[0] = leftIndex;
-            int rightIndex = 0;
-            while (right.m_vertIndices[rightIndex] != rightVertsFromBottom[rightVert]) ++rightIndex;
-            m_lrEdges.back().verts[1] = rightIndex;
-            eastl::fixed_vector<int, 16, true, eastl::allocator> omitFromConsiderationScratch;
-            while (MakeTriangle(left, right, omitFromConsiderationScratch)) {}
-            break;
-        }
-
-        if (leftVert + 1 == leftVertsFromBottom.size()) {
-            ++rightVert;
-        } else if (rightVert + 1 == rightVertsFromBottom.size()) {
-            ++leftVert;
-        } else {
-            if (std::tie(verts[leftVertsFromBottom[leftVert + 1]].y,
-                         verts[leftVertsFromBottom[leftVert + 1]].x) <
-                std::tie(verts[rightVertsFromBottom[rightVert + 1]].y,
-                         verts[rightVertsFromBottom[rightVert + 1]].x)) {
+        if (!validEdge) {
+            if (leftVert + 1 == leftVertsFromBottom.size()) {
+                ++rightVert;
+            } else if (rightVert + 1 == rightVertsFromBottom.size()) {
+                ++leftVert;
+            } else if (verts[leftVertsFromBottom[leftVert + 1]].y < verts[rightVertsFromBottom[rightVert + 1]].y) {
+                ++leftVert;
+            } else if (verts[rightVertsFromBottom[rightVert + 1]].y < verts[leftVertsFromBottom[leftVert + 1]].y) {
+                ++rightVert;
+            } else if (verts[leftVertsFromBottom[leftVert + 1]].x < verts[rightVertsFromBottom[rightVert + 1]].x) {
                 ++leftVert;
             } else {
                 ++rightVert;
             }
+        } else {
+            m_lrEdges.push_back();
+            for (uint i = 0; i < left.m_vertIndices.size(); ++i) {
+                if (leftVertsFromBottom[leftVert] == left.m_vertIndices[i]) {
+                    m_lrEdges.back().verts[0] = i;
+                    break;
+                }
+            }
+            for (uint i = 0; i < right.m_vertIndices.size(); ++i) {
+                if (rightVertsFromBottom[rightVert] == right.m_vertIndices[i]) {
+                    m_lrEdges.back().verts[1] = i;
+                    break;
+                }
+            }
+            break;
         }
+    }
+
+    if (m_lrEdges.size() > 0) {
+        eastl::fixed_vector<int, 16, true, eastl::allocator> omitFromConsiderationScratch;
+        while (MakeTriangle(left, right, omitFromConsiderationScratch)) {}
     }
 
     uint numLeftIndices = left.m_vertIndices.size();
@@ -134,15 +143,17 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
 
     for (TempTri & temp : m_lrTris) {
         m_triangles.push_back();
-        for (int i = 0; i != 3; ++i) {
-            uint base = numLeftEdges;
-            if (temp.right[i]) base += numLrEdges;
-            else if (temp.left[i]) base = 0;
-            m_triangles.back().edges[i] = temp.edges[i] + base;
-        }
+        m_triangles.back().edges[0] = temp.edges[0] +
+            (temp.right[0] ? numLeftEdges + numLrEdges : (!temp.left[0] ? numLeftEdges : 0));
+        m_triangles.back().edges[1] = temp.edges[1] +
+            (temp.right[1] ? numLeftEdges + numLrEdges : (!temp.left[1] ? numLeftEdges : 0));
+        m_triangles.back().edges[2] = temp.edges[2] +
+            (temp.right[2] ? numLeftEdges + numLrEdges : (!temp.left[2] ? numLeftEdges : 0));
     }
     for (Tri & tri : right.m_triangles) {
-        for (uint & edge : tri.edges) edge += numLeftEdges + numLrEdges;
+        tri.edges[0] += numLeftEdges + numLrEdges;
+        tri.edges[1] += numLeftEdges + numLrEdges;
+        tri.edges[2] += numLeftEdges + numLrEdges;
     }
     m_triangles.insert(m_triangles.end(), right.m_triangles.begin(), right.m_triangles.end());
     m_lrEdges.clear();
@@ -411,58 +422,52 @@ void MergeRegion::CreateDualGraph(GameCore::Map::RegionGraph & graph) {
     GameCore::FixedPoint radius;
     FloatCoord center;
     for (uint i = 0; i < m_triangles.size(); ++i) {
-        Tri & face = m_triangles[i];
-        uint edgeA = face.edges[0];
-        uint edgeB = face.edges[1];
-        uint edgeC = face.edges[2];
-        int vertA = m_edges[edgeA].verts[0];
-        int vertB = m_edges[edgeA].verts[1];
-        int vertC = m_edges[edgeB].verts[0];
-        if (vertC == vertA || vertC == vertB) vertC = m_edges[edgeB].verts[1];
+        int vertA = m_edges[m_triangles[i].edges[0]].verts[0];
+        int vertB = m_edges[m_triangles[i].edges[0]].verts[1];
+        int vertC = m_edges[m_triangles[i].edges[1]].verts[0];
+        if (vertC == vertA || vertC == vertB)
+            vertC = m_edges[m_triangles[i].edges[1]].verts[1];
         if (!CircumCircleFunc(m_pVerts->at(m_vertIndices[vertA]),
                               m_pVerts->at(m_vertIndices[vertB]),
                               m_pVerts->at(m_vertIndices[vertC]), center, radius))
             continue;
 
-        int cell = 0;
-        for (; cell < graph.size(); ++cell) {
-            const FloatCoord & existingCenter = graph[cell].Center();
-            const GameCore::FixedPoint deltaX = (existingCenter.x - center.x).Abs();
-            const GameCore::FixedPoint toleranceX(0.001f);
-            if (!(deltaX < toleranceX)) continue;
-            const GameCore::FixedPoint deltaY = (existingCenter.y - center.y).Abs();
-            const GameCore::FixedPoint toleranceY(0.001f);
-            if (deltaY < toleranceY) break;
+        int cell = -1;
+        for (uint graphCell = 0; graphCell < graph.size(); ++graphCell) {
+            if ((graph[graphCell].Center().x - center.x).Abs() < GameCore::FixedPoint(0.001f) &&
+                (graph[graphCell].Center().y - center.y).Abs() < GameCore::FixedPoint(0.001f)) {
+                cell = graphCell;
+                m_triangles[i].dualCell = cell;
+                graph[graphCell].AddFace(i);
+                break;
+            }
         }
-        if (cell == graph.size()) {
-            const uint graphCell = graph.size();
-            face.dualCell = graphCell;
+        if (cell == -1) {
+            cell = graph.size();
+            m_triangles[i].dualCell = cell;
             graph.push_back();
             graph.back().Set(center, radius, i);
-        } else {
-            face.dualCell = cell;
-            graph[cell].AddFace(i);
         }
 
+        const uint edgeA = m_triangles[i].edges[0];
+        const uint edgeB = m_triangles[i].edges[1];
+        const uint edgeC = m_triangles[i].edges[2];
         for (uint j = 0; j < i; ++j) {
-            int graphCell = m_triangles[j].dualCell;
-            for (uint edgeIt = 0; edgeIt < 3; ++edgeIt) {
-                const int edgeIndex = edgeIt == 0 ? edgeA : edgeIt == 1 ? edgeB : edgeC;
-                const Edge & edgeRef = m_edges[edgeIndex];
+            for (uint edge = 0; edge < 3; ++edge) {
+                const Edge & edgeRef = m_edges[m_triangles[j].edges[edge]];
                 const GameCore::PlotCoord testEdge =
                     m_pVerts->at(m_vertIndices[edgeRef.verts[0]]) -
                     m_pVerts->at(m_vertIndices[edgeRef.verts[1]]);
-                const float distance = HexMagnitudeSq(testEdge);
-                if (std::fabs(distance - 3.0f) < 0.001f) continue;
-                if (m_triangles[j].edges[0] != edgeIndex &&
-                    m_triangles[j].edges[1] != edgeIndex &&
-                    m_triangles[j].edges[2] != edgeIndex) continue;
-                if (graphCell != static_cast<int>(-1) &&
-                    graphCell != face.dualCell) {
-                    graph[face.dualCell].LinkTo(graphCell);
-                    graph[graphCell].LinkTo(face.dualCell);
+                if (std::fabs(HexMagnitudeSq(testEdge) - 3.0f) < 0.001f) continue;
+                if (m_triangles[j].edges[edge] == edgeA || m_triangles[j].edges[edge] == edgeB ||
+                    m_triangles[j].edges[edge] == edgeC) {
+                    int graphCell = m_triangles[j].dualCell;
+                    if (cell != graphCell) {
+                        graph[cell].LinkTo(graphCell);
+                        graph[graphCell].LinkTo(cell);
+                    }
+                    break;
                 }
-                break;
             }
         }
     }
@@ -491,14 +496,11 @@ uint MergeRegion::FindTriangleContainingPoint(const FloatCoord & point,
     for (uint i = 0; i < m_triangles.size(); ++i) {
         const Edge & edge0 = m_edges[m_triangles[i].edges[0]];
         const Edge & edge1 = m_edges[m_triangles[i].edges[1]];
-        const int vertAIndex = edge0.verts[0];
-        const int vertBIndex = edge0.verts[1];
-        int vertCIndex = edge1.verts[0];
-        if (vertCIndex == vertAIndex || vertCIndex == vertBIndex)
-            vertCIndex = edge1.verts[1];
-        const GameCore::PlotCoord & vertA = m_pVerts->at(m_vertIndices[vertAIndex]);
-        const GameCore::PlotCoord & vertB = m_pVerts->at(m_vertIndices[vertBIndex]);
-        const GameCore::PlotCoord & vertC = m_pVerts->at(m_vertIndices[vertCIndex]);
+        const GameCore::PlotCoord & vertA = m_pVerts->at(m_vertIndices[edge0.verts[0]]);
+        const GameCore::PlotCoord & vertB = m_pVerts->at(m_vertIndices[edge0.verts[1]]);
+        const GameCore::PlotCoord & vertC = (edge0.verts[0] == edge1.verts[0] || edge0.verts[1] == edge1.verts[0])
+            ? m_pVerts->at(m_vertIndices[edge1.verts[1]])
+            : m_pVerts->at(m_vertIndices[edge1.verts[0]]);
         GameCore::PlotCoord vecBA = vertB - vertA;
         GameCore::PlotCoord vecCA = vertC - vertA;
         GameCore::FixedPoint a = (Cross(point, vecCA) - Cross(vertA, vecCA)) /
@@ -507,43 +509,35 @@ uint MergeRegion::FindTriangleContainingPoint(const FloatCoord & point,
                                  Cross(vecBA, vecCA);
         if (a >= GameCore::FixedPoint(0.0f) && b >= GameCore::FixedPoint(0.0f) &&
             a + b <= GameCore::FixedPoint(1.0f)) {
-
-        GameCore::FixedPoint bestDist(-1);
-        const FloatCoord delta(point.x - GameCore::FixedPoint(vertA.x),
-                               point.y - GameCore::FixedPoint(vertA.y));
-        const GameCore::PlotCoord edge = vertB - vertA;
-        GameCore::FixedPoint dist = Cross(delta, edge).Abs() /
-            GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(edge)));
-        if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
-            bestDist = dist;
-            endPointA = vertA;
-            endPointB = vertB;
-        }
-        {
-            const FloatCoord delta(point.x - GameCore::FixedPoint(vertB.x),
-                                   point.y - GameCore::FixedPoint(vertB.y));
-            const GameCore::PlotCoord edge = vertC - vertB;
-            dist = Cross(delta, edge).Abs() /
-                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(edge)));
+            GameCore::FixedPoint bestDist(-1);
+            GameCore::FixedPoint dist =
+                Cross(FloatCoord(point.x - GameCore::FixedPoint(vertA.x),
+                                 point.y - GameCore::FixedPoint(vertA.y)), vertB - vertA).Abs() /
+                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(vertB - vertA)));
+            if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
+                bestDist = dist;
+                endPointA = vertA;
+                endPointB = vertB;
+            }
+            dist =
+                Cross(FloatCoord(point.x - GameCore::FixedPoint(vertB.x),
+                                 point.y - GameCore::FixedPoint(vertB.y)), vertC - vertB).Abs() /
+                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(vertC - vertB)));
             if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
                 bestDist = dist;
                 endPointA = vertB;
                 endPointB = vertC;
             }
-        }
-        {
-            const FloatCoord delta(point.x - GameCore::FixedPoint(vertC.x),
-                                   point.y - GameCore::FixedPoint(vertC.y));
-            const GameCore::PlotCoord edge = vertA - vertC;
-            dist = Cross(delta, edge).Abs() /
-                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(edge)));
+            dist =
+                Cross(FloatCoord(point.x - GameCore::FixedPoint(vertC.x),
+                                 point.y - GameCore::FixedPoint(vertC.y)), vertA - vertC).Abs() /
+                GameCore::FixedPoint(std::sqrt(HexMagnitudeSq(vertA - vertC)));
             if (bestDist < GameCore::FixedPoint(0.0f) || dist < bestDist) {
                 bestDist = dist;
                 endPointA = vertC;
                 endPointB = vertA;
             }
-        }
-        return i;
+            return i;
         }
     }
     return static_cast<uint>(-1);
