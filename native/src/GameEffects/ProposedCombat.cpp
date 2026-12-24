@@ -1,3 +1,4 @@
+#include "GameEffects/CaptureCombat.inl"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -133,11 +134,6 @@ bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const
 // Linux XP2 RVA 0x2428f00
 void GameEffects::ProposedCombat::SetCaptureCombatUnits(bool CanCapture) {
     this->bCanCaptureCombatUnits = CanCapture;
-}
-
-// Linux XP2 RVA 0x28e0600
-bool GameEffects::ProposedCombat::CanCaptureCombatUnits() const {
-    return bCanCaptureCombatUnits;
 }
 
 // Linux XP2 RVA 0x28e0990
