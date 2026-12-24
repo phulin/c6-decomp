@@ -106,7 +106,13 @@ instantiates it. The source audit verifies the include and weak linkage.
 
 For coverage of the original worklist, use `--all --catalog`. Each profile
 keeps the registered comparison and adds a `catalog` report keyed by unique
-addresses in `docs/functions/*.tsv`. Registrations outside that set are
+addresses in `docs/functions/*.tsv` and `docs/functions/native/*.tsv`.
+Use the native subdirectory for implementations that exist only under
+`native/src`. This keeps the older simulator's pending declarations and
+tests separate from the Clang 6 reconstruction. A native record can name
+a disassembly comparison in its test field. This checks generated code
+and does not imply a running game fixture.
+Registrations outside that set are
 counted separately. Registered rows retain their chosen source and result.
 For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as

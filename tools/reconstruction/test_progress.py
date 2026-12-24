@@ -20,6 +20,14 @@ class NativeSitesTest(unittest.TestCase):
         self.source.parent.mkdir(parents=True)
         self.source.write_text("// Linux XP2 RVA 0x10\n// Linux XP2 template Hash\n")
 
+    def test_native_catalog_includes_records_without_simulator_implementations(self):
+        from match_catalog import catalog
+        folder = self.root / "docs/functions"
+        (folder / "native").mkdir(parents=True)
+        (folder / "older.tsv").write_text("rva\tstatus\n0x20\timplemented\n")
+        (folder / "native/new.tsv").write_text("rva\tstatus\n0x10\timplemented\n")
+        self.assertEqual(catalog(self.root), {"0x10": "direct", "0x20": "unmapped"})
+
     def test_single_specialization(self):
         direct, shared, count = progress.sites(self.root)
         self.assertEqual(direct, {"0x10": "src/Hash.inl"})
