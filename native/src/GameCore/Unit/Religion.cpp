@@ -139,11 +139,6 @@ void Religion::ChangeReligiousStrength(int iChange) {
     m_iReligiousStrength += iChange;
 }
 
-// Linux XP2 RVA 0x2ce63d0
-int Religion::GetInitiationAmount() const {
-    return m_iInitiationAmount;
-}
-
 // Linux XP2 RVA 0x2ce63e0
 void Religion::SetEvictPercent(int iNewValue) {
     m_iEvictPercent = iNewValue;

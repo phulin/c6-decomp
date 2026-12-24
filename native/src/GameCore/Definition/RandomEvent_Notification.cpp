@@ -14,11 +14,6 @@ void GameCore::Definition::RandomEvent_Notification::SetCollectionIndex(uint32 i
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x2974c80
-uint32 GameCore::Definition::RandomEvent_Notification::GetRandomEventTypeHash() const {
-    return m_RandomEventTypeHash;
-}
-
 // Linux XP2 RVA 0x2974d00
 uint32 GameCore::Definition::RandomEvent_Notification::GetCollectionIndex() const {
     return m_CollectionIndex;

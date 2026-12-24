@@ -37,6 +37,7 @@
 #include "GameCore/Definition/RandomEvent_Yield.inl"
 #include "GameCore/Definition/RandomEvent_ImprovementPlacement.inl"
 #include "GameCore/Definition/RandomEvent_Notification.inl"
+#include "GameCore/Definition/RandomEvent_NotificationEventHash.inl"
 #include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Definition/Feature_XP2.inl"

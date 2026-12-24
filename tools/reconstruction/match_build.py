@@ -429,6 +429,10 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/Map/Feature/Manager.cpp",
                                  ROOT / "native/src/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
+                                 # Both formation commands copy the siege location
+                                 # twice within one cleanup range (0x2d81562, 0x2d825c2).
+                                 ROOT / "native/src/GameCore/Unit/Commands/FormArmy.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Commands/FormCorps.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SpyZombify.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",

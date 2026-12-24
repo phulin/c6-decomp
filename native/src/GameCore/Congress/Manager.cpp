@@ -82,6 +82,9 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 
+// The favor read at 0x2c4dad2 needs no cleanup in SubmitDiscussionDecision.
+template const int& FAutoVariable<int, GameCore::Player::Congress>::get() const;
+
 namespace GameCore::Congress {
 
 template<class T>

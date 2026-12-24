@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceCoordinates.inl"
 #include "GameCore/Unit/Operations/SpreadReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
@@ -30,6 +31,7 @@
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Religion.inl"
+#include "GameCore/Unit/ReligionInitiation.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "Localization/Functions.hpp"
