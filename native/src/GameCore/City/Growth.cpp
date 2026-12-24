@@ -24,7 +24,7 @@ GameCore::City::Instance & Growth::EditCity() {
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Power.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/IProperties.hpp"

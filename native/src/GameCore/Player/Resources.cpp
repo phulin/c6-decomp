@@ -76,7 +76,7 @@ GameCore::Player::Instance & Resources::EditPlayer() {
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/Building_ResourceCost.inl"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/District.hpp"

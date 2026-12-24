@@ -60,11 +60,6 @@ int32 GameCore::Definition::Building::GetEntertainment() const {
     return m_Entertainment;
 }
 
-// Linux XP2 RVA 0x21d5380
-int32 GameCore::Definition::Building::GetRegionalRange() const {
-    return m_RegionalRange;
-}
-
 // Linux XP2 RVA 0x21d5460
 int32 GameCore::Definition::Building::GetHousing() const {
     return m_Housing;
@@ -520,11 +515,6 @@ void Building::SetGreatPersonPointsReference(Building_GreatPersonPointReferenceC
 // Linux XP2 RVA 0x2285390
 void Building::SetGreatWorkCollection(Building_GreatWorkReferenceCollection && greatWorkCollection) {
     m_GreatWorkCollection = std::move(greatWorkCollection);
-}
-
-// Linux XP2 RVA 0x1fe52f0
-const MutuallyExclusiveBuildingReferenceCollection & Building::GetMutuallyExclusiveBuildingReference() const {
-    return m_MutuallyExclusiveBuildingReference;
 }
 
 // Linux XP2 RVA 0x2285710
