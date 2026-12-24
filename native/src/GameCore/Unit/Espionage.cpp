@@ -275,9 +275,6 @@ int Espionage::GetEspionageTimeReduction(UnitOperationTypes eOperation) const {
 
 } // namespace GameCore::Unit
 
-// Linux XP2 RVA 0x206dfe0
-GameCore::UnitOperationTypes GameCore::Unit::Espionage::GetOperation() const { return m_eOperation; }
-
 // Linux XP2 RVA 0x2c16490
 Localization::String GameCore::Unit::Espionage::GetLootName() const {
     const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
