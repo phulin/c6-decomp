@@ -142,10 +142,9 @@ void Builder::SetImprovementPillaged(GameCore::Map::Plot::Instance* pkPlot, bool
     GameCore::Game::Signals& gameSignals = game->GetSignals();
     pkPlot->m_kVariants.m_bImprovementPillaged = bPillaged;
     if (bPillaged) {
-        const auto improvementType = pkPlot->GetImprovementType();
-        gameSignals.OnImprovementPillaged.Dispatch(pkPlot, improvementType);
-        if (ePillagingPlayer != GameCore::PlayerTypes{-1} &&
-            pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
+        gameSignals.OnImprovementPillaged.Dispatch(pkPlot, pkPlot->GetImprovementType());
+        if (pkPlot->GetOwner() != GameCore::PlayerTypes{-1} &&
+            ePillagingPlayer != GameCore::PlayerTypes{-1}) {
             auto& player = Context::Globals::GetPlayer(ePillagingPlayer);
             const auto* improvement = Definitions::GetImprovementDefinitions().At(
                 static_cast<unsigned int>(pkPlot->GetImprovementType()));
@@ -469,26 +468,29 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
 
 // Linux XP2 RVA 0x2a397f0
 bool Builder::CanEverHave(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer) {
-    if (ePlayer == GameCore::PlayerTypes{-1}) return false;
-    auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
-    const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
-    if (!improvement) return false;
-    const GameCore::Definition::TraitReference traitRef = improvement->GetTraitReference();
-    if (!traitRef) return true;
-    auto* context = Context::Globals::GetContext();
-    const auto& configuration = context->GetConfiguration();
-    const auto civilizationType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
-                                      .GetCivilizationTypeID();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-        static_cast<unsigned int>(civilizationType));
-    const auto leaderType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
-                                .GetLeaderTypeID();
-    const GameCore::Definition::LeaderReference leader =
-        Definitions::GetLeaderDefinitions().Find(static_cast<unsigned int>(leaderType));
-    if (!civilization || !leader) return false;
-    if (civilization->GetTraitCollection().Contains(traitRef)) return true;
-    if (!leader->GetTraitCollection().Contains(traitRef)) return false;
-    return true;
+    if (ePlayer != GameCore::PlayerTypes{-1}) {
+        auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
+        const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
+        if (!improvement) return false;
+        const auto& traitRef = improvement->GetTraitReference();
+        if (traitRef) {
+            auto* context = Context::Globals::GetContext();
+            const auto& configuration = context->GetConfiguration();
+            const auto civilizationType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
+                                              .GetCivilizationTypeID();
+            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+                static_cast<unsigned int>(civilizationType));
+            const auto leaderType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
+                                        .GetLeaderTypeID();
+            const GameCore::Definition::LeaderReference leader =
+                Definitions::GetLeaderDefinitions().Find(static_cast<unsigned int>(leaderType));
+            if (!civilization || !leader) return false;
+            if (!civilization->GetTraitCollection().Contains(traitRef) &&
+                !leader->GetTraitCollection().Contains(traitRef)) return false;
+        }
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a3d0b0
@@ -590,21 +592,20 @@ bool Builder::ValidAdjacentTerrain(const GameCore::Map::Plot::Instance* pkPlot,
     const GameCore::Definition::ImprovementReference pkImprovementDefinition =
         Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
     const auto& kValidAdjacentTerrains = pkImprovementDefinition->GetValidAdjacentTerrains();
-    if (kValidAdjacentTerrains.GetCount() == 0) return false;
-    const auto* pMap = Context::Globals::GetMap();
     int iAdjacent = 0;
-    for (const auto& pValidTerrainReference : kValidAdjacentTerrains) {
-        if (!pValidTerrainReference) continue;
-        const auto* terrain = pValidTerrainReference->GetTerrainReference();
-        const auto eValidTerrainType = static_cast<GameCore::TerrainTypes>(terrain->GetCollectionIndex());
-        const int x = pkPlot->GetX();
-        const int y = pkPlot->GetY();
-        for (int iI = 0; iI < 6; ++iI) {
-            const auto* pAdjacentPlot = pMap->GetAdjacentPlot(x, y, static_cast<GameCore::DirectionTypes>(iI));
-            if (pAdjacentPlot && pAdjacentPlot->GetTerrainType() == eValidTerrainType) ++iAdjacent;
+    if (kValidAdjacentTerrains.GetCount() > 0) {
+        const auto* pMap = Context::Globals::GetMap();
+        for (const auto& pValidTerrainReference : kValidAdjacentTerrains) {
+            if (!pValidTerrainReference) continue;
+            const auto* terrain = pValidTerrainReference->GetTerrainReference();
+            const auto eValidTerrainType = static_cast<GameCore::TerrainTypes>(terrain->GetCollectionIndex());
+            for (int iI = 0; iI < 6; ++iI) {
+                const auto* pAdjacentPlot = pMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI));
+                if (pAdjacentPlot && pAdjacentPlot->GetTerrainType() == eValidTerrainType) ++iAdjacent;
+            }
         }
+        if (iAdjacent >= pkImprovementDefinition->GetValidAdjacentTerrainAmount()) return true;
     }
-    if (iAdjacent >= pkImprovementDefinition->GetValidAdjacentTerrainAmount()) return true;
     return false;
 }
 
@@ -634,50 +635,67 @@ bool Builder::ValidAdjacentResource(const GameCore::Map::Plot::Instance* pkPlot,
                                     GameCore::PlayerTypes ePlayer) const {
     const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
     const auto& validAdjacentResources = improvement->GetValidAdjacentResources();
-    bool found = false;
-    const auto* map = Context::Globals::GetMap();
     if (validAdjacentResources.GetCount() != 0) {
-        for (const auto* row : validAdjacentResources) {
-            if (!found && row) {
-                const auto resource = static_cast<GameCore::ResourceTypes>(row->GetCollectionIndex());
-                // Linux XP2 RVA 0x2a3d940
-                map->IterateNeighbors(pkPlot, 1, [&found, resource](const GameCore::Map::Plot::Instance* adjacent) {
-                    if (adjacent && !found) found |= adjacent->GetResourceType() == resource;
-                });
+        bool hasValidAdjacentResource = false;
+        const auto* map = Context::Globals::GetMap();
+        for (const auto& row : validAdjacentResources) {
+            if (!hasValidAdjacentResource) {
+                if (row) {
+                    const auto resource = static_cast<GameCore::ResourceTypes>(row->GetCollectionIndex());
+                    // Linux XP2 RVA 0x2a3d940
+                    auto checkNeighborFcn = [&hasValidAdjacentResource, resource](const GameCore::Map::Plot::Instance* adjacent) {
+                        if (adjacent && !hasValidAdjacentResource) hasValidAdjacentResource |= adjacent->GetResourceType() == resource;
+                    };
+                    map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
+                }
             }
         }
+        if (!hasValidAdjacentResource) return false;
+        return true;
     } else if (improvement->IsAdjacentSeaResource()) {
+        bool hasAdjacentSeaResource = false;
+        const auto* map = Context::Globals::GetMap();
         // Linux XP2 RVA 0x2a3da40
-        map->IterateNeighbors(pkPlot, 1, [&found, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
+        auto checkNeighborFcn = [&hasAdjacentSeaResource, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
             if (!adjacent->IsWater()) return;
             const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(
                 ePlayer, adjacent->GetIndex());
             if (resource != GameCore::ResourceTypes{-1} &&
                 Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource))->GetResourceClassTypeHash() !=
                     GameCore::Utilities::MakeHash("RESOURCECLASS_ARTIFACT"))
-                found = true;
-        });
+                hasAdjacentSeaResource = true;
+        };
+        map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
+        return hasAdjacentSeaResource;
     } else if (improvement->IsRequiresAdjacentBonusOrLuxury()) {
+        bool hasAdjacentBonusOrLuxury = false;
+        const auto* map = Context::Globals::GetMap();
         // Linux XP2 RVA 0x2a3db90
-        map->IterateNeighbors(pkPlot, 1, [&found, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
+        auto checkNeighborFcn = [&hasAdjacentBonusOrLuxury, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
             const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(
                 ePlayer, adjacent->GetIndex());
             if (resource == GameCore::ResourceTypes{-1}) return;
             const auto classType = Definitions::GetResourceDefinitions().At(
                 static_cast<unsigned int>(resource))->GetResourceClassTypeHash();
-            if (classType == 0xa9f06a65 || classType == 0xa3fcd07b) found = true;
-        });
+            if (classType == 0xa9f06a65 || classType == 0xa3fcd07b) hasAdjacentBonusOrLuxury = true;
+        };
+        map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
+        return hasAdjacentBonusOrLuxury;
     } else if (improvement->IsRequiresAdjacentLuxury()) {
+        bool hasAdjacentLuxury = false;
+        const auto* map = Context::Globals::GetMap();
         // Linux XP2 RVA 0x2a3dcd0
-        map->IterateNeighbors(pkPlot, 1, [&found, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
+        auto checkNeighborFcn = [&hasAdjacentLuxury, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
             const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(
                 ePlayer, adjacent->GetIndex());
             if (resource != GameCore::ResourceTypes{-1} &&
                 Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(resource))->GetResourceClassTypeHash() == 0xa9f06a65)
-                found = true;
-        });
+                hasAdjacentLuxury = true;
+        };
+        map->IterateNeighbors(pkPlot, 1, checkNeighborFcn);
+        return hasAdjacentLuxury;
     }
-    return found;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a3abc0
@@ -690,64 +708,70 @@ bool Builder::ValidFeature(GameCore::PlayerTypes ePlayer, GameCore::ImprovementT
     if (!improvement) return false;
 
     const auto& validFeatures = Definitions::GetImprovement_ValidFeatureDefinitions();
-    for (const auto* row : validFeatures) {
-        if (!row) continue;
+    for (const auto& row : validFeatures) {
+        bool bCivicValid = false;
+        bool bTechValid = false;
         const auto* validFeature = Definitions::GetImprovement_ValidFeatureDefinitions().At(
             static_cast<unsigned int>(row->GetCollectionIndex()));
-        if (!validFeature) continue;
 
-        uint featureHash = Utilities::MakeHash(validFeature->GetFeatureType());
         const auto& featureDefinitions = Definitions::GetFeatureDefinitions();
+        uint featureHash = Utilities::MakeHash(validFeature->GetFeatureType());
         const auto featureDefinition = std::find_if(featureDefinitions.begin(), featureDefinitions.end(),
             [&featureHash](const GameCore::Definition::Feature* const& candidate) {
                 return candidate->GetTypeHash() == featureHash;
             });
-        if (featureDefinition == featureDefinitions.end() ||
-            (*featureDefinition)->GetCollectionIndex() != static_cast<unsigned int>(eFeature)) continue;
+        if (featureDefinition != featureDefinitions.end() &&
+            (*featureDefinition)->GetCollectionIndex() == static_cast<unsigned int>(eFeature)) {
 
-        uint improvementHash = Utilities::MakeHash(validFeature->GetImprovementType());
-        const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
-        const auto improvementDefinition = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
-            [&improvementHash](const GameCore::Definition::Improvement* const& candidate) {
-                return candidate->GetTypeHash() == improvementHash;
-            });
-        if (improvementDefinition == improvementDefinitions.end() ||
-            (*improvementDefinition)->GetCollectionIndex() != static_cast<unsigned int>(eImprovement)) continue;
-
-        const auto* civicReference = validFeature->GetPrereqCivicReference();
-        const auto* techReference = validFeature->GetPrereqTechReference();
-        if (!civicReference && !techReference) return true;
-        if (ePlayer == GameCore::PlayerTypes{-1}) continue;
-        auto& player = Context::Globals::GetPlayer(ePlayer);
-        bool civicAllowed = civicReference == nullptr;
-        if (civicReference) {
-            if (!validFeature->GetPrereqCivic()) continue;
-            uint civicHash = Utilities::MakeHash(validFeature->GetPrereqCivic());
-            const auto& civicDefinitions = Definitions::GetCivicDefinitions();
-            const auto civicDefinition = std::find_if(civicDefinitions.begin(), civicDefinitions.end(),
-                [&civicHash](const GameCore::Definition::Civic* const& candidate) {
-                    return candidate->GetTypeHash() == civicHash;
+            const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
+            uint improvementHash = Utilities::MakeHash(validFeature->GetImprovementType());
+            const auto improvementDefinition = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
+                [&improvementHash](const GameCore::Definition::Improvement* const& candidate) {
+                    return candidate->GetTypeHash() == improvementHash;
                 });
-            if (civicDefinition != civicDefinitions.end() && validFeature->GetPrereqCivicReference())
-                civicAllowed = player.GetCulture().HasCivic(GameCore::CivicTypes{
-                    static_cast<int>((*civicDefinition)->GetCollectionIndex())});
-        }
-        if (!civicAllowed) continue;
+            if (improvementDefinition != improvementDefinitions.end() &&
+                (*improvementDefinition)->GetCollectionIndex() == static_cast<unsigned int>(eImprovement)) {
 
-        bool techAllowed = techReference == nullptr;
-        if (techReference) {
-            if (!validFeature->GetPrereqTech()) continue;
-            uint techHash = Utilities::MakeHash(validFeature->GetPrereqTech());
-            const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
-            const auto technologyDefinition = std::find_if(technologyDefinitions.begin(), technologyDefinitions.end(),
-                [&techHash](const GameCore::Definition::Technology* const& candidate) {
-                    return candidate->GetTypeHash() == techHash;
-                });
-            if (technologyDefinition != technologyDefinitions.end() && validFeature->GetPrereqTechReference())
-                techAllowed = player.GetTechs().HasTech(GameCore::TechTypes{
-                    static_cast<int>((*technologyDefinition)->GetCollectionIndex())});
+                if (!validFeature->GetPrereqCivicReference()) bCivicValid = true;
+                if (!validFeature->GetPrereqTechReference()) bTechValid = true;
+                if (bCivicValid && bTechValid) return true;
+
+                if (ePlayer != GameCore::PlayerTypes{-1}) {
+                    const auto& player = Context::Globals::GetPlayer(ePlayer);
+                    const auto& civicDefinitions = Definitions::GetCivicDefinitions();
+                    if (validFeature->GetPrereqCivic()) {
+                        uint civicHash = Utilities::MakeHash(validFeature->GetPrereqCivic());
+                        const auto civicDefinition = std::find_if(civicDefinitions.begin(), civicDefinitions.end(),
+                            [&civicHash](const GameCore::Definition::Civic* const& candidate) {
+                                return candidate->GetTypeHash() == civicHash;
+                            });
+                        if (civicDefinition != civicDefinitions.end() && validFeature->GetPrereqCivicReference() &&
+                            player.GetCulture().HasCivic(GameCore::CivicTypes{static_cast<int>((*civicDefinition)->GetCollectionIndex())})) {
+                            bCivicValid = true;
+                        } else {
+                            return false;
+                        }
+                    }
+                    if (bCivicValid && bTechValid) return true;
+
+                    const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
+                    if (validFeature->GetPrereqTech()) {
+                        uint techHash = Utilities::MakeHash(validFeature->GetPrereqTech());
+                        const auto technologyDefinition = std::find_if(technologyDefinitions.begin(), technologyDefinitions.end(),
+                            [&techHash](const GameCore::Definition::Technology* const& candidate) {
+                                return candidate->GetTypeHash() == techHash;
+                            });
+                        if (technologyDefinition != technologyDefinitions.end() && validFeature->GetPrereqTechReference() &&
+                            player.GetTechs().HasTech(GameCore::TechTypes{static_cast<int>((*technologyDefinition)->GetCollectionIndex())})) {
+                            bTechValid = true;
+                        } else {
+                            return false;
+                        }
+                    }
+                    if (bCivicValid && bTechValid) return true;
+                }
+            }
         }
-        if (techAllowed) return true;
     }
     return false;
 }
@@ -1167,7 +1191,7 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
     auto& attributes = City::CManager::EditAttributes(pkPlot);
     const auto oldWonder = attributes.GetWonderType();
     const auto oldImprovement = pkPlot->GetImprovementType();
-    bool result = true;
+    bool result = false;
     if (oldWonder == eNewValue) return result;
     pkPlot->GetArea();
     const auto owner = pkPlot->GetOwner();
@@ -1194,6 +1218,7 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
         }
         if (!district) return false;
         attributes.SetWonderType(eNewValue);
+        result = true;
         auto& visibility = Context::Globals::GetPlayerVisibility();
         if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
             const auto observer = Context::Globals::GetLocalObserver();
@@ -1202,12 +1227,13 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
         }
     } else {
         attributes.SetWonderType(eNewValue);
+        result = true;
         const auto owningCity = attributes.GetOwningCity();
         auto* owningCityInstance = City::CManager::EditCity(owningCity);
         if (!owningCityInstance) return true;
         auto* district = owningCityInstance->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
         const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
-        if (district && canal && district->GetType() == GameCore::DistrictTypes{static_cast<int>(canal->GetCollectionIndex())})
+        if (district && district->GetType() == GameCore::DistrictTypes{static_cast<int>(canal->GetCollectionIndex())})
             owningCityInstance->EditDistricts().Destroy(district);
     }
     return result;
@@ -1216,40 +1242,37 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
 // Linux XP2 RVA 0x2a3b270
 bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer,
                                   GameCore::UnitTypes eUnitType, bool bBuilderExistsOrBuildable) {
-    auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
-    const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
-    bool allowed = true;
+    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+    const auto& improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
     if (ePlayer != GameCore::PlayerTypes{-1}) {
-        allowed = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer)
-                      .GetSpecialAllowedImprovement(eImprovement);
-        if (!allowed) {
+        const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+        bool bFreePass = player.GetSpecialAllowedImprovement(eImprovement);
+        if (!bFreePass) {
             for (const auto& city : player.GetCities().GetList()) {
                 if (city.GetCityAllowedImprovement(eImprovement)) {
-                    allowed = true;
+                    bFreePass = true;
                     break;
                 }
             }
         }
-        if (!allowed) {
-            if (improvement->GetTraitReference()) {
-                const auto& config = Context::Globals::GetContext()->GetConfiguration();
-                const auto civilizationType = config.GetPlayerConfiguration(static_cast<unsigned int>(ePlayer))
-                                                  .GetCivilizationTypeID();
-                const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-                    static_cast<unsigned int>(civilizationType));
-                const auto leaderType = config.GetPlayerConfiguration(static_cast<unsigned int>(ePlayer))
-                                            .GetLeaderTypeID();
-                const GameCore::Definition::LeaderReference leader = Definitions::GetLeaderDefinitions().Find(
-                    static_cast<unsigned int>(leaderType));
-                allowed = civilization && leader &&
-                    (civilization->GetTraitCollection().Contains(improvement->GetTraitReference()) ||
-                     leader->GetTraitCollection().Contains(improvement->GetTraitReference()));
-            }
+        if (improvement->GetTraitReference() && !bFreePass) {
+            const auto& config = Context::Globals::GetContext()->GetConfiguration();
+            const auto civilizationType = config.GetPlayerConfiguration(static_cast<unsigned int>(ePlayer))
+                                              .GetCivilizationTypeID();
+            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+                static_cast<unsigned int>(civilizationType));
+            const auto leaderType = config.GetPlayerConfiguration(static_cast<unsigned int>(ePlayer))
+                                        .GetLeaderTypeID();
+            const GameCore::Definition::LeaderReference leader = Definitions::GetLeaderDefinitions().Find(
+                static_cast<unsigned int>(leaderType));
+            if (!civilization || !leader) return false;
+            if (!civilization->GetTraitCollection().Contains(improvement->GetTraitReference()) &&
+                !leader->GetTraitCollection().Contains(improvement->GetTraitReference())) return false;
         }
     }
-    if (!allowed || !bBuilderExistsOrBuildable) return allowed;
+    if (!bBuilderExistsOrBuildable) return true;
     const auto& validBuildUnits = improvement->GetValidBuildUnits();
-    for (const auto* row : validBuildUnits) {
+    for (const auto& row : validBuildUnits) {
         if (!row) continue;
         const auto* unitInfo = row->GetUnitReference();
         if (!unitInfo) continue;
