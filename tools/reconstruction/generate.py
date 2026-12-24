@@ -359,7 +359,7 @@ class Tree:
             if name in self.functions:
                 text = "\n".join(sorted(set(f["decl"] for f in self.functions[name])))
             elif kind == "enum":
-                text = enum_decl(o["decl"])
+                text = enum_decl(o["decl"], name)
             elif kind in {"typedef", "forward"}:
                 text = o["decl"]
             else:

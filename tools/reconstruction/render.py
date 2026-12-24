@@ -288,7 +288,12 @@ def _method(member):
     return decl
 
 
-def enum_decl(decl: str) -> str:
+def enum_decl(decl: str, name: str = "") -> str:
+    # Clang 6 also sets DW_AT_enum_class for unscoped fixed-base enums.
+    # At 0x2981d01 and 0x2981d77, std::function adapts a uint callback
+    # to an AllianceTypes signal, which requires implicit conversion.
+    if name == "GameCore::AllianceTypes":
+        decl = decl.replace("enum class AllianceTypes :", "enum AllianceTypes :", 1)
     # An anonymous enum cannot be scoped. The DWARF printer also reports
     # some unsigned enumerators as signed (notably WorldBuilder hashes).
     decl = re.sub(r"^enum class\s+(?=[:{])", "enum ", decl)
