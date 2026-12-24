@@ -76,43 +76,45 @@ void Movement::Initialize(GameCore::Map::Instance * pkParent) {
     if (m_kPathFinders.size() > m_uiMaxPathFinders)
         m_kPathFinders.resize(m_uiMaxPathFinders);
 
-    for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end();) {
-        auto * pkPathfinder = itr->get();
-        if (pkPathfinder->GetWidth() != m_pkParent->GetGridWidth() ||
-            pkPathfinder->GetHeight() != m_pkParent->GetGridHeight()) {
-            itr = m_kPathFinders.erase(itr);
-            itr = m_kPathFinders.begin();
-        } else {
-            pkPathfinder->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
-            pkPathfinder->ForceReset();
-            ++itr;
+    if (m_kPathFinders.size() > 0) {
+        for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end();) {
+            if ((*itr)->GetWidth() != m_pkParent->GetGridWidth() ||
+                (*itr)->GetHeight() != m_pkParent->GetGridHeight()) {
+                itr = m_kPathFinders.erase(itr);
+            } else {
+                (*itr)->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
+                (*itr)->ForceReset();
+                ++itr;
+            }
         }
     }
 
-    GameCore::Pathfinder::InitializationParameters kParams;
-    kParams.iColumns = m_pkParent->GetGridWidth();
-    kParams.iRows = m_pkParent->GetGridHeight();
-    kParams.bWrapX = m_pkParent->IsWrapX();
-    kParams.bWrapY = m_pkParent->IsWrapY();
-    kParams.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDest);
-    kParams.DestValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDestValid);
-    kParams.HeuristicDelegate = nullptr;
-    kParams.CostDelegate = fastdelegate::MakeDelegate(this, &Movement::PathCost);
-    kParams.ValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathValid);
-    kParams.NotifyChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathAdd);
-    kParams.NumExtraChildrenDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeExtraChildrenCount);
-    kParams.GetExtraChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeGetExtraChildren);
-    kParams.InitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathInitialize);
-    kParams.UninitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathUninitialize);
+    if (m_kPathFinders.size() < m_uiMaxPathFinders) {
+        GameCore::Pathfinder::InitializationParameters kParams;
+        kParams.iColumns = m_pkParent->GetGridWidth();
+        kParams.iRows = m_pkParent->GetGridHeight();
+        kParams.bWrapX = m_pkParent->IsWrapX();
+        kParams.bWrapY = m_pkParent->IsWrapY();
+        kParams.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDest);
+        kParams.DestValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDestValid);
+        kParams.HeuristicDelegate = nullptr;
+        kParams.CostDelegate = fastdelegate::MakeDelegate(this, &Movement::PathCost);
+        kParams.ValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathValid);
+        kParams.NotifyChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathAdd);
+        kParams.InitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathInitialize);
+        kParams.UninitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathUninitialize);
+        kParams.NumExtraChildrenDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeExtraChildrenCount);
+        kParams.GetExtraChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeGetExtraChildren);
 
-    while (m_kPathFinders.size() < m_uiMaxPathFinders) {
-        MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp",
-            0x6a, 0x33, 0) MovementPathFinder());
-        pkPathfinder->Initialize(kParams);
-        pkPathfinder->SetScratchPointer1(nullptr);
-        pkPathfinder->SetScratchPointer2(nullptr);
-        m_kPathFinders.push_back(std::move(pkPathfinder));
+        while (m_kPathFinders.size() < m_uiMaxPathFinders) {
+            MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp",
+                0x6a, 0x33, 0) MovementPathFinder());
+            pkPathfinder->Initialize(kParams);
+            pkPathfinder->SetScratchPointer1(nullptr);
+            pkPathfinder->SetScratchPointer2(nullptr);
+            m_kPathFinders.push_back(std::move(pkPathfinder));
+        }
     }
 }
 
@@ -176,31 +178,30 @@ GameCore::FixedPoint Movement::PathCost(GameCore::Pathfinder::WorkingNode * pkPa
         xCost += xTransitionCost;
     }
 
-    int iAdditionalCost = 0;
-    if (!((pkToPlot->HasCityAttributes() &&
-           pkToPlot->GetCityAttributes().AreAllDomainsValid(static_cast<GameCore::DomainMask>(5))) ||
-          (pkToPlot->IsMountain() && Map::Route::Manager::Get().GetPortalAtPlot(pkToPlot)) ||
-          pkToPlot->IsCity())) {
-        if (pkToPlot->IsRoute()) {
-            if (pkCacheData->GetBestRoute() != static_cast<RouteTypes>(-1) &&
-                pkCacheData->GetBestRoute() == pkToPlot->GetRouteType()) {
-                iAdditionalCost = 10;
-            } else {
-                iAdditionalCost = 50;
-            }
-        } else if (pkToPlot->IsWater()) {
-            iAdditionalCost = 50;
+    if (pkToPlot->HasCityAttributes() &&
+        pkToPlot->GetCityAttributes().AreAllDomainsValid(static_cast<GameCore::DomainMask>(5))) {
+        xCost += GameCore::FixedPoint(0);
+    } else if (pkToPlot->IsMountain() && Map::Route::Manager::Get().GetPortalAtPlot(pkToPlot)) {
+        xCost += GameCore::FixedPoint(0);
+    } else if (pkToPlot->IsCity()) {
+        xCost += GameCore::FixedPoint(0);
+    } else if (pkToPlot->IsRoute()) {
+        if (pkCacheData->GetBestRoute() != static_cast<RouteTypes>(-1) &&
+            pkCacheData->GetBestRoute() == pkToPlot->GetRouteType()) {
+            xCost += GameCore::FixedPoint(10);
         } else {
-            const int iPlotMovementCost = pkToPlot->GetMovementCost();
-            if (iPlotMovementCost <= 0)
-                return xCost;
+            xCost += GameCore::FixedPoint(50);
+        }
+    } else if (pkToPlot->IsWater()) {
+        xCost += GameCore::FixedPoint(50);
+    } else {
+        const int iPlotMovementCost = pkToPlot->GetMovementCost();
+        if (iPlotMovementCost > 0) {
             if (iPlotMovementCost == 0x7fffffff)
                 return GameCore::FixedPoint(0x7fffffff);
-            iAdditionalCost = iPlotMovementCost * 100;
+            xCost += GameCore::FixedPoint(iPlotMovementCost * 100);
         }
     }
-    const GameCore::FixedPoint xAdditionalCost(iAdditionalCost);
-    xCost += xAdditionalCost;
     return xCost;
 }
 
@@ -223,9 +224,8 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
 
     const auto & kToPlotCityAttributes = pkToPlot->GetCityAttributes();
     if (kToPlotCityAttributes.IsCity()) {
-        const auto kCityID = kToPlotCityAttributes.GetWorkingCity();
-        const auto eCityOwner = kCityID.GetOwner();
-        if (eCityOwner != PlayerTypes::NO_PLAYER && eCityOwner != pkCacheData->GetOwner()) {
+        const auto eCityOwner = kToPlotCityAttributes.GetWorkingCity().GetOwner();
+        if (eCityOwner != PlayerTypes::NO_PLAYER && pkCacheData->GetOwner() != eCityOwner) {
             if (pkCacheData->m_abIsAtWarWith[static_cast<int>(eCityOwner)])
                 kToNodeCacheData.bContainsVisibleEnemyCity = true;
             else
@@ -235,8 +235,7 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
     kToNodeCacheData.bContainsVisibleEnemy = false;
     kToNodeCacheData.bContainsVisibleEnemyDefender = false;
 
-    const auto & kFeature = pkToPlot->GetFeature();
-    const auto eFeatureType = kFeature.GetType();
+    const auto eFeatureType = pkToPlot->GetFeature().GetType();
     if (eFeatureType != FeatureTypes::NO_FEATURE) {
         const auto *const pFeatureDef = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeatureType));
         if (pFeatureDef && pFeatureDef->GetDangerValue() > 0 &&
@@ -260,8 +259,8 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
         const auto *const pkFromPlot = m_pkParent->GetPlotUnchecked(kFromLocation);
         if (pkFromPlot && IsHardDomainTransition(pkFromPlot, pkToPlot)) {
             const auto eFromPlotDistrict = pkFromPlot->GetCityAttributes().GetDistrictType();
-            const auto eToPlotDistrict = pkToPlot->GetCityAttributes().GetDistrictType();
-            if ((static_cast<int>(eFromPlotDistrict) & static_cast<int>(eToPlotDistrict)) == -1)
+            const auto eToPlotDistrict = kToPlotCityAttributes.GetDistrictType();
+            if (eFromPlotDistrict == DistrictTypes::NO_DISTRICT && eToPlotDistrict == DistrictTypes::NO_DISTRICT)
                 return 0;
             const auto *const pkFromPlotDistrictInfo =
                 Definitions::GetDistrictDefinitions().At(static_cast<uint>(eFromPlotDistrict));
@@ -287,26 +286,24 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * pkPar
     if (pkCacheData->m_pkLastRangeSource == pkParent && pkCacheData->m_pkLastRangeDest == pkNode)
         return;
 
+    bool bLastMovementRefueled = false;
     GameCore::FixedPoint xMoveRangeAtParent = pkParent
         ? pkParent->m_xData1
         : GameCore::FixedPoint(pkCacheData->m_iBaseRange);
-    bool bLastMovementRefueled = false;
-
-    if (pkParent && xMoveRangeAtParent >= GameCore::FixedPoint(0) && pkNode) {
+    if (xMoveRangeAtParent >= GameCore::FixedPoint(0) && pkParent && pkNode) {
         const GameCore::PlotCoord kFromLocation(pkParent->m_iX, pkParent->m_iY);
         const GameCore::PlotCoord kToLocation(pkNode->m_iX, pkNode->m_iY);
         if (kFromLocation.IsValid() && kToLocation.IsValid()) {
             const auto *const pkFromPlot = m_pkParent->GetPlot(kFromLocation);
             const auto *const pkToPlot = m_pkParent->GetPlot(kToLocation);
-            if (IsHardDomainTransition(pkFromPlot, pkToPlot)) {
-                if (xMoveRangeAtParent > GameCore::FixedPoint(1))
-                    xMoveRangeAtParent = 1;
-            }
-            if (!pkCacheData->IsLandRouteAllowed() && IsOnlyLandPlot(pkToPlot)) {
-                if (xMoveRangeAtParent > GameCore::FixedPoint(1))
-                    xMoveRangeAtParent = 1;
+            if (IsHardDomainTransition(pkFromPlot, pkToPlot) && xMoveRangeAtParent > GameCore::FixedPoint(1)) {
+                xMoveRangeAtParent = 1;
+            } else if (!pkCacheData->IsLandRouteAllowed() && IsOnlyLandPlot(pkToPlot) &&
+                       xMoveRangeAtParent > GameCore::FixedPoint(1)) {
+                xMoveRangeAtParent = 1;
             }
 
+            int iRefuelAmount = 0;
             const auto *const pkFromDistrict = City::CManager::GetDistrict(
                 pkFromPlot->GetCityAttributes().GetDistrict());
             const auto *const pkDistrictRef = pkFromDistrict
@@ -321,35 +318,22 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * pkPar
                                           pkCity->GetY() == pkFinder->GetDestY();
                     if (bTradingPost || bStartCity) {
                         if (IsOnlyLandPlot(pkToPlot)) {
-                            const int iRefuelAmount = pkCacheData->m_iLandRangeRefuel;
-                            if (iRefuelAmount > 0) {
-                                xMoveRangeAtParent = iRefuelAmount;
-                                bLastMovementRefueled = true;
-                            }
+                            iRefuelAmount = pkCacheData->m_iLandRangeRefuel;
                         } else if (IsOnlyWaterPlot(pkToPlot)) {
-                            const int iRefuelAmount = pkCacheData->m_iWaterRangeRefuel;
-                            if (iRefuelAmount > 0) {
-                                xMoveRangeAtParent = iRefuelAmount;
-                                bLastMovementRefueled = true;
-                            }
+                            iRefuelAmount = pkCacheData->m_iWaterRangeRefuel;
                         } else {
-                            const int iRefuelAmount =
-                                pkCacheData->m_iLandRangeRefuel >= pkCacheData->m_iWaterRangeRefuel
-                                    ? pkCacheData->m_iLandRangeRefuel
-                                    : pkCacheData->m_iWaterRangeRefuel;
-                            if (iRefuelAmount > 0) {
-                                xMoveRangeAtParent = iRefuelAmount;
-                                bLastMovementRefueled = true;
-                            }
+                            iRefuelAmount = pkCacheData->m_iLandRangeRefuel > pkCacheData->m_iWaterRangeRefuel
+                                ? pkCacheData->m_iLandRangeRefuel
+                                : pkCacheData->m_iWaterRangeRefuel;
                         }
                     } else if (bEndCity) {
-                        const int iRefuelAmount = pkCacheData->m_iDestinationDistrictRangeRefuel;
-                        if (iRefuelAmount > 0) {
-                            xMoveRangeAtParent = iRefuelAmount;
-                            bLastMovementRefueled = true;
-                        }
+                        iRefuelAmount = pkCacheData->m_iDestinationDistrictRangeRefuel;
                     }
                 }
+            }
+            if (iRefuelAmount > 0) {
+                xMoveRangeAtParent = iRefuelAmount;
+                bLastMovementRefueled = true;
             }
         }
     }
