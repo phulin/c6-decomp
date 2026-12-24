@@ -1,3 +1,9 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDAssignment.inl"
+#include "GameCore/Player/ReligionAccess.inl"
+#include "GameCore/Context/Configuration.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/City/Buildings.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FixedPointT.inl"
@@ -17,7 +23,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/DistrictReplace.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -29,7 +35,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Governor/Instance.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -37,7 +43,7 @@
 #include "GameCore/Map/CityPlotArray.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
@@ -54,7 +60,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
@@ -365,16 +371,15 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
     const GameCore::PlotCoord kLocation = pkCity->GetLocation();
     const GameCore::PlayerTypes ePrevOwner = pkCity->GetOwner();
-    GameCore::Player::Instance & kPreviousOwner = GameCore::Context::Globals::GetPlayer(ePrevOwner);
+    [[maybe_unused]] auto & kPreviousOwner = GameCore::Context::Globals::GetPlayer(ePrevOwner);
     const bool bWasCapital = pkCity->IsCapital();
     const bool bWasOriginalCapital = pkCity->IsOriginalCapital();
     const GameCore::PlayerTypes eOriginalOwner = pkCity->GetOriginalOwner();
     GameCore::City::GreatWorkBuildingArray kGreatWorks(pkCity->GetBuildings().GetGreatWorkBuildings());
     eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aMovedGreatWorks;
-    GameCore::Map::CityPlots & kMapCityPlots = kMap.GetCityPlots();
+    GameCore::Map::CityPlots & kMapCityPlots = Context::Globals::EditMap()->GetCityPlots();
     GameCore::Map::CityPlotArray kPlots;
-    const GameCore::Player::CityID kOldCityID = pkCity->GetComponentID();
-    kMapCityPlots.GetPurchasedPlots(kOldCityID, kPlots);
+    kMapCityPlots.GetPurchasedPlots(pkCity->GetComponentID(), kPlots);
 
     ::Types::Vector<DistrictEntry, ::Types::LinearAlloc::Default<1, 0> > kDistrictList;
     const GameCore::City::Districts & cityDistricts = pkCity->GetDistricts();
@@ -387,15 +392,14 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
                 kMap.GetPlotIndex(pkDistrict->GetLocation())) == static_cast<GameCore::BuildingTypes>(-1))
             continue;
         kDistrictList.push_back();
-        DistrictEntry & kEntry = kDistrictList.back();
-        kEntry.type = pkDistrict->GetType();
-        kEntry.location = pkDistrict->GetLocation();
-        kEntry.complete = pkDistrict->IsComplete();
-        kEntry.pillaged = pkDistrict->IsPillaged();
-        kEntry.garrisonDamage = pkDistrict->GetDamage(static_cast<GameCore::DefenseTypes>(0x5e97d629));
-        kEntry.outerDamage = pkDistrict->GetDamage(static_cast<GameCore::DefenseTypes>(0x6da56a3d));
-        kEntry.cost = pkDistrict->GetCost();
-        kEntry.id = pkDistrict->GetComponentID();
+        kDistrictList.back().type = pkDistrict->GetType();
+        kDistrictList.back().location = pkDistrict->GetLocation();
+        kDistrictList.back().complete = pkDistrict->IsComplete();
+        kDistrictList.back().pillaged = pkDistrict->IsPillaged();
+        kDistrictList.back().garrisonDamage = pkDistrict->GetDamage(static_cast<GameCore::DefenseTypes>(0x5e97d629));
+        kDistrictList.back().outerDamage = pkDistrict->GetDamage(static_cast<GameCore::DefenseTypes>(0x6da56a3d));
+        kDistrictList.back().cost = pkDistrict->GetCost();
+        kDistrictList.back().id = pkDistrict->GetComponentID();
     }
 
     eastl::vector<ImprovementEntry, eastl::allocator> kImprovementList;
@@ -403,11 +407,11 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
         GameCore::Map::Plot::Instance * pkPlot = kMap.EditPlot(kCityPlot);
         if (pkPlot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1) ||
             pkPlot->GetImprovementOwner() != ePrevOwner) continue;
-        ImprovementEntry & kImprovement = kImprovementList.push_back();
-        kImprovement.location = pkPlot->GetLocation();
-        kImprovement.type = pkPlot->GetImprovementType();
-        kImprovement.pillaged = pkPlot->IsImprovementPillaged();
-        kImprovement.id = pkPlot->GetImprovementID();
+        kImprovementList.push_back();
+        kImprovementList.back().location = pkPlot->GetLocation();
+        kImprovementList.back().type = pkPlot->GetImprovementType();
+        kImprovementList.back().pillaged = pkPlot->IsImprovementPillaged();
+        kImprovementList.back().id = pkPlot->GetImprovementID();
         kMap.GetImprovementBuilder().SetImprovementType(
             pkPlot, static_cast<GameCore::ImprovementTypes>(-1),
             static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::DirectionTypes>(-1), false);
@@ -432,11 +436,10 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
         const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
             pkPlot->GetX(), pkPlot->GetY(), static_cast<GameCore::DirectionTypes>(iI));
         if (!pAdjacentPlot) continue;
-        const GameCore::Map::UnitContainer & kUnits = pkMap->GetUnits();
+        const GameCore::Map::UnitContainer & kUnits = Context::Globals::GetMap()->GetUnits();
         for (int iLayerIndex = 0; iLayerIndex < kUnits.GetLayerCount(); ++iLayerIndex) {
-            const GameCore::PlotCoord kAdjacentLocation = pAdjacentPlot->GetLocation();
             const GameCore::Map::ComponentIDFixedVector & kUnitList =
-                kUnits.GetUnitsByIndex(kAdjacentLocation, iLayerIndex);
+                kUnits.GetUnitsByIndex(pAdjacentPlot->GetLocation(), iLayerIndex);
             for (auto itr = kUnitList.begin(); itr != kUnitList.end(); ++itr) {
                 if (!itr->IsValid()) continue;
                 const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
@@ -462,14 +465,16 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     }
 
     GameCore::City::InitializationParameters kParams;
-    kParams.m_eOriginalOwner = eOriginalOwner;
-    kParams.m_bCapital = kNewOwner.GetCities().GetCount() == 0;
-    kParams.m_bOriginalCapital = bWasOriginalCapital;
-    kParams.m_eTransferType = eTransferType;
-    kParams.m_iTurnCityFounded = pkCity->GetTurnCityFounded();
     kParams.m_szName = pkCity->GetName();
+    kParams.m_eOriginalOwner = eOriginalOwner;
+    kParams.m_bOriginalCapital = bWasOriginalCapital;
+    kParams.m_bCapital = kNewOwner.GetCities().GetCount() == 0;
     pkCity->SetAsCapital(false);
-    kPreviousOwner.EditCities().Destroy(pkCity, true);
+    kParams.m_iTurnCityFounded = pkCity->GetTurnCityFounded();
+    kParams.m_eTransferType = eTransferType;
+
+    GameCore::Player::Instance & kPrevOwner = Context::Globals::GetPlayer(pkCity->GetOwner());
+    kPrevOwner.EditCities().Destroy(pkCity, true);
 
     for (const ImprovementEntry & kImprovement : kImprovementList) {
         GameCore::Rules::Placement::Get().ExecuteForcedUnitRebase(
@@ -491,32 +496,24 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
                 Localization::String szText = Localization::Lookup("LOC_NOTIFICATION_CAPITAL_LOST_SUMMARY");
                 szSummary = szText;
             }
-            szMessage << GameCore::Context::Globals::GetConfiguration()->
+            szSummary << GameCore::Context::Globals::GetConfiguration()->
                 GetPlayerConfiguration(static_cast<uint>(ePrevOwner)).GetCivilizationShortDescription();
-            szMessage << GameCore::Context::Globals::GetConfiguration()->
+            szSummary << GameCore::Context::Globals::GetConfiguration()->
                 GetPlayerConfiguration(static_cast<uint>(eNewOwner)).GetCivilizationShortDescription();
-            const GameCore::Reporting::Notification::Type kCapitalCaptured(0xfb03a583);
-            GameCore::Reporting::Notification::Send(eNewOwner, kCapitalCaptured,
-                                                    kLocation, szMessage, szSummary);
-            const GameCore::Reporting::Notification::Type kCapitalLost(0xf62e7eab);
-            GameCore::Reporting::Notification::Send(ePrevOwner, kCapitalLost,
-                                                    kLocation, szMessage, szSummary);
+            GameCore::Reporting::Notification::Send(eNewOwner,
+                GameCore::Reporting::Notification::Type(0xfb03a583), kLocation, szMessage, szSummary);
+            GameCore::Reporting::Notification::Send(eOriginalOwner,
+                GameCore::Reporting::Notification::Type(0xf62e7eab), kLocation, szMessage, szSummary);
         }
         FindandMovetoNewCapital(ePrevOwner, kGreatWorks, aMovedGreatWorks);
     }
-    kPreviousOwner.EditDiplomacy().CheckIfOccupyingCities(eNewOwner);
-    GameCore::City::Placement::Parameters kPlacement(kLocation);
+    kPrevOwner.EditDiplomacy().CheckIfOccupyingCities(eNewOwner);
     GameCore::City::Instance * pkNewCity =
-        kNewOwner.EditCities().Create(kParams, kPlacement, true);
-    if (!pkNewCity) return nullptr;
+        kNewOwner.EditCities().Create(kParams, GameCore::City::Placement::Parameters(kLocation), true);
+    if (!pkNewCity) return pkNewCity;
     pkNewCity->SetLastTransferType(eTransferType);
-    if (eTransferType == GameCore::CityTransferTypes::BY_GIFT ||
-        eTransferType == GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY) {
-        pkNewCity->EditDistrict().SetDamage(static_cast<GameCore::DefenseTypes>(0x5e97d629),
-                                             iCityCenterGarrisonDamage);
-        pkNewCity->EditDistrict().SetDamage(static_cast<GameCore::DefenseTypes>(0x6da56a3d),
-                                             iCityCenterOuterDefenseDamage);
-    } else {
+    if (eTransferType != GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY &&
+        eTransferType != GameCore::CityTransferTypes::BY_GIFT) {
         const int iDamagePercent = GameCore::Context::Globals::GetParameters()->
             CITY_CAPTURED_DAMAGE_PERCENTAGE();
         const int iCapturedCityDamage =
@@ -527,21 +524,26 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
         if (kNewOwner.GetCities().GetCityUrbanDefenses() > 0)
             pkNewCity->EditDistrict().SetDamage(static_cast<GameCore::DefenseTypes>(0x6da56a3d),
                                                  iCityCenterOuterDefenseDamage);
+    } else {
+        pkNewCity->EditDistrict().SetDamage(static_cast<GameCore::DefenseTypes>(0x5e97d629),
+                                             iCityCenterGarrisonDamage);
+        pkNewCity->EditDistrict().SetDamage(static_cast<GameCore::DefenseTypes>(0x6da56a3d),
+                                             iCityCenterOuterDefenseDamage);
     }
-    const GameCore::Player::CityID kNewCityID = pkNewCity->GetComponentID();
-    kMapCityPlots.SetPurchasedPlots(kNewCityID, kPlots);
+    kMapCityPlots.SetPurchasedPlots(pkNewCity->GetComponentID(), kPlots);
 
-    const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
     for (const DistrictEntry & kDistrict : kDistrictList) {
         const GameCore::Definition::District * pkDistrictInfo =
-            kDistrictDefinitions.At(static_cast<uint>(kDistrict.type));
+            GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(kDistrict.type));
         if (!pkDistrictInfo || pkDistrictInfo->IsCaptureRemovesDistrict()) continue;
         if (!pkDistrictInfo->IsInternalOnly() && pkDistrictInfo->IsOnePerCity() &&
             pkNewCity->GetDistricts().HasDistrict(kDistrict.type, false, false)) continue;
         GameCore::DistrictTypes eDistrictToBuild =
             kNewOwner.GetDistricts().GetBuildDistrict(kDistrict.type);
         if (eDistrictToBuild == static_cast<GameCore::DistrictTypes>(-1)) {
-            for (const auto * pkReplace : pkDistrictInfo->GetReplacesCollection()) {
+            const auto * const & originalDistrictDef =
+                GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(kDistrict.type));
+            for (const auto * const & pkReplace : originalDistrictDef->GetReplacesCollection()) {
                 if (!pkReplace) continue;
                 eDistrictToBuild = static_cast<GameCore::DistrictTypes>(
                     pkReplace->GetBaseDistrictReference()->GetCollectionIndex());
@@ -567,7 +569,7 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
             GameCore::Map::Instance * pkEditMap = Context::Globals::EditMap();
             GameCore::Map::Plot::Instance * pkCanalPlot =
                 pkEditMap->EditPlot(pkNewDistrict->GetLocation());
-            if (pkCanalPlot->IsWater()) {
+            if (pkCanalPlot->HasCityAttributes()) {
                 pkCanalPlot->EditCityAttributes().SetDomainValid(
                     GameCore::DomainMask::DOMAIN_MASK_SEA, true);
             }
@@ -581,8 +583,7 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     for (GameCore::GreatWorkListIndex iGreatWorkIndex : aMovedGreatWorks)
         kNewCityBuildings.RemoveGreatWork(iGreatWorkIndex);
 
-    const auto & kBuildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
-    for (const auto * pkBuilding : kBuildingDefinitions) {
+    for (auto * const & pkBuilding : GameCore::Definitions::GetBuildingDefinitions()) {
         const GameCore::BuildingTypes eBuilding =
             static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
         if ((pkBuilding->GetPrereqDistrictReference() &&
@@ -596,19 +597,18 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
             GameCore::Rules::Buildings::Get().GetGenericEquivalent(eBuilding);
         const GameCore::BuildingTypes eThisCivsBuilding =
             kNewOwner.GetCities().GetBuildBuilding(eGenericBuilding);
-        bool bNewBuildingValid = true;
-        if (pkBuilding->GetPrereqDistrictReference()) {
-            bNewBuildingValid = pkNewCity->GetDistricts().HasDistrict(
-                static_cast<GameCore::DistrictTypes>(
-                    pkBuilding->GetPrereqDistrictReference()->GetCollectionIndex()), true, true);
-        }
-        if (eThisCivsBuilding == eBuilding) continue;
-        if (bNewBuildingValid) {
-            const auto * pkReplacement = kBuildingDefinitions.Find(static_cast<uint>(eThisCivsBuilding));
-            const int iPlotIndex = kNewCityBuildings.GetBuildingLocation(eBuilding);
-            if (pkReplacement) kNewCityBuildings.SetBuildingLocation(eThisCivsBuilding, iPlotIndex);
+        if (pkBuilding->GetPrereqDistrictReference() &&
+            !pkNewCity->GetDistricts().HasDistrict(static_cast<GameCore::DistrictTypes>(
+                pkBuilding->GetPrereqDistrictReference()->GetCollectionIndex()), true, true)) {
+            kNewCityBuildings.SetBuildingLocation(eThisCivsBuilding, -1);
             kNewCityBuildings.SetBuildingLocation(eBuilding, -1);
-            if (pkReplacement)
+        } else if (eThisCivsBuilding != eBuilding) {
+            const bool bNewBuildingValid =
+                GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eThisCivsBuilding)) != nullptr;
+            const int iPlotIndex = kNewCityBuildings.GetBuildingLocation(eBuilding);
+            if (bNewBuildingValid) kNewCityBuildings.SetBuildingLocation(eThisCivsBuilding, iPlotIndex);
+            kNewCityBuildings.SetBuildingLocation(eBuilding, -1);
+            if (bNewBuildingValid)
                 kNewCityBuildings.SetEraCreated(eThisCivsBuilding, kNewCityBuildings.GetEraCreated(eBuilding));
             kNewCityBuildings.SetEraCreated(eBuilding, static_cast<GameCore::EraTypes>(-1));
             for (auto & kBuildingWorks : kGreatWorks) {
@@ -619,45 +619,40 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
                     kNewOwner.EditCulture().ReceiveGreatWork(kWork.m_eGreatWorkIndex);
                 }
             }
-        } else {
-            kNewCityBuildings.SetBuildingLocation(eThisCivsBuilding, -1);
-            kNewCityBuildings.SetBuildingLocation(eBuilding, -1);
         }
     }
 
-    GameCore::Game::Instance & kGame = *GameCore::Context::Globals::GetGame();
-    for (const auto * pkBuilding : GameCore::Definitions::GetBuildingDefinitions()) {
+    auto & buildingConstructedEvent = Context::Globals::GetGame()->GetSignals().OnBuildingConstructed;
+    for (auto * const & pkBuilding : GameCore::Definitions::GetBuildingDefinitions()) {
         const GameCore::BuildingTypes eBuilding =
             static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
         if (!kNewCityBuildings.HasBuilding(eBuilding)) continue;
         GameCore::Rules::Cities::Get().OnConstructionComplete(eBuilding, kLocation, pkNewCity, true);
-        const int iBuildingLocation = kNewCityBuildings.GetBuildingLocation(eBuilding);
-        kGame.GetSignals().OnBuildingConstructed.Dispatch(
-            pkNewCity, eBuilding, iBuildingLocation, false);
+        buildingConstructedEvent.Dispatch(
+            pkNewCity, eBuilding, kNewCityBuildings.GetBuildingLocation(eBuilding), false);
         const GameCore::PlotCoord kBuildingLocation =
             kMap.GetPlotXY(kNewCityBuildings.GetBuildingLocation(eBuilding));
         if (kBuildingLocation.IsValid()) {
-            const GameCore::Reporting::Event::Type kConstruction(0x07c83dae);
-            GameCore::Reporting::Event::Send(
-                kConstruction, kBuildingLocation, static_cast<int>(eBuilding), 0);
-            const GameCore::Reporting::Event::Type kBuilt(0xe66012a7, 0x79f8c073);
-            GameCore::Reporting::Event::Send(kBuilt, pkNewCity->GetComponentID(), kBuildingLocation,
-                                             static_cast<int>(eBuilding), 100);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x07c83dae),
+                kBuildingLocation, static_cast<int>(eBuilding), 0);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe66012a7, 0x79f8c073),
+                pkNewCity->GetComponentID(), kBuildingLocation, static_cast<int>(eBuilding), 100);
             const auto eVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility().
                 GetRevealedState(kBuildingLocation);
             if (eVisibility != static_cast<GameCore::RevealedState>(0)) {
-                const GameCore::Reporting::Event::Type kRevealed(0x037a1bee, static_cast<uint>(eBuilding));
                 GameCore::Reporting::Event::Send(
-                    kRevealed, kBuildingLocation, static_cast<int>(eVisibility));
+                    GameCore::Reporting::Event::Type(0x037a1bee, static_cast<uint>(eBuilding)),
+                    kBuildingLocation, static_cast<int>(eVisibility));
             }
         }
         if (kNewCityBuildings.IsPillaged(eBuilding))
             kNewCityBuildings.SetPillaged(eBuilding, true, true,
                                           static_cast<GameCore::PlayerTypes>(-1));
         if (pkBuilding->IsIsWonder()) {
-            GameCore::Map::Plot::Instance * pkWonderPlot = kMap.EditPlot(kBuildingLocation);
-            kMap.GetImprovementBuilder().SetWonderType(pkWonderPlot, eBuilding,
-                                                       static_cast<GameCore::PlayerTypes>(-1));
+            const GameCore::Map::Plot::Instance * pkWonderPlot = kMap.GetPlot(kBuildingLocation);
+            auto & kBuilder = kMap.GetImprovementBuilder();
+            kBuilder.SetWonderType(const_cast<GameCore::Map::Plot::Instance *>(pkWonderPlot),
+                                   eBuilding, eNewOwner);
         }
     }
 
@@ -688,18 +683,15 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     if (pkNewCity->HasCityBuildAI()) pkNewCity->EditCityBuildAI().DoFoundCity();
     GameCore::Game::Economic::Manager::Edit().CalculateResourceMonopolies();
     if (eTransferType == GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY) {
-        const GameCore::Reporting::Event::Type kTransferred(0xcf61eb26);
-        GameCore::Reporting::Event::Send(kTransferred, pkNewCity->GetComponentID(),
-                                         static_cast<int>(kPreviousOwner.GetID()));
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcf61eb26),
+            pkNewCity->GetComponentID(), static_cast<int>(kPrevOwner.GetID()));
     }
     GameCore::Rules::Cities::Get().TransferCityProperties(kOldCityProps, pkNewCity);
     GameCore::Reporting::Event::EndBlock(0xe05ec908);
-    const GameCore::Reporting::Event::Type kTransferEvent(0xe05ec908);
-    const GameCore::Reporting::Value kCityValue(0x23739f42, pkNewCity->GetComponentID());
-    const GameCore::Reporting::Value kPlayerValue(
-        0x5150e7c3, static_cast<int>(kPreviousOwner.GetID()));
-    const GameCore::Reporting::Value kTypeValue(0x2be74a24, static_cast<int>(eTransferType));
-    GameCore::Reporting::Event::Send(kTransferEvent, kCityValue, kPlayerValue, kTypeValue);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe05ec908),
+        GameCore::Reporting::Value(0x23739f42, pkNewCity->GetComponentID()),
+        GameCore::Reporting::Value(0x5150e7c3, static_cast<int>(kPrevOwner.GetID())),
+        GameCore::Reporting::Value(0x2be74a24, static_cast<int>(eTransferType)));
     return pkNewCity;
 }
 
