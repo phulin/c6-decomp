@@ -141,7 +141,7 @@ GameCore::EraTypes GreatPerson::GetGreatPersonEra() const {
         if (tags->HasTag(unitDef->GetTypeHash(), "CLASS_ALL_ERAS")) {
             const GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(m_pUnit->GetOwner());
             const GameCore::EraTypes playerEra = player.GetEra();
-            if (playerEra != GameCore::EraTypes(-1)) return greatPersonEra;
+            if (playerEra != GameCore::EraTypes(-1)) return playerEra;
         }
 
         const GameCore::Definition::Era * era = individualDef->GetEraReference();

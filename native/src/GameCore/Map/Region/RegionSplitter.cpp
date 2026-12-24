@@ -48,8 +48,7 @@ RegionSplitter::~RegionSplitter() = default;
 void RegionSplitter::AssignAreasToContinents(
     ::Types::ArrayWrapper<GameCore::Map::Region::AreaContinentPair> aInOutAreasToAssign,
     const ContinentList &aContinentList) {
-    MarkData kBlank(254);
-    m_kTerrainGrid.SetAll(kBlank);
+    m_kTerrainGrid.SetAll(MarkData(254));
     for (uint8 i = 0; i < aContinentList.size(); ++i) {
         MarkContinentTiles(aContinentList[i].ContinentType, m_kTerrainGrid, i);
     }

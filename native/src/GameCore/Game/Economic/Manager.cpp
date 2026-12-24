@@ -47,6 +47,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Types/Functions.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
 #include "GameCore/Reporting/Functions.hpp"
@@ -853,6 +854,18 @@ void Manager::OnTechResearched(GameCore::Player::Instance * player, GameCore::Te
                 player->GetID(), GameCore::Reporting::Notification::Type(0x9f2162f6u),
                 message, summary, parameters);
         }
+    }
+}
+
+// Linux XP2 RVA 0x26471e0
+void Manager::HandleLogging(::String::Basic eventType, GameCore::ResourceTypes resource, int amount,
+                            GameCore::PlayerTypes player) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0x3a65e180u);
+    if (log && log->IsEnabled() && resource != GameCore::ResourceTypes::NO_RESOURCE) {
+        const auto* resourceInfo = Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
+        log->Message("%d, %s, %s, %d, %s", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     eventType.c_str(), resourceInfo->GetName(), amount,
+                     GameCore::Player::Manager::GetInstance().GetCivilizationName(player));
     }
 }
 

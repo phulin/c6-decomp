@@ -111,9 +111,9 @@ uint Instance::GetDefaultMapLayer(GameCore::UnitTypes eType) {
     const uint hType = GameCore::Types::GetHash(eType);
     if (hType == 0xe2be9ece) return 1;
     if (hType == 0x2373daa6) return 2;
-    if (GameCore::Types::GetIndex(eType) == static_cast<GameCore::UnitTypes>(-1)) return 0;
-    if (!GameCore::Context::Globals::GetTags()->HasTag(hType, "CLASS_RELIGIOUS_ALL")) return 0;
-    return 3;
+    if (GameCore::Types::GetIndex(eType) != static_cast<GameCore::UnitTypes>(-1) &&
+        GameCore::Context::Globals::GetTags()->HasTag(hType, "CLASS_RELIGIOUS_ALL")) return 3;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2bef410

@@ -39,26 +39,6 @@ void GameCore::Map::StartRegion::Instance::SetChoppedWestEdge(bool bNewValue) {
     this->m_bChoppedWest = bNewValue;
 }
 
-// Linux XP2 RVA 0x2d13150
-bool GameCore::Map::StartRegion::Instance::WasChoppedNorthEdge() const {
-    return m_bChoppedNorth;
-}
-
-// Linux XP2 RVA 0x2d13160
-bool GameCore::Map::StartRegion::Instance::WasChoppedSouthEdge() const {
-    return m_bChoppedSouth;
-}
-
-// Linux XP2 RVA 0x2d13170
-bool GameCore::Map::StartRegion::Instance::WasChoppedEastEdge() const {
-    return m_bChoppedEast;
-}
-
-// Linux XP2 RVA 0x2d13180
-bool GameCore::Map::StartRegion::Instance::WasChoppedWestEdge() const {
-    return m_bChoppedWest;
-}
-
 namespace GameCore::Map::StartRegion {
 
 // Linux XP2 RVA 0x2d03de0

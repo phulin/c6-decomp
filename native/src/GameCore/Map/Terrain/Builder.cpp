@@ -642,19 +642,14 @@ ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
         ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
     const uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
     ContinentTypes eType{-1};
-    if (uiRingCount != 0) {
-        uint uiRing = 0;
-        while (true) {
-            ++uiRing;
-            // Linux XP2 RVA 0x2d19770
-            pkMap->IterateRing(kLocation, uiRing, [&eType](const Map::Plot::Instance* pkPlot) {
-                if (eType == ContinentTypes{-1} &&
-                    pkPlot->GetContinentType() != ContinentTypes{-1})
-                    eType = pkPlot->GetContinentType();
-            });
-            if (eType != ContinentTypes{-1}) break;
-            if (uiRing >= uiRingCount) break;
-        }
+    for (uint uiRing = 1; uiRing <= uiRingCount; ++uiRing) {
+        // Linux XP2 RVA 0x2d19770
+        pkMap->IterateRing(kLocation, uiRing, [&eType](const Map::Plot::Instance* pkPlot) {
+            if (eType == ContinentTypes{-1} &&
+                pkPlot->GetContinentType() != ContinentTypes{-1})
+                eType = pkPlot->GetContinentType();
+        });
+        if (eType != ContinentTypes{-1}) break;
     }
     return eType;
 }
@@ -1003,8 +998,7 @@ bool Builder::SetMultiTiledFeatureType(const PlotIndexArray& aPlots, FeaturePara
         if (auto* pkOldPlot = kMap.EditPlot(aPlots[0]))
             eOldFeature = pkOldPlot->GetFeatureType();
     }
-    for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
-        const int iIndex = *it;
+    for (int iIndex : aPlots) {
         auto* pkNewPlot = kMap.EditPlot(iIndex);
         RemoveFeature(pkNewPlot, 0);
         if (kFeature.eFeature != FeatureTypes{-1} && pkFeature->IsLake())
@@ -1016,8 +1010,7 @@ bool Builder::SetMultiTiledFeatureType(const PlotIndexArray& aPlots, FeaturePara
     auto* pkLayout = FeaturePlots::EditLayout(uiFeatureLayoutIndex);
     bool bResult = true;
     uint uiFeatureSectionIndex = 1;
-    for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
-        const int iIndex = *it;
+    for (int iIndex : aPlots) {
         auto* pkNewPlot = kMap.EditPlot(iIndex);
         bResult &= _SetFeatureType(pkNewPlot, kFeature, uiFeatureSectionIndex);
         ++uiFeatureSectionIndex;

@@ -79,9 +79,10 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
         if (ExecuteFloodfill(grid, 1, shallow) <= 2) {
             SetFloodfillSeedLocation(0, hex, grid, fringe);
             ExecuteFloodfill(grid, 1, static_cast<uint8>(seas));
-        } else if (++seas > 0xf8) {
-            break;
+            continue;
         }
+        ++seas;
+        if (seas > 0xf8) break;
     }
     seeds = 0;
     for (uint8 mark = 0; mark < seas; ++mark)
