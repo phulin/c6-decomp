@@ -119,13 +119,16 @@ void TriggerCivicBoost::FindValidBoosts(PlayerTypes eActor, Utilities::WeightedV
 // Linux XP2 RVA 0x2c993b0
 bool TriggerCivicBoost::IsBoostValid(PlayerTypes eActor, CivicTypes eCivic) const {
     const auto& player = Context::Globals::GetPlayer(eActor);
-    if (player.GetCulture().HasCivic(eCivic) || player.GetCulture().HasBoostBeenTriggered(eCivic)) return false;
-    const auto* info = Definitions::GetCivicDefinitions().At(uint(eCivic));
-    if (!info || !Boost::Manager::HasBoost(info)) return false;
-    const auto* era = info->GetEraReference();
-    if (era) {
-        const auto eraType = EraTypes(era->GetCollectionIndex());
-        if (eraType == player.GetEra()) return true;
+    if (!player.GetCulture().HasCivic(eCivic) &&
+        !player.GetCulture().HasBoostBeenTriggered(eCivic)) {
+        const auto* const info = Definitions::GetCivicDefinitions().At(uint(eCivic));
+        if (info && Boost::Manager::HasBoost(info)) {
+            const auto* const era = info->GetEraReference();
+            if (era) {
+                const auto eraType = EraTypes(era->GetCollectionIndex());
+                if (eraType == player.GetEra()) return true;
+            }
+        }
     }
     return false;
 }
