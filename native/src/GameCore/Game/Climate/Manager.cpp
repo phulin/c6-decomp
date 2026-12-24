@@ -30,7 +30,7 @@
 #include "GameCore/Definition/Continent.hpp"
 #include "GameCore/Definition/CoastalLowland.hpp"
 #include "GameCore/Definition/DeforestationEffect.hpp"
-#include "GameCore/Definition/PrevailingWind.hpp"
+#include "GameCore/Definition/PrevailingWind.inl"
 #include "GameCore/Definition/RandomEvent_Feature.hpp"
 #include "GameCore/Definition/RandomEvent_Terrain.hpp"
 #include "GameCore/Definition/RandomEvent_Damage.inl"

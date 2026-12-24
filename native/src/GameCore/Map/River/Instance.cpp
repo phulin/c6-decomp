@@ -133,11 +133,6 @@ bool Instance::IsFloodable() const {
     return floodable;
 }
 
-// Linux XP2 RVA 0x2de4640
-bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
-    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
-}
-
 // Linux XP2 RVA 0x2de48d0
 int Instance::ValidatePlotInRiver(int iPlotIndex) const {
     auto it = m_aPlotIndices.begin();
