@@ -296,9 +296,12 @@ void GreatPeoplePoints::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResour
         YieldChangePerEarnedGreatPersonClassOnResourceTypeArray kYields;
         bool bRemoved = false;
         for (const auto & kYieldChangePerEarned : m_aYieldChangePerEarnedGreatPersonClass.get()) {
-            if (!bRemoved && kYieldChangePerEarned.m_eYield == eYield &&
+            // XP2 keeps only the prefix before the first matching adjustment.
+            if (bRemoved) continue;
+            if (kYieldChangePerEarned.m_eYield == eYield &&
                 kYieldChangePerEarned.m_eGreatPersonClass == eClass &&
-                kYieldChangePerEarned.m_eResource == eResource && kYieldChangePerEarned.m_iAmount == -iChange) {
+                kYieldChangePerEarned.m_eResource == eResource &&
+                static_cast<unsigned>(kYieldChangePerEarned.m_iAmount) == 0u - static_cast<unsigned>(iChange)) {
                 bRemoved = true;
             } else {
                 kYields.push_back(kYieldChangePerEarned);
@@ -350,79 +353,80 @@ int GreatPeoplePoints::CalculateYieldChangePerEarnedGreatPersonClassOnResource(
 // Linux XP2 RVA 0x2b11cb0
 GameCore::FixedPoint GreatPeoplePoints::CalculatePointsPerTurn(GameCore::GreatPersonClassTypes eClass) {
     GameCore::FixedPoint xPoints(0);
-    if (!CanEarnPoints()) return xPoints;
-    if (IsGreatPersonClassNoPoints(eClass)) return GameCore::FixedPoint(0);
-    const auto & districtPoints = Definitions::GetDistrict_GreatPersonPointDefinitions();
-    const auto & districtPointsPerCitizen = Definitions::GetDistrict_CitizenGreatPersonPointDefinitions();
-    for (GameCore::City::Instance & city : EditPlayer().EditCities()) {
-        GameCore::FixedPoint xCityPoints(0);
-        for (const unsigned int & districtID : city.GetDistricts().GetList()) {
-            const GameCore::District::Instance * pkDistrict = city.GetDistricts().GetDistrictByID(districtID);
-            if (!pkDistrict->IsComplete()) continue;
-            if (pkDistrict->IsPillaged()) continue;
-            for (auto * const & it : districtPoints) {
-                const GameCore::Definition::District * const pDistrictReference = it->GetDistrictReference();
-                if (!pDistrictReference) continue;
-                if (static_cast<uint>(pkDistrict->GetType()) != pDistrictReference->GetCollectionIndex()) continue;
+    if (CanEarnPoints()) {
+        if (IsGreatPersonClassNoPoints(eClass)) return GameCore::FixedPoint(0);
+        const auto & districtPoints = Definitions::GetDistrict_GreatPersonPointDefinitions();
+        const auto & districtPointsPerCitizen = Definitions::GetDistrict_CitizenGreatPersonPointDefinitions();
+        for (GameCore::City::Instance & city : EditPlayer().EditCities()) {
+            GameCore::FixedPoint xCityPoints(0);
+            for (const unsigned int & districtID : city.GetDistricts().GetList()) {
+                const GameCore::District::Instance * pkDistrict = city.GetDistricts().GetDistrictByID(districtID);
+                if (!pkDistrict->IsComplete()) continue;
+                if (pkDistrict->IsPillaged()) continue;
+                for (auto * const & it : districtPoints) {
+                    const GameCore::Definition::District * const pDistrictReference = it->GetDistrictReference();
+                    if (!pDistrictReference) continue;
+                    if (static_cast<uint>(pkDistrict->GetType()) != pDistrictReference->GetCollectionIndex()) continue;
+                    const GameCore::Definition::GreatPersonClass * const pClassReference = it->GetGreatPersonClassReference();
+                    if (!pClassReference) continue;
+                    if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
+                    xCityPoints += GameCore::FixedPoint(pkDistrict->GetGreatPersonPointAdjuster());
+                    xCityPoints += GameCore::FixedPoint(
+                        it->GetPointsPerTurn() * (pkDistrict->GetGreatPersonPointMultiplier() + 100) / 100);
+                }
+                xCityPoints += pkDistrict->GetGreatPersonPointChange(eClass);
+                for (auto * const & it : districtPointsPerCitizen) {
+                    const GameCore::Definition::District * const pDistrictReference = it->GetDistrictReference();
+                    if (!pDistrictReference) continue;
+                    if (static_cast<uint>(pkDistrict->GetType()) != pDistrictReference->GetCollectionIndex()) continue;
+                    const GameCore::Definition::GreatPersonClass * const pClassReference = it->GetGreatPersonClassReference();
+                    if (!pClassReference) continue;
+                    if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
+                    const GameCore::Map::Plot::Instance * districtPlot = pkDistrict->GetPlot();
+                    if (!districtPlot) break;
+                    const int citizensWorkingDistrict = city.GetCitizens().GetPlotWorkers(districtPlot) +
+                        city.GetCitizens().GetPlotForcedWorkers(districtPlot);
+                    if (citizensWorkingDistrict <= 0) continue;
+                    xCityPoints += GameCore::FixedPoint(it->GetPointsPerTurn() * citizensWorkingDistrict);
+                }
+            }
+            const auto & buildingPoints = Definitions::GetBuilding_GreatPersonPointDefinitions();
+            for (auto * const & it : buildingPoints) {
                 const GameCore::Definition::GreatPersonClass * const pClassReference = it->GetGreatPersonClassReference();
                 if (!pClassReference) continue;
                 if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
-                xCityPoints += GameCore::FixedPoint(pkDistrict->GetGreatPersonPointAdjuster());
-                xCityPoints += GameCore::FixedPoint(
-                    it->GetPointsPerTurn() * (pkDistrict->GetGreatPersonPointMultiplier() + 100) / 100);
+                const GameCore::Definition::Building * const pBuildingReference = it->GetBuildingReference();
+                if (!pBuildingReference) continue;
+                const GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(pBuildingReference->GetCollectionIndex());
+                const int iNumBuildings = city.GetBuildings().HasBuilding(eBuilding);
+                if (iNumBuildings == 0) continue;
+                if (city.GetBuildings().IsPillaged(eBuilding)) continue;
+                xCityPoints += GameCore::FixedPoint(it->GetPointsPerTurn());
             }
-            xCityPoints += pkDistrict->GetGreatPersonPointChange(eClass);
-            for (auto * const & it : districtPointsPerCitizen) {
-                const GameCore::Definition::District * const pDistrictReference = it->GetDistrictReference();
-                if (!pDistrictReference) continue;
-                if (static_cast<uint>(pkDistrict->GetType()) != pDistrictReference->GetCollectionIndex()) continue;
-                const GameCore::Definition::GreatPersonClass * const pClassReference = it->GetGreatPersonClassReference();
-                if (!pClassReference) continue;
-                if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
-                const GameCore::Map::Plot::Instance * districtPlot = pkDistrict->GetPlot();
-                if (!districtPlot) continue;
-                const int citizensWorkingDistrict = city.GetCitizens().GetPlotWorkers(districtPlot) +
-                    city.GetCitizens().GetPlotForcedWorkers(districtPlot);
-                if (citizensWorkingDistrict <= 0) continue;
-                xCityPoints += GameCore::FixedPoint(it->GetPointsPerTurn() * citizensWorkingDistrict);
+            const int iCityBonusPercent = city.GetGreatPersonPointBonusPercent();
+            if (xCityPoints != GameCore::FixedPoint(0)) {
+                if (iCityBonusPercent != 0) {
+                    xCityPoints = (xCityPoints * GameCore::FixedPoint(iCityBonusPercent + 100)) /
+                        GameCore::FixedPoint(100);
+                }
             }
-        }
-        const auto & buildingPoints = Definitions::GetBuilding_GreatPersonPointDefinitions();
-        for (auto * const & it : buildingPoints) {
-            const GameCore::Definition::GreatPersonClass * const pClassReference = it->GetGreatPersonClassReference();
-            if (!pClassReference) continue;
-            if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
-            const GameCore::Definition::Building * const pBuildingReference = it->GetBuildingReference();
-            if (!pBuildingReference) continue;
-            const GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(pBuildingReference->GetCollectionIndex());
-            const int iNumBuildings = city.GetBuildings().HasBuilding(eBuilding);
-            if (iNumBuildings == 0) continue;
-            if (city.GetBuildings().IsPillaged(eBuilding)) continue;
-            xCityPoints += GameCore::FixedPoint(it->GetPointsPerTurn());
-        }
-        const int iCityBonusPercent = city.GetGreatPersonPointBonusPercent();
-        if (xCityPoints != GameCore::FixedPoint(0)) {
-            if (iCityBonusPercent != 0) {
-                xCityPoints = (xCityPoints * GameCore::FixedPoint(iCityBonusPercent + 100)) /
-                    GameCore::FixedPoint(100);
+            xPoints += xCityPoints;
+            if (city.HasCityBuildAI()) {
+                city.EditCityBuildAI().CacheCityPseudoYield(
+                    xCityPoints,
+                    static_cast<GameCore::PseudoYieldTypes>(Definitions::GetGreatPersonClassDefinitions()
+                        .At(static_cast<uint>(eClass))->GetPseudoYieldReference()->GetCollectionIndex()));
             }
         }
-        xPoints += xCityPoints;
-        if (city.HasCityBuildAI()) {
-            city.EditCityBuildAI().CacheCityPseudoYield(
-                xCityPoints,
-                static_cast<GameCore::PseudoYieldTypes>(Definitions::GetGreatPersonClassDefinitions()
-                    .At(static_cast<uint>(eClass))->GetPseudoYieldReference()->GetCollectionIndex()));
+        for (const GameCore::City::Instance & kCity : GetPlayer().GetCities()) {
+            const GameCore::HappinessTypes eHappiness = kCity.GetGrowth().GetHappiness();
+            xPoints += kCity.GetCityHappinessGreatPersonModifier(eHappiness, eClass);
         }
-    }
-    for (const GameCore::City::Instance & kCity : GetPlayer().GetCities()) {
-        const GameCore::HappinessTypes eHappiness = kCity.GetGrowth().GetHappiness();
-        xPoints += kCity.GetCityHappinessGreatPersonModifier(eHappiness, eClass);
-    }
-    xPoints += GameCore::FixedPoint(GetBonusPointsPerTurn(eClass).AsInt());
-    const int iModifier = GetBonusPointsPerTurnPercent(eClass);
-    if (iModifier > 0) {
-        xPoints += xPoints * (GameCore::FixedPoint(iModifier) / GameCore::FixedPoint(100));
+        xPoints += GameCore::FixedPoint(GetBonusPointsPerTurn(eClass).AsInt());
+        const int iModifier = GetBonusPointsPerTurnPercent(eClass);
+        if (iModifier > 0) {
+            xPoints += xPoints * (GameCore::FixedPoint(iModifier) / GameCore::FixedPoint(100));
+        }
     }
     return xPoints;
 }

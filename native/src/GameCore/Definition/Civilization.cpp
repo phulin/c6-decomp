@@ -1,15 +1,11 @@
 #include "String/BasicT.inl"
+#include "GameCore/Definition/CivilizationHash.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
 #include "GameCore/Definition/CivilizationAccess.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x1fce710
-uint32 GameCore::Definition::Civilization::GetTypeHash() const {
-    return m_CivilizationTypeHash;
-}
 
 // Linux XP2 RVA 0x2229a80
 void GameCore::Definition::Civilization::SetDatabaseRowId(int32 rowId) {

@@ -286,17 +286,15 @@ void GreatPeople::OnGreatPersonPointsChanged(GameCore::Player::Instance *pPlayer
     GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
     const GameCore::Player::List & kAlivePlayers = GameCore::Context::Globals::GetPlayerManager().GetAlive();
     for (GameCore::Player::Instance *const pCandidate : kAlivePlayers) {
-        if (!pCandidate) continue;
-        const GameCore::PlayerTypes eCandidate = pCandidate->GetID();
-        if (!CanClaimPerson(eCandidate, pEntry->m_eIndividual)) continue;
+        if (!CanClaimPerson(pCandidate->GetID(), pEntry->m_eIndividual)) continue;
         const GameCore::FixedPoint xPoints =
             pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
-        if (xBestPoints < xPoints) {
+        if (xPoints > xBestPoints) {
             xBestPoints = xPoints;
-            eBestPlayer = eCandidate;
+            eBestPlayer = pCandidate->GetID();
         }
     }
-    if (eBestPlayer == pPlayer->GetID()) ClaimPerson(eBestPlayer, pEntry->m_eIndividual);
+    if (eBestPlayer == pPlayer->GetID()) ClaimPerson(pPlayer->GetID(), pEntry->m_eIndividual);
 }
 
 // Linux XP2 RVA 0x29d2040
@@ -799,25 +797,28 @@ int GreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer,
 bool GreatPeople::CanPatronizePerson(GameCore::PlayerTypes ePlayer,
                                      GameCore::GreatPersonIndividualTypes eIndividual,
                                      GameCore::YieldTypes eYield) const {
-    bool bCanPatronize = false;
-    if (CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) {
-        const TimelineEntry *const pEntry = GetAvailablePerson(eIndividual);
-        if (pEntry && pEntry->IsValid() && pEntry->m_eClaimant != ePlayer) {
-            const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-            if (eYield == GameCore::YIELD_GOLD) {
-                const GameCore::FixedPoint xBalance = kPlayer.GetTreasury().GetGoldBalance();
-                const GameCore::FixedPoint xCost(GetPatronizeCost(ePlayer, eIndividual, eYield));
-                if (!(xBalance < xCost))
-                    bCanPatronize = !kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD);
-            } else if (eYield == GameCore::YIELD_FAITH) {
-                const GameCore::FixedPoint xBalance = kPlayer.GetReligion().GetFaithBalance();
-                const GameCore::FixedPoint xCost(GetPatronizeCost(ePlayer, eIndividual, eYield));
-                if (!(xBalance < xCost))
-                    bCanPatronize = !kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_FAITH);
-            }
-        }
+    if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return false;
+    const TimelineEntry* pEntry = GetAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return false;
+    if (pEntry->m_eClaimant == ePlayer) return false;
+
+    if (eYield == GameCore::YIELD_GOLD) {
+        const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        if (kPlayer.GetTreasury().GetGoldBalance() <
+                GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
+            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD))
+            return false;
+        return true;
     }
-    return bCanPatronize;
+    if (eYield == GameCore::YIELD_FAITH) {
+        const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        if (kPlayer.GetReligion().GetFaithBalance() <
+                GameCore::FixedPoint(GetPatronizeCost(ePlayer, eIndividual, eYield)) ||
+            kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_FAITH))
+            return false;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x29d2500
@@ -915,12 +916,12 @@ bool GreatPeople::CanEverEarnClass(GameCore::PlayerTypes ePlayer,
         if (!pExclusionTraitInfo) continue;
         const GameCore::Definition::Trait *const pTraitInfo = pExclusionTraitInfo->GetTraitReference();
         if (!pTraitInfo) continue;
-        const GameCore::Definition::Leader *const pPlayerLeaderInfo =
-            GameCore::Definitions::GetLeaderDefinitions().Find(
-                static_cast<uint>(kPlayer.GetConfiguration().GetLeaderTypeID()));
-        const GameCore::Definition::Civilization *const pPlayerCivInfo =
-            GameCore::Definitions::GetCivilizationDefinitions().Find(
-                static_cast<uint>(kPlayer.GetConfiguration().GetCivilizationTypeID()));
+        const auto leaderType = kPlayer.GetConfiguration().GetLeaderTypeID();
+        const auto* pPlayerLeaderInfo =
+            GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<uint>(leaderType));
+        const auto civType = kPlayer.GetConfiguration().GetCivilizationTypeID();
+        const auto* pPlayerCivInfo =
+            GameCore::Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civType));
         if (!pPlayerLeaderInfo || !pPlayerCivInfo) continue;
         const bool bRestrictedByCivTrait = pPlayerCivInfo->GetTraitCollection().Contains(pTraitInfo);
         if (bRestrictedByCivTrait) {
@@ -950,23 +951,21 @@ bool GreatPeople::CanEverEarnClass(GameCore::PlayerTypes ePlayer,
         if (iCount >= iMaxInstances) {
             if (pText) {
                 if (!pText->IsEmpty()) *pText += "[NEWLINE]";
-                Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_ALREADY_EARNED_MAXIMUM");
-                *pText += sLoc.toUTF8();
+                *pText += Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_ALREADY_EARNED_MAXIMUM").toUTF8();
             }
             bCanEverEarn = false;
         }
     }
-    if (bCanEverEarn && bCheckSpawnLocations) {
+    if (bCheckSpawnLocations) {
         const GameCore::PlotCoord kSpawnLocation = GetBestSpawnLocation(eClass, ePlayer);
         if (!kSpawnLocation.IsValid()) {
-            const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
-            const GameCore::DomainTypes eDomain = pUnitInfo ?
-                GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash()) :
-                GameCore::DomainTypes::NO_DOMAIN;
-            if (pUnitInfo && eDomain == GameCore::DomainTypes::DOMAIN_SEA && pText) {
-                if (!pText->IsEmpty()) *pText += "[NEWLINE]";
-                Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_NO_VALID_SPAWN_SEA");
-                *pText += sLoc.toUTF8();
+            if (pText) {
+                const auto* pUnitInfo = pClassInfo->GetUnitReference();
+                if (pUnitInfo && GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash()) ==
+                                     GameCore::DomainTypes::DOMAIN_SEA) {
+                    if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+                    *pText += Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_NO_VALID_SPAWN_SEA").toUTF8();
+                }
             }
             bCanEverEarn = false;
         }
@@ -1027,46 +1026,49 @@ GameCore::PlotCoord GreatPeople::GetBestSpawnLocation(
         GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
     const GameCore::DistrictTypes eRequiredDistrict =
         static_cast<GameCore::DistrictTypes>(pDistrictInfo->GetCollectionIndex());
-    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
-    if (eDomain == GameCore::DomainTypes::DOMAIN_SEA) {
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
+    if (eDomain == GameCore::DomainTypes::DOMAIN_LAND) {
         int iHighestPopulation = (-2147483647 - 1);
         for (const GameCore::City::Instance &kCity : kPlayer.GetCities()) {
-            const GameCore::City::Instance *const pCity = &kCity;
-            if (!pCity || !pCity->GetDistricts().HasDistrict(eRequiredDistrict, true, false)) continue;
-            if (pCity->GetPopulation() <= iHighestPopulation) continue;
-            iHighestPopulation = pCity->GetPopulation();
-            kResult = pCity->GetLocation();
+            if (!kCity.GetDistricts().HasDistrict(eRequiredDistrict, true, false)) continue;
+            if (kCity.GetPopulation() <= iHighestPopulation) continue;
+            iHighestPopulation = kCity.GetPopulation();
+            kResult = kCity.GetLocation();
         }
         if (kResult.IsValid()) return kResult;
         const GameCore::City::Instance *const pCapital = kPlayer.GetCities().GetCapitalCity();
-        return pCapital ? pCapital->GetLocation() : kPlayer.GetStartingValues().GetLocation();
+        if (pCapital)
+            kResult = pCapital->GetLocation();
+        else
+            kResult = GameCore::Context::Globals::GetPlayer(eRecipient).GetStartingValues().GetLocation();
+        return kResult;
     }
-    if (eDomain != GameCore::DomainTypes::DOMAIN_LAND) return kResult;
+    if (eDomain != GameCore::DomainTypes::DOMAIN_SEA) return kResult;
     int iHighestPopulation = (-2147483647 - 1);
-    GameCore::PlotCoord kMilitarySpawn;
-    kMilitarySpawn.SetInvalid();
+    GameCore::PlotCoord kBestHarbor;
+    kBestHarbor.SetInvalid();
+    GameCore::PlotCoord kBestOther;
+    kBestOther.SetInvalid();
     for (const GameCore::District::Instance &kDistrict : kPlayer.GetDistricts()) {
-        const GameCore::District::Instance *const pDistrict = &kDistrict;
-        if (!pDistrict) continue;
-        const GameCore::Map::Plot::Instance *const pPlot = pDistrict->GetPlot();
+        const GameCore::Map::Plot::Instance *const pPlot = kDistrict.GetPlot();
         const GameCore::Definition::District *const pDistrictDefinition =
-            GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(pDistrict->GetType()));
+            GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(kDistrict.GetType()));
         if (!pPlot || !pDistrictDefinition || pDistrictDefinition->IsInternalOnly()) continue;
         if (!pPlot->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1))) continue;
-        const GameCore::City::Instance *const pCity = pDistrict->GetCity();
+        const GameCore::City::Instance *const pCity = kDistrict.GetCity();
         if (!pCity) continue;
-        if (pDistrict->GetMilitaryDomain() != GameCore::DomainTypes::NO_DOMAIN) {
-            if (!kMilitarySpawn.IsValid()) kMilitarySpawn = pPlot->GetLocation();
-            continue;
+        if (kDistrict.GetMilitaryDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
+            if (pCity->GetPopulation() > iHighestPopulation) {
+                iHighestPopulation = pCity->GetPopulation();
+                kBestHarbor = pPlot->GetLocation();
+            }
+        } else {
+            kBestOther = pPlot->GetLocation();
         }
-        if (pCity->GetPopulation() <= iHighestPopulation) continue;
-        iHighestPopulation = pCity->GetPopulation();
-        kResult = pPlot->GetLocation();
     }
-    if (kResult.IsValid()) return kResult;
-    if (kMilitarySpawn.IsValid()) return kMilitarySpawn;
-    const GameCore::City::Instance *const pCapital = kPlayer.GetCities().GetCapitalCity();
-    return pCapital ? pCapital->GetLocation() : kPlayer.GetStartingValues().GetLocation();
+    if (kBestHarbor.IsValid()) kResult = kBestHarbor;
+    else if (kBestOther.IsValid()) kResult = kBestOther;
+    return kResult;
 }
 
 } // namespace GameCore::Game
@@ -1139,13 +1141,13 @@ void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
 void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
                                GameCore::GreatPersonIndividualTypes eIndividual) {
     if (!CanRejectPerson(ePlayer, eIndividual)) return;
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
     TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid()) return;
-    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
     const int iCost = GetRejectCost(ePlayer, eIndividual);
     pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
     m_vRejectionList.edit().push_back(RejectionEntry(eIndividual, ePlayer));
-    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
     kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, GameCore::FixedPoint(-iCost));
     pEntry->m_iCost = std::max(0, pEntry->m_iCost - iCost);
     GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
@@ -1163,18 +1165,18 @@ void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
     if (eBestPlayer != GameCore::PlayerTypes::NO_PLAYER) {
         ClaimPerson(eBestPlayer, eIndividual);
     } else {
-        bool bAnyEligiblePlayer = false;
+        bool bNobodyCanEarn = true;
         for (const GameCore::PlayerTypes eAlivePlayer :
                 GameCore::Context::Globals::GetPlayerManager().GetAliveIDs()) {
             if (CanEverEarnIndividual(eAlivePlayer, eIndividual, nullptr)) {
-                bAnyEligiblePlayer = true;
+                bNobodyCanEarn = false;
                 break;
             }
         }
-        if (!bAnyEligiblePlayer) {
+        if (bNobodyCanEarn) {
             pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
-            if (GameCore::Context::Globals::GetGame())
-                pEntry->m_iTurnGranted = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+            auto* const pGame = GameCore::Context::Globals::GetGame();
+            if (pGame) pEntry->m_iTurnGranted = pGame->GetCurrentGameTurn();
             RemoveAndReplacePerson(*pEntry);
         }
     }
