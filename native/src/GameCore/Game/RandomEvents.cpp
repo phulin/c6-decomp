@@ -1,3 +1,4 @@
+#include "GameCore/Definition/RandomEventTypeHash.inl"
 #include "GameCore/Definition/RandomEventIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
@@ -18,7 +19,7 @@
 #include "GameCore/Game/PossibleEvent.inl"
 #include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/RandomEvent_Damage.hpp"
-#include "GameCore/Definition/RandomEvent_DamagedUnit.hpp"
+#include "GameCore/Definition/RandomEvent_DamagedUnit.inl"
 #include "GameCore/Definition/RandomEvent_PillagedBuilding.hpp"
 #include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -28,7 +29,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Feature.inl"
 #include "GameCore/Definition/Unit.inl"
-#include "GameCore/Definition/UnitRetreat_XP1.hpp"
+#include "GameCore/Definition/UnitRetreat_XP1.inl"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/PlayerRandomDamageArray.hpp"
 #include "GameCore/Game/Climate/DroughtModel.hpp"
@@ -78,7 +79,7 @@
 #include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
@@ -90,6 +91,10 @@
 #include "fastdelegate/MakeDelegate.inl"
 
 extern template FixedPointT<8>::FixedPointT(int);
+
+// DamageUnit sees the unit lookup body before iterating the retreat definitions.
+template const GameCore::Definition::Unit*
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(uint32_t) const;
 
 // Linux XP2 RVA 0x2a0f450
 void GameCore::Game::RandomEvents::Uninitialize() {
@@ -806,35 +811,40 @@ int RandomEvents::DestroySpecifiedImprovement(int iPlotIndex, GameCore::RandomEv
 
 // Linux XP2 RVA 0x2a10f70
 int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffectedPlayer) {
-    int iReturnValue = 0;
     const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (pkPlot->IsOwned() && pkPlot->GetDistrictType() != GameCore::DistrictTypes(-1) && !pkPlot->IsCity()) {
-        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city) {
-            auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
-            if (pkDistrict) {
-                GameCore::BuildingTypes eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
-                if (eBuildingToPillage != GameCore::BuildingTypes(-1)) {
-                    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-                    const auto& buildingXp2Definitions = Definitions::GetBuilding_XP2Definitions();
-                    const auto* buildingDef = buildingDefinitions.Find(static_cast<unsigned int>(eBuildingToPillage));
-                    const auto* buildingDefXp2 = buildingXp2Definitions.Find(buildingDef->GetBuildingTypeHash());
-                    if (!buildingDefXp2 || buildingDefXp2->IsPillage()) {
-                        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-                        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-                        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-                        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
-                            city->EditBuildings().SetPillaged(eBuildingToPillage, true, false,
-                                GameCore::PlayerTypes(-1));
-                            iAffectedPlayer = city->GetOwner();
-                            iReturnValue = 1;
-                        }
-                    }
-                }
+    if (!pkPlot->IsOwned()) return 0;
+    if (pkPlot->GetDistrictType() == GameCore::DistrictTypes(-1) || pkPlot->IsCity()) return 0;
+    auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+    if (!city) return 0;
+    auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
+    if (!pkDistrict) return 0;
+    const auto eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
+    if (eBuildingToPillage == GameCore::BuildingTypes(-1)) return 0;
+
+    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+    // XP2 checks governor protection separately for buildings with and without an XP2 row.
+    const auto* buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(
+        buildingDefinitions.Find(static_cast<unsigned int>(eBuildingToPillage))->GetBuildingTypeHash());
+    if (buildingDefXp2) {
+        if (buildingDefXp2->IsPillage()) {
+            auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+            const auto* pkGovernor = GameCore::Player::Governors::Get(kPlayer).GetAssignedGovernor(city);
+            if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+                city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
+                iAffectedPlayer = city->GetOwner();
+                return 1;
             }
         }
+    } else {
+        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+        const auto* pkGovernor = GameCore::Player::Governors::Get(kPlayer).GetAssignedGovernor(city);
+        if (!pkGovernor || !pkGovernor->IsEstablished() || !pkGovernor->GetPreventStructuralDamage()) {
+            city->EditBuildings().SetPillaged(eBuildingToPillage, true, false, GameCore::PlayerTypes(-1));
+            iAffectedPlayer = city->GetOwner();
+            return 1;
+        }
     }
-    return iReturnValue;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a110f0

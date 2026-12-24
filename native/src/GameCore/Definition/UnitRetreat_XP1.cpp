@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/UnitRetreat_XP1.hpp"
+#include "GameCore/Definition/UnitRetreat_XP1.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -12,11 +12,6 @@ void GameCore::Definition::UnitRetreat_XP1::SetDatabaseRowId(int32 rowId) {
 // Linux XP2 RVA 0x2316a60
 void GameCore::Definition::UnitRetreat_XP1::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x28e05a0
-uint32 GameCore::Definition::UnitRetreat_XP1::GetUnitTypeHash() const {
-    return m_UnitTypeHash;
 }
 
 // Linux XP2 RVA 0x28e13b0

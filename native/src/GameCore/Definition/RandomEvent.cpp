@@ -1,3 +1,4 @@
+#include "GameCore/Definition/RandomEventTypeHash.inl"
 #include "GameCore/Definition/RandomEventIndex.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -106,11 +107,6 @@ int32 GameCore::Definition::RandomEvent::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x22f8830
 void GameCore::Definition::RandomEvent::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x22f8d60
-uint32 GameCore::Definition::RandomEvent::GetTypeHash() const {
-    return m_RandomEventTypeHash;
 }
 
 // Linux XP2 RVA 0x2752710
