@@ -16,8 +16,9 @@ FactoryRepository<Key, Ref>::~FactoryRepository() = default;
 // Linux XP2 template FactoryRepository.Find
 template<class Key, class Ref>
 Ref FactoryRepository<Key, Ref>::Find(Key typeId) const {
-    const auto found = m_Factories.find(typeId);
-    return found == m_Factories.end() ? Ref{} : found->second;
+    const auto& factories = static_cast<const typename decltype(m_Factories)::_Mybase&>(m_Factories);
+    const auto found = factories.find(typeId);
+    return found == factories.end() ? Ref{} : found->second;
 }
 
 // Linux XP2 RVA 0x241b900
