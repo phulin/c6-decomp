@@ -12,6 +12,7 @@
 #include "GameCore/Unit/IInstanceID.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
+#include "GameCore/Unit/BuildCharges.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Message/Functions.inl"
@@ -62,7 +63,8 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/BombardParameters.inl"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -451,53 +453,6 @@ void Homeland::PlotFirstTurnSettlerMoves() {
     ExecuteCurrentMoves();
 }
 
-// Linux XP2 RVA 0x2135c60
-void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
-    GameCore::Game::Instance *const game = GameCore::Context::Globals::GetGame();
-    GameCore::Map::Instance *const map = &game->GetMap();
-    const GameCore::Player::Units & unitList = m_pPlayer->GetUnits();
-    const GameCore::AI::InfluenceMap & influenceMap = m_pPlayer->GetInfluenceMap();
-    HomelandUnit order;
-    unsigned int moveFlags = 0x40u;
-    if (!hasBeenReleased) moveFlags |= 0x2u;
-    bool hasProcessedExploreMoves = false;
-    bool hasExplorerMovesRemaining = true;
-    int processingTimes = 0;
-    const int MAX_EXPLORE_PROCESS = 3;
-    (void)map;
-    (void)influenceMap;
-
-    ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > startLocations;
-    GameCore::Interfaces::ILogFile1 * log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    while (hasExplorerMovesRemaining && processingTimes < MAX_EXPLORE_PROCESS) {
-        hasExplorerMovesRemaining = false;
-        for (unsigned int & unitId : m_CurrentTurnUnits) {
-            GameCore::Unit::Instance * unit = unitList.Find(unitId);
-            if (!unit || unit->IsDelayedDeath()) continue;
-            if (hasProcessedExploreMoves &&
-                GameCore::Formation::Movement::IsInZOC(unit->GetFormation())) continue;
-            if (unit->GetMovesRemaining() == 0 ||
-                unit->GetAIType() != GameCore::UnitAITypes{2} ||
-                unit->GetDamage() > (unit->GetMaxDamage() >> 1)) continue;
-
-            GameCore::PlotCoord exploreLocation = FindExplorationPoint(
-                unit, moveFlags, *m_pPlayer, startLocations, processingTimes == 0, log);
-            if (!exploreLocation.IsValid()) continue;
-            startLocations.push_back(exploreLocation);
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(false);
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                exploreLocation.x, exploreLocation.y, static_cast<int>(moveFlags)));
-            hasExplorerMovesRemaining = true;
-            m_currentMoves.push_back(order);
-        }
-        ExecuteCurrentMoves();
-        ++processingTimes;
-        hasProcessedExploreMoves = true;
-    }
-}
-
 // Linux XP2 RVA 0x21377e0
 void Homeland::PlotPlunderTraderMoves() {
     constexpr int TURNS_TO_PILLAGE = 1;
@@ -710,6 +665,53 @@ void Homeland::PlotBuilderResourceGrab() {
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2135c60
+void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
+    GameCore::Game::Instance *const game = GameCore::Context::Globals::GetGame();
+    GameCore::Map::Instance *const map = &game->GetMap();
+    const GameCore::Player::Units & unitList = m_pPlayer->GetUnits();
+    const GameCore::AI::InfluenceMap & influenceMap = m_pPlayer->GetInfluenceMap();
+    HomelandUnit order;
+    unsigned int moveFlags = 0x40u;
+    if (!hasBeenReleased) moveFlags |= 0x2u;
+    bool hasProcessedExploreMoves = false;
+    bool hasExplorerMovesRemaining = true;
+    int processingTimes = 0;
+    const int MAX_EXPLORE_PROCESS = 3;
+    (void)map;
+    (void)influenceMap;
+
+    ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > startLocations;
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    while (hasExplorerMovesRemaining && processingTimes < MAX_EXPLORE_PROCESS) {
+        hasExplorerMovesRemaining = false;
+        for (unsigned int & unitId : m_CurrentTurnUnits) {
+            GameCore::Unit::Instance * unit = unitList.Find(unitId);
+            if (!unit || unit->IsDelayedDeath()) continue;
+            if (hasProcessedExploreMoves &&
+                GameCore::Formation::Movement::IsInZOC(unit->GetFormation())) continue;
+            if (unit->GetMovesRemaining() == 0 ||
+                unit->GetAIType() != GameCore::UnitAITypes{2} ||
+                unit->GetDamage() > (unit->GetMaxDamage() >> 1)) continue;
+
+            GameCore::PlotCoord exploreLocation = FindExplorationPoint(
+                unit, moveFlags, *m_pPlayer, startLocations, processingTimes == 0, log);
+            if (!exploreLocation.IsValid()) continue;
+            startLocations.push_back(exploreLocation);
+            order.SetID(unit->GetID());
+            order.SetMarkComplete(false);
+            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                exploreLocation.x, exploreLocation.y, static_cast<int>(moveFlags)));
+            hasExplorerMovesRemaining = true;
+            m_currentMoves.push_back(order);
+        }
+        ExecuteCurrentMoves();
+        ++processingTimes;
+        hasProcessedExploreMoves = true;
+    }
+}
 
 // Linux XP2 RVA 0x2134880
 void Homeland::Write(Serialization::OStream & stream) const {

@@ -5,7 +5,7 @@
 #include "GameCore/Map/Hexspace/Direction.hpp"
 #include <cstdlib>
 #include <algorithm>
-#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/PlotDistance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -565,25 +565,6 @@ int IInstance::GetAdjacentPlotIndex(int iIndex, GameCore::DirectionTypes eDirect
 // Linux XP2 RVA 0x2103f80
 const GameCore::Map::Plot::Instance * IInstance::GetPlotAtHex(int iHexX, int iHexY) const {
     return GetPlot(Hexspace::XToPlotX(iHexX, iHexY), iHexY);
-}
-
-// Linux XP2 RVA 0x2004e60
-int IInstance::GetPlotDistance(int iX1, int iY1, int iX2, int iY2) const {
-    int dy = iY2;
-    const int start = Hexspace::PlotXToX(iX1, iY1);
-    const int dx = Hexspace::PlotXToX(iX2, iY2) - start;
-    dy -= iY1;
-    const int direct = Hexspace::Distance(dx, dy);
-    if (!IsWrapX()) return direct;
-    const int width = GetGridWidth();
-    const int left = Hexspace::Distance(dx - width, dy);
-    const int right = Hexspace::Distance(dx + width, dy);
-    return std::min(std::min(right, left), direct);
-}
-
-// Linux XP2 RVA 0x2003680
-int IInstance::GetPlotDistance(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
-    return GetPlotDistance(kSource.x, kSource.y, kDest.x, kDest.y);
 }
 
 // Linux XP2 RVA 0x21a38c0

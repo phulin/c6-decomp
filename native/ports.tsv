@@ -564,7 +564,7 @@ rva	output	evidence	linkage
 0x2002e00	src/GameCore/AI/CityKnowledge.cpp	source	_ZNK8GameCore2AI13CityKnowledge24GetNumDefensiveDistrictsEv
 0x2003560	src/GameCore/AI/Targets.cpp	included	_ZNK8GameCore3Map4Plot8Instance7GetAreaEv
 0x2003570	src/GameCore/AI/CivKnowledge.cpp	included	_ZNK8GameCore3Map4Area8Instance5GetIDEv
-0x2003680	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance15GetPlotDistanceERKNS_9PlotCoordES4_
+0x2003680	src/GameCore/AI/ValueManager.cpp	included	_ZNK8GameCore3Map9IInstance15GetPlotDistanceERKNS_9PlotCoordES4_
 0x20037c0	src/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp	included	_ZNK8GameCore4Unit9IInstance13GetDefinitionEv
 0x20037d0	src/GameCore/Definition/Unit.cpp	instructions	_ZNK8GameCore10Definition4Unit7GetCostEv
 0x20037e0	src/GameCore/Unit/Instance.cpp	native	_ZNK8GameCore4Unit8Instance13GetExperienceEv
@@ -605,7 +605,7 @@ rva	output	evidence	linkage
 0x2004700	src/GameCore/AI/WarKnowledge.cpp	native	_ZNK8GameCore2AI12WarKnowledge15CurrentWarScoreEv
 0x2004720	src/GameCore/AI/WarKnowledge.cpp	native	_ZNK8GameCore2AI12WarKnowledge4GoalEv
 0x2004750	src/GameCore/AI/TradeKnowledge.cpp	source	_ZNK8GameCore2AI14TradeKnowledge16GetBestTradeCityEv
-0x2004e60	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance15GetPlotDistanceEiiii
+0x2004e60	src/GameCore/AI/ValueManager.cpp	included	_ZNK8GameCore3Map9IInstance15GetPlotDistanceEiiii
 0x2004ef0	src/GameCore/Fractal/Instance.cpp	included	_ZN8GameCore3Map8Hexspace8DistanceEii
 0x2004f10	src/GameCore/Map/Territory/OceanSplitter.cpp	included	_ZNK8GameCore3Map9IInstance7IsWrapXEv
 0x2004f20	src/GameCore/Map/IInstance.cpp	included	_ZNK8GameCore3Map9IInstance12GetGridWidthEv
@@ -2124,7 +2124,7 @@ rva	output	evidence	linkage
 0x20ded50	src/GameCore/Definition/Resource_Consumption.cpp	native	_ZNK8GameCore10Definition20Resource_Consumption19GetResourceTypeHashEv
 0x20ded90	src/GameCore/Map/Plot/Instance.cpp	included	_ZNK8GameCore3Map4Plot8Instance7IsRiverEv
 0x20dee90	src/GameCore/Unit/Instance.cpp	native	_ZNK8GameCore4Unit8Instance8IsCombatEv
-0x20deef0	src/GameCore/Unit/Instance.cpp	accessor	_ZNK8GameCore4Unit8Instance15GetBuildChargesEv
+0x20deef0	src/GameCore/AI/Homeland.cpp	included	_ZNK8GameCore4Unit8Instance15GetBuildChargesEv
 0x20def20	src/GameCore/AI/CityKnowledge.cpp	instructions	_ZNK8GameCore2AI13CityKnowledge13TimeSinceSeenEv
 0x20def30	src/GameCore/AI/CityKnowledge.cpp	source	_ZNK8GameCore2AI13CityKnowledge11GetReligionEv
 0x20def40	src/GameCore/AI/Tactical.cpp	included	_ZNK8GameCore2AI7Targets13GetTargetListEv
@@ -2783,7 +2783,7 @@ rva	output	evidence	linkage
 0x213cd50	src/GameCore/AI/Homeland.cpp	included	_ZNK8GameCore2AI14GrandStrategic17GetPrimaryRegionsEv
 0x213cd60	src/GameCore/AI/Homeland.cpp	included	_ZNK8GameCore2AI14GrandStrategic19GetSecondaryRegionsEv
 0x213cd70	src/GameCore/AI/Homeland.cpp	included	_ZNK8GameCore2AI14GrandStrategic18GetTertiaryRegionsEv
-0x213ce20	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters40COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIEREv
+0x213ce20	src/GameCore/AI/Homeland.cpp	included	_ZNK8GameCore4Game16GlobalParameters40COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIEREv
 0x213ce60	src/GameCore/AI/Targets.cpp	source	_ZN8GameCore2AI7Targets10TargetNameERKNS0_12AiTargetTypeE
 0x213ce80	src/GameCore/Unit/Operations/ReligiousHeal.cpp	included	_ZNK8GameCore4Unit8Religion15GetReligionTypeEv
 0x213ce90	src/GameCore/Unit/Operations/ReligiousHeal.cpp	included	_ZNK8GameCore4Unit8Religion20GetReligiousStrengthEv

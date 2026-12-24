@@ -757,11 +757,6 @@ int GameCore::Game::GlobalParameters::CITY_MIN_RANGE() const {
     return m_CITY_MIN_RANGE;
 }
 
-// Linux XP2 RVA 0x213ce20
-int GameCore::Game::GlobalParameters::COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER() const {
-    return m_COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER;
-}
-
 // Linux XP2 RVA 0x214f130
 int GameCore::Game::GlobalParameters::LEVY_MILITARY_TURN_DURATION() const {
     return m_LEVY_MILITARY_TURN_DURATION;

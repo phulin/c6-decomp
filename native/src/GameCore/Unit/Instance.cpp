@@ -11,6 +11,7 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/BuildCharges.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
@@ -1396,9 +1397,6 @@ const GameCore::Unit::HealthModifiers & GameCore::Unit::Instance::GetHealthModif
 
 // Linux XP2 RVA 0x2bf5630
 const GameCore::Unit::HealthReligionModifiers & GameCore::Unit::Instance::GetHealthReligionModifiers() const { return m_kHealthReligionModifiers.get(); }
-
-// Linux XP2 RVA 0x20deef0
-int GameCore::Unit::Instance::GetBuildCharges() const { return m_iBuildCharges.get(); }
 
 // Linux XP2 RVA 0x1fe4e00
 int GameCore::Unit::Instance::GetParkCharges() const { return m_iParkCharges.get(); }
