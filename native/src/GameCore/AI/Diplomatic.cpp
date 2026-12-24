@@ -2259,20 +2259,20 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
     const auto owner = m_pPlayer->GetID();
     const auto& other = Player::Manager::GetInstance().GetPlayer(opponent);
     FixedPoint acceptanceValue{0};
-    bool mixed = false;
+    bool modifiableDeal = false;
+    bool goldFirst = false;
     PlayerTypes frozen = PlayerTypes::NO_PLAYER;
     for (const auto& item : deal.GetItems()) {
         if (!item) continue;
         if (frozen == PlayerTypes::NO_PLAYER) frozen = item->GetFromPlayer();
         else if (frozen != item->GetFromPlayer()) {
-            mixed = true;
+            modifiableDeal = true;
             frozen = PlayerTypes::NO_PLAYER;
             break;
         }
     }
 
-    const bool modifiableDeal = mixed || (frozen == m_pPlayer->GetID() && !deal.IsDemand());
-    bool goldFirst = false;
+    if (!modifiableDeal && frozen == m_pPlayer->GetID() && !deal.IsDemand()) modifiableDeal = true;
     FixedPoint total{0};
     FixedPoint base{0};
     if (action != Deal::ProposalAction::DEMANDED) {
@@ -2316,8 +2316,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         const auto enemyStrength = other.GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
         const auto ownStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
         FixedPoint budget{std::max(50, int(unsigned(enemyStrength) - unsigned(ownStrength)))};
-        bool blocked = false;
-        for (const auto* const& active : Deal::Manager::GetPlayerDeals(m_pPlayer->GetID())) {
+        for (auto* const& active : Deal::Manager::GetPlayerDeals(m_pPlayer->GetID())) {
             if (active->GetOtherPlayer(m_pPlayer->GetID()) != opponent) continue;
             for (const auto& item : active->GetItems()) {
                 if (!item->GetDuration()) budget = ValueManager::INVALID_PV;
@@ -2350,7 +2349,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         for (const auto& item : deal.GetItems()) {
             if (!item->GetDuration()) {
                 requested = ValueManager::INVALID_PV;
-                blocked = true;
+                reject = true;
             } else if (item->GetToPlayer() == opponent) {
                 switch (static_cast<Item::Types>(item->GetType())) {
                 case Item::Types::RESOURCES: {
@@ -2360,7 +2359,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
                             m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
                             item->GetDuration())) {
                         value = ValueManager::INVALID_PV;
-                        blocked = true;
+                        reject = true;
                     }
                     requested += value;
                     break;
@@ -2371,8 +2370,8 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
                 }
             }
         }
-        accept = threatened && !blocked && budget + requested > FixedPoint{0};
-        reject = !accept;
+        if (threatened && !reject && budget + requested > FixedPoint{0}) accept = true;
+        else reject = true;
     } else {
         switch (action) {
         case Deal::ProposalAction::REJECTED_PERMANENT:
@@ -2395,8 +2394,8 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
                 if (item->GetFromPlayer() != m_pPlayer->GetID())
                     ClearExcludedItem(item->GetFromPlayer(), item->GetType(), item->GetSubType());
             if (total < acceptanceValue) {
-                counter = !(total < acceptanceValue - FixedPoint{50}) && modifiableDeal;
-                reject = !counter;
+                if (total < acceptanceValue - FixedPoint{50} || !modifiableDeal) reject = true;
+                else counter = true;
             } else {
                 accept = true;
             }
