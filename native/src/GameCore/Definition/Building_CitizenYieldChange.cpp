@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/Building_CitizenYieldChange.hpp"
+#include "GameCore/Definition/Building_CitizenYieldChange.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -22,16 +22,6 @@ int32 GameCore::Definition::Building_CitizenYieldChange::GetDatabaseRowId() cons
 // Linux XP2 RVA 0x22b14d0
 void GameCore::Definition::Building_CitizenYieldChange::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2bf6990
-uint32 GameCore::Definition::Building_CitizenYieldChange::GetYieldTypeHash() const {
-    return m_YieldTypeHash;
-}
-
-// Linux XP2 RVA 0x2bf69a0
-int32 GameCore::Definition::Building_CitizenYieldChange::GetYieldChange() const {
-    return m_YieldChange;
 }
 
 namespace GameCore::Definition {

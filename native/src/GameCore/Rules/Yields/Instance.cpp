@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
@@ -33,9 +34,9 @@
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
-#include "GameCore/Definition/Building_CitizenYieldChange.hpp"
+#include "GameCore/Definition/Building_CitizenYieldChange.inl"
 #include "GameCore/Definition/Building_CitizenYieldChangeReferenceCollection.hpp"
 #include "GameCore/Definition/District_CitizenYieldChange.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -193,35 +194,35 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                        GameCore::YieldTypes eYield,
                        GameCore::PlayerTypes eObservingPlayer,
                        bool natureOnly) {
-    int iValue = 0;
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
     if (!pkPlot->IsFinalKindOf(0)) {
         pkPlot = kMap.GetPlot(pkPlot->GetLocation());
     }
 
-    const int iYield = static_cast<int>(eYield);
+    int iYield = 0;
     const GameCore::PlayerTypes eOwner = pkPlot->GetCityAttributes().GetPlayer();
     GameCore::PlayerTypes ePlayer = eObservingPlayer;
     if (eOwner != GameCore::PlayerTypes::NO_PLAYER) {
         ePlayer = eOwner;
     }
     if (pkPlot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) {
-        return iValue;
+        return 0;
     }
     if (pkPlot->IsImpassable()) {
         if (pkPlot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) {
-            return iValue;
+            return 0;
         }
         const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner());
         if (!kPlayer.GetTerrainWorkImpassable(pkPlot->GetTerrainType())) {
-            return iValue;
+            return 0;
         }
     }
 
     if (!pkPlot->IsCity() && pkPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT) {
         if (natureOnly || !pkPlot->GetCityAttributes().IsDistrictComplete()) {
-            return iValue;
+            return 0;
         }
+        int iValue = 0;
         const GameCore::Definition::District * pkDistrictRef =
             GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(pkPlot->GetCityAttributes().GetDistrictType()));
         if (!pkDistrictRef) {
@@ -287,7 +288,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                     }
                 }
             }
-            iValue = (*it)->GetYieldChange() * iMultiplier;
+            iYield = (*it)->GetYieldChange() * iMultiplier;
             break;
         }
     }
@@ -298,7 +299,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         const GameCore::Definition::DefinitionCollection<GameCore::Definition::Feature_YieldChange> & kFeatureYieldChanges =
             GameCore::Definitions::GetFeature_YieldChangeDefinitions();
         if (pkFeatureDef->IsNaturalWonder()) {
-            iValue = 0;
+            iYield = 0;
         }
         for (auto featIt = kFeatureYieldChanges.begin(); featIt != kFeatureYieldChanges.end(); ++featIt) {
             if (pkFeatureDef->GetFeatureTypeHash() != (*featIt)->GetFeatureTypeHash()) {
@@ -306,13 +307,13 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
             }
             const GameCore::YieldTypes eLoopYield = GameCore::Definition::Utility::NameToYieldType((*featIt)->GetYieldTypeHash());
             if (eLoopYield == eYield) {
-                iValue += (*featIt)->GetYieldChange();
+                iYield += (*featIt)->GetYieldChange();
                 break;
             }
         }
     }
     GameCore::Map::Feature::Manager & kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-    iValue += kFeatureManager.GetPlotYield(pkPlot->GetIndex(), eYield);
+    iYield += kFeatureManager.GetPlotYield(pkPlot->GetIndex(), eYield);
 
     const GameCore::ResourceTypes eResource = GameCore::Map::Resource::Manager::GetVisibleResource(ePlayer, pkPlot->GetResourceType());
     if (eResource != GameCore::ResourceTypes::NO_RESOURCE) {
@@ -324,71 +325,68 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                 continue;
             }
             const GameCore::Definition::Yield * pYield = resourceYield->GetYieldReference();
-            if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(iYield)) {
-                iValue += resourceYield->GetYieldChange();
+            if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                iYield += resourceYield->GetYieldChange();
                 break;
             }
         }
     }
 
-    if (!natureOnly) {
-        if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT &&
-            !pkPlot->IsImprovementPillaged()) {
-            const GameCore::Definition::Improvement * pkImprovementDef =
-                GameCore::Definitions::GetImprovementDefinitions().At(
-                    static_cast<uint>(pkPlot->GetImprovementType()));
-            const GameCore::Definition::Improvement_YieldChangeReferenceCollection & kImprovementYieldChanges =
-                pkImprovementDef->GetYieldChanges();
-            for (const GameCore::Definition::Improvement_YieldChange * const & improvementYield : kImprovementYieldChanges) {
-                const GameCore::Definition::Yield * pYield = improvementYield->GetYieldReference();
-                if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(iYield)) {
-                    iValue += kMap.GetImprovementYields().GetYieldFrom(
-                        pkPlot->GetImprovementType(), eYield, pkPlot, nullptr);
-                    break;
-                }
+    if (!natureOnly && pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT &&
+        !pkPlot->IsImprovementPillaged()) {
+        const GameCore::Definition::Improvement * pkImprovementDef =
+            GameCore::Definitions::GetImprovementDefinitions().At(
+                static_cast<uint>(pkPlot->GetImprovementType()));
+        const GameCore::Definition::Improvement_YieldChangeReferenceCollection & kImprovementYieldChanges =
+            pkImprovementDef->GetYieldChanges();
+        for (const GameCore::Definition::Improvement_YieldChange * const & improvementYield : kImprovementYieldChanges) {
+            const GameCore::Definition::Yield * pYield = improvementYield->GetYieldReference();
+            if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
+                iYield += kMap.GetImprovementYields().GetYieldFrom(
+                    pkPlot->GetImprovementType(), eYield, pkPlot, nullptr);
+                break;
             }
-
-            const GameCore::YieldTypes eYieldFromAppeal =
-                GameCore::Definition::Utility::NameToYieldType(pkImprovementDef->GetYieldFromAppealHash());
-            const int iPercent = pkImprovementDef->GetYieldFromAppealPercent();
-            if (eYieldFromAppeal == eYield) {
-                FixedPointT<8> xYield(pkPlot->GetAppeal() * iPercent / 100);
-                iValue += xYield.AsInt();
-            }
-
-            const GameCore::Definition::Yield * pYieldDef = GameCore::Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield));
-            const GameCore::Map::Improvement::Instance & rImprovement = pkPlot->GetImprovement();
-            if (pYieldDef && rImprovement.IsValid()) {
-                const Data::TypedVariant * pYieldsMap = rImprovement.GetProperties().FindVariant(0x877b95f0);
-                if (pYieldsMap) {
-                    const Data::TypedVariantMap * pYieldsThing = *pYieldsMap;
-                    if (pYieldsThing) {
-                        const Data::TypedVariant * pkValue = pYieldsThing->FindVariant(pYieldDef->GetYieldTypeHash());
-                        if (pkValue) {
-                            iValue += static_cast<int>(*pkValue);
-                        }
+        }
+        const GameCore::YieldTypes eYieldFromAppeal =
+            GameCore::Definition::Utility::NameToYieldType(pkImprovementDef->GetYieldFromAppealHash());
+        const int iPercent = pkImprovementDef->GetYieldFromAppealPercent();
+        if (eYieldFromAppeal == eYield) {
+            FixedPointT<8> xYield(pkPlot->GetAppeal() * iPercent / 100);
+            iYield += xYield.AsInt();
+        }
+        const GameCore::Definition::Yield * pYieldDef = GameCore::Definitions::GetYieldDefinitions().At(static_cast<uint>(eYield));
+        const GameCore::Map::Improvement::Instance & rImprovement = pkPlot->GetImprovement();
+        if (rImprovement.IsValid() && pYieldDef) {
+            const Data::TypedVariant * pYieldsMap = rImprovement.GetProperties().FindVariant(0x877b95f0);
+            if (pYieldsMap) {
+                const Data::TypedVariantMap * pYieldsThing = *pYieldsMap;
+                if (pYieldsThing) {
+                    const Data::TypedVariant * pkValue = pYieldsThing->FindVariant(pYieldDef->GetYieldTypeHash());
+                    if (pkValue) {
+                        iYield += static_cast<int>(*pkValue);
                     }
                 }
             }
         }
-
+    }
+    if (!natureOnly) {
         if (pkPlot->IsCity()) {
             if (eYield == GameCore::YIELD_FOOD) {
                 const int iMinimum = GameCore::Context::Globals::GetParameters()->YIELD_FOOD_CITY_TERRAIN_REPLACE();
-                if (iValue < iMinimum) {
-                    iValue = iMinimum;
+                if (iYield < iMinimum) {
+                    iYield = iMinimum;
                 }
             } else if (eYield == GameCore::YIELD_PRODUCTION) {
                 const int iMinimum = GameCore::Context::Globals::GetParameters()->YIELD_PRODUCTION_CITY_TERRAIN_REPLACE();
-                if (iValue < iMinimum) {
-                    iValue = iMinimum;
+                if (iYield < iMinimum) {
+                    iYield = iMinimum;
                 }
             }
         }
         const GameCore::Map::CityPlots & cityPlots = kMap.GetCityPlots();
         const GameEffects::PlotYieldData * plotYieldData = cityPlots.GetPlotYieldData(pkPlot->GetIndex());
         if (plotYieldData) {
-            iValue += plotYieldData->GetPlotYield(eYield);
+            iYield += plotYieldData->GetPlotYield(eYield);
         }
     }
 
@@ -406,9 +404,9 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                 pkNeighborFeatureDef->GetAdjacentYields();
             for (const GameCore::Definition::Feature_AdjacentYield * const & featureYield : kAdjacentFeatureYield) {
                 const GameCore::Definition::Yield * pYield = featureYield->GetYieldReference();
-                if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(iYield)) {
+                if (pYield && pYield->GetCollectionIndex() == static_cast<uint>(eYield)) {
                     const int iChange = featureYield->GetYieldChange();
-                    iValue += iChange;
+                    iYield += iChange;
                 }
             }
         }
@@ -423,7 +421,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
             if (pkOwningCity && pkOwningCity->GetOwner() == pkPlot->GetOwner()) {
                 for (const GameCore::Definition::Adjacent_AppealYieldChange * appealYield : kAdjacent_AppealYieldChanges) {
                     const GameCore::Definition::Yield * pYield = appealYield->GetYieldReference();
-                    if (!pYield || pYield->GetCollectionIndex() != static_cast<uint>(iYield)) {
+                    if (!pYield || pYield->GetCollectionIndex() != static_cast<uint>(eYield)) {
                         continue;
                     }
                     if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT
@@ -444,7 +442,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                     const int iAppeal = pkPlot->GetAppeal();
                     if (iAppeal >= appealYield->GetMinimumValue()
                         && iAppeal <= appealYield->GetMaximumValue()) {
-                        iValue += appealYield->GetYieldChange();
+                        iYield += appealYield->GetYieldChange();
                     }
                 }
             }
@@ -456,15 +454,14 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
             pkPlot->GetResourceType() != GameCore::ResourceTypes::NO_RESOURCE) {
             const GameCore::Player::Instance * pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(ePlayer);
             if (pkPlayer) {
-                iValue += pkPlayer->GetGreatPeoplePoints().CalculateYieldChangePerEarnedGreatPersonClassOnResource(
+                iYield += pkPlayer->GetGreatPeoplePoints().CalculateYieldChangePerEarnedGreatPersonClassOnResource(
                     eYield, pkPlot->GetResourceType());
             }
         }
 
-        const GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
-        if (kPlotCity != GameCore::Player::ComponentID(nullptr)) {
-            const GameCore::City::Instance * const pCity =
-                GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkPlot->GetCityAttributes().GetOwningCity() != GameCore::Player::ComponentID(nullptr)) {
+            GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+            const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(kPlotCity);
             if (pCity) {
                 if (pCity->GetYieldPerFlood(eYield) > 0) {
                     FixedPointT<8> xFloodValue(0);
@@ -475,7 +472,7 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                     if (pkRiver) {
                         GameCore::Map::Feature::Manager::Edit();
                         const int iNumFloods = pkRiver->GetFloods(static_cast<GameCore::RandomEventSeverityTypes>(-1));
-                        iValue += iNumFloods * pCity->GetYieldPerFlood(eYield);
+                        iYield += iNumFloods * pCity->GetYieldPerFlood(eYield);
                     }
                 }
 
@@ -487,20 +484,20 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
                         if (neighbor && neighbor->GetOwner() == pkPlot->GetOwner()) {
                             const GameCore::ImprovementTypes eImprovement = neighbor->GetImprovementType();
                             if (eImprovement != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
-                                iValue += pCity->GetCityTerrainAdjacentImprovementModifier(eCityTerrain, eImprovement, eYield).AsInt();
+                                iYield += pCity->GetCityTerrainAdjacentImprovementModifier(eCityTerrain, eImprovement, eYield).AsInt();
                             }
                         }
                     }
                 }
 
-                if (pkPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+                if (pkPlot && pkPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
                     const GameCore::ImprovementTypes eImprovement = pkPlot->GetImprovementType();
                     if (pCity->GetYieldPerTerrainClassCitiesImprovement(eYield, eImprovement) > 0) {
                         const GameCore::Player::Instance & kPlayer =
                             GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner());
                         const int iYieldPerTerrainClassCitiesImprovement =
                             pCity->GetYieldPerTerrainClassCitiesImprovement(eYield, eImprovement);
-                        iValue += kPlayer.GetStats().GetNumDifferentTerrainTypesForCities()
+                        iYield += kPlayer.GetStats().GetNumDifferentTerrainTypesForCities()
                             * iYieldPerTerrainClassCitiesImprovement;
                     }
                 }
@@ -523,13 +520,13 @@ int Instance::GetYield(const GameCore::Map::Plot::Instance * pkPlot,
         }
         if (!bMitigated) {
             const int iFoodLoss = GameCore::Context::Globals::GetParameters()->DROUGHT_FOOD_LOSS_PER_TILE();
-            iValue -= iFoodLoss;
-            if (iValue < 0) {
-                iValue = 0;
+            iYield -= iFoodLoss;
+            if (iYield < 0) {
+                iYield = 0;
             }
         }
     }
-    return iValue;
+    return iYield;
 }
 
 // Linux XP2 RVA 0x2bf6880
