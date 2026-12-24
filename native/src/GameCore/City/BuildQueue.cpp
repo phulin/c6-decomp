@@ -84,7 +84,7 @@
 #include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/Terrain.hpp"
-#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource.inl"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/BuildingReference.hpp"
