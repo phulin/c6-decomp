@@ -1,13 +1,9 @@
+#include "GameCore/SharedParameters/Modifiers.inl"
 #include "GameCore/SharedParameters/Instance.inl"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-// Linux XP2 RVA 0x21a3950
-void GameCore::SharedParameters::Instance::SetModifiers(uint uiValue) {
-    this->uiModifiers = uiValue;
-}
 
 namespace GameCore::SharedParameters {
 

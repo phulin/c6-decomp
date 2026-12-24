@@ -25,7 +25,7 @@
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitMeleeStrength.inl"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definitions/Functions.hpp"

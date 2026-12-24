@@ -1,10 +1,1 @@
-#include "GameCore/AI/CombatOrders.hpp"
-
-namespace GameCore::AI {
-
-// Linux XP2 RVA 0x21a7330
-CombatOrders::CombatOrders()
-    : ExpectedDamage(0), MyDamage(0), MoveIndex(-1), UnequalAttackIfStrikeback(false),
-      DeathIfStrikeback(false), TargetMustBeCaptured(false), TargetMustBePlundered(false) {}
-
-} // namespace GameCore::AI
+#include "GameCore/AI/CombatOrders.inl"

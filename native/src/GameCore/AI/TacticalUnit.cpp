@@ -1,4 +1,4 @@
-#include "GameCore/AI/TacticalUnit.hpp"
+#include "GameCore/AI/TacticalUnit.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 
 // Linux XP2 RVA 0x21a3560
@@ -45,9 +45,6 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21a3570
 void TacticalUnit::SetUnitType(GameCore::UnitTypes type) { this->m_unitType = type; }
-
-// Linux XP2 RVA 0x21a3600
-void TacticalUnit::SetTarget(const GameCore::Map::Plot::Instance * pPlot) { this->m_pTarget = pPlot; }
 
 // Linux XP2 RVA 0x21a3690
 GameCore::UnitTypes TacticalUnit::GetUnitType() const { return m_unitType; }

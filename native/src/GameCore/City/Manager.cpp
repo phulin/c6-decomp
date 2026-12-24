@@ -41,7 +41,7 @@
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GarrisonParameters.inl"
 #include "GameCore/Game/GlobalParametersCapture.inl"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/Signals.inl"

@@ -1,3 +1,9 @@
+#include "GameCore/Game/GarrisonParameters.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/AI/GlobalAi.inl"
+#include "GameCore/Definition/UnitMeleeStrength.inl"
 #include "GameCore/Unit/BarbarianTribeIndex.inl"
 #include "GameCore/AI/TargetListAccess.inl"
 #include "GameCore/Map/Plot/Instance.inl"
@@ -23,7 +29,7 @@
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/AI/AiTarget.hpp"
-#include "GameCore/AI/CombatOrders.hpp"
+#include "GameCore/AI/CombatOrders.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Move.hpp"
 #include "GameCore/AI/MoveType.hpp"
@@ -94,6 +100,7 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Units/Functions.hpp"
 #include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/SharedParameters/Modifiers.inl"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/FormationAccess.inl"
@@ -137,6 +144,11 @@
 #include <cstdio>
 #include <cstring>
 #include <EASTL/vector.h>
+
+// XP2 can compare coordinates and copy the promotion discount without
+// unwinding through the combat plan or modifier list cleanups.
+template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
+template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 // Tactical.cpp:3047 calls begin() without an unwind edge at 0x219ddf1.
 using TacticalUnitPtr = const GameCore::Unit::Instance*;
@@ -381,23 +393,11 @@ void Tactical::PlotPlunderTrader() {
     }
 }
 
-// Linux XP2 RVA 0x21a3520
-TacticalUnit::TacticalUnit()
-    : m_intermediateLocation() {
-    m_iID = 0;
-    m_iAuxData = 0;
-    m_iMovesToTarget = -1;
-    m_pTarget = nullptr;
-    m_unitType = static_cast<GameCore::UnitTypes>(-1);
-    m_expectedTargetDamage = 0;
-    m_expectedSelfDamage = 0;
-}
-
 // Linux XP2 RVA 0x219b860
 void Tactical::PlotBarbarianRampageMoves() {
     GameCore::Interfaces::ILogFile1* log =
         Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    const Map::Instance* map = Context::Globals::GetMap();
+    const Map::Instance* const map = Context::Globals::GetMap();
     const Barbarian::Manager& barbarianManager = Barbarian::Manager::Get();
     const Player::Units& unitList = m_pPlayer->GetUnits();
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > rampagingTribes;
@@ -408,7 +408,7 @@ void Tactical::PlotBarbarianRampageMoves() {
         if (!unit || unit->IsDelayedDeath() || unit->GetBarbarianTribeIndex() < 0 ||
             std::find(rampagingTribes.begin(), rampagingTribes.end(),
                       unit->GetBarbarianTribeIndex()) == rampagingTribes.end()) continue;
-        const PlayerTypes rampageTarget =
+        PlayerTypes rampageTarget =
             barbarianManager.GetRampageTarget(unit->GetBarbarianTribeIndex());
         if (rampageTarget == PlayerTypes{-1}) continue;
 
@@ -417,16 +417,16 @@ void Tactical::PlotBarbarianRampageMoves() {
         bool bestTargetHasNoAttack = true;
         for (const AiTarget& target : m_pPlayer->GetTargets()) {
             if (target.TargetId.GetOwner() == rampageTarget &&
-                (!bestTarget || bestTargetHasNoAttack ||
+                (bestTarget == nullptr || bestTargetHasNoAttack ||
                  closestDistance > map->GetPlotDistance(target.Location, unit->GetLocation()))) {
-                const auto* targetInfo =
+                const auto* const targetInfo =
                     unit->GetAiPlanner()->TargetInfo(target.TargetId, target.TargetType);
                 if (!targetInfo) continue;
                 if (targetInfo->NumAttackPositions > 0) {
                     closestDistance = map->GetPlotDistance(target.Location, unit->GetLocation());
                     bestTargetHasNoAttack = false;
                     bestTarget = &target;
-                } else if (!bestTarget || (bestTargetHasNoAttack &&
+                } else if (bestTarget == nullptr || (bestTargetHasNoAttack &&
                            closestDistance > map->GetPlotDistance(target.Location, unit->GetLocation()))) {
                     closestDistance = map->GetPlotDistance(target.Location, unit->GetLocation());
                     bestTarget = &target;
@@ -600,13 +600,14 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
         } else if (current.id.GetType() == 3) {
             const District::Instance* district = City::CManager::GetDistrict(current.id);
             if (!district || (!district->CanAttack() && !district->IsCityCenter())) continue;
-            const DefenseTypes garrison = DefenseTypes::DISTRICT_DEFENSE_GARRISON;
-            const DefenseTypes outer = DefenseTypes::DISTRICT_DEFENSE_OUTER;
-            current.threshold = (excessDamageFraction * FixedPoint(district->GetMaxDamage(garrison))).AsInt() -
-                                district->GetDamage(garrison);
+            current.threshold =
+                (excessDamageFraction * FixedPoint(
+                    district->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON))).AsInt() -
+                district->GetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON);
             current.location = district->GetLocation();
             current.garrisonHeal = Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON();
-            current.outerDefense = district->GetMaxDamage(outer) > district->GetDamage(outer);
+            current.outerDefense = district->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) >
+                                   district->GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
         } else {
             continue;
         }
@@ -862,11 +863,11 @@ void Tactical::ExecuteAttack(const CombatOrderVector& orders) {
     for (const CombatOrders& order : orders) {
         if (order.MoveIndex < 0 || order.TargetMustBeCaptured) continue;
         Unit::Instance* unit = unitList.Find(order.SourceUnit.GetID());
-        if (!unit) continue;
+        // Assigned orders retain their source unit until delayed destruction.
         const bool preferMelee = unit->GetCombat(false) > unit->GetRangedCombat() &&
             unit->GetAiPlanner() &&
             unit->GetAiPlanner()->CanReach(order.AttackPosition, 1, false, 0, nullptr);
-        if (unit->IsDelayedDeath() || !unit->CanMove() || unit->GetRangedCombat() <= 0 || preferMelee)
+        if (!unit || unit->IsDelayedDeath() || !unit->CanMove() || unit->GetRangedCombat() <= 0 || preferMelee)
             continue;
         if (order.AttackPosition.IsValid()) {
             Unit::Operations::Request request;
@@ -1476,9 +1477,9 @@ void Tactical::ExecuteCampDefense(const PlotCoord& campLocation) {
 
     for (TacticalUnit tacticalUnit : m_UnitsForMove) {
         Unit::Instance* unit = units.Find(tacticalUnit.GetID());
-        if (!unit) continue;
+        // FindClosestUnit has already resolved this camp defender.
         const bool isRanged = unit->GetRange() > 0;
-        if (unit->IsDelayedDeath()) continue;
+        if (!unit || unit->IsDelayedDeath()) continue;
 
         Unit::Instance* victim = nullptr;
         int bestDamage = 0;
@@ -1528,8 +1529,9 @@ void Tactical::ExecuteCampDefense(const PlotCoord& campLocation) {
                     }
                 }
 
+                // The planner records attack positions for live enemy units.
                 Unit::Instance* candidate = Unit::CManager::EditUnit(target.TargetId);
-                if (!candidate || candidate->IsDelayedDeath() || !candidate->GetLocation().IsValid()) continue;
+                if (candidate->IsDelayedDeath() || !candidate->GetLocation().IsValid()) continue;
                 victim = candidate;
                 bestAttackNeedsMove = target.AttackPositions[index] != campLocation;
                 bestDamage = target.ExpectedDamage[index];
@@ -2018,10 +2020,10 @@ void Tactical::PlotZombieHordeMoves() {
     const Player::Units& unitList = m_pPlayer->GetUnits();
     for (const auto& unitId : m_CurrentTurnUnits) {
         Unit::Instance* unit = unitList.Find(unitId);
-        if (!unit) continue;
+        // XP2 filters the current turn roster by type before checking delayed death.
         if (m_zombieType != UnitAITypes{-1} &&
             !UnitProduction::HasUnitAiType(unit->GetType(), m_zombieType)) continue;
-        if (unit->IsDelayedDeath()) continue;
+        if (!unit || unit->IsDelayedDeath()) continue;
         const AiTarget* bestTarget = nullptr;
         int closestDistance = 0;
         bool bestTargetHasNoAttack = true;
@@ -2041,17 +2043,16 @@ void Tactical::PlotZombieHordeMoves() {
             const Planning::Instance::TargetInformation* targetInfo =
                 unit->GetAiPlanner()->TargetInfo(target.TargetId, target.TargetType);
             if (targetInfo) {
-                if (!bestTargetHasPlan || targetInfo->NumAttackPositions > 0) {
+                if (targetInfo->NumAttackPositions > 0 || !bestTargetHasPlan) {
                     closestDistance = map->GetPlotDistance(target.Location, unit->GetLocation());
-                    bestTargetHasPlan = true;
                     bestTargetHasNoAttack = false;
                     bestTarget = &target;
                 } else if (!bestTarget || (bestTargetHasNoAttack &&
                            closestDistance > map->GetPlotDistance(target.Location, unit->GetLocation()))) {
                     closestDistance = map->GetPlotDistance(target.Location, unit->GetLocation());
                     bestTarget = &target;
-                    bestTargetHasPlan = true;
                 }
+                bestTargetHasPlan = true;
             } else if (!bestTarget || (!bestTargetHasPlan &&
                        closestDistance > map->GetPlotDistance(target.Location, unit->GetLocation()))) {
                 closestDistance = map->GetPlotDistance(target.Location, unit->GetLocation());
