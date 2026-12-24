@@ -5,6 +5,7 @@
 #include "GameCore/City/BuildQueueCity.inl"
 
 #include "Types/Vector.inl"
+#include "Types/VectorAt.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Manager.hpp"
@@ -224,6 +225,14 @@ GameCore::City::BuildQueue & GameCore::City::BuildQueue::operator=(GameCore::Cit
     m_aDistrictBuildingProductionModifiers = std::move(rhs.m_aDistrictBuildingProductionModifiers);
     GameCore::City::BuildQueueType::operator=(std::move(rhs));
     return *this;
+}
+
+// Linux XP2 RVA 0x284de20
+void GameCore::City::BuildQueue::Clear() {
+    OnRemoveFrontEntry();
+    if (!GetQueue().GetSize()) return;
+    GetQueue().Clear();
+    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(), 0x6f471c0c);
 }
 
 // Linux XP2 RVA 0x2854870
@@ -4494,14 +4503,6 @@ void BuildQueue::OnRemoveFrontEntry() {
         if (HasProductionProgress(node->eBuildingType)) return;
     } else if (node->eProjectType == ProjectTypes::NO_PROJECT || HasProductionProgress(node->eProjectType)) return;
     RemoveReservedResources(GetQueue().Front());
-}
-
-// Linux XP2 RVA 0x284de20
-void BuildQueue::Clear() {
-    OnRemoveFrontEntry();
-    if (!GetQueue().GetSize()) return;
-    GetQueue().Clear();
-    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(), 0x6f471c0c);
 }
 
 // Linux XP2 RVA 0x2852450
