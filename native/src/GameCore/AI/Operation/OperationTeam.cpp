@@ -8,6 +8,7 @@
 #include "Types/VectorEraseRange.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDEquality.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -70,11 +71,6 @@ extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 template Types::ptr64<GameCore::AI::Operation::TeamRequirement>::operator GameCore::AI::Operation::TeamRequirement*() const;
 template GameCore::Definition::Unit* const& std::vector<GameCore::Definition::Unit*>::operator[](size_type) const;
 extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
-
-// Operation.cpp:1142 retains cleanup for both target iterators. Their
-// bodies precede the pointer conversion in this translation unit.
-template GameCore::AI::AiTarget* Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1, 0>>::begin();
-template GameCore::AI::AiTarget* Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1, 0>>::end();
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_CIVILIAN;
@@ -610,6 +606,9 @@ int OperationTeam::UpdateUnits(GameCore::IDType controllingTree, GameCore::Fixed
     return static_cast<int>(strength);
 }
 
+// XP2 reevaluates the selected operand, including the combat getters.
+#define OPERATION_MAX(a, b) ((a) > (b) ? (a) : (b))
+
 // Linux XP2 RVA 0x21604b0
 int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, const char * operationName) {
     if (!m_player) return 0;
@@ -636,11 +635,11 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
         auto * unit = m_player->GetUnits().Find(id);
         bool countedForTeamStrength = false;
         if (!unit || unit->IsDelayedDeath()) continue;
+        ++memberCount;
         const int hexX = GameCore::Map::Hexspace::PlotXToX(unit->GetLocation());
         sumX += hexX;
         sumY += unit->GetLocation().y;
         sumXTimesY += unsigned(hexX) * unsigned(unit->GetLocation().y);
-        ++memberCount;
         int incomingDamage = 0;
         for (const auto & target : targets) {
             const bool combatTarget = (target.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
@@ -654,9 +653,8 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                     const auto * planner = unit->GetAiPlanner();
                     if (planner && planner->CanReach(target.Location, 1, unit->GetRange() > 0,
                                                       unsigned(unit->GetRange()), nullptr)) {
-                        const int combat = unit->GetCombat(false);
-                        const int ranged = unit->GetRangedCombat();
-                        m_localTeamStrength += combat > ranged ? unit->GetCombat(false) : unit->GetRangedCombat();
+                        m_localTeamStrength +=
+                            OPERATION_MAX(unit->GetCombat(false), unit->GetRangedCombat());
                         countedForTeamStrength = true;
                     }
                 }
@@ -672,9 +670,9 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                         supported |= other.GetPlayer() == owner;
                 };
                 map->IterateRing(unit->GetPlot(), 1, hasNeighbors);
-                const auto & key = target.TargetId;
-                if (key.GetType() == GameCore::Player::ComponentID::UNIT) {
-                    targetUnit = GameCore::Unit::CManager::GetUnit(key);
+
+                if (target.TargetId.GetType() == GameCore::Player::ComponentID::UNIT) {
+                    targetUnit = GameCore::Unit::CManager::GetUnit(target.TargetId);
                     if (targetUnit) {
                         const int distance = map->GetPlotDistance(targetUnit->GetLocation(), unit->GetLocation());
                         if (targetUnit->IsCombat() && !supported &&
@@ -683,14 +681,13 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                             (distance <= targetUnit->GetMaxMoves() || distance <= targetUnit->GetRange())) {
                             incomingDamage += GameCore::Rules::Combat::Get().CalculateUnitVsUnitDamage(
                                 GameCore::FixedPoint(unit->GetCombat(false)), GameCore::FixedPoint(0),
-                                GameCore::FixedPoint(targetUnit->GetCombat(false) > targetUnit->GetRangedCombat()
-                                    ? targetUnit->GetCombat(false) : targetUnit->GetRangedCombat()),
+                                GameCore::FixedPoint(OPERATION_MAX(targetUnit->GetCombat(false), targetUnit->GetRangedCombat())),
                                 GameCore::FixedPoint(0), true);
                         }
                     }
-                } else if (key.GetType() == GameCore::Player::ComponentID::DISTRICT) {
-                    const auto & ownerPlayer = GameCore::Context::Globals::GetPlayer(key.GetOwner());
-                    district = ownerPlayer.GetDistricts().Find(key.GetID());
+                } else if (target.TargetId.GetType() == GameCore::Player::ComponentID::DISTRICT) {
+                    district = GameCore::Context::Globals::GetPlayer(target.TargetId.GetOwner())
+                                   .GetDistricts().Find(target.TargetId.GetID());
                     if (district && district->CanAttack() &&
                         map->GetPlotDistance(unit->GetLocation(), district->GetLocation()) <= district->GetAttackRange()) {
                         incomingDamage += GameCore::Rules::Combat::Get().CalculateDamage(
@@ -699,18 +696,15 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                     }
                 }
 
-                const auto existing = std::find_if(m_teamTargets.begin(), m_teamTargets.end(),
-                    [&target](const GameCore::AI::AiTarget & other) { return other.TargetId == target.TargetId; });
-                if (existing == m_teamTargets.end()) {
+                if (std::find_if(m_teamTargets.begin(), m_teamTargets.end(),
+                    [&target](const GameCore::AI::AiTarget & other) {
+                        return other.TargetId == target.TargetId;
+                    }) == m_teamTargets.end()) {
                     m_teamTargets.push_back(target);
                     enemyPositions.push_back(target.Location);
-                    if (targetUnit) {
-                        const int combat = targetUnit->GetCombat(false);
-                        const int ranged = targetUnit->GetRangedCombat();
-                        m_localEnemyStrength += combat > ranged ? targetUnit->GetCombat(false) : targetUnit->GetRangedCombat();
-                    } else if (district) {
-                        m_localEnemyStrength += district->GetAttackStrength(false).AsInt();
-                    }
+                    m_localEnemyStrength += targetUnit
+                        ? OPERATION_MAX(targetUnit->GetCombat(false), targetUnit->GetRangedCombat())
+                        : district ? district->GetAttackStrength(false).AsInt() : 0;
                 }
             }
             if (std::find(m_endangeredMembers.begin(), m_endangeredMembers.end(), unit->GetID()) !=
@@ -732,12 +726,10 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
         HEXVec cur(float(GameCore::Map::Hexspace::PlotXToX(m_opPositions[1])), float(m_opPositions[1].y));
         const HEXVec rally(float(GameCore::Map::Hexspace::PlotXToX(m_opPositions[0])), float(m_opPositions[0].y));
         HEXVec delta = cur - rally;
-        const float dx = std::fabs(delta.x);
-        const float dy = std::fabs(delta.y);
-        const float dz = std::fabs(delta.x + delta.y);
-        const int steps = int(dy > dz ? (dx > dy ? dx : dy) : (dx > dz ? dx : dz));
-        // A coincident rally point needs no movement and has no direction to normalize.
-        delta /= float(std::max(steps, 1));
+        const int steps = int(OPERATION_MAX(std::fabs(delta.x),
+            OPERATION_MAX(std::fabs(delta.y), std::fabs(delta.x + delta.y))));
+        // XP2 divides even for a coincident rally point. The loop below then skips movement.
+        delta /= float(steps);
         auto rounded = Hex::RoundToInt(cur);
         const auto * plot = map->GetPlot(GameCore::Map::Hexspace::XToPlotX(rounded.i, rounded.j), rounded.j);
         m_opPositions[5] = m_opPositions[0];
@@ -755,13 +747,13 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
     }
     if (enemyPositions.size() == 0) return 0;
     m_hasEnemiesNear = true;
-    unsigned int enemySumX = 0;
-    unsigned int enemySumY = 0;
+    sumX = 0;
+    sumY = 0;
     for (auto position : enemyPositions) {
-        enemySumX += unsigned(GameCore::Map::Hexspace::PlotXToX(position));
-        enemySumY += unsigned(position.y);
+        sumX += unsigned(GameCore::Map::Hexspace::PlotXToX(position));
+        sumY += unsigned(position.y);
     }
-    const GameCore::PlotCoord enemyCenter(enemySumX / enemyPositions.size(), enemySumY / enemyPositions.size());
+    const GameCore::PlotCoord enemyCenter(sumX / enemyPositions.size(), sumY / enemyPositions.size());
     m_opPositions[4] = GameCore::PlotCoord((teamCenter.x + enemyCenter.x) / 2, (teamCenter.y + enemyCenter.y) / 2);
     m_opPositions[4].x = GameCore::Map::Hexspace::XToPlotX(m_opPositions[4].x, m_opPositions[4].y);
     if (log) {
@@ -774,6 +766,8 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
     (void)visibility;
     return m_localEnemyStrength;
 }
+
+#undef OPERATION_MAX
 
 } // namespace GameCore::AI::Operation
 
