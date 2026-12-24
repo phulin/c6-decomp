@@ -613,43 +613,46 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
         MarkEruptedNaturalWonder(eFeature, pEvent->GetSeverity(), gameTurn);
         for (int iI = 0; iI < iSize; ++iI) {
             const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iPlots[iI]);
-            if (!kLocation.IsValid()) continue;
-            const auto & pEventDamages = pEvent->GetDamageCollection();
-            for (const auto * kDamage : pEventDamages) {
-                const int iPercentChance = kDamage->GetPercentage();
-                const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-                for (uint iI = 0; iI < 6; ++iI) {
-                    const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
-                        kLocation, static_cast<GameCore::DirectionTypes>(iI));
-                    if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
-                    const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
-                    if (eFeature != GameCore::FeatureTypes{-1}) {
-                        const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
-                        const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
-                        const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
-                        if (pFeature) {
-                            const auto * pFeature2 = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
-                            if (pFeature2) {
-                                if (!pFeature->IsRemovable() && !pFeature2->IsEruptable()) continue;
-                            } else if (!pFeature->IsRemovable()) continue;
+            if (kLocation.IsValid()) {
+                const auto & pEventDamages = pEvent->GetDamageCollection();
+                for (const auto * kDamage : pEventDamages) {
+                    const int iPercentChance = kDamage->GetPercentage();
+                    const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+                    for (uint iI = 0; iI < 6; ++iI) {
+                        const GameCore::Map::Plot::Instance * pAdjacentPlot = pkMap->GetAdjacentPlot(
+                            kLocation, static_cast<GameCore::DirectionTypes>(iI));
+                        if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
+                        const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
+                        if (eFeature != GameCore::FeatureTypes{-1}) {
+                            const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
+                            const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
+                            const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
+                            if (pFeature) {
+                                const auto * pFeature2 = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
+                                if (pFeature2) {
+                                    if (!pFeature->IsRemovable() && !pFeature2->IsEruptable()) continue;
+                                } else if (!pFeature->IsRemovable()) continue;
+                            }
                         }
+                        const int iPlotIndex = pAdjacentPlot->GetIndex();
+                        RemoveBonusResource(iPlotIndex);
+                        const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
+                            100, "Pillage Improvement Chance");
+                        if (iPercentChance > iDiceRoll)
+                            kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
+                                                      allDamageDealt);
                     }
-                    const int iPlotIndex = pAdjacentPlot->GetIndex();
-                    RemoveBonusResource(iPlotIndex);
-                    const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
-                        100, "Pillage Improvement Chance");
-                    if (iPercentChance > iDiceRoll)
-                        kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
-                                                  allDamageDealt);
                 }
             }
         }
     }
     if (iPlots.size() > 0) {
-        const auto * pCurrentEvent = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(eEvent));
+        const auto & currentEvents = GameCore::Definitions::GetRandomEventDefinitions();
+        const auto * pCurrentEvent = currentEvents.Find(static_cast<uint>(eEvent));
         const int iStartPlot = iPlots[0];
         const GameCore::PlotCoord kLocation = kMap.GetPlotXY(iStartPlot);
-        if (kLocation.IsValid() && pCurrentEvent)
+        // A natural wonder with plots requires a registered eruption event.
+        if (kLocation.IsValid())
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
                 GameCore::Reporting::Value(0x8c468e3cu, kLocation),
@@ -1236,9 +1239,9 @@ GameCore::FixedPoint Manager::GetVolcanicPeriod(int plotIndex, int minSeverity) 
     for (const auto & volcanoName : GetVolcanosEffecting(plotIndex)) {
         const Volcano * const volcano = GetVolcano(volcanoName);
         const auto & volcanoPeriods = volcano->GetEruptionPeriods();
-        const auto firstSeverity = static_cast<uint>(minSeverity);
-        if (firstSeverity < volcanoPeriods.size()) {
-            for (auto period = volcanoPeriods.begin() + firstSeverity; period < volcanoPeriods.end(); ++period)
+        // XP2 expects a nonnegative minimum severity. The end iterator is valid.
+        if (minSeverity <= static_cast<int>(volcanoPeriods.size())) {
+            for (auto period = volcanoPeriods.begin() + minSeverity; period < volcanoPeriods.end(); ++period)
                 inversePeriod += GameCore::FixedPoint(100) / *period;
         }
     }
