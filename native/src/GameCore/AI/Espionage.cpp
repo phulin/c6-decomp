@@ -63,11 +63,149 @@
 
 #include <algorithm>
 
+template Types::ptr64<GameCore::AI::EspionageCityAnalysis>::operator GameCore::AI::EspionageCityAnalysis*() const;
+
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_MANAGE_SPY;
 }
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20b2040
+void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                               bool firstActivation) {
+    if (priority != m_priority.get() || m_player->IsHuman() || !firstActivation) return;
+
+    GameCore::FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    GameEffects::DatabaseUtility & databaseUtility =
+        GameCore::Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const char * modQuery = databaseUtility.GetUnitPromotionModifiersSql();
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_ESPIONAGE_LOGGING);
+    if (log && log->IsEnabled()) {
+        const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        for (const GameCore::AI::EspionageCityAnalysis & analysis : m_analyses.get()) {
+            const GameCore::City::Instance * city =
+                GameCore::City::CManager::GetCity(analysis.GetCity());
+            if (!city) continue;
+            String::Basic extraInfo;
+            String::Basic number;
+            for (const GameCore::FixedPoint & mission : analysis) {
+                number.Format(", %3.2f", mission.AsFloat());
+                extraInfo.Append(number.c_str());
+            }
+            String::Basic logInfo;
+            logInfo.Format("%d, %d, %s", gameTurn, m_player->GetID(), city->GetName());
+            logInfo.Append(extraInfo);
+            log->Message(logInfo.c_str());
+        }
+    }
+
+    const int clearTurn = static_cast<int>(
+        static_cast<unsigned>(GameCore::Game::GetInstance().GetCurrentGameTurn()) -
+        static_cast<unsigned>(GameCore::Game::GetInstance().GetGlobalAi().GetHorizon(
+            GameCore::AI::ValueHorizon::STANDARD)));
+    bool removedItem;
+    do {
+        removedItem = false;
+        for (unsigned i = 0; i < m_citySpyMemoryTurn.get().size(); ++i) {
+            if (m_citySpyMemoryTurn.get().at(i) < clearTurn) {
+                m_citySpyMemoryCityId.edit().erase(
+                    m_citySpyMemoryCityId.edit().get_iterator(i));
+                m_citySpyMemoryCaptures.edit().erase(
+                    m_citySpyMemoryCaptures.edit().get_iterator(i));
+                m_citySpyMemoryTurn.edit().erase(
+                    m_citySpyMemoryTurn.edit().get_iterator(i));
+                removedItem = true;
+                break;
+            }
+        }
+    } while (removedItem);
+
+    for (GameCore::Unit::Instance & unit : m_player->EditUnits()) {
+        if (unit.GetType() == GameCore::UnitTypes{-1} || unit.IsDelayedDeath()) continue;
+        if (unit.GetAiController() != 0xffffffffu || !unit.GetDefinition()->IsSpy() ||
+            !unit.GetPlot()) continue;
+        if (unit.GetExperience().CanPromote()) {
+            const GameCore::Unit::Experience & experience = unit.GetExperience();
+            GameCore::UnitPromotionTypes bestPromotion{-1};
+            GameCore::FixedPoint bestValue(0);
+            const GameCore::FixedPoint promotionDiscount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+            for (GameCore::Definition::UnitPromotion * const & promotion :
+                 GameCore::Definitions::GetUnitPromotionDefinitions()) {
+                const GameCore::UnitPromotionTypes promotionType =
+                    static_cast<GameCore::UnitPromotionTypes>(promotion->GetCollectionIndex());
+                if (!experience.CanEarnPromotion(promotionType, false)) continue;
+                GameEffects::ModifierDefinitionReferenceList modifiers =
+                    databaseUtility.GetModifierDefinitions(modQuery,
+                                                           promotion->GetUnitPromotionType());
+                ::Types::Vector<GameCore::AI::ModifierAnalyzer,
+                                ::Types::LinearAlloc::Default<1, 0>> modList;
+                modList.reserve(static_cast<unsigned int>(modifiers.size()));
+                for (std::shared_ptr<GameEffects::IModifierDefinition> & mod : modifiers) {
+                    auto & analyzer = modList.emplace_back();
+                    GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+                        .InitializeModifierAnalysis(mod, analyzer);
+                }
+                const GameCore::FixedPoint promotionValue = GameCore::AI::ValueManager::Value(
+                    promotionType, promotionDiscount, 0,
+                    GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+                        GameCore::AI::ValueHorizon::SHORT),
+                    unit, &modList);
+                if (promotionValue > bestValue) {
+                    bestValue = promotionValue;
+                    bestPromotion = promotionType;
+                }
+            }
+            if (bestPromotion != GameCore::UnitPromotionTypes{-1}) {
+                GameCore::Unit::Commands::Request request;
+                GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
+                if (GameCore::Unit::Commands::Manager::Edit().CanStart(&unit, request, false, nullptr))
+                    GameCore::Unit::Commands::Manager::Edit().Start(&unit, request);
+            }
+        } else {
+            GameCore::AI::GameModifierAnalysis trigger;
+            trigger.UnitList.push_back(unit.GetID());
+            GameCore::FixedPoint bestValue(0);
+            for (const GameCore::AI::EspionageCityAnalysis & analysis : m_analyses.get()) {
+                const GameCore::City::Instance * city =
+                    GameCore::City::CManager::GetCity(analysis.GetCity());
+                if (!city) continue;
+                for (int spyAction = 0; spyAction < static_cast<int>(GameCore::AI::EspionageAct::NUM_ESPIONAGE_ACTIONS); ++spyAction) {
+                    GameCore::FixedPoint baseScore = analysis.GetBaseScoreFor(
+                        static_cast<GameCore::AI::EspionageAct>(spyAction));
+                    if (!(baseScore > bestValue)) continue;
+                    const GameCore::UnitOperationTypes operationType =
+                        GetUnitOperationOperationType(
+                            static_cast<GameCore::AI::EspionageAct>(spyAction));
+                    GameCore::FixedPoint odds =
+                        GameCore::Rules::Espionage::Get().GetResultProbability(
+                            GameCore::Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE,
+                            operationType, &unit, nullptr, city->GetLocation()) +
+                        GameCore::Rules::Espionage::Get().GetResultProbability(
+                            GameCore::Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED,
+                            operationType, &unit, nullptr, city->GetLocation());
+                    baseScore *= odds;
+                    if (baseScore > bestValue) {
+                        const int timeNeeded =
+                            GameCore::Rules::Espionage::Get().GetTimeToComplete(operationType, &unit);
+                        baseScore = GameCore::AI::ValueManager::DiscountFixedAmount(
+                            baseScore, discount, timeNeeded);
+                        if (baseScore > bestValue) {
+                            bestValue = baseScore;
+                            trigger.Plot = city->GetPlot();
+                        }
+                    }
+                }
+            }
+            if (bestValue > GameCore::FixedPoint(0)) {
+                m_player->GetSignals().OnAiUnitEvent.Dispatch(
+                    GameCore::AI::AI_EVENT_MANAGE_SPY, &trigger);
+            }
+        }
+        unit.SetProcessedTurn(true);
+    }
+}
 
 // Linux XP2 RVA 0x20b1c40
 bool Espionage::Initialize(GameCore::Player::Instance * player) {
@@ -328,143 +466,6 @@ GameCore::UnitOperationTypes Espionage::GetMostUsedSpyMission() const {
     if (biggestElement == counts.end()) return GameCore::UnitOperationTypes{-1};
     const int bestAction = static_cast<int>(biggestElement - counts.begin());
     return GetUnitOperationType(static_cast<GameCore::AI::EspionageAct>(bestAction));
-}
-
-// Linux XP2 RVA 0x20b2040
-void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
-                               bool firstActivation) {
-    if (priority != m_priority.get() || m_player->IsHuman() || !firstActivation) return;
-
-    GameCore::FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
-    GameEffects::DatabaseUtility & databaseUtility =
-        GameCore::Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
-    const char * modQuery = databaseUtility.GetUnitPromotionModifiersSql();
-    GameCore::Interfaces::ILogFile1 * log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_ESPIONAGE_LOGGING);
-    if (log && log->IsEnabled()) {
-        const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        for (const GameCore::AI::EspionageCityAnalysis & analysis : m_analyses.get()) {
-            const GameCore::City::Instance * city =
-                GameCore::City::CManager::GetCity(analysis.GetCity());
-            if (!city) continue;
-            String::Basic number;
-            String::Basic extraInfo;
-            for (const GameCore::FixedPoint & mission : analysis) {
-                extraInfo.Format(", %3.2f", mission.AsFloat());
-                number.Append(extraInfo.c_str());
-            }
-            String::Basic logInfo;
-            logInfo.Format("%d, %d, %s", gameTurn, m_player->GetID(), city->GetName());
-            logInfo.Append(number);
-            log->Message(logInfo.c_str());
-        }
-    }
-
-    const int clearTurn = static_cast<int>(
-        static_cast<unsigned>(GameCore::Game::GetInstance().GetCurrentGameTurn()) -
-        static_cast<unsigned>(GameCore::Game::GetInstance().GetGlobalAi().GetHorizon(
-            GameCore::AI::ValueHorizon::STANDARD)));
-    bool removedItem;
-    do {
-        removedItem = false;
-        for (unsigned i = 0; i < m_citySpyMemoryTurn.get().size(); ++i) {
-            if (m_citySpyMemoryTurn.get().at(i) < clearTurn) {
-                m_citySpyMemoryCityId.edit().erase(
-                    m_citySpyMemoryCityId.edit().get_iterator(i));
-                m_citySpyMemoryCaptures.edit().erase(
-                    m_citySpyMemoryCaptures.edit().get_iterator(i));
-                m_citySpyMemoryTurn.edit().erase(
-                    m_citySpyMemoryTurn.edit().get_iterator(i));
-                removedItem = true;
-                break;
-            }
-        }
-    } while (removedItem);
-
-    for (GameCore::Unit::Instance & unit : m_player->EditUnits()) {
-        if (unit.GetType() == GameCore::UnitTypes{-1} || unit.IsDelayedDeath() ||
-            unit.GetAiController() != 0xffffffffu) continue;
-        if (!unit.GetDefinition()->IsSpy()) continue;
-        if (!unit.GetPlot()) continue;
-        if (unit.GetExperience().CanPromote()) {
-            const GameCore::Unit::Experience & experience = unit.GetExperience();
-            GameCore::UnitPromotionTypes bestPromotion{-1};
-            GameCore::FixedPoint bestValue(0);
-            const GameCore::FixedPoint promotionDiscount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
-            const auto & promotions = GameCore::Definitions::GetUnitPromotionDefinitions();
-            for (GameCore::Definition::UnitPromotion * const & promotion : promotions) {
-                const GameCore::UnitPromotionTypes promotionType =
-                    static_cast<GameCore::UnitPromotionTypes>(promotion->GetCollectionIndex());
-                if (!experience.CanEarnPromotion(promotionType, false)) continue;
-                GameEffects::ModifierDefinitionReferenceList modifiers =
-                    databaseUtility.GetModifierDefinitions(modQuery,
-                                                           promotion->GetUnitPromotionType());
-                ::Types::Vector<GameCore::AI::ModifierAnalyzer,
-                                ::Types::LinearAlloc::Default<1, 0>> modList;
-                modList.reserve(modifiers.size());
-                for (std::shared_ptr<GameEffects::IModifierDefinition> & mod : modifiers) {
-                    auto & analyzer = modList.emplace_back();
-                    GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
-                        .InitializeModifierAnalysis(mod, analyzer);
-                }
-                const GameCore::FixedPoint promotionValue = GameCore::AI::ValueManager::Value(
-                    promotionType, promotionDiscount, 0,
-                    GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
-                        GameCore::AI::ValueHorizon::SHORT),
-                    unit, &modList);
-                if (promotionValue > bestValue) {
-                    bestValue = promotionValue;
-                    bestPromotion = promotionType;
-                }
-            }
-            if (bestPromotion != GameCore::UnitPromotionTypes{-1}) {
-                GameCore::Unit::Commands::Request request;
-                GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
-                if (GameCore::Unit::Commands::Manager::Edit().CanStart(&unit, request, false, nullptr))
-                    GameCore::Unit::Commands::Manager::Edit().Start(&unit, request);
-            }
-        } else {
-            GameCore::AI::GameModifierAnalysis trigger;
-            trigger.UnitList.push_back(unit.GetID());
-            GameCore::FixedPoint bestValue(0);
-            for (const GameCore::AI::EspionageCityAnalysis & analysis : m_analyses.get()) {
-                const GameCore::City::Instance * city =
-                    GameCore::City::CManager::GetCity(analysis.GetCity());
-                if (!city) continue;
-                for (int spyAction = 0; spyAction < static_cast<int>(GameCore::AI::EspionageAct::NUM_ESPIONAGE_ACTIONS); ++spyAction) {
-                    GameCore::FixedPoint baseScore = analysis.GetBaseScoreFor(
-                        static_cast<GameCore::AI::EspionageAct>(spyAction));
-                    if (!(baseScore > bestValue)) continue;
-                    const GameCore::UnitOperationTypes operationType =
-                        GetUnitOperationOperationType(
-                            static_cast<GameCore::AI::EspionageAct>(spyAction));
-                    GameCore::FixedPoint odds =
-                        GameCore::Rules::Espionage::Get().GetResultProbability(
-                            GameCore::Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE,
-                            operationType, &unit, nullptr, city->GetLocation()) +
-                        GameCore::Rules::Espionage::Get().GetResultProbability(
-                            GameCore::Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED,
-                            operationType, &unit, nullptr, city->GetLocation());
-                    baseScore *= odds;
-                    if (baseScore > bestValue) {
-                        const int timeNeeded =
-                            GameCore::Rules::Espionage::Get().GetTimeToComplete(operationType, &unit);
-                        baseScore = GameCore::AI::ValueManager::DiscountFixedAmount(
-                            baseScore, discount, timeNeeded);
-                        if (baseScore > bestValue) {
-                            bestValue = baseScore;
-                            trigger.Plot = city->GetPlot();
-                        }
-                    }
-                }
-            }
-            if (bestValue > GameCore::FixedPoint(0)) {
-                m_player->GetSignals().OnAiUnitEvent.Dispatch(
-                    GameCore::AI::AI_EVENT_MANAGE_SPY, &trigger);
-            }
-        }
-        unit.SetProcessedTurn(true);
-    }
 }
 
 } // namespace GameCore::AI

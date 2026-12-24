@@ -92,6 +92,12 @@
 #include <functional>
 #include <utility>
 
+template Types::ptr64<GameCore::AI::CitySettleSiteEvaluation>::operator GameCore::AI::CitySettleSiteEvaluation*() const;
+template const GameCore::AI::CitySettleSiteEvaluation*
+Types::Vector<GameCore::AI::CitySettleSiteEvaluation, Types::LinearAlloc::Default<1, 0>>::begin() const;
+template const GameCore::AI::CitySettleSiteEvaluation*
+Types::Vector<GameCore::AI::CitySettleSiteEvaluation, Types::LinearAlloc::Default<1, 0>>::end() const;
+
 namespace GameCore::AI {
 extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
 extern CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
@@ -296,14 +302,14 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     if (priority != m_priority.get() || !firstActivation) return;
 
     if (m_settleCities.get().size() == 0) {
-        const auto* map = Context::Globals::GetMap();
+        const auto& map = Context::Globals::GetMap();
         const auto& regions = map->GetRegions();
         m_settleCities.edit().reserve(regions.GetCount());
         for (const auto& region : regions) {
-            if (!map->GetAreas().Get(region.GetArea()) || region.GetPlotCount() <= 0) continue;
+            const auto& area = map->GetAreas().Get(region.GetArea());
+            if (!area || region.GetPlotCount() <= 0) continue;
             m_settleCities.edit().push_back();
-            auto& settleRegion = m_settleCities.edit().back();
-            settleRegion.Initialize(
+            m_settleCities.edit().back().Initialize(
                 GameCore::PlayerTypes{m_pPlayer->GetID()}, region.GetID(),
                 [this](const GameCore::Map::Plot::Instance* plot,
                        GameCore::AI::CitySettleSiteEvaluation& site,
@@ -387,8 +393,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     }
 
     m_yieldSensitivityBoost.edit().Reset(FixedPoint(0));
-    const auto& yields = Definitions::GetYieldDefinitions();
-    for (const auto& yield : yields) {
+    for (const auto& yield : Definitions::GetYieldDefinitions()) {
         const auto yieldType = GameCore::YieldTypes{static_cast<int>(yield->GetCollectionIndex())};
         const int yieldIndex = static_cast<int>(yieldType);
         const FixedPoint& weight = m_yieldSensitivity[yieldIndex];
@@ -398,25 +403,25 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
         FixedPoint yieldTotal(0);
         FixedPoint maxYield(0);
         FixedPoint myYield = m_pPlayer->GetStats().GetYield(yieldType, true);
-        for (const auto* majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (majorCiv->GetID() != m_pPlayer->GetID() &&
-                !m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID()))
-                continue;
-            ++numKnownMajors;
-            const FixedPoint majorYield = majorCiv->GetStats().GetYield(yieldType, true);
-            yieldTotal += majorYield;
-            maxYield = std::max(maxYield, majorYield);
+        for (auto* const majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (m_pPlayer->GetID() == majorCiv->GetID() ||
+                m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID())) {
+                ++numKnownMajors;
+                const FixedPoint majorYield = majorCiv->GetStats().GetYield(yieldType, true);
+                yieldTotal += majorYield;
+                maxYield = std::max(majorYield, maxYield);
+            }
         }
 
         FixedPoint stdDev(0);
         if (numKnownMajors > 1) {
             const FixedPoint yieldAverage = yieldTotal / FixedPoint(numKnownMajors);
-            for (const auto* majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                if (majorCiv->GetID() != m_pPlayer->GetID() &&
-                    !m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID()))
-                    continue;
-                const FixedPoint difference = majorCiv->GetStats().GetYield(yieldType, true) - yieldAverage;
-                stdDev += difference * difference;
+            for (auto* const majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (m_pPlayer->GetID() == majorCiv->GetID() ||
+                    m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID())) {
+                    const FixedPoint difference = majorCiv->GetStats().GetYield(yieldType, true) - yieldAverage;
+                    stdDev += difference * difference;
+                }
             }
 
             stdDev = std::sqrt(stdDev.AsFloat() / (numKnownMajors - 1));
