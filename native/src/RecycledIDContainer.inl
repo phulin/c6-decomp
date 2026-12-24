@@ -148,15 +148,18 @@ T* RecycledIDContainer<T, N, B>::AddAt(GameCore::IDType id) {
 
     uint prev = InvalidID;
     uint index = m_uiHeadFreeEntry;
-    for (;;) {
+    while (requested != index) {
         blockIndex = index / N;
         offset = index - blockIndex * N;
         block = m_kBlocks[blockIndex];
         entry = &block->m_aEntries[offset];
-        if (requested == index) break;
         prev = index;
         index = entry->m_uiPrev;
     }
+    blockIndex = index / N;
+    offset = index - blockIndex * N;
+    block = m_kBlocks[blockIndex];
+    entry = &block->m_aEntries[offset];
     if (index == m_uiHeadFreeEntry) {
         if (m_uiHeadFreeEntry == m_uiTailFreeEntry) m_uiHeadFreeEntry = m_uiTailFreeEntry = InvalidID;
         else m_uiHeadFreeEntry = entry->m_uiPrev;
