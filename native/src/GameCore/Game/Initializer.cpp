@@ -186,57 +186,61 @@ static bool GetPossibleValuesForPlayer(GameCore::Configuration::Player::Instance
     const unsigned int key = Data::VariantManager::DefaultKeyCreator("LEADER_VALUES");
     const Data::TypedVariant* leaderValues =
         kPlayerConfig.GetValues().FindVariant(key);
-    if (!leaderValues) return false;
+    if (leaderValues) {
+        Database::IDatabaseConnection1* pConnection =
+            GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+        if (pConnection) {
+            Database::QueryPtr query(pConnection->Query(
+                "SELECT CivilizationType from CivilizationLeaders where LeaderType = ? ORDER BY rowid", -1));
+            if (query) {
+                const char* text = *leaderValues;
+                if (text) {
+                    std::vector<std::string> leaders;
+                    std::string leaderList(text);
+                    std::size_t prev_pos = 0, pos;
+                    while ((pos = leaderList.find(",", prev_pos)) != std::string::npos) {
+                        std::string substring = leaderList.substr(prev_pos, pos - prev_pos);
+                        leaders.push_back(std::move(substring));
+                        prev_pos = pos + 1;
+                    }
+                    leaders.push_back(leaderList.substr(prev_pos, pos - prev_pos));
 
-    Database::IDatabaseConnection1* pConnection =
-        GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    if (!pConnection) return false;
-    Database::QueryPtr query(pConnection->Query(
-        "SELECT CivilizationType from CivilizationLeaders where LeaderType = ? ORDER BY rowid", -1));
-    if (!query) return false;
+                    // Linux XP2 RVA 0x29faa40
+                    auto getLeaderName = [](const std::string& value) {
+                        if (value.find_last_of("::") == std::string::npos) return value;
+                        return value.substr(value.find_last_of("::") + 1);
+                    };
+                    std::transform(leaders.begin(), leaders.end(), leaders.begin(), getLeaderName);
 
-    const char* text = *leaderValues;
-    if (!text) return false;
-    std::string leaderList(text);
-    std::vector<std::string> leaders;
-    std::size_t begin = 0;
-    for (;;) {
-        const std::size_t end = leaderList.find(",", begin);
-        std::string substring = leaderList.substr(begin, end - begin);
-        leaders.push_back(std::move(substring));
-        if (end == std::string::npos) break;
-        begin = end + 1;
-    }
-
-    // Linux XP2 RVA 0x29faa40
-    auto getLeaderName = [](const std::string& value) {
-        if (value.find_last_of("::") == std::string::npos) return value;
-        return value.substr(value.find_last_of("::") + 1);
-    };
-    std::transform(leaders.begin(), leaders.end(), leaders.begin(), getLeaderName);
-
-    for (const std::string& leader : leaders) {
-        query->BindText(1, leader.c_str(), -1);
-        while (query->Step()) {
-            const char* civilization = query->GetText(0);
-            if (civilization) values.emplace_back(leader, civilization);
+                    for (std::string& leader : leaders) {
+                        query->BindText(1, leader.c_str(), -1);
+                        while (query->Step()) {
+                            const char* civilization = query->GetText(0);
+                            if (civilization) values.emplace_back(leader, civilization);
+                        }
+                        query->Reset();
+                    }
+                    return true;
+                }
+            }
         }
-        query->Reset();
     }
-    return true;
+    return false;
 }
 
+// Linux XP2 RVA 0x29fac30
 static bool LeaderInUse(GameCore::Configuration::Game::Instance& kConfig,
                         const std::string& candidate, const LeaderAliasMap& aliases,
                         GameCore::Interfaces::ILogFile1* log) {
     const auto range = aliases.equal_range(candidate);
-    for (GameCore::PlayerTypes id : kConfig.GetParticipantsIDs()) {
+    const auto& participants = kConfig.GetParticipantsIDs();
+    for (const GameCore::PlayerTypes& id : participants) {
         const GameCore::Configuration::Player::Instance& player =
             kConfig.GetPlayerConfiguration(static_cast<uint>(id));
         const char* leader = player.GetLeaderTypeName(false);
         if (!leader) continue;
         if (candidate.compare(leader) == 0) {
-            if (log) log->Message("Leader already used: Player %i - %s", id, leader);
+            if (log) log->Message("Leader already used: Player %i - %s", id, candidate.c_str());
             return true;
         }
         for (LeaderAliasMap::const_iterator it = range.first; it != range.second; ++it) {
@@ -250,22 +254,26 @@ static bool LeaderInUse(GameCore::Configuration::Game::Instance& kConfig,
     return false;
 }
 
+// Linux XP2 RVA 0x29fad60
 static bool CivilizationInUse(GameCore::Configuration::Game::Instance& kConfig,
                               const std::string& candidate, const LeaderAliasMap& aliases,
                               GameCore::Interfaces::ILogFile1* log) {
     const auto range = aliases.equal_range(candidate);
     Database::IDatabaseConnection1* pConnection =
         GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    Database::QueryPtr query(pConnection ? pConnection->Query(
-        "SELECT CivilizationType from CivilizationLeaders where LeaderType = ? ORDER BY rowid", -1)
-        : nullptr);
-    for (GameCore::PlayerTypes id : kConfig.GetParticipantsIDs()) {
+    Database::QueryPtr query;
+    if (pConnection) {
+        query.reset(pConnection->Query(
+            "SELECT CivilizationType from CivilizationLeaders where LeaderType = ? ORDER BY rowid", -1));
+    }
+    const auto& participants = kConfig.GetParticipantsIDs();
+    for (const GameCore::PlayerTypes& id : participants) {
         const GameCore::Configuration::Player::Instance& player =
             kConfig.GetPlayerConfiguration(static_cast<uint>(id));
         const char* civilization = player.GetCivilizationTypeName(false);
         if (civilization) {
             if (candidate.compare(civilization) == 0) {
-                if (log) log->Message("Civilization already used: Player %i - %s", id, civilization);
+                if (log) log->Message("Civilization already used: Player %i - %s", id, candidate.c_str());
                 return true;
             }
             for (LeaderAliasMap::const_iterator it = range.first; it != range.second; ++it) {
@@ -276,25 +284,30 @@ static bool CivilizationInUse(GameCore::Configuration::Game::Instance& kConfig,
                 }
             }
         } else {
+            bool found = false;
             const char* leader = player.GetLeaderTypeName(false);
-            if (!leader || !query || !query->BindText(1, leader, -1)) continue;
-            while (query->Step()) {
-                const char* linkedCivilization = query->GetText(0);
-                if (!linkedCivilization) continue;
-                if (candidate.compare(linkedCivilization) == 0) {
-                    if (log) log->Message("Civilization already used: Player %i - %s", id,
-                                          linkedCivilization);
-                    return true;
-                }
-                for (LeaderAliasMap::const_iterator it = range.first; it != range.second; ++it) {
-                    if (it->second.compare(linkedCivilization) == 0) {
-                        if (log) log->Message("Civilization already used: Player %i - %s (alias for %s)",
-                                              id, linkedCivilization, candidate.c_str());
-                        return true;
+            if (query && leader) {
+                query->BindText(1, leader, -1);
+                while (query->Step()) {
+                    const char* linkedCivilization = query->GetText(0);
+                    if (linkedCivilization) {
+                        if (candidate.compare(linkedCivilization) == 0) {
+                            found = true;
+                            if (log) log->Message("Civilization already used: Player %i - %s", id, candidate.c_str());
+                        } else {
+                            for (auto it = range.first; it != range.second; ++it) {
+                                if (it->second.compare(linkedCivilization) == 0) {
+                                    found = true;
+                                    if (log) log->Message("Civilization already used: Player %i - %s (alias for %s)",
+                                                          id, linkedCivilization, candidate.c_str());
+                                }
+                            }
+                        }
                     }
                 }
+                query->Reset();
             }
-            query->Reset();
+            if (found) return true;
         }
     }
     return false;
