@@ -14,24 +14,27 @@ using namespace GameEffects;
 using namespace GameEffects::Collections;
 using namespace std::literals;
 
-// Expose the native protected methods without overriding collection behavior.
-struct OwnerAccess : Owner {
+// Exercise protected notification methods on the base shared by the final collections.
+struct NotificationCollection : SimpleCollection {
+    bool GetItems(ModifierObjectReferenceList&) override { return false; }
     using SimpleCollection::AddItem;
     using SimpleCollection::RemoveItem;
     using SimpleCollection::Invalidate;
 };
 
 int main() {
-    auto collection = std::make_shared<OwnerAccess>();
-    assert(!collection->IsStreamingCollection());
-    assert(!collection->GetOwner());
+    auto owner = std::make_shared<Owner>();
+    assert(!owner->IsStreamingCollection());
+    assert(!owner->GetOwner());
     ModifierObjectReferenceList items;
     items.resize(2);
-    assert(collection->Items(items));
+    assert(owner->Items(items));
     assert(items.size() == 1 && !items.front());
     std::string value = "unchanged";
-    assert(!collection->GetMetaDataValue("name", {}, 1, value));
+    assert(!owner->GetMetaDataValue("name", {}, 1, value));
     assert(value == "unchanged");
+
+    auto collection = std::make_shared<NotificationCollection>();
     int notifications = 0;
     auto changes = collection->GetOnItemsAddedOrRemoved().Subscribe(
         [&](ModifierObjectReference& object, bool added) {
@@ -46,7 +49,7 @@ int main() {
     collection->AddItem({});
     assert(notifications == 2);
 
-    std::weak_ptr<OwnerAccess> observer = collection;
+    std::weak_ptr<NotificationCollection> observer = collection;
     GameCore::Message::Handle invalidated;
     invalidated = collection->GetOnChanged().Subscribe([&] {
         collection.reset();
