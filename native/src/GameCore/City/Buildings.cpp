@@ -203,7 +203,7 @@ void Buildings::SetBuildingLocation(GameCore::BuildingTypes eBuilding, int iPlot
     if (m_aiBuildingLoc.size() <= static_cast<uint>(eBuilding)) return;
     const auto index = static_cast<int>(eBuilding);
     const short prevPlotIndex = m_aiBuildingLoc[index];
-    if (static_cast<short>(iPlotIndex) == prevPlotIndex) return;
+    if (prevPlotIndex == static_cast<short>(iPlotIndex)) return;
     m_aiBuildingLoc[index] = iPlotIndex;
 
     const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(index);
@@ -1026,9 +1026,8 @@ void Buildings::CopyBuildings(GameCore::City::Buildings && rhs) {
 void Buildings::ChangeYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateModifier(eBuilding, eYield);
     if (it != m_aYieldModifiers.end()) {
-        iChange = static_cast<int>(unsigned(iChange) + unsigned(it->m_iModifier));
-        if (iChange) it->m_iModifier = iChange;
-        else RemoveYieldModifier(eBuilding, eYield);
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) RemoveYieldModifier(eBuilding, eYield);
+        else it->m_iModifier = static_cast<int>(unsigned(it->m_iModifier) + unsigned(iChange));
     } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
         const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
         m_aYieldModifiers.push_back(kModifier);
@@ -1080,9 +1079,8 @@ void Buildings::RemoveYieldModifier(GameCore::BuildingTypes eBuilding, GameCore:
 void Buildings::ChangeYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateChange(eBuilding, eYield);
     if (it != m_aYieldChanges.end()) {
-        iChange = static_cast<int>(unsigned(iChange) + unsigned(it->m_iModifier));
-        if (iChange) it->m_iModifier = iChange;
-        else RemoveYieldChange(eBuilding, eYield);
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) RemoveYieldChange(eBuilding, eYield);
+        else it->m_iModifier = static_cast<int>(unsigned(it->m_iModifier) + unsigned(iChange));
     } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
         const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
         m_aYieldChanges.push_back(kModifier);
@@ -1134,9 +1132,8 @@ void Buildings::RemoveYieldChange(GameCore::BuildingTypes eBuilding, GameCore::Y
 void Buildings::ChangeYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateChangeCityStates(eBuilding, eYield);
     if (it != m_aYieldChangesCityStates.end()) {
-        iChange = static_cast<int>(unsigned(iChange) + unsigned(it->m_iModifier));
-        if (iChange) it->m_iModifier = iChange;
-        else RemoveYieldChangeCityStates(eBuilding, eYield);
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) RemoveYieldChangeCityStates(eBuilding, eYield);
+        else it->m_iModifier = static_cast<int>(unsigned(it->m_iModifier) + unsigned(iChange));
     } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
         const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
         m_aYieldChangesCityStates.push_back(kModifier);
