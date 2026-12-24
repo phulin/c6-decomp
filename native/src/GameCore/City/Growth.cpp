@@ -1,16 +1,11 @@
 #include "Types/VectorLifetime.inl"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/GrowthCity.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x288c5d0
 GameCore::City::Instance & Growth::EditCity() {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x271a250
-const GameCore::City::Instance & Growth::GetCity() const {
     return *m_pCity;
 }
 
@@ -324,9 +319,8 @@ void Growth::DoCityGrowth() {
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_CITY_STARVING_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_CITY_STARVING_SUMMARY");
             szSummary << GetCity().GetName();
-            const auto eOwner = GetCity().GetOwner();
             GameCore::Reporting::Notification::Send(
-                eOwner, GameCore::Reporting::Notification::Type(0xba4af0fbu),
+                GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0xba4af0fbu),
                 GetCity().GetComponentID(), szMessage, szSummary);
         }
     } else if (xTurnRate == GameCore::FixedPoint(0) && !m_pCity->GetCitizens().IsYieldFavored(GameCore::YIELD_FOOD)) {
@@ -335,9 +329,8 @@ void Growth::DoCityGrowth() {
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_CITY_FOOD_FOCUS_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_CITY_FOOD_FOCUS_SUMMARY");
             szSummary << GetCity().GetName();
-            const auto eOwner = GetCity().GetOwner();
             GameCore::Reporting::Notification::Send(
-                eOwner, GameCore::Reporting::Notification::Type(0x9b27fd19u),
+                GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0x9b27fd19u),
                 GetCity().GetComponentID(), szMessage, szSummary);
         }
     }
@@ -348,9 +341,8 @@ void Growth::DoCityGrowth() {
         Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_HOUSING_PREVENTING_GROWTH_MESSAGE");
         Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_HOUSING_PREVENTING_GROWTH_SUMMARY");
         szSummary << GetCity().GetName();
-        const auto eOwner = GetCity().GetOwner();
         GameCore::Reporting::Notification::Send(
-            eOwner, GameCore::Reporting::Notification::Type(0x9efbc217u),
+            GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0x9efbc217u),
             GetCity().GetComponentID(), szMessage, szSummary);
     }
 
@@ -360,9 +352,8 @@ void Growth::DoCityGrowth() {
         Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_CITY_LOW_AMENITIES_MESSAGE");
         Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_CITY_LOW_AMENITIES_SUMMARY");
         szSummary << GetCity().GetName();
-        const auto eOwner = GetCity().GetOwner();
         GameCore::Reporting::Notification::Send(
-            eOwner, GameCore::Reporting::Notification::Type(0xffad0d16u),
+            GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0xffad0d16u),
             GetCity().GetComponentID(), szMessage, szSummary);
     }
 }
@@ -461,15 +452,10 @@ int Growth::GetTurnsUntilGrowth() const {
 // Linux XP2 RVA 0x288ada0
 int Growth::GetTurnsUntilStarvation() const {
     const GameCore::FixedPoint xFoodSurplus = GetFoodSurplus();
-    if (xFoodSurplus < GameCore::FixedPoint(0)) {
-        if (GetCity().GetPopulation() >= 2) {
-            const GameCore::FixedPoint xFood = GetFood();
-            const GameCore::FixedPoint xFoodLossPerTurn = -xFoodSurplus;
-            if (xFood != GameCore::FixedPoint(0)) {
-                return (xFood / xFoodLossPerTurn).Ceil();
-            }
-            return 1;
-        }
+    if (xFoodSurplus < 0 && GetCity().GetPopulation() >= 2) {
+        const GameCore::FixedPoint xFood = GetFood();
+        const GameCore::FixedPoint xFoodLossPerTurn = -xFoodSurplus;
+        return xFood != 0 ? (xFood / xFoodLossPerTurn).Ceil() : 1;
     }
     return -1;
 }

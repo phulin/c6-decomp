@@ -150,26 +150,24 @@ int Resources::CountLocalResourceTypes(GameCore::ResourceTypes eResourceType, bo
 void Resources::GetLocalResourceTypes(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & resourceCounts, bool improved) const {
     if (resourceCounts.size() != GameCore::Definitions::GetResourceDefinitions().GetCount()) return;
 
-    int zero = 0;
-    resourceCounts.assign(GameCore::Definitions::GetResourceDefinitions().GetCount(), zero);
-    const auto & city = GetCity();
-    const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
+    resourceCounts.assign(GameCore::Definitions::GetResourceDefinitions().GetCount(), 0);
+    const auto & player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
     const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
     for (int i = 0; i < numPlots; ++i) {
         const auto * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (plot == nullptr) continue;
 
         const auto * workingCity = GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(plot->GetLocation());
-        if (workingCity == nullptr) continue;
-        if (workingCity->GetID() != GetCity().GetID()) continue;
+        if (workingCity == nullptr || workingCity->GetID() != GetCity().GetID()) continue;
 
         const auto visibleResource = player.GetResources().GetVisibleResource(plot->GetResourceType());
         if (visibleResource == GameCore::ResourceTypes::NO_RESOURCE) continue;
         if (improved) {
-            if (plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) continue;
-            if (plot->IsImprovementPillaged()) continue;
+            if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT && !plot->IsImprovementPillaged())
+                ++resourceCounts[static_cast<unsigned long>(visibleResource)];
+        } else {
+            ++resourceCounts[static_cast<unsigned long>(visibleResource)];
         }
-        ++resourceCounts[static_cast<unsigned long>(visibleResource)];
     }
 }
 

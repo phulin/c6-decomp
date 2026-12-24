@@ -296,7 +296,11 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
 // Linux XP2 RVA 0x28c32f0
 GameCore::ReligionTypes Religion::ComputeReligiousMajority(GameCore::City::ReligionInCityList * pkCityReligions) {
     GameCore::City::ReligionInCityList * pkListToUse = pkCityReligions ? pkCityReligions : &m_ReligionStatus;
+    int iTotalFollowers = 0;
     FixedPoint xMostFollowerPressure(0);
+    int iMostFollowers = -1;
+    GameCore::ReligionTypes eMostFollowers = GameCore::ReligionTypes(-1);
+    GameCore::City::ReligionInCityList::iterator religionIt;
     const GameCore::Player::Instance & kPlayer = GetPlayer();
     if (kPlayer.GetReligion().AdoptsAllyFoundedReligions()) {
         const GameCore::PlayerTypes allyPlayerType = kPlayer.GetInfluence().GetSuzerain();
@@ -308,18 +312,16 @@ GameCore::ReligionTypes Religion::ComputeReligiousMajority(GameCore::City::Relig
         }
     }
 
-    int iTotalFollowers = 0;
-    int iMostFollowers = -1;
-    GameCore::ReligionTypes eMostFollowers = GameCore::ReligionTypes(-1);
-    for (auto religionIt = pkListToUse->begin(); religionIt != pkListToUse->end(); ++religionIt) {
+    for (religionIt = pkListToUse->begin(); religionIt != pkListToUse->end(); ++religionIt) {
+        iTotalFollowers += religionIt->m_iFollowers;
         if (religionIt->m_iFollowers >= iMostFollowers && religionIt->m_xPressure >= xMostFollowerPressure) {
             iMostFollowers = religionIt->m_iFollowers;
             xMostFollowerPressure = religionIt->m_xPressure;
             eMostFollowers = religionIt->m_eReligion;
         }
-        iTotalFollowers += religionIt->m_iFollowers;
     }
-    return iMostFollowers + iMostFollowers < iTotalFollowers ? GameCore::ReligionTypes(-1) : eMostFollowers;
+    if (iMostFollowers * 2 >= iTotalFollowers) return eMostFollowers;
+    return GameCore::ReligionTypes(-1);
 }
 
 // Linux XP2 RVA 0x28c3530

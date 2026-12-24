@@ -21736,7 +21736,7 @@ rva	output	evidence	linkage
 0x271a220	src/GameCore/City/Growth.cpp	accessor	_ZNK8GameCore4City6Growth25GetHousingFromGreatPeopleEv
 0x271a230	src/GameCore/City/Growth.cpp	accessor	_ZNK8GameCore4City6Growth25GetHousingFromStartingEraEv
 0x271a240	src/GameCore/City/Growth.cpp	accessor	_ZNK8GameCore4City6Growth24GetHousingFromGreatWorksEv
-0x271a250	src/GameCore/City/Growth.cpp	native	_ZNK8GameCore4City6Growth7GetCityEv
+0x271a250	src/GameCore/Cache/City/Growth.cpp	included	_ZNK8GameCore4City6Growth7GetCityEv
 0x271a260	src/GameCore/City/Growth.cpp	accessor	_ZNK8GameCore4City6Growth37GetAmenitiesFromEntertainmentModifiedEv
 0x271a270	src/GameCore/City/Growth.cpp	accessor	_ZNK8GameCore4City6Growth22GetAmenitiesFromCivicsEv
 0x271a280	src/GameCore/City/Growth.cpp	accessor	_ZNK8GameCore4City6Growth27GetAmenitiesFromGreatPeopleEv

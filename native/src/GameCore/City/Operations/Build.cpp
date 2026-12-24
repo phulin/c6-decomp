@@ -265,13 +265,34 @@ bool Build::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * p
             pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x2ebeeed3u);
             if (!pkVariant) return false;
             pkRequest->iQueueDestinationLocation = static_cast<int>(*pkVariant);
+        } else if (static_cast<int>(*pkVariant) == 0xb9dd137c) {
+            pkRequest->eInsertMode = Request::SWAP;
+            const auto* pkQueueLocation = GameCore::Utilities::FindVariant(kParameters, 0xa03d9c9au);
+            if (!pkQueueLocation) return false;
+            pkRequest->iQueueDestinationLocation = static_cast<int>(*pkQueueLocation);
+            pkQueueLocation = GameCore::Utilities::FindVariant(kParameters, 0xd6587e0du);
+            if (!pkQueueLocation) return false;
+            pkRequest->iQueueSourceLocation = static_cast<int>(*pkQueueLocation);
+        } else if (static_cast<int>(*pkVariant) == 0xf65158f0) {
+            pkRequest->eInsertMode = Request::MOVE_TO;
+            const auto* pkQueueLocation = GameCore::Utilities::FindVariant(kParameters, 0xa03d9c9au);
+            if (!pkQueueLocation) return false;
+            pkRequest->iQueueDestinationLocation = static_cast<int>(*pkQueueLocation);
+            pkQueueLocation = GameCore::Utilities::FindVariant(kParameters, 0xd6587e0du);
+            if (!pkQueueLocation) return false;
+            pkRequest->iQueueSourceLocation = static_cast<int>(*pkQueueLocation);
+        } else if (static_cast<int>(*pkVariant) == 0xad93938e) {
+            pkRequest->eInsertMode = Request::REPLACE_AT;
+            const auto* pkQueueLocation = GameCore::Utilities::FindVariant(kParameters, 0xa03d9c9au);
+            if (!pkQueueLocation) return false;
+            pkRequest->iQueueDestinationLocation = static_cast<int>(*pkQueueLocation);
         } else {
-            goto parse_late_insert_modes;
+            return false;
         }
     }
 
-check_insert_mode:
-    if (pkRequest->eInsertMode >= Request::POP_FRONT && pkRequest->eInsertMode < Request::CLEAR) {
+    if (pkRequest->eInsertMode == Request::POP_FRONT || pkRequest->eInsertMode == Request::POP_BACK ||
+        pkRequest->eInsertMode == Request::REMOVE_AT) {
         pkRequest->eDirective = 7;
     } else if (pkRequest->eInsertMode == Request::SWAP) {
         pkRequest->eDirective = 8;
@@ -315,21 +336,17 @@ check_insert_mode:
                 kRequestParameters.SetMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(0));
             }
         }
-        if (pkRequest->eDirective == static_cast<uint>(-1)) {
+        if (pkRequest->eDirective == 2 || pkRequest->eDirective == static_cast<uint>(-1)) {
             const auto *district = GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<uint>(*pkVariant));
             if (!district) return false;
             kRequestParameters.SetDistrictType(static_cast<GameCore::DistrictTypes>(district->GetCollectionIndex()));
             pkRequest->eDirective = 2;
-        } else if (pkRequest->eDirective == 3) {
+        }
+        if (pkRequest->eDirective == 3 || pkRequest->eDirective == static_cast<uint>(-1)) {
             const auto *project = GameCore::Definitions::GetProjectDefinitions().Find(static_cast<uint>(*pkVariant));
             if (!project) return false;
             kRequestParameters.SetProjectType(static_cast<GameCore::ProjectTypes>(project->GetCollectionIndex()));
             pkRequest->eDirective = 3;
-        } else if (pkRequest->eDirective == 2) {
-            const auto *district = GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<uint>(*pkVariant));
-            if (!district) return false;
-            kRequestParameters.SetDistrictType(static_cast<GameCore::DistrictTypes>(district->GetCollectionIndex()));
-            pkRequest->eDirective = 2;
         }
     }
 
@@ -345,36 +362,6 @@ check_insert_mode:
         }
     }
     return bSuccess;
-
-parse_late_insert_modes:
-    if (static_cast<int>(*pkVariant) == 0xb9dd137c) {
-        pkRequest->eInsertMode = Request::SWAP;
-        goto read_queue_move_indices;
-    }
-    if (static_cast<int>(*pkVariant) == 0xf65158f0) {
-        pkRequest->eInsertMode = Request::MOVE_TO;
-        goto read_queue_move_indices;
-    }
-    if (static_cast<int>(*pkVariant) == 0xad93938e) {
-        pkRequest->eInsertMode = Request::REPLACE_AT;
-        goto read_replace_index;
-    }
-    return false;
-
-read_queue_move_indices:
-    pkVariant = GameCore::Utilities::FindVariant(kParameters, 0xa03d9c9au);
-    if (!pkVariant) return false;
-    pkRequest->iQueueDestinationLocation = static_cast<int>(*pkVariant);
-    pkVariant = GameCore::Utilities::FindVariant(kParameters, 0xd6587e0du);
-    if (!pkVariant) return false;
-    pkRequest->iQueueSourceLocation = static_cast<int>(*pkVariant);
-    goto check_insert_mode;
-
-read_replace_index:
-    pkVariant = GameCore::Utilities::FindVariant(kParameters, 0xa03d9c9au);
-    if (!pkVariant) return false;
-    pkRequest->iQueueDestinationLocation = static_cast<int>(*pkVariant);
-    goto check_insert_mode;
 }
 
 // Linux XP2 RVA 0x2822180
