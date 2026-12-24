@@ -39,9 +39,11 @@ void ActionEvalVector::Initialize(int numPlayers) {
 
 // Linux XP2 RVA 0x20863e0
 void ActionEvalVector::Execute(const uint32 nThreadID) {
-    Context::Globals::GetGame()->GetGlobalAi();
-    for (auto& handler : m_actions)
-        if (handler.IsInitialized()) handler.Execute(nThreadID);
+    [[maybe_unused]] auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    for (auto& actionEval : m_actions) {
+        if (actionEval.m_owner != PlayerTypes::NO_PLAYER && actionEval.m_opponent != PlayerTypes::NO_PLAYER)
+            actionEval.Execute(nThreadID);
+    }
     m_isUpdated = true;
 }
 

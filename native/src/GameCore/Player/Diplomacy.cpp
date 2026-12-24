@@ -781,13 +781,18 @@ bool Diplomacy::IsDiplomaticActionValidIgnoringNotifications(GameCore::AI::Diplo
 // Linux XP2 RVA 0x2aa8d50
 bool Diplomacy::HasPendingNotificationForAction(GameCore::AI::DiplomaticActions action,
                                                 GameCore::PlayerTypes eTargetPlayer) const {
-    const unsigned int actionHash = Types::GetHash(action);
-    const bool pending = HasPendingNotificationForAction(action, GetPlayer().GetID(), eTargetPlayer);
-    if (actionHash == static_cast<unsigned int>(AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE) ||
-        actionHash == static_cast<unsigned int>(AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE)) {
-        return pending && HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
+    const auto hAIAction = static_cast<AI::DiplomaticActions>(Types::GetHash(action));
+    if (hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE ||
+        hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE) {
+        if (HasPendingNotificationForAction(action, GetPlayer().GetID(), eTargetPlayer) &&
+            HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID()))
+            return true;
+    } else {
+        if (HasPendingNotificationForAction(action, GetPlayer().GetID(), eTargetPlayer) ||
+            HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID()))
+            return true;
     }
-    return pending || HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
+    return false;
 }
 
 // XP2 helper at 0x2aa8b60
@@ -2636,8 +2641,7 @@ void Diplomacy::SetVisibilityOn(PlayerTypes player, DiplomaticVisibilityTypes ne
     if (newVisibility >= DiplomaticVisibilityTypes(5)) newVisibility = DiplomaticVisibilityTypes(4);
     if (m_diplomaticVisibility.get()[static_cast<size_t>(player)] == newVisibility) return;
     m_diplomaticVisibility.edit()[static_cast<size_t>(player)] = newVisibility;
-    Reporting::Event::Type event(0x3b09d4beu);
-    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), static_cast<int>(player));
+    Reporting::Event::Send(Reporting::Event::Type(0x3b09d4beu), static_cast<int>(GetPlayer().GetID()), static_cast<int>(player));
 }
 
 // Linux XP2 RVA 0x2aa61d0
@@ -2722,11 +2726,11 @@ bool Diplomacy::AreAdjacentEmpires(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2aa77e0
 bool Diplomacy::HasGoldenAgeWithCommemorationType(CommemorationTypes commemoration) const {
-    if (!Context::Globals::GetGame()) return false;
-    if (!Game::Eras::Get().HasGoldenAge(m_pPlayer->GetID())) return false;
-    const bool active = Game::Eras::Get().HasActiveCommemoration(
-        m_pPlayer->GetID(), commemoration);
-    if (active) return true;
+    auto* const pkGame = Context::Globals::GetGame();
+    if (pkGame != nullptr && Game::Eras::Get().HasGoldenAge(m_pPlayer->GetID())) {
+        if (Game::Eras::Get().HasActiveCommemoration(m_pPlayer->GetID(), commemoration))
+            return true;
+    }
     return false;
 }
 

@@ -357,13 +357,14 @@ void Diplomatic::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameC
 
 // Linux XP2 RVA 0x20637c0
 void Diplomatic::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
-    // Linux XP2 RVA 0x2069920
-    const auto matches = [=](const TradeItem& item) {
-        return item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype;
-    };
-    auto& items = m_excludedItems.edit();
-    const auto tail = std::remove_if(m_excludedItems.edit().begin(), m_excludedItems.edit().end(), matches);
-    items.erase(tail, m_excludedItems.edit().end());
+    m_excludedItems.edit().erase(
+        std::remove_if(m_excludedItems.edit().begin(), m_excludedItems.edit().end(),
+                       // Linux XP2 RVA 0x2069920
+                       [=](const TradeItem& item) {
+                           return item.OtherPlayer == otherPlayer && item.ItemType == itemType &&
+                                  item.ItemSubType == itemSubtype;
+                       }),
+        m_excludedItems.edit().end());
 }
 
 // Linux XP2 RVA 0x2063bc0
@@ -1716,47 +1717,50 @@ void Diplomatic::AdjustAllianceCosts() {
             GameCore::Player::Manager::GetInstance().IsAI(actionHandler.GetOpponent());
         const auto& opponent =
             GameCore::Player::Manager::GetInstance().GetPlayer(actionHandler.GetOpponent());
+        DiplomaticActions favoredAllianceAction = DiplomaticActions::NO_DIPLOMATIC_ACTION;
         FixedPoint bestAllianceValue{0};
-        DiplomaticActions favoredAllianceAction{-1};
         for (const auto& alliance : alliances) {
             for (const auto* const& action : alliance->GetActionCollection()) {
-                if (!action) continue;
-                const auto actionIndex =
-                    static_cast<DiplomaticActions>(action->GetCollectionIndex());
-                const FixedPoint desire = actionHandler.Desirability(
-                    actionIndex, nullptr, nullptr, DealDirection{0});
-                if (desire > bestAllianceValue) {
-                    bestAllianceValue = desire;
-                    favoredAllianceAction = actionIndex;
+                if (action != nullptr) {
+                    const auto actionIndex =
+                        static_cast<DiplomaticActions>(action->GetCollectionIndex());
+                    const FixedPoint desire = actionHandler.Desirability(
+                        actionIndex, nullptr, nullptr, DealDirection{0});
+                    if (desire > bestAllianceValue) {
+                        bestAllianceValue = desire;
+                        favoredAllianceAction = actionIndex;
+                    }
                 }
             }
         }
-        if (favoredAllianceAction == DiplomaticActions{-1}) continue;
-        for (const auto& alliance : alliances) {
-            for (const auto* const& action : alliance->GetActionCollection()) {
-                if (!action) continue;
-                const auto actionIndex =
-                    static_cast<DiplomaticActions>(action->GetCollectionIndex());
-                const FixedPoint desire = actionHandler.Desirability(
-                    actionIndex, nullptr, nullptr, DealDirection{0});
-                const FixedPoint delta = bestAllianceValue - desire;
-                actionHandler.ChangeDesirability(actionIndex, delta * FixedPoint{-1});
-                if (isAiOpponent) {
-                    const auto& reverse = opponent.GetDiplomaticAI().GetDiploActionEvaluators()[
-                        static_cast<int>(m_pPlayer->GetID())];
-                    if (reverse.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) > desire) {
-                        actionHandler.ChangeDesirability(
-                            actionIndex, actionHandler.Desirability(
-                                actionIndex, nullptr, nullptr, DealDirection{0}) * FixedPoint{-1});
+        if (favoredAllianceAction != DiplomaticActions::NO_DIPLOMATIC_ACTION) {
+            for (const auto& alliance : alliances) {
+                for (const auto* const& action : alliance->GetActionCollection()) {
+                    if (action != nullptr) {
+                        const auto actionIndex =
+                            static_cast<DiplomaticActions>(action->GetCollectionIndex());
+                        const FixedPoint desire = actionHandler.Desirability(
+                            actionIndex, nullptr, nullptr, DealDirection{0});
+                        const FixedPoint delta = bestAllianceValue - desire;
+                        actionHandler.ChangeDesirability(actionIndex, delta * FixedPoint{-1});
+                        if (isAiOpponent) {
+                            const auto& reverse = opponent.GetDiplomaticAI().GetDiploActionEvaluators()[
+                                static_cast<int>(m_pPlayer->GetID())];
+                            if (reverse.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) > desire) {
+                                actionHandler.ChangeDesirability(
+                                    actionIndex, actionHandler.Desirability(
+                                        actionIndex, nullptr, nullptr, DealDirection{0}) * FixedPoint{-1});
+                            }
+                        }
+                        actionHandler.ChangeCost(actionIndex, delta);
+                        if (actionHandler.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) <
+                                FixedPoint{0} && actionIndex != favoredAllianceAction) {
+                            actionHandler.ChangeCost(
+                                actionIndex,
+                                actionHandler.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) *
+                                        FixedPoint{-1} + FixedPoint{50});
+                        }
                     }
-                }
-                actionHandler.ChangeCost(actionIndex, delta);
-                if (actionHandler.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) <
-                        FixedPoint{0} && actionIndex != favoredAllianceAction) {
-                    actionHandler.ChangeCost(
-                        actionIndex,
-                        actionHandler.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) *
-                                FixedPoint{-1} + FixedPoint{50});
                 }
             }
         }
