@@ -324,11 +324,11 @@ bool Religion::IsNewTypeForReligion(BeliefTypes eBelief, ReligionTypes eReligion
 // Linux XP2 RVA 0x2a16fe0
 bool Religion::HasBeliefOfClass(unsigned int uiClassHash, ReligionTypes eReligion) const {
     const auto & definitions = Definitions::GetBeliefDefinitions();
-    for (const auto & religion : m_kReligions.get()) {
-        if (religion.m_eReligion != eReligion) {
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (it->m_eReligion != eReligion) {
             continue;
         }
-        for (const auto belief : religion.m_Beliefs) {
+        for (const auto belief : it->m_Beliefs) {
             const auto * beliefReference = definitions.At(static_cast<std::uint32_t>(belief));
             if (beliefReference && beliefReference->GetBeliefClassTypeHash() == uiClassHash) return true;
         }
@@ -338,20 +338,20 @@ bool Religion::HasBeliefOfClass(unsigned int uiClassHash, ReligionTypes eReligio
 
 // Linux XP2 RVA 0x2a171f0
 bool Religion::IsEnabledByThisReligion(ReligionTypes eReligion, BuildingTypes eBuilding) const {
-    for (const auto & religion : m_kReligions.get()) {
-        if (religion.m_eReligion == eReligion &&
-            std::find(religion.m_BuildingsEnabled.begin(), religion.m_BuildingsEnabled.end(), eBuilding) !=
-                religion.m_BuildingsEnabled.end()) return true;
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (it->m_eReligion == eReligion &&
+            std::find(it->m_BuildingsEnabled.begin(), it->m_BuildingsEnabled.end(), eBuilding) !=
+                it->m_BuildingsEnabled.end()) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2a17290
 bool Religion::IsEnabledByThisReligion(ReligionTypes eReligion, UnitTypes eUnit) const {
-    for (const auto & religion : m_kReligions.get()) {
-        if (religion.m_eReligion == eReligion &&
-            std::find(religion.m_UnitsEnabled.begin(), religion.m_UnitsEnabled.end(), eUnit) !=
-                religion.m_UnitsEnabled.end()) return true;
+    for (auto it = m_kReligions.get().begin(); it != m_kReligions.get().end(); ++it) {
+        if (it->m_eReligion == eReligion &&
+            std::find(it->m_UnitsEnabled.begin(), it->m_UnitsEnabled.end(), eUnit) !=
+                it->m_UnitsEnabled.end()) return true;
     }
     return false;
 }

@@ -33,7 +33,7 @@
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/FeatureReference.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
@@ -159,9 +159,7 @@ void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {
                             Definitions::GetFeatureDefinitions().At(static_cast<uint>(eNaturalWonder));
                         tempName = feature->GetName();
                     } else {
-                        const City::Instance * city = City::CManager::GetCity(
-                            pkPlot->GetCityAttributes().GetOwningCity());
-                        tempName = city->GetName();
+                        tempName = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity())->GetName();
                     }
 
                     Localization::String locString = Localization::Lookup("LOC_NATIONAL_PARK_NAME");
