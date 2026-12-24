@@ -6,6 +6,8 @@
 #include "Platform/StaticHeapAllocator.hpp"
 #include <EASTL/map.h>
 
+namespace Serialization { class OStream; }
+
 namespace Data {
 
 // Civ6 VA 0x3968610 calls the exact map constructors at 0x396a720
@@ -26,6 +28,23 @@ public:
     Variant* FindVariant(unsigned int);
     const ArrayVariant* FindArrayVariant(unsigned int) const;
     ArrayVariant* FindArrayVariant(unsigned int);
+    // Civ6 0x3968d20 and 0x3968d80 return a shared empty value for a missing key.
+    const Variant& GetVariant(unsigned int) const;
+    const ArrayVariant& GetArrayVariant(unsigned int) const;
+    // Civ6 0x3968de0 to 0x3969410 return the stored value.
+    Variant* SetVariant(unsigned int, bool);
+    Variant* SetVariant(unsigned int, int);
+    Variant* SetVariant(unsigned int, unsigned int);
+    Variant* SetVariant(unsigned int, float);
+    Variant* SetVariant(unsigned int, const Variant&);
+    ArrayVariant* SetVariant(unsigned int, const char*);
+    ArrayVariant* SetVariant(unsigned int, const char16_t*);
+    ArrayVariant* SetVariant(unsigned int, const void*, unsigned int, unsigned int);
+    ArrayVariant* SetVariant(unsigned int, const ArrayVariant&);
+    bool RemoveVariant(unsigned int);
+
+    // Civ6 0x3967ec0 iterates both maps.
+    friend ::Serialization::OStream& operator<<(::Serialization::OStream&, const VariantMap&);
 
 private:
     eastl::map<unsigned int, Variant> scalars;       // 0x28

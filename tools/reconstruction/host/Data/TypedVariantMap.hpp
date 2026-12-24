@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/VariantSerializationOptions.hpp"
@@ -7,6 +8,8 @@
 #include <EASTL/map.h>
 
 namespace Serialization { class OStream; }
+
+class AutoVariableString;
 
 namespace Data {
 
@@ -105,7 +108,17 @@ public:
     // XP2 declaration 0x28e8dc0
     const_iterator end() const;
 
+    // Civ6 0x3966de0 and 0x3966df0 return the storage at 0x28.
+    const eastl::map<unsigned int, TypedVariant>& GetMap() const;
+    eastl::map<unsigned int, TypedVariant>& EditMap();
+    // Civ6 0x3960fd0 and 0x3961150.
+    AutoVariableString toString() const;
+    int DebugPrint(char*, std::size_t) const;
+
 private:
+    // Civ6 0x395ff80
+    void Clear(TypedVariant&);
+
     eastl::map<unsigned int, TypedVariant> variants; // 0x28, inferred name and access
 };
 

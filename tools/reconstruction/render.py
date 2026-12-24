@@ -482,6 +482,10 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        # These Civ6 methods pass the variant's array directly.
+        "Data::TypedVariant": [("TypedVariantManager", "Civ6 0x395e3d1, 0x395e3fa"),
+                               ("TypedVariantMap", "Civ6 0x3960742, 0x3960891"),
+                               ("TypedVariantVectorMap", "Civ6 0x3965a70, 0x3965ffa")],
         "Lua::Table::Field": [("Table", "0x27754d0, 0x2785eb0, 0x278b810")],
         "GameCore::AI::BehaviorTree::SharedData": [
             ("Factory", "0x26e1a88, 0x26e1b9b, 0x26e1dc8")],
