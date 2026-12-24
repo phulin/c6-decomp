@@ -21,10 +21,10 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Formation/MovementAccess.inl"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -32,7 +32,8 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -138,7 +139,8 @@ void InfluenceMap::UpdateInfluenceMap() {
             const uint uiWorkSize = aUnits.size();
             if (uiWorkSize > 0) {
                 Game::GetInstance().IncrementGameStateLock();
-                const uint uiThreadCount = std::min(Formation::Movement::GetInstance().GetMaxPathFinders(), uiWorkSize);
+                uint uiThreadCount = Formation::Movement::GetInstance().GetMaxPathFinders();
+                uiThreadCount = std::min(uiWorkSize, uiThreadCount);
                 if (uiThreadCount <= 1) {
                     UnitInfluenceJob kJob;
                     kJob.Intialize(m_player->GetID(), &aUnits, nullptr, &m_influence.edit(),
@@ -204,21 +206,21 @@ void InfluenceMap::UpdateInfluenceMap() {
             m_influence.edit()[curPlot->GetIndex()] = 0;
 
         if (myDistrict.CanAttack()) {
-            const PlotCoord location = myDistrict.GetLocation();
+            const PlotCoord & location = myDistrict.GetLocation();
             const short attackValue = static_cast<short>(myDistrict.GetAttackStrength(false).AsInt());
             const int attackRange = myDistrict.GetAttackRange();
             // Linux XP2 RVA 0x21427f0
-            map.IterateNeighbors(curPlot, attackRange,
-                [this, attackValue, location](const Map::Plot::Instance* plot) {
-                    if (plot->GetLocation() != location) {
-                        if (m_influence.get().at(plot->GetIndex()) > 0) {
-                            short influence = 1;
-                            if (m_influence.get().at(plot->GetIndex()) - attackValue > 1)
-                                influence = m_influence.get().at(plot->GetIndex()) - attackValue;
-                            m_influence.edit()[plot->GetIndex()] = influence;
-                        }
+            auto reduceInfluenceForCityAttack = [this, attackValue, location](const Map::Plot::Instance* plot) {
+                if (plot->GetLocation() != location) {
+                    if (m_influence.get().at(plot->GetIndex()) > 0) {
+                        short influence = 1;
+                        if (m_influence.get().at(plot->GetIndex()) - attackValue > 1)
+                            influence = m_influence.get().at(plot->GetIndex()) - attackValue;
+                        m_influence.edit()[plot->GetIndex()] = influence;
                     }
-                });
+                }
+            };
+            map.IterateNeighbors(curPlot, attackRange, reduceInfluenceForCityAttack);
         }
     }
 
@@ -274,110 +276,85 @@ int InfluenceMap::GetReligiousInfluence(int index) const {
 // Linux XP2 RVA 0x2141e30
 const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* unit, FixedPointT<8>,
     const LocationVector* excludedPlots, bool canSwap, PlotCoord goal, int needMovesLeft) const {
+    int lowestDanger = 0;
+    bool resultHasZeroDangerMove = false;
+    bool resultInTerritory = false;
+    bool resultInCity = false;
+    bool resultInWater = false;
+    int resultDistFromStart = 0;
     FixedPointT<8> movesRemaining(0);
+    int distToGoal = -1;
     const auto* map = Context::Globals::GetMap();
+    const Map::Plot::Instance* bestPlot = nullptr;
     const auto* movePlots = unit->GetAiPlanner();
     if (!movePlots) return nullptr;
     const PlotCoord unitLocation = unit->GetLocation();
     const auto& falloutManager = Game::Fallout::Manager::Get();
     const bool useReligiousInfluence = unit->GetReligion().GetSpreadCharges() > 0;
 
-    auto moveInfo = movePlots->begin();
-    const auto end = movePlots->end();
-    if (moveInfo == end) return nullptr;
-
-    const Map::Plot::Instance* bestPlot = nullptr;
-    int resultDistFromStart = 0;
-    bool resultInWater = false;
-    bool resultInCity;
-    bool resultInTerritory = false;
-    bool resultHasZeroDangerMove = false;
-    int lowestDanger = 0;
-    int distToGoal = -1;
-
-    for (; moveInfo != end; ++moveInfo) {
-        const auto& loc = *moveInfo;
-        if (loc.NumTurns > 1) continue;
-        if (excludedPlots && std::find(excludedPlots->begin(), excludedPlots->end(), loc.ReachablePosition) != excludedPlots->end())
+    for (const auto& loc : *movePlots) {
+        if (loc.NumTurns > 1 || (excludedPlots &&
+            std::find(excludedPlots->begin(), excludedPlots->end(), loc.ReachablePosition) != excludedPlots->end()) ||
+            loc.MovesRemaining < FixedPointT<8>(needMovesLeft))
             continue;
-        FixedPointT<8> minimum(needMovesLeft);
-        if (loc.MovesRemaining < minimum) continue;
         const auto* evalPlot = map->GetPlot(loc.ReachablePosition);
         if (falloutManager.HasFallout(evalPlot->GetIndex())) continue;
 
-        const auto cityOwner = evalPlot->GetCityAttributes().GetWorkingCity().GetPlayer();
+        const auto plotOwner = evalPlot->GetCityAttributes().GetWorkingCity().GetPlayer();
         const auto plotDistrict = evalPlot->GetCityAttributes().GetDistrictType();
         const auto& plotUnits = map->GetUnits().GetUnits(loc.ReachablePosition, unit->GetLocationLayer());
         bool hasEnemyCombatUnit = false;
-        if (!canSwap && Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))
-            continue;
-        if (Unit::Placement::HasVisibleEnemyUnit(unit->GetFormation(), plotUnits, &hasEnemyCombatUnit) &&
-            hasEnemyCombatUnit)
+        if ((!canSwap && Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false) != 0) ||
+            (Unit::Placement::HasVisibleEnemyUnit(unit->GetFormation(), plotUnits, &hasEnemyCombatUnit) &&
+             hasEnemyCombatUnit))
             continue;
 
         int danger = GetInfluence(evalPlot->GetIndex());
         if (useReligiousInfluence)
             danger += GetReligiousInfluence(evalPlot->GetIndex());
         const bool isZeroDanger = danger <= 0;
-        bool isInCity = false;
-        if (plotDistrict != static_cast<DistrictTypes>(-1) && cityOwner == unit->GetOwner())
-            isInCity = Definitions::GetDistrictDefinitions().At(static_cast<uint>(plotDistrict))->GetHitPoints().IsValid();
-        const auto plotOwner = evalPlot->GetOwner();
-        const bool isInTerritory = plotOwner == unit->GetOwner();
+        const bool isInCity = plotOwner == unit->GetOwner() && plotDistrict != static_cast<DistrictTypes>(-1) &&
+            Definitions::GetDistrictDefinitions().At(static_cast<uint>(plotDistrict))->GetHitPoints().IsValid();
+        const bool isInTerritory = evalPlot->GetOwner() == unit->GetOwner();
         const bool isInWater = evalPlot->IsWater();
         const int distFromStart = map->GetPlotDistance(unit->GetLocation(), loc.ReachablePosition);
-        bool updateBestValue = bestPlot == nullptr;
-
-        if (!updateBestValue) {
-            if (!resultInWater) {
-                const int combat = unit->GetCombat(true);
-                if (combat == 0) {
-                    if (danger > 0 && isInWater && unit->GetFormation()->GetUnitCount() == 1)
-                        continue;
-                }
-            }
-
-            if (isInCity) {
-                updateBestValue = !isZeroDanger || danger < lowestDanger;
-            } else if (!isZeroDanger || danger > 0) {
-                if (isInTerritory) {
-                    if (!(resultInCity || isZeroDanger)) {
-                        if (!resultInTerritory) {
-                            updateBestValue = true;
-                        } else if (danger < lowestDanger) {
-                            updateBestValue = true;
-                        } else if (danger == lowestDanger && loc.MovesRemaining < movesRemaining) {
-                            updateBestValue = true;
-                        }
-                    }
-                } else {
-                    if (goal.IsValid() && (distToGoal < 0 || map->GetPlotDistance(loc.ReachablePosition, goal) < distToGoal)) {
-                        if (unit->GetCombat(false) > 0 || map->GetPlotDistance(loc.ReachablePosition, goal) > 0)
-                            updateBestValue = true;
-                    }
-                    if (!updateBestValue)
-                        updateBestValue = danger < lowestDanger ||
-                            (danger == lowestDanger && distFromStart > resultDistFromStart);
-                }
-            } else if (!resultInCity) {
+        bool updateBestValue = false;
+        if (!bestPlot) {
+            updateBestValue = true;
+        } else if (!resultInWater && unit->GetCombat(true) == 0 &&
+                   unit->GetFormation()->GetUnitCount() == 1 && isInWater && danger > 0) {
+            updateBestValue = false;
+        } else if (isInCity) {
+            if (!resultInCity || danger < lowestDanger)
                 updateBestValue = true;
-            } else if (resultHasZeroDangerMove || !isInTerritory) {
-                updateBestValue = loc.MovesRemaining < movesRemaining;
-            } else {
+        } else if (isZeroDanger && !resultInCity) {
+            if (!resultHasZeroDangerMove || (!resultInTerritory && isInTerritory) ||
+                loc.MovesRemaining < movesRemaining) updateBestValue = true;
+        } else if (isInTerritory) {
+            if (!resultHasZeroDangerMove && !resultInCity &&
+                (!resultInTerritory || danger < lowestDanger ||
+                 (danger == lowestDanger && loc.MovesRemaining < movesRemaining)))
                 updateBestValue = true;
-            }
+        } else if (goal.IsValid() &&
+                   (distToGoal < 0 || map->GetPlotDistance(loc.ReachablePosition, goal) < distToGoal) &&
+                   (unit->GetCombat(false) > 0 || map->GetPlotDistance(loc.ReachablePosition, goal) > 0)) {
+            updateBestValue = true;
+        } else if (danger < lowestDanger) {
+            updateBestValue = true;
+        } else if (danger == lowestDanger && distFromStart > resultDistFromStart) {
+            updateBestValue = true;
         }
-
-        if (!updateBestValue) continue;
-        movesRemaining = loc.MovesRemaining;
-        if (goal.IsValid()) distToGoal = map->GetPlotDistance(loc.ReachablePosition, goal);
-        bestPlot = evalPlot;
-        resultDistFromStart = distFromStart;
-        resultInWater = isInWater;
-        resultInCity = isInCity;
-        resultInTerritory = isInTerritory;
-        resultHasZeroDangerMove = isZeroDanger;
-        lowestDanger = danger;
+        if (updateBestValue) {
+            movesRemaining = loc.MovesRemaining;
+            if (goal.IsValid()) distToGoal = map->GetPlotDistance(loc.ReachablePosition, goal);
+            bestPlot = evalPlot;
+            resultDistFromStart = distFromStart;
+            resultInWater = isInWater;
+            resultInCity = isInCity;
+            resultInTerritory = isInTerritory;
+            resultHasZeroDangerMove = isZeroDanger;
+            lowestDanger = danger;
+        }
     }
     return bestPlot;
 }

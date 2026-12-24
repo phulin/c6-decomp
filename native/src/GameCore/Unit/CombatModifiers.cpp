@@ -130,9 +130,6 @@ bool GameCore::Unit::CombatModifiers::CanBypassCombatUnits() const { return m_bB
 // Linux XP2 RVA 0x24225d0
 void GameCore::Unit::CombatModifiers::SetBypassCombatUnits(bool value) { this->m_bBypassCombatUnits = value; }
 
-// Linux XP2 RVA 0x21435d0
-bool GameCore::Unit::CombatModifiers::CanConductRaid() const { return m_bConductRaid; }
-
 // Linux XP2 RVA 0x2423050
 void GameCore::Unit::CombatModifiers::SetConductRaid(bool value) { this->m_bConductRaid = value; }
 

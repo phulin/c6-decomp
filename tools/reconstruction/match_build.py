@@ -355,6 +355,9 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
+                                 # ExecuteIndex in InfluenceMap.cpp (0x2142b40) copies
+                                 # coordinates at +0x216 and +0x58b without cleanup.
+                                 ROOT / "native/src/GameCore/AI/UnitInfluenceJob.cpp",
                                  ROOT / "native/src/GameCore/AI/Military.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",

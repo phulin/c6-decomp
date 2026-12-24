@@ -1,3 +1,4 @@
+#include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/WrapCoordDifference.inl"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Hexspace/Direction.hpp"
@@ -468,30 +469,6 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x27993b0
 bool IInstance::IsPlot(const GameCore::PlotCoord & kLocation) const {
     return kLocation.x >= 0 && kLocation.x < GetGridWidth() && kLocation.y >= 0 && kLocation.y < GetGridHeight();
-}
-
-// Linux XP2 RVA 0x20a8e50
-int IInstance::GetPlotIndex(const GameCore::PlotCoord & kCoord) const {
-    const int row = kCoord.y;
-    const int index = row * GetGridWidth();
-    return index + kCoord.x;
-}
-
-// Linux XP2 RVA 0x2143600
-int IInstance::GetPlotIndexFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) const {
-    const int hx = Hexspace::PlotXToX(kLoc.x, kLoc.y) + iDX;
-    const int y = kLoc.y + iDY;
-    const int x = Hexspace::XToPlotX(hx, y);
-    return IsPlot(x, y) ? GetPlotIndex(x, y) : -1;
-}
-
-// Linux XP2 RVA 0x2143560
-int IInstance::GetPlotIndexFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
-    if (distance > iRange) return -1;
-    return GetPlotIndexFromDelta(kLoc, iDX, iDY);
 }
 
 // Linux XP2 RVA 0x21a3ee0

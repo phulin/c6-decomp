@@ -1,3 +1,6 @@
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/PlotIndex.inl"
+#include "GameCore/Unit/ConductRaid.inl"
 #include "GameCore/AI/UnitInfluenceJob.inl"
 
 extern "C" int _InterlockedCompareExchange(volatile int * destination, int exchange, int comparand);
@@ -10,19 +13,6 @@ UnitInfluenceJob::UnitInfluenceJob() {
     m_paUnits = nullptr;
     m_paAvailableUnits = nullptr;
     m_paInfluence = nullptr;
-}
-
-// Linux XP2 RVA 0x2142b20
-void UnitInfluenceJob::Intialize(GameCore::PlayerTypes eForPlayer, UnitVector * paUnits,
-                                 AvailableUnitsVector * paAvailableUnits, InfluenceVector * paInfluence,
-                                 InfluenceVector * paReligiousInfluence,
-                                 Platform::CriticalSection * pkInfluenceLock) {
-    m_eForPlayer = eForPlayer;
-    m_paUnits = paUnits;
-    m_paAvailableUnits = paAvailableUnits;
-    m_paInfluence = paInfluence;
-    m_paReligiousInfluence = paReligiousInfluence;
-    m_pkInfluenceLock = pkInfluenceLock;
 }
 
 // Linux XP2 RVA 0x21434c0

@@ -114,7 +114,7 @@ bool Movement::GeneratePath(GameCore::Pathfinder::ResultNodeArray * output,
                             const Formation::Instance * formation,
                             const PlotCoord & destination, uint modifiers,
                             bool reuse, int * pathTurns) {
-    auto * finder = static_cast<MovementPathFinder *>(Movement::GetInstance().AcquirePathFinder());
+    auto * finder = static_cast<MovementPathFinder *>(ms_kInstance.AcquirePathFinder());
     finder->m_pkPathFormation = formation;
     finder->m_uiModifiers = modifiers;
     if (!formation->m_bHasMoved.get()) finder->m_uiModifiers |= 0x100;
@@ -146,7 +146,7 @@ bool Movement::GeneratePath(GameCore::Pathfinder::ResultNodeArray * output,
 // Linux XP2 RVA 0x2948d20
 bool Movement::GeneratePath(Formation::Instance * formation, const PlotCoord & destination,
                             uint modifiers, bool reuse, int * pathTurns) {
-    auto * finder = static_cast<MovementPathFinder *>(Movement::GetInstance().AcquirePathFinder());
+    auto * finder = static_cast<MovementPathFinder *>(ms_kInstance.AcquirePathFinder());
     finder->m_pkPathFormation = formation;
     finder->m_uiModifiers = modifiers;
     if (!formation->m_bHasMoved.get()) finder->m_uiModifiers |= 0x100;
@@ -174,9 +174,6 @@ bool Movement::GeneratePath(Formation::Instance * formation, const PlotCoord & d
 Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1), m_kPathFinders() {}
 
 Movement Movement::ms_kInstance;
-
-// Linux XP2 RVA 0x2142ae0
-Movement & Movement::GetInstance() { return ms_kInstance; }
 
 // Linux XP2 RVA 0x2945100
 MovementPathFinder * Movement::AcquirePathFinder() {
@@ -1347,7 +1344,7 @@ template<class Planning>
 void Movement::BreadthFirstSearch(const Formation::Instance * formation, Planning & output,
                                   bool resetMovement, int turns, uint modifiers) {
     if (turns != 1 && turns != 2) return;
-    auto & movement = Movement::GetInstance();
+    auto & movement = ms_kInstance;
     auto * finder = movement.AcquirePathFinder();
     finder->SetScratchPointer1(&output);
     const auto oldDest = finder->SetIsPathDestDelegate(
