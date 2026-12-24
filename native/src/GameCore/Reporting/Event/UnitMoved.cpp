@@ -17,9 +17,4 @@ UnitMoved::UnitMoved(const Player::UnitID& id, const PlotCoord& location, bool f
         m_kParameters.SetVariant(0xc02eac8a, parent, ::Data::VariantValueType(0x400), 0x1000000);
 }
 
-// Linux XP2 RVA 0x2c439d0
-const ParameterMap& UnitMoved::Get() {
-    return m_kParameters;
-}
-
 } // namespace GameCore::Reporting::Event
