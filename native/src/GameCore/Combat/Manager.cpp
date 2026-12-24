@@ -26,6 +26,7 @@
 #include "RecycledIDContainer.inl"
 #include "GameCore/Combat/Results.inl"
 #include "GameCore/Combat/ResultsFinalDamage.inl"
+#include "GameCore/Combat/ResultsDamage.inl"
 #include "GameCore/Combat/Member.inl"
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
@@ -171,6 +172,65 @@ void GameCore::Combat::Manager::Uninitialize() {
 }
 
 namespace GameCore::Combat {
+
+// Linux XP2 RVA 0x28cdef0
+bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+    if (!pkCombatResults) return false;
+    if (pkCombatResults->GetType() == CombatTypes::NO_COMBAT)
+        SetCombatTypeFromMembers(pkCombatResults);
+    bool generated = false;
+    switch (pkCombatResults->GetType()) {
+    case CombatTypes::COMBAT_MELEE:
+        generated = GenerateMeleeCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_RANGED:
+        generated = GenerateRangedCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_BOMBARD:
+        generated = GenerateBombardCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_AIR:
+        generated = GenerateAirCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_ICBM:
+        generated = GenerateICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    case CombatTypes::COMBAT_RELIGIOUS:
+        generated = GenerateReligiousCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
+        break;
+    default: break;
+    }
+    CombatMemberTypes combatTypes[] = {
+        MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR
+    };
+    for (CombatMemberTypes eCombatType : combatTypes) {
+        auto* member = pkCombatResults->EditCombatMember(eCombatType);
+        if (!member || !member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
+        const auto* unit = Unit::CManager::GetUnit(member->GetUnitID());
+        if (!unit) continue;
+        const auto& retreats = Definitions::GetUnitRetreat_XP1Definitions();
+        const auto* definition = Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()));
+        if (!definition) continue;
+        for (const auto* retreat : retreats) {
+            if (retreat->GetUnitTypeHash() != definition->GetTypeHash()) continue;
+            member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
+            if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) break;
+            const int overkill = member->GetDamageTo() + unit->GetDamage() - member->GetMaxHitPoints();
+            member->SetDamageTo(member->GetDamageTo() - overkill - 1);
+            member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
+            for (CombatMemberTypes eOtherCombatType : combatTypes) {
+                if (eCombatType == eOtherCombatType ||
+                    !pkCombatResults->EditCombatMember(eOtherCombatType)->IsValid()) continue;
+                auto* source = pkCombatResults->EditCombatMember(eOtherCombatType);
+                // XP2 subtracts overkill again after reading the updated damage.
+                source->SetDamageFrom(member->GetDamageTo() - overkill - 1);
+                break;
+            }
+            break;
+        }
+    }
+    return generated;
+}
 
 static void ResolveInterceptorKilledByAttacker(Unit::Instance* pkAttacker,
         Unit::Instance* pkInterceptor, const Results& kResults, uint uiParentEventID) {
@@ -969,65 +1029,6 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
             }
         }
     }
-}
-
-// Linux XP2 RVA 0x28cdef0
-bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
-    if (!pkCombatResults) return false;
-    if (pkCombatResults->GetType() == CombatTypes::NO_COMBAT)
-        SetCombatTypeFromMembers(pkCombatResults);
-    bool generated = false;
-    switch (pkCombatResults->GetType()) {
-    case CombatTypes::COMBAT_MELEE:
-        generated = GenerateMeleeCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_RANGED:
-        generated = GenerateRangedCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_BOMBARD:
-        generated = GenerateBombardCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_AIR:
-        generated = GenerateAirCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_ICBM:
-        generated = GenerateICBMCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    case CombatTypes::COMBAT_RELIGIOUS:
-        generated = GenerateReligiousCombatResults(pkCombatResults, bUseAverageDamage, bAbridgedResults);
-        break;
-    default: break;
-    }
-    CombatMemberTypes combatTypes[] = {
-        MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR
-    };
-    for (CombatMemberTypes eCombatType : combatTypes) {
-        auto* member = pkCombatResults->EditCombatMember(eCombatType);
-        if (!member || !member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
-        const auto* unit = Unit::CManager::GetUnit(member->GetUnitID());
-        if (!unit) continue;
-        const auto& retreats = Definitions::GetUnitRetreat_XP1Definitions();
-        const auto* definition = Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()));
-        if (!definition) continue;
-        for (const auto* retreat : retreats) {
-            if (retreat->GetUnitTypeHash() != definition->GetTypeHash()) continue;
-            member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
-            if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) break;
-            const int overkill = member->GetDamageTo() + unit->GetDamage() - member->GetMaxHitPoints();
-            member->SetDamageTo(member->GetDamageTo() - overkill - 1);
-            member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
-            for (CombatMemberTypes eOtherCombatType : combatTypes) {
-                if (eCombatType == eOtherCombatType ||
-                    !pkCombatResults->EditCombatMember(eOtherCombatType)->IsValid()) continue;
-                auto* source = pkCombatResults->EditCombatMember(eOtherCombatType);
-                // XP2 subtracts overkill again after reading the updated damage.
-                source->SetDamageFrom(member->GetDamageTo() - overkill - 1);
-                break;
-            }
-            break;
-        }
-    }
-    return generated;
 }
 
 // Linux XP2 RVA 0x28cbbe0
@@ -2747,9 +2748,8 @@ bool Manager::GenerateICBMCombatResults(Results* pkCombatResults, bool bUseAvera
 
 // Linux XP2 RVA 0x28d5660
 void Manager::ResolveICBMCombat(const Results& kResults, uint uiParentEventID) {
-    (void)uiParentEventID;
-    if (kResults.GetUnit(MEMBER_ATTACKER)) ResolveUnitICBMCombat(kResults, 0);
-    else if (kResults.GetDistrict(MEMBER_ATTACKER)) ResolveDistrictICBMCombat(kResults, 0);
+    if (kResults.GetUnit(MEMBER_ATTACKER)) ResolveUnitICBMCombat(kResults, uiParentEventID);
+    else if (kResults.GetDistrict(MEMBER_ATTACKER)) ResolveDistrictICBMCombat(kResults, uiParentEventID);
 }
 
 // Linux XP2 RVA 0x28dd980

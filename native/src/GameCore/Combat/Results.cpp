@@ -260,9 +260,6 @@ int Results::GetDamageFrom(CombatMemberTypes memberType) const {
     return m_kCombatMembers[memberType].GetDamageFrom();
 }
 
-// Linux XP2 RVA 0x21678a0
-int Results::GetDamageTo(CombatMemberTypes memberType) const { return m_kCombatMembers[memberType].GetDamageTo(); }
-
 // Linux XP2 RVA 0x21678c0
 int Results::GetDefenseDamageTo(CombatMemberTypes memberType) const {
     return m_kCombatMembers[memberType].GetDefenseDamageTo();
