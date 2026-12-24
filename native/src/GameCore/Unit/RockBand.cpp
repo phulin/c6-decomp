@@ -29,7 +29,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Unit/Movement/PlotEntry.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
