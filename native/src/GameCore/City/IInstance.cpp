@@ -37,11 +37,6 @@ void IInstance::Initialize(const IInitializationParameters&) {
     m_kAttributes.edit().Clear(nullptr);
 }
 
-// Linux XP2 RVA 0x1fe2720
-uint IInstance::GetID() const {
-    return m_id.get();
-}
-
 // Linux XP2 RVA 0x1fe29b0
 const GameCore::PlotCoord & IInstance::GetLocation() const {
     return m_kLocation.get();

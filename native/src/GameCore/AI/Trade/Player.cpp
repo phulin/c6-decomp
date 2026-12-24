@@ -148,14 +148,11 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
         TradeRanking& operator=(const TradeRanking&) = default;
     };
 
-    ++bonusVisLevels;
     for (unsigned int unitId : tradeUnits) {
         GameCore::Unit::Instance* unit = m_player->GetUnits().Find(unitId);
-        if (!unit) continue;
-        if (unit->IsDelayedDeath()) continue;
+        if (!unit || unit->IsDelayedDeath()) continue;
         const GameCore::City::Instance* unitCity = GameCore::City::CManager::GetCityAt(unit->GetLocation());
-        if (!unitCity) continue;
-        if (unit->GetTrade().IsOnActiveRoute()) continue;
+        if (!unitCity || unit->GetTrade().IsOnActiveRoute()) continue;
 
         const GameCore::AI::Trade::City& cityTrade = unitCity->GetCityBuildAI().GetTrade();
         ::Types::Vector<TradeRanking, ::Types::LinearAlloc::Default<1, 0> > tradeRankings;
@@ -166,25 +163,27 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
             if (knownCity.GetOwner() == m_player->GetID()) {
                 if (knownCity.GetId() != unitCity->GetComponentID()) {
                     GameCore::FixedPoint tradeRouteYield(0);
-                    uint uiYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
-                    auto* originStorage = static_cast<GameCore::FixedPoint *>(
-                        __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
-                    GameCore::FixedPointBufferVector aTradeRouteOriginYields(originStorage, uiYieldCount);
-                    GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
-                        unitCity->GetComponentID(), knownCity.GetId(), &aTradeRouteOriginYields,
-                        static_cast<GameCore::ResourceTypes>(-1), false);
-                    auto* destinationStorage = static_cast<GameCore::FixedPoint *>(
-                        __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
-                    GameCore::FixedPointBufferVector aTradeRouteDestinationYields(destinationStorage, uiYieldCount);
-                    GameCore::Rules::Economic::Get().CalculateTradeRouteDestinationYields(
-                        unitCity->GetComponentID(), knownCity.GetId(), &aTradeRouteDestinationYields,
-                        static_cast<GameCore::ResourceTypes>(-1), false);
-                    for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
-                        const GameCore::YieldTypes yieldType = static_cast<GameCore::YieldTypes>(uiYield);
-                        tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
-                            aTradeRouteOriginYields[uiYield], yieldType, m_player);
-                        tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
-                            aTradeRouteDestinationYields[uiYield], yieldType, m_player);
+                    {
+                        uint uiYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
+                        auto* originStorage = static_cast<GameCore::FixedPoint *>(
+                            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
+                        GameCore::FixedPointBufferVector aTradeRouteOriginYields(originStorage, uiYieldCount);
+                        GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                            unitCity->GetComponentID(), knownCity.GetId(), &aTradeRouteOriginYields,
+                            static_cast<GameCore::ResourceTypes>(-1), false);
+                        auto* destinationStorage = static_cast<GameCore::FixedPoint *>(
+                            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
+                        GameCore::FixedPointBufferVector aTradeRouteDestinationYields(destinationStorage, uiYieldCount);
+                        GameCore::Rules::Economic::Get().CalculateTradeRouteDestinationYields(
+                            unitCity->GetComponentID(), knownCity.GetId(), &aTradeRouteDestinationYields,
+                            static_cast<GameCore::ResourceTypes>(-1), false);
+                        for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
+                            const GameCore::YieldTypes yieldType = static_cast<GameCore::YieldTypes>(uiYield);
+                            tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
+                                aTradeRouteOriginYields[uiYield], yieldType, m_player);
+                            tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
+                                aTradeRouteDestinationYields[uiYield], yieldType, m_player);
+                        }
                     }
                     if (tradeManager.BestPathConnectingValue(unitCity->GetComponentID(), knownCity.GetId()) == 0) {
                         tradeRouteYield *= GameCore::FixedPoint(3);
@@ -208,9 +207,11 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
                             aTradeRouteOriginYields[uiYield], yieldType, m_player);
                     }
                 }
-                int bonusMultiplier = 1 + 2 * m_player->GetDiplomaticAI().WantsToBefriend(knownCity.GetOwner());
-                bonusMultiplier += m_player->GetTrade().HasTradingPostInOpponentCity(knownCity.GetOwner(), false)
-                    ? 0 : bonusVisLevels;
+                int bonusMultiplier = 1;
+                if (m_player->GetDiplomaticAI().WantsToBefriend(knownCity.GetOwner()))
+                    bonusMultiplier += 2;
+                if (!m_player->GetTrade().HasTradingPostInOpponentCity(knownCity.GetOwner(), false))
+                    bonusMultiplier += 1 + bonusVisLevels;
                 tradeRouteYield *= GameCore::FixedPoint(bonusMultiplier);
                 tradeRankings.push_back(TradeRanking(knownCity.GetId(), tradeRouteYield));
             }
@@ -233,28 +234,29 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
         unit->SetProcessedTurn(true);
     }
 
-    const int TURNS_BETWEEN_RR_STARTS = m_turnsSinceRailroadTree;
-    m_turnsSinceRailroadTree = TURNS_BETWEEN_RR_STARTS - 1;
-    if (TURNS_BETWEEN_RR_STARTS > 0 || m_bestTechDrivenRoad < GameCore::AI::ROUTE_RAILROAD) return;
-    const auto bestCityRoute = [](const GameCore::AI::Trade::City& cityTrade) {
-        return std::max_element(cityTrade.begin(), cityTrade.end(),
-            // Linux XP2 RVA 0x21b5eb0
-            [](const GameCore::AI::Trade::CityTradeConnection& lhs,
-               const GameCore::AI::Trade::CityTradeConnection& rhs) { return lhs.RailValue < rhs.RailValue; });
-    };
-    GameCore::AI::GameModifierAnalysis treeTrigger;
-    for (const GameCore::City::Instance& city : m_player->GetCities()) {
-        const GameCore::AI::Trade::City& cityTradeAi = city.GetCityBuildAI().GetTrade();
-        const auto bestTrade = bestCityRoute(cityTradeAi);
-        if (bestTrade != cityTradeAi.end() && bestTrade->RailValue > GameCore::FixedPoint(treeTrigger.Count)) {
-            treeTrigger.Count = bestTrade->RailValue.AsInt();
-            treeTrigger.City = &city;
-            treeTrigger.CityId = bestTrade->TradeCity;
+    --m_turnsSinceRailroadTree;
+    const int TURNS_BETWEEN_RR_STARTS = 10;
+    if (m_bestTechDrivenRoad >= GameCore::AI::ROUTE_RAILROAD && m_turnsSinceRailroadTree < 0) {
+        GameCore::AI::GameModifierAnalysis treeTrigger;
+        const auto bestCityRoute = [](const GameCore::AI::Trade::City& cityTrade) {
+            return std::max_element(cityTrade.begin(), cityTrade.end(),
+                // Linux XP2 RVA 0x21b5eb0
+                [](const GameCore::AI::Trade::CityTradeConnection& lhs,
+                   const GameCore::AI::Trade::CityTradeConnection& rhs) { return lhs.RailValue < rhs.RailValue; });
+        };
+        for (const GameCore::City::Instance& city : m_player->GetCities()) {
+            const GameCore::AI::Trade::City& cityTradeAi = city.GetCityBuildAI().GetTrade();
+            const auto bestTrade = bestCityRoute(cityTradeAi);
+            if (bestTrade != cityTradeAi.end() && bestTrade->RailValue > GameCore::FixedPoint(treeTrigger.Count)) {
+                treeTrigger.Count = bestTrade->RailValue.AsInt();
+                treeTrigger.City = &city;
+                treeTrigger.CityId = bestTrade->TradeCity;
+            }
         }
-    }
-    if (treeTrigger.Count > 0) {
-        m_player->GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_NEEDS_RAILROAD, &treeTrigger);
-        m_turnsSinceRailroadTree = GameCore::Rules::Economic::Get().AdjustForGameSpeed(10);
+        if (treeTrigger.Count > 0) {
+            m_player->GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_NEEDS_RAILROAD, &treeTrigger);
+            m_turnsSinceRailroadTree = GameCore::Rules::Economic::Get().AdjustForGameSpeed(TURNS_BETWEEN_RR_STARTS);
+        }
     }
 }
 
