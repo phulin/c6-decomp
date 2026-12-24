@@ -506,3 +506,16 @@ IStream& operator>>(IStream& in, GameCore::AI::Control::Contract& contract) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::AI::Control {
+
+static const char* const progressNames[] = {
+    "INVALID", "CLAIMED", "SUBMITTED", "ACCEPTED", "FAILED", "IN PROGRESS", "CANCELLED", "COMPLETED"
+};
+
+// Linux XP2 RVA 0x2018bd0
+const char* Contract::GetStatusString(ContractProgress progress) const {
+    return progressNames[static_cast<int>(progress)];
+}
+
+} // namespace GameCore::AI::Control
