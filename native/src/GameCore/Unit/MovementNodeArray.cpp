@@ -5,19 +5,18 @@ namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x26aec30
 const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
-    const auto count = size();
-    if (!count) return nullptr;
-
-    auto i = count - 1;
-    const MovementNode* node = &at(i);
-    bool found = node->m_iData2 == iTurn;
-    while (i) {
-        --i;
-        if (found && at(i).m_iData2 > iTurn) return node;
-        node = &at(i);
-        found = node->m_iData2 == iTurn;
+    for (uint i = size(); i-- > 0;) {
+        const MovementNode& kNode = at(i);
+        if (i == 0) {
+            if (kNode.m_iData2 == iTurn)
+                return &kNode;
+            return nullptr;
+        } else {
+            if (kNode.m_iData2 == iTurn && at(i - 1).m_iData2 > iTurn)
+                return &kNode;
+        }
     }
-    return found ? node : nullptr;
+    return nullptr;
 }
 
 } // namespace GameCore::Unit
