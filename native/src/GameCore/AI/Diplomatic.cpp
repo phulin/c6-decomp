@@ -855,7 +855,8 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
         int startTurn = 0;
         if (m_pPlayer->GetResources().IsBannedResource(resource)) startTurn = turnsToNextCongress;
         if (item.GetFromPlayer() == curPlayer) {
-            const FixedPoint minValue = FixedPoint{item.GetDuration() == 0 ? 5 : 25} * FixedPoint{-1};
+            const FixedPoint minValue =
+                (item.GetDuration() == 0 ? FixedPoint{5} : FixedPoint{25}) * FixedPoint{-1};
             auto resourceValue = std::min(minValue, ValueManager::GainResourceValue(
                 *m_pPlayer, resource, int(0u - unsigned(item.GetAmount())), myDiscount, startTurn,
                 item.GetDuration()));
@@ -2071,7 +2072,7 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> acted;
         acted.assign(64, false);
         for (;;) {
-            int bestPlayer = -1;
+            PlayerTypes bestPlayer = PlayerTypes::NO_PLAYER;
             DiplomaticActions bestAction{-1};
             bool bestFavored = false;
             for (const auto* otherPlayer : Player::Manager::GetInstance().GetAlive()) {
@@ -2100,23 +2101,23 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                     }
                     const bool favored = GetActionDesirability(action) == DiplomaticPreference::FAVORED ||
                                          GetPartnerActionPreference(other, action) == DiplomaticPreference::FAVORED;
-                    if (bestPlayer == -1 || (favored && (!bestFavored || value > best)) ||
+                    if (bestAction == DiplomaticActions::NO_DIPLOMATIC_ACTION || (favored && (!bestFavored || value > best)) ||
                         (!bestFavored && value > best)) {
                         best = value;
-                        bestPlayer = id;
+                        bestPlayer = other;
                         bestAction = action;
                         bestFavored = favored;
                     }
                 }
             }
-            if (bestPlayer < 0) break;
-            m_diploActionEvaluator.edit()[bestPlayer].TakeAction(bestAction);
-            acted[bestPlayer] = true;
+            if (bestAction == DiplomaticActions::NO_DIPLOMATIC_ACTION) break;
+            m_diploActionEvaluator.edit()[static_cast<int>(bestPlayer)].TakeAction(bestAction);
+            acted[static_cast<int>(bestPlayer)] = true;
             best = 0;
         }
     }
     LogDiplomaticScores();
-    if (Context::Globals::GetLogging()->IsEnabled(0xddb0b817u)) LogActionScores();
+    if (Context::Globals::GetLogging()->GetTypeLevel(0xddb0b817u) != 0) LogActionScores();
     AnalyzeDiplomaticPartners();
     for (auto& contract : m_managedContracts.edit())
         if (contract.get()) contract->Update(*this);
