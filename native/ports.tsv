@@ -2803,7 +2803,7 @@ rva	output	evidence	linkage
 0x213d1c0	src/GameCore/Game/RandomEvents.cpp	included	_ZNK8GameCore4Game7Climate7Manager13GetStormModelEv
 0x213d1e0	src/GameCore/Game/Climate/StormModel.cpp	native	_ZNK8GameCore4Game7Climate10StormModel20GetActiveStormAtPlotEi
 0x213d1f0	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance7IsOwnedEv
-0x213d220	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance12GetUnitCountEv
+0x213d220	src/GameCore/AI/Operation/OperationTeam.cpp	included	_ZNK8GameCore3Map4Plot8Instance12GetUnitCountEv
 0x213d300	src/GameCore/Map/Player/Visibility/Instance.cpp	native	_ZNK8GameCore3Map6Player10Visibility8Instance9IsVisibleEj
 0x213d320	src/GameCore/Formation/Instance.cpp	native	_ZNK8GameCore9Formation8Instance17GetMovesRemainingEv
 0x213d490	src/GameCore/AI/Control/Callbacks.cpp	source	_ZNK8GameCore2AI7Control9Callbacks7GetNameEv

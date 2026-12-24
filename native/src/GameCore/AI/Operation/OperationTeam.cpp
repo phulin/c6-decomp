@@ -41,6 +41,7 @@
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Hexspace/Functions.inl"
+#include "GameCore/Map/Plot/UnitCount.inl"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Districts.hpp"
@@ -69,6 +70,11 @@ extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 template Types::ptr64<GameCore::AI::Operation::TeamRequirement>::operator GameCore::AI::Operation::TeamRequirement*() const;
 template GameCore::Definition::Unit* const& std::vector<GameCore::Definition::Unit*>::operator[](size_type) const;
 template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+
+// Operation.cpp:1142 retains cleanup for both target iterators. Their
+// bodies precede the pointer conversion in this translation unit.
+template GameCore::AI::AiTarget* Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1, 0>>::begin();
+template GameCore::AI::AiTarget* Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1, 0>>::end();
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_CIVILIAN;
@@ -730,7 +736,8 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
         const float dy = std::fabs(delta.y);
         const float dz = std::fabs(delta.x + delta.y);
         const int steps = int(dy > dz ? (dx > dy ? dx : dy) : (dx > dz ? dx : dz));
-        if (steps) delta /= float(steps);
+        // A coincident rally point needs no movement and has no direction to normalize.
+        delta /= float(std::max(steps, 1));
         auto rounded = Hex::RoundToInt(cur);
         const auto * plot = map->GetPlot(GameCore::Map::Hexspace::XToPlotX(rounded.i, rounded.j), rounded.j);
         m_opPositions[5] = m_opPositions[0];
