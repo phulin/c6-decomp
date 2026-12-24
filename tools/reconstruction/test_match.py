@@ -1393,6 +1393,22 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve(second=0xfb))
         self.assertIsNone(resolve(code=b"\x90"))
 
+    def test_constant_callback_checks_the_complete_immediate_and_return(self):
+        slot = Symbol("_ZNSt3__110__function6__funcI3$_0EclEv", 2, 3, 0, 6)
+        peer = slot._replace(name=slot.name.replace("$_0", "$_7"), value=0x3000)
+        self.obj.relocations = {3: []}
+        self.obj.code = lambda s: b"\xb8\x01\0\0\0\xc3"
+
+        def resolve(code):
+            self.image.code = lambda s: code
+            return closure_callback(self.image, self.obj, peer, slot, {}, 0)
+
+        self.assertEqual(resolve(self.obj.code(slot))["result_eax"], 1)
+        self.assertIsNone(resolve(b"\xb8\x01\0\0\x01\xc3"))
+        self.assertIsNone(resolve(b"\xb8\x01\0\0\0\x90"))
+        self.obj.relocations[3].append(Relocation(1, PC32, self.external, -4))
+        self.assertIsNone(resolve(self.obj.code(slot)))
+
     def test_callback_slot_checks_result_after_calling_short_jump_thunk(self):
         slot = Symbol("_ZNSt3__110__function6__funcI3$_0EclEv", 2, 3, 0, 10)
         wrapper = Symbol("_ZNSt3__128__invoke_void_return_wrapperIbE6__callIJRZ4InitE3$_0EE",

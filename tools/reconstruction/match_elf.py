@@ -445,6 +445,13 @@ def closure_callback(image, obj, peer, func, aliases, depth):
         if is_slot and not rels and actual == expected == b"\xc3":
             return dict(symbol=func.name, peer=peer.name, address=hex(peer.value),
                         references={}, empty=True)
+        # CityBuild::DoFoundCity's completion callback (0x1fe1250)
+        # folds to mov eax, imm32 followed by ret. Prove the entire slot,
+        # including the returned value. No operand may need relocation.
+        if (is_slot and not rels and actual == expected and len(actual) == 6
+                and actual[0] == 0xb8 and actual[-1] == 0xc3):
+            return dict(symbol=func.name, peer=peer.name, address=hex(peer.value),
+                        references={}, result_eax=int.from_bytes(actual[1:5], "little"))
         # In 0x214d530 the wrapper calls a short-jump thunk, then returns
         # true itself. The lambda body alone cannot establish that result.
         # Follow the call only after checking every other byte of the slot.
