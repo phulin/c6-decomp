@@ -20,6 +20,8 @@
 #include <algorithm>
 #include <utility>
 
+template Types::ptr64<GameCore::AI::CivicAnalysis>::operator GameCore::AI::CivicAnalysis*() const;
+
 // Linux XP2 RVA 0x2037920
 bool GameCore::AI::CivicAnalysis::IsOwned() const {
     return m_isOwned;

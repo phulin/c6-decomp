@@ -19,6 +19,8 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Techs.hpp"
 
+extern template FixedPointT<8>::FixedPointT(int);
+
 // Linux XP2 RVA 0x2189f60
 bool GameCore::AI::TechTreeAnalysis::HasTech() const {
     return m_hasTech;
