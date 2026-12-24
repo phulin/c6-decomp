@@ -374,7 +374,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     }
 
     m_pseudoYieldAdjustments[static_cast<int>(PSEUDOYIELD_UNIT_SETTLER)] =
-        FixedPoint(cityMultiplier) * basePriorityMod;
+        basePriorityMod * cityMultiplier;
 
     if (!m_pPlayer->IsHuman()) {
         for (const auto& unit : m_pPlayer->GetUnits()) {
