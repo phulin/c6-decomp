@@ -121,53 +121,55 @@ void Manager::RegisterMessage(const GameCore::Messages::BaseMessage& newMessage)
 void Manager::BroadcastMessage(GameCore::Messages::BaseMessage& msg) {
     HandleSendTurnUnready(msg, messageSendFunction(&Manager::BroadcastMessage));
 
-    char szTmp[0x117];
-    char szDebugLog[1024];
-    msg.DebugPrint(szDebugLog, 1024);
     const int debugLogSize = 1024;
-    unsigned long globalTimestampEnable = 1;
-    unsigned long globalDisplayAssertEnable = 1;
-    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-    if (globalTimestampEnable) {
-        Platform::DateTime time;
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-        uint uiLen = Platform::vscprintf_dargs("GameCore SEND: %s\r\n", szDebugLog);
-        const uint uiMaxBufferSize = 0x17;
-        const uint uiTimestampLength = Platform::snprintf(
-            szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
-            time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
-        uiLen += uiTimestampLength;
-        if (uiLen >= 0x118) {
-            const uint uiTotalLength = uiLen + 1;
-            const unsigned long bufferSize = uiTotalLength;
-            char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                bufferSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
-                0x99, 3, 0));
-            char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                bufferSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
-                0x99, 3, 0));
-            Platform::memset(szHeapTmp, 0, bufferSize);
-            Platform::memset(szHeapTmp2, 0, bufferSize);
-            const uint uiFullLength = uiLen;
-            Platform::snprintf(szHeapTmp, uiFullLength, "GameCore SEND: %s\r\n", szDebugLog);
-            Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
-            Platform::Free(szHeapTmp);
-            Platform::Free(szHeapTmp2);
+    char szDebugLog[debugLogSize];
+    msg.DebugPrint(szDebugLog, debugLogSize);
+    {
+        unsigned long globalTimestampEnable = 1;
+        unsigned long globalDisplayAssertEnable = 1;
+        Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
+        char szTmp[0x117];
+        if (globalTimestampEnable) {
+            Platform::DateTime time;
+            Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+            uint uiLen = Platform::vscprintf_dargs("GameCore SEND: %s\r\n", szDebugLog);
+            const uint uiMaxBufferSize = 0x17;
+            const uint uiTimestampLength = Platform::snprintf(
+                szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
+            uiLen += uiTimestampLength;
+            if (uiLen >= 0x118) {
+                const uint uiTotalLength = uiLen + 1;
+                const unsigned long bufferSize = uiTotalLength;
+                char* szHeapTmp = static_cast<char*>(Platform::Malloc(
+                    bufferSize,
+                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
+                    0x99, 3, 0));
+                char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
+                    bufferSize,
+                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
+                    0x99, 3, 0));
+                Platform::memset(szHeapTmp, 0, bufferSize);
+                Platform::memset(szHeapTmp2, 0, bufferSize);
+                const uint uiFullLength = uiLen;
+                Platform::snprintf(szHeapTmp, uiFullLength, "GameCore SEND: %s\r\n", szDebugLog);
+                Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
+                Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
+                Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+                Platform::Free(szHeapTmp);
+                Platform::Free(szHeapTmp2);
+            } else {
+                char szTmp2[0x100];
+                Platform::snprintf(szTmp2, sizeof(szTmp2), "GameCore SEND: %s\r\n", szDebugLog);
+                Platform::strncat(szTmp, szTmp2, 0x117 - uiTimestampLength);
+                Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            }
         } else {
-            char szTmp2[0x100];
-            Platform::snprintf(szTmp2, sizeof(szTmp2), "GameCore SEND: %s\r\n", szDebugLog);
-            Platform::strncat(szTmp, szTmp2, 0x117 - uiTimestampLength);
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            const int uiLen = Platform::snprintf(
+                szTmp, 0x117, "GameCore SEND: %s\r\n", szDebugLog);
+            Platform::LogEvent(L"net_message_debug.log", szTmp,
+                               static_cast<unsigned int>(uiLen));
         }
-    } else {
-        const int uiLen = Platform::snprintf(
-            szTmp, 0x117, "GameCore SEND: %s\r\n", szDebugLog);
-        Platform::LogEvent(L"net_message_debug.log", szTmp,
-                           static_cast<unsigned int>(uiLen));
     }
 
     Serialization::MemoryOStream outStream(ms_outMsgAlloc, 0x400);
@@ -198,55 +200,57 @@ bool Manager::HandleSendTurnUnready(
 void Manager::SendMessageToLocal(GameCore::Messages::BaseMessage& msg) {
     HandleSendTurnUnready(msg, messageSendFunction(&Manager::SendMessageToLocal));
 
-    char szTmp[0x117];
-    char szDebugLog[1024];
-    msg.DebugPrint(szDebugLog, 1024);
     const int debugLogSize = 1024;
-    unsigned long globalTimestampEnable = 1;
-    unsigned long globalDisplayAssertEnable = 1;
-    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
-    if (globalTimestampEnable) {
-        Platform::DateTime time;
-        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-        uint uiLen = Platform::vscprintf_dargs("GameCore SEND To LOCAL: %s\r\n", szDebugLog);
-        const uint uiMaxBufferSize = 0x17;
-        const uint uiTimestampLength = Platform::snprintf(
-            szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
-            time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
-        uiLen += uiTimestampLength;
-        if (uiLen >= 0x118) {
-            const uint uiTotalLength = uiLen + 1;
-            const unsigned long bufferSize = uiTotalLength;
-            char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                bufferSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
-                0xab, 3, 0));
-            char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                bufferSize,
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
-                0xab, 3, 0));
-            Platform::memset(szHeapTmp, 0, bufferSize);
-            Platform::memset(szHeapTmp2, 0, bufferSize);
-            const uint uiFullLength = uiLen;
-            Platform::snprintf(szHeapTmp, uiFullLength,
-                               "GameCore SEND To LOCAL: %s\r\n", szDebugLog);
-            Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
-            Platform::Free(szHeapTmp);
-            Platform::Free(szHeapTmp2);
+    char szDebugLog[debugLogSize];
+    msg.DebugPrint(szDebugLog, debugLogSize);
+    {
+        unsigned long globalTimestampEnable = 1;
+        unsigned long globalDisplayAssertEnable = 1;
+        Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
+        char szTmp[0x117];
+        if (globalTimestampEnable) {
+            Platform::DateTime time;
+            Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+            uint uiLen = Platform::vscprintf_dargs("GameCore SEND To LOCAL: %s\r\n", szDebugLog);
+            const uint uiMaxBufferSize = 0x17;
+            const uint uiTimestampLength = Platform::snprintf(
+                szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
+            uiLen += uiTimestampLength;
+            if (uiLen >= 0x118) {
+                const uint uiTotalLength = uiLen + 1;
+                const unsigned long bufferSize = uiTotalLength;
+                char* szHeapTmp = static_cast<char*>(Platform::Malloc(
+                    bufferSize,
+                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
+                    0xab, 3, 0));
+                char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
+                    bufferSize,
+                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
+                    0xab, 3, 0));
+                Platform::memset(szHeapTmp, 0, bufferSize);
+                Platform::memset(szHeapTmp2, 0, bufferSize);
+                const uint uiFullLength = uiLen;
+                Platform::snprintf(szHeapTmp, uiFullLength,
+                                   "GameCore SEND To LOCAL: %s\r\n", szDebugLog);
+                Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
+                Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
+                Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+                Platform::Free(szHeapTmp);
+                Platform::Free(szHeapTmp2);
+            } else {
+                char szTmp2[0x100];
+                Platform::snprintf(szTmp2, sizeof(szTmp2),
+                                   "GameCore SEND To LOCAL: %s\r\n", szDebugLog);
+                Platform::strncat(szTmp, szTmp2, 0x117 - uiTimestampLength);
+                Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            }
         } else {
-            char szTmp2[0x100];
-            Platform::snprintf(szTmp2, sizeof(szTmp2),
-                               "GameCore SEND To LOCAL: %s\r\n", szDebugLog);
-            Platform::strncat(szTmp, szTmp2, 0x117 - uiTimestampLength);
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            const int uiLen = Platform::snprintf(
+                szTmp, 0x117, "GameCore SEND To LOCAL: %s\r\n", szDebugLog);
+            Platform::LogEvent(L"net_message_debug.log", szTmp,
+                               static_cast<unsigned int>(uiLen));
         }
-    } else {
-        const int uiLen = Platform::snprintf(
-            szTmp, 0x117, "GameCore SEND To LOCAL: %s\r\n", szDebugLog);
-        Platform::LogEvent(L"net_message_debug.log", szTmp,
-                           static_cast<unsigned int>(uiLen));
     }
 
     Serialization::MemoryOStream outStream(ms_outMsgAlloc, 0x400);

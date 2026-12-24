@@ -81,25 +81,16 @@ void PlayerSnapshotStatus::Execute() const {
             }
 
             Localization::String message;
-            {
-                const Localization::String& localizedMessage =
-                    Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTED");
-                message = localizedMessage;
-            }
+            message = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTED"));
             message << playerConfiguration.GetPlayerName();
             Localization::String summary;
-            {
-                const Localization::String& localizedSummary =
-                    Localization::Lookup(
-                        "LOC_NOTIFICATION_PLAYER_CONNECTED_TT");
-                summary = localizedSummary;
-            }
+            summary = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTED_TT"));
             summary << playerConfiguration.GetPlayerName();
 
-            const GameCore::PlayerTypes localPlayer =
-                GameCore::Context::Globals::GetLocalPlayer();
             GameCore::Reporting::Notification::Send(
-                localPlayer,
+                GameCore::Context::Globals::GetLocalPlayer(),
                 GameCore::Reporting::Notification::Type(0x15d8627au),
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
@@ -111,26 +102,16 @@ void PlayerSnapshotStatus::Execute() const {
             }
 
             Localization::String message;
-            {
-                const Localization::String& localizedMessage =
-                    Localization::Lookup(
-                        "LOC_NOTIFICATION_PLAYER_RESYNC_COMPLETE");
-                message = localizedMessage;
-            }
+            message = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_RESYNC_COMPLETE"));
             message << playerConfiguration.GetPlayerName();
             Localization::String summary;
-            {
-                const Localization::String& localizedSummary =
-                    Localization::Lookup(
-                        "LOC_NOTIFICATION_PLAYER_RESYNC_COMPLETE_TT");
-                summary = localizedSummary;
-            }
+            summary = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_RESYNC_COMPLETE_TT"));
             summary << playerConfiguration.GetPlayerName();
 
-            const GameCore::PlayerTypes localPlayer =
-                GameCore::Context::Globals::GetLocalPlayer();
             GameCore::Reporting::Notification::Send(
-                localPlayer,
+                GameCore::Context::Globals::GetLocalPlayer(),
                 GameCore::Reporting::Notification::Type(0x8578b1f0u),
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
@@ -142,24 +123,16 @@ void PlayerSnapshotStatus::Execute() const {
         }
 
         Localization::String message;
-        {
-            const Localization::String& localizedMessage =
-                Localization::Lookup("LOC_NOTIFICATION_PLAYER_DESYNCED");
-            message = localizedMessage;
-        }
+        message = static_cast<const Localization::String&>(
+            Localization::Lookup("LOC_NOTIFICATION_PLAYER_DESYNCED"));
         message << playerConfiguration.GetPlayerName();
         Localization::String summary;
-        {
-            const Localization::String& localizedSummary = Localization::Lookup(
-                "LOC_NOTIFICATION_PLAYER_DESYNCED_TT");
-            summary = localizedSummary;
-        }
+        summary = static_cast<const Localization::String&>(
+            Localization::Lookup("LOC_NOTIFICATION_PLAYER_DESYNCED_TT"));
         summary << playerConfiguration.GetPlayerName();
 
-        const GameCore::PlayerTypes localPlayer =
-            GameCore::Context::Globals::GetLocalPlayer();
         GameCore::Reporting::Notification::Send(
-            localPlayer,
+            GameCore::Context::Globals::GetLocalPlayer(),
             GameCore::Reporting::Notification::Type(0x32adab1eu),
             GameCore::Player::ComponentID(
                 m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
