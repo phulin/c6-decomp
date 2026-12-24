@@ -449,25 +449,30 @@ void Resources::RevealResourceOnVisibleTiles(ResourceTypes resource) {
         const GameCore::Map::Plot::Instance * const pkPlot =
             GameCore::Context::Globals::GetMap()->GetPlotUnchecked(iI);
         const GameCore::ResourceTypes plotResource = pkPlot->GetResourceType();
-        if (plotResource == ResourceTypes(-1) || plotResource != resource) continue;
-        kResourceBuilder.UpdateRevealedAt(pkPlot, m_pPlayer->GetID());
-        const GameCore::RevealedState eVisState = playerVis.GetRevealedState(iI);
-        if (static_cast<int>(eVisState) == 0) continue;
-        kPlayerVisibility.RefreshVisibility(m_pPlayer->GetID(), iI, eVisState,
-            GameCore::Map::Player::Visibility::VISIBILITY_MASK_RESOURCES);
-        if (GetResourceExtractableAt(pkPlot) == resource)
-            ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, pkPlot->GetResourceCount());
+        if (plotResource != ResourceTypes(-1) && plotResource == resource) {
+            kResourceBuilder.UpdateRevealedAt(pkPlot, m_pPlayer->GetID());
+            const GameCore::RevealedState eVisState = playerVis.GetRevealedState(iI);
+            if (static_cast<int>(eVisState) != 0) {
+                kPlayerVisibility.RefreshVisibility(m_pPlayer->GetID(), iI, eVisState,
+                    GameCore::Map::Player::Visibility::VISIBILITY_MASK_RESOURCES);
+                if (GetResourceExtractableAt(pkPlot) == resource)
+                    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, pkPlot->GetResourceCount());
 
-        GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
-        pkGame->GetSignals().OnPlayerResourcesPlotVisibilityChanged.Dispatch(m_pPlayer.edit(), resource, pkPlot);
-        if (m_pPlayer->GetID() != pkPlot->GetOwner()) continue;
-        const auto * const resourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
-        if (resourceInfo == nullptr) continue;
-        Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_MESSAGE");
-        Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_SUMMARY");
-        szSummary.PushArgument(resourceInfo->GetName());
-        GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
-            GameCore::Reporting::Notification::Type(0x36460f2d), pkPlot->GetLocation(), szMessage, szSummary);
+                GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
+                auto& kGameSignals = pkGame->GetSignals();
+                kGameSignals.OnPlayerResourcesPlotVisibilityChanged.Dispatch(m_pPlayer.edit(), resource, pkPlot);
+                if (m_pPlayer->GetID() == pkPlot->GetOwner()) {
+                    const auto * const resourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
+                    if (resourceInfo) {
+                        Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_MESSAGE");
+                        Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_SUMMARY");
+                        szSummary.PushArgument(resourceInfo->GetName());
+                        GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
+                            GameCore::Reporting::Notification::Type(0x36460f2d), pkPlot->GetLocation(), szMessage, szSummary);
+                    }
+                }
+            }
+        }
     }
 }
 

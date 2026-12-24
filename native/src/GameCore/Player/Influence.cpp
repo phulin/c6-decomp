@@ -926,8 +926,10 @@ int Influence::GetLevyMilitaryCost(PlayerTypes subjectPlayer) const {
 // Linux XP2 RVA 0x2b22120
 FixedPoint Influence::GetLevyDiscountPercent(FixedPoint iOldValue) const {
     FixedPoint result(iOldValue);
-    for (int discount : m_aiLevyDiscountPercent.get())
-        result = result * (FixedPoint(100 - discount) / FixedPoint(100));
+    for (int discount : m_aiLevyDiscountPercent.get()) {
+        FixedPoint xModifier = FixedPoint(100 - discount) / FixedPoint(100);
+        result = xModifier * result;
+    }
     return result;
 }
 

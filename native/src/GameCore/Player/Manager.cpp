@@ -553,12 +553,13 @@ uint Manager::RegisterComponent(const char* pszComponentName, CreateComponentFun
     auto itr = m_kPlayerComponentRegistry.begin();
     uint uiIndex = 0;
     for (; itr != m_kPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) {
-            itr->m_uiID = uiComponentID;
-            itr->m_szID = pszComponentName;
-            itr->m_kCreator = kFunc;
-            return uiIndex;
-        }
+        if (itr->m_uiID == uiComponentID) break;
+    }
+    if (itr != m_kPlayerComponentRegistry.end()) {
+        itr->m_uiID = uiComponentID;
+        itr->m_szID = pszComponentName;
+        itr->m_kCreator = kFunc;
+        return uiIndex;
     }
     PlayerComponentEntry entry;
     entry.m_uiID = uiComponentID;
@@ -576,12 +577,13 @@ uint Manager::RegisterAIComponent(const char* pszComponentName, CreateAIComponen
     auto itr = m_kAIPlayerComponentRegistry.begin();
     uint uiIndex = 0;
     for (; itr != m_kAIPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) {
-            itr->m_uiID = uiComponentID;
-            itr->m_szID = pszComponentName;
-            itr->m_kCreator = kFunc;
-            return uiIndex;
-        }
+        if (itr->m_uiID == uiComponentID) break;
+    }
+    if (itr != m_kAIPlayerComponentRegistry.end()) {
+        itr->m_uiID = uiComponentID;
+        itr->m_szID = pszComponentName;
+        itr->m_kCreator = kFunc;
+        return uiIndex;
     }
     AIPlayerComponentEntry entry;
     entry.m_uiID = uiComponentID;

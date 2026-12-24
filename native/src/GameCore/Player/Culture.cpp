@@ -556,7 +556,7 @@ bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes e
     const auto previousGovernment = m_eCurrentGovernment.get();
     if (m_eCurrentGovernment != GameCore::GovernmentTypes(-1)) {
         GameCore::Context::Globals::GetGame()->GetSignals().OnGovernmentRetracted.Dispatch(
-            m_pPlayer.edit(), previousGovernment);
+            m_pPlayer.edit(), m_eCurrentGovernment.get());
     }
     StorePreviousGovernmentPolicies();
     ClearPolicies(GameCore::GovernmentSlotTypes(-1));
@@ -586,23 +586,23 @@ bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes e
                 static_cast<int>(m_pPlayer->GetID()));
         } else {
             m_eCurrentGovernment = eGovernment;
-            m_aiGovernmentUsageCount.edit()[static_cast<unsigned int>(eGovernment)] = 1;
+            m_aiGovernmentUsageCount.edit()[static_cast<size_t>(eGovernment)] = 1;
         }
-    }
 
-    m_iTurnAdopted = 0;
-    if (const auto* game = GameCore::Context::Globals::GetGame()) {
-        m_iTurnAdopted = game->GetCurrentGameTurn();
+        m_iTurnAdopted = 0;
+        if (const auto* game = GameCore::Context::Globals::GetGame()) {
+            m_iTurnAdopted = game->GetCurrentGameTurn();
+        }
     }
 
     if (iAnarchyTurns == 0) {
         BuildSlots(eGovernment);
         GameCore::Context::Globals::GetGame()->GetSignals().OnGovernmentEnacted.Dispatch(
             m_pPlayer.edit(), m_eCurrentGovernment.get());
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x90fb33e4u),
-            static_cast<int>(GetPlayer().GetID()), static_cast<int>(m_eCurrentGovernment.get()));
     }
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x90fb33e4u),
+        static_cast<int>(GetPlayer().GetID()), static_cast<int>(m_eCurrentGovernment.get()));
     CheckGovernmentNotifications();
     return true;
 }
@@ -1186,16 +1186,22 @@ void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOw
 bool Culture::IsCultureBombTrigger(BuildingTypes eBuilding, bool * bCapturesOwnedTiles) const {
     bool bOutput = false;
     for (const auto& row : m_aCultureBombTriggers.get()) {
-        if (row.m_eBuilding != eBuilding) continue;
-        if (!bCapturesOwnedTiles) return true;
-        bOutput = true;
-        if (row.m_bCapturesOwnedTerritory) {
-            *bCapturesOwnedTiles = true;
-            return true;
+        if (row.m_eBuilding == eBuilding) {
+            if (row.m_bCapturesOwnedTerritory && bCapturesOwnedTiles) {
+                *bCapturesOwnedTiles = row.m_bCapturesOwnedTerritory;
+                return true;
+            } else if (bCapturesOwnedTiles) {
+                bOutput = true;
+            } else {
+                return true;
+            }
         }
     }
-    if (bOutput) *bCapturesOwnedTiles = false;
-    return bOutput;
+    if (bOutput) {
+        *bCapturesOwnedTiles = false;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a787a0
@@ -1220,16 +1226,22 @@ void Culture::RemoveCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOw
 bool Culture::IsCultureBombTrigger(DistrictTypes eDistrict, bool * bCapturesOwnedTiles) const {
     bool bOutput = false;
     for (const auto& row : m_aCultureBombTriggers.get()) {
-        if (m_pPlayer->GetDistricts().GetBuildDistrict(row.m_eDistrict) != eDistrict) continue;
-        if (!bCapturesOwnedTiles) return true;
-        bOutput = true;
-        if (row.m_bCapturesOwnedTerritory) {
-            *bCapturesOwnedTiles = true;
-            return true;
+        if (m_pPlayer->GetDistricts().GetBuildDistrict(row.m_eDistrict) == eDistrict) {
+            if (row.m_bCapturesOwnedTerritory && bCapturesOwnedTiles) {
+                *bCapturesOwnedTiles = row.m_bCapturesOwnedTerritory;
+                return true;
+            } else if (bCapturesOwnedTiles) {
+                bOutput = true;
+            } else {
+                return true;
+            }
         }
     }
-    if (bOutput) *bCapturesOwnedTiles = false;
-    return bOutput;
+    if (bOutput) {
+        *bCapturesOwnedTiles = false;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a787f0
@@ -1254,16 +1266,22 @@ void Culture::RemoveCultureBombTrigger(ImprovementTypes eImprovement, bool bCapt
 bool Culture::IsCultureBombTrigger(ImprovementTypes eImprovement, bool * bCapturesOwnedTiles) const {
     bool bOutput = false;
     for (const auto& row : m_aCultureBombTriggers.get()) {
-        if (row.m_eImprovement != eImprovement) continue;
-        if (!bCapturesOwnedTiles) return true;
-        bOutput = true;
-        if (row.m_bCapturesOwnedTerritory) {
-            *bCapturesOwnedTiles = true;
-            return true;
+        if (row.m_eImprovement == eImprovement) {
+            if (row.m_bCapturesOwnedTerritory && bCapturesOwnedTiles) {
+                *bCapturesOwnedTiles = row.m_bCapturesOwnedTerritory;
+                return true;
+            } else if (bCapturesOwnedTiles) {
+                bOutput = true;
+            } else {
+                return true;
+            }
         }
     }
-    if (bOutput) *bCapturesOwnedTiles = false;
-    return bOutput;
+    if (bOutput) {
+        *bCapturesOwnedTiles = false;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a7ca10
@@ -2178,8 +2196,8 @@ void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
     auto& civicFlags = m_abHasCivic.get();
     if (static_cast<unsigned int>(eCivicIndex) >= civicFlags.size()) return;
 
-    const bool bWasOwned = civicFlags[static_cast<unsigned int>(eCivicIndex)];
-    m_abHasCivic.edit()[static_cast<unsigned int>(eCivicIndex)] = bValue;
+    const bool bWasOwned = civicFlags[static_cast<size_t>(eCivicIndex)];
+    m_abHasCivic.edit()[static_cast<size_t>(eCivicIndex)] = bValue;
     if (!GameCore::Game::Culture::Get().HasCivic(eCivicIndex) || !bValue) return;
 
     if (bWasOwned) {
@@ -2194,7 +2212,7 @@ void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
     EditPlayer().EditDistricts().RecomputeAllCosts();
 
     const auto& aliveMajors = GameCore::Context::Globals::GetPlayerManager().GetAliveMajors();
-    for (GameCore::Player::Instance*const& otherPlayer : aliveMajors) {
+    for (GameCore::Player::Instance* const otherPlayer : aliveMajors) {
         if (otherPlayer->GetID() == m_pPlayer->GetID()
             || otherPlayer->GetTeam() != m_pPlayer->GetTeam()) continue;
         if (!otherPlayer->GetCulture().HasBoostBeenTriggered(eCivicIndex)) {

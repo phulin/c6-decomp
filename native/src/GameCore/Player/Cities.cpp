@@ -964,8 +964,9 @@ void Cities::AddBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToR
         // Linux XP2 RVA 0x2a5b820
         [eBuildingToReplace, eBuildingOverride](const eastl::pair<GameCore::BuildingTypes,
                                                                      GameCore::BuildingTypes> & kPair) {
-            if (kPair.first == eBuildingToReplace) return kPair.second != eBuildingOverride;
-            return kPair.second == eBuildingOverride;
+            if (kPair.first == eBuildingToReplace && kPair.second != eBuildingOverride) return true;
+            if (kPair.first != eBuildingToReplace && kPair.second == eBuildingOverride) return true;
+            return false;
         });
     if (pFound != overrides.end()) return;
 

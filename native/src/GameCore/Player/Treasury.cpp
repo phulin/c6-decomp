@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Treasury.inl"
 #include "GameCore/ParentPtr.inl"
@@ -562,9 +562,8 @@ void Treasury::DoTaxForGold() {
         return;
     }
     m_xCachedNetIncome = GetGoldYield();
-    const FixedPoint xLosses = ApplySiphonLosses();
-    m_xCachedNetIncome = m_xCachedNetIncome.get() - xLosses;
-    m_xCachedNetIncome = m_xCachedNetIncome.get() - GetTotalMaintenance();
+    m_xCachedNetIncome -= ApplySiphonLosses();
+    m_xCachedNetIncome -= GetTotalMaintenance();
     CalculateGoldYieldExcludingTrade();
     ChangeGoldBalance(m_xCachedNetIncome.get());
     if (GetGoldBalance() < FixedPointT<8>{0}) {
