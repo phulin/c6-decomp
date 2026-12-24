@@ -416,10 +416,11 @@ const City::Instance* Cities::GetCity() const {
 
 // Linux XP2 RVA 0x2c6f600
 bool Cities::IsEquivalent(const Instance& other) const {
-    if (GetType() != other.GetType()) return false;
-    const bool bEquivalent =
-        GetCityComponentID() == static_cast<const Cities&>(other).GetCityComponentID();
-    return bEquivalent;
+    if (GetType() == other.GetType()) {
+        if (GetCityComponentID() == static_cast<const Cities&>(other).GetCityComponentID())
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c6fe00

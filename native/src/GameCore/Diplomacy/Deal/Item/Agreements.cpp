@@ -77,10 +77,12 @@ Agreements::~Agreements() { Revoke(); }
 
 // Linux XP2 RVA 0x2c6d3f0
 bool Agreements::HasPossibleValues() const {
-    return GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT ||
-           GetAgreementType() == AgreementTypes::JOINT_WAR ||
-           GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR ||
-           GetAgreementType() == AgreementTypes::ALLIANCE;
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT ||
+        GetAgreementType() == AgreementTypes::JOINT_WAR ||
+        GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR ||
+        GetAgreementType() == AgreementTypes::ALLIANCE)
+        return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c6b100

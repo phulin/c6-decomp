@@ -148,7 +148,11 @@ bool Instance::IsExpired() const {
 void Instance::MakeAssociated(Deal::ItemArray& kList) const { kList.clear(); }
 
 // Linux XP2 RVA 0x2c725e0
-bool Instance::IsAssociatedWith(const Instance& kItem) const { return kItem.GetParentID() == GetID() || GetParentID() == kItem.GetID(); }
+bool Instance::IsAssociatedWith(const Instance& kItem) const {
+    if (kItem.GetParentID() == GetID() || GetParentID() == kItem.GetID())
+        return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2c72560
 bool Instance::IsEquivalent(const Instance& kItem) const {
