@@ -123,6 +123,58 @@ void Manager::SubscribeToSignals() {
         Message::Slot(this, &Manager::OnWarDeclared));
 }
 
+// Linux XP2 RVA 0x2c06c60
+void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool relocateTrader,
+                                  RouteEndedReason reason) {
+    const Player::CityID & originCity = removedRoute.m_kOriginCity;
+    const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
+    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
+        !destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
+    Player::Instance * pOwner = &Context::Globals::GetPlayer(originCity.GetOwner());
+    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
+    if (pPath) UpdateCitiesAlongPath(*pPath, originCity.GetOwner(), -1);
+    LogRouteEnded(reason, originCity, destinationCity, removedRoute.m_kRoute);
+
+    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
+        removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
+    const Map::Instance & kMap = Map::GetInstance();
+    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
+    PlotCoord originalTraderLocation;
+    originalTraderLocation.SetInvalid();
+    Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
+    if (pTraderUnit) {
+        originalTraderLocation = pTraderUnit->GetLocation();
+        if (relocateTrader && originalTraderLocation.IsValid() && !pTraderUnit->IsDead() &&
+            !pTraderUnit->IsDelayedDeath()) {
+            PlotCoord preferredLocation;
+            preferredLocation.SetInvalid();
+            City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
+            if (pOriginCity && !pOriginCity->IsDelayedDeath())
+                preferredLocation = pOriginCity->GetLocation();
+            RelocateTrader(pTraderUnit, preferredLocation);
+        }
+    }
+
+    Player::Instance * pDestinationPlayer = &Context::Globals::GetPlayer(destinationCity.GetOwner());
+    const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
+    Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
+        pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
+    Reporting::Event::Send(Reporting::Event::Type(0x20f2116e), static_cast<int>(pOwner->GetID()));
+    // XP2 requires the removed route to retain its path for reporting.
+    for (int iPlot : *pPath) {
+        const Map::Plot::Instance * pPlot = kMap.GetPlot(iPlot);
+        if (pPlot && pPlot->IsRoute()) {
+            Map::Route::Connections nConnectivityMask =
+                Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
+            Reporting::Event::Send(Reporting::Event::Type(0x7b65ff2eu, 0xa5eea1c0u),
+                                   pPlot->GetLocation(), nConnectivityMask.GetHighBits(),
+                                   nConnectivityMask.GetLowBits());
+        }
+    }
+    Reporting::Event::Send(Reporting::Event::Type(0x67e685cau), originalTraderLocation, static_cast<int>(pOwner->GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x5d706996u), originCity, destinationCity);
+}
+
 // Linux XP2 RVA 0x2c06420
 void Manager::LogRouteStarted(Player::CityID originCity, Player::CityID destinationCity,
                               const Route & route) const {
@@ -1407,60 +1459,6 @@ void Manager::OnCityDestroyed(City::Instance * city) {
             }
         }
     }
-}
-
-// Linux XP2 RVA 0x2c06c60
-void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool relocateTrader,
-                                  RouteEndedReason reason) {
-    const Player::CityID & originCity = removedRoute.m_kOriginCity;
-    const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
-    if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
-        !destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
-    Player::Instance * pOwner = &Context::Globals::GetPlayer(originCity.GetOwner());
-    const PlotIndexArray * pPath = m_kGraph.GetPathToCity(originCity, destinationCity);
-    if (pPath) UpdateCitiesAlongPath(*pPath, originCity.GetOwner(), -1);
-    LogRouteEnded(reason, originCity, destinationCity, removedRoute.m_kRoute);
-
-    Context::Globals::GetGame()->GetSignals().OnResourceTraded.Dispatch(
-        removedRoute.m_kRoute.GetResourceTypeAttached(), destinationCity, originCity);
-    const Map::Instance & kMap = Map::GetInstance();
-    const Player::UnitID traderUnit = removedRoute.m_kRoute.GetTraderUnit();
-    PlotCoord originalTraderLocation;
-    originalTraderLocation.SetInvalid();
-    Unit::Instance * pTraderUnit = pOwner->GetUnits().Find(traderUnit.GetID());
-    if (pTraderUnit) {
-        originalTraderLocation = pTraderUnit->GetLocation();
-        if (relocateTrader && originalTraderLocation.IsValid() && !pTraderUnit->IsDead() &&
-            !pTraderUnit->IsDelayedDeath()) {
-            PlotCoord preferredLocation;
-            preferredLocation.SetInvalid();
-            City::Instance * pOriginCity = pOwner->GetCities().Find(originCity.GetID());
-            if (pOriginCity && !pOriginCity->IsDelayedDeath())
-                preferredLocation = pOriginCity->GetLocation();
-            RelocateTrader(pTraderUnit, preferredLocation);
-        }
-    }
-
-    Player::Instance * pDestinationPlayer = &Context::Globals::GetPlayer(destinationCity.GetOwner());
-    const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
-    Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
-        pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
-    Reporting::Event::Send(Reporting::Event::Type(0x20f2116e), static_cast<int>(pOwner->GetID()));
-    // GetPathToCity can return null when the edge has no path.
-    if (pPath) {
-        for (int iPlot : *pPath) {
-            const Map::Plot::Instance * pPlot = kMap.GetPlot(iPlot);
-            if (pPlot && pPlot->IsRoute()) {
-                Map::Route::Connections nConnectivityMask =
-                    Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pPlot, 0x3f);
-                Reporting::Event::Send(Reporting::Event::Type(0x7b65ff2eu, 0xa5eea1c0u),
-                                       pPlot->GetLocation(), nConnectivityMask.GetHighBits(),
-                                       nConnectivityMask.GetLowBits());
-            }
-        }
-    }
-    Reporting::Event::Send(Reporting::Event::Type(0x67e685cau), originalTraderLocation, static_cast<int>(pOwner->GetID()));
-    Reporting::Event::Send(Reporting::Event::Type(0x5d706996u), originCity, destinationCity);
 }
 
 // Linux XP2 RVA 0x2c071a0
