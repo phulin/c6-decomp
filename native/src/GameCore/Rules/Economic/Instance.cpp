@@ -232,12 +232,17 @@ FixedPoint Instance::GetHappinessGrowthModifier(HappinessTypes type) {
 // Linux XP2 RVA 0x2be3590
 FixedPoint Instance::GetHappinessNonFoodYieldModifier(const City::Instance& city,
                                                      HappinessTypes type, YieldTypes yield) {
-    const FixedPoint zero(0);
-    if (type == HappinessTypes::NO_HAPPINESS_LEVEL) return zero;
-    const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
-    if (!row || !row->GetNonFoodYieldModifier().IsValid()) return zero;
-    return FixedPoint(row->GetNonFoodYieldModifier().Get())
-        + city.GetCityHappinessYieldModifier(type, yield);
+    const FixedPoint xBase(0);
+    if (type != HappinessTypes::NO_HAPPINESS_LEVEL) {
+        const auto* const row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
+        if (row && row->GetNonFoodYieldModifier().IsValid()) {
+            FixedPoint modifier(0);
+            modifier = FixedPoint(row->GetNonFoodYieldModifier().Get())
+                + city.GetCityHappinessYieldModifier(type, yield);
+            return modifier;
+        }
+    }
+    return xBase;
 }
 
 // Linux XP2 RVA 0x2be3680

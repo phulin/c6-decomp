@@ -715,11 +715,10 @@ int Instance::GetBaseYield(GameCore::YieldTypes eYield) const {
         if (row.m_eYieldToGrant != eYield) continue;
         const auto& yields = Context::Globals::GetMap()->GetImprovementYields();
         const auto type = GetType();
-        const auto source = row.m_eYieldToMirror;
-        unsigned value = yields.GetYieldFrom(type, source, GetPlot(), nullptr);
-        value += GetBaseYieldChange(source);
-        value += GetAppealYield(source);
-        const int modifier = GetAdjacencyYieldModifier(source);
+        unsigned value = yields.GetYieldFrom(type, row.m_eYieldToMirror, GetPlot(), nullptr);
+        value += GetBaseYieldChange(row.m_eYieldToMirror);
+        value += GetAppealYield(row.m_eYieldToMirror);
+        const int modifier = GetAdjacencyYieldModifier(row.m_eYieldToMirror);
         total += modifier ? static_cast<int>(value * (100u + modifier)) / 100 : static_cast<int>(value);
     }
     return static_cast<int>(total);
