@@ -642,16 +642,15 @@ bool Instance::IsBetterAntiAirThan(const Unit::Instance* pNewUnit,
 bool Instance::IsBetterReligiousDefenderThan(const Unit::Instance* pNewUnit,
                                              const Unit::Instance* pExistingUnit,
                                              const Unit::Instance* pkAttacker) {
-    if (pNewUnit && pkAttacker &&
-        pkAttacker->GetReligion().GetReligionType() ==
-            pNewUnit->GetReligion().GetReligionType()) {
-        return false;
+    if (pkAttacker != nullptr && pNewUnit != nullptr) {
+        if (pkAttacker->GetReligion().GetReligionType() == pNewUnit->GetReligion().GetReligionType())
+            return false;
     }
-    if (!pExistingUnit) return true;
-    if (!pNewUnit) return false;
+    if (pExistingUnit == nullptr) return true;
+    if (pNewUnit == nullptr) return false;
     FixedPoint xNewUnitStrength;
     FixedPoint xExistingUnitStrength;
-    if (pkAttacker) {
+    if (pkAttacker != nullptr) {
         xNewUnitStrength = pNewUnit->GetReligion().GetReligiousStrength();
         xExistingUnitStrength = pExistingUnit->GetReligion().GetReligiousStrength();
     }
@@ -664,15 +663,12 @@ DefenseTypes Instance::GetDefenseType(const District::Instance* pkDefender,
                                       const PlotCoord& kFromLocation,
                                       const Unit::Instance* pkAttacker,
                                       CombatTypes) {
-    DefenseTypes eDefenseType = DefenseTypes::DISTRICT_DEFENSE_OUTER;
-    const int iOuterDamage = pkDefender->GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
-    if (iOuterDamage == pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER)) {
-        return eDefenseType;
+    int iOuterDamage = pkDefender->GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
+    if (iOuterDamage != pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER)) {
+        if (!CanBypassOuterDefenses(pkDefender, pkAttacker))
+            return DefenseTypes::DISTRICT_DEFENSE_OUTER;
     }
-    if (CanBypassOuterDefenses(pkDefender, pkAttacker)) {
-        eDefenseType = DefenseTypes::DISTRICT_DEFENSE_GARRISON;
-    }
-    return eDefenseType;
+    return DefenseTypes::DISTRICT_DEFENSE_GARRISON;
 }
 
 // Linux XP2 RVA 0x2be0240
@@ -2554,16 +2550,13 @@ FixedPoint Instance::GetStrengthReductionForDamage(int iPercentDamaged,
                                                     int iStrengthReductionModifier,
                                                     int iReduction,
                                                     ::GameCore::Combat::Results*) {
-    if (iReduction < 0) {
-        iReduction = Context::Globals::GetParameters()->COMBAT_WOUNDED_DAMAGE_MULTIPLIER();
-    }
-    FixedPoint xWoundedDamageMultiplier(iReduction);
-    {
-        FixedPoint xPercentDamaged(static_cast<float>(iStrengthReductionModifier) * 0.01f);
-        FixedPoint xReduction = xWoundedDamageMultiplier * xPercentDamaged;
-        xWoundedDamageMultiplier -= xReduction;
-    }
-    return FixedPoint(static_cast<float>(iPercentDamaged) * 0.01f) * xWoundedDamageMultiplier;
+    FixedPoint xWoundedDamageMultiplier = iReduction < 0
+        ? Context::Globals::GetParameters()->COMBAT_WOUNDED_DAMAGE_MULTIPLIER()
+        : iReduction;
+    xWoundedDamageMultiplier -= xWoundedDamageMultiplier * FixedPoint(iStrengthReductionModifier * 0.01f);
+    FixedPoint xPercentDamaged(iPercentDamaged * 0.01f);
+    FixedPoint xReduction = xPercentDamaged * xWoundedDamageMultiplier;
+    return xReduction;
 }
 
 // Linux XP2 RVA 0x2bdd140
@@ -2654,10 +2647,11 @@ bool Instance::CanAttackPlot(const Unit::Instance* pkAttacker,
 
 // Linux XP2 RVA 0x2be06d0
 bool Instance::CanCapture(const Unit::Instance* pkAttacker, const District::Instance*) {
-    if (pkAttacker->GetRangedCombat() <= pkAttacker->GetCombat(false)) {
-        return pkAttacker->GetBombardCombat() <= pkAttacker->GetCombat(false);
+    if (pkAttacker->GetRangedCombat() > pkAttacker->GetCombat(false) ||
+        pkAttacker->GetBombardCombat() > pkAttacker->GetCombat(false)) {
+        return false;
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2be0720
