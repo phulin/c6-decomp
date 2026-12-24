@@ -1,3 +1,4 @@
+#include "GameCore/BoundedKnapsack.inl"
 #include "RecycledIDContainer.inl"
 #include "Types/VectorEraseRange.inl"
 #include "GameCore/Utilities/Queue.inl"
@@ -205,6 +206,51 @@ struct Object : Lifetime {
     int value;
 };
 
+struct ScoreCell {
+    static inline unsigned defaults;
+    static inline unsigned copies;
+    int value;
+
+    ScoreCell() : value(17) { ++defaults; }
+    ScoreCell(const ScoreCell& other) : value(other.value) { ++copies; }
+    ScoreCell& operator=(const ScoreCell&) = default;
+};
+
+void vectorRows() {
+    // A single temporary initializes the row, even with trivial assignment.
+    static_assert(std::is_trivially_copy_assignable<ScoreCell>::value);
+    eastl::vector<ScoreCell> row(3);
+    assert(ScoreCell::defaults == 1 && ScoreCell::copies == 3);
+    assert(row.size() == 3 && row[0].value == 17 && row[2].value == 17);
+    row[0].value = 1;
+    row[1].value = 2;
+    row[2].value = 3;
+    row.reserve(8);
+    ScoreCell fill;
+    // Exercise both sides of the split between the inserted count and the tail size.
+    row.insert(row.begin() + 1, 1u, fill);
+    assert(row.size() == 4 && row[1].value == 17 && row[2].value == 2 && row[3].value == 3);
+    row.insert(row.end() - 1, 2u, fill);
+    assert(row.size() == 6 && row[3].value == 17 && row[4].value == 17 && row[5].value == 3);
+    row.erase(row.begin() + 1, row.begin() + 3);
+    assert(row.size() == 4 && row[0].value == 1 && row[1].value == 17 && row[3].value == 3);
+    row.resize(1);
+    assert(row.size() == 1 && row[0].value == 1);
+
+    eastl::vector<std::unique_ptr<int>> owned(2);
+    assert(!owned[0] && !owned[1]);
+    owned[1] = std::make_unique<int>(11);
+    owned.erase(owned.begin(), owned.begin() + 1);
+    assert(owned.size() == 1 && *owned[0] == 11);
+
+    using GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack;
+    int scores[] = {3, 8, 5, 1};
+    const auto better = [](int trial, int incumbent) { return trial > incumbent; };
+    assert(bounded_knapsack(scores, scores + 4, 0, better) == scores);
+    const auto end = bounded_knapsack(scores, scores + 4, 2, better);
+    assert(end == scores + 2 && scores[0] == 5 && scores[1] == 8);
+}
+
 void vectorGrowth() {
     eastl::vector<eastl::vector<int>> rows;
     rows.reserve(1);
@@ -270,6 +316,7 @@ int main() {
     lists();
     queues();
     weights();
+    vectorRows();
     vectorGrowth();
     recycled();
 }
