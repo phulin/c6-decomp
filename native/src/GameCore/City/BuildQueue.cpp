@@ -1360,13 +1360,14 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
 }
 
 // Linux XP2 RVA 0x2857170
-bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation,
+bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, const GameCore::PlotCoord & kLocation,
     GameCore::Requirements::Results & kResults, bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq,
     bool bIgnoreLocValidation) const {
+    bool bResult = true;
     if (GetCity().IsDelayedDeath()) return false;
 
     const auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
-    const auto eDistrict = DistrictTypes(Types::GetIndex(eDistrictType));
+    eDistrict = DistrictTypes(Types::GetIndex(eDistrict));
     const auto * const pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
     if (!pDistrictInfo || pDistrictInfo->IsInternalOnly()) {
         kResults.FullFailure = true;
@@ -1402,14 +1403,19 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrictType, const GameCore::
                             return true;
                         }
                     }
-                } else if (!kLocation.IsValid() ||
-                    GetZoningPlot(eDistrict) == Context::Globals::GetMap()->GetPlotIndex(kLocation)) {
-                    kResults.MeetsRequirements = true;
-                    return true;
+                    kResults.FullFailure = true;
+                    kResults.AlreadyExists = true;
+                    return false;
+                } else {
+                    if (!kLocation.IsValid() ||
+                        GetZoningPlot(eDistrict) == Context::Globals::GetMap()->GetPlotIndex(kLocation)) {
+                        kResults.MeetsRequirements = true;
+                        return true;
+                    }
+                    kResults.FullFailure = true;
+                    kResults.AlreadyExists = true;
+                    return false;
                 }
-                kResults.FullFailure = true;
-                kResults.AlreadyExists = true;
-                return false;
             }
         }
         if (HasBeenPlaced(eDistrict)) return false;
@@ -1426,7 +1432,6 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrictType, const GameCore::
         }
     }
 
-    bool bResult = true;
     if (!bIgnoreTechPrereq) {
         bResult = kPlayer.GetDistricts().HaveTechToZone(eDistrict, &kResults.NeededTech);
     }
@@ -1460,7 +1465,8 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrictType, const GameCore::
             kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
         const bool canAutomaticallyHarvestResource =
             Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
-        const bool modifiedValidFeature = pkPlot && GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
+        // XP2 expects a map plot for an explicit location, even when bypassing validation.
+        const bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
         if (bIgnoreLocValidation || (pkPlot && kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
                 GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
                 canAutomaticallyHarvestResource, modifiedValidFeature, m_pCity.get())))
@@ -1625,9 +1631,9 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
             kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
         bool canAutomaticallyHarvestResource =
             Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
-        if (!pkPlot) return false;
+        // XP2 reads the feature before checking the placement plot.
         bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
-        if (!kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
+        if (!pkPlot || !kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
             GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
             canAutomaticallyHarvestResource, modifiedValidFeature, m_pCity.get())) return false;
         if (!pkResults) return true;
@@ -1692,8 +1698,23 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
     if (bAllowUniqueOverride) eBuilding = kPlayer.GetCities().GetBuildBuilding(eBuilding);
     const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
-    if (!pBuildingInfo || pBuildingInfo->IsInternalOnly() || !kPlayer.GetCities().CanEverConstruct(eBuilding) ||
-        kPlayer.GetCities().IsCityProductionBanned(eBuilding) || pBuildingInfo->IsCapital()) {
+    if (!pBuildingInfo) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->IsInternalOnly()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (!kPlayer.GetCities().CanEverConstruct(eBuilding)) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (kPlayer.GetCities().IsCityProductionBanned(eBuilding)) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->IsCapital()) {
         kResults.FullFailure = true;
         return false;
     }
@@ -1851,8 +1872,11 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     if (pBuildingInfo->GetMaxPlayerInstances() >= 0) {
         int iNumInstances = kPlayer.GetCities().GetNumBuildings(eBuilding);
         for (const auto & kCity : kPlayer.GetCities()) {
-            if (kCity.GetComponentID() != GetCity().GetComponentID() &&
-                kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) ++iNumInstances;
+            if (kCity.GetComponentID() != GetCity().GetComponentID()) {
+                if (kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) {
+                    ++iNumInstances;
+                }
+            }
         }
         if (iNumInstances >= pBuildingInfo->GetMaxPlayerInstances()) {
             kResults.FullFailure = true;
@@ -1936,8 +1960,8 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     if (pBuildingInfo->IsEnabledByReligion()) {
         const auto & cityBuildings = m_pCity->GetBuildings();
         for (auto * const & building : Definitions::GetBuildingDefinitions()) {
-            if (building && cityBuildings.HasBuilding(BuildingTypes(building->GetCollectionIndex())) &&
-                building->IsEnabledByReligion()) {
+            const auto eBuildingType = BuildingTypes(building->GetCollectionIndex());
+            if (cityBuildings.HasBuilding(eBuildingType) && building->IsEnabledByReligion()) {
                 kResults.FullFailure = true;
                 return false;
             }
@@ -2000,13 +2024,11 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
                 kResults.IsOccupied = true;
                 kResults.MeetsRequirements = false;
             }
-            const auto * pkDistrictPlot = pkDistrict->GetPlot();
-            if (pkDistrictPlot) {
-                const int iPlotIndex = pkDistrictPlot->GetIndex();
-                if (iPlotIndex >= 0 && Map::Terrain::Manager::Get().IsFlooded(iPlotIndex)) {
-                    kResults.DistrictIsPillaged = true;
-                    kResults.MeetsRequirements = false;
-                }
+            // IsOccupiedByEnemy just read the same completed district's plot.
+            const int iPlotIndex = pkDistrict->GetPlot()->GetIndex();
+            if (iPlotIndex >= 0 && Map::Terrain::Manager::Get().IsFlooded(iPlotIndex)) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
             }
         } else if (kPlayer.GetDistricts().CanEverZone(eUniqueDistrict)) {
             kResults.MeetsRequirements = false;
@@ -2097,39 +2119,64 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
     }
 
     if (queueResults.NeededDistrict != DistrictTypes(-1)) {
-        if (!pkResults) return false;
-        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT");
-        const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(queueResults.NeededDistrict));
-        szString << pDistrictInfo->GetName();
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT");
+            const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(queueResults.NeededDistrict));
+            szString << pDistrictInfo->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
         return false;
+    } else {
+        if (queueResults.DistrictIsPillaged) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+        if (queueResults.LocationIsContaminated) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
+        if (queueResults.DistrictIsOccupied) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+            return false;
+        }
     }
-    if (queueResults.DistrictIsPillaged) {
-        if (!pkResults) return false;
-        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
-        return false;
-    }
-    if (queueResults.LocationIsContaminated) {
-        if (!pkResults) return false;
-        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
-        return false;
-    }
-    if (queueResults.DistrictIsOccupied) {
-        if (!pkResults) return false;
-        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
-        return false;
-    }
-
-    if (queueResults.NeededAdjacentDistrict != DistrictTypes(-1) && pkResults) {
-        Localization::String szString = Localization::Lookup(
-            "LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT");
-        const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(
-            uint(queueResults.NeededAdjacentDistrict));
-        szString << pDistrictInfo->GetName();
-        Reporting::AddString(*pkResults, 0x87150719u, szString);
+    if (queueResults.NeededAdjacentDistrict != DistrictTypes(-1)) {
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT");
+            const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(
+                uint(queueResults.NeededAdjacentDistrict));
+            szString << pDistrictInfo->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+    } else {
+        if (queueResults.DistrictIsPillaged) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
+        if (queueResults.LocationIsContaminated) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
+        if (queueResults.DistrictIsOccupied) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
+        }
     }
 
     if (queueResults.NeededBuilding != BuildingTypes(-1) && !bIgnoreBuildingPrereq) {
@@ -2154,8 +2201,8 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         }
 
         const auto * pPrereqBuildingInfo = buildings.At(uint(queueResults.NeededBuilding));
-        if (!pPrereqBuildingInfo) return false;
-        if (pPrereqBuildingInfo->GetOuterDefenseHitPoints().IsValid() &&
+        // XP2 expects NeededBuilding to identify a real building even in the fallback message.
+        if (pPrereqBuildingInfo && pPrereqBuildingInfo->GetOuterDefenseHitPoints().IsValid() &&
             pPrereqBuildingInfo->GetOuterDefenseHitPoints().Get() > 0) {
             if (!bIgnoreBuildingPrereq && GetCity().GetCombat().GetHighestOuterDefenseDamage() > 0) {
                 Localization::String repairString = Localization::Lookup(
@@ -2231,8 +2278,8 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         return false;
     }
 
+    // The requirements pass above rejected missing building definitions.
     const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
-    if (!pBuildingInfo) return false;
     const GameCore::City::Buildings & kCityBuildings = GetCity().GetBuildings();
     const bool bHasBuilding = kCityBuildings.HasBuilding(eBuilding);
     if (pBuildingInfo->IsRequiresPlacement() && !kLocation.IsValid() &&
@@ -2293,17 +2340,13 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
         const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
         const auto * pkPlot = pkMap->GetPlot(kLocation);
-        if (!pkPlot) {
-            if (pkResults) pkResults->SetVariant(0x42fe8848u, true);
-            return false;
-        }
-
+        // Like district zoning, explicit wonder placement expects an on-map plot.
         const bool modifiedValidFeature = GetValidFeatureForWonder(pkPlot->GetFeatureType());
         const bool canAutomaticallyRemoveFeature =
             kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
         const bool canAutomaticallyHarvestResource =
             Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
-        const bool canHaveWonder = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+        const bool canHaveWonder = pkPlot && kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
             GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
             false, modifiedValidFeature, m_pCity.get());
         if (!canHaveWonder) {
@@ -2363,23 +2406,29 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     if (GetCity().IsDelayedDeath()) return false;
 
     auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
-    if (!kPlayer.GetUnits().CanEverTrain(eUnit) || kPlayer.GetUnits().IsBuildDisabled(eUnit)) return false;
+    if (!kPlayer.GetUnits().CanEverTrain(eUnit)) return false;
+    if (kPlayer.GetUnits().IsBuildDisabled(eUnit)) return false;
     const auto * pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
-    if (!pUnitInfo || !IsValidDomainForUnit(eUnit)) return false;
+    if (!pUnitInfo) return false;
+    if (!IsValidDomainForUnit(eUnit)) return false;
 
     const auto * pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
     if (pUnitXP2Info && pUnitXP2Info->IsMajorCivOnly() && !kPlayer.IsMajor()) return false;
 
+    bool bTechValid = true;
     const auto * prereqTech = pUnitInfo->GetPrereqTechReference();
     if (prereqTech && !ignorePrereqs) {
         const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
-        if (!kPlayer.GetTechs().HasTech(eTech)) return false;
+        bTechValid = kPlayer.GetTechs().HasTech(eTech);
     }
+    if (!bTechValid) return false;
+    bool bCivicValid = true;
     const auto * prereqCivic = pUnitInfo->GetPrereqCivicReference();
     if (prereqCivic && !ignorePrereqs) {
         const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
-        if (!kPlayer.GetCulture().HasCivic(eCivic)) return false;
+        bCivicValid = kPlayer.GetCulture().HasCivic(eCivic);
     }
+    if (!bCivicValid) return false;
 
     if (Rules::Units::Get().IsUnitObsolete(eUnit, kPlayer) && !ignorePrereqs) return false;
 
@@ -2552,58 +2601,65 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         bool bCityCenterOccupied = false;
         if (GetCity().HasDistrict()) {
             const auto & kCityCenterDistrict = GetCity().GetDistrict();
-            bCityCenterPillaged = pCityDistricts.AreAllPillaged(kCityCenterDistrict.GetType());
-            bCityCenterContaminated = pCityDistricts.IsContaminated(kCityCenterDistrict.GetType()) &&
-                !bCityCenterTrainWhenContaminated;
-            bCityCenterOccupied = pCityDistricts.IsOccupiedByEnemy(kCityCenterDistrict.GetType());
+            if (pCityDistricts.AreAllPillaged(kCityCenterDistrict.GetType())) bCityCenterPillaged = true;
+            if (pCityDistricts.IsContaminated(kCityCenterDistrict.GetType()) &&
+                !bCityCenterTrainWhenContaminated) bCityCenterContaminated = true;
+            if (pCityDistricts.IsOccupiedByEnemy(kCityCenterDistrict.GetType())) bCityCenterOccupied = true;
         }
 
-        const bool bIsCombatUnit = pUnitInfo->GetCombat() > 0 || pUnitInfo->GetRangedCombat() > 0 ||
-            pUnitInfo->GetBombard() > 0;
         bool bHasMilitaryDistrict = false;
-        if (bIsCombatUnit) {
+        if (pUnitInfo->GetCombat() > 0 || pUnitInfo->GetRangedCombat() > 0 ||
+            pUnitInfo->GetBombard() > 0) {
             const auto eUnitDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
             for (auto it = kDistricts.Begin(); it != kDistricts.End(); ++it) {
                 const auto * pDistrict = kDistricts.Find(*it);
-                if (!pDistrict || !pDistrict->IsComplete() || pDistrict->GetMilitaryDomain() != eUnitDomain)
-                    continue;
-                bHasMilitaryDistrict = true;
-                const bool bMilitaryDistrictPillaged = pCityDistricts.AreAllPillaged(pDistrict->GetType());
-                const bool bMilitaryDistrictContaminated = pCityDistricts.IsContaminated(pDistrict->GetType());
-                const bool bMilitaryDistrictOccupied = pCityDistricts.IsOccupiedByEnemy(pDistrict->GetType());
-                bool bOnlyConsiderMilitaryDistrict = false;
-                if (pDistrict->GetMilitaryDomain() == DomainTypes::DOMAIN_SEA) {
-                    const auto * pkPlot = GetCity().GetPlot();
-                    bOnlyConsiderMilitaryDistrict = pkPlot && pkPlot->HasCityAttributes() &&
-                        !pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
-                }
+                if (pDistrict && pDistrict->IsComplete()) {
+                    if (pDistrict->GetMilitaryDomain() == eUnitDomain) {
+                        bHasMilitaryDistrict = true;
+                        bool bMilitaryDistrictPillaged = false;
+                        bool bMilitaryDistrictContaminated = false;
+                        bool bMilitaryDistrictOccupied = false;
+                        if (pCityDistricts.AreAllPillaged(pDistrict->GetType())) bMilitaryDistrictPillaged = true;
+                        if (pCityDistricts.IsContaminated(pDistrict->GetType())) bMilitaryDistrictContaminated = true;
+                        if (pCityDistricts.IsOccupiedByEnemy(pDistrict->GetType())) bMilitaryDistrictOccupied = true;
+                        bool bOnlyConsiderMilitaryDistrict = false;
+                        if (pDistrict->GetMilitaryDomain() == DomainTypes::DOMAIN_SEA) {
+                            // Training at a military district assumes the city is placed.
+                            const auto * pkPlot = GetCity().GetPlot();
+                            if (pkPlot->HasCityAttributes() &&
+                                !pkPlot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA)) {
+                                bOnlyConsiderMilitaryDistrict = true;
+                            }
+                        }
 
-                if (bMilitaryDistrictPillaged &&
-                        (bCityCenterPillaged || bOnlyConsiderMilitaryDistrict)) {
-                    bDistrictIsPillaged = true;
-                    if (pkResults) {
-                        const char * szKey = bOnlyConsiderMilitaryDistrict ?
-                            "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED" : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED";
-                        Localization::String szString = Localization::Lookup(szKey);
-                        Reporting::AddString(*pkResults, 0x87150719u, szString);
-                    }
-                }
-                if (bMilitaryDistrictContaminated &&
-                        (bCityCenterContaminated || bOnlyConsiderMilitaryDistrict)) {
-                    bDistrictIsContaminated = true;
-                    if (pkResults) {
-                        Localization::String szString = Localization::Lookup(
-                            "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
-                        Reporting::AddString(*pkResults, 0x87150719u, szString);
-                    }
-                }
-                if (bMilitaryDistrictOccupied &&
-                        (bCityCenterOccupied || bOnlyConsiderMilitaryDistrict)) {
-                    bDistrictOccupied = true;
-                    if (pkResults) {
-                        Localization::String szString = Localization::Lookup(
-                            "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
-                        Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        if (bMilitaryDistrictPillaged &&
+                                (bCityCenterPillaged || bOnlyConsiderMilitaryDistrict)) {
+                            bDistrictIsPillaged = true;
+                            if (pkResults) {
+                                const char * szKey = bOnlyConsiderMilitaryDistrict ?
+                                    "LOC_UNIT_TRAIN_REQUIRED_DISTRICT_DESTROYED" : "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED";
+                                Localization::String szString = Localization::Lookup(szKey);
+                                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            }
+                        }
+                        if (bMilitaryDistrictContaminated &&
+                                (bCityCenterContaminated || bOnlyConsiderMilitaryDistrict)) {
+                            bDistrictIsContaminated = true;
+                            if (pkResults) {
+                                Localization::String szString = Localization::Lookup(
+                                    "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_CONTAMINATED");
+                                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            }
+                        }
+                        if (bMilitaryDistrictOccupied &&
+                                (bCityCenterOccupied || bOnlyConsiderMilitaryDistrict)) {
+                            bDistrictOccupied = true;
+                            if (pkResults) {
+                                Localization::String szString = Localization::Lookup(
+                                    "LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_OCCUPIED_BY_ENEMY");
+                                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            }
+                        }
                     }
                 }
             }
@@ -2790,7 +2846,7 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
             const GameCore::Definition::DistrictReplaceReferenceCollection & replacementDistricts =
                 prereqDistrict->GetReplacedByCollection();
             for (const GameCore::Definition::DistrictReplace *const & replacementDistrictRef : replacementDistricts) {
-                if (!replacementDistrictRef) continue;
+                // CollectionPropertyBuilder stores only resolved rows. Their targets can be absent.
                 const GameCore::Definition::District *const replacementDistrict =
                     replacementDistrictRef->GetReplacementDistrictReference();
                 if (!replacementDistrict) continue;
@@ -2808,8 +2864,8 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     bool bConsumeBuildingValid = true;
     for (GameCore::Definition::Project_BuildingCost *const pProjectBuildingCostInfo :
          Definitions::GetProject_BuildingCostDefinitions()) {
-        if (!pProjectBuildingCostInfo || pProjectInfo->GetProjectTypeHash() !=
-                pProjectBuildingCostInfo->GetProjectTypeHash()) continue;
+        // DefinitionCollectionBuilder indexes each cost row before insertion.
+        if (pProjectInfo->GetProjectTypeHash() != pProjectBuildingCostInfo->GetProjectTypeHash()) continue;
         if (!pProjectBuildingCostInfo->GetConsumedBuildingReference()) continue;
         auto eConsumeBuilding = BuildingTypes(
             pProjectBuildingCostInfo->GetConsumedBuildingReference()->GetCollectionIndex());
@@ -3152,8 +3208,9 @@ bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistr
     auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
     auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
     const auto eNewDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
-    if (!pkDistrictPlot) return false;
+    // XP2 requires an on-map district location before reading the previous district.
     const auto eOldDistrict = CManager::EditAttributes(pkDistrictPlot).GetDistrictType();
+    if (!pkDistrictPlot) return false;
 
     auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
     auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
