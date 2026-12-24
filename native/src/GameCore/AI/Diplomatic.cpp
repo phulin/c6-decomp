@@ -13,6 +13,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/AI/Diplomatic.inl"
+#include "GameCore/AI/DiplomaticEvaluators.inl"
 #include "GameCore/AI/DiplomaticActionHandler.inl"
 #include "GameCore/AI/DiplomaticState.inl"
 #include "GameCore/AI/StateVector.inl"
@@ -405,12 +406,6 @@ void Diplomatic::ClearRequestedItems() {
 // Linux XP2 RVA 0x208ec30
 const ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> > & Diplomatic::GetInfluenceModifiers() const {
     return m_influenceModifiers;
-}
-
-// Linux XP2 RVA 0x20a09a0
-// Keep the weak XP2 entry point even when the alliance support caller is absent.
-[[gnu::used]] inline GameCore::AI::ActionEvalVector& Diplomatic::EditDiploActionEvaluators() {
-    return m_diploActionEvaluator.edit();
 }
 
 } // namespace GameCore::AI
