@@ -79,6 +79,30 @@ def infer_access(records, problems):
                     break
 
 
+def infer_effect_dispatch(raw, records, archetypes, problems):
+    """Recover devirtualized Initialize calls from XP2 EffectFactory::Create."""
+    # The canonical template merges Create RVAs. Join the individual
+    # instantiations to the GNU objdump groups in docs/templates/factories.
+    factories = {_arguments(r["name"])[0]: m["rva"]
+                 for r in raw if r["name"].startswith("GameEffects::Factories::EffectFactory<")
+                 for m in r["members"] if m["name"] == "Create" and m.get("rva")}
+    bases = {b["name"] for r in records for b in r.get("bases", [])}
+    for record in records:
+        owner = record["name"]
+        if owner not in factories or owner in bases:
+            continue
+        address = factories[owner]
+        form = archetypes.get(address)
+        # All 768 leaves with direct or elided Initialize also have direct
+        # destructor jumps in __on_zero_shared (e.g. 0x25e1324). F25 calls
+        # slot zero at 0x24f48d9 and 0x261f7a9 and destroys through +0x58
+        # at 0x24f4b38 and 0x261f9f8. Keep both of those products open.
+        if form in {"F17", "F20", "F21", "F22", "F23", "F24"}:
+            record["final"] = True
+            problems.append(dict(name=owner, reason="inferred final effect class",
+                                 witness=f"EffectFactory::Create {address:#x} ({form})"))
+
+
 def _arguments(name):
     """Split an extracted method template-id, respecting nested type arguments."""
     depth = 0
@@ -319,6 +343,8 @@ def render(record: dict, records: dict[str, dict], problems: list[dict]) -> str:
 def _render(record, records, problems, parents, anonymous):
     owner = record["name"]
     head = _head(record, anonymous)
+    if record.get("final"):
+        head += " final"
     if record.get("bases"):
         head += " : " + ", ".join(base["decl"] for base in record["bases"])
     lines = []
@@ -765,6 +791,14 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred in-class default constructor",
                                  witness="0x244cd30, 0x244ff60"))
             decl = decl.removesuffix(";") + " = default;"
+        # DiplomacySimpleEffect has subclasses and virtual destruction
+        # (0x24df8a8), yet its factory directly calls the same Initialize
+        # as all 55 derived factories. They override separate hooks.
+        if (owner == "GameEffects::Effects::DiplomacyBaseEffect" and 0x2365ee0 in addresses
+                and decl == "virtual bool Initialize(const GameEffects::EffectParameters & parameters);"):
+            problems.append(dict(name=owner, reason="inferred final diplomacy initializer",
+                                 witness="0x24df606, 0x24d3626"))
+            decl = decl.removesuffix(";") + " final;"
         # All 203 SimpleRequirement and 71 ConstRequirement derived vtables
         # reuse their respective base slots (+0x30, +0x38). XP2 calls these
         # directly. Keep the IRequirement slots virtual for other implementations.

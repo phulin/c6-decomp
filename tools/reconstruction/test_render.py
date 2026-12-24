@@ -2,9 +2,9 @@
 import unittest
 
 if __package__:
-    from .render import enum_decl, infer_access, render
+    from .render import enum_decl, infer_access, infer_effect_dispatch, render
 else:
-    from render import enum_decl, infer_access, render
+    from render import enum_decl, infer_access, infer_effect_dispatch, render
 
 
 def member(kind, name, decl, access="public", **kwargs):
@@ -377,6 +377,39 @@ class RenderTest(unittest.TestCase):
             self.assertIn(f"// XP2 declaration 0x1234\n    ~{name}();",
                           self.draw(record(owner, addressed)))
             self.assertNotIn("= default;", self.draw(record("Other::" + name, destructor)))
+
+    def test_effect_dispatch_uses_create_witness_and_excludes_bases(self):
+        def effect(name, *bases):
+            return record("GameEffects::Effects::" + name,
+                          bases=[dict(name=b["name"], decl="public " + b["name"]) for b in bases])
+
+        def factory(product, address):
+            return record("GameEffects::Factories::EffectFactory<" + product["name"] + ">",
+                          member("method", "Create", "void Create();", rva=address))
+
+        base = effect("DiplomacySimpleEffect")
+        leaf = effect("DiplomacyAgendaBullMoose", base)
+        inherited = effect("ExploreEntireMap")
+        indirect = effect("GrantRouteInRadius")
+        unknown = effect("Unknown")
+        products = [base, leaf, inherited, indirect, unknown]
+        raw = [factory(base, 0x24df5d0), factory(leaf, 0x24d35f0), factory(inherited, 0x24e1150),
+               factory(indirect, 0x261f770), factory(unknown, 1)]
+        groups = {0x24df5d0: "F24", 0x24d35f0: "F24", 0x24e1150: "F20", 0x261f770: "F25"}
+        infer_effect_dispatch(raw, products, groups, self.problems)
+        self.assertIn("class DiplomacyAgendaBullMoose final : public", self.draw(leaf))
+        self.assertIn("class ExploreEntireMap final {", self.draw(inherited))
+        for product in (base, indirect, unknown):
+            self.assertNotIn("final", self.draw(product))
+        self.assertIn("0x24d35f0", self.problems[0]["witness"])
+
+    def test_only_diplomacy_initializer_is_final_on_effect_bases(self):
+        decl = "virtual bool Initialize(const GameEffects::EffectParameters & parameters);"
+        initialize = member("method", "Initialize", decl, rva=0x2365ee0)
+        base = self.draw(record("GameEffects::Effects::DiplomacyBaseEffect", initialize))
+        self.assertIn("class DiplomacyBaseEffect {", base)
+        self.assertIn("parameters) final;", base)
+        self.assertNotIn("final", self.draw(record("GameEffects::Effects::BaseEffect", initialize)))
 
     def test_final_requirement_accessors_preserve_interface_dispatch(self):
         getters = [member("method", name, f"virtual const Ref & {name}() const;", rva=rva)
