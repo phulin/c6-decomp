@@ -4106,8 +4106,8 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
             break;
         }
     }
-    if (receiver->GetID() == m_pPlayer->GetID() && receiver->IsMajor() &&
-        declarer->IsMajor()) {
+    if (receiver->GetID() == m_pPlayer->GetID() && declarer->IsMajor() &&
+        receiver->IsMajor()) {
         m_iTurnLastWarReceived = Context::Globals::GetGame()->GetCurrentGameTurn();
     }
 
@@ -4121,37 +4121,34 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
         DeclareWarOn(declarer->GetID(), WarTypes::DEFENSIVE_PACT, false, false, false);
     }
 
-    const PlayerTypes declarerID = declarer->GetID();
-    if (HasMet(declarerID)) {
-        if (eWarType == WarTypes::PROTECTORATE_WAR) {
-            if (!IsAtWarWith(declarerID)) {
-                EditPlayer().EditStats().ChangeMetCityStateWarCounts(declarerID, 1);
+    if (eWarType == WarTypes::PROTECTORATE_WAR) {
+        if (HasMet(declarer->GetID()) && !IsAtWarWith(declarer->GetID())) {
+            EditPlayer().EditStats().ChangeMetCityStateWarCounts(declarer->GetID(), 1);
+        }
+    } else {
+        if (HasMet(declarer->GetID()) && !IsAtWarWith(declarer->GetID())) {
+            if (receiver->GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
+                EditPlayer().EditStats().ChangeMetCityStateWarCounts(declarer->GetID(), -1);
             }
-        } else if (!IsAtWarWith(declarerID) &&
-                   receiver->GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
-            EditPlayer().EditStats().ChangeMetCityStateWarCounts(declarerID, -1);
         }
     }
 
-    int warmongerPoints = 0;
     if (HasMet(declarer->GetID()) && declarer->IsMajor()) {
-        const PlayerTypes declarerID = declarer->GetID();
-        const PlayerTypes receiverID = receiver->GetID();
-        const PlayerTypes playerID = m_pPlayer->GetID();
         const int grievanceScore =
-            Game::DiplomaticRelations::Get().GetGrievanceScore(declarerID, receiverID);
-        warmongerPoints = declarer->GetDiplomacy().ComputeDOWWarmongerPoints(receiverID, eWarType);
-        if (playerID != receiverID) {
+            Game::DiplomaticRelations::Get().GetGrievanceScore(declarer->GetID(), receiver->GetID());
+        int warmongerPoints =
+            declarer->GetDiplomacy().ComputeDOWWarmongerPoints(receiver->GetID(), eWarType);
+        if (GetPlayer().GetID() != receiver->GetID()) {
             if (receiver->IsMajor()) {
                 if (grievanceScore < 0) {
                     warmongerPoints = warmongerPoints *
                         Context::Globals::GetParameters()->SHARE_WAR_GRIEVANCES_DEFENSIVE_PERCENT() /
                         100;
                 }
-                if (HasAllied(receiverID)) {
+                if (HasAllied(receiver->GetID())) {
                     warmongerPoints = warmongerPoints *
                         Context::Globals::GetParameters()->SHARE_WAR_GRIEVANCES_ALLY() / 100;
-                } else if (HasDeclaredFriendship(receiverID)) {
+                } else if (HasDeclaredFriendship(receiver->GetID())) {
                     warmongerPoints = warmongerPoints *
                         Context::Globals::GetParameters()
                             ->SHARE_WAR_GRIEVANCES_DECLARED_FRIENDS() /
@@ -4160,10 +4157,10 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
                     warmongerPoints = 0;
                 }
             } else if (receiver->IsMinor()) {
-                if (receiver->GetInfluence().GetSuzerain() == playerID) {
+                if (receiver->GetInfluence().GetSuzerain() == GetPlayer().GetID()) {
                     warmongerPoints =
                         Context::Globals::GetParameters()->GRIEVANCES_SUZERAIN_CITY_STATE_DOW();
-                } else if (receiver->GetInfluence().GetTokensReceived(playerID) > 0) {
+                } else if (receiver->GetInfluence().GetTokensReceived(GetPlayer().GetID()) > 0) {
                     warmongerPoints =
                         Context::Globals::GetParameters()->GRIEVANCES_HAVE_ENVOYS_CITY_STATE_DOW();
                 } else {
@@ -4172,47 +4169,51 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
             }
         }
 
-        if (warmongerPoints != 0 && (receiver->IsMajor() || receiver->IsMinor())) {
+        if (receiver->IsMajor() && warmongerPoints != 0) {
             const char* descriptionKey = "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED";
             const char* descriptionArgument = nullptr;
-            if (receiver->IsMinor() || playerID != receiverID) {
+            if (GetPlayer().GetID() != receiver->GetID() && HasAllied(receiver->GetID())) {
+                descriptionKey = "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED_ALLY";
                 descriptionArgument = Context::Globals::GetConfiguration()
-                    ->GetPlayerConfiguration(static_cast<unsigned int>(receiverID))
+                    ->GetPlayerConfiguration(static_cast<unsigned int>(receiver->GetID()))
                     .GetCivilizationShortDescription();
-                if (receiver->IsMinor()) {
-                    descriptionKey = "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_WAR_DECLARED";
-                } else if (HasAllied(receiverID)) {
-                    descriptionKey = "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED_ALLY";
-                } else {
-                    descriptionKey = "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED_FRIEND";
-                }
+            } else if (GetPlayer().GetID() != receiver->GetID() &&
+                       HasDeclaredFriendship(receiver->GetID())) {
+                descriptionKey = "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED_FRIEND";
+                descriptionArgument = Context::Globals::GetConfiguration()
+                    ->GetPlayerConfiguration(static_cast<unsigned int>(receiver->GetID()))
+                    .GetCivilizationShortDescription();
             }
-            ApplyGrievancesFromPlayer(declarerID, warmongerPoints, descriptionKey,
+            ApplyGrievancesFromPlayer(declarer->GetID(), warmongerPoints, descriptionKey,
                                       descriptionArgument, false);
+        } else if (receiver->IsMinor() && warmongerPoints != 0) {
+            const char* descriptionArgument = Context::Globals::GetConfiguration()
+                ->GetPlayerConfiguration(static_cast<unsigned int>(receiver->GetID()))
+                .GetCivilizationShortDescription();
+            ApplyGrievancesFromPlayer(declarer->GetID(), warmongerPoints,
+                                      "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_WAR_DECLARED",
+                                      descriptionArgument, false);
+        }
+
+        if (GetPlayer().GetID() != receiver->GetID() && warmongerPoints != 0) {
+            Localization::String szMessage =
+                Localization::Lookup("LOC_DIPLOACTION_INTEL_GRIEVANCES");
+            Localization::String szSummary =
+                Localization::Lookup("LOC_NOTIFICATION_GRIEVANCES_AGAINST_YOU_SUMMARY");
+            szSummary << declarer->GetCivilizationDescription();
+            szSummary << receiver->GetCivilizationDescription();
+            szSummary << warmongerPoints;
+            Reporting::Value value(0xf06a2af2u, static_cast<int32>(declarer->GetID()));
+            Reporting::Notification::Send(GetPlayer().GetID(), Reporting::Notification::Type(0x83c34d2au),
+                                           szMessage, szSummary, value);
         }
     }
 
-    if (warmongerPoints != 0 && m_pPlayer->GetID() != receiver->GetID()) {
-        Localization::String szMessage =
-            Localization::Lookup("LOC_DIPLOACTION_INTEL_GRIEVANCES");
-        Localization::String szSummary =
-            Localization::Lookup("LOC_NOTIFICATION_GRIEVANCES_AGAINST_YOU_SUMMARY");
-        szSummary << declarer->GetCivilizationDescription();
-        szSummary << receiver->GetCivilizationDescription();
-        szSummary << warmongerPoints;
-        Reporting::Value value(0xf06a2af2u,
-                               static_cast<int32>(declarer->GetID()));
-        Reporting::Notification::Type type(0x83c34d2au);
-        Reporting::Notification::Send(m_pPlayer->GetID(), type, szMessage, szSummary, value);
-    }
-
-    if (receiver->GetID() == m_pPlayer->GetID()) {
-        const PlayerTypes declarerID = declarer->GetID();
+    if (GetPlayer().GetID() == receiver->GetID()) {
         bool promiseBroken = false;
-        const PromiseTypes promiseType = static_cast<PromiseTypes>(0x9c55a0d8u);
-        if (IsPromiseMade(declarerID, promiseType, nullptr, &promiseBroken, nullptr) &&
-            !promiseBroken) {
-            BreakPromise(declarerID, promiseType);
+        if (IsPromiseMade(declarer->GetID(), PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME,
+                          nullptr, &promiseBroken, nullptr) && !promiseBroken) {
+            BreakPromise(declarer->GetID(), PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME);
         }
     }
 }
