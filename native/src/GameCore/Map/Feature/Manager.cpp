@@ -1,3 +1,11 @@
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/Feature_XP2.inl"
+#include "GameCore/Definition/RealismSetting.inl"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
+#include "GameCore/Context/Configuration.inl"
+#include "GameCore/Player/AliveIDs.inl"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/NamedVolcanoCivilization.inl"
 #include "GameCore/Definition/NamedVolcano.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -75,7 +83,6 @@
 #include "GameCore/Context/Instance.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "Platform/Memory.hpp"
-#include "String/BasicT.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -536,7 +543,11 @@ void Manager::EruptVolcano(GameCore::NamedVolcanoTypes eVolcano,
                 const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
                 if (pFeature) {
                     const auto * pFeature2 = pkFeaturesXP2.Find(pFeature->GetFeatureTypeHash());
-                    if (pFeature->IsRemovable() || (pFeature2 && !pFeature2->IsEruptable())) continue;
+                    if (pFeature2) {
+                        if (!pFeature->IsRemovable() && !pFeature2->IsEruptable()) continue;
+                    } else if (!pFeature->IsRemovable()) {
+                        continue;
+                    }
                 }
             }
             const int iPlotIndex = pAdjacentPlot->GetIndex();
@@ -562,11 +573,10 @@ void Manager::EruptVolcano(GameCore::NamedVolcanoTypes eVolcano,
                     pkMap->GetPlotDistance(kLocation, pkLoopPlot->GetLocation()) != 2) continue;
                 const int iPlotIndex = pkLoopPlot->GetIndex();
                 for (const auto * kDamage : pEventDamages) {
-                    const int iPercentChance = kDamage->GetPercentage();
-                    const int iExtraRangeChance = kDamage->GetExtraRangePercentage() * iPercentChance;
+                    const int iPercentChance = kDamage->GetPercentage() * kDamage->GetExtraRangePercentage() / 100;
                     const int iDiceRoll = GameCore::Game::GetInstance().GetRandNum(
                         100, "Extra Range Chance");
-                    if (iExtraRangeChance / 100 > iDiceRoll)
+                    if (iPercentChance > iDiceRoll)
                         kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
                                                   allDamageDealt);
                 }
@@ -579,8 +589,7 @@ void Manager::EruptVolcano(GameCore::NamedVolcanoTypes eVolcano,
         GameCore::Reporting::Value(0x8c468e3cu, kLocation),
         GameCore::Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()));
     allDamageDealt.SendSignal(eEvent);
-    const auto & alivePlayers = GameCore::Player::Manager::GetInstance().GetAliveIDs();
-    for (GameCore::PlayerTypes ePlayerID : alivePlayers) {
+    for (GameCore::PlayerTypes ePlayerID : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         iTilesDamaged += allDamageDealt.GetAffectedTilesCount(ePlayerID);
         iPopLost += allDamageDealt.GetKilledPopCount(ePlayerID);
         iUnitsLost += allDamageDealt.GetKilledUnitsCount(ePlayerID);
@@ -663,44 +672,38 @@ int Manager::PopulatePossibleEvents(
     int iWeightAllocated = 0;
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     const auto * pkEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
-    if (!pkEvent || pkEvent->GetEffectOperatorTypeHash() != 0x31fbdf53u ||
-        fOccurrences <= 0.0f) return iWeightAllocated;
-
-    const int iSeverity = pkEvent->GetSeverity();
-    const auto & volcanoes = m_aVolcanoes.get();
-    auto it = volcanoes.begin();
-    const auto end = volcanoes.end();
-    if (it == end) return iWeightAllocated;
-    const int iOccurrences = static_cast<int>(fOccurrences * 10.0f);
-    int iAllocated = 0;
-    for (; it != end; ++it) {
-        if (!it->IsActive() || it->m_eVolcano == NamedVolcanoTypes{-1}) continue;
-        const int iPreviousOccurrences = it->GetEruptions(
-            static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
-        const int iFirstTimeOccurrenceBoost =
-            GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
-        GameCore::Game::PossibleEvent kNewEvent;
-        kNewEvent.m_eRandomEvent = eEvent;
-        kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
-        kNewEvent.m_eRiver = GameCore::NamedRiverTypes{-1};
-        kNewEvent.m_eVolcano = it->m_eVolcano;
-        kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes{-1};
-        pkEventList->push_back(kNewEvent);
-        int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
-            iOccurrences / 100;
-        const float fWeight = static_cast<float>(iWeight);
-        const int iThisClimateBoost = static_cast<int>(
-            static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * fWeight *
-            GameCore::Game::Climate::Manager::Get().GetTemperatureChange()) / 100;
-        iWeight += iThisClimateBoost;
-        GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
-        (void)pkMostRecentEvent;
-        const int iEventIndex = static_cast<int>(pkEventList->size()) - 1;
-        pkWeightedList->push_back(iEventIndex, iWeight);
-        iAllocated += iWeight;
-        iClimateIncreasedWeight += iThisClimateBoost;
+    if (pkEvent && pkEvent->GetEffectOperatorTypeHash() == 0x31fbdf53u && fOccurrences > 0.0f) {
+        const int iSeverity = pkEvent->GetSeverity();
+        const auto & volcanoes = m_aVolcanoes.get();
+        for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+            if (it->IsActive() && it->m_eVolcano != NamedVolcanoTypes{-1}) {
+                const int iPreviousOccurrences = it->GetEruptions(
+                    static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
+                const int iFirstTimeOccurrenceBoost =
+                    GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
+                GameCore::Game::PossibleEvent kNewEvent;
+                kNewEvent.m_eRandomEvent = eEvent;
+                kNewEvent.m_eRiver = GameCore::NamedRiverTypes{-1};
+                kNewEvent.m_eVolcano = it->m_eVolcano;
+                kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes{-1};
+                kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
+                pkEventList->push_back(kNewEvent);
+                int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
+                    static_cast<int>(fOccurrences * 10.0f) / 100;
+                const float fWeight = static_cast<float>(iWeight);
+                const int iThisClimateBoost = static_cast<int>(
+                    fWeight * static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) *
+                    GameCore::Game::Climate::Manager::Get().GetTemperatureChange()) / 100;
+                iWeight += iThisClimateBoost;
+                GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
+                (void)pkMostRecentEvent;
+                const int iEventIndex = static_cast<int>(pkEventList->size()) - 1;
+                pkWeightedList->push_back(iEventIndex, iWeight);
+                iWeightAllocated += iWeight;
+                iClimateIncreasedWeight += iThisClimateBoost;
+            }
+        }
     }
-    iWeightAllocated = iAllocated;
     return iWeightAllocated;
 }
 
@@ -869,28 +872,24 @@ int Manager::PopulatePossibleEventsNaturalWonders(
     const auto * pkEvent = pRandomEvents.Find(static_cast<uint>(eEvent));
     const int iSeverity = pkEvent->GetSeverity();
     const auto & volcanoes = m_aNaturalWonderVolcanoes.get();
-    auto it = volcanoes.begin();
-    const auto end = volcanoes.end();
-    if (it != end) {
-        const int iOccurrences = static_cast<int>(fOccurrences * 10.0f);
-        for (; it != end; ++it) {
-            if (it->m_eNaturalWonderVolcano != eFeature || !it->IsActive()) continue;
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+        if (it->m_eNaturalWonderVolcano == eFeature) {
             const int iPreviousOccurrences = it->GetEruptions(
                 static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
             const int iFirstTimeOccurrenceBoost =
                 GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
             GameCore::Game::PossibleEvent kNewEvent;
             kNewEvent.m_eRandomEvent = eEvent;
-            kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
             kNewEvent.m_eRiver = GameCore::NamedRiverTypes{-1};
             kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes{-1};
-            kNewEvent.m_eNaturalWonderVolcano = eFeature;
+            kNewEvent.m_eNaturalWonderVolcano = it->m_eNaturalWonderVolcano;
+            kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
             pkEventList->push_back(kNewEvent);
             int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
-                iOccurrences / 100;
+                static_cast<int>(fOccurrences * 10.0f) / 100;
             const float fWeight = static_cast<float>(iWeight);
             const int iThisClimateBoost = static_cast<int>(
-                static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * fWeight *
+                fWeight * static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) *
                 GameCore::Game::Climate::Manager::Get().GetTemperatureChange()) / 100;
             iWeight += iThisClimateBoost;
             GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();

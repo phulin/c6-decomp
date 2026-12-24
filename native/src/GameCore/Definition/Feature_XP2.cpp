@@ -58,11 +58,6 @@ bool GameCore::Definition::Feature_XP2::IsValidForReplacement() const {
     return m_ValidForReplacement;
 }
 
-// Linux XP2 RVA 0x2dd94b0
-bool GameCore::Definition::Feature_XP2::IsEruptable() const {
-    return m_Eruptable;
-}
-
 // Linux XP2 RVA 0x2dd9880
 bool GameCore::Definition::Feature_XP2::IsVolcano() const {
     return m_Volcano;

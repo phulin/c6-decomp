@@ -45,11 +45,6 @@ void GameCore::Definition::RandomEvent_Damage::SetCollectionIndex(uint32 index) 
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x2974a70
-int32 GameCore::Definition::RandomEvent_Damage::GetPercentage() const {
-    return m_Percentage;
-}
-
 // Linux XP2 RVA 0x2974aa0
 uint32 GameCore::Definition::RandomEvent_Damage::GetCollectionIndex() const {
     return m_CollectionIndex;
@@ -78,11 +73,6 @@ int32 GameCore::Definition::RandomEvent_Damage::GetMaxHP() const {
 // Linux XP2 RVA 0x2a134a0
 int32 GameCore::Definition::RandomEvent_Damage::GetFalloutDuration() const {
     return m_FalloutDuration;
-}
-
-// Linux XP2 RVA 0x2dd94d0
-int32 GameCore::Definition::RandomEvent_Damage::GetExtraRangePercentage() const {
-    return m_ExtraRangePercentage;
 }
 
 namespace GameCore::Definition {

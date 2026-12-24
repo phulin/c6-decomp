@@ -24,3 +24,13 @@ inline uint32 GameCore::Definition::RandomEvent::GetEffectOperatorTypeHash() con
 
 // Linux XP2 RVA 0x2a134e0
 inline const GameCore::Definition::Feature * GameCore::Definition::RandomEvent::GetNaturalWonderReference() const { return m_NaturalWonderReference; }
+
+// Linux XP2 RVA 0x2752720
+inline int32 GameCore::Definition::RandomEvent::GetSeverity() const {
+    return m_Severity;
+}
+
+// Linux XP2 RVA 0x2974a00
+inline const GameCore::Definition::RandomEvent_DamageReferenceCollection & GameCore::Definition::RandomEvent::GetDamageCollection() const {
+    return m_DamageCollection;
+}
