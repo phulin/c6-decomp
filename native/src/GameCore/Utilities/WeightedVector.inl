@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVectorLifetime.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
 #include "Serialization/ContainerStreams.hpp"
@@ -13,14 +13,6 @@ namespace GameCore::Utilities {
 // Linux XP2 template WeightedVector.WeightedElement.operator=
 // Linux XP2 template WeightedVector.WeightedElement.~WeightedElement
 // Implicit assignment and element destruction in the generated declarations.
-
-// Linux XP2 template WeightedVector.WeightedVector
-template<class T, int N>
-WeightedVector<T, N>::WeightedVector() = default;
-
-// Linux XP2 template WeightedVector.~WeightedVector
-template<class T, int N>
-WeightedVector<T, N>::~WeightedVector() = default;
 
 template<class T, int N>
 WeightedVector<T, N>::WeightedElement::WeightedElement() : m_Element(), m_iWeight(0) {}
