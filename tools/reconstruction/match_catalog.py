@@ -165,7 +165,8 @@ def callbacks(functions, helpers):
     return groups
 
 
-def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
+def scan_callbacks(image, obj, source, originals, aliases, wanted, copies,
+                   copy_helpers, load_common):
     # Split compilation renumbers lambdas. Never select a candidate from
     # an address marker or a favorable subset of same-signature siblings.
     for key, local in callbacks(obj.functions, originals).items():
@@ -174,6 +175,7 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
             continue
         pairs = closure_pairs(obj.functions, local[0], targets, callback_key, catalog_operators=True)
         results = {}
+        references = {}
         if pairs:
             for candidate, target in pairs:
                 owner = local_class_owner(candidate.name)
@@ -181,7 +183,16 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
                               or len(image.functions.get(local_class_owner(target.name), ())) != 1):
                     results.clear()
                     break
+                obj.needs_common_text = False
                 result = compare(image, target, obj, candidate, aliases)
+                # A lambda may be the first caller of a short local tail jump,
+                # even when every registered method in this file already matched.
+                if (load_common and obj.needs_common_text and not getattr(obj, "common_text", None)
+                        and result.status == "unresolved"):
+                    obj.common_text = load_common(source)
+                    result = compare(image, target, obj, candidate, aliases)
+                if result.status == "relocated" and result.evidence:
+                    references[target.value] = result.evidence
                 results[target.value] = dict(source=str(source), linkage=candidate.name,
                                              peer=target.name, status=result.status,
                                              original_size=target.size, candidate_size=candidate.size)
@@ -193,6 +204,9 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
                 entry = results.get(target.value, dict(source=str(source), peer=target.name,
                                                        status="ambiguous"))
                 copies[hex(target.value)].append(entry)
+                if target.value in results and target.value in references:
+                    proofs = referenced_helpers([dict(evidence=references[target.value])])
+                    copy_helpers[hex(target.value)].update(proofs)
 
 
 def referenced_helpers(registered):
@@ -245,7 +259,7 @@ def unit_helpers(image, registered, wanted):
     return result
 
 
-def scan(image, objects, aliases, wanted, registered):
+def scan(image, objects, aliases, wanted, registered, load_common=None):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
     helpers = set(referenced_helpers(registered))
@@ -265,7 +279,8 @@ def scan(image, objects, aliases, wanted, registered):
                            for t in image.functions.get(name, ()))}
     originals_by_callback = callbacks(image.functions, helper_keys)
     for source, obj in objects.items():
-        scan_callbacks(image, obj, source, originals_by_callback, aliases, wanted, copies)
+        scan_callbacks(image, obj, source, originals_by_callback, aliases, wanted, copies,
+                       copy_helpers, load_common)
         for name, symbols in obj.functions.items():
             if name in scoped:
                 emitted[name].add(source)
@@ -311,10 +326,19 @@ def scan(image, objects, aliases, wanted, registered):
                     if result.status == "relocated" and result.evidence:
                         copy_helpers[address].update(referenced_helpers([dict(evidence=result.evidence)]))
                 copies[address].append(entry)
+    # For example, the Great Works and missionary knapsacks are called only
+    # by lambda operators. Require all copies of the caller to agree before
+    # using its proof, then compare all copies of the template separately.
+    nested = set()
     for caller, proofs in copy_helpers.items():
         if collapse(copies[caller]) != "relocated":
             continue
         for key in proofs:
+            name, address = key
+            if (address in wanted and (token := callback_key(name))
+                    and token not in originals_by_callback
+                    and any(t.info == 2 and hex(t.value) == address for t in image.functions.get(name, ()))):
+                nested.add(token)
             for source, obj, symbols, orig in deferred.pop(key, ()):
                 entry = dict(source=str(source), linkage=orig.name, status="ambiguous")
                 if len(symbols) == 1 and symbols[0].info == 2 and symbols[0].size:
@@ -322,6 +346,11 @@ def scan(image, objects, aliases, wanted, registered):
                     entry.update(status=result.status, original_size=orig.size,
                                  candidate_size=len(result.candidate))
                 copies[hex(orig.value)].append(entry)
+    if nested:
+        targets = {k: v for k, v in callbacks(image.functions, nested).items() if k in nested}
+        for source, obj in objects.items():
+            scan_callbacks(image, obj, source, targets, aliases, wanted, copies,
+                           defaultdict(set), load_common)
     for name, sources in emitted.items():
         mapping = scoped[name]
         if {str(src) for src in sources} != mapping.keys():
@@ -355,9 +384,9 @@ def collapse(copies):
     return next(iter(states)) if len(states) == 1 else "mixed"
 
 
-def coverage(addresses, registered, image, objects, aliases):
+def coverage(addresses, registered, image, objects, aliases, load_common=None):
     scored = {row["rva"]: row["status"] for row in registered}
-    copies = scan(image, objects, aliases, addresses.keys() - scored.keys(), registered)
+    copies = scan(image, objects, aliases, addresses.keys() - scored.keys(), registered, load_common)
     groups = defaultdict(Counter)
     results = []
     for address, mapping in addresses.items():

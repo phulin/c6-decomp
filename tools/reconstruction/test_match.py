@@ -933,6 +933,56 @@ class MatcherTest(unittest.TestCase):
                                                  code=lambda _: b"\xc3")
         self.assertEqual(matches([a, b]), 0)
 
+    def test_catalog_proves_callback_only_template_and_checks_all_short_jump_copies(self):
+        name = "_ZZN4Game4InitEvENK3$_1clEi"
+        helper = "_Z15ExecuteGameCoreIZN4Game4InitEvE3$_1EvT_"
+        body = Symbol(helper, 2, 3, 0, 6)
+        thunk = Symbol("_ZL5thunkv", 2, 4, 0, 5)
+        leaf = Symbol("_ZL4leafv", 2, 5, 0, 1)
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2)],
+                              helper: [body], thunk.name: [thunk], leaf.name: [leaf]}
+        self.obj.relocations = {2: [Relocation(0x11, PC32, body, -4)],
+                                3: [Relocation(1, PC32, thunk, -4)],
+                                4: [Relocation(1, PC32, leaf, -4)], 5: []}
+        split = {2: b"\xe8" + bytes(4) + b"\xc3", 3: b"\xe8" + bytes(4) + b"\xc3",
+                 4: b"\xe9" + bytes(4), 5: b"\xc3"}
+        self.obj.code = lambda s: split[s.section]
+        self.obj.literal = lambda s: None
+        self.image.vtables = {}
+        self.image.functions = {name: [self.sym._replace(name=name, info=2)],
+                                helper: [body._replace(value=0x3000)],
+                                thunk.name: [thunk._replace(value=0x4000, size=2)],
+                                leaf.name: [leaf._replace(value=0x4010)]}
+        self.image.code = lambda s: {name: b"\xe8\xfb\x0f\0\0\xc3", helper: b"\xe8\xfb\x0f\0\0\xc3",
+                                     thunk.name: b"\xeb\x0e", leaf.name: b"\xc3"}[s.name]
+        common = SimpleNamespace(functions={thunk.name: [thunk._replace(size=2)],
+                                            leaf.name: [leaf._replace(section=4, value=16)]},
+                                 sections={4: SimpleNamespace(name=".text")}, relocations={4: []},
+                                 code=self.image.code)
+        sources = {"a.cpp": self.obj}
+        requested = []
+
+        def load(path):
+            requested.append(path)
+            return common
+
+        def score(loader=None):
+            return coverage({"0x2000": "direct", "0x3000": "template"}, [], self.image,
+                            sources, {}, loader)["counts"]
+
+        self.assertEqual(score(), {"unresolved": 1, "missing": 1})
+        self.assertEqual(score(load), {"relocated": 2})
+        self.assertEqual(requested, ["a.cpp"])
+        sources["b.cpp"] = SimpleNamespace(functions={helper: [body]}, relocations={3: []},
+                                            code=lambda _: bytes(6))
+        self.assertEqual(score(), {"relocated": 1, "mixed": 1})
+        sources["b.cpp"].functions = {name: self.obj.functions[name]}
+        sources["b.cpp"].relocations = {2: []}
+        self.assertEqual(score(), {"mixed": 1, "missing": 1})
+        del sources["b.cpp"]
+        common.functions[leaf.name][0] = leaf._replace(section=4, value=17)
+        self.assertEqual(score(), {"unresolved": 1, "missing": 1})
+
     def test_catalog_rechecks_referenced_lambda_template_copies(self):
         name = "_Z15ExecuteGameCoreIZN4Game4InitEvE3$_0EvT_"
         peer = name.replace("3$_0", "4$_23")
