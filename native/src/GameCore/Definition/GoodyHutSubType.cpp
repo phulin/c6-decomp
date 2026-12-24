@@ -69,11 +69,6 @@ uint32 GameCore::Definition::GoodyHutSubType::GetTypeHash() const {
     return m_SubTypeGoodyHutHash;
 }
 
-// Linux XP2 RVA 0x2b07a70
-int32 GameCore::Definition::GoodyHutSubType::GetWeight() const {
-    return m_Weight;
-}
-
 // Linux XP2 RVA 0x2b07b70
 int32 GameCore::Definition::GoodyHutSubType::GetTurn() const {
     return m_Turn;

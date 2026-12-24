@@ -700,10 +700,12 @@ def source_contexts(sources, tree, includes=()):
         # see these constructors from GameCore_PlayerComponentID.h:143-144.
         # The same header supplies the temporary ID for Meet in
         # ConvertTribeToMinorCiv (0x2637fc2).
+        # Influence also constructs notification IDs at 0x2b238e0 and 0x2b24460.
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
         if (("GameCore/Player/ComponentID.cpp" in context
              or source.resolve() in (diplomacy, ROOT / "native/src/GameCore/Player/Trade.cpp",
-                                    ROOT / "native/src/GameCore/Barbarian/ClansManager.cpp"))
+                                    ROOT / "native/src/GameCore/Barbarian/ClansManager.cpp",
+                                    ROOT / "native/src/GameCore/Player/Influence.cpp"))
                 and constructors not in includes):
             context.extend(["-include", constructors])
         if context and len(sources) <= 20:

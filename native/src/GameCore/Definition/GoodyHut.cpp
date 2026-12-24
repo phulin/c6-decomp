@@ -41,11 +41,6 @@ bool GameCore::Definition::GoodyHut::IsShowMoment() const {
     return m_ShowMoment;
 }
 
-// Linux XP2 RVA 0x2b07a20
-int32 GameCore::Definition::GoodyHut::GetWeight() const {
-    return m_Weight;
-}
-
 // Linux XP2 RVA 0x2b07e30
 uint32 GameCore::Definition::GoodyHut::GetCollectionIndex() const {
     return m_CollectionIndex;
@@ -86,17 +81,9 @@ const char * GoodyHut::GetTypeName() const {
     return m_GoodyHutType.c_str();
 }
 
-// Linux XP2 RVA 0x2b07a10
-const GameCore::Definition::Improvement * GoodyHut::GetImprovementReference() const { return m_ImprovementReference; }
-
 // Linux XP2 RVA 0x227c320
 // Linux XP2 RVA 0x227c360
 GoodyHut::~GoodyHut() = default;
-
-// Linux XP2 RVA 0x2b07a30
-const GoodyHutSubTypeReferenceCollection & GoodyHut::GetSubTypeGoodyHutCollection() const {
-    return m_SubTypeGoodyHutCollection;
-}
 
 // Linux XP2 RVA 0x2294900
 void GoodyHut::SetSubTypeGoodyHutCollection(GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {

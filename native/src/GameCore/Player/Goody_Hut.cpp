@@ -1,3 +1,6 @@
+#include "GameCore/Game/GlobalParametersGoodyHut.inl"
+#include "GameCore/Definition/GoodyHutSubType.inl"
+#include "GameCore/Definition/GoodyHut.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
@@ -6,11 +9,8 @@
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/GoodyHut.hpp"
-#include "GameCore/Definition/GoodyHutSubType.hpp"
 #include "GameCore/Definition/GoodyHutSubType_XP2.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -23,16 +23,21 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -138,11 +143,10 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
     GameCore::Utilities::WeightedVector<int, 20> aHuts;
 
     for (int iI = 0; iI < iNumGoodies; ++iI) {
-        if (kGoodyTypes.At(iI)->GetImprovementReference() != nullptr) {
-            if (kGoodyTypes.At(iI)->GetImprovementReference()->GetCollectionIndex() !=
+        if (kGoodyTypes.At(iI)->GetImprovementReference() != nullptr &&
+            kGoodyTypes.At(iI)->GetImprovementReference()->GetCollectionIndex() !=
                 static_cast<unsigned int>(goodyHutType)) {
-                continue;
-            }
+            continue;
         }
 
         FixedPointT<8> xWeight = FixedPointT<8>(EXPECTED_NUM_GOODIES) *
@@ -162,37 +166,40 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
             for (int iJ = 0; iJ < m_aiPlayerGoodies.get()[iI]; ++iJ) {
                 if (xWeight < FixedPointT<8>(2)) {
                     xWeight = 1;
-                    break;
+                } else {
+                    xWeight = xWeight / FixedPointT<8>(2);
                 }
-                xWeight = xWeight / FixedPointT<8>(2);
             }
             aHuts.push_back(iI, xWeight.Round());
         }
     }
 
-    if (aHuts.size() <= 0) return nullptr;
-    int iChoice = aHuts.ChooseByWeight(&rndFcn, "Choosing a Goody Hut Type");
-    int iNumSubTypes = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount();
-    if (iNumSubTypes == 0) return nullptr;
-    GameCore::Utilities::WeightedVector<int, 20> aSubTypes;
-    iNumSubTypes = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount();
-    for (int iI = 0; iI < iNumSubTypes; ++iI) {
-        int iWeight = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI)->GetWeight();
-        const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
-            kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI);
-        if (iWeight > 0 && kSubType != nullptr && IsValid(kSubType, pkUnit, pkPlot)) {
-            aSubTypes.push_back(iI, iWeight);
+    if (aHuts.size() > 0) {
+        int iChoice = aHuts.ChooseByWeight(&rndFcn, "Choosing a Goody Hut Type");
+        if (kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount() > 0) {
+            GameCore::Utilities::WeightedVector<int, 20> aSubTypes;
+            int iNumSubTypes = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount();
+            for (int iI = 0; iI < iNumSubTypes; ++iI) {
+                int iWeight = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI)->GetWeight();
+                const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
+                    kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI);
+                if (iWeight > 0 && kSubType != nullptr && IsValid(kSubType, pkUnit, pkPlot)) {
+                    aSubTypes.push_back(iI, iWeight);
+                }
+            }
+
+            if (aSubTypes.size() > 0) {
+                int iSubChoice = aSubTypes.ChooseByWeight(&rndFcn, "Choosing a Sub Type");
+                const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
+                    kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iSubChoice);
+                int iPreviousGoodies = m_aiPlayerGoodies.get()[iChoice];
+                int & iPlayerGoodies = m_aiPlayerGoodies.edit()[iChoice];
+                iPlayerGoodies = iPreviousGoodies + 1;
+                return kSubType;
+            }
         }
     }
-
-    if (aSubTypes.size() <= 0) return nullptr;
-    int iSubChoice = aSubTypes.ChooseByWeight(&rndFcn, "Choosing a Sub Type");
-    const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
-        kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iSubChoice);
-    int iPreviousGoodies = m_aiPlayerGoodies.get()[iChoice];
-    int & iPlayerGoodies = m_aiPlayerGoodies.edit()[iChoice];
-    iPlayerGoodies = iPreviousGoodies + 1;
-    return kSubType;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2b068e0
@@ -228,35 +235,35 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
             if (routesAllowed <= routesUsed) return false;
         }
 
-        const GameCore::Definition::GoodyHutSubType_XP2Collection & definitions =
-            Definitions::GetGoodyHutSubType_XP2Definitions();
-        const GameCore::Definition::GoodyHutSubType_XP2 * const pkGoodyXP2Info =
-            definitions.Find(kSubType->GetSubTypeGoodyHutHash());
-        if (pkGoodyXP2Info && pkGoodyXP2Info->IsCityState()) {
-            bool bMetCityState = false;
-            for (const GameCore::PlayerTypes & player : Player::Manager::GetInstance().GetAliveMinorIDs()) {
-                if (kPlayer.GetDiplomacy().HasMet(player)) {
-                    bMetCityState = true;
-                    break;
+        const auto * const pkGoodyXP2Info = Definitions::GetGoodyHutSubType_XP2Definitions().Find(
+            kSubType->GetSubTypeGoodyHutHash());
+        if (pkGoodyXP2Info) {
+            if (pkGoodyXP2Info->IsCityState()) {
+                bool bMetCityState = false;
+                for (const GameCore::PlayerTypes & player : Player::Manager::GetInstance().GetAliveMinorIDs()) {
+                    if (kPlayer.GetDiplomacy().HasMet(player)) {
+                        bMetCityState = true;
+                        break;
+                    }
                 }
+                if (!bMetCityState) return false;
             }
-            if (!bMetCityState) return false;
-        }
-        if (pkGoodyXP2Info && pkGoodyXP2Info->IsStrategicResources()) {
-            const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
-            bool bValidResource = false;
-            for (GameCore::Definition::Resource * kRes : kResources) {
-                if (kRes->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) continue;
-                GameCore::ResourceTypes eResource =
-                    static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
-                if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
-                int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
-                if (kPlayer.GetResources().GetResourceAmount(
-                        eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) < iCap) {
-                    bValidResource = true;
+            if (pkGoodyXP2Info->IsStrategicResources()) {
+                const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
+                bool bValidResource = false;
+                for (GameCore::Definition::Resource * kRes : kResources) {
+                    if (kRes->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) continue;
+                    GameCore::ResourceTypes eResource =
+                        static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
+                    if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
+                    int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
+                    if (kPlayer.GetResources().GetResourceAmount(
+                            eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) < iCap) {
+                        bValidResource = true;
+                    }
                 }
+                if (!bValidResource) return false;
             }
-            return bValidResource;
         }
         return true;
     }
@@ -295,84 +302,80 @@ static void VisualizeGoodyBonus(GameCore::Player::ComponentID kComponentID,
     const GameCore::Definition::GoodyHutSubType_XP2 * const pkGoodyXP2Info =
         Definitions::GetGoodyHutSubType_XP2Definitions().Find(pkSubType->GetSubTypeGoodyHutHash());
     GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(kComponentID.GetPlayer());
-    if (!(iAmount > 0 && pkGoodyXP2Info && pkGoodyXP2Info->IsStrategicResources())) {
-        if (static_cast<int>(eUnit) != -1 && iAmount > 0) {
-            const GameCore::Definition::Unit * const pkDef =
-                Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(eUnit));
-            if (!pkDef) return;
-            const char * cName = pkDef->GetName();
-            if (!cName) return;
+    if (iAmount > 0 && pkGoodyXP2Info && pkGoodyXP2Info->IsStrategicResources()) {
+        GameCore::ResourceTypes eBestResource = static_cast<GameCore::ResourceTypes>(-1);
+        GameCore::EraTypes eBestEra = static_cast<GameCore::EraTypes>(-1);
+        const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
+        for (GameCore::Definition::Resource * kRes : kResources) {
+            if (kRes->GetResourceClassTypeHash() != 0xc163880au) continue;
+            const GameCore::ResourceTypes eResource =
+                static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
+            if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
+            const int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
+            if (kPlayer.GetResources().GetResourceAmount(
+                    eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) >= iCap) continue;
+
+            const char * const prereqTech = kRes->GetPrereqTech();
+            if (eBestResource != static_cast<GameCore::ResourceTypes>(-1)) {
+                GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
+                if (prereqTech) {
+                    const GameCore::TechTypes resTech = static_cast<GameCore::TechTypes>(
+                        kRes->GetPrereqTechReference()->GetCollectionIndex());
+                    const GameCore::Definition::Technology * const & pTech =
+                        Definitions::GetTechnologyDefinitions().Find(static_cast<unsigned int>(resTech));
+                    if (pTech) {
+                        const GameCore::Definition::Era * const pEra = pTech->GetEraReference();
+                        if (pEra) eEra = static_cast<GameCore::EraTypes>(pEra->GetEraTypeHash());
+                    }
+                }
+                const GameCore::EraTypes eMaxEra = Rules::Era::Get().GetMaxEra(eBestEra, eEra);
+                if (eMaxEra == eEra) {
+                    eBestResource = eResource;
+                    eBestEra = eEra;
+                }
+            } else {
+                eBestEra = static_cast<GameCore::EraTypes>(-1);
+                if (prereqTech) {
+                    GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
+                    const GameCore::TechTypes resTech = static_cast<GameCore::TechTypes>(
+                        kRes->GetPrereqTechReference()->GetCollectionIndex());
+                    const GameCore::Definition::Technology * const & pTech =
+                        Definitions::GetTechnologyDefinitions().Find(static_cast<unsigned int>(resTech));
+                    if (pTech) {
+                        const GameCore::Definition::Era * const pEra = pTech->GetEraReference();
+                        if (pEra) eEra = static_cast<GameCore::EraTypes>(pEra->GetEraTypeHash());
+                    }
+                    eBestEra = eEra;
+                }
+                eBestResource = eResource;
+            }
+        }
+
+        if (eBestResource != static_cast<GameCore::ResourceTypes>(-1)) {
+            const GameCore::Definition::Resource * const pkResourceInfo =
+                Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(eBestResource));
             Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
-            szString << iAmount;
-            szString << cName;
-            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iAmount)),
-                                   kComponentID, kLocation, szString);
-        } else if (iAmount > 0) {
-            Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
-            szString << iAmount;
-            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iAmount)),
-                                   kComponentID, kLocation, szString);
-        } else {
-            Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
+            szString << iAmount << pkResourceInfo->GetTypeName() << pkResourceInfo->GetName();
             Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), kComponentID,
                                    kLocation, szString);
         }
-        return;
-    }
-
-    GameCore::ResourceTypes eBestResource = static_cast<GameCore::ResourceTypes>(-1);
-    GameCore::EraTypes eBestEra = static_cast<GameCore::EraTypes>(-1);
-    const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
-    for (GameCore::Definition::Resource * kRes : kResources) {
-        if (kRes->GetResourceClassTypeHash() != 0xc163880au) continue;
-        const GameCore::ResourceTypes eResource =
-            static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
-        if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
-        const int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
-        if (kPlayer.GetResources().GetResourceAmount(
-                eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) >= iCap) continue;
-
-        const char * const prereqTech = kRes->GetPrereqTech();
-        if (eBestResource != static_cast<GameCore::ResourceTypes>(-1)) {
-            GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
-            if (prereqTech) {
-                const GameCore::TechTypes resTech = static_cast<GameCore::TechTypes>(
-                    kRes->GetPrereqTechReference()->GetCollectionIndex());
-                const GameCore::Definition::Technology * const & pTech =
-                    Definitions::GetTechnologyDefinitions().Find(static_cast<unsigned int>(resTech));
-                if (pTech) {
-                    const GameCore::Definition::Era * const pEra = pTech->GetEraReference();
-                    if (pEra) eEra = static_cast<GameCore::EraTypes>(pEra->GetEraTypeHash());
-                }
-            }
-            const GameCore::EraTypes eMaxEra = Rules::Era::Get().GetMaxEra(eBestEra, eEra);
-            if (eMaxEra != eBestEra) eBestResource = eResource;
-            eBestEra = eMaxEra;
-        } else {
-            eBestEra = static_cast<GameCore::EraTypes>(-1);
-            if (prereqTech) {
-                GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
-                const GameCore::TechTypes resTech = static_cast<GameCore::TechTypes>(
-                    kRes->GetPrereqTechReference()->GetCollectionIndex());
-                const GameCore::Definition::Technology * const & pTech =
-                    Definitions::GetTechnologyDefinitions().Find(static_cast<unsigned int>(resTech));
-                if (pTech) {
-                    const GameCore::Definition::Era * const pEra = pTech->GetEraReference();
-                    if (pEra) eEra = static_cast<GameCore::EraTypes>(pEra->GetEraTypeHash());
-                }
-                eBestEra = eEra;
-            }
-            eBestResource = eResource;
-        }
-    }
-
-    if (eBestResource != static_cast<GameCore::ResourceTypes>(-1)) {
-        const GameCore::Definition::Resource * const pkResourceInfo =
-            Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(eBestResource));
+    } else if (static_cast<int>(eUnit) != -1 && iAmount > 0) {
+        const GameCore::Definition::Unit * const pkDef =
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(eUnit));
+        if (!pkDef) return;
+        const char * cName = pkDef->GetName();
+        if (!cName) return;
+        Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
+        szString << iAmount << cName;
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iAmount)),
+                               kComponentID, kLocation, szString);
+    } else if (iAmount > 0) {
         Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
         szString << iAmount;
-        szString << pkResourceInfo->GetTypeName();
-        szString << pkResourceInfo->GetName();
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iAmount)),
+                               kComponentID, kLocation, szString);
+    } else {
+        Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
         Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), kComponentID,
                                kLocation, szString);
     }
@@ -395,9 +398,9 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
     const char * modQuery = databaseUtility.GetGoodyHutSql();
     GameEffects::ModifierDefinitionReferenceList modifiers =
         databaseUtility.GetModifierDefinitions(modQuery, kGoodyTypes->GetSubTypeGoodyHut());
-    GameCore::UnitTypes eUnit = GameCore::UnitTypes::NO_UNIT;
     int iAmount = -1;
     GameCore::YieldTypes eYield = GameCore::YieldTypes::NO_YIELD;
+    GameCore::UnitTypes eUnit = GameCore::UnitTypes::NO_UNIT;
     for (const std::shared_ptr<GameEffects::IModifierDefinition> & mod : modifiers) {
         GameEffects::ArgumentProcessor args(
             mod->GetArguments(), GameEffects::ModifierObjectReference());
@@ -414,7 +417,9 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
     if (pkUnit) {
         Unit::Placement::CompleteMovement(pkUnit);
         VisualizeGoodyBonus(pkUnit->GetComponentID(), pkUnit->GetLocation(), kGoodyTypes, eUnit, iAmount);
-        Context::Globals::GetGame()->GetSignals().OnUnitTriggerGoodyHut.Dispatch(pkUnit, eGoodyChosen);
+        auto * pGame = Context::Globals::GetGame();
+        auto & signal = pGame->GetSignals().OnUnitTriggerGoodyHut;
+        signal.Dispatch(pkUnit, eGoodyChosen);
         if (pkUnit->IsHuman()) {
             const char * promotionClass = pkUnit->GetDefinition()->GetPromotionClass();
             if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_RECON") == 0) {
@@ -429,14 +434,15 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
                                Utilities::MakeHash(kGoodyTypes->GetGoodyHut()),
                                Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
     } else if (pkPlot && pkPlot->GetOwner() != GameCore::PlayerTypes(-1)) {
-        Context::Globals::GetPlayer(pkPlot->GetOwner());
-        GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
-        if (kPlotCity != ComponentID(nullptr)) {
-            const GameCore::City::Instance * pkCity =
-                City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        auto & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+        if (pkPlot->GetCityAttributes().GetOwningCity() != ComponentID(nullptr)) {
+            GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+            const GameCore::City::Instance * pkCity = City::CManager::GetCity(kPlotCity);
             if (pkCity) {
                 VisualizeGoodyBonus(pkCity->GetComponentID(), pkPlot->GetLocation(), kGoodyTypes, eUnit, iAmount);
-                Context::Globals::GetGame()->GetSignals().OnPlotTriggerGoodyHut.Dispatch(pkPlot, eGoodyChosen);
+                auto * pGame = Context::Globals::GetGame();
+                auto & signal = pGame->GetSignals().OnPlotTriggerGoodyHut;
+                signal.Dispatch(pkPlot, eGoodyChosen);
                 Reporting::Event::Send(Reporting::Event::Type(0xc08fc0f9), pkCity->GetComponentID(),
                                        Utilities::MakeHash(kGoodyTypes->GetGoodyHut()),
                                        Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
