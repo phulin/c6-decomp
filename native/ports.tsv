@@ -351,7 +351,7 @@ rva	output	evidence	linkage
 0x1fe4da0	src/GameCore/Player/Units.cpp	native	_ZN8GameCore6Player5Units5beginEv
 0x1fe4db0	src/GameCore/Player/Units.cpp	native	_ZN8GameCore6Player5Units3endEv
 0x1fe4de0	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance9GetAITypeEv
-0x1fe4df0	src/GameCore/Unit/Instance.cpp	native	_ZNK8GameCore4Unit8Instance22GetBarbarianTribeIndexEv
+0x1fe4df0	src/GameCore/AI/BehaviorTree/BarbarianRecruiter.cpp	included	_ZNK8GameCore4Unit8Instance22GetBarbarianTribeIndexEv
 0x1fe4e00	src/GameCore/Unit/Instance.cpp	accessor	_ZNK8GameCore4Unit8Instance14GetParkChargesEv
 0x1fe4e10	src/GameCore/Unit/Instance.cpp	native	_ZN8GameCore4Unit8Instance9SetAITypeENS_11UnitAITypesE
 0x1fe4e30	src/GameCore/Unit/Instance.cpp	native	_ZN8GameCore4Unit8Instance22SetBarbarianTribeIndexEi

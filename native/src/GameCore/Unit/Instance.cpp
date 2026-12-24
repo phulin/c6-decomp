@@ -136,11 +136,6 @@ bool Instance::AddAbilityCount(GameCore::UnitAbilityTypes ability) {
     return ChangeAbilityCount(ability, 1);
 }
 
-// Linux XP2 RVA 0x1fe4df0
-int Instance::GetBarbarianTribeIndex() const {
-    return m_iBarbarianTribeIndex.get();
-}
-
 // Linux XP2 RVA 0x1fe4e10
 void Instance::SetAIType(UnitAITypes aiType) {
     m_eAIType = aiType;
