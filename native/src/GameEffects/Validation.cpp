@@ -88,27 +88,31 @@ void Validation::PostInit_CheckCachedModifierDefinitions() {
         Logging::LogMessage("Checking Cached Modifier Definitions...");
     auto& system = m_GameEffects.GetModifierSystem();
     auto& library = system.GetLibrary();
-    const auto definitions = system.GetModifierDefinitions();
+    const auto& definitions = system.GetModifierDefinitions();
     for (const auto& definition : definitions) {
+        auto result = ValidateDefinitionResult::NotSupported;
         auto factory = library.GetModifierFactoryByType(definition->GetTypeId());
-        const auto result = factory ? factory->ValidateDefinition(definition) : ValidateDefinitionResult::NotSupported;
+        if (factory) result = factory->ValidateDefinition(definition);
         if (result == ValidateDefinitionResult::Valid) {
             std::stringstream text;
             text << "Modifier <" << definition->GetId() << "> is valid.";
             if (Logging::GetLogPriority() >= Logging::LogPriority::Detailed)
                 Logging::LogMessage(text.str());
-            continue;
-        }
-        std::string reason;
-        if (result == ValidateDefinitionResult::NotSupported) {
-            reason.assign("Cannot find modifier type in DynamicModifiers.");
         } else {
-            if (result != ValidateDefinitionResult::InvalidArguments)
-                reason.assign("Unknown");
-            else
-                reason.assign("Invalid Arguments");
+            std::string reason;
+            switch (result) {
+            case ValidateDefinitionResult::InvalidArguments:
+                reason = "Invalid Arguments";
+                break;
+            case ValidateDefinitionResult::NotSupported:
+                reason = "Cannot find modifier type in DynamicModifiers.";
+                break;
+            default:
+                reason = "Unknown";
+                break;
+            }
+            Logging::ModifierIsInvalid(definition, reason);
         }
-        Logging::ModifierIsInvalid(definition, reason);
     }
     if (static_cast<int>(Logging::GetLogPriority()) > 1)
         Logging::LogMessage("Finished Checking.");

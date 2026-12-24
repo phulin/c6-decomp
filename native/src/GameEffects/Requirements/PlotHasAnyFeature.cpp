@@ -58,12 +58,12 @@ bool PlotHasAnyFeature::PlotRequirement_OnInitialize(const GameEffects::Requirem
         [weak](const GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
             if (const auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
         };
-    m_FeaturePlacedHandle = signals.OnFeaturePlaced.Subscribe(onFeaturePlaced);
     auto onFeatureRemoved =
         // Linux XP2 RVA 0x24184b0
         [weak](const GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
             if (const auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
         };
+    m_FeaturePlacedHandle = signals.OnFeaturePlaced.Subscribe(onFeaturePlaced);
     m_FeatureRemovedHandle = signals.OnFeatureRemoved.Subscribe(onFeatureRemoved);
     return true;
 }
