@@ -1,4 +1,4 @@
-#include "GameCore/Map/River/Instance.hpp"
+#include "GameCore/Map/River/Instance.inl"
 #include "String/BasicT.inl"
 #include <cassert>
 #include <set>
@@ -49,10 +49,14 @@ int main() {
     assert(river.IsEdgeInRiver(11, 12));
     indexedPlots.erase(11);
     assert(!river.IsEdgeInRiver(11, 12));
+    river.SetType(NamedRiverTypes{3});
+    assert(!river.IsFloodable());
     river.SetType(NamedRiverTypes{-1});
     river.m_aFloodplainIndices.push_back(10);
+    assert(!river.IsFloodable());
     assert(river.IsPlotInFloodplain(10) && !river.IsPlotFloodable(10));
     river.SetType(NamedRiverTypes{3});
+    assert(river.IsFloodable());
     assert(river.IsPlotFloodable(10) && !river.IsPlotFloodable(11));
     Map::River::Flood flood{};
     flood.m_eSeverity = RandomEventSeverityTypes{2};
