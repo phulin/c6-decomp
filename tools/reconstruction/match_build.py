@@ -803,9 +803,13 @@ def source_contexts(sources, tree, includes=()):
         # ConvertTribeToMinorCiv (0x2637fc2).
         # Influence also constructs notification IDs at 0x2b238e0 and 0x2b24460.
         # SetSimultaneousTurns (0x2b5be80) sees the same notification ID constructor.
+        # Player connection and snapshot notifications (0x2d26580, 0x2d271c0)
+        # also omit cleanup edges on all three ComponentID constructions.
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
         if (("GameCore/Player/ComponentID.cpp" in context
              or source.resolve() in (diplomacy, ROOT / "native/src/GameCore/Player/Trade.cpp",
+                                    ROOT / "native/src/GameCore/Messages/PlayerConnectionChange.cpp",
+                                    ROOT / "native/src/GameCore/Messages/PlayerSnapshotStatus.cpp",
                                     ROOT / "native/src/GameCore/Barbarian/ClansManager.cpp",
                                     ROOT / "native/src/GameCore/Player/Influence.cpp",
                                     ROOT / "native/src/GameCore/Player/Processor.cpp"))

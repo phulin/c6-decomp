@@ -118,7 +118,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
                 const uint uiLen = Platform::vscprintf_dargs(
                     "Performing End-of-Tactical Phase Unit Automation.\r\n");
                 const uint uiTimestampLength = Platform::snprintf(
-                    szTmp + 8, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                    szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
                     time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
                 const uint uiTotalLength = uiLen + uiTimestampLength;
                 if (uiTotalLength >= 0x118) {
@@ -131,11 +131,11 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
                         uiFullLength, allocationPath, 0x81, 3, 0));
                     Platform::memset(szHeapTmp, 0, uiFullLength);
                     Platform::memset(szHeapTmp2, 0, uiFullLength);
-                    Platform::snprintf(szHeapTmp, uiLen,
+                    Platform::snprintf(szHeapTmp, uiTotalLength,
                         "Performing End-of-Tactical Phase Unit Automation.\r\n");
-                    Platform::strncat(szHeapTmp2, szTmp, uiLen);
-                    Platform::strncat(szHeapTmp2, szHeapTmp, uiLen);
-                    Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+                    Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
+                    Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
+                    Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength);
                     Platform::Free(szHeapTmp);
                     Platform::Free(szHeapTmp2);
                 } else {
@@ -143,7 +143,7 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
                     Platform::snprintf(szTmp2, 0x100,
                         "Performing End-of-Tactical Phase Unit Automation.\r\n");
                     Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-                    Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+                    Platform::LogEvent(L"net_message_debug.log", szTmp, uiTotalLength);
                 }
             } else {
                 const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
@@ -166,18 +166,15 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
 
     phaseChanged = true;
     int desiredPhaseIdx = ms_currentPhase + 1;
-    int phaseIdx = 0;
-    for (; nextPhaseItr != turnPhases.end(); ++nextPhaseItr, ++phaseIdx) {
-        if (phaseIdx == desiredPhaseIdx) {
-            const GameCore::TurnSegmentTypes nextPhase =
-                static_cast<GameCore::TurnSegmentTypes>((*nextPhaseItr)->GetActiveSegmentTypeHash());
-            if (IsTurnSegmentDisabled(nextPhase)) ++desiredPhaseIdx;
-            else break;
-        }
+    for (int phaseIdx = 0; nextPhaseItr != turnPhases.end(); ++nextPhaseItr, ++phaseIdx) {
+        if (phaseIdx != desiredPhaseIdx) continue;
+        const auto nextPhase =
+            static_cast<GameCore::TurnSegmentTypes>((*nextPhaseItr)->GetActiveSegmentTypeHash());
+        if (!IsTurnSegmentDisabled(nextPhase)) break;
+        desiredPhaseIdx = phaseIdx + 1;
     }
 
-    if (nextPhaseItr != turnPhases.end()) {
-        ms_currentPhase = desiredPhaseIdx;
+    if (nextPhaseItr == turnPhases.end()) {
         uint64 globalTimestampEnable = 1;
         uint64 globalDisplayAssertEnable = 1;
         char szTmp[0x117];
@@ -186,10 +183,9 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
         Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
         if (globalTimestampEnable) {
             Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-            const uint uiLen = Platform::vscprintf_dargs(
-                "Turn Phase: %s\r\n", GetPhaseName());
+            const uint uiLen = Platform::vscprintf_dargs("Turn Phase: End of Game Turn\r\n");
             const uint uiTimestampLength = Platform::snprintf(
-                szTmp + 8, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
                 time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
             const uint uiTotalLength = uiLen + uiTimestampLength;
             if (uiTotalLength >= 0x118) {
@@ -197,36 +193,32 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
                 const char* const allocationPath =
                     "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                    uiFullLength, allocationPath, 0xb4, 3, 0));
+                    uiFullLength, allocationPath, 0xad, 3, 0));
                 char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                    uiFullLength, allocationPath, 0xb4, 3, 0));
+                    uiFullLength, allocationPath, 0xad, 3, 0));
                 Platform::memset(szHeapTmp, 0, uiFullLength);
                 Platform::memset(szHeapTmp2, 0, uiFullLength);
-                Platform::snprintf(szHeapTmp, uiLen,
-                    "Turn Phase: %s\r\n", GetPhaseName());
-                Platform::strncat(szHeapTmp2, szTmp, uiLen);
-                Platform::strncat(szHeapTmp2, szHeapTmp, uiLen);
-                Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+                Platform::snprintf(szHeapTmp, uiTotalLength, "Turn Phase: End of Game Turn\r\n");
+                Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
+                Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
+                Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength);
                 Platform::Free(szHeapTmp);
                 Platform::Free(szHeapTmp2);
             } else {
                 char szTmp2[0x100];
-                Platform::snprintf(szTmp2, 0x100,
-                    "Turn Phase: %s\r\n", GetPhaseName());
+                Platform::snprintf(szTmp2, 0x100, "Turn Phase: End of Game Turn\r\n");
                 Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-                Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+                Platform::LogEvent(L"net_message_debug.log", szTmp, uiTotalLength);
             }
         } else {
             const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
-                "Turn Phase: %s\r\n", GetPhaseName());
+                "Turn Phase: End of Game Turn\r\n");
             Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
         }
-
-        ms_phaseTimeLimit = CalcPhaseTimeLimit();
-        GameCore::Game::Processor::BeginPhase(static_cast<int>(ms_lastValidPhase));
-        return true;
+        return false;
     }
 
+    ms_currentPhase = desiredPhaseIdx;
     uint64 globalTimestampEnable = 1;
     uint64 globalDisplayAssertEnable = 1;
     char szTmp[0x117];
@@ -235,9 +227,10 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
     Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
     if (globalTimestampEnable) {
         Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-        const uint uiLen = Platform::vscprintf_dargs("Turn Phase: End of Game Turn\r\n");
+        const uint uiLen = Platform::vscprintf_dargs(
+            "Turn Phase: %s\r\n", GetPhaseName());
         const uint uiTimestampLength = Platform::snprintf(
-            szTmp + 8, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+            szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
             time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
         const uint uiTotalLength = uiLen + uiTimestampLength;
         if (uiTotalLength >= 0x118) {
@@ -245,29 +238,34 @@ bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
             const char* const allocationPath =
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(
-                uiFullLength, allocationPath, 0xad, 3, 0));
+                uiFullLength, allocationPath, 0xb4, 3, 0));
             char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
-                uiFullLength, allocationPath, 0xad, 3, 0));
+                uiFullLength, allocationPath, 0xb4, 3, 0));
             Platform::memset(szHeapTmp, 0, uiFullLength);
             Platform::memset(szHeapTmp2, 0, uiFullLength);
-            Platform::snprintf(szHeapTmp, uiLen, "Turn Phase: End of Game Turn\r\n");
-            Platform::strncat(szHeapTmp2, szTmp, uiLen);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiLen);
-            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+            Platform::snprintf(szHeapTmp, uiTotalLength,
+                "Turn Phase: %s\r\n", GetPhaseName());
+            Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
+            Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
+            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiTotalLength);
             Platform::Free(szHeapTmp);
             Platform::Free(szHeapTmp2);
         } else {
             char szTmp2[0x100];
-            Platform::snprintf(szTmp2, 0x100, "Turn Phase: End of Game Turn\r\n");
+            Platform::snprintf(szTmp2, 0x100,
+                "Turn Phase: %s\r\n", GetPhaseName());
             Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
-            Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            Platform::LogEvent(L"net_message_debug.log", szTmp, uiTotalLength);
         }
     } else {
         const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
-            "Turn Phase: End of Game Turn\r\n");
+            "Turn Phase: %s\r\n", GetPhaseName());
         Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
     }
-    return false;
+
+    ms_phaseTimeLimit = CalcPhaseTimeLimit();
+    GameCore::Game::Processor::BeginPhase(static_cast<int>(ms_lastValidPhase));
+    return true;
 }
 
 // Linux XP2 RVA 0x2a54f20
@@ -309,40 +307,40 @@ const char* Processor::GetPhaseName() {
 // Linux XP2 RVA 0x2a55010
 uint32 Processor::CalcPhaseTimeLimit() {
     const auto& currentPhase = GetCurrentPhaseDefinition();
-    const auto& segmentData = currentPhase ? currentPhase->GetActiveSegment() : nullptr;
-    uint32 phaseTurnTime = 0;
-    if (segmentData) {
-        bool civicsChange = false;
-        uint32 maxUnits = 0;
-        uint32 maxCities = 0;
-        for (GameCore::Player::Instance* pkLoopPlayer :
-             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (!pkLoopPlayer->IsHuman()) continue;
-            if (pkLoopPlayer->GetCities().GetCount() > maxCities)
-                maxCities = pkLoopPlayer->GetCities().GetCount();
-            if (pkLoopPlayer->GetUnits().GetCount() > maxUnits)
-                maxUnits = pkLoopPlayer->GetUnits().GetCount();
-            if (IsAllowStrategicCommands(pkLoopPlayer->GetID()) &&
-                (GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
-                     static_cast<GameCore::EndTurnBlockingTypes>(0xa0064eea), pkLoopPlayer->GetID()) ||
-                 GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
-                     GameCore::EndTurnBlockingTypes::ENDTURN_BLOCKING_CONSIDER_GOVERNMENT_CHANGE,
-                     pkLoopPlayer->GetID()) ||
-                 GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
-                     GameCore::EndTurnBlockingTypes::ENDTURN_BLOCKING_CIVIC,
-                     pkLoopPlayer->GetID()))) {
-                civicsChange = true;
+    if (currentPhase) {
+        const auto& segmentData = currentPhase->GetActiveSegment();
+        if (segmentData) {
+            uint32 maxCities = 0;
+            uint32 maxUnits = 0;
+            bool civicsChange = false;
+            for (GameCore::Player::Instance* pkLoopPlayer :
+                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (pkLoopPlayer->IsHuman()) {
+                    if (pkLoopPlayer->GetCities().GetCount() > maxCities)
+                        maxCities = pkLoopPlayer->GetCities().GetCount();
+                    if (pkLoopPlayer->GetUnits().GetCount() > maxUnits)
+                        maxUnits = pkLoopPlayer->GetUnits().GetCount();
+                    if (IsAllowStrategicCommands(pkLoopPlayer->GetID()) &&
+                        (GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
+                             static_cast<GameCore::EndTurnBlockingTypes>(0xa0064eea), pkLoopPlayer->GetID()) ||
+                         GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
+                             GameCore::EndTurnBlockingTypes::ENDTURN_BLOCKING_CONSIDER_GOVERNMENT_CHANGE,
+                             pkLoopPlayer->GetID()) ||
+                         GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
+                             GameCore::EndTurnBlockingTypes::ENDTURN_BLOCKING_CIVIC,
+                             pkLoopPlayer->GetID()))) {
+                        civicsChange = true;
+                    }
+                }
             }
+            uint32 phaseTurnTime = segmentData->GetTimeLimit_Base();
+            phaseTurnTime += maxCities * segmentData->GetTimeLimit_PerCity();
+            phaseTurnTime += maxUnits * segmentData->GetTimeLimit_PerUnit();
+            phaseTurnTime += civicsChange ? 30u : 0u;
+            return phaseTurnTime;
         }
-        const uint32 baseTime = static_cast<uint32>(segmentData->GetTimeLimit_Base());
-        const uint32 cityTime = static_cast<uint32>(segmentData->GetTimeLimit_PerCity()) * maxCities;
-        const uint32 unitTime = static_cast<uint32>(segmentData->GetTimeLimit_PerUnit()) * maxUnits;
-        phaseTurnTime = civicsChange ? 30u : 0u;
-        phaseTurnTime += baseTime;
-        phaseTurnTime += cityTime;
-        phaseTurnTime += unitTime;
     }
-    return phaseTurnTime;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a55220

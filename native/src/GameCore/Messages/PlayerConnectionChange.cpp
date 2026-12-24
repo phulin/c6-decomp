@@ -9,6 +9,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
 #include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
@@ -94,25 +95,16 @@ void PlayerConnectionChange::Execute() const {
         }
 
         Localization::String message;
-        {
-            const Localization::String& localizedMessage =
-                Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTING");
-            message = localizedMessage;
-        }
+        message = static_cast<const Localization::String&>(
+            Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTING"));
         message << playerConfiguration.GetPlayerName();
         Localization::String summary;
-        {
-            const Localization::String& localizedSummary =
-                Localization::Lookup(
-                    "LOC_NOTIFICATION_PLAYER_CONNECTING_TT");
-            summary = localizedSummary;
-        }
+        summary = static_cast<const Localization::String&>(
+            Localization::Lookup("LOC_NOTIFICATION_PLAYER_CONNECTING_TT"));
         summary << playerConfiguration.GetPlayerName();
 
-        const GameCore::PlayerTypes localPlayer =
-            GameCore::Context::Globals::GetLocalPlayer();
         GameCore::Reporting::Notification::Send(
-            localPlayer,
+            GameCore::Context::Globals::GetLocalPlayer(),
             GameCore::Reporting::Notification::Type(0xab88859du),
             GameCore::Player::ComponentID(
                 m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
@@ -121,9 +113,7 @@ void PlayerConnectionChange::Execute() const {
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x7ecbee7du),
             static_cast<int>(m_ePlayer));
-        auto& playerConnected =
-            GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerConnected;
-        playerConnected.Dispatch(m_ePlayer);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Dispatch(m_ePlayer);
         TriggerAIUpdate();
     } else {
         if (playerConfiguration.GetSlotStatus() ==
@@ -137,51 +127,32 @@ void PlayerConnectionChange::Execute() const {
 
         if (m_bkicked) {
             Localization::String message;
-            {
-                const Localization::String& localizedMessage =
-                    Localization::Lookup("LOC_NOTIFICATION_PLAYER_KICKED");
-                message = localizedMessage;
-            }
+            message = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_KICKED"));
             message << playerConfiguration.GetPlayerName();
             Localization::String summary;
-            {
-                const Localization::String& localizedSummary =
-                    Localization::Lookup(
-                        "LOC_NOTIFICATION_PLAYER_KICKED_TT");
-                summary = localizedSummary;
-            }
+            summary = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_KICKED_TT"));
             summary << playerConfiguration.GetPlayerName();
 
-            const GameCore::PlayerTypes localPlayer =
-                GameCore::Context::Globals::GetLocalPlayer();
             GameCore::Reporting::Notification::Send(
-                localPlayer,
+                GameCore::Context::Globals::GetLocalPlayer(),
                 GameCore::Reporting::Notification::Type(0xabd3c7bau),
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
                 message, summary);
         } else {
             Localization::String message;
-            {
-                const Localization::String& localizedMessage =
-                    Localization::Lookup(
-                        "LOC_NOTIFICATION_PLAYER_DISCONNECT");
-                message = localizedMessage;
-            }
+            message = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_DISCONNECT"));
             message << playerConfiguration.GetPlayerName();
             Localization::String summary;
-            {
-                const Localization::String& localizedSummary =
-                    Localization::Lookup(
-                        "LOC_NOTIFICATION_PLAYER_DISCONNECT_TT");
-                summary = localizedSummary;
-            }
+            summary = static_cast<const Localization::String&>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_DISCONNECT_TT"));
             summary << playerConfiguration.GetPlayerName();
 
-            const GameCore::PlayerTypes localPlayer =
-                GameCore::Context::Globals::GetLocalPlayer();
             GameCore::Reporting::Notification::Send(
-                localPlayer,
+                GameCore::Context::Globals::GetLocalPlayer(),
                 GameCore::Reporting::Notification::Type(0xe282348fu),
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
@@ -200,9 +171,7 @@ void PlayerConnectionChange::Execute() const {
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x77d72c0du),
             static_cast<int>(m_ePlayer));
-        auto& playerDisconnected =
-            GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected;
-        playerDisconnected.Dispatch(m_ePlayer);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Dispatch(m_ePlayer);
         TriggerAIUpdate();
     }
 }
