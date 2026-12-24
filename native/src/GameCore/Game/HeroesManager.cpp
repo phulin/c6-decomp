@@ -22,7 +22,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/HeroTrackingData.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -133,20 +133,6 @@ void HeroesManager::Reset() {
     m_iLowLifespanThreshold = Rules::Economic::Get().AdjustForGameSpeed(
         m_iLowLifespanThreshold, GameSpeed_ScalingTypes(0x50b150fa));
 }
-
-// Linux XP2 RVA 0x265a630
-inline HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
-    : ePlayer(PlayerTypes(-1)), iNumDiscovered(0), iNumClaimed(0), iNumRecalled(0) {}
-
-// Linux XP2 RVA 0x265a680
-inline HeroesManager::HeroTrackingData::HeroTrackingData()
-    : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
-
-// Linux XP2 RVA 0x265a670
-inline HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {}
-
-// Linux XP2 RVA 0x265a700
-inline HeroesManager::HeroTrackingData::~HeroTrackingData() {}
 
 // Linux XP2 RVA 0x2656140
 void HeroesManager::DoTurn() {
