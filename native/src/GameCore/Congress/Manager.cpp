@@ -29,9 +29,11 @@
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 #include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/Resolution.inl"
+#include "GameCore/Definition/ResolutionEras.inl"
 #include "GameCore/Definition/ResolutionEffect.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Emergency/Instance.inl"
+#include "GameCore/Emergency/InstanceState.inl"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -243,8 +245,10 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
                 if (ji == 0) {
                     bool isRepeat = false;
                     for (ResolutionTypes repeatRes : v_OldResolutions) {
-                        if (repeatRes == outputRes) isRepeat = true;
-                        if (isRepeat) break;
+                        if (repeatRes == outputRes) {
+                            isRepeat = true;
+                            break;
+                        }
                     }
                     if (isRepeat) {
                         ++ji;

@@ -49,16 +49,6 @@ void Resolution::SetAITargetChooser(const char * aITargetChooser) {
     m_AITargetChooserHash = aITargetChooser ? GameCore::Utilities::MakeHash(aITargetChooser) : 0;
 }
 
-// Linux XP2 RVA 0x2c4f1e0
-const char * Resolution::GetEarliestEra() const {
-    return m_EarliestEra.IsValid() ? m_EarliestEra.Get().c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x2c4f210
-uint32 Resolution::GetEarliestEraHash() const {
-    return m_EarliestEraHash;
-}
-
 // Linux XP2 RVA 0x2214a60
 void Resolution::SetEarliestEra(const char * earliestEra) {
     if (earliestEra) m_EarliestEra = ::String::Basic(earliestEra);
@@ -91,16 +81,6 @@ void Resolution::SetEffect2Description(const char * effect2Description) {
 // Linux XP2 RVA 0x226b1f0
 void Resolution::SetIsInjectionOnly(bool injectionOnly) {
     m_InjectionOnly = injectionOnly;
-}
-
-// Linux XP2 RVA 0x2c4f220
-const char * Resolution::GetLatestEra() const {
-    return m_LatestEra.IsValid() ? m_LatestEra.Get().c_str() : nullptr;
-}
-
-// Linux XP2 RVA 0x2c4f250
-uint32 Resolution::GetLatestEraHash() const {
-    return m_LatestEraHash;
 }
 
 // Linux XP2 RVA 0x2214bb0
