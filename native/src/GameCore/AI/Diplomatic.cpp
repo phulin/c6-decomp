@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <iterator>
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
@@ -375,13 +377,7 @@ bool Diplomatic::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCo
     const bool canMakeDeal = CanBuildDeal(deal, allowedDelta, requestedItems, baseWorth,
                                           isEmergencyDeal, noChange, goldChangeOnly);
     if (canMakeDeal && noChange == PlayerTypes{-1} && requestedItems.size() != 0) {
-        auto item = requestedItems.begin();
-        const auto end = requestedItems.end();
-        auto& history = m_requestedItems.edit();
-        while (item != end) {
-            history.push_back(*item);
-            ++item;
-        }
+        std::copy(requestedItems.begin(), requestedItems.end(), std::back_inserter(m_requestedItems.edit()));
     }
     return canMakeDeal;
 }

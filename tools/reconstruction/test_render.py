@@ -80,6 +80,12 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(account["access"], "public")
         self.assertIn("0x206980d", self.problems[0]["witness"])
 
+    def test_back_insert_iterator_needs_vector_value_type(self):
+        value_type = member("typedef", "value_type", "using value_type = T;", "private")
+        infer_access([record("Types::Vector", value_type)], self.problems)
+        self.assertEqual(value_type["access"], "public")
+        self.assertIn("0x2067ec0", self.problems[0]["witness"])
+
     def test_control_progress_is_named_by_stream_operators(self):
         progress = member("enum", "ContractProgress", "enum class ContractProgress { CP_INVALID };", "private")
         infer_access([record("GameCore::AI::Control::Contract", progress)], self.problems)
