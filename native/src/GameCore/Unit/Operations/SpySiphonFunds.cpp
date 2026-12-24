@@ -179,7 +179,7 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
     auto * pkCounterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
     auto * pkCity = City::CManager::EditCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    int iAmountSiphoned;
+    int iAmountSiphoned = 0;
     const int iPlotIndex = pkUnit->GetPlot()->GetIndex();
     if (!pkCity) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
@@ -191,37 +191,6 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
     const auto eResult = Rules::Espionage::Get().GetEspionageResult(
         eOperation, pkUnit, pkCounterSpy);
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        iAmountSiphoned = 0;
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        iAmountSiphoned = 0;
-        if (pkCounterSpy)
-            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        iAmountSiphoned = 0;
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        iAmountSiphoned = 0;
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE:
-        iAmountSiphoned = -pkUnit->GetEspionage().GetSiphonedGold();
-        pkUnit->EditEspionage().ChangeSiphonedGold(iAmountSiphoned * 2);
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         iAmountSiphoned = -pkUnit->GetEspionage().GetSiphonedGold();
         const auto owner = pkUnit->GetOwner();
@@ -256,8 +225,34 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
             Reporting::Notification::Type(0x03147265u), pkUnit->GetLocation(), message, summary);
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE:
+        iAmountSiphoned = -pkUnit->GetEspionage().GetSiphonedGold();
+        pkUnit->EditEspionage().ChangeSiphonedGold(iAmountSiphoned * 2);
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy)
+            Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
     default:
-        iAmountSiphoned = 0;
         break;
     }
 
