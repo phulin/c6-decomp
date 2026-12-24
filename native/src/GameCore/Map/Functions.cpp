@@ -250,18 +250,15 @@ GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool
     int baseX = coord.x.Floor();
     GameCore::FixedPoint deltaX = coord.x - GameCore::FixedPoint(baseX);
     GameCore::FixedPoint deltaY = coord.y - GameCore::FixedPoint(baseY);
+    baseX += baseY >= 0 ? (baseY >> 1) : (baseY - 1) / 2;
     if (findCenter) {
-        const int x = deltaX.GetRaw();
-        const int y = deltaY.GetRaw();
-        const GameCore::FixedPoint lo(0.3333f);
-        const GameCore::FixedPoint hi(0.6667f);
-        if ((deltaY < lo && deltaX > GameCore::FixedPoint((1.0f - deltaY.AsFloat()) * 0.5f)) ||
-            (deltaX >= deltaY && deltaY >= lo && deltaY < hi &&
+        if ((deltaY < GameCore::FixedPoint(0.3333f) && deltaX > GameCore::FixedPoint((1.0f - deltaY.AsFloat()) * 0.5f)) ||
+            (deltaX >= deltaY && deltaY >= GameCore::FixedPoint(0.3333f) && deltaY < GameCore::FixedPoint(0.6667f) &&
              deltaY < GameCore::FixedPoint((2.0f - deltaX.AsFloat()) * 0.5f))) {
             ++baseX;
             deltaX -= GameCore::FixedPoint(1.0f);
-        } else if ((deltaX < lo && deltaY > GameCore::FixedPoint((1.0f - deltaX.AsFloat()) * 0.5f)) ||
-                   (deltaX < deltaY && deltaX >= lo && deltaY >= lo && deltaY < hi &&
+        } else if ((deltaX < GameCore::FixedPoint(0.3333f) && deltaY > GameCore::FixedPoint((1.0f - deltaX.AsFloat()) * 0.5f)) ||
+                   (deltaX < deltaY && deltaX >= GameCore::FixedPoint(0.3333f) && deltaY >= GameCore::FixedPoint(0.3333f) && deltaY < GameCore::FixedPoint(0.6667f) &&
                     deltaX < GameCore::FixedPoint((2.0f - deltaY.AsFloat()) * 0.5f))) {
             baseX += baseY % 2;
             ++baseY;
@@ -275,20 +272,20 @@ GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool
     }
     delta.x = deltaX;
     delta.y = deltaY;
-    return {Hexspace::XToPlotX(baseX, baseY), baseY};
+    return {baseX, baseY};
 }
 
 // Linux XP2 RVA 0x2cf12b0
 bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore::PlotCoord& y) {
-    if (a.x == GameCore::FixedPoint(x.x) && a.y == GameCore::FixedPoint(x.y)) return false;
-    if (a.x == GameCore::FixedPoint(y.y) && a.y == GameCore::FixedPoint(y.y)) return false;
-    const GameCore::FixedPoint projectedA = a.x * GameCore::FixedPoint(2) + a.y;
-    return projectedA <=
-               GameCore::FixedPoint(std::max(2 * x.x + x.y, 2 * y.x + y.y)) &&
-           projectedA >=
-               GameCore::FixedPoint(std::min(2 * x.x + x.y, 2 * y.x + y.y)) &&
-           a.y <= GameCore::FixedPoint(std::max(x.y, y.y)) &&
-           a.y >= GameCore::FixedPoint(std::min(x.y, y.y));
+    if ((a.x == GameCore::FixedPoint(x.x) && a.y == GameCore::FixedPoint(x.y)) ||
+        (a.x == GameCore::FixedPoint(y.y) && a.y == GameCore::FixedPoint(y.y))) return false;
+    if (a.x * GameCore::FixedPoint(2) + a.y <=
+            GameCore::FixedPoint(2 * x.x + x.y > 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
+        a.x * GameCore::FixedPoint(2) + a.y >=
+            GameCore::FixedPoint(2 * x.x + x.y < 2 * y.x + y.y ? 2 * x.x + x.y : 2 * y.x + y.y) &&
+        a.y <= GameCore::FixedPoint(x.y > y.y ? x.y : y.y) &&
+        a.y >= GameCore::FixedPoint(x.y < y.y ? x.y : y.y)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf14b0
@@ -297,13 +294,14 @@ bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoo
         return false;
     if (static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat())
         return false;
-    const float projectedPoint = static_cast<float>(2 * a.x + a.y);
-    const float pointY = static_cast<float>(a.y);
-    return projectedPoint <= std::max(x.x * GameCore::FixedPoint(2) + x.y,
-                                      y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
-           projectedPoint >= std::min(x.x * GameCore::FixedPoint(2) + x.y,
-                                      y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
-           pointY <= std::max(x.y, y.y).AsFloat() && pointY >= std::min(x.y, y.y).AsFloat();
+    return static_cast<float>(2 * a.x + a.y) <=
+               (x.x * GameCore::FixedPoint(2) + x.y > y.x * GameCore::FixedPoint(2) + y.y
+                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
+           static_cast<float>(2 * a.x + a.y) >=
+               (x.x * GameCore::FixedPoint(2) + x.y < y.x * GameCore::FixedPoint(2) + y.y
+                    ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
+           static_cast<float>(a.y) <= (x.y > y.y ? x.y : y.y).AsFloat() &&
+           static_cast<float>(a.y) >= (x.y < y.y ? x.y : y.y).AsFloat();
 }
 
 // Linux XP2 RVA 0x2cf19a0
@@ -313,11 +311,13 @@ bool intersects(const FloatCoord& p1, const FloatCoord& p2,
     const int orient2 = orientation(p1, p2, q2);
     const int orient3 = orientation(q1, q2, p1);
     const int orient4 = orientation(q1, q2, p2);
-    if (orient3 != orient4 && orient1 != orient2 &&
-        (orient1 * orient2) * (orient3 * orient4))
-        return true;
-    return (!orient1 && onSegment(q1, p1, p2)) || (!orient2 && onSegment(q2, p1, p2)) ||
-           (!orient3 && onSegment(p1, q1, q2)) || (!orient4 && onSegment(p2, q1, q2));
+    if (orient1 * orient2 * orient3 * orient4 != 0 &&
+        orient1 != orient2 && orient3 != orient4) return true;
+    if (!orient1 && onSegment(q1, p1, p2)) return true;
+    if (!orient2 && onSegment(q2, p1, p2)) return true;
+    if (!orient3 && onSegment(p1, q1, q2)) return true;
+    if (!orient4 && onSegment(p2, q1, q2)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf4330
