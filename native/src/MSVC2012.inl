@@ -23,7 +23,7 @@ struct hash<T*> : Detail::_Bitwise_hash<T*> {};
 template<>
 struct hash<std::string> {
     // Linux XP2 RVA 0x20ead40
-    size_t operator()(const std::string& key) const {
+    size_t operator()(const std::string& key) const noexcept {
         return Detail::_Hash_seq(reinterpret_cast<const unsigned char*>(key.data()), key.size());
     }
 };
