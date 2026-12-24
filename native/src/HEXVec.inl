@@ -15,3 +15,8 @@ inline __attribute__((always_inline)) HEXVec HEXVec::operator/=(float fVal) {
     z = -x - y;
     return *this;
 }
+
+// Inlined at Linux XP2 0x2d02d0a (Math_Hex.h:233).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator/(float fVal) const {
+    return HEXVec(x / fVal, y / fVal);
+}

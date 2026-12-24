@@ -73,8 +73,7 @@ void RegionSplitter::AssignAreasToContinents(
 void RegionSplitter::FillRemainingLandTiles(
     const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     const FGXInt2 i2Dims = m_kTerrainGrid.GetDims();
-    MarkData kPlotData(254);
-    m_kTerrainGrid.SetAll(kPlotData);
+    m_kTerrainGrid.SetAll(MarkData(254));
     MarkContinentListTiles(m_kTerrainGrid, aContinentIndices);
     uint nSeedPos = 0;
     FGXInt2 i2Curr;
@@ -82,8 +81,7 @@ void RegionSplitter::FillRemainingLandTiles(
     for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
         i2Curr.i = 0;
         for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
-            const uint8 mCurrMark = m_kTerrainGrid.GetValue(i2Curr).mMark;
-            if (mCurrMark == 254) continue;
+            if (m_kTerrainGrid.GetValue(i2Curr).mMark == 254) continue;
             const HEXVec_i hiCurr = m_kTerrainGrid.ToHexFromGrid(i2Curr);
             bool bFound = false;
             for (uint i = 0; i < 6; ++i) {
@@ -94,12 +92,14 @@ void RegionSplitter::FillRemainingLandTiles(
                 const FGXInt2 i2Neighbor = m_kTerrainGrid.ToIndexFromHex(hiNeighbor);
                 if (!m_kTerrainGrid.IsIndexValid(i2Neighbor)) continue;
                 if (m_kTerrainGrid.GetValueFromIndex(i2Neighbor.i, i2Neighbor.j).mMark == 254) {
-                    SetFloodfillSeedLocation(nSeedPos++, hiCurr, m_kTerrainGrid, mCurrMark);
                     bFound = true;
                     break;
                 }
             }
-            if (bFound) continue;
+            if (bFound) {
+                SetFloodfillSeedLocation(nSeedPos++, hiCurr, m_kTerrainGrid,
+                                         m_kTerrainGrid.GetValue(i2Curr).mMark);
+            }
         }
     }
     ExecuteFloodfill(m_kTerrainGrid, nSeedPos, 254);
@@ -109,13 +109,13 @@ void RegionSplitter::FillRemainingLandTiles(
     for (; i2Plot.j < i2Dims.j; ++i2Plot.j) {
         i2Plot.i = 0;
         for (; i2Plot.i < i2Dims.i; ++i2Plot.i) {
-            const GameCore::Map::Plot::Instance *plot = m_pMap->GetPlot(i2Plot.i, i2Plot.j);
+            const GameCore::Map::Plot::Instance *plot = m_pMap->GetPlotUnchecked(i2Plot.i, i2Plot.j);
             if ((plot->IsWater() && !plot->IsLake()) ||
-                plot->GetContinentType() != static_cast<GameCore::ContinentTypes>(-1)) continue;
+                m_pMap->GetPlotUnchecked(i2Plot.i, i2Plot.j)->GetContinentType() != static_cast<GameCore::ContinentTypes>(-1)) continue;
             const GameCore::ContinentTypes eNewContinent =
                 aContinentIndices[m_kTerrainGrid.GetValue(i2Plot).mMark];
             m_pMap->GetTerrainBuilder().SetContinentType(
-                m_pMap->EditPlot(i2Plot.i, i2Plot.j), eNewContinent);
+                m_pMap->EditPlotUnchecked(i2Plot.i, i2Plot.j), eNewContinent);
         }
     }
 }
@@ -239,7 +239,6 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
     GameCore::IDType nAreaID, MarkGrid &kGrid, uint8 mOutMark) {
     const FGXInt2 i2Dims = kGrid.GetDims();
     uint nMarked = 0;
-    uint nImpassible = 0;
     MarkData kPlotData;
     kPlotData.mMark = mOutMark;
     FGXInt2 i2Curr;
@@ -248,28 +247,30 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
         i2Curr.i = 0;
         for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
             const HEXVec_i hiPos = kGrid.ToHexFromGrid(i2Curr);
-            GameCore::PlotCoord kLocation(
-                GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-            const GameCore::Map::Plot::Instance *pPlot = m_pMap->GetPlot(kLocation);
+            const GameCore::Map::Plot::Instance *pPlot;
+            {
+                const auto *pMap = m_pMap;
+                const GameCore::PlotCoord kLocation(
+                    GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
+                pPlot = pMap->GetPlot(kLocation);
+            }
             if (pPlot->GetArea()->GetID() == nAreaID) {
                 kGrid.SetValue(i2Curr, kPlotData);
                 ++nMarked;
                 continue;
             }
             if (pPlot->IsWater()) continue;
-            nImpassible = 0;
+            int mImpassibleNeighbors = 0;
             for (int i = 0; i < 6; ++i) {
-                const HEXVec_i &translation = HEXVec_i::TRANSLATIONS_CLOCKWISE[i];
-                const HEXVec_i hiNeighbor(hiPos.i + translation.i, hiPos.j + translation.j,
-                                          hiPos.k + translation.k);
+                const HEXVec_i hiNeighbor = hiPos + HEXVec_i::TRANSLATIONS_CLOCKWISE[i];
                 const FGXInt2 i2NeighborIndex = kGrid.ToIndexFromHex(hiNeighbor);
                 if (!kGrid.IsPositionValid(i2NeighborIndex)) continue;
-                GameCore::PlotCoord kNeighborLocation(i2NeighborIndex);
                 const GameCore::Map::Plot::Instance *pNeighborPlot =
-                    m_pMap->GetPlot(kNeighborLocation);
-                if (pNeighborPlot->GetArea()->GetID() == nAreaID) nImpassible |= 1 << i;
+                    m_pMap->GetPlot(GameCore::PlotCoord(i2NeighborIndex));
+                if (pNeighborPlot->GetArea()->GetID() == nAreaID) mImpassibleNeighbors |= 1 << i;
             }
-            if (Math::count_bits_set(nImpassible) > 4) {
+            const uint8 mChar = Math::count_bits_set(mImpassibleNeighbors);
+            if (mChar > 4) {
                 kGrid.SetValue(i2Curr, kPlotData);
                 ++nMarked;
             }
@@ -284,17 +285,18 @@ uint RegionSplitter::MarkContinentTiles(
     const FGXInt2 i2Dims = kGrid.GetDims();
     uint nMarked = 0;
     MarkData kPlotData;
-    kPlotData.mMark = mPassableMark;
     FGXInt2 i2Curr;
     i2Curr.j = 0;
     for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
         i2Curr.i = 0;
         for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
             const HEXVec_i hiPos = kGrid.ToHexFromGrid(i2Curr);
-            GameCore::PlotCoord kLocation(
+            const auto *pMap = m_pMap;
+            const GameCore::PlotCoord kLocation(
                 GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-            const GameCore::Map::Plot::Instance *pPlot = m_pMap->GetPlot(kLocation);
+            const GameCore::Map::Plot::Instance *pPlot = pMap->GetPlot(kLocation);
             if (pPlot->GetContinentType() != eContinent || pPlot->IsWater() || pPlot->IsImpassable()) continue;
+            kPlotData.mMark = mPassableMark;
             kGrid.SetValue(i2Curr, kPlotData);
             ++nMarked;
         }

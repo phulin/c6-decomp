@@ -15,7 +15,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
-#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/Area/Container.inl"
 #include "GameCore/Map/Area/Instance.inl"
 #include "GameCore/Map/Instance.hpp"
 
@@ -53,11 +53,6 @@ GameCore::Map::Area::Instance * Area::Container::Get(int iID) {
 // Linux XP2 RVA 0x2cec820
 void Area::Container::Remove(int iID) {
     m_kAreas.Remove(iID);
-}
-
-// Linux XP2 RVA 0x2d064d0
-const GameCore::Map::Area::AreaArray & Area::Container::GetAreas() const {
-    return m_kAreas;
 }
 
 // Linux XP2 RVA 0x2cecaf0
