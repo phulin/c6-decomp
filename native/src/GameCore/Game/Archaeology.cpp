@@ -38,7 +38,7 @@
 #include "GameCore/Game/TempVectorRecord.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
-#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/StartingValues.hpp"

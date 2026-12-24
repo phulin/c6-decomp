@@ -95,12 +95,6 @@ const char * Improvement_Tourism::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
 
-// Linux XP2 RVA 0x28831d0
-const GameCore::Definition::Civic * Improvement_Tourism::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-
-// Linux XP2 RVA 0x28831e0
-const GameCore::Definition::Technology * Improvement_Tourism::GetPrereqTechReference() const { return m_PrereqTechReference; }
-
 // Linux XP2 RVA 0x227d770
 // Linux XP2 RVA 0x227d7b0
 Improvement_Tourism::~Improvement_Tourism() = default;

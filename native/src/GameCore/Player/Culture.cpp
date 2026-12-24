@@ -95,9 +95,11 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/ImprovementHash.inl"
 #include "GameCore/Definition/ImprovementTourismSource.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/GlobalParametersTourism.inl"
+#include "GameCore/Player/ErasAccess.inl"
 #include "GameCore/Player/ReligionAccess.inl"
 #include "String/Base.inl"
 #include "FixedPointT.inl"
@@ -126,10 +128,10 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "Data/TypedVariantVectorMap.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Definition/Boost.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/Definition/Improvement_Tourism.hpp"
+#include "GameCore/Definition/ImprovementTourismPrerequisites.inl"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ObsoletePolicy.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -164,7 +166,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
-#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
@@ -219,7 +221,9 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "EASTL/algorithm.h"
 #include "EASTL/sort.h"
 
-// GetTourismAt (0x2a79f20) has no cleanup at the three c_str() calls.
+// GetTourismAt reads the era in the eligible-player loop at 0x2a7af31.
+// The getter and the three c_str() calls see their underlying accessors here.
+template const GameCore::EraTypes& FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>::get() const;
 template Types::ptr64<const char>::operator const char*() const;
 
 AutoVariableString& operator<<(AutoVariableString& value, const GameCore::PlayerTypes& player);
@@ -1790,15 +1794,16 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     int iTourism =
                         pkCityInstance->GetBuildings().GetBuildingTourismFromGreatWorks(true, eBuilding)
                         + pkCityInstance->GetBuildings().GetBuildingTourismFromGreatWorks(false, eBuilding);
-                    if (iTourism <= 0) continue;
-                    iTourism = iTourism * (100 + iModifier) / 100;
-                    iReturnValue += iTourism;
-                    Localization::String szTemp(szTourismInfoString);
-                    szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_GREAT_WORK_LINE_TOOLTIP");
-                    szTourismInfoString << szTemp;
-                    szTourismInfoString << GameCore::Definitions::GetBuildingDefinitions().At(
-                        static_cast<unsigned int>(eBuilding))->GetName();
-                    szTourismInfoString << iTourism;
+                    if (iTourism > 0) {
+                        iTourism = iTourism * (100 + iModifier) / 100;
+                        iReturnValue += iTourism;
+                        Localization::String szTemp(szTourismInfoString);
+                        szTourismInfoString = Localization::Lookup("LOC_TOURISM_LENS_GREAT_WORK_LINE_TOOLTIP");
+                        szTourismInfoString << szTemp;
+                        szTourismInfoString << GameCore::Definitions::GetBuildingDefinitions().At(
+                            static_cast<unsigned int>(eBuilding))->GetName();
+                        szTourismInfoString << iTourism;
+                    }
                 }
             }
         }

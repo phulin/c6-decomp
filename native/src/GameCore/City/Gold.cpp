@@ -18,7 +18,7 @@ const GameCore::City::Instance & Gold::GetCity() const {
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/HeroesManager.hpp"

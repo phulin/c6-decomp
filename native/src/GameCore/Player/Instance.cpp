@@ -104,7 +104,7 @@ const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Formations.hpp"

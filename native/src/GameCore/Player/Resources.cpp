@@ -65,7 +65,7 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Eras.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"

@@ -45,7 +45,7 @@ GameCore::Player::Instance & Districts::EditPlayer() {
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/CivilizationReference.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/DistrictReplace.hpp"
 #include "GameCore/Definition/ExcludedDistrict.hpp"
 #include "GameCore/Definition/Leader.hpp"
