@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "GameCore/Definition/BuildingDefense.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -231,34 +232,30 @@ namespace GameCore::AI::Control {
 // Linux XP2 RVA 0x200aa00
 bool UnitRequestContract::Update(const GameCore::AI::CityBuild& controller) {
     if (m_desiredBuilding != GameCore::BuildingTypes{-1}) {
-        const auto presentValue = GetPresentValue();
-        const auto building = m_desiredBuilding.get();
-        const auto* plot = Context::Globals::GetMap()->GetPlot(m_desiredLocation.get());
-        const auto evaluated = controller.PresentValueOf(building, plot);
-        SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
+        SetPresentValue(std::max(GetPresentValue(), controller.PresentValueOf(
+            m_desiredBuilding.get(),
+            Context::Globals::GetMap()->GetPlot(m_desiredLocation.get()))));
         SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
             m_desiredBuilding.get(), FixedPointT<8>(0), GameCore::FeatureTypes{-1},
             GameCore::ResourceTypes{-1}));
     } else if (m_desiredUnit != GameCore::UnitTypes{-1}) {
-        const auto presentValue = GetPresentValue();
-        const auto evaluated = controller.PresentValueOf(m_desiredUnit.get());
-        SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
+        SetPresentValue(std::max(GetPresentValue(), controller.PresentValueOf(
+            m_desiredUnit.get())));
         SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
             m_desiredUnit.get(), GameCore::MilitaryFormationTypes{0}, FixedPointT<8>(0)));
     } else if (m_desiredDistrict != GameCore::DistrictTypes{-1}) {
-        const auto presentValue = GetPresentValue();
-        const auto district = m_desiredDistrict.get();
-        const auto* plot = Context::Globals::GetMap()->GetPlot(m_desiredLocation.get());
-        const auto evaluated = controller.PresentValueOf(district, plot);
-        SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
+        SetPresentValue(std::max(GetPresentValue(), controller.PresentValueOf(
+            m_desiredDistrict.get(),
+            Context::Globals::GetMap()->GetPlot(m_desiredLocation.get()))));
         SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
             m_desiredDistrict.get(), GameCore::FeatureTypes{-1}, GameCore::ResourceTypes{-1},
             FixedPointT<8>(0), nullptr));
     }
-    if (m_desiredBuilding != GameCore::BuildingTypes{-1} &&
-        m_desiredBuilding != controller.GetCity()->GetBuildQueue().GetCurrentProductionBuilding()) return false;
-    if (m_desiredUnit != GameCore::UnitTypes{-1})
-        return !(m_desiredUnit != controller.GetCity()->GetBuildQueue().GetCurrentProductionUnit());
+    if ((m_desiredBuilding != GameCore::BuildingTypes{-1} &&
+         m_desiredBuilding != controller.GetCity()->GetBuildQueue().GetCurrentProductionBuilding()) ||
+        (m_desiredUnit != GameCore::UnitTypes{-1} &&
+         m_desiredUnit != controller.GetCity()->GetBuildQueue().GetCurrentProductionUnit()))
+        return false;
     return true;
 }
 

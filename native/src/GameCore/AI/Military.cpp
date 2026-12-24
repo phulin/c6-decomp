@@ -49,16 +49,16 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Agenda.hpp"
-#include "GameCore/Definition/AiOperationType.hpp"
+#include "GameCore/Definition/AiOperationType.inl"
 #include "GameCore/Definition/AiScoutUse.hpp"
-#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance.inl"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
@@ -939,26 +939,22 @@ void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                     ::Types::LinearAlloc::Default<1, 0>> myEmergencies;
     emergencyManager.GetPlayersEmergencies(myEmergencies, m_player->GetID());
     for (const GameCore::Emergency::Instance* emergency : myEmergencies) {
-        if (!emergency->IsActive()) continue;
-        if (emergency->GetTarget() == m_player->GetID()) continue;
-        const GameCore::Definition::EmergencyAlliance* emergencyDefinition =
-            Definitions::GetEmergencyAllianceDefinitions().At(
-                static_cast<unsigned int>(emergency->GetType()));
-        if (!emergencyDefinition->IsWarOnTarget()) continue;
+        if (!emergency->IsActive() || emergency->GetTarget() == m_player->GetID() ||
+            !Definitions::GetEmergencyAllianceDefinitions().At(
+                static_cast<unsigned int>(emergency->GetType()))->IsWarOnTarget())
+            continue;
         const auto cityTarget = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
         if (!cityTarget) continue;
         const GameCore::City::Instance* city = GameCore::City::CManager::GetCityAt(*cityTarget);
-        if (!city || city->GetOwner() != emergency->GetTarget()) continue;
-        if (HasActiveOperationAgainst(emergency->GetTarget(), false,
-                                      city->GetLocation(), 0)) continue;
+        if (!city || city->GetOwner() != emergency->GetTarget() ||
+            HasActiveOperationAgainst(emergency->GetTarget(), false, city->GetLocation(), 0))
+            continue;
 
         const GameCore::Definition::AiOperationType* operationType =
             Definitions::GetAiOperationTypeDefinitions().Find(
                 Utilities::MakeHash("CITY_ASSAULT"));
         if (!operationType) continue;
-        const unsigned int operationTypeHash = operationType->GetValue();
-        const String::Basic targetType("WAR");
-        StartEmergencyOperation(operationTypeHash, targetType, emergency->GetTarget(),
+        StartEmergencyOperation(operationType->GetValue(), "WAR", emergency->GetTarget(),
                                 city->GetLocation(), city->GetLocation());
     }
 
