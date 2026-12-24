@@ -360,11 +360,18 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/BarbarianRecruitNode.cpp"
                 and recruiter not in includes):
             context.extend(["-include", recruiter])
+        # OperationCityAttack.cpp defines the city attack filter before
+        # the airstrike filter at line 363, in the same translation unit.
+        attack_city = "GameCore/AI/BehaviorTree/OperationAttackCityNode.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationAirstrikeCityNode.cpp"
+                and attack_city not in includes):
+            context.extend(["-include", attack_city])
         # Homeland.cpp and BtMoveUnit.cpp see equality (0x1fe29c0) before
         # instantiating operator!= (0x2127f00). In particular the call at
         # 0x26d8b28 has no cleanup. Share a single explicit instantiation.
         equality = "GameCore/TPlotCoord2.cpp"
         if (source.resolve() in (ROOT / "native/src/GameCore/AI/Homeland.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/OperationAirstrikeCityNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MoveUnitNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp")
                 and equality not in includes):
