@@ -117,7 +117,7 @@ void Vector<T, A>::push_back_copy(const T& value, unsigned count) {
 // Linux XP2 RVA 0x26e7840
 template<class T, class A>
 Vector<T, A>& Vector<T, A>::operator=(const Vector& other) {
-    if (this != &other) {
+    if (&other != this) {
         clear();
         push_back(other.begin(), other.size());
     }
@@ -282,7 +282,7 @@ T& Vector<T, A>::front() { return m_kBlock.pBlock[0]; }
 
 // Linux XP2 RVA 0x20031d0
 template<class T, class A>
-const T& Vector<T, A>::front() const { return m_kBlock.pBlock[0]; }
+const T& Vector<T, A>::front() const { return *m_kBlock.pBlock; }
 
 // Linux XP2 RVA 0x283e310
 template<class T, class A>
