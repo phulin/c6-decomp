@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ResourceDistrictValue.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -361,11 +362,6 @@ void Resource::SetResourceProjectCollection(ProjectReferenceCollection && resour
 // Linux XP2 RVA 0x231fd00
 void Resource::SetStartBiasResourceCollection(StartBiasResourceReferenceCollection && startBiasResourceCollection) {
     m_StartBiasResourceCollection = std::move(startBiasResourceCollection);
-}
-
-// Linux XP2 RVA 0x20dff10
-const UnitReferenceCollection & Resource::GetStrategicUnitCollection() const {
-    return m_StrategicUnitCollection;
 }
 
 // Linux XP2 RVA 0x231fd30

@@ -1,13 +1,9 @@
+#include "GameCore/Definition/District_GreatPersonPointValue.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/District_GreatPersonPoint.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
-
-// Linux XP2 RVA 0x21d5960
-int32 GameCore::Definition::District_GreatPersonPoint::GetPointsPerTurn() const {
-    return m_PointsPerTurn;
-}
 
 // Linux XP2 RVA 0x2230970
 void GameCore::Definition::District_GreatPersonPoint::SetDatabaseRowId(int32 rowId) {
@@ -30,9 +26,6 @@ void GameCore::Definition::District_GreatPersonPoint::SetCollectionIndex(uint32 
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x21d5950
-const GameCore::Definition::GreatPersonClass * District_GreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 
 // Linux XP2 RVA 0x21f5930
 void District_GreatPersonPoint::SetDistrictType(const char * districtType) {

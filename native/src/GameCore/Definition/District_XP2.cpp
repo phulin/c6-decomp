@@ -1,17 +1,8 @@
+#include "GameCore/Definition/District_XP2Value.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x21d5720
-bool GameCore::Definition::District_XP2::IsPreventsFloods() const {
-    return m_PreventsFloods;
-}
-
-// Linux XP2 RVA 0x21d5a40
-bool GameCore::Definition::District_XP2::IsCanal() const {
-    return m_Canal;
-}
 
 // Linux XP2 RVA 0x21d6dd0
 uint32 GameCore::Definition::District_XP2::GetTypeHash() const {

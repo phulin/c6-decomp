@@ -1,3 +1,4 @@
+#include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
 #include "GameCore/Definition/GreatPersonClassName.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -61,9 +62,6 @@ bool GameCore::Definition::GreatPersonClass::IsGenerateDuplicateIndividuals() co
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x20ddcd0
-const GameCore::Definition::PseudoYield * GreatPersonClass::GetPseudoYieldReference() const { return m_PseudoYieldReference; }
 
 // Linux XP2 RVA 0x20e2c60
 const char * GreatPersonClass::GetTypeName() const { return m_GreatPersonClassType.c_str(); }
