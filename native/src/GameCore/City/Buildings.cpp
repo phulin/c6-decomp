@@ -595,8 +595,8 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
                 }
             }
         }
+        // XP2 assumes a themed building has at least one filled slot and valid work definitions.
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameObjectType()) {
-            if (aWorks.size() == 0) return false;
             if (gwList[uint(aWorks[0])].m_eType != GreatWorkTypes::NO_GREATWORK) {
                 const auto eObjectToMatch = GreatWorkObjectTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))
                     ->GetGreatWorkObjectReference()->GetCollectionIndex());
@@ -609,19 +609,17 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
             }
         }
         if (kBuildingGreatWorkInfo.At(0)->IsThemingSameEras()) {
-            if (aWorks.size() == 0) return false;
             auto eEraToMatch = EraTypes(-1);
             const auto* first = greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType));
-            if (!first) return false;
             if (first->GetEraReference())
                 eEraToMatch = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[0])].m_eType))->GetEraReference()->GetCollectionIndex());
             for (int i = 1; i < static_cast<int>(aWorks.size()); ++i) {
-                if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK) return false;
                 auto eMatchingEra = EraTypes(-1);
-                const auto* work = greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType));
-                if (!work) return false;
-                if (work->GetEraReference())
-                    eMatchingEra = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()->GetCollectionIndex());
+                if (gwList[uint(aWorks[i])].m_eType == GreatWorkTypes::NO_GREATWORK ||
+                    greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))->GetEraReference()) {
+                    eMatchingEra = EraTypes(greatWorks.At(uint(gwList[uint(aWorks[i])].m_eType))
+                        ->GetEraReference()->GetCollectionIndex());
+                }
                 if (eEraToMatch == EraTypes(-1) || eEraToMatch != eMatchingEra) return false;
             }
         }
