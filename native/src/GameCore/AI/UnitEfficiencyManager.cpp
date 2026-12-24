@@ -12,7 +12,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitAbilityModifier.hpp"
