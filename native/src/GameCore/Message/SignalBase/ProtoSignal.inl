@@ -116,19 +116,18 @@ uint ProtoSignal<R(Args...), Collector>::GetSubscriptionCount() {
 template<class Collector, class R, class... Args>
 auto ProtoSignal<R(Args...), Collector>::Dispatch(Args... args) -> CollectorResult {
     Collector collector;
-    if (m_callbackRing) {
-        auto* current = m_callbackRing;
-        current->Inc_Ref();
-        do {
-            if (current->Function && !this->Invoke(collector, current->Function, args...)) break;
-            // A callback may have removed its successor or appended a new tail.
-            auto* next = current->Next;
-            next->Inc_Ref();
-            current->Dec_Ref();
-            current = next;
-        } while (current != m_callbackRing);
+    if (!m_callbackRing) return collector.Result();
+    auto* current = m_callbackRing;
+    current->Inc_Ref();
+    do {
+        if (current->Function && !this->Invoke(collector, current->Function, args...)) break;
+        // A callback may have removed its successor or appended a new tail.
+        auto* next = current->Next;
+        next->Inc_Ref();
         current->Dec_Ref();
-    }
+        current = next;
+    } while (current != m_callbackRing);
+    current->Dec_Ref();
     return collector.Result();
 }
 
