@@ -135,7 +135,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         # The last batched getters in these files moved into .inl files
         # and now emit in callers. Keep the remaining code in its original
         # batches to avoid rebuilding all later translation units.
-        for name in ("GameCore/Emergency/Instance.cpp",
+        for name in ("GameCore/AI/TradeItem.cpp",
+                     "GameCore/Emergency/Instance.cpp",
                      "GameCore/ImprovementInitializationParameters.cpp",
                      "GameCore/Lua/Args/Handle.cpp", "GameCore/Reporting/Value.cpp"):
             owner = native / "src" / name
