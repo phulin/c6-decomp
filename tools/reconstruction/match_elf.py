@@ -906,6 +906,12 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
         targets = peers
     if kind == "function":
         if len(targets) == 1 and targets[0].size != sym.size:
+            # A template thunk can itself be the destination of a short
+            # jump (e.g. 0x2870c90 to 0x2870ca0). Its caller needs the full
+            # common-text proof, including the next jump's destination.
+            if getattr(obj, "common_text", None) is not None:
+                proof = shared_text_callee(image, obj, sym, targets[0], aliases, depth, memo)
+                return proof or invoke_target(image, obj, sym, targets[0], aliases, depth)
             return (invoke_target(image, obj, sym, targets[0], aliases, depth)
                     or shared_text_callee(image, obj, sym, targets[0], aliases, depth, memo))
         # EASTL sort specializes adjust_heap for several comparators in
