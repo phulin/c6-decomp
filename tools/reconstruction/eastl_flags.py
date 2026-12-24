@@ -476,6 +476,8 @@ def eastl_flags(build, include=INCLUDE):
 
 
 if __name__ == "__main__":
+    from eastl_vector import xp2_vector_helpers
+
     CACHE.mkdir(parents=True, exist_ok=True)
     archive = CACHE / f"EASTL-{VERSION}.tar.gz"
     if not archive.exists():
@@ -492,6 +494,7 @@ if __name__ == "__main__":
     xp2_vector_capacity(INCLUDE / "EASTL/vector.h")
     xp2_vector_growth(INCLUDE / "EASTL/vector.h")
     xp2_vector_insertion(INCLUDE / "EASTL/vector.h")
+    xp2_vector_helpers(INCLUDE)
     xp2_iterator_access(INCLUDE)
     xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_make_pair(INCLUDE / "EASTL/utility.h")
