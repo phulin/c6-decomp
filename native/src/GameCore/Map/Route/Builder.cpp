@@ -541,11 +541,11 @@ bool Builder::FindTwoCitiesConnectedByRoute(
     auto visitNeighbor =
         [this, &bFoundTwoCities, eNeededRouteType, eCitiesOwner, &foundCities,
          &visited, pkMap](const GameCore::Map::Plot::Instance* pkNeighboringPlot) {
-            if (!pkNeighboringPlot) return;
-            if (bFoundTwoCities) return;
-            bFoundTwoCities = FindTwoCitiesConnectedByRoute(
-                pkNeighboringPlot->GetLocation(), eNeededRouteType, eCitiesOwner,
-                foundCities, visited, pkMap);
+            if (!bFoundTwoCities && pkNeighboringPlot) {
+                bFoundTwoCities = FindTwoCitiesConnectedByRoute(
+                    pkNeighboringPlot->GetLocation(), eNeededRouteType, eCitiesOwner,
+                    foundCities, visited, pkMap);
+            }
         };
     pkMap->IterateNeighbors(pkPlot, 1, visitNeighbor);
     return bFoundTwoCities;
