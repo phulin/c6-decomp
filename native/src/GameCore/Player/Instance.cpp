@@ -3,6 +3,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/FormationsAccess.inl"
 #include "GameCore/Player/TreasuryAccess.inl"
 #include "GameCore/Player/CultureAccess.inl"
 #include "GameCore/AI/EspionageManager.hpp"
@@ -987,11 +988,6 @@ GameCore::Player::StartingValues & Instance::EditStartingValues() {
 // Linux XP2 RVA 0x263d8e0
 GameCore::Player::Eras & Instance::EditEras() {
     return *m_pkEras;
-}
-
-// Linux XP2 RVA 0x26b0d20
-GameCore::Player::Formations & Instance::EditFormations() {
-    return *m_pkFormations;
 }
 
 // Linux XP2 RVA 0x26d4550

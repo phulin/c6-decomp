@@ -26,7 +26,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
-#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/Religion.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
@@ -71,6 +71,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/FormationsAccess.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
@@ -271,38 +272,43 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
     const auto * target = map->GetPlot(destination);
     const auto * fromPlot = map->GetPlot(formation->GetLocation());
     const bool air = formation->IncludesUnitOfDomain(static_cast<DomainTypes>(1));
-    const auto * first = air ? target : formation->GetPathFirstPlot();
+    const auto * first = target;
+    if (!air) first = formation->GetPathFirstPlot();
     if (!first) return result;
     bool requeue = false;
     auto & path = formation->m_kLastPath.edit();
-    const uint pathSize = path.size();
-    if (pathSize) {
-        if (pathSize > 1 && !air && path[pathSize - 2].GetTurns() > 1) return -1;
-        const int turns = path.front().GetTurns();
-        if (!(modifiers & 0x10) && turns == 1) {
-            if (Unit::Placement::IsValidLocation(formation, destination, 0, nullptr, 0x7fffffff, {}) != 1 &&
-                !Combat::Manager::GetBestDefender(destination, static_cast<PlayerTypes>(-1),
-                                                   formation->GetOwner(), nullptr, 0x101) &&
-                !Combat::Manager::IsEnemyCity(destination, formation->GetOwner())) {
-                if (Unit::Placement::IsValidLocation(formation, destination, 1, nullptr, 0x7fffffff, {}) == 1)
+    uint pathSize = path.size();
+    if (pathSize > 0) {
+        if (!air && pathSize > 1) {
+            if (path[pathSize - 2].GetTurns() > 1) return -1;
+        }
+        const auto & nextNode = path.front();
+        if (nextNode.GetTurns() == 1 && !(modifiers & 0x10)) {
+            if (Unit::Placement::IsValidLocation(formation, destination, 0, nullptr, 0x7fffffff, {}) != 1) {
+                const auto * defender = Combat::Manager::GetBestDefender(
+                    destination, static_cast<PlayerTypes>(-1), formation->GetOwner(), nullptr, 0x101);
+                if (!defender && !Combat::Manager::IsEnemyCity(destination, formation->GetOwner()) &&
+                    Unit::Placement::IsValidLocation(formation, destination, 1, nullptr, 0x7fffffff, {}) == 1)
                     modifiers |= 0x10;
             }
         }
         const uint placementOptions = (modifiers >> 4) & 1;
         if (Unit::Placement::IsValidLocation(formation, first->GetLocation(), placementOptions,
-                                              nullptr, 0x7fffffff, {}) != 1 &&
-            formation->GetMovesRemaining() > GameCore::FixedPoint(0) &&
-            formation->IncludesUnitOfDomain(static_cast<DomainTypes>(0)) && !first->IsWater()) {
-            if (Unit::Placement::IsValidLocation(formation, first->GetLocation(), placementOptions | 0x80,
+                                              nullptr, 0x7fffffff, {}) != 1) {
+            if (formation->GetMovesRemaining() > GameCore::FixedPoint(0) &&
+                formation->IncludesUnitOfDomain(static_cast<DomainTypes>(0)) && !first->IsWater() &&
+                Unit::Placement::IsValidLocation(formation, first->GetLocation(), placementOptions | 0x80,
                                                   nullptr, 0x7fffffff, {}) == 1) {
                 Unit::InstanceArray units;
                 formation->GetUnits(&units);
-                for (auto unit = units.begin(), end = units.end(); unit != end; ++unit) {
-                    if ((*unit)->GetDomain() != static_cast<DomainTypes>(0)) continue;
-                    formation->RemoveUnit((*unit)->GetID());
-                    Context::Globals::EditPlayer((*unit)->GetOwner()).EditFormations().Create((*unit)->GetID());
-                    Unit::Placement::Set(*unit, (*unit)->GetLocation(), 1, 0);
-                    requeue = requeue || (*unit)->GetOperationQueue().GetSize() != 0;
+                for (auto * const & unit : units) {
+                    if (unit->GetDomain() == static_cast<DomainTypes>(0)) {
+                        formation->RemoveUnit(unit->GetID());
+                        auto & player = Context::Globals::EditPlayer(unit->GetOwner());
+                        [[maybe_unused]] auto * splitFormation = player.EditFormations().Create(unit->GetID());
+                        Unit::Placement::Set(unit, unit->GetLocation(), 1, 0);
+                        if (!requeue && unit->GetOperationQueue().GetSize()) requeue = true;
+                    }
                 }
             }
         }
@@ -318,92 +324,92 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
             formation->GetBaseMoves(static_cast<DomainTypes>(first->IsWater() ? 0 : -1)),
             GameCore::FixedPoint(formation->GetMaxMoves()), formation->GetMovesRemaining(), modifiers);
     }
-    if (formation->HasMoved() && !(cost <= formation->GetMovesRemaining())) {
+    if (!formation->HasMoved() || cost <= formation->GetMovesRemaining()) {
+        const bool endMove = first == target;
+        uint validateOptions = MoveOptionsToPlacementValidateOptions(modifiers);
+        if (!endMove) validateOptions |= 8;
+        const uint placed = Unit::Placement::Set(formation, first->GetLocation(), 3, validateOptions);
+        if (placed == 1) {
+            if (formation->CanCapture()) {
+                const auto & unitsAtPlot = map->GetUnits().GetUnits(first->GetLocation(), formation->GetLocationLayer());
+                auto & unitManager = Unit::Manager::Edit();
+                for (int i = static_cast<int>(unitsAtPlot.size() - 1); i >= 0; --i) {
+                    auto * unit = unitManager.EditUnit(unitsAtPlot[i]);
+                    if (!unit || unit->IsDelayedDeath() || unit->IsCombat() || unit->GetDefinition()->IsSpy() ||
+                        !Context::Globals::GetPlayer(formation->GetOwner()).IsAtWarWith(unit->GetOwner())) continue;
+                    auto * capturingUnit = formation->EditCombatUnit();
+                    if (!capturingUnit || static_cast<int>(Combat::Manager::TryCaptureUnit(
+                            unit, capturingUnit, unit->GetLocation(), static_cast<UnitTypes>(-1), false,
+                            Player::CityID())) != 0) continue;
+                    unitManager.Kill(unit, true, formation->GetOwner());
+                    Localization::String message;
+                    message = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+                    Localization::String summary;
+                    summary = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                    summary << Unit::CManager::GetOwnerCivilizationAdjective(unit)
+                            << Unit::CManager::GetTypeName(unit);
+                    summary << Unit::CManager::GetOwnerCivilizationAdjective(capturingUnit)
+                            << Unit::CManager::GetTypeName(capturingUnit) << 0;
+                    Reporting::Notification::Send(
+                        unit->GetOwner(), Reporting::Notification::Type(0x3f11d594), destination,
+                        message, summary);
+                    if (unit->GetReligion().GetReligiousStrength() > 0) {
+                        auto & player = Context::Globals::EditPlayer(formation->GetOwner());
+                        player.EditReligion().ApplyReligiousCombatImpact(
+                            static_cast<ReligionTypes>(-1), unit->GetReligion().GetReligionType(),
+                            formation->GetLocation(), formation->GetOwner(), true);
+                    }
+                }
+            }
+            formation->ChangeMovesRemaining(-cost);
+            const bool moveComplete = endMove || cost > formation->GetMovesRemaining();
+            MoveChildren(formation, fromPlot->GetLocation(), first->GetLocation(), moveComplete);
+            formation->UpdateAttributes();
+            formation->SetHasMoved(true);
+            const bool inZOC = IsInZOC(formation);
+            if (inZOC != formation->m_bHasMovedIntoZOC.get()) {
+                formation->SetHasMovedIntoZOC(inZOC);
+            }
+            if (requeue) {
+                Unit::InstanceArray units;
+                formation->GetUnits(&units);
+                for (auto * const & unit : units) {
+                    auto request = Unit::Operations::MoveTo::MakeRequest(
+                        destination.x, destination.y, static_cast<int>(modifiers));
+                    Unit::Operations::Manager::Edit().Add(
+                        unit, request, static_cast<Unit::Operations::InsertMode>(0));
+                    break;
+                }
+            }
+            if (moveComplete) Unit::Placement::CompleteMovement(formation);
+        }
+        pathSize = path.size();
+        if (!pathSize) return 1;
+        const auto & goal = path[0];
+        if (placed == 1) {
+            result = goal.m_iData2;
+            if (pathSize >= 3) path.pop_back();
+            else formation->ClearPathCache();
+        } else {
+            formation->ClearPathCache();
+        }
+        return result;
+    } else {
         Unit::Placement::CompleteMovement(formation);
         result = -1;
         if (requeue) {
             Unit::InstanceArray units;
             formation->GetUnits(&units);
-            auto unit = units.begin();
-            if (unit != units.end()) {
+            for (auto * const & unit : units) {
+                auto request = Unit::Operations::MoveTo::MakeRequest(
+                    destination.x, destination.y, static_cast<int>(modifiers));
                 Unit::Operations::Manager::Edit().Add(
-                    *unit, Unit::Operations::MoveTo::MakeRequest(destination.x, destination.y,
-                                                                 static_cast<int>(modifiers)),
-                    static_cast<Unit::Operations::InsertMode>(0));
+                    unit, request, static_cast<Unit::Operations::InsertMode>(0));
+                break;
             }
         }
         return result;
     }
-
-    uint validateOptions = MoveOptionsToPlacementValidateOptions(modifiers);
-    if (first != target) validateOptions |= 8;
-    const uint placed = Unit::Placement::Set(formation, first->GetLocation(), 3, validateOptions);
-    if (placed == 1) {
-        if (formation->CanCapture()) {
-            const auto & unitsAtPlot = map->GetUnits().GetUnits(first->GetLocation(), formation->GetLocationLayer());
-            auto & unitManager = Unit::Manager::Edit();
-            for (uint i = unitsAtPlot.size(); i > 0; --i) {
-                auto * unit = unitManager.EditUnit(unitsAtPlot[i - 1]);
-                if (!unit || unit->IsDelayedDeath() || unit->IsCombat() || unit->GetDefinition()->IsSpy() ||
-                    !Context::Globals::GetPlayer(formation->GetOwner()).IsAtWarWith(unit->GetOwner())) continue;
-                auto * capturingUnit = formation->EditCombatUnit();
-                if (!capturingUnit || static_cast<int>(Combat::Manager::TryCaptureUnit(
-                        unit, capturingUnit, unit->GetLocation(), static_cast<UnitTypes>(-1), false,
-                        Player::CityID())) != 0) continue;
-                unitManager.Kill(unit, true, formation->GetOwner());
-                Localization::String message;
-                const Localization::String messageText = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
-                message = messageText;
-                Localization::String summary;
-                const Localization::String summaryText =
-                    Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
-                summary = summaryText;
-                summary << Unit::CManager::GetOwnerCivilizationAdjective(unit);
-                summary << Unit::CManager::GetTypeName(unit);
-                summary << Unit::CManager::GetOwnerCivilizationAdjective(capturingUnit);
-                summary << Unit::CManager::GetTypeName(capturingUnit) << 0;
-                Reporting::Notification::Send(
-                    unit->GetOwner(), Reporting::Notification::Type(0x3f11d594), destination,
-                    message, summary);
-                if (unit->GetReligion().GetReligiousStrength() > 0) {
-                    Context::Globals::EditPlayer(formation->GetOwner()).EditReligion().ApplyReligiousCombatImpact(
-                        static_cast<ReligionTypes>(-1), unit->GetReligion().GetReligionType(),
-                        formation->GetLocation(), formation->GetOwner(), true);
-                }
-            }
-        }
-        formation->ChangeMovesRemaining(-cost);
-        const bool moveComplete = first == target || cost > formation->GetMovesRemaining();
-        MoveChildren(formation, fromPlot->GetLocation(), first->GetLocation(), moveComplete);
-        formation->UpdateAttributes();
-        formation->SetHasMoved(true);
-        const bool inZOC = IsInZOC(formation);
-        if (formation->m_bHasMovedIntoZOC.get() != inZOC) {
-            formation->SetHasMovedIntoZOC(inZOC);
-        }
-        if (requeue) {
-            Unit::InstanceArray units;
-            formation->GetUnits(&units);
-            auto unit = units.begin();
-            if (unit != units.end()) {
-                Unit::Operations::Manager::Edit().Add(
-                    *unit, Unit::Operations::MoveTo::MakeRequest(destination.x, destination.y,
-                                                                 static_cast<int>(modifiers)),
-                    static_cast<Unit::Operations::InsertMode>(0));
-            }
-        }
-        if (moveComplete) Unit::Placement::CompleteMovement(formation);
-    }
-    const uint remaining = path.size();
-    if (!remaining) return 1;
-    const auto & goal = path[0];
-    result = placed == 1 ? goal.m_iData2 : 0;
-    if (placed == 1 && remaining >= 3) {
-        path.pop_back();
-    } else {
-        formation->ClearPathCache();
-    }
-    return result;
 }
 
 // Linux XP2 RVA 0x2948820
@@ -597,96 +603,127 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * parent,
     const DomainTypes domain = cache.GetDomainType();
     const bool canAttack = cache.CanAttack();
     const bool human = cache.IsHuman();
-    const uint info = finder->GetInfo();
+    const int info = finder->GetInfo();
+    const int unrestricted = info & 4;
+    const int ignoreAfterMove = info & 0x1000;
     const PlayerTypes territory = from->GetOwner();
     const int destinationX = finder->GetDestX();
     const int destinationY = finder->GetDestY();
-    const int lastMovementTurns = cache.GetLastMovementTurns();
-    const bool manual = human && !automated;
-    const bool unrestricted = (info & 4) != 0;
-    int nextTurn = -1;
+    const auto & previous = parent->m_kCostCacheData;
+    const uint limit = cache.m_uiUnitPlotLimit;
     bool obstruction = false;
     auto * current = node;
-    int turn = lastMovementTurns;
+    int x = current->m_iX;
+    int y = current->m_iY;
+    int nextTurn = -1;
     bool first = true;
+    int turn = cache.GetLastMovementTurns();
     while (current) {
-        const bool destination = current->m_iX == destinationX && current->m_iY == destinationY;
         const auto & stop = current->m_kCostCacheData;
-        if ((nextTurn != -1 || destination) && (turn != nextTurn || obstruction)) {
-            if (stop.bPlotVisibleToTeam) {
-                if (!(stop.bContainsVisibleEnemyCity && cache.CanAttack()) &&
-                    stop.GetNumFriendlyUnitsOfType() >= cache.m_uiUnitPlotLimit &&
-                    !unrestricted && (!(info & 0x1000) || turn < 2)) {
-                    if (destination) finder->SetAbort(true);
+        const bool destination = x == destinationX && y == destinationY;
+        if (nextTurn != -1 || destination) {
+            if (turn != nextTurn || obstruction) {
+                if (stop.bPlotVisibleToTeam) {
+                    if (!stop.bContainsVisibleEnemyCity || !canAttack) {
+                        if (stop.GetNumFriendlyUnitsOfType() >= limit &&
+                            !unrestricted && (!ignoreAfterMove || turn < 2)) {
+                            if (destination) finder->SetAbort(true);
+                            return 0;
+                        }
+                    }
+                    if (stop.bIsMountain && !unrestricted && (!human || automated))
+                        return 0;
+                    if (stop.bIsMountain && !stop.bCanEndTurnOnTerrain)
+                        return 0;
+                    if (stop.bIsCanyon && !unrestricted && (!human || automated))
+                        return 0;
+                    if (stop.bIsCanyon && !stop.bCanEndTurnOnTerrain)
+                        return 0;
+                    if ((info & 0x80) && stop.bIsWater) return 0;
+                }
+                if (stop.bContainsVisibleOtherFriendlyTeamCity && !unrestricted) {
                     return 0;
                 }
-                if ((stop.bIsMountain || stop.bIsCanyon) &&
-                    (!stop.bCanEndTurnOnTerrain || (!unrestricted && !manual))) return 0;
-                if ((info & 0x80) && stop.bIsWater) return 0;
             }
-            if (!unrestricted && stop.bContainsVisibleOtherFriendlyTeamCity) return 0;
         }
-        obstruction = stop.bContainsVisibleEnemyCity ||
-            (stop.bContainsVisibleEnemy && stop.bContainsVisibleEnemyDefender);
-        nextTurn = turn;
-        current = first ? parent : current->m_pParent;
-        first = false;
-        if (current) turn = current->m_iData2;
+        if (stop.bContainsVisibleEnemyCity)
+            obstruction = true;
+        else if (stop.bContainsVisibleEnemy && stop.bContainsVisibleEnemyDefender)
+            obstruction = true;
+        else
+            obstruction = false;
+        if (current == node && first) {
+            first = false;
+            current = parent;
+        } else {
+            current = current->m_pParent;
+        }
+        if (current) {
+            x = current->m_iX;
+            y = current->m_iY;
+            nextTurn = turn;
+            turn = current->m_iData2;
+        }
     }
-
-    const auto & previous = parent->m_kCostCacheData;
-    const bool includesLand = cache.IncludesLandUnit();
-    const bool includesNaval = cache.IncludesNavalUnit();
-    if (child.bIsRevealedToTeam && (includesLand || includesNaval)) {
-        if (includesLand && child.bIsWater != previous.bIsWater) {
-            if (child.bIsWater) {
+    if (cache.IncludesLandUnit()) {
+        if (child.bIsRevealedToTeam) {
+            if (!previous.bIsWater && child.bIsWater) {
                 if (!Rules::Movement::Get().CanEmbarkTo(formation, from, to, true)) return 0;
-            } else if (!Rules::Movement::Get().CanDisembarkTo(formation, from, to, true,
-                           (info & 0x2000) != 0)) return 0;
-        } else if (!child.bCanEnterTerrain) {
-            return 0;
+            } else if (previous.bIsWater && !child.bIsWater) {
+                if (!Rules::Movement::Get().CanDisembarkTo(formation, from, to, true, (info & 0x2000) != 0))
+                    return 0;
+            } else if (!child.bCanEnterTerrain) return 0;
+        }
+    } else if (cache.IncludesNavalUnit()) {
+        if (child.bIsRevealedToTeam && !child.bCanEnterTerrain) return 0;
+    }
+    if ((!canAttack ||
+         !(info & 0x10 || ((info & 0x1000) && cache.m_iLastMovementTurns > 1)) ||
+         ((info & 0x10) && destinationX != -9999 && destinationY != -9999 &&
+          (location.x != destinationX || location.y != destinationY))) &&
+        domain != static_cast<DomainTypes>(1)) {
+        if (child.bContainsVisibleEnemyCity || child.bContainsVisibleEnemyOutpost ||
+            child.bContainsVisibleEnemy) return 0;
+    }
+    if (canAttack && domain != static_cast<DomainTypes>(1) && child.bContainsVisibleEnemy && !unrestricted &&
+        Map::IsAdjacentPlotCoord(formationLocation, location,
+            m_pkParent->GetGridWidth(), m_pkParent->GetGridHeight(),
+            m_pkParent->IsWrapX(), m_pkParent->IsWrapY())) {
+        if (child.bContainsVisibleEnemyDefender) {
+            if (previous.bIsAtFriendlyLimit) return 0;
         }
     }
-    if (domain != static_cast<DomainTypes>(1)) {
-        const bool attack = canAttack &&
-            ((info & 0x10)
-                ? destinationX == -9999 || destinationY == -9999 ||
-                    (node->m_iX == destinationX && node->m_iY == destinationY)
-                : (info & 0x1000) && lastMovementTurns > 1);
-        if (!attack && (child.bContainsVisibleEnemyCity || child.bContainsVisibleEnemyOutpost ||
-                        child.bContainsVisibleEnemy)) return 0;
-        if (canAttack && !unrestricted && child.bContainsVisibleEnemy &&
-            Map::IsAdjacentPlotCoord(cache.m_kStartLocation, location,
-                m_pkParent->GetGridWidth(), m_pkParent->GetGridHeight(),
-                m_pkParent->IsWrapX(), m_pkParent->IsWrapY()) &&
-            child.bContainsVisibleEnemyDefender && previous.bIsAtFriendlyLimit) return 0;
+    const bool owned = territory != static_cast<PlayerTypes>(-1);
+    if (owned && (info & 2)) {
+        if (Context::Globals::GetPlayer(territory).GetDiplomacy().IsAtWarWith(owner)) return 0;
     }
-    if (territory != static_cast<PlayerTypes>(-1)) {
-        if (info & 2) {
-            if (Context::Globals::GetPlayer(owner).GetDiplomacy().IsAtWarWith(territory)) return 0;
-        }
-        if (cache.GetBarbarianTribeIndex() >= 0) {
-            const auto & barbarianManager = Barbarian::Manager::Get();
-            if (barbarianManager.GetClansManager().IsActive()) {
-                const auto * tribe = barbarianManager.GetTribe(cache.GetBarbarianTribeIndex());
-                if (tribe && tribe->GetPlayerBribeTurnsRemaining(territory) > 0) return 0;
-            }
+    if (owned && cache.GetBarbarianTribeIndex() >= 0) {
+        const auto & barbarianManager = Barbarian::Manager::Get();
+        if (barbarianManager.GetClansManager().IsActive()) {
+            const auto * tribe = barbarianManager.GetTribe(cache.GetBarbarianTribeIndex());
+            if (tribe->GetPlayerBribeTurnsRemaining(territory) > 0) return 0;
         }
     }
-    if (((info & 8) || automated) && parent->m_iData2 <= 1 &&
-        Context::Globals::GetPlayer(owner).GetInfluenceMap().GetInfluence(to->GetIndex()) > 0)
-        return 0;
+    if (automated || (info & 8)) {
+        if (parent->m_iData2 <= 1) {
+            if (Context::Globals::GetPlayer(owner).GetInfluenceMap().GetInfluence(to->GetIndex()) > 0)
+                return 0;
+        }
+    }
     if ((info & 0x8000) && parent->m_iData2 <= 1 && child.bIsWater &&
         Context::Globals::GetPlayer(owner).GetInfluenceMap().GetInfluence(to->GetIndex()) > 0)
         return 0;
-    if (!(info & 1) || fromLocation == formationLocation) return 1;
-    if (!previous.bIsRevealedToTeam) return 0;
-    if (territory == owner || territory == static_cast<PlayerTypes>(-1)) return 1;
-    const auto & foreignDiplomacy = Context::Globals::GetPlayer(territory).GetDiplomacy();
-    if (!foreignDiplomacy.CanEnforceBorders()) return 1;
-    if (foreignDiplomacy.IsAtWarWith(owner)) return 1;
-    return Context::Globals::GetPlayer(owner).GetDiplomacy().HasOpenBordersFrom(
-        Context::Globals::GetPlayer(territory).GetID());
+    if (formationLocation == fromLocation) return 1;
+    if (info & 1) {
+        if (!previous.bIsRevealedToTeam) return 0;
+        if (territory == owner || !owned) return 1;
+        const auto & plotOwner = Context::Globals::GetPlayer(territory);
+        if (plotOwner.GetDiplomacy().CanEnforceBorders() &&
+            !plotOwner.GetDiplomacy().IsAtWarWith(owner) &&
+            !Context::Globals::GetPlayer(owner).GetDiplomacy().HasOpenBordersFrom(plotOwner.GetID()))
+            return 0;
+    }
+    return 1;
 }
 
 // Linux XP2 RVA 0x2945160
