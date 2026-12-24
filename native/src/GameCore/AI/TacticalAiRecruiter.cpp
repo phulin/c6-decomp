@@ -20,48 +20,35 @@ namespace GameCore::AI {
 bool TacticalAiRecruiter::ChooseUnitsFrom(
     ::Types::Vector<GameCore::Unit::Instance *,
                     ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
-    auto it = availableUnits.begin();
-    while (it != availableUnits.end()) {
+    // XP2 backs up before erase so the loop increment revisits the shifted unit.
+    // Removing the first entry temporarily forms an iterator before begin().
+    for (auto it = availableUnits.begin(); it != availableUnits.end(); ++it) {
         if ((*it)->GetGreatPerson().IsGreatPerson() && !(*it)->IsDelayedDeath()) {
-            ++it;
             continue;
-        }
-
-        if ((*it)->GetAIType() < GameCore::UnitAITypes::UNITAI_EXPLORE ||
+        } else if ((*it)->GetAIType() < GameCore::UnitAITypes::UNITAI_EXPLORE ||
             (*it)->IsDelayedDeath() || !(*it)->GetLocation().IsValid() ||
             (*it)->GetActionCharges() > 0) {
-            it = availableUnits.erase(it);
-            continue;
-        }
-
-        if ((*it)->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE &&
+            availableUnits.erase(it--);
+        } else if ((*it)->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE &&
             (*it)->GetDefinition()->GetPseudoYieldReference() != nullptr &&
             (*it)->GetDefinition()->GetPseudoYieldReference()->GetCollectionIndex() ==
                 static_cast<uint32>(GameCore::PSEUDOYIELD_UNIT_EXPLORER)) {
             if ((*it)->GetBarbarianTribeIndex() >= 0 &&
                 GameCore::Barbarian::Manager::Get().GetRampageTarget(
                     (*it)->GetBarbarianTribeIndex()) != GameCore::PlayerTypes::NO_PLAYER) {
-                ++it;
                 continue;
             }
 
-            it = availableUnits.erase(it);
-            continue;
-        }
-
-        if ((*it)->GetParkCharges() > 0) {
+            availableUnits.erase(it--);
+        } else if ((*it)->GetParkCharges() > 0) {
             const GameCore::Player::Instance & playerOwner =
                 GameCore::Player::Manager::GetInstance().GetPlayer((*it)->GetOwner());
             if (playerOwner.GetCultureAI().GetBestParkSpot() >= 0) {
-                it = availableUnits.erase(it);
-                continue;
+                availableUnits.erase(it--);
             }
         } else if ((*it)->GetDefinition()->IsSpy()) {
-            it = availableUnits.erase(it);
-            continue;
+            availableUnits.erase(it--);
         }
-
-        ++it;
     }
 
     return availableUnits.size() != 0;
