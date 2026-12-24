@@ -22,6 +22,7 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -294,6 +295,40 @@ int Resources::GetMaxAmount() const {
     const int cap = receiver.GetResourceStockpileCap(GetResource());
     const int owned = receiver.GetResourceAmount(GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
     return eastl::min(available, static_cast<int>(static_cast<uint>(cap) - owned));
+}
+
+// Linux XP2 RVA 0x2c72f50
+const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const auto resource = GetResource();
+    const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
+    if (definition) {
+        Platform::strcpy_s(pszBuffer, uiBufferSize, definition->GetResourceType());
+    } else if (resource == ResourceTypes::NO_RESOURCE) {
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "No Resource");
+    } else {
+        Platform::snprintf(pszBuffer, uiBufferSize, "Invalid Resource (%d)", static_cast<int>(resource));
+    }
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c73780
+const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = GameCore::Types::GetName(GetResource());
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c737c0
+const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = GameCore::Types::GetDisplayName(GetResource());
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item
