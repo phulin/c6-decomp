@@ -23,6 +23,21 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_exported_special_members_keep_other_operations(self):
+        evaluation = self.draw(record("GameCore::AI::PlotEvaluation", kind="struct"))
+        self.assertIn("PlotEvaluation& operator=(PlotEvaluation&&);", evaluation)
+        self.assertIn("PlotEvaluation& operator=(const PlotEvaluation&) = default;", evaluation)
+        self.assertIn("PlotEvaluation(PlotEvaluation&&) = default;", evaluation)
+        status = self.draw(record("GameCore::Emergency::Reflection::Status1", kind="struct"))
+        self.assertIn("Status1& operator=(const Status1&);", status)
+        self.assertIn("Status1& operator=(Status1&&) = default;", status)
+        job = self.draw(record("GameCore::AI::EspionageAnalyzer",
+                               member("method", "EspionageAnalyzer", "EspionageAnalyzer();")))
+        self.assertIn("virtual ~EspionageAnalyzer();", job)
+        self.assertNotIn("    EspionageAnalyzer() = default;", job)
+        self.assertIn("EspionageAnalyzer(EspionageAnalyzer&&) = default;", job)
+        self.assertNotIn("operator=", self.draw(record("Other::PlotEvaluation")))
+
     def test_alliance_signal_enum_converts_to_uint(self):
         decl = "enum class AllianceTypes : int32 { NO_ALLIANCE = -1, };"
         self.assertEqual(enum_decl(decl, "GameCore::AllianceTypes"),

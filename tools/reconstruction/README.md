@@ -118,6 +118,16 @@ original and rebuilt symbols identify one tagged definition. Rebuild after
 installation or registration. `specials.py --probe` can identify implicit
 special members. Probe-only symbols never enter the library.
 
+Some exported XP2 special members only have callers outside the retained
+gameplay code. For those entries, `render.exported_members` declares the
+methods and the owning `.inl` files default them out of class. Clang 6 needs
+`[[gnu::used]]` on these inline definitions to emit the original weak symbols
+without a caller. The generated headers keep the companion copy and move
+operations. The full comparison checks each exported body and its relocations.
+A default constructor defined this way is user-provided in C++17. Its body
+performs XP2's default initialization, so callers must initialize scalar fields
+before reading them, even with empty braces.
+
 ## Matching machine code
 
 [Compare individual XP2 functions and calibrate compiler options](matching.md)

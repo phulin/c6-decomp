@@ -1,11 +1,26 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/EmergencySignal.hpp"
+#include "GameCore/Emergency/Reflection/Status1.hpp"
 #include "Types/Vector.inl"
 #include "String/BasicT.inl"
 #include <cassert>
 
 int main() {
     using namespace GameCore;
+    Emergency::Reflection::Status1 source{};
+    source.m_bGoalCompleted.push_back(true);
+    source.m_iPlayerScores.push_back(63);
+    source.m_iPlayerTiers.push_back(2);
+    source.m_bSuccess = true;
+    source.turnsleft = 7;
+    Emergency::Reflection::Status1 snapshot{};
+    snapshot.m_iPlayerScores.push_back(0);
+    snapshot = source;
+    source.m_iPlayerScores[0] = 12;
+    assert(snapshot.m_iPlayerScores.size() == 1 && snapshot.m_iPlayerScores[0] == 63);
+    assert(snapshot.m_bGoalCompleted[0] && snapshot.m_iPlayerTiers[0] == 2);
+    assert(snapshot.m_bSuccess && snapshot.turnsleft == 7);
+
     Emergency::Instance emergency{};
     const auto other = PlayerTypes{1};
     assert(emergency.GetNumMembers() == 0);
