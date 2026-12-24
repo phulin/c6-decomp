@@ -7,7 +7,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "AutoVariable/Functions.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include <algorithm>
 #include <cmath>
 #include <climits>
@@ -53,6 +53,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Rules/Players/Instance.hpp"
 #include "GameCore/Trade/Route.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
@@ -262,6 +263,32 @@ void CulturalIdentity::Initialize(GameCore::City::Instance * pCity) {
     Context::Globals::GetLogging()->SetLogFileName(
         CULTURAL_IDENTITY_LOGGING, L"Cultural_Identity.csv", 0, sLogHeader.c_str());
     Context::Globals::GetLogging()->SetTypeEnabled(CULTURAL_IDENTITY_LOGGING, true);
+}
+
+// Linux XP2 RVA 0x2873560
+void CulturalIdentity::HandleLogging(::String::Basic sEventType) {
+    const auto& kPlayer = Context::Globals::GetPlayer(m_pCity->GetOwner());
+    auto* log = Context::Globals::GetLogging()->GetLogFile(CULTURAL_IDENTITY_LOGGING);
+    if (log && log->IsEnabled()) {
+        log->Message("%d, %s, %s, %d, %s, %d, %s, %s, %s, %s, %s",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), sEventType.c_str(),
+            m_pCity->GetName(), static_cast<int>(m_pCity->GetOwner()), kPlayer.GetName(),
+            m_pCity->GetPopulation(), GetLogIdentity(0).c_str(), GetLogIdentity(1).c_str(),
+            GetLogIdentity(2).c_str(), GetLogIdentity(3).c_str(), GetLogIdentity(4).c_str());
+    }
+}
+
+// Linux XP2 RVA 0x2877ee0
+::String::Basic CulturalIdentity::GetLogIdentity(uint iIndex) {
+    ::String::Basic sIdentityString("");
+    if (iIndex < m_aIdentitiesPresent.get().size()) {
+        const auto& kIdentity = m_aIdentitiesPresent.get()[iIndex];
+        sIdentityString.Format("Player:%d Total:%d", static_cast<int>(kIdentity.ePlayer),
+                               kIdentity.xIdentityTotal.AsInt());
+    } else {
+        sIdentityString = "NULL";
+    }
+    return sIdentityString;
 }
 
 // Linux XP2 RVA 0x28734e0
