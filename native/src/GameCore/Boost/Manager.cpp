@@ -908,8 +908,8 @@ int Manager::GetBoostValue(const GameCore::Definition::BoostReference& kBoost) {
         cost = GameCore::Game::Culture::Get().GetCivicCost(
             static_cast<CivicTypes>(kBoost->GetCivicReference()->GetCollectionIndex()), false);
     }
-    const FixedPointT<8> boost(kBoost->GetBoost());
-    return cost.ScaleByPercentage(boost, nullptr).AsInt();
+    const int iPercent = kBoost->GetBoost();
+    return cost.ScaleByPercentage(FixedPointT<8>(iPercent), nullptr).AsInt();
 }
 
 // Linux XP2 RVA 0x2842da0

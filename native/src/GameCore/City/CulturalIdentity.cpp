@@ -445,10 +445,9 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromCapitalRadius(
             xIdentityPerTurn += FixedPoint(
                 Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_MAXIMUM());
         } else if (iDistanceFromCapital <= iMaxDistance && iMaxDistance > 0) {
-            FixedPoint xRatioOfMaxDistance(iDistanceFromCapital);
-            FixedPoint xRatio = xRatioOfMaxDistance / FixedPoint(iMaxDistance);
-            FixedPoint xRatioOfCapitalProximity(1);
-            xIdentityPerTurn += (xRatioOfCapitalProximity - xRatio) *
+            FixedPoint xRatioOfMaxDistance = FixedPoint(iDistanceFromCapital) / FixedPoint(iMaxDistance);
+            FixedPoint xRatioOfCapitalProximity = FixedPoint(1) - xRatioOfMaxDistance;
+            xIdentityPerTurn += xRatioOfCapitalProximity *
                 FixedPoint(Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_MAXIMUM());
             xIdentityPerTurn =
                 FixedPoint(Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_MINIMUM()) >

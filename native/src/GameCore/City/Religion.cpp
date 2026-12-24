@@ -394,7 +394,9 @@ GameCore::FixedPoint Religion::PressureNeededForMajority(GameCore::ReligionTypes
         }
     }
     int iMajorityCitizens = ((m_pCity->GetPopulation() + 1) / 2) * 2;
-    return xTotalPressure * FixedPoint(iMajorityCitizens) / FixedPoint(m_pCity->GetPopulation()) + FixedPoint(1) - xPressure;
+    FixedPoint xPressureNeeded = xTotalPressure * FixedPoint(iMajorityCitizens) /
+                                FixedPoint(m_pCity->GetPopulation()) + FixedPoint(1);
+    return xPressureNeeded - xPressure;
 }
 
 // Linux XP2 RVA 0x28c3a40
@@ -665,8 +667,7 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
         FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
         it.m_iFollowers = xNumFollowers.AsInt();
         iUnassignedFollowers -= it.m_iFollowers;
-        const FixedPoint xPressure = FixedPoint(it.m_iFollowers) * xPressurePerFollower;
-        it.m_xRemainder = it.m_xPressure - xPressure;
+        it.m_xRemainder = it.m_xPressure - FixedPoint(it.m_iFollowers) * xPressurePerFollower;
     }
     for (int iI = 0; iI < iUnassignedFollowers; ++iI) {
         FixedPoint xLargestRemainder(0);
