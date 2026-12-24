@@ -1215,14 +1215,12 @@ FixedPoint Instance::GetSupportBonus(
         }
 
         if (iSupportCount > 0) {
-            const int iBaseSupportBonus =
+            xReturnValue = iSupportCount *
                 Context::Globals::GetParameters()->COMBAT_SUPPORT_BONUS_MODIFIER();
-            xReturnValue = iSupportCount * iBaseSupportBonus;
-            const int iSupportBonusModifier =
-                pkDefender->GetCombatModifiers().GetSupportBonusModifier();
-            const FixedPoint xPercentBonus =
-                FixedPoint(iSupportBonusModifier) / FixedPoint(100);
-            xReturnValue += xReturnValue * xPercentBonus;
+            const FixedPoint xPercentBonus = xReturnValue *
+                (FixedPoint(pkDefender->GetCombatModifiers().GetSupportBonusModifier()) /
+                 FixedPoint(100));
+            xReturnValue += xPercentBonus;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_SUPPORT_BONUS_DESC");

@@ -282,13 +282,18 @@ bool Manager::SetGroupRevealed(VisibilityGroup eGroup, PlayerTypes ePlayer, int 
 
 // Linux XP2 RVA 0x2bc3080
 bool Manager::ChangeGroupHiddenVisibilityCount(VisibilityGroup eGroup, PlayerTypes ePlayer, int iPlotIndex, HiddenVisibilityTypes eHiddenType, int iChange) {
-    if (!iChange) return false;
-    auto* entry = EditVisibility(ePlayer).EditLayerEntry(eGroup, iPlotIndex, m_aHiddenTypeToLayerID[static_cast<int>(eHiddenType)]);
-    if (!entry) return false;
-    const bool visible = *entry > 0;
-    const int count = *entry + static_cast<int16>(iChange);
-    *entry = count > 0 ? static_cast<int16>(count) : 0;
-    return visible != (count > 0);
+    if (iChange != 0) {
+        auto& kVisibility = EditVisibility(ePlayer);
+        auto* pkLayerEntry = kVisibility.EditLayerEntry(
+            eGroup, iPlotIndex, m_aHiddenTypeToLayerID[static_cast<int>(eHiddenType)]);
+        if (pkLayerEntry) {
+            const bool bOldHiddenVisible = *pkLayerEntry > 0;
+            const int iNewCount = *pkLayerEntry + static_cast<int16>(iChange);
+            *pkLayerEntry = iNewCount > 0 ? static_cast<int16>(iNewCount) : 0;
+            if (bOldHiddenVisible != (iNewCount > 0)) return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::Map::Player::Visibility
