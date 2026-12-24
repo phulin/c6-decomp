@@ -1,5 +1,6 @@
 #include "GameCore/Player/Alive.inl"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/SignalBase/CollectorDefault.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
@@ -16,6 +17,11 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+
+// The shared GameEffects unit instantiates this signal destructor (0x241b350).
+namespace GameCore::Message::SignalBase {
+extern template ProtoSignal<void(), CollectorDefault<void>>::~ProtoSignal();
+} // namespace GameCore::Message::SignalBase
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
 namespace GameCore::Configuration::Player { extern Data::VariantKey Key_IsAlive; }
