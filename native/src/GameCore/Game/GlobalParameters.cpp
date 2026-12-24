@@ -1122,11 +1122,6 @@ bool GameCore::Game::GlobalParameters::CITY_CENTER_TRAIN_WHEN_CONTAMINATED() con
     return m_CITY_CENTER_TRAIN_WHEN_CONTAMINATED;
 }
 
-// Linux XP2 RVA 0x285fc70
-int GameCore::Game::GlobalParameters::COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN() const {
-    return m_COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN;
-}
-
 // Linux XP2 RVA 0x285fce0
 int GameCore::Game::GlobalParameters::DISTRICT_POPULATION_REQUIRED_PER() const {
     return m_DISTRICT_POPULATION_REQUIRED_PER;
