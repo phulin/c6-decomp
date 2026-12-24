@@ -1,0 +1,17 @@
+#pragma once
+
+#include "GameCore/Definition/Building_XP2.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x242d240
+inline bool Building_XP2::IsNuclearReactor() const {
+    return m_NuclearReactor;
+}
+
+// Linux XP2 RVA 0x277ebc0
+inline uint32 Building_XP2::GetBuildingTypeHash() const {
+    return m_BuildingTypeHash;
+}
+
+} // namespace GameCore::Definition

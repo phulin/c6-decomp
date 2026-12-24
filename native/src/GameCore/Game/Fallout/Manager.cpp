@@ -1,3 +1,5 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Player/AliveIDs.inl"
 #include "Types/VectorLifetime.inl"
 #include <algorithm>
 
@@ -6,7 +8,7 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "GameCore/Definition/RandomEvent_Damage.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
 #include "GameCore/Definition/RandomEvent_Frequency.hpp"
 #include "GameCore/Definition/RealismSetting.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -18,7 +20,7 @@
 #include "Platform/Functions.hpp"
 
 #include "GameCore/Map/Functions.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -62,8 +64,8 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/City/Buildings.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Building_XP2.inl"
 
 namespace GameCore::Game::Fallout {
 
@@ -461,7 +463,7 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
     const int iLocationPlotIndex = kEvent.m_iLocationPlotIndex;
     const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iLocationPlotIndex);
     if (!pkPlot) return;
-    const PlotCoord kLocation = pkPlot->GetLocation();
+    const PlotCoord& kLocation = pkPlot->GetLocation();
     if (!kLocation.IsValid()) return;
     const int gameTurn = Game::GetInstance().GetCurrentGameTurn();
     SetReactorAccidentTurn(iLocationPlotIndex, gameTurn);
@@ -472,24 +474,28 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
     const auto* pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     if (!pEvent) return;
 
+    int iTilesDamaged = 0;
+    int iPopLost = 0;
+    int iUnitsLost = 0;
+
     PlayerRandomDamageArray allDamageDealt;
     const auto& pEventDamages = pEvent->GetDamageCollection();
     for (const auto* kDamage : pEventDamages) {
         const auto* pkMap = Context::Globals::GetMap();
         const int iPercentChance = kDamage->GetPercentage();
+        BuildingTypes eReactor = BuildingTypes::NO_BUILDING;
         const auto& buildings = Definitions::GetBuilding_XP2Definitions();
         for (auto* buildingInfo : buildings) {
             if (!buildingInfo->IsNuclearReactor()) continue;
             const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
             if (!pBuildingInfo) continue;
-            const BuildingTypes eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
-            if (eReactor != BuildingTypes::NO_BUILDING) {
-                if (pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
-                    if (auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity()))
-                        city->EditBuildings().SetPillaged(eReactor, true, false, PlayerTypes::NO_PLAYER);
-                }
-            }
+            eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
             break;
+        }
+        if (eReactor != BuildingTypes::NO_BUILDING &&
+            pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
+            if (auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity()))
+                city->EditBuildings().SetPillaged(eReactor, true, false, PlayerTypes::NO_PLAYER);
         }
 
         const int iDiceRoll = Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance");
@@ -497,37 +503,39 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
             kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iLocationPlotIndex, allDamageDealt);
 
         const int iNumRings = pEvent->GetHexes();
-        for (int iNumRing = 0; iNumRing < iNumRings; ++iNumRing) {
-            pkMap->IterateRing(kLocation, static_cast<unsigned>(iNumRing + 1),
+        if (iNumRings <= 0) continue;
+        int iNumRing = 0;
+        do {
+            ++iNumRing;
+            pkMap->IterateRing(kLocation, iNumRing,
                 [iPercentChance, &kRandEvts, &kDamage, &allDamageDealt](const Map::Plot::Instance* plot) {
                     if (plot->IsImpassable()) return;
                     const int plotIndex = plot->GetIndex();
                     if (Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance") >= iPercentChance) return;
                     kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), plotIndex, allDamageDealt);
                 });
-        }
+        } while (iNumRing < iNumRings);
     }
 
-    int iTilesDamaged = 0;
-    int iPopLost = 0;
-    int iUnitsLost = 0;
     for (PlayerTypes iPlayerID : Player::Manager::GetInstance().GetAliveIDs()) {
         iTilesDamaged += allDamageDealt.GetAffectedTilesCount(iPlayerID);
         iPopLost += allDamageDealt.GetKilledPopCount(iPlayerID);
         iUnitsLost += allDamageDealt.GetKilledUnitsCount(iPlayerID);
     }
 
-    const auto* currentPlot = Context::Globals::GetMap()->GetPlot(kLocation);
-    const Player::CityID owningCityId = currentPlot->GetCityAttributes().GetOwningCity();
+    const Player::CityID owningCityId =
+        Context::Globals::GetMap()->GetPlot(kLocation)->GetCityAttributes().GetOwningCity();
     const City::Instance* pkCity = City::CManager::GetCity(owningCityId);
-    const int locationPlotIndex = Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
-    kThisTurnEvent.m_iStartPlot = locationPlotIndex;
-    kThisTurnEvent.m_iCurrentPlot = locationPlotIndex;
+    kThisTurnEvent.m_iStartPlot = Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
+    kThisTurnEvent.m_iCurrentPlot = kThisTurnEvent.m_iStartPlot;
     kThisTurnEvent.m_eCurrentDirection = static_cast<DirectionTypes>(-1);
     kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
     kThisTurnEvent.m_iPopLost += iPopLost;
     kThisTurnEvent.m_iUnitsLost += iUnitsLost;
-    kThisTurnEvent.m_szName = pkCity ? pkCity->GetName() : "";
+    if (pkCity)
+        kThisTurnEvent.m_szName = pkCity->GetName();
+    else
+        kThisTurnEvent.m_szName = "";
 
     allDamageDealt.SendSignal(eEvent);
     Reporting::Event::Send(Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),

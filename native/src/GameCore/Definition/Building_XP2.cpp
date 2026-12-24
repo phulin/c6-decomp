@@ -2,7 +2,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Building_XP2.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -81,11 +81,6 @@ void Building_XP2::SetIsBridge(bool bridge) {
     m_Bridge = bridge;
 }
 
-// Linux XP2 RVA 0x277ebc0
-uint32 Building_XP2::GetBuildingTypeHash() const {
-    return m_BuildingTypeHash;
-}
-
 // Linux XP2 RVA 0x21ee370
 void Building_XP2::SetBuildingType(const char * buildingType) {
     if (buildingType) m_BuildingType = buildingType;
@@ -131,11 +126,6 @@ int32 Building_XP2::GetEntertainmentBonusWithPower() const {
 // Linux XP2 RVA 0x2227a40
 void Building_XP2::SetEntertainmentBonusWithPower(int32 entertainmentBonusWithPower) {
     m_EntertainmentBonusWithPower = entertainmentBonusWithPower;
-}
-
-// Linux XP2 RVA 0x242d240
-bool Building_XP2::IsNuclearReactor() const {
-    return m_NuclearReactor;
 }
 
 // Linux XP2 RVA 0x2227a50
