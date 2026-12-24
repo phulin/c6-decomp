@@ -687,24 +687,23 @@ GameCore::IdList BehaviorTree::ReleaseUnits(Control::ControlPriority priority, i
 // Linux XP2 RVA 0x26b72b0
 unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
     unsigned int parent = m_decisionStates.get()[index].Parent;
-    while (parent < index) {
-        NODE_TYPE nodeType = m_definitions.get()[parent].NodeType;
-        const NODE_SHAPE nodeShape = m_definitions.get()[parent].NodeShape;
-        if (nodeShape != NODE_SHAPE::NS_PARENT && nodeShape != NODE_SHAPE::NS_DECORATOR)
-            break;
-        if (!s_SelectorParentFunctions[nodeType]) break;
-        auto update = s_SelectorParentFunctions[nodeType];
+    if (parent >= index) return 0;
 
-        ACTION_STATE& currentState = m_actionStates.edit()[parent];
-        const ACTION_STATE childState = m_actionStates.edit()[index];
-        NodeData& data = m_definitions.edit()[parent].Data;
-        DecisionState& decision = m_decisionStates.edit()[parent];
-        const unsigned int nextIndex = update(currentState, childState, index, data, decision);
-        if (!nextIndex) break;
-        if (nextIndex > ParentUpdate(m_decisionStates.get()[index].Parent)) return nextIndex;
-        index = m_decisionStates.get()[index].Parent;
-        parent = m_decisionStates.get()[index].Parent;
+    NODE_TYPE nodeType = m_definitions.get()[parent].NodeType;
+    switch (m_definitions.get()[parent].NodeShape) {
+    case NODE_SHAPE::NS_PARENT:
+    case NODE_SHAPE::NS_DECORATOR:
+        if (!s_SelectorParentFunctions[nodeType]) return 0;
+        parent = s_SelectorParentFunctions[nodeType](
+            m_actionStates.edit()[parent], m_actionStates.edit()[index], index,
+            m_definitions.edit()[parent].Data, m_decisionStates.edit()[parent]);
+        break;
+    default:
+        return 0;
     }
+    if (parent != 0)
+        return parent > ParentUpdate(m_decisionStates.get()[index].Parent)
+            ? parent : ParentUpdate(m_decisionStates.get()[index].Parent);
     return 0;
 }
 

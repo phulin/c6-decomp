@@ -25,14 +25,16 @@ bool ContractManagerDecorator::UpdateContract(Control::Handle & contract,
                                                ACTION_STATE & state) {
     if (contract == nullptr) return true;
 
-    const int progress = static_cast<int>(contract->GetProgress());
-    if (progress == 5) {
-        if (blockChild && state <= ACTION_STATE::BT_FAILURE)
-            state = ACTION_STATE::BT_RUNNING;
+    using Progress = Control::Contract::ContractProgress;
+    const Progress progress = contract->GetProgress();
+    if (progress == Progress::CP_IN_PROGRESS) {
+        if (blockChild)
+            state = state == ACTION_STATE::BT_READY || state == ACTION_STATE::BT_SUCCESS ||
+                    state == ACTION_STATE::BT_FAILURE ? ACTION_STATE::BT_RUNNING : state;
         return true;
     }
 
-    if ((progress | 2) == 3) {
+    if (progress == Progress::CP_CLAIMED || progress == Progress::CP_ACCEPTED) {
         if (pastLimit) {
             contract->FailContract();
             tree.RemoveContract(contract->GetId());
@@ -40,12 +42,12 @@ bool ContractManagerDecorator::UpdateContract(Control::Handle & contract,
             state = state == ACTION_STATE::BT_RUNNING
                 ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
         }
-        if (blockChild && state == ACTION_STATE::BT_SUCCESS)
-            state = ACTION_STATE::BT_RUNNING;
+        if (blockChild)
+            state = state == ACTION_STATE::BT_SUCCESS ? ACTION_STATE::BT_RUNNING : state;
         return false;
     }
 
-    if (progress == 7) {
+    if (progress == Progress::CP_COMPLETED) {
         if (blockChild || isCountdown)
             state = std::max(state, ACTION_STATE::BT_SUCCESS);
         return true;
