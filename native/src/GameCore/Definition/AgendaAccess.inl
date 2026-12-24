@@ -24,6 +24,11 @@ inline int32 RandomAgenda::GetGameLimit() const {
     return m_GameLimit;
 }
 
+// Linux XP2 RVA 0x29fbbe0
+inline uint32 RandomAgenda::GetAgendaTypeHash() const {
+    return m_AgendaTypeHash;
+}
+
 // Linux XP2 RVA 0x29fbbf0
 inline bool RandomAgenda_XP2::IsRequiresReligion() const {
     return m_RequiresReligion;

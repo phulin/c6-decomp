@@ -31,11 +31,6 @@ uint32 GameCore::Definition::RandomAgenda::GetTypeHash() const {
     return m_AgendaTypeHash;
 }
 
-// Linux XP2 RVA 0x29fbbe0
-uint32 GameCore::Definition::RandomAgenda::GetAgendaTypeHash() const {
-    return m_AgendaTypeHash;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207d80
