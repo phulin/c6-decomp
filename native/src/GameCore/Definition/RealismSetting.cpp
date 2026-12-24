@@ -53,11 +53,6 @@ int32 GameCore::Definition::RealismSetting::GetPercentVolcanoesActive() const {
     return m_PercentVolcanoesActive;
 }
 
-// Linux XP2 RVA 0x2dd94c0
-bool GameCore::Definition::RealismSetting::IsExtraRange() const {
-    return m_ExtraRange;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209ef0

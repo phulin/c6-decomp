@@ -335,6 +335,9 @@ def source_contexts(sources, tree, includes=()):
                                  # to safety (0x219fe60) see coordinate copies.
                                  ROOT / "native/src/GameCore/AI/Tactical.cpp",
                                  ROOT / "native/src/GameCore/Map/Route/Builder.cpp",
+                                 # EruptVolcano (0x2dd4d20) copies a coordinate
+                                 # at +0x280 without a cleanup edge.
+                                 ROOT / "native/src/GameCore/Map/Feature/Manager.cpp",
                                  ROOT / "native/src/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",

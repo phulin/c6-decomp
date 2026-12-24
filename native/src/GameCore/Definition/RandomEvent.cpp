@@ -122,11 +122,6 @@ int32 GameCore::Definition::RandomEvent::GetMinTurnAtRisk() const {
     return m_MinTurnAtRisk;
 }
 
-// Linux XP2 RVA 0x2752720
-int32 GameCore::Definition::RandomEvent::GetSeverity() const {
-    return m_Severity;
-}
-
 // Linux XP2 RVA 0x2973d40
 int32 GameCore::Definition::RandomEvent::GetDuration() const {
     return m_Duration;
@@ -283,11 +278,6 @@ const char * RandomEvent::GetLongDescription() const { return m_LongDescription.
 // Linux XP2 RVA 0x227f3c0
 // Linux XP2 RVA 0x227f480
 RandomEvent::~RandomEvent() = default;
-
-// Linux XP2 RVA 0x2974a00
-const RandomEvent_DamageReferenceCollection & RandomEvent::GetDamageCollection() const {
-    return m_DamageCollection;
-}
 
 // Linux XP2 RVA 0x229cad0
 void RandomEvent::SetDamageCollection(RandomEvent_DamageReferenceCollection && damageCollection) {

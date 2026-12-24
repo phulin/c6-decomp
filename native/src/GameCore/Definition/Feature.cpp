@@ -264,11 +264,6 @@ const char * Feature::GetFeatureType() const {
     return m_FeatureType.c_str();
 }
 
-// Linux XP2 RVA 0x20a11a0
-uint32 Feature::GetFeatureTypeHash() const {
-    return m_FeatureTypeHash;
-}
-
 // Linux XP2 RVA 0x21f8a80
 void Feature::SetFeatureType(const char * featureType) {
     if (featureType) m_FeatureType = featureType;
@@ -432,11 +427,6 @@ void Feature::SetQuote(const char * quote) {
 void Feature::SetQuoteAudio(const char * quoteAudio) {
     if (quoteAudio) m_QuoteAudio = ::String::Basic(quoteAudio);
     else m_QuoteAudio.Clear();
-}
-
-// Linux XP2 RVA 0x1fe25e0
-bool Feature::IsRemovable() const {
-    return m_Removable;
 }
 
 // Linux XP2 RVA 0x2233b10

@@ -14,4 +14,14 @@ inline uint32 Feature::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
+// Linux XP2 RVA 0x20a11a0
+inline uint32 Feature::GetFeatureTypeHash() const {
+    return m_FeatureTypeHash;
+}
+
+// Linux XP2 RVA 0x1fe25e0
+inline bool Feature::IsRemovable() const {
+    return m_Removable;
+}
+
 } // namespace GameCore::Definition
