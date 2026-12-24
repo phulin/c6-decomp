@@ -534,13 +534,11 @@ void Instance::AbortMission(UnitOperationTypes operation, Unit::Instance* spy) {
     JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
     Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
     ResetSpyData(spy);
-    Reporting::Event::Type event(0xfa75d2aau, 0u);
-    Reporting::Event::Send(event, spy->GetComponentID());
-    Reporting::Event::Type event2(0x3b38bbc1u, 0xeed2453fu);
-    Reporting::Event::Send(event2, spy->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), spy->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0x3b38bbc1u, 0xeed2453fu), spy->GetComponentID());
 
     Localization::String summary;
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_SUMMARY"));
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_SUMMARY");
     summary << spy->GetName();
     const Definition::UnitOperation* definition =
         operationDefinitions.Find(static_cast<uint>(operation));
@@ -548,7 +546,7 @@ void Instance::AbortMission(UnitOperationTypes operation, Unit::Instance* spy) {
     else summary << "";
     Rules::Espionage::AddCityName(summary, city);
     Localization::String message;
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
     Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xc50ce99bu),
                                   spy->GetComponentID(), message, summary);
 }
@@ -561,11 +559,10 @@ void Instance::ResetFailedSpy(UnitOperationTypes operation, Unit::Instance* spy)
     JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
     Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
     ResetSpyData(spy);
-    Reporting::Event::Type event(0xfa75d2aau, 0u);
-    Reporting::Event::Send(event, spy->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), spy->GetComponentID());
 
     Localization::String summary;
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_SUMMARY"));
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_SUMMARY");
     summary << spy->GetName();
     const Definition::UnitOperation* definition =
         operationDefinitions.Find(static_cast<uint>(operation));
@@ -573,7 +570,7 @@ void Instance::ResetFailedSpy(UnitOperationTypes operation, Unit::Instance* spy)
     else summary << "";
     Rules::Espionage::AddCityName(summary, city);
     Localization::String message;
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_MESSAGE");
     Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfb7aadb4u),
                                   spy->GetComponentID(), message, summary);
 }
@@ -643,18 +640,17 @@ void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageRe
     Player::Instance& editingPlayer = Context::Globals::EditPlayer(counter->GetOwner());
     editingPlayer.EditEspionage().AddSpyMission(nameIndex, Unit::Operations::SpyCounterspy::GetOperationType(),
         city->GetOwner(), plotIndex, city->GetID(), static_cast<Rules::EspionageResultTypes>(5), level, -1);
-    Reporting::Event::Type event(0xfa75d2aau, 0u);
-    Reporting::Event::Send(event, counter->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0xfa75d2aau, 0u), counter->GetComponentID());
 
-    Localization::String summary;
     Localization::String message;
-    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_SUMMARY"));
+    Localization::String summary;
+    summary = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_SUMMARY");
     const Definition::UnitOperation* definition = operationDefinitions.Find(static_cast<uint>(operation));
-    if (definition) summary << definition->GetDescription();
-    else summary << "";
+    if (!definition) summary << "";
+    else summary << definition->GetDescription();
     Rules::Espionage::AddCityName(summary, city);
     summary << counter->GetName();
-    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_MESSAGE"));
+    message = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_MESSAGE");
     Reporting::Notification::Send(counter->GetOwner(), Reporting::Notification::Type(0xdd8850e6u),
                                   counter->GetLocation(), message, summary);
 }

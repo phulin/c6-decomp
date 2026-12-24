@@ -87,11 +87,6 @@ void Religion::ChangePressureModifier(int iDelta) {
     m_iPressureModifier += iDelta;
 }
 
-// Linux XP2 RVA 0x2be22e0
-int Religion::GetReligiousCombatBonus() const {
-    return m_iReligiousCombatBonus;
-}
-
 // Linux XP2 RVA 0x2428680
 void Religion::ChangeReligiousCombatBonus(int iDelta) {
     m_iReligiousCombatBonus += iDelta;

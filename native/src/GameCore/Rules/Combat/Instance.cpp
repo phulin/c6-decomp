@@ -17,6 +17,7 @@
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/ReligionCombatBonus.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Cities.hpp"
@@ -985,20 +986,16 @@ FixedPoint Instance::GetTerritoryBonus(
     }
 
     if (pkDefensePlot) {
+        int iReligiousCombatBonus = 0;
         Localization::String szString;
         if (eCombatType == CombatTypes::COMBAT_RELIGIOUS) {
-            const auto& cityID = pkDefensePlot->GetCityAttributes().GetOwningCity();
-            const City::Instance* pkCity = City::CManager::GetCity(cityID);
-            if (pkUnit && pkCity && pkUnit->GetReligion().GetReligionType() ==
+            const City::Instance* pkCity = City::CManager::GetCity(
+                pkDefensePlot->GetCityAttributes().GetOwningCity());
+            if (pkCity && pkUnit && pkUnit->GetReligion().GetReligionType() ==
                               pkCity->GetReligion().GetMajorityReligion()) {
-                const int iReligiousCombatBonus =
-                    pkCity->GetReligion().GetReligiousCombatBonus();
+                iReligiousCombatBonus = pkCity->GetReligion().GetReligiousCombatBonus();
                 if (pkResults && iReligiousCombatBonus > 0) {
-                    {
-                        Localization::String szReligiousText = Localization::Lookup(
-                            "LOC_COMBAT_PREVIEW_RELIGIOUS_CITY_BONUS");
-                        szString = szReligiousText;
-                    }
+                    szString = Localization::Lookup("LOC_COMBAT_PREVIEW_RELIGIOUS_CITY_BONUS");
                     szString << iReligiousCombatBonus;
                     if (pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER) != pkUnit) {
                         pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
@@ -1682,11 +1679,9 @@ FixedPoint Instance::GetReligiousFlankingBonus(
             const int iBaseFlankingBonus =
                 Context::Globals::GetParameters()->COMBAT_FLANKING_BONUS_MODIFIER();
             xReturnValue = iFlankingCount * iBaseFlankingBonus;
-            const int iFlankingBonusModifier =
-                pkAttacker->GetCombatModifiers().GetFlankingBonusModifier();
-            const FixedPoint xPercentBonus =
-                FixedPoint(iFlankingBonusModifier) / FixedPoint(100);
-            xReturnValue += xReturnValue * xPercentBonus;
+            const FixedPoint xPercentBonus = xReturnValue *
+                (FixedPoint(pkAttacker->GetCombatModifiers().GetFlankingBonusModifier()) / FixedPoint(100));
+            xReturnValue += xPercentBonus;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_FLANKING_BONUS_DESC");
