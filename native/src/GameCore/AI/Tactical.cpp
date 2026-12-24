@@ -145,11 +145,6 @@
 #include <cstring>
 #include <EASTL/vector.h>
 
-// XP2 can compare coordinates and copy the promotion discount without
-// unwinding through the combat plan or modifier list cleanups.
-template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
-template FixedPointT<8>::FixedPointT(const FixedPointT&);
-
 // Tactical.cpp:3047 calls begin() without an unwind edge at 0x219ddf1.
 using TacticalUnitPtr = const GameCore::Unit::Instance*;
 template Types::ptr64<TacticalUnitPtr>::operator TacticalUnitPtr*() const;
