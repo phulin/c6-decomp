@@ -8,19 +8,9 @@
 #include "GameCore/Definition/EmergencyText.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x203bb60
-uint32 GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const {
-    return m_EmergencyTypeHash;
-}
-
 // Linux XP2 RVA 0x2159930
 uint32 GameCore::Definition::EmergencyAlliance::GetTypeHash() const {
     return m_EmergencyTypeHash;
-}
-
-// Linux XP2 RVA 0x21d6950
-uint32 GameCore::Definition::EmergencyAlliance::GetGoalTriggerHash() const {
-    return m_GoalTriggerHash;
 }
 
 // Linux XP2 RVA 0x21d6960

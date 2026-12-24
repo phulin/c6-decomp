@@ -24,4 +24,14 @@ inline const EmergencyRewardReferenceCollection & EmergencyAlliance::GetRewards(
     return m_Rewards;
 }
 
+// Linux XP2 RVA 0x203bb60
+inline uint32 EmergencyAlliance::GetEmergencyTypeHash() const {
+    return m_EmergencyTypeHash;
+}
+
+// Linux XP2 RVA 0x21d6950
+inline uint32 EmergencyAlliance::GetGoalTriggerHash() const {
+    return m_GoalTriggerHash;
+}
+
 } // namespace GameCore::Definition

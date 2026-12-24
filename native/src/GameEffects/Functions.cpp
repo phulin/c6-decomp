@@ -1,4 +1,4 @@
-#include "GameEffects/Functions.hpp"
+#include "GameEffects/EmergencyReference.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -334,12 +334,6 @@ ModifierObjectReference MakeObject(const EmergencyReference & emergency) {
 // Linux XP2 RVA 0x23ddea0
 ModifierObjectReference MakeCongressObject() {
     return DefaultMakeObject<Objects::Congress>();
-}
-
-// Linux XP2 RVA 0x2938ea0
-EmergencyReference MakeEmergencyReference(GameCore::PlayerTypes p,
-        GameCore::EmergencyTypes r, int i) {
-    return {p, r, i};
 }
 
 } // namespace GameEffects
