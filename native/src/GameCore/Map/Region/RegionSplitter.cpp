@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "HEXVec_i.inl"
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"

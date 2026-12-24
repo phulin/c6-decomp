@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/TerrainAdjacencyEffect.hpp"
 #include "FixedPointT.inl"

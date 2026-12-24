@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "Hex/Functions.hpp"
 
 #include "HEXVec.hpp"

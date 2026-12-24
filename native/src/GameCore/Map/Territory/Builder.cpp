@@ -1,3 +1,4 @@
+#include "HEXVecConstructors.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Map/Plot/LandmassAccess.inl"
 #include "GameCore/Map/Territory/Builder.inl"
