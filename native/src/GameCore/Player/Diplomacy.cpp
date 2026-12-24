@@ -1398,20 +1398,22 @@ bool Diplomacy::AreTeamsFriendly(PlayerTypes otherPlayer) const {
     const TeamTypes eDeclaringTeam = m_pPlayer->GetTeam();
     const TeamTypes eRecipientTeam = Context::Globals::GetPlayer(otherPlayer).GetTeam();
     if (eDeclaringTeam == TeamTypes(-1) || eRecipientTeam == TeamTypes(-1)) {
-        if (HasDeclaredFriendship(otherPlayer)) return true;
-        if (HasAllied(otherPlayer)) return true;
-        return HasPermanentAlliance(otherPlayer);
+        return HasDeclaredFriendship(otherPlayer) || HasAllied(otherPlayer) || HasPermanentAlliance(otherPlayer);
     }
 
     for (auto* const pDeclarePlayer : Context::Globals::GetPlayerManager().GetAlive()) {
-        if (pDeclarePlayer->GetTeam() != eDeclaringTeam) continue;
-        for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
-            if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
-            if (pRecipientPlayer->GetTeam() != eRecipientTeam) continue;
-            if (pDeclarePlayer->GetDiplomacy().HasDeclaredFriendship(pRecipientPlayer->GetID()) ||
-                pDeclarePlayer->GetDiplomacy().HasAllied(pRecipientPlayer->GetID()) ||
-                pDeclarePlayer->GetDiplomacy().HasPermanentAlliance(pRecipientPlayer->GetID()))
-                return true;
+        if (pDeclarePlayer->GetTeam() == eDeclaringTeam) {
+            for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+                if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
+                if (pRecipientPlayer->GetTeam() == eRecipientTeam) {
+                    if (pDeclarePlayer->GetDiplomacy().HasDeclaredFriendship(pRecipientPlayer->GetID()))
+                        return true;
+                    if (pDeclarePlayer->GetDiplomacy().HasAllied(pRecipientPlayer->GetID()))
+                        return true;
+                    if (pDeclarePlayer->GetDiplomacy().HasPermanentAlliance(pRecipientPlayer->GetID()))
+                        return true;
+                }
+            }
         }
     }
     return false;
@@ -1674,15 +1676,14 @@ void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
             GetPlayer().GetID(), ExpelReason::POLICY_CHANGE, &kExpelPlot);
         if (bExpelledOne) {
             Localization::String szMessage, szSummary;
-            szSummary = static_cast<const Localization::String&>(Localization::Lookup(
-                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_SUMMARY"));
+            szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_SUMMARY");
             szSummary << GetPlayer().GetName();
-            szMessage = static_cast<const Localization::String&>(Localization::Lookup(
-                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_MESSAGE"));
+            szMessage = Localization::Lookup(
+                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_MESSAGE");
             szMessage << GetPlayer().GetName();
-            const PlayerTypes recipient = pkPlayer->GetID();
             Reporting::Notification::Send(
-                recipient, Reporting::Notification::Type(0x90fa1800u), kExpelPlot,
+                pkPlayer->GetID(), Reporting::Notification::Type(0x90fa1800u), kExpelPlot,
                 szMessage, szSummary);
         }
     }
@@ -2336,13 +2337,17 @@ bool Diplomacy::GetLastPromiseMade(PlayerTypes otherPlayer, PromiseTypes promise
                                    int* outTurnPromiseMade,
                                    bool* outIsPromiseBroken) const {
     auto promisesItr = m_LastPromisesMadeMap.get().find(otherPlayer);
-    if (!(promisesItr != m_LastPromisesMadeMap.get().end())) return false;
-    auto* promise = promisesItr->second.find(promiseType);
-    if (!promise || promise == promisesItr->second.end() ||
-        !promise->second.m_bPromiseSkipped) return false;
-    if (outTurnPromiseMade) *outTurnPromiseMade = promise->second.m_TurnMade;
-    if (outIsPromiseBroken) *outIsPromiseBroken = promise->second.m_bPromiseBroken;
-    return true;
+    if (promisesItr != m_LastPromisesMadeMap.get().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end()) {
+            if (!promise->second.m_bPromiseSkipped) {
+                if (outTurnPromiseMade) *outTurnPromiseMade = promise->second.m_TurnMade;
+                if (outIsPromiseBroken) *outIsPromiseBroken = promise->second.m_bPromiseBroken;
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2aad7a0
@@ -2511,13 +2516,11 @@ FixedPoint Diplomacy::GetScienceMultiplierFromAlliances() const {
             if (pkOtherPlayer) {
                 const Techs& otherTech = pkOtherPlayer->GetTechs();
                 const Techs& myTech = GetPlayer().GetTechs();
-                if (myTech.GetResearchingTech() != TechTypes(-1) &&
-                    otherTech.HasTech(myTech.GetResearchingTech()))
-                    return FixedPoint(amountMultiplier);
-
-                if (otherTech.GetResearchingTech() != myTech.GetResearchingTech() &&
-                    otherTech.GetResearchingTech() != TechTypes(-1) &&
-                    myTech.HasTech(otherTech.GetResearchingTech()))
+                if ((myTech.GetResearchingTech() != TechTypes(-1) &&
+                     otherTech.HasTech(myTech.GetResearchingTech())) ||
+                    otherTech.GetResearchingTech() == myTech.GetResearchingTech() ||
+                    (otherTech.GetResearchingTech() != TechTypes(-1) &&
+                     myTech.HasTech(otherTech.GetResearchingTech())))
                     return FixedPoint(amountMultiplier);
             }
         }

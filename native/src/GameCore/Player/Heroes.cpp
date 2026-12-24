@@ -420,14 +420,13 @@ GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
     if (!bForce) {
         FixedPoint xChance(0);
         if (bSuzerain) {
-            if (Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN() >= 0)
-                xChance = Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN();
+            xChance = Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN() < 0
+                ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN();
             xChance = Rules::Economic::Get().AdjustForGameSpeedInverted(xChance);
         } else {
             FixedPoint xChanceIncrement(
-                Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() >= 0
-                    ? Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE()
-                    : 0);
+                Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() < 0
+                    ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE());
             xChanceIncrement = Rules::Economic::Get().AdjustForGameSpeedInverted(xChanceIncrement);
             FixedPoint xTotalChance(m_aiPlayerInfluenceChances.get()[iPlayerIDX]);
             xTotalChance += xChanceIncrement;

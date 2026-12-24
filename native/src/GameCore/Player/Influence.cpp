@@ -899,11 +899,15 @@ bool Influence::CanLevyMilitary(PlayerTypes subjectPlayer) const {
             break;
         }
     }
-    if (bHasUnitsToLevy && kSubjectPlayer.GetInfluence().CanReceiveInfluence() &&
-        !kSubjectPlayer.GetInfluence().HasLevyActive() &&
-        kSubjectPlayer.GetInfluence().GetSuzerain() == GetPlayer().GetID() &&
-        !GetPlayer().IsAtWarWith(subjectPlayer) &&
-        GetPlayer().GetTreasury().GetGoldBalance() > FixedPoint(GetLevyMilitaryCost(subjectPlayer))) return true;
+    if (bHasUnitsToLevy) {
+        if (kSubjectPlayer.GetInfluence().CanReceiveInfluence() &&
+            !kSubjectPlayer.GetInfluence().HasLevyActive() &&
+            kSubjectPlayer.GetInfluence().GetSuzerain() == GetPlayer().GetID()) {
+            if (GetPlayer().IsAtWarWith(subjectPlayer)) return false;
+            if (GetPlayer().GetTreasury().GetGoldBalance() > FixedPoint(GetLevyMilitaryCost(subjectPlayer)))
+                return true;
+        }
+    }
     return false;
 }
 

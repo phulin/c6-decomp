@@ -142,9 +142,9 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
                                static_cast<int>(kPlayer.GetID()),
                                static_cast<int>(kPlayer.m_bIsTurnActive.get()),
                                static_cast<int>(ms_uiActiveCount));
-            Platform::strncat(fullMessage, message, bufferSize);
-            Platform::strncat(fullMessage, event, bufferSize);
-            Platform::LogEvent(L"net_message_debug", fullMessage, combinedLength);
+            Platform::strncat(fullMessage, message, combinedLength);
+            Platform::strncat(fullMessage, event, combinedLength);
+            Platform::LogEvent(L"net_message_debug.log", fullMessage, combinedLength);
             Platform::Free(event);
             Platform::Free(fullMessage);
         } else {
@@ -155,7 +155,7 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
                                static_cast<int>(kPlayer.m_bIsTurnActive.get()),
                                static_cast<int>(ms_uiActiveCount));
             Platform::strncat(message, event, 0x117 - timeLength);
-            Platform::LogEvent(L"net_message_debug", message, eventLength);
+            Platform::LogEvent(L"net_message_debug.log", message, combinedLength);
         }
     } else {
         const int eventLength = Platform::snprintf(
@@ -164,7 +164,7 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
             static_cast<int>(kPlayer.GetID()),
             static_cast<int>(kPlayer.m_bIsTurnActive.get()),
             static_cast<int>(ms_uiActiveCount));
-        Platform::LogEvent(L"net_message_debug", message,
+        Platform::LogEvent(L"net_message_debug.log", message,
                            static_cast<unsigned int>(eventLength));
     }
 
@@ -182,12 +182,10 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
     }
 
     if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
-        const uint eventType = bState ? 0x11c07b90u : 0x6e63a083u;
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(eventType),
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(bState ? 0x11c07b90u : 0x6e63a083u),
                                          static_cast<int>(kPlayer.GetID()));
     } else {
-        const uint eventType = bState ? 0xd7b3572bu : 0xf16721cfu;
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(eventType),
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(bState ? 0xd7b3572bu : 0xf16721cfu),
                                          static_cast<int>(kPlayer.GetID()));
     }
 }
@@ -637,6 +635,9 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
     if (static_cast<unsigned int>(ePlayer) <= 64u) {
         return RequestTurnUnready(GameCore::Context::Globals::GetPlayer(ePlayer), eRequestType);
     }
+    constexpr const char* errorFormat =
+        "RequestTurnUnready Error, Invalid ePlayer=%i "
+        "@summary RequestTurnUnready Error, Invalid ePlayer @assign bolson\r\n";
     unsigned long loggingEnabled = 1;
     unsigned long loggingOptions = 1;
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
@@ -645,7 +646,7 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
         Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
         const int playerID = static_cast<int>(ePlayer);
         const uint eventLength = Platform::vscprintf_dargs(
-            "RequestTurnUnready Error, Invalid ePlayer=%i", playerID);
+            errorFormat, playerID);
         char message[0x117];
         const uint timeLength = Platform::snprintf(
             message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year, time.Month,
@@ -663,23 +664,23 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
             Platform::memset(event, 0, bufferSize);
             Platform::memset(fullMessage, 0, bufferSize);
             Platform::snprintf(event, combinedLength,
-                               "RequestTurnUnready Error, Invalid ePlayer=%i", playerID);
-            Platform::strncat(fullMessage, message, bufferSize);
-            Platform::strncat(fullMessage, event, bufferSize);
+                               errorFormat, playerID);
+            Platform::strncat(fullMessage, message, combinedLength);
+            Platform::strncat(fullMessage, event, combinedLength);
             Platform::LogEvent(L"net_message_debug.log", fullMessage, combinedLength);
             Platform::Free(event);
             Platform::Free(fullMessage);
         } else {
             char event[0x100];
             Platform::snprintf(event, sizeof(event),
-                               "RequestTurnUnready Error, Invalid ePlayer=%i", playerID);
+                               errorFormat, playerID);
             Platform::strncat(message, event, 0x117 - timeLength);
-            Platform::LogEvent(L"net_message_debug.log", message, eventLength);
+            Platform::LogEvent(L"net_message_debug.log", message, combinedLength);
         }
     } else {
         char message[0x117];
         const int eventLength = Platform::snprintf(
-            message, sizeof(message), "RequestTurnUnready Error, Invalid ePlayer=%i",
+            message, sizeof(message), errorFormat,
             static_cast<int>(ePlayer));
         Platform::LogEvent(L"net_message_debug.log", message, static_cast<unsigned int>(eventLength));
     }
