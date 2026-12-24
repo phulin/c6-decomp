@@ -1093,6 +1093,50 @@ GameCore::Map::Feature::NamedVolcanoTypesVector Manager::GetVolcanosEffecting(
     return volcanos;
 }
 
+// Linux XP2 RVA 0x2dd6060
+Localization::String Manager::GetVolcanoName(int iPlotIndex) const {
+    Localization::String name;
+    const auto* site = GetVolcanoAt(iPlotIndex);
+    if (site) {
+        if (site->IsNaturalWonder()) {
+            const auto* wonder = static_cast<const NaturalWonderVolcano*>(site);
+            const auto* feature = Definitions::GetFeatureDefinitions().Find(
+                static_cast<uint>(wonder->m_eNaturalWonderVolcano));
+            if (feature) name = Localization::Lookup(feature->GetName());
+        } else {
+            const auto* volcano = static_cast<const Volcano*>(site);
+            if (volcano->m_eVolcano != NamedVolcanoTypes{-1}) {
+                if (volcano->m_szCustomName.GetLength()) {
+                    name = volcano->m_szCustomName.c_str();
+                } else {
+                    const auto& definitions = Definitions::GetNamedVolcanoDefinitions();
+                    const auto* definition = definitions.Find(static_cast<uint>(volcano->m_eVolcano));
+                    if (definition) name = Localization::Lookup(definition->GetName());
+                }
+            }
+        }
+    }
+    return name;
+}
+
+// Linux XP2 RVA 0x2dd61b0
+Localization::String Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+    Localization::String name;
+    if (eVolcano != NamedVolcanoTypes{-1}) {
+        const auto& volcanoes = m_aVolcanoes.get();
+        for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+            if (it->m_eVolcano != eVolcano) continue;
+            if (it->m_szCustomName.GetLength()) {
+                name = it->m_szCustomName.c_str();
+            } else {
+                const auto& definitions = Definitions::GetNamedVolcanoDefinitions();
+                name = Localization::Lookup(definitions.Find(static_cast<uint>(it->m_eVolcano))->GetName());
+            }
+        }
+    }
+    return name;
+}
+
 // Linux XP2 RVA 0x2dd6300
 GameCore::PlotCoord Manager::GetVolcanoLocation(GameCore::NamedVolcanoTypes eVolcano) const {
     GameCore::PlotCoord kReturnValue;

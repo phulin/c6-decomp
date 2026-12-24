@@ -1,4 +1,6 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/ReligionData.inl"
 #include "GameCore/Types/Functions.hpp"
@@ -28,6 +30,20 @@ int ReligionData::HasBelief(GameCore::BeliefTypes eBelief) const {
     for (auto belief : m_Beliefs)
         if (belief == index) return 1;
     return 0;
+}
+
+// Linux XP2 RVA 0x2a159f0
+String::Basic ReligionData::GetName() const {
+    String::Basic name("No Religion");
+    if (m_eReligion != ReligionTypes::NO_RELIGION &&
+        static_cast<int>(m_eReligion) < static_cast<int>(Definitions::GetReligionDefinitions().GetCount())) {
+        const auto& religion = Definitions::GetReligionDefinitions().At(static_cast<uint>(m_eReligion));
+        if (religion->IsRequiresCustomName())
+            name = m_szCustomName;
+        else
+            name = religion->GetName();
+    }
+    return name;
 }
 
 // Linux XP2 RVA 0x2a15a90
