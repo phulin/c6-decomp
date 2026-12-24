@@ -297,92 +297,97 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
     GameCore::PlotCoord* output, int range, TerritoryCheckFunc check) {
     auto* map = GameCore::Context::Globals::GetMap();
     const auto* plot = map->GetPlot(location);
+    const bool mustUseAlternate = options & VALIDATE_FIND_ALTERNATE;
+    const bool allowAlternate = options & VALIDATE_ALLOW_ALTERNATE;
+    const bool allowSeaOnLand = options & VALIDATE_LAND_SEA_FORMATION;
+    const bool ignoreStacking = options & VALIDATE_IGNORE_STACKING;
     bool invalid = plot == nullptr;
-    const GameCore::Definition::Unit* definition = nullptr;
-    GameCore::PlayerTypes plotOwner;
-    if (!(options & VALIDATE_FIND_ALTERNATE) && plot) {
-        invalid |= plot->IsImpassable();
-        invalid |= unit->GetInvalidTerrain(plot->GetTerrainType());
+    if (!mustUseAlternate && plot) {
+        if (plot->IsImpassable()) invalid = true;
+        if (unit->GetInvalidTerrain(plot->GetTerrainType())) invalid = true;
         const auto domain = unit->GetDomain();
-        if (domain == GameCore::DomainTypes::DOMAIN_LAND && plot->IsWater() && !unit->CanEmbark()) {
-            invalid |= !plot->GetCityAttributes().IsDomainValid(domain);
-        } else if (domain == GameCore::DomainTypes::DOMAIN_SEA && !plot->IsWater() && !(options & VALIDATE_LAND_SEA_FORMATION)) {
-            invalid |= !plot->GetCityAttributes().IsDomainValid(domain);
+        if (domain == GameCore::DomainTypes::DOMAIN_SEA) {
+            if (!plot->IsWater() && !allowSeaOnLand) {
+                if (!plot->HasCityAttributes() || !plot->GetCityAttributes().IsDomainValid(domain)) invalid = true;
+            }
+        } else if (domain == GameCore::DomainTypes::DOMAIN_LAND) {
+            if (plot->IsWater() && !unit->CanEmbark()) {
+                if (!plot->HasCityAttributes() || !plot->GetCityAttributes().IsDomainValid(domain)) invalid = true;
+            }
         }
-    }
-    const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
-    definition = definitions.At(static_cast<uint>(unit->GetType()));
-    if (definition && definition->IsSpy() &&
-        plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
-        invalid = true;
-    }
-    plotOwner = plot->GetOwner();
-    const auto owner = unit->GetOwner();
-    if (plotOwner != owner && plotOwner != static_cast<GameCore::PlayerTypes>(-1) && !invalid) {
-        const auto& destinationPlayer = GameCore::Context::Globals::GetPlayer(plotOwner);
-        invalid |= destinationPlayer.GetDiplomacy().IsBlockedEntry(unit->GetType());
-    }
-    const uint combatOptions = 0x108 | ((options >> 3) & 1);
-    const auto* defender = GameCore::Combat::Manager::GetBestDefender(
-        location, static_cast<GameCore::PlayerTypes>(-1), owner, unit, combatOptions);
-    if (defender) {
-        const bool unitEmbarked = unit->IsEmbarked();
-        const bool defenderEmbarked = unitEmbarked && defender->IsEmbarked();
-        if (!(options & VALIDATE_ALLOW_ATTACK) || defenderEmbarked) {
+
+        const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
+        const auto* definition = definitions.At(static_cast<uint>(unit->GetType()));
+        if (definition && definition->IsSpy() &&
+            plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
             invalid = true;
         }
-    }
-    if (check) invalid |= check(plot, unit, definition);
-    if (definition && plotOwner != owner && plotOwner != static_cast<GameCore::PlayerTypes>(-1) &&
-        !invalid && !definition->IsSpy() && !definition->IsMakeTradeRoute()) {
-        const auto& player = GameCore::Context::Globals::GetPlayer(owner);
-        if (player.GetDiplomacy().IsAtWarWith(plotOwner)) {
-            const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
-            if (district && district->IsDefensible()) {
-                invalid = unit->GetRangedCombat() > unit->GetCombat(false) ||
-                    unit->GetBombardCombat() > unit->GetCombat(false) ||
-                    (options & VALIDATE_NO_DEFENSIBLE_DISTRICTS) ||
-                    (unit->IsCombat() && !(options & VALIDATE_ALLOW_ATTACK));
+        const auto plotOwner = plot->GetOwner();
+        const auto owner = unit->GetOwner();
+        if (!invalid && plotOwner != static_cast<GameCore::PlayerTypes>(-1) && plotOwner != owner) {
+            const auto type = unit->GetType();
+            const auto& destinationPlayer = GameCore::Context::Globals::GetPlayer(plotOwner);
+            if (destinationPlayer.GetDiplomacy().IsBlockedEntry(type)) invalid = true;
+        }
+        uint combatOptions = 0x108;
+        if (ignoreStacking) combatOptions |= 1;
+        const auto* defender = GameCore::Combat::Manager::GetBestDefender(
+            location, static_cast<GameCore::PlayerTypes>(-1), owner, unit, combatOptions);
+        if (defender) {
+            if (!(options & VALIDATE_ALLOW_ATTACK)) invalid = true;
+            if (unit->IsEmbarked() && defender->IsEmbarked()) invalid = true;
+        }
+        if (check) invalid |= check(plot, unit, definition);
+        if (!invalid && plotOwner != static_cast<GameCore::PlayerTypes>(-1) && plotOwner != owner &&
+            definition && !definition->IsSpy() && !definition->IsMakeTradeRoute()) {
+            const auto& player = GameCore::Context::Globals::GetPlayer(owner);
+            const bool atWar = player.GetDiplomacy().IsAtWarWith(plotOwner);
+            if ((options & (VALIDATE_ALLOW_ATTACK | VALIDATE_ALLOW_DECLARE_WAR)) !=
+                    (VALIDATE_ALLOW_ATTACK | VALIDATE_ALLOW_DECLARE_WAR) && !atWar) {
+                if (!unit->GetMovementModifiers().IsEnterForeignLands() &&
+                    !player.GetDiplomacy().HasOpenBordersFrom(plotOwner) &&
+                    GameCore::Context::Globals::GetPlayer(plotOwner).GetDiplomacy().CanEnforceBorders()) {
+                    invalid = true;
+                } else if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+                    const auto* district = GameCore::City::CManager::GetDistrict(plot->GetCityAttributes().GetDistrict());
+                    if (district && district->GetBaseDefenseStrength() > FixedPointT<8>(0)) invalid = true;
+                }
+            } else if (atWar) {
+                const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+                if (district && district->IsDefensible()) {
+                    if (unit->GetRangedCombat() > unit->GetCombat(false) ||
+                        unit->GetBombardCombat() > unit->GetCombat(false) ||
+                        (options & VALIDATE_NO_DEFENSIBLE_DISTRICTS)) {
+                        invalid = true;
+                    } else if (unit->IsCombat()) {
+                        if (!(options & VALIDATE_ALLOW_ATTACK)) invalid = true;
+                    }
+                }
             }
-        } else if ((options & (VALIDATE_ALLOW_ATTACK | VALIDATE_ALLOW_DECLARE_WAR)) !=
-                   (VALIDATE_ALLOW_ATTACK | VALIDATE_ALLOW_DECLARE_WAR)) {
-            if (!unit->GetMovementModifiers().IsEnterForeignLands()) {
-                const auto& destinationPlayer = GameCore::Context::Globals::GetPlayer(plotOwner);
-                invalid |= !player.GetDiplomacy().HasOpenBordersFrom(plotOwner) &&
-                    destinationPlayer.GetDiplomacy().CanEnforceBorders();
-            }
-            const auto& attributes = plot->GetCityAttributes();
-            if (attributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
-                const auto* district = GameCore::City::CManager::GetDistrict(attributes.GetDistrict());
-                if (district) invalid |= district->GetBaseDefenseStrength() > FixedPointT<8>(0);
+            if (unit->IsBarbarian() && unit->GetBarbarianTribeIndex() >= 0) {
+                const auto& manager = GameCore::Barbarian::Manager::Get();
+                const auto& clans = GameCore::Barbarian::Manager::Get().GetClansManager();
+                if (clans.IsActive()) {
+                    const auto* tribe = manager.GetTribe(unit->GetBarbarianTribeIndex());
+                    if (tribe && tribe->GetPlayerBribeTurnsRemaining(plotOwner) > 0 &&
+                        !clans.IsClanExcludeUnitType(unit->GetType())) {
+                        invalid = true;
+                    }
+                }
             }
         }
     }
-    if (unit->IsBarbarian() && unit->GetBarbarianTribeIndex() >= 0 &&
-        GameCore::Barbarian::ClansManager::IsActive()) {
-        const auto* tribe = GameCore::Barbarian::Manager::Get().GetTribe(unit->GetBarbarianTribeIndex());
-        if (tribe && plotOwner != static_cast<GameCore::PlayerTypes>(-1) &&
-            tribe->GetPlayerBribeTurnsRemaining(plotOwner) > 0 &&
-            !GameCore::Barbarian::Manager::Get().GetClansManager().IsClanExcludeUnitType(unit->GetType())) {
-            invalid = true;
-        }
-    }
-    if (!(options & (VALIDATE_ALLOW_ALTERNATE | VALIDATE_FIND_ALTERNATE)) && !invalid) {
-        if (output) *output = plot->GetLocation();
-        return VALID_LOCATION;
-    }
-    if (!(options & VALIDATE_FIND_ALTERNATE) && !invalid) {
-        if (output) *output = plot->GetLocation();
-        return VALID_LOCATION;
-    }
-    if (!(options & (VALIDATE_ALLOW_ALTERNATE | VALIDATE_FIND_ALTERNATE))) return INVALID_LOCATION;
-    const int alternateRange = range == static_cast<int>(PLACEMENT_RANGES::NO_RANGE_LIMIT) ? 10 : range;
-    const auto* alternate = FindAlternateLocation(unit, location, alternateRange, true, check);
-    if (output && alternate) {
-        *output = alternate->GetLocation();
+
+    if (!mustUseAlternate && !allowAlternate && invalid) return INVALID_LOCATION;
+    if (mustUseAlternate || invalid) {
+        if (range == static_cast<int>(PLACEMENT_RANGES::NO_RANGE_LIMIT)) range = 10;
+        plot = FindAlternateLocation(unit, location, range, true, check);
+        if (!output || !plot) return INVALID_LOCATION;
+        *output = plot->GetLocation();
         return VALID_ALTERNATE_LOCATION;
     }
-    return INVALID_LOCATION;
+    if (output) *output = plot->GetLocation();
+    return VALID_LOCATION;
 }
 
 // Linux XP2 RVA 0x2c42ab0
