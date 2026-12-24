@@ -216,9 +216,9 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
                         });
                     nonVerifyingUnits.erase(
                         std::remove_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), [&](unsigned int unitId) {
-                            return std::any_of(units.begin(), units.end(), [unitId](const Unit::Instance * unit) {
+                            return std::find_if(units.begin(), units.end(), [unitId](const Unit::Instance * unit) {
                                 return unit->GetID() == unitId;
-                            });
+                            }) != units.end();
                         }), nonVerifyingUnits.end());
                 }
             }
@@ -259,12 +259,12 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
             int bestA = -1;
             for (auto it = start; it != connected; ++it) {
                 const int distance = map->GetPlotDistance(a->GetLocation(), (*it)->GetLocation());
-                if (bestA < 0 || distance < bestA) bestA = distance;
+                if (bestA < 0 || distance <= bestA) bestA = distance;
             }
             int bestB = -1;
             for (auto it = start; it != connected; ++it) {
                 const int distance = map->GetPlotDistance(b->GetLocation(), (*it)->GetLocation());
-                if (bestB < 0 || distance < bestB) bestB = distance;
+                if (bestB < 0 || distance <= bestB) bestB = distance;
             }
             return bestA < bestB;
         };
