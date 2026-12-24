@@ -3,7 +3,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/GreatWorkObjectTourismModifier.hpp"
 #include "GameCore/Player/HeroClaimData.hpp"
-#include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/IncursionData.inl"
 #include "GameCore/Player/PromiseData.hpp"
 
 #include <cassert>
