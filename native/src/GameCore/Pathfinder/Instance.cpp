@@ -3,6 +3,7 @@
 #include "fastdelegate/FastDelegate4.inl"
 #include "fastdelegate/FastDelegate5.inl"
 #include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Pathfinder/Coordinates.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
@@ -298,11 +299,11 @@ bool GameCore::Pathfinder::Instance::GeneratePath(int startX, int startY, int de
             root->m_iHeuristicCost = 0;
             root->m_xTotalCost = root->m_xKnownCost;
         } else {
-            root->m_iHeuristicCost = udHeuristic(startX, startY, destX, destY, GameCore::FixedPoint(-1));
+            root->m_iHeuristicCost = udHeuristic(m_iXstart, m_iYstart, m_iXdest, m_iYdest, GameCore::FixedPoint(-1));
             root->m_xTotalCost = root->m_xKnownCost.AddClamped(GameCore::FixedPoint(root->m_iHeuristicCost), nullptr);
         }
-        m_pOpen = m_pOpenTail = root;
-        root->m_eListType = ListType::CVASTARLIST_OPEN;
+        m_pOpen = root;
+        m_pOpenTail = root;
         udFunc(udNotifyList, nullptr, root, 1, m_pData);
         udFunc(udValid, nullptr, root, 0, m_pData);
         udFunc(udNotifyChild, nullptr, root, 0, m_pData);
@@ -311,15 +312,22 @@ bool GameCore::Pathfinder::Instance::GeneratePath(int startX, int startY, int de
         if (udUninitializeDelegate) udUninitializeDelegate(m_pData, this);
         return false;
     }
-    if (isValid(m_iXdest, m_iYdest) && m_ppaaNodes[m_iXdest][m_iYdest].m_eListType == ListType::CVASTARLIST_CLOSED) {
-        m_pBest = &m_ppaaNodes[m_iXdest][m_iYdest];
-        if (udUninitializeDelegate) udUninitializeDelegate(m_pData, this);
-        return true;
+    if (isValid(m_iXdest, m_iYdest)) {
+        WorkingNode * temp = &m_ppaaNodes[m_iXdest][m_iYdest];
+        if (temp->m_eListType == ListType::CVASTARLIST_CLOSED) {
+            m_pBest = temp;
+            if (udUninitializeDelegate) udUninitializeDelegate(m_pData, this);
+            return true;
+        }
     }
     int result;
     do { result = Step(); } while (result == 0);
+    if (result == -1) {
+        if (udUninitializeDelegate) udUninitializeDelegate(m_pData, this);
+        return false;
+    }
     if (udUninitializeDelegate) udUninitializeDelegate(m_pData, this);
-    return result != -1;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a50d70
@@ -352,46 +360,28 @@ GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::GetBest() {
 void GameCore::Pathfinder::Instance::CreateChildren(WorkingNode * node) {
     static int s_InstanceChildHexX[6] = {0, 1, 1, 0, -1, -1};
     static int s_InstanceChildHexY[6] = {1, 0, -1, -1, 0, 1};
-    {
-        int nodeY = node->m_iY;
-        int nodeX = node->m_iX;
-        int range;
-        if (nodeY < 0) {
-            range = (nodeY - 1) >> 1;
-            nodeX -= range;
-        } else {
-            range = nodeY >> 1;
-            nodeX -= range;
+    int x, y;
+    int nodeY = node->m_iY;
+    int nodeX = node->m_iX - (nodeY >= 0 ? nodeY >> 1 : (nodeY - 1) / 2);
+    for (int i = 0; i < 6; ++i) {
+        x = nodeX + s_InstanceChildHexX[i];
+        y = yRange(nodeY + s_InstanceChildHexY[i]);
+        x += y >= 0 ? y >> 1 : (y - 1) / 2;
+        x = xRange(x);
+        if (isValid(x, y)) {
+            WorkingNode * check = &m_ppaaNodes[x][y];
+            if (udFunc(udValid, node, check, 0, m_pData) > GameCore::FixedPoint(0)) {
+                LinkChild(node, check);
+            }
         }
-        int i = 1;
-        do {
-            int x = nodeX + s_InstanceChildHexX[i - 1];
-            int y = yRange(nodeY + s_InstanceChildHexY[i - 1]);
-            if (y < 0) {
-                range = (y - 1) >> 1;
-                x += range;
-            } else {
-                range = y >> 1;
-                x += range;
-            }
-            x = xRange(x);
-            if (isValid(x, y)) {
-                WorkingNode * check = &m_ppaaNodes[x][y];
-                if (udFunc(udValid, node, check, 0, m_pData) > GameCore::FixedPoint(0)) {
-                    LinkChild(node, check);
-                }
-            }
-            if (m_bAbort) return;
-        } while (i++ < 6);
+        if (m_bAbort) break;
     }
-    if (udNumExtraChildrenDelegate && udGetExtraChildDelegate) {
-        if (m_bAbort) return;
+    if (udNumExtraChildrenDelegate && udGetExtraChildDelegate && !m_bAbort) {
         int iExtraChildren = udNumExtraChildrenDelegate(node, this);
         for (int i = 0; i < iExtraChildren; ++i) {
-            int childX;
-            int childY;
-            if (udGetExtraChildDelegate(node, i, childX, childY, this) && isValid(childX, childY)) {
-                WorkingNode * check = &m_ppaaNodes[childX][childY];
+            udGetExtraChildDelegate(node, i, x, y, this);
+            if (isValid(x, y)) {
+                WorkingNode * check = &m_ppaaNodes[x][y];
                 if (udFunc(udValid, node, check, 0, m_pData) > GameCore::FixedPoint(0)) {
                     LinkChild(node, check);
                 }
@@ -415,22 +405,9 @@ static void PushChild(WorkingNode* parent, WorkingNode* child) {
 void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode * child) {
     GameCore::FixedPoint known;
     bool overflow = false;
-    GameCore::FixedPoint cost = udFunc(udCost, parent, child, 0, m_pData);
-    known = parent->m_xKnownCost.AddClamped(cost, &overflow);
+    known = parent->m_xKnownCost.AddClamped(udFunc(udCost, parent, child, 0, m_pData), &overflow);
     udFunc(udNotifyChild, parent, child, 5, m_pData);
-    const ListType status = child->m_eListType;
-    if (status == ListType::CVASTARLIST_CLOSED) {
-        PushChild(parent, child);
-        if (known < child->m_xKnownCost) {
-            child->m_pParent = parent;
-            child->m_xKnownCost = known;
-            child->m_xTotalCost = known.AddClamped(GameCore::FixedPoint(child->m_iHeuristicCost), nullptr);
-            udFunc(udNotifyChild, parent, child, 2, m_pData);
-            UpdateParents(child);
-        }
-        return;
-    }
-    if (status == ListType::CVASTARLIST_OPEN) {
+    if (child->m_eListType == ListType::CVASTARLIST_OPEN) {
         PushChild(parent, child);
         if (known < child->m_xKnownCost) {
             child->m_pParent = parent;
@@ -441,15 +418,27 @@ void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode
         }
         return;
     }
+    if (child->m_eListType == ListType::CVASTARLIST_CLOSED) {
+        PushChild(parent, child);
+        if (known < child->m_xKnownCost) {
+            child->m_pParent = parent;
+            child->m_xKnownCost = known;
+            child->m_xTotalCost = known.AddClamped(GameCore::FixedPoint(child->m_iHeuristicCost), nullptr);
+            udFunc(udNotifyChild, parent, child, 2, m_pData);
+            UpdateParents(child);
+        }
+        return;
+    }
     child->m_pParent = parent;
     child->m_xKnownCost = known;
     if (udHeuristic == 0) {
         child->m_iHeuristicCost = 0;
+        child->m_xTotalCost = child->m_xKnownCost;
     } else {
         GameCore::FixedPoint hexCost = known - parent->m_xKnownCost;
         child->m_iHeuristicCost = udHeuristic(child->m_iX, child->m_iY, m_iXdest, m_iYdest, hexCost);
+        child->m_xTotalCost = child->m_xKnownCost.AddClamped(GameCore::FixedPoint(child->m_iHeuristicCost), nullptr);
     }
-    child->m_xTotalCost = known.AddClamped(GameCore::FixedPoint(child->m_iHeuristicCost), nullptr);
     udFunc(udNotifyChild, parent, child, 4, m_pData);
     AddToOpen(child);
     PushChild(parent, child);
@@ -457,19 +446,24 @@ void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode
 
 // Linux XP2 RVA 0x2a514d0
 void GameCore::Pathfinder::Instance::UpdateOpenNode(WorkingNode * node) {
-    WorkingNode * temp = node->m_pPrev;
-    if (!temp || !(node->m_xTotalCost < temp->m_xTotalCost)) return;
-    temp->m_pNext = node->m_pNext;
+    if (!node->m_pPrev || !(node->m_xTotalCost < node->m_pPrev->m_xTotalCost)) return;
+    node->m_pPrev->m_pNext = node->m_pNext;
     if (node->m_pNext) node->m_pNext->m_pPrev = node->m_pPrev;
     else m_pOpenTail = node->m_pPrev;
-    while (temp->m_pPrev && node->m_xTotalCost < temp->m_pPrev->m_xTotalCost) {
-        temp = temp->m_pPrev;
+
+    WorkingNode * temp = node->m_pPrev;
+    while (temp && node->m_xTotalCost < temp->m_xTotalCost) temp = temp->m_pPrev;
+    if (temp) {
+        node->m_pNext = temp->m_pNext;
+        node->m_pPrev = temp;
+        if (temp->m_pNext) temp->m_pNext->m_pPrev = node;
+        temp->m_pNext = node;
+    } else {
+        node->m_pNext = m_pOpen;
+        node->m_pPrev = nullptr;
+        if (node->m_pNext) node->m_pNext->m_pPrev = node;
+        m_pOpen = node;
     }
-    node->m_pPrev = temp;
-    node->m_pNext = temp->m_pNext;
-    if (temp->m_pNext) temp->m_pNext->m_pPrev = node;
-    else m_pOpenTail = node;
-    temp->m_pNext = node;
 }
 
 // Linux XP2 RVA 0x2a515b0
@@ -484,7 +478,7 @@ void GameCore::Pathfinder::Instance::UpdateParents(WorkingNode * node) {
             xKnownCost = parent->m_xKnownCost.AddClamped(udFunc(udCost, parent, kid, 0, m_pData), nullptr);
             if (xKnownCost < kid->m_xKnownCost && parent->m_pParent != kid) {
                 kid->m_xKnownCost = xKnownCost;
-                kid->m_xTotalCost = xKnownCost.AddClamped(GameCore::FixedPoint(kid->m_iHeuristicCost), nullptr);
+                kid->m_xTotalCost = kid->m_xKnownCost.AddClamped(GameCore::FixedPoint(kid->m_iHeuristicCost), nullptr);
                 kid->m_pParent = parent;
                 if (kid->m_eListType == ListType::CVASTARLIST_OPEN) UpdateOpenNode(kid);
                 udFunc(udNotifyChild, parent, kid, 3, m_pData);
@@ -498,10 +492,12 @@ void GameCore::Pathfinder::Instance::UpdateParents(WorkingNode * node) {
 // Linux XP2 RVA 0x2a517c0
 void GameCore::Pathfinder::Instance::AddToOpen(WorkingNode * node) {
     node->m_eListType = ListType::CVASTARLIST_OPEN;
-    WorkingNode * position = m_pOpen;
-    if (!position) {
-        m_pOpen = m_pOpenTail = node;
-        node->m_pPrev = node->m_pNext = nullptr;
+    WorkingNode * position;
+    if (!m_pOpen) {
+        m_pOpen = node;
+        m_pOpenTail = node;
+        m_pOpen->m_pNext = nullptr;
+        m_pOpen->m_pPrev = nullptr;
         udFunc(udNotifyList, nullptr, node, 1, m_pData);
         return;
     }
@@ -523,51 +519,69 @@ void GameCore::Pathfinder::Instance::AddToOpen(WorkingNode * node) {
         udFunc(udNotifyList, node->m_pPrev, node, 0, m_pData);
         return;
     }
-    const float distanceToTail = std::fabs((m_pOpenTail->m_xTotalCost - node->m_xTotalCost).AsFloat());
-    const float distanceToOpen = std::fabs((m_pOpen->m_xTotalCost - node->m_xTotalCost).AsFloat());
-    if (distanceToOpen > distanceToTail) {
-        position = nullptr;
-        while (position != m_pOpen) {
-            WorkingNode * previous = position ? position->m_pPrev : m_pOpenTail;
-            if (!(node->m_xTotalCost < previous->m_xTotalCost ||
-                    (node->m_xTotalCost == previous->m_xTotalCost && node->m_xKnownCost < previous->m_xKnownCost))) break;
-            position = previous;
+    if (std::fabs((node->m_xTotalCost - m_pOpenTail->m_xTotalCost).AsFloat()) <
+        std::fabs((node->m_xTotalCost - m_pOpen->m_xTotalCost).AsFloat())) {
+        WorkingNode * next = nullptr;
+        position = m_pOpenTail;
+        while (position) {
+            if (node->m_xTotalCost < position->m_xTotalCost ||
+                (node->m_xTotalCost == position->m_xTotalCost && node->m_xKnownCost < position->m_xKnownCost)) {
+                next = position;
+                position = position->m_pPrev;
+            } else {
+                if (next) {
+                    next->m_pPrev = node;
+                    node->m_pNext = next;
+                    node->m_pPrev = position;
+                    position->m_pNext = node;
+                    if (!position->m_pNext) m_pOpenTail = position;
+                    udFunc(udNotifyList, node->m_pPrev, node, 0, m_pData);
+                } else {
+                    node->m_pPrev = m_pOpenTail;
+                    m_pOpenTail->m_pNext = node;
+                    node->m_pNext = nullptr;
+                    m_pOpenTail = node;
+                    udFunc(udNotifyList, node->m_pPrev, node, 0, m_pData);
+                }
+                return;
+            }
         }
-        if (position) {
-            node->m_pPrev = position->m_pPrev;
-            node->m_pNext = position;
-            if (position->m_pPrev) position->m_pPrev->m_pNext = node;
-            else m_pOpen = node;
-            position->m_pPrev = node;
-        } else {
-            node->m_pPrev = m_pOpenTail;
-            node->m_pNext = nullptr;
-            m_pOpenTail->m_pNext = node;
-            m_pOpenTail = node;
-        }
-        udFunc(udNotifyList, node->m_pPrev, node, node->m_pPrev ? 0 : 1, m_pData);
+        next->m_pPrev = node;
+        node->m_pNext = next;
+        node->m_pPrev = nullptr;
+        m_pOpen = node;
+        udFunc(udNotifyList, node->m_pNext, node, 1, m_pData);
     } else {
+        WorkingNode * prev = nullptr;
         position = m_pOpen;
-        WorkingNode * previous = nullptr;
-        while (position && (node->m_xTotalCost > position->m_xTotalCost ||
-                (node->m_xTotalCost == position->m_xTotalCost && node->m_xKnownCost > position->m_xKnownCost))) {
-            previous = position;
-            position = position->m_pNext;
+        while (position) {
+            if (node->m_xTotalCost > position->m_xTotalCost ||
+                (node->m_xTotalCost == position->m_xTotalCost && node->m_xKnownCost > position->m_xKnownCost)) {
+                prev = position;
+                position = position->m_pNext;
+            } else {
+                if (prev) {
+                    prev->m_pNext = node;
+                    node->m_pPrev = prev;
+                    node->m_pNext = position;
+                    position->m_pPrev = node;
+                    if (!position->m_pNext) m_pOpenTail = position;
+                    udFunc(udNotifyList, prev, node, 0, m_pData);
+                } else {
+                    node->m_pNext = m_pOpen;
+                    m_pOpen->m_pPrev = node;
+                    node->m_pPrev = nullptr;
+                    m_pOpen = node;
+                    udFunc(udNotifyList, node->m_pNext, node, 1, m_pData);
+                }
+                return;
+            }
         }
-        if (position) {
-            node->m_pPrev = previous;
-            node->m_pNext = position;
-            if (previous) previous->m_pNext = node;
-            else m_pOpen = node;
-            position->m_pPrev = node;
-        } else {
-            node->m_pPrev = m_pOpenTail;
-            node->m_pNext = nullptr;
-            m_pOpenTail->m_pNext = node;
-            m_pOpenTail = node;
-        }
-        udFunc(udNotifyList, node->m_pPrev ? node->m_pPrev : node->m_pNext, node,
-               node->m_pPrev == nullptr ? 1 : 0, m_pData);
+        prev->m_pNext = node;
+        node->m_pPrev = prev;
+        node->m_pNext = nullptr;
+        m_pOpenTail = node;
+        udFunc(udNotifyList, prev, node, 0, m_pData);
     }
 }
 
@@ -618,44 +632,12 @@ int GameCore::Pathfinder::Instance::GetPathTurns(const GameCore::Pathfinder::Wor
     return endNode ? endNode->m_iData2 : INT_MAX;
 }
 
-// Linux XP2 RVA 0x2a521f0
-bool GameCore::Pathfinder::Instance::isValid(int x, int y) {
-    if (x < 0 || x >= m_iColumns || y < 0 || y >= m_iRows) return false;
-    return true;
-}
-
 // Linux XP2 RVA 0x2a52340
 GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
         GameCore::Pathfinder::AValidDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
         GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {
     const int result = func.empty() ? 1 : func(parent, child, data, cb, this);
     return GameCore::FixedPoint(result);
-}
-
-// Linux XP2 RVA 0x2a523c0
-int GameCore::Pathfinder::Instance::yRange(int y) {
-    if (m_bWrapY) {
-        if (y < 0) {
-            y %= m_iRows;
-            y += m_iRows;
-        } else if (y >= m_iRows) {
-            y %= m_iRows;
-        }
-    }
-    return y;
-}
-
-// Linux XP2 RVA 0x2a523f0
-int GameCore::Pathfinder::Instance::xRange(int x) {
-    if (m_bWrapX) {
-        if (x < 0) {
-            x %= m_iColumns;
-            x += m_iColumns;
-        } else if (x >= m_iColumns) {
-            x %= m_iColumns;
-        }
-    }
-    return x;
 }
 
 // Linux XP2 RVA 0x2a52510
