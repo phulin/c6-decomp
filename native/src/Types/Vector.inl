@@ -221,8 +221,9 @@ void Vector<T, A>::pop_back() {
 // Linux XP2 RVA 0x20b43f0
 template<class T, class A>
 T* Vector<T, A>::erase(T* pos) {
-    if (pos < begin() || pos >= end()) return end();
-    for (T* src = pos + 1; src < end(); ++src) src[-1] = std::move(*src);
+    if (pos < m_kBlock.pBlock || pos >= m_kBlock.pBlock + m_nCurrSize) return end();
+    T* const itEnd = m_kBlock.pBlock + m_nCurrSize;
+    for (T* it = pos + 1; it < itEnd; ++it) it[-1] = std::move(*it);
     Destroy(m_kBlock.pBlock + --m_nCurrSize, 1);
     return pos;
 }
