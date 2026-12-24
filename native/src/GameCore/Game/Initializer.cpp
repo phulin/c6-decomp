@@ -325,13 +325,14 @@ static bool PickRandomLeader_DistinctCivilization(
     Database::IDatabaseConnection1* pConnection =
         GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
     LeaderAliasMap civilizationAliases;
+    Database::QueryPtr qDuplicateCivilizations;
     if (pConnection) {
-        Database::QueryPtr query(pConnection->Query(
+        qDuplicateCivilizations.reset(pConnection->Query(
             "SELECT CivilizationType, OtherCivilizationType from DuplicateCivilizations", -1));
-        if (query) {
-            while (query->Step()) {
-                const char* civilization = query->GetText(0);
-                const char* otherCivilization = query->GetText(1);
+        if (qDuplicateCivilizations) {
+            while (qDuplicateCivilizations->Step()) {
+                const char* civilization = qDuplicateCivilizations->GetText(0);
+                const char* otherCivilization = qDuplicateCivilizations->GetText(1);
                 if (civilization && otherCivilization) {
                     std::string civ(civilization);
                     std::string otherCiv(otherCivilization);
@@ -342,13 +343,14 @@ static bool PickRandomLeader_DistinctCivilization(
         }
     }
     LeaderAliasMap leaderAliases;
+    Database::QueryPtr qDuplicateLeaders;
     if (pConnection) {
-        Database::QueryPtr query(pConnection->Query(
+        qDuplicateLeaders.reset(pConnection->Query(
             "SELECT LeaderType, OtherLeaderType from DuplicateLeaders", -1));
-        if (query) {
-            while (query->Step()) {
-                const char* leader = query->GetText(0);
-                const char* otherLeader = query->GetText(1);
+        if (qDuplicateLeaders) {
+            while (qDuplicateLeaders->Step()) {
+                const char* leader = qDuplicateLeaders->GetText(0);
+                const char* otherLeader = qDuplicateLeaders->GetText(1);
                 if (leader && otherLeader) {
                     std::string leaderName(leader);
                     std::string otherLeaderName(otherLeader);
@@ -360,13 +362,12 @@ static bool PickRandomLeader_DistinctCivilization(
     }
 
     for (unsigned int i = 0; i < leaders.size(); ++i) {
-        const std::string& leader = std::get<0>(leaders[i]);
-        const std::string& civilization = std::get<1>(leaders[i]);
-        if (LeaderInUse(kConfig, leader, leaderAliases, log) ||
-            CivilizationInUse(kConfig, civilization, civilizationAliases, log)) continue;
-        possibleValues.push_back(i);
+        const auto& value = leaders[i];
+        if (!LeaderInUse(kConfig, std::get<0>(value), leaderAliases, log) &&
+            !CivilizationInUse(kConfig, std::get<1>(value), civilizationAliases, log))
+            possibleValues.push_back(i);
     }
-    if (possibleValues.empty()) {
+    if (possibleValues.size() == 0) {
         if (log) log->Message("Unable to find any unused civilizations.");
         return false;
     }
@@ -374,13 +375,15 @@ static bool PickRandomLeader_DistinctCivilization(
     std::vector<std::string> civilizations;
     civilizations.reserve(possibleValues.size());
     // Linux XP2 RVA 0x29fb0c0
-    auto candidateCivilization = [&leaders](unsigned int i) {
-        return std::get<1>(leaders[i]);
-    };
-    std::transform(possibleValues.begin(), possibleValues.end(),
-                   std::back_inserter(civilizations), candidateCivilization);
-    ASL::StdLib::Sort::sort(civilizations.begin(), civilizations.end());
-    civilizations.erase(std::unique(civilizations.begin(), civilizations.end()), civilizations.end());
+    std::transform(possibleValues.begin(), possibleValues.end(), std::back_inserter(civilizations),
+        [&leaders](unsigned int i) {
+            return std::get<1>(leaders[i]);
+        });
+    {
+        ASL::StdLib::Sort::sort(civilizations.begin(), civilizations.end());
+        auto it = std::unique(civilizations.begin(), civilizations.end());
+        civilizations.erase(it, civilizations.end());
+    }
 
     GameCore::Utilities::WeightedVector<unsigned int, 1> possibleCivilizations;
     possibleCivilizations.reserve(static_cast<unsigned int>(civilizations.size()));
@@ -388,13 +391,14 @@ static bool PickRandomLeader_DistinctCivilization(
         possibleCivilizations.push_back(i, 1);
     GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-    const std::string chosenCivilization =
-        civilizations[possibleCivilizations.ChooseByWeight(&fcn, "Choose random civilization")];
+    const uint civilizationIndex = possibleCivilizations.ChooseByWeight(&fcn, "Choose random civilization");
+    const std::string chosenCivilization = civilizations[civilizationIndex];
 
     GameCore::Utilities::WeightedVector<unsigned int, 1> shuffledValues;
     shuffledValues.reserve(static_cast<unsigned int>(possibleValues.size()));
-    for (unsigned int i : possibleValues) {
-        if (std::get<1>(leaders[i]) == chosenCivilization) shuffledValues.push_back(i, 1);
+    for (const unsigned int i : possibleValues) {
+        const auto& value = leaders[i];
+        if (std::get<1>(value) == chosenCivilization) shuffledValues.push_back(i, 1);
     }
     index = shuffledValues.ChooseByWeight(&fcn, "Choose random civilization/leader combo");
     return true;
@@ -404,16 +408,18 @@ static bool PickRandomLeader_DistinctCivilization(
 static bool PickRandomLeader_DistinctLeader(
     GameCore::Configuration::Game::Instance& kConfig, const LeaderInfoList& leaders,
     unsigned int& index) {
+    LeaderInfoList possibleValues = leaders;
     LeaderAliasMap leaderAliases;
     Database::IDatabaseConnection1* pConnection =
         GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    Database::QueryPtr qDuplicateLeaders;
     if (pConnection) {
-        Database::QueryPtr query(pConnection->Query(
+        qDuplicateLeaders.reset(pConnection->Query(
             "SELECT LeaderType, OtherLeaderType from DuplicateLeaders", -1));
-        if (query) {
-            while (query->Step()) {
-                const char* leader = query->GetText(0);
-                const char* otherLeader = query->GetText(1);
+        if (qDuplicateLeaders) {
+            while (qDuplicateLeaders->Step()) {
+                const char* leader = qDuplicateLeaders->GetText(0);
+                const char* otherLeader = qDuplicateLeaders->GetText(1);
                 if (leader && otherLeader) {
                     std::string leaderName(leader);
                     std::string otherLeaderName(otherLeader);
@@ -423,34 +429,37 @@ static bool PickRandomLeader_DistinctLeader(
             }
         }
     }
-    LeaderInfoList possibleValues = leaders;
-    // Linux XP2 RVA 0x29fb280
-    const auto newEnd = std::remove_if(possibleValues.begin(), possibleValues.end(),
-        [&kConfig, &leaderAliases](const std::tuple<std::string, std::string>& leader) {
-            return LeaderInUse(kConfig, std::get<0>(leader), leaderAliases, nullptr);
-        });
-    possibleValues.erase(newEnd, possibleValues.end());
-    if (possibleValues.empty()) return false;
+    {
+        // Linux XP2 RVA 0x29fb280
+        const auto newEnd = std::remove_if(possibleValues.begin(), possibleValues.end(),
+            [&kConfig, &leaderAliases](const std::tuple<std::string, std::string>& leader) {
+                return LeaderInUse(kConfig, std::get<0>(leader), leaderAliases, nullptr);
+            });
+        possibleValues.erase(newEnd, possibleValues.end());
+    }
+    if (possibleValues.size() == 0) return false;
 
     std::vector<std::string> possibleLeaders;
     possibleLeaders.reserve(possibleValues.size());
     // Linux XP2 RVA 0x29fb2a0
-    auto candidateLeader = [](const std::tuple<std::string, std::string>& leader) {
-        return std::get<0>(leader);
-    };
-    std::transform(possibleValues.begin(), possibleValues.end(),
-                   std::back_inserter(possibleLeaders), candidateLeader);
-    ASL::StdLib::Sort::sort(possibleLeaders.begin(), possibleLeaders.end());
-    possibleLeaders.erase(std::unique(possibleLeaders.begin(), possibleLeaders.end()), possibleLeaders.end());
+    std::transform(possibleValues.begin(), possibleValues.end(), std::back_inserter(possibleLeaders),
+        [](const std::tuple<std::string, std::string>& leader) {
+            return std::get<0>(leader);
+        });
+    {
+        ASL::StdLib::Sort::sort(possibleLeaders.begin(), possibleLeaders.end());
+        auto it = std::unique(possibleLeaders.begin(), possibleLeaders.end());
+        possibleLeaders.erase(it, possibleLeaders.end());
+    }
 
     GameCore::Utilities::WeightedVector<std::string, 1> shuffledValues;
-    for (const std::string& leader : possibleLeaders) shuffledValues.push_back(leader, 1);
+    for (std::string& leader : possibleLeaders) shuffledValues.push_back(leader, 1);
     GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
     const std::string chosenLeader = shuffledValues.ChooseByWeight(&fcn, "Choose random leader");
 
     GameCore::Utilities::WeightedVector<unsigned int, 1> matchingValues;
-    for (unsigned int i = 0; i < leaders.size(); ++i) {
+    for (unsigned int i = 0; i < static_cast<uint>(leaders.size()); ++i) {
         if (std::get<0>(leaders[i]) == chosenLeader) matchingValues.push_back(i, 1);
     }
     index = matchingValues.ChooseByWeight(&fcn, "Choose random civilization/leader combo");
