@@ -6,7 +6,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -16,6 +16,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,6 +26,12 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Types/Vector.inl"
+
+// XP2 reads the unit owner and iterates the component IDs without
+// additional cleanup edges in Apply.
+template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
+template Types::ptr64<GameCore::Player::ComponentID>::operator GameCore::Player::ComponentID*() const;
 
 // Linux XP2 RVA 0x23aec70
 bool GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove() const {
