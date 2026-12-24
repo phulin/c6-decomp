@@ -1,4 +1,13 @@
 #include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Player/InstanceResources.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Definition/Improvement_ValidResource.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/PlotCoord.inl"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "Types/Vector.inl"
@@ -57,39 +66,30 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
     myData.PresentValueAlreadyIncluded = false;
     myData.ContractOwner = owner.GetID();
 
+    using Progress = Control::Contract::ContractProgress;
     Control::Handle contract = tree.GetContract(myData.TechContract);
     if (contract != nullptr) {
-        switch (contract->GetProgress()) {
-        case Control::Contract::ContractProgress::CP_INVALID:
-        case Control::Contract::ContractProgress::CP_SUBMITTED:
-        case Control::Contract::ContractProgress::CP_FAILED:
-        case Control::Contract::ContractProgress::CP_COMPLETED:
+        const Progress progress = contract->GetProgress();
+        if (progress == Progress::CP_INVALID || progress == Progress::CP_SUBMITTED ||
+            progress == Progress::CP_FAILED || progress == Progress::CP_COMPLETED) {
             tree.RemoveContract(contract->GetId());
             contract.Release();
             myData.TechContract = 0;
-            break;
-        case Control::Contract::ContractProgress::CP_IN_PROGRESS:
+        } else if (progress == Progress::CP_IN_PROGRESS) {
             return ACTION_STATE::BT_RUNNING;
-        default:
-            break;
         }
     }
 
     contract = tree.GetContract(myData.CivicContract);
     if (contract != nullptr) {
-        switch (contract->GetProgress()) {
-        case Control::Contract::ContractProgress::CP_INVALID:
-        case Control::Contract::ContractProgress::CP_SUBMITTED:
-        case Control::Contract::ContractProgress::CP_FAILED:
-        case Control::Contract::ContractProgress::CP_COMPLETED:
+        const Progress progress = contract->GetProgress();
+        if (progress == Progress::CP_INVALID || progress == Progress::CP_SUBMITTED ||
+            progress == Progress::CP_FAILED || progress == Progress::CP_COMPLETED) {
             tree.RemoveContract(contract->GetId());
             contract.Release();
             myData.CivicContract = 0;
-            break;
-        case Control::Contract::ContractProgress::CP_IN_PROGRESS:
+        } else if (progress == Progress::CP_IN_PROGRESS) {
             return ACTION_STATE::BT_RUNNING;
-        default:
-            break;
         }
     }
 
@@ -227,31 +227,29 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
                     }
                     if (!canBuildOnResource) {
                         bool canHarvest = false;
-                        const auto& harvests = resourceDef->GetHarvests();
-                        auto harvest = harvests.begin();
-                        const auto harvestEnd = harvests.end();
-                        if (harvest == harvestEnd) return ACTION_STATE::BT_FAILURE;
-                        for (; harvest != harvestEnd; ++harvest) {
-                            if (*harvest && (*harvest)->GetPrereqTechReference()) {
+                        for (const Definition::Resource_Harvest* const& harvest : resourceDef->GetHarvests()) {
+                            canHarvest = true;
+                            if (harvest && harvest->GetPrereqTechReference()) {
                                 const TechTypes prereqTech = static_cast<TechTypes>(
-                                    (*harvest)->GetPrereqTechReference()->GetCollectionIndex());
+                                    harvest->GetPrereqTechReference()->GetCollectionIndex());
                                 if (!playerTechs.HasTech(prereqTech)) {
                                     const TechTypes missingTech = static_cast<TechTypes>(
-                                        (*harvest)->GetPrereqTechReference()->GetCollectionIndex());
+                                        harvest->GetPrereqTechReference()->GetCollectionIndex());
                                     currentTechList.push_back(BehaviorTreePriority<TechTypes>(
                                         missingTech, improvement.NumTurns, improvement.Priority));
-                                    canHarvest = true;
+                                    hasPrereq = true;
                                 }
                             }
                         }
-                        if (canHarvest) hasPrereq = true;
+                        if (!canHarvest) return ACTION_STATE::BT_FAILURE;
                     }
                 }
 
-                if (!ignoreFeature && plot->GetFeatureType() != GameCore::FeatureTypes(-1)) {
+                const GameCore::FeatureTypes feature = plot->GetFeatureType();
+                if (feature != GameCore::FeatureTypes(-1) && !ignoreFeature) {
                     const Definition::Feature* const& featureDef =
                         Definitions::GetFeatureDefinitions().At(
-                            static_cast<unsigned int>(plot->GetFeatureType()));
+                            static_cast<unsigned int>(feature));
                     if (!improvementRef->GetValidFeatures().Contains(featureDef)) {
                         if (!featureDef->IsRemovable()) return ACTION_STATE::BT_FAILURE;
                         if (featureDef->GetRemoveTechReference()) {
@@ -281,8 +279,8 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
                 Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(visibleResource));
             for (const Definition::Improvement_ValidResource* const& improvement : resource->GetImprovementCollection()) {
                 if (improvement->GetImprovementReference()->GetPrereqTech()) {
-                const TechTypes prereqTech = static_cast<TechTypes>(
-                    improvement->GetImprovementReference()->GetPrereqTechReference()->GetCollectionIndex());
+                    const TechTypes prereqTech = static_cast<TechTypes>(
+                        improvement->GetImprovementReference()->GetPrereqTechReference()->GetCollectionIndex());
                     if (!playerTechs.HasTech(prereqTech)) {
                         currentTechList.push_back(BehaviorTreePriority<TechTypes>(
                             prereqTech, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
@@ -292,10 +290,9 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
             }
         }
 
-        const GameCore::FeatureTypes feature = plot->GetFeatureType();
-        if (removeFeature && feature != GameCore::FeatureTypes(-1)) {
-            const Definition::Feature* const& featureDef =
-                Definitions::GetFeatureDefinitions().At(static_cast<unsigned int>(feature));
+        if (removeFeature && plot->GetFeatureType() != GameCore::FeatureTypes(-1)) {
+            const Definition::Feature* const featureDef =
+                Definitions::GetFeatureDefinitions().At(static_cast<unsigned int>(plot->GetFeatureType()));
             if (featureDef->IsRemovable() && featureDef->GetRemoveTechReference()) {
                 const TechTypes removeTech = static_cast<TechTypes>(
                     featureDef->GetRemoveTechReference()->GetCollectionIndex());
@@ -321,7 +318,7 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
         myData.CivicToResearch = CivicTypes(-1);
     }
 
-    if ((static_cast<int>(myData.TechToResearch) & static_cast<int>(myData.CivicToResearch)) == -1)
+    if (myData.TechToResearch == TechTypes(-1) && myData.CivicToResearch == CivicTypes(-1))
         return ACTION_STATE::BT_SUCCESS;
     return ACTION_STATE::BT_RUNNING;
 }
