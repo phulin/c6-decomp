@@ -1,3 +1,5 @@
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
 #include "GameCore/Definition/UnitTypeHash.inl"
@@ -322,20 +324,18 @@ GameCore::FixedPoint ValueManager::NetValue(
 
             GameCore::ImprovementTypes plotImprovement = mapPlot->GetImprovementType();
             if (plotImprovement != GameCore::ImprovementTypes{-1} && !mapPlot->IsImprovementPillaged()) {
-                {
-                    GameCore::AI::AiMapChanges noChanges;
-                    runningTotal -= Value(plotImprovement, discountRate, startTurn, endTurn, mapPlot, city,
-                                          noChanges);
-                }
+                GameCore::AI::AiMapChanges noChanges;
+                runningTotal -= Value(plotImprovement, discountRate, startTurn, endTurn, mapPlot, city,
+                                      noChanges);
                 runningTotal -= GainResourceValue(owner, plotResource, -1, discountRate, startTurn, endTurn);
             }
         }
-    } else if (city.GetBuildings().HasBuilding(building)) {
-        isBuildingPillaged = city.GetBuildings().IsPillaged(building);
-        if (!isBuildingPillaged && city.GetCombat().GetHighestOuterDefenseDamage() > 0) {
-            isBuildingPillaged = buildingDef->GetOuterDefenseHitPoints().IsValid() &&
-                                 buildingDef->GetOuterDefenseHitPoints().Get() > 0;
-        }
+    } else if (city.GetBuildings().HasBuilding(building) &&
+               (city.GetBuildings().IsPillaged(building) ||
+                (city.GetCombat().GetHighestOuterDefenseDamage() > 0 &&
+                 buildingDef->GetOuterDefenseHitPoints().IsValid() &&
+                 buildingDef->GetOuterDefenseHitPoints().Get() > 0))) {
+        isBuildingPillaged = true;
     }
 
     GameCore::AI::AiMapChanges changes;
@@ -670,11 +670,11 @@ GameCore::FixedPoint ValueManager::DiscountFixedAmount(
     if (time == 0) return initial;
     if (time < 0) return GameCore::FixedPoint{0};
     GameCore::FixedPoint firstOrder =
-        discount * GameCore::FixedPoint{time} * GameCore::FixedPoint{0.01f} * discount;
+        discount * GameCore::FixedPoint{time} * GameCore::FixedPoint{0.01f};
     GameCore::FixedPoint secondOrder =
-        firstOrder * GameCore::FixedPoint{time - 1} * GameCore::FixedPoint{0.01f} * discount;
+        firstOrder * discount * GameCore::FixedPoint{time - 1} * GameCore::FixedPoint{0.01f};
     GameCore::FixedPoint thirdOrder =
-        secondOrder * GameCore::FixedPoint{time - 2} * GameCore::FixedPoint{0.01f} * discount;
+        secondOrder * discount * GameCore::FixedPoint{time - 2} * GameCore::FixedPoint{0.01f};
     GameCore::FixedPoint base =
         thirdOrder * GameCore::FixedPoint{-0.16667f} +
         secondOrder * GameCore::FixedPoint{0.5f} - firstOrder + GameCore::FixedPoint{1};
@@ -973,9 +973,8 @@ GameCore::FixedPoint ValueManager::NetValue(
         const auto plotImprovement = plot->GetImprovementType();
         if (plotImprovement != GameCore::ImprovementTypes{-1} && !plot->IsImprovementPillaged()) {
             GameCore::AI::AiMapChanges changes;
-            const auto improvementValue = Value(
+            runningTotal -= Value(
                 plotImprovement, discountRate, startTurn, endTurn, plot, city, changes);
-            runningTotal -= improvementValue;
             runningTotal -= GainResourceValue(player, resource, -1, discountRate, startTurn, endTurn);
             GameCore::YieldTypes yield{-1};
             const int amount = player.GetDistricts().GetDistrictCreationYield(yield, district, plot);
@@ -1182,19 +1181,15 @@ GameCore::FixedPoint ValueManager::NetValue(
     if (plot->GetImprovementType() == improvement) {
         if (!plot->IsImprovementPillaged()) return GameCore::FixedPoint{0};
         GameCore::AI::AiMapChanges changes;
-        const auto improved = Value(improvement, discountRate, startTurn, endTurn, plot, city, changes);
-        const auto resourceValue = GainResourceValue(
-            player, resource, 1, discountRate, startTurn, endTurn);
-        return improved + resourceValue;
+        return Value(improvement, discountRate, startTurn, endTurn, plot, city, changes) +
+               GainResourceValue(player, resource, 1, discountRate, startTurn, endTurn);
     }
     if (plot->GetImprovementType() != GameCore::ImprovementTypes{-1} &&
         !plot->IsImprovementPillaged()) {
         GameCore::AI::AiMapChanges changes;
-        const auto lostImprovement = Value(
-            plot->GetImprovementType(), discountRate, startTurn, endTurn, plot, city, changes);
-        const auto lostResource = GainResourceValue(
-            player, resource, -1, discountRate, startTurn, endTurn);
-        net -= lostImprovement + lostResource;
+        net -= Value(
+            plot->GetImprovementType(), discountRate, startTurn, endTurn, plot, city, changes) +
+            GainResourceValue(player, resource, -1, discountRate, startTurn, endTurn);
     }
 
     const auto & improvementDef = GameCore::Definitions::GetImprovementDefinitions().At(
@@ -1224,21 +1219,20 @@ GameCore::FixedPoint ValueManager::NetValue(
                 plot->GetTerrainType());
             const GameCore::FixedPoint factor{1.0f + terrainModifier * 0.01f};
             if (consumption && consumption->IsAccumulate()) {
-                const GameCore::FixedPoint rate{consumption->GetImprovedExtractionRate()};
                 quantity = DiscountTimedIncomeStream(
-                    factor * rate, discountRate, startTurn, endTurn);
+                    factor * GameCore::FixedPoint{consumption->GetImprovedExtractionRate()},
+                    discountRate, startTurn, endTurn);
             }
         }
     }
 
     const auto feature = plot->GetFeatureType();
     if (mustRemoveFeature && feature != GameCore::FeatureTypes{-1}) {
-        bool validFeature = false;
         for (const auto * const & candidate : improvementDef->GetValidFeatures()) {
-            if (static_cast<GameCore::FeatureTypes>(candidate->GetCollectionIndex()) == feature)
-                validFeature = true;
+            if (candidate && static_cast<GameCore::FeatureTypes>(candidate->GetCollectionIndex()) == feature)
+                mustRemoveFeature = false;
         }
-        if (!validFeature) {
+        if (mustRemoveFeature) {
             const auto & featureDef = GameCore::Definitions::GetFeatureDefinitions().At(
                 static_cast<unsigned>(feature));
             if (!featureDef->IsRemovable()) return GameCore::FixedPoint{0};
@@ -1246,13 +1240,12 @@ GameCore::FixedPoint ValueManager::NetValue(
         }
     }
 
-    const int builderCost = player.GetUnits().GetCost(builder) /
-        std::max(1, extraBuildCharges + 3);
-    const auto normalizedCost = NormalizeYields(
-        GameCore::FixedPoint{builderCost}, GameCore::YIELD_PRODUCTION, nullptr);
-    net -= DiscountFixedAmount(normalizedCost, discountRate, startTurn);
-
     GameCore::AI::AiMapChanges changes;
+    const GameCore::FixedPoint builderChargeCost{
+        player.GetUnits().GetCost(builder) / std::max(1, extraBuildCharges + 3)};
+    net -= DiscountFixedAmount(
+        NormalizeYields(builderChargeCost, GameCore::YIELD_PRODUCTION, nullptr),
+        discountRate, startTurn);
     net += Value(improvement, discountRate, startTurn, endTurn, plot, city, changes);
     net += GainResourceValue(player, resource, quantity.AsInt(), discountRate, startTurn, endTurn);
     return net;
@@ -1268,16 +1261,16 @@ GameCore::FixedPoint ValueManager::ModifierValue(
     for (const auto & analyzer : mods) {
         GameCore::AI::GameModifierAnalysis tempAnalysis(modInfo);
         if (effectAnalyzer.AnalyzeModifier(tempAnalysis, analyzer, changes)) {
-        if (tempAnalysis.Yield != GameCore::YieldTypes{-1}) {
-            modValue += NormalizeYields(
-                GameCore::FixedPoint{tempAnalysis.ExpectedBonusValue}, tempAnalysis.Yield, nullptr);
-            tempAnalysis.Yield = GameCore::YieldTypes{-1};
-        } else {
-            int maxMag = tempAnalysis.ExpectedBonusValue;
-            if (maxMag < -0x7fffff) maxMag = -0x7fffff;
-            if (maxMag > 0x7fffff) maxMag = 0x7fffff;
-            modValue += GameCore::FixedPoint{maxMag};
-        }
+            if (tempAnalysis.Yield != GameCore::YieldTypes{-1}) {
+                modValue += NormalizeYields(
+                    GameCore::FixedPoint{tempAnalysis.ExpectedBonusValue}, tempAnalysis.Yield, nullptr);
+                tempAnalysis.Yield = GameCore::YieldTypes{-1};
+            } else {
+                int maxMag = tempAnalysis.ExpectedBonusValue;
+                if (maxMag < -0x7fffff) maxMag = -0x7fffff;
+                if (maxMag > 0x7fffff) maxMag = 0x7fffff;
+                modValue += GameCore::FixedPoint{maxMag};
+            }
         }
     }
     return modValue;
@@ -1460,40 +1453,28 @@ GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(
     const auto neighborCheckFcn =
         [&extraValue, &changes, discountRate, startTurn, endTurn, &player, &city](
             const GameCore::Map::Plot::Instance * neighbor) {
-            auto changedPlot = changes.begin();
-            const auto changesEnd = changes.end();
-            {
-                const auto matches = [neighbor](const GameCore::AI::AiMapChange & change) {
+            const auto changedPlot = std::find_if(changes.begin(), changes.end(),
+                [neighbor](const GameCore::AI::AiMapChange & change) {
                     return change.PlotIndex == neighbor->GetIndex();
-                };
-                if (changedPlot != changesEnd) {
-                    const auto lastChangedPlot = changesEnd - 1;
-                    do {
-                        if (matches(*changedPlot)) break;
-                    } while (changedPlot++ != lastChangedPlot);
-                }
-            }
+                });
+            // XP2 checks the end iterator and evaluates the neighbor either way.
+            (void)(changedPlot != changes.end());
             GameCore::AI::AiMapChanges noRecursion;
             noRecursion.push_back();
             if (neighbor->GetCityAttributes().GetWonderType() !=
                 static_cast<GameCore::BuildingTypes>(-1)) {
-                const GameCore::FixedPoint after = Value(
-                    neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
-                    endTurn, player, city, neighbor->GetLocation(), changes);
-                const GameCore::FixedPoint before = Value(
-                    neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
-                    endTurn, player, city, neighbor->GetLocation(), noRecursion);
-                extraValue += after - before;
-            } else {
-                if (neighbor->GetImprovementType() ==
-                    static_cast<GameCore::ImprovementTypes>(-1)) return;
-                const GameCore::FixedPoint after = Value(
-                    neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
-                    neighbor, city, changes);
-                const GameCore::FixedPoint before = Value(
-                    neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
-                    neighbor, city, noRecursion);
-                extraValue += after - before;
+                extraValue +=
+                    Value(neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
+                          endTurn, player, city, neighbor->GetLocation(), changes) -
+                    Value(neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
+                          endTurn, player, city, neighbor->GetLocation(), noRecursion);
+            } else if (neighbor->GetImprovementType() !=
+                       static_cast<GameCore::ImprovementTypes>(-1)) {
+                extraValue +=
+                    Value(neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
+                          neighbor, city, changes) -
+                    Value(neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
+                          neighbor, city, noRecursion);
             }
         };
     const auto * map = GameCore::Context::Globals::GetMap();
@@ -1537,8 +1518,9 @@ GameCore::FixedPoint ValueManager::Value(
     modAnalysis.Unit = &unit;
     if (mods) {
         GameCore::AI::AiMapChanges changes;
-        promotionValue += ModifierValue(modAnalysis, *mods, changes) > GameCore::FixedPoint{5 * Definitions::GetUnitPromotionDefinitions()
-                .At(static_cast<unsigned>(promotion))->GetLevel()}
+        promotionValue += ModifierValue(modAnalysis, *mods, changes) >
+                GameCore::FixedPoint{5 * Definitions::GetUnitPromotionDefinitions()
+                    .At(static_cast<unsigned>(promotion))->GetLevel()}
             ? ModifierValue(modAnalysis, *mods, changes)
             : GameCore::FixedPoint{5 * Definitions::GetUnitPromotionDefinitions()
                 .At(static_cast<unsigned>(promotion))->GetLevel()};
@@ -1556,7 +1538,7 @@ GameCore::FixedPoint ValueManager::DiscountIncomeStream(
         return initial * GameCore::FixedPoint{time};
     if (discount >= GameCore::FixedPoint{50} ||
         discount * GameCore::FixedPoint{time} * GameCore::FixedPoint{0.01f} >=
-            GameCore::FixedPoint{10}) {
+            GameCore::FixedPoint{10.0f}) {
         return initial / (discount * GameCore::FixedPoint{0.01f});
     }
 
@@ -1564,23 +1546,16 @@ GameCore::FixedPoint ValueManager::DiscountIncomeStream(
     const GameCore::FixedPoint firstOrder =
         GameCore::FixedPoint{n}.ScaleByPercentage(discount, nullptr);
     const GameCore::FixedPoint secondOrder =
-        (firstOrder * GameCore::FixedPoint{n - 1}).ScaleByPercentage(discount, nullptr);
+        firstOrder.ScaleByPercentage(discount, nullptr) * GameCore::FixedPoint{n - 1};
     const GameCore::FixedPoint thirdOrder =
-        (secondOrder * GameCore::FixedPoint{n - 2}).ScaleByPercentage(discount, nullptr);
+        secondOrder.ScaleByPercentage(discount, nullptr) * GameCore::FixedPoint{n - 2};
     GameCore::FixedPoint base =
         thirdOrder * GameCore::FixedPoint{0.16667f} +
         secondOrder * GameCore::FixedPoint{0.5f} + firstOrder +
         GameCore::FixedPoint{1};
-    if (base >= GameCore::FixedPoint{1}) {
-        const GameCore::FixedPoint numerator =
-            initial * (base - GameCore::FixedPoint{1});
-        GameCore::FixedPoint denominator = base.ScaleByPercentage(discount, nullptr);
-        const GameCore::FixedPoint minimumDenominator{0.01f};
-        const GameCore::FixedPoint & boundedDenominator =
-            std::max(denominator, minimumDenominator);
-        return numerator / boundedDenominator;
-    }
-    return GameCore::FixedPoint{0};
+    if (!(base >= GameCore::FixedPoint{1})) return GameCore::FixedPoint{0};
+    return initial * (base - GameCore::FixedPoint{1}) /
+        std::max(base.ScaleByPercentage(discount, nullptr), GameCore::FixedPoint{0.01f});
 }
 
 // Linux XP2 RVA 0x21c4f40
@@ -1669,18 +1644,18 @@ GameCore::FixedPoint ValueManager::PowerValue(
     int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
     const GameCore::City::Power & cityPower = city.GetPower();
     if (powerChange < 0) {
+        GameCore::FixedPoint powerFromResources{0};
         if (cityPower.GetFreePower() <
             cityPower.GetRequiredPower() - GameCore::FixedPoint{powerChange}) {
             const GameCore::Player::Resources & playerResources = player.GetResources();
-            GameCore::FixedPoint powerFromResources{0};
-            for (const auto * const & consumableResource :
+            for (const auto & consumableResource :
                  Definitions::GetResource_ConsumptionDefinitions()) {
                 const GameCore::ResourceTypes res = static_cast<GameCore::ResourceTypes>(
                     consumableResource->GetResourceReference()->GetCollectionIndex());
-                if (consumableResource->GetPowerProvided() <= 0) continue;
-                if (playerResources.GetResourceAccumulationPerTurn(res) > 0) {
+                if (consumableResource->GetPowerProvided() > 0 &&
+                    playerResources.GetResourceAccumulationPerTurn(res) > 0) {
                     powerFromResources +=
-                        GameCore::FixedPoint{playerResources.GetResourceAccumulationPerTurn(res)} *
+                        playerResources.GetResourceAccumulationPerTurn(res) *
                         GameCore::FixedPoint{consumableResource->GetPowerProvided()};
                 }
             }
@@ -1694,29 +1669,28 @@ GameCore::FixedPoint ValueManager::PowerValue(
                     discountRate, startTurn, endTurn);
             }
         }
-        return GameCore::FixedPoint{0};
+    } else if (powerChange > 0) {
+        GameCore::FixedPoint powerValue{0};
+        if (cityPower.GetFreePower() < cityPower.GetRequiredPower()) {
+            const GameCore::FixedPoint currentProduction =
+                city.GetYield(GameCore::YieldTypes::OLD_YIELD_PRODUCTION);
+            powerValue = DiscountTimedIncomeStream(
+                NormalizeYields(
+                    currentProduction * GameCore::FixedPoint{0.5f},
+                    GameCore::YieldTypes::OLD_YIELD_PRODUCTION, &player),
+                discountRate, startTurn, endTurn);
+        }
+        powerValue = std::max(
+            powerValue,
+            DiscountTimedIncomeStream(
+                NormalizePseudoYields(
+                    GameCore::FixedPoint{powerChange},
+                    GameCore::PSEUDOYIELD_GPP_SCIENTIST,
+                    &player, GameCore::PlayerTypes{-1}),
+                discountRate, startTurn, endTurn));
+        return powerValue;
     }
-
-    if (powerChange == 0) return GameCore::FixedPoint{0};
-    GameCore::FixedPoint powerValue{0};
-    if (cityPower.GetFreePower() < cityPower.GetRequiredPower()) {
-        const GameCore::FixedPoint currentProduction =
-            city.GetYield(GameCore::YieldTypes::OLD_YIELD_PRODUCTION);
-        powerValue = DiscountTimedIncomeStream(
-            NormalizeYields(
-                currentProduction * GameCore::FixedPoint{0.5f},
-                GameCore::YieldTypes::OLD_YIELD_PRODUCTION, &player),
-            discountRate, startTurn, endTurn);
-    }
-    powerValue = std::max(
-        powerValue,
-        DiscountTimedIncomeStream(
-            NormalizePseudoYields(
-                GameCore::FixedPoint{powerChange},
-                GameCore::PSEUDOYIELD_GPP_SCIENTIST,
-                &player, GameCore::PlayerTypes{-1}),
-            discountRate, startTurn, endTurn));
-    return powerValue;
+    return GameCore::FixedPoint{0};
 }
 
 // Linux XP2 RVA 0x21cf260
