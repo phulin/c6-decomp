@@ -105,6 +105,26 @@ def xp2_vector_insertion(header):
             if updated.count(signature) != 2:
                 raise ValueError("Unexpected EASTL typed vector insertion overloads")
             updated = updated.replace(signature, signature.replace("const_iterator", "iterator"))
+    # MergeRegion inserts ranges of vertex IDs, edges and triangles.
+    # The public overload (0x2cfb4d0) and both dispatch helpers
+    # (0x2cfd270, 0x2cfd280) take mutable destination iterators.
+    for signature in (
+        "insert(const_iterator position, InputIterator first, InputIterator last)",
+        "DoInsert(const_iterator position, InputIterator first, InputIterator last, false_type)",
+        "DoInsertFromIterator(const_iterator position, BidirectionalIterator first,",
+    ):
+        mutable = signature.replace("const_iterator", "iterator")
+        if updated.count(signature) == 2 and mutable not in updated:
+            updated = updated.replace(signature, mutable)
+        elif updated.count(mutable) != 2 or signature in updated:
+            raise ValueError(f"Unexpected EASTL vector range insertion: {signature}")
+    # The initializer-list overload forwards to the same dispatch helper.
+    before = "DoInsert(position, ilist.begin(), ilist.end(), false_type());"
+    after = "DoInsert(mpBegin + n, ilist.begin(), ilist.end(), false_type());"
+    if updated.count(before) == 1 and after not in updated:
+        updated = updated.replace(before, after)
+    elif updated.count(after) != 1 or before in updated:
+        raise ValueError("Unexpected EASTL vector initializer list insertion")
     if updated != text:
         header.write_text(updated)
 
