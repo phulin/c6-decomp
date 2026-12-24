@@ -78,9 +78,6 @@ void GameCore::Player::Cities::SetCitiesFreshWaterHousingBonus(bool value) { thi
 // Linux XP2 RVA 0x288c680
 bool GameCore::Player::Cities::HasCitiesFreshWaterHousingBonus() const { return m_bCitiesFreshWaterHousingBonus; }
 
-// Linux XP2 RVA 0x2167870
-int GameCore::Player::Cities::GetCityUrbanDefenses() const { return m_iCityUrbanDefenses; }
-
 // Linux XP2 RVA 0x287ecd0
 int GameCore::Player::Cities::GetExtraStartingPopulationOffHomeContinent() const { return m_iExtraStartingPopulationOffHomeContinent.get(); }
 

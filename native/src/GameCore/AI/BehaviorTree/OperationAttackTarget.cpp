@@ -72,7 +72,7 @@ void OperationAttackTarget::Execute(
             team.GetOpPosition(movePoint);
         if (!target.IsValid()) return;
 
-        for (const unsigned int & unitId : team) {
+        for (unsigned int unitId : team) {
             GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
             if (!unit) continue;
             if (unit->IsDelayedDeath()) continue;
@@ -123,7 +123,7 @@ void OperationAttackTarget::Execute(
             }
             unit->SetProcessedTurn(true);
         }
-        for (const unsigned int & unitId : team) {
+        for (unsigned int unitId : team) {
             GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
             if (!unit) continue;
             if (unit->IsDelayedDeath()) continue;
@@ -170,11 +170,8 @@ void OperationAttackTarget::Execute(
             } else {
                 int distToTarget =
                     map->GetPlotDistance(unit->GetLocation(), target);
-                const int unitRange = unit->GetRange();
-                if (distToTarget < 2 || unitRange != 0) {
-                    if (unit->GetRange() <= 0) continue;
-                    if (distToTarget <= unit->GetRange()) continue;
-                }
+                if (!((unit->GetRange() == 0 && distToTarget >= 2) ||
+                      (unit->GetRange() > 0 && distToTarget > unit->GetRange()))) continue;
 
                 unit->SetProcessedTurn(true);
                 GameCore::PlotCoord startPos = unit->GetLocation();
@@ -202,7 +199,7 @@ void OperationAttackTarget::Execute(
             GameCore::Context::Globals::GetMap()->GetPlot(target)->GetUnitCount() > 0;
         if (!isTargetGuarded) continue;
 
-        for (const unsigned int & unitId : team) {
+        for (unsigned int unitId : team) {
             GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
             if (!unit) continue;
             if (unit->IsDelayedDeath()) continue;
@@ -229,7 +226,7 @@ void OperationAttackTarget::Execute(
     for (const GameCore::AI::Operation::OperationTeam & team : *op) {
         const GameCore::PlotCoord & target =
             team.GetOpPosition(movePoint);
-        for (const unsigned int & unitId : team) {
+        for (unsigned int unitId : team) {
             GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
             if (!unit) continue;
             if (unit->IsDelayedDeath()) continue;

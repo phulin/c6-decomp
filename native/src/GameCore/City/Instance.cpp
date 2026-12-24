@@ -689,16 +689,6 @@ int GameCore::City::Instance::GetTurnCityFounded() const { return m_iTurnCityFou
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x26f92d0
-bool Instance::GetPreventBypassOuterDefenses() const {
-    return m_iPreventBypassOuterDefenses.get() > 0;
-}
-
-// Linux XP2 RVA 0x26f92e0
-bool Instance::GetPreventMeleeAttackOuterDefenses() const {
-    return m_iPreventMeleeAttackOuterDefenses.get() > 0;
-}
-
 // Linux XP2 RVA 0x2705c90
 int Instance::GetPopulationUnitCreated(GameCore::UnitTypes eUnit) const {
     return m_aPopulationChangeOnCreation.get()[int(eUnit)];

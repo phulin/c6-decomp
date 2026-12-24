@@ -29,7 +29,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "HEXVec_i.hpp"
+#include "HEXVec_i.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
@@ -79,6 +79,8 @@ void OperationAttackUnits::Execute(
     GameCore::AI::BehaviorTree::Manager &,
     GameCore::Player::Instance & player) {
     auto & myData = data.OperationAttackUnits;
+    const auto teamPoint = GameCore::AI::Operation::OP_BATTLE_POSITION;
+    const auto movePoint = GameCore::AI::Operation::OP_TARGET_POSITION;
     bool allowUnequalAttacks = myData.AllowUnequalAttacks.Get()
         ? *myData.AllowUnequalAttacks.Get() : false;
 
@@ -98,18 +100,13 @@ void OperationAttackUnits::Execute(
     for (const auto & team : *op) {
         if (!team.HasEnemiesInArea() && team.GetNewUnits().size() == 0) continue;
 
-        const GameCore::AI::Operation::OPERATION_POINTS movePoint =
-            GameCore::AI::Operation::OP_TARGET_POSITION;
-        const GameCore::AI::Operation::OPERATION_POINTS teamPoint =
-            GameCore::AI::Operation::OP_BATTLE_POSITION;
         const HEXVec_i moveTo(
             GameCore::Map::Hexspace::PlotXToX(team.GetOpPosition(movePoint)),
             team.GetOpPosition(movePoint).y);
         const HEXVec_i current(
             GameCore::Map::Hexspace::PlotXToX(team.GetOpPosition(teamPoint)),
             team.GetOpPosition(teamPoint).y);
-        const HEXVec_i direction(
-            moveTo.i - current.i, moveTo.j - current.j, moveTo.k - current.k);
+        const HEXVec_i direction = moveTo - current;
         const GameCore::PlotCoord targetPosition =
             team.GetOpPosition(movePoint);
 
@@ -154,14 +151,12 @@ void OperationAttackUnits::Execute(
             return false;
         };
         // Linux XP2 RVA 0x26f4960
-        auto alongMarchFunc = [&direction, &current, enemyPlayer](
+        auto alongMarchFunc = [&direction, &current, owner](
             const GameCore::AI::AiTarget & target) {
-            if (target.TargetId.GetOwner() == enemyPlayer) return false;
+            if (target.TargetId.GetOwner() == owner) return false;
             const HEXVec_i & marchDirection = direction;
-            const HEXVec_i targetHex(
-                GameCore::Map::Hexspace::PlotXToX(target.Location), target.Location.y);
-            const HEXVec_i delta(
-                targetHex.i - current.i, targetHex.j - current.j, targetHex.k - current.k);
+            const HEXVec_i delta =
+                HEXVec_i(GameCore::Map::Hexspace::PlotXToX(target.Location), target.Location.y) - current;
             return marchDirection.i * delta.i + marchDirection.j * delta.j +
                    marchDirection.k * delta.k > 0;
         };
@@ -191,7 +186,7 @@ void OperationAttackUnits::Execute(
         }
 
         const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        if (targets.size() && log && log->IsEnabled()) {
+        if (targets.size() > 0 && log && log->IsEnabled()) {
             for (uint i = 0; i < targets.size(); ++i) {
                 const auto * const targetUnit = GameCore::Unit::CManager::GetUnit(targets[i].TargetId);
                 if (targetUnit) {
@@ -214,7 +209,7 @@ void OperationAttackUnits::Execute(
             !allowUnequalAttacks && teamUnits.size() == 1, true);
 
         for (const auto & order : orders) {
-            if (log && order.MoveIndex >= 0) {
+            if (order.MoveIndex >= 0 && log) {
                 auto * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
                 if (unit) {
                     log->Message(
