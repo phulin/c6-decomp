@@ -72,14 +72,6 @@ GameCore::FixedPoint WarKnowledge::Goal() const {
     return m_goalScore;
 }
 
-// Linux XP2 RVA 0x1fff580
-void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes, GameCore::FixedPoint goalScore) {
-    m_opponent = opponent;
-    m_goalScore = goalScore;
-    m_currentTally = 0;
-    m_isActive = true;
-}
-
 // Linux XP2 RVA 0x1fff6b0
 void WarKnowledge::EnemyKilledMyUnit(const GameCore::Unit::Instance * unit) {
     const int baseValue = unit->GetDefinition()->GetCost();
