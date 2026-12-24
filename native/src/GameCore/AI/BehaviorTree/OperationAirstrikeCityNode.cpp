@@ -22,7 +22,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/PlotCoord.inl"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
