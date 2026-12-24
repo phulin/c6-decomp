@@ -386,6 +386,9 @@ def source_contexts(sources, tree, includes=()):
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp"
+             # Movement constructs the paradrop request point without a cleanup
+             # at 0x26fbae0 + 0x776. The startPosition copy at +0x5ba can unwind.
+             or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp"
              # Siege planning (0x26f7690 + 0x264) constructs adjacentLocation here.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
