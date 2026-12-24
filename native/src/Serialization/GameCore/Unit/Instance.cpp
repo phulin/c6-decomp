@@ -352,8 +352,7 @@ IStream& operator>>(IStream& stream, GameCore::Unit::Instance& value) {
     ReadVersioned(stream, value.m_kHero, iVersion, 26, value.m_kHero);
     value.m_kProperties.edit().Unserialize(stream, nullptr);
     value.m_aiPlanner = nullptr;
-    const auto componentID = value.GetComponentID();
-    value.m_syncArchive.SetID(componentID.GetBits());
+    value.m_syncArchive.SetID(value.GetComponentID().GetBits());
     value.InitializePostLoad();
     return stream;
 }
