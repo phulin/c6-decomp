@@ -831,11 +831,6 @@ GameCore::AI::BoostSupportFunctions & GlobalAi::GetBoostSupport() {
     return m_boostSupport;
 }
 
-// Linux XP2 RVA 0x1fe2740
-const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & GlobalAi::GetProjectModifierAnalyzers() const {
-    return m_projectModifiers;
-}
-
 // Linux XP2 RVA 0x2037ae0
 const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
     return m_congressSupport;
