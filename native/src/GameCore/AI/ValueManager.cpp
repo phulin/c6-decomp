@@ -19,6 +19,8 @@
 #include "GameCore/Definition/ProjectBuilding.inl"
 #include "GameCore/Definition/ProjectSpaceRace.inl"
 #include "HEXVecConstructors.inl"
+#include "GameCore/Map/PlotDistance.inl"
+#include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/ImprovementBuild.inl"

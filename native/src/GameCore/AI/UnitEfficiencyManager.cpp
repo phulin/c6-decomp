@@ -50,6 +50,10 @@
 #include <cmath>
 #include <cstring>
 
+// Find instantiates vector indexing before the efficiency loop calls units.At().
+template const GameCore::Definition::Unit*
+GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(uint32_t) const;
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21bcda0
@@ -301,8 +305,9 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
             neutralPlayer->EditUnits().Destroy(&*unit);
         }
         GameCore::Player::Manager::GetInstance().ReleaseScratchPlayer();
+        // XP2 only restores reporting after releasing a scratch player.
+        Reporting::Event::Enable(bPrevEventState);
     }
-    Reporting::Event::Enable(bPrevEventState);
 }
 
 // Linux XP2 RVA 0x21bde50
