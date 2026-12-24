@@ -1042,9 +1042,9 @@ GameCore::FixedPoint ValueManager::GainResourceValue(
         } else {
             if (player.IsMajor() || player.IsMinor()) {
                 const GameCore::EraTypes era = static_cast<GameCore::EraTypes>(player.GetEra());
-                const int eraCount = static_cast<int>(GameCore::Definitions::GetEraDefinitions().GetCount());
                 const GameCore::EraTypes nextEra = static_cast<GameCore::EraTypes>(
-                    std::min(static_cast<int>(era) + 1, eraCount - 1));
+                    std::min(static_cast<int>(era) + 1,
+                        static_cast<int>(GameCore::Definitions::GetEraDefinitions().GetCount()) - 1));
                 const int currentHappiness =
                     GameCore::Rules::Economic::Get().GetHappinessInEra(resource, era);
                 const int nextHappiness =
@@ -1069,8 +1069,11 @@ GameCore::FixedPoint ValueManager::GainResourceValue(
                     [](const CityHappinessSurplus & lhs, const CityHappinessSurplus & rhs) {
                         return lhs.surplus < rhs.surplus;
                     });
-                const int firstIndex = addResource < 0
-                    ? std::max(0, static_cast<int>(cityHappiness.size()) - amenityDelta) : 0;
+                int firstIndex = 0;
+                if (addResource < 0) {
+                    const int count = static_cast<int>(cityHappiness.size());
+                    if (count >= amenityDelta) firstIndex = count - amenityDelta;
+                }
                 const int lastIndex = addResource < 0 ? static_cast<int>(cityHappiness.size())
                     : std::min(amenityDelta, static_cast<int>(cityHappiness.size()));
                 for (int i = firstIndex; i < lastIndex; ++i) {
@@ -1111,11 +1114,13 @@ GameCore::FixedPoint ValueManager::GainResourceValue(
             goodResource = true;
         }
 
-        const int shortage = 2 * numResourcesNeeded - availableResource;
-        if (shortage > 0 && !isTimeStream && addResource <= 0) {
+        if (availableResource < 2 * numResourcesNeeded && !isTimeStream && addResource <= 0) {
             totalValue = INVALID_PV;
         } else {
-            if (addResource > 0) addResource = std::max(0, std::min(addResource, shortage));
+            if (addResource > 0) {
+                addResource = std::min(addResource, 2 * numResourcesNeeded - availableResource);
+                addResource = std::max(0, addResource);
+            }
             if (goodResource) {
                 const auto * const & era = GameCore::Definitions::GetEraDefinitions().At(
                     static_cast<unsigned>(player.GetEra()));
@@ -1123,7 +1128,7 @@ GameCore::FixedPoint ValueManager::GainResourceValue(
                 if (numResourcesNeeded > 0)
                     playerEraValue /= GameCore::FixedPoint{numResourcesNeeded};
                 if (!availableResource) playerEraValue *= GameCore::FixedPoint{2};
-                if (addResource > 0 && !isTimeStream) {
+                if (!isTimeStream && addResource > 0) {
                     const int stockpileCap = player.GetResources().GetResourceStockpileCap(resource);
                     const int currentAmount = player.GetResources().GetResourceAmount(resource,
                         GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
