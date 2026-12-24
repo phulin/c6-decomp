@@ -3,12 +3,19 @@
 #include "Platform/Math.inl"
 
 #include <cassert>
+#include <limits>
 
 int main() {
     using FP = FixedPointT<8>;
     FP x(-1.5f);
     assert(x.GetRaw() == -384 && x.AsInt() == -2);
     assert(x.Floor() == -2 && x.Ceil() == -1 && x.Round() == -1);
+    assert(FP(-0.1f).GetRaw() == -26);
+    assert(FP(0.1f).GetRaw() == 25);
+    assert(FP(2147483648.0f).GetRaw() == 0);
+    assert(FP(std::numeric_limits<float>::infinity()).GetRaw() == 0);
+    assert(FP(-std::numeric_limits<float>::infinity()).GetRaw() == 0);
+    assert(FP(std::numeric_limits<float>::quiet_NaN()).GetRaw() == 0);
     assert(x.Abs() == FP(1.5f) && (-x).IsPositive());
     assert(x.AsFloat() == -1.5f && FP(1.5f).Abs().AsFloat() == 1.5f);
     assert((x * FP(0.5f)).GetRaw() == -192);

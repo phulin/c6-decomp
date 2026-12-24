@@ -3,7 +3,7 @@
 #include "FixedPointT.hpp"
 
 #include <cmath>
-#include <limits>
+#include <xmmintrin.h>
 
 // Linux XP2 RVA 0x1fcc8c0
 template<unsigned int Precision>
@@ -29,14 +29,11 @@ template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator=(float source) {
     constexpr unsigned scale = 1u << Precision;
     const float whole = std::floor(source);
-    // cvttss2si yields the indefinite integer on NaN and overflow.
-    const auto truncate = [](float v) {
-        return v >= -2147483648.0f && v < 2147483648.0f
-            ? static_cast<int>(v) : std::numeric_limits<int>::min();
-    };
-    const unsigned fraction = truncate((source - whole) * scale);
-    m_rawValue = static_cast<int>((static_cast<unsigned>(truncate(whole)) << Precision) |
-                                  (fraction & (scale - 1)));
+    // Like XP2's Math::float_to_int, preserve the SSE indefinite result
+    // for NaN and out-of-range inputs without an invalid C++ cast.
+    const unsigned integer = static_cast<unsigned>(_mm_cvttss_si32(_mm_set_ss(whole))) << Precision;
+    const auto fraction = _mm_cvttss_si32(_mm_set_ss((source - whole) * scale));
+    m_rawValue = static_cast<int>(integer | (fraction & (scale - 1)));
     return *this;
 }
 
