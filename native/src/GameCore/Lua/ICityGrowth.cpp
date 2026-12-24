@@ -12,6 +12,8 @@ void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIns
 // Linux XP2 RVA 0x2ca5510
 const char * ICityGrowth::GetTypeName() { return "CityGrowth"; }
 
+template City::Growth* ScopedInstance<ICityGrowth, City::Growth>::GetInstance(lua_State*, int, bool);
+
 // Linux XP2 RVA 0x2ca52b0
 void ICityGrowth::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetTurnsUntilGrowth, 0, "lGetTurnsUntilGrowth", 0);
