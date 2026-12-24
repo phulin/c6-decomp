@@ -79,28 +79,39 @@ def infer_access(records, problems):
                     break
 
 
-def infer_effect_dispatch(raw, records, archetypes, problems):
-    """Recover devirtualized Initialize calls from XP2 EffectFactory::Create."""
+def infer_factory_leaves(raw, records, archetypes, problems):
+    """Infer final products from XP2 factory calls and shared ownership cleanup."""
     # The canonical template merges Create RVAs. Join the individual
     # instantiations to the GNU objdump groups in docs/templates/factories.
-    factories = {_arguments(r["name"])[0]: m["rva"]
-                 for r in raw if r["name"].startswith("GameEffects::Factories::EffectFactory<")
-                 for m in r["members"] if m["name"] == "Create" and m.get("rva")}
+    # All 768 effect leaves with direct or elided Initialize also have direct
+    # destructor jumps in __on_zero_shared (e.g. 0x25e1324). F25 calls
+    # slot zero at 0x24f48d9 and 0x261f7a9 and destroys through +0x58
+    # at 0x24f4b38 and 0x261f9f8. Keep both of those products open.
+    # All 324 requirements, two sets and 59 collections have direct destructor
+    # jumps (0x24507b4, 0x244d414, 0x243e834). CollectionFactory calls
+    # Initialize through IModifierCollection (0x2456d1d), even on a final leaf.
+    forms = {"EffectFactory": {"F17", "F20", "F21", "F22", "F23", "F24"},
+             "RequirementFactory": {"F30", "F33"},
+             "RequirementSetFactory": {"F41"},
+             "CollectionFactory": {"F07"}}
     bases = {b["name"] for r in records for b in r.get("bases", [])}
-    for record in records:
-        owner = record["name"]
-        if owner not in factories or owner in bases:
+    leaves = {r["name"]: r for r in records if r["name"] not in bases}
+    for factory in raw:
+        name = factory["name"]
+        if not name.startswith("GameEffects::Factories::") or "<" not in name:
             continue
-        address = factories[owner]
+        family = name.partition("<")[0].split("::")[-1]
+        if family not in forms:
+            continue
+        product = _arguments(name)[0]
+        if product not in leaves:
+            continue
+        address = next((m.get("rva") for m in factory["members"] if m["name"] == "Create"), None)
         form = archetypes.get(address)
-        # All 768 leaves with direct or elided Initialize also have direct
-        # destructor jumps in __on_zero_shared (e.g. 0x25e1324). F25 calls
-        # slot zero at 0x24f48d9 and 0x261f7a9 and destroys through +0x58
-        # at 0x24f4b38 and 0x261f9f8. Keep both of those products open.
-        if form in {"F17", "F20", "F21", "F22", "F23", "F24"}:
-            record["final"] = True
-            problems.append(dict(name=owner, reason="inferred final effect class",
-                                 witness=f"EffectFactory::Create {address:#x} ({form})"))
+        if form in forms[family]:
+            leaves[product]["final"] = True
+            problems.append(dict(name=product, reason="inferred final factory product",
+                                 witness=f"{family}::Create {address:#x} ({form})"))
 
 
 def _arguments(name):

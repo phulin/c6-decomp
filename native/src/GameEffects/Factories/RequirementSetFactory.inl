@@ -1,8 +1,11 @@
 #pragma once
 
 #include "GameEffects/Factories/RequirementSetFactory.hpp"
-#include "GameEffects/Factories/Factory.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IRequirementSetDefinition.hpp"
+
+#include <memory>
 
 namespace GameEffects::Factories {
 
@@ -28,7 +31,10 @@ void RequirementSetFactory<RequirementSet>::GetTypeInfo(TypeInfo& info) const {
 // Linux XP2 template RequirementSetFactory.Create
 template<class RequirementSet>
 RequirementSetReference RequirementSetFactory<RequirementSet>::Create(const RequirementSetParameters& parameters) {
-    return CreateInitialized<RequirementSet, RequirementSetReference>(parameters);
+    Memory::Allocator<RequirementSet> alloc;
+    auto requirementSet = std::allocate_shared<RequirementSet>(alloc);
+    if (!requirementSet || !requirementSet->Initialize(parameters)) return {};
+    return requirementSet;
 }
 
 // Linux XP2 template RequirementSetFactory.ValidateDefinition

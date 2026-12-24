@@ -1,12 +1,14 @@
 #pragma once
 
 #include "GameEffects/Factories/RequirementFactory.hpp"
-#include "GameEffects/Factories/Factory.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+#include <memory>
 #include <algorithm>
 
 namespace GameEffects::Factories {
@@ -33,7 +35,10 @@ void RequirementFactory<Requirement>::GetTypeInfo(TypeInfo& info) const {
 // Linux XP2 template RequirementFactory.Create
 template<class Requirement>
 RequirementReference RequirementFactory<Requirement>::Create(const RequirementParameters& parameters) {
-    return CreateInitialized<Requirement, RequirementReference>(parameters);
+    Memory::Allocator<Requirement> alloc;
+    auto requirement = std::allocate_shared<Requirement>(alloc);
+    if (!requirement || !requirement->Initialize(parameters)) return {};
+    return requirement;
 }
 
 // Linux XP2 template RequirementFactory.ExtendArguments
