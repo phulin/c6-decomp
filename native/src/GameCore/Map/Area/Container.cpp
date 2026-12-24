@@ -55,11 +55,6 @@ void Area::Container::Remove(int iID) {
     m_kAreas.Remove(iID);
 }
 
-// Linux XP2 RVA 0x2cecaf0
-void Area::Container::Clear() {
-    m_kAreas.Clear();
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
@@ -150,6 +145,11 @@ int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
         // Linux XP2 RVA 0x2cecfe0
         [](int a, int b) { return a > b; });
     return aSizes[n - 1];
+}
+
+// Linux XP2 RVA 0x2cecaf0
+void Container::Clear() {
+    m_kAreas.Clear();
 }
 
 } // namespace GameCore::Map::Area
