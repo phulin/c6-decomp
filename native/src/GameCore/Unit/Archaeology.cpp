@@ -17,7 +17,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Requirements/Results.hpp"
-#include "GameCore/Unit/Movement/PlotEntry.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"

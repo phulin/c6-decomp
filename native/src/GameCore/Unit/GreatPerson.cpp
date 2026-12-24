@@ -51,7 +51,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
-#include "GameCore/Unit/Movement/PlotEntry.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include <algorithm>
