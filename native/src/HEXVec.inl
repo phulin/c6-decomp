@@ -1,0 +1,17 @@
+#pragma once
+
+#include "HEXVec.hpp"
+
+// Linux XP2 RVA 0x2166bb0
+inline HEXVec::HEXVec(float xx, float yy) : v{xx, yy, -xx - yy, 1.0f} {}
+
+// Linux XP2 RVA 0x2167980
+inline HEXVec::HEXVec(const HEXVec& rhs) : v{rhs.x, rhs.y, rhs.z, 1.0f} {}
+
+// Inlined at Linux XP2 0x2cf8e5f (Math_Hex.h:249-251).
+inline __attribute__((always_inline)) HEXVec HEXVec::operator/=(float fVal) {
+    x /= fVal;
+    y /= fVal;
+    z = -x - y;
+    return *this;
+}
