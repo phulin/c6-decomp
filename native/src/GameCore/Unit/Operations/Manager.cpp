@@ -345,13 +345,15 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
         kData.kLastValidLocation = pkFormation->GetLocation();
     }
 
-    const auto& queue = pkUnit->m_kOperations.get();
-    for (;;) {
+    bool bContinueMissionRestart;
+    do {
+        bContinueMissionRestart = false;
         kData.bDone = false;
         kData.bAction = false;
         if (pkFormation) {
             pkFormation->SetEvaluatingOperation(true);
         }
+        const auto& queue = pkUnit->m_kOperations.get();
         if (queue.IsEmpty()) {
             SetActivityType(pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
             break;
@@ -362,17 +364,16 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
 
         const auto* pkOperationData = queue.Front();
         (void)pkOperationData;
-        if (!kData.bDone) {
-            if ((pkUnit->CanMove() || pkFormation->CanMove()) && !IsDoingPartialMove(pkUnit)) {
-                const auto& kNode = *queue.Front();
-                auto* pkHandler = GetHandler(kNode.eOperation);
-                if (pkHandler->Update(pkUnit, kNode, kData)) {
-                    break;
-                }
+        if (!kData.bDone && (pkUnit->CanMove() || pkFormation->CanMove()) &&
+            !IsDoingPartialMove(pkUnit)) {
+            const auto& kNode = *queue.Front();
+            auto* pkHandler = GetHandler(kNode.eOperation);
+            if (pkHandler->Update(pkUnit, kNode, kData)) {
+                break;
             }
         }
 
-        if (!kData.bDone && !kData.bSegmentDone && !queue.IsEmpty()) {
+        if (!kData.bSegmentDone && !kData.bDone && !queue.IsEmpty()) {
             const auto* currentNode = queue.Front();
             GetHandler(currentNode->eOperation)->CheckComplete(pkUnit, *currentNode, kData);
         }
@@ -381,7 +382,7 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
         }
 
         if (kData.bAction &&
-            (kData.bSegmentDone || kData.bDone || !pkFormation->CanMove()) &&
+            (kData.bDone || kData.bSegmentDone || !pkFormation->CanMove()) &&
             GameCore::Context::Globals::GetPlayerVisibility().IsVisibleToAnyHuman(
                 pkUnit->GetLocation())) {
             UpdateTimer(pkUnit, kData.iSteps);
@@ -403,14 +404,15 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             GameCore::Unit::Placement::CompleteMovement(pkUnit);
             break;
         }
-        if (kData.bSegmentDone || !pkFormation->CanMove() || IsDoingPartialMove(pkUnit)) {
+        if (!kData.bSegmentDone && pkFormation->CanMove() && !IsDoingPartialMove(pkUnit)) {
+            ++kData.iSteps;
+            bContinueMissionRestart = true;
+        } else {
             GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
             Reporting::Event::Send(Reporting::Event::Type(0xcb0345f1u), pkUnit->GetComponentID(),
                                    GetHandler(queue.Front()->eOperation)->GetHash(), 0);
-            break;
         }
-        ++kData.iSteps;
-    }
+    } while (bContinueMissionRestart);
     if (pkFormation) {
         pkFormation->SetEvaluatingOperation(false);
     }
