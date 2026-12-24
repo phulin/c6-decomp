@@ -4,14 +4,21 @@
 #include "GameCore/Utilities/Queue.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/IndexList.inl"
+#include "GameCore/ResourceTypes.hpp"
 #include "GameCore/ParentPtr.inl"
 #include <EASTL/list.h>
+#include <EASTL/utility.h>
 #include <cassert>
 #include <memory>
 #include <type_traits>
 #include <utility>
 
 namespace {
+// Player::Resources sorts these pairs by copying both fields together.
+using PowerResource = eastl::pair<GameCore::ResourceTypes, int>;
+static_assert(std::is_trivially_copy_assignable<PowerResource>::value);
+static_assert(!std::is_copy_assignable<eastl::pair<std::unique_ptr<int>, int>>::value);
+
 struct GrowthValue {
     int value;
     unsigned moves = 0;
