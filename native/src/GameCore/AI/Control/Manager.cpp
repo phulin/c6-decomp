@@ -468,16 +468,13 @@ void Manager::DoTurnActivate(bool isFirstActivation) {
     auto continueProcessing = [] {
         return GameCore::AI::OffTurnProcessingStatus::PROCESSED_CONTINUE;
     };
-    int processCount = -1;
+    int processCount = 0;
     const int MAX_PROCESS_LOOPS = 25;
-    while (processCount < MAX_PROCESS_LOOPS) {
-        if (!m_player->GetSignals().OnOffTurnProcessing.Dispatch(continueProcessing)) {
-            Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-            break;
-        }
+    while (m_player->GetSignals().OnOffTurnProcessing.Dispatch(continueProcessing) &&
+           processCount++ < MAX_PROCESS_LOOPS) {
         Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-        ++processCount;
     }
+    Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
 
     m_hasOutOfTurnProcessing = false;
     GameCore::Game::GetInstance().DecrementGameStateLock();
