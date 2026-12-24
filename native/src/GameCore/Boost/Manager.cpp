@@ -679,14 +679,17 @@ void Manager::Initialize(Game::IInstance* pkParent) {
 void Manager::Uninitialize() {
     if (Context::Globals::GetGame()) {
         for (auto& entry : m_RequirementSets) {
-            const auto& requirement = std::get<1>(entry);
+            auto& handle = std::get<0>(entry);
+            auto& requirement = std::get<1>(entry);
             if (requirement)
-                requirement->GetOnStateChanged().Unsubscribe(std::get<0>(entry));
+                requirement->GetOnStateChanged().Unsubscribe(handle);
         }
+        m_RequirementSets.clear();
+        for (auto& handle : m_handles) handle.Unsubscribe();
+        m_handles.clear();
+    } else {
+        m_handles.clear();
     }
-    m_RequirementSets.clear();
-    for (auto& handle : m_handles) handle.Unsubscribe();
-    m_handles.clear();
 }
 
 // Linux XP2 RVA 0x2842200
