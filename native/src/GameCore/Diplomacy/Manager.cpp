@@ -547,11 +547,8 @@ bool Manager::HasQueuedSession(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2911900
 bool Manager::ProcessPendingSessionStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, DiplomacyDirection eDirection) {
-    const SessionList & sessions = ms_kOpenSessions;
-    auto itr = sessions.begin();
-    if (itr == sessions.end()) return false;
-    if (eDirection != OUTGOING) return false;
-    do {
+    for (auto itr = ms_kOpenSessions.begin(); itr != ms_kOpenSessions.end(); ++itr) {
+        if (eDirection != OUTGOING) continue;
         if (((*itr)->GetFromPlayer() == ePlayer || (*itr)->GetToPlayer() == ePlayer) &&
             (eOtherPlayer == PlayerTypes::NO_PLAYER || (*itr)->GetToPlayer() == eOtherPlayer ||
              (*itr)->GetFromPlayer() == eOtherPlayer)) {
@@ -560,8 +557,7 @@ bool Manager::ProcessPendingSessionStatement(PlayerTypes ePlayer, PlayerTypes eO
                 return true;
             }
         }
-        ++itr;
-    } while (itr != sessions.end());
+    }
     return false;
 }
 
