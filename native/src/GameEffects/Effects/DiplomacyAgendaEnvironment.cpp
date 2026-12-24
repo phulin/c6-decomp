@@ -50,9 +50,10 @@ int DiplomacyAgendaEnvironment::CalculateScore(GameCore::PlayerTypes otherPlayer
     const int iMaxMagnitude = m_iMaxDiploMagnitude;
     const int iMinMagnitude = -iMaxMagnitude;
     const int iAfterMinimum = iScoreAsInt >= iMinMagnitude ? iScoreAsInt : iMinMagnitude;
-    const int iClampedScore = iAfterMinimum > iMaxMagnitude ? iMaxMagnitude : iAfterMinimum;
-    if (iClampedScore > m_iHighScoreThreshold) return iClampedScore;
-    if (iClampedScore >= m_iLowScoreThreshold) return 0;
+    int iClampedScore = iAfterMinimum > iMaxMagnitude ? iMaxMagnitude : iAfterMinimum;
+    if (iClampedScore <= m_iHighScoreThreshold && iClampedScore >= m_iLowScoreThreshold) {
+        iClampedScore = 0;
+    }
     return iClampedScore;
 }
 
