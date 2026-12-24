@@ -53,9 +53,8 @@ void Builder::SetRouteType(GameCore::Map::Plot::Instance* pkPlot,
     if (eOldValue != static_cast<GameCore::RouteTypes>(-1)) {
         auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
         if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-            GameCore::Reporting::Event::Type event(0xc197426a);
-            const GameCore::PlotCoord location = pkPlot->GetLocation();
-            GameCore::Reporting::Event::Send(event, location);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xc197426a), pkPlot->GetLocation());
         }
     }
 

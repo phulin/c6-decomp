@@ -301,27 +301,25 @@ bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
         }
     }
 
-    if (bestPurchaseCity != nullptr) {
-        if (savedForPlots >= oneQuarter * FixedPoint{bestPurchasePrice}) {
-            if ((savedForPlots + slushFund).AsInt() >= bestPurchasePrice) {
-                GameCore::City::Commands::Request purchaseRequest;
-                if (GameCore::City::Commands::Purchase::MakeRequest(location, &purchaseRequest)) {
-                    if (GameCore::City::Commands::Manager::Edit().CanStart(
-                            bestPurchaseCity, nullptr, purchaseRequest, false, nullptr)) {
-                        GameCore::City::Commands::Manager::Edit().Start(
-                            bestPurchaseCity, nullptr, purchaseRequest);
+    if (bestPurchaseCity != nullptr &&
+        savedForPlots >= oneQuarter * FixedPoint{bestPurchasePrice} &&
+        (savedForPlots + slushFund).AsInt() >= bestPurchasePrice) {
+        GameCore::City::Commands::Request purchaseRequest;
+        if (GameCore::City::Commands::Purchase::MakeRequest(location, &purchaseRequest)) {
+            if (GameCore::City::Commands::Manager::Edit().CanStart(
+                    bestPurchaseCity, nullptr, purchaseRequest, false, nullptr)) {
+                GameCore::City::Commands::Manager::Edit().Start(
+                    bestPurchaseCity, nullptr, purchaseRequest);
 
-                        FixedPoint cost{bestPurchasePrice};
-                        slushFund -= cost - savedForPlots > FixedPoint{0}
-                            ? cost - savedForPlots
-                            : FixedPoint{0};
-                        savedForPlots = savedForPlots - cost > FixedPoint{0}
-                            ? savedForPlots - cost
-                            : FixedPoint{0};
-                        m_currentBalance -= cost;
-                        return true;
-                    }
-                }
+                FixedPoint cost{bestPurchasePrice};
+                slushFund -= cost - savedForPlots > FixedPoint{0}
+                    ? cost - savedForPlots
+                    : FixedPoint{0};
+                savedForPlots = savedForPlots - cost > FixedPoint{0}
+                    ? savedForPlots - cost
+                    : FixedPoint{0};
+                m_currentBalance -= cost;
+                return true;
             }
         }
     }

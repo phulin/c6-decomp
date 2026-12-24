@@ -50,7 +50,29 @@ void City::Update() {
                                       knownCity.GetId());
         if (knownFailure != m_knownFailedConnections.end()) continue;
 
-        if (it != m_tradeConnectedCities.end()) {
+        if (it == m_tradeConnectedCities.end()) {
+            const GameCore::City::Instance * const otherCity =
+                GameCore::City::CManager::GetCity(knownCity.GetId());
+            if (otherCity == m_city) continue;
+            if (!otherCity) {
+                m_tradeConnectedCities.erase(
+                    std::remove_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(),
+                        [knownCity](const CityTradeConnection & connection) {
+                            return connection.TradeCity == knownCity.GetId();
+                        }),
+                    m_tradeConnectedCities.end());
+                continue;
+            }
+            if (!visibility.IsRevealed(otherCity->GetLocation())) continue;
+            if (!checkAllCities && checkedPaths++ > PATH_CHECKS_PER_TURN - 1) continue;
+
+            if (GameCore::Trade::Movement::TestPath(
+                    owningPlayer.GetID(), cityLocation, otherCity->GetLocation(), 1, nullptr)) {
+                m_tradeConnectedCities.push_back(CityTradeConnection(knownCity.GetId()));
+            } else {
+                m_knownFailedConnections.push_back(knownCity.GetId());
+            }
+        } else {
             if (knownCity.GetOwner() == m_city->GetOwner()
                 && knownCity.GetId() != m_city->GetComponentID() && !it->RailConnection) {
                 if (tradeManager.BestPathConnectingValue(m_city->GetComponentID(), knownCity.GetId()) >=
@@ -62,29 +84,6 @@ void City::Update() {
                     it->RailValue = int(unsigned(population) * 100);
                 }
             }
-            continue;
-        }
-
-        const GameCore::City::Instance * const otherCity =
-            GameCore::City::CManager::GetCity(knownCity.GetId());
-        if (otherCity == m_city) continue;
-        if (!otherCity) {
-            m_tradeConnectedCities.erase(
-                std::remove_if(m_tradeConnectedCities.begin(), m_tradeConnectedCities.end(),
-                    [knownCity](const CityTradeConnection & connection) {
-                        return connection.TradeCity == knownCity.GetId();
-                    }),
-                m_tradeConnectedCities.end());
-            continue;
-        }
-        if (!visibility.IsRevealed(otherCity->GetLocation())) continue;
-        if (!checkAllCities && checkedPaths++ > PATH_CHECKS_PER_TURN - 1) continue;
-
-        if (GameCore::Trade::Movement::TestPath(
-                owningPlayer.GetID(), cityLocation, otherCity->GetLocation(), 1, nullptr)) {
-            m_tradeConnectedCities.push_back(CityTradeConnection(knownCity.GetId()));
-        } else {
-            m_knownFailedConnections.push_back(knownCity.GetId());
         }
     }
 

@@ -73,8 +73,9 @@ IStream& operator>>(IStream& stream, GameCore::Game::VictoryManager& value) {
             stream >> total;
 
             GameCore::TeamTypes eTeam = static_cast<GameCore::TeamTypes>(iTeam);
+            // XP2 reads the cached hash but uses the winning hash for each progress entry.
             GameCore::VictoryTypes eVictory = GameCore::Types::GetIndex(
-                static_cast<GameCore::VictoryTypes>(cachedVictoryHash));
+                static_cast<GameCore::VictoryTypes>(victoryHash));
             value.m_VictoryProgress.emplace_back(eTeam, eVictory, current, total);
         }
     }

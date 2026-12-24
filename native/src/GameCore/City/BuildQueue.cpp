@@ -3282,9 +3282,8 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
                     if (!CanZone(eCurrentProductionDistrict, kLocation, kResults, false, false, false)) {
                         PopFront();
                         CheckProduction();
-                        const Reporting::Event::Type kEventType(0x2842ce14);
-                        const auto kCityComponentID = GetCity().GetComponentID();
-                        Reporting::Event::Send(kEventType, kCityComponentID, 2, -1);
+                        Reporting::Event::Send(Reporting::Event::Type(0x2842ce14),
+                            GetCity().GetComponentID(), 2, -1);
                     }
                 }
             }
@@ -3299,8 +3298,7 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
                 } else {
                     iProgressPercentage = 0;
                 }
-                const FixedPoint xProgress(iProgress);
-                m_axDistrictProgress[int(eDistrictIndex)] = xProgress;
+                m_axDistrictProgress[int(eDistrictIndex)] = FixedPoint(iProgress);
                 Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
                     pkDistrict->GetComponentID(), kLocation, int(eDistrictIndex), iProgressPercentage);
             }
