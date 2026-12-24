@@ -9,7 +9,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Defeat.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
-#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definition/VictoryRequirements.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -251,12 +251,12 @@ bool VictoryManager::InitializePlayer(const GameCore::Player::Instance * player)
     GameEffects::Logging::LogMessage(std::string(szLogMsg));
 
     if (player->IsMajor() && m_WinningTeam == static_cast<GameCore::TeamTypes>(-1)) {
-        bool alreadyHasTeamReqs = std::find_if(
+        bool alreadyHasTeamReqs = std::any_of(
             m_VictoryRequirements.begin(), m_VictoryRequirements.end(),
             // Linux XP2 RVA 0x2a34460
             [&teamId](const VictoryRequirement & victory) {
                 return victory.TeamId == teamId;
-            }) != m_VictoryRequirements.end();
+            });
         if (!alreadyHasTeamReqs) {
             Platform::sprintf(szLogMsg, "Creating Team VictoryRequirements - Team %i",
                               static_cast<int>(teamId));
@@ -386,19 +386,21 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
         if (pkCapital) {
             kDefeatLocation = pkCapital->GetLocation();
         }
-        if (!kDefeatLocation.IsValid() && pDefeatedPlayer->GetUnits().GetCount()) {
-            for (const GameCore::City::Instance & kCity : pDefeatedPlayer->GetCities()) {
-                kDefeatLocation = kCity.GetLocation();
-                if (kDefeatLocation.IsValid()) {
-                    break;
+        if (!kDefeatLocation.IsValid()) {
+            if (pDefeatedPlayer->GetUnits().GetCount()) {
+                for (const GameCore::City::Instance & kCity : pDefeatedPlayer->GetCities()) {
+                    kDefeatLocation = kCity.GetLocation();
+                    if (kDefeatLocation.IsValid()) {
+                        break;
+                    }
                 }
             }
-        }
-        if (!kDefeatLocation.IsValid() && pDefeatedPlayer->GetUnits().GetCount()) {
-            for (const GameCore::Unit::Instance & kUnit : pDefeatedPlayer->GetUnits()) {
-                kDefeatLocation = kUnit.GetLocation();
-                if (kDefeatLocation.IsValid()) {
-                    break;
+            if (!kDefeatLocation.IsValid() && pDefeatedPlayer->GetUnits().GetCount()) {
+                for (const GameCore::Unit::Instance & kUnit : pDefeatedPlayer->GetUnits()) {
+                    kDefeatLocation = kUnit.GetLocation();
+                    if (kDefeatLocation.IsValid()) {
+                        break;
+                    }
                 }
             }
         }
