@@ -228,6 +228,29 @@ void Manager::GetPendingEmergencies(Manager::EmergencyItemConstReferences & arra
     }
 }
 
+// Linux XP2 RVA 0x206dd30
+::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetDataEnd() const {
+    return m_Data.end();
+}
+
+// Linux XP2 RVA 0x292e7e0
+bool Instance::IsGoalCompleted() const {
+    for (bool success : m_Success) if (!success) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x272eb70
+::String::Basic Instance::GetStringData(uint iIndex) const {
+    return iIndex < m_sStringData.size() ? m_sStringData[iIndex] : ::String::Basic("");
+}
+
+// Linux XP2 RVA 0x292eca0
+bool Instance::ContainsPlayerID(PlayerTypes playerID) const {
+    if (eTarget == playerID) return true;
+    for (auto member : m_Members) if (member == playerID) return true;
+    return false;
+}
+
 // Linux XP2 RVA 0x292c470
 void Manager::DoTurn() {
     if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0)) return;
@@ -362,17 +385,13 @@ void Manager::DoTurn() {
         }
 
         uint i = 0;
-        auto pCityPlot = kEmergency.GetData(Instance::CITY_ID);
-        if (pCityPlot != kEmergency.GetDataEnd()) {
-            do {
-                const auto* pTargetCity = City::CManager::GetCityAt(*pCityPlot);
-                if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.GetTarget() &&
-                        pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
-                        pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
-                    kEmergency.m_Success[i] = true;
-                ++pCityPlot;
-                ++i;
-            } while (pCityPlot != kEmergency.GetDataEnd());
+        for (auto pCityPlot = kEmergency.GetData(Instance::CITY_ID);
+             pCityPlot != kEmergency.GetDataEnd(); ++pCityPlot, ++i) {
+            const auto* pTargetCity = City::CManager::GetCityAt(*pCityPlot);
+            if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.GetTarget() &&
+                    pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
+                    pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
+                kEmergency.m_Success[i] = true;
         }
 
         if (kEmergency.IsGoalCompleted()) {
