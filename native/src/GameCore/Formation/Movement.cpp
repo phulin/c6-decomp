@@ -503,17 +503,14 @@ int Movement::PathDestValid(int x, int y, const void * pointer, GameCore::Pathfi
     auto * pkCacheData = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     auto * movementFinder = static_cast<MovementPathFinder *>(finder);
     const auto * pkFormation = static_cast<const Formation::Instance *>(pointer);
-    if (!pkFormation) return 1;
-    if ((movementFinder->m_uiModifiers & 0x4000) &&
-        !pkCacheData->GetPlayerVisibility().IsVisible(x, y)) return 1;
-    PlotCoord kLocation(x, y);
-    bool valid = false;
-    if (Unit::Placement::IsValidLocation(
-        pkFormation, kLocation, MoveOptionsToPlacementValidateOptions(finder->GetInfo()),
-        nullptr, 0x7fffffff, {}) == 1) {
-        valid = true;
+    if (pkFormation) {
+        if ((movementFinder->m_uiModifiers & 0x4000) &&
+            !pkCacheData->GetPlayerVisibility().IsVisible(x, y)) return 1;
+        if (Unit::Placement::IsValidLocation(
+            pkFormation, PlotCoord(x, y), MoveOptionsToPlacementValidateOptions(finder->GetInfo()),
+            nullptr, 0x7fffffff, {}) != 1) return 0;
     }
-    return valid;
+    return 1;
 }
 
 // Linux XP2 RVA 0x2947510
@@ -556,17 +553,16 @@ int Movement::PathNodeAdd(GameCore::Pathfinder::WorkingNode *,
     if (static_cast<uint>(data) > 1) return 1;
     if (!(node->m_xData1 > GameCore::FixedPoint(0))) return 1;
     if (finder->IsPathDest(node->m_iX, node->m_iY)) return 1;
-    if (!(finder->GetInfo() & 4)) return 1;
-    if (!m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY)->IsMountain() &&
+    if ((finder->GetInfo() & 4) &&
+        !m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY)->IsMountain() &&
         !m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY)->IsCanyon()) return 1;
     auto * partial = static_cast<GameCore::Pathfinder::TwoLayer *>(finder)->GetPartialMoveNode(
         node->m_iX, node->m_iY);
     partial->m_xData1 = 0;
     partial->m_iData2 = node->m_iData2;
     partial->m_iHeuristicCost = node->m_iHeuristicCost;
-    GameCore::FixedPoint scale(1000);
-    const auto stepCost = node->m_xData1 * scale;
-    partial->m_xKnownCost = node->m_xKnownCost.AddClamped(stepCost, nullptr);
+    partial->m_xKnownCost = node->m_xKnownCost.AddClamped(
+        node->m_xData1 * GameCore::FixedPoint(1000), nullptr);
     partial->m_xTotalCost = node->m_xTotalCost;
     partial->m_xExitCost = node->m_xExitCost;
     partial->m_iX = node->m_iX;

@@ -92,24 +92,22 @@ void Cities::Enact(uint dealId) {
     Player::Instance& kFromPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     ::Types::StaticArray<int, 64> tempWarmonger;
     for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())
-        tempWarmonger[static_cast<uint>(playerID)] = pkCity->GetLastWarmongerPenalty(playerID);
+        tempWarmonger[static_cast<int>(playerID)] = pkCity->GetLastWarmongerPenalty(playerID);
 
-    bool bSetJustConquered =
-        pkCity->GetOwner() != pkCity->GetOriginalOwner() ||
-        pkCity->GetOwner() != pkCity->GetOwnerBeforeOccupation();
-    if (bSetJustConquered) {
+    if (pkCity->GetOwner() == pkCity->GetOriginalOwner() &&
+        pkCity->GetOwner() == pkCity->GetOwnerBeforeOccupation()) {
         pkCity = City::Manager::Transfer(pkCity, m_eToPlayer,
-                                        static_cast<GameCore::CityTransferTypes>(0x9368ee51));
-        pkCity->SetJustConqueredFrom(m_eFromPlayer);
-        Reporting::Notification::Type notification(0xdac0133b);
-        Reporting::Notification::Send(m_eToPlayer, notification, pkCity->GetLocation());
+                                         static_cast<GameCore::CityTransferTypes>(0x9368ee51));
     } else {
         pkCity = City::Manager::Transfer(pkCity, m_eToPlayer,
-                                        static_cast<GameCore::CityTransferTypes>(0x9368ee51));
+                                         static_cast<GameCore::CityTransferTypes>(0x9368ee51));
+        pkCity->SetJustConqueredFrom(m_eFromPlayer);
+        Reporting::Notification::Send(m_eToPlayer, Reporting::Notification::Type(0xdac0133b),
+                                      pkCity->GetLocation());
     }
 
     for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())
-        pkCity->SetLastWarmongerPenalty(playerID, tempWarmonger[static_cast<uint>(playerID)]);
+        pkCity->SetLastWarmongerPenalty(playerID, tempWarmonger[static_cast<int>(playerID)]);
 
     Rules::Placement::Get().ExpelFromCity(
         pkCity->GetComponentID(), Player::Diplomacy::ExpelReason::TRANSFER);
