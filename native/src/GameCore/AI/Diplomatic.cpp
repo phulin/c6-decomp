@@ -39,7 +39,7 @@
 #include "GameCore/AI/ProposeDealEvaluator.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Targets.hpp"
-#include "GameCore/AI/TradeItem.hpp"
+#include "GameCore/AI/TradeItem.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/BoundedKnapsack.inl"
 #include "GameCore/AI/TradeItemDesirability.hpp"
@@ -75,6 +75,7 @@
 #include "GameCore/Diplomacy/Action/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.inl"
 #include "GameCore/Diplomacy/Deal/InstancePlayers.inl"
+#include "GameCore/Diplomacy/Deal/InstanceProposal.inl"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.inl"
@@ -85,7 +86,7 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Culture.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -2276,9 +2277,8 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
     FixedPoint total{0};
     FixedPoint base{0};
     if (action != Deal::ProposalAction::DEMANDED) {
-        const auto& actionItem = deal.FindItemByType(
-            owner, opponent, Item::Types::AGREEMENTS, static_cast<uint>(Item::ActionTypes::MAKE_PEACE));
-        if (actionItem) {
+        if (deal.FindItemByType(
+            owner, opponent, Item::Types::AGREEMENTS, static_cast<uint>(Item::ActionTypes::MAKE_PEACE))) {
             if (deal.GetPlayer1() == owner)
                 total += GetActionWorth(*m_pPlayer, other, this, INDEX_DIPLOACTION_MAKE_PEACE);
             else
@@ -2292,7 +2292,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         base = total;
     }
     if (action == Deal::ProposalAction::ACCEPTED) {
-        Deal::Manager::EnactWorkingDeal(opponent, owner, nullptr);
+        [[maybe_unused]] const auto result = Deal::Manager::EnactWorkingDeal(opponent, owner, nullptr);
         return Deal::ProposalAction::CLOSED;
     }
     bool reject = false;
@@ -2300,7 +2300,60 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
     bool close = false;
     bool accept = false;
     eastl::vector<int, eastl::allocator> invalidItems;
-    if (action == Deal::ProposalAction::DEMANDED) {
+    switch (action) {
+    case Deal::ProposalAction::REJECTED:
+        close = true;
+        break;
+    case Deal::ProposalAction::REJECTED_PERMANENT:
+        for (const auto& item : deal.GetItems()) {
+            if (item->GetFromPlayer() != m_pPlayer->GetID() && item->IsUnacceptable()) {
+                TradeItem tradeItem;
+                tradeItem.OtherPlayer = item->GetFromPlayer();
+                tradeItem.ItemType = item->GetType();
+                tradeItem.ItemSubType = item->GetSubType();
+                m_excludedItems.edit().push_back(tradeItem);
+            }
+        }
+        close = true;
+        break;
+    case Deal::ProposalAction::PROPOSED:
+        total += EvaluateDeal(deal, &invalidItems);
+        for (const auto& item : deal.GetItems())
+            if (item->GetFromPlayer() != m_pPlayer->GetID())
+                ClearExcludedItem(item->GetFromPlayer(), item->GetType(), item->GetSubType());
+        if (total < acceptanceValue) {
+            if (total < acceptanceValue - FixedPoint{50}) reject = true;
+            else if (modifiableDeal) counter = true;
+            else reject = true;
+        } else {
+            accept = true;
+        }
+        break;
+    case Deal::ProposalAction::ADJUSTED:
+        total += EvaluateDeal(deal, &invalidItems);
+        if (total <= acceptanceValue - FixedPoint{5}) reject = true;
+        else accept = true;
+        break;
+    case Deal::ProposalAction::EQUALIZE: {
+        total += EvaluateDeal(deal, &invalidItems);
+        bool hasNonGoldItems = false;
+        for (const auto& item : deal.GetItems()) {
+            if (item->GetType() != static_cast<uint>(Item::Types::GOLD)) {
+                hasNonGoldItems = true;
+                break;
+            }
+        }
+        if (hasNonGoldItems) goldFirst = true;
+        counter = true;
+        frozen = PlayerTypes::NO_PLAYER;
+        break;
+    }
+    case Deal::ProposalAction::INSPECT:
+        total += EvaluateDeal(deal, &invalidItems);
+        if (total < acceptanceValue - FixedPoint{0.5f}) reject = true;
+        else accept = true;
+        break;
+    case Deal::ProposalAction::DEMANDED: {
         bool threatened = false;
         for (const auto& current : m_pPlayer->GetCities()) {
             const auto& cityAi = current.GetCityBuildAI();
@@ -2313,34 +2366,35 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
                 break;
             }
         }
-        const auto enemyStrength = other.GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
-        const auto ownStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
-        FixedPoint budget{std::max(50, int(unsigned(enemyStrength) - unsigned(ownStrength)))};
+        FixedPoint budget{std::max(
+            other.GetStats().GetMilitaryStrength(DomainTypes{-1}, true) -
+            m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true), 50)};
         for (auto* const& active : Deal::Manager::GetPlayerDeals(m_pPlayer->GetID())) {
-            if (active->GetOtherPlayer(m_pPlayer->GetID()) != opponent) continue;
-            for (const auto& item : active->GetItems()) {
-                if (!item->GetDuration()) budget = ValueManager::INVALID_PV;
-                else if (item->GetToPlayer() == opponent) {
-                    switch (static_cast<Item::Types>(item->GetType())) {
-                    case Item::Types::GOLD:
-                        budget -= ValueManager::DiscountTimedIncomeStream(
-                            ValueManager::NormalizeYields(item->GetAmount(), GameCore::YIELD_GOLD, m_pPlayer),
-                            m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
-                            item->GetDuration());
-                        break;
-                    case Item::Types::RESOURCES: {
-                        auto value = std::max(FixedPoint{10}, EvaluateDealItem(*item, false));
-                        if (value > ValueManager::DiscountTimedIncomeStream(
-                                FixedPoint{1.5f},
+            if (active->GetOtherPlayer(m_pPlayer->GetID()) == opponent) {
+                for (const auto& item : active->GetItems()) {
+                    if (!item->GetDuration()) budget = ValueManager::INVALID_PV;
+                    else if (item->GetToPlayer() == opponent) {
+                        switch (static_cast<Item::Types>(item->GetType())) {
+                        case Item::Types::GOLD:
+                            budget -= ValueManager::DiscountTimedIncomeStream(
+                                ValueManager::NormalizeYields(item->GetAmount(), GameCore::YIELD_GOLD, m_pPlayer),
                                 m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
-                                item->GetDuration()))
-                            value = -ValueManager::INVALID_PV;
-                        budget -= value;
-                        break;
-                    }
-                    default:
-                        budget -= EvaluateDealItem(*item, false);
-                        break;
+                                item->GetDuration());
+                            break;
+                        case Item::Types::RESOURCES: {
+                            auto value = std::max(FixedPoint{10}, EvaluateDealItem(*item, false));
+                            if (value > ValueManager::DiscountTimedIncomeStream(
+                                    FixedPoint{1.5f},
+                                    m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
+                                    item->GetDuration()))
+                                value = -ValueManager::INVALID_PV;
+                            budget -= value;
+                            break;
+                        }
+                        default:
+                            budget -= EvaluateDealItem(*item, false);
+                            break;
+                        }
                     }
                 }
             }
@@ -2372,58 +2426,11 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         }
         if (threatened && !reject && budget + requested > FixedPoint{0}) accept = true;
         else reject = true;
-    } else {
-        switch (action) {
-        case Deal::ProposalAction::REJECTED_PERMANENT:
-            for (const auto& item : deal.GetItems()) {
-                if (item->GetFromPlayer() != m_pPlayer->GetID() && item->IsUnacceptable()) {
-                    TradeItem tradeItem;
-                    tradeItem.OtherPlayer = item->GetFromPlayer();
-                    tradeItem.ItemType = item->GetType();
-                    tradeItem.ItemSubType = item->GetSubType();
-                    m_excludedItems.edit().push_back(tradeItem);
-                }
-            }
-            [[fallthrough]];
-        case Deal::ProposalAction::REJECTED:
-            close = true;
-            break;
-        case Deal::ProposalAction::PROPOSED:
-            total += EvaluateDeal(deal, &invalidItems);
-            for (const auto& item : deal.GetItems())
-                if (item->GetFromPlayer() != m_pPlayer->GetID())
-                    ClearExcludedItem(item->GetFromPlayer(), item->GetType(), item->GetSubType());
-            if (total < acceptanceValue) {
-                if (total < acceptanceValue - FixedPoint{50} || !modifiableDeal) reject = true;
-                else counter = true;
-            } else {
-                accept = true;
-            }
-            break;
-        case Deal::ProposalAction::ADJUSTED:
-            total += EvaluateDeal(deal, &invalidItems);
-            reject = total <= acceptanceValue - FixedPoint{5};
-            accept = !reject;
-            break;
-        case Deal::ProposalAction::EQUALIZE:
-            total += EvaluateDeal(deal, &invalidItems);
-            counter = true;
-            frozen = PlayerTypes::NO_PLAYER;
-            for (const auto& item : deal.GetItems()) {
-                if (item->GetType() != static_cast<uint>(Item::Types::GOLD)) {
-                    goldFirst = true;
-                    break;
-                }
-            }
-            break;
-        case Deal::ProposalAction::INSPECT:
-            total += EvaluateDeal(deal, &invalidItems);
-            reject = total < acceptanceValue - FixedPoint{0.5f};
-            accept = !reject;
-            break;
-        default:
-            break;
-        }
+        break;
+    }
+    default:
+        close = false;
+        break;
     }
 
     Deal::Manager::CopyIncomingToOutgoingWorkingDeal(m_pPlayer->GetID(), opponent);
@@ -2432,100 +2439,98 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         working->SetIsDemand(deal.IsDemand() && !counter);
         working->SetIsGift(deal.IsGift() && !counter);
     }
+    const int defaultGold = 50;
     if (counter) {
-        // A closed offer cannot be dispatched without a valid deal reference.
-        if (!working) return Deal::ProposalAction::CLOSED;
-        if (invalidItems.size()) {
-            working->SetUnacceptableItems(invalidItems);
-            Deal::Manager::SendWorkingDeal(
-                Deal::ProposalAction::REJECTED, owner, opponent, action, nullptr);
-        } else {
-            Deal::Instance original;
-            original = *working;
-            if (goldFirst) {
-                if (TryBuildDeal(*working, FixedPoint{50}, base, false, frozen, true)) {
-                    const auto result = Deal::Manager::SendWorkingDeal(
-                        Deal::ProposalAction::ADJUSTED, owner, opponent, action, nullptr);
-                    if (result != Deal::ValidationResult::VALID) {
-                        if (!isEvaluation)
-                            Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-                                m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
-                        return Deal::ProposalAction::CLOSED;
+        // Valid participants have an outgoing working deal. XP2 retains a CLOSED
+        // notification using that same pointer even on the missing-deal path.
+        if (working) {
+            if (invalidItems.size()) {
+                working->SetUnacceptableItems(invalidItems);
+                [[maybe_unused]] const auto result = Deal::Manager::SendWorkingDeal(
+                    Deal::ProposalAction::REJECTED, owner, opponent, action, nullptr);
+            } else {
+                Deal::Instance original;
+                original = *working;
+                if (goldFirst) {
+                    if (TryBuildDeal(*working, FixedPoint{defaultGold}, base, false, frozen, true)) {
+                        const auto result = Deal::Manager::SendWorkingDeal(
+                            Deal::ProposalAction::ADJUSTED, owner, opponent, action, nullptr);
+                        if (result != Deal::ValidationResult::VALID) {
+                            if (!isEvaluation)
+                                Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                                    m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
+                            return Deal::ProposalAction::CLOSED;
+                        }
+                    } else {
+                        *working = original;
+                        goldFirst = false;
                     }
-                } else {
-                    *working = original;
-                    goldFirst = false;
+                }
+                if (!goldFirst) {
+                    if (TryBuildDeal(*working, FixedPoint{defaultGold}, base, false, frozen, false)) {
+                        const auto result = Deal::Manager::SendWorkingDeal(
+                            Deal::ProposalAction::ADJUSTED, owner, opponent, action, nullptr);
+                        if (result != Deal::ValidationResult::VALID) {
+                            if (!isEvaluation)
+                                Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                                    m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
+                            return Deal::ProposalAction::CLOSED;
+                        }
+                    } else {
+                        *working = original;
+                        [[maybe_unused]] const auto result = Deal::Manager::SendWorkingDeal(
+                            Deal::ProposalAction::EQUALIZE_FAILED, owner, opponent, action, nullptr);
+                    }
                 }
             }
-            if (!goldFirst) {
-                if (TryBuildDeal(*working, FixedPoint{50}, base, false, frozen, false)) {
-                    const auto result = Deal::Manager::SendWorkingDeal(
-                        Deal::ProposalAction::ADJUSTED, owner, opponent, action, nullptr);
-                    if (result != Deal::ValidationResult::VALID) {
-                        if (!isEvaluation)
-                            Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-                                m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
-                        return Deal::ProposalAction::CLOSED;
-                    }
-                } else {
-                    *working = original;
-                    Deal::Manager::SendWorkingDeal(
-                        Deal::ProposalAction::EQUALIZE_FAILED, owner, opponent, action, nullptr);
-                }
-            }
+            const auto reply = total >= FixedPoint{0} ? Deal::ProposalAction::ADJUSTED : Deal::ProposalAction::REJECTED;
+            if (!isEvaluation)
+                Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                    m_pPlayer, &other, reply, *working);
+            return reply;
         }
-        const auto reply = total >= FixedPoint{0} ? Deal::ProposalAction::ADJUSTED : Deal::ProposalAction::REJECTED;
         if (!isEvaluation)
             Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-                m_pPlayer, &other, reply, *working);
-        return reply;
+                m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
+        return Deal::ProposalAction::CLOSED;
     }
     if (reject) {
         if (working) working->SetUnacceptableItems(invalidItems);
-        Deal::Manager::SendWorkingDeal(Deal::ProposalAction::REJECTED, owner, opponent, action, nullptr);
+        [[maybe_unused]] const auto result = Deal::Manager::SendWorkingDeal(
+            Deal::ProposalAction::REJECTED, owner, opponent, action, nullptr);
         if (action != Deal::ProposalAction::INSPECT && !isEvaluation) {
-            auto& signals = Context::Globals::GetGame()->GetSignals();
-            const auto* from = m_pPlayer;
-            const auto* proposal = Deal::Manager::GetWorkingDeal(
-                Deal::Direction::OUTGOING, owner, opponent);
-            if (proposal)
-                signals.OnDealOffered.Dispatch(from, &other, Deal::ProposalAction::REJECTED, *proposal);
+            Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                m_pPlayer, &other, Deal::ProposalAction::REJECTED,
+                *Deal::Manager::GetWorkingDeal(Deal::Direction::OUTGOING, owner, opponent));
         }
         return Deal::ProposalAction::REJECTED;
     }
     if (accept) {
         if (action != Deal::ProposalAction::INSPECT && !isEvaluation) {
-            auto& signals = Context::Globals::GetGame()->GetSignals();
-            const auto* from = m_pPlayer;
-            const auto* proposal = Deal::Manager::GetWorkingDeal(
-                Deal::Direction::OUTGOING, owner, opponent);
-            if (proposal)
-                signals.OnDealOffered.Dispatch(from, &other, Deal::ProposalAction::ACCEPTED, *proposal);
+            Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                m_pPlayer, &other, Deal::ProposalAction::ACCEPTED,
+                *Deal::Manager::GetWorkingDeal(Deal::Direction::OUTGOING, owner, opponent));
         }
-        Deal::Manager::SendWorkingDeal(Deal::ProposalAction::ACCEPTED, owner, opponent, action, nullptr);
+        [[maybe_unused]] const auto result = Deal::Manager::SendWorkingDeal(
+            Deal::ProposalAction::ACCEPTED, owner, opponent, action, nullptr);
         return Deal::ProposalAction::ACCEPTED;
     }
     if (close) {
         if (!isEvaluation) {
-            auto& signals = Context::Globals::GetGame()->GetSignals();
-            const auto* from = m_pPlayer;
-            const auto* proposal = Deal::Manager::GetWorkingDeal(
-                Deal::Direction::OUTGOING, owner, opponent);
-            if (proposal)
-                signals.OnDealOffered.Dispatch(from, &other, Deal::ProposalAction::CLOSED, *proposal);
+            Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                m_pPlayer, &other, Deal::ProposalAction::CLOSED,
+                *Deal::Manager::GetWorkingDeal(Deal::Direction::OUTGOING, owner, opponent));
         }
         return Deal::ProposalAction::CLOSED;
     }
 
     if (!isEvaluation) {
-        auto& signals = Context::Globals::GetGame()->GetSignals();
-        const auto* from = m_pPlayer;
-        const auto* proposal = Deal::Manager::GetWorkingDeal(
-            Deal::Direction::OUTGOING, owner, opponent);
-        if (proposal)
-            signals.OnDealOffered.Dispatch(from, &other, Deal::ProposalAction::ACCEPTED, *proposal);
+        Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                m_pPlayer, &other, Deal::ProposalAction::ACCEPTED,
+                *Deal::Manager::GetWorkingDeal(Deal::Direction::OUTGOING, owner, opponent));
     }
-    Deal::Manager::SendWorkingDeal(Deal::ProposalAction::ACCEPTED, owner, opponent, action, nullptr);
+    [[maybe_unused]] const auto result = Deal::Manager::SendWorkingDeal(
+        Deal::ProposalAction::ACCEPTED, owner, opponent, action, nullptr);
     return Deal::ProposalAction::ACCEPTED;
 }
 

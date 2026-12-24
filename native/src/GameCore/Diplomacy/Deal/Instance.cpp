@@ -1,5 +1,6 @@
 #include "GameCore/Diplomacy/Deal/Instance.inl"
 #include "GameCore/Diplomacy/Deal/InstancePlayers.inl"
+#include "GameCore/Diplomacy/Deal/InstanceProposal.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -35,18 +36,6 @@ uint Instance::GetID() const { return m_id; }
 
 // Linux XP2 RVA 0x2ca9930
 ItemArray& Instance::EditItems() { return m_Items; }
-
-// Linux XP2 RVA 0x206f800
-void Instance::SetIsDemand(bool demand) { m_bIsDemand = demand; }
-
-// Linux XP2 RVA 0x206f7d0
-bool Instance::IsDemand() const { return m_bIsDemand; }
-
-// Linux XP2 RVA 0x206f810
-void Instance::SetIsGift(bool gift) { m_bIsGift = gift; }
-
-// Linux XP2 RVA 0x206f820
-bool Instance::IsGift() const { return m_bIsGift; }
 
 // Linux XP2 RVA 0x2c69e80
 void Instance::SetID(uint uiID) { m_id = uiID; }
