@@ -18,3 +18,9 @@ namespace GameCore::Tutorial {
 Instance::~Instance() = default;
 
 } // namespace GameCore::Tutorial
+
+// Linux XP2 RVA 0x2c11e20
+GameCore::Tutorial::TutorialResults GameCore::Tutorial::Instance::OnUnitMoveTo(
+    Unit::Instance*, const PlotCoord&) {
+    return TUTORIAL_NO_ACTION;
+}

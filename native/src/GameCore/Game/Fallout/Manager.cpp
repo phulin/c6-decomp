@@ -625,3 +625,8 @@ void Manager::SetFalloutDamageOverride(int newOverride) {
 }
 
 } // namespace GameCore::Game::Fallout
+
+// Linux XP2 RVA 0x29aa440
+bool GameCore::Game::Fallout::Manager::InitializeVisualState(Component::VisualStateSequence sequence) {
+    return RestoreVisualState(sequence);
+}

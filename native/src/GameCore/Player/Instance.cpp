@@ -1754,3 +1754,9 @@ bool Instance::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisib
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2b31ab0
+const char* GameCore::Player::Instance::GetCivilizationDescription() const {
+    return Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(m_id.get()))
+        .GetCivilizationDescription();
+}
