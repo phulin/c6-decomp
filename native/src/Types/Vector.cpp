@@ -23,6 +23,8 @@
 
 namespace Types {
 
+template LinearAlloc::Default<1, 0>::Default();
+
 using UIntVector = Vector<unsigned, LinearAlloc::Default<1, 0>>;
 using FixedVector = Vector<FixedPointT<8>, LinearAlloc::Default<1, 0>>;
 using ResourceVector = Vector<GameCore::ResourceTypes, LinearAlloc::Default<1, 0>>;

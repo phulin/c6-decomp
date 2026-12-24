@@ -542,11 +542,6 @@ void Feature::SetNotNearFeatures(FeatureReferenceCollection && notNearFeatures) 
     m_NotNearFeatures = std::move(notNearFeatures);
 }
 
-// Linux XP2 RVA 0x26d1570
-const Technology * Feature::GetRemoveTechReference() const {
-    return m_RemoveTechReference;
-}
-
 // Linux XP2 RVA 0x22931c0
 void Feature::SetRemoveTechReference(const Technology * removeTechReference) {
     m_RemoveTechReference = removeTechReference;

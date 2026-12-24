@@ -1,3 +1,4 @@
+#include "GameCore/Definition/HarvestPrerequisite.inl"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/Context/Globals.hpp"

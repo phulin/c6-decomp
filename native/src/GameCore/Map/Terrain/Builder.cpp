@@ -1,3 +1,4 @@
+#include "GameCore/Definition/FeatureRemovalTech.inl"
 #include <algorithm>
 #include "Types/ArrayWrapper.inl"
 #include "GameCore/Map/Terrain/Builder.hpp"

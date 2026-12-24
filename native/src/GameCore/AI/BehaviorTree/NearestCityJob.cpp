@@ -80,15 +80,15 @@ void NearestCityJob::Execute(const uint32) {
 
                 GameCore::Requirements::Results res;
                 GameCore::PlotCoord curLocation = map->GetPlot(plotIndex)->GetLocation();
-                if (unit->GetGreatPerson().CanActivate(curLocation, res)) {
-                    m_bestLocation = curLocation;
-                    foundCity = true;
-                    bestSpotHasThreat = influence > 0;
-                    bestDistance = dist;
-                } else {
+                if (!unit->GetGreatPerson().CanActivate(curLocation, res)) {
                     m_neededDistrict = res.NeededDistrict == GameCore::DistrictTypes(-1)
                         ? m_neededDistrict : res.NeededDistrict;
                     m_needsGreatWorkBuilding |= res.NeedsGreatWorkBuilding;
+                } else {
+                    bestSpotHasThreat = influence > 0;
+                    m_bestLocation = curLocation;
+                    foundCity = true;
+                    bestDistance = dist;
                 }
             }
         }
@@ -100,15 +100,15 @@ void NearestCityJob::Execute(const uint32) {
                 if (m_bestLocation.IsValid() && !bestSpotHasThreat && influence > 0) continue;
 
                 GameCore::Requirements::Results res;
-                if (unit->GetGreatPerson().CanActivate(district.GetLocation(), res)) {
-                    m_bestLocation = district.GetLocation();
-                    foundCity = true;
-                    bestSpotHasThreat = influence > 0;
-                    bestDistance = dist;
-                } else {
+                if (!unit->GetGreatPerson().CanActivate(district.GetLocation(), res)) {
                     m_neededDistrict = res.NeededDistrict == GameCore::DistrictTypes(-1)
                         ? m_neededDistrict : res.NeededDistrict;
                     m_needsGreatWorkBuilding |= res.NeedsGreatWorkBuilding;
+                } else {
+                    bestSpotHasThreat = influence > 0;
+                    m_bestLocation = district.GetLocation();
+                    foundCity = true;
+                    bestDistance = dist;
                 }
             }
         }
