@@ -68,9 +68,9 @@ def lookup(table, starts, address):
 
 def collect(root):
     tags, legacy = [], []
-    for folder in ("include", "src", "tests"):
+    for folder in ("include", "src", "tests", "harness"):
         for path in sorted((root / folder).rglob("*")):
-            if path.suffix not in (".hpp", ".cpp", ".h"):
+            if path.suffix not in (".hpp", ".cpp", ".h", ".inl"):
                 continue
             rel = path.relative_to(root).as_posix()
             for line, content in enumerate(path.read_text().splitlines(), 1):

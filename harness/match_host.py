@@ -1,0 +1,235 @@
+"""Compare harness/host with the pinned Civ6 executable, function by function.
+
+Each `// Linux Civ6 VA 0x...` tag names a definition's address in Civ6. Civ6
+builds Platform, Math, Crypto, Path and Serialization with -Os. Data, String
+and Localization use the same -O1 as XP2. A file picks its level by directory.
+
+Relocations are checked, never skipped. An exported symbol must resolve to its
+address in Civ6. A literal must have the same bytes. A local function must
+match in turn, and local storage must use one Civ6 address throughout a file.
+"""
+import argparse
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+import difflib
+import mmap
+from pathlib import Path
+import re
+import shlex
+import struct
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST = ROOT / "harness/host"
+WORK = ROOT / "target/cpp/harness/match"
+CIV6 = ROOT.parent / "c6-assets-linux/Civ6"
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/reconstruction")]
+from host_audit import EXECUTABLE_SHA256, TAG, sha256  # noqa: E402
+from match_elf import DISP, RELA, Elf, Object  # noqa: E402
+
+SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL"}
+GOT_LOADS = (9, 41, 42)
+
+
+class Civ6(Elf):
+    def __init__(self, path):
+        if sha256(path) != EXECUTABLE_SHA256:
+            raise SystemExit(f"{path} is not the pinned Civ6 executable")
+        with path.open("rb") as stream:
+            super().__init__(mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ), 2)
+        self.addresses = {}
+        self.sizes = {}
+        dynamic = list(self.symbols(self.named[".dynsym"]))
+        for sym in dynamic:
+            if sym.section:
+                self.addresses[sym.name] = sym.value
+                if sym.info & 15 == 2 and sym.size:
+                    self.sizes[sym.value] = sym.size
+        slots = {}
+        self.got = {}
+        for table in (".rela.dyn", ".rela.plt"):
+            for address, info, _ in self.entries(self.named[table], RELA):
+                if info & 0xffffffff in (6, 7):
+                    slots[address] = dynamic[info >> 32].name
+                    self.got[dynamic[info >> 32].name] = address
+        self.plt = {}
+        for table in (".plt", ".plt.got"):
+            sec = self.named[table]
+            for start in range(0, sec.size, sec.stride or 8):
+                pos = sec.offset + start
+                if self.data[pos:pos + 2] == b"\xff\x25":
+                    address = sec.address + start
+                    slot = address + 6 + DISP.unpack_from(self.data, pos + 2)[0]
+                    if slot in slots:
+                        self.plt[slots[slot]] = address
+
+    def bytes_at(self, address, size):
+        for sec in self.sections:
+            if sec.flags & 2 and sec.kind != 8 and sec.address <= address and address + size <= sec.address + sec.size:
+                pos = sec.offset + address - sec.address
+                return self.data[pos:pos + size]
+        return b""
+
+    def end(self, address):
+        """Local functions have no symbol. Their unwind entry gives the size."""
+        if not hasattr(self, "unwind"):
+            table = subprocess.run(["readelf", "--debug-dump=frames-interp", "-W", self.path], text=True,
+                                   errors="replace", stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+            self.unwind = {int(a, 16): int(b, 16) for a, b in re.findall(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", table)}
+        return self.unwind.get(address, address)
+
+    path = str(CIV6)
+
+
+class File:
+    """One compiled source and the Civ6 addresses its local storage must use."""
+
+    def __init__(self, image, path):
+        self.image = image
+        self.object = Object(path)
+        self.storage = {}
+        self.proven = {}
+
+    def compare(self, sym, address, size):
+        expected = self.image.bytes_at(address, size)
+        actual = bytearray(self.object.code(sym))
+        problems = []
+        for rel in self.object.relocations[sym.section]:
+            offset = rel.offset - sym.value
+            if not 0 <= offset <= len(actual) - 4:
+                continue
+            if offset + 4 > len(expected):
+                problems.append(f"+{offset:#x} beyond the original")
+                continue
+            seen = address + offset - rel.addend + DISP.unpack_from(expected, offset)[0]
+            target = self.target(rel, seen, actual, expected, offset)
+            if isinstance(target, str):
+                problems.append(f"+{offset:#x} {target}")
+            else:
+                DISP.pack_into(actual, offset, target + rel.addend - address - offset)
+        return bytes(actual) == expected and not problems, problems
+
+    def target(self, rel, seen, actual, expected, offset):
+        image, sym = self.image, rel.symbol
+        if rel.kind in GOT_LOADS:
+            # The linker turns a GOT load of a local symbol into an LEA.
+            if sym.name in image.addresses and actual[offset - 2] == 0x8b and expected[offset - 2] == 0x8d:
+                actual[offset - 2] = 0x8d
+                return image.addresses[sym.name]
+            return image.got.get(sym.name, f"no GOT slot for {sym.name}")
+        if rel.kind not in (2, 4):
+            return f"unsupported relocation {rel.kind}"
+        if sym.info >> 4 and sym.name in image.addresses:
+            return image.addresses[sym.name]
+        if sym.info >> 4 and sym.name in image.plt:
+            return image.plt[sym.name]
+        section = self.object.sections[sym.section] if 0 < sym.section < len(self.object.sections) else None
+        if section is None:
+            return f"{sym.name} is not in Civ6"
+        literal = self.object.literal(sym) if rel.addend == -4 else None
+        if literal:
+            return seen if image.bytes_at(seen, len(literal)) == literal else f"literal {literal[:40]!r} differs"
+        if section.flags & 4:
+            return seen if self.local(sym, seen) else f"local function {sym.name or section.name} differs"
+        if section.name.startswith((".bss", ".data")):
+            # Record where the file's storage lives in Civ6, then require it everywhere.
+            place = self.storage.setdefault((section.name, sym.value), seen)
+            if place != seen:
+                return f"storage {section.name} moved from {place:#x} to {seen:#x}"
+            if section.kind != 8:
+                pos = section.offset + sym.value
+                size = sym.size or section.size
+                if not self.object.relocations.get(sym.section) and image.bytes_at(seen, size) != self.object.data[pos:pos + size]:
+                    return f"initial value of {section.name} differs"
+            return seen
+        if section.name.startswith(".rodata") and not self.object.relocations.get(sym.section):
+            data = self.object.data[section.offset + sym.value:section.offset + section.size]
+            return seen if image.bytes_at(seen, len(data)) == data else f"constant {section.name} differs"
+        return f"cannot check {sym.name or section.name}"
+
+    def local(self, sym, address):
+        """Prove a function Civ6 does not export. Recursion may assume itself."""
+        key = sym.section, sym.value, address
+        if key not in self.proven:
+            self.proven[key] = True
+            symbols = [s for group in (self.object.functions.values()) for s in group
+                       if s.section == sym.section and (sym.info & 15 == 3 or s.value == sym.value)]
+            size = self.image.sizes.get(address) or self.image.end(address) - address
+            self.proven[key] = len(symbols) >= 1 and size > 0 and self.compare(symbols[0], address, size)[0]
+        return self.proven[key]
+
+
+def compile_file(source):
+    level = "-Os" if source.relative_to(HOST).parts[0] in SMALL else "-O1"
+    output = WORK / source.relative_to(HOST).with_suffix(".o")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    text = (ROOT / "target/cpp/reconstruction.ninja").read_text()
+    command = shlex.split(re.search(r"^compiler = (.*)$", text, re.M)[1])
+    # Host definitions take the place of XP2 ones with the same include path.
+    done = subprocess.run([command[0], "-I", str(HOST), *command[1:], level, "-fno-strict-aliasing", "-g", "-fPIC", "-ffunction-sections",
+                           "-fdata-sections", "-c", str(source), "-o", str(output)],
+                          text=True, capture_output=True)
+    return output, done.stderr if done.returncode else ""
+
+
+def tags(source):
+    """Addresses tagged in a source and the .inl files beside it."""
+    for path in (source, source.with_suffix(".inl")):
+        if path.exists():
+            for line in path.read_text().splitlines():
+                if match := TAG.match(line):
+                    yield from (int(a, 16) for a in re.findall(r"0x[0-9a-fA-F]+", match[1]))
+
+
+def listing(code, address):
+    raw = WORK / "listing.bin"
+    raw.write_bytes(code)
+    text = subprocess.run(["objdump", "-D", "-b", "binary", "-m", "i386:x86-64", "-Mintel", "--no-show-raw-insn",
+                           f"--adjust-vma={address:#x}", str(raw)], text=True, capture_output=True).stdout
+    return [re.sub(r"^\s*[0-9a-f]+:\s*", "", line) for line in text.splitlines()[7:]]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("sources", nargs="*", type=Path)
+    parser.add_argument("--diff", type=int, default=0, metavar="N", help="show the first N instruction diffs")
+    parser.add_argument("-j", type=int, default=6)
+    args = parser.parse_args()
+    sources = [p.resolve() for p in args.sources] or sorted(HOST.rglob("*.cpp"))
+    image = Civ6(CIV6)
+    names = defaultdict(list)
+    for name, address in image.addresses.items():
+        names[address].append(name)
+    with ThreadPoolExecutor(args.j) as pool:
+        built = list(pool.map(compile_file, sources))
+    total = matched = shown = 0
+    for source, (output, error) in zip(sources, built):
+        if error:
+            print(f"{source.relative_to(ROOT)} does not compile\n{error[:3000]}")
+            total += 1
+            continue
+        file = File(image, output)
+        for address in tags(source):
+            total += 1
+            found = [n for n in names[address] if n in file.object.functions]
+            if not found or address not in image.sizes:
+                print(f"{address:#x} missing {names[address][:2]}")
+                continue
+            sym = file.object.functions[found[0]][0]
+            same, problems = file.compare(sym, address, image.sizes[address])
+            matched += same
+            if same:
+                continue
+            print(f"{address:#x} differs {found[0]} {image.sizes[address]}/{sym.size} {'; '.join(problems)}"[:600])
+            if shown < args.diff:
+                shown += 1
+                diff = difflib.unified_diff(listing(image.bytes_at(address, image.sizes[address]), address),
+                                            listing(file.object.code(sym), address), "Civ6", "C++", lineterm="", n=2)
+                print("\n".join(list(diff)[2:90]))
+    print(f"{matched} of {total} match")
+    return matched != total
+
+
+if __name__ == "__main__":
+    sys.exit(main())

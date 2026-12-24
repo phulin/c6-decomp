@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TREE = ROOT / "target/reconstruction/generated"
 BUILD = ROOT / "target/cpp"
 WORK = BUILD / "harness"
+HOST = ROOT / "harness/host"
 sys.path.insert(0, str(ROOT / "tools/reconstruction"))
 from instantiate import spelling  # noqa: E402
 
@@ -42,14 +43,16 @@ def compile_all(sources, jobs):
     command = compiler()
 
     def build(source):
-        output = WORK / (source.stem + ".o")
+        # Services in different folders can share a file name.
+        folder = source.relative_to(HOST).parent.as_posix().replace("/", "_") + "_" if source.is_relative_to(HOST) else ""
+        output = WORK / (folder + source.stem + ".o")
         depends = output.with_suffix(".d")
         if output.exists() and depends.exists():
             inputs = depends.read_text().replace("\\\n", " ").split(":", 1)[1].split()
             stamp = output.stat().st_mtime
             if all(Path(p).exists() and Path(p).stat().st_mtime <= stamp for p in inputs):
                 return output, ""
-        done = run([*command, "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
+        done = run([command[0], "-I", str(HOST), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
                     "-MD", "-MF", str(depends), "-c", str(source), "-o", str(output)])
         if done.returncode:
             output.unlink(missing_ok=True)
@@ -72,7 +75,8 @@ def link(objects, output, *flags):
 def undefined(objects):
     done = link(objects, WORK / "partial", "-Wl,--warn-unresolved-symbols", "-Wl,-S")
     if done.returncode:
-        raise SystemExit(done.stderr[-4000:])
+        problems = [line for line in done.stderr.splitlines() if "warning:" not in line and "in function" not in line]
+        raise SystemExit("\n".join(problems[-40:]))
     names = sorted(set(re.findall(r"undefined reference to `([^']+)'", done.stderr)))
     plain = run(["c++filt"], input="\n".join(names)).stdout.splitlines()
     return dict(zip(names, plain))
@@ -157,7 +161,8 @@ def main():
     subprocess.run(["cc", "-c", str(stub), "-o", str(WORK / "stubs.o")], check=True)
     done = link([*objects, WORK / "stubs.o"], WORK / "c6")
     if done.returncode:
-        raise SystemExit(done.stderr[-4000:])
+        problems = [line for line in done.stderr.splitlines() if "warning:" not in line and "in function" not in line]
+        raise SystemExit("\n".join(problems[-40:]))
     print(WORK / "c6")
 
 
