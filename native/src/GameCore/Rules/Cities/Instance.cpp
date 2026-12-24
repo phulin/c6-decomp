@@ -359,8 +359,9 @@ void Instance::EnumerateCityMinimumDistancePlots(
     GameCore::PlotCoord kCityLocation = pkCity->GetLocation();
     const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
     const GameCore::Map::Plot::Instance* pkCityPlot = kMap.GetPlot(kCityLocation);
-    if (!pkCityPlot) return;
+    // XP2 requires the city location to have a plot before it checks the pointer.
     const GameCore::Map::Landmass::Instance* pkCityLandmass = pkCityPlot->GetLandmass();
+    if (!pkCityPlot) return;
 
     for (int iDX = -iRange; iDX <= iRange; ++iDX) {
         for (int iDY = -iRange; iDY <= iRange; ++iDY) {
