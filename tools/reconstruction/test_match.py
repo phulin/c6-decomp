@@ -154,6 +154,16 @@ class MatcherTest(unittest.TestCase):
             table.name = wrong
             self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
         table.name = ".data.rel.ro._ZZ6methodvE5names"
+        name = "_ZN4GameL5namesE"
+        table.name = ".data.rel.ro." + name
+        self.obj.relro_objects = {name: [Symbol(name, 1, 3, 0, 16)]}
+        symbol = Symbol(name, 1, 7, 0x3000, 16)
+        self.image.relro_objects = {name: [symbol]}
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "relocated")
+        for bad in ([], [symbol, symbol], [symbol._replace(value=0x3010)], [symbol._replace(size=8)]):
+            self.image.relro_objects[name] = bad
+            self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.image.relro_objects[name] = [symbol]
         del self.image.string_pointers[0x3008]
         self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
 
