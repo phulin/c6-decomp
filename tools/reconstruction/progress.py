@@ -22,6 +22,12 @@ def records(path):
         yield from csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
 
 
+def function_tables(root):
+    """Include native work that has no implementation in the older simulator tree."""
+    folder = root / "docs/functions"
+    return sorted(folder.glob("*.tsv")) + sorted((folder / "native").glob("*.tsv"))
+
+
 def sites(root):
     """Treat related template and direct markers as one covered address."""
     direct, operations = {}, {}
@@ -171,7 +177,7 @@ def main():
     added = register(ROOT / "native/ports.tsv", direct, original, strong, args.register, weak)
     print(f"{added} new strong symbols " + ("registered" if args.register else "available"))
     catalog = {}
-    for path in sorted((ROOT / "docs/functions").glob("*.tsv")):
+    for path in function_tables(ROOT):
         for row in records(path):
             if row["rva"] in catalog:
                 previous = catalog[row["rva"]]

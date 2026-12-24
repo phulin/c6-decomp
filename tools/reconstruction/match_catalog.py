@@ -98,10 +98,10 @@ def sources(root, tree):
 
 
 def catalog(root):
-    from progress import records, sites
+    from progress import function_tables, records, sites
 
     direct, shared, _ = sites(root)
-    addresses = {row["rva"] for path in (root / "docs/functions").glob("*.tsv")
+    addresses = {row["rva"] for path in function_tables(root)
                  for row in records(path)}
     return {addr: "direct" if addr in direct else "template" if addr in shared else "unmapped"
             for addr in sorted(addresses, key=lambda a: int(a, 16))}
