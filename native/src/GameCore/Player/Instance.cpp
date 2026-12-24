@@ -785,11 +785,6 @@ const GameCore::AI::Research & Instance::GetResearchAI() const {
     return *m_pkResearchAI;
 }
 
-// Linux XP2 RVA 0x1fe2580
-const GameCore::AI::CultureAi & Instance::GetCultureAI() const {
-    return *m_pkCultureAi;
-}
-
 // Linux XP2 RVA 0x1fe2640
 const GameCore::AI::Military & Instance::GetMilitaryAI() const {
     return *m_pkMilitaryAI;
