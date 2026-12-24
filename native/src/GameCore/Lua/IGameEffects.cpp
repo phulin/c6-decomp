@@ -423,13 +423,12 @@ int32_t IGameEffects::lGetModifierTextKey(lua_State* L) {
     const char* context = luaL_checklstring(L, 2, nullptr);
     std::string value;
     const int type = lua_type(L, 1);
-    if (type == 4)
+    if (type == 3) {
+        id = static_cast<int>(lua_tointeger(L, 1));
+    } else if (type == 4) {
         key = lua_tostring(L, 1);
-    if (type != 4) {
-        if (type == 3)
-            id = static_cast<int>(lua_tointeger(L, 1));
-        else
-            luaL_error(L, "Invalid argument type.  Expected number or string.");
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
     // Linux XP2 RVA 0x2cbb6a0
     ::ExecuteGameCore([&] {
@@ -725,13 +724,12 @@ int32_t IGameEffects::lGetRequirementTextKey(lua_State* L) {
     const char* context = luaL_checklstring(L, 2, nullptr);
     std::string value;
     const int type = lua_type(L, 1);
-    if (type == 4)
+    if (type == 3) {
+        id = static_cast<int>(lua_tointeger(L, 1));
+    } else if (type == 4) {
         key = lua_tostring(L, 1);
-    if (type != 4) {
-        if (type == 3)
-            id = static_cast<int>(lua_tointeger(L, 1));
-        else
-            luaL_error(L, "Invalid argument type.  Expected number or string.");
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
     // Linux XP2 RVA 0x2cbc600
     ::ExecuteGameCore([&] {
