@@ -30,6 +30,7 @@
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/ObjectPairing/IDArray.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/ComponentIDFromPointer.inl"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameCore/Player/ImprovementPlotVec.hpp"
@@ -183,8 +184,7 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
     GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) {
     const GameCore::ImprovementTypes eBarbCampImprovementType =
         GameCore::Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
-    if (pkUnit) {
-        if (pkUnit->IsBarbarian()) return false;
+    if (pkUnit && !pkUnit->IsBarbarian()) {
         GameCore::ImprovementTypes eImprovement = pkPlot->GetImprovementType();
         if (eImprovement == GameCore::ImprovementTypes(-1)) return false;
         const GameCore::Definition::ImprovementReference pkImprovementDef =
@@ -204,15 +204,14 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
         if (pkPlot->IsGoodyHut() ||
             (modifiedGoody != GameCore::ImprovementTypes(-1) &&
              GameCore::Definitions::GetImprovementDefinitions().At(static_cast<uint>(modifiedGoody))->IsGoody())) {
-            if (!kPlayer.IsMajor()) return false;
+            bCanRemove = kPlayer.IsMajor();
         }
-        bCanRemove = true;
         if (pkUnit->GetDefinition() && pkUnit->GetDefinition()->IsMakeTradeRoute()) bCanRemove = false;
         const GameCore::UnitTypes eUnitTypeIndex = GameCore::Types::GetIndex(pkUnit->GetType());
-        if (eUnitTypeIndex != GameCore::UnitTypes(-1) &&
-            GameCore::Context::Globals::GetTags()->HasTag(
-                GameCore::Types::GetHash(pkUnit->GetType()), "CLASS_RELIGIOUS_ALL")) {
-            bCanRemove = false;
+        if (eUnitTypeIndex != GameCore::UnitTypes(-1)) {
+            const uint hType = GameCore::Types::GetHash(pkUnit->GetType());
+            if (GameCore::Context::Globals::GetTags()->HasTag(hType, "CLASS_RELIGIOUS_ALL"))
+                bCanRemove = false;
         }
         if (!bCanRemove) return false;
 
@@ -225,10 +224,10 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
                 pkUnit, pkPlot, modifiedGoody == GameCore::ImprovementTypes(-1) ? eImprovement : modifiedGoody);
         }
 
-        int iGold = pkImprovementDef->GetDispersalGold() +
-            kPlayer.GetTreasury().GetGoldDispersalForImprovmenet(eImprovement).AsInt();
         GameCore::Events::ImprovementEvent::EventSubTypes eActivationSubType =
             GameCore::Events::ImprovementEvent::EventSubTypes::NONE;
+        int iGold = pkImprovementDef->GetDispersalGold() +
+            kPlayer.GetTreasury().GetGoldDispersalForImprovmenet(eImprovement).AsInt();
         if (iGold != 0) {
             iGold = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iGold);
             kPlayer.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(iGold));
@@ -236,20 +235,20 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
             if (bVisible) {
                 Localization::String szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION");
                 szString << iGold;
-                GameCore::Reporting::Event::Type hType(0x45b517d6, static_cast<uint>(GameCore::YIELD_GOLD));
                 GameCore::Reporting::Event::Send(
-                    hType, pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                    GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_GOLD)),
+                    pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
             }
-            int iFaith = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                kPlayer.GetReligion().GetFaithFromDispersal());
+            int iFaith = kPlayer.GetReligion().GetFaithFromDispersal();
+            iFaith = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iFaith);
             if (iFaith > 0) {
                 kPlayer.EditReligion().ChangeFaithBalance(GameCore::FixedPoint(iFaith));
                 if (bVisible) {
                     Localization::String szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_FAITH");
                     szString << iFaith;
-                    GameCore::Reporting::Event::Type hType(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH));
                     GameCore::Reporting::Event::Send(
-                        hType, pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                        GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH)),
+                        pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
                 }
             }
             eActivationSubType = GameCore::Events::ImprovementEvent::EventSubTypes::GOLD;
@@ -259,16 +258,15 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
                 if (bVisible) {
                     Localization::String szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_HEALING");
                     szString << iHealing;
-                    GameCore::Reporting::Event::Type hType(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH));
                     GameCore::Reporting::Event::Send(
-                        hType, pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+                        GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH)),
+                        pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
                 }
             }
         }
-        GameCore::Reporting::Event::Type hEventType(
-            0xd857b21b, static_cast<uint>(eActivationSubType));
         GameCore::Reporting::Event::Send(
-            hEventType, pkUnit->GetComponentID(), pkUnit->GetLocation(), static_cast<int>(eImprovement),
+            GameCore::Reporting::Event::Type(0xd857b21b, static_cast<uint>(eActivationSubType)),
+            pkUnit->GetComponentID(), pkUnit->GetLocation(), static_cast<int>(eImprovement),
             static_cast<int>(pkPlot->GetImprovementOwner()), iGold);
         GameCore::Map::EditInstance().GetImprovementBuilder().SetImprovementType(
             const_cast<GameCore::Map::Plot::Instance *>(pkPlot), GameCore::ImprovementTypes(-1),
@@ -288,7 +286,7 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
         return true;
     }
 
-    if (!pkPlot) return false;
+    if (pkUnit || !pkPlot) return false;
     if (pkPlot->GetOwner() == GameCore::PlayerTypes(-1)) return false;
     GameCore::Player::Instance & kPlayer =
         GameCore::Player::Manager::GetInstance().GetPlayer(pkPlot->GetOwner());
@@ -314,25 +312,24 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
         kPlayer.EditGoodyHut().ApplyGoodyHut(
             nullptr, pkPlot, modifiedGoody == GameCore::ImprovementTypes(-1) ? eImprovement : modifiedGoody);
     }
-    int iGold = pkImprovementDef->GetDispersalGold() +
-        kPlayer.GetTreasury().GetGoldDispersalForImprovmenet(eImprovement).AsInt();
     GameCore::Events::ImprovementEvent::EventSubTypes eActivationSubType =
         GameCore::Events::ImprovementEvent::EventSubTypes::NONE;
+    int iGold = pkImprovementDef->GetDispersalGold() +
+        kPlayer.GetTreasury().GetGoldDispersalForImprovmenet(eImprovement).AsInt();
     const GameCore::Barbarian::Manager & kBarbarianManager = GameCore::Barbarian::Manager::Get();
     if (iGold != 0) {
         if (!kBarbarianManager.GetClansManager().IsActive()) {
             kPlayer.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(iGold));
             const bool bVisible = GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkPlot->GetLocation());
             if (bVisible) {
-                GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
-                if (kPlotCity != GameCore::Player::ComponentID(nullptr)) {
-                    const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(
-                        pkPlot->GetCityAttributes().GetOwningCity());
+                if (pkPlot->GetCityAttributes().GetOwningCity() != GameCore::Player::ComponentID(nullptr)) {
+                    GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+                    const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(kPlotCity);
                     Localization::String szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION");
                     szString << iGold;
-                    GameCore::Reporting::Event::Type hEventType(0x45b517d6, static_cast<uint>(GameCore::YIELD_GOLD));
                     GameCore::Reporting::Event::Send(
-                        hEventType, pCity->GetComponentID(), pkPlot->GetLocation(), szString);
+                        GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_GOLD)),
+                        pCity->GetComponentID(), pkPlot->GetLocation(), szString);
                 }
             }
             int iFaith = kPlayer.GetReligion().GetFaithFromDispersal();
@@ -340,29 +337,27 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
             if (iFaith > 0) {
                 kPlayer.EditReligion().ChangeFaithBalance(GameCore::FixedPoint(iFaith));
                 if (bVisible) {
-                    GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
-                    if (kPlotCity != GameCore::Player::ComponentID(nullptr)) {
-                        const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(
-                            pkPlot->GetCityAttributes().GetOwningCity());
+                    if (pkPlot->GetCityAttributes().GetOwningCity() != GameCore::Player::ComponentID(nullptr)) {
+                        GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+                        const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(kPlotCity);
                         Localization::String szString = Localization::Lookup("LOC_BARB_CAMP_DISPERSAL_DESCRIPTION_FAITH");
                         szString << iFaith;
-                        GameCore::Reporting::Event::Type hEventType(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH));
                         GameCore::Reporting::Event::Send(
-                            hEventType, pCity->GetComponentID(), pkPlot->GetLocation(), szString);
+                            GameCore::Reporting::Event::Type(0x45b517d6, static_cast<uint>(GameCore::YIELD_FAITH)),
+                            pCity->GetComponentID(), pkPlot->GetLocation(), szString);
                     }
                 }
             }
         }
     }
-    GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
-    if (kPlotCity != GameCore::Player::ComponentID(nullptr)) {
-        const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(
-            pkPlot->GetCityAttributes().GetOwningCity());
-        GameCore::Reporting::Event::Type hEventType(
-            0xd857b21b, static_cast<uint>(eActivationSubType));
-        GameCore::Reporting::Event::Send(hEventType, pCity->GetComponentID(), pkPlot->GetLocation(),
+    if (pkPlot->GetCityAttributes().GetOwningCity() != GameCore::Player::ComponentID(nullptr)) {
+        GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+        const GameCore::City::Instance * const pCity = GameCore::City::CManager::GetCity(kPlotCity);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xd857b21b, static_cast<uint>(eActivationSubType)),
+            pCity->GetComponentID(), pkPlot->GetLocation(),
             static_cast<int>(eImprovement), static_cast<int>(pkPlot->GetImprovementOwner()),
-            static_cast<int>(modifiedGoody));
+            iGold);
     }
     GameCore::Map::EditInstance().GetImprovementBuilder().SetImprovementType(
         const_cast<GameCore::Map::Plot::Instance *>(pkPlot), GameCore::ImprovementTypes(-1),
@@ -451,8 +446,8 @@ void GameCore::Rules::Improvements::Instance::ExecuteImprovementCaptures(
             !pkOwningPlayer->GetImprovements().IsOccupiedByEnemy(ownedImprovementPlotID)) continue;
         if (improvementDef->GetAirSlots() > 0) {
             GameCore::ObjectPairing::Manager & kPairingMgr = GameCore::ObjectPairing::Manager::GetInstance();
-                    GameCore::Player::ComponentID kImprovementID = pkPlot->GetImprovementID();
-        if (kImprovementID != kPairingMgr.GetParent(kImprovementID)) {
+            GameCore::Player::ComponentID kImprovementID = pkPlot->GetImprovementID();
+            if (kImprovementID != kPairingMgr.GetParent(kImprovementID)) {
                 const GameCore::ObjectPairing::IDArray kChildArray = kPairingMgr.GetChildren(kImprovementID);
                 for (GameCore::ObjectPairing::IDArray::const_iterator it = kChildArray.begin();
                      it != kChildArray.end(); ++it) {
@@ -466,10 +461,9 @@ void GameCore::Rules::Improvements::Instance::ExecuteImprovementCaptures(
                     Localization::String szSummary =
                         Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
                     szSummary << unit->GetName();
-                    const GameCore::PlayerTypes ePlayer = unit->GetOwner();
-                    GameCore::Reporting::Notification::Type hType(0xf9daff70);
-                    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-                    GameCore::Reporting::Notification::Send(ePlayer, hType, kLocation, szMessage, szSummary);
+                    GameCore::Reporting::Notification::Send(
+                        unit->GetOwner(), GameCore::Reporting::Notification::Type(0xf9daff70),
+                        pkPlot->GetLocation(), szMessage, szSummary);
                     GameCore::Unit::Manager::Edit().Kill(unit, true, GameCore::PlayerTypes(-1));
                 }
             }
