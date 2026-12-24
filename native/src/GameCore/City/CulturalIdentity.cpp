@@ -25,7 +25,7 @@
 #include "GameCore/City/Trade.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategicUnitProduction.inl"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Definition/DefinitionCollection.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
@@ -912,47 +912,44 @@ int CulturalIdentity::SpawnRebelPartisans(
     const GameCore::Player::Instance& kCityOwner = Context::Globals::GetPlayer(GetCity().GetOwner());
     const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
     const GameCore::Player::List& kBarbs = kPlayerManager.GetAliveBarbarians();
+    if (kBarbs.size() == 0) return 0;
+
+    GameCore::PlotCoord kLocation;
+    if (pkPlot)
+        kLocation = pkPlot->GetLocation();
+    else
+        kLocation = GetCity().GetLocation();
+
     int iUnitsSpawned = 0;
-    if (kBarbs.size() > 0) {
-        GameCore::PlotCoord kLocation;
-        if (pkPlot)
-            kLocation = pkPlot->GetLocation();
-        else
-            kLocation = GetCity().GetLocation();
-
-        const auto& kTags = GameCore::Definitions::GetUnit_RebellionTagDefinitions();
-        for (GameCore::Definition::Unit_RebellionTag* const& kUnitTag : kTags) {
-            if (kUnitTag->GetRebellionLevel() != iRebellionLevel ||
-                kUnitTag->GetNumCreated() <= 0) continue;
-
+    const auto& kTags = GameCore::Definitions::GetUnit_RebellionTagDefinitions();
+    for (GameCore::Definition::Unit_RebellionTag* const& kUnitTag : kTags) {
+        if (kUnitTag->GetRebellionLevel() != iRebellionLevel) continue;
+        for (int iI = 0; iI < kUnitTag->GetNumCreated(); ++iI) {
             ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> desiredTags;
             desiredTags.push_back(GameCore::Utilities::MakeHash(kUnitTag->GetTag()));
             ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> forbiddenTags;
-            if (const char* szForbiddenTag = kUnitTag->GetForbiddenTag())
+            const char* szForbiddenTag = kUnitTag->GetForbiddenTag();
+            if (szForbiddenTag)
                 forbiddenTags.push_back(GameCore::Utilities::MakeHash(szForbiddenTag));
             forbiddenTags.push_back(GameCore::Utilities::MakeHash("UNITTYPE_MAJOR_CIV_ONLY"));
 
-            int iI = 0;
-            const auto& kUnitProduction = kCityOwner.GetGrandStrategicAI().GetUnitProduction();
-            for (; iI < kUnitTag->GetNumCreated(); ++iI) {
-                const GameCore::UnitTypes eUnit = kUnitProduction.GetBestUnitWith(
+            const GameCore::UnitTypes eUnit =
+                kCityOwner.GetGrandStrategicAI().GetUnitProduction().GetBestUnitWith(
                     desiredTags, forbiddenTags, kCityOwner.GetID());
-                if (eUnit != GameCore::UnitTypes::NO_UNIT) {
-                    GameCore::Unit::Instance* pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
-                        kBarbs[0], eUnit, kLocation);
-                    GameCore::PlotCoord kNewCoord;
-                    const auto eResult = GameCore::Unit::Placement::IsValidLocation(
-                        pkUnit, kLocation, 0x20, &kNewCoord, 4, {});
-                    if (static_cast<int>(eResult) == 2) {
-                        GameCore::Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
-                        pkUnit->FinishMoves();
-                        Context::Globals::GetGame()->GetSignals().OnUnitCreatedInCity.Dispatch(pkUnit, nullptr);
-                        ++iUnitsSpawned;
-                    } else {
-                        GameCore::Unit::Manager::Edit().Kill(
-                            pkUnit, false, static_cast<GameCore::PlayerTypes>(-1));
-                    }
-                }
+            if (eUnit == GameCore::UnitTypes::NO_UNIT) continue;
+            GameCore::Unit::Instance* pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
+                kBarbs[0], eUnit, kLocation);
+            GameCore::PlotCoord kNewCoord;
+            const auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                pkUnit, kLocation, 0x20, &kNewCoord, 4, {});
+            if (static_cast<int>(eResult) == 2) {
+                GameCore::Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
+                pkUnit->FinishMoves();
+                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+                ++iUnitsSpawned;
+            } else {
+                GameCore::Unit::Manager::Edit().Kill(
+                    pkUnit, false, static_cast<GameCore::PlayerTypes>(-1));
             }
         }
     }
@@ -964,147 +961,139 @@ GameCore::FixedPoint CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRati
     GameCore::PlayerTypes eCityPlayer, GameCore::PlotCoord kCityLocation,
     GameCore::PlayerTypes eCityLiberator, GameCore::City::CityIdentityPressureList* pkSourcesList,
     bool assumeCityConquered, bool absoluteAmount) {
+    if (eCityPlayer == PlayerTypes::NO_PLAYER) return FixedPoint(0);
     FixedPoint xMyPressure(0);
     FixedPoint xForeignPressure(0);
-    if (eCityPlayer == PlayerTypes::NO_PLAYER) return FixedPoint(0);
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     if (pkMap && kCityLocation.IsValid()) {
-        const unsigned int uiRadius =
-            Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_RADIUS_CUTOFF();
-        const auto visitor = [eCityPlayer, kCityLocation, eCityLiberator,
-                              &xMyPressure, &xForeignPressure, pkSourcesList, assumeCityConquered](
-                                 const GameCore::Map::Plot::Instance* pkPlot) {
-            if (!pkPlot) return;
-            const GameCore::City::Instance* pkSourceCity =
-                GameCore::City::CManager::GetCityAt(pkPlot->GetLocation());
-            if (pkSourceCity) {
-                GameCore::PlayerTypes ePlotCityOwner = pkSourceCity->GetOwner();
-                if (assumeCityConquered && pkPlot->GetLocation() == kCityLocation)
-                    ePlotCityOwner = eCityPlayer;
-                const GameCore::Player::Instance& kAffectedPlayer =
-                    Context::Globals::GetPlayer(ePlotCityOwner);
-                bool bCityRejectedByPlotCityOwner = false;
-                if (const GameCore::City::Instance* pkCity =
-                        GameCore::City::CManager::GetCityAt(kCityLocation)) {
-                    bCityRejectedByPlotCityOwner =
-                        pkCity->GetCulturalIdentity().HasBeenRejectedByPlayer(ePlotCityOwner);
-                }
-                if (CanIgnoreIdentityPressureFromPlayer(eCityPlayer, ePlotCityOwner) ||
-                    ePlotCityOwner == eCityLiberator || bCityRejectedByPlotCityOwner) return;
-                const bool bPlotCityIsSamePlayer = ePlotCityOwner == eCityPlayer;
-                bool bPlotCityIsTeammate = false;
-                bool bPlotCityIsMetOtherMajorPlayer = false;
-                if (!bPlotCityIsSamePlayer) {
-                    bPlotCityIsTeammate =
+        pkMap->IterateNeighbors(kCityLocation,
+            Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_RADIUS_CUTOFF(),
+            // Linux XP2 RVA 0x2878190
+            [eCityPlayer, kCityLocation, eCityLiberator,
+             &xMyPressure, &xForeignPressure, pkSourcesList, assumeCityConquered](
+                const GameCore::Map::Plot::Instance* pkPlot) {
+                if (!pkPlot) return;
+                const GameCore::City::Instance* pkSourceCity =
+                    GameCore::City::CManager::GetCityAt(pkPlot->GetLocation());
+                if (pkSourceCity) {
+                    GameCore::PlayerTypes ePlotCityOwner = pkSourceCity->GetOwner();
+                    if (assumeCityConquered && pkPlot->GetLocation() == kCityLocation)
+                        ePlotCityOwner = eCityPlayer;
+                    const GameCore::Player::Instance& kAffectedPlayer =
+                        Context::Globals::GetPlayer(ePlotCityOwner);
+                    bool bCityRejectedByPlotCityOwner = false;
+                    if (const GameCore::City::Instance* pkCity =
+                            GameCore::City::CManager::GetCityAt(kCityLocation)) {
+                        bCityRejectedByPlotCityOwner =
+                            pkCity->GetCulturalIdentity().HasBeenRejectedByPlayer(ePlotCityOwner);
+                    }
+                    if (CanIgnoreIdentityPressureFromPlayer(eCityPlayer, ePlotCityOwner) ||
+                        ePlotCityOwner == eCityLiberator || bCityRejectedByPlotCityOwner) return;
+                    const bool bPlotCityIsSamePlayer = ePlotCityOwner == eCityPlayer;
+                    const bool bPlotCityIsTeammate = !bPlotCityIsSamePlayer &&
                         GameCore::Rules::Players::Get().AreOnSameTeam(ePlotCityOwner, eCityPlayer);
-                    if (kAffectedPlayer.GetDiplomacy().HasMet(eCityPlayer))
-                        bPlotCityIsMetOtherMajorPlayer = kAffectedPlayer.IsMajor();
-                }
-                if (bPlotCityIsTeammate ||
-                    (!bPlotCityIsSamePlayer && !bPlotCityIsMetOtherMajorPlayer &&
-                     !kAffectedPlayer.IsFreeCities())) return;
-                GameCore::City::CityIdentityPressure kPlotCityIdentityPressure;
-                kPlotCityIdentityPressure.kCityID = pkSourceCity->GetComponentID();
-                kPlotCityIdentityPressure.xIdentityPressureFromOwnership =
-                    pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromOwnership(eCityPlayer);
-                if (ePlotCityOwner != eCityPlayer && kAffectedPlayer.IsFreeCities()) {
-                    const GameCore::Player::Instance& kCityPlayer =
-                        Context::Globals::GetPlayer(eCityPlayer);
-                    if (kCityPlayer.IsMajor()) {
-                        const GameCore::Definition::Difficulty* pDifficultyDef =
-                            GameCore::Definitions::GetDifficultyDefinitions().At(
-                                static_cast<unsigned int>(kCityPlayer.GetHandicap()));
-                        if (pDifficultyDef) {
-                            kPlotCityIdentityPressure.xIdentityPressureFromPopulation =
-                                pkSourceCity->GetCulturalIdentity()
-                                    .GetIdentityPressureFromPopulation(eCityPlayer, kCityLocation) *
-                                FixedPoint(static_cast<float>(
-                                    pDifficultyDef->GetProperty(0xdaee0b65u)));
-                        }
-                    }
-                } else {
-                    kPlotCityIdentityPressure.xIdentityPressureFromPopulation =
-                        pkSourceCity->GetCulturalIdentity()
-                            .GetIdentityPressureFromPopulation(eCityPlayer, kCityLocation);
-                }
-                kPlotCityIdentityPressure.xIdentityPressureFromAges =
-                    pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromAges(eCityPlayer);
-                kPlotCityIdentityPressure.xIdentityPressureFromModifiers =
-                    pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromModifiers(eCityPlayer);
-                if (ePlotCityOwner == eCityPlayer)
-                    xMyPressure += kPlotCityIdentityPressure.GetIdentityPressureTotal();
-                else
-                    xForeignPressure += kPlotCityIdentityPressure.GetIdentityPressureTotal();
-                if (pkSourcesList) pkSourcesList->push_back(kPlotCityIdentityPressure);
-            } else {
-                if (pkPlot->GetLocation() == kCityLocation) {
-                    const GameCore::Player::Instance& kCityPlayer =
-                        Context::Globals::GetPlayer(eCityPlayer);
-                    GameCore::City::Instance*const pkCityPlayerCapital =
-                        kCityPlayer.GetCities().GetCapitalCity();
-                    const GameCore::Configuration::Game::Instance*const pkConfig =
-                        Context::Globals::GetConfiguration();
-                    int iAssumedStartingCitizens = 0;
-                    if (pkConfig) {
-                        iAssumedStartingCitizens = pkCityPlayerCapital
-                            ? GameCore::Player::Initializer::GetStartingOtherPopulation(*pkConfig)
-                            : GameCore::Player::Initializer::GetStartingCapitalPopulation(*pkConfig);
-                    }
-                    const GameCore::ContinentTypes eCityContinent = pkPlot->GetContinentType();
-                    const GameCore::ContinentTypes eHomeContinent = kCityPlayer.GetCities().GetHomeContinent();
-                    if (eCityContinent != eHomeContinent) {
-                        if (eCityContinent != GameCore::ContinentTypes(-1)) {
-                            if (eHomeContinent != GameCore::ContinentTypes(-1)) {
-                                iAssumedStartingCitizens +=
-                                    kCityPlayer.GetCities().GetExtraStartingPopulationOffHomeContinent();
+                    const bool bPlotCityIsMetOtherMajorPlayer = ePlotCityOwner != eCityPlayer &&
+                        kAffectedPlayer.GetDiplomacy().HasMet(eCityPlayer) && kAffectedPlayer.IsMajor();
+                    if (bPlotCityIsTeammate ||
+                        (!bPlotCityIsSamePlayer && !bPlotCityIsMetOtherMajorPlayer &&
+                         !kAffectedPlayer.IsFreeCities())) return;
+                    GameCore::City::CityIdentityPressure kPlotCityIdentityPressure;
+                    kPlotCityIdentityPressure.kCityID = pkSourceCity->GetComponentID();
+                    kPlotCityIdentityPressure.xIdentityPressureFromOwnership =
+                        pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromOwnership(eCityPlayer);
+                    if (!bPlotCityIsSamePlayer && kAffectedPlayer.IsFreeCities()) {
+                        const GameCore::Player::Instance& kCityPlayer =
+                            Context::Globals::GetPlayer(eCityPlayer);
+                        if (kCityPlayer.IsMajor()) {
+                            const GameCore::Definition::Difficulty* pDifficultyDef =
+                                GameCore::Definitions::GetDifficultyDefinitions().At(
+                                    static_cast<unsigned int>(kCityPlayer.GetHandicap()));
+                            if (pDifficultyDef) {
+                                kPlotCityIdentityPressure.xIdentityPressureFromPopulation =
+                                    pkSourceCity->GetCulturalIdentity()
+                                        .GetIdentityPressureFromPopulation(eCityPlayer, kCityLocation) *
+                                    FixedPoint(static_cast<float>(
+                                        pDifficultyDef->GetProperty(0xdaee0b65u)));
                             }
                         }
-                    }
-                    FixedPoint xIdentityPerCitizen(
-                        Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_BASE());
-                    if (pkCityPlayerCapital) {
-                        xIdentityPerCitizen += pkCityPlayerCapital->GetCulturalIdentity()
-                            .GetIdentityPressureFromModifiers(eCityPlayer);
                     } else {
-                        xIdentityPerCitizen =
-                            Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_CAPITAL();
+                        kPlotCityIdentityPressure.xIdentityPressureFromPopulation =
+                            pkSourceCity->GetCulturalIdentity()
+                                .GetIdentityPressureFromPopulation(eCityPlayer, kCityLocation);
                     }
-                    const FixedPoint xAssumedStartingCitizens(iAssumedStartingCitizens);
-                    xMyPressure += xIdentityPerCitizen * xAssumedStartingCitizens;
+                    kPlotCityIdentityPressure.xIdentityPressureFromAges =
+                        pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromAges(eCityPlayer);
+                    kPlotCityIdentityPressure.xIdentityPressureFromModifiers =
+                        pkSourceCity->GetCulturalIdentity().GetIdentityPressureFromModifiers(eCityPlayer);
+                    if (bPlotCityIsSamePlayer)
+                        xMyPressure += kPlotCityIdentityPressure.GetIdentityPressureTotal();
+                    else
+                        xForeignPressure += kPlotCityIdentityPressure.GetIdentityPressureTotal();
+                    if (pkSourcesList) pkSourcesList->push_back(kPlotCityIdentityPressure);
+                } else {
+                    if (pkPlot->GetLocation() == kCityLocation) {
+                        const GameCore::Player::Instance& kCityPlayer =
+                            Context::Globals::GetPlayer(eCityPlayer);
+                        GameCore::City::Instance*const pkCityPlayerCapital =
+                            kCityPlayer.GetCities().GetCapitalCity();
+                        const GameCore::Configuration::Game::Instance*const pkConfig =
+                            Context::Globals::GetConfiguration();
+                        int iAssumedStartingCitizens = 0;
+                        if (pkConfig) {
+                            iAssumedStartingCitizens = pkCityPlayerCapital
+                                ? GameCore::Player::Initializer::GetStartingOtherPopulation(*pkConfig)
+                                : GameCore::Player::Initializer::GetStartingCapitalPopulation(*pkConfig);
+                        }
+                        const GameCore::ContinentTypes eCityContinent = pkPlot->GetContinentType();
+                        const GameCore::ContinentTypes eHomeContinent = kCityPlayer.GetCities().GetHomeContinent();
+                        if (eHomeContinent != GameCore::ContinentTypes(-1) &&
+                            eCityContinent != GameCore::ContinentTypes(-1) && eCityContinent != eHomeContinent) {
+                            iAssumedStartingCitizens +=
+                                kCityPlayer.GetCities().GetExtraStartingPopulationOffHomeContinent();
+                        }
+                        FixedPoint xIdentityPerCitizen(
+                            Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_BASE());
+                        if (pkCityPlayerCapital) {
+                            xIdentityPerCitizen += pkCityPlayerCapital->GetCulturalIdentity()
+                                .GetIdentityPressureFromModifiers(eCityPlayer);
+                        } else {
+                            xIdentityPerCitizen =
+                                Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_CAPITAL();
+                        }
+                        xMyPressure += xIdentityPerCitizen * FixedPoint(iAssumedStartingCitizens);
+                    }
                 }
-            }
-        };
-        pkMap->IterateNeighbors(kCityLocation, uiRadius, visitor);
+            });
     }
     if (absoluteAmount) return xMyPressure - xForeignPressure;
-    if (xMyPressure == FixedPoint(0) && xForeignPressure == FixedPoint(0)) return FixedPoint(0);
-    const FixedPoint xLoyaltyMax(
-        Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_LOYALTY());
-    const FixedPoint xLoyaltyNeutral(
-        Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_NEUTRAL_LOYALTY());
-    const FixedPoint xRatioMax(static_cast<float>(
-        Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_RATIO()));
-    const FixedPoint xRatioNeutral(static_cast<float>(
-        Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_NEUTRAL_RATIO()));
     FixedPoint xLoyaltyPerTurn(0);
-    if (xMyPressure == FixedPoint(0)) {
-        xLoyaltyPerTurn = -xLoyaltyMax;
-    } else if (xForeignPressure == FixedPoint(0)) {
-        xLoyaltyPerTurn = xLoyaltyMax;
-    } else if (xRatioMax != xRatioNeutral) {
-        const FixedPoint xDominant = xMyPressure > xForeignPressure ? xMyPressure : xForeignPressure;
-        const FixedPoint xSubordinate = xMyPressure < xForeignPressure ? xMyPressure : xForeignPressure;
-        const FixedPoint xRatio = xDominant / xSubordinate;
-        FixedPoint xClampedRatio = xRatio;
-        if (xClampedRatio > xRatioMax) xClampedRatio = xRatioMax;
-        if (xClampedRatio < xRatioNeutral) xClampedRatio = xRatioNeutral;
-        const FixedPoint xLinearInterpolateFactor =
-            (xClampedRatio - xRatioNeutral) / (xRatioMax - xRatioNeutral);
-        xLoyaltyPerTurn = xLoyaltyNeutral + xLinearInterpolateFactor * (xLoyaltyMax - xLoyaltyNeutral);
-        if (xLoyaltyPerTurn > xLoyaltyMax) xLoyaltyPerTurn = xLoyaltyMax;
-        if (xLoyaltyPerTurn < xLoyaltyNeutral) xLoyaltyPerTurn = xLoyaltyNeutral;
+    if (xMyPressure != FixedPoint(0) || xForeignPressure != FixedPoint(0)) {
+        const FixedPoint xLoyaltyMax(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_LOYALTY());
+        const FixedPoint xLoyaltyNeutral(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_NEUTRAL_LOYALTY());
+        const FixedPoint xRatioMax(static_cast<float>(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_MAX_RATIO()));
+        const FixedPoint xRatioNeutral(static_cast<float>(
+            Context::Globals::GetParameters()->LOYALTY_PER_TURN_FROM_NEARBY_CITIZEN_PRESSURE_NEUTRAL_RATIO()));
+        if (xMyPressure == FixedPoint(0)) {
+            xLoyaltyPerTurn = -xLoyaltyMax;
+        } else if (xForeignPressure == FixedPoint(0)) {
+            xLoyaltyPerTurn = xLoyaltyMax;
+        } else if (xRatioMax != xRatioNeutral) {
+            const FixedPoint xDominant = xMyPressure > xForeignPressure ? xMyPressure : xForeignPressure;
+            const FixedPoint xSubordinate = xMyPressure < xForeignPressure ? xMyPressure : xForeignPressure;
+            FixedPoint xRatio = xDominant / xSubordinate;
+            xRatio = (xRatio > xRatioNeutral ? xRatio : xRatioNeutral) < xRatioMax
+                ? (xRatio > xRatioNeutral ? xRatio : xRatioNeutral) : xRatioMax;
+            const FixedPoint xLinearInterpolateFactor =
+                (xRatio - xRatioNeutral) / (xRatioMax - xRatioNeutral);
+            xLoyaltyPerTurn = xLoyaltyNeutral + xLinearInterpolateFactor * (xLoyaltyMax - xLoyaltyNeutral);
+            xLoyaltyPerTurn = (xLoyaltyPerTurn > xLoyaltyNeutral ? xLoyaltyPerTurn : xLoyaltyNeutral) < xLoyaltyMax
+                ? (xLoyaltyPerTurn > xLoyaltyNeutral ? xLoyaltyPerTurn : xLoyaltyNeutral) : xLoyaltyMax;
+            if (xForeignPressure > xMyPressure) xLoyaltyPerTurn *= FixedPoint(-1);
+        }
     }
-    if (xForeignPressure > xMyPressure) xLoyaltyPerTurn *= FixedPoint(-1);
     return xLoyaltyPerTurn;
 }
 
@@ -1190,7 +1179,6 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGreatWorks(
     if (eCityPlayer == PlayerTypes::NO_PLAYER) return FixedPoint(0);
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     if (!pkMap || !kCityLocation.IsValid()) return FixedPoint(0);
-    FixedPoint xIdentityPerTurn(0);
     const auto calculate = [pkMap, eCityPlayer, kCityLocation, eCityLiberator, pkSourcesList](
                                GameCore::PlayerTypes ePlayer) {
         FixedPoint xIdentityPerTurn(0);
@@ -1243,6 +1231,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGreatWorks(
         }
         return xIdentityPerTurn;
     };
+    FixedPoint xIdentityPerTurn(0);
     if (eIdentityPlayer != PlayerTypes::NO_PLAYER) {
         xIdentityPerTurn += calculate(eIdentityPlayer);
     } else {

@@ -2,7 +2,7 @@
 #include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategicUnitProduction.inl"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"

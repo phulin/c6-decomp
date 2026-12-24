@@ -1,7 +1,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantCityYieldEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategicUnitProduction.inl"
 #include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "FixedPointT.inl"
