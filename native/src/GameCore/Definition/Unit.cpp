@@ -52,16 +52,6 @@ bool GameCore::Definition::Unit::IsUseMaxMeleeTrainedStrength() const {
     return m_UseMaxMeleeTrainedStrength;
 }
 
-// Linux XP2 RVA 0x21c1000
-int32 GameCore::Definition::Unit::GetRange() const {
-    return m_Range;
-}
-
-// Linux XP2 RVA 0x21c1010
-int32 GameCore::Definition::Unit::GetAntiAirCombat() const {
-    return m_AntiAirCombat;
-}
-
 // Linux XP2 RVA 0x21d63e0
 int32 GameCore::Definition::Unit::GetSpreadCharges() const {
     return m_SpreadCharges;

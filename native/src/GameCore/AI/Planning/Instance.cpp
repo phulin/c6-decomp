@@ -1,3 +1,5 @@
+#include "GameCore/Combat/AttackType.inl"
+#include "GameCore/Combat/Results.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "Types/VectorCapacity.inl"
 #include "FixedPointT.inl"
@@ -141,16 +143,15 @@ void Instance::DoCombatSimulations() {
         simulatedCombat.SetUnit(GameCore::Combat::MEMBER_ATTACKER, m_unit);
 
         int hitPointsToKill;
-        GameCore::Unit::Instance * defendingUnit = nullptr;
-        GameCore::District::Instance * defendingDistrict = nullptr;
         if (targetInfo.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
             targetInfo.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT) {
-            defendingUnit = GameCore::Unit::CManager::EditUnit(targetInfo.TargetId);
+            GameCore::Unit::Instance * defendingUnit = GameCore::Unit::CManager::EditUnit(targetInfo.TargetId);
             if (!defendingUnit || defendingUnit->IsDelayedDeath()) continue;
             simulatedCombat.SetUnit(GameCore::Combat::MEMBER_DEFENDER, defendingUnit);
             hitPointsToKill = defendingUnit->GetMaxDamage() - defendingUnit->GetDamage();
         } else if (targetInfo.TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT) {
-            defendingDistrict = GameCore::City::CManager::EditDistrict(targetInfo.TargetId);
+            GameCore::District::Instance * defendingDistrict =
+                GameCore::City::CManager::EditDistrict(targetInfo.TargetId);
             if (!defendingDistrict) continue;
             simulatedCombat.SetDistrict(GameCore::Combat::MEMBER_DEFENDER, defendingDistrict);
             hitPointsToKill = defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) -
@@ -171,8 +172,8 @@ void Instance::DoCombatSimulations() {
         if (targetInfo.TargetType == GameCore::AI::TARGET_TRADER) attackDamage = 150;
 
         const int attackSelfDamage = simulatedCombat.GetDamageTo(GameCore::Combat::MEMBER_ATTACKER);
-        const bool isReligiousCombat = simulatedCombat.GetType() == GameCore::CombatTypes::COMBAT_RELIGIOUS;
-        if (!isReligiousCombat) {
+        const bool simulatedReligiousCombat = simulatedCombat.GetType() == GameCore::CombatTypes::COMBAT_RELIGIOUS;
+        if (!simulatedReligiousCombat) {
             const int religiousDamage = static_cast<int>(static_cast<float>(hitPointsToKill) * 1.5f);
             if (targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT) attackDamage = religiousDamage;
             if (targetInfo.TargetType == GameCore::AI::TARGET_TRADER) attackDamage = religiousDamage;
@@ -183,16 +184,15 @@ void Instance::DoCombatSimulations() {
         targetInfo.IsKillAttack[0] = attackDamage >= hitPointsToKill;
         if (attackDamage > hitPointsToKill) m_hasKill = true;
         for (uint uiTargetIndex = 1; uiTargetIndex < static_cast<uint>(targetInfo.NumAttackPositions); ++uiTargetIndex) {
-            targetInfo.ExpectedDamage[uiTargetIndex] = targetInfo.ExpectedDamage[0];
-            targetInfo.ExpectedSelfDamage[uiTargetIndex] = targetInfo.ExpectedSelfDamage[0];
-            targetInfo.IsKillAttack[uiTargetIndex] = targetInfo.IsKillAttack[0];
+            targetInfo.ExpectedDamage[uiTargetIndex] = targetInfo.ExpectedDamage[uiTargetIndex - 1];
+            targetInfo.ExpectedSelfDamage[uiTargetIndex] = targetInfo.ExpectedSelfDamage[uiTargetIndex - 1];
+            targetInfo.IsKillAttack[uiTargetIndex] = targetInfo.IsKillAttack[uiTargetIndex - 1];
         }
 
-        const bool religiousAttacker = targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT &&
+        const bool isReligiousCombat = targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT &&
             m_unit->GetReligion().GetReligiousStrength() > 0;
-        const bool priorityUnit = targetInfo.TargetType >= GameCore::AI::TARGET_LOW_PRIORITY_UNIT &&
-            targetInfo.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT;
-        if (religiousAttacker || priorityUnit) {
+        if ((targetInfo.TargetType >= GameCore::AI::TARGET_LOW_PRIORITY_UNIT &&
+             targetInfo.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT) || isReligiousCombat) {
             simulatedCombat.SetUnit(GameCore::Combat::MEMBER_ATTACKER,
                 simulatedCombat.GetUnit(GameCore::Combat::MEMBER_DEFENDER));
         } else {
@@ -227,110 +227,125 @@ void Instance::AddReachablePosition(const GameCore::PlotCoord & location, const 
     if (!GameCore::Unit::Placement::IsValidLocation(m_unit->GetFormation(), location, 1, nullptr, INT32_MAX, {})) return;
 
     if (!combatOnly) {
-        iterator itr = m_availablePlots.begin();
-        const iterator end = m_availablePlots.end();
-        for (; itr != end; ++itr) {
-            GameCore::AI::Planning::Instance::MoveInformation & move = *itr;
+        bool alreadyOnList = false;
+        for (MoveInformation & move : m_availablePlots) {
             if (move.ReachablePosition == location) {
                 if (move.NumTurns - 1u >= numTurns ||
                     (move.NumTurns == numTurns && movesRemaining > move.MovesRemaining)) {
                     move.NumTurns = numTurns;
                     move.MovesRemaining = movesRemaining;
                 }
-                return;
-            }
-        }
-
-        m_availablePlots.push_back();
-        m_availablePlots.back().ReachablePosition = location;
-        m_availablePlots.back().NumTurns = numTurns;
-        m_availablePlots.back().MovesRemaining = movesRemaining;
-        return;
-    }
-
-    const bool bPlotIsWater = plot->IsWater();
-    const bool bPlotIsCity = plot->IsCity();
-    for (GameCore::AI::Planning::Instance::TargetInformation & targetInfo : m_availableTargets) {
-        GameCore::PlotCoord moveLocation(location);
-        const GameCore::PlotCoord targetLocation(targetInfo.TargetLocation);
-        int distance = map->GetPlotDistance(moveLocation, targetLocation);
-        const GameCore::AI::AiTargetType targetType = targetInfo.TargetType;
-        if (targetType != GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT &&
-            (targetType < GameCore::AI::TARGET_CIVILIAN ||
-             targetType > GameCore::AI::TARGET_HIGH_PRIORITY_UNIT)) continue;
-
-        int attackTurn = static_cast<int>(numTurns);
-        if (!distance && (!m_combatRange || targetType == GameCore::AI::TARGET_CIVILIAN)) {
-            if ((m_eUnitDomain == static_cast<GameCore::DomainTypes>(2) && bPlotIsWater) ||
-                (m_eUnitDomain == static_cast<GameCore::DomainTypes>(0) && !bPlotIsWater && !bPlotIsCity))
-                continue;
-            moveLocation = parent;
-        } else {
-            const bool checkForNextTurnAttack = !m_combatRange && distance == 1 &&
-                (movesRemaining == GameCore::FixedPoint(0) || moveLocation == m_kUnitLocation);
-            if (checkForNextTurnAttack) {
-                const GameCore::Map::ComponentIDFixedVector & mapLayerUnits =
-                    map->GetUnits().GetUnits(targetLocation, m_uiUnitLayerID);
-                bool canMoveAndAttack = true;
-                for (const GameCore::Player::ComponentID & plotUnit : mapLayerUnits) {
-                    if (plotUnit.GetOwner() != m_eUnitOwner) {
-                        canMoveAndAttack = false;
-                        break;
-                    }
-                }
-                if (canMoveAndAttack) distance = 0;
-            }
-            if (movesRemaining == GameCore::FixedPoint(0) ||
-                (moveLocation != m_kUnitLocation && !m_bUnitCanAttackAfterMoving))
-                ++attackTurn;
-        }
-
-        if (distance > m_combatRange || targetInfo.NumAttackPositions >=
-            GameCore::AI::Planning::Instance::TargetInformation::MAX_NUMBER_ATTACK_POSITIONS)
-            continue;
-        if (m_eUnitDomain == static_cast<GameCore::DomainTypes>(2)) {
-            if (!m_iUnitRange && map->GetPlotUnchecked(targetLocation)->IsWater()) continue;
-            if (m_iUnitRange > 0 && map->GetPlotUnchecked(moveLocation)->IsWater()) continue;
-        }
-        if (distance > 0 && (targetType == GameCore::AI::TARGET_CIVILIAN ||
-                             targetType == GameCore::AI::TARGET_RELIGIOUS_UNIT ||
-                             targetType == GameCore::AI::TARGET_TRADER)) continue;
-
-        bool alreadyOnList = false;
-        for (int i = 0; i < targetInfo.NumAttackPositions; ++i) {
-            if (targetInfo.AttackPositions[i] == moveLocation) {
                 alreadyOnList = true;
                 break;
             }
         }
-        if (alreadyOnList) continue;
 
-        const bool isReligiousCombat = targetType == GameCore::AI::TARGET_RELIGIOUS_UNIT &&
-            m_bHasReligiousStrength;
-        if (!isReligiousCombat && !m_bUnitIsCombat) continue;
-        if (targetType == GameCore::AI::TARGET_RELIGIOUS_UNIT && !isReligiousCombat &&
-            GameCore::Game::DiplomaticRelations::Get().GetWarType(
-                m_eUnitOwner, targetInfo.TargetId.GetOwner()) == static_cast<GameCore::WarTypes>(-1)) continue;
-        if (targetType >= GameCore::AI::TARGET_CIVILIAN &&
-            targetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT) {
-            const GameCore::Unit::Instance * defendingUnit =
-                GameCore::Unit::CManager::GetUnit(targetInfo.TargetId);
-            if (!defendingUnit || defendingUnit->IsDelayedDeath()) continue;
-        } else if (targetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT) {
-            if (!GameCore::City::CManager::EditDistrict(targetInfo.TargetId)) continue;
+        if (!alreadyOnList) {
+            m_availablePlots.push_back();
+            m_availablePlots.back().ReachablePosition = location;
+            m_availablePlots.back().NumTurns = numTurns;
+            m_availablePlots.back().MovesRemaining = movesRemaining;
         }
-        if (distance >= 2 && m_combatRange >= 2 &&
-            !GameCore::Unit::Sight::Manager::CanSeePlot(
-                m_unit, m_eUnitOwner, distance, moveLocation, targetLocation)) continue;
+    } else {
+        const bool bPlotIsWater = plot->IsWater();
+        const bool bPlotIsCity = plot->IsCity();
+        for (GameCore::AI::Planning::Instance::TargetInformation & targetInfo : m_availableTargets) {
+            GameCore::PlotCoord moveLocation(location);
+            GameCore::PlotCoord targetLocation(targetInfo.TargetLocation);
+            int distance = map->GetPlotDistance(moveLocation, targetInfo.TargetLocation);
+            int attackTurn = static_cast<int>(numTurns);
+            if (targetInfo.TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT ||
+                (targetInfo.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
+                 targetInfo.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT)) {
+                bool checkForNextTurnAttack = true;
+                if (!m_combatRange || (targetInfo.TargetType == GameCore::AI::TARGET_CIVILIAN && !distance)) {
+                    switch (distance) {
+                    case 0:
+                        if (m_eUnitDomain == static_cast<GameCore::DomainTypes>(2) && bPlotIsWater) continue;
+                        if (m_eUnitDomain == static_cast<GameCore::DomainTypes>(0) && !bPlotIsWater && !bPlotIsCity)
+                            continue;
+                        moveLocation = parent;
+                        checkForNextTurnAttack = false;
+                        break;
+                    case 1:
+                        if (movesRemaining == GameCore::FixedPoint(0) || moveLocation == m_kUnitLocation) {
+                            bool canMoveAndAttack = true;
+                            const GameCore::Map::ComponentIDFixedVector & mapLayerUnits =
+                                map->GetUnits().GetUnits(targetLocation, m_uiUnitLayerID);
+                            for (const GameCore::Player::ComponentID & plotUnit : mapLayerUnits) {
+                                if (plotUnit.GetOwner() != m_eUnitOwner) {
+                                    canMoveAndAttack = false;
+                                    break;
+                                }
+                            }
+                            if (canMoveAndAttack) {
+                                distance = 0;
+                                checkForNextTurnAttack = movesRemaining == GameCore::FixedPoint(0);
+                            }
+                        }
+                        break;
+                    }
+                }
+                if (checkForNextTurnAttack && (movesRemaining == GameCore::FixedPoint(0) ||
+                    (moveLocation != m_kUnitLocation && !m_bUnitCanAttackAfterMoving)))
+                    ++attackTurn;
+            }
 
-        targetInfo.AttackPositions[targetInfo.NumAttackPositions] = moveLocation;
-        targetInfo.AttackTurn[targetInfo.NumAttackPositions] = attackTurn;
-        targetInfo.ExpectedDamage[targetInfo.NumAttackPositions] = 0;
-        targetInfo.ExpectedSelfDamage[targetInfo.NumAttackPositions] = 0;
-        targetInfo.ExpectedReturnDamage[targetInfo.NumAttackPositions] = 0;
-        targetInfo.ExpectedTargetReturnDamage[targetInfo.NumAttackPositions] = 0;
-        targetInfo.IsKillAttack[targetInfo.NumAttackPositions] = false;
-        ++targetInfo.NumAttackPositions;
+            if (distance <= m_combatRange && targetInfo.NumAttackPositions <
+                GameCore::AI::Planning::Instance::TargetInformation::MAX_NUMBER_ATTACK_POSITIONS) {
+                if (m_eUnitDomain == static_cast<GameCore::DomainTypes>(2)) {
+                    if (!m_iUnitRange && map->GetPlotUnchecked(targetLocation)->IsWater()) continue;
+                    if (m_iUnitRange > 0 && map->GetPlotUnchecked(moveLocation)->IsWater()) continue;
+                }
+                if (distance > 0 && (targetInfo.TargetType == GameCore::AI::TARGET_CIVILIAN ||
+                                     targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT ||
+                                     targetInfo.TargetType == GameCore::AI::TARGET_TRADER)) continue;
+
+                bool alreadyOnList = false;
+                for (int i = 0; i < targetInfo.NumAttackPositions; ++i) {
+                    if (targetInfo.AttackPositions[i] == moveLocation) {
+                        alreadyOnList = true;
+                        break;
+                    }
+                }
+                if (!alreadyOnList) {
+                    const bool isReligiousCombat = targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT &&
+                        m_bHasReligiousStrength;
+                    if (!m_bUnitIsCombat && !isReligiousCombat) continue;
+                    if (targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT &&
+                        !isReligiousCombat && m_bUnitIsCombat) {
+                        if (GameCore::Game::DiplomaticRelations::Get().GetWarType(
+                                m_eUnitOwner, targetInfo.TargetId.GetOwner()) == static_cast<GameCore::WarTypes>(-1))
+                            continue;
+                    }
+                    if (targetInfo.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
+                        targetInfo.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT) {
+                        const GameCore::Unit::Instance * defendingUnit =
+                            GameCore::Unit::CManager::GetUnit(targetInfo.TargetId);
+                        if (!defendingUnit || defendingUnit->IsDelayedDeath()) continue;
+                    } else if (targetInfo.TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT) {
+                        GameCore::District::Instance * defendingDistrict =
+                            GameCore::City::CManager::EditDistrict(targetInfo.TargetId);
+                        if (!defendingDistrict) continue;
+                    } else {
+                        continue;
+                    }
+                    if (distance >= 2 && m_combatRange >= 2) {
+                        if (!GameCore::Unit::Sight::Manager::CanSeePlot(
+                                m_unit, m_eUnitOwner, distance, moveLocation, targetLocation)) continue;
+                    }
+
+                    targetInfo.AttackPositions[targetInfo.NumAttackPositions] = moveLocation;
+                    targetInfo.AttackTurn[targetInfo.NumAttackPositions] = attackTurn;
+                    targetInfo.ExpectedDamage[targetInfo.NumAttackPositions] = 0;
+                    targetInfo.ExpectedSelfDamage[targetInfo.NumAttackPositions] = 0;
+                    targetInfo.ExpectedReturnDamage[targetInfo.NumAttackPositions] = 0;
+                    targetInfo.ExpectedTargetReturnDamage[targetInfo.NumAttackPositions] = 0;
+                    targetInfo.IsKillAttack[targetInfo.NumAttackPositions] = false;
+                    ++targetInfo.NumAttackPositions;
+                }
+            }
+        }
     }
     (void)mapWidth;
 }
