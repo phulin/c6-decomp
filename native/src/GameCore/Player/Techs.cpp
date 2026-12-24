@@ -903,8 +903,11 @@ void Techs::GrantRandomTechs(int iNumTechs) {
     GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1> technologies;
     const auto& gameTechs = Game::Techs::Get();
     for (GameCore::TechTypes eTech : gameTechs) {
-        const auto* tech = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
-        if (tech && !HasTech(eTech) && CanResearch(eTech)) technologies.push_back(eTech, 1);
+        const auto* const tech = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
+        if (tech && !HasTech(eTech) && CanResearch(eTech)) {
+            const int weight = 1;
+            technologies.push_back(eTech, weight);
+        }
     }
 
     auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);

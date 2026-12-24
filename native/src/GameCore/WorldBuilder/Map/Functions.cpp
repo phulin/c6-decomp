@@ -28,8 +28,9 @@ bool ReadMapConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase,
                 "SELECT MapSizeType from Map Where ID = ? LIMIT 1", -1)}) {
             pQuery->BindText(1, "Default", -1);
             if (pQuery->Step()) {
+                int i = 0;
                 kMapConfig.SetMapSize(static_cast<GameCore::MapSizeTypes>(
-                    GameCore::Utilities::MakeHash(pQuery->GetText(0))));
+                    GameCore::Utilities::MakeHash(pQuery->GetText(i++))));
                 bSuccess = true;
             }
         }
@@ -37,9 +38,9 @@ bool ReadMapConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase,
     Database::QueryPtr pQuery(pkDatabase->Query(
         "SELECT Name, Value from MapAttributes", -1));
     while (pQuery && pQuery->Step()) {
-        const char* pszName = pQuery->GetText(0);
-        const char* pszValue = pQuery->GetText(1);
-        ApplyMapAttribute(kConfig, pszName, pszValue);
+        int i = 0;
+        const char* name = pQuery->GetText(i++);
+        ApplyMapAttribute(kConfig, name, pQuery->GetText(i++));
     }
     return bSuccess;
 }

@@ -493,8 +493,7 @@ bool Manager::TryReBase(Instance* unit, const Map::Plot::Instance* currentBasePl
     locations.reserve(0x40);
     Rules::Movement::Get().GetReBaseLocations(unit, currentBasePlot, locations);
     if (locations.size() == 0) return false;
-    const auto& map = Map::GetInstance();
-    const auto* destination = map.GetPlot(static_cast<int>(locations.front()));
+    const auto* destination = Map::GetInstance().GetPlot(static_cast<int>(locations.front()));
     if (!destination) return false;
     return ReBaseUnit(unit, currentBasePlot->GetLocation(), destination->GetLocation(), forced);
 }
