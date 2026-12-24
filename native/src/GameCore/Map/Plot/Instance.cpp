@@ -428,11 +428,6 @@ GameCore::EraTypes Plot::Instance::GetRouteEra() const {
     return static_cast<GameCore::EraTypes>(m_kVariants.m_eRouteEra);
 }
 
-// Linux XP2 RVA 0x20ded90
-bool Plot::Instance::IsRiver() const {
-    return m_kConstants.m_iRiverCrossingCount > 0;
-}
-
 // Linux XP2 RVA 0x2bcadf0
 bool Plot::Instance::IsNEOfRiver() const {
     return m_kConstants.m_bNEOfRiver;

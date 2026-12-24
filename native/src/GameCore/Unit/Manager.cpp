@@ -1,3 +1,9 @@
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Route/Portal/Instance.inl"
+#include "GameCore/Unit/Movement/PlotEntry.inl"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
@@ -416,18 +422,17 @@ bool Manager::GetMoveToPath(const Player::ComponentID& unitID, uint endPlotID,
         uint uiModifiers = 0x4000;
         if (pkUnit->CanAttack() && pkUnit->GetAttacksRemaining() > 0) uiModifiers |= 0x10;
         Pathfinder::ResultNodeArray pathList;
-        if (Formation::Movement::TestMoveTo(pathList, pkUnit->GetFormation(), pkPlot->GetLocation(), uiModifiers) > 0) {
-            int iTurns = static_cast<int>(pathList.size());
+        int iTurns = Formation::Movement::TestMoveTo(pathList, pkUnit->GetFormation(), pkPlot->GetLocation(), uiModifiers);
+        if (iTurns > 0) {
             bResult = true;
-            if (iTurns > 0) {
+            if (pathList.size() > 0) {
                 const auto& kRouteManager = Map::Route::Manager::Get();
                 int iMapWidth = kMap.GetGridWidth();
                 int iMapHeight = kMap.GetGridHeight();
                 bool bMapWrapX = kMap.IsWrapX();
                 bool bMapWrapY = kMap.IsWrapY();
                 movementNodes.resize(pathList.size());
-                iTurns = static_cast<int>(pathList.size());
-                uint uiIndex = static_cast<uint>(iTurns);
+                uint uiIndex = pathList.size();
                 int iNextNodePortalDestination = -1;
                 while (uiIndex != 0) {
                     --uiIndex;
@@ -435,43 +440,45 @@ bool Manager::GetMoveToPath(const Player::ComponentID& unitID, uint endPlotID,
                     MovementNode& kDestNode = movementNodes[uiIndex];
                     kDestNode.Copy(kSourceNode);
                     kDestNode.m_iPortalDestination = static_cast<short>(iNextNodePortalDestination);
-                    const Map::Plot::Instance* pkSourcePlot = kMap.GetPlot(kSourceNode.m_iX, kSourceNode.m_iY);
-                    bool bIsRevealed = kPlayerVis.IsRevealed(pkSourcePlot->GetIndex());
+                    iNextNodePortalDestination = -1;
+                    pkPlot = kMap.GetPlot(kSourceNode.m_iX, kSourceNode.m_iY);
+                    bool bIsRevealed = kPlayerVis.IsRevealed(pkPlot->GetIndex());
 
-                    if (iTurns != 1 && pkSourcePlot->IsRiver()) {
+                    if (pkPlot->IsRiver() && uiIndex > 0) {
                         const Pathfinder::ResultNode& kNextSourceNode = pathList[uiIndex - 1];
                         DirectionTypes direction = kMap.GetDirectionToPlot(
                             kSourceNode.m_iX, kSourceNode.m_iY,
                             kNextSourceNode.m_iX, kNextSourceNode.m_iY);
-                        if (pkSourcePlot->IsRiverCrossing(direction) &&
-                            (kPlayerVis.IsRevealed(pkSourcePlot->GetIndex()) ||
-                             (kMap.IsPlot(kNextSourceNode.m_iX, kNextSourceNode.m_iY) &&
-                              kPlayerVis.IsRevealed(kMap.GetPlotIndex(kNextSourceNode.m_iX, kNextSourceNode.m_iY))))) {
-                            obstacles.rivers.push_back(Movement::PlotEntry(
-                                kMap.GetPlotIndex(kSourceNode.m_iX, kSourceNode.m_iY)));
+                        if (pkPlot->IsRiverCrossing(direction)) {
+                            if (kPlayerVis.IsRevealed(pkPlot->GetIndex()) ||
+                                (kMap.IsPlot(kNextSourceNode.m_iX, kNextSourceNode.m_iY) &&
+                                 kPlayerVis.IsRevealed(kMap.GetPlotIndex(kNextSourceNode.m_iX, kNextSourceNode.m_iY)))) {
+                                obstacles.rivers.push_back(Movement::PlotEntry(
+                                    kMap.GetPlotIndex(kSourceNode.m_iX, kSourceNode.m_iY)));
+                            }
                         }
                     }
 
-                    iNextNodePortalDestination = -1;
-                    if (iTurns != 1 && bIsRevealed) {
+                    if (bIsRevealed && uiIndex > 0) {
                         const Pathfinder::ResultNode& kNextSourceNode = pathList[uiIndex - 1];
-                        if (kSourceNode.GetLocation() != kNextSourceNode.GetLocation() &&
-                            !Map::IsAdjacentPlotCoord(kSourceNode.GetLocation(), kNextSourceNode.GetLocation(),
-                                                      iMapWidth, iMapHeight, bMapWrapX, bMapWrapY)) {
-                            const auto* pkFromPlotPortal = kRouteManager.GetPortalAtPlot(kSourceNode.GetLocation());
-                            const auto* pkToPlotPortal = kRouteManager.GetPortalAtPlot(kNextSourceNode.GetLocation());
-                            if (pkFromPlotPortal && pkToPlotPortal) {
-                                if (const auto* pkArea = kRouteManager.GetSharedArea(
-                                        kSourceNode.GetLocation(), kNextSourceNode.GetLocation())) {
-                                    kDestNode.m_iPortalSource = static_cast<short>(
-                                        kRouteManager.GetSourcePlotInArea(pkArea, pkFromPlotPortal->GetSourcePlots()));
-                                    iNextNodePortalDestination = kRouteManager.GetSourcePlotInArea(
-                                        pkArea, pkToPlotPortal->GetSourcePlots());
+                        if (kSourceNode.GetLocation() != kNextSourceNode.GetLocation()) {
+                            if (!Map::IsAdjacentPlotCoord(kSourceNode.GetLocation(), kNextSourceNode.GetLocation(),
+                                                          iMapWidth, iMapHeight, bMapWrapX, bMapWrapY)) {
+                                const auto* pkFromPlotPortal = kRouteManager.GetPortalAtPlot(kSourceNode.GetLocation());
+                                const auto* pkToPlotPortal = kRouteManager.GetPortalAtPlot(kNextSourceNode.GetLocation());
+                                if (pkFromPlotPortal && pkToPlotPortal) {
+                                    const auto* pkArea = kRouteManager.GetSharedArea(
+                                        kSourceNode.GetLocation(), kNextSourceNode.GetLocation());
+                                    if (pkArea) {
+                                        kDestNode.m_iPortalSource = static_cast<short>(
+                                            kRouteManager.GetSourcePlotInArea(pkArea, pkFromPlotPortal->GetSourcePlots()));
+                                        iNextNodePortalDestination = kRouteManager.GetSourcePlotInArea(
+                                            pkArea, pkToPlotPortal->GetSourcePlots());
+                                    }
                                 }
                             }
                         }
                     }
-                    --iTurns;
                 }
             }
         }

@@ -28,11 +28,6 @@ uint Route::Portal::Instance::GetExitCount() const {
     return m_aExitPlots.size();
 }
 
-// Linux XP2 RVA 0x26b1140
-const GameCore::Map::Route::Portal::Instance::SourcePlotVector & Route::Portal::Instance::GetSourcePlots() const {
-    return m_aSourcePlots;
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map {

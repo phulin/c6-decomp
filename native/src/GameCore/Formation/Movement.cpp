@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Formation/Movement.hpp"
@@ -1176,39 +1177,46 @@ void Movement::Initialize() {
 void Movement::Initialize(GameCore::Map::Instance * parent) {
     m_pkParent = parent;
     if (m_kPathFinders.size() > m_uiMaxPathFinders) m_kPathFinders.resize(m_uiMaxPathFinders);
-    for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end();) {
-        auto * pkPathfinder = itr->get();
-        if (pkPathfinder->GetWidth() != m_pkParent->GetGridWidth() ||
-            pkPathfinder->GetHeight() != m_pkParent->GetGridHeight()) {
-            itr = m_kPathFinders.erase(itr);
-            itr = m_kPathFinders.begin();
-        } else {
-            pkPathfinder->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
-            pkPathfinder->ForceReset();
-            ++itr;
+    if (m_kPathFinders.size() > 0) {
+        for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end();) {
+            if ((*itr)->GetWidth() != m_pkParent->GetGridWidth() ||
+                (*itr)->GetHeight() != m_pkParent->GetGridHeight()) {
+                itr = m_kPathFinders.erase(itr);
+            } else {
+                (*itr)->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
+                (*itr)->ForceReset();
+                ++itr;
+            }
         }
     }
-    GameCore::Pathfinder::InitializationParameters kParams;
-    kParams.iColumns = m_pkParent->GetGridWidth();
-    kParams.iRows = m_pkParent->GetGridHeight();
-    kParams.bWrapX = m_pkParent->IsWrapX();
-    kParams.bWrapY = m_pkParent->IsWrapY();
-    kParams.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDest);
-    kParams.DestValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDestValid);
-    kParams.HeuristicDelegate = nullptr;
-    kParams.CostDelegate = fastdelegate::MakeDelegate(this, &Movement::PathCost);
-    kParams.ValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathValid);
-    kParams.NotifyChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathAdd);
-    kParams.NumExtraChildrenDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeExtraChildrenCount);
-    kParams.GetExtraChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeGetExtraChildren);
-    kParams.InitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathInitialize);
-    kParams.UninitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathUninitialize);
-    while (m_kPathFinders.size() < m_uiMaxPathFinders) {
-        MovementPathFinderPtr pkPathfinder(new MovementPathFinder());
-        pkPathfinder->Initialize(kParams);
-        pkPathfinder->SetScratchPointer1(nullptr);
-        pkPathfinder->SetScratchPointer2(nullptr);
-        m_kPathFinders.push_back(std::move(pkPathfinder));
+    if (m_kPathFinders.size() < m_uiMaxPathFinders) {
+        GameCore::Pathfinder::InitializationParameters kParams;
+        kParams.iColumns = m_pkParent->GetGridWidth();
+        kParams.iRows = m_pkParent->GetGridHeight();
+        kParams.bWrapX = m_pkParent->IsWrapX();
+        kParams.bWrapY = m_pkParent->IsWrapY();
+        kParams.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDest);
+        kParams.DestValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathDestValid);
+        kParams.HeuristicDelegate = nullptr;
+        kParams.CostDelegate = fastdelegate::MakeDelegate(this, &Movement::PathCost);
+        kParams.ValidDelegate = fastdelegate::MakeDelegate(this, &Movement::PathValid);
+        kParams.NotifyChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathAdd);
+        kParams.NotifyListDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeAdd);
+        kParams.InitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathInitialize);
+        kParams.UninitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathUninitialize);
+        kParams.NumExtraChildrenDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeExtraChildrenCount);
+        kParams.GetExtraChildDelegate = fastdelegate::MakeDelegate(this, &Movement::PathNodeGetExtraChildren);
+        while (m_kPathFinders.size() < m_uiMaxPathFinders) {
+            MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Formation_Movement.cpp",
+                211, 51, 0) MovementPathFinder());
+            pkPathfinder->Initialize(kParams);
+            m_kPathFinders.push_back(std::move(pkPathfinder));
+        }
+    }
+    for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end(); ++itr) {
+        (*itr)->SetScratchPointer1(nullptr);
+        (*itr)->SetScratchPointer2(nullptr);
     }
 }
 
