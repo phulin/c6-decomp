@@ -6,6 +6,9 @@
 #include "GameCore/Game/Signals.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/MayhemTracker.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -540,6 +543,46 @@ void DiplomaticRelations::SetResearchAgreementTech(GameCore::PlayerTypes a, Game
     }
 }
 
+// Linux XP2 RVA 0x2983d30
+void DiplomaticRelations::LogDiplomaticEvent(PlayerTypes eInitiator, PlayerTypes eRecipient,
+                                             ::String::Basic szEvent, ::String::Basic szDetails) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2e);
+    if (log && log->IsEnabled()) {
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const float fMayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
+        const int iVisibility = static_cast<int>(
+            Context::Globals::GetPlayer(eInitiator).GetDiplomacy().GetVisibilityOn(eRecipient));
+        ::String::Basic event("");
+        event.Format("%d, %d, %d, %s, %s, %6.1f, %d", turn, static_cast<int>(eInitiator),
+                     static_cast<int>(eRecipient), szEvent.c_str(), szDetails.c_str(), fMayhem, iVisibility);
+        log->Message(event.c_str());
+    }
+}
+
+// Linux XP2 RVA 0x2984c20
+::String::Basic DiplomaticRelations::GetWarTypeString(WarTypes war) const {
+    ::String::Basic warString("");
+    switch (war) {
+    case WarTypes::FORMAL_WAR: warString = "Formal"; break;
+    case WarTypes::HOLY_WAR: warString = "Holy"; break;
+    case WarTypes::LIBERATION_WAR: warString = "Liberation"; break;
+    case WarTypes::RECONQUEST_WAR: warString = "Reconquest"; break;
+    case WarTypes::PROTECTORATE_WAR: warString = "Protectorate"; break;
+    case WarTypes::COLONIAL_WAR: warString = "Colonial"; break;
+    case WarTypes::TERRITORIAL_WAR: warString = "Territorial"; break;
+    case WarTypes::SURPRISE_WAR: warString = "Surprise"; break;
+    case WarTypes::DEFENSIVE_PACT: warString = "Defensive Pact"; break;
+    case WarTypes::JOINT_WAR: warString = "Joint War"; break;
+    case WarTypes::SUZERAIN_WAR: warString = "Suzerain War"; break;
+    case WarTypes::GOLDEN_AGE_WAR: warString = "Golden Age War"; break;
+    case WarTypes::EMERGENCY_WAR: warString = "Emergency War"; break;
+    case WarTypes::WAR_OF_RETRIBUTION: warString = "War of Retribution"; break;
+    case WarTypes::IDEOLOGICAL_WAR: warString = "Ideological War"; break;
+    default: break;
+    }
+    return warString;
+}
+
 // Linux XP2 RVA 0x2984860
 void DiplomaticRelations::SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
                                    GameCore::WarTypes war) {
@@ -565,9 +608,9 @@ void DiplomaticRelations::SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerType
                 b, GameCore::Player::Diplomacy::ExpelReason::WAR_DECLARED, nullptr);
             GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
                 a, GameCore::Player::Diplomacy::ExpelReason::WAR_DECLARED, nullptr);
-            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(a, b);
-            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(a, b);
             GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(a, b);
         }
     } else {
         initiator.Value = static_cast<GameCore::PlayerTypes>(-1);
@@ -578,9 +621,9 @@ void DiplomaticRelations::SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerType
                 b, GameCore::Player::Diplomacy::ExpelReason::PEACE_DECLARED, nullptr);
             GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
                 a, GameCore::Player::Diplomacy::ExpelReason::PEACE_DECLARED, nullptr);
-            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(a, b);
-            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(a, b);
             GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(a, b);
         }
     }
 }

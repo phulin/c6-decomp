@@ -601,14 +601,11 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
 
 // Linux XP2 RVA 0x29aa450
 void Manager::GetFalloutData(Instance* pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const uint nPlotCount = static_cast<uint>(m_Plots.get().size());
-    if (uiBufferSize != 0 && nPlotCount != 0) {
-        uint i = 0;
-        do {
-            pkBuffer[i] = m_Plots.get()[i];
-            ++i;
-        } while (i < uiBufferSize && i < nPlotCount);
+    if (pkBuffer) {
+        const uint nPlotCount = static_cast<uint>(m_Plots.get().size());
+        for (uint i = 0; i < uiBufferSize && i < nPlotCount; ++i) {
+            *pkBuffer++ = m_Plots.get()[i];
+        }
     }
 }
 

@@ -1430,10 +1430,10 @@ void Eras::DoTurn() {
                          const uint gdrHash = Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT");
                          const GameCore::Definition::Unit* const pGDRInfo =
                              Definitions::GetUnitDefinitions().Find(gdrHash);
-                         if (pGDRInfo) {
+                         if (pkAttacker && pGDRInfo) {
                              const auto& unitDefinitions = Definitions::GetUnitDefinitions();
                              const GameCore::Definition::Unit* const definition =
-                                 unitDefinitions.Find(static_cast<uint>(pkDefender->GetType()));
+                                 unitDefinitions.Find(static_cast<uint>(pkAttacker->GetType()));
                              if (definition) {
                                  const uint typeHash = definition->GetTypeHash();
                                  if (typeHash == pGDRInfo->GetTypeHash())

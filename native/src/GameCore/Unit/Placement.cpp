@@ -425,8 +425,7 @@ void GameCore::Unit::Placement::Remove(GameCore::Unit::Instance* unit) {
         --map->EditPlot(kLocation.x, kLocation.y)->m_kVariants.m_cUnitCount;
     }
     GameCore::Unit::Sight::Manager::UpdateMap(unit, kLocation, false);
-    const GameCore::PlotCoord invalid;
-    unit->SetLocation(invalid);
+    unit->SetLocation(GameCore::PlotCoord());
     GameCore::Reporting::Event::Send(0xd8adfd71, kUnitID);
     const auto* plot = map->GetPlot(kLocation);
     if (!plot) return;
@@ -539,22 +538,18 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(owner);
     const auto& diplomacy = player.GetDiplomacy();
     int numberOfSameType = 0;
-    GameCore::Map::ComponentIDFixedVector::const_iterator itr = units.begin();
-    while (itr != units.end()) {
+    for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = units.begin(); itr != units.end(); ++itr) {
         const auto* loopUnit = GameCore::Unit::CManager::GetUnit(*itr);
-        if (loopUnit && !diplomacy.IsAtWarWith(loopUnit->GetOwner())) {
-            if (loopUnit->GetOwner() != owner || AreUnitsOfSameType(unit, loopUnit, false)) {
-                if (!loopUnit->IsCargo()) {
-                    const auto* definition = loopUnit->GetDefinition();
-                    if (definition && (definition->IsMakeTradeRoute() || definition->IsSpy())) {
-                        ++numberOfSameType;
-                    } else if (!GameCore::Rules::Combat::Get().AreRivalUnits(unit, loopUnit)) {
-                        ++numberOfSameType;
-                    }
-                }
-            }
+        if (!loopUnit) continue;
+        if (diplomacy.IsAtWarWith(loopUnit->GetOwner())) continue;
+        if (owner != loopUnit->GetOwner() || AreUnitsOfSameType(unit, loopUnit, false)) {
+            if (loopUnit->IsCargo()) continue;
+            const auto* definition = loopUnit->GetDefinition();
+            if (definition && definition->IsMakeTradeRoute()) continue;
+            if (definition && definition->IsSpy()) continue;
+            if (!GameCore::Rules::Combat::Get().AreRivalUnits(unit, loopUnit))
+                ++numberOfSameType;
         }
-        ++itr;
     }
     return numberOfSameType;
 }

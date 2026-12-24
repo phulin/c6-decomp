@@ -392,15 +392,13 @@ bool Manager::HasResourceMonopoly(GameCore::PlayerTypes player) const {
         if (i >= m_aMapResources.get().size()) continue;
         const FixedPointT<8> worldAmount(m_aMapResources.get()[i]);
         if (!(worldAmount > FixedPointT<8>(0))) continue;
-        bool hasMonopoly = true;
+        int requiredAmount = 1;
         if (worldAmount > FixedPointT<8>(1)) {
             const float requiredPercent = static_cast<float>(
                 Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
-            const FixedPointT<8> requiredPercentFixed(requiredPercent);
-            const int requiredAmount = (worldAmount * requiredPercentFixed).AsInt();
-            hasMonopoly = resources[i] >= requiredAmount;
+            requiredAmount = (worldAmount * FixedPointT<8>(requiredPercent)).AsInt();
         }
-        if (hasMonopoly) return true;
+        if (resources[i] >= requiredAmount) return true;
     }
     return false;
 }
