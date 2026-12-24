@@ -41,4 +41,9 @@ void Response::Register() { Manager::Register(Types::Type::RESPONSE, &Response::
 Response::Response(Types::Type eType)
     : Instance(eType) {}
 
+// Linux XP2 RVA 0x291c0a0
+bool Response::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return false;
+}
+
 } // namespace GameCore::Diplomacy::Statement
