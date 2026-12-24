@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingDefense.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -241,12 +242,6 @@ bool GameCore::Definition::Building::IsAdjacentToMountain() const {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x1fe26e0
-const GameCore::Definition::Technology * Building::GetPrereqTechReference() const { return m_PrereqTechReference; }
-
-// Linux XP2 RVA 0x1fe26f0
-const GameCore::Definition::Civic * Building::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
 
 // Linux XP2 RVA 0x1fe2aa0
 const GameCore::Definition::District * Building::GetPrereqDistrictReference() const { return m_PrereqDistrictReference; }
