@@ -409,11 +409,6 @@ GameCore::AI::ActionEvalVector & Diplomatic::EditDiploActionEvaluators() {
     return m_diploActionEvaluator.edit();
 }
 
-// Linux XP2 RVA 0x2112ed0
-::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & Diplomatic::EditDiplomaticPreferences() {
-    return m_actionPreference.edit();
-}
-
 } // namespace GameCore::AI
 
 // Linux XP2 RVA 0x2112e60
