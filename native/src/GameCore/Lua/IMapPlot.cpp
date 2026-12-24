@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/AI/ValueManager.hpp"

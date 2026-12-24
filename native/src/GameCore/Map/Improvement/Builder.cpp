@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"

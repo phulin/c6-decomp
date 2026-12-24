@@ -1,3 +1,4 @@
+#include "GameCore/Game/BuyPlotRange.inl"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "FixedPointT.inl"

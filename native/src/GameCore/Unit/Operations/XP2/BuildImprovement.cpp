@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameCore/Unit/Operations/XP2/BuildImprovement.hpp"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariant.hpp"

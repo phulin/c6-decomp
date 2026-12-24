@@ -1387,11 +1387,6 @@ int GameCore::Game::GlobalParameters::PURCHASE_DIVISOR() const {
     return m_PURCHASE_DIVISOR;
 }
 
-// Linux XP2 RVA 0x2889790
-int GameCore::Game::GlobalParameters::CITY_MAX_BUY_PLOT_RANGE() const {
-    return m_CITY_MAX_BUY_PLOT_RANGE;
-}
-
 // Linux XP2 RVA 0x28897a0
 int GameCore::Game::GlobalParameters::PLOT_INFLUENCE_DISTANCE_DIVISOR() const {
     return m_PLOT_INFLUENCE_DISTANCE_DIVISOR;
@@ -2155,11 +2150,6 @@ int GameCore::Game::GlobalParameters::EXPERIENCE_COMBAT_ATTACKER_BONUS() const {
 // Linux XP2 RVA 0x2be2260
 int GameCore::Game::GlobalParameters::EXPERIENCE_MAXIMUM_ONE_COMBAT() const {
     return m_EXPERIENCE_MAXIMUM_ONE_COMBAT;
-}
-
-// Linux XP2 RVA 0x2be22f0
-int GameCore::Game::GlobalParameters::COMBAT_RIVER_DEFENSE() const {
-    return m_COMBAT_RIVER_DEFENSE;
 }
 
 // Linux XP2 RVA 0x2be2300

@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/City/Operations/Build.inl"
 #include "GameCore/City/BuildQueue.inl"
 #include "GameCore/ParentPtr.inl"

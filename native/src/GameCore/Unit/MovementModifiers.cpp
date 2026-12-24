@@ -86,9 +86,6 @@ bool GameCore::Unit::MovementModifiers::IsEnterForeignLands() const { return m_b
 // Linux XP2 RVA 0x24227d0
 void GameCore::Unit::MovementModifiers::SetEnterForeignLands(bool value) { this->m_bEnterForeignLands = value; }
 
-// Linux XP2 RVA 0x293ea20
-bool GameCore::Unit::MovementModifiers::CanIgnoreRivers() const { return m_bIgnoreRivers; }
-
 // Linux XP2 RVA 0x2422ab0
 void GameCore::Unit::MovementModifiers::SetIgnoreRivers(bool value) { this->m_bIgnoreRivers = value; }
 

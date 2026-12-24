@@ -1,3 +1,4 @@
+#include "GameCore/Game/BuyPlotRange.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "Types/VectorCapacity.inl"

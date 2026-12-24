@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IgnoreRivers.inl"
 #include "FAutoArchivePriority.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
