@@ -45,11 +45,6 @@ bool ReligionData::IsAnyoneCondemns() const {
     return m_iAnyoneCondemnsFavor > 0;
 }
 
-// Linux XP2 RVA 0x2d930d0
-int ReligionData::GetAnyoneCondemnsFavor() const {
-    return m_iAnyoneCondemnsFavor;
-}
-
 // Linux XP2 RVA 0x242afd0
 void ReligionData::ChangeAnyoneCondemnsFavor(int iDelta) {
     m_iAnyoneCondemnsFavor = static_cast<int>(static_cast<uint>(m_iAnyoneCondemnsFavor) + iDelta);

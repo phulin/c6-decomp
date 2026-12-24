@@ -1,3 +1,6 @@
+#include "GameCore/Unit/GreatPersonAccess.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Unit/Commands/ActivateGreatPerson.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"

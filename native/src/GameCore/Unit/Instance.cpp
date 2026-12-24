@@ -1,3 +1,4 @@
+#include "GameCore/Unit/GreatPersonAccess.inl"
 #include "FAutoArchivePriority.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/InvalidID.hpp"
@@ -106,11 +107,6 @@ int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x213ccb0
-bool Instance::IsGreatPerson() const {
-    return m_kGreatPerson.get().IsGreatPerson();
-}
-
 // Linux XP2 RVA 0x2c27640
 void Instance::ChangeTerritoryHealing(GameCore::TerritoryTypes territory, int delta) {
     switch (territory) {
@@ -160,11 +156,6 @@ const Experience& Instance::GetExperience() const {
 // Linux XP2 RVA 0x203b760
 const Archaeology& Instance::GetArchaeology() const {
     return m_kArchaeology.get();
-}
-
-// Linux XP2 RVA 0x203b880
-const GreatPerson& Instance::GetGreatPerson() const {
-    return m_kGreatPerson.get();
 }
 
 // Linux XP2 RVA 0x203efc0

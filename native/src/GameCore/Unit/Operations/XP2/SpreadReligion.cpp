@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstanceCoordinates.inl"
 #include "GameCore/Unit/Operations/XP2/SpreadReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "FixedPointT.inl"
