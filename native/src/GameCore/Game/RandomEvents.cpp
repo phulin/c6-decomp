@@ -89,6 +89,8 @@
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
 
+extern template FixedPointT<8>::FixedPointT(int);
+
 // Linux XP2 RVA 0x2a0f450
 void GameCore::Game::RandomEvents::Uninitialize() {
 }
@@ -1403,9 +1405,9 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
 
     if (m_aPossibleEvents.size() == 0)
         return;
-    int iChanceOfSomething = iNukeChance + m_xDroughtPercentChance.AsInt() + m_xEruptionPercentChance.AsInt() +
+    int iChanceOfSomething = m_xDroughtPercentChance.AsInt() + m_xEruptionPercentChance.AsInt() +
         m_xStormPercentChance.AsInt() + m_xFloodPercentChance.AsInt() + m_xOneOffPercentChance.AsInt() +
-        m_xFirePercentChance.AsInt();
+        m_xFirePercentChance.AsInt() + iNukeChance;
     if (iTotalWeight > iChanceOfSomething) {
         if (!bForceFlood) {
             GameCore::Game::PossibleEvent kNewEvent;

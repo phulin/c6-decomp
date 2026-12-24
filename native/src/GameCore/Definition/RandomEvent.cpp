@@ -153,11 +153,6 @@ bool GameCore::Definition::RandomEvent::IsTargetCities() const {
     return m_TargetCities;
 }
 
-// Linux XP2 RVA 0x2a134f0
-bool GameCore::Definition::RandomEvent::IsUnitTriggered() const {
-    return m_UnitTriggered;
-}
-
 // Linux XP2 RVA 0x2dea200
 int32 GameCore::Definition::RandomEvent::GetMitigatedYieldReduction() const {
     return m_MitigatedYieldReduction;
