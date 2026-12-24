@@ -69,7 +69,7 @@ extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 // implicit instantiation of their pointer conversion.
 template Types::ptr64<GameCore::AI::Operation::TeamRequirement>::operator GameCore::AI::Operation::TeamRequirement*() const;
 template GameCore::Definition::Unit* const& std::vector<GameCore::Definition::Unit*>::operator[](size_type) const;
-template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
 // Operation.cpp:1142 retains cleanup for both target iterators. Their
 // bodies precede the pointer conversion in this translation unit.
