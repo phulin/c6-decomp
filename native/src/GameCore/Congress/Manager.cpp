@@ -127,9 +127,9 @@ void Manager::Initialize(Game::IInstance* parent) {
     m_OnPlayerTurnStart = EditParent()->GetSignals().OnPlayerNewTurnPhaseStarted.Subscribe(
         [this](Player::Instance* player) { OnPlayerTurnStarted(player->GetID()); });
     m_OnNewPhaseStarted = EditParent()->GetSignals().OnTurnPhaseStarted.Subscribe(
-        [this](uint previous, uint) { OnNewPhaseStarted(static_cast<int>(previous)); });
+        [this](int previous, int) { OnNewPhaseStarted(previous); });
     m_OnPhaseEnded = EditParent()->GetSignals().OnTurnPhaseEnded.Subscribe(
-        [this](uint) { OnPhaseEnded(); });
+        [this](int) { OnPhaseEnded(); });
     m_Resolutions.edit().clear();
     m_Discussions.edit().clear();
     m_ResolutionsForInjection.edit().clear();

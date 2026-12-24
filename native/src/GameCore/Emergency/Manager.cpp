@@ -851,8 +851,8 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
             break;
         case 0xa4fb4f0f:
             m_handles[i] = EditParent()->GetSignals().OnCityBuilt.Subscribe(
-                [kEmergency, this](City::Instance * city, bool copiedCity) {
-                    CheckSettlementAllianceStart(city, copiedCity, kEmergency);
+                [kEmergency, this](const City::Instance * city, bool) {
+                    CheckSettlementAllianceStart(city, false, kEmergency);
                 });
             break;
         case 0x193aa34e:
