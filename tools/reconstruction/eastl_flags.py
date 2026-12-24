@@ -253,6 +253,39 @@ def xp2_min(header):
     header.write_text(original[:start] + "inline EA_CONSTEXPR const T&\n\t\t" + original[end:])
 
 
+def xp2_iterator_swap(header):
+    """Restore XP2's direct swap for equal iterator value and reference types."""
+    text = header.read_text()
+    # The AreaSplits iter_swap (0x2d06090) jumps directly to swap
+    # (0x2d060a0). Its three transfers use no out-of-line move helpers.
+    # Keep the heterogeneous path and unqualified ADL lookup.
+    condition = ("eastl::type_and<eastl::is_same<value_type_a, value_type_b>::value, "
+                 "eastl::is_same<value_type_a&, reference_a>::value, "
+                 "eastl::is_same<value_type_b&, reference_b>::value >::value")
+    old = f"eastl::iter_swap_impl<{condition} >::iter_swap(a, b);"
+    new = (f"if constexpr ({condition})\n"
+           "\t\t\tswap(*a, *b);\n"
+           "\t\telse\n"
+           "\t\t\teastl::iter_swap_impl<false>::iter_swap(a, b);")
+    if text.count(old) == 1 and new not in text:
+        updated = text.replace(old, new)
+    elif text.count(new) == 1 and old not in text:
+        updated = text
+    else:
+        raise ValueError("Unexpected EASTL iter_swap dispatch")
+    start = updated.index("inline void swap(T& a, T& b)")
+    end = updated.index("\n\t}", start)
+    body = updated[start:end]
+    if body.count("EASTL_MOVE(") == 3:
+        body = body.replace("EASTL_MOVE(", "static_cast<T&&>(")
+        body = body.replace("  // EASTL_MOVE uses EASTL::move when available, else is a no-op.", "")
+    elif body.count("static_cast<T&&>(") != 3 or "EASTL_MOVE(" in body:
+        raise ValueError("Unexpected EASTL swap implementation")
+    updated = updated[:start] + body + updated[end:]
+    if updated != text:
+        header.write_text(updated)
+
+
 def xp2_sort(header):
     """XP2 defines both quick_sort_impl overloads directly in eastl."""
     # The recursive helpers at 0x2d0f8c0 and 0x2d11450 belong to eastl.
@@ -451,6 +484,7 @@ if __name__ == "__main__":
     xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_make_pair(INCLUDE / "EASTL/utility.h")
     xp2_converting_pair(INCLUDE / "EASTL/utility.h")
+    xp2_iterator_swap(INCLUDE / "EASTL/utility.h")
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
