@@ -1,5 +1,5 @@
 #include "GameCore/City/CManager.hpp"
-#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/CityAttributesWonder.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -165,11 +165,6 @@ void Plot::CityAttributes::SetPlotYieldEffect(uint32 uiPlotYieldEffect) {
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x1fe25f0
-GameCore::BuildingTypes Plot::CityAttributes::GetWonderType() const {
-    return static_cast<BuildingTypes>(m_kValues.m_eWonderType);
-}
 
 // Linux XP2 RVA 0x2a3e320
 void Plot::CityAttributes::SetWonderType(GameCore::BuildingTypes eBuilding) {
