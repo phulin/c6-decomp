@@ -34,7 +34,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/TargetType.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"

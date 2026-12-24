@@ -1037,11 +1037,6 @@ GameCore::AI::Lists::Handler<bool> & GlobalAi::GetTechsHandler() {
     return m_favoredTechQuery;
 }
 
-// Linux XP2 RVA 0x21c1230
-const GameCore::AI::UnitEfficiencyManager & GlobalAi::GetUnitEfficiencyManager() const {
-    return m_unitEfficiencies;
-}
-
 // Linux XP2 RVA 0x21c14b0
 bool GlobalAi::IsInitialized() const {
     return m_eState == InitializationState::INITIALIZED;
