@@ -6,16 +6,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2082e90
-uint32 GameCore::Definition::Alliance::GetTypeHash() const {
-    return m_AllianceTypeHash;
-}
-
-// Linux XP2 RVA 0x208ed30
-uint32 GameCore::Definition::Alliance::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x2112910
 int32 GameCore::Definition::Alliance::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
