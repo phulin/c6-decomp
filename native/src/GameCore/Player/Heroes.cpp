@@ -305,8 +305,9 @@ void Heroes::RebuildHeroDiscoveryOrder() {
 // Linux XP2 RVA 0x269c900
 bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     const auto& manager = Game::HeroesManager::Get();
-    if (!manager.IsHeroClassValid(eHeroClassType)) return false;
-    if (manager.GetHeroClaimPlayer(eHeroClassType) != GameCore::PlayerTypes::NO_PLAYER) return false;
+    if (!manager.IsHeroClassValid(eHeroClassType) ||
+        manager.GetHeroClaimPlayer(eHeroClassType) != GameCore::PlayerTypes::NO_PLAYER)
+        return false;
 
     const auto* const pkHeroInfo = Definitions::GetHeroClassDefinitions().At(
         static_cast<unsigned int>(eHeroClassType));
@@ -321,7 +322,7 @@ bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
 
     const GameCore::DomainTypes eDomain =
         Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
-    bool bDomainMet = eDomain == static_cast<GameCore::DomainTypes>(2);
+    bool bDomainMet = eDomain == GameCore::DomainTypes::DOMAIN_LAND;
     const auto* const pkDistrictInfo = pkCreationProjectInfo->GetPrereqDistrictReference();
     bool bDistrictMet = pkDistrictInfo == nullptr;
     for (const auto& kCity : kPlayer.GetCities()) {
@@ -329,10 +330,11 @@ bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
         if (pkDistrictInfo && kCity.GetDistricts().HasPrereqDistrict(
                 static_cast<GameCore::DistrictTypes>(pkDistrictInfo->GetCollectionIndex())))
             bDistrictMet = true;
-        if (eDomain != static_cast<GameCore::DomainTypes>(2) && kCity.CanBuildUnitsOfDomain(eDomain))
+        if (eDomain != GameCore::DomainTypes::DOMAIN_LAND && kCity.CanBuildUnitsOfDomain(eDomain))
             bDomainMet = true;
     }
-    return bDomainMet && bDistrictMet;
+    if (bDomainMet && bDistrictMet) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x269cc40

@@ -1,3 +1,6 @@
+#include "GameCore/Definition/CivilizationCitizenNames.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Context/Instance.inl"
 #include "Types/Vector.inl"
 #include <cstring>
 #include "AutoVariable/Functions.hpp"
@@ -8,12 +11,9 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/CivilizationCitizenName.hpp"
-#include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
-#include "GameCore/Context/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -22,6 +22,50 @@
 #include "GameCore/Player/NameManager.hpp"
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b55220
+int NameManager::GetNextCitizenNameIndex(Random::RandomNumberDelegate* rndFcn, DiplomaticSourceTypes eSourceType) {
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> name;
+    const auto& config = Context::Globals::GetContext()->GetConfiguration();
+    const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
+    const auto& kCivs = Definitions::GetCivilizationDefinitions();
+    const auto* const civilization = kCivs.Find(uint(type));
+    const auto& names = civilization->GetCitizenNameCollection();
+    int usage = 0;
+    bool found = false;
+    Utilities::WeightedVector<int, 50> candidates;
+    uint count = names.GetCount();
+    if (!count) return -1;
+
+    count = count < m_aiCitizenNameUsageCount.get().size() ? count : m_aiCitizenNameUsageCount.get().size();
+    while (!found) {
+        for (uint i = 0; i < count; ++i) {
+            if (m_aiCitizenNameUsageCount.get()[i] == usage) {
+                if (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_ALL_NAMES ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_ONLY && names.At(i)->IsFemale()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_MALE_ONLY && !names.At(i)->IsFemale()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_ANCIENT &&
+                     names.At(i)->IsFemale() && !names.At(i)->IsModern()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_MALE_ANCIENT &&
+                     !names.At(i)->IsFemale() && !names.At(i)->IsModern()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_MODERN &&
+                     names.At(i)->IsFemale() && names.At(i)->IsModern()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_MALE_MODERN &&
+                     !names.At(i)->IsFemale() && names.At(i)->IsModern())) {
+                    candidates.push_back(static_cast<int>(i), 1);
+                    found = true;
+                }
+            }
+        }
+        if (!found) ++usage;
+    }
+    if (candidates.size() > 0) {
+        const int result = candidates.ChooseByWeight(rndFcn, "Choosing a Citizen Name");
+        ++m_aiCitizenNameUsageCount.edit()[result];
+        return result;
+    }
+    return -1;
+}
 
 // Linux XP2 RVA 0x2b550f0
 NameManager::NameManager(Instance* pPlayer)
@@ -52,72 +96,6 @@ void NameManager::PadNameUsageCount() {
     const uint count = civ->GetCitizenNameCollection().GetCount();
     const uint used = m_aiCitizenNameUsageCount.get().size();
     if (count > used) m_aiCitizenNameUsageCount.edit().push_back_copy(0, count - used);
-}
-
-// Linux XP2 RVA 0x2b55220
-int NameManager::GetNextCitizenNameIndex(Random::RandomNumberDelegate* rndFcn, DiplomaticSourceTypes eSourceType) {
-    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> name;
-    const auto& config = Context::Globals::GetContext()->GetConfiguration();
-    const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(uint(type));
-    const auto& names = civilization->GetCitizenNameCollection();
-    Utilities::WeightedVector<int, 50> candidates;
-    const uint nameCount = names.GetCount();
-    int result = -1;
-    if (nameCount != 0) {
-        const auto& usageCounts = m_aiCitizenNameUsageCount.get();
-        uint count;
-        if (nameCount < usageCounts.size()) count = nameCount;
-        else count = usageCounts.size();
-        bool found = false;
-        const int sourceType = static_cast<int>(eSourceType);
-        int usage = 0;
-        do {
-            for (uint i = 0; i < count; ++i) {
-                if (usageCounts[i] != usage) continue;
-
-                switch (static_cast<DiplomaticSourceTypes>(sourceType)) {
-                case DiplomaticSourceTypes::DIPLO_SOURCE_ALL_NAMES:
-                    goto pushName;
-                case DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_ONLY:
-                    if (!names.At(i)->IsFemale()) break;
-                    goto pushName;
-                case DiplomaticSourceTypes::DIPLO_SOURCE_MALE_ONLY:
-                    if (names.At(i)->IsFemale()) break;
-                    goto pushName;
-                case DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_ANCIENT:
-                    if (!names.At(i)->IsFemale()) break;
-                    if (names.At(i)->IsModern()) break;
-                    goto pushName;
-                case DiplomaticSourceTypes::DIPLO_SOURCE_MALE_ANCIENT:
-                    if (names.At(i)->IsFemale()) break;
-                    if (names.At(i)->IsModern()) break;
-                    goto pushName;
-                case DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_MODERN:
-                    if (!names.At(i)->IsFemale()) break;
-                    if (!names.At(i)->IsModern()) break;
-                    goto pushName;
-                case DiplomaticSourceTypes::DIPLO_SOURCE_MALE_MODERN:
-                    if (names.At(i)->IsFemale()) break;
-                    if (!names.At(i)->IsModern()) break;
-                    goto pushName;
-                default:
-                    break;
-                }
-                continue;
-
-            pushName:
-                candidates.push_back(static_cast<int>(i), 1);
-                found = true;
-            }
-            usage += !found;
-        } while (!found);
-        if (candidates.size() > 0) {
-            result = candidates.ChooseByWeight(rndFcn, "Choosing a Citizen Name");
-            ++m_aiCitizenNameUsageCount.edit()[result];
-        }
-    }
-    return result;
 }
 
 // Linux XP2 RVA 0x2b55510
