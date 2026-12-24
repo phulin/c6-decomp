@@ -17,6 +17,8 @@ def infer_access(records, problems):
     # InitializeHexGridData names Grid::DATA_T twice. Several unrelated
     # callers of GetData pass the DataTypes enumerator CITY_ID (zero).
     for name, witness in (
+            ("Types::Vector::value_type",
+             "std::back_insert_iterator in GameCore::AI::Diplomatic::TryBuildDeal 0x2067ec0"),
             ("Hex::DynamicHexGrid::DATA_T", "Hex::InitializeHexGridData"),
             ("GameCore::Player::Techs::InsertMode",
              "GameCore::Player::Operations::Manager::Process 0x2b581a6, 0x2b58c5f"),
