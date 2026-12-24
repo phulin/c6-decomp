@@ -19,11 +19,13 @@ void CollectionAnyMet::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2338f70
 bool CollectionAnyMet::GetProgress(int& current, int& total) const {
     const auto& items = GetRequirements();
-    if (items.empty()) {
-        current = total = 1;
+    if (items.size() == 0) {
+        current = 1;
+        total = 1;
         return true;
     }
-    current = total = 0;
+    current = 0;
+    total = 0;
     double best = -1.0;
     for (const auto& item : items) {
         auto set = std::get<1>(item);

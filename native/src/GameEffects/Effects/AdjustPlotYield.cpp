@@ -91,11 +91,9 @@ bool AdjustPlotYield::Remove(const GameEffects::ModifierObjectReference & object
 
     GameEffects::PlotYieldData & plotYields = plotYieldInterface->EditPlotYields();
     for (auto it = m_Yields.begin(); it != m_Yields.end(); ++it) {
-        uint32_t distance = it - m_Yields.begin();
+        uint32_t distance = static_cast<uint32_t>(std::distance(m_Yields.begin(), it));
+        uint32_t index = static_cast<uint32_t>(m_Amounts.size()) > distance ? distance : 0;
         const GameCore::YieldTypes yieldType = *it;
-        uint32_t index;
-        if (m_Amounts.size() > distance) index = distance;
-        else index = 0;
         const int amount = static_cast<int>(0u - static_cast<unsigned int>(m_Amounts[index]));
         plotYields.ChangePlotYield(yieldType, amount);
     }
