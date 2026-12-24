@@ -5,6 +5,7 @@
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/ParentPtr.inl"
+#include <EASTL/list.h>
 #include <cassert>
 #include <memory>
 #include <type_traits>
@@ -73,6 +74,38 @@ const Catalog& definitions() { return catalog; }
 
 template<class T>
 using List = GameCore::IndexList<T, Catalog, definitions, void>;
+
+void listSort() {
+    struct Item { int priority; };
+    auto lower = [](const Item& a, const Item& b) { return a.priority < b.priority; };
+    eastl::list<Item> items;
+    items.sort(lower);
+    assert(items.empty());
+
+    items.push_back(Item{2});
+    const Item* first = &items.front();
+    items.sort(lower);
+    assert(&items.front() == first && items.size() == 1);
+
+    items.push_back(Item{1});
+    const Item* second = &items.back();
+    items.push_back(Item{2});
+    const Item* third = &items.back();
+    items.push_back(Item{1});
+    const Item* fourth = &items.back();
+    items.push_back(Item{0});
+    const Item* fifth = &items.back();
+    items.sort(lower);
+
+    auto it = items.begin();
+    for (const Item* expected : {fifth, second, fourth, first, third}) {
+        assert(it != items.end() && &*it == expected);
+        ++it;
+    }
+    assert(it == items.end() && items.size() == 5);
+    items.clear();
+    assert(items.empty());
+}
 
 void lists() {
     List<int> values(3);
@@ -313,6 +346,7 @@ void recycled() {
 
 int main() {
     linearBlockGrowth();
+    listSort();
     lists();
     queues();
     weights();
