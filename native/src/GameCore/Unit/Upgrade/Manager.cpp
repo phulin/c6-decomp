@@ -107,24 +107,22 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
     const GameCore::Player::Instance* pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(eOwner);
     if (!pkPlayer) return false;
 
-    const GameCore::FixedPoint xUpgradeCost(GetUpgradeCost(pkUnit));
-    const GameCore::FixedPoint xGoldBalance = pkPlayer->GetTreasury().GetGoldBalance();
-    bCanUpgrade = !(xUpgradeCost > xGoldBalance);
-    const bool bNoResults = pkResults == nullptr;
-    if (!bNoResults && !bCanUpgrade) {
-        Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_INSUFFICIENT_FUNDS");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+    if (GameCore::FixedPoint(GetUpgradeCost(pkUnit)) > pkPlayer->GetTreasury().GetGoldBalance()) {
         bCanUpgrade = false;
+        if (pkResults) {
+            Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_INSUFFICIENT_FUNDS");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+        }
     }
 
     if (!pkUnit->GetPlot()) return false;
-
-    const bool bInTerritory = GameCore::Rules::Movement::Get().GetDiplomaticTerritory(eOwner, pkUnit->GetPlot()) ==
-        static_cast<GameCore::TerritoryTypes>(1);
-    bCanUpgrade = bCanUpgrade && bInTerritory;
-    if (!bInTerritory && !bNoResults) {
-        Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+    if (GameCore::Rules::Movement::Get().GetDiplomaticTerritory(eOwner, pkUnit->GetPlot()) !=
+        static_cast<GameCore::TerritoryTypes>(1)) {
+        bCanUpgrade = false;
+        if (pkResults) {
+            Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+        }
     }
 
     const GameCore::Definition::Unit* pkUpgradeDefinition =
@@ -133,7 +131,7 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
     if (!pkResource) return bCanUpgrade;
 
     const GameCore::Map::Plot::Instance* pkPlot = pkUnit->GetPlot();
-    if (!pkPlot) return false;
+    if (!pkPlot) return bCanUpgrade;
 
     const GameCore::CivilizationLevelTypes ePlayerLevel = pkPlayer->GetLevel();
     const GameCore::Definition::CivilizationLevel* pkCivilizationLevel =
@@ -158,33 +156,27 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
         static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex()),
         static_cast<GameCore::ResourceOwnershipTypes>(0), true);
     const int iResourceCost = GetUpgradeResourceCost(pkUnit);
-    const int iMissingResource = iResourceCost - iAvailableResource;
-    if (iMissingResource <= 0 || bNoResults) return bCanUpgrade;
+    if (iResourceCost > iAvailableResource) {
+        if (pkResults) {
+            Localization::String kMessage;
+            if (iAvailableResource > 0) {
+                kMessage = Localization::Lookup("LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                kMessage << iResourceCost - iAvailableResource;
+            } else {
+                kMessage = Localization::Lookup("LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT");
+                kMessage << iResourceCost;
+            }
 
-    Localization::String kMessage;
-    if (iAvailableResource > 0) {
-        {
-            Localization::String kLocalized = Localization::Lookup(
-                "LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
-            kMessage = kLocalized;
+            String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> sResourceIcon("[ICON_");
+            sResourceIcon.Append(pkResource->GetTypeName());
+            sResourceIcon.Append("]");
+            kMessage << sResourceIcon.c_str();
+            kMessage << pkResource->GetName();
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
         }
-        kMessage << iMissingResource;
-    } else {
-        {
-            Localization::String kLocalized = Localization::Lookup(
-                "LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT");
-            kMessage = kLocalized;
-        }
-        kMessage << iResourceCost;
+        return false;
     }
-
-    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> sResourceIcon("[ICON_");
-    sResourceIcon.Append(pkResource->GetTypeName());
-    sResourceIcon.Append("]");
-    kMessage << sResourceIcon.c_str();
-    kMessage << pkResource->GetName();
-    GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
-    return false;
+    return bCanUpgrade;
 }
 
 // Linux XP2 RVA 0x2c49160

@@ -145,62 +145,6 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
 
     const auto result = Rules::Espionage::Get().GetEspionageResult(operation, pkUnit, counterSpy);
     switch (result) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
-        Rules::Espionage::Get().KillSpy(operation, pkUnit, counterSpy);
-        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(operation, pkUnit, counterSpy);
-        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(operation, pkUnit);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
-        const auto *governor = NeutralizeGovernor(city, pkUnit, duration);
-        Context::Globals::GetGame()->GetSignals().OnSpyNeutralizeGovernor.Dispatch(pkUnit->GetOwner(), city, true);
-        Rules::Espionage::Get().LevelUpSpy(pkUnit);
-
-        Localization::String summary;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_SUMMARY");
-            summary = text;
-        }
-        summary << pkUnit->GetName();
-        summary << city->GetName();
-        summary << duration;
-        Localization::String message;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_MESSAGE");
-            message = text;
-        }
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x7f306589u), pkUnit->GetComponentID(), message, summary);
-
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_SUMMARY");
-            summary = text;
-        }
-        summary << governor->GetName().c_str();
-        summary << city->GetName();
-        summary << duration;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_MESSAGE");
-            message = text;
-        }
-        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xe143d966u), pkUnit->GetLocation(), message, summary);
-
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         const auto *governor = NeutralizeGovernor(city, pkUnit, duration);
         Context::Globals::GetGame()->GetSignals().OnSpyNeutralizeGovernor.Dispatch(pkUnit->GetOwner(), city, false);
@@ -210,34 +154,66 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
 
         Localization::String summary;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_SUMMARY");
         summary << pkUnit->GetName();
         summary << city->GetName();
         summary << duration;
         Localization::String message;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x7f306589u), pkUnit->GetComponentID(), message, summary);
 
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_SUMMARY");
-            summary = text;
-        }
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_SUMMARY");
         summary << governor->GetName().c_str();
         summary << city->GetName();
         summary << duration;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_MESSAGE");
-            message = text;
-        }
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_MESSAGE");
         Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xe143d966u), pkUnit->GetLocation(), message, summary);
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        const auto *governor = NeutralizeGovernor(city, pkUnit, duration);
+        Context::Globals::GetGame()->GetSignals().OnSpyNeutralizeGovernor.Dispatch(pkUnit->GetOwner(), city, true);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+
+        Localization::String summary;
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_SUMMARY");
+        summary << pkUnit->GetName();
+        summary << city->GetName();
+        summary << duration;
+        Localization::String message;
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_MESSAGE");
+        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x7f306589u), pkUnit->GetComponentID(), message, summary);
+
+        summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_SUMMARY");
+        summary << governor->GetName().c_str();
+        summary << city->GetName();
+        summary << duration;
+        message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_MESSAGE");
+        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xe143d966u), pkUnit->GetLocation(), message, summary);
+
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(operation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(operation, pkUnit, counterSpy);
+        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
+        Rules::Espionage::Get().KillSpy(operation, pkUnit, counterSpy);
+        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
+        break;
     default:
         break;
     }
@@ -247,12 +223,11 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
     }
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    const auto owner = pkUnit->GetOwner();
-    auto &nameManager = Context::Globals::GetPlayer(owner).GetNameManager();
-    const auto nameIndex = nameManager.GetIndexFromCitizenName(pkUnit->GetName());
-    const auto level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
-    auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
-    playerEspionage.AddSpyMission(nameIndex, operation, city->GetOwner(), plotIndex, city->GetID(), result, level, -1);
+    const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName());
+    const int level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        nameIndex, operation, city->GetOwner(), plotIndex, city->GetID(), result, level, -1);
 }
 
 // Linux XP2 RVA 0x2dbf830
