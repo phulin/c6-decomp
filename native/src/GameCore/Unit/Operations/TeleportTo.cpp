@@ -93,27 +93,21 @@ bool TeleportTo::CanUnitEverTeleport(const Unit::Instance * pkUnit) {
 // Linux XP2 RVA 0x2db8090
 bool TeleportTo::IsValidTeleportDestination(const Unit::Instance * pkUnit,
                                             const Map::Plot::Instance * pkDestination) {
-    if (!pkUnit || !pkDestination) return false;
-    if (!pkDestination->GetLocation().IsValid()) return false;
-    const PlotCoord destination = pkDestination->GetLocation();
-    if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (!(pkUnit->GetLocation() != destination)) return false;
-    if (!pkDestination->IsWater()) return false;
-    if (pkDestination->IsShallowWater()) return false;
-    if (pkDestination->IsLake()) return false;
-    if (pkDestination->IsImpassable()) return false;
-    if (pkDestination->GetFeatureType() != static_cast<FeatureTypes>(-1)) return false;
-
-    if (Placement::IsValidLocation(pkUnit, destination, 0, nullptr,
-                                   INT_MAX, {}) != 1) {
-        return false;
+    if (pkUnit && pkDestination && pkDestination->GetLocation().IsValid()) {
+        const PlotCoord destination = pkDestination->GetLocation();
+        if (CanUnitEverTeleport(pkUnit) && pkUnit->GetLocation() != destination) {
+            if (pkDestination->IsWater() && !pkDestination->IsShallowWater() && !pkDestination->IsLake() &&
+                !pkDestination->IsImpassable() && pkDestination->GetFeatureType() == static_cast<FeatureTypes>(-1)) {
+                if (Placement::IsValidLocation(pkUnit, destination, 0, nullptr, INT_MAX, {}) == 1) {
+                    const auto& units = Context::Globals::GetMap()->GetUnits().GetUnits(
+                        destination, pkUnit->GetLocationLayer());
+                    if (Placement::GetFriendlyUnitsOfTypeCount(pkUnit, units, false) <
+                        Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return true;
+                }
+            }
+        }
     }
-
-    const auto * pkMap = Context::Globals::GetMap();
-    const auto & units = pkMap->GetUnits().GetUnits(destination, pkUnit->GetLocationLayer());
-    const auto count = Placement::GetFriendlyUnitsOfTypeCount(pkUnit, units, false);
-    if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return false;
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2db7fa0

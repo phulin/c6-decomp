@@ -142,27 +142,22 @@ bool TeleportToCity::CanUnitEverTeleport(const GameCore::Unit::Instance * pkUnit
 // Linux XP2 RVA 0x2db8bf0
 bool TeleportToCity::IsValidTeleportDestination(const GameCore::Unit::Instance * pkUnit,
     const GameCore::PlotCoord kDestination) const {
-    if (!pkUnit) return false;
-    if (!kDestination.IsValid()) return false;
-    if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (!(pkUnit->GetLocation() != kDestination)) return false;
-    const auto domain = pkUnit->GetDomain();
-
-    const auto * pkCity = GameCore::City::CManager::GetCityAt(kDestination);
-    const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kDestination);
-    if (!pkCity || pkCity->GetOwner() != pkUnit->GetOwner()) {
-        if (!pkDistrict) return false;
-        if (pkDistrict->GetOwner() != pkUnit->GetOwner() ||
-            domain != GameCore::DomainTypes::DOMAIN_SEA) return false;
+    if (pkUnit && kDestination.IsValid()) {
+        if (CanUnitEverTeleport(pkUnit) && pkUnit->GetLocation() != kDestination) {
+            const auto domain = pkUnit->GetDomain();
+            const auto* pkCity = GameCore::City::CManager::GetCityAt(kDestination);
+            const auto* pkDistrict = GameCore::City::CManager::GetDistrictAt(kDestination);
+            if ((pkCity && pkCity->GetOwner() == pkUnit->GetOwner()) ||
+                (pkDistrict && pkDistrict->GetOwner() == pkUnit->GetOwner() && domain == GameCore::DomainTypes::DOMAIN_SEA)) {
+                if (GameCore::Unit::Placement::IsValidLocation(pkUnit, kDestination, 1, nullptr, 0x7fffffff, {}) == 1) {
+                    const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+                        kDestination, pkUnit->GetLocationLayer());
+                    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, units, false) <
+                        GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return true;
+                }
+            }
+        }
     }
-
-    if (GameCore::Unit::Placement::IsValidLocation(pkUnit, kDestination, 1, nullptr,
-        0x7fffffff, {}) != 1) return false;
-    const auto & unitContainer = GameCore::Context::Globals::GetMap()->GetUnits();
-    const auto locationLayer = pkUnit->GetLocationLayer();
-    const auto & units = unitContainer.GetUnits(kDestination, locationLayer);
-    const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, units, false);
-    if (count < GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return true;
     return false;
 }
 
