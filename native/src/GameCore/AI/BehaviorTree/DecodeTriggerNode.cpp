@@ -194,8 +194,7 @@ ACTION_STATE DecodeTriggerNode::Update(
                 if (bestImprovement != GameCore::ImprovementTypes(-1)) {
                     improvements->push_back(ImprovementPriority(
                         bestImprovement, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
-                    // A valid city improvement can be valued without a selected plot.
-                    if (location && bestPlot) {
+                    if (location) {
                         *location = bestPlot->GetLocation();
                         locationSet = true;
                     }
