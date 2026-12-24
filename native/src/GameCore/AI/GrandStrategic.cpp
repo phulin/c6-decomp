@@ -92,6 +92,9 @@
 #include <functional>
 #include <utility>
 
+// The XP2 analysis records can unwind through their last fixed-point copy.
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
 template Types::ptr64<GameCore::AI::CitySettleSiteEvaluation>::operator GameCore::AI::CitySettleSiteEvaluation*() const;
 template const GameCore::AI::CitySettleSiteEvaluation*
 Types::Vector<GameCore::AI::CitySettleSiteEvaluation, Types::LinearAlloc::Default<1, 0>>::begin() const;
