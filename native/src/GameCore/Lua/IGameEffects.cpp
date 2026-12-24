@@ -27,6 +27,7 @@
 #include "Platform/Memory.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
@@ -405,6 +406,47 @@ int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cb8a60
+int32_t IGameEffects::lGetModifierText(lua_State* L) {
+    if ((lua_gettop(L) | 1) != 3)
+        luaL_error(L, "Invalid number of arguments.  Expected - modifier_instance or modifier_id, key, [object_instance]");
+    const char* definitionId = nullptr;
+    int id = 0;
+    int objectId = 0;
+    const int type = lua_type(L, 1);
+    if (type == 3) {
+        id = static_cast<int>(lua_tointeger(L, 1));
+        objectId = static_cast<int>(lua_tointeger(L, 3));
+    } else if (type == 4) {
+        definitionId = lua_tostring(L, 1);
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    const char* key = luaL_checklstring(L, 2, nullptr);
+    std::string value;
+    // Linux XP2 RVA 0x2cbb3d0
+    ::ExecuteGameCore([&] {
+        if (auto* game = GetInstance(nullptr, 0)) {
+            auto& provider = game->GetTextProvider();
+            if (definitionId) {
+                auto text = provider.GetText(definitionId, key);
+                if (const char* utf8 = text.toUTF8()) value = utf8;
+            } else {
+                const auto modifier = game->GetModifierSystem().GetModifier(id);
+                if (modifier) {
+                    GameEffects::ModifierObjectReference subject;
+                    if (objectId) subject = GameEffects::GetModifierObject(objectId);
+                    auto text = provider.GetText(modifier, key, subject);
+                    if (const char* utf8 = text.toUTF8()) value = utf8;
+                }
+            }
+        }
+    });
+    if (value.empty()) return 0;
+    lua_pushstring(L, value.c_str());
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cb8bf0
 int32_t IGameEffects::lGetModifierTextKey(lua_State* L) {
     if ((lua_gettop(L) | 1) != 3)
@@ -757,6 +799,43 @@ int32_t IGameEffects::lGetRequirementInnerRequirementSets(lua_State* L) {
         lua_pushinteger(L, requirementSet);
         lua_rawseti(L, top, index++);
     }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb9890
+int32_t IGameEffects::lGetRequirementText(lua_State* L) {
+    if ((lua_gettop(L) | 1) != 3)
+        luaL_error(L, "Invalid number of arguments.  Expected - requirement_instance or requirment_id, key");
+    int id = -1;
+    const char* definitionId = nullptr;
+    const int type = lua_type(L, 1);
+    if (type == 3) {
+        id = static_cast<int>(lua_tointeger(L, 1));
+    } else if (type == 4) {
+        definitionId = lua_tostring(L, 1);
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    const char* key = luaL_checklstring(L, 2, nullptr);
+    std::string value;
+    // Linux XP2 RVA 0x2cbc3d0
+    ::ExecuteGameCore([&] {
+        if (auto* game = GetInstance(nullptr, 0)) {
+            auto& provider = game->GetTextProvider();
+            if (definitionId) {
+                auto text = provider.GetRequirementText(definitionId, key);
+                if (const char* utf8 = text.toUTF8()) value = utf8;
+            } else {
+                const auto requirement = game->GetRequirementSystem().GetRequirement(id);
+                if (requirement) {
+                    auto text = provider.GetRequirementText(requirement, key);
+                    if (const char* utf8 = text.toUTF8()) value = utf8;
+                }
+            }
+        }
+    });
+    if (value.empty()) return 0;
+    lua_pushstring(L, value.c_str());
     return 1;
 }
 
