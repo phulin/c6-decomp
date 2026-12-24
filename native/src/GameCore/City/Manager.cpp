@@ -106,6 +106,8 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Manager.hpp"
 
+extern template Types::LinearAlloc::Default<1, 0>::Default();
+
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28b93e0
