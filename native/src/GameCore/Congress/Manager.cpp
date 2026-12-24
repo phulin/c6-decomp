@@ -1,3 +1,4 @@
+#include "FAutoVariableArithmetic.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FAutoVariableAccess.inl"
@@ -613,8 +614,8 @@ void Manager::DoTurn() {
     auto& rPlayerManager = Player::Manager::GetInstance();
     AwardFavor();
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
-    m_iAccumulateStartVotes = m_iAccumulateStartVotes.get() + 1;
-    m_iEstablishedTurns = m_iEstablishedTurns.get() + 1;
+    m_iAccumulateStartVotes += 1;
+    m_iEstablishedTurns += 1;
     if (static_cast<int>(eGameEra) >= Context::Globals::GetParameters()->WORLD_CONGRESS_INITIAL_ERA() &&
         GetWorldCongressHasDiscussions()) {
         Phase::Processor::SetTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1, true);
