@@ -26,11 +26,11 @@ GameEffectAnalysis::AnalysisData* AdjustDiplomaticBuildingFavorPerTurnEffect::In
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (building == UINT32_MAX || !amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    BuildingFavorPerTurnData* data = nullptr;
+    new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         3207, 0x33, 0) BuildingFavorPerTurnData;
-    // XP2 stores through null at 0x20c728a and 0x20c7291. Keep the allocated
-    // object here for nonzero Amount. Stock data supplies Favor instead.
+    // XP2 stores through null at 0x20c728a and 0x20c7291. Stock data supplies Favor instead.
     data->m_building = BuildingTypes{int(building)};
     data->m_amount = amount;
     return data;

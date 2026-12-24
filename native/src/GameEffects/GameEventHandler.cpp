@@ -1226,6 +1226,9 @@ void GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::
                 object = MakeObject(&player);
                 break;
             }
+            case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON:
+                object = MakeObject(person.Unit);
+                break;
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE: {
                 const auto* required = definition->GetActionRequiresCompletedDistrictReference();
                 const auto* plot = person.Unit->GetPlot();
@@ -1241,16 +1244,14 @@ void GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::
                 const auto* plot = person.Unit->GetPlot();
                 if (!plot || plot->GetCityAttributes().IsWonderComplete()) break;
                 auto* district = GameCore::City::CManager::EditDistrict(plot->GetCityAttributes().GetDistrict());
-                if (!district) break;
-                const auto index = district->GetDefinition()->GetCollectionIndex();
+                // XP2 reads the district type before checking the pointer.
+                const auto index = static_cast<GameCore::DistrictTypes>(district->GetDefinition()->GetCollectionIndex());
                 const auto* wonder = GameCore::Definitions::GetDistrictDefinitions().Find(
                     static_cast<unsigned>(GameCore::DistrictTypes::DISTRICT_WONDER));
-                if (index == wonder->GetCollectionIndex()) object = MakeObject(district);
+                if (district && index == static_cast<GameCore::DistrictTypes>(wonder->GetCollectionIndex()))
+                    object = MakeObject(district);
                 break;
             }
-            case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON:
-                object = MakeObject(person.Unit);
-                break;
             case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_DOMAIN_MILITARY_IN_TILE: {
                 const auto domain = definition->GetActionRequiresMilitaryUnitDomain()
                     ? GameCore::Definition::Utility::NameToDomainType(definition->GetActionRequiresMilitaryUnitDomainHash())

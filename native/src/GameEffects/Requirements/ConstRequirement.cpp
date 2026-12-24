@@ -59,16 +59,14 @@ bool ConstRequirement::GetProgress(int & current, int & total) const {
 
 // Linux XP2 RVA 0x233a9f0
 GameEffects::RequirementState ConstRequirement::Inverse(GameEffects::RequirementState state) {
-    static const GameEffects::RequirementState inverses[] = {
-        GameEffects::RequirementState::NotMet,
-        GameEffects::RequirementState::Met,
-        GameEffects::RequirementState::NeverMet,
-        GameEffects::RequirementState::AlwaysMet,
-        GameEffects::RequirementState::NotMet,
-    };
-    if (static_cast<unsigned>(state) > static_cast<unsigned>(GameEffects::RequirementState::MetOnce))
-        return GameEffects::RequirementState::NotMet;
-    return inverses[static_cast<long>(state)];
+    switch (state) {
+    case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
+    case GameEffects::RequirementState::Met: return GameEffects::RequirementState::NotMet;
+    case GameEffects::RequirementState::MetOnce: return GameEffects::RequirementState::NotMet;
+    case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
+    case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
+    default: return GameEffects::RequirementState::NotMet;
+    }
 }
 
 // Linux XP2 RVA 0x233aa10

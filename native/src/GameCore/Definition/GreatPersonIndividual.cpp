@@ -122,11 +122,6 @@ uint32 GameCore::Definition::GreatPersonIndividual::GetTypeHash() const {
     return m_GreatPersonIndividualTypeHash;
 }
 
-// Linux XP2 RVA 0x242fa50
-uint32 GameCore::Definition::GreatPersonIndividual::GetActionRequiresMilitaryUnitDomainHash() const {
-    return m_ActionRequiresMilitaryUnitDomainHash;
-}
-
 // Linux XP2 RVA 0x297abc0
 uint32 GameCore::Definition::GreatPersonIndividual::GetGreatPersonIndividualTypeHash() const {
     return m_GreatPersonIndividualTypeHash;
