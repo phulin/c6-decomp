@@ -4516,13 +4516,15 @@ void Manager::ApplyWarWeariness(const Results& kResults) {
         const auto& kOpponentDiplomacy = Context::Globals::GetPlayer(eDefendingPlayer).GetDiplomacy();
         const auto warType = Game::DiplomaticRelations::Get().GetWarType(eAttackingPlayer,
             eDefendingPlayer);
-        const int iMultiplierFromWar = kDiplomacy.ComputeDOWWarmongerPoints(eDefendingPlayer, warType);
+        int iMultiplierFromWar = kDiplomacy.ComputeDOWWarmongerPoints(eDefendingPlayer, warType);
         auto eEra = Game::Eras::Get().GetCurrentEra();
         const Definition::EraReference kEraRef = Definitions::GetEraDefinitions().At(
             static_cast<uint>(eEra));
         int iEraWarmongerPoints = kEraRef->GetWarmongerPoints();
-        iAttackerWeariness *= Context::Globals::GetParameters()->WAR_WEARINESS_WARMONGER_BASE() +
-            iEraWarmongerPoints * iMultiplierFromWar / 100;
+        iMultiplierFromWar *= iEraWarmongerPoints;
+        iMultiplierFromWar /= 100;
+        iMultiplierFromWar += Context::Globals::GetParameters()->WAR_WEARINESS_WARMONGER_BASE();
+        iAttackerWeariness *= iMultiplierFromWar;
         int iModifiers = kDiplomacy.GetOverallWarWearinessMultiplier() +
             kOpponentDiplomacy.GetEnemyWarWearinessMultiplier();
         if (bDomestic) iModifiers += kDiplomacy.GetDomesticWarWearinessMultiplier();
