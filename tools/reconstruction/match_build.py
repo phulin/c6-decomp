@@ -835,12 +835,15 @@ def source_contexts(sources, tree, includes=()):
         # SetSimultaneousTurns (0x2b5be80) sees the same notification ID constructor.
         # Player connection and snapshot notifications (0x2d26580, 0x2d271c0)
         # also omit cleanup edges on all three ComponentID constructions.
+        # Combat_Manager.cpp:5857 constructs cityPopulation at 0x28dcccf
+        # without an unwind edge on the default ComponentID constructor.
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
         if (("GameCore/Player/ComponentID.cpp" in context
              or source.resolve() in (diplomacy, ROOT / "native/src/GameCore/Player/Trade.cpp",
                                     ROOT / "native/src/GameCore/Messages/PlayerConnectionChange.cpp",
                                     ROOT / "native/src/GameCore/Messages/PlayerSnapshotStatus.cpp",
                                     ROOT / "native/src/GameCore/Barbarian/ClansManager.cpp",
+                                    ROOT / "native/src/GameCore/Combat/Manager.cpp",
                                     ROOT / "native/src/GameCore/Player/Influence.cpp",
                                     ROOT / "native/src/GameCore/Player/Processor.cpp"))
                 and constructors not in includes):

@@ -20,6 +20,7 @@
 #include "GameCore/Game/CombatParameters.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceEditDiplomacy.inl"
+#include "GameCore/Player/InstanceEditEspionage.inl"
 #include "GameCore/Player/InstanceEditTreasury.inl"
 #include "GameCore/Player/InstanceEditReligion.inl"
 #include "GameCore/Unit/Religion.inl"
@@ -119,6 +120,7 @@
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Map/Hexspace/Direction.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/EspionageOperation.inl"
 #include "GameCore/Unit/InitializationParameters.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -155,6 +157,10 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "Data/TypedVariantMap.hpp"
+
+// XP2 keeps the unwind path through FreeLinearBlock in the local
+// cityPopulation vector destructor (0x28df910).
+extern template void Platform::StaticHeapAllocator<51, 0>::StaticFree(void*);
 
 // Instantiate the unit damage read before the combat result methods.
 template const int& FAutoVariable<int, GameCore::Unit::Instance>::get() const;
@@ -2809,11 +2815,11 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
         ::Types::LinearAlloc::DefaultInline<cityPopulation, 24u, 51u, 0u>>;
 
     AffectedPlotArray aAffectedPlotIDs;
-    AffectedCivsMap aAffectedCivIDs;
     // Linux XP2 RVA 0x28e00b0
     auto processAffectedPlotsFcn = [&aAffectedPlotIDs](const Map::Plot::Instance* pkPlot) {
         aAffectedPlotIDs.push_back(pkPlot->GetIndex());
     };
+    AffectedCivsMap aAffectedCivIDs;
     pkMap->IterateNeighbors(kLocation, static_cast<uint>(iDestructiveRange),
         processAffectedPlotsFcn);
 
@@ -2834,7 +2840,7 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
                 Player::Instance& pkCityPlayer = Context::Globals::GetPlayer(cityOwner);
                 const TeamTypes attackerTeam = pkPlayer.GetTeam();
                 const TeamTypes ownerTeam = pkCityPlayer.GetTeam();
-                if (attackerTeam == TeamTypes::NO_TEAM || attackerTeam != ownerTeam)
+                if (attackerTeam == TeamTypes::NO_TEAM || ownerTeam != attackerTeam)
                     pkPlayer.EditStats().ChangeWMDCityHits(1);
             }
         }
