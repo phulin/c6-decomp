@@ -44,7 +44,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -424,7 +424,6 @@ int Instance::ComputeCostEscalation(GameCore::CostProgressionModels eModel, int 
     case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH: {
         const double dGrowthRate = iParam1 / 100.0;
         iReturnValue = static_cast<int>(iBaseCost * std::exp(iData1 * dGrowthRate));
-        if (iData1 <= 0) return iReturnValue;
         const int iPercentResearched = std::max(pkPlayer->GetTechs().GetPercentCompleteAllTechs(),
                                                 pkPlayer->GetCulture().GetPercentCompleteAllCivics());
         return ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
@@ -639,18 +638,17 @@ void Instance::DoCultureBombAt(GameCore::PlotCoord location, bool captureOwnedTe
 
     eastl::vector<CultureBombRecord, eastl::allocator> aTilesAffected;
     const auto* pkPlot = Context::Globals::GetMap()->GetPlot(location);
-    if (pkPlot) {
-        auto* pkCity = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (pkCity) {
-            const auto eBombingPlayer = pkCity->GetOwner();
-            for (int iI = 0; iI < 6; ++iI) {
-                const auto* neighbor = Context::Globals::GetMap()->GetAdjacentPlot(
-                    location, static_cast<GameCore::DirectionTypes>(iI));
-                if (!neighbor) continue;
-                if (neighbor->GetOwner() == eBombingPlayer) continue;
-                if (!captureOwnedTerritory && neighbor->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) continue;
-                if (Context::Globals::GetMap()->GetPlotDistance(pkCity->GetLocation(), neighbor->GetLocation()) >
-                    Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE()) continue;
+    if (!pkPlot) return;
+    auto* pkCity = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+    if (!pkCity) return;
+    const auto eBombingPlayer = pkCity->GetOwner();
+    for (int iI = 0; iI < 6; ++iI) {
+        const auto* neighbor = Context::Globals::GetMap()->GetAdjacentPlot(
+            location, static_cast<GameCore::DirectionTypes>(iI));
+        if (neighbor && neighbor->GetOwner() != eBombingPlayer &&
+            (captureOwnedTerritory || neighbor->GetOwner() == GameCore::PlayerTypes::NO_PLAYER)) {
+            if (Context::Globals::GetMap()->GetPlotDistance(pkCity->GetLocation(), neighbor->GetLocation()) <=
+                Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE()) {
                 CultureBombRecord kRecord;
                 kRecord.location = location;
                 kRecord.previousOwner = neighbor->GetOwner();
@@ -662,23 +660,17 @@ void Instance::DoCultureBombAt(GameCore::PlotCoord location, bool captureOwnedTe
                 const bool bTileAcquired = AcquireCultureBombTile(pkCity, neighbor->GetLocation(), location);
                 if (bTileAcquired && iter == aTilesAffected.end()) aTilesAffected.push_back(kRecord);
             }
-
-            Localization::String szMessage;
-            {
-                const auto message = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_MESSAGE");
-                szMessage = message;
-            }
-            Localization::String szSummary;
-            for (CultureBombRecord& kTileRecord : aTilesAffected) {
-                {
-                    const auto summary = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_SUMMARY");
-                    szSummary = summary;
-                }
-                szSummary << Context::Globals::GetPlayer(eBombingPlayer).GetCivilizationDescription();
-                GameCore::Reporting::Notification::Send(kTileRecord.previousOwner,
-                    GameCore::Reporting::Notification::Type(0x67fc6cfc), kTileRecord.location, szMessage, szSummary);
-            }
         }
+    }
+
+    Localization::String szMessage;
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_MESSAGE");
+    Localization::String szSummary;
+    for (const CultureBombRecord& kTileRecord : aTilesAffected) {
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_SUMMARY");
+        szSummary << Context::Globals::GetPlayer(eBombingPlayer).GetCivilizationDescription();
+        GameCore::Reporting::Notification::Send(kTileRecord.previousOwner,
+            GameCore::Reporting::Notification::Type(0x67fc6cfc), kTileRecord.location, szMessage, szSummary);
     }
 }
 
@@ -717,44 +709,16 @@ bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
                 static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
                 xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
         }
-    } else if (pkPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT ||
-               bIsNationalPark) {
-        if (pkPlot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) {
-            if (pkPlot->GetCityAttributes().IsWonderComplete()) return false;
-            GameCore::BuildingTypes eWonder = pkPlot->GetCityAttributes().GetWonderType();
-            eRemovedWonder = eWonder;
-            pkLosingCity->EditBuildQueue().RemoveBuilding(eWonder);
-            acquiringCity->EditCulture().AnnexPlot(location);
-            if (bConvert) {
-                GameCore::FixedPoint xReligiousPressure =
-                    pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
-                    GameCore::FixedPoint(2);
-                pkLosingCity->EditReligion().AddReligiousPressure(
-                    static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
-                    xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
-            }
-        } else {
-            if (pkPlot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes::NO_DISTRICT ||
-                pkPlot->GetCityAttributes().IsDistrictComplete()) return false;
-            GameCore::DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
-            pkLosingCity->EditDistricts().RemoveDistrict(eDistrict);
-            pkLosingCity->EditBuildQueue().RemoveDistrict(eDistrict);
-            acquiringCity->EditCulture().AnnexPlot(location);
-            if (bConvert) {
-                GameCore::FixedPoint xReligiousPressure =
-                    pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
-                    GameCore::FixedPoint(2);
-                pkLosingCity->EditReligion().AddReligiousPressure(
-                    static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
-                    xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
-            }
-        }
-    } else {
+    } else if (pkPlot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes::NO_DISTRICT &&
+               !bIsNationalPark) {
         eImprovementStolen = pkPlot->GetImprovementType();
-        bool bPillaged = pkPlot->IsImprovementPillaged();
-        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
-            pkPlot, GameCore::ImprovementTypes::NO_IMPROVEMENT,
-            GameCore::PlayerTypes::NO_PLAYER, GameCore::DirectionTypes::NO_DIRECTION, false);
+        bool bPillaged = false;
+        if (eImprovementStolen != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+            bPillaged = pkPlot->IsImprovementPillaged();
+            Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+                pkPlot, GameCore::ImprovementTypes::NO_IMPROVEMENT,
+                GameCore::PlayerTypes::NO_PLAYER, GameCore::DirectionTypes::NO_DIRECTION, false);
+        }
         acquiringCity->EditCulture().AnnexPlot(location);
         if (Context::Globals::EditMap()->GetImprovementBuilder().CanBuildImprovement(
                 eImprovementStolen, acquiringCity->GetOwner(),
@@ -774,6 +738,37 @@ bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
                 static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
                 xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
         }
+    } else if (pkPlot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) {
+        const auto eWonder = pkPlot->GetCityAttributes().GetWonderType();
+        if (pkPlot->GetCityAttributes().IsWonderComplete()) return false;
+        eRemovedWonder = eWonder;
+        pkLosingCity->EditBuildQueue().RemoveBuilding(eWonder);
+        acquiringCity->EditCulture().AnnexPlot(location);
+        if (bConvert) {
+            GameCore::FixedPoint xReligiousPressure =
+                pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
+                GameCore::FixedPoint(2);
+            pkLosingCity->EditReligion().AddReligiousPressure(
+                static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
+                xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
+        }
+    } else if (pkPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT) {
+        const auto eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
+        if (pkPlot->GetCityAttributes().IsDistrictComplete()) return false;
+        pkLosingCity->EditDistricts().RemoveDistrict(eDistrict);
+        pkLosingCity->EditBuildQueue().RemoveDistrict(eDistrict);
+        acquiringCity->EditCulture().AnnexPlot(location);
+        if (bConvert) {
+            GameCore::FixedPoint xReligiousPressure =
+                pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
+                GameCore::FixedPoint(2);
+            pkLosingCity->EditReligion().AddReligiousPressure(
+                static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
+                xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
+        }
+    } else {
+        return false;
+
     }
 
     kPlayer.EditDiplomacy().ChangeNumTilesCultureBombed(eOwningPlayer, 1);

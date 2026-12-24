@@ -319,6 +319,10 @@ def source_contexts(sources, tree, includes=()):
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/ProtectUnitNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp",
                                  ROOT / "native/src/GameCore/Rules/Placement/Instance.cpp",
+                                 # DoCultureBombAt (0x2be46c0) creates the
+                                 # tile record at +0x11f without a cleanup
+                                 # and copies its location at +0x17e.
+                                 ROOT / "native/src/GameCore/Rules/Economic/Instance.cpp",
                                  # GetConcertResult (0x2bf3690) copies the
                                  # band's position without an unwind edge.
                                  ROOT / "native/src/GameCore/Rules/Tourism.cpp",
