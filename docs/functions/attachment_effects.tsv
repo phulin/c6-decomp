@@ -18,10 +18,10 @@ rva	implementation	test	status	limits
 0x2326690	GameEffects::ArgumentProcessor::GetNumericValue	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
 0x2326720	GameEffects::ArgumentProcessor::GetStringValue (string)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
 0x2326760	GameEffects::ArgumentProcessor::GetStringValue (char pointer)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x23267d0	GameEffects::ArgumentProcessor::GetBooleanValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
+0x23267d0	GameEffects::ArgumentProcessor::GetBooleanValues	native/tests/GameEffects/ArgumentProcessor.cpp main	implemented	XP2 requires at most 32 successful Boolean parses.
 0x23268a0	GameEffects::ArgumentProcessor::Tokenize	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
-0x2326b90	GameEffects::ArgumentProcessor::GetNumericValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
-0x2326cd0	GameEffects::ArgumentProcessor::GetStringValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
+0x2326b90	GameEffects::ArgumentProcessor::GetNumericValues	native/tests/GameEffects/ArgumentProcessor.cpp main	implemented	XP2 requires at most 32 successful numeric parses.
+0x2326cd0	GameEffects::ArgumentProcessor::GetStringValues	native/tests/GameEffects/ArgumentProcessor.cpp main	implemented	XP2 requires at most 32 string tokens.
 0x2326da0	Simulation::Modifiers::LexicalConversion::GetLexicalType	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
 0x2326e80	Simulation::Modifiers::LexicalConversion::Convert	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
 0x2326ea0	GameEffects::ArgumentProcessor::Trim	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-

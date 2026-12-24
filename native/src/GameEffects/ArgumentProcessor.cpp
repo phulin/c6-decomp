@@ -176,6 +176,8 @@ ArgumentString ArgumentProcessor::GetStringValue(ArgumentName name, const char* 
     return default_value ? default_value : "";
 }
 
+// XP2 requires at most 32 successful parses for Boolean and numeric lists
+// and at most 32 tokens for string lists. Reserving tokens does not cap the input.
 // Linux XP2 RVA 0x23267d0
 auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& values) const
     -> ArgumentBoolList::iterator {
@@ -185,9 +187,7 @@ auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& va
         Tokenize(arg->Value, tokens);
         std::uint32_t counter = 0;
         auto it = values.begin();
-        for (const auto& token : tokens) {
-            // XP2 omits this limit. Tokenize can return more than 32 items.
-            if (counter == values.size()) break;
+        for (auto& token : tokens) {
             bool result;
             if (Parse(token, result)) {
                 values[counter] = result;
@@ -209,8 +209,6 @@ auto ArgumentProcessor::GetNumericValues(ArgumentName name, ArgumentNumericList&
         std::uint32_t counter = 0;
         auto it = values.begin();
         for (auto& token : tokens) {
-            // XP2 omits this limit. Tokenize can return more than 32 items.
-            if (counter == values.size()) break;
             ArgumentNumeric value;
             if (Parse(token, value)) {
                 ArgumentNumeric processed_value = ProcessNumeric(
@@ -234,8 +232,6 @@ auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& v
         std::uint32_t counter = 0;
         auto it = values.begin();
         for (auto& token : tokens) {
-            // XP2 omits this limit. Tokenize can return more than 32 items.
-            if (counter == values.size()) break;
             values[counter] = token;
             ++counter;
         }

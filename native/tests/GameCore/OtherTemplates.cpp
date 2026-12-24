@@ -72,6 +72,10 @@ void definitions() {
     GameEffects::ArgumentList args;
     args.emplace_back("row", "A");
     args.emplace_back("list", " B ,, bad,A , B");
+    // Each A matches two rows. Sixteen occurrences fill all 32 output slots.
+    std::string repeated = "A";
+    for (int i = 1; i < 16; ++i) repeated += ",A";
+    args.emplace_back("full", repeated);
     GameEffects::ArgumentProcessor processor(args, {});
     assert(processor.GetDefinitionIndex({"row!", 3}, rows, 4) == 5);
     assert(processor.GetDefinitionHash("row", rows, 4) == 4096);
@@ -80,6 +84,9 @@ void definitions() {
     std::array<unsigned, 32> indices{};
     assert(processor.GetDefinitionIndices("list", rows, indices) == indices.begin() + 4);
     assert(indices[0] == 8 && indices[1] == 5 && indices[2] == 6 && indices[3] == 8);
+    assert(processor.GetDefinitionIndices("full", rows, indices) == indices.end());
+    for (std::size_t i = 0; i < indices.size(); i += 2)
+        assert(indices[i] == 5 && indices[i + 1] == 6);
 }
 
 void registration() {
