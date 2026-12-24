@@ -116,8 +116,8 @@ static void LogPathGeneration(const GameCore::Formation::Instance* formation, co
     if (!logFile || !logFile->IsEnabled()) return;
     if (formation->GetUnitCount() != 0
         && GameCore::Player::Manager::GetInstance().IsValid(formation->GetOwner())) {
-        const GameCore::Player::UnitID unitId(formation->GetOwner(), formation->GetUnitID(0));
-        if (const auto* unit = GameCore::Unit::CManager::GetUnit(unitId)) {
+        if (const auto* unit = GameCore::Unit::CManager::GetUnit(
+                GameCore::Player::UnitID(formation->GetOwner(), formation->GetUnitID(0)))) {
             logFile->Message("%03d, %s, %s (%d), %s",
                 GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), civilization,
                 GameCore::Types::GetName(unit->GetType()), unit->GetID(), path);
