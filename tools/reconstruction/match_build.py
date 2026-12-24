@@ -503,6 +503,12 @@ def source_contexts(sources, tree, includes=()):
                          "GameCore/WorldBuilder/Mod/LocalizationStringTable.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # Cache_Player_Techs.cpp contains Values (0x27ecba0) and Variants1
+        # (0x27ecd80). The call at 0x27ecc2f has no GameAttribute cleanup.
+        variants = "GameCore/PlayerTechs/Reflection/Variants1.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Cache/Player/Techs.cpp"
+                and variants not in includes):
+            context.extend(["-include", variants])
         # The same owner read instantiation as in OpponentWasKilled
         # is visible to UnitDeath and Great Person action modifiers
         # (0x23732b3, 0x23e54ae) in _GameEffects_XP2_All.cpp.

@@ -203,18 +203,15 @@ void Dispatcher::Register(GameCore::Cache::System::EventStream::IComponentManage
 // Linux XP2 RVA 0x2723400
 void Dispatcher::Register(unsigned int hEvent, Dispatcher::SendEventHandler kSendEventHandler, Dispatcher::CacheEventHandler kCacheEventHandler) {
     const auto found = ms_mHandlers.find(hEvent);
-    eastl::vector<Entry> * entries;
     if (found != ms_mHandlers.end()) {
-        entries = &(*found).second;
+        (*found).second.push_back(Entry(kSendEventHandler, kCacheEventHandler));
     } else {
-        eastl::vector<Entry> empty;
-        eastl::pair<const unsigned int, eastl::vector<Entry>> pair(
-            static_cast<const unsigned int &>(hEvent),
-            static_cast<const eastl::vector<Entry> &>(empty));
-        const auto inserted = ms_mHandlers.insert(pair);
-        entries = &inserted.first->second;
+        using Entries = eastl::vector<Entry>;
+        using HandlerPair = eastl::pair<const unsigned int, Entries>;
+        const auto inserted = ms_mHandlers.insert(static_cast<const HandlerPair&>(
+            HandlerPair(static_cast<const unsigned int&>(hEvent), static_cast<const Entries&>(Entries()))));
+        inserted.first->second.push_back(Entry(kSendEventHandler, kCacheEventHandler));
     }
-    entries->push_back(Entry(kSendEventHandler, kCacheEventHandler));
 }
 
 // Linux XP2 RVA 0x2723550
