@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BuildingPower.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
@@ -186,11 +187,6 @@ void Building_XP2::SetResourceTypeConvertedToPower(const char * resourceTypeConv
 // Linux XP2 RVA 0x2287b90
 void Building_XP2::SetBuildingReference(const Building * buildingReference) {
     m_BuildingReference = buildingReference;
-}
-
-// Linux XP2 RVA 0x20a1270
-const Resource * Building_XP2::GetResourceTypeConvertedToPowerReference() const {
-    return m_ResourceTypeConvertedToPowerReference;
 }
 
 // Linux XP2 RVA 0x2287bc0
