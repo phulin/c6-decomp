@@ -133,7 +133,7 @@ ACTION_STATE DecodeTriggerNode::Update(
             } else {
                 buildings->push_back(BuildingPriority(
                     trigger.Building, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
-                if (location && trigger.Plot) {
+                if (trigger.Plot && location) {
                     *location = trigger.Plot->GetLocation();
                     locationSet = true;
                 }
@@ -191,10 +191,11 @@ ACTION_STATE DecodeTriggerNode::Update(
                 GameCore::ImprovementTypes bestImprovement = cityAi.GetBestImprovementToMake();
                 const GameCore::Map::Plot::Instance * bestPlot = cityAi.GetBestLocationFor(
                     bestImprovement, GameCore::ResourceTypes(-1), false);
-                if (bestImprovement != GameCore::ImprovementTypes(-1) && bestPlot) {
+                if (bestImprovement != GameCore::ImprovementTypes(-1)) {
                     improvements->push_back(ImprovementPriority(
                         bestImprovement, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
-                    if (location) {
+                    // A valid city improvement can be valued without a selected plot.
+                    if (location && bestPlot) {
                         *location = bestPlot->GetLocation();
                         locationSet = true;
                     }
