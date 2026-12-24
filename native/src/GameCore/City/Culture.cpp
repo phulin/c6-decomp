@@ -1,4 +1,5 @@
 #include "GameCore/City/Culture.hpp"
+#include "GameCore/City/CultureTourism.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::City {
@@ -107,11 +108,6 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x287fe50
 Culture::~Culture() = default;
 
-// Linux XP2 RVA 0x2a81450
-GameCore::EraTypes Culture::GetMinEraEnhancedTourism() const {
-    return m_eMinEraEnhancedTourism;
-}
-
 // Linux XP2 RVA 0x2a81460
 int Culture::GetEnhancedTourismModifier() const {
     return m_iEnhancedTourismModifier;
@@ -163,11 +159,6 @@ void Culture::ChangeLoyaltyFromGreatWorksCitizen(int iValue) {
     m_iLoyaltyFromGreatWorksCitizenModifier += iValue;
 }
 
-// Linux XP2 RVA 0x28830b0
-int Culture::GetTourismFromGreenEnergyModifier() const {
-    return m_iTourismFromGreenEnergyModifier;
-}
-
 // Linux XP2 RVA 0x242b350
 void Culture::ChangeTourismFromGreenEnergyModifier(int iValue) {
     m_iTourismFromGreenEnergyModifier += iValue;
@@ -200,9 +191,6 @@ int GameCore::City::Culture::GetNationalParkTourismModifier() const {
     __asm__ __volatile__("" ::: "memory");
     return m_iNationalParkTourismModifier;
 }
-
-// Linux XP2 RVA 0x2883200
-int GameCore::City::Culture::GetTourismPerFeature() const { return m_iTourismPerFeature; }
 
 // Linux XP2 RVA 0x2883150
 __attribute__((noinline))
