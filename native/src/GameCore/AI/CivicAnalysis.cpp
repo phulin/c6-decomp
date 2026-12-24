@@ -1,6 +1,6 @@
 #include "GameCore/AI/CivicAnalyzer.hpp"
 #include "FixedPointT.inl"
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "AutoVariableString.hpp"
@@ -15,7 +15,7 @@
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include <algorithm>
 #include <utility>
 
@@ -146,36 +146,33 @@ void CivicAnalysis::Execute(const uint32) {
         ? *currentResearch : GameCore::CivicTypes{-1};
 
     if (m_isRepeatable || (!m_isOwned && !playerCivics.HasCivic(m_civic))) {
+        int estimatedTurns = 0;
+
         if (!m_hasBoost && playerCivics.HasBoostBeenTriggered(m_civic))
             m_hasBoost = true;
 
-        int estimatedTurns = 0;
         ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0> > neededCivics;
         ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1, 0> > depthCivics;
         neededCivics.push_back(m_civic);
 
-        for (int currentDepth = 0;
-            currentDepth < ALLOWED_DEPTH && neededCivics.size(); ++currentDepth) {
+        int currentDepth = 0;
+        while (currentDepth < ALLOWED_DEPTH && neededCivics.size() > 0) {
+            ++currentDepth;
             for (const GameCore::CivicTypes civic : neededCivics) {
                 int numTurnsLeft = m_player->GetCulture().GetTurnsLeft(civic);
-                if (numTurnsLeft <= 0)
-                    numTurnsLeft = gameCivics.GetCivicCost(civic, false);
+                estimatedTurns += numTurnsLeft > 0 ? numTurnsLeft : gameCivics.GetCivicCost(civic, false);
                 if (!m_player->GetCulture().CanProgress(civic)) {
                     const auto & prereqs = gameCivics.GetCivicPrerequisites(civic);
                     depthCivics.reserve(prereqs.size());
                     for (GameCore::CivicTypes prereq : prereqs) {
-                        if (playerCivics.HasCivic(prereq)
-                            || std::find(depthCivics.begin(), depthCivics.end(), prereq)
-                                != depthCivics.end()) {
-                            continue;
+                        if (!playerCivics.HasCivic(prereq) &&
+                            std::find(depthCivics.begin(), depthCivics.end(), prereq) == depthCivics.end()) {
+                            depthCivics.push_back(prereq);
+                            if (prereq != researchType)
+                                m_nextCivicNeeded = prereq;
                         }
-
-                        depthCivics.push_back(prereq);
-                        if (prereq != researchType)
-                            m_nextCivicNeeded = prereq;
                     }
                 }
-                estimatedTurns += numTurnsLeft;
             }
 
             neededCivics = std::move(depthCivics);
@@ -183,12 +180,11 @@ void CivicAnalysis::Execute(const uint32) {
         }
 
         if (neededCivics.size() == 0) {
-            m_turnsToUnlock = std::max(0, estimatedTurns);
+            m_turnsToUnlock = estimatedTurns < 0 ? 0 : estimatedTurns;
             const FixedPoint discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
-            const int horizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
-                ValueHorizon::STANDARD);
             m_soloValue = ValueManager::Value(m_civic, discountRate, m_turnsToUnlock,
-                horizon, *m_player, m_unlockedPolicies, m_unlockedGovts,
+                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+                    ValueHorizon::STANDARD), *m_player, m_unlockedPolicies, m_unlockedGovts,
                 m_player->GetCultureAI().GetPolicyAnalyzers(),
                 m_player->GetCultureAI().GetGovernmentAnalyzers(),
                 &m_player->GetCultureAI().GetCivicAnalyzers()[static_cast<int>(m_civic)]);

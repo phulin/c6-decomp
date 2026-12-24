@@ -234,11 +234,6 @@ void Era::SetStartingTechnologyBoostedCollection(StartingBoostedTechnologyRefere
     m_StartingTechnologyBoostedCollection = std::move(startingTechnologyBoostedCollection);
 }
 
-// Linux XP2 RVA 0x20dfcd0
-const TechnologyReferenceCollection & Era::GetTechCollectionReference() const {
-    return m_TechCollectionReference;
-}
-
 // Linux XP2 RVA 0x2292750
 void Era::SetTechCollectionReference(TechnologyReferenceCollection && techCollectionReference) {
     m_TechCollectionReference = std::move(techCollectionReference);

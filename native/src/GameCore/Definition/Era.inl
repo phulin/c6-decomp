@@ -14,4 +14,9 @@ inline uint32 Era::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
+// Linux XP2 RVA 0x20dfcd0
+inline const TechnologyReferenceCollection & Era::GetTechCollectionReference() const {
+    return m_TechCollectionReference;
+}
+
 } // namespace GameCore::Definition

@@ -16,7 +16,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Techs.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Techs.hpp"
 
 // Linux XP2 RVA 0x2189db0
@@ -167,19 +167,15 @@ void TechTreeAnalysis::Evaluate() {
     if (!m_hasBoost)
         m_hasBoost = playerTechs.HasBoostBeenTriggered(m_tech);
 
-    if (!m_isRepeatable &&
-        (m_hasTech || playerTechs.HasTech(m_tech))) {
-        m_hasTech = true;
-        m_value = 0;
-    } else {
-        int estimatedTurns;
+    if (m_isRepeatable || (!m_hasTech && !playerTechs.HasTech(m_tech))) {
+        int estimatedTurns = 0;
         ::Types::Vector<GameCore::TechTypes,
                         ::Types::LinearAlloc::Default<1, 0> > neededTechs;
         neededTechs.push_back(m_tech);
-        estimatedTurns = 0;
 
-        for (int currentDepth = 0; currentDepth < ALLOWED_DEPTH; ++currentDepth) {
-            if (neededTechs.size() == 0) break;
+        int currentDepth = 0;
+        while (currentDepth < ALLOWED_DEPTH && neededTechs.size() > 0) {
+            ++currentDepth;
             ::Types::Vector<GameCore::TechTypes,
                             ::Types::LinearAlloc::Default<1, 0> > depthTechs;
 
@@ -189,17 +185,13 @@ void TechTreeAnalysis::Evaluate() {
                     numTurnsLeft = gameTechs.GetTechCost(tech, false);
                 estimatedTurns += numTurnsLeft;
 
-                if (m_player->GetTechs().CanResearch(tech)) continue;
-
-                for (const GameCore::TechTypes prereq :
-                     gameTechs.GetTechPrerequisites(tech)) {
-                    if (playerTechs.HasTech(prereq)) continue;
-
-                    const auto found = std::find(
-                        depthTechs.begin(), depthTechs.end(), prereq);
-                    if (found == depthTechs.end()) {
-                        depthTechs.push_back(prereq);
-                        if (prereq != researchType) m_nextTech = prereq;
+                if (!m_player->GetTechs().CanResearch(tech)) {
+                    for (GameCore::TechTypes prereq : gameTechs.GetTechPrerequisites(tech)) {
+                        if (!playerTechs.HasTech(prereq) &&
+                            std::find(depthTechs.begin(), depthTechs.end(), prereq) == depthTechs.end()) {
+                            depthTechs.push_back(prereq);
+                            if (prereq != researchType) m_nextTech = prereq;
+                        }
                     }
                 }
             }
@@ -219,6 +211,9 @@ void TechTreeAnalysis::Evaluate() {
                 &m_player->GetResearchAI().GetTechModifierAnalyzers()[
                     static_cast<int>(m_tech)]);
         }
+    } else {
+        m_hasTech = true;
+        m_value = 0;
     }
 
     m_fullValue = m_value;
