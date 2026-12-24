@@ -121,12 +121,13 @@ bool Instance::GetScript(char16_t* pszBuffer, unsigned int uiBufferLength) const
         Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, wide);
         return true;
     }
-    const auto* narrow = static_cast<const char*>(script);
-    if (!narrow) return false;
-    String::Buffer<260, String::UTF16> converted;
-    converted.TranslateFrom<String::UTF8>(narrow);
-    Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
-    return true;
+    if (const auto* narrow = static_cast<const char*>(script)) {
+        String::Buffer<260, String::UTF16> converted;
+        converted.TranslateFrom<String::UTF8>(narrow);
+        Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ea510
@@ -138,12 +139,13 @@ bool Instance::GetScript(wchar_t* pszBuffer, unsigned int uiBufferLength) const 
         Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
         return true;
     }
-    const auto* wide = static_cast<const char16_t*>(script);
-    if (!wide) return false;
-    String::Buffer<260, String::WIDE_CHAR> converted;
-    converted.TranslateFrom<String::UTF16>(wide);
-    Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
-    return true;
+    if (const auto* wide = static_cast<const char16_t*>(script)) {
+        String::Buffer<260, String::WIDE_CHAR> converted;
+        converted.TranslateFrom<String::UTF16>(wide);
+        Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ea600
@@ -153,12 +155,13 @@ bool Instance::GetScript(char* pszBuffer, unsigned int uiBufferLength) const {
         Platform::strcpy_s(pszBuffer, uiBufferLength, narrow);
         return true;
     }
-    const auto* wide = static_cast<const char16_t*>(script);
-    if (!wide) return false;
-    String::Buffer<260, String::UTF8> converted;
-    converted.TranslateFrom<String::UTF16>(wide);
-    Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
-    return true;
+    if (const auto* wide = static_cast<const char16_t*>(script)) {
+        String::Buffer<260, String::UTF8> converted;
+        converted.TranslateFrom<String::UTF16>(wide);
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ea6c0
@@ -173,12 +176,13 @@ bool Instance::GetMapImportFilename(char* pszBuffer, unsigned int uiBufferLength
         Platform::strcpy_s(pszBuffer, uiBufferLength, narrow);
         return true;
     }
-    const auto* wide = static_cast<const char16_t*>(filename);
-    if (!wide) return false;
-    String::Buffer<260, String::UTF8> converted;
-    converted.TranslateFrom<String::UTF16>(wide);
-    Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
-    return true;
+    if (const auto* wide = static_cast<const char16_t*>(filename)) {
+        String::Buffer<260, String::UTF8> converted;
+        converted.TranslateFrom<String::UTF16>(wide);
+        Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ea7c0
