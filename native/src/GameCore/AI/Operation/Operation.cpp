@@ -21,7 +21,7 @@
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "ASL/StdLib/Sort.inl"
-#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationTargetPoint.inl"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoVariableBase.hpp"
@@ -622,11 +622,6 @@ namespace GameCore::AI::Operation {
 void Operation::InitArchive() {
     const Player::ComponentID key{m_player ? m_player->GetID() : PlayerTypes::NO_PLAYER, m_controlId.get(), Player::ComponentID::AI_OPERATION};
     m_syncArchive.SetID(key.GetBits());
-}
-
-// Linux XP2 RVA 0x206dfc0
-const GameCore::PlotCoord & Operation::GetTargetPoint() const {
-    return m_target.get().Location;
 }
 
 // Linux XP2 RVA 0x215d5b0
