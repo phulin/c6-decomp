@@ -351,6 +351,56 @@ def render(record: dict, records: dict[str, dict], problems: list[dict]) -> str:
     return _render(record, records, problems, (), False)
 
 
+# Clang 6 does not emit an unused in-class defaulted special member.
+# These exported weak entries have no retained caller. Their owning .inl
+# files request emission of the defaulted definitions without dummy callers.
+EXPORTED_DEFAULT_CTORS = {
+    "GameCore::AI::SettleScoreInformation",
+    "GameCore::Cache::AiGrandStrategic::EventStream::Manager",
+    "GameCore::Cache::Game::Gossip::OccurenceString",
+    "GameCore::Cache::Lua::IPlayer",
+    "GameCore::Cache::Lua::IPlayerVisibility",
+    "GameCore::Cache::Lua::XP1::IPlayer",
+    "GameCore::Cache::Lua::XP2::IPlayer",
+    "GameCore::Cache::PlayerAi::EventStream::Manager",
+    "GameCore::Cache::Unit::MovementNodeArray",
+    "GameCore::Unit::MovementNodeArray",
+}
+EXPORTED_DESTRUCTORS = {
+    "GameCore::AI::BeliefAnalysisJob",
+    "GameCore::AI::EspionageAnalyzer",
+    "GameCore::XP2::Cache::Context::Instance",
+}
+EXPORTED_ASSIGNMENTS = {
+    "GameCore::AI::PlotEvaluation": "move",
+    "GameCore::Emergency::Reflection::Constants1": "copy",
+    "GameCore::Emergency::Reflection::DynamicData1": "copy",
+    "GameCore::Emergency::Reflection::Status1": "copy",
+}
+
+
+def exported_members(owner):
+    if owner in EXPORTED_DEFAULT_CTORS:
+        yield owner.rsplit("::", 1)[-1] + "();"
+        return
+    assignment = EXPORTED_ASSIGNMENTS.get(owner)
+    if owner not in EXPORTED_DESTRUCTORS and not assignment:
+        return
+    name = owner.rsplit("::", 1)[-1]
+    if owner in EXPORTED_DESTRUCTORS:
+        yield f"virtual ~{name}();"
+    # A declared destructor or assignment operator suppresses implicit
+    # operations. Keep the others defaulted on their first declarations.
+    # The two AI jobs already have user-provided constructors.
+    if assignment or owner == "GameCore::XP2::Cache::Context::Instance":
+        yield f"{name}() = default;"
+    yield f"{name}(const {name}&) = default;"
+    yield f"{name}({name}&&) = default;"
+    for kind, param in (("copy", f"const {name}&"), ("move", f"{name}&&")):
+        default = "" if assignment == kind else " = default"
+        yield f"{name}& operator=({param}){default};"
+
+
 def _render(record, records, problems, parents, anonymous):
     owner = record["name"]
     head = _head(record, anonymous)
@@ -916,6 +966,8 @@ def _render(record, records, problems, parents, anonymous):
             decl = decl.replace("bool includeSteps,", "bool includeSteps = true,")
             decl = decl.replace("baseValue,", "baseValue = 0,").replace("modifier);", "modifier = 0);")
         emit({"access": visibility}, markers + decl)
+    for declaration in exported_members(owner):
+        emit({"access": "public"}, declaration)
     if owner == "Database::IDatabaseLogger":
         # The logger constructor calls the separately emitted base constructor.
         problems.append(dict(name=owner, reason="out-of-line default constructor",
