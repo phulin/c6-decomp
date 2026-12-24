@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/City/Resources.inl"
 #include "GameCore/Definition/Improvement_ValidResource.inl"
 #include "GameCore/Definition/Improvement.inl"

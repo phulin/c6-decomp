@@ -784,17 +784,15 @@ int Growth::GetAmenitiesFromReligion() const {
 // Linux XP2 RVA 0x288c090
 void Growth::ChangeFeatureAppealModifier(GameCore::FeatureTypes eFeature, int iChange) {
     GameCore::City::FeatureAppealModifierArray::iterator it = FindUpdateFeatureAppealModifier(eFeature);
-    const auto end = m_aFeatureAppealModifiers.end();
-    if (it == end) {
-        GameCore::City::FeatureAppealModifier kModifier{eFeature, iChange};
-        m_aFeatureAppealModifiers.push_back(kModifier);
-    } else {
-        iChange += it->m_iModifier;
-        if (iChange == 0) {
+    if (it != m_aFeatureAppealModifiers.end()) {
+        if (unsigned(it->m_iModifier) == -unsigned(iChange)) {
             RemoveFeatureAppealModifier(eFeature);
         } else {
-            it->m_iModifier = iChange;
+            it->m_iModifier = int(unsigned(it->m_iModifier) + unsigned(iChange));
         }
+    } else {
+        GameCore::City::FeatureAppealModifier kModifier{eFeature, iChange};
+        m_aFeatureAppealModifiers.push_back(kModifier);
     }
 }
 
