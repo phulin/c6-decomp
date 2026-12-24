@@ -1,3 +1,5 @@
+#include "GameCore/FreeCities/UrbanDefenses.inl"
+#include "GameCore/Player/UrbanDefenses.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/BarbarianKnowledge.inl"

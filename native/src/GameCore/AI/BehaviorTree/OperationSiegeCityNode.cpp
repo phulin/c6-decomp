@@ -1,3 +1,6 @@
+#include "GameCore/FreeCities/UrbanDefenses.inl"
+#include "GameCore/Player/UrbanDefenses.inl"
+#include "GameCore/City/UrbanDefenses.inl"
 #include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
@@ -30,7 +33,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/RangeAttack.hpp"
@@ -64,6 +67,8 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
     GameCore::IdList myUnits;
     player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
 
+    const GameCore::Player::Units & kMyUnitList = player.GetUnits();
+
     bool bHasUrbanDefenses = false;
     bool bPreventBypassOuterDefenses = false;
     bool bMeleeAttackOuterDefenseses = false;
@@ -89,15 +94,12 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             }
         }
     }
-    bPreventBypassOuterDefenses = bPreventBypassOuterDefenses || bHasUrbanDefenses;
-    bMeleeAttackOuterDefenseses = bMeleeAttackOuterDefenseses || bPreventBypassOuterDefenses;
 
-    const GameCore::Player::Units & kMyUnitList = player.GetUnits();
     for (unsigned int unitId : myUnits) {
         GameCore::Unit::Instance * unit = kMyUnitList.Find(unitId);
         if (!unit || unit->IsDelayedDeath() || !unit->CanMove()) continue;
         const GameCore::Unit::CombatModifiers & combatMods = unit->GetCombatModifiers();
-        if (bMeleeAttackOuterDefenseses) continue;
+        if (bHasUrbanDefenses || bPreventBypassOuterDefenses || bMeleeAttackOuterDefenseses) continue;
         if (!combatMods.IsBypassWalls() && !combatMods.IsEnableWallAttack() &&
             !unit->HasAnyBypassWallsPromotionClass() && !unit->HasAnyEnableWallAttackPromotionClass()) continue;
         const GameCore::AI::Planning::Instance * const & planning = unit->GetAiPlanner();
@@ -132,42 +134,29 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             void Initialize(const GameCore::Map::Instance * map, const GameCore::PlotCoord & center, int i) {
                 location = map->GetAdjacentPlotLocation(center, static_cast<GameCore::DirectionTypes>(i));
                 assigned = nullptr;
-                if (!location.IsValid()) {
-                    count = 1;
-                    return;
-                }
-                const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
-                if (!plot) {
-                    count = 1;
-                    return;
-                }
-                domain = static_cast<GameCore::DomainTypes>(plot->IsWater() ? 0 : 2);
-                count = 0;
-                int direction = i + 1;
-                if (i == 5) direction = 0;
-                int otherDirection = i - 1;
-                if (i == 0) otherDirection = 5;
-                const GameCore::Map::Plot::Instance * nextPlot = map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(direction));
-                if (nextPlot && nextPlot->IsWater() == plot->IsWater()) {
-                    int crossing = i + 2;
-                    if (i > 3) crossing -= 6;
-                    next = !plot->IsRiverCrossing(static_cast<GameCore::DirectionTypes>(crossing));
+                const GameCore::Map::Plot::Instance * plot =
+                    location.IsValid() ? map->GetPlot(location) : nullptr;
+                if (plot) {
+                    domain = static_cast<GameCore::DomainTypes>(plot->IsWater() ? 0 : 2);
+                    count = 0;
+                    int direction = i + 1;
+                    if (i == 5) direction = 0;
+                    int otherDirection = i - 1;
+                    if (i == 0) otherDirection = 5;
+                    const GameCore::Map::Plot::Instance * nextPlot = map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(direction));
+                    next = nextPlot && nextPlot->IsWater() == plot->IsWater() &&
+                        !plot->IsRiverCrossing(static_cast<GameCore::DirectionTypes>(i > 3 ? i - 4 : i + 2));
+                    const GameCore::Map::Plot::Instance * previousPlot = map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(otherDirection));
+                    previous = previousPlot && previousPlot->IsWater() == plot->IsWater() &&
+                        !plot->IsRiverCrossing(static_cast<GameCore::DirectionTypes>(i < 2 ? i + 4 : i - 2));
                 } else {
-                    next = false;
-                }
-                const GameCore::Map::Plot::Instance * previousPlot = map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(otherDirection));
-                if (previousPlot && previousPlot->IsWater() == plot->IsWater()) {
-                    int crossing = i - 2;
-                    if (i < 2) crossing += 6;
-                    previous = !plot->IsRiverCrossing(static_cast<GameCore::DirectionTypes>(crossing));
-                } else {
-                    previous = false;
+                    count = 1;
                 }
             }
         };
 
         CoverageRecord coverage[6];
-        for (int i = 0; i < 6; ++i) coverage[i].Initialize(map, district->GetLocation(), i);
+        for (unsigned int i = 0; i < 6; ++i) coverage[i].Initialize(map, district->GetLocation(), i);
 
         using SiegeUnits = ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>>;
         SiegeUnits units;
@@ -339,10 +328,9 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             unitMoved = false;
             for (int i = 0; i < 6; ++i) {
                 CoverageRecord & record = coverage[i];
-                GameCore::Unit::Instance * unit = record.assigned;
-                if (!unit) continue;
-                const unsigned int layer = unit->GetLocationLayer();
-                const GameCore::Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(record.location, layer);
+                if (!record.assigned) continue;
+                const GameCore::Map::ComponentIDFixedVector & plotUnits =
+                    map->GetUnits().GetUnits(record.location, record.assigned->GetLocationLayer());
                 bool movingTarget = false;
                 for (const GameCore::Player::ComponentID & plotUnitId : plotUnits) {
                     // Linux XP2 RVA 0x26f9160
@@ -354,18 +342,20 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
                     }
                 }
                 if (movingTarget) continue;
+                GameCore::Unit::Instance * unit = record.assigned;
                 const GameCore::PlotCoord unitStartLocation = unit->GetLocation();
                 unit->SetProcessedTurn(true);
                 GameCore::Unit::Operations::Manager::Edit().Add(
                     unit, GameCore::Unit::Operations::MoveTo::MakeRequest(record.location.x, record.location.y, 0x10),
                     GameCore::Unit::Operations::USE_REQUEST);
-                const bool moving = unitStartLocation != unit->GetLocation();
-                unitMoved = unitMoved || moving;
-                if (log && moving) {
-                    log->Message("%d, %d, %s, Operation Siege City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
-                                 gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                                 unit->GetDefinition()->GetUnitType(), unitStartLocation.x, unitStartLocation.y,
-                                 record.location.x, record.location.y, unit->GetLocation().x, unit->GetLocation().y);
+                if (unitStartLocation != unit->GetLocation()) {
+                    unitMoved = true;
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Siege City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
+                                     gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
+                                     unit->GetDefinition()->GetUnitType(), unitStartLocation.x, unitStartLocation.y,
+                                     record.location.x, record.location.y, unit->GetLocation().x, unit->GetLocation().y);
+                    }
                 }
             }
         } while (unitMoved);
@@ -377,8 +367,7 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
         if (!unit || !unit->CanMove() || unit->IsDelayedDeath() || unit->GetRange() <= 0) continue;
         GameCore::Unit::Operations::Request rangedAttack;
         GameCore::Unit::Operations::RangeAttack::MakeRequest(target, &rangedAttack);
-        const GameCore::Unit::Operations::Manager & kOperations = GameCore::Unit::Operations::Manager::Get();
-        if (!kOperations.CanStart(unit, rangedAttack, nullptr, false, nullptr)) continue;
+        if (!GameCore::Unit::Operations::Manager::Get().CanStart(unit, rangedAttack, nullptr, false, nullptr)) continue;
         if (log) {
             log->Message("%d, %d, %s, Operation Siege City Attack, %s %d:%d",
                          gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),

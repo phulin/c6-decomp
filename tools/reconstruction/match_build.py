@@ -381,6 +381,8 @@ def source_contexts(sources, tree, includes=()):
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
              # CityAttackUnitsNode (0x26ddf50) constructs attackPos without a cleanup edge.
              or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp"
+             # Siege planning (0x26f7690 + 0x264) constructs adjacentLocation here.
+             or source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp"
              or source.resolve() == ROOT / "native/src/GameCore/Player/Religion.cpp")
                 and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):

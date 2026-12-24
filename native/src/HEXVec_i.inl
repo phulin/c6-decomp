@@ -7,6 +7,12 @@ inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator+(const HEXVec_
     return HEXVec_i(i + rhs.i, j + rhs.j, k + rhs.k);
 }
 
+// Inlined at Linux XP2 0x26f1659 and 0x26f49b7 (Math_Hex.h:433).
+inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator-(const HEXVec_i& rhs) const {
+    return HEXVec_i(int(unsigned(i) - unsigned(rhs.i)), int(unsigned(j) - unsigned(rhs.j)),
+                    int(unsigned(k) - unsigned(rhs.k)));
+}
+
 // Inlined at Linux XP2 0x2a44b7d (Math_Hex.h:426).
 inline __attribute__((always_inline)) HEXVec_i HEXVec_i::operator*(int rhs) const {
     return HEXVec_i(i * rhs, j * rhs);
