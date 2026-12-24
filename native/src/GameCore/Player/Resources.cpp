@@ -20,23 +20,16 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/Player/Resources.hpp"
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b74740
-const GameCore::Player::Instance & Resources::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2b74b50
-GameCore::Player::Instance & Resources::EditPlayer() {
-    return *m_pPlayer;
-}
-
-} // namespace GameCore::Player
+#include "GameCore/Player/ResourcesAccess.inl"
 
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
+#include "GameCore/Definition/ResourcePower.inl"
+#include "GameCore/Definition/BuildingPower.inl"
+#include "GameCore/City/IInstance.inl"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -393,33 +386,32 @@ bool Resources::IsPreventHarvestResource() const {
 
 // Linux XP2 RVA 0x2b6c6c0
 bool Resources::IsResourceVisible(ResourceTypes resource) const {
-    if (resource == ResourceTypes(-1)) return false;
-    const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
-    if (pkResourceInfo == nullptr) return false;
-    const uint index = pkResourceInfo->GetCollectionIndex();
-    if (m_aFreeResourceVisibility.get()[index]) return true;
+    if (resource != ResourceTypes(-1)) {
+        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
+        if (pkResourceInfo != nullptr) {
+            if (m_aFreeResourceVisibility.get()[pkResourceInfo->GetCollectionIndex()]) return true;
 
-    if (GetPlayer().GetInfluence().HasSuzerain()) {
-        const GameCore::Player::Instance & kSuzerain =
-            GameCore::Context::Globals::GetPlayer(GetPlayer().GetInfluence().GetSuzerain());
-        if (kSuzerain.GetResources().IsResourceVisible(resource)) return true;
-    }
+            if (GetPlayer().GetInfluence().HasSuzerain()) {
+                const GameCore::Player::Instance & kSuzerain =
+                    GameCore::Context::Globals::GetPlayer(GetPlayer().GetInfluence().GetSuzerain());
+                if (kSuzerain.GetResources().IsResourceVisible(resource)) return true;
+            }
 
-    bool bVisible = true;
-    for (const auto * const pkResourceConditionInfo : GameCore::Definitions::GetResource_ConditionDefinitions()) {
-        if (pkResourceConditionInfo != nullptr &&
-            pkResourceConditionInfo->GetResourceTypeHash() == pkResourceInfo->GetResourceTypeHash() &&
-            pkResourceConditionInfo->IsUnlocksFromEffect()) {
-            bVisible = false;
-            break;
+            for (auto* const pkResourceConditionInfo : GameCore::Definitions::GetResource_ConditionDefinitions()) {
+                if (pkResourceConditionInfo == nullptr) continue;
+                if (pkResourceConditionInfo->GetResourceTypeHash() == pkResourceInfo->GetResourceTypeHash()) {
+                    if (pkResourceConditionInfo->IsUnlocksFromEffect()) return false;
+                }
+            }
+
+            const GameCore::Definition::Technology * const pkTechInfo = pkResourceInfo->GetPrereqTechReference();
+            const GameCore::Definition::Civic * const pkCivicInfo = pkResourceInfo->GetPrereqCivicReference();
+            if (pkTechInfo != nullptr && !GetPlayer().GetTechs().HasTech(static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()))) return false;
+            if (pkCivicInfo != nullptr && !GetPlayer().GetCulture().HasCivic(static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex()))) return false;
+            return true;
         }
     }
-
-    const GameCore::Definition::Technology * const pkTechInfo = pkResourceInfo->GetPrereqTechReference();
-    const GameCore::Definition::Civic * const pkCivicInfo = pkResourceInfo->GetPrereqCivicReference();
-    if (pkTechInfo != nullptr && !GetPlayer().GetTechs().HasTech(static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()))) return false;
-    if (pkCivicInfo != nullptr && !GetPlayer().GetCulture().HasCivic(static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex()))) return false;
-    return bVisible;
+    return false;
 }
 
 // Linux XP2 RVA 0x2b6c8d0
@@ -569,7 +561,7 @@ void Resources::IncrementAccumulatedResources() {
     (void)m_pPlayer->GetID();
 
     const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-    for (const auto * const kRes : kResources) {
+    for (auto * kRes : kResources) {
         const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
         if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
         const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
@@ -591,7 +583,7 @@ void Resources::IncrementAccumulatedResources() {
         kMapCityPlots.GetPurchasedPlots(kCityID, kPlots);
         for (const int iPlot : kPlots) {
             const GameCore::Map::Plot::Instance * const pkPlot = kMap.GetPlot(iPlot);
-            if (pkPlot == nullptr) continue;
+            if (!pkPlot) continue;
             const ResourceTypes eResource = GetVisibleResource(pkPlot->GetResourceType());
             if (eResource == ResourceTypes(-1)) continue;
             const GameCore::Definition::Resource * const resourceInfo =
@@ -624,26 +616,25 @@ void Resources::IncrementAccumulatedResources() {
                 if (pkDistrict != nullptr && !pkDistrict->IsPillaged()) bCanExtractResource = true;
             }
             if (bCanExtractResource) {
-                const int iImprovedExtraction = pkConsumption->GetImprovedExtractionRate();
+                iExtractionRate += pkConsumption->GetImprovedExtractionRate();
                 int iPlayerExtraAccumulation = GetExtraAccumulationModifier(eResource);
                 if (iPlayerExtraAccumulation < 0) iPlayerExtraAccumulation = 0;
-                iExtractionRate += iImprovedExtraction;
                 iExtractionRate += iPlayerExtraAccumulation;
-            }
 
-            if (it->GetResources().GetExtraAccumulationModifier() > 0)
-                iExtractionRate += it->GetResources().GetExtraAccumulationModifier();
-            if (it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource) > 0)
-                iExtractionRate += it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
-            if (it->GetResources().GetExtraAccumulationForStrategicDiversityModifier() > 0) {
-                const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-                for (const auto * const kRes : kResources) {
-                    const auto * const pkConsumption =
-                        GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
-                    if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
-                    const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
-                    if (it->GetResources().CountLocalResourceTypes(eResource, true) > 0)
-                        iExtractionRate += it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
+                if (it->GetResources().GetExtraAccumulationModifier() > 0)
+                    iExtractionRate += it->GetResources().GetExtraAccumulationModifier();
+                if (it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource) > 0)
+                    iExtractionRate += it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
+                if (it->GetResources().GetExtraAccumulationForStrategicDiversityModifier() > 0) {
+                    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
+                    for (auto * kRes : kResources) {
+                        const auto * const pkConsumption =
+                            GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
+                        if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
+                        const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
+                        if (it->GetResources().CountLocalResourceTypes(eResource, true) > 0)
+                            iExtractionRate += it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
+                    }
                 }
             }
 
@@ -668,9 +659,114 @@ void Resources::IncrementAccumulatedResources() {
     }
     GameCore::Reporting::Event::EndBlock(0x1153df52u);
     if (eSendResource != ResourceTypes(-1)) {
-        const GameCore::Reporting::Event::Type kEvent(0x1153df52u);
-        GameCore::Reporting::Event::Send(kEvent, static_cast<int>(GetPlayer().GetID()), static_cast<int>(eSendResource));
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1153df52u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eSendResource));
     }
+}
+
+// Linux XP2 RVA 0x2b6f150
+void Resources::SupplementCityPowerWithResources() {
+    bool bSupplementaryPowerNeeded = false;
+    for (auto & kCity : EditPlayer().EditCities()) {
+        kCity.EditPower().ResetTemporaryPower();
+        if (!kCity.GetPower().IsFullyPowered()) bSupplementaryPowerNeeded = true;
+    }
+    if (!bSupplementaryPowerNeeded) return;
+
+    using PowerResource = ::eastl::pair<ResourceTypes, int>;
+    ::eastl::fixed_vector<PowerResource, 3, true, ::eastl::allocator> vPowerResources;
+    for (auto* const pkResourceConsumptionInfo : GameCore::Definitions::GetResource_ConsumptionDefinitions()) {
+        if (pkResourceConsumptionInfo == nullptr || pkResourceConsumptionInfo->GetPowerProvided() <= 0) continue;
+        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(
+            pkResourceConsumptionInfo->GetResourceTypeHash());
+        if (pkResourceInfo == nullptr) continue;
+        ResourceTypes eResource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
+        if (GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 0) continue;
+        vPowerResources.base_type::push_back(::eastl::make_pair(eResource, pkResourceConsumptionInfo->GetPowerProvided()));
+    }
+    ::eastl::sort(vPowerResources.begin(), vPowerResources.end(), [this](const PowerResource & lhs, const PowerResource & rhs) {
+        if (lhs.second != rhs.second) return lhs.second > rhs.second;
+        if (GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) ==
+            GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)) {
+            if (GetResourceAccumulationPerTurn(lhs.first) == GetResourceAccumulationPerTurn(rhs.first))
+                return lhs.first > rhs.first;
+            return GetResourceAccumulationPerTurn(lhs.first) > GetResourceAccumulationPerTurn(rhs.first);
+        }
+        return GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >
+            GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+    });
+
+    GameCore::Reporting::Event::BeginBlock(0x1153df52u);
+    for (const PowerResource & kPowerResource : vPowerResources) {
+        ResourceTypes eResource = kPowerResource.first;
+        for (auto* const pkBuildingXP2Info : GameCore::Definitions::GetBuilding_XP2Definitions()) {
+            if (!pkBuildingXP2Info) continue;
+            const auto * const pkBuildingInfo = GameCore::Definitions::GetBuildingDefinitions().Find(
+                pkBuildingXP2Info->GetBuildingTypeHash());
+            if (pkBuildingInfo == nullptr) continue;
+            if (pkBuildingXP2Info->GetResourceTypeConvertedToPowerReference() == nullptr) continue;
+            if (static_cast<ResourceTypes>(pkBuildingXP2Info->GetResourceTypeConvertedToPowerReference()->GetCollectionIndex()) != eResource) continue;
+            const BuildingTypes eBuilding = static_cast<BuildingTypes>(pkBuildingInfo->GetCollectionIndex());
+            for (auto & kCity : EditPlayer().EditCities()) {
+                if (!kCity.GetBuildings().HasBuilding(eBuilding) || kCity.GetBuildings().IsPillaged(eBuilding)) continue;
+                const GameCore::Map::IInstance * const pkMap = GameCore::Context::Globals::GetMap();
+                if (pkMap == nullptr) continue;
+                int iTotalResourcesConverted = 0;
+                FixedPoint xTotalPowerGenerated(0);
+                FixedPoint xExtraPowerAvailable(0);
+                const int iPlotIndex = kCity.GetBuildings().GetBuildingLocation(eBuilding);
+                const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
+                if (pkPlot == nullptr) continue;
+                const GameCore::District::Instance * const pkPlotDistrict =
+                    GameCore::City::CManager::GetDistrict(pkPlot->GetCityAttributes().GetDistrict());
+                if (pkPlotDistrict == nullptr) continue;
+
+
+                GameCore::Player::Resources::ConvertResourceResults kResults = ConvertAvailableResourceToPowerCity(
+                    kCity, kCity, pkPlot->GetLocation(), eResource, xExtraPowerAvailable);
+                iTotalResourcesConverted = kResults.iNumResourcesConverted;
+                xTotalPowerGenerated += kResults.xTotalPowerGenerated;
+                xExtraPowerAvailable = kResults.xPowerRemainder;
+
+                int iRegionalRange = pkBuildingInfo->GetRegionalRange();
+                if (iRegionalRange > 0) {
+                    iRegionalRange += pkPlotDistrict->GetExtraRegionalRange();
+                    for (auto & kCityNearby : EditPlayer().EditCities()) {
+                        if (kCityNearby.GetComponentID() != kCity.GetComponentID()
+                            && pkMap->GetPlotDistance(kCityNearby.GetLocation(), pkPlot->GetLocation()) <= iRegionalRange) {
+                            kResults = ConvertAvailableResourceToPowerCity(
+                                kCityNearby, kCity, pkPlot->GetLocation(), eResource, xExtraPowerAvailable);
+                            iTotalResourcesConverted += kResults.iNumResourcesConverted;
+                            xTotalPowerGenerated += kResults.xTotalPowerGenerated;
+                            xExtraPowerAvailable = kResults.xPowerRemainder;
+                        }
+                    }
+                }
+                if (iTotalResourcesConverted <= 0 || !(xTotalPowerGenerated > FixedPoint(0))) continue;
+                if (!GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(
+                        pkPlotDistrict->GetLocation())) continue;
+                FixedPoint xUsedPower = xTotalPowerGenerated - xExtraPowerAvailable;
+                if (!(xUsedPower >= FixedPoint(0))) xUsedPower = 0;
+                const auto * const pkResourceInfo =
+                    GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
+                if (pkResourceInfo == nullptr) continue;
+                Localization::String szString = Localization::Lookup("LOC_FLOAT_RESOURCE_CONVERTED_TO_POWER");
+                String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> resourceIcon("[ICON_");
+                resourceIcon.Append(pkResourceInfo->GetTypeName());
+                resourceIcon.AppendLiteral<2>("]");
+                szString << iTotalResourcesConverted;
+                szString << resourceIcon.c_str();
+                szString << xUsedPower.AsInt();
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x45b517d6u), kCity.GetComponentID(), pkPlotDistrict->GetLocation(), szString);
+            }
+        }
+    }
+    GameCore::Reporting::Event::EndBlock(0x1153df52u);
+    if (vPowerResources.size() > 0) {
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x37fae0c3u), static_cast<int>(vPowerResources[0].first));
+    }
+    for (auto & kCity : EditPlayer().EditCities()) kCity.EditPower().CheckNotifications();
 }
 
 // Linux XP2 RVA 0x2b6ea90
@@ -694,8 +790,8 @@ void Resources::AllocateLuxuries() {
     const GameCore::Player::Cities & kPlayerCities = GetPlayer().GetCities();
     it = kPlayerCities.Begin();
     for (; it != kPlayerCities.End(); ++it) {
-        CityHousingLevel kThisCitysLevel;
         const GameCore::City::Growth & growth = it->GetGrowth();
+        CityHousingLevel kThisCitysLevel;
         kThisCitysLevel.uiCityID = it->GetID();
         kThisCitysLevel.iPopulation = it->GetPopulation();
         kThisCitysLevel.iAmenitiesWithoutLuxuries = growth.GetAmenities() - growth.GetAmenitiesFromLuxuries();
@@ -728,14 +824,20 @@ void Resources::AllocateLuxuries() {
         if (GameCore::Definition::Utility::IsResourceBonus(eResource) &&
             HasResource(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED))
             iHappinessThisEra += GetExtraAmenitiesPerOwnedBonusResource();
-        if (iHappinessThisEra > 0)
-            aAvailableResources.push_back(AvailableResource{eResource, numAvailable, iHappinessThisEra, bNoCap});
+        if (iHappinessThisEra > 0) {
+            AvailableResource kResource;
+            kResource.eResource = eResource;
+            kResource.iAmenities = iHappinessThisEra;
+            kResource.iCount = numAvailable;
+            kResource.bNoCap = bNoCap;
+            aAvailableResources.push_back(kResource);
+        }
     }
     ASL::StdLib::Sort::sort(aAvailableResources.begin(), aAvailableResources.end(), [](const AvailableResource & lhs, const AvailableResource & rhs) {
         return lhs.iAmenities > rhs.iAmenities;
     });
 
-    for (const AvailableResource & resIt : aAvailableResources) {
+    for (AvailableResource & resIt : aAvailableResources) {
         auto cityIt = aCityHousing.begin();
         for (int iI = 0; iI < resIt.iAmenities && cityIt != aCityHousing.end(); ++iI) {
             GameCore::Player::CityResource kLuxuryAllocation;
@@ -753,116 +855,7 @@ void Resources::AllocateLuxuries() {
         });
     }
 
-    const GameCore::Reporting::Event::Type kEvent(0x3f5e7f8du);
-    GameCore::Reporting::Event::Send(kEvent, static_cast<int>(GetPlayer().GetID()));
-}
-// Linux XP2 RVA 0x2b6f150
-void Resources::SupplementCityPowerWithResources() {
-    bool bSupplementaryPowerNeeded = false;
-    for (auto & kCity : EditPlayer().EditCities()) {
-        kCity.EditPower().ResetTemporaryPower();
-        if (!kCity.GetPower().IsFullyPowered()) bSupplementaryPowerNeeded = true;
-    }
-    if (!bSupplementaryPowerNeeded) return;
-
-    using PowerResource = ::eastl::pair<ResourceTypes, int>;
-    ::eastl::fixed_vector<PowerResource, 3, true, ::eastl::allocator> vPowerResources;
-    const auto & kConsumptionDefinitions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
-    for (const auto * const pkResourceConsumptionInfo : kConsumptionDefinitions) {
-        if (pkResourceConsumptionInfo == nullptr || pkResourceConsumptionInfo->GetPowerProvided() <= 0) continue;
-        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(
-            pkResourceConsumptionInfo->GetResourceTypeHash());
-        if (pkResourceInfo == nullptr) continue;
-        ResourceTypes eResource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
-        if (GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 0) continue;
-        vPowerResources.push_back(::eastl::make_pair(eResource, pkResourceConsumptionInfo->GetPowerProvided()));
-    }
-    ::eastl::sort(vPowerResources.begin(), vPowerResources.end(), [this](const PowerResource & lhs, const PowerResource & rhs) {
-        if (lhs.second != rhs.second) return lhs.second > rhs.second;
-        if (GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) ==
-            GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)) {
-            if (GetResourceAccumulationPerTurn(lhs.first) == GetResourceAccumulationPerTurn(rhs.first))
-                return lhs.first > rhs.first;
-            return GetResourceAccumulationPerTurn(lhs.first) > GetResourceAccumulationPerTurn(rhs.first);
-        }
-        return GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >
-            GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    });
-
-    GameCore::Reporting::Event::BeginBlock(0x1153df52u);
-    for (const PowerResource & kPowerResource : vPowerResources) {
-        const ResourceTypes eResource = kPowerResource.first;
-        const auto & kBuildingXP2Definitions = GameCore::Definitions::GetBuilding_XP2Definitions();
-        for (const auto * const pkBuildingXP2Info : kBuildingXP2Definitions) {
-            if (pkBuildingXP2Info == nullptr) continue;
-            const auto * const pkBuildingInfo = GameCore::Definitions::GetBuildingDefinitions().Find(
-                pkBuildingXP2Info->GetBuildingTypeHash());
-            if (pkBuildingInfo == nullptr) continue;
-            if (pkBuildingXP2Info->GetResourceTypeConvertedToPowerReference() == nullptr) continue;
-            if (static_cast<ResourceTypes>(pkBuildingXP2Info->GetResourceTypeConvertedToPowerReference()->GetCollectionIndex()) != eResource) continue;
-            const BuildingTypes eBuilding = static_cast<BuildingTypes>(pkBuildingInfo->GetCollectionIndex());
-            for (auto & kCity : EditPlayer().EditCities()) {
-                if (!kCity.GetBuildings().HasBuilding(eBuilding) || kCity.GetBuildings().IsPillaged(eBuilding)) continue;
-                const GameCore::Map::IInstance * const pkMap = GameCore::Context::Globals::GetMap();
-                if (pkMap == nullptr) continue;
-                const int iPlotIndex = kCity.GetBuildings().GetBuildingLocation(eBuilding);
-                const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
-                if (pkPlot == nullptr) continue;
-                const GameCore::Player::DistrictID kDistrictID = pkPlot->GetCityAttributes().GetDistrict();
-                const GameCore::District::Instance * const pkPlotDistrict = GameCore::City::CManager::GetDistrict(kDistrictID);
-                if (pkPlotDistrict == nullptr) continue;
-
-                int iTotalResourcesConverted = 0;
-                FixedPoint xTotalPowerGenerated(0);
-                FixedPoint xExtraPowerAvailable(0);
-                GameCore::Player::Resources::ConvertResourceResults kResults = ConvertAvailableResourceToPowerCity(
-                    kCity, kCity, pkPlot->GetLocation(), eResource, xExtraPowerAvailable);
-                iTotalResourcesConverted = kResults.iNumResourcesConverted;
-                xTotalPowerGenerated += kResults.xTotalPowerGenerated;
-                xExtraPowerAvailable = kResults.xPowerRemainder;
-
-                const int iRegionalRange = pkBuildingInfo->GetRegionalRange();
-                if (iRegionalRange > 0) {
-                    const int iTotalRegionalRange = iRegionalRange + pkPlotDistrict->GetExtraRegionalRange();
-                    for (auto & kCityNearby : EditPlayer().EditCities()) {
-                        if (kCityNearby.GetComponentID() != kCity.GetComponentID()) {
-                            if (pkMap->GetPlotDistance(kCityNearby.GetLocation(), pkPlot->GetLocation()) <= iTotalRegionalRange) {
-                                kResults = ConvertAvailableResourceToPowerCity(
-                                    kCityNearby, kCity, pkPlot->GetLocation(), eResource, xExtraPowerAvailable);
-                                iTotalResourcesConverted += kResults.iNumResourcesConverted;
-                                xTotalPowerGenerated += kResults.xTotalPowerGenerated;
-                                xExtraPowerAvailable = kResults.xPowerRemainder;
-                            }
-                        }
-                    }
-                }
-                if (iTotalResourcesConverted <= 0 || xTotalPowerGenerated <= FixedPoint(0)) continue;
-                const GameCore::Map::Player::Visibility::Instance & kVisibility =
-                    GameCore::Context::Globals::GetLocalPlayerVisibility();
-                if (!kVisibility.IsVisible(pkPlotDistrict->GetLocation())) continue;
-                const auto * const pkResourceInfo =
-                    GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-                if (pkResourceInfo == nullptr) continue;
-                Localization::String szString = Localization::Lookup("LOC_FLOAT_RESOURCE_CONVERTED_TO_POWER");
-                String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> resourceIcon("[ICON_");
-                resourceIcon.Append(pkResourceInfo->GetTypeName());
-                resourceIcon.AppendLiteral<2>("]");
-                szString << iTotalResourcesConverted << resourceIcon.c_str();
-                FixedPoint xUsedPower = xTotalPowerGenerated - xExtraPowerAvailable;
-                if (!(xUsedPower >= FixedPoint(0))) xUsedPower = 0;
-                szString << xUsedPower.AsInt();
-                const GameCore::Reporting::Event::Type kEvent(0x45b517d6u);
-                GameCore::Reporting::Event::Send(
-                    kEvent, kCity.GetComponentID(), pkPlotDistrict->GetLocation(), szString);
-            }
-        }
-    }
-    GameCore::Reporting::Event::EndBlock(0x1153df52u);
-    if (vPowerResources.size() > 0) {
-        const GameCore::Reporting::Event::Type kEvent(0x37fae0c3u);
-        GameCore::Reporting::Event::Send(kEvent, static_cast<int>(vPowerResources[0].first));
-    }
-    for (auto & kCity : EditPlayer().EditCities()) kCity.EditPower().CheckNotifications();
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3f5e7f8du), static_cast<int>(GetPlayer().GetID()));
 }
 // Linux XP2 RVA 0x2b6fac0
 Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity(

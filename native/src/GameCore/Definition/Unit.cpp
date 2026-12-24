@@ -1,5 +1,6 @@
 #include "GameCore/Definition/UnitPseudoYield.inl"
 #include "GameCore/Definition/UnitTypeHash.inl"
+#include "GameCore/Definition/UnitMaintenance.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -34,11 +35,6 @@ uint32 GameCore::Definition::Unit::GetPurchaseYieldHash() const {
 // Linux XP2 RVA 0x206dff0
 bool GameCore::Definition::Unit::IsExtractsArtifacts() const {
     return m_ExtractsArtifacts;
-}
-
-// Linux XP2 RVA 0x20a8e30
-int32 GameCore::Definition::Unit::GetMaintenance() const {
-    return m_Maintenance;
 }
 
 // Linux XP2 RVA 0x2114a70

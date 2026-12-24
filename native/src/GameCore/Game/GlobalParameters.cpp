@@ -1,3 +1,4 @@
+#include "GameCore/Game/TreasuryParameters.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -1007,16 +1008,6 @@ int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_ANARCHY() const {
     return m_THRESHOLD_SHIFT_PER_ANARCHY;
 }
 
-// Linux XP2 RVA 0x27b3a70
-float GameCore::Game::GlobalParameters::UNIT_CORPS_COST_MODIFIER() const {
-    return m_UNIT_CORPS_COST_MODIFIER;
-}
-
-// Linux XP2 RVA 0x27b3a80
-float GameCore::Game::GlobalParameters::UNIT_ARMY_COST_MODIFIER() const {
-    return m_UNIT_ARMY_COST_MODIFIER;
-}
-
 // Linux XP2 RVA 0x27cf1b0
 int GameCore::Game::GlobalParameters::ALLIANCE_LEVEL_TWO_XP() const {
     return m_ALLIANCE_LEVEL_TWO_XP;
@@ -1985,16 +1976,6 @@ int GameCore::Game::GlobalParameters::TRADING_POST_GOLD_IN_FOREIGN_CITY() const 
 // Linux XP2 RVA 0x2b985f0
 int GameCore::Game::GlobalParameters::TRADING_POST_GOLD_IN_OWN_CITY() const {
     return m_TRADING_POST_GOLD_IN_OWN_CITY;
-}
-
-// Linux XP2 RVA 0x2b9c890
-int GameCore::Game::GlobalParameters::NATIONAL_PARK_GOLD_YIELD_PER_TOURISM() const {
-    return m_NATIONAL_PARK_GOLD_YIELD_PER_TOURISM;
-}
-
-// Linux XP2 RVA 0x2b9c980
-int GameCore::Game::GlobalParameters::GOLD_INTEREST_MAX_PER_TURN() const {
-    return m_GOLD_INTEREST_MAX_PER_TURN;
 }
 
 // Linux XP2 RVA 0x2b9ca20

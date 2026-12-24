@@ -2,6 +2,7 @@
 #include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Treasury.inl"
+#include "GameCore/Player/TreasuryUnitMaintenance.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::Player {
@@ -31,6 +32,11 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.inl"
+#include "GameCore/Game/TreasuryParameters.inl"
+#include "GameCore/Definition/UnitMaintenance.inl"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/WMD.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.inl"
@@ -167,13 +173,13 @@ GameAttribute Treasury::CalculateGoldYield(bool bIncludeSteps) const {
         "LOC_PLAYER_YIELD_GOLD_FROM_TRIBUTARIES");
 
     TrackedValue fromDeals(bIncludeSteps, FixedPoint(0));
-    const GameCore::Player::Instance* pkPlayer = m_pPlayer.operator->();
     for (const auto& dealId : m_aiGoldDiplomaticDeals.get()) {
-        const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
-        if (!dealItem || dealItem->GetToPlayer() != pkPlayer->GetID()) continue;
-        GameCore::Player::Instance& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(dealItem->GetFromPlayer());
-        fromDeals.AddStep(FixedPoint(dealItem->GetAmount()), "LOC_PLAYER_YIELD_GOLD_FROM_DEAL_ITEM", otherPlayer.GetName(),
-            dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn());
+        const auto* const dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
+        if (dealItem && dealItem->GetToPlayer() == m_pPlayer->GetID()) {
+            const GameCore::Player::Instance& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(dealItem->GetFromPlayer());
+            fromDeals.AddStep(FixedPoint(dealItem->GetAmount()), "LOC_PLAYER_YIELD_GOLD_FROM_DEAL_ITEM", otherPlayer.GetName(),
+                dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn());
+        }
     }
     value.Base().AddStep(std::move(fromDeals), "LOC_PLAYER_YIELD_GOLD_FROM_DEALS");
 
@@ -195,7 +201,7 @@ GameAttribute Treasury::CalculateGoldYield(bool bIncludeSteps) const {
         xInterest = (xInterest < xMaxInterest) ? xInterest : xMaxInterest;
         value.Base().AddStep(xInterest, "LOC_PLAYER_YIELD_GOLD_FROM_INTEREST");
     }
-    value.Base().AddStep(GetGoldRateChange(), "LOC_PLAYER_YIELD_GOLD_FROM_RATE_CHANGE");
+    value.Base().AddStep(GetGoldRateChange(), "LOC_PLAYER_YIELD_GOLD_FROM_OTHER");
     value.Modifier().AddStep(GetPlayer().GetInfluence().GetYieldModifierFromTributaries(YIELD_GOLD),
         "LOC_PLAYER_YIELD_GOLD_MODIFIER_FROM_TRIBUTARIES");
     value.Modifier().AddStep(GetPlayer().GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(YIELD_GOLD),
@@ -236,8 +242,8 @@ TrackedValue Treasury::CalculateMaintenanceFromCities(bool bIncludeSteps) const 
         decltype(kPlayerCities.Begin()) cityIt;
         cityIt = kPlayerCities.Begin();
         for (; cityIt != kPlayerCities.End(); cityIt++) {
-            const GameCore::City::Instance& kCity = *cityIt;
             FixedPoint amount(0);
+            const GameCore::City::Instance& kCity = *cityIt;
             const GameCore::City::Buildings& buildings = kCity.GetBuildings();
             for (auto* const& buildingInfo : buildingInfos) {
                 amount += FixedPoint(buildings.GetBuildingMaintenance(
@@ -711,11 +717,6 @@ GameCore::FixedPoint Treasury::GetGoldBalance() const {
 // Linux XP2 RVA 0x20a8d60
 GameCore::FixedPoint Treasury::GetLastIncome() const {
     return m_xCachedNetIncome.get();
-}
-
-// Linux XP2 RVA 0x20a8db0
-int Treasury::GetMaintDiscountPerUnit() const {
-    return m_iMaintDiscountPerUnit.get();
 }
 
 // Linux XP2 RVA 0x2421c20

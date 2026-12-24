@@ -1,3 +1,4 @@
+#include "GameCore/Definition/ResourcePower.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
@@ -81,11 +82,6 @@ void Resource_Consumption::SetImprovedExtractionRate(int32 improvedExtractionRat
 void Resource_Consumption::SetObsoleteTech(const char * obsoleteTech) {
     if (obsoleteTech) m_ObsoleteTech = ::String::Basic(obsoleteTech);
     else m_ObsoleteTech.Clear();
-}
-
-// Linux XP2 RVA 0x20ded40
-int32 Resource_Consumption::GetPowerProvided() const {
-    return m_PowerProvided;
 }
 
 // Linux XP2 RVA 0x226c6c0
