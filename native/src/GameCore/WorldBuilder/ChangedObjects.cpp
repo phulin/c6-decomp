@@ -1,5 +1,7 @@
 #include "GameCore/WorldBuilder/ChangedObjects.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "MSVC2012.inl"
 
 namespace GameCore::WorldBuilder {
 

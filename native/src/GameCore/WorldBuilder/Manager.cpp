@@ -1,3 +1,10 @@
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/WorldBuilder/City/Serializer.hpp"
+#include "GameCore/WorldBuilder/Map/Serializer.hpp"
+#include "GameCore/WorldBuilder/Mod/Serializer.hpp"
+#include "GameCore/WorldBuilder/Player/Remapping/Manager.hpp"
+#include "GameCore/WorldBuilder/Player/Serializer.hpp"
+#include "GameCore/WorldBuilder/Unit/Serializer.hpp"
 #include "GameCore/WorldBuilder/Manager.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -43,6 +50,52 @@ bool GameCore::WorldBuilder::Manager::IsGenerating() const {
 namespace GameCore::WorldBuilder {
 
 static Manager * ms_pkInstance = nullptr;
+
+static SerializationDatabase ms_kSerializationDatabase;
+
+// Linux XP2 RVA 0x2d5e4f0
+bool Manager::ReadGameStateFromSerializationDatabase() {
+    IDatabasePtr database = ms_kSerializationDatabase.GetDatabaseConnection();
+    if (!database) return false;
+
+    m_bIsGenerating = true;
+    const bool previous = Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(true);
+    bool result = Player::Serializer::ReadGameStateAttributes(database);
+    result &= Map::Serializer::Read(database);
+    result &= City::Serializer::Read(database);
+    result &= Unit::Serializer::Read(database);
+    result &= Mod::Serializer::Read(database);
+    Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(previous);
+    m_bIsGenerating = false;
+    return result;
+}
+
+// Linux XP2 RVA 0x2d5e5e0
+bool Manager::ReadRequiredConfigurationFromSerializationDatabase(GameCore::Configuration::Game::Instance& config) {
+    IDatabasePtr database = ms_kSerializationDatabase.GetDatabaseConnection();
+    if (!database) return false;
+    bool result = Player::Serializer::ReadRequiredConfiguration(database, config);
+    result &= Map::Serializer::ReadRequiredConfiguration(database, config);
+    return result;
+}
+
+// Linux XP2 RVA 0x2d5e620
+bool Manager::ResolvePlayerRemapping(GameCore::Configuration::Game::Instance& config) {
+    Player::Remapping::Manager::ClearList();
+    if (IsActive()) return true;
+    IDatabasePtr database = ms_kSerializationDatabase.GetDatabaseConnection();
+    if (!database) return true;
+    bool result = Player::Remapping::Manager::ReadFromSerializationDatabase(database);
+    result &= Player::Remapping::Manager::ResolveRemapping(config);
+    return result;
+}
+
+// Linux XP2 RVA 0x2d5e9f0
+IDatabasePtr Manager::GetSerializationDatabase() {
+    if (ms_kSerializationDatabase.IsIntialized())
+        return ms_kSerializationDatabase.GetDatabaseConnection();
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x2d5dfc0
 Manager::Manager()
