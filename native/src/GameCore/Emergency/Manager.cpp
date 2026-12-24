@@ -1,3 +1,4 @@
+#include "RecycledIDContainer.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Manager.inl"
@@ -43,7 +44,7 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
 #include "GameCore/Definition/EmergencyBuff.inl"
-#include "GameCore/Definition/EmergencyReward.hpp"
+#include "GameCore/Definition/EmergencyReward.inl"
 #include "GameCore/Definition/EmergencyAlliance_XP2.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -1157,41 +1158,36 @@ void Manager::RemoveBuffs(Instance * pEmergency) {
 void Manager::ApplyWar(Instance * pInstance) {
     if (!pInstance) return;
     const auto & relations = Game::DiplomaticRelations::Get();
-    const auto target = pInstance->eTarget;
     for (auto memberIt = pInstance->GetMemberPlayers(); memberIt != pInstance->GetMemberPlayersEnd(); ++memberIt) {
-        const auto memberID = *memberIt;
+        const auto & memberID = *memberIt;
         auto & member = Player::Manager::GetInstance().GetPlayer(memberID);
-        auto & targetPlayer = Player::Manager::GetInstance().GetPlayer(target);
-        if (relations.HasDeclaredFriendship(memberID, target)) {
-            member.EditDiplomacy().SetHasDeclaredFriendship(target, false);
+        auto & targetPlayer = Player::Manager::GetInstance().GetPlayer(pInstance->GetTarget());
+        if (relations.HasDeclaredFriendship(memberID, pInstance->GetTarget())) {
+            member.EditDiplomacy().SetHasDeclaredFriendship(pInstance->GetTarget(), false);
             targetPlayer.EditDiplomacy().SetHasDeclaredFriendship(memberID, false);
         }
-        if (relations.IsAllied(memberID, target)) {
-            member.EditDiplomacy().SetHasAllied(target, static_cast<AllianceTypes>(-1));
+        if (relations.IsAllied(memberID, pInstance->GetTarget())) {
+            member.EditDiplomacy().SetHasAllied(pInstance->GetTarget(), static_cast<AllianceTypes>(-1));
             targetPlayer.EditDiplomacy().SetHasAllied(memberID, static_cast<AllianceTypes>(-1));
         }
-        if (!relations.IsAtWar(memberID, target))
-            member.EditDiplomacy().DeclareWarOn(target, static_cast<WarTypes>(0x1f4de45), true, false, false);
+        if (!relations.IsAtWar(memberID, pInstance->GetTarget()))
+            member.EditDiplomacy().DeclareWarOn(pInstance->GetTarget(), static_cast<WarTypes>(0x1f4de45), true, false, false);
     }
 }
 
 // Linux XP2 RVA 0x2930480
 void Manager::ApplyRewards(Instance * pEmergency, bool bSuccess) {
-    const GameCore::Definition::EmergencyAlliance * pEmergencyDefinition = nullptr;
-    GameEffects::ModifierSystem * modifierSystem = nullptr;
-    if (pEmergency && pEmergency->eEmergencyType != static_cast<EmergencyTypes>(-1)) {
-        pEmergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
-            static_cast<uint>(pEmergency->eEmergencyType));
-    }
+    if (!pEmergency || pEmergency->eEmergencyType == static_cast<EmergencyTypes>(-1)) return;
+    const auto* pEmergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
     if (pEmergencyDefinition && pEmergencyDefinition->GetRewards().GetCount() != 0) {
-        modifierSystem = &EditParent()->GetGameEffects()->GetModifierSystem();
-        const auto emergencyReference = GameEffects::MakeEmergencyReference(
+        auto& modifierSystem = EditParent()->GetGameEffects()->GetModifierSystem();
+        const auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
             pEmergency->eTarget, static_cast<EmergencyTypes>(pEmergencyDefinition->GetCollectionIndex()),
-            pEmergency->iStartingTurn);
-        const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
-        for (const auto * pReward : pEmergencyDefinition->GetRewards()) {
+            pEmergency->iStartingTurn));
+        for (const auto& pReward : pEmergencyDefinition->GetRewards()) {
             if ((pReward->IsOnSuccess() && bSuccess) || (!pReward->IsOnSuccess() && !bSuccess))
-                modifierSystem->AttachModifier(emergencyObject, pReward->GetModifierID(), true);
+                modifierSystem.AttachModifier(emergencyObject, pReward->GetModifierID(), true);
         }
     }
 
@@ -1214,23 +1210,40 @@ FailureTypes Manager::ConfirmEmergency(Instance * pEmergency, bool bOngoing) con
     if (!pEmergency) return NO_FAILURE;
     const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
         static_cast<uint>(pEmergency->eEmergencyType));
-    const auto data = pEmergency->GetData(static_cast<Instance::DataTypes>(0));
-    if (data == pEmergency->GetDataEnd()) return NO_FAILURE;
-    const auto * firstCity = City::CManager::GetCityAt(*data);
-    if (bOngoing) {
-        const uint goalTrigger = definition->GetGoalTriggerHash();
-        if (goalTrigger != 0x7088855a && goalTrigger != 0xda9861cd) return NO_FAILURE;
-        return firstCity ? NO_FAILURE : CITY_DESTROYED;
-    }
-    const uint trigger = definition->GetTriggerHash();
-    if (trigger != 0x7088855a && trigger != 0x61a4d669 && trigger != 0x193aa34e)
-        return NO_FAILURE;
-    if (!firstCity) return CITY_DESTROYED;
-    if (trigger == 0x193aa34e && firstCity->GetOwner() != pEmergency->eTarget)
-        return CITY_GIFTED;
-    if (trigger != 0x7088855a) {
-        if (firstCity->GetOwner() == firstCity->GetOriginalOwner()) return CITY_ORIGINAL_OWNER;
-        if (firstCity->GetOwner() == firstCity->GetOwnerBeforeOccupation()) return CITY_PREVIOUS_OWNER;
+    if (!bOngoing) {
+        switch (definition->GetTriggerHash()) {
+        case 0x193aa34e:
+            if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                const auto* city = City::CManager::GetCityAt(*data);
+                if (city && city->GetOwner() != pEmergency->eTarget) return CITY_GIFTED;
+            }
+            [[fallthrough]];
+        case 0x61a4d669:
+            if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                const auto* city = City::CManager::GetCityAt(*data);
+                if (city && city->GetOwner() == city->GetOriginalOwner()) return CITY_ORIGINAL_OWNER;
+                if (city && city->GetOwner() == city->GetOwnerBeforeOccupation()) return CITY_PREVIOUS_OWNER;
+            }
+            [[fallthrough]];
+        case 0x7088855a:
+            if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+                const auto* data = pEmergency->GetData(Instance::CITY_ID);
+                if (!City::CManager::GetCityAt(*data)) return CITY_DESTROYED;
+            }
+            break;
+        default:
+            break;
+        }
+    } else {
+        const uint goal = definition->GetGoalTriggerHash();
+        if (goal == 0x7088855a || goal == 0xda9861cd) {
+            if (pEmergency->GetData(Instance::CITY_ID) == pEmergency->GetDataEnd()) return NO_FAILURE;
+            const auto* data = pEmergency->GetData(Instance::CITY_ID);
+            const auto* city = City::CManager::GetCityAt(*data);
+            return city ? NO_FAILURE : CITY_DESTROYED;
+        }
     }
     return NO_FAILURE;
 }
@@ -1240,55 +1253,63 @@ void Manager::FillEmergency(Instance * pEmergency) {
     if (!pEmergency) return;
     const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
         static_cast<uint>(pEmergency->eEmergencyType));
-    const auto data = pEmergency->GetData(static_cast<Instance::DataTypes>(0));
-    const auto dataEnd = pEmergency->GetDataEnd();
     switch (definition->GetTriggerHash()) {
-    case 0x9a428a94: case 0xb8f3b387: case 0x48ed2676: case 0x5fe7d949:
-    case 0x4822d7a8: case 0x63e0b202:
-        pEmergency->m_Success.clear();
-        pEmergency->m_Success.push_back(false);
-        break;
     case 0xa4fb4f0f: case 0x61a4d669:
-        if (data != dataEnd) {
-            const auto * city = City::CManager::GetCityAt(*data);
-            if (city && city->GetOwner() == pEmergency->eTarget) {
+        if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+            const auto* data = pEmergency->GetData(Instance::CITY_ID);
+            const auto* city = City::CManager::GetCityAt(*data);
+            if (city && city->GetOwner() == pEmergency->GetTarget()) {
                 pEmergency->m_Data.resize(1);
-                pEmergency->m_Success.clear();
-                pEmergency->m_Success.push_back(false);
+                pEmergency->m_Data[0] = *data;
+                pEmergency->m_Success.resize(1);
+                pEmergency->m_Success[0] = false;
                 break;
             }
         }
         [[fallthrough]];
     case 0x6134199e: case 0xf4a7407b: {
-        const auto * player = Context::Globals::GetPlayerManager().GetValidPlayer(pEmergency->eTarget);
-        const auto * capital = player ? player->GetCities().GetCapitalCity() : nullptr;
-        pEmergency->m_Data.clear();
-        pEmergency->m_Success.clear();
-        if (capital && capital->GetPlot()) {
-            pEmergency->m_Data.push_back(capital->GetPlot()->GetIndex());
-            pEmergency->m_Success.push_back(false);
+        // Settlement emergencies can start without a target player.
+        const auto* player = Context::Globals::GetPlayerManager().GetValidPlayer(pEmergency->eTarget);
+        const auto* capital = player ? player->GetCities().GetCapitalCity() : nullptr;
+        const auto* plot = capital ? capital->GetPlot() : nullptr;
+        if (plot) {
+            const uint index = plot->GetIndex();
+            pEmergency->m_Data.resize(1);
+            pEmergency->m_Data[0] = index;
+            pEmergency->m_Success.resize(1);
+            pEmergency->m_Success[0] = false;
+        } else {
+            pEmergency->m_Data.resize(0);
+            pEmergency->m_Success.resize(0);
         }
-        pEmergency->m_DataType = static_cast<Instance::DataTypes>(0);
+        pEmergency->m_DataType = Instance::CITY_ID;
         break;
     }
     case 0x193aa34e:
-        if (data != dataEnd) {
+        if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+            const uint cityPlot = *pEmergency->GetData(Instance::CITY_ID);
             pEmergency->m_Data.resize(1);
-            pEmergency->m_Success.clear();
-            pEmergency->m_Success.push_back(false);
-            pEmergency->m_DataType = static_cast<Instance::DataTypes>(0);
+            pEmergency->m_Data[0] = cityPlot;
+            pEmergency->m_Success.resize(1);
+            pEmergency->m_Success[0] = false;
+            pEmergency->m_DataType = Instance::CITY_ID;
         }
         break;
+    case 0x9a428a94: case 0xb8f3b387: case 0x48ed2676: case 0x5fe7d949:
+    case 0x4822d7a8: case 0x63e0b202:
+        pEmergency->m_Success.resize(1);
+        pEmergency->m_Success[0] = false;
+        break;
     case 0x7088855a:
-        if (data != dataEnd) {
-            const uint plot = *data;
-            int count = Rules::Economic::Get().AdjustForGameSpeed(
-                definition->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa)) / 2 + 1;
-            pEmergency->m_Data.clear();
-            pEmergency->m_Success.clear();
-            while (count-- > 0) {
-                pEmergency->m_Data.push_back(plot);
-                pEmergency->m_Success.push_back(false);
+        if (pEmergency->GetData(Instance::CITY_ID) != pEmergency->GetDataEnd()) {
+            const uint plot = *pEmergency->GetData(Instance::CITY_ID);
+            const int count = std::max(0, Rules::Economic::Get().AdjustForGameSpeed(
+                definition->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa)) / 2 + 1);
+            pEmergency->m_Data.resize(count);
+            pEmergency->m_Success.resize(count);
+            for (int i = 0; i < count; ++i) {
+                pEmergency->m_Data[i] = plot;
+                pEmergency->m_Success[i] = false;
             }
         }
         break;
@@ -1403,9 +1424,7 @@ void Manager::CheckMilitaryAllianceStart(PlayerTypes ePreviousOwner, PlayerTypes
     EmergencyItemConstReferences current;
     GetPlayersEmergencies(current, eTarget);
     for (const auto * emergency : current) {
-        if (emergency->eTarget != ePreviousOwner) continue;
-        if (ePreviousOwner == eTarget) continue;
-        return;
+        if (emergency->eTarget == ePreviousOwner && emergency->eTarget != eTarget) return;
     }
     StartEmergency(eTarget, kEmergency, [city](Instance * emergency) {
         emergency->m_Data.resize(1);
@@ -1446,30 +1465,32 @@ void Manager::CheckCityStateStart(PlayerTypes ePreviousOwner, const City::Instan
 // Linux XP2 RVA 0x29311c0
 void Manager::CheckReligiousStart(City::Instance * city, ReligionTypes, ReligionTypes rNew,
         const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!city || !city->GetPlot() || rNew == static_cast<ReligionTypes>(-1)) return;
-    const PlayerTypes owner = city->GetOwner();
-    const auto & ownerPlayer = Context::Globals::GetPlayer(owner);
-    const ReligionTypes oldReligion = city->GetReligion().GetLastRealReligion();
-    if (oldReligion == static_cast<ReligionTypes>(-1) || ownerPlayer.GetReligion().GetHolyCity() != city)
-        return;
-    const ReligionTypes ownerReligion = ownerPlayer.GetReligion().GetReligionTypeCreated();
-    if (oldReligion != ownerReligion || oldReligion == rNew || ownerReligion == rNew) return;
-    for (auto * player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+    if (!city || !city->GetPlot()) return;
+    const auto& ownerPlayer = Context::Globals::GetPlayer(city->GetOwner());
+    if (rNew == static_cast<ReligionTypes>(-1) ||
+        city->GetReligion().GetLastRealReligion() == static_cast<ReligionTypes>(-1) ||
+        ownerPlayer.GetReligion().GetHolyCity() != city ||
+        ownerPlayer.GetReligion().GetReligionTypeCreated() != city->GetReligion().GetLastRealReligion() ||
+        city->GetReligion().GetLastRealReligion() == rNew ||
+        ownerPlayer.GetReligion().GetReligionTypeCreated() == rNew) return;
+    PlayerTypes target = static_cast<PlayerTypes>(-1);
+    for (const auto& player : Player::Manager::GetInstance().GetAliveMajors()) {
         if (player->GetReligion().GetReligionTypeCreated() != rNew) continue;
-        const PlayerTypes target = player->GetID();
-        if (target != owner && target != static_cast<PlayerTypes>(-1)) {
-            StartEmergency(target, kEmergency, [city](Instance * emergency) {
-                emergency->m_Data.resize(1);
-                emergency->m_Data[0] = city->GetPlot()->GetIndex();
-                emergency->m_DataType = static_cast<Instance::DataTypes>(0);
-                emergency->m_sStringData.resize(2);
-                emergency->m_sStringData[0] = city->GetName();
-                const auto * religion = Context::Globals::GetPlayer(city->GetOwner())
-                    .GetReligion().GetReligionCreated();
-                emergency->m_sStringData[1] = religion->GetName();
-            });
-        }
+        if (player->GetID() != city->GetOwner()) target = player->GetID();
         break;
+    }
+    if (target != static_cast<PlayerTypes>(-1)) {
+        auto datafunc = [city](Instance * emergency) {
+            emergency->m_Data.resize(1);
+            emergency->m_Data[0] = city->GetPlot()->GetIndex();
+            emergency->m_DataType = static_cast<Instance::DataTypes>(0);
+            emergency->m_sStringData.resize(2);
+            emergency->m_sStringData[0] = city->GetName();
+            const auto * religion = Context::Globals::GetPlayer(city->GetOwner())
+                .GetReligion().GetReligionCreated();
+            emergency->m_sStringData[1] = religion->GetName();
+        };
+        StartEmergency(target, kEmergency, datafunc);
     }
 }
 
@@ -1670,8 +1691,8 @@ void Manager::GetLowestLoyaltyCities(
             ? pCity1->GetPopulation() < pCity2->GetPopulation()
             : pCity1->GetCulturalIdentity().GetLoyalty() < pCity2->GetCulturalIdentity().GetLoyalty();
     });
-    sortedCities.reserve(std::min(numCities, static_cast<uint>(pCities.size())));
-    for (uint i = 0; i < numCities && i < pCities.size(); ++i)
+    sortedCities.reserve(pCities.size() < numCities ? pCities.size() : numCities);
+    for (uint i = 0; i < pCities.size() && i < numCities; ++i)
         sortedCities.push_back(pCities[i]->GetPlot()->GetIndex());
 }
 
