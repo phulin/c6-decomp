@@ -45,6 +45,14 @@
 
 #include <algorithm>
 
+// XP2 sees both operations before clear(), so the destructor needs no unwind path.
+namespace Types {
+template ptr64<GameCore::AI::Planning::Instance::MoveInformation>::operator
+    GameCore::AI::Planning::Instance::MoveInformation*() const;
+template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::Destroy(
+    GameCore::AI::Planning::Instance::MoveInformation*, unsigned);
+} // namespace Types
+
 // Linux XP2 RVA 0x21a36f0
 bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
     return m_hasKill;
