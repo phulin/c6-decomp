@@ -4,6 +4,8 @@
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Session/Functions.hpp"
 #include "GameCore/Diplomacy/Session/Instance.hpp"
+#include "Platform/String.hpp"
+#include <cstring>
 
 namespace GameCore::Diplomacy {
 
@@ -11,6 +13,19 @@ namespace GameCore::Diplomacy {
 const char* Manager::GetSafeKeyName(uint uiKey) {
     const auto* name = GetKeyName(uiKey);
     return name ? name : "Unknown";
+}
+
+// Linux XP2 RVA 0x2911240
+const char* Manager::GetKeyNameOrNumber(uint uiKey, char* pszBuffer, uint uiBufferSize) {
+    const char* szName = GetKeyName(uiKey);
+    if (szName) {
+        if (pszBuffer) Platform::strncpy(pszBuffer, szName, uiBufferSize);
+        if (std::strlen(szName) < uiBufferSize - 1 && pszBuffer) szName = pszBuffer;
+    } else {
+        if (pszBuffer) Platform::snprintf(pszBuffer, uiBufferSize, "%08x", uiKey);
+        szName = pszBuffer;
+    }
+    return szName;
 }
 
 // Linux XP2 RVA 0x29117f0

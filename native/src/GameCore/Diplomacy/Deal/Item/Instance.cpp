@@ -12,9 +12,11 @@
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Localization/Functions.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "String/Buffer.inl"
 #include "lua_State.hpp"
 
 namespace Data {
@@ -159,6 +161,27 @@ bool Instance::ValidateAssociated(GameCore::Diplomacy::Deal::ItemPtrArray & kLis
     for (auto * item : kList)
         if (item) valid &= ValidateAssociated(*item);
     return valid;
+}
+
+// Linux XP2 RVA 0x2c726a0
+void Instance::MakeLoggingDescription(char* pszBuffer, uint uiBufferSize) {
+    if (!pszBuffer || !uiBufferSize) return;
+
+    String::Buffer<128, String::ASCII> szSubTypeID;
+    GetSubTypeID(szSubTypeID.GetBufferWriter(), szSubTypeID.GetBufferSize());
+    String::Buffer<128, String::ASCII> szValueTypeID;
+    GetValueTypeID(szValueTypeID.GetBufferWriter(), szValueTypeID.GetBufferSize());
+    String::Buffer<256, String::ASCII> szDescription;
+    ItemDescription(szDescription.GetBufferWriter(), szDescription.GetBufferSize());
+    String::Buffer<512, String::ASCII> szCompose;
+    szCompose.Format("ID %d, from player %d, to player %d, type %s, subType %d (%s), "
+                     "value type %s, amount %d, duration %d",
+                     static_cast<int>(GetID()), static_cast<int>(GetFromPlayer()),
+                     static_cast<int>(GetToPlayer()), szDescription.c_str(),
+                     static_cast<int>(GetSubType()), szSubTypeID.c_str(), szValueTypeID.c_str(),
+                     GetAmount(), GetDuration());
+    Platform::strncpy(pszBuffer, szCompose.c_str(), uiBufferSize);
+    pszBuffer[uiBufferSize - 1] = '\0';
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

@@ -1,6 +1,7 @@
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Diplomacy/Deal/ItemCreator.hpp"
 #include "GameCore/Diplomacy/Deal/ItemCreatorArray.hpp"
@@ -685,6 +686,13 @@ void Manager::OnNotificationAdded(Reporting::Notification::DiplomacySession* pkN
                 pkNotification->GetID());
         }
     }
+}
+
+// Linux XP2 RVA 0x2c75b60
+Manager::ILogFile* Manager::GetLogFile() {
+    auto* pkLogFile = Context::Globals::GetLogging()->GetLogFile(0x76893986u);
+    if (!pkLogFile || !pkLogFile->IsEnabled()) pkLogFile = nullptr;
+    return pkLogFile;
 }
 
 } // namespace GameCore::Diplomacy::Deal
