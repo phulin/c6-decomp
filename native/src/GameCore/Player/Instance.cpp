@@ -4,6 +4,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/InstanceEditTreasury.inl"
 #include "GameCore/Player/InstanceEditReligion.inl"
 #include "GameCore/Player/InstanceEditEspionage.inl"
@@ -764,11 +765,6 @@ GameCore::Player::Heroes & Instance::EditHeroes() {
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x1fcc140
-GameCore::PlayerTypes Instance::GetID() const {
-    return m_id.get();
-}
 
 // Linux XP2 RVA 0x1fcebf0
 GameCore::AI::Research & Instance::GetResearchAI() {
