@@ -591,6 +591,12 @@ def source_contexts(sources, tree, includes=()):
                          "GameEffects/Modifiers/DynamicModifier.cpp"):
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
+        # Game_GreatPeople.cpp emits the timeline streams (0x29cdf90,
+        # 0x29ce020) before CheckGuarantees. Its GreatPersonClass lookup
+        # at 0x29cf724 has no cleanup edge.
+        if (source.resolve() == ROOT / "native/src/GameCore/Game/GreatPeople.cpp"
+                and "Serialization/GameCore/Game/GreatPeople.cpp" not in includes):
+            context.extend(["-include", "Serialization/GameCore/Game/GreatPeople.cpp"])
         # The archive readers share their gameplay translation units.
         # Each initializes a record before extraction without an unwind
         # edge at the constructor (0x29ce0b0 and 0x2a9d6c5).

@@ -1,3 +1,5 @@
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Player/InstanceEditDiplomacy.inl"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Game/Instance.hpp"
