@@ -8,7 +8,7 @@
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.inl"
