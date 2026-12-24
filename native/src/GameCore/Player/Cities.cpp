@@ -11,14 +11,9 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Cities.inl"
-#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/CitiesOwner.inl"
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2a5c5b0
-inline const Instance & Cities::GetPlayer() const {
-    return *m_pPlayer;
-}
 
 Instance & Cities::EditPlayer() {
     return *m_pPlayer;
