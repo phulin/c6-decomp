@@ -32,6 +32,9 @@
 
 #include <algorithm>
 
+// Both by-value copies in IsReady have unwind edges in XP2.
+extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
+
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
 }
