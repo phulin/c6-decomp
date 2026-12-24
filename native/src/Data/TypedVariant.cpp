@@ -50,9 +50,6 @@ void TypedVariant::Set(uint32 value) {
 // Linux XP2 RVA 0x2724950
 VariantValueType TypedVariant::GetType() const { return m_type.GetType(); }
 
-// Linux XP2 RVA 0x206f150
-const ArrayVariant& TypedVariant::GetValue() const { return m_value; }
-
 // Linux XP2 RVA 0x2702d30
 uint TypedVariant::GetElementCount() const { return m_value.GetElementCount(); }
 
@@ -97,22 +94,6 @@ void TypedVariant::Set(const char* value) {
 // Linux XP2 RVA 0x206fd10
 bool TypedVariant::IsArray() const {
     return m_value.HasFlag(ArrayVariant::ElementFlags::ValueIsArray);
-}
-
-// Linux XP2 RVA 0x206f0d0
-TypedVariant::operator int() const {
-    int32 value = 0;
-    if (!IsArray()) {
-        if (m_type.GetType() == VariantValueType::dvt_Bool
-            || m_type.GetType() == VariantValueType::dvt_char8
-            || m_type.GetType() == VariantValueType::dvt_UInt32
-            || m_type.GetType() == VariantValueType::dvt_Int32
-            || m_type.GetType() == VariantValueType::dvt_UInt64
-            || m_type.GetType() == VariantValueType::dvt_Int64) {
-            std::memcpy(&value, &m_value, sizeof(value));
-        }
-    }
-    return value;
 }
 
 // Linux XP2 RVA 0x263d350

@@ -1169,8 +1169,8 @@ rva	output	evidence	linkage
 0x206e320	src/GameCore/AI/GlobalAi.cpp	source	_ZN8GameCore2AI8GlobalAi21GetDiploActionHandlerEv
 0x206f030	src/GameCore/Definition/DiplomaticAction.cpp	source	_ZNK8GameCore10Definition16DiplomaticAction23GetDiplomaticActionTypeEv
 0x206f070	src/GameCore/Diplomacy/Deal/Item/GreatWork.cpp	included	_ZNK8GameCore9Diplomacy4Deal8Instance8GetItemsEv
-0x206f0d0	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariantcviEv
-0x206f150	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariant8GetValueEv
+0x206f0d0	src/GameCore/Game/Initializer.cpp	included	_ZNK4Data12TypedVariantcviEv
+0x206f150	src/GameCore/Game/Initializer.cpp	included	_ZNK4Data12TypedVariant8GetValueEv
 0x206f160	src/Data/ArrayVariant.cpp	native	_ZNK4Data12ArrayVariantcvjEv
 0x206f170	src/Data/TypedVariant.cpp	native	_ZN4Data12TypedVariantC2Ei
 0x206f240	src/GameCore/Diplomacy/Deal/Item/Cities.cpp	included	_ZNK8GameCore9Diplomacy4Deal4Item8Instance13GetFromPlayerEv
@@ -27854,7 +27854,7 @@ rva	output	evidence	linkage
 0x29fbd40	src/GameCore/Configuration/Player/Instance.cpp	native	_ZNK8GameCore13Configuration6Player8Instance9GetValuesEv
 0x29fbd50	src/GameCore/Configuration/Game/Instance.cpp	native	_ZN8GameCore13Configuration4Game8Instance14EditGameValuesEv
 0x29fbe20	src/GameCore/Map/StartPosInfo.cpp	native	_ZN8GameCore3Map12StartPosInfoC2ENS0_12StartPosTypeE
-0x29fc1b0	src/Data/ArrayVariant.cpp	native	_ZNK4Data12ArrayVariantcvbEv
+0x29fc1b0	src/GameCore/Game/Initializer.cpp	included	_ZNK4Data12ArrayVariantcvbEv
 0x29ff7f0	src/Serialization/GameCore/Game/NameManager.cpp	stream	_ZN13SerializationlsERNS_7OStreamERKN8GameCore4Game11NameManagerE
 0x29ff830	src/Serialization/GameCore/Game/NameManager.cpp	stream	_ZN13SerializationrsERNS_7IStreamERN8GameCore4Game11NameManagerE
 0x29ff870	src/GameCore/Game/NameManager.cpp	native	_ZN8GameCore4Game11NameManager3GetEv
