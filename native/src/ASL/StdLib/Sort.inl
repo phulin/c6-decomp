@@ -168,8 +168,8 @@ std::pair<Iterator, Iterator> _Unguarded_partition(Iterator first, Iterator last
     // Keep the pivot and its ties in [lo, hi) as the scans move outward.
     while (first < lo && !less(*(lo - 1), *lo) && !less(*lo, *(lo - 1))) --lo;
     while (hi < last && !less(*hi, *lo) && !less(*lo, *hi)) ++hi;
-    auto left = lo;
     auto right = hi;
+    auto left = lo;
     for (;;) {
         for (; right < last; ++right) {
             if (less(*lo, *right)) continue;
