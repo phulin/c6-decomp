@@ -2,6 +2,7 @@
 #include "GameCore/Map/SparsePlotData.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "HEXVec.inl"
+#include "HEXVecConstructors.inl"
 #include "Hex/DynamicHexGrid.inl"
 #include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
 #include "Platform/HeapAllocator.inl"
