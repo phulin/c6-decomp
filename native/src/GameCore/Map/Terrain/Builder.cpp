@@ -669,20 +669,22 @@ PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOpti
     const bool bCanBeDeep = (uiOptions & 8) != 0;
     const bool bFavorOcean = (uiOptions & 16) != 0;
     const bool bFavorLake = (uiOptions & 32) != 0;
-    const Map::Plot::Instance* pkBestLake = nullptr;
+    const Map::Plot::Instance* pkBest = nullptr;
+    const Map::Plot::Instance* pkPossibleBest = nullptr;
 
     for (uint uiRing = 1; uiRing <= uiRingCount; ++uiRing) {
-        const Map::Plot::Instance* pkPossibleBest = nullptr;
+        const Map::Plot::Instance* pkBestLake = nullptr;
         const Map::Plot::Instance* pkBestOcean = nullptr;
         pkMap->IterateRing(kLocation, uiRing,
-            [bCanBeLake, bCanBeOcean, bCanBeShallow, bCanBeDeep, &pkPossibleBest, &pkBestOcean](const Map::Plot::Instance* pkPlot) {
+            // Linux XP2 RVA 0x2d19880
+            [bCanBeLake, bCanBeOcean, bCanBeShallow, bCanBeDeep, &pkBestLake, &pkBestOcean](const Map::Plot::Instance* pkPlot) {
                 if (!pkPlot->IsWater()) return;
                 if (pkPlot->IsLake()) {
-                    if (!bCanBeLake || pkPossibleBest) return;
+                    if (!bCanBeLake || pkBestLake) return;
                     if (pkPlot->IsShallowWater()) {
                         if (!bCanBeShallow) return;
                     } else if (!bCanBeDeep) return;
-                    pkPossibleBest = pkPlot;
+                    pkBestLake = pkPlot;
                 } else {
                     if (!bCanBeOcean || pkBestOcean) return;
                     if (pkPlot->IsShallowWater()) {
@@ -693,21 +695,26 @@ PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOpti
             });
 
         if (pkBestOcean) {
-            if (!bFavorLake) return pkBestOcean->GetLocation();
-            if (!pkBestLake) pkBestLake = pkPossibleBest;
-            if (bFavorOcean) {
-                if (pkPossibleBest) return pkBestOcean->GetLocation();
-            } else if (pkPossibleBest) {
-                return pkPossibleBest->GetLocation();
+            if (bFavorLake) {
+                // XP2 keeps the lake candidate as fallback even in the ocean branch.
+                if (!pkPossibleBest) pkPossibleBest = pkBestLake;
+            } else {
+                pkBest = pkBestOcean;
+                break;
             }
-        } else {
-            if (!pkPossibleBest) continue;
-            if (!bFavorOcean) return pkPossibleBest->GetLocation();
-            if (!pkBestLake) pkBestLake = pkPossibleBest;
         }
-        if (bFavorOcean && pkBestOcean) return pkBestOcean->GetLocation();
+        if (pkBestLake) {
+            if (bFavorOcean) {
+                if (!pkPossibleBest) pkPossibleBest = pkBestLake;
+            } else {
+                pkBest = pkBestLake;
+                break;
+            }
+        }
     }
-    return pkBestLake ? pkBestLake->GetLocation() : PlotCoord();
+    if (pkBest) return pkBest->GetLocation();
+    if (pkPossibleBest) return pkPossibleBest->GetLocation();
+    return PlotCoord();
 }
 
 // Linux XP2 RVA 0x2d194c0
@@ -902,45 +909,43 @@ bool Builder::GetMultiTileFeaturePlotList(const Map::Plot::Instance* pkPlot, Fea
 
 // Linux XP2 RVA 0x2d15b60
 bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature, uint uiMultiTileIndex) {
-    FeatureTypes eNewFeature{-1};
-    const Definition::Feature* pkFeature = nullptr;
-    bool bSetDirection = false;
+    const Definition::Feature* pkDefinition = nullptr;
     if (kFeature.eFeature != FeatureTypes{-1}) {
-        pkFeature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
-        if (!pkFeature) return false;
-        eNewFeature = FeatureTypes(static_cast<int>(pkFeature->GetCollectionIndex()));
-        if (eNewFeature == FeatureTypes{-1}) return false;
-        if (!uiMultiTileIndex && pkFeature->GetTiles() >= 2) {
-            return SetMultiTiledFeatureType(pkPlot, FeatureParam(eNewFeature, kFeature.eDirection));
-        }
-        bSetDirection = true;
-        if (pkFeature->GetTiles() == 1 && pkFeature->IsLake())
-            SetTerrainType(pkPlot, TerrainTypes{15});
+        pkDefinition = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+        if (!pkDefinition) return false;
+        kFeature.eFeature = FeatureTypes(static_cast<int>(pkDefinition->GetCollectionIndex()));
+        if (kFeature.eFeature != FeatureTypes{-1} && pkDefinition->GetTiles() >= 2 && !uiMultiTileIndex)
+            return SetMultiTiledFeatureType(pkPlot, kFeature);
     }
+    if (kFeature.eFeature != FeatureTypes{-1} && pkDefinition->GetTiles() == 1 && pkDefinition->IsLake())
+        SetTerrainType(pkPlot, TerrainTypes{15});
 
     const FeatureTypes eOldFeature = pkPlot->GetFeatureType();
-    if (eOldFeature == eNewFeature) return true;
-    if (eOldFeature != FeatureTypes{-1}) RemoveFeature(pkPlot, 0);
-    pkPlot->m_kVariants.m_eFeatureType = static_cast<int16>(eNewFeature);
-    Feature::Manager::Edit().OnFeatureChanged(pkPlot->GetIndex(), eNewFeature, eOldFeature);
-    if (bSetDirection) pkPlot->EditFeature().SetDirection(kFeature.eDirection);
-    if (uiMultiTileIndex <= 1 && pkFeature && pkFeature->IsNaturalWonder()) {
-        Map::EditInstance().ChangeNaturalWonderCount(1);
-        if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeNaturalWonderCount(1);
+    if (eOldFeature != kFeature.eFeature) {
+        if (eOldFeature != FeatureTypes{-1}) RemoveFeature(pkPlot, 0);
+        pkPlot->m_kVariants.m_eFeatureType = static_cast<int16>(kFeature.eFeature);
+        Feature::Manager::Edit().OnFeatureChanged(pkPlot->GetIndex(), kFeature.eFeature, eOldFeature);
+        if (kFeature.eFeature != FeatureTypes{-1}) {
+            pkPlot->EditFeature().SetDirection(kFeature.eDirection);
+            if (uiMultiTileIndex <= 1 && pkDefinition->IsNaturalWonder()) {
+                Map::EditInstance().ChangeNaturalWonderCount(1);
+                if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeNaturalWonderCount(1);
+            }
+        }
+        OnTerrainOrFeatureChanged(pkPlot);
+        Context::Globals::GetGame()->GetSignals().OnFeaturePlaced.Dispatch(pkPlot, kFeature.eFeature);
+        Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(pkPlot, eOldFeature);
+        if (!Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() &&
+            kFeature.eFeature != FeatureTypes{-1}) {
+            Reporting::Event::Send(Reporting::Event::Type(0xb39c906a), pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
+            Reporting::Event::Send(Reporting::Event::Type(0xf7807ff9), pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
+            const auto& kVisibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+            const auto eState = kVisibility.GetRevealedState(pkPlot->GetIndex());
+            if (eState == RevealedState::VISIBLE)
+                Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkPlot->GetLocation(), static_cast<int>(eState));
+            Rules::Appeal::Get().Update(pkPlot->GetLocation());
+        }
     }
-    OnTerrainOrFeatureChanged(pkPlot);
-    Context::Globals::GetGame()->GetSignals().OnFeaturePlaced.Dispatch(pkPlot, eNewFeature);
-    Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(pkPlot, eOldFeature);
-    if (Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() ||
-        !bSetDirection) return true;
-
-    Reporting::Event::Send(Reporting::Event::Type(0xb39c906a), pkPlot->GetLocation(), static_cast<int>(eNewFeature));
-    Reporting::Event::Send(Reporting::Event::Type(0xf7807ff9), pkPlot->GetLocation(), static_cast<int>(eNewFeature));
-    const auto& kVisibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
-    const auto eState = kVisibility.GetRevealedState(pkPlot->GetIndex());
-    if (eState == RevealedState::VISIBLE)
-        Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkPlot->GetLocation(), static_cast<int>(eState));
-    Rules::Appeal::Get().Update(pkPlot->GetLocation());
     return true;
 }
 
