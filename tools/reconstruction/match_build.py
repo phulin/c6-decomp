@@ -340,6 +340,13 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/BarbarianRecruitNode.cpp"
                 and recruiter not in includes):
             context.extend(["-include", recruiter])
+        # BtMoveUnit.cpp defines MoveUnitNode::Execute (0x26d8880, line 217)
+        # before MakeFormationNode::Execute (0x26d9e20, line 653). The latter
+        # sees the earlier coordinate comparison instantiations.
+        move_unit = "GameCore/AI/BehaviorTree/MoveUnitNode.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp"
+                and move_unit not in includes):
+            context.extend(["-include", move_unit])
         # Both site record constructors are visible during the moment loop
         # and candidate sort preparation at 0x295f060.
         if source.resolve() == ROOT / "native/src/GameCore/Game/Archaeology.cpp":
