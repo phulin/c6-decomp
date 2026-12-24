@@ -787,10 +787,7 @@ int Techs::GetTurnsLeft(GameCore::TechTypes eTech, GameCore::FixedPoint xBeakers
 
     int iCost = GetResearchCost(eTech);
     GameCore::FixedPoint xProgressSoFar = GetResearchProgress(eTech);
-    const GameCore::FixedPoint xZero(0);
-    const GameCore::FixedPoint& xOverflow =
-        xZero < m_xResearchOverflow.get() ? m_xResearchOverflow.get() : xZero;
-    xProgressSoFar = xProgressSoFar + xOverflow;
+    xProgressSoFar = xProgressSoFar + std::max(GameCore::FixedPoint(0), m_xResearchOverflow.get());
     return GameCore::Utilities::ComputeTurnsLeft(iCost, xProgressSoFar, xBeakersPerTurn);
 }
 
