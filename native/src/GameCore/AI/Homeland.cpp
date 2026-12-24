@@ -7,11 +7,12 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "RecycledIDContainer.inl"
-#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/IInstanceCoordinates.inl"
 #include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Unit/IInstanceID.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
+#include "GameCore/Definition/UnitEvangelize.inl"
 #include "GameCore/Unit/BuildCharges.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Map/Plot/Instance.inl"
@@ -26,7 +27,7 @@
 #include "Types/Vector.inl"
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/AiTargetType.hpp"
 #include "GameCore/AI/CombatOrders.hpp"
@@ -48,7 +49,9 @@
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Planning/PlotsOnly.hpp"
 #include "GameCore/AI/Religious.hpp"
-#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Unit/Religion.inl"
+#include "GameCore/AI/TargetListAccess.inl"
+#include "GameCore/AI/TargetsIterators.inl"
 #include "GameCore/AI/ValueHorizon.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -1261,10 +1264,8 @@ void Homeland::PlotUnescortedCivilianAttackMoves() {
             GameCore::AI::HomelandUnit order;
             order.SetID(unit->GetID());
             order.SetMarkComplete(true);
-            GameCore::Unit::Operations::Request moveRequest =
-                GameCore::Unit::Operations::MoveTo::MakeRequest(
-                    enemyCivilian->GetLocation().x, enemyCivilian->GetLocation().y, 0x10);
-            order.SetUnitOrder(moveRequest);
+            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                enemyCivilian->GetLocation().x, enemyCivilian->GetLocation().y, 0x10));
             m_currentMoves.push_back(order);
             if (log && log->IsEnabled()) {
                 log->Message("%d, %d, %s, , %s (%d), %s (%d)",
@@ -1285,8 +1286,7 @@ void Homeland::PlotUnescortedCivilianAttackMoves() {
 
 // Linux XP2 RVA 0x2136af0
 void Homeland::PlotGreatPersonMoves() {
-    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> & units =
-        GameCore::Definitions::GetUnitDefinitions();
+    (void)GameCore::Definitions::GetUnitDefinitions();
     GameCore::Interfaces::ILogFile1 * log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
     for (unsigned int unitId : m_CurrentTurnUnits) {
@@ -1304,7 +1304,8 @@ void Homeland::PlotGreatPersonMoves() {
                 log->Message("%d, %d, %s, , , %s (%d)",
                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
                     m_pPlayer->GetID(), "HL: Use Great Person",
-                    units.At(static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
                     curUnit->GetID());
             }
             GameCore::Unit::Commands::Manager::Edit().Start(curUnit, request);
@@ -1314,7 +1315,8 @@ void Homeland::PlotGreatPersonMoves() {
                 log->Message("%d, %d, %s, , , %s (%d)",
                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
                     m_pPlayer->GetID(), "HL: Found Religion",
-                    units.At(static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
                     curUnit->GetID());
             }
             GameCore::Unit::Operations::Manager::Edit().Add(
@@ -1370,297 +1372,6 @@ void Homeland::PlotGoodyHutMoves() {
     ExecuteCurrentMoves();
 }
 
-// Linux XP2 RVA 0x2137110
-void Homeland::PlotMissionaryMoves() {
-    GameCore::AI::HomelandUnit order;
-    const GameCore::AI::Religious & religiousAi = m_pPlayer->GetReligiousAI();
-    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    GameCore::Interfaces::ILogFile1 * log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    for (unsigned int unitId : m_CurrentTurnUnits) {
-        GameCore::Unit::Instance * curUnit = m_pPlayer->GetUnits().Find(unitId);
-        if (!curUnit || curUnit->IsDelayedDeath() || curUnit->IsHuman()) continue;
-        if (curUnit->GetReligion().GetSpreadCharges() <= 0 && curUnit->GetActionCharges() <= 0)
-            continue;
-        if (curUnit->GetDefinition()->IsEvangelizeBelief()) {
-            GameCore::Unit::Operations::Request evangelize(
-                GameCore::Unit::Operations::EvangelizeBelief::GetOperationType());
-            if (GameCore::Unit::Operations::Manager::Get().CanStart(
-                    curUnit, evangelize, nullptr, false, nullptr)) {
-                order.SetID(unitId);
-                order.SetMarkComplete(true);
-                order.SetUnitOrder(evangelize);
-                m_currentMoves.push_back(order);
-                if (log && log->IsEnabled()) {
-                    log->Message("%d, %d, %s, , , %s (%d)",
-                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                        m_pPlayer->GetID(), "HL: Evangelize Belief",
-                        GameCore::Definitions::GetUnitDefinitions().At(
-                            static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
-                        curUnit->GetID());
-                }
-                continue;
-            }
-        }
-
-        GameCore::PlotCoord goalLocation = religiousAi.GetBestCityForMissionary(curUnit);
-        if (!goalLocation.IsValid()) continue;
-        order.SetID(unitId);
-        order.SetMarkComplete(true);
-        const int distance = map->GetPlotDistance(curUnit->GetLocation(), goalLocation);
-        if (distance <= 1) {
-            order.SetUnitOrder(GameCore::Unit::Operations::SpreadReligion::MakeRequest());
-        } else {
-            GameCore::PlotCoord ringLocation;
-            if (curUnit->GetAiPlanner() && curUnit->GetAiPlanner()->CanReach(
-                    goalLocation, 2, false, 1, &ringLocation)) {
-                goalLocation = ringLocation;
-            } else {
-                if (GameCore::Unit::Placement::IsValidLocation(
-                        curUnit, goalLocation, 0x10, &ringLocation, 2, {}))
-                    goalLocation = ringLocation;
-            }
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                goalLocation.x, goalLocation.y, 0x1008));
-            if (curUnit->GetAiPlanner() && curUnit->GetAiPlanner()->CanReach(
-                    goalLocation, 1, true, 1, nullptr)) {
-                m_currentMoves.push_back(order);
-                if (curUnit->GetReligion().GetSpreadCharges() > 0) {
-                    if (curUnit->GetReligion().GetEvictPercent() > 0 &&
-                        map->GetPlot(goalLocation)->GetOwner() == m_pPlayer->GetID()) {
-                        order.SetUnitOrder(
-                            GameCore::Unit::Operations::RemoveHeresy::MakeRequest());
-                    } else {
-                        order.SetUnitOrder(
-                            GameCore::Unit::Operations::SpreadReligion::MakeRequest());
-                    }
-                } else if (curUnit->GetActionCharges() > 0) {
-                    GameCore::Unit::Commands::Request dissentRequest;
-                    GameCore::Unit::Commands::SpreadDissent::MakeRequests(
-                        goalLocation, &dissentRequest);
-                    order.SetUnitCommand(dissentRequest);
-                }
-            }
-        }
-        m_currentMoves.push_back(order);
-        if (log && log->IsEnabled()) {
-            const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-            const GameCore::PlayerTypes owner = m_pPlayer->GetID();
-            const char * unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                static_cast<unsigned int>(curUnit->GetType()))->GetUnitType();
-            const int id = curUnit->GetID();
-            const int distanceToTarget = map->GetPlotDistance(
-                curUnit->GetX(), curUnit->GetY(), goalLocation.x, goalLocation.y);
-            log->Message("%d, %d, %s, , , %s (%d), Move: %d %d -> %d %d Dist: %d",
-                turn, owner, "HL: Move Missionary", unitType, id,
-                curUnit->GetX(), curUnit->GetY(), goalLocation.x, goalLocation.y,
-                distanceToTarget);
-        }
-    }
-    ExecuteCurrentMoves();
-}
-
-// Linux XP2 RVA 0x2138010
-void Homeland::PlotReligiousCombatMoves() {
-    GameCore::AI::HomelandUnit order;
-    GameCore::Interfaces::ILogFile1 * log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    const GameCore::ReligionTypes favoredReligion =
-        m_pPlayer->GetReligiousAI().GetFavoredReligion();
-    if (favoredReligion != static_cast<GameCore::ReligionTypes>(-1)) {
-        for (auto it = m_pPlayer->GetTargets().begin(); it != m_pPlayer->GetTargets().end(); ++it) {
-            if (it->TargetType != TARGET_RELIGIOUS_UNIT) continue;
-            const GameCore::Unit::Instance * religiousUnit =
-                GameCore::Unit::CManager::GetUnit(it->TargetId);
-            if (!religiousUnit ||
-                religiousUnit->GetReligion().GetReligionType() == favoredReligion) continue;
-            ::Types::Vector<const GameCore::Unit::Instance *,
-                            ::Types::LinearAlloc::Default<1, 0> > availableUnits;
-            for (unsigned int & unitId : m_CurrentTurnUnits) {
-                const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
-                if (!unit || unit->IsDelayedDeath() || unit->IsHuman() ||
-                    unit->GetReligion().GetReligiousStrength() <= 0 ||
-                    unit->GetCombatModifiers().IsCannotAttack()) continue;
-                if (!unit->GetAiPlanner()) continue;
-                if (unit->GetAiPlanner()->CanReach(
-                        religiousUnit->GetLocation(), 2, true, 1, nullptr))
-                    availableUnits.push_back(unit);
-            }
-            ::Types::Vector<GameCore::AI::CombatOrders,
-                            ::Types::LinearAlloc::Default<1, 0> > orders;
-            GameCore::AI::Tactical & tactical = m_pPlayer->GetTacticalAI();
-            // Linux XP2 RVA 0x213c1f0
-            const GameCore::AI::TargetList religiousTargets =
-                m_pPlayer->GetTargets().GetTargetList().Filter(
-                    // Linux XP2 RVA 0x213c570
-                    [](const GameCore::AI::AiTarget & target) {
-                        return target.TargetType == TARGET_RELIGIOUS_UNIT;
-                    });
-            tactical.PlanCombatMoves(availableUnits, religiousTargets, orders, true, true);
-            if (log && log->IsEnabled()) {
-                for (GameCore::AI::CombatOrders & combatOrder : orders) {
-                    if (combatOrder.MoveIndex < 0) continue;
-                    const GameCore::Unit::Instance * attacker =
-                        m_pPlayer->GetUnits().Find(combatOrder.SourceUnit.GetID());
-                    log->Message(
-                        "%d, %d, %s, %s (%d), %s (%d), Expected Damage: %d, Move %d %d Attack %d %d",
-                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                        m_pPlayer->GetID(),
-                        GameCore::AI::Targets::TargetName(TARGET_RELIGIOUS_UNIT),
-                        GameCore::Definitions::GetUnitDefinitions().At(
-                            static_cast<unsigned int>(religiousUnit->GetType()))->GetUnitType(),
-                        religiousUnit->GetID(),
-                        GameCore::Definitions::GetUnitDefinitions().At(
-                            static_cast<unsigned int>(attacker->GetType()))->GetUnitType(),
-                        attacker->GetID(), combatOrder.ExpectedDamage,
-                        combatOrder.MovePosition.x, combatOrder.MovePosition.y,
-                        combatOrder.AttackPosition.x, combatOrder.AttackPosition.y);
-                }
-            }
-            tactical.ExecuteAttack(orders);
-            ::Types::Vector<GameCore::PlotCoord,
-                            ::Types::LinearAlloc::Default<1, 0> > usedSafetyPoints;
-            usedSafetyPoints.reserve(availableUnits.size());
-            for (const GameCore::Unit::Instance * unit : availableUnits) {
-                if (unit->HasMoved() || unit->HasAttacked()) continue;
-                GameCore::Unit::Instance * mutableUnit =
-                    m_pPlayer->GetUnits().Find(unit->GetID());
-                MoveToSafestPoint(mutableUnit, usedSafetyPoints);
-            }
-        }
-    }
-    ExecuteCurrentMoves();
-}
-
-// Linux XP2 RVA 0x21385c0
-void Homeland::PlotReligiousHealMoves() {
-    const GameCore::ReligionTypes favoredReligion =
-        m_pPlayer->GetReligiousAI().GetFavoredReligion();
-    if (favoredReligion == static_cast<GameCore::ReligionTypes>(-1)) return;
-    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    for (unsigned int unitId : m_CurrentTurnUnits) {
-        const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
-        if (!unit || unit->IsDelayedDeath() || unit->IsHuman() ||
-            unit->GetReligion().GetReligiousHealCharges() <= 0) continue;
-        const GameCore::Unit::Instance * nearestWoundedUnit = nullptr;
-        int nearestWoundedUnitDist = 0;
-        const GameCore::Unit::Instance * nearestReligiousUnit = nullptr;
-        int nearestReligiousUnitDist = 0;
-        for (const GameCore::Unit::Instance & myUnit : m_pPlayer->GetUnits()) {
-            if (myUnit.GetID() == unit->GetID() || myUnit.IsDelayedDeath() ||
-                myUnit.GetReligion().GetReligiousStrength() <= 0) continue;
-            const int distance = map->GetPlotDistance(unit->GetLocation(), myUnit.GetLocation());
-            if (myUnit.GetDamage() > 0) {
-                if (nearestWoundedUnit && distance >= nearestWoundedUnitDist) continue;
-                nearestWoundedUnit = &myUnit;
-                nearestWoundedUnitDist = distance;
-            } else {
-                if (nearestReligiousUnit && distance >= nearestReligiousUnitDist) continue;
-                nearestReligiousUnit = &myUnit;
-                nearestReligiousUnitDist = distance;
-            }
-        }
-        GameCore::PlotCoord goal;
-        if (nearestWoundedUnit && unit->GetAiPlanner()->CanReach(
-                nearestWoundedUnit->GetLocation(), 1, true, 1, &goal)) {
-            GameCore::AI::HomelandUnit order;
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(true);
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                goal.x, goal.y, 0));
-            m_currentMoves.push_back(order);
-            order.SetUnitOrder(GameCore::Unit::Operations::ReligiousHeal::MakeRequest());
-            m_currentMoves.push_back(order);
-        } else if (nearestReligiousUnit &&
-                   nearestReligiousUnitDist < nearestWoundedUnitDist * 2) {
-            GameCore::AI::HomelandUnit order;
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(true);
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                nearestReligiousUnit->GetLocation().x,
-                nearestReligiousUnit->GetLocation().y, 0x1000));
-            m_currentMoves.push_back(order);
-        } else if (nearestWoundedUnit) {
-            GameCore::AI::HomelandUnit order;
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(true);
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                nearestWoundedUnit->GetLocation().x,
-                nearestWoundedUnit->GetLocation().y, 0x1000));
-            m_currentMoves.push_back(order);
-        } else if (nearestReligiousUnit) {
-            GameCore::AI::HomelandUnit order;
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(true);
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                nearestReligiousUnit->GetLocation().x,
-                nearestReligiousUnit->GetLocation().y, 0x1000));
-            m_currentMoves.push_back(order);
-        } else {
-            GameCore::AI::HomelandUnit order;
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(true);
-            order.SetUnitOrder(GameCore::Unit::Operations::Fortify::MakeRequest());
-            m_currentMoves.push_back(order);
-        }
-    }
-    ExecuteCurrentMoves();
-}
-
-// Linux XP2 RVA 0x2138af0
-void Homeland::PlotRockbandMoves() {
-    GameCore::Interfaces::ILogFile1 * log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
-    for (unsigned int & unitId : m_CurrentTurnUnits) {
-        GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
-        if (!unit || unit->IsDelayedDeath() || unit->IsHuman() ||
-            !GameCore::Rules::Tourism::CanEverTourismBomb(unit)) continue;
-        if (unit->GetExperience().GetVeteranName() ==
-            String::Base<String::UTF8>::EmptyString) {
-            GameCore::LocalizationString unitName;
-            GameCore::Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
-                GameCore::Context::Globals::GetGame(),
-                &GameCore::Game::Instance::GetRandNum);
-            if (GameCore::Game::NameManager::Edit().GenerateUnitName(
-                    *unit, unitName, random)) {
-                GameCore::Unit::Experience::NameString veteranName(unitName.c_str());
-                unit->EditExperience().SetVeteranName(veteranName);
-            }
-        }
-        GameCore::PlotCoord destination;
-        const ::Types::Vector<GameCore::AI::RockBandAnalysis,
-                              ::Types::LinearAlloc::Default<1, 0> > & destinations =
-            m_pPlayer->GetCultureAI().GetRockBandDestinations();
-        for (const GameCore::AI::RockBandAnalysis & dest : destinations) {
-            if (dest.BestUnit() == unit->GetID()) destination = dest.Location();
-        }
-        if (!destination.IsValid()) continue;
-        GameCore::AI::HomelandUnit order;
-        order.SetID(unit->GetID());
-        order.SetMarkComplete(false);
-        order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-            destination.x, destination.y, 0x1000));
-        m_currentMoves.push_back(order);
-        GameCore::AI::HomelandUnit command;
-        command.SetID(unit->GetID());
-        command.SetMarkComplete(true);
-        command.SetUnitOrder(GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(destination));
-        m_currentMoves.push_back(command);
-        if (log && log->IsEnabled()) {
-            log->Message("%d, %d, %s, , , %s (%d), Move: %d %d -> %d %d",
-                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                m_pPlayer->GetID(), "HL: Rock Band Move",
-                GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
-                unit->GetID(), unit->GetLocation().x, unit->GetLocation().y,
-                destination.x, destination.y);
-        }
-        (void)map;
-    }
-    ExecuteCurrentMoves();
-}
-
 // Linux XP2 RVA 0x21391d0
 void Homeland::PlotFoundNationalPark() {
     GameCore::AI::HomelandUnit order;
@@ -1712,6 +1423,282 @@ void Homeland::PlotFoundNationalPark() {
     ExecuteCurrentMoves();
 }
 
+// Linux XP2 RVA 0x2137110
+void Homeland::PlotMissionaryMoves() {
+    GameCore::AI::HomelandUnit order;
+    const GameCore::AI::Religious & religiousAi = m_pPlayer->GetReligiousAI();
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    for (unsigned int unitId : m_CurrentTurnUnits) {
+        GameCore::Unit::Instance * curUnit = m_pPlayer->GetUnits().Find(unitId);
+        if (!curUnit || curUnit->IsDelayedDeath() || curUnit->IsHuman() ||
+            (curUnit->GetReligion().GetSpreadCharges() <= 0 && curUnit->GetActionCharges() <= 0))
+            continue;
+        if (curUnit->GetDefinition()->IsEvangelizeBelief()) {
+            GameCore::Unit::Operations::Request evangelize(
+                GameCore::Unit::Operations::EvangelizeBelief::GetOperationType());
+            if (GameCore::Unit::Operations::Manager::Get().CanStart(
+                    curUnit, evangelize, nullptr, false, nullptr)) {
+                order.SetID(unitId);
+                order.SetMarkComplete(true);
+                order.SetUnitOrder(evangelize);
+                m_currentMoves.push_back(order);
+                if (log && log->IsEnabled()) {
+                    log->Message("%d, %d, %s, , , %s (%d)",
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        m_pPlayer->GetID(), "HL: Evangelize Belief",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
+                        curUnit->GetID());
+                }
+                continue;
+            }
+        }
+
+        GameCore::PlotCoord goalLocation = religiousAi.GetBestCityForMissionary(curUnit);
+        if (goalLocation.IsValid()) {
+            order.SetID(unitId);
+            order.SetMarkComplete(true);
+            if (map->GetPlotDistance(curUnit->GetLocation(), goalLocation) <= 1) {
+                order.SetUnitOrder(GameCore::Unit::Operations::SpreadReligion::MakeRequest());
+            } else {
+                GameCore::PlotCoord ringLocation;
+                if (curUnit->GetAiPlanner() && curUnit->GetAiPlanner()->CanReach(
+                        goalLocation, 2, false, 1, &ringLocation)) {
+                    goalLocation = ringLocation;
+                } else {
+                    if (GameCore::Unit::Placement::IsValidLocation(
+                            curUnit, goalLocation, 0x10, &ringLocation, 2, {}))
+                        goalLocation = ringLocation;
+                }
+                order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                    goalLocation.x, goalLocation.y, 0x1008));
+                if (curUnit->GetAiPlanner() && curUnit->GetAiPlanner()->CanReach(
+                        goalLocation, 1, true, 0, nullptr)) {
+                    m_currentMoves.push_back(order);
+                    if (curUnit->GetReligion().GetSpreadCharges() > 0) {
+                        if (curUnit->GetReligion().GetEvictPercent() > 0 &&
+                            map->GetPlot(goalLocation)->GetOwner() == m_pPlayer->GetID()) {
+                            order.SetUnitOrder(
+                                GameCore::Unit::Operations::RemoveHeresy::MakeRequest());
+                        } else {
+                            order.SetUnitOrder(
+                                GameCore::Unit::Operations::SpreadReligion::MakeRequest());
+                        }
+                    } else if (curUnit->GetActionCharges() > 0) {
+                        GameCore::Unit::Commands::Request dissentRequest;
+                        GameCore::Unit::Commands::SpreadDissent::MakeRequests(
+                            goalLocation, &dissentRequest);
+                        order.SetUnitCommand(dissentRequest);
+                    }
+                }
+            }
+            m_currentMoves.push_back(order);
+            if (log && log->IsEnabled()) {
+                log->Message("%d, %d, %s, , , %s (%d), Move: %d %d -> %d %d Dist: %d",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    m_pPlayer->GetID(), "HL: Move Missionary",
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(curUnit->GetType()))->GetUnitType(),
+                    curUnit->GetID(), curUnit->GetX(), curUnit->GetY(), goalLocation.x, goalLocation.y,
+                    map->GetPlotDistance(curUnit->GetX(), curUnit->GetY(), goalLocation.x, goalLocation.y));
+            }
+        }
+    }
+    ExecuteCurrentMoves();
+}
+
+// Linux XP2 RVA 0x2138010
+void Homeland::PlotReligiousCombatMoves() {
+    GameCore::AI::HomelandUnit order;
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    const GameCore::ReligionTypes favoredReligion =
+        m_pPlayer->GetReligiousAI().GetFavoredReligion();
+    if (favoredReligion == static_cast<GameCore::ReligionTypes>(-1)) return;
+    for (auto it = m_pPlayer->GetTargets().begin(); it != m_pPlayer->GetTargets().end(); ++it) {
+        if (it->TargetType != TARGET_RELIGIOUS_UNIT) continue;
+        const GameCore::Unit::Instance * const & religiousUnit =
+            GameCore::Unit::CManager::GetUnit(it->TargetId);
+        if (!religiousUnit ||
+            favoredReligion == religiousUnit->GetReligion().GetReligionType()) continue;
+        ::Types::Vector<const GameCore::Unit::Instance *,
+                        ::Types::LinearAlloc::Default<1, 0> > availableUnits;
+        for (unsigned int & unitId : m_CurrentTurnUnits) {
+            const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath() || unit->IsHuman() ||
+                unit->GetReligion().GetReligiousStrength() <= 0 ||
+                unit->GetCombatModifiers().IsCannotAttack()) continue;
+            if (!unit->GetAiPlanner()) continue;
+            if (unit->GetAiPlanner()->CanReach(
+                    religiousUnit->GetLocation(), 2, true, 1, nullptr))
+                availableUnits.push_back(unit);
+        }
+        ::Types::Vector<GameCore::AI::CombatOrders,
+                        ::Types::LinearAlloc::Default<1, 0> > orders;
+        // Linux XP2 RVA 0x213c1f0
+        m_pPlayer->GetTacticalAI().PlanCombatMoves(
+            availableUnits, m_pPlayer->GetTargets().GetTargetList().Filter(
+                // Linux XP2 RVA 0x213c570
+                [](const GameCore::AI::AiTarget & target) {
+                    return target.TargetType == TARGET_RELIGIOUS_UNIT;
+                }), orders, true, true);
+        if (log && log->IsEnabled()) {
+            for (GameCore::AI::CombatOrders & combatOrder : orders) {
+                if (combatOrder.MoveIndex < 0) continue;
+                const GameCore::Unit::Instance * attacker =
+                    m_pPlayer->GetUnits().Find(combatOrder.SourceUnit.GetID());
+                log->Message(
+                    "%d, %d, %s, %s, %s (%d), %s (%d), Expected Damage: %d, Move %d %d Attack %d %d",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    m_pPlayer->GetID(), "Religious Combat",
+                    GameCore::AI::Targets::TargetName(TARGET_RELIGIOUS_UNIT),
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(religiousUnit->GetType()))->GetUnitType(),
+                    religiousUnit->GetID(),
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned int>(attacker->GetType()))->GetUnitType(),
+                    attacker->GetID(), combatOrder.ExpectedDamage,
+                    combatOrder.MovePosition.x, combatOrder.MovePosition.y,
+                    combatOrder.AttackPosition.x, combatOrder.AttackPosition.y);
+            }
+        }
+        m_pPlayer->GetTacticalAI().ExecuteAttack(orders);
+        ::Types::Vector<GameCore::PlotCoord,
+                        ::Types::LinearAlloc::Default<1, 0> > usedSafetyPoints;
+        usedSafetyPoints.reserve(availableUnits.size());
+        for (const GameCore::Unit::Instance * const & unit : availableUnits) {
+            if (unit->HasMoved() || unit->HasAttacked()) continue;
+            GameCore::Unit::Instance * mutableUnit =
+                m_pPlayer->GetUnits().Find(unit->GetID());
+            MoveToSafestPoint(mutableUnit, usedSafetyPoints);
+        }
+    }
+    ExecuteCurrentMoves();
+}
+
+// Linux XP2 RVA 0x21385c0
+void Homeland::PlotReligiousHealMoves() {
+    const GameCore::ReligionTypes favoredReligion =
+        m_pPlayer->GetReligiousAI().GetFavoredReligion();
+    if (favoredReligion == static_cast<GameCore::ReligionTypes>(-1)) return;
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    for (unsigned int & unitId : m_CurrentTurnUnits) {
+        const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
+        if (unit && !unit->IsDelayedDeath() && !unit->IsHuman() &&
+            unit->GetReligion().GetReligiousHealCharges() > 0) {
+            const GameCore::Unit::Instance * nearestWoundedUnit = nullptr;
+            int nearestWoundedUnitDist = 0;
+            const GameCore::Unit::Instance * nearestReligiousUnit = nullptr;
+            int nearestReligiousUnitDist = 0;
+            for (const GameCore::Unit::Instance & myUnit : m_pPlayer->GetUnits()) {
+                if (myUnit.GetID() == unit->GetID()) continue;
+                if (myUnit.IsDelayedDeath() || myUnit.GetReligion().GetReligiousStrength() <= 0) continue;
+                const int distance = map->GetPlotDistance(unit->GetLocation(), myUnit.GetLocation());
+                if (myUnit.GetDamage() > 0 &&
+                    (!nearestWoundedUnit || distance < nearestWoundedUnitDist)) {
+                    nearestWoundedUnit = &myUnit;
+                    nearestWoundedUnitDist = distance;
+                } else if (myUnit.GetDamage() == 0 &&
+                           (!nearestReligiousUnit || distance < nearestReligiousUnitDist)) {
+                    nearestReligiousUnit = &myUnit;
+                    nearestReligiousUnitDist = distance;
+                }
+            }
+            GameCore::PlotCoord goal;
+            if (nearestWoundedUnit && unit->GetAiPlanner()->CanReach(
+                    nearestWoundedUnit->GetLocation(), 1, true, 1, &goal)) {
+                GameCore::AI::HomelandUnit order;
+                order.SetID(unit->GetID());
+                order.SetMarkComplete(true);
+                order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                    goal.x, goal.y, 0));
+                m_currentMoves.push_back(order);
+                order.SetUnitOrder(GameCore::Unit::Operations::ReligiousHeal::MakeRequest());
+                m_currentMoves.push_back(order);
+            } else if (nearestReligiousUnit &&
+                       nearestReligiousUnitDist < nearestWoundedUnitDist * 2) {
+                GameCore::AI::HomelandUnit order;
+                order.SetID(unit->GetID());
+                order.SetMarkComplete(true);
+                order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                    nearestReligiousUnit->GetLocation().x,
+                    nearestReligiousUnit->GetLocation().y, 0x1000));
+                m_currentMoves.push_back(order);
+            } else if (nearestWoundedUnit) {
+                GameCore::AI::HomelandUnit order;
+                order.SetID(unit->GetID());
+                order.SetMarkComplete(true);
+                order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                    nearestWoundedUnit->GetLocation().x,
+                    nearestWoundedUnit->GetLocation().y, 0x1000));
+                m_currentMoves.push_back(order);
+            } else {
+                GameCore::AI::HomelandUnit order;
+                order.SetID(unit->GetID());
+                order.SetMarkComplete(true);
+                order.SetUnitOrder(GameCore::Unit::Operations::Fortify::MakeRequest());
+                m_currentMoves.push_back(order);
+            }
+        }
+    }
+    ExecuteCurrentMoves();
+}
+
+// Linux XP2 RVA 0x2138af0
+void Homeland::PlotRockbandMoves() {
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    for (unsigned int & unitId : m_CurrentTurnUnits) {
+        GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
+        if (!unit || unit->IsDelayedDeath() || unit->IsHuman() ||
+            !GameCore::Rules::Tourism::CanEverTourismBomb(unit)) continue;
+        if (unit->GetExperience().GetVeteranName() ==
+            String::Base<String::UTF8>::EmptyString) {
+            GameCore::LocalizationString unitName;
+            GameCore::Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
+                GameCore::Context::Globals::GetGame(),
+                &GameCore::Game::Instance::GetRandNum);
+            if (GameCore::Game::NameManager::Edit().GenerateUnitName(
+                    *unit, unitName, random)) {
+                unit->EditExperience().SetVeteranName(unitName.c_str());
+            }
+        }
+        const ::Types::Vector<GameCore::AI::RockBandAnalysis,
+                              ::Types::LinearAlloc::Default<1, 0> > & destinations =
+            m_pPlayer->GetCultureAI().GetRockBandDestinations();
+        GameCore::PlotCoord destination;
+        for (const GameCore::AI::RockBandAnalysis & dest : destinations) {
+            if (dest.BestUnit() == unit->GetID()) destination = dest.Location();
+        }
+        if (!destination.IsValid()) continue;
+        GameCore::AI::HomelandUnit order;
+        order.SetID(unit->GetID());
+        order.SetMarkComplete(false);
+        order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+            destination.x, destination.y, 0x1000));
+        m_currentMoves.push_back(order);
+        GameCore::AI::HomelandUnit command;
+        command.SetID(unit->GetID());
+        command.SetMarkComplete(true);
+        command.SetUnitOrder(GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(destination));
+        m_currentMoves.push_back(command);
+        if (log && log->IsEnabled()) {
+            log->Message("%d, %d, %s, , , %s (%d), Move: %d %d -> %d %d",
+                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                m_pPlayer->GetID(), "HL: Rock Band Move",
+                GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                unit->GetID(), unit->GetLocation().x, unit->GetLocation().y,
+                destination.x, destination.y);
+        }
+        (void)map;
+    }
+    ExecuteCurrentMoves();
+}
+
 // Linux XP2 RVA 0x21394e0
 void Homeland::PlotWanderMoves() {
     const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
@@ -1721,23 +1708,22 @@ void Homeland::PlotWanderMoves() {
         GameCore::Context::Globals::GetPlayerVisibility(m_pPlayer->GetID());
     GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-    GameCore::Interfaces::ILogFile1 * log =
-        GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
+    (void)GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
     GameCore::AI::HomelandUnit order;
     for (unsigned int & unitId : m_CurrentTurnUnits) {
         GameCore::Unit::Instance * unit = unitList.Find(unitId);
-        if (!unit || unit->HasProcessedTurn() || unit->IsDelayedDeath()) continue;
-        GameCore::Utilities::WeightedVector<GameCore::PlotCoord, 1> targetList;
-        const GameCore::AI::Planning::Instance * planning = unit->GetAiPlanner();
-        if (planning) {
+        if (unit && !unit->HasProcessedTurn() && !unit->IsDelayedDeath()) {
+            GameCore::Utilities::WeightedVector<GameCore::PlotCoord, 1> targetList;
+            const GameCore::AI::Planning::Instance * planning = unit->GetAiPlanner();
+            if (!planning) continue;
             const unsigned int uiLayerID = unit->GetLocationLayer();
             for (const GameCore::AI::Planning::Instance::MoveInformation & goal : *planning) {
                 const GameCore::Map::ComponentIDFixedVector & plotUnits =
                     GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
                         goal.ReachablePosition, uiLayerID);
                 if (GameCore::Unit::Placement::HasVisibleEnemyUnit(
-                        m_pPlayer->GetID(), plotUnits)) continue;
-                if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                        m_pPlayer->GetID(), plotUnits) ||
+                    GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                         unit->GetFormation(), plotUnits, false)) continue;
                 if (goal.NumTurns != 1) continue;
                 int weight;
@@ -1745,25 +1731,18 @@ void Homeland::PlotWanderMoves() {
                     weight = plotUnits.size() ? 4 : 1;
                 else
                     weight = 2;
-                if (visibility.IsRevealed(goal.ReachablePosition) && !plotUnits.size()) continue;
-                targetList.push_back(goal.ReachablePosition, weight * 2);
+                if (!visibility.IsRevealed(goal.ReachablePosition) || plotUnits.size())
+                    weight *= 2;
+                targetList.push_back(goal.ReachablePosition, weight);
             }
-        }
-        if (targetList.size() > 0) {
-            const GameCore::PlotCoord kTarget =
-                targetList.ChooseAtRandom(&fcn, "Random Direction");
-            order.SetID(unit->GetID());
-            order.SetMarkComplete(false);
-            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-                kTarget.x, kTarget.y, 0));
-            m_currentMoves.push_back(order);
-            if (log && log->IsEnabled()) {
-                log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
-                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                    m_pPlayer->GetID(), "HL: Wander",
-                    GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
-                    unit->GetID(), kTarget.x, kTarget.y);
+            if (targetList.size() > 0) {
+                const GameCore::PlotCoord kTarget =
+                    targetList.ChooseAtRandom(&fcn, "Random Direction");
+                order.SetID(unit->GetID());
+                order.SetMarkComplete(false);
+                order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                    kTarget.x, kTarget.y, 0));
+                m_currentMoves.push_back(order);
             }
         }
     }
@@ -1795,35 +1774,37 @@ void Homeland::PlotSupportFormationMoves() {
                 combatUnit.GetCombat(false) <= 0) continue;
             if (combatUnit.GetFormation()->IncludesUnitOfClass(unit->GetFormationClass())) continue;
             if (aiPlanner->CanReach(combatUnit.GetLocation(), 2, false, 0, nullptr)) {
-                const int combat = combatUnit.GetCombat(false);
-                if (bestUnit && combat <= bestCombatValue) continue;
-                bestCombatValue = combat;
+                if (bestUnit && combatUnit.GetCombat(false) <= bestCombatValue) continue;
+                bestCombatValue = combatUnit.GetCombat(false);
                 bestUnit = &combatUnit;
                 bestPlot = combatUnit.GetPlot();
             } else {
-                if (bestUnit && bestCombatValue != 0) continue;
+                if (bestCombatValue != 0 && bestUnit) continue;
                 const int distance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
                     combatUnit.GetLocation(), unit->GetLocation());
-                if (bestUnit && distance >= bestDistance) continue;
-                bestDistance = distance;
-                bestUnit = &combatUnit;
-                bestPlot = combatUnit.GetPlot();
+                if (distance < bestDistance || !bestUnit) {
+                    bestDistance = distance;
+                    bestUnit = &combatUnit;
+                    bestPlot = combatUnit.GetPlot();
+                }
             }
         }
-        if (!bestUnit) continue;
-        GameCore::AI::HomelandUnit order;
-        order.SetID(unit->GetID());
-        order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
-            bestPlot->GetX(), bestPlot->GetY(), 0));
-        m_currentMoves.push_back(order);
-        GameCore::AI::HomelandUnit formOrder;
-        GameCore::Unit::Commands::Request formCommand;
-        GameCore::Unit::Commands::EnterFormation::MakeRequests(
-            GameCore::Player::UnitID(m_pPlayer->GetID(), unit->GetID()), &formCommand);
-        formOrder.SetID(bestUnit->GetID());
-        formOrder.SetUnitCommand(formCommand);
-        m_currentMoves.push_back(formOrder);
-        if (log && log->IsEnabled()) {
+        if (bestUnit) {
+            GameCore::AI::HomelandUnit order;
+            order.SetID(unit->GetID());
+            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                bestPlot->GetX(), bestPlot->GetY(), 0));
+            m_currentMoves.push_back(order);
+            GameCore::AI::HomelandUnit formOrder;
+            GameCore::Unit::Commands::Request formCommand;
+            GameCore::Unit::Commands::EnterFormation::MakeRequests(
+                unit->GetComponentID(), &formCommand);
+            formOrder.SetID(unit->GetID());
+            formOrder.SetUnitCommand(formCommand);
+            // XP2 passes the move order (r12) to both pushes at 0x2139be8 and 0x2139c49.
+            m_currentMoves.push_back(order);
+        }
+        if (log && log->IsEnabled() && bestUnit) {
             log->Message("%d, %d, %s, , , %s (%d), %d %d",
                 GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
                 m_pPlayer->GetID(), "Support Formation",

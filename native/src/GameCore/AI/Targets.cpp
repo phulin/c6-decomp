@@ -9,7 +9,7 @@
 #include "GameCore/IndexList.inl"
 #include "MSVC2012.inl"
 #include "GameCore/Types/Functions.hpp"
-#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/TargetsIterators.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/BarbarianKnowledge.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -152,16 +152,6 @@ float Targets::GetAreaPercentRevealed(GameCore::IDType areaId) const {
     if (it != m_mapAreaVisibility.end())
         return static_cast<float>(it->second.CellsRevealed) / static_cast<float>(it->second.NumCells);
     return 0.0f;
-}
-
-// Linux XP2 RVA 0x213cc70
-GameCore::AI::Targets::const_iterator Targets::begin() const {
-    return m_targets.get().begin();
-}
-
-// Linux XP2 RVA 0x213cc80
-GameCore::AI::Targets::const_iterator Targets::end() const {
-    return m_targets.get().end();
 }
 
 // Linux XP2 RVA 0x21ab820

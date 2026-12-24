@@ -409,9 +409,6 @@ const GameCore::Definition::UnitPromotionClass * Unit::GetPromotionClassReferenc
 // Linux XP2 RVA 0x20e2c00
 const char * Unit::GetTypeName() const { return m_UnitType.c_str(); }
 
-// Linux XP2 RVA 0x213cce0
-bool Unit::IsEvangelizeBelief() const { return m_EvangelizeBelief; }
-
 // Linux XP2 RVA 0x21c1180
 bool Unit::IsZoneOfControl() const { return m_ZoneOfControl; }
 
