@@ -72,7 +72,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Signals.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/AI/Control/Instance.hpp"

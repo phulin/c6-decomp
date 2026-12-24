@@ -23,8 +23,9 @@ Ref FactoryRepository<Key, Ref>::Find(Key typeId) const {
 // Linux XP2 RVA 0x241b900
 template<class Key, class Ref>
 bool FactoryRepository<Key, Ref>::Register(Key typeId, const Ref& factory) {
-    if (!factory || m_Factories.find(typeId) != m_Factories.end()) return false;
-    m_Factories.emplace(typeId, factory);
+    auto& factories = static_cast<typename decltype(m_Factories)::_Mybase&>(m_Factories);
+    if (!factory || factories.find(typeId) != factories.end()) return false;
+    factories.emplace(typeId, factory);
     return true;
 }
 
