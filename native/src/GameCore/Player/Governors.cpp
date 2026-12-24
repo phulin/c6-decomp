@@ -1,3 +1,5 @@
+#include <algorithm>
+#include "GameCore/Governor/Instance.inl"
 #include "GameCore/Context/Logging.inl"
 #include "Types/Vector.inl"
 #include "String/BasicT.inl"
@@ -340,9 +342,8 @@ void Governors::DoTurn() {
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_RETURNING_TO_SERVICE_SUMMARY");
                 szSummary << Localization::Lookup(itr->GetName().c_str());
                 szSummary << Localization::Lookup(itr->GetDefinition()->GetTitle());
-                Data::TypedVariantVectorMap kVarMap(nullptr);
                 Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xfd35b59bu),
-                    szMessage, szSummary, kVarMap);
+                    szMessage, szSummary, Data::TypedVariantVectorMap(nullptr));
             }
         }
         Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
@@ -629,39 +630,44 @@ const bool Governors::CanEarnPromotion(const GameCore::Governor::Instance * pkGo
 
     const GameCore::Definition::GovernorPromotionReference pPromotionInfo =
         Definitions::GetGovernorPromotionDefinitions().At(static_cast<uint>(ePromotion));
-    if (!pPromotionInfo || pkGovernor->HasPromotion(ePromotion)) return false;
-    const GameCore::Definition::GovernorReference governorDefinition =
-        Definitions::GetGovernorDefinitions().At(static_cast<uint>(pkGovernor->GetType()));
-    const GameCore::Definition::GovernorPromotionReference promotionDefinition =
-        Definitions::GetGovernorPromotionDefinitions().At(static_cast<uint>(ePromotion));
-    if (!promotionDefinition) return false;
-    auto governorIt = promotionDefinition->GetGovernorCollection().begin();
-    const auto governorEnd = promotionDefinition->GetGovernorCollection().end();
-    for (; governorIt != governorEnd; ++governorIt)
-        if (*governorIt == governorDefinition) break;
-    if (governorIt == promotionDefinition->GetGovernorCollection().end()) return false;
+    if (!pPromotionInfo) return false;
+    if (!pkGovernor->HasPromotion(ePromotion)) {
+        const GameCore::Definition::GovernorReference governorDefinition =
+            Definitions::GetGovernorDefinitions().At(static_cast<uint>(pkGovernor->GetType()));
+        const GameCore::Definition::GovernorPromotionReference promotionDefinition =
+            Definitions::GetGovernorPromotionDefinitions().At(static_cast<uint>(ePromotion));
+        if (!promotionDefinition ||
+            std::find(promotionDefinition->GetGovernorCollection().begin(),
+                      promotionDefinition->GetGovernorCollection().end(), governorDefinition) ==
+                promotionDefinition->GetGovernorCollection().end())
+            return false;
 
-    const GameCore::Definition::GovernorPromotionReferenceCollection & prereqPromotionCollection =
-        promotionDefinition->GetPrereqGovernorPromotions();
-    bool hasPrereq = false;
-    for (const auto * it : prereqPromotionCollection) {
-        const unsigned int index = it->GetCollectionIndex();
-        if (pkGovernor->HasPromotion(static_cast<GameCore::GovernorPromotionTypes>(index))) hasPrereq = true;
-    }
+        const GameCore::Definition::GovernorPromotionReferenceCollection & prereqPromotionCollection =
+            promotionDefinition->GetPrereqGovernorPromotions();
+        bool hasPrereq = false;
+        for (const auto * it : prereqPromotionCollection) {
+            const unsigned int index = it->GetCollectionIndex();
+            if (pkGovernor->HasPromotion(static_cast<GameCore::GovernorPromotionTypes>(index))) {
+                hasPrereq = true;
+                break;
+            }
+        }
 
-    const auto & conditions = Definitions::GetGovernorPromotionConditionDefinitions();
-    for (const auto * const promotionCondition : conditions) {
-        if (!promotionCondition || promotionCondition->GetGovernorPromotionTypeHash() != promotionDefinition->GetTypeHash())
-            continue;
-        if (!promotionCondition->GetEarliestGameEraReference()) continue;
-        const GameCore::EraTypes eGameEra = GameCore::Game::Eras::Get().GetCurrentEra();
-        const GameCore::EraTypes eRequiredEra = static_cast<GameCore::EraTypes>(
-            promotionCondition->GetEarliestGameEraReference()->GetCollectionIndex());
-        if (eGameEra != eRequiredEra &&
-            GameCore::Rules::Era::Get().GetMaxEra(eRequiredEra, eGameEra) == eRequiredEra)
-            hasPrereq = false;
+        const auto & conditions = Definitions::GetGovernorPromotionConditionDefinitions();
+        for (const auto * const promotionCondition : conditions) {
+            if (!promotionCondition || promotionCondition->GetGovernorPromotionTypeHash() != promotionDefinition->GetTypeHash())
+                continue;
+            if (!promotionCondition->GetEarliestGameEraReference()) continue;
+            const GameCore::EraTypes eGameEra = GameCore::Game::Eras::Get().GetCurrentEra();
+            const GameCore::EraTypes eRequiredEra = static_cast<GameCore::EraTypes>(
+                promotionCondition->GetEarliestGameEraReference()->GetCollectionIndex());
+            if (eGameEra != eRequiredEra &&
+                GameCore::Rules::Era::Get().GetMaxEra(eRequiredEra, eGameEra) == eRequiredEra)
+                hasPrereq = false;
+        }
+        if (hasPrereq) return true;
     }
-    return hasPrereq;
+    return false;
 }
 
 // Linux XP2 RVA 0x2b0b3b0
@@ -789,25 +795,24 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance * pkGovernor, bool
         GameCore::Game::Instance * pGame = Context::Globals::GetGame();
         auto & governorRemovedEvent = pGame->GetSignals().OnGovernorRemovedFromCity;
         GameCore::City::Instance * pFormerCity = pkGovernor->EditAssignedCity();
-        if (pFormerCity) {
-            governorRemovedEvent.Dispatch(pkGovernor, pFormerCity);
-            pkGovernor->ClearAssignedCityID();
-            pFormerCity->EditCulturalIdentity().DoGovernorChanged();
-            if (!bIsMove) {
-                Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_REMOVED_FROM_CITY_MESSAGE");
-                szMessage << Localization::Lookup(pFormerCity->GetName());
-                Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_REMOVED_FROM_CITY_SUMMARY");
-                szSummary << Localization::Lookup(pkGovernor->GetName().c_str());
-                szSummary << Localization::Lookup(pFormerCity->GetName());
-                if (bIsForced) {
-                    Reporting::Event::Send(Reporting::Event::Type(0xfcfe6900u), pFormerCity->GetComponentID(),
-                        static_cast<int>(m_pPlayer->GetID()), static_cast<int>(pkGovernor->GetType()));
-                    Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x8713648fu),
-                        pFormerCity->GetLocation(), szMessage, szSummary);
-                } else {
-                    Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xef16ea65u),
-                        pFormerCity->GetLocation(), szMessage, szSummary);
-                }
+        if (pFormerCity == nullptr) return;
+        governorRemovedEvent.Dispatch(pkGovernor, pFormerCity);
+        pkGovernor->ClearAssignedCityID();
+        pFormerCity->EditCulturalIdentity().DoGovernorChanged();
+        if (!bIsMove) {
+            Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_REMOVED_FROM_CITY_MESSAGE");
+            szMessage << Localization::Lookup(pFormerCity->GetName());
+            Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_REMOVED_FROM_CITY_SUMMARY");
+            szSummary << Localization::Lookup(pkGovernor->GetName().c_str());
+            szSummary << Localization::Lookup(pFormerCity->GetName());
+            if (bIsForced) {
+                Reporting::Event::Send(Reporting::Event::Type(0xfcfe6900u), pFormerCity->GetComponentID(),
+                    static_cast<int>(m_pPlayer->GetID()), static_cast<int>(pkGovernor->GetType()));
+                Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x8713648fu),
+                    pFormerCity->GetLocation(), szMessage, szSummary);
+            } else {
+                Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xef16ea65u),
+                    pFormerCity->GetLocation(), szMessage, szSummary);
             }
         }
     }

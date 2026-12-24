@@ -27,16 +27,6 @@ void GameCore::Definition::CivilizationCitizenName::SetCollectionIndex(uint32 in
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x2b557c0
-bool GameCore::Definition::CivilizationCitizenName::IsFemale() const {
-    return m_Female;
-}
-
-// Linux XP2 RVA 0x2b557d0
-bool GameCore::Definition::CivilizationCitizenName::IsModern() const {
-    return m_Modern;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21efc90

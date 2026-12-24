@@ -1,3 +1,4 @@
+#include "GameAttribute.inl"
 #include "GameCore/Definition/TerrainClass.inl"
 #include "GameCore/Definition/Terrain.inl"
 #include "GameCore/Player/Instance.inl"
@@ -898,14 +899,14 @@ void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string sTooltip, in
 GameAttribute Stats::CalculateTourism(bool bIncludeSteps) const {
     GameAttribute tourism(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
     TrackedValue fromCities(false, GameCore::FixedPoint(0));
-    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
+    const auto& kPlayerCities = GetPlayer().GetCities();
+    for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
         if (!city->IsDelayedDeath()) {
             fromCities.AddStep(GameCore::FixedPoint(city->GetCulture().GetTourism()), city->GetName());
         }
     }
     tourism.Base().AddStep(std::move(fromCities), "LOC_PLAYER_YIELD_CULTURE_FROM_CITIES");
-    const GameCore::FixedPoint zero(0);
-    if (tourism.Value() != zero) {
+    if (tourism.Value() != GameCore::FixedPoint(0)) {
         tourism.Modifier().AddStep(
             GameCore::FixedPoint(100) * GetPlayer().GetDiplomacy().GetTourismFromAlliances() / tourism.Value(),
             "LOC_PLAYER_YIELD_CULTURE_FROM_ALLIANCES");

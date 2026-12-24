@@ -109,11 +109,6 @@ const char * Civilization::GetAdjective() const { return m_Adjective.c_str(); }
 // Linux XP2 RVA 0x2279e40
 Civilization::~Civilization() = default;
 
-// Linux XP2 RVA 0x29b3640
-const CivilizationCitizenNameReferenceCollection & Civilization::GetCitizenNameCollection() const {
-    return m_CitizenNameCollection;
-}
-
 // Linux XP2 RVA 0x22899e0
 void Civilization::SetCitizenNameCollection(CivilizationCitizenNameReferenceCollection && citizenNameCollection) {
     m_CitizenNameCollection = std::move(citizenNameCollection);
