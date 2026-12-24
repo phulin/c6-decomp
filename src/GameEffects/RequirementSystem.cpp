@@ -1,286 +1,315 @@
-#include "GameEffects/TrimWeakList.hpp"
+#include "MSVC2012.inl"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/TrimWeakList.inl"
 #include "GameEffects/RequirementSystem.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/RequirementLibrary.inl"
+
+#include "GameEffects/IRequirement.hpp"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/IRequirementSet.hpp"
+#include "GameEffects/IRequirementSetDefinition.hpp"
+#include "GameEffects/IRequirementSetFactory.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Logging/Functions.hpp"
 #include "GameEffects/RequirementParameters.hpp"
-
-#include <bit>
-
-namespace GameEffects {
-
-RequirementSystem::TemporaryRequirements::~TemporaryRequirements() {
-    while (!entries.empty()) entries.pop_back();
-}
-
-// Linux XP2 RVA 0x233b670
-const std::string& SimpleRequirementDefinition::GetId() const { return id; }
-
-// Linux XP2 RVA 0x233b680
-std::uint32_t SimpleRequirementDefinition::GetTypeId() const { return type; }
-
-// Linux XP2 RVA 0x233b910
-const std::string& SimpleRequirementSetDefinition::GetId() const { return id; }
-
-// Linux XP2 RVA 0x233b920
-std::uint32_t SimpleRequirementSetDefinition::GetTypeId() const { return type; }
-
-// Linux XP2 RVA 0x233b930
-const std::vector<std::string>& SimpleRequirementSetDefinition::GetRequirements() const { return members; }
-
-} // namespace GameEffects
-
-namespace Simulation::Modifiers {
-namespace {
-
-template<class T>
-void Remember(std::vector<std::weak_ptr<T>>& list, const std::shared_ptr<T>& instance) {
-    RequirementSystem_TrimWeakList(list, false);
-    list.push_back(instance);
-}
-
-template<class T, class Filter>
-auto Select(const std::vector<std::weak_ptr<T>>& list, Filter filter) {
-    std::vector<std::shared_ptr<T>> result;
-    for (const auto& item : list) {
-        if (auto live = item.lock(); live && filter(*live)) result.push_back(std::move(live));
-    }
-    return result;
-}
-
-template<class T>
-auto Find(const std::vector<std::weak_ptr<T>>& list, Id id) {
-    for (const auto& item : list) {
-        if (auto live = item.lock(); live && live->GetInstanceId() == id) return live;
-    }
-    return std::shared_ptr<T>{};
-}
-
-} // namespace
-
-}
-
-namespace GameEffects::Objects {
-
-// Linux XP2 RVA 0x2335d50
-void ModifierObject::CacheRequirement(const Simulation::Requirements::Leaf& leaf) {
-    leaves_[{leaf->GetContext()->GetInstanceId(), leaf->GetDefinition()->GetId()}] = leaf;
-}
-
-// Linux XP2 RVA 0x2335e80
-void ModifierObject::CacheRequirementSet(const Simulation::Modifiers::Set& set) {
-    sets_[{set->GetContext()->GetInstanceId(), set->GetDefinition()->GetId()}] = set;
-}
-
-// Linux XP2 RVA 0x2335fb0
-Simulation::Requirements::Leaf ModifierObject::GetRequirement(const std::string& name, Simulation::Modifiers::Id context) const {
-    const auto it = leaves_.find({context, name});
-    return it == leaves_.end() ? nullptr : it->second.lock();
-}
-
-// Linux XP2 RVA 0x2336060
-Simulation::Modifiers::Set ModifierObject::GetRequirementSet(const std::string& name, Simulation::Modifiers::Id context) const {
-    const auto it = sets_.find({context, name});
-    return it == sets_.end() ? nullptr : it->second.lock();
-}
-
-} // namespace GameEffects::Objects
+#include "GameEffects/RequirementSetParameters.hpp"
 
 namespace GameEffects {
-
-RequirementSystem::RequirementSystem() = default;
 
 // Linux XP2 RVA 0x2337d00
-RequirementSystem::RequirementSystem(Instance& game) : game_effects_(&game) {}
+RequirementSystem::RequirementSystem(GameEffects::Instance& gameEffects)
+    : m_NextInstanceId(1), m_GameEffects(gameEffects) {}
 
 // Linux XP2 RVA 0x2337dd0
 RequirementSystem::~RequirementSystem() {
-    RequirementSystem_TrimWeakList(sets_, true);
-    RequirementSystem_TrimWeakList(leaves_, true);
-}
-
-RequirementSystem::RequirementSystem(Registry registered) {
-    Register(std::move(registered));
-}
-
-void RequirementSystem::Register(Registry registered) {
-    for (auto& [name, factory] : registered.leaves)
-        registered_leaves_.emplace(GameCore::Utilities::MakeHash(name.c_str()), std::move(factory));
-    for (auto& [name, factory] : registered.sets)
-        registered_sets_.emplace(GameCore::Utilities::MakeHash(name.c_str()), std::move(factory));
-}
-
-const RequirementSystem::Factory* RequirementSystem::GetRequirementFactoryByType(std::uint32_t type) const {
-    if (auto it = registered_leaves_.find(type); it != registered_leaves_.end()) return &it->second;
-    const auto it = leaf_types.find(type);
-    return it == leaf_types.end() ? nullptr : &it->second;
-}
-
-const RequirementSystem::SetFactory* RequirementSystem::GetRequirementSetFactoryByType(std::uint32_t type) const {
-    if (auto it = registered_sets_.find(type); it != registered_sets_.end()) return &it->second;
-    const auto it = set_types.find(type);
-    return it == set_types.end() ? nullptr : &it->second;
+    RequirementSystem_TrimWeakList(m_RequirementSets, true);
+    RequirementSystem_TrimWeakList(m_Requirements, true);
 }
 
 // Linux XP2 RVA 0x2328d10
 void RequirementSystem::Initialize() {
-    definitions_.reserve(500);
-    set_definitions_.reserve(500);
-    sets_.reserve(10000);
-    leaves_.reserve(10000);
+    m_RequirementDefinitions.reserve(500);
+    m_RequirementSetDefinitions.reserve(500);
+    m_RequirementSets.reserve(10000);
+    m_Requirements.reserve(10000);
 }
 
 // Linux XP2 RVA 0x2337e90
-void RequirementSystem::AddRequirementDefinition(const LeafDefinition& definition) {
-    const auto [it, inserted] = definitions_.emplace(definition->GetId(), definition);
-    if (!inserted) return;
-    const auto* type = GetRequirementFactoryByType(definition->GetTypeId());
-    if (type && type->registered) type->registered(it->second);
+void RequirementSystem::AddRequirementDefinition(GameEffects::RequirementDefinitionReference definition) {
+    auto id = definition->GetId();
+    const auto typeId = definition->GetTypeId();
+    auto result = m_RequirementDefinitions.emplace(id, std::move(definition));
+    if (result.second) {
+        const auto& factory = m_RequirementLibrary.GetRequirementFactoryByType(typeId);
+        if (factory) factory->ExtendArguments(result.first->second);
+    }
 }
 
 // Linux XP2 RVA 0x2338530
-void RequirementSystem::AddRequirementSetDefinition(const SetDefinition& definition) {
-    set_definitions_.emplace(definition->GetId(), definition);
+void RequirementSystem::AddRequirementSetDefinition(GameEffects::RequirementSetDefinitionReference definition) {
+    auto id = definition->GetId();
+    m_RequirementSetDefinitions.emplace(id, std::move(definition));
 }
 
 // Linux XP2 RVA 0x23289d0
-void RequirementSystem::ClearAllRequirementDefinitions() { definitions_.clear(); }
+void RequirementSystem::ClearAllRequirementDefinitions() {
+    m_RequirementDefinitions.clear();
+}
 
 // Linux XP2 RVA 0x23289c0
-void RequirementSystem::ClearAllRequirementSetDefinitions() { set_definitions_.clear(); }
+void RequirementSystem::ClearAllRequirementSetDefinitions() {
+    m_RequirementSetDefinitions.clear();
+}
 
 // Linux XP2 RVA 0x2337f30
-RequirementSystem::LeafDefinition RequirementSystem::GetRequirementDefinition(const std::string& name) const {
-    if (name.empty()) return {};
-    const auto it = definitions_.find(name);
-    return it == definitions_.end() ? nullptr : it->second;
+GameEffects::RequirementDefinitionReference RequirementSystem::GetRequirementDefinition(
+    const GameEffects::RequirementId& id) const {
+    if (id.empty()) return {};
+    const auto it = m_RequirementDefinitions.find(id);
+    if (it == m_RequirementDefinitions.end()) {
+        GameEffects::Logging::CannotFindRequirementDefinition(id);
+        return {};
+    }
+    return it->second;
 }
 
 // Linux XP2 RVA 0x23385a0
-RequirementSystem::SetDefinition RequirementSystem::GetRequirementSetDefinition(const std::string& name) const {
-    if (name.empty()) return {};
-    const auto it = set_definitions_.find(name);
-    return it == set_definitions_.end() ? nullptr : it->second;
+GameEffects::RequirementSetDefinitionReference RequirementSystem::GetRequirementSetDefinition(
+    const GameEffects::RequirementSetId& id) const {
+    if (id.empty()) return {};
+    const auto it = m_RequirementSetDefinitions.find(id);
+    if (it == m_RequirementSetDefinitions.end()) {
+        GameEffects::Logging::CannotFindRequirementSetDefinition(id);
+        return {};
+    }
+    return it->second;
 }
 
 // Linux XP2 RVA 0x2336a40
-Simulation::Requirements::Leaf RequirementSystem::GetRequirement(
-    const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name) {
-    if (!context || !subject || name.empty()) return {};
-    if (auto cached = subject->GetRequirement(name, context->GetInstanceId())) return cached;
-    auto definition = GetRequirementDefinition(name);
-    if (!definition) return {};
-    Leaf leaf;
-    if (auto* factory = library.GetRequirementFactoryByType(definition->GetTypeId())) {
-        if (!game_effects_) return {};
-        RequirementParameters parameters(*game_effects_, std::const_pointer_cast<SimpleRequirementDefinition>(definition),
-                                         context, subject);
-        leaf = factory->Create(parameters);
-        if (!leaf) {
-            factory->ValidateDefinition(parameters.Definition);
-            return {};
+GameEffects::RequirementReference RequirementSystem::GetRequirement(
+    const GameEffects::ModifierObjectReference& context,
+    const GameEffects::ModifierObjectReference& subject,
+    const GameEffects::RequirementId& id) {
+    if (context && subject && !id.empty()) {
+        const int context_id = context->GetInstanceId();
+        const int subject_id = subject->GetInstanceId();
+        {
+            auto req = subject->GetRequirement(id, context_id);
+            if (req) return req;
         }
-    } else {
-        // Unconverted requirements still take their world services at construction.
-        const auto* type = GetRequirementFactoryByType(definition->GetTypeId());
-        if (!type || !type->create) return {};
-        leaf = type->create();
-        if (!leaf || !leaf->Initialize({definition, context, subject})) return {};
+        const auto& definition = GetRequirementDefinition(id);
+        if (definition) {
+            const auto& factory = m_RequirementLibrary.GetRequirementFactoryByType(definition->GetTypeId());
+            if (factory) {
+                RequirementParameters parameters(m_GameEffects, definition, context, subject);
+                auto requirement = factory->Create(parameters);
+                if (requirement) {
+                    requirement->SetInstanceId(m_NextInstanceId);
+                    ++m_NextInstanceId;
+                    GameEffects::Logging::CreatedRequirement(requirement.get(), context.get(), subject.get());
+                    subject->CacheRequirement(requirement);
+                    RequirementSystem_TrimWeakList(m_Requirements, false);
+                    m_Requirements.emplace_back(requirement);
+                    return requirement;
+                } else {
+                    const auto valid = factory->ValidateDefinition(definition);
+                    if (valid == GameEffects::ValidateDefinitionResult::InvalidArguments) {
+                        GameEffects::Logging::FailedToCreateRequirement(definition, subject->ToString(), "Invalid Arguments");
+                    } else {
+                        GameEffects::Logging::FailedToCreateRequirement(definition, subject->ToString(), "Invalid Definition");
+                    }
+                }
+            } else {
+                GameEffects::Logging::FailedToCreateRequirement(definition, subject->ToString(), "Unsupported Type");
+            }
+        }
     }
-    leaf->SetInstanceId(std::bit_cast<Simulation::Modifiers::Id>(next_++));
-    subject->CacheRequirement(leaf);
-    Simulation::Modifiers::Remember(leaves_, leaf);
-    return leaf;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23326e0
-Simulation::Modifiers::Set RequirementSystem::GetRequirementSet(
-    const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name) {
-    if (!context || !subject || name.empty()) return {};
-    if (auto cached = subject->GetRequirementSet(name, context->GetInstanceId())) return cached;
-    auto definition = GetRequirementSetDefinition(name);
-    if (!definition) return {};
-    const auto* type = GetRequirementSetFactoryByType(definition->GetTypeId());
-    if (!type || !*type) return {};
-    auto set = (*type)();
-    if (!set) return {};
-    const auto resolve = [&](const auto&, const auto&, std::string_view id) {
-        return GetRequirement(context, subject, std::string(id));
-    };
-    if (!set->Initialize({definition, context, subject, resolve})) return {};
-    set->SetInstanceId(std::bit_cast<Simulation::Modifiers::Id>(next_++));
-    subject->CacheRequirementSet(set);
-    Simulation::Modifiers::Remember(sets_, set);
-    return set;
-}
-
-Simulation::Modifiers::Resolve RequirementSystem::Resolver() {
-    return [this](const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name) {
-        return GetRequirementSet(context, subject, name);
-    };
+GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(
+    const GameEffects::ModifierObjectReference& context,
+    const GameEffects::ModifierObjectReference& subject,
+    const GameEffects::RequirementSetId& id) {
+    if (context && subject && !id.empty()) {
+        const int context_id = context->GetInstanceId();
+        const int subject_id = subject->GetInstanceId();
+        {
+            auto req = subject->GetRequirementSet(id, context_id);
+            if (req) return req;
+        }
+        const auto& definition = GetRequirementSetDefinition(id);
+        if (definition) {
+            const auto& factory = m_RequirementLibrary.GetRequirementSetFactoryByType(definition->GetTypeId());
+            if (factory) {
+                RequirementSetParameters parameters(m_GameEffects, definition, context, subject);
+                auto requirementSet = factory->Create(parameters);
+                if (requirementSet) {
+                    requirementSet->SetInstanceId(m_NextInstanceId);
+                    ++m_NextInstanceId;
+                    GameEffects::Logging::CreatedRequirementSet(requirementSet.get(), context.get(), subject.get());
+                    subject->CacheRequirementSet(requirementSet);
+                    RequirementSystem_TrimWeakList(m_RequirementSets, false);
+                    m_RequirementSets.emplace_back(requirementSet);
+                    return requirementSet;
+                } else {
+                    const auto valid = factory->ValidateDefinition(definition);
+                    if (valid == GameEffects::ValidateDefinitionResult::InvalidArguments) {
+                        GameEffects::Logging::FailedToCreateRequirementSet(definition, subject->ToString(), "Invalid Arguments");
+                        return nullptr;
+                    } else {
+                        GameEffects::Logging::FailedToCreateRequirementSet(definition, subject->ToString(), "Invalid Definition");
+                        return nullptr;
+                    }
+                }
+            } else {
+                GameEffects::Logging::FailedToCreateRequirementSet(definition, subject->ToString(), "Unsupported Type");
+                return nullptr;
+            }
+        }
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2337fc0
-Simulation::Requirements::Leaf RequirementSystem::GetRequirement(Simulation::Modifiers::Id id) const { return Simulation::Modifiers::Find(leaves_, id); }
+GameEffects::RequirementReference RequirementSystem::GetRequirement(int instanceId) {
+    for (const auto& weak : m_Requirements) {
+        auto requirement = weak.lock();
+        if (requirement && requirement->GetInstanceId() == instanceId) return requirement;
+    }
+    return {};
+}
 
 // Linux XP2 RVA 0x2338630
-Simulation::Modifiers::Set RequirementSystem::GetRequirementSet(Simulation::Modifiers::Id id) const { return Simulation::Modifiers::Find(sets_, id); }
+GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(int instanceId) {
+    for (const auto& weak : m_RequirementSets) {
+        auto requirementSet = weak.lock();
+        if (requirementSet && requirementSet->GetInstanceId() == instanceId) return requirementSet;
+    }
+    return {};
+}
 
 // Linux XP2 RVA 0x2338040
-std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetAllRequirements() const {
-    return Simulation::Modifiers::Select(leaves_, [](const auto&) { return true; });
+GameEffects::RequirementReferenceList RequirementSystem::GetAllRequirements() const {
+    GameEffects::RequirementReferenceList requirements;
+    requirements.reserve(m_Requirements.size());
+    for (const auto& weak : m_Requirements) {
+        auto requirement = weak.lock();
+        if (requirement) requirements.emplace_back(requirement);
+    }
+    return requirements;
 }
 
 // Linux XP2 RVA 0x23386b0
-std::vector<Simulation::Modifiers::Set> RequirementSystem::GetAllRequirementSets() const {
-    return Simulation::Modifiers::Select(sets_, [](const auto&) { return true; });
+GameEffects::RequirementSetReferenceList RequirementSystem::GetAllRequirementSets() const {
+    GameEffects::RequirementSetReferenceList sets;
+    sets.reserve(m_RequirementSets.size());
+    for (const auto& weak : m_RequirementSets) {
+        auto set = weak.lock();
+        if (set) sets.emplace_back(set);
+    }
+    return sets;
 }
 
 // Linux XP2 RVA 0x2338130
-std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetRequirementsOwnedBy(const Simulation::Modifiers::Object& owner) const {
-    if (!owner) return {};
-    return Simulation::Modifiers::Select(leaves_, [&](const auto& leaf) { return leaf.GetContext() == owner; });
+GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsOwnedBy(
+    GameEffects::ModifierObjectReference context) const {
+    GameEffects::RequirementReferenceList requirements;
+    if (context) {
+        requirements.reserve(m_Requirements.size());
+        for (const auto& weak : m_Requirements) {
+            auto requirement = weak.lock();
+            if (requirement && requirement->GetContext() == context) requirements.emplace_back(requirement);
+        }
+    }
+    return requirements;
 }
 
 // Linux XP2 RVA 0x23387a0
-std::vector<Simulation::Modifiers::Set> RequirementSystem::GetRequirementSetsOwnedBy(const Simulation::Modifiers::Object& owner) const {
-    if (!owner) return {};
-    return Simulation::Modifiers::Select(sets_, [&](const auto& set) { return set.GetContext() == owner; });
+GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsOwnedBy(
+    GameEffects::ModifierObjectReference context) const {
+    GameEffects::RequirementSetReferenceList sets;
+    if (context) {
+        const int context_id = context->GetInstanceId();
+        sets.reserve(m_RequirementSets.size());
+        for (const auto& weak : m_RequirementSets) {
+            auto requirementSet = weak.lock();
+            if (requirementSet && requirementSet->GetContext() == context) sets.emplace_back(requirementSet);
+        }
+    }
+    return sets;
 }
 
 // Linux XP2 RVA 0x2338250
-std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetRequirementsReferencing(const Simulation::Modifiers::Object& object) const {
-    if (!object) return {};
-    return Simulation::Modifiers::Select(leaves_, [&](const auto& leaf) { return leaf.References(object); });
+GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsReferencing(
+    const GameEffects::ModifierObjectReference& object) const {
+    GameEffects::RequirementReferenceList requirements;
+    if (object) {
+        requirements.reserve(m_Requirements.size());
+        for (const auto& weak : m_Requirements) {
+            auto requirement = weak.lock();
+            if (requirement && requirement->References(object)) requirements.emplace_back(requirement);
+        }
+    }
+    return requirements;
 }
 
 // Linux XP2 RVA 0x23388c0
-std::vector<Simulation::Modifiers::Set> RequirementSystem::GetRequirementSetsReferencing(const Simulation::Modifiers::Object& object) const {
-    if (!object) return {};
-    return Simulation::Modifiers::Select(sets_, [&](const auto& set) { return set.References(object); });
+GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsReferencing(
+    const GameEffects::ModifierObjectReference& object) const {
+    GameEffects::RequirementSetReferenceList sets;
+    if (object) {
+        sets.reserve(m_RequirementSets.size());
+        for (const auto& weak : m_RequirementSets) {
+            auto set = weak.lock();
+            if (set && set->References(object)) sets.emplace_back(set);
+        }
+    }
+    return sets;
 }
 
 // Linux XP2 RVA 0x2338370
-std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetRequirementsById(const std::string& name) const {
-    return Simulation::Modifiers::Select(leaves_, [&](const auto& leaf) { return leaf.GetDefinition()->GetId() == name; });
+GameEffects::RequirementReferenceList RequirementSystem::GetRequirementsById(
+    const GameEffects::RequirementSetId& id) const {
+    GameEffects::RequirementReferenceList requirements;
+    if (!id.empty()) {
+        for (const auto& weak : m_Requirements) {
+            auto requirement = weak.lock();
+            if (requirement && requirement->GetDefinition()->GetId() == id) requirements.push_back(requirement);
+        }
+    }
+    return requirements;
 }
 
 // Linux XP2 RVA 0x23389e0
-std::vector<Simulation::Modifiers::Set> RequirementSystem::GetRequirementSetsById(const std::string& name) const {
-    return Simulation::Modifiers::Select(sets_, [&](const auto& set) { return set.GetDefinition()->GetId() == name; });
+GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsById(
+    const GameEffects::RequirementSetId& id) const {
+    GameEffects::RequirementSetReferenceList sets;
+    if (!id.empty()) {
+        for (const auto& weak : m_RequirementSets) {
+            auto set = weak.lock();
+            if (set && set->GetDefinition()->GetId() == id) sets.push_back(set);
+        }
+    }
+    return sets;
 }
 
 // Linux XP2 RVA 0x2338ba0
-void RequirementSystem::AddTemporaryRequirement(Leaf leaf) {
-    temporary_.entries.push_back(std::move(leaf));
+void RequirementSystem::AddTemporaryRequirement(GameEffects::RequirementReference req) {
+    m_TemporaryRequirements.push_back(std::move(req));
 }
 
 // Linux XP2 RVA 0x2338bf0
 void RequirementSystem::ReleaseTemporaryRequirements() {
-    while (!temporary_.entries.empty()) temporary_.entries.pop_back();
+    m_TemporaryRequirements.clear();
 }
 
 // Linux XP2 RVA 0x2338c50
-void RequirementSystem::ReserveTemporaryRequirements(std::uint32_t count) {
-    temporary_.entries.reserve(count);
+void RequirementSystem::ReserveTemporaryRequirements(uint32_t count) {
+    m_TemporaryRequirements.reserve(count);
 }
 
 } // namespace GameEffects

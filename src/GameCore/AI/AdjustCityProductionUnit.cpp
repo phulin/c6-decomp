@@ -1,41 +1,39 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityProductionUnit.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c1dc0
 GameEffectAnalysis::AnalysisData* AdjustCityProductionUnit::InitializeData(const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new ProductionChange;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1655, 0x33, 0) ProductionChange;
     data->m_amount = amount;
     return data;
 }
 
 // Linux XP2 RVA 0x20c1eb0
 bool AdjustCityProductionUnit::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.City && !analysis.DistrictInstance) return true;
-    const int amount = static_cast<const ProductionChange*>(baseData)->m_amount;
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto income = ValueManager::NormalizeYields(FixedPoint{float(amount) * 0.5f}, production, nullptr);
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                              analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const auto* data = static_cast<const ProductionChange*>(baseData);
+    if (!data) return false;
+    if (analysis.City || analysis.DistrictInstance) {
+        FixedPoint bonusProduction = data->m_amount * 0.5f;
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(bonusProduction, YIELD_PRODUCTION, nullptr),
+            analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt());
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20dde30
-AdjustCityProductionUnit::ProductionChange::ProductionChange() = default;
-
-// Linux XP2 RVA 0x20e10f0
-AdjustCityProductionUnit::ProductionChange::~ProductionChange() = default;
 
 } // namespace GameCore::AI

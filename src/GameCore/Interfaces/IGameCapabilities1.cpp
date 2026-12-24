@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/IGameCapabilities1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x293b2d0
-IGameCapabilities1::IGameCapabilities1() = default;
 
 // Linux XP2 RVA 0x293b310
 ::Types::GUID IGameCapabilities1::GetInterfaceId() {

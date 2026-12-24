@@ -1,57 +1,55 @@
 #include "GameEffects/Collections/TeamCapturedCities.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
-#include "GameCore/Player/EventManager.hpp"
-#include "GameEffects/ExternalTypes.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include <functional>
 
 namespace GameEffects::Collections {
-
-// Linux XP2 RVA 0x24663e0
-TeamCapturedCities::TeamCapturedCities(Simulation::Modifiers::Collections::Roster& roster)
-    : RosterCollection(roster) {}
-
-// Linux XP2 RVA 0x2342990
-// Linux XP2 RVA 0x23429f0
-TeamCapturedCities::~TeamCapturedCities() {
-    Disconnect();
-}
-
-// Linux XP2 RVA 0x2342a10
-const char* TeamCapturedCities::GetTypeName() { return "COLLECTION_TEAM_CAPTURED_CITIES"; }
-
-// Linux XP2 RVA 0x2342a20
-void TeamCapturedCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2342a30
 bool TeamCapturedCities::IsStreamingCollection() const {
     return true;
 }
 
+// Linux XP2 RVA 0x2342a10
+const char* TeamCapturedCities::GetTypeName() { return "COLLECTION_TEAM_CAPTURED_CITIES"; }
+
+// Linux XP2 RVA 0x2342a20
+void TeamCapturedCities::GetTypeInfo(TypeInfo&) {}
+
+// Linux XP2 RVA 0x2342990
+// Linux XP2 RVA 0x23429f0
+TeamCapturedCities::~TeamCapturedCities() {
+    m_OnCityConqueredEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x2342b80
-bool TeamCapturedCities::GetItems(Simulation::Modifiers::Objects&) {
+bool TeamCapturedCities::GetItems(ModifierObjectReferenceList& items) {
     return false;
 }
 
 // Linux XP2 RVA 0x2342a40
-bool TeamCapturedCities::OnInitialize() {
-    if (!data_.team_objects) return false;
-    auto& signals = data_.team_objects->world.grants.game.GetSignals();
-    Disconnect();
-    handles_[0] = signals.city_conquered.Subscribe(
-        [this](auto previous, const auto* city) { OnCityConquered(previous, city); });
+bool TeamCapturedCities::OnInitialize(const CollectionParameters& parameters) {
+    // XP2 subscribes without assigning m_TeamId here.
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityConqueredEventHandle = signals.OnCityConquered.Subscribe(
+        std::bind(&TeamCapturedCities::OnCityConquered, this, std::placeholders::_1, std::placeholders::_2));
     return true;
 }
 
 // Linux XP2 RVA 0x2342b00
-void TeamCapturedCities::OnCityConquered(Simulation::Modifiers::Id, const GameCore::City::Instance* city) {
-    auto& game = data_.team_objects->world.grants.game;
-    // allocate_shared zeroes m_TeamId and neither native initialization path overwrites it.
-    const auto owner = city->GetOwner();
-    if (!game.EditValidPlayer(owner) || game.GetTeam(owner) != team_) return;
-    AddItem(data_.team_objects->MakeObject(city));
+void TeamCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
+    auto& players = GameCore::Context::Globals::GetPlayerManager();
+    const auto* player = players.GetValidPlayer(pCity->GetOwner());
+    if (player && player->GetTeam() == m_TeamId) SimpleCollection::AddItem(MakeObject(pCity));
 }
 
 } // namespace GameEffects::Collections

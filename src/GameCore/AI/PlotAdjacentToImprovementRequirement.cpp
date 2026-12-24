@@ -1,61 +1,79 @@
+#include "HEXVecConstructors.inl"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlotAdjacentToImprovementRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "Simulation/PlotRequirements.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "HEXVec_i.hpp"
 
 #include <algorithm>
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20ee060
+GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::clone(DataPtr data) const {
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        321, 0x33, 0) AdjacentImprovementData;
+    copy->m_improvement = static_cast<const AdjacentImprovementData*>(data)->m_improvement;
+    return copy;
+}
+
 // Linux XP2 RVA 0x20ede00
-GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    const auto found = arguments.find("ImprovementType");
-    if (found == arguments.end()) return nullptr;
-    // Linux XP2 RVA 0x20f29c0
-    const auto matches = [&found](const Definition::Improvement* const& row) {
-        return found->second == row->GetImprovementType();
-    };
-    for (const auto& row : Definitions::GetImprovementDefinitions()) {
-        if (!matches(row.get())) continue;
-        auto data = std::make_unique<AdjacentImprovementData>();
-        data->m_improvement = ImprovementTypes(row->GetCollectionIndex());
-        return data.release();
-    }
-    return nullptr;
+GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto improvementIt = arguments.find("ImprovementType");
+    if (improvementIt == arguments.end()) return nullptr;
+
+    const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
+    const auto& improvementType = std::find_if(
+        improvementDefinitions.begin(), improvementDefinitions.end(),
+        [improvementIt](const Definition::Improvement* const& improvement) {
+            return improvementIt->second == improvement->GetImprovementType();
+        });
+    if (improvementType == improvementDefinitions.end()) return nullptr;
+
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        288, 0x33, 0) AdjacentImprovementData;
+    data->m_improvement = static_cast<ImprovementTypes>(
+        (*improvementType)->GetCollectionIndex());
+    return data;
 }
 
 // Linux XP2 RVA 0x20edf40
-bool PlotAdjacentToImprovementRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges& changes) const {
-    const auto* data = static_cast<const AdjacentImprovementData*>(baseData);
-    if (!data) return false;
-    bool matched = false;
-    Simulation::PlotRequirements::VisitAdjacent(analysis.Plot,
-        // Linux XP2 RVA 0x20f2b00
-        [&matched, &changes, data](const Map::Plot::Instance* plot) {
-            const auto proposal = std::find_if(changes.begin(), changes.end(),
-                // Linux XP2 RVA 0x20f2ba0
-                [plot](const AiMapChange& change) { return change.PlotIndex == plot->plot.index; });
-            matched |= proposal != changes.end() && proposal->AddedImprovement == data->m_improvement;
-            matched |= plot->GetImprovementType() == data->m_improvement;
-        });
-    return matched;
+bool PlotAdjacentToImprovementRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const {
+    if (analysis.Plot != nullptr && data != nullptr) {
+        HEXVec_i hexLoc(analysis.Plot->GetX(), analysis.Plot->GetY());
+        const auto& map = Context::Globals::GetMap();
+        ImprovementTypes matchingImprovement =
+            static_cast<const AdjacentImprovementData*>(data)->m_improvement;
+        bool hasNeighborImprovement = false;
+        auto checkForImprovementFcn =
+            [&hasNeighborImprovement, matchingImprovement, &changes](
+                const Map::Plot::Instance* neighbor) {
+                const auto changeIt = std::find_if(
+                    changes.begin(), changes.end(),
+                    [neighbor](const AiMapChange& change) {
+                        return change.PlotIndex == neighbor->GetIndex();
+                    });
+                if (changeIt != changes.end() &&
+                    changeIt->AddedImprovement == matchingImprovement) {
+                    hasNeighborImprovement = true;
+                }
+                if (neighbor->GetImprovementType() == matchingImprovement) {
+                    hasNeighborImprovement = true;
+                }
+            };
+        map->IterateRing(analysis.Plot, 1, checkForImprovementFcn);
+        if (hasNeighborImprovement) return true;
+    }
+    return false;
 }
-
-// Linux XP2 RVA 0x20ee060
-GameRequirementAnalysis::DataPtr PlotAdjacentToImprovementRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<AdjacentImprovementData>();
-    copy->m_improvement = static_cast<const AdjacentImprovementData*>(data)->m_improvement;
-    return copy.release();
-}
-
-// Linux XP2 RVA 0x20f31d0
-PlotAdjacentToImprovementRequirement::AdjacentImprovementData::AdjacentImprovementData() = default;
-
-// Linux XP2 RVA 0x20f3920
-PlotAdjacentToImprovementRequirement::AdjacentImprovementData::~AdjacentImprovementData() = default;
 
 } // namespace GameCore::AI

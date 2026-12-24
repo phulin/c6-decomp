@@ -1,19 +1,31 @@
-#include "Platform/SimpleTimer.hpp"
 #include "GameCore/AI/Control/Functions.hpp"
+#include "Platform/SimpleTimer.hpp"
 
 namespace GameCore::AI::Control {
 
-namespace {
-Platform::SimpleTimer g_TurnTimer;
-}
+static Platform::SimpleTimer g_TurnTimer;
+static uint64 g_totalAITurnTime;
+static unsigned int g_numAITurns;
 
 // Linux XP2 RVA 0x1fc94a0
 void SetStartTurnTime() {
     g_TurnTimer.Reset();
 }
 
-std::chrono::steady_clock::time_point GetStartTurnTime() noexcept {
-    return g_TurnTimer.start();
+// Linux XP2 RVA 0x1fc94b0
+void TurnComplete() {
+    g_totalAITurnTime += static_cast<uint64>(g_TurnTimer.Mark() * 1000.0);
+    ++g_numAITurns;
+}
+
+// Linux XP2 RVA 0x1fc9510
+uint64 GetAccumulatedTurnTime() {
+    return g_totalAITurnTime;
+}
+
+// Linux XP2 RVA 0x1fc9520
+void ResetAccumulatedTurnTime() {
+    g_totalAITurnTime = 0;
 }
 
 } // namespace GameCore::AI::Control

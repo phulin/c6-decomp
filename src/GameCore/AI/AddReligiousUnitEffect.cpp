@@ -1,48 +1,54 @@
-#include "Simulation/FoundCity/Player.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AddReligiousUnitEffect.hpp"
-
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Definition/Unit.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd9b0
-GameEffectAnalysis::AnalysisData* AddReligiousUnitEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousUnitEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    UnitData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto type = processor.GetDefinitionIndex(
         "UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<UnitData>();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        457, 0x33, 0) UnitData;
     data->m_religiousUnit = UnitTypes(int(type));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20bda80
 bool AddReligiousUnitEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
-    const auto type = static_cast<const UnitData*>(baseData)->m_religiousUnit;
-    if (type == UnitTypes{-1}) return true;
-    FixedPoint best{0};
-    const auto* cities = analysis.Player->GetCities();
-    if (!cities) return false;
-    for (const auto& [slot, city] : cities->GetList()) {
-        const auto value = ValueManager::Value(type, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
-                                               analysis.TimeHorizon, *analysis.Player, city) / FixedPoint{10};
-        if (best < value) best = value;
+
+    const auto* data = static_cast<const UnitData*>(baseData);
+    if (data->m_religiousUnit == static_cast<UnitTypes>(-1)) return true;
+
+    FixedPoint unitValue(0);
+    GameCore::PlotCoord invalidPlot;
+    for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
+        const FixedPoint cityValue = ValueManager::Value(
+            data->m_religiousUnit, FixedPoint(analysis.DiscountRate), analysis.StartTurn,
+            analysis.TimeHorizon, *analysis.Player, city) / FixedPoint(10);
+        unitValue = std::max(unitValue, cityValue);
     }
-    Simulation::YieldAnalysis::Accumulate(analysis, best.AsInt());
+
+    analysis.ExpectedBonusValue += unitValue.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dd740
-AddReligiousUnitEffect::UnitData::UnitData() = default;
-
-// Linux XP2 RVA 0x20e0d10
-AddReligiousUnitEffect::UnitData::~UnitData() = default;
 
 } // namespace GameCore::AI

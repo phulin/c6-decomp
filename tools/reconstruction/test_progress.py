@@ -18,7 +18,7 @@ class NativeSitesTest(unittest.TestCase):
         (self.folder / "addresses.tsv").write_text("rva\tarchetype\n0x10\tHash\n")
         (self.folder / "archetypes.tsv").write_text(
             "archetype\tcount\texample\toperation\nHash\t1\t0x10\t-\n")
-        self.source = self.root / "native/src/Hash.inl"
+        self.source = self.root / "src/Hash.inl"
         self.source.parent.mkdir(parents=True)
         self.source.write_text("// Linux XP2 RVA 0x10\n// Linux XP2 template Hash\n")
 

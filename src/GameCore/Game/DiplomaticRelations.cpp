@@ -1,2765 +1,1230 @@
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "Serialization/Stream.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "FAutoVariableAccess.inl"
+#include "RecycledIDContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "GameCore/Game/DiplomaticRelationship.inl"
+#include "GameCore/Game/DiplomaticDeals.inl"
+#include "GameCore/Game/Signals.inl"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/MayhemTracker.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/GrievanceParameters.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Governor/InstanceEstablished.inl"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Religion.hpp"
-#include "GameCore/Rules/Manager.hpp"
-#include "Simulation/Components/Game.hpp"
-
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Player/Culture.hpp"
-#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Player/GrievanceDecay.inl"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "Simulation/Economic.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/City/Culture.hpp"
-#include "GameCore/Player/Trade.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include <EASTL/sort.h>
-
-#include <algorithm>
-#include <stdexcept>
-
-namespace GameCore::Rules::Diplomacy {
-
-// Linux XP2 RVA 0x2be2670
-Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
-    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("DIPLOMACY")));
-}
-
-} // namespace GameCore::Rules::Diplomacy
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2992700
-GrievanceLogItem::GrievanceLogItem() = default;
-
-// Linux XP2 RVA 0x298a490
-GrievanceLogItem::GrievanceLogItem(const GrievanceLogItem&) = default;
-
-// Linux XP2 RVA 0x298a560
-GrievanceLogItem::GrievanceLogItem(GrievanceLogItem&&) noexcept = default;
-
-} // namespace GameCore::Game
-
-namespace Simulation::Diplomacy {
-
-namespace {
-
-Int add(Int a, Int b) { return static_cast<Int>(static_cast<Id>(a) + static_cast<Id>(b)); }
-Int negate(Int value) { return static_cast<Int>(0u - static_cast<Id>(value)); }
-
-void signal(const RelationEffects& e, RelationSignal type, Int a, Int b, Int value) {
-    if (e.signal) e.signal(type, a, b, value);
-    if (type == RelationSignal::alliance_started) e.alliance_declared.Emit(a, b, value);
-    if (type == RelationSignal::alliance_ended) e.alliance_ended.Emit(a, b, value);
-    if (type == RelationSignal::alliance_level) e.alliance_leveled.Emit(a, b, value);
-}
-
-void share(const RelationEffects& e, Int a, Int b, bool add) {
-    if (e.sight) {
-        if (add) {
-            e.sight->AddOutgoingVisibility(a, b);
-            e.sight->AddOutgoingVisibility(b, a);
-        } else {
-            e.sight->RemoveOutgoingVisibility(a, b);
-            e.sight->RemoveOutgoingVisibility(b, a);
-        }
-    } else if (e.visibility) {
-        e.visibility(a, b, add);
-        e.visibility(b, a, add);
-    }
-}
-
-void notify(const RelationEffects& e, Id type, Int a, Int b) {
-    if (e.notify) {
-        e.notify(type, b, a);
-        e.notify(type, a, b);
-    }
-}
-
-template<class Apply>
-void established(const RelationSources& src, Int foreign_capital, Apply apply) {
-    if (!src.governors) return;
-    for (const auto& g : src.governors->instances) {
-        const auto* site = g.GetAssignedCity(*src.governors);
-        if (!site || (foreign_capital != -1 &&
-            (site->identity.owner != foreign_capital || !site->identity.capital))) continue;
-        const auto* assigned = src.governors->GetAssignedGovernor(*site);
-        if (assigned && assigned->IsEstablished()) apply(*assigned);
-    }
-}
-
-} // namespace
-
-}
-
-namespace GameCore::Rules::Diplomacy {
-
-// Linux XP2 RVA 0x2be26b0
-Instance::Instance() : last_read_version(0) {}
-
-// Linux XP2 RVA 0x2be2700
-void Instance::Initialize() { last_read_version = 0; }
-
-// Linux XP2 RVA 0x2be2710
-void Instance::InitializePostLoad() {}
-
-// Linux XP2 RVA 0x2be2750
-bool Instance::AlliesShareVisibility() const { return game_value(0x4c8f8e79); }
-
-// Linux XP2 RVA 0x2be2ae0
-Simulation::Diplomacy::Int Instance::GetWorldCongressTurnsBetweenSessions() const {
-    return speed.AdjustForGameSpeed(max_time_between_meetings, 0xafc894aa);
-}
-
-// Linux XP2 RVA 0x2be2b10
-Simulation::Diplomacy::Int Instance::GetWorldCongressTurnsBetweenSpecialSessions() const {
-    return speed.AdjustForGameSpeed(min_time_between_special_sessions, 0xafc894aa);
-}
-
-} // namespace GameCore::Rules::Diplomacy
-
-namespace Simulation::Diplomacy {
-
-namespace {
-void initialize_pairs(GameCore::Game::DiplomaticRelations& game, Int slots) {
-    game.player_count = slots;
-    game.allies_share_vis_flag = true;
-    const auto count = slots * (slots - 1) / 2;
-    game.pairs.assign(count, Relationship{});
-    DiplomaticRelationship<bool> friendship;
-    friendship.value = false;
-    game.friendships.assign(count, friendship);
-    DiplomaticRelationship<Int> tension;
-    tension.value = 0;
-    game.tensions.assign(count, tension);
-    game.war_types.assign(count, -1);
-    game.alliance_types.assign(count, -1);
-    game.permanent.assign(count, false);
-    game.grievance_log.clear();
-}
-} // namespace
-
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2980f10
-const DiplomaticRelations* DiplomaticRelations::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const DiplomaticRelations*>(game.GetComponentByIndex(game.relations_index));
-}
-
-// Linux XP2 RVA 0x2980f30
-DiplomaticRelations* DiplomaticRelations::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<DiplomaticRelations*>(game.EditComponentByIndex(game.relations_index));
-}
-
-// Linux XP2 RVA 0x2980f50
-void DiplomaticRelations::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
-    game.relations_index = game.RegisterComponent(name, std::move(create));
-    game.relations_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2980fd0
-std::unique_ptr<DiplomaticRelations> DiplomaticRelations::CreateComponent() {
-    return std::make_unique<DiplomaticRelations>();
-}
-
-// Linux XP2 RVA 0x2981040
-DiplomaticRelations::DiplomaticRelations() : allies_share_vis_flag(false) {}
-
-// Standalone fixtures may use a smaller already initialized player table.
-DiplomaticRelations::DiplomaticRelations(Simulation::Diplomacy::Int slots) : DiplomaticRelations() {
-    if (slots < 0 || slots > 64) throw std::out_of_range("invalid diplomacy slot count");
-    Simulation::Diplomacy::initialize_pairs(*this, slots);
-}
-
-// Player components initialize their own views separately. Subscriptions
-// used solely by the diplomacy log are omitted.
-// Linux XP2 RVA 0x29819d0
-void DiplomaticRelations::Initialize(GameCore::Game::IInstance* game) {
-    parent = game;
-    archive_id = GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_DIPLOMACY}.GetBits();
-    Simulation::Diplomacy::initialize_pairs(*this, 64);
-}
-
-// Linux XP2 RVA 0x2982610
-void DiplomaticRelations::Uninitialize() { archive_id = UINT32_MAX; }
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Definition/GrievanceEra.inl"
+#include "GameCore/Rules/Diplomacy/Instance.hpp"
+#include "GameCore/Rules/Diplomacy/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/TextProvider.hpp"
+#include "Localization/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Reporting/Value.hpp"
+#include "Platform/Memory.hpp"
+#include "String/BasicT.hpp"
+#include <cstdio>
+#include <cstdlib>
 
 // Linux XP2 RVA 0x2982690
-void DiplomaticRelations::Reset() {}
-
-// Linux XP2 RVA 0x2cb7a20
-void DiplomaticRelations::SetAlliesShareVisFlag(bool enabled) { allies_share_vis_flag = enabled; }
-
-// Linux XP2 RVA 0x24290f0
-bool DiplomaticRelations::GetAlliesShareVisFlag() const { return allies_share_vis_flag; }
-
-std::size_t DiplomaticRelations::index(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    const auto [lo, hi] = std::minmax(a, b);
-    if (lo < 0 || hi >= player_count || lo == hi) throw std::out_of_range("invalid diplomatic pair");
-    return deal_index(a, b);
+void GameCore::Game::DiplomaticRelations::Reset() {
 }
 
-// Raw deal access also occurs with a sentinel partner. XP2 multiplies
-// in 32 bits and performs a signed shift before combining the offsets.
-std::size_t DiplomaticRelations::deal_index(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    const auto [lo, hi] = std::minmax(a, b);
-    const Simulation::Diplomacy::Id n = player_count, row = hi;
-    const Simulation::Diplomacy::Int count = static_cast<Simulation::Diplomacy::Int>(n * (n - 1)) >> 1;
-    const Simulation::Diplomacy::Int skip = static_cast<Simulation::Diplomacy::Int>(row * (row + 1)) >> 1;
-    return static_cast<Simulation::Diplomacy::Int>(static_cast<Simulation::Diplomacy::Id>(lo) - skip + count);
-}
+// The two grievance queries at 0x2985240 have no exception cleanup.
+template const bool& FAutoVariable<bool, GameCore::Player::Diplomacy>::get() const;
+template const int& FAutoVariable<int, GameCore::Player::Diplomacy>::get() const;
 
-bool DiplomaticRelations::valid_deal_player(GameCore::PlayerTypes id) const {
-    const auto slot = static_cast<Simulation::Diplomacy::Int>(id);
-    return player_manager ? player_manager->IsValid(slot) : valid(slot);
-}
-
-bool DiplomaticRelations::valid(Simulation::Diplomacy::Int id) const {
-    return id >= 0 && id < player_count && players.at(id);
-}
-
-GameCore::Player::Diplomacy& DiplomaticRelations::player(Simulation::Diplomacy::Int id) const {
-    if (!valid(id)) throw std::invalid_argument("missing player diplomacy");
-    return *players[id];
-}
-
-// Linux XP2 RVA 0x2986760
-Simulation::Diplomacy::Int DiplomaticRelations::GetLastTurnPlayerWasOfferedDeal(Simulation::Diplomacy::Int target, std::span<const Simulation::Diplomacy::Int> living) const {
-    for (Simulation::Diplomacy::Int other : living)
-        if (other != target) (void)player(other).GetLastTurnOfferedDeal(target);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2983bc0
-bool DiplomaticRelations::HasMet(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b || pairs.at(index(a, b)).met;
-}
-
-// Linux XP2 RVA 0x2983c70
-void DiplomaticRelations::SetHasMet(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    player(a).met.at(b) = player(b).met.at(a) = true;
-    pair.met = true;
-    pair.met_turn = turn;
-}
-
-// Linux XP2 RVA 0x2983e70
-Simulation::Diplomacy::Int DiplomaticRelations::GetMetTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a != b && valid(a) && valid(b) ? pairs.at(index(a, b)).met_turn : -1;
-}
-
-// Linux XP2 RVA 0x29838a0
-bool DiplomaticRelations::HasDeclaredFriendship(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a != b && GetSymmetricDealValue(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), friendships);
-}
-
-// Linux XP2 RVA 0x29838c0
-Simulation::Diplomacy::Int DiplomaticRelations::GetDeclaredFriendshipTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : GetSymmetricDealGameTurn(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), friendships);
-}
-
-// Linux XP2 RVA 0x29838e0
-void DiplomaticRelations::SetHasDeclaredFriendship(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, bool value, Simulation::Diplomacy::Int turn) {
-    auto& pair = GetSymmetricDeal(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), friendships);
-    pair.value = value;
-    pair.game_turn = turn;
-    Simulation::Diplomacy::signal(effects, Simulation::Diplomacy::RelationSignal::friendship, a, b, value);
-    if (effects.report) effects.report(0x8654469f, a, b, pair.value.value());
-}
-
-// Linux XP2 RVA 0x2984670
-bool DiplomaticRelations::IsInDefensivePact(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a != b && pairs.at(index(a, b)).defensive_pact;
-}
-
-// Linux XP2 RVA 0x2984270
-void DiplomaticRelations::SetIsInDefensivePact(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, bool value, Simulation::Diplomacy::Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    pair.defensive_pact = value;
-    pair.pact_turn = turn;
-    Simulation::Diplomacy::signal(effects, Simulation::Diplomacy::RelationSignal::pact, a, b, value);
-}
-
-// Linux XP2 RVA 0x2984690
-void DiplomaticRelations::SetResearchAgreementTech(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int tech, Simulation::Diplomacy::Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    pair.research_tech = tech;
-    pair.research_turn = turn;
-    Simulation::Diplomacy::signal(effects, tech == -1 ? Simulation::Diplomacy::RelationSignal::research_ended : Simulation::Diplomacy::RelationSignal::research_started,
-           a, b, tech);
-}
-
-// Linux XP2 RVA 0x2984840
-Simulation::Diplomacy::Int DiplomaticRelations::GetResearchAgreementTech(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : pairs.at(index(a, b)).research_tech;
-}
-
-// Linux XP2 RVA 0x2980ec0
-void DiplomaticRelations::SetJointWarTarget(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int turn) {
-    // Revocation passes -1 for the second participant. GetSymmetricDeal
-    // (0x29885a0) still computes the triangular offset for this sentinel.
-    std::size_t slot;
-    if (b == -1) {
-        const auto offset = std::int64_t{a} * (a + 1LL) / 2 + 1;
-        if (a < 0 || offset > std::int64_t(pairs.size())) return;
-        slot = pairs.size() - offset;
-    } else {
-        slot = index(a, b);
-    }
-    auto& pair = pairs.at(slot);
-    pair.joint_target = target;
-    pair.joint_turn = turn;
-}
-
-// Linux XP2 RVA 0x2984ed0
-Simulation::Diplomacy::Int DiplomaticRelations::GetJointWarTarget(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return pairs.at(index(a, b)).joint_target;
-}
-
-// Linux XP2 RVA 0x2984e60
-bool DiplomaticRelations::StartedWarWith(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a != b && pairs.at(index(a, b)).aggressor == a;
-}
-
-// Linux XP2 RVA 0x2980ea0
-Simulation::Diplomacy::Int DiplomaticRelations::GetWarType(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : war_types.at(index(a, b));
-}
-
-// Linux XP2 RVA 0x2984e80
-Simulation::Diplomacy::Int DiplomaticRelations::GetWarChangedTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : pairs.at(index(a, b)).war_turn;
-}
-
-// Linux XP2 RVA 0x2984ea0
-Simulation::Diplomacy::Int& DiplomaticRelations::EditWarChangedTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) {
-    return pairs.at(index(a, b)).war_turn;
-}
-
-// Linux XP2 RVA 0x2984ee0
-void DiplomaticRelations::SetSharesSuzerain(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, bool value, Simulation::Diplomacy::Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    pair.shares_suzerain = value;
-    pair.shared_turn = turn;
-}
-
-// Linux XP2 RVA 0x2985010
-bool DiplomaticRelations::SharesSuzerain(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b || pairs.at(index(a, b)).shares_suzerain;
-}
-
-// Linux XP2 RVA 0x2985030
-Simulation::Diplomacy::Int DiplomaticRelations::GetSharesSuzerainTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : pairs.at(index(a, b)).shared_turn;
-}
-
-// Linux XP2 RVA 0x2983b80
-Simulation::Diplomacy::Int DiplomaticRelations::GetAllianceType(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : alliance_types.at(index(a, b));
-}
-
-// Linux XP2 RVA 0x2983b60
-Simulation::Diplomacy::Int DiplomaticRelations::GetDeclaredAllianceTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a != b && valid(a) && valid(b) ? pairs.at(index(a, b)).game_turn : -1;
-}
-
-// Linux XP2 RVA 0x2983e90
-void DiplomaticRelations::SetIsAllied(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int type, Simulation::Diplomacy::Int turn) {
-    const auto i = index(a, b);
-    const auto previous = alliance_types.at(i);
-    if (type == previous && pairs[i].game_turn == turn) return;
-    alliance_types[i] = type;
-    pairs[i].game_turn = turn;
-    player(a).allied[b] = player(b).allied[a] = type != -1;
-    if (type != -1) {
-        Simulation::Diplomacy::signal(effects, Simulation::Diplomacy::RelationSignal::alliance_started, a, b, type);
-    } else {
-        Simulation::Diplomacy::signal(effects, Simulation::Diplomacy::RelationSignal::alliance_ended, a, b, previous);
-        if (effects.report) effects.report(0x068c17ef, a, b, previous);
-    }
-    SetIsInDefensivePact(a, b, type != -1, turn);
-    // The event tests the stored enum against zero, including on removal.
-    if (effects.report) effects.report(0x450c5dde, a, b, alliance_types[i] != 0);
-    if ((player(a).IsAlliancesProvideSharedVis() || player(b).IsAlliancesProvideSharedVis()) && (type == -1) != (previous == -1))
-        Simulation::Diplomacy::share(effects, a, b, type != -1);
-}
-
-// Linux XP2 RVA 0x2984420
-void DiplomaticRelations::ResetAllianceDuration(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) {
-    const auto i = index(a, b);
-    if (alliance_types[i] != -1) pairs[i].game_turn = turn;
-}
-
-// Linux XP2 RVA 0x2984470
-void DiplomaticRelations::SetPermanentAlliance(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) {
-    SetHasDeclaredFriendship(a, b, true, turn);
-    const auto i = index(a, b);
-    permanent[i] = true;
-    pairs[i].permanent_turn = turn;
-    Simulation::Diplomacy::signal(effects, Simulation::Diplomacy::RelationSignal::alliance_started, a, b, -1);
-    if (effects.report) effects.report(0x450c5dde, a, b, 1);
-    if (rules ? rules->AlliesShareVisibility() : allies_share_visibility) Simulation::Diplomacy::share(effects, a, b, true);
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2aaa150
-void Diplomacy::SetHasOpenBordersFrom(Simulation::Diplomacy::Int other, bool open, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    auto& count = open_borders_from.at(other);
-    count = std::max(0, Simulation::Diplomacy::add(count, open ? 1 : -1));
-    const auto& e = game.effects;
-    if (count == 0) {
-        borders_closed_turn[other] = turn;
-        if (e.expel) e.expel(player, other); // ExpelFromTerritory(other, 1, nullptr)
-        Simulation::Diplomacy::signal(e, Simulation::Diplomacy::RelationSignal::borders, player, other, false);
-    } else if (count == 1 && open) {
-        Simulation::Diplomacy::signal(e, Simulation::Diplomacy::RelationSignal::borders, player, other, true);
-    }
-    if (e.report) e.report(0x52e2805c, player, -1, open);
-}
-
-// Linux XP2 RVA 0x2aaaec0
-void Diplomacy::IndividualSetHasAllied(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int type, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    if (!game.valid(other)) return;
-    const Simulation::Diplomacy::Int previous = GetAllianceType(other, game);
-    if (previous == type) return;
-    game.SetIsAllied(player, other, type, turn);
-    if (!HasPermanentAlliance(other, game) && (type == -1) != (previous == -1)) {
-        SetHasOpenBordersFrom(other, type != -1, game, turn);
-        game.player(other).SetHasOpenBordersFrom(player, type != -1, game, turn);
-    }
-    const auto& e = game.effects;
-    auto displace = [&](Simulation::Diplomacy::Int owner, Simulation::Diplomacy::Int visitor) {
-        const auto& src = game.sources.at(owner);
-        if (!src.cities || !e.displace_spies) return;
-        if (src.roster) {
-            for (Simulation::Diplomacy::Int id : src.roster->city_order)
-                e.displace_spies(src.cities->cities.at(id).key, visitor);
-        } else {
-            for (const auto& [id, city] : src.cities->cities) e.displace_spies(city.key, visitor);
-        }
-    };
-    displace(player, other);
-    displace(other, player);
-    if (e.recheck_visibility) e.recheck_visibility(player, other);
-}
-
-// Linux XP2 RVA 0x2aaae80
-void Diplomacy::SetHasAllied(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int type, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    // The two team lookups do not gate or expand the individual call.
-    IndividualSetHasAllied(other, type, game, turn);
-}
-
-// Linux XP2 RVA 0x2aab2d0
-Simulation::Diplomacy::Int Diplomacy::GetAlliancePointsWithPlayer(Simulation::Diplomacy::Int other) const {
-    return static_cast<Simulation::Diplomacy::Id>(other) < alliance_points.size() ? alliance_points[other] : 0;
-}
-
-// Linux XP2 RVA 0x2aab310
-void Diplomacy::ChangeAlliancePointsWithPlayer(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta) {
-    if (static_cast<Simulation::Diplomacy::Id>(other) < alliance_points.size())
-        alliance_points[other] = Simulation::Diplomacy::add(alliance_points[other], delta);
-}
-
-// Linux XP2 RVA 0x2aab250
-Simulation::Diplomacy::Int Diplomacy::GetAllianceLevelWithPlayer(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    const auto points = GetAlliancePointsWithPlayer(other);
-    const Simulation::Economic economic{game.speed.cost_percent.value_or(100)};
-    Simulation::Diplomacy::Int level = points >= 0;
-    level += points >= Simulation::AdjustWholeForGameSpeed(economic, game.level_two);
-    level += points >= Simulation::AdjustWholeForGameSpeed(economic, game.level_three);
-    return level;
-}
-
-// Linux XP2 RVA 0x2988100
-Simulation::Diplomacy::Int Diplomacy::GetAllianceResearchTurns() const {
-    return alliance_research_turns;
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Diplomacy {
-
-// Linux XP2 RVA 0x2c0b740
-Int CountOutgoingRoutesTo(const GameCore::Trade::Manager& game, Int owner, Int other) {
-    Int count = 0;
-    for (const auto* from : game.CityTrades())
-        if (from->CityKey().owner == owner) count += game.CountOutgoingRoutesTo(from->CityKey(), other);
-    return count;
-}
-
-}
+// Make both indexing operations visible before IsAtWar (0x2983ba0),
+// which can return for identical players without opening a stack frame.
+using WarRelationship = GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>;
+template Types::ptr64<WarRelationship>::operator WarRelationship*() const;
+template const WarRelationship&
+Types::Vector<WarRelationship, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2983190
-Simulation::Diplomacy::Int DiplomaticRelations::GetAlliancePointsPerTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, std::span<const Simulation::Diplomacy::Int> living) const {
-    const auto& first = player(a);
-    const auto& second = player(b);
-    Simulation::Diplomacy::Int points = points_multiplier;
-    auto trading = [&](Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) {
-        if (trade && Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, from, to)) {
-            const Simulation::Diplomacy::Int bonus = Simulation::Diplomacy::add(first.GetAlliancePointsForTradeModifier(), second.GetAlliancePointsForTradeModifier());
-            points = Simulation::Diplomacy::add(points, Simulation::Diplomacy::add(points_trade, bonus));
-        }
-    };
-    trading(a, b);
-    trading(b, a);
-    const Simulation::Diplomacy::Int common = Simulation::Diplomacy::add(first.GetAlliancePointsForCommonEnemyModifier(),
-                           second.GetAlliancePointsForCommonEnemyModifier());
-    if (common) {
-        for (const auto enemy : living) {
-            if (IsAtWar(a, enemy) && IsAtWar(b, enemy)) {
-                points = Simulation::Diplomacy::add(points, common);
-                break;
-            }
-        }
-    }
-    if (effects.same_society && effects.same_society(a, b) != -1) points = Simulation::Diplomacy::add(points, points_society);
-    points = Simulation::Diplomacy::add(Simulation::Diplomacy::add(points, first.GetAlliancePointsModifier()), second.GetAlliancePointsModifier());
-    for (Simulation::Diplomacy::Int owner : {a, b})
-        Simulation::Diplomacy::established(sources.at(owner), -1, [&](const GameCore::Governor::Instance& g) {
-            if (const Simulation::Diplomacy::Int bonus = g.GetAlliancePoints(); bonus > 0) points = Simulation::Diplomacy::add(points, bonus);
-        });
-    return points;
-}
-
-// Linux XP2 RVA 0x2b8d710
-Simulation::Diplomacy::Int DiplomaticRelations::FindBestTechtoStealFromPlayer(Simulation::Diplomacy::Int owner, Simulation::Diplomacy::Int other) const {
-    if (other == -1) return -1;
-    const auto* self = sources.at(owner).techs;
-    const auto* partner = sources.at(other).techs;
-    if (!technologies || !self || !partner) throw std::invalid_argument("missing alliance research state");
-    const auto& game = *technologies;
-    Simulation::Diplomacy::Int critical = -1, ordinary = -1;
-    for (auto type : game) {
-        const auto tech = static_cast<int>(type);
-        const auto* definition = game.FindTechnology(tech);
-        if (!definition) continue;
-        if (!partner->HasTech(game, tech) && !partner->HasBoostBeenTriggered(game, tech)) continue;
-        if (self->HasTech(game, tech) || self->HasBoostBeenTriggered(game, tech)) continue;
-        if (definition->repeatable) continue;
-        if (critical_techs.contains(tech)) critical = tech;
-        else ordinary = tech;
-    }
-    return critical != -1 ? critical : ordinary;
-}
-
-// Linux XP2 RVA 0x2985b00
-Simulation::Diplomacy::Int DiplomaticRelations::GetGrievanceScore(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    if (a == b) return 0;
-    const auto& pair = pairs.at(index(a, b));
-    if (pair.holder == -1) return 0;
-    return pair.holder == a ? pair.grievance : Simulation::Diplomacy::negate(pair.grievance);
-}
-
-// Linux XP2 RVA 0x2985b70
-Simulation::Diplomacy::Int DiplomaticRelations::GetTensionScore(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? 0 : GetSymmetricDealValue(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), tensions);
-}
-
-// Linux XP2 RVA 0x2985b90
-Simulation::Diplomacy::Int DiplomaticRelations::GetLastTensionIncreaseTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : GetSymmetricDealGameTurn(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), tensions);
-}
-
-// Linux XP2 RVA 0x2985120
-void DiplomaticRelations::ChangeGrievanceScore(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int delta, Simulation::Diplomacy::Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    pair.grievance_turn = turn;
-    if (pair.holder == -1) pair.holder = a;
-    const bool first = pair.holder == a;
-    pair.grievance = Simulation::Diplomacy::add(pair.grievance, first ? delta : Simulation::Diplomacy::negate(delta));
-    if (pair.grievance < 0) {
-        pair.holder = first ? b : a;
-        pair.grievance = Simulation::Diplomacy::negate(pair.grievance);
-    }
-}
-
-// Linux XP2 RVA 0x29851e0
-void DiplomaticRelations::ChangeTensionScore(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int delta, Simulation::Diplomacy::Int turn) {
-    auto& pair = GetSymmetricDeal(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), tensions);
-    if (delta > 0) pair.game_turn = turn;
-    pair.value = std::max(0, Simulation::Diplomacy::add(pair.value.value(), delta));
-}
-
-// Linux XP2 RVA 0x29850e0
-void DiplomaticRelations::ChangeGrievanceAndTension(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int delta, Simulation::Diplomacy::Int turn) {
-    ChangeGrievanceScore(a, b, delta, turn);
-    ChangeTensionScore(a, b, delta < 0 ? Simulation::Diplomacy::negate(delta) : delta, turn);
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Diplomacy {
-
-// Linux XP2 RVA 0x2aac370
-bool RelationSources::IsOccupyingOriginalCapital(Int other) const {
-    if (cities) {
-        for (const auto& [id, city] : cities->cities)
-            if (city.original_capital && city.identity.original_owner == other) return true;
-    }
-    return false;
-}
-
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2985240
-Simulation::Diplomacy::Int DiplomaticRelations::ComputeGrievanceChangePerTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) const {
-    if (IsAtWar(a, b)) return 0;
-    const auto& pair = pairs.at(index(a, b));
-    const auto other = pair.holder == a ? b : a;
-    if (player(other).IsGrievanceDecayDisabled()) return 0;
-    Simulation::Diplomacy::Int change = pair.grievance ? Simulation::Diplomacy::negate(grievance_decay_rate) : 0;
-    if (pair.holder == a || pair.holder == b) {
-        Simulation::Diplomacy::established(sources.at(other), pair.holder, [&](const GameCore::Governor::Instance& g) {
-            change = Simulation::Diplomacy::add(change, Simulation::Diplomacy::negate(g.GetModifiedGrievancePointsCalculated(turn)));
-        });
-    }
-    auto occupation = [&](Simulation::Diplomacy::Int occupier, Simulation::Diplomacy::Int original) {
-        const auto& src = sources.at(occupier);
-        if (src.IsOccupyingOriginalCapital(original)) return possess_capital;
-        return src.occupation && src.occupation->IsOccupyingOriginalCity(original) ? possess_city : 0;
-    };
-    const Simulation::Diplomacy::Int first = occupation(a, b);
-    change = Simulation::Diplomacy::add(change, pair.holder == b ? first : Simulation::Diplomacy::negate(first));
-    const Simulation::Diplomacy::Int second = occupation(b, a);
-    change = Simulation::Diplomacy::add(change, pair.holder == b ? Simulation::Diplomacy::negate(second) : second);
-    if (pair.holder != -1) {
-        const Simulation::Diplomacy::Int modifier = player(pair.holder).GetGrievanceDecayModifier();
-        if (modifier > 0)
-            change = static_cast<Simulation::Diplomacy::Int>(static_cast<Simulation::Diplomacy::Id>(change) * (100u + static_cast<Simulation::Diplomacy::Id>(modifier))) / 100;
-    }
-    return change;
-}
-
-// Linux XP2 RVA 0x2983be0
-void DiplomaticRelations::DecayGrievanceScore(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    const Simulation::Diplomacy::Int delta = ComputeGrievanceChangePerTurn(a, b, turn);
-    pair.grievance = std::max(0, Simulation::Diplomacy::add(pair.grievance, delta));
-    if (pair.grievance == 0) pair.holder = -1;
-}
-
-// Linux XP2 RVA 0x29826a0
-void DiplomaticRelations::DoTurn(Simulation::Diplomacy::Int turn, std::span<const Simulation::Diplomacy::Int> living) {
-    for (Simulation::Diplomacy::Int a : living) for (Simulation::Diplomacy::Int b : living) {
-        if (a >= b || !IsAllied(a, b)) continue;
-        auto& first = player(a);
-        auto& second = player(b);
-        const Simulation::Diplomacy::Int points = GetAlliancePointsPerTurn(a, b, living);
-        const Simulation::Diplomacy::Int before = first.GetAllianceLevelWithPlayer(b, *this);
-        first.ChangeAlliancePointsWithPlayer(b, points);
-        second.ChangeAlliancePointsWithPlayer(a, points);
-        const Simulation::Diplomacy::Int after = first.GetAllianceLevelWithPlayer(b, *this);
-        if (after != before) {
-            Simulation::Diplomacy::signal(effects, Simulation::Diplomacy::RelationSignal::alliance_level, a, b, after);
-            Simulation::Diplomacy::notify(effects, 0x26f5feec, a, b);
-        }
-    }
-
-    const Simulation::Diplomacy::Int friends = speed.AdjustForGameSpeed(friendship_limit, 0xafc894aa);
-    const Simulation::Diplomacy::Int allies = speed.AdjustForGameSpeed(alliance_limit, 0xafc894aa);
-    // The friendship cutoff gates this entire pass. Expiry follows roster
-    // order, while research checks only the orientation with the lower ID first.
-    if (turn > friends) {
-        for (Simulation::Diplomacy::Int a : living) for (Simulation::Diplomacy::Int b : living) {
-            if (!IsAllied(a, b) && !IsPermanentlyAllied(a, b) && HasDeclaredFriendship(a, b) &&
-                GetDeclaredFriendshipTurn(a, b) < Simulation::Diplomacy::add(turn, Simulation::Diplomacy::negate(friends))) {
-                SetHasDeclaredFriendship(a, b, false, turn);
-                Simulation::Diplomacy::notify(effects, 0x8090125a, a, b);
-            }
-            if (IsAllied(a, b) && GetDeclaredAllianceTurn(a, b) < Simulation::Diplomacy::add(turn, Simulation::Diplomacy::negate(allies))) {
-                player(a).SetHasAllied(b, -1, *this, turn);
-                if (!IsPermanentlyAllied(a, b)) SetHasDeclaredFriendship(a, b, false, turn);
-                Simulation::Diplomacy::notify(effects, 0xff0932c7, a, b);
-            }
-            if (!research_alliance || GetAllianceType(a, b) != *research_alliance || a >= b) continue;
-            const Simulation::Diplomacy::Int interval = player(a).GetAllianceResearchTurns();
-            if (!interval) continue;
-            const Simulation::Diplomacy::Int duration = Simulation::Diplomacy::add(turn, Simulation::Diplomacy::negate(GetDeclaredAllianceTurn(a, b)));
-            if (duration <= 0 || duration % interval) continue;
-            auto boost = [&](Simulation::Diplomacy::Int owner, Simulation::Diplomacy::Int partner) {
-                const Simulation::Diplomacy::Int tech = FindBestTechtoStealFromPlayer(owner, partner);
-                if (tech == -1) return;
-                auto& src = sources.at(owner);
-                src.techs->TriggerBoost(*technologies, tech, 5, src.research_effects);
-            };
-            boost(a, b);
-            boost(b, a);
-        }
-    }
-    for (Simulation::Diplomacy::Int a : ever_alive_majors) for (Simulation::Diplomacy::Int b : ever_alive_majors)
-        if (a < b && !IsAtWar(a, b) && HasMet(a, b)) DecayGrievanceScore(a, b, turn);
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x242d6e0
-void Diplomacy::ChangeFavorPerDelegation(Simulation::Diplomacy::Int amount) {
-    favor_per_delegation = Simulation::Diplomacy::add(favor_per_delegation, amount);
-}
-
-// Linux XP2 RVA 0x242d710
-void Diplomacy::ChangeFavorPerEmbassy(Simulation::Diplomacy::Int amount) {
-    favor_per_embassy = Simulation::Diplomacy::add(favor_per_embassy, amount);
-}
-
-// Linux XP2 RVA 0x2ab8ad0
-Simulation::Diplomacy::Int Diplomacy::GetFavorPerDelegation() const { return favor_per_delegation; }
-
-// Linux XP2 RVA 0x2ab8ae0
-Simulation::Diplomacy::Int Diplomacy::GetFavorPerEmbassy() const { return favor_per_embassy; }
-
-// Linux XP2 RVA 0x2ab0e90
-Simulation::Diplomacy::Int Diplomacy::CalculateFavorPerDelegation(const GameCore::Game::DiplomaticRelations& game,
-                                                std::span<const Simulation::Diplomacy::Int> living) const {
-    const auto rate = GetFavorPerDelegation();
-    if (rate <= 0) return 0;
-    Simulation::Diplomacy::Id count = 0;
-    for (Simulation::Diplomacy::Int other : living)
-        if (other != player && game.player(other).HasDelegationAt(player)) ++count;
-    return static_cast<Simulation::Diplomacy::Int>(count * rate);
-}
-
-// Linux XP2 RVA 0x2ab0f50
-Simulation::Diplomacy::Int Diplomacy::CalculateFavorPerEmbassy(const GameCore::Game::DiplomaticRelations& game,
-                                             std::span<const Simulation::Diplomacy::Int> living) const {
-    const auto rate = GetFavorPerEmbassy();
-    if (rate <= 0) return 0;
-    Simulation::Diplomacy::Id count = 0;
-    for (Simulation::Diplomacy::Int other : living)
-        if (other != player && game.player(other).HasEmbassyAt(player)) ++count;
-    return static_cast<Simulation::Diplomacy::Int>(count * rate);
-}
-
-// Linux XP2 RVA 0x2aaf8e0
-Simulation::Diplomacy::Int Diplomacy::CalcFavorPerTurnFromAlliances(const GameCore::Game::DiplomaticRelations& game, std::span<const Simulation::Diplomacy::Int> living,
-                                                 const Congress& owner, Simulation::Diplomacy::Int rate) const {
-    Simulation::Diplomacy::Id levels = 0;
-    for (Simulation::Diplomacy::Int other : living)
-        if (HasAllied(other, game)) levels += GetAllianceLevelWithPlayer(other, game);
-    // XP2 divides the low unsigned 32 bits of the product, once for all allies.
-    const Simulation::Diplomacy::Id percent = 100u + owner.GetAllianceFavorMultiplier();
-    return static_cast<Simulation::Diplomacy::Int>(levels * rate * percent / 100u);
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2aac4e0
-Simulation::Diplomacy::Int Diplomacy::GetGrievancesFromPlayer(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return game.GetGrievanceScore(player, other);
-}
-
-// Linux XP2 RVA 0x2421510
-void Diplomacy::ChangeAlliedWarWarmongerDiscount(Simulation::Diplomacy::Int delta) {
-    allied_war_discount = Simulation::Diplomacy::add(allied_war_discount, delta);
-}
-
-// Linux XP2 RVA 0x24216e0
-void Diplomacy::ChangeJointWarExperienceRange(Simulation::Diplomacy::Int delta) {
-    joint_experience_range = Simulation::Diplomacy::add(joint_experience_range, delta);
-}
-
-// Linux XP2 RVA 0x2ab8a90
-Simulation::Diplomacy::Int Diplomacy::GetJointWarExperienceRange() const {
-    return joint_experience_range;
-}
-
-// Linux XP2 RVA 0x2421710
-void Diplomacy::ChangeJointWarPlunderMultiplier(Simulation::Diplomacy::Int delta) {
-    joint_plunder_multiplier = Simulation::Diplomacy::add(joint_plunder_multiplier, delta);
-}
-
-// Linux XP2 RVA 0x2ab8aa0
-Simulation::Diplomacy::Int Diplomacy::GetJointWarPlunderMultiplier() const {
-    return joint_plunder_multiplier;
-}
-
-// Linux XP2 RVA 0x2423240
-void Diplomacy::ChangeEnemyWarWearinessMultiplier(Simulation::Diplomacy::Int delta) {
-    enemy_weariness = Simulation::Diplomacy::add(enemy_weariness, delta);
-}
-
-// Linux XP2 RVA 0x28e12a0
-Simulation::Diplomacy::Int Diplomacy::GetEnemyWarWearinessMultiplier() const {
-    return enemy_weariness;
-}
-
-// Linux XP2 RVA 0x2423260
-void Diplomacy::ChangeDomesticWarWearinessMultiplier(Simulation::Diplomacy::Int delta) {
-    domestic_weariness = Simulation::Diplomacy::add(domestic_weariness, delta);
-}
-
-// Linux XP2 RVA 0x28e12b0
-Simulation::Diplomacy::Int Diplomacy::GetDomesticWarWearinessMultiplier() const {
-    return domestic_weariness;
-}
-
-// Linux XP2 RVA 0x2423280
-void Diplomacy::ChangeOverallWarWearinessMultiplier(Simulation::Diplomacy::Int delta) {
-    overall_weariness = Simulation::Diplomacy::add(overall_weariness, delta);
-}
-
-// Linux XP2 RVA 0x28e1290
-Simulation::Diplomacy::Int Diplomacy::GetOverallWarWearinessMultiplier() const {
-    return overall_weariness;
-}
-
-// Linux XP2 RVA 0x24289f0
-void Diplomacy::ChangeAlliancePointsForCommonEnemyModifier(Simulation::Diplomacy::Int delta) {
-    common_enemy_modifier = Simulation::Diplomacy::add(common_enemy_modifier, delta);
-}
-
-// Linux XP2 RVA 0x29887a0
-Simulation::Diplomacy::Int Diplomacy::GetAlliancePointsForCommonEnemyModifier() const {
-    return common_enemy_modifier;
-}
-
-// Linux XP2 RVA 0x2428a20
-void Diplomacy::ChangeAlliancePointsModifier(Simulation::Diplomacy::Int delta) {
-    alliance_modifier = Simulation::Diplomacy::add(alliance_modifier, delta);
-}
-
-// Linux XP2 RVA 0x29887c0
-Simulation::Diplomacy::Int Diplomacy::GetAlliancePointsModifier() const {
-    return alliance_modifier;
-}
-
-// Linux XP2 RVA 0x2428a50
-void Diplomacy::ChangeAlliancePointsForTradeModifier(Simulation::Diplomacy::Int delta) {
-    trade_modifier = Simulation::Diplomacy::add(trade_modifier, delta);
-}
-
-// Linux XP2 RVA 0x2988790
-Simulation::Diplomacy::Int Diplomacy::GetAlliancePointsForTradeModifier() const {
-    return trade_modifier;
-}
-
-// Linux XP2 RVA 0x242bd80
-void Diplomacy::ChangeGrievanceDecayModifier(Simulation::Diplomacy::Int delta) {
-    grievance_decay_modifier = Simulation::Diplomacy::add(grievance_decay_modifier, delta);
-}
-
-// Linux XP2 RVA 0x2988a10
-Simulation::Diplomacy::Int Diplomacy::GetGrievanceDecayModifier() const {
-    return grievance_decay_modifier;
-}
-
-// Linux XP2 RVA 0x242bdb0
-void Diplomacy::ChangeGrievanceGenerationModifier(Simulation::Diplomacy::Int delta) {
-    grievance_generation_modifier = Simulation::Diplomacy::add(grievance_generation_modifier, delta);
-}
-
-// Linux XP2 RVA 0x2ab7400
-Simulation::Diplomacy::Int Diplomacy::GetGrievanceGenerationModifier() const {
-    return grievance_generation_modifier;
-}
-
-// Linux XP2 RVA 0x2425080
-Simulation::Diplomacy::Int Diplomacy::GetNumTilesCultureBombed(Simulation::Diplomacy::Int other) const {
-    return tiles_culture_bombed.at(other);
-}
-
-// Linux XP2 RVA 0x2be5b50
-void Diplomacy::ChangeNumTilesCultureBombed(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta) {
-    auto& count = tiles_culture_bombed.at(other);
-    count = Simulation::Diplomacy::add(count, delta);
-}
-
-// Linux XP2 RVA 0x2421750
-void Diplomacy::SetMaxWarmongerPercent(Simulation::Diplomacy::Int value) {
-    max_warmonger_percent = value;
-}
-
-// Linux XP2 RVA 0x2ab7420
-Simulation::Diplomacy::Int Diplomacy::GetMaxWarmongerPercent() const {
-    return max_warmonger_percent;
-}
-
-// Linux XP2 RVA 0x2426310
-Simulation::Diplomacy::Int Diplomacy::GetWarmongerModifierWith(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return GetGrievancesFromPlayer(other, game);
-}
-
-// Linux XP2 RVA 0x2428a80
-void Diplomacy::SetAlliancesProvideSharedVis(bool value) {
-    shared_visibility = value;
-}
-
-// Linux XP2 RVA 0x2988420
-bool Diplomacy::IsAlliancesProvideSharedVis() const {
-    return shared_visibility;
-}
-
-// Linux XP2 RVA 0x242d3e0
-void Diplomacy::SetGrievanceDecayDisabled(bool value) {
-    grievance_decay_disabled = value;
-}
-
-// Linux XP2 RVA 0x2988960
-bool Diplomacy::IsGrievanceDecayDisabled() const {
-    return grievance_decay_disabled;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2aa7860
-bool Diplomacy::HasDeclaredFriendship(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return game.HasDeclaredFriendship(player, other);
-}
-
-// Linux XP2 RVA 0x2aace40
-Simulation::Diplomacy::Int Diplomacy::GetDeclaredFriendshipTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return game.GetDeclaredFriendshipTurn(player, other);
-}
-
-// Linux XP2 RVA 0x2aa78e0
-bool Diplomacy::HasPermanentAlliance(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return game.IsPermanentlyAllied(player, other);
-}
-
-// Linux XP2 RVA 0x2aab180
-void Diplomacy::SetPermanentAlliance(Simulation::Diplomacy::Int other, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    game.SetPermanentAlliance(player, other, turn);
-}
-
-// Linux XP2 RVA 0x2aab100
-Simulation::Diplomacy::Int Diplomacy::GetAllianceType(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return game.GetAllianceType(player, other);
-}
-
-// Linux XP2 RVA 0x2aa87c0
-Simulation::Diplomacy::Int Diplomacy::GetAllianceTurnsUntilEnd(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) const {
-    const Simulation::Diplomacy::Int limit = game.speed.AdjustForGameSpeed(game.alliance_limit, 0xafc894aa);
-    return Simulation::Diplomacy::add(Simulation::Diplomacy::add(limit, Simulation::Diplomacy::negate(turn)), game.GetDeclaredAllianceTurn(player, other));
-}
-
-// Linux XP2 RVA 0x2aab9e0
-void Diplomacy::SetHasDefensivePact(Simulation::Diplomacy::Int other, bool value, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    game.SetIsInDefensivePact(player, other, value, turn);
-}
-
-// Linux XP2 RVA 0x2aa8780
-Simulation::Diplomacy::Int Diplomacy::GetResearchAgreementTech(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const {
-    return game.GetResearchAgreementTech(player, other);
-}
-
-// Linux XP2 RVA 0x2aabbc0
-void Diplomacy::SetResearchAgreementTech(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int tech, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    game.SetResearchAgreementTech(player, other, tech, turn);
-}
-
-// Linux XP2 RVA 0x2aabb30
-void Diplomacy::SetFightingJointWar(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int partner, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) {
-    game.SetJointWarTarget(player, partner, target, turn);
-}
-
-// Linux XP2 RVA 0x2aa4d40
-Simulation::Diplomacy::Int Diplomacy::NumMajorCivWars(const GameCore::Game::DiplomaticRelations& game) const {
-    Simulation::Diplomacy::Int count = 0;
-    // 0x2aa4d56 asks the player manager on every call. Standalone
-    // diplomacy records without an owner supply the list directly.
-    const auto* manager = m_pPlayer.get() ? m_pPlayer->game : nullptr;
-    const auto& majors = manager ? manager->GetAliveMajors() : alive_majors;
-    for (Simulation::Diplomacy::Int other : majors)
-        if (other != player && game.IsAtWar(player, other)) ++count;
-    return count;
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2985050
-void DiplomaticRelations::SetAllianceModifierAmount(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int type, Simulation::Diplomacy::Int value) {
-    auto& pair = pairs.at(index(a, b));
-    pair.modifier_type = type;
-    pair.modifier_amount = value;
-}
-
-// Linux XP2 RVA 0x29850a0
-Simulation::Diplomacy::Int DiplomaticRelations::GetAllianceModifierAmount(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? 0 : pairs.at(index(a, b)).modifier_amount;
-}
-
-// Linux XP2 RVA 0x29850c0
-Simulation::Diplomacy::Int DiplomaticRelations::GetAllianceModifierType(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b ? -1 : pairs.at(index(a, b)).modifier_type;
-}
-
-// Linux XP2 RVA 0x2985bd0
-const GrievanceLogItem* DiplomaticRelations::GetGrievanceLogEntryByIndex(Simulation::Diplomacy::Int index) const {
-    return index < GetNumGrievanceLogEntries() ? &grievance_log.at(index) : nullptr;
-}
-
-// Linux XP2 RVA 0x2985c00
-Simulation::Diplomacy::Int DiplomaticRelations::GetNumGrievanceLogEntries() const { return Simulation::Diplomacy::Int(grievance_log.size()); }
-
-// Linux XP2 RVA 0x2985c10
-Simulation::Diplomacy::Int DiplomaticRelations::GetGrievanceChangePerTurn(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) const {
-    return ComputeGrievanceChangePerTurn(a, b, turn);
-}
-
-// Linux XP2 RVA 0x2985bb0
-void DiplomaticRelations::AddGrievanceLogEntry(const GrievanceLogItem& entry, bool) {
-    grievance_log.push_back(entry);
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Diplomacy {
-
-namespace {
-Int scaled_grievance(const GameCore::Player::Diplomacy& owner, const GameCore::Player::Diplomacy& other, Int amount) {
-    const Int rate = add(100, add(owner.GetGrievanceGenerationModifier(), other.GetGrievanceGenerationModifier()));
-    const Int product = static_cast<Int>(static_cast<Id>(amount) * static_cast<Id>(rate));
-    return static_cast<Int>(double(product) * 0.01);
-}
-} // namespace
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2aaacc0
-void Diplomacy::ApplyGrievancesFromPlayer(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn,
-                                               const char* reason, const char* detail, bool flag) {
-    if (!amount) return;
-    const Simulation::Diplomacy::Int delta = Simulation::Diplomacy::scaled_grievance(*this, game.player(other), amount);
-    game.ChangeGrievanceAndTension(player, other, delta, turn);
-    if (game.effects.report) game.effects.report(0x7989583f, player, other, 0);
-    game.AddGrievanceLogEntry({player, other, turn, delta, reason, detail ? detail : ""}, flag);
-}
-
-// Linux XP2 RVA 0x2aac520
-void Diplomacy::ForgiveGrievancesFromPlayer(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn,
-                                                 const char* reason, const char* detail, bool flag) {
-    const Simulation::Diplomacy::Int scaled = Simulation::Diplomacy::scaled_grievance(*this, game.player(other), amount);
-    const Simulation::Diplomacy::Int delta = std::min(scaled, game.GetGrievanceScore(player, other));
-    if (delta <= 0) return;
-    game.ChangeGrievanceScore(player, other, Simulation::Diplomacy::negate(delta), turn);
-    game.AddGrievanceLogEntry({player, other, turn, Simulation::Diplomacy::negate(delta), reason, detail ? detail : ""}, flag);
-}
-
-// Linux XP2 RVA 0x2429110
-void Diplomacy::SetAllianceCultureMultiplier(Simulation::Diplomacy::Int value) {
-    alliance_culture = value;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2429140
-void Diplomacy::SetAllianceEnvoysIncrease(Simulation::Diplomacy::Int value) {
-    alliance_envoys = value;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2429170
-void Diplomacy::SetAllianceReligiousPressureIncrease(Simulation::Diplomacy::Int value) {
-    alliance_pressure = value;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x24291a0
-void Diplomacy::SetAllianceResearchTurns(Simulation::Diplomacy::Int value) {
-    alliance_research_turns = value;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x24291d0
-void Diplomacy::SetAllianceScienceMultiplier(Simulation::Diplomacy::Int value) {
-    alliance_science = value;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2429230
-void Diplomacy::SetAllianceFaithFromCitizens(Simulation::Diplomacy::Int value) {
-    alliance_faith = value;
-}
-
-} // namespace GameCore::Player
-
-
-
-namespace Simulation::Diplomacy {
-
-namespace {
-Int q8(Int value) {
-    return Int(Id(value) << 8);
-}
-
-template<class Visit>
-void visit_cities(const RelationSources& source, Visit visit) {
-    if (!source.cities) throw std::invalid_argument("missing alliance city roster");
-    if (source.roster) {
-        for (Id id : source.roster->city_order) visit(id, source.cities->cities.at(id));
-    } else {
-        for (const auto& [id, city] : source.cities->cities) visit(id, city);
-    }
-}
-} // namespace
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2aab350
-Simulation::Diplomacy::Int Diplomacy::GetScienceMultiplierFromAlliances(const Simulation::Deals::Treaties& terms) const {
-    const Simulation::Diplomacy::Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0xd22c5d65));
-    const auto& game = terms.relations;
-    if (other == -1 || !alliance_science || !game.valid(other)) return 0;
-    const auto* partner = game.sources[other].techs;
-    const auto* self = game.sources[player].techs;
-    if (!partner || !self || !game.technologies) throw std::invalid_argument("missing alliance research state");
-    const Simulation::Diplomacy::Int tech = self->GetResearchingTech();
-    if (tech != -1 && partner->HasTech(*game.technologies, tech)) return Simulation::Diplomacy::q8(alliance_science);
-    const Simulation::Diplomacy::Int theirs = partner->GetResearchingTech();
-    // Equality includes two empty queues.
-    if (theirs == tech || (theirs != -1 && self->HasTech(*game.technologies, theirs)))
-        return Simulation::Diplomacy::q8(alliance_science);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2aab5b0
-Simulation::Diplomacy::Int Diplomacy::GetCultureFromAlliances(const Simulation::Deals::Treaties& terms) const {
-    const Simulation::Diplomacy::Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0x40c39831));
-    if (other == -1 || !alliance_culture || !terms.relations.valid(other)) return 0;
-    const Simulation::Diplomacy::Int fraction = Simulation::Diplomacy::q8(alliance_culture) / 100;
-    const auto& source = terms.relations.sources[other];
-    Simulation::Diplomacy::Int total = 0;
-    Simulation::Diplomacy::visit_cities(source, [&](Simulation::Diplomacy::Id id, const auto&) {
-        const auto yield = source.culture_yield_q8(id);
-        total = Simulation::Diplomacy::add(total, Simulation::Diplomacy::Int((std::int64_t{yield} * fraction) >> 8));
-    });
-    return total;
-}
-
-// Linux XP2 RVA 0x2aab710
-Simulation::Diplomacy::Int Diplomacy::GetFaithBonusFromAlliances(const Simulation::Deals::Treaties& terms,
-                                                const GameCore::Game::Religion& faith) const {
-    const Simulation::Diplomacy::Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0xd71225de));
-    if (other == -1 || !alliance_faith) return 0;
-    const auto* founded = faith.GetReligionCreatedByPlayer(other);
-    if (!founded) return 0;
-    Simulation::Diplomacy::Int total = 0;
-    Simulation::Diplomacy::visit_cities(terms.relations.sources.at(player), [&](Simulation::Diplomacy::Id, const auto& city) {
-        const auto followers = Simulation::Diplomacy::q8(city.faith.GetNumFollowers(founded->type));
-        total = Simulation::Diplomacy::add(total, Simulation::Diplomacy::Int((std::int64_t{followers} * Simulation::Diplomacy::q8(alliance_faith)) >> 8));
-    });
-    return total;
-}
-
-// Linux XP2 RVA 0x2aab860
-Simulation::Diplomacy::Int Diplomacy::GetReligiousPressureIncreaseFromAlliances(const GameCore::City::Religion& city,
-        const Simulation::Deals::Treaties& terms, const GameCore::Game::Religion& faith) const {
-    const Simulation::Diplomacy::Int other = terms.GetPlayerWithAllianceType(player, terms.AllianceIndex(0xd71225de));
-    if (other == -1 || !alliance_pressure) return 0;
-    const auto* founded = faith.GetReligionCreatedByPlayer(other);
-    return founded && !city.GetNumFollowers(founded->type) ? Simulation::Diplomacy::q8(alliance_pressure) / 100 : 0;
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Diplomacy {
-
-// Linux XP2 RVA 0x2ab1c60
-bool WearinessDistribution::HigherEnemyWeariness(const GameCore::Player::Diplomacy& owner, Int a, Int b) {
-    return owner.GetWarWearinessFrom(a) > owner.GetWarWearinessFrom(b);
-}
-
-// Linux XP2 RVA 0x2ab2320
-bool WearinessDistribution::HigherPeacefulWeariness(const GameCore::Player::Diplomacy& owner, Int a, Int b) {
-    return owner.GetWarWearinessFrom(a) > owner.GetWarWearinessFrom(b);
-}
-
-namespace {
-Int population(const RelationSources& source, Id city) {
-    return source.cities->cities.at(city).city.GetPopulation();
-}
-} // namespace
-
-// Linux XP2 RVA 0x2ab29e0
-bool WearinessDistribution::LargerEnemyCity(const RelationSources& source, Id a, Id b) {
-    return population(source, a) > population(source, b);
-}
-
-// Linux XP2 RVA 0x2ab30d0
-bool WearinessDistribution::LargerPeacefulCity(const RelationSources& source, Id a, Id b) {
-    return population(source, a) > population(source, b);
-}
-
-// Linux XP2 RVA 0x2ab37c0
-bool WearinessDistribution::LargerForeignCity(const RelationSources& source, Id a, Id b) {
-    return population(source, a) > population(source, b);
-}
-
-// Linux XP2 RVA 0x2ab3eb0
-bool WearinessDistribution::LargerFoundedCity(const RelationSources& source, Id a, Id b) {
-    return population(source, a) > population(source, b);
-}
-
-// Linux XP2 RVA 0x2aa2f80
-void WearinessDistribution::ApplyWarWeariness(GameCore::Player::Diplomacy& owner, const RelationSources& source) {
-    owner.EditAllocatedWeariness().clear();
-    if (points_per_loss <= 0) return;
-
-    // The two player sorts and four city sorts use the same descending
-    // comparison and 28-element insertion threshold as the tourism sort.
-    std::vector<Int> enemies, peaceful;
-    std::array<bool, 64> included{};
-    for (Int other : owner.alive_majors) {
-        if (other == owner.player) continue;
-        const Int points = owner.GetWarWearinessFrom(other);
-        if (points <= 0) continue;
-        included.at(other) = true;
-        (owner.at_war.at(other) ? enemies : peaceful).push_back(other);
-    }
-    eastl::quick_sort(enemies.begin(), enemies.end(), [&](Int a, Int b) { return HigherEnemyWeariness(owner, a, b); });
-    eastl::quick_sort(peaceful.begin(), peaceful.end(), [&](Int a, Int b) { return HigherPeacefulWeariness(owner, a, b); });
-
-    const auto distribute = [&](Int remaining, Int extra, auto larger, auto include) {
-        std::vector<Id> cities;
-        visit_cities(source, [&](Id id, const auto& city) {
-            if (include(city.identity.original_owner)) cities.push_back(id);
-        });
-        eastl::quick_sort(cities.begin(), cities.end(), [&](Id a, Id b) { return larger(source, a, b); });
-        for (Id city : cities) {
-            const Int required = economic.GetAmenitiesNeeded(population(source, city));
-            if (required <= 0) continue;
-            const Int assigned = std::min(remaining, add(required, extra));
-            owner.EditAllocatedWeariness().push_back({city, assigned});
-            remaining = add(remaining, negate(assigned));
-            if (remaining <= 0) break;
-        }
-        return remaining;
-    };
-
-    Int pooled = 0;
-    const auto charge = [&](const std::vector<Int>& players, Int extra, auto larger) {
-        for (Int other : players) {
-            const Int loss = owner.GetWarWearinessFrom(other) / points_per_loss;
-            if (loss <= 0) continue;
-            pooled = add(pooled, distribute(loss, extra, larger,
-                [other](Int original) { return original == other; }));
-        }
-    };
-    charge(enemies, extra_at_war, LargerEnemyCity);
-    charge(peaceful, extra_nonfounded, LargerPeacefulCity);
-    if (pooled <= 0) return;
-    // A founder with even one point was on a player list, including when
-    // the division above produced zero losses.
-    pooled = distribute(pooled, extra_nonfounded, LargerForeignCity, [&](Int original) {
-        return original != owner.player && (Id(original) >= included.size() || !included[original]);
-    });
-    if (pooled > 0)
-        distribute(pooled, extra_founded, LargerFoundedCity, [&](Int original) { return original == owner.player; });
-}
-
-} // namespace Simulation::Diplomacy
-
-namespace GameCore::Game {
+uint DiplomaticRelations::ms_uiComponentIndex = ~0u;
+uint DiplomaticRelations::ms_uiComponentID = 0;
+
+// Linux XP2 RVA 0x2981040
+DiplomaticRelations::DiplomaticRelations()
+    : m_syncArchive(*this, "GameDiplomacy", AutoVariable::GetSyncManager()),
+      m_maxNumPlayers("m_maxNumPlayers", m_syncArchive, 0, false),
+      m_hasMet("m_hasMet", m_syncArchive),
+      m_hasDeclaredFriendship("m_hasDeclaredFriendship", m_syncArchive),
+      m_isPermanentlyAllied("m_isPermanentlyAllied", m_syncArchive),
+      m_isInDefensivePact("m_isInDefensivePact", m_syncArchive),
+      m_researchAgreementTech("m_researchAgreementTech", m_syncArchive),
+      m_atWar("m_atWar", m_syncArchive),
+      m_warInitiator("m_warInitiator", m_syncArchive),
+      m_jointWarTarget("m_jointWarTarget", m_syncArchive),
+      m_TypeofAlliance("m_TypeofAlliance", m_syncArchive),
+      m_SharesSuzerain("m_SharesSuzerain", m_syncArchive),
+      m_AmountOfAlliance("m_AmountOfAlliance", m_syncArchive),
+      m_numGrievances("m_numGrievances", m_syncArchive),
+      m_grievanceHolder("m_grievanceHolder", m_syncArchive),
+      m_TensionScore("m_TensionScore", m_syncArchive),
+      m_GrievanceLog("m_GrievanceLog", m_syncArchive),
+      m_alliesShareVis("m_alliesShareVis", m_syncArchive) {}
 
 // Linux XP2 RVA 0x2981860
 // Linux XP2 RVA 0x29819b0
 DiplomaticRelations::~DiplomaticRelations() = default;
 
-// XP2 pending 0x29820f0
-void DiplomaticRelations::LogAllianceMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, unsigned int alliance) {
-    /* XP2 assembly
-    0x29820f0: push   rbp
-    0x29820f1: push   r14
-    0x29820f3: push   rbx
-    0x29820f4: sub    rsp,0x10
-    0x29820f8: mov    ebx,ecx
-    0x29820fa: mov    rbp,rdx
-    0x29820fd: cmp    ebx,0xffffffff
-    0x2982100: je     298215e
-    0x2982102: mov    rdi,rsi
-    0x2982105: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x298210a: mov    r14d,eax
-    0x298210d: mov    rdi,rbp
-    0x2982110: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2982115: mov    ebp,eax
-    0x2982117: lea    rsi,[rip+0x5b6135]        # 2f38253 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x6b3>
-    0x298211e: lea    rdi,[rsp+0x8]
-    0x2982123: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2982128: mov    edi,ebx
-    0x298212a: call   1f6cb00 <GameCore::Types::GetDisplayName(GameCore::AllianceTypes)@plt>
-    0x298212f: mov    rdi,rsp
-    0x2982132: mov    rsi,rax
-    0x2982135: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x298213a: lea    rcx,[rsp+0x8]
-    0x298213f: mov    r8,rsp
-    0x2982142: mov    esi,r14d
-    0x2982145: mov    edx,ebp
-    0x2982147: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x298214c: mov    rdi,rsp
-    0x298214f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982154: lea    rdi,[rsp+0x8]
-    0x2982159: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298215e: add    rsp,0x10
-    0x2982162: pop    rbx
-    0x2982163: pop    r14
-    0x2982165: pop    rbp
-    0x2982166: ret
-    0x2982167: mov    rbx,rax
-    0x298216a: mov    rdi,rsp
-    0x298216d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982172: jmp    2982177
-    0x2982174: mov    rbx,rax
-    0x2982177: lea    rdi,[rsp+0x8]
-    0x298217c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982181: mov    rdi,rbx
-    0x2982184: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29820f0);
+// Linux XP2 RVA 0x29819d0
+void DiplomaticRelations::Initialize(GameCore::Game::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    m_syncArchive.SetID(GameCore::Player::ComponentID(
+        static_cast<GameCore::PlayerTypes>(-1), 0,
+        GameCore::Player::ComponentID::GAME_DIPLOMACY).GetBits());
+    m_maxNumPlayers = 64;
+    m_alliesShareVis = true;
+    const int relationshipCount = (m_maxNumPlayers.get() - 1) * m_maxNumPlayers.get() >> 1;
+
+    GameCore::Game::DiplomaticRelationship<bool> noRelationship;
+    noRelationship.GameTurn = -1;
+    noRelationship.Value = false;
+    m_hasMet.edit().assign(relationshipCount, noRelationship);
+    m_hasDeclaredFriendship.edit().assign(relationshipCount, noRelationship);
+    m_isPermanentlyAllied.edit().assign(relationshipCount, noRelationship);
+    m_isInDefensivePact.edit().assign(relationshipCount, noRelationship);
+
+    GameCore::Game::DiplomaticRelationship<GameCore::TechTypes> noResearchAgreement;
+    noResearchAgreement.Value = static_cast<GameCore::TechTypes>(-1);
+    noResearchAgreement.GameTurn = -1;
+    m_researchAgreementTech.edit().assign(relationshipCount, noResearchAgreement);
+
+    GameCore::Game::DiplomaticRelationship<GameCore::WarTypes> noWar;
+    noWar.Value = static_cast<GameCore::WarTypes>(-1);
+    noWar.GameTurn = -1;
+    m_atWar.edit().assign(relationshipCount, noWar);
+
+    GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> noPlayer;
+    noPlayer.Value = static_cast<GameCore::PlayerTypes>(-1);
+    noPlayer.GameTurn = -1;
+    m_warInitiator.edit().assign(relationshipCount, noPlayer);
+    m_jointWarTarget.edit().assign(relationshipCount, noPlayer);
+
+    GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> noAlliance;
+    noAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
+    noAlliance.GameTurn = -1;
+    m_TypeofAlliance.edit().assign(relationshipCount, noAlliance);
+
+    GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> noAmountofAlliance;
+    noAmountofAlliance.Value = static_cast<GameCore::AllianceTypes>(-1);
+    noAmountofAlliance.GameTurn = 0;
+    m_AmountOfAlliance.edit().assign(relationshipCount, noAmountofAlliance);
+
+    GameCore::Game::DiplomaticRelationship<int> noCount;
+    noCount.Value = 0;
+    noCount.GameTurn = -1;
+    m_numGrievances.edit().assign(relationshipCount, noCount);
+    m_grievanceHolder.edit().assign(relationshipCount, noPlayer);
+    m_TensionScore.edit().assign(relationshipCount, noCount);
+    m_SharesSuzerain.edit().assign(relationshipCount, noRelationship);
+    m_GrievanceLog.edit().clear();
+
+    ::String::Basic header(
+        "Game Turn, Initiator, Recipient, Action, Details, Mayhem, Visibility");
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(0xb9fc3e2e, L"DiplomacySummary.csv", 0, header.c_str());
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0xb9fc3e2e, true);
+
+    if (m_pkParent) {
+        auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
+        m_allianceStartsHandle = signals.OnAllianceDeclared.Subscribe(
+            GameCore::Message::Slot(this, &DiplomaticRelations::LogAllianceMade));
+        m_allianceEndsHandle = signals.OnAllianceEnded.Subscribe(
+            GameCore::Message::Slot(this, &DiplomaticRelations::LogAllianceEnded));
+        m_gaveInfluenceHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
+            [this](GameCore::Player::Instance * player1,
+                   GameCore::Player::Instance * player2, int numTokens,
+                   GameCore::PlayerTypes, bool) {
+                LogGaveInfluence(player1, player2, numTokens);
+            });
+        m_dealOfferedHandle = signals.OnDealOffered.Subscribe(
+            GameCore::Message::Slot(this, &DiplomaticRelations::LogDeal));
+        m_denouncedHandle = signals.OnPlayerDenounced.Subscribe(
+            [this](const GameCore::Player::Instance * player1,
+                   const GameCore::Player::Instance * player2) {
+                LogDenouncement(player1, player2);
+            });
+        m_cityConqueredHandle = signals.OnCityConquered.Subscribe(
+            [this](GameCore::PlayerTypes previousOwner,
+                   const GameCore::City::Instance * city) {
+                LogCityConquered(previousOwner, city);
+            });
+        m_delegationHandle = signals.OnDelegationEstablished.Subscribe(
+            [this](const GameCore::Player::Instance * player1,
+                   const GameCore::Player::Instance * player2) {
+                LogDelegation(player1, player2);
+            });
+        m_embassyHandle = signals.OnEmbassyEstablished.Subscribe(
+            [this](const GameCore::Player::Instance * player1,
+                   const GameCore::Player::Instance * player2) {
+                LogEmbassy(player1, player2);
+            });
+    }
 }
 
-// XP2 pending 0x2982190
-void DiplomaticRelations::LogAllianceEnded(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, unsigned int alliance) {
-    /* XP2 assembly
-    0x2982190: push   rbp
-    0x2982191: push   r14
-    0x2982193: push   rbx
-    0x2982194: sub    rsp,0x10
-    0x2982198: mov    ebx,ecx
-    0x298219a: mov    rbp,rdx
-    0x298219d: cmp    ebx,0xffffffff
-    0x29821a0: je     29821fe
-    0x29821a2: mov    rdi,rsi
-    0x29821a5: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29821aa: mov    r14d,eax
-    0x29821ad: mov    rdi,rbp
-    0x29821b0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29821b5: mov    ebp,eax
-    0x29821b7: lea    rsi,[rip+0x5b5d13]        # 2f37ed1 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x331>
-    0x29821be: lea    rdi,[rsp+0x8]
-    0x29821c3: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29821c8: mov    edi,ebx
-    0x29821ca: call   1f6cb00 <GameCore::Types::GetDisplayName(GameCore::AllianceTypes)@plt>
-    0x29821cf: mov    rdi,rsp
-    0x29821d2: mov    rsi,rax
-    0x29821d5: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29821da: lea    rcx,[rsp+0x8]
-    0x29821df: mov    r8,rsp
-    0x29821e2: mov    esi,r14d
-    0x29821e5: mov    edx,ebp
-    0x29821e7: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x29821ec: mov    rdi,rsp
-    0x29821ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29821f4: lea    rdi,[rsp+0x8]
-    0x29821f9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29821fe: add    rsp,0x10
-    0x2982202: pop    rbx
-    0x2982203: pop    r14
-    0x2982205: pop    rbp
-    0x2982206: ret
-    0x2982207: mov    rbx,rax
-    0x298220a: mov    rdi,rsp
-    0x298220d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982212: jmp    2982217
-    0x2982214: mov    rbx,rax
-    0x2982217: lea    rdi,[rsp+0x8]
-    0x298221c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982221: mov    rdi,rbx
-    0x2982224: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2982190);
+// Linux XP2 RVA 0x2982610
+void DiplomaticRelations::Uninitialize() {
+    m_allianceStartsHandle.Unsubscribe();
+    m_allianceEndsHandle.Unsubscribe();
+    m_gaveInfluenceHandle.Unsubscribe();
+    m_dealOfferedHandle.Unsubscribe();
+    m_denouncedHandle.Unsubscribe();
+    m_cityConqueredHandle.Unsubscribe();
+    m_delegationHandle.Unsubscribe();
+    m_embassyHandle.Unsubscribe();
+    m_syncArchive.SetID(0xffffffffu);
 }
 
-// XP2 pending 0x2982250
-void DiplomaticRelations::LogDeal(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::Diplomacy::Deal::ProposalAction status, const GameCore::Diplomacy::Deal::Instance & deal) {
-    /* XP2 assembly
-    0x2982250: push   rbp
-    0x2982251: push   r15
-    0x2982253: push   r14
-    0x2982255: push   r13
-    0x2982257: push   r12
-    0x2982259: push   rbx
-    0x298225a: sub    rsp,0x168
-    0x2982261: mov    r14,r8
-    0x2982264: mov    ebp,ecx
-    0x2982266: mov    r15,rdx
-    0x2982269: mov    rbx,rsi
-    0x298226c: lea    rsi,[rip+0x5b5fff]        # 2f38272 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x6d2>
-    0x2982273: lea    rdi,[rsp+0x8]
-    0x2982278: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x298227d: lea    eax,[rbp-0x1]
-    0x2982280: cmp    eax,0xb
-    0x2982283: ja     29822fa
-    0x2982285: lea    rcx,[rip+0x5b5424]        # 2f376b0 <typeinfo name for FAutoVariable<eastl::vector<GameCore::Game::GreatWork, eastl::allocator>, GameCore::Game::Culture>+0x60>
-    0x298228c: movsxd rax,DWORD PTR [rcx+rax*4]
-    0x2982290: add    rax,rcx
-    0x2982293: jmp    rax
-    0x2982295: lea    rsi,[rip+0x5b6030]        # 2f382cc <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x72c>
-    0x298229c: lea    rdi,[rsp+0x8]
-    0x29822a1: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x29822a6: jmp    2982348
-    0x29822ab: lea    rsi,[rip+0x5b5fe7]        # 2f38299 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x6f9>
-    0x29822b2: lea    rdi,[rsp+0x8]
-    0x29822b7: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x29822bc: jmp    2982348
-    0x29822c1: lea    rsi,[rip+0x5b5ff6]        # 2f382be <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x71e>
-    0x29822c8: lea    rdi,[rsp+0x8]
-    0x29822cd: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x29822d2: jmp    2982348
-    0x29822d4: lea    rsi,[rip+0x5b5fa2]        # 2f3827d <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x6dd>
-    0x29822db: lea    rdi,[rsp+0x8]
-    0x29822e0: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x29822e5: jmp    2982348
-    0x29822e7: lea    rsi,[rip+0x5b5f9d]        # 2f3828b <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x6eb>
-    0x29822ee: lea    rdi,[rsp+0x8]
-    0x29822f3: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x29822f8: jmp    2982348
-    0x29822fa: lea    rsi,[rip+0x5b5ff1]        # 2f382f2 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x752>
-    0x2982301: lea    rdi,[rsp+0x8]
-    0x2982306: xor    eax,eax
-    0x2982308: mov    edx,ebp
-    0x298230a: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x298230f: jmp    2982348
-    0x2982311: lea    rsi,[rip+0x5b5fc2]        # 2f382da <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x73a>
-    0x2982318: lea    rdi,[rsp+0x8]
-    0x298231d: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2982322: jmp    2982348
-    0x2982324: lea    rsi,[rip+0x5b5fbb]        # 2f382e6 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x746>
-    0x298232b: lea    rdi,[rsp+0x8]
-    0x2982330: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2982335: jmp    2982348
-    0x2982337: lea    rsi,[rip+0x5b5f69]        # 2f382a7 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x707>
-    0x298233e: lea    rdi,[rsp+0x8]
-    0x2982343: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2982348: mov    QWORD PTR [rsp+0x48],rbx
-    0x298234d: lea    rdi,[rsp+0x18]
-    0x2982352: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2982357: mov    QWORD PTR [rsp+0x40],r15
-    0x298235c: lea    rdi,[rsp+0x10]
-    0x2982361: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2982366: mov    rdi,r14
-    0x2982369: call   1f27850 <GameCore::Diplomacy::Deal::Instance::GetItems() const@plt>
-    0x298236e: mov    rbp,rax
-    0x2982371: mov    rdi,rbp
-    0x2982374: call   1ea5750 <eastl::vector<std::__1::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance, std::__1::default_delete<GameCore::Diplomacy::Deal::Item::Instance> >, eastl::allocator>::begin() const@plt>
-    0x2982379: mov    rbx,rax
-    0x298237c: mov    rdi,rbp
-    0x298237f: call   1eabcd0 <eastl::vector<std::__1::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance, std::__1::default_delete<GameCore::Diplomacy::Deal::Item::Instance> >, eastl::allocator>::end() const@plt>
-    0x2982384: mov    QWORD PTR [rsp+0x50],rax
-    0x2982389: cmp    rbx,rax
-    0x298238c: je     298247c
-    0x2982392: lea    r13,[rsp+0x58]
-    0x2982397: lea    r14,[rsp+0x30]
-    0x298239c: nop    DWORD PTR [rax+0x0]
-    0x29823a0: cmp    QWORD PTR [rbx],0x0
-    0x29823a4: je     298246d
-    0x29823aa: mov    rdi,r13
-    0x29823ad: call   1f22c30 <String::Buffer<256u, (String::Encoding)0>::Buffer()@plt>
-    0x29823b2: mov    rbp,QWORD PTR [rbx]
-    0x29823b5: mov    rax,QWORD PTR [rbp+0x0]
-    0x29823b9: mov    r15,QWORD PTR [rax+0xb0]
-    0x29823c0: mov    rdi,r14
-    0x29823c3: mov    rsi,r13
-    0x29823c6: call   1f7adf0 <String::Buffer<256u, (String::Encoding)0>::GetBufferWriter()@plt>
-    0x29823cb: lea    r12,[rsp+0x30]
-    0x29823d0: mov    rdi,r12
-    0x29823d3: call   1eafae0 <String::Buffer<256u, (String::Encoding)0>::Writer::operator char*()@plt>
-    0x29823d8: mov    r14,rax
-    0x29823db: mov    rdi,r13
-    0x29823de: call   1e54630 <String::Buffer<256u, (String::Encoding)0>::GetBufferSize() const@plt>
-    0x29823e3: mov    rdi,rbp
-    0x29823e6: mov    rsi,r14
-    0x29823e9: mov    rdx,rax
-    0x29823ec: call   r15
-    0x29823ef: mov    rdi,r12
-    0x29823f2: call   1f5d420 <String::Buffer<256u, (String::Encoding)0>::Writer::~Writer()@plt>
-    0x29823f7: mov    rdi,QWORD PTR [rbx]
-    0x29823fa: mov    rax,QWORD PTR [rdi]
-    0x29823fd: call   QWORD PTR [rax+0x38]
-    0x2982400: mov    r14d,eax
-    0x2982403: mov    rdi,r13
-    0x2982406: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x298240b: mov    r15,rax
-    0x298240e: mov    rdi,QWORD PTR [rbx]
-    0x2982411: call   1fb87f0 <GameCore::Diplomacy::Deal::Item::Instance::GetDuration() const@plt>
-    0x2982416: mov    DWORD PTR [rsp+0x3c],eax
-    0x298241a: mov    rdi,QWORD PTR [rbx]
-    0x298241d: call   1ea6a30 <GameCore::Diplomacy::Deal::Item::Instance::GetFromPlayer() const@plt>
-    0x2982422: mov    r12d,eax
-    0x2982425: mov    rdi,QWORD PTR [rbx]
-    0x2982428: call   1eee650 <GameCore::Diplomacy::Deal::Item::Instance::GetToPlayer() const@plt>
-    0x298242d: mov    DWORD PTR [rsp],eax
-    0x2982430: xor    eax,eax
-    0x2982432: lea    rdi,[rsp+0x10]
-    0x2982437: mov    r8d,DWORD PTR [rsp+0x3c]
-    0x298243c: lea    rsi,[rip+0x5b5ebe]        # 2f38301 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x761>
-    0x2982443: mov    edx,r14d
-    0x2982446: mov    rcx,r15
-    0x2982449: mov    r9d,r12d
-    0x298244c: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2982451: lea    rdi,[rsp+0x18]
-    0x2982456: lea    rsi,[rsp+0x10]
-    0x298245b: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2982460: mov    rdi,r13
-    0x2982463: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
-    0x2982468: lea    r14,[rsp+0x30]
-    0x298246d: add    rbx,0x8
-    0x2982471: cmp    QWORD PTR [rsp+0x50],rbx
-    0x2982476: jne    29823a0
-    0x298247c: mov    rdi,QWORD PTR [rsp+0x48]
-    0x2982481: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2982486: mov    ebx,eax
-    0x2982488: mov    rdi,QWORD PTR [rsp+0x40]
-    0x298248d: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2982492: mov    ebp,eax
-    0x2982494: lea    rdi,[rsp+0x28]
-    0x2982499: lea    rsi,[rsp+0x8]
-    0x298249e: call   1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x29824a3: lea    rdi,[rsp+0x20]
-    0x29824a8: lea    rsi,[rsp+0x18]
-    0x29824ad: call   1f8f2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x29824b2: lea    rcx,[rsp+0x28]
-    0x29824b7: lea    r8,[rsp+0x20]
-    0x29824bc: mov    esi,ebx
-    0x29824be: mov    edx,ebp
-    0x29824c0: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x29824c5: lea    rdi,[rsp+0x20]
-    0x29824ca: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29824cf: lea    rdi,[rsp+0x28]
-    0x29824d4: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29824d9: lea    rdi,[rsp+0x10]
-    0x29824de: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29824e3: lea    rdi,[rsp+0x18]
-    0x29824e8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29824ed: lea    rdi,[rsp+0x8]
-    0x29824f2: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29824f7: add    rsp,0x168
-    0x29824fe: pop    rbx
-    0x29824ff: pop    r12
-    0x2982501: pop    r13
-    0x2982503: pop    r14
-    0x2982505: pop    r15
-    0x2982507: pop    rbp
-    0x2982508: ret
-    0x2982509: mov    rbx,rax
-    0x298250c: lea    rdi,[rsp+0x20]
-    0x2982511: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982516: jmp    298251b
-    0x2982518: mov    rbx,rax
-    0x298251b: lea    rdi,[rsp+0x28]
-    0x2982520: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982525: jmp    298255c
-    0x2982527: mov    rbx,rax
-    0x298252a: jmp    2982566
-    0x298252c: mov    rbx,rax
-    0x298252f: jmp    2982570
-    0x2982531: mov    rbx,rax
-    0x2982534: jmp    2982570
-    0x2982536: mov    rbx,rax
-    0x2982539: jmp    298255c
-    0x298253b: mov    rbx,rax
-    0x298253e: lea    rdi,[rsp+0x30]
-    0x2982543: call   1f5d420 <String::Buffer<256u, (String::Encoding)0>::Writer::~Writer()@plt>
-    0x2982548: jmp    2982552
-    0x298254a: mov    rbx,rax
-    0x298254d: jmp    298255c
-    0x298254f: mov    rbx,rax
-    0x2982552: lea    rdi,[rsp+0x58]
-    0x2982557: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
-    0x298255c: lea    rdi,[rsp+0x10]
-    0x2982561: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982566: lea    rdi,[rsp+0x18]
-    0x298256b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2982570: lea    rdi,[rsp+0x8]
-    0x2982575: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298257a: mov    rdi,rbx
-    0x298257d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2982250);
+// Linux XP2 RVA 0x2980fd0
+DiplomaticRelations * DiplomaticRelations::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Diplomacy.cpp",
+                0x102, 0x33, 0) DiplomaticRelations();
 }
 
-// XP2 pending 0x2983d30
-void DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes eInitiator, GameCore::PlayerTypes eRecipient, String::Basic szEvent, String::Basic szDetails) {
-    /* XP2 assembly
-    0x2983d30: push   rbp
-    0x2983d31: push   r15
-    0x2983d33: push   r14
-    0x2983d35: push   r13
-    0x2983d37: push   r12
-    0x2983d39: push   rbx
-    0x2983d3a: sub    rsp,0x18
-    0x2983d3e: mov    r15,r8
-    0x2983d41: mov    rbp,rcx
-    0x2983d44: mov    r14d,edx
-    0x2983d47: mov    r12d,esi
-    0x2983d4a: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2983d4f: mov    rcx,QWORD PTR [rax]
-    0x2983d52: mov    esi,0xb9fc3e2e
-    0x2983d57: mov    rdi,rax
-    0x2983d5a: call   QWORD PTR [rcx+0x48]
-    0x2983d5d: mov    rbx,rax
-    0x2983d60: test   rbx,rbx
-    0x2983d63: je     2983e48
-    0x2983d69: mov    rax,QWORD PTR [rbx]
-    0x2983d6c: mov    rdi,rbx
-    0x2983d6f: call   QWORD PTR [rax+0x38]
-    0x2983d72: test   al,al
-    0x2983d74: je     2983e48
-    0x2983d7a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2983d7f: mov    rdi,rax
-    0x2983d82: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2983d87: mov    DWORD PTR [rsp+0xc],eax
-    0x2983d8b: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2983d90: mov    rdi,rax
-    0x2983d93: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2983d98: mov    rdi,rax
-    0x2983d9b: call   1e92730 <GameCore::AI::GlobalAi::GetMayhemTracker()@plt>
-    0x2983da0: mov    rdi,rax
-    0x2983da3: call   1f0ea20 <GameCore::AI::MayhemTracker::GetMayhem() const@plt>
-    0x2983da8: movss  DWORD PTR [rsp+0x8],xmm0
-    0x2983dae: mov    edi,r12d
-    0x2983db1: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2983db6: mov    rdi,rax
-    0x2983db9: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2983dbe: mov    rdi,rax
-    0x2983dc1: mov    esi,r14d
-    0x2983dc4: call   1fb89b8 <GameCore::Player::Diplomacy::GetVisibilityOn(GameCore::PlayerTypes) const@plt>
-    0x2983dc9: mov    QWORD PTR [rsp+0x10],rax
-    0x2983dce: lea    rsi,[rip+0x478f7d]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2983dd5: mov    rdi,rsp
-    0x2983dd8: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2983ddd: mov    rdi,rbp
-    0x2983de0: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2983de5: mov    r13,rax
-    0x2983de8: mov    rdi,r15
-    0x2983deb: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2983df0: mov    rbp,rax
-    0x2983df3: movss  xmm0,DWORD PTR [rsp+0x8]
-    0x2983df9: cvtss2sd xmm0,xmm0
-    0x2983dfd: lea    rsi,[rip+0x5b45e9]        # 2f383ed <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x84d>
-    0x2983e04: mov    rdi,rsp
-    0x2983e07: mov    al,0x1
-    0x2983e09: mov    edx,DWORD PTR [rsp+0xc]
-    0x2983e0d: mov    ecx,r12d
-    0x2983e10: mov    r8d,r14d
-    0x2983e13: mov    r9,r13
-    0x2983e16: push   QWORD PTR [rsp+0x10]
-    0x2983e1a: push   rbp
-    0x2983e1b: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2983e20: add    rsp,0x10
-    0x2983e24: mov    rax,QWORD PTR [rbx]
-    0x2983e27: mov    rbp,QWORD PTR [rax+0x10]
-    0x2983e2b: mov    rdi,rsp
-    0x2983e2e: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2983e33: mov    rcx,rax
-    0x2983e36: xor    eax,eax
-    0x2983e38: mov    rdi,rbx
-    0x2983e3b: mov    rsi,rcx
-    0x2983e3e: call   rbp
-    0x2983e40: mov    rdi,rsp
-    0x2983e43: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2983e48: add    rsp,0x18
-    0x2983e4c: pop    rbx
-    0x2983e4d: pop    r12
-    0x2983e4f: pop    r13
-    0x2983e51: pop    r14
-    0x2983e53: pop    r15
-    0x2983e55: pop    rbp
-    0x2983e56: ret
-    0x2983e57: mov    rbx,rax
-    0x2983e5a: mov    rdi,rsp
-    0x2983e5d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2983e62: mov    rdi,rbx
-    0x2983e65: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2983d30);
+// Linux XP2 RVA 0x2980ec0
+void DiplomaticRelations::SetJointWarTarget(GameCore::PlayerTypes initiator,
+                                            GameCore::PlayerTypes partner,
+                                            GameCore::PlayerTypes target) {
+    auto & relationship = GetSymmetricDeal(initiator, partner, m_jointWarTarget.edit());
+    relationship.Value = target;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 
-// XP2 pending 0x2984c20
-String::Basic DiplomaticRelations::GetWarTypeString(GameCore::WarTypes war) const {
-    /* XP2 assembly
-    0x2984c20: push   rbp
-    0x2984c21: push   rbx
-    0x2984c22: push   rax
-    0x2984c23: mov    ebp,edx
-    0x2984c25: mov    rbx,rdi
-    0x2984c28: lea    rsi,[rip+0x478123]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2984c2f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2984c34: cmp    ebp,0x1d3fe968
-    0x2984c3a: jle    2984c7c
-    0x2984c3c: cmp    ebp,0x4599ae3e
-    0x2984c42: jg     2984cbc
-    0x2984c44: cmp    ebp,0x38eb3ceb
-    0x2984c4a: jg     2984d2c
-    0x2984c50: cmp    ebp,0x1d3fe969
-    0x2984c56: je     2984db0
-    0x2984c5c: cmp    ebp,0x21d37fe8
-    0x2984c62: jne    2984e36
-    0x2984c68: lea    rsi,[rip+0x5b37cb]        # 2f3843a <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x89a>
-    0x2984c6f: mov    rdi,rbx
-    0x2984c72: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984c77: jmp    2984e36
-    0x2984c7c: cmp    ebp,0xfff75c0d
-    0x2984c82: jle    2984cf4
-    0x2984c84: cmp    ebp,0x9e5f2ad
-    0x2984c8a: jg     2984d58
-    0x2984c90: cmp    ebp,0xfff75c0e
-    0x2984c96: je     2984dc1
-    0x2984c9c: cmp    ebp,0x1f4de45
-    0x2984ca2: jne    2984e36
-    0x2984ca8: lea    rsi,[rip+0x5b37cf]        # 2f3847e <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8de>
-    0x2984caf: mov    rdi,rbx
-    0x2984cb2: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984cb7: jmp    2984e36
-    0x2984cbc: cmp    ebp,0x73b8c965
-    0x2984cc2: jg     2984d84
-    0x2984cc8: cmp    ebp,0x4599ae3f
-    0x2984cce: je     2984dd2
-    0x2984cd4: cmp    ebp,0x5064ce64
-    0x2984cda: jne    2984e36
-    0x2984ce0: lea    rsi,[rip+0x5b377b]        # 2f38462 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8c2>
-    0x2984ce7: mov    rdi,rbx
-    0x2984cea: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984cef: jmp    2984e36
-    0x2984cf4: cmp    ebp,0xab59e8ec
-    0x2984cfa: je     2984de3
-    0x2984d00: cmp    ebp,0xd75800ed
-    0x2984d06: je     2984df4
-    0x2984d0c: cmp    ebp,0xfb189687
-    0x2984d12: jne    2984e36
-    0x2984d18: lea    rsi,[rip+0x5b31d3]        # 2f37ef2 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x352>
-    0x2984d1f: mov    rdi,rbx
-    0x2984d22: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984d27: jmp    2984e36
-    0x2984d2c: cmp    ebp,0x38eb3cec
-    0x2984d32: je     2984e05
-    0x2984d38: cmp    ebp,0x4396d725
-    0x2984d3e: jne    2984e36
-    0x2984d44: lea    rsi,[rip+0x5b3704]        # 2f3844f <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8af>
-    0x2984d4b: mov    rdi,rbx
-    0x2984d4e: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984d53: jmp    2984e36
-    0x2984d58: cmp    ebp,0x9e5f2ae
-    0x2984d5e: je     2984e16
-    0x2984d64: cmp    ebp,0x114b1c94
-    0x2984d6a: jne    2984e36
-    0x2984d70: lea    rsi,[rip+0x5b36b6]        # 2f3842d <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x88d>
-    0x2984d77: mov    rdi,rbx
-    0x2984d7a: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984d7f: jmp    2984e36
-    0x2984d84: cmp    ebp,0x75729ccc
-    0x2984d8a: je     2984e27
-    0x2984d90: cmp    ebp,0x73b8c966
-    0x2984d96: jne    2984e36
-    0x2984d9c: lea    rsi,[rip+0x5b3668]        # 2f3840b <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x86b>
-    0x2984da3: mov    rdi,rbx
-    0x2984da6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984dab: jmp    2984e36
-    0x2984db0: lea    rsi,[rip+0x5b36a1]        # 2f38458 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8b8>
-    0x2984db7: mov    rdi,rbx
-    0x2984dba: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984dbf: jmp    2984e36
-    0x2984dc1: lea    rsi,[rip+0x5b364f]        # 2f38417 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x877>
-    0x2984dc8: mov    rdi,rbx
-    0x2984dcb: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984dd0: jmp    2984e36
-    0x2984dd2: lea    rsi,[rip+0x5b366a]        # 2f38443 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8a3>
-    0x2984dd9: mov    rdi,rbx
-    0x2984ddc: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984de1: jmp    2984e36
-    0x2984de3: lea    rsi,[rip+0x5b36b5]        # 2f3849f <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8ff>
-    0x2984dea: mov    rdi,rbx
-    0x2984ded: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984df2: jmp    2984e36
-    0x2984df4: lea    rsi,[rip+0x5b3674]        # 2f3846f <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8cf>
-    0x2984dfb: mov    rdi,rbx
-    0x2984dfe: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984e03: jmp    2984e36
-    0x2984e05: lea    rsi,[rip+0x5b3680]        # 2f3848c <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8ec>
-    0x2984e0c: mov    rdi,rbx
-    0x2984e0f: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984e14: jmp    2984e36
-    0x2984e16: lea    rsi,[rip+0x5b35f5]        # 2f38412 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x872>
-    0x2984e1d: mov    rdi,rbx
-    0x2984e20: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984e25: jmp    2984e36
-    0x2984e27: lea    rsi,[rip+0x5b35f4]        # 2f38422 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x882>
-    0x2984e2e: mov    rdi,rbx
-    0x2984e31: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2984e36: mov    rax,rbx
-    0x2984e39: add    rsp,0x8
-    0x2984e3d: pop    rbx
-    0x2984e3e: pop    rbp
-    0x2984e3f: ret
-    0x2984e40: mov    rbp,rax
-    0x2984e43: mov    rdi,rbx
-    0x2984e46: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2984e4b: mov    rdi,rbp
-    0x2984e4e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2984c20);
+// Linux XP2 RVA 0x2983170
+bool DiplomaticRelations::IsAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a != b && GetSymmetricDealValue(a, b, m_TypeofAlliance.get()) != static_cast<GameCore::AllianceTypes>(-1);
 }
 
-// XP2 pending 0x2985c20
-String::Basic DiplomaticRelations::GetGrievanceChangeTooltip(GameCore::PlayerTypes eTarget, GameCore::PlayerTypes eInitiator) {
-    /* XP2 assembly
-    0x2985c20: push   rbp
-    0x2985c21: push   r15
-    0x2985c23: push   r14
-    0x2985c25: push   rbx
-    0x2985c26: push   rax
-    0x2985c27: mov    r14d,ecx
-    0x2985c2a: mov    r15d,edx
-    0x2985c2d: mov    rbp,rsi
-    0x2985c30: mov    rbx,rdi
-    0x2985c33: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2985c38: mov    rdi,rbp
-    0x2985c3b: mov    esi,r15d
-    0x2985c3e: mov    edx,r14d
-    0x2985c41: mov    rcx,rbx
-    0x2985c44: call   1f49740 <GameCore::Game::DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>*)@plt>
-    0x2985c49: mov    rax,rbx
-    0x2985c4c: add    rsp,0x8
-    0x2985c50: pop    rbx
-    0x2985c51: pop    r14
-    0x2985c53: pop    r15
-    0x2985c55: pop    rbp
-    0x2985c56: ret
-    0x2985c57: mov    rbp,rax
-    0x2985c5a: mov    rdi,rbx
-    0x2985c5d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985c62: mov    rdi,rbp
-    0x2985c65: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985c20);
+// Linux XP2 RVA 0x2983880
+bool DiplomaticRelations::IsPermanentlyAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a != b && GetSymmetricDealValue(a, b, m_isPermanentlyAllied.get());
 }
 
-// XP2 pending 0x2985c70
-void DiplomaticRelations::LogGaveInfluence(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2, int iNumTokens) {
-    /* XP2 assembly
-    0x2985c70: push   rbp
-    0x2985c71: push   rbx
-    0x2985c72: sub    rsp,0x18
-    0x2985c76: mov    rbp,rdx
-    0x2985c79: test   ecx,ecx
-    0x2985c7b: jle    2985cda
-    0x2985c7d: mov    rdi,rsi
-    0x2985c80: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985c85: mov    ebx,eax
-    0x2985c87: mov    rdi,rbp
-    0x2985c8a: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985c8f: mov    ebp,eax
-    0x2985c91: lea    rsi,[rip+0x5b25cb]        # 2f38263 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x6c3>
-    0x2985c98: lea    rdi,[rsp+0x10]
-    0x2985c9d: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985ca2: lea    rsi,[rip+0x4770a9]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2985ca9: lea    rdi,[rsp+0x8]
-    0x2985cae: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985cb3: lea    rcx,[rsp+0x10]
-    0x2985cb8: lea    r8,[rsp+0x8]
-    0x2985cbd: mov    esi,ebx
-    0x2985cbf: mov    edx,ebp
-    0x2985cc1: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2985cc6: lea    rdi,[rsp+0x8]
-    0x2985ccb: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985cd0: lea    rdi,[rsp+0x10]
-    0x2985cd5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985cda: add    rsp,0x18
-    0x2985cde: pop    rbx
-    0x2985cdf: pop    rbp
-    0x2985ce0: ret
-    0x2985ce1: mov    rbx,rax
-    0x2985ce4: lea    rdi,[rsp+0x8]
-    0x2985ce9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985cee: jmp    2985cf3
-    0x2985cf0: mov    rbx,rax
-    0x2985cf3: lea    rdi,[rsp+0x10]
-    0x2985cf8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985cfd: mov    rdi,rbx
-    0x2985d00: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985c70);
+// Linux XP2 RVA 0x2983190
+int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                                  ::String::Basic * TooltipString) const {
+    const GameCore::Game::GlobalParameters * const & globals =
+        GameCore::Context::Globals::GetParameters();
+    const GameCore::Player::Instance & player1 = GameCore::Player::Manager::GetInstance().GetPlayer(a);
+    const GameCore::Player::Diplomacy & pDiplomacy1 = player1.GetDiplomacy();
+    const GameCore::Player::Instance & player2 = GameCore::Player::Manager::GetInstance().GetPlayer(b);
+    const GameCore::Player::Diplomacy & pDiplomacy2 = player2.GetDiplomacy();
+    int multiplier = globals->ALLIANCE_POINTS_MULTIPLIER();
+    int points = globals->ALLIANCE_POINTS_MULTIPLIER();
+    if (TooltipString) {
+        Localization::String tempLocString =
+            Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_DEFAULT");
+        tempLocString << (static_cast<float>(points) / multiplier);
+        TooltipString->Append(tempLocString.toUTF8());
+    }
+
+    int tradePoints = 0;
+    if (GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(a, b)) {
+        tradePoints = globals->ALLIANCE_POINTS_FOR_TRADE() +
+                      pDiplomacy1.GetAlliancePointsForTradeModifier() +
+                      pDiplomacy2.GetAlliancePointsForTradeModifier();
+    }
+    points += tradePoints;
+    if (TooltipString) {
+        Localization::String tempLocString =
+            Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_TRADE_ROUTES_TO_THEM");
+        tempLocString << (static_cast<float>(tradePoints) / multiplier);
+        TooltipString->Append(tempLocString.toUTF8());
+    }
+
+    tradePoints = 0;
+    if (GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(b, a)) {
+        tradePoints = globals->ALLIANCE_POINTS_FOR_TRADE() +
+                      pDiplomacy1.GetAlliancePointsForTradeModifier() +
+                      pDiplomacy2.GetAlliancePointsForTradeModifier();
+    }
+    points += tradePoints;
+    if (TooltipString) {
+        Localization::String tempLocString =
+            Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_TRADE_ROUTES_FROM_THEM");
+        tempLocString << (static_cast<float>(tradePoints) / multiplier);
+        TooltipString->Append(tempLocString.toUTF8());
+    }
+
+    int warPoints = pDiplomacy1.GetAlliancePointsForCommonEnemyModifier() +
+                    pDiplomacy2.GetAlliancePointsForCommonEnemyModifier();
+    int pointsFromWar = 0;
+    if (warPoints) {
+        for (GameCore::PlayerTypes otherPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+            if (player1.IsAtWarWith(otherPlayer) && player2.IsAtWarWith(otherPlayer)) {
+                pointsFromWar = warPoints;
+                break;
+            }
+        }
+        points += pointsFromWar;
+        if (TooltipString) {
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_COMMON_ENEMY");
+            tempLocString << (static_cast<float>(pointsFromWar) / multiplier);
+            TooltipString->Append(tempLocString.toUTF8());
+        }
+    }
+
+    const auto society =
+        GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(a, b);
+    if (society != static_cast<decltype(society)>(-1)) {
+        const int societyPoints = globals->ALLIANCE_POINTS_FOR_SOCIETY();
+        points += societyPoints;
+        if (TooltipString) {
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_SOCIETIES");
+            tempLocString << (static_cast<float>(societyPoints) / multiplier);
+            TooltipString->Append(tempLocString.toUTF8());
+        }
+    }
+
+    int iModifier = pDiplomacy1.GetAlliancePointsModifier();
+    if (iModifier) {
+        points += iModifier;
+        if (TooltipString) {
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_YOUR_MODIFIER");
+            tempLocString << (static_cast<float>(iModifier) / multiplier);
+            TooltipString->Append(tempLocString.toUTF8());
+        }
+    }
+    iModifier = pDiplomacy2.GetAlliancePointsModifier();
+    if (iModifier) {
+        points += iModifier;
+        if (TooltipString) {
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_THEIR_MODIFIER");
+            tempLocString << (static_cast<float>(iModifier) / multiplier);
+            TooltipString->Append(tempLocString.toUTF8());
+        }
+    }
+
+    const GameCore::Player::Governors & kPlayerGovernorsA =
+        GameCore::Player::Governors::Get(a);
+    for (const GameCore::Governor::Instance & gov : kPlayerGovernorsA) {
+        if (gov.GetAssignedCity()) {
+            if (const GameCore::Governor::Instance * pkGovernor =
+                    kPlayerGovernorsA.GetAssignedGovernor(gov.GetAssignedCity())) {
+                if (pkGovernor->IsEstablished()) {
+                    const int iPointsFromGovernors = pkGovernor->GetAlliancePoints();
+                    if (iPointsFromGovernors > 0) {
+                        points += iPointsFromGovernors;
+                        if (TooltipString) {
+                            Localization::String tempLocString = Localization::Lookup(
+                                "LOC_ALLIANCE_POINTS_FROM_YOUR_GOVERNOR");
+                            tempLocString << (static_cast<float>(iPointsFromGovernors) / multiplier);
+                            TooltipString->Append(tempLocString.toUTF8());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    const GameCore::Player::Governors & kPlayerGovernorsB =
+        GameCore::Player::Governors::Get(b);
+    for (const GameCore::Governor::Instance & gov : kPlayerGovernorsB) {
+        if (gov.GetAssignedCity()) {
+            if (const GameCore::Governor::Instance * pkGovernor =
+                    kPlayerGovernorsB.GetAssignedGovernor(gov.GetAssignedCity())) {
+                if (pkGovernor->IsEstablished()) {
+                    const int iPointsFromGovernors = pkGovernor->GetAlliancePoints();
+                    if (iPointsFromGovernors > 0) {
+                        points += iPointsFromGovernors;
+                        if (TooltipString) {
+                            Localization::String tempLocString = Localization::Lookup(
+                                "LOC_ALLIANCE_POINTS_FROM_THEIR_GOVERNOR");
+                            tempLocString << (static_cast<float>(iPointsFromGovernors) / multiplier);
+                            TooltipString->Append(tempLocString.toUTF8());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return points;
 }
 
-// XP2 pending 0x2985d10
-void DiplomaticRelations::LogDenouncement(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2) {
-    /* XP2 assembly
-    0x2985d10: push   rbp
-    0x2985d11: push   rbx
-    0x2985d12: sub    rsp,0x18
-    0x2985d16: mov    rbp,rdx
-    0x2985d19: mov    rdi,rsi
-    0x2985d1c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985d21: mov    ebx,eax
-    0x2985d23: mov    rdi,rbp
-    0x2985d26: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985d2b: mov    ebp,eax
-    0x2985d2d: lea    rsi,[rip+0x5d3e7e]        # 2f59bb2 <typeinfo name for GameCore::Player::Diplomacy::ExpelFromTerritory(GameCore::PlayerTypes, GameCore::Player::Diplomacy::ExpelReason, GameCore::PlotCoord*)::$_1+0x122>
-    0x2985d34: lea    rdi,[rsp+0x10]
-    0x2985d39: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985d3e: lea    rsi,[rip+0x47700d]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2985d45: lea    rdi,[rsp+0x8]
-    0x2985d4a: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985d4f: lea    rcx,[rsp+0x10]
-    0x2985d54: lea    r8,[rsp+0x8]
-    0x2985d59: mov    esi,ebx
-    0x2985d5b: mov    edx,ebp
-    0x2985d5d: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2985d62: lea    rdi,[rsp+0x8]
-    0x2985d67: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985d6c: lea    rdi,[rsp+0x10]
-    0x2985d71: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985d76: add    rsp,0x18
-    0x2985d7a: pop    rbx
-    0x2985d7b: pop    rbp
-    0x2985d7c: ret
-    0x2985d7d: mov    rbx,rax
-    0x2985d80: lea    rdi,[rsp+0x8]
-    0x2985d85: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985d8a: jmp    2985d8f
-    0x2985d8c: mov    rbx,rax
-    0x2985d8f: lea    rdi,[rsp+0x10]
-    0x2985d94: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985d99: mov    rdi,rbx
-    0x2985d9c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985d10);
+// Linux XP2 RVA 0x29838e0
+void DiplomaticRelations::SetHasDeclaredFriendship(GameCore::PlayerTypes a,
+                                                    GameCore::PlayerTypes b,
+                                                    bool friendship) {
+    auto & relationship = GetSymmetricDeal(a, b, m_hasDeclaredFriendship.edit());
+    relationship.Value = friendship;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
+    if (friendship) {
+        signals.OnFriendshipDeclared.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+        LogDiplomaticEvent(a, b, "Declared Friends", "");
+    } else {
+        signals.OnFriendshipEnded.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+        LogDiplomaticEvent(a, b, "Friendship Ends", "");
+    }
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xeaa9d373, 0x8654469f),
+        GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(a)),
+        GameCore::Reporting::Value(0xa1fbc372, static_cast<int>(b)),
+        GameCore::Reporting::Value(0x15808e44, relationship.Value));
 }
 
-// XP2 pending 0x2985db0
-void DiplomaticRelations::LogCityConquered(GameCore::PlayerTypes ePrevOwner, const GameCore::City::Instance * pkNewCity) {
-    /* XP2 assembly
-    0x2985db0: push   rbp
-    0x2985db1: push   r14
-    0x2985db3: push   rbx
-    0x2985db4: sub    rsp,0x10
-    0x2985db8: mov    rbx,rdx
-    0x2985dbb: mov    r14d,esi
-    0x2985dbe: mov    rdi,rbx
-    0x2985dc1: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x2985dc6: mov    ebp,eax
-    0x2985dc8: lea    rsi,[rip+0x5b2555]        # 2f38324 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x784>
-    0x2985dcf: lea    rdi,[rsp+0x8]
-    0x2985dd4: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985dd9: mov    rax,QWORD PTR [rbx]
-    0x2985ddc: mov    rdi,rbx
-    0x2985ddf: call   QWORD PTR [rax+0x30]
-    0x2985de2: mov    rdi,rsp
-    0x2985de5: mov    rsi,rax
-    0x2985de8: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985ded: lea    rcx,[rsp+0x8]
-    0x2985df2: mov    r8,rsp
-    0x2985df5: mov    esi,ebp
-    0x2985df7: mov    edx,r14d
-    0x2985dfa: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2985dff: mov    rdi,rsp
-    0x2985e02: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985e07: lea    rdi,[rsp+0x8]
-    0x2985e0c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985e11: add    rsp,0x10
-    0x2985e15: pop    rbx
-    0x2985e16: pop    r14
-    0x2985e18: pop    rbp
-    0x2985e19: ret
-    0x2985e1a: mov    rbx,rax
-    0x2985e1d: mov    rdi,rsp
-    0x2985e20: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985e25: jmp    2985e2a
-    0x2985e27: mov    rbx,rax
-    0x2985e2a: lea    rdi,[rsp+0x8]
-    0x2985e2f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985e34: mov    rdi,rbx
-    0x2985e37: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985db0);
+// Linux XP2 RVA 0x2983ba0
+bool DiplomaticRelations::IsAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    if (a == b) return false;
+    return GetSymmetricDealValue(a, b, m_atWar.get()) != static_cast<GameCore::WarTypes>(-1);
 }
 
-// XP2 pending 0x2985e40
-void DiplomaticRelations::LogDelegation(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2) {
-    /* XP2 assembly
-    0x2985e40: push   rbp
-    0x2985e41: push   rbx
-    0x2985e42: sub    rsp,0x18
-    0x2985e46: mov    rbp,rdx
-    0x2985e49: mov    rdi,rsi
-    0x2985e4c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985e51: mov    ebx,eax
-    0x2985e53: mov    rdi,rbp
-    0x2985e56: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985e5b: mov    ebp,eax
-    0x2985e5d: lea    rsi,[rip+0x5d3e1f]        # 2f59c83 <typeinfo name for GameCore::Player::Diplomacy::ExpelFromTerritory(GameCore::PlayerTypes, GameCore::Player::Diplomacy::ExpelReason, GameCore::PlotCoord*)::$_1+0x1f3>
-    0x2985e64: lea    rdi,[rsp+0x10]
-    0x2985e69: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985e6e: lea    rsi,[rip+0x476edd]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2985e75: lea    rdi,[rsp+0x8]
-    0x2985e7a: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985e7f: lea    rcx,[rsp+0x10]
-    0x2985e84: lea    r8,[rsp+0x8]
-    0x2985e89: mov    esi,ebx
-    0x2985e8b: mov    edx,ebp
-    0x2985e8d: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2985e92: lea    rdi,[rsp+0x8]
-    0x2985e97: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985e9c: lea    rdi,[rsp+0x10]
-    0x2985ea1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985ea6: add    rsp,0x18
-    0x2985eaa: pop    rbx
-    0x2985eab: pop    rbp
-    0x2985eac: ret
-    0x2985ead: mov    rbx,rax
-    0x2985eb0: lea    rdi,[rsp+0x8]
-    0x2985eb5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985eba: jmp    2985ebf
-    0x2985ebc: mov    rbx,rax
-    0x2985ebf: lea    rdi,[rsp+0x10]
-    0x2985ec4: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985ec9: mov    rdi,rbx
-    0x2985ecc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985e40);
+// Linux XP2 RVA 0x2983be0
+void DiplomaticRelations::DecayGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
+    auto & grievance = GetSymmetricDeal(a, b, m_numGrievances.edit());
+    auto & holder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
+    const int iDelta = ComputeGrievanceChangePerTurn(a, b, nullptr);
+    const int newValue = grievance.Value + iDelta;
+    grievance.Value = newValue < 0 ? 0 : newValue;
+    if (newValue <= 0) holder.Value = static_cast<GameCore::PlayerTypes>(-1);
 }
 
-// XP2 pending 0x2985ee0
-void DiplomaticRelations::LogEmbassy(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2) {
-    /* XP2 assembly
-    0x2985ee0: push   rbp
-    0x2985ee1: push   rbx
-    0x2985ee2: sub    rsp,0x18
-    0x2985ee6: mov    rbp,rdx
-    0x2985ee9: mov    rdi,rsi
-    0x2985eec: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985ef1: mov    ebx,eax
-    0x2985ef3: mov    rdi,rbp
-    0x2985ef6: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985efb: mov    ebp,eax
-    0x2985efd: lea    rsi,[rip+0x5d3d95]        # 2f59c99 <typeinfo name for GameCore::Player::Diplomacy::ExpelFromTerritory(GameCore::PlayerTypes, GameCore::Player::Diplomacy::ExpelReason, GameCore::PlotCoord*)::$_1+0x209>
-    0x2985f04: lea    rdi,[rsp+0x10]
-    0x2985f09: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985f0e: lea    rsi,[rip+0x476e3d]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2985f15: lea    rdi,[rsp+0x8]
-    0x2985f1a: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2985f1f: lea    rcx,[rsp+0x10]
-    0x2985f24: lea    r8,[rsp+0x8]
-    0x2985f29: mov    esi,ebx
-    0x2985f2b: mov    edx,ebp
-    0x2985f2d: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2985f32: lea    rdi,[rsp+0x8]
-    0x2985f37: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985f3c: lea    rdi,[rsp+0x10]
-    0x2985f41: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985f46: add    rsp,0x18
-    0x2985f4a: pop    rbx
-    0x2985f4b: pop    rbp
-    0x2985f4c: ret
-    0x2985f4d: mov    rbx,rax
-    0x2985f50: lea    rdi,[rsp+0x8]
-    0x2985f55: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985f5a: jmp    2985f5f
-    0x2985f5c: mov    rbx,rax
-    0x2985f5f: lea    rdi,[rsp+0x10]
-    0x2985f64: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2985f69: mov    rdi,rbx
-    0x2985f6c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985ee0);
+// Linux XP2 RVA 0x2983c70
+void DiplomaticRelations::SetHasMet(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
+    auto & relationship = GetSymmetricDeal(a, b, m_hasMet.edit());
+    relationship.Value = true;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    LogDiplomaticEvent(a, b, "Met", "");
 }
 
-// XP2 pending 0x2985f80
-void DiplomaticRelations::LogPromiseMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise) {
-    /* XP2 assembly
-    0x2985f80: push   rbp
-    0x2985f81: push   r15
-    0x2985f83: push   r14
-    0x2985f85: push   rbx
-    0x2985f86: sub    rsp,0x18
-    0x2985f8a: mov    r14,rdx
-    0x2985f8d: lea    r15,[rip+0x476dbe]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2985f94: cmp    ecx,0xfadf5054
-    0x2985f9a: jg     2985fb5
-    0x2985f9c: cmp    ecx,0xc298a89c
-    0x2985fa2: je     2985fce
-    0x2985fa4: cmp    ecx,0xef5ea8c1
-    0x2985faa: jne    2985fde
-    0x2985fac: lea    r15,[rip+0x5b237e]        # 2f38331 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x791>
-    0x2985fb3: jmp    2985fde
-    0x2985fb5: cmp    ecx,0xfadf5055
-    0x2985fbb: je     2985fd7
-    0x2985fbd: cmp    ecx,0x1347b09f
-    0x2985fc3: jne    2985fde
-    0x2985fc5: lea    r15,[rip+0x5b2374]        # 2f38340 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7a0>
-    0x2985fcc: jmp    2985fde
-    0x2985fce: lea    r15,[rip+0x58aea6]        # 2f10e7b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x30b>
-    0x2985fd5: jmp    2985fde
-    0x2985fd7: lea    r15,[rip+0x57e788]        # 2f04766 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x226>
-    0x2985fde: mov    rdi,rsi
-    0x2985fe1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985fe6: mov    ebp,eax
-    0x2985fe8: mov    rdi,r14
-    0x2985feb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2985ff0: mov    ebx,eax
-    0x2985ff2: lea    rsi,[rip+0x5b2351]        # 2f3834a <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7aa>
-    0x2985ff9: lea    rdi,[rsp+0x10]
-    0x2985ffe: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2986003: lea    rdi,[rsp+0x8]
-    0x2986008: mov    rsi,r15
-    0x298600b: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2986010: lea    rcx,[rsp+0x10]
-    0x2986015: lea    r8,[rsp+0x8]
-    0x298601a: mov    esi,ebp
-    0x298601c: mov    edx,ebx
-    0x298601e: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2986023: lea    rdi,[rsp+0x8]
-    0x2986028: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298602d: lea    rdi,[rsp+0x10]
-    0x2986032: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986037: add    rsp,0x18
-    0x298603b: pop    rbx
-    0x298603c: pop    r14
-    0x298603e: pop    r15
-    0x2986040: pop    rbp
-    0x2986041: ret
-    0x2986042: mov    rbx,rax
-    0x2986045: lea    rdi,[rsp+0x8]
-    0x298604a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298604f: jmp    2986054
-    0x2986051: mov    rbx,rax
-    0x2986054: lea    rdi,[rsp+0x10]
-    0x2986059: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298605e: mov    rdi,rbx
-    0x2986061: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2985f80);
+// Linux XP2 RVA 0x2983e90
+void DiplomaticRelations::SetIsAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                      GameCore::AllianceTypes allied) {
+    auto & relationship = GetSymmetricDeal(a, b, m_TypeofAlliance.edit());
+    if (relationship.Value == allied &&
+        relationship.GameTurn == GameCore::Context::Globals::GetGame()->GetCurrentGameTurn())
+        return;
+    const GameCore::AllianceTypes oldValue = relationship.Value;
+    relationship.Value = allied;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
+    if (allied != static_cast<GameCore::AllianceTypes>(-1)) {
+        signals.OnAllianceDeclared.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b), allied);
+        SetIsInDefensivePact(a, b, true);
+        LogDiplomaticEvent(a, b, "Allied", "");
+    } else {
+        signals.OnAllianceEnded.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b), oldValue);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x068c17ef),
+                                         static_cast<int>(a), static_cast<int>(b),
+                                         static_cast<int>(oldValue));
+        SetIsInDefensivePact(a, b, false);
+        LogDiplomaticEvent(a, b, "Alliance Ends", "");
+    }
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xeaa9d373, 0x450c5dde),
+        GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(a)),
+        GameCore::Reporting::Value(0xa1fbc372, static_cast<int>(b)),
+        GameCore::Reporting::Value(0x15808e44, relationship.Value != AllianceTypes(0)));
+
+    if (GameCore::Player::Manager::GetInstance().GetPlayer(a).GetDiplomacy().IsAlliancesProvideSharedVis() ||
+        GameCore::Player::Manager::GetInstance().GetPlayer(b).GetDiplomacy().IsAlliancesProvideSharedVis()) {
+        if (allied != AllianceTypes(-1) && oldValue == AllianceTypes(-1)) {
+            Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(a, b);
+            Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(b, a);
+        } else if (allied == AllianceTypes(-1) && oldValue != AllianceTypes(-1)) {
+            Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(a, b);
+            Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(b, a);
+        }
+    }
 }
 
-// XP2 pending 0x2986070
-void DiplomaticRelations::LogPromiseRefused(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise) {
-    /* XP2 assembly
-    0x2986070: push   rbp
-    0x2986071: push   r15
-    0x2986073: push   r14
-    0x2986075: push   rbx
-    0x2986076: sub    rsp,0x18
-    0x298607a: mov    r14,rdx
-    0x298607d: lea    r15,[rip+0x476cce]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2986084: cmp    ecx,0xfadf5054
-    0x298608a: jg     29860a5
-    0x298608c: cmp    ecx,0xc298a89c
-    0x2986092: je     29860be
-    0x2986094: cmp    ecx,0xef5ea8c1
-    0x298609a: jne    29860ce
-    0x298609c: lea    r15,[rip+0x5b228e]        # 2f38331 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x791>
-    0x29860a3: jmp    29860ce
-    0x29860a5: cmp    ecx,0xfadf5055
-    0x29860ab: je     29860c7
-    0x29860ad: cmp    ecx,0x1347b09f
-    0x29860b3: jne    29860ce
-    0x29860b5: lea    r15,[rip+0x5b2284]        # 2f38340 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7a0>
-    0x29860bc: jmp    29860ce
-    0x29860be: lea    r15,[rip+0x58adb6]        # 2f10e7b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x30b>
-    0x29860c5: jmp    29860ce
-    0x29860c7: lea    r15,[rip+0x57e698]        # 2f04766 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x226>
-    0x29860ce: mov    rdi,rsi
-    0x29860d1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29860d6: mov    ebp,eax
-    0x29860d8: mov    rdi,r14
-    0x29860db: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29860e0: mov    ebx,eax
-    0x29860e2: lea    rsi,[rip+0x5b226e]        # 2f38357 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7b7>
-    0x29860e9: lea    rdi,[rsp+0x10]
-    0x29860ee: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29860f3: lea    rdi,[rsp+0x8]
-    0x29860f8: mov    rsi,r15
-    0x29860fb: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2986100: lea    rcx,[rsp+0x10]
-    0x2986105: lea    r8,[rsp+0x8]
-    0x298610a: mov    esi,ebp
-    0x298610c: mov    edx,ebx
-    0x298610e: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2986113: lea    rdi,[rsp+0x8]
-    0x2986118: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298611d: lea    rdi,[rsp+0x10]
-    0x2986122: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986127: add    rsp,0x18
-    0x298612b: pop    rbx
-    0x298612c: pop    r14
-    0x298612e: pop    r15
-    0x2986130: pop    rbp
-    0x2986131: ret
-    0x2986132: mov    rbx,rax
-    0x2986135: lea    rdi,[rsp+0x8]
-    0x298613a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298613f: jmp    2986144
-    0x2986141: mov    rbx,rax
-    0x2986144: lea    rdi,[rsp+0x10]
-    0x2986149: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298614e: mov    rdi,rbx
-    0x2986151: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2986070);
+// Linux XP2 RVA 0x2984270
+void DiplomaticRelations::SetIsInDefensivePact(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                                bool pact) {
+    auto & relationship = GetSymmetricDeal(a, b, m_isInDefensivePact.edit());
+    relationship.Value = pact;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
+    if (pact) {
+        signals.OnDefensivePactDeclared.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+        LogDiplomaticEvent(a, b, "Defensive Pact", "");
+    } else {
+        signals.OnDefensivePactEnded.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+        LogDiplomaticEvent(a, b, "Defensive Pact Ends", "");
+    }
 }
 
-// XP2 pending 0x2986160
-void DiplomaticRelations::LogPromiseKept(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise) {
-    /* XP2 assembly
-    0x2986160: push   rbp
-    0x2986161: push   r15
-    0x2986163: push   r14
-    0x2986165: push   rbx
-    0x2986166: sub    rsp,0x18
-    0x298616a: mov    r14,rdx
-    0x298616d: lea    r15,[rip+0x476bde]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2986174: cmp    ecx,0xfadf5054
-    0x298617a: jg     2986195
-    0x298617c: cmp    ecx,0xc298a89c
-    0x2986182: je     29861ae
-    0x2986184: cmp    ecx,0xef5ea8c1
-    0x298618a: jne    29861be
-    0x298618c: lea    r15,[rip+0x5b219e]        # 2f38331 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x791>
-    0x2986193: jmp    29861be
-    0x2986195: cmp    ecx,0xfadf5055
-    0x298619b: je     29861b7
-    0x298619d: cmp    ecx,0x1347b09f
-    0x29861a3: jne    29861be
-    0x29861a5: lea    r15,[rip+0x5b2194]        # 2f38340 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7a0>
-    0x29861ac: jmp    29861be
-    0x29861ae: lea    r15,[rip+0x58acc6]        # 2f10e7b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x30b>
-    0x29861b5: jmp    29861be
-    0x29861b7: lea    r15,[rip+0x57e5a8]        # 2f04766 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x226>
-    0x29861be: mov    rdi,rsi
-    0x29861c1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29861c6: mov    ebp,eax
-    0x29861c8: mov    rdi,r14
-    0x29861cb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29861d0: mov    ebx,eax
-    0x29861d2: lea    rsi,[rip+0x5b218e]        # 2f38367 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7c7>
-    0x29861d9: lea    rdi,[rsp+0x10]
-    0x29861de: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29861e3: lea    rdi,[rsp+0x8]
-    0x29861e8: mov    rsi,r15
-    0x29861eb: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29861f0: lea    rcx,[rsp+0x10]
-    0x29861f5: lea    r8,[rsp+0x8]
-    0x29861fa: mov    esi,ebp
-    0x29861fc: mov    edx,ebx
-    0x29861fe: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2986203: lea    rdi,[rsp+0x8]
-    0x2986208: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298620d: lea    rdi,[rsp+0x10]
-    0x2986212: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986217: add    rsp,0x18
-    0x298621b: pop    rbx
-    0x298621c: pop    r14
-    0x298621e: pop    r15
-    0x2986220: pop    rbp
-    0x2986221: ret
-    0x2986222: mov    rbx,rax
-    0x2986225: lea    rdi,[rsp+0x8]
-    0x298622a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298622f: jmp    2986234
-    0x2986231: mov    rbx,rax
-    0x2986234: lea    rdi,[rsp+0x10]
-    0x2986239: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298623e: mov    rdi,rbx
-    0x2986241: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2986160);
+// Linux XP2 RVA 0x2984420
+void DiplomaticRelations::ResetAllianceDuration(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
+    auto & relationship = GetSymmetricDeal(a, b, m_TypeofAlliance.edit());
+    if (relationship.Value != static_cast<GameCore::AllianceTypes>(-1))
+        relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 
-// XP2 pending 0x2986250
-void DiplomaticRelations::LogPromiseBroken(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise, bool bPromiseMade) {
-    /* XP2 assembly
-    0x2986250: push   rbp
-    0x2986251: push   r15
-    0x2986253: push   r14
-    0x2986255: push   rbx
-    0x2986256: sub    rsp,0x28
-    0x298625a: mov    r14d,r8d
-    0x298625d: mov    rbp,rdx
-    0x2986260: lea    rbx,[rip+0x476aeb]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2986267: cmp    ecx,0xfadf5054
-    0x298626d: jg     2986288
-    0x298626f: cmp    ecx,0xc298a89c
-    0x2986275: je     29862a1
-    0x2986277: cmp    ecx,0xef5ea8c1
-    0x298627d: jne    29862b1
-    0x298627f: lea    rbx,[rip+0x5b20ab]        # 2f38331 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x791>
-    0x2986286: jmp    29862b1
-    0x2986288: cmp    ecx,0xfadf5055
-    0x298628e: je     29862aa
-    0x2986290: cmp    ecx,0x1347b09f
-    0x2986296: jne    29862b1
-    0x2986298: lea    rbx,[rip+0x5b20a1]        # 2f38340 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7a0>
-    0x298629f: jmp    29862b1
-    0x29862a1: lea    rbx,[rip+0x58abd3]        # 2f10e7b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x30b>
-    0x29862a8: jmp    29862b1
-    0x29862aa: lea    rbx,[rip+0x57e4b5]        # 2f04766 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x226>
-    0x29862b1: mov    rdi,rsi
-    0x29862b4: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29862b9: mov    r15d,eax
-    0x29862bc: mov    rdi,rbp
-    0x29862bf: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x29862c4: mov    ebp,eax
-    0x29862c6: test   r14b,r14b
-    0x29862c9: je     298630e
-    0x29862cb: lea    rsi,[rip+0x5b20a2]        # 2f38374 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7d4>
-    0x29862d2: lea    rdi,[rsp+0x20]
-    0x29862d7: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29862dc: lea    rdi,[rsp+0x18]
-    0x29862e1: mov    rsi,rbx
-    0x29862e4: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29862e9: lea    rcx,[rsp+0x20]
-    0x29862ee: lea    r8,[rsp+0x18]
-    0x29862f3: mov    esi,r15d
-    0x29862f6: mov    edx,ebp
-    0x29862f8: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x29862fd: lea    rdi,[rsp+0x18]
-    0x2986302: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986307: lea    rdi,[rsp+0x20]
-    0x298630c: jmp    298634f
-    0x298630e: lea    rsi,[rip+0x5b206e]        # 2f38383 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x7e3>
-    0x2986315: lea    rdi,[rsp+0x10]
-    0x298631a: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x298631f: lea    rdi,[rsp+0x8]
-    0x2986324: mov    rsi,rbx
-    0x2986327: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x298632c: lea    rcx,[rsp+0x10]
-    0x2986331: lea    r8,[rsp+0x8]
-    0x2986336: mov    esi,r15d
-    0x2986339: mov    edx,ebp
-    0x298633b: call   1f2ad00 <GameCore::Game::DiplomaticRelations::LogDiplomaticEvent(GameCore::PlayerTypes, GameCore::PlayerTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x2986340: lea    rdi,[rsp+0x8]
-    0x2986345: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298634a: lea    rdi,[rsp+0x10]
-    0x298634f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986354: add    rsp,0x28
-    0x2986358: pop    rbx
-    0x2986359: pop    r14
-    0x298635b: pop    r15
-    0x298635d: pop    rbp
-    0x298635e: ret
-    0x298635f: mov    rbx,rax
-    0x2986362: lea    rdi,[rsp+0x8]
-    0x2986367: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x298636c: jmp    2986371
-    0x298636e: mov    rbx,rax
-    0x2986371: lea    rdi,[rsp+0x10]
-    0x2986376: jmp    298638f
-    0x2986378: mov    rbx,rax
-    0x298637b: lea    rdi,[rsp+0x18]
-    0x2986380: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986385: jmp    298638a
-    0x2986387: mov    rbx,rax
-    0x298638a: lea    rdi,[rsp+0x20]
-    0x298638f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986394: mov    rdi,rbx
-    0x2986397: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2986250);
+// Linux XP2 RVA 0x2984470
+void DiplomaticRelations::SetPermanentAlliance(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
+    SetHasDeclaredFriendship(a, b, true);
+    auto & relationship = GetSymmetricDeal(a, b, m_isPermanentlyAllied.edit());
+    relationship.Value = true;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
+    signals.OnAllianceDeclared.Dispatch(
+        &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+        &GameCore::Player::Manager::GetInstance().GetPlayer(b), AllianceTypes::NO_ALLIANCE);
+    LogDiplomaticEvent(a, b, "Permanently Allied", "");
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xeaa9d373, 0x450c5dde),
+                                     GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(a)),
+                                     GameCore::Reporting::Value(0xa1fbc372, static_cast<int>(b)),
+                                     GameCore::Reporting::Value(0x15808e44, true));
+    if (GameCore::Rules::Diplomacy::Get().AlliesShareVisibility()) {
+        GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(a, b);
+        GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(b, a);
+    }
 }
 
-// XP2 pending 0x29863a0
-void DiplomaticRelations::LogTeamWarDeclaration(const GameCore::Player::Instance * initiator, GameCore::TeamTypes eTargetTeam, GameCore::WarTypes warType, bool start) const {
-    /* XP2 assembly
-    0x29863a0: push   rbp
-    0x29863a1: push   r15
-    0x29863a3: push   r14
-    0x29863a5: push   r13
-    0x29863a7: push   r12
-    0x29863a9: push   rbx
-    0x29863aa: sub    rsp,0x18
-    0x29863ae: mov    r12d,r8d
-    0x29863b1: mov    ebp,ecx
-    0x29863b3: mov    r14d,edx
-    0x29863b6: mov    r13,rsi
-    0x29863b9: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x29863be: mov    rcx,QWORD PTR [rax]
-    0x29863c1: mov    esi,0xb9fc3e2e
-    0x29863c6: mov    rdi,rax
-    0x29863c9: call   QWORD PTR [rcx+0x48]
-    0x29863cc: mov    rbx,rax
-    0x29863cf: test   rbx,rbx
-    0x29863d2: je     29864c4
-    0x29863d8: mov    rax,QWORD PTR [rbx]
-    0x29863db: mov    rdi,rbx
-    0x29863de: call   QWORD PTR [rax+0x38]
-    0x29863e1: test   al,al
-    0x29863e3: je     29864c4
-    0x29863e9: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x29863ee: mov    rdi,rax
-    0x29863f1: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x29863f6: mov    r15d,eax
-    0x29863f9: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x29863fe: mov    rdi,rax
-    0x2986401: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2986406: mov    rdi,rax
-    0x2986409: call   1e92730 <GameCore::AI::GlobalAi::GetMayhemTracker()@plt>
-    0x298640e: mov    rdi,rax
-    0x2986411: call   1f0ea20 <GameCore::AI::MayhemTracker::GetMayhem() const@plt>
-    0x2986416: movss  DWORD PTR [rsp+0x14],xmm0
-    0x298641c: lea    rdi,[rsp+0x8]
-    0x2986421: mov    edx,ebp
-    0x2986423: call   1e61af0 <GameCore::Game::DiplomaticRelations::GetWarTypeString(GameCore::WarTypes) const@plt>
-    0x2986428: lea    rsi,[rip+0x476923]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x298642f: mov    rdi,rsp
-    0x2986432: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2986437: mov    rdi,r13
-    0x298643a: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x298643f: mov    r13d,eax
-    0x2986442: lea    rdi,[rsp+0x8]
-    0x2986447: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x298644c: mov    r10,rax
-    0x298644f: lea    rax,[rip+0x5b8067]        # 2f3e4bd <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x33fd>
-    0x2986456: lea    rbp,[rip+0x5159ee]        # 2e9be4b <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x671b>
-    0x298645d: test   r12b,r12b
-    0x2986460: cmovne rbp,rax
-    0x2986464: movss  xmm0,DWORD PTR [rsp+0x14]
-    0x298646a: cvtss2sd xmm0,xmm0
-    0x298646e: lea    rsi,[rip+0x5b1f35]        # 2f383aa <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x80a>
-    0x2986475: lea    r9,[rip+0x5b1f50]        # 2f383cc <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x82c>
-    0x298647c: mov    rdi,rsp
-    0x298647f: mov    al,0x1
-    0x2986481: mov    edx,r15d
-    0x2986484: mov    ecx,r13d
-    0x2986487: mov    r8d,r14d
-    0x298648a: push   r10
-    0x298648c: push   rbp
-    0x298648d: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2986492: add    rsp,0x10
-    0x2986496: mov    rax,QWORD PTR [rbx]
-    0x2986499: mov    rbp,QWORD PTR [rax+0x10]
-    0x298649d: mov    rdi,rsp
-    0x29864a0: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x29864a5: mov    rcx,rax
-    0x29864a8: xor    eax,eax
-    0x29864aa: mov    rdi,rbx
-    0x29864ad: mov    rsi,rcx
-    0x29864b0: call   rbp
-    0x29864b2: mov    rdi,rsp
-    0x29864b5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29864ba: lea    rdi,[rsp+0x8]
-    0x29864bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29864c4: add    rsp,0x18
-    0x29864c8: pop    rbx
-    0x29864c9: pop    r12
-    0x29864cb: pop    r13
-    0x29864cd: pop    r14
-    0x29864cf: pop    r15
-    0x29864d1: pop    rbp
-    0x29864d2: ret
-    0x29864d3: mov    rbx,rax
-    0x29864d6: jmp    29864e3
-    0x29864d8: mov    rbx,rax
-    0x29864db: mov    rdi,rsp
-    0x29864de: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29864e3: lea    rdi,[rsp+0x8]
-    0x29864e8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29864ed: mov    rdi,rbx
-    0x29864f0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29863a0);
+// Linux XP2 RVA 0x2984690
+void DiplomaticRelations::SetResearchAgreementTech(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                                   GameCore::TechTypes tech) {
+    auto & relationship = GetSymmetricDeal(a, b, m_researchAgreementTech.edit());
+    relationship.Value = tech;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
+    if (tech != static_cast<GameCore::TechTypes>(-1)) {
+        signals.OnResearchAgreementDeclared.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+        LogDiplomaticEvent(a, b, "Research Agreement", "");
+    } else {
+        signals.OnResearchAgreementEnded.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
+        LogDiplomaticEvent(a, b, "Research Agreement Ends", "");
+    }
 }
 
-// XP2 pending 0x2986500
-void DiplomaticRelations::GetAllianceTypeLevelEffectText(String::Basic & sText, GameCore::AllianceTypes eAllianceType, int iAllianceLevel, bool bIncludePrevious) const {
-    /* XP2 assembly
-    0x2986500: push   rbp
-    0x2986501: push   r15
-    0x2986503: push   r14
-    0x2986505: push   r13
-    0x2986507: push   r12
-    0x2986509: push   rbx
-    0x298650a: sub    rsp,0xd8
-    0x2986511: mov    r12d,r8d
-    0x2986514: mov    r13d,ecx
-    0x2986517: mov    ebx,edx
-    0x2986519: mov    r14,rsi
-    0x298651c: lea    rsi,[rip+0x47682f]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2986523: mov    rdi,r14
-    0x2986526: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x298652b: cmp    ebx,0xffffffff
-    0x298652e: je     29866fe
-    0x2986534: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2986539: mov    rbp,rax
-    0x298653c: call   1e39020 <GameCore::Definitions::GetAllianceDefinitions()@plt>
-    0x2986541: mov    rdi,rax
-    0x2986544: mov    esi,ebx
-    0x2986546: call   1fa2080 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>::At(unsigned int) const@plt>
-    0x298654b: mov    rbx,rax
-    0x298654e: test   rbp,rbp
-    0x2986551: je     29866fe
-    0x2986557: test   rbx,rbx
-    0x298655a: je     29866fe
-    0x2986560: mov    rdi,rbp
-    0x2986563: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x2986568: mov    rbp,rax
-    0x298656b: test   rbp,rbp
-    0x298656e: je     29866fe
-    0x2986574: mov    rdi,rbp
-    0x2986577: call   1f31a60 <GameEffects::Instance::GetTextProvider()@plt>
-    0x298657c: mov    QWORD PTR [rsp+0x30],rax
-    0x2986581: mov    rdi,rbp
-    0x2986584: call   1e02540 <GameEffects::Instance::GetDatabaseUtility()@plt>
-    0x2986589: mov    r15,rax
-    0x298658c: lea    rdi,[rsp+0x20]
-    0x2986591: xorps  xmm0,xmm0
-    0x2986594: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2986599: mov    QWORD PTR [rsp+0x20],0x0
-    0x29865a2: call   1e82850 <GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierDefinition> >::Allocator()@plt>
-    0x29865a7: lea    eax,[r13-0x1]
-    0x29865ab: lea    rdx,[rip+0x5adfea]        # 2f3459c <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x2dc>
-    0x29865b2: lea    rdi,[rsp+0xe]
-    0x29865b7: mov    esi,0x2
-    0x29865bc: cmp    eax,0x8
-    0x29865bf: ja     29865c8
-    0x29865c1: xor    eax,eax
-    0x29865c3: mov    ecx,r13d
-    0x29865c6: jmp    29865cc
-    0x29865c8: xor    ecx,ecx
-    0x29865ca: xor    eax,eax
-    0x29865cc: call   1e51ba0 <snprintf@plt>
-    0x29865d1: test   r12b,r12b
-    0x29865d4: je     2986600
-    0x29865d6: call   1f82dd0 <GameEffects::DatabaseUtility::GetAllianceModifiersSql()@plt>
-    0x29865db: mov    rbp,rax
-    0x29865de: mov    rdi,rbx
-    0x29865e1: call   1eefa70 <GameCore::Definition::Alliance::GetAllianceType() const@plt>
-    0x29865e6: lea    rdi,[rsp+0x58]
-    0x29865eb: lea    r8,[rsp+0xe]
-    0x29865f0: mov    rsi,r15
-    0x29865f3: mov    rdx,rbp
-    0x29865f6: mov    rcx,rax
-    0x29865f9: call   1efb2b0 <GameEffects::DatabaseUtility::GetModifierDefinitions(char const*, char const*, char const*) const@plt>
-    0x29865fe: jmp    2986628
-    0x2986600: call   1e8e870 <GameEffects::DatabaseUtility::GetAllianceModifiersSingleLevelSql()@plt>
-    0x2986605: mov    rbp,rax
-    0x2986608: mov    rdi,rbx
-    0x298660b: call   1eefa70 <GameCore::Definition::Alliance::GetAllianceType() const@plt>
-    0x2986610: lea    rdi,[rsp+0x58]
-    0x2986615: lea    r8,[rsp+0xe]
-    0x298661a: mov    rsi,r15
-    0x298661d: mov    rdx,rbp
-    0x2986620: mov    rcx,rax
-    0x2986623: call   1efb2b0 <GameEffects::DatabaseUtility::GetModifierDefinitions(char const*, char const*, char const*) const@plt>
-    0x2986628: lea    rdi,[rsp+0x10]
-    0x298662d: lea    rbx,[rsp+0x58]
-    0x2986632: mov    rsi,rbx
-    0x2986635: call   1e8f820 <std::__1::vector<std::__1::shared_ptr<GameEffects::IModifierDefinition>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierDefinition> > >::__move_assign(std::__1::vector<std::__1::shared_ptr<GameEffects::IModifierDefinition>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierDefinition> > >&, std::__1::integral_constant<bool, false>)@plt>
-    0x298663a: mov    rdi,rbx
-    0x298663d: call   1fb3e20 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierDefinition>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierDefinition> > >::~__vector_base()@plt>
-    0x2986642: mov    rbx,QWORD PTR [rsp+0x10]
-    0x2986647: mov    rbp,QWORD PTR [rsp+0x18]
-    0x298664c: cmp    rbx,rbp
-    0x298664f: je     29866f4
-    0x2986655: lea    r15,[rsp+0x40]
-    0x298665a: lea    r12,[rsp+0x58]
-    0x298665f: lea    r13,[rsp+0x38]
-    0x2986664: mov    rdi,QWORD PTR [rbx]
-    0x2986667: mov    rax,QWORD PTR [rdi]
-    0x298666a: call   QWORD PTR [rax+0x10]
-    0x298666d: mov    rdi,r15
-    0x2986670: mov    rsi,rax
-    0x2986673: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2986678: mov    rdi,r12
-    0x298667b: mov    rsi,QWORD PTR [rsp+0x30]
-    0x2986680: mov    rdx,r15
-    0x2986683: call   1edf810 <GameEffects::TextProvider::GetSummary(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >) const@plt>
-    0x2986688: mov    rdi,r12
-    0x298668b: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2986690: mov    rdi,r13
-    0x2986693: mov    rsi,rax
-    0x2986696: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x298669b: mov    rdi,r12
-    0x298669e: call   1e2f960 <Localization::String::~String()@plt>
-    0x29866a3: mov    rdi,r15
-    0x29866a6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x29866ab: mov    rdi,r13
-    0x29866ae: call   1e33590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::GetLength() const@plt>
-    0x29866b3: test   rax,rax
-    0x29866b6: je     29866df
-    0x29866b8: mov    rdi,r14
-    0x29866bb: call   1e33590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::GetLength() const@plt>
-    0x29866c0: test   rax,rax
-    0x29866c3: je     29866d4
-    0x29866c5: mov    rdi,r14
-    0x29866c8: lea    rsi,[rip+0x58171d]        # 2f07dec <typeinfo name for GameCore::Cache::City::EventStream::Manager+0x2c>
-    0x29866cf: call   1f2b2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=(char const*)@plt>
-    0x29866d4: mov    rdi,r14
-    0x29866d7: mov    rsi,r13
-    0x29866da: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x29866df: mov    rdi,r13
-    0x29866e2: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29866e7: add    rbx,0x10
-    0x29866eb: cmp    rbp,rbx
-    0x29866ee: jne    2986664
-    0x29866f4: lea    rdi,[rsp+0x10]
-    0x29866f9: call   1fb3e20 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierDefinition>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierDefinition> > >::~__vector_base()@plt>
-    0x29866fe: add    rsp,0xd8
-    0x2986705: pop    rbx
-    0x2986706: pop    r12
-    0x2986708: pop    r13
-    0x298670a: pop    r14
-    0x298670c: pop    r15
-    0x298670e: pop    rbp
-    0x298670f: ret
-    0x2986710: jmp    2986732
-    0x2986712: jmp    2986732
-    0x2986714: mov    rbx,rax
-    0x2986717: jmp    2986726
-    0x2986719: mov    rbx,rax
-    0x298671c: lea    rdi,[rsp+0x58]
-    0x2986721: call   1e2f960 <Localization::String::~String()@plt>
-    0x2986726: lea    rdi,[rsp+0x40]
-    0x298672b: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2986730: jmp    2986744
-    0x2986732: mov    rbx,rax
-    0x2986735: jmp    2986744
-    0x2986737: mov    rbx,rax
-    0x298673a: lea    rdi,[rsp+0x38]
-    0x298673f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2986744: lea    rdi,[rsp+0x10]
-    0x2986749: call   1fb3e20 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierDefinition>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierDefinition> > >::~__vector_base()@plt>
-    0x298674e: mov    rdi,rbx
-    0x2986751: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2986500);
+// Linux XP2 RVA 0x2983d30
+void DiplomaticRelations::LogDiplomaticEvent(PlayerTypes eInitiator, PlayerTypes eRecipient,
+                                             ::String::Basic szEvent, ::String::Basic szDetails) {
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2e);
+    if (log && log->IsEnabled()) {
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const float fMayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
+        const int iVisibility = static_cast<int>(
+            Context::Globals::GetPlayer(eInitiator).GetDiplomacy().GetVisibilityOn(eRecipient));
+        ::String::Basic event("");
+        event.Format("%d, %d, %d, %s, %s, %6.1f, %d", turn, static_cast<int>(eInitiator),
+                     static_cast<int>(eRecipient), szEvent.c_str(), szDetails.c_str(), fMayhem, iVisibility);
+        log->Message(event.c_str());
+    }
 }
 
-// XP2 pending 0x2988a30
-AutoVariableString GrievanceLogItem::toString() const {
-    /* XP2 assembly
-    0x2988a30: push   rbp
-    0x2988a31: push   r15
-    0x2988a33: push   r14
-    0x2988a35: push   r13
-    0x2988a37: push   r12
-    0x2988a39: push   rbx
-    0x2988a3a: push   rax
-    0x2988a3b: mov    r14,rsi
-    0x2988a3e: mov    rbx,rdi
-    0x2988a41: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2988a46: mov    eax,DWORD PTR [r14]
-    0x2988a49: mov    DWORD PTR [rsp+0x4],eax
-    0x2988a4d: mov    eax,DWORD PTR [r14+0x4]
-    0x2988a51: mov    DWORD PTR [rsp],eax
-    0x2988a54: mov    r12d,DWORD PTR [r14+0x8]
-    0x2988a58: mov    r13d,DWORD PTR [r14+0xc]
-    0x2988a5c: lea    rdi,[r14+0x10]
-    0x2988a60: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2988a65: mov    r15,rax
-    0x2988a68: add    r14,0x18
-    0x2988a6c: mov    rdi,r14
-    0x2988a6f: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2988a74: mov    rbp,rax
-    0x2988a77: lea    rsi,[rip+0x5afa31]        # 2f384af <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x90f>
-    0x2988a7e: mov    eax,0x0
-    0x2988a83: mov    rdi,rbx
-    0x2988a86: mov    edx,DWORD PTR [rsp+0x4]
-    0x2988a8a: mov    ecx,DWORD PTR [rsp]
-    0x2988a8d: mov    r8d,r12d
-    0x2988a90: mov    r9d,r13d
-    0x2988a93: push   rbp
-    0x2988a94: push   r15
-    0x2988a96: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2988a9b: add    rsp,0x10
-    0x2988a9f: mov    rax,rbx
-    0x2988aa2: add    rsp,0x8
-    0x2988aa6: pop    rbx
-    0x2988aa7: pop    r12
-    0x2988aa9: pop    r13
-    0x2988aab: pop    r14
-    0x2988aad: pop    r15
-    0x2988aaf: pop    rbp
-    0x2988ab0: ret
-    0x2988ab1: mov    rbp,rax
-    0x2988ab4: mov    rdi,rbx
-    0x2988ab7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2988abc: mov    rdi,rbp
-    0x2988abf: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2988a30);
+// Linux XP2 RVA 0x2985c70
+void DiplomaticRelations::LogGaveInfluence(Player::Instance* player1, Player::Instance* player2,
+                                            int iNumTokens) {
+    if (iNumTokens > 0)
+        LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Gave Influence", "");
 }
 
-// Linux XP2 RVA 0x298a660
-GrievanceLogItem::~GrievanceLogItem() = default;
-
-} // namespace GameCore::Game
-
-namespace GameCore::Rules::Diplomacy {
-
-// Linux XP2 RVA 0x2be2680
-bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
-
-// Linux XP2 RVA 0x2be26a0
-bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
-
-// Linux XP2 RVA 0x2be26e0
-void Instance::Read(Serialization::IStream& stream) {
-    stream >> last_read_version;
+// Linux XP2 RVA 0x2985d10
+void DiplomaticRelations::LogDenouncement(const Player::Instance* player1,
+                                          const Player::Instance* player2) {
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Denounced", "");
 }
 
-// Linux XP2 RVA 0x2be26f0
-void Instance::Write(Serialization::OStream&) {}
+// Linux XP2 RVA 0x2985db0
+void DiplomaticRelations::LogCityConquered(PlayerTypes ePrevOwner, const City::Instance* pkNewCity) {
+    LogDiplomaticEvent(pkNewCity->GetOwner(), ePrevOwner, "City Capture", pkNewCity->GetName());
+}
 
-// Linux XP2 RVA 0x2be2720
-void Instance::Uninitialize() { ReleaseInstance(); }
+// Linux XP2 RVA 0x2985e40
+void DiplomaticRelations::LogDelegation(const Player::Instance* player1,
+                                        const Player::Instance* player2) {
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Delegation", "");
+}
 
-// Linux XP2 RVA 0x2be2b60
-Instance::~Instance() = default;
+// Linux XP2 RVA 0x2985ee0
+void DiplomaticRelations::LogEmbassy(const Player::Instance* player1,
+                                    const Player::Instance* player2) {
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Embassy", "");
+}
 
-// Linux XP2 RVA 0x2be2b80
-unsigned int Instance::GetID() const { return 0xfc731e25; }
+// Linux XP2 RVA 0x2984c20
+::String::Basic DiplomaticRelations::GetWarTypeString(WarTypes war) const {
+    ::String::Basic warString("");
+    switch (war) {
+    case WarTypes::FORMAL_WAR: warString = "Formal"; break;
+    case WarTypes::HOLY_WAR: warString = "Holy"; break;
+    case WarTypes::LIBERATION_WAR: warString = "Liberation"; break;
+    case WarTypes::RECONQUEST_WAR: warString = "Reconquest"; break;
+    case WarTypes::PROTECTORATE_WAR: warString = "Protectorate"; break;
+    case WarTypes::COLONIAL_WAR: warString = "Colonial"; break;
+    case WarTypes::TERRITORIAL_WAR: warString = "Territorial"; break;
+    case WarTypes::SURPRISE_WAR: warString = "Surprise"; break;
+    case WarTypes::DEFENSIVE_PACT: warString = "Defensive Pact"; break;
+    case WarTypes::JOINT_WAR: warString = "Joint War"; break;
+    case WarTypes::SUZERAIN_WAR: warString = "Suzerain War"; break;
+    case WarTypes::GOLDEN_AGE_WAR: warString = "Golden Age War"; break;
+    case WarTypes::EMERGENCY_WAR: warString = "Emergency War"; break;
+    case WarTypes::WAR_OF_RETRIBUTION: warString = "War of Retribution"; break;
+    case WarTypes::IDEOLOGICAL_WAR: warString = "Ideological War"; break;
+    default: break;
+    }
+    return warString;
+}
 
-} // namespace GameCore::Rules::Diplomacy
+// Linux XP2 RVA 0x2984860
+void DiplomaticRelations::SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                   GameCore::WarTypes war) {
+    if (!HasMet(a, b) && war != static_cast<GameCore::WarTypes>(-1))
+        GameCore::Player::Manager::GetInstance().Meet(
+            a, b, nullptr, GameCore::Player::ComponentID());
 
-namespace GameCore::Game {
+    auto & relationship = GetSymmetricDeal(a, b, m_atWar.edit());
+    relationship.Value = war;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    auto & initiator = GetSymmetricDeal(a, b, m_warInitiator.edit());
+    initiator.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
 
-GrievanceLogItem::GrievanceLogItem(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int initiator,
-        Simulation::Diplomacy::Int stamp, Simulation::Diplomacy::Int delta, std::string description,
-        std::string argument)
-    : player(target), other(initiator), turn(stamp), amount(delta),
-      reason(description.c_str()), detail(argument.c_str()) {}
+    if (war != static_cast<GameCore::WarTypes>(-1)) {
+        initiator.Value = a;
+        ::String::Basic warString = GetWarTypeString(war);
+        LogDiplomaticEvent(a, b, "At War", warString);
+        GameCore::Player::Manager::Edit().EditPlayer(a).EditDiplomacy().ResetDenouncement(b);
+        GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ResetDenouncement(a);
+        if (GameCore::Player::Manager::GetInstance().GetPlayer(a).IsAlive() &&
+            GameCore::Player::Manager::GetInstance().GetPlayer(b).IsAlive()) {
+            GameCore::Player::Manager::Edit().EditPlayer(a).EditDiplomacy().ExpelFromTerritory(
+                b, GameCore::Player::Diplomacy::ExpelReason::WAR_DECLARED, nullptr);
+            GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
+                a, GameCore::Player::Diplomacy::ExpelReason::WAR_DECLARED, nullptr);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(a, b);
+        }
+    } else {
+        initiator.Value = static_cast<GameCore::PlayerTypes>(-1);
+        LogDiplomaticEvent(a, b, "Peace", "");
+        if (GameCore::Player::Manager::GetInstance().GetPlayer(a).IsAlive() &&
+            GameCore::Player::Manager::GetInstance().GetPlayer(b).IsAlive()) {
+            GameCore::Player::Manager::Edit().EditPlayer(a).EditDiplomacy().ExpelFromTerritory(
+                b, GameCore::Player::Diplomacy::ExpelReason::PEACE_DECLARED, nullptr);
+            GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
+                a, GameCore::Player::Diplomacy::ExpelReason::PEACE_DECLARED, nullptr);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(a, b);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2984ee0
+void DiplomaticRelations::SetSharesSuzerain(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                            bool shares) {
+    auto & relationship = GetSymmetricDeal(a, b, m_SharesSuzerain.edit());
+    relationship.Value = shares;
+    relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (shares)
+        LogDiplomaticEvent(a, b, "Shares Suzerain", "");
+    else
+        LogDiplomaticEvent(a, b, "No longer shares Suzerain", "");
+}
+
+// Linux XP2 RVA 0x2985050
+void DiplomaticRelations::SetAllianceModifierAmount(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                                     GameCore::AllianceTypes alliance, int amount) {
+    auto & relationship = GetSymmetricDeal(a, b, m_AmountOfAlliance.edit());
+    relationship.Value = alliance;
+    relationship.GameTurn = amount;
+}
+
+// Linux XP2 RVA 0x29850e0
+void DiplomaticRelations::ChangeGrievanceAndTension(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                                    int amount) {
+    ChangeGrievanceScore(a, b, amount);
+    ChangeTensionScore(a, b, amount < 0 ? -amount : amount);
+}
+
+// Linux XP2 RVA 0x2985120
+void DiplomaticRelations::ChangeGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                               int amount) {
+    auto & grievance = GetSymmetricDeal(a, b, m_numGrievances.edit());
+    auto & holder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
+    grievance.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    GameCore::PlayerTypes otherPlayer;
+    if (holder.Value == a || holder.Value == GameCore::PlayerTypes::NO_PLAYER) {
+        if (holder.Value == GameCore::PlayerTypes::NO_PLAYER) holder.Value = a;
+        otherPlayer = b;
+        grievance.Value += amount;
+    } else {
+        otherPlayer = a;
+        grievance.Value -= amount;
+    }
+    if (grievance.Value < 0) {
+        holder.Value = otherPlayer;
+        grievance.Value = std::abs(grievance.Value);
+    }
+}
+
+// Linux XP2 RVA 0x29851e0
+void DiplomaticRelations::ChangeTensionScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                             int amount) {
+    auto & tension = GetSymmetricDeal(a, b, m_TensionScore.edit());
+    if (amount > 0) tension.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    tension.Value += amount;
+    if (tension.Value < 0) tension.Value = 0;
+}
+
+// Linux XP2 RVA 0x2985b00
+int DiplomaticRelations::GetGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    int result = 0;
+    if (a != b) {
+        const GameCore::PlayerTypes holder =
+            GetSymmetricDealValue(a, b, m_grievanceHolder.get());
+        if (holder != static_cast<GameCore::PlayerTypes>(-1)) {
+            const int score = GetSymmetricDealValue(a, b, m_numGrievances.get());
+            result = (holder == a ? 1 : -1) * score;
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2985240
+int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTarget,
+                                                       GameCore::PlayerTypes eInitiator,
+                                                       ::String::Basic * szString) {
+    int iReturnValue = 0;
+    ::String::Basic szLineItems;
+    GameCore::Player::Instance & kInitiator =
+        GameCore::Context::Globals::GetPlayer(eInitiator);
+    GameCore::Player::Instance & kTarget = GameCore::Context::Globals::GetPlayer(eTarget);
+    if (IsAtWar(eTarget, eInitiator)) {
+        if (szString) {
+            *szString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_AT_WAR").toUTF8();
+        }
+        return 0;
+    }
+
+    auto & grievanceValue = GetSymmetricDeal(eTarget, eInitiator, m_numGrievances.edit());
+    auto & grievanceHolder = GetSymmetricDeal(eTarget, eInitiator, m_grievanceHolder.edit());
+    GameCore::Player::Instance * pkGrievanceCauser;
+    if (grievanceHolder.Value == eTarget)
+        pkGrievanceCauser = &kInitiator;
+    else
+        pkGrievanceCauser = &kTarget;
+    if (pkGrievanceCauser->GetDiplomacy().IsGrievanceDecayDisabled()) {
+        if (szString) {
+            *szString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_DISABLED").toUTF8();
+        }
+        return 0;
+    }
+
+    if (grievanceValue.Value != 0) {
+        const GameCore::EraTypes currentEra = GameCore::Game::Eras::Get().GetCurrentEra();
+        const uint32 eraHash = GameCore::Definitions::GetEraDefinitions()
+                                   .At(static_cast<uint>(currentEra))->GetEraTypeHash();
+        const GameCore::Definition::Era_XP2 * pEraDef =
+            GameCore::Definitions::GetEra_XP2Definitions().Find(eraHash);
+        if (pEraDef) {
+            const int iDecayAmount = pEraDef->GetGrievanceDecayRate();
+            iReturnValue -= iDecayAmount;
+            if (szString) {
+                Localization::String szLocString =
+                    Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_DECAY");
+                szLocString << -iDecayAmount;
+                szLocString << GameCore::Definitions::GetEraDefinitions()
+                                   .At(static_cast<uint>(currentEra))->GetName();
+                szLineItems += szLocString.toUTF8();
+            }
+        }
+    }
+
+    if (grievanceHolder.Value == eTarget) {
+        const GameCore::Player::Governors & kPlayerGovernorsA =
+            GameCore::Player::Governors::Get(eInitiator);
+        for (const GameCore::Governor::Instance& gov : kPlayerGovernorsA) {
+            if (gov.GetAssignedCity() && gov.GetAssignedCity()->GetOwner() == eTarget &&
+                gov.GetAssignedCity()->IsCapital()) {
+                if (const GameCore::Governor::Instance * pkGovernor =
+                        kPlayerGovernorsA.GetAssignedGovernor(gov.GetAssignedCity())) {
+                    if (pkGovernor->IsEstablished()) {
+                        const int iGovernorDelta =
+                            pkGovernor->GetModifiedGrievancePointsCalculated();
+                        iReturnValue -= iGovernorDelta;
+                        if (szString) {
+                            Localization::String szLocString = Localization::Lookup(
+                                "LOC_DIPLO_GRIEVANCE_TOOLTIP_GOVERNOR");
+                            szLocString << -iGovernorDelta;
+                            szLineItems += szLocString.toUTF8();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (grievanceHolder.Value == eInitiator) {
+        const GameCore::Player::Governors & kPlayerGovernorsB =
+            GameCore::Player::Governors::Get(eTarget);
+        for (const GameCore::Governor::Instance& gov : kPlayerGovernorsB) {
+            if (gov.GetAssignedCity() && gov.GetAssignedCity()->GetOwner() == eInitiator &&
+                gov.GetAssignedCity()->IsCapital()) {
+                if (const GameCore::Governor::Instance * pkGovernor =
+                        kPlayerGovernorsB.GetAssignedGovernor(gov.GetAssignedCity())) {
+                    if (pkGovernor->IsEstablished()) {
+                        const int iGovernorDelta =
+                            pkGovernor->GetModifiedGrievancePointsCalculated();
+                        iReturnValue -= iGovernorDelta;
+                        if (szString) {
+                            Localization::String szLocString = Localization::Lookup(
+                                "LOC_DIPLO_GRIEVANCE_TOOLTIP_GOVERNOR");
+                            szLocString << -iGovernorDelta;
+                            szLineItems += szLocString.toUTF8();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Preserve XP2 integer wrap when reversing the occupation penalty.
+    const int iMultiplier = grievanceHolder.Value == eInitiator ? 1 : -1;
+    if (kTarget.GetDiplomacy().IsOccupyingOriginalCapital(eInitiator)) {
+        const int iDelta = static_cast<int>(static_cast<unsigned>(
+            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN()) * iMultiplier);
+        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        if (szString) {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
+            szLocString << iDelta;
+            szLineItems += szLocString.toUTF8();
+        }
+    } else if (kTarget.GetDiplomacy().IsOccupyingOriginalCity(eInitiator)) {
+        const int iDelta = static_cast<int>(static_cast<unsigned>(
+            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN()) * iMultiplier);
+        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        if (szString) {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
+            szLocString << iDelta;
+            szLineItems += szLocString.toUTF8();
+        }
+    }
+    if (kInitiator.GetDiplomacy().IsOccupyingOriginalCapital(eTarget)) {
+        const int iDelta = static_cast<int>(-static_cast<unsigned>(
+            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN()) * iMultiplier);
+        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        if (szString) {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
+            szLocString << iDelta;
+            szLineItems += szLocString.toUTF8();
+        }
+    } else if (kInitiator.GetDiplomacy().IsOccupyingOriginalCity(eTarget)) {
+        const int iDelta = static_cast<int>(-static_cast<unsigned>(
+            GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN()) * iMultiplier);
+        iReturnValue = static_cast<int>(static_cast<unsigned>(iReturnValue) + iDelta);
+        if (szString) {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
+            szLocString << iDelta;
+            szLineItems += szLocString.toUTF8();
+        }
+    }
+
+    if (grievanceHolder.Value != static_cast<GameCore::PlayerTypes>(-1)) {
+        const int iModifier = GameCore::Context::Globals::GetPlayer(grievanceHolder.Value)
+                                  .GetDiplomacy().GetGrievanceDecayModifier();
+        if (iModifier > 0) {
+            iReturnValue = static_cast<int>((100u + iModifier) * iReturnValue) / 100;
+            if (szString) {
+                Localization::String szLocString = Localization::Lookup(
+                    "LOC_DIPLO_GRIEVANCE_TOOLTIP_DECAY_MODIFIER");
+                szLocString << iModifier;
+                szLineItems += szLocString.toUTF8();
+            }
+        }
+    }
+
+    if (szString) {
+        ::String::Basic szOutputString;
+        if (iReturnValue < 0) {
+            szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_LOSING").toUTF8();
+        } else if (iReturnValue > 0) {
+            szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_GAINING").toUTF8();
+        } else {
+            szOutputString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_UNCHANGED").toUTF8();
+        }
+        szOutputString += szLineItems;
+        *szString = szOutputString;
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2985bb0
+void DiplomaticRelations::AddGrievanceLogEntry(GameCore::Game::GrievanceLogItem & item, bool) {
+    m_GrievanceLog.edit().push_back(item);
+}
+
+// Linux XP2 RVA 0x2985c10
+int DiplomaticRelations::GetGrievanceChangePerTurn(GameCore::PlayerTypes target,
+                                                   GameCore::PlayerTypes initiator) {
+    return ComputeGrievanceChangePerTurn(target, initiator, nullptr);
+}
+
+// Linux XP2 RVA 0x2986500
+void DiplomaticRelations::GetAllianceTypeLevelEffectText(
+    ::String::Basic & sText, GameCore::AllianceTypes eAllianceType,
+    int iAllianceLevel, bool bIncludePrevious) const {
+    sText = "";
+    if (eAllianceType == NO_ALLIANCE)
+        return;
+
+    GameCore::Game::Instance *const pkGame = GameCore::Context::Globals::GetGame();
+    const GameCore::Definition::Alliance *const pkAllianceInfo =
+        GameCore::Definitions::GetAllianceDefinitions().At(eAllianceType);
+    if (!pkGame || !pkAllianceInfo)
+        return;
+
+    GameEffects::Instance *const pkGameEffects = pkGame->GetGameEffects();
+    if (!pkGameEffects)
+        return;
+
+    const GameEffects::TextProvider & kTextProvider = pkGameEffects->GetTextProvider();
+    const GameEffects::DatabaseUtility & kDatabaseUtility = pkGameEffects->GetDatabaseUtility();
+    GameEffects::ModifierDefinitionReferenceList kModifiers;
+    char cAllianceLevel[2];
+    if (iAllianceLevel > 0 && iAllianceLevel < 10)
+        std::snprintf(cAllianceLevel, sizeof(cAllianceLevel), "%d", iAllianceLevel);
+    else
+        std::snprintf(cAllianceLevel, sizeof(cAllianceLevel), "%d", 0);
+
+    if (bIncludePrevious) {
+        kModifiers = kDatabaseUtility.GetModifierDefinitions(
+            GameEffects::DatabaseUtility::GetAllianceModifiersSql(),
+            pkAllianceInfo->GetAllianceType(), cAllianceLevel);
+    } else {
+        kModifiers = kDatabaseUtility.GetModifierDefinitions(
+            GameEffects::DatabaseUtility::GetAllianceModifiersSingleLevelSql(),
+            pkAllianceInfo->GetAllianceType(), cAllianceLevel);
+    }
+
+    for (auto & kModifierInfo : kModifiers) {
+        ::String::Basic sModifierText(kTextProvider.GetSummary(kModifierInfo->GetId()).toUTF8());
+        if (sModifierText.GetLength()) {
+            if (sText.GetLength())
+                sText += "[NEWLINE]";
+            sText += sModifierText;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2986760
+int DiplomaticRelations::GetLastTurnPlayerWasOfferedDeal(GameCore::PlayerTypes player) const {
+    for (GameCore::Player::Instance *const other : GameCore::Player::Manager::Get().GetAliveMajors()) {
+        if (other->GetID() != player)
+            (void)other->GetDiplomacy().GetLastTurnOfferedDeal(player);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x29826a0
+void DiplomaticRelations::DoTurn() {
+    GameCore::Player::Manager & kPlayerManager = GameCore::Player::Manager::GetInstance();
+    for (const GameCore::PlayerTypes & a : kPlayerManager.GetAliveMajorIDs()) {
+        for (const GameCore::PlayerTypes & b : kPlayerManager.GetAliveMajorIDs()) {
+            if (a >= b || !IsAllied(a, b))
+                continue;
+            GameCore::Player::Instance & aPlayer =
+                GameCore::Player::Manager::GetInstance().GetPlayer(a);
+            GameCore::Player::Instance & bPlayer =
+                GameCore::Player::Manager::GetInstance().GetPlayer(b);
+            const int points = GetAlliancePointsPerTurn(a, b, nullptr);
+            const int initialLevelA = aPlayer.GetDiplomacy().GetAllianceLevelWithPlayer(b);
+            aPlayer.EditDiplomacy().ChangeAlliancePointsWithPlayer(b, points);
+            bPlayer.EditDiplomacy().ChangeAlliancePointsWithPlayer(a, points);
+            const int iNewLevelA = aPlayer.GetDiplomacy().GetAllianceLevelWithPlayer(b);
+            if (initialLevelA != iNewLevelA) {
+                GameCore::Context::Globals::GetGame()->GetSignals().OnAllianceLeveled.Dispatch(
+                    aPlayer, bPlayer, iNewLevelA);
+                Localization::String szSummary;
+                szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
+                szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
+                Localization::String szMessage;
+                szMessage = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_MESSAGE");
+
+                GameCore::Reporting::Notification::Send(
+                    b, GameCore::Reporting::Notification::Type(0x26f5feec),
+                    GameCore::City::CManager::GetLocation(
+                        kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
+                    szMessage, szSummary);
+
+                szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
+                szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
+                GameCore::Reporting::Notification::Send(
+                    a, GameCore::Reporting::Notification::Type(0x26f5feec),
+                    GameCore::City::CManager::GetLocation(
+                        kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
+                    szMessage, szSummary);
+            }
+        }
+    }
+
+    const int friendshipsExpireTurn = Context::Globals::GetGame()->GetCurrentGameTurn() -
+        Rules::Economic::Get().AdjustForGameSpeed(
+            Context::Globals::GetParameters()->DIPLOMACY_DECLARED_FRIENDSHIP_TIME_LIMIT(),
+            GameSpeed_ScalingTypes::SCALING_HALF);
+    const int allianceExpireTurn = Context::Globals::GetGame()->GetCurrentGameTurn() -
+        Rules::Economic::Get().AdjustForGameSpeed(
+            Context::Globals::GetParameters()->DIPLOMACY_ALLIANCE_TIME_LIMIT(),
+            GameSpeed_ScalingTypes::SCALING_HALF);
+    if (friendshipsExpireTurn > 0) {
+        for (const GameCore::PlayerTypes & a : kPlayerManager.GetAliveMajorIDs()) {
+            for (const GameCore::PlayerTypes & b : kPlayerManager.GetAliveMajorIDs()) {
+                if (!IsAllied(a, b) && !IsPermanentlyAllied(a, b) &&
+                    HasDeclaredFriendship(a, b) &&
+                    GetDeclaredFriendshipTurn(a, b) < friendshipsExpireTurn) {
+                    SetHasDeclaredFriendship(a, b, false);
+                    Localization::String szSummary;
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
+                    Localization::String szMessage;
+                    szMessage = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_MESSAGE");
+                    GameCore::Reporting::Notification::Send(
+                        b, GameCore::Reporting::Notification::Type(0x8090125a),
+                        GameCore::City::CManager::GetLocation(
+                            kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
+                        szMessage, szSummary);
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
+                    GameCore::Reporting::Notification::Send(
+                        a, GameCore::Reporting::Notification::Type(0x8090125a),
+                        GameCore::City::CManager::GetLocation(
+                            kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
+                        szMessage, szSummary);
+                }
+
+                if (IsAllied(a, b) &&
+                    GetDeclaredAllianceTurn(a, b) < allianceExpireTurn) {
+                    kPlayerManager.EditValidPlayer(a)->EditDiplomacy().SetHasAllied(
+                        b, static_cast<GameCore::AllianceTypes>(-1));
+                    if (!IsPermanentlyAllied(a, b))
+                        SetHasDeclaredFriendship(a, b, false);
+                    Localization::String szSummary;
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(a).GetName();
+                    Localization::String szMessage;
+                    szMessage = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_MESSAGE");
+                    GameCore::Reporting::Notification::Send(
+                        b, GameCore::Reporting::Notification::Type(0xff0932c7),
+                        GameCore::City::CManager::GetLocation(
+                            kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
+                        szMessage, szSummary);
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
+                    szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
+                    GameCore::Reporting::Notification::Send(
+                        a, GameCore::Reporting::Notification::Type(0xff0932c7),
+                        GameCore::City::CManager::GetLocation(
+                            kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
+                        szMessage, szSummary);
+                }
+
+                const GameCore::Definition::Alliance * allianceRef =
+                    GameCore::Definitions::GetAllianceDefinitions().Find(0xd22c5d65);
+                if (!allianceRef || GetAllianceType(a, b) !=
+                        static_cast<GameCore::AllianceTypes>(allianceRef->GetCollectionIndex()) || a >= b)
+                    continue;
+                GameCore::Player::Instance & kFromPlayer = kPlayerManager.GetPlayer(a);
+                GameCore::Player::Instance & kToPlayer = kPlayerManager.GetPlayer(b);
+                const int numturns = kFromPlayer.GetDiplomacy().GetAllianceResearchTurns();
+                if (numturns == 0)
+                    continue;
+                const int turnssinceenact =
+                    GameCore::Game::GetInstance().GetCurrentGameTurn() -
+                    GetDeclaredAllianceTurn(a, b);
+                if (turnssinceenact <= 0 || turnssinceenact % numturns != 0)
+                    continue;
+                GameCore::TechTypes eTech = kFromPlayer.GetTechs().FindBestTechtoStealFromPlayer(b);
+                if (eTech != static_cast<GameCore::TechTypes>(-1))
+                    kFromPlayer.EditTechs().TriggerBoost(eTech, static_cast<GameCore::BoostSource>(5));
+                eTech = kToPlayer.GetTechs().FindBestTechtoStealFromPlayer(a);
+                if (eTech != static_cast<GameCore::TechTypes>(-1))
+                    kToPlayer.EditTechs().TriggerBoost(eTech, static_cast<GameCore::BoostSource>(5));
+            }
+        }
+    }
+
+    for (const GameCore::PlayerTypes & a : kPlayerManager.GetWasEverAliveMajorIDs()) {
+        for (const GameCore::PlayerTypes & b : kPlayerManager.GetWasEverAliveMajorIDs()) {
+            if (a < b && !IsAtWar(a, b) && HasMet(a, b))
+                DecayGrievanceScore(a, b);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cb7a20
+void DiplomaticRelations::SetAlliesShareVisFlag(bool flag) {
+    m_alliesShareVis = flag;
+}
+
+// Linux XP2 RVA 0x2980f10
+const GameCore::Game::DiplomaticRelations & DiplomaticRelations::Get() {
+    return *static_cast<const DiplomaticRelations*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2980f30
+GameCore::Game::DiplomaticRelations & DiplomaticRelations::Edit() {
+    return *static_cast<DiplomaticRelations*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2980f50
+void DiplomaticRelations::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x2983bc0
+bool DiplomaticRelations::HasMet(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b || GetSymmetricDealValue(a, b, m_hasMet.get());
+}
+
+// Linux XP2 RVA 0x2983e70
+int DiplomaticRelations::GetMetTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_hasMet.get());
+}
+
+// Linux XP2 RVA 0x29838a0
+bool DiplomaticRelations::HasDeclaredFriendship(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a != b && GetSymmetricDealValue(a, b, m_hasDeclaredFriendship.get());
+}
+
+// Linux XP2 RVA 0x29838c0
+int DiplomaticRelations::GetDeclaredFriendshipTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_hasDeclaredFriendship.get());
+}
+
+// Linux XP2 RVA 0x2983b60
+int DiplomaticRelations::GetDeclaredAllianceTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_TypeofAlliance.get());
+}
+
+// Linux XP2 RVA 0x2983b80
+GameCore::AllianceTypes DiplomaticRelations::GetAllianceType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? static_cast<GameCore::AllianceTypes>(-1) : GetSymmetricDealValue(a, b, m_TypeofAlliance.get());
+}
+
+// Linux XP2 RVA 0x29850a0
+int DiplomaticRelations::GetAllianceModifierAmount(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? 0 : GetSymmetricDealGameTurn(a, b, m_AmountOfAlliance.get());
+}
+
+// Linux XP2 RVA 0x29850c0
+GameCore::AllianceTypes DiplomaticRelations::GetAllianceModifierType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? static_cast<GameCore::AllianceTypes>(-1) : GetSymmetricDealValue(a, b, m_AmountOfAlliance.get());
+}
+
+// Linux XP2 RVA 0x2984670
+bool DiplomaticRelations::IsInDefensivePact(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a != b && GetSymmetricDealValue(a, b, m_isInDefensivePact.get());
+}
+
+// Linux XP2 RVA 0x2984840
+GameCore::TechTypes DiplomaticRelations::GetResearchAgreementTech(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? static_cast<GameCore::TechTypes>(-1) : GetSymmetricDealValue(a, b, m_researchAgreementTech.get());
+}
+
+// Linux XP2 RVA 0x2984e60
+bool DiplomaticRelations::StartedWarWith(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a != b && GetSymmetricDealValue(a, b, m_warInitiator.get()) == a;
+}
+
+// Linux XP2 RVA 0x2980ea0
+GameCore::WarTypes DiplomaticRelations::GetWarType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? static_cast<GameCore::WarTypes>(-1) : GetSymmetricDealValue(a, b, m_atWar.get());
+}
+
+// Linux XP2 RVA 0x2984e80
+int DiplomaticRelations::GetWarChangedTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_atWar.get());
+}
+
+// Linux XP2 RVA 0x2984ea0
+int & DiplomaticRelations::EditWarChangedTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
+    return EditSymmetricDealGameTurn(a, b, m_atWar.edit());
+}
+
+// Linux XP2 RVA 0x2984ed0
+GameCore::PlayerTypes DiplomaticRelations::GetJointWarTarget(GameCore::PlayerTypes initiator, GameCore::PlayerTypes partner) const {
+    return GetSymmetricDealValue(initiator, partner, m_jointWarTarget.get());
+}
+
+// Linux XP2 RVA 0x24290f0
+bool DiplomaticRelations::GetAlliesShareVisFlag() const {
+    return m_alliesShareVis.get();
+}
+
+// Linux XP2 RVA 0x2985010
+bool DiplomaticRelations::SharesSuzerain(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b || GetSymmetricDealValue(a, b, m_SharesSuzerain.get());
+}
+
+// Linux XP2 RVA 0x2985030
+int DiplomaticRelations::GetSharesSuzerainTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_SharesSuzerain.get());
+}
+
+// Linux XP2 RVA 0x2985b70
+int DiplomaticRelations::GetTensionScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? 0 : GetSymmetricDealValue(a, b, m_TensionScore.get());
+}
+
+// Linux XP2 RVA 0x2985b90
+int DiplomaticRelations::GetLastTensionIncreaseTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
+    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_TensionScore.get());
+}
 
 } // namespace GameCore::Game

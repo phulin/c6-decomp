@@ -1,48 +1,58 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ConsiderRazeCity.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2b710
-ConsiderRazeCity::ConsiderRazeCity() {
-    /* XP2 assembly
-    0x2d2b710: push   rbx
-    0x2d2b711: mov    rbx,rdi
-    0x2d2b714: mov    esi,0xdac0133b
-    0x2d2b719: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2b71e: mov    rax,QWORD PTR [rip+0xdef65b]        # 3b1ad80 <vtable for GameCore::Reporting::Notification::ConsiderRazeCity+0x25440>
-    0x2d2b725: add    rax,0x10
-    0x2d2b729: mov    QWORD PTR [rbx],rax
-    0x2d2b72c: pop    rbx
-    0x2d2b72d: ret
-    */
-    xp2::unimplemented(0x2d2b710);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2b760
+bool ConsiderRazeCity::IsExpired() const {
+    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city)
+        if (city->GetJustConqueredFrom() != PlayerTypes::NO_PLAYER) return false;
+    return true;
 }
 
-// Linux XP2 RVA 0x2d2b830
-Instance ConsiderRazeCity::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d2b820
+bool ConsiderRazeCity::IsValidForPhase() const {
+    return Phase::Processor::IsAllowTacticalCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d2b730
+void ConsiderRazeCity::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_CONSIDER_RAZE_CITY;
 }
 
 // Linux XP2 RVA 0x2d2b850
-void ConsiderRazeCity::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0xdac0133b});
+void ConsiderRazeCity::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_CONSIDER_RAZE_CITY, &Create);
 }
 
-// XP2 pending 0x2d2b910
-ConsiderRazeCity::~ConsiderRazeCity() {
-    /* XP2 assembly
-    0x2d2b910: push   rbx
-    0x2d2b911: mov    rbx,rdi
-    0x2d2b914: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2b919: mov    rdi,rbx
-    0x2d2b91c: pop    rbx
-    0x2d2b91d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2b910);
+// Linux XP2 RVA 0x2d2b880
+void ConsiderRazeCity::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2b830
+Instance* ConsiderRazeCity::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ConsiderRazeCity.cpp",
+            66, 51, 0) ConsiderRazeCity();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

@@ -1,137 +1,48 @@
+#include "Types/Vector.inl"
 #include "GameCore/AI/MoveList.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/Move.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
-
-#include "Serialization/MessageStream.hpp"
-#include "Serialization/TradeGraphStream.hpp"
 
 #include <algorithm>
 
-namespace Serialization {
-
-// Linux XP2 RVA 0x215a450
-OStream& operator<<(OStream& stream, const GameCore::AI::MoveList& list) {
-    using Simulation::MessageStream::Write;
-    Write(stream.bytes, 1u);
-    Write(stream.bytes, list.m_baseMoves.size());
-    for (int value : list.m_baseMoves) Write(stream.bytes, value);
-    Write(stream.bytes, list.m_moves.size());
-    for (const auto& move : list.m_moves) stream << move;
-    return stream;
-}
-
-// Linux XP2 RVA 0x215a4a0
-IStream& operator>>(IStream& stream, GameCore::AI::MoveList& list) {
-    using Simulation::MessageStream::Read;
-    unsigned version, count;
-    Read(stream.bytes, version);
-    if (version != 1) throw std::invalid_argument("unsupported XP2 move list version");
-    // Grow only as complete values arrive. The saved ordering need not match Update().
-    list.m_baseMoves.clear();
-    Read(stream.bytes, count);
-    for (unsigned i = 0; i < count; ++i) {
-        int value;
-        Read(stream.bytes, value);
-        list.m_baseMoves.emplace_back(value);
-    }
-    list.m_moves.clear();
-    Read(stream.bytes, count);
-    for (unsigned i = 0; i < count; ++i) {
-        GameCore::AI::Move move;
-        stream >> move;
-        list.m_moves.emplace_back(move);
-    }
-    return stream;
-}
-
-} // namespace Serialization
+// XP2 sees both operations before clear(), so the destructor needs no unwind path.
+template Types::ptr64<GameCore::AI::Move>::operator GameCore::AI::Move*() const;
+template void Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1, 0>>::Destroy(GameCore::AI::Move*, unsigned);
 
 namespace GameCore::AI {
-
-// Linux XP2 RVA 0x213c980
-MoveList::const_iterator MoveList::begin() const { return m_moves.begin(); }
-
-// Linux XP2 RVA 0x213c990
-MoveList::const_iterator MoveList::end() const { return m_moves.end(); }
-
-// Linux XP2 RVA 0x213f8f0
-MoveList& MoveList::operator=(const MoveList&) = default;
-
-// XP2 pending 0x215a530
-AutoVariableString MoveList::toString() const {
-    /* XP2 assembly
-    0x215a530: push   r15
-    0x215a532: push   r14
-    0x215a534: push   r12
-    0x215a536: push   rbx
-    0x215a537: sub    rsp,0x28
-    0x215a53b: mov    r14,rsi
-    0x215a53e: mov    r15,rdi
-    0x215a541: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x215a546: mov    rdi,r14
-    0x215a549: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x215a54e: lea    esi,[rax+rax*1]
-    0x215a551: add    esi,0xc
-    0x215a554: mov    rdi,r15
-    0x215a557: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x215a55c: lea    rsi,[rip+0xcd1cf1]        # 2e2c254 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Military, void, GameCore::PlayerTypes>(GameCore::AI::Military*, void (GameCore::AI::Military::*)(GameCore::PlayerTypes))::{lambda(GameCore::PlayerTypes)#1}+0x74>
-    0x215a563: lea    rdi,[rsp+0x8]
-    0x215a568: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x215a56d: lea    rsi,[rsp+0x8]
-    0x215a572: mov    rdi,r15
-    0x215a575: call   1f1c8b0 <AutoVariableString::operator=(AutoVariableString const&)@plt>
-    0x215a57a: lea    rdi,[rsp+0x8]
-    0x215a57f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x215a584: mov    rdi,r14
-    0x215a587: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x215a58c: mov    rbx,rax
-    0x215a58f: mov    rdi,r14
-    0x215a592: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x215a597: mov    r14,rax
-    0x215a59a: cmp    rbx,r14
-    0x215a59d: je     215a5cf
-    0x215a59f: lea    r12,[rip+0xdf7658]        # 2f51bfe <typeinfo name for CoreComponentContainer<GameCore::Game::Component::IInstance>+0x63e>
-    0x215a5a6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x215a5b0: mov    rdi,r15
-    0x215a5b3: mov    rsi,rbx
-    0x215a5b6: call   1ef3e00 <operator<<(AutoVariableString&, int const&)@plt>
-    0x215a5bb: mov    rdi,r15
-    0x215a5be: mov    rsi,r12
-    0x215a5c1: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x215a5c6: add    rbx,0x4
-    0x215a5ca: cmp    r14,rbx
-    0x215a5cd: jne    215a5b0
-    0x215a5cf: mov    rax,r15
-    0x215a5d2: add    rsp,0x28
-    0x215a5d6: pop    rbx
-    0x215a5d7: pop    r12
-    0x215a5d9: pop    r14
-    0x215a5db: pop    r15
-    0x215a5dd: ret
-    0x215a5de: mov    rbx,rax
-    0x215a5e1: lea    rdi,[rsp+0x8]
-    0x215a5e6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x215a5eb: jmp    215a5f4
-    0x215a5ed: jmp    215a5f1
-    0x215a5ef: jmp    215a5f1
-    0x215a5f1: mov    rbx,rax
-    0x215a5f4: mov    rdi,r15
-    0x215a5f7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x215a5fc: mov    rdi,rbx
-    0x215a5ff: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x215a530);
-}
-
-// Linux XP2 RVA 0x215a610
-MoveList::MoveList() = default;
 
 // Linux XP2 RVA 0x215a640
 MoveList::~MoveList() { m_moves.clear(); }
 
+// Linux XP2 RVA 0x215aab0
+MoveList::iterator MoveList::begin() { return m_moves.begin(); }
+
+// Linux XP2 RVA 0x213c980
+MoveList::const_iterator MoveList::begin() const { return m_moves.begin(); }
+
+// Linux XP2 RVA 0x215aac0
+MoveList::iterator MoveList::end() { return m_moves.end(); }
+
+// Linux XP2 RVA 0x213c990
+MoveList::const_iterator MoveList::end() const { return m_moves.end(); }
+
+// Linux XP2 RVA 0x215a750
+void MoveList::Update() {
+    m_moves.clear();
+    m_moves.resize(m_baseMoves.size());
+    for (unsigned i = 0; i < m_baseMoves.size(); ++i) {
+        if (m_baseMoves[i] < 0) continue;
+        m_moves[i].m_priority = m_baseMoves[i];
+        m_moves[i].m_move = static_cast<MoveType>(i);
+    }
+    std::stable_sort(begin(), end());
+}
+
 // Linux XP2 RVA 0x215a670
-void MoveList::Initialize(const char* leaderName, CivilizationTypes civ, MoveListType listType, HandicapTypes difficulty) {
+void MoveList::Initialize(const char * leaderName, GameCore::CivilizationTypes civ, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty) {
     switch (listType) {
     case MoveListType::TACTICAL_MOVE_LIST:
         Context::Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler().ExecuteLeaderQuery(
@@ -145,7 +56,7 @@ void MoveList::Initialize(const char* leaderName, CivilizationTypes civ, MoveLis
 }
 
 // Linux XP2 RVA 0x215a6f0
-void MoveList::Modify(AgendaTypes agenda, MoveListType listType, HandicapTypes difficulty) {
+void MoveList::Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty) {
     switch (listType) {
     case MoveListType::TACTICAL_MOVE_LIST:
         Context::Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler().ExecuteAgendaQuery(
@@ -158,30 +69,11 @@ void MoveList::Modify(AgendaTypes agenda, MoveListType listType, HandicapTypes d
     }
 }
 
-// Linux XP2 RVA 0x215a750
-void MoveList::Update() {
-    m_moves.clear();
-    m_moves.resize(m_baseMoves.size());
-    for (unsigned i = 0; i < m_baseMoves.size(); ++i) {
-        if (m_baseMoves[i] < 0) continue;
-        m_moves[i].m_priority = m_baseMoves[i];
-        m_moves[i].m_move = static_cast<MoveType>(i);
-    }
-    if (m_moves.size() > 1) std::stable_sort(begin(), end());
-}
+} // namespace GameCore::AI
 
-// XP2 pending 0x215a870
-void MoveList::Init(int numFlavors) {
-    /* XP2 assembly
-    0x215a870: ret
-    */
-    xp2::unimplemented(0x215a870);
-}
+namespace GameCore::AI {
 
-// Linux XP2 RVA 0x215aab0
-MoveList::iterator MoveList::begin() { return m_moves.begin(); }
-
-// Linux XP2 RVA 0x215aac0
-MoveList::iterator MoveList::end() { return m_moves.end(); }
+// Linux XP2 RVA 0x215a610
+MoveList::MoveList() = default;
 
 } // namespace GameCore::AI

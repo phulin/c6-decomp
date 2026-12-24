@@ -1,9 +1,9 @@
 #include "GameCore/Interfaces/IQuestsManager1.hpp"
+#include "GameCore/QuestsManager/Reflection/Constants1.hpp"
+#include "GameCore/QuestsManager/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c92af0
-IQuestsManager1::IQuestsManager1() = default;
 
 // Linux XP2 RVA 0x2c92b10
 ::Types::GUID IQuestsManager1::GetInterfaceId() {

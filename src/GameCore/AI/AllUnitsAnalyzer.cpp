@@ -1,45 +1,55 @@
 #include "GameCore/AI/AllUnitsAnalyzer.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bbcb0
-void AllUnitsAnalyzer::Reset(GameModifierAnalysis& analysis) const {
+void AllUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.Unit = nullptr;
     auto& cursor = analysis.CollectionIndex;
     cursor.FoundItem = false;
-    if (analysis.Player) cursor.IteratorIndex = cursor.IteratorIndex2 = cursor.IteratorIndex3 = 0;
+    if (analysis.Player) {
+        cursor.IteratorIndex = 0;
+        cursor.IteratorIndex2 = 0;
+        cursor.IteratorIndex3 = 0;
+    }
 }
 
 // Linux XP2 RVA 0x20bbcf0
-bool AllUnitsAnalyzer::GetNext(GameModifierAnalysis& analysis) const {
+bool AllUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    auto & collection = analysis.CollectionIndex;
     if (!analysis.Player) return false;
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    auto& [found, player, type, index] = analysis.CollectionIndex;
-    for (; player < 64; ++player) {
-        const auto& army = knowledge.GetArmyKnowledge(PlayerTypes{player});
-        for (; type < int(army.size()); ++type) {
-            // XP2 advances before reading and resolves the observed ID in the
-            // analyzing player's roster, even for another player's army.
-            while (++index < army[type]) {
-                const auto& units = analysis.Player->GetUnits()->GetList();
-                const auto it = units.find(army.GetUnit(type, index));
-                analysis.Unit = it == units.end() ? nullptr : &it->second;
-                if (analysis.Unit && !analysis.Unit->operations.IsDelayedDeath()) return true;
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    while (collection.IteratorIndex < 64) {
+        const GameCore::AI::ArmyKnowledge & army =
+            knowledge.GetArmyKnowledge(GameCore::PlayerTypes(collection.IteratorIndex));
+        while (collection.IteratorIndex2 < int(army.size())) {
+            const uint unitType = uint(collection.IteratorIndex2);
+            while (++collection.IteratorIndex3 < army[unitType]) {
+                const GameCore::PlayerTypes player = analysis.Player->GetID();
+                analysis.Unit = GameCore::Unit::CManager::GetUnit(GameCore::Player::UnitID(
+                    player, army.GetUnit(unitType, collection.IteratorIndex3)));
+                if (analysis.Unit && !analysis.Unit->IsDelayedDeath()) return true;
             }
-            index = 0;
+
+            collection.IteratorIndex3 = 0;
+            ++collection.IteratorIndex2;
         }
-        type = 0;
+
+        collection.IteratorIndex2 = 0;
+        ++collection.IteratorIndex;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x20bbe30
-void AllUnitsAnalyzer::ClearCollection(GameModifierAnalysis& analysis) const {
+void AllUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.Unit = nullptr;
 }
 

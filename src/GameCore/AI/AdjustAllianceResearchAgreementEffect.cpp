@@ -1,18 +1,27 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustAllianceResearchAgreementEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20dbfe0
-GameEffectAnalysis::AnalysisData* AdjustAllianceResearchAgreementEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &AllianceResearchData::m_Amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceResearchAgreementEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8811, 0x33, 0) AllianceResearchData;
+    data->m_Amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20dc0d0
@@ -20,23 +29,17 @@ bool AdjustAllianceResearchAgreementEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const AllianceResearchData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
-    const auto* game = analysis.Player->game;
-    const auto* relations = game ? DiplomaticRelationsFor(*analysis.Player) : nullptr;
-    if (!relations) return false;
-    const int tech = relations->FindBestTechtoStealFromPlayer(analysis.Player->GetID(), int(analysis.Opponent));
-    if (tech == -1) return true;
-    const int start = int(unsigned(analysis.StartTurn) + unsigned(data->m_Amount));
-    const auto value = ValueManager::Value(TechTypes{tech}, FixedPoint{analysis.DiscountRate}, start,
-                                           analysis.TimeHorizon, *analysis.Player, nullptr);
-    Simulation::YieldAnalysis::Accumulate(analysis, (value * FixedPoint{0.5f}).AsInt());
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
+    const TechTypes stolenTech =
+        analysis.Player->GetTechs().FindBestTechtoStealFromPlayer(analysis.Opponent);
+    if (stolenTech == static_cast<TechTypes>(-1)) return true;
+    const FixedPoint fullTechValue = ValueManager::Value(
+        stolenTech, FixedPoint{analysis.DiscountRate},
+        analysis.StartTurn + data->m_Amount, analysis.TimeHorizon,
+        *analysis.Player, nullptr);
+    analysis.ExpectedBonusValue +=
+        (fullTechValue * FixedPoint{0.5f}).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e0b60
-AdjustAllianceResearchAgreementEffect::AllianceResearchData::AllianceResearchData() = default;
-
-// Linux XP2 RVA 0x20e2b30
-AdjustAllianceResearchAgreementEffect::AllianceResearchData::~AllianceResearchData() = default;
 
 } // namespace GameCore::AI

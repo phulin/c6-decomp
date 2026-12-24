@@ -1,8 +1,9 @@
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
-
-#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 
 namespace GameCore::AI {
 
@@ -16,8 +17,7 @@ bool AdjustImprovementAmenityEffect::Analyze(GameCore::AI::GameModifierAnalysis 
     if (!analysis.Player || !analysis.City) return false;
     const auto bonus = ValueManager::AmenityValue(*analysis.Player, *analysis.City, 1,
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    if (bonus.raw == Simulation::AICities::invalid_value) return false;
-    analysis.ExpectedBonusValue = static_cast<int>(static_cast<unsigned>(analysis.ExpectedBonusValue) + bonus.AsInt());
+    analysis.ExpectedBonusValue += bonus.AsInt();
     return true;
 }
 

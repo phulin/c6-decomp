@@ -1,4 +1,5 @@
 #include "GameCore/AI/TacticalAiControlCallbacks.hpp"
+#include "GameCore/AI/Tactical.hpp"
 
 namespace GameCore::AI {
 

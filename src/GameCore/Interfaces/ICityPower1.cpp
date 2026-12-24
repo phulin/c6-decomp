@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/ICityPower1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7c370
-ICityPower1::ICityPower1() = default;
 
 // Linux XP2 RVA 0x2c7c390
 ::Types::GUID ICityPower1::GetInterfaceId() {

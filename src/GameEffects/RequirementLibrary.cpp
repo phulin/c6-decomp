@@ -1,67 +1,67 @@
-#include "GameEffects/RequirementLibrary.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-
+#include "GameEffects/RequirementLibrary.inl"
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/IRequirementSetFactory.hpp"
 #include "GameEffects/Registry.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
-namespace Simulation::Modifiers {
-namespace {
-template<class Factory>
-void Index(std::vector<std::uint32_t>& index) {
-    const auto& types = GameEffects::Registry<Factory>::GetTypes();
-    index.reserve(types.size());
-    for (const auto& entry : types)
-        index.push_back(GameCore::Utilities::MakeHash(entry->GetTypeName()));
-}
-
-template<class Factory>
-Factory* FindFactory(std::uint32_t type, const std::vector<std::uint32_t>& index,
-                     const std::vector<std::tuple<std::uint32_t, std::unique_ptr<Factory>>>& owned) {
-    const auto match = std::ranges::find(index, type);
-    if (match != index.end())
-        return GameEffects::Registry<Factory>::GetTypes().at(match - index.begin()).get();
-    for (const auto& [id, factory] : owned)
-        if (id == type) return factory.get();
-    return nullptr;
-}
-} // namespace
-
-}
+#include <algorithm>
+#include <tuple>
 
 namespace GameEffects {
 
-void RequirementLibrary::Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementFactory> factory) {
-    factories_.emplace_back(type, std::move(factory));
-}
-
-void RequirementLibrary::Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementSetFactory> factory) {
-    set_factories_.emplace_back(type, std::move(factory));
-}
-
 // Linux XP2 RVA 0x2336130
 RequirementLibrary::RequirementLibrary() {
-    Simulation::Modifiers::Index<GameEffects::IRequirementFactory>(leaves_);
-    Simulation::Modifiers::Index<GameEffects::IRequirementSetFactory>(sets_);
-}
+    const auto& requirementFactories = Registry<IRequirementFactory>::GetTypes();
+    m_RequirementFactoryIndex.clear();
+    m_RequirementFactoryIndex.reserve(requirementFactories.size());
+    for (const auto& factory : requirementFactories) {
+        m_RequirementFactoryIndex.emplace_back(GameCore::Utilities::MakeHash(factory->GetTypeName()));
+    }
 
-// Linux XP2 RVA 0x241dd80
-// Linux XP2 RVA 0x2438de0
-RequirementLibrary::~RequirementLibrary() {
-    // libc++ releases vector elements from the end.
-    while (!set_factories_.empty()) set_factories_.pop_back();
-    while (!factories_.empty()) factories_.pop_back();
-}
-
-// Linux XP2 RVA 0x23362d0
-GameEffects::IRequirementFactory* RequirementLibrary::GetRequirementFactoryByType(std::uint32_t type) const {
-    return Simulation::Modifiers::FindFactory(type, leaves_, factories_);
-}
-
-// Linux XP2 RVA 0x2336380
-GameEffects::IRequirementSetFactory* RequirementLibrary::GetRequirementSetFactoryByType(std::uint32_t type) const {
-    return Simulation::Modifiers::FindFactory(type, sets_, set_factories_);
+    const auto& requirementSetFactories = Registry<IRequirementSetFactory>::GetTypes();
+    m_RequirementSetFactoryIndex.clear();
+    m_RequirementSetFactoryIndex.reserve(requirementSetFactories.size());
+    for (const auto& factory : requirementSetFactories) {
+        m_RequirementSetFactoryIndex.emplace_back(GameCore::Utilities::MakeHash(factory->GetTypeName()));
+    }
 }
 
 // Linux XP2 RVA 0x23362c0
-void RequirementLibrary::Initialize() {}
+void RequirementLibrary::Initialize() {
+}
+
+// Linux XP2 RVA 0x23362d0
+IRequirementFactory* RequirementLibrary::GetRequirementFactoryByType(RequirementTypeId typeId) const {
+    const auto type = std::find(m_RequirementFactoryIndex.begin(), m_RequirementFactoryIndex.end(), typeId);
+    if (type != m_RequirementFactoryIndex.end()) {
+        auto& factories = Registry<IRequirementFactory>::GetTypes();
+        const auto index = static_cast<std::size_t>(type - m_RequirementFactoryIndex.begin());
+        return factories.at(index).get();
+    }
+
+    const auto factory = std::find_if(m_RequirementFactories.begin(), m_RequirementFactories.end(),
+        // Linux XP2 RVA 0x23f98a0
+        [&typeId](const std::tuple<unsigned int, std::unique_ptr<IRequirementFactory> >& entry) {
+            return std::get<0>(entry) == typeId;
+        });
+    return factory == m_RequirementFactories.end() ? nullptr : std::get<1>(*factory).get();
+}
+
+// Linux XP2 RVA 0x2336380
+IRequirementSetFactory* RequirementLibrary::GetRequirementSetFactoryByType(RequirementSetTypeId typeId) const {
+    const auto type = std::find(m_RequirementSetFactoryIndex.begin(), m_RequirementSetFactoryIndex.end(), typeId);
+    if (type != m_RequirementSetFactoryIndex.end()) {
+        auto& factories = Registry<IRequirementSetFactory>::GetTypes();
+        const auto index = static_cast<std::size_t>(type - m_RequirementSetFactoryIndex.begin());
+        return factories.at(index).get();
+    }
+
+    const auto factory = std::find_if(m_RequirementSetFactories.begin(), m_RequirementSetFactories.end(),
+        // Linux XP2 RVA 0x23f98b0
+        [&typeId](const std::tuple<unsigned int, std::unique_ptr<IRequirementSetFactory> >& entry) {
+            return std::get<0>(entry) == typeId;
+        });
+    return factory == m_RequirementSetFactories.end() ? nullptr : std::get<1>(*factory).get();
+}
 
 } // namespace GameEffects

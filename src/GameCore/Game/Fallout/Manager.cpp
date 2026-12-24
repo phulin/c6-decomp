@@ -1,105 +1,236 @@
-#include "Simulation/GameplayNotifications.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/RandomEvent.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "Simulation/Religion/City.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/Fallout/Manager.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "Simulation/Components/Game.hpp"
-
-#include "GameCore/Map/Instance.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Game/RandomEvents.hpp"
-
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Player/AliveIDs.inl"
+#include "Types/VectorLifetime.inl"
 #include <algorithm>
-#include <iterator>
+
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "Serialization/Functions.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
+#include "GameCore/Definition/RandomEvent_Frequency.hpp"
+#include "GameCore/Definition/RealismSetting.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/PlayerRandomDamageArray.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "Platform/Functions.hpp"
+
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/PromiseData.hpp"
+#include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "Localization/Functions.hpp"
+#include "String/BasicT.inl"
+#include "FAutoVariable.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "FixedPointT.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
+#include "GameCore/Game/HistoricalEvent.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Game/PossibleEvent.inl"
+#include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Building_XP2.inl"
 
 namespace GameCore::Game::Fallout {
 
-// Linux XP2 RVA 0x2752880
-Instance::Instance() : turns(0), prevents_work(true) {}
-
-// Linux XP2 RVA 0x29aaae0
-NuclearReactors::NuclearReactors() : plot(-1), owner(GameCore::PlayerTypes{-1}), age(0), last_accident(-1) {}
-
-// Linux XP2 RVA 0x29a8210
-const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.fallout_index));
-}
-
-// Linux XP2 RVA 0x29a8230
-Manager* Manager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.fallout_index));
-}
-
-// Linux XP2 RVA 0x29a8660
-Manager* Manager::GetInstance(Simulation::Components::Game& game) {
-    return Edit(game);
-}
-
-// Linux XP2 RVA 0x29a8250
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
-    game.fallout_index = game.RegisterComponent(name, std::move(factory));
-    game.fallout_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x29a82d0
-std::unique_ptr<Manager> Manager::CreateComponent(const GameCore::Map::IInstance& grid, Simulation::Initialization::Initializer& game) {
-    auto manager = std::make_unique<Manager>(grid);
-    manager->game = &game;
-    return manager;
-}
-
-// Linux XP2 RVA 0x29a8340
-Manager::Manager(const GameCore::Map::IInstance& grid) : map(grid) {}
-
-// Linux XP2 RVA 0x29a84b0
-Manager::~Manager() = default;
-
-// Linux XP2 RVA 0x29a8510
-void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexcept {
-    std::destroy_at(manager);
-    ::operator delete(manager);
-}
-
 // Linux XP2 RVA 0x29a8530
-void Manager::Initialize(GameCore::Game::IInstance* owner) {
-    parent = owner;
-    signals = game->signals;
-    map_initialized = game->GetSignals().map_initialized.Subscribe(
-        [this](GameCore::Map::Instance* initialized) { OnMapInitialized(initialized); });
+void Manager::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    auto& signals = static_cast<Game::Instance*>(parent)->GetSignals();
+    m_kMapInitializedSignal = signals.OnMapInitialized.Subscribe(
+        Message::Slot(this, &Manager::OnMapInitialized));
 }
 
 // Linux XP2 RVA 0x29a85d0
-void Manager::OnMapInitialized(const GameCore::Map::Instance* initialized) {
-    plots.clear();
-    plots.resize((initialized ? initialized->grid : map).GetPlotCount());
+void Manager::OnMapInitialized(Map::Instance* pkMap) {
+    m_Plots.edit().clear();
+    m_Plots.edit().resize(pkMap->GetPlotCount());
 }
 
 // Linux XP2 RVA 0x29a8620
 void Manager::Uninitialize() {
-    plots.clear();
-    map_initialized.Unsubscribe();
-    signals.reset();
+    m_Plots.edit().clear();
+    m_kMapInitializedSignal.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x29a8660
+Manager& Manager::GetInstance() {
+    return Edit();
 }
 
 // Linux XP2 RVA 0x29a8650
 void Manager::Reset() {
-    reactors.clear();
+    m_aNuclearReactors.clear();
 }
 
-void Manager::changed(Simulation::PlotCoord location, Instance value) const {
-    if (signals) signals->fallout_changed.Emit(location, value.turns, value.prevents_work);
-    if (signal) signal(location, value.turns, value.prevents_work);
-    if (report_change) report_change(location, value.turns, value.prevents_work);
+// Linux XP2 RVA 0x29a8830
+void Manager::UpdateNuclearReactorStatus() {
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        it->iBuildingAge = static_cast<int>(it->iBuildingAge + 1u);
 }
+
+// Linux XP2 RVA 0x29a89f0
+void Manager::RemoveFallout(int plot) {
+    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return;
+    const auto* map = Context::Globals::GetMap();
+    m_Plots.edit()[plot].iTurnsRemaining = 0;
+    const int preventWork = m_Plots.get()[plot].bPreventWork;
+    const PlotCoord location = map->GetPlotXY(plot);
+    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, 0, preventWork);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, 0, preventWork);
+}
+
+// Linux XP2 RVA 0x29a8ac0
+int Manager::GetFalloutTurnsRemaining(int iPlotID) const {
+    if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return -1;
+    return m_Plots.get()[iPlotID].iTurnsRemaining;
+}
+
+// Linux XP2 RVA 0x29a8c00
+bool Manager::GetFalloutPreventsWork(int iPlotID) const {
+    if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return false;
+    const GameCore::Game::Fallout::Instance kPlotFallout = m_Plots.get()[iPlotID];
+    return kPlotFallout.iTurnsRemaining > 0 && kPlotFallout.bPreventWork;
+}
+
+// Linux XP2 RVA 0x29a8d40
+bool Manager::HasFallout(int iPlotID) const {
+    if (iPlotID >= 0 && iPlotID < static_cast<int>(m_Plots.get().size())) {
+        if (m_Plots.get()[iPlotID].iTurnsRemaining > 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29a8d80
+bool Manager::HasFallout(const PlotCoord& location) const {
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(location);
+    return plot && HasFallout(plot->GetIndex());
+}
+
+// Linux XP2 RVA 0x29a8dd0
+int Manager::GetFalloutDamage() const {
+    if (m_damageOverride != -1) return m_damageOverride.get();
+    return Context::Globals::GetParameters()->PLOT_CONTAMINATION_DAMAGE_BASE();
+}
+
+// Linux XP2 RVA 0x29aaae0
+NuclearReactors::NuclearReactors()
+    : iPlotIndex(-1), eBuildingOwner(PlayerTypes::NO_PLAYER), iBuildingAge(0), iLastAccidentTurn(-1) {}
+
+// Linux XP2 RVA 0x29a8e10
+void Manager::AddNuclearReactor(int iPlotIndex, PlayerTypes eOwner) {
+    if (iPlotIndex < 0 || eOwner == PlayerTypes::NO_PLAYER) return;
+    NuclearReactors reactor;
+    reactor.iPlotIndex = iPlotIndex;
+    reactor.eBuildingOwner = eOwner;
+    reactor.iBuildingAge = 0;
+    reactor.iLastAccidentTurn = -1;
+    m_aNuclearReactors.push_back(reactor);
+}
+
+// Linux XP2 RVA 0x29a8e70
+void Manager::RemoveNuclearReactor(int plot) {
+    if (plot < 0) return;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        if (it->iPlotIndex == plot) {
+            m_aNuclearReactors.erase(it);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x29a8ed0
+bool Manager::HasNuclearReactor(int plot) const {
+    if (plot < 0) return false;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        if (it->iPlotIndex == plot) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x29a90b0
+int Manager::GetReactorAge(int plot) const {
+    if (plot < 0) return 0;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        if (it->iPlotIndex == plot) return it->iBuildingAge;
+    return 0;
+}
+
+// Linux XP2 RVA 0x29a9110
+int Manager::GetReactorAge(const City::Instance* city) const {
+    if (!city) return 0;
+    const auto& buildings = city->GetBuildings();
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    auto it = definitions.begin();
+    const auto end = definitions.end();
+    for (; it != end; ++it) {
+        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find((*it)->GetTypeHash());
+        if (!xp2 || !xp2->IsNuclearReactor()) continue;
+        const int plot = buildings.GetBuildingLocation(static_cast<BuildingTypes>((*it)->GetCollectionIndex()));
+        if (plot >= 0) return GetReactorAge(plot);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x29a9c20
+void Manager::SetReactorAccidentTurn(int plot, int turn) {
+    if (plot < 0) return;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        if (it->iPlotIndex == plot) {
+            it->iLastAccidentTurn = turn;
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x29aa4e0
+const NuclearReactors* Manager::GetReactorByIndex(int index) const {
+    return static_cast<unsigned>(index) < m_aNuclearReactors.size() ? &m_aNuclearReactors[index] : nullptr;
+}
+
+// Linux XP2 RVA 0x2ceb110
+int Manager::GetReactorCount() const {
+    return static_cast<int>(m_aNuclearReactors.size());
+}
+
+uint Manager::ms_uiComponentIndex = ~0u;
+uint Manager::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x29a8670
 void Manager::DoTurn() {
@@ -107,387 +238,415 @@ void Manager::DoTurn() {
     UpdateNuclearReactorStatus();
 }
 
-// Linux XP2 RVA 0x29a8690
-void Manager::UpdateFallout() {
-    const auto count = std::ssize(plots);
-    for (Int i = 0; i < count; ++i) {
-        if (plots.at(i).turns <= 0) continue;
-        --plots[i].turns;
-        const auto location = map.GetPlotXY(i);
-        changed(location, plots[i]);
-        const bool visible = revealed_state && revealed_state(i) == 2;
-        if (report_visibility) report_visibility(location, visible ? 2 : 0);
-    }
+// Linux XP2 RVA 0x29a82d0
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.cpp",
+        135, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x29a8830
-void Manager::UpdateNuclearReactorStatus() {
-    for (auto& reactor : reactors) reactor.age = static_cast<Int>(reactor.age + 1u);
+// Linux XP2 RVA 0x29a8340
+Manager::Manager()
+    : m_syncArchive(*this, "Game_FalloutManager", AutoVariable::GetSyncManager()),
+      m_Plots("m_Plots", m_syncArchive),
+      m_damageOverride("m_damageOverride", m_syncArchive, -1, false) {}
+
+// Linux XP2 RVA 0x29a8210
+const GameCore::Game::Fallout::Manager & Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x29a8870
-bool Manager::AddFallout(Int plot, Int turns) {
-    if (plot < 0 || plot >= std::ssize(plots)) return false;
-    const auto* tile = map.GetPlot(plot);
-    if (!tile) return false;
-    plots[plot].turns = std::max(plots[plot].turns, turns);
-    changed(tile->location, plots[plot]);
-    if (revealed_state && revealed_state(plot) == 2 && report_visibility)
-        report_visibility(tile->location, 2);
-    return true;
+// Linux XP2 RVA 0x29a8230
+GameCore::Game::Fallout::Manager & Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x29a89f0
-void Manager::RemoveFallout(Int plot) {
-    if (plot < 0 || plot >= std::ssize(plots)) return;
-    plots[plot].turns = 0;
-    changed(map.GetPlotXY(plot), plots[plot]);
-}
-
-// Linux XP2 RVA 0x29a8ac0
-Manager::Int Manager::GetFalloutTurnsRemaining(Int plot) const {
-    return plot >= 0 && plot < std::ssize(plots) ? plots[plot].turns : -1;
-}
-
-// Linux XP2 RVA 0x29a8b00
-void Manager::SetFalloutTurnsRemaining(Int plot, Int turns) {
-    if (plot < 0 || plot >= std::ssize(plots)) return;
-    if (turns <= 0) return RemoveFallout(plot);
-    plots[plot].turns = turns;
-    changed(map.GetPlotXY(plot), plots[plot]);
-}
-
-// Linux XP2 RVA 0x29a8c00
-bool Manager::GetFalloutPreventsWork(Int plot) const {
-    return plot >= 0 && plot < std::ssize(plots) && plots[plot].turns > 0 && plots[plot].prevents_work;
-}
-
-// Linux XP2 RVA 0x29a8c40
-void Manager::SetFalloutPreventsWork(Int plot, bool value) {
-    if (plot < 0 || plot >= std::ssize(plots) || plots[plot].prevents_work == value) return;
-    plots[plot].prevents_work = value;
-    changed(map.GetPlotXY(plot), plots[plot]);
-}
-
-// Linux XP2 RVA 0x29a8d40
-bool Manager::HasFallout(Int plot) const {
-    return plot >= 0 && plot < std::ssize(plots) && plots[plot].turns > 0;
-}
-
-// Linux XP2 RVA 0x29a8d80
-bool Manager::HasFallout(Simulation::PlotCoord location) const {
-    const auto* plot = map.GetPlot(location);
-    return plot && HasFallout(plot->index);
-}
-
-// Linux XP2 RVA 0x29a8dd0
-Manager::Int Manager::GetFalloutDamage() const {
-    const auto damage = GetFalloutDamageOverride();
-    return damage == -1 ? base_damage : damage;
-}
-
-// Linux XP2 RVA 0x27526c0
-Manager::Int Manager::GetFalloutDamageOverride() const {
-    return damage_override;
-}
-
-// Linux XP2 RVA 0x2cb1c30
-void Manager::SetFalloutDamageOverride(Int value) {
-    damage_override = value;
-}
-
-// Linux XP2 RVA 0x29a8e10
-void Manager::AddNuclearReactor(Int plot, Int owner) {
-    if (plot < 0 || owner == -1) return;
-    auto& entry = reactors.emplace_back();
-    entry.plot = plot;
-    entry.owner = GameCore::PlayerTypes{owner};
-}
-
-// Linux XP2 RVA 0x29a8e70
-void Manager::RemoveNuclearReactor(Int plot) {
-    if (plot < 0) return;
-    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
-    if (entry != reactors.end()) reactors.erase(entry);
-}
-
-// Linux XP2 RVA 0x29a8ed0
-bool Manager::HasNuclearReactor(Int plot) const {
-    return plot >= 0 && std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot) != reactors.end();
-}
-
-Manager::Int Manager::reactor_building() const {
-    for (const auto& building : buildings) {
-        if (building.reactor && building.index) return *building.index;
-    }
-    return -1;
-}
-
-// Linux XP2 RVA 0x29a8f30
-void Manager::ResetReactorAge(Int plot) {
-    if (plot < 0) return;
-    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
-    if (entry == reactors.end()) return;
-    entry->age = 0;
-    if (map.GetPlot(plot)) {
-        const auto building = reactor_building();
-        if (building != -1 && district_type && district_type(plot) != -1 &&
-            is_city && !is_city(plot) && repair) repair(plot, building);
-    }
-    if (report_reset) report_reset(plot);
-}
-
-// Linux XP2 RVA 0x29a90b0
-Manager::Int Manager::GetReactorAge(Int plot) const {
-    if (plot < 0) return 0;
-    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
-    return entry == reactors.end() ? 0 : entry->age;
-}
-
-// Linux XP2 RVA 0x29a9110
-Manager::Int Manager::GetReactorAge(const GameCore::City::Instance* city) const {
-    if (!city) return 0;
-    for (Int i = 0; i < std::ssize(city->buildings.entries); ++i) {
-        const auto row = std::ranges::find(buildings, i, &Building::index);
-        if (row == buildings.end() || !row->reactor) continue;
-        const auto plot = city->buildings.GetBuildingLocation(i);
-        if (plot >= 0) return GetReactorAge(plot);
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x29a94b0
-Manager::Int Manager::GetChanceOfNuclearAccident(const GameCore::City::Instance* city, Int minimum_severity,
-    std::span<const Simulation::RandomEvents::Definition> events, Int setting, const Simulation::Religion::Rules& speed) const {
-    const auto age = GetReactorAge(city);
-    if (age <= 0) return 0;
-    Int chance = 0;
-    for (const auto& event : events) {
-        if (event.effect_operator != Simulation::RandomEvents::nuclear_accident ||
-            event.severity < minimum_severity || age <= event.min_turn_at_risk) continue;
-        for (const auto& row : event.frequencies) {
-            if (row.setting != setting) continue;
-            const auto scale = speed.AdjustForGameSpeedInverted(256);
-            const Int turns = Int((std::uint32_t(age) - event.min_turn_at_risk) << 8);
-            const Int adjusted = Int((std::int64_t(scale) * turns) >> 8);
-            const auto frequency = Simulation::Modifiers::LexicalConversion::ToQ8(row.occurrences);
-            chance = std::max(chance, Int((std::int64_t(adjusted) * frequency) >> 8));
-            break;
-        }
-    }
-    return chance;
-}
-
-// Linux XP2 RVA 0x29a9c20
-void Manager::SetReactorAccidentTurn(Int plot, Int turn) {
-    if (plot < 0) return;
-    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
-    if (entry != reactors.end()) entry->last_accident = turn;
-}
-
-// Linux XP2 RVA 0x2ceb110
-Manager::Int Manager::GetReactorCount() const {
-    return static_cast<Int>(reactors.size());
-}
-
-// Linux XP2 RVA 0x29aa4e0
-const Simulation::World::Reactor* Manager::GetReactorByIndex(Int index) const {
-    return index >= 0 && index < std::ssize(reactors) ? &reactors[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x29aa450
-void Manager::GetFalloutData(Instance* buffer, std::uint32_t size) const {
-    if (!buffer) return;
-    const auto count = std::min(size, static_cast<std::uint32_t>(plots.size()));
-    for (std::uint32_t i = 0; i < count; ++i) buffer[i] = plots[i];
-}
-
-// Linux XP2 RVA 0x29aa4c0
-void Manager::GetReactorData(std::vector<Simulation::World::Reactor>& data) const {
-    data = reactors;
-}
-
-// XP2 pending 0x29aacc0
-AutoVariableString Instance::toString() const {
-    /* XP2 assembly
-    0x29aacc0: push   r14
-    0x29aacc2: push   rbx
-    0x29aacc3: push   rax
-    0x29aacc4: mov    r14,rsi
-    0x29aacc7: mov    rbx,rdi
-    0x29aacca: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x29aaccf: mov    esi,0x20
-    0x29aacd4: mov    rdi,rbx
-    0x29aacd7: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x29aacdc: mov    edx,DWORD PTR [r14]
-    0x29aacdf: movzx  ecx,BYTE PTR [r14+0x4]
-    0x29aace4: lea    rsi,[rip+0x5901b7]        # 2f3aea2 <typeinfo name for GameCore::Game::Fallout::Manager::TriggerNuclearAccident(GameCore::Game::PossibleEvent&, GameCore::Game::HistoricalEvent&)::$_0+0x272>
-    0x29aaceb: xor    eax,eax
-    0x29aaced: mov    rdi,rbx
-    0x29aacf0: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x29aacf5: mov    rax,rbx
-    0x29aacf8: add    rsp,0x8
-    0x29aacfc: pop    rbx
-    0x29aacfd: pop    r14
-    0x29aacff: ret
-    0x29aad00: mov    r14,rax
-    0x29aad03: mov    rdi,rbx
-    0x29aad06: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x29aad0b: mov    rdi,r14
-    0x29aad0e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29aacc0);
-}
-
-// Linux XP2 RVA 0x29a9cc0
-void Manager::SendNotification(const GameCore::City::Instance * pkCity, const GameCore::PlotCoord & kLocation, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost) {
-    auto* game = Reporting::Notification::ActiveGame();
-    if (!game || !game->visibility || !Context::Globals::GetDefinitions()) return;
-    const auto* event = Definitions::GetRandomEventDefinitions().Find(unsigned(eEvent));
-    if (!pkCity || !event) return;
-    const int severity = event->GetSeverity();
-    constexpr unsigned types[]{0x68aaa411, 0x1fad9487, 0x86a4c53d};
-    if (unsigned(severity) >= std::size(types)) return;
-    const auto key = "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV" + std::to_string(severity);
-    const Simulation::SavedText message{key + "_MESSAGE", {}};
-    const Simulation::SavedText summary{key + "_SUMMARY",
-        {{Simulation::SavedText{pkCity->GetName(), {}}}, {iTilesDamaged}, {iPopLost}, {iUnitsLost}}};
-    for (int player : game->GetAliveMajors()) {
-        if (game->visibility->GetVisibility(player).IsRevealed(kLocation))
-            Reporting::Notification::Send(PlayerTypes(player), {types[severity]}, kLocation, message, summary);
-    }
-}
-
-// XP2 pending 0x29aa2c0
-bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
-    /* XP2 assembly
-    0x29aa2c0: push   rbp
-    0x29aa2c1: push   r15
-    0x29aa2c3: push   r14
-    0x29aa2c5: push   r13
-    0x29aa2c7: push   r12
-    0x29aa2c9: push   rbx
-    0x29aa2ca: sub    rsp,0x48
-    0x29aa2ce: mov    rbx,rdi
-    0x29aa2d1: test   esi,esi
-    0x29aa2d3: jne    29aa42c
-    0x29aa2d9: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x29aa2de: mov    QWORD PTR [rsp+0x8],rax
-    0x29aa2e3: add    rbx,0xc0
-    0x29aa2ea: mov    rdi,rbx
-    0x29aa2ed: call   1ec8840 <eastl::vector<GameCore::Game::Fallout::Instance, eastl::allocator>::size() const@plt>
-    0x29aa2f2: mov    DWORD PTR [rsp+0x14],eax
-    0x29aa2f6: test   eax,eax
-    0x29aa2f8: jle    29aa42c
-    0x29aa2fe: xor    ebp,ebp
-    0x29aa300: mov    QWORD PTR [rsp+0x18],rbx
-    0x29aa305: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x29aa310: mov    rdi,rbx
-    0x29aa313: mov    esi,ebp
-    0x29aa315: call   1f18e80 <eastl::vector<GameCore::Game::Fallout::Instance, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x29aa31a: mov    r12d,DWORD PTR [rax]
-    0x29aa31d: test   r12d,r12d
-    0x29aa320: jle    29aa41f
-    0x29aa326: mov    rdi,rbx
-    0x29aa329: mov    esi,ebp
-    0x29aa32b: call   1f18e80 <eastl::vector<GameCore::Game::Fallout::Instance, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x29aa330: movzx  r13d,BYTE PTR [rax+0x4]
-    0x29aa335: lea    r15,[rsp+0x40]
-    0x29aa33a: mov    rdi,r15
-    0x29aa33d: mov    rsi,QWORD PTR [rsp+0x8]
-    0x29aa342: mov    edx,ebp
-    0x29aa344: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
-    0x29aa349: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x29aa34e: mov    rdi,rax
-    0x29aa351: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x29aa356: lea    rbx,[rax+0x1158]
-    0x29aa35d: lea    r14,[rsp+0x38]
-    0x29aa362: mov    rdi,r14
-    0x29aa365: mov    rsi,r15
-    0x29aa368: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x29aa36d: mov    rdi,rbx
-    0x29aa370: mov    rsi,r14
-    0x29aa373: mov    edx,r12d
-    0x29aa376: mov    ecx,r13d
-    0x29aa379: call   1f60770 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlotCoord, int, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::PlotCoord, int, int)@plt>
-    0x29aa37e: mov    esi,0x8e5e1e95
-    0x29aa383: lea    rdi,[rsp+0x30]
-    0x29aa388: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x29aa38d: mov    rdi,QWORD PTR [rsp+0x30]
-    0x29aa392: mov    rsi,r15
-    0x29aa395: mov    edx,r12d
-    0x29aa398: mov    ecx,r13d
-    0x29aa39b: call   1fa9170 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&, int, int)@plt>
-    0x29aa3a0: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x29aa3a5: mov    rdi,rax
-    0x29aa3a8: call   1f4b3b0 <GameCore::Map::Instance::GetPlayerVisibility() const@plt>
-    0x29aa3ad: mov    rbx,rax
-    0x29aa3b0: call   1f6be70 <GameCore::Context::Globals::GetLocalObserver()@plt>
-    0x29aa3b5: mov    rdi,rbx
-    0x29aa3b8: mov    esi,eax
-    0x29aa3ba: call   1fa8930 <GameCore::Map::Player::Visibility::Manager::GetVisibility(GameCore::PlayerTypes) const@plt>
-    0x29aa3bf: mov    rbx,rax
-    0x29aa3c2: lea    r14,[rsp+0x28]
-    0x29aa3c7: mov    rdi,r14
-    0x29aa3ca: mov    rsi,QWORD PTR [rsp+0x8]
-    0x29aa3cf: mov    edx,ebp
-    0x29aa3d1: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
-    0x29aa3d6: mov    rdi,rbx
-    0x29aa3d9: mov    rsi,r14
-    0x29aa3dc: call   1e1bc70 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(GameCore::PlotCoord const&) const@plt>
-    0x29aa3e1: mov    ebx,eax
-    0x29aa3e3: cmp    ebx,0x2
-    0x29aa3e6: jne    29aa41a
-    0x29aa3e8: mov    esi,0x8cbda9f3
-    0x29aa3ed: lea    rdi,[rsp+0x20]
-    0x29aa3f2: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x29aa3f7: lea    r14,[rsp+0x28]
-    0x29aa3fc: mov    rdi,r14
-    0x29aa3ff: mov    rsi,QWORD PTR [rsp+0x8]
-    0x29aa404: mov    edx,ebp
-    0x29aa406: call   1e36b60 <GameCore::Map::IInstance::GetPlotXY(int) const@plt>
-    0x29aa40b: mov    rdi,QWORD PTR [rsp+0x20]
-    0x29aa410: mov    rsi,r14
-    0x29aa413: mov    edx,ebx
-    0x29aa415: call   1e09b60 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::PlotCoord const&, int)@plt>
-    0x29aa41a: mov    rbx,QWORD PTR [rsp+0x18]
-    0x29aa41f: add    ebp,0x1
-    0x29aa422: cmp    DWORD PTR [rsp+0x14],ebp
-    0x29aa426: jne    29aa310
-    0x29aa42c: mov    al,0x1
-    0x29aa42e: add    rsp,0x48
-    0x29aa432: pop    rbx
-    0x29aa433: pop    r12
-    0x29aa435: pop    r13
-    0x29aa437: pop    r14
-    0x29aa439: pop    r15
-    0x29aa43b: pop    rbp
-    0x29aa43c: ret
-    */
-    ::xp2::unimplemented(0x29aa2c0);
-}
-
-// XP2 pending 0x29aa440
-bool Manager::InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
-    /* XP2 assembly
-    0x29aa440: mov    rax,QWORD PTR [rdi]
-    0x29aa443: mov    rax,QWORD PTR [rax+0x38]
-    0x29aa447: jmp    rax
-    */
-    ::xp2::unimplemented(0x29aa440);
-}
-
-// XP2 pending 0x29aa510
-AutoVariableString Manager::toString() const {
-    /* XP2 assembly
-    0x29aa510: push   rbx
-    0x29aa511: mov    rbx,rdi
-    0x29aa514: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x29aa519: mov    rax,rbx
-    0x29aa51c: pop    rbx
-    0x29aa51d: ret
-    */
-    ::xp2::unimplemented(0x29aa510);
+// Linux XP2 RVA 0x29a8250
+void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
 } // namespace GameCore::Game::Fallout
+
+namespace GameCore::Game::Fallout {
+
+// Linux XP2 RVA 0x29a84b0
+// Linux XP2 RVA 0x29a8510
+Manager::~Manager() = default;
+
+} // namespace GameCore::Game::Fallout
+
+// Linux XP2 RVA 0x27526c0
+int GameCore::Game::Fallout::Manager::GetFalloutDamageOverride() const { return m_damageOverride.get(); }
+
+namespace GameCore::Game::Fallout {
+
+// Linux XP2 RVA 0x29a8690
+void Manager::UpdateFallout() {
+    const auto* map = Context::Globals::GetMap();
+    const int count = static_cast<int>(m_Plots.get().size());
+    for (int i = 0; i < count; ++i) {
+        if (m_Plots.get()[i].iTurnsRemaining <= 0) continue;
+        const int turns = --m_Plots.edit()[i].iTurnsRemaining;
+        const int prevent = m_Plots.get()[i].bPreventWork;
+        const auto location = map->GetPlotXY(i);
+        Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
+        Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
+        const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+        const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
+        Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), map->GetPlotXY(i),
+            state == RevealedState::VISIBLE ? 2 : 0);
+    }
+}
+
+// Linux XP2 RVA 0x29a8870
+bool Manager::AddFallout(int plot, int turns) {
+    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return false;
+    const auto* tile = Context::Globals::GetMap()->GetPlot(plot);
+    if (!tile) return false;
+    const int previous = m_Plots.get()[plot].iTurnsRemaining;
+    if (previous > turns) turns = previous;
+    m_Plots.edit()[plot].iTurnsRemaining = turns;
+    const int prevent = m_Plots.get()[plot].bPreventWork;
+    const auto location = tile->GetLocation();
+    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
+    const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+    const auto state = visibility.GetRevealedState(tile->GetIndex());
+    if (state == RevealedState::VISIBLE)
+        Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), tile->GetLocation(), static_cast<int>(state));
+    return true;
+}
+
+// Linux XP2 RVA 0x29a8b00
+void Manager::SetFalloutTurnsRemaining(int plot, int turns) {
+    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return;
+    if (turns <= 0) return RemoveFallout(plot);
+    m_Plots.edit()[plot].iTurnsRemaining = turns;
+    const int prevent = m_Plots.get()[plot].bPreventWork;
+    const auto location = Context::Globals::GetMap()->GetPlotXY(plot);
+    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
+}
+
+// Linux XP2 RVA 0x29a8c40
+void Manager::SetFalloutPreventsWork(int plot, bool prevent) {
+    if (plot < 0 || plot >= static_cast<int>(m_Plots.get().size())) return;
+    if (m_Plots.get()[plot].bPreventWork == prevent) return;
+    m_Plots.edit()[plot].bPreventWork = prevent;
+    const int turns = m_Plots.get()[plot].iTurnsRemaining;
+    const auto location = Context::Globals::GetMap()->GetPlotXY(plot);
+    Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
+}
+
+// Linux XP2 RVA 0x29a8f30
+void Manager::ResetReactorAge(int plot) {
+    if (plot < 0) return;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        if (it->iPlotIndex != plot) continue;
+        it->iBuildingAge = 0;
+        if (const auto* tile = Context::Globals::GetMap()->GetPlot(plot)) {
+            for (const auto* xp2 : Definitions::GetBuilding_XP2Definitions()) {
+                if (!xp2->IsNuclearReactor()) continue;
+                const auto* building = Definitions::GetBuildingDefinitions().Find(xp2->GetBuildingTypeHash());
+                if (!building) continue;
+                const auto type = static_cast<BuildingTypes>(building->GetCollectionIndex());
+                if (type != BuildingTypes::NO_BUILDING && tile->GetDistrictType() != DistrictTypes::NO_DISTRICT &&
+                    !tile->IsCity()) {
+                    if (auto* city = City::CManager::EditCity(tile->GetCityAttributes().GetOwningCity()))
+                        city->EditBuildings().SetPillaged(type, false, false, PlayerTypes::NO_PLAYER);
+                }
+                break;
+            }
+        }
+        Reporting::Event::Send(Reporting::Event::Type(0x686fdce3u), plot);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x29a91c0
+int Manager::PopulatePossibleNuclearAccidents(RealismSettingTypes eRealism, RandomEventTypes eEvent,
+                                               PossibleEventList* pkEventList,
+                                               Utilities::WeightedVector<int, 1>* pkWeightedList) {
+    int iWeightAllocated = 0;
+    const int iGameTurn = Game::GetInstance().GetCurrentGameTurn();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    const auto* pkEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    if (!pkEvent || pkEvent->GetEffectOperatorTypeHash() != 0x3965526fu) return iWeightAllocated;
+
+    const auto& kFrequencies = pkEvent->GetFrequencyCollection();
+    const auto& pRealismSettings = Definitions::GetRealismSettingDefinitions();
+    float fFrequency = 1.0f;
+    for (const auto* const& frequency : kFrequencies) {
+        const auto* pSetting = pRealismSettings.Find(frequency->GetRealismSettingTypeHash());
+        if (pSetting && pSetting->GetCollectionIndex() == static_cast<int>(eRealism)) {
+            fFrequency = frequency->GetOccurrencesPerGame();
+            break;
+        }
+    }
+
+    const auto& buildings = Definitions::GetBuilding_XP2Definitions();
+    BuildingTypes eReactor = BuildingTypes::NO_BUILDING;
+    for (auto* buildingInfo : buildings) {
+        if (!buildingInfo->IsNuclearReactor()) continue;
+        const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
+        if (pBuildingInfo) {
+            eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
+            break;
+        }
+    }
+    if (eReactor == BuildingTypes::NO_BUILDING) return iWeightAllocated;
+    const int iSeverity = pkEvent->GetSeverity();
+    for (auto* it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        const auto* pkPlot = Context::Globals::GetMap()->GetPlot(it->iPlotIndex);
+        const City::Instance* city = nullptr;
+        if (pkPlot) {
+            const auto owningCityId = pkPlot->GetCityAttributes().GetOwningCity();
+            city = City::CManager::GetCity(owningCityId);
+        }
+        bool bIsPillaged = false;
+        if (city) bIsPillaged = city->GetBuildings().IsPillaged(eReactor);
+        const int iReactorAge = it->iBuildingAge;
+        const int iBaseTurnRisk = pkEvent->GetMinTurnAtRisk();
+        auto& economic = Rules::Economic::Get();
+        const int iMinTurnRisk = economic.AdjustForGameSpeed(iBaseTurnRisk);
+        if (bIsPillaged || iReactorAge < iMinTurnRisk) continue;
+
+        PossibleEvent kNewEvent;
+        kNewEvent.m_eRandomEvent = eEvent;
+        kNewEvent.m_eSeverity = static_cast<RandomEventSeverityTypes>(iSeverity);
+        kNewEvent.m_iLocationPlotIndex = it->iPlotIndex;
+        pkEventList->push_back(kNewEvent);
+        const float fWeight = iReactorAge * fFrequency - iMinTurnRisk;
+        PossibleEvent* pkMostRecentEvent = &pkEventList->back();
+        (void)pkMostRecentEvent;
+        pkWeightedList->push_back(static_cast<int>(pkEventList->size()) - 1, static_cast<int>(fWeight));
+        iWeightAllocated += static_cast<int>(fWeight);
+    }
+    (void)iGameTurn;
+    return iWeightAllocated;
+}
+
+// Linux XP2 RVA 0x29a94b0
+FixedPoint Manager::GetChanceOfNuclearAccident(const City::Instance* city, int minimumSeverity) const {
+    const int reactorAge = GetReactorAge(city);
+    FixedPoint baseChancePerTurn(0);
+    const int numGameTurns = Game::GetInstance().GetGameEndTurn();
+    const auto gameRealism = Context::Globals::GetConfiguration()->GetRealism();
+    const uint realismHash = Definitions::GetRealismSettingDefinitions()
+        .At(static_cast<unsigned>(gameRealism))->GetRealismSettingTypeHash();
+    if (reactorAge > 0) {
+        const auto& randomEvents = Definitions::GetRandomEventDefinitions();
+        for (auto* const& randomEvent : randomEvents) {
+            if (randomEvent->GetEffectOperatorTypeHash() == 0x3965526fu &&
+                randomEvent->GetSeverity() >= minimumSeverity && reactorAge > randomEvent->GetMinTurnAtRisk()) {
+                for (auto* const& frequency : randomEvent->GetFrequencyCollection()) {
+                    if (frequency->GetRealismSettingTypeHash() == realismHash) {
+                        baseChancePerTurn = std::max(baseChancePerTurn,
+                            Rules::Economic::Get().AdjustForGameSpeedInverted(FixedPoint(1)) *
+                            FixedPoint(reactorAge - randomEvent->GetMinTurnAtRisk()) *
+                            FixedPoint(frequency->GetOccurrencesPerGame()));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    (void)numGameTurns;
+    return baseChancePerTurn;
+}
+
+// Linux XP2 RVA 0x29a9690
+void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kThisTurnEvent) {
+    const int iLocationPlotIndex = kEvent.m_iLocationPlotIndex;
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iLocationPlotIndex);
+    if (!pkPlot) return;
+    const PlotCoord& kLocation = pkPlot->GetLocation();
+    if (!kLocation.IsValid()) return;
+    const int gameTurn = Game::GetInstance().GetCurrentGameTurn();
+    SetReactorAccidentTurn(iLocationPlotIndex, gameTurn);
+
+    auto& kRandEvts = RandomEvents::Edit();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    const RandomEventTypes eEvent = kEvent.m_eRandomEvent;
+    const auto* pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    if (!pEvent) return;
+
+    int iTilesDamaged = 0;
+    int iPopLost = 0;
+    int iUnitsLost = 0;
+
+    PlayerRandomDamageArray allDamageDealt;
+    const auto& pEventDamages = pEvent->GetDamageCollection();
+    for (const auto* kDamage : pEventDamages) {
+        const auto* pkMap = Context::Globals::GetMap();
+        const int iPercentChance = kDamage->GetPercentage();
+        BuildingTypes eReactor = BuildingTypes::NO_BUILDING;
+        const auto& buildings = Definitions::GetBuilding_XP2Definitions();
+        for (auto* buildingInfo : buildings) {
+            if (!buildingInfo->IsNuclearReactor()) continue;
+            const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
+            if (!pBuildingInfo) continue;
+            eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
+            break;
+        }
+        if (eReactor != BuildingTypes::NO_BUILDING &&
+            pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
+            if (auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity()))
+                city->EditBuildings().SetPillaged(eReactor, true, false, PlayerTypes::NO_PLAYER);
+        }
+
+        const int iDiceRoll = Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance");
+        if (iPercentChance > iDiceRoll)
+            kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iLocationPlotIndex, allDamageDealt);
+
+        const int iNumRings = pEvent->GetHexes();
+        if (iNumRings <= 0) continue;
+        int iNumRing = 0;
+        do {
+            ++iNumRing;
+            pkMap->IterateRing(kLocation, iNumRing,
+                [iPercentChance, &kRandEvts, &kDamage, &allDamageDealt](const Map::Plot::Instance* plot) {
+                    if (plot->IsImpassable()) return;
+                    const int plotIndex = plot->GetIndex();
+                    if (Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance") >= iPercentChance) return;
+                    kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), plotIndex, allDamageDealt);
+                });
+        } while (iNumRing < iNumRings);
+    }
+
+    for (PlayerTypes iPlayerID : Player::Manager::GetInstance().GetAliveIDs()) {
+        iTilesDamaged += allDamageDealt.GetAffectedTilesCount(iPlayerID);
+        iPopLost += allDamageDealt.GetKilledPopCount(iPlayerID);
+        iUnitsLost += allDamageDealt.GetKilledUnitsCount(iPlayerID);
+    }
+
+    const Player::CityID owningCityId =
+        Context::Globals::GetMap()->GetPlot(kLocation)->GetCityAttributes().GetOwningCity();
+    const City::Instance* pkCity = City::CManager::GetCity(owningCityId);
+    kThisTurnEvent.m_iStartPlot = Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
+    kThisTurnEvent.m_iCurrentPlot = kThisTurnEvent.m_iStartPlot;
+    kThisTurnEvent.m_eCurrentDirection = static_cast<DirectionTypes>(-1);
+    kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
+    kThisTurnEvent.m_iPopLost += iPopLost;
+    kThisTurnEvent.m_iUnitsLost += iUnitsLost;
+    if (pkCity)
+        kThisTurnEvent.m_szName = pkCity->GetName();
+    else
+        kThisTurnEvent.m_szName = "";
+
+    allDamageDealt.SendSignal(eEvent);
+    Reporting::Event::Send(Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
+        Reporting::Value(0x8c468e3cu, kLocation),
+        Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()));
+    SendNotification(pkCity, kLocation, kEvent.m_eRandomEvent, iTilesDamaged, iPopLost, iUnitsLost);
+}
+
+// Linux XP2 RVA 0x29a9cc0
+void Manager::SendNotification(const City::Instance* city, const PlotCoord& location, RandomEventTypes event,
+                               int tiles, int population, int units) {
+    RandomEvents::Get();
+    const auto* definition = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned>(event));
+    int turn = Game::GetInstance().GetCurrentGameTurn();
+    if (!city || !definition) return;
+    Localization::String message, summary;
+    if (definition->GetSeverity() == 0) {
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_MESSAGE"));
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_SUMMARY"));
+        summary << city->GetName();
+        summary << tiles;
+        summary << population;
+        summary << units;
+        const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto playerEnd = players.end();
+        for (; player != playerEnd; ++player) {
+            if ((*player)->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x68aaa411u), location, message, summary);
+        }
+    } else if (definition->GetSeverity() == 1) {
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_MESSAGE"));
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_SUMMARY"));
+        summary << city->GetName();
+        summary << tiles;
+        summary << population;
+        summary << units;
+        const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto playerEnd = players.end();
+        for (; player != playerEnd; ++player) {
+            if ((*player)->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x1fad9487u), location, message, summary);
+        }
+    } else if (definition->GetSeverity() == 2) {
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_MESSAGE"));
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_SUMMARY"));
+        summary << city->GetName();
+        summary << tiles;
+        summary << population;
+        summary << units;
+        const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto playerEnd = players.end();
+        for (; player != playerEnd; ++player) {
+            if ((*player)->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x86a4c53du), location, message, summary);
+        }
+    }
+    if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u)) {
+        ::String::Basic text;
+        text.Reserve(128);
+        text.Format("%d, NUCLEAR_ACCIDENT, Severity=%d, %s, Location: (%d - %d), Tiles Damaged = %d, Pop Lost = %d, Units Killed = %d",
+                    turn, definition->GetSeverity(), city->GetName(), location.x, location.y, tiles, population, units);
+        log->Message(text.c_str());
+    }
+}
+
+// Linux XP2 RVA 0x29aa450
+void Manager::GetFalloutData(Instance* pkBuffer, uint uiBufferSize) const {
+    if (pkBuffer) {
+        const uint nPlotCount = static_cast<uint>(m_Plots.get().size());
+        for (uint i = 0; i < uiBufferSize && i < nPlotCount; ++i) {
+            *pkBuffer++ = m_Plots.get()[i];
+        }
+    }
+}
+
+// Linux XP2 RVA 0x29aa4c0
+void Manager::GetReactorData(eastl::vector<NuclearReactors, eastl::allocator>& aData) const {
+    aData = m_aNuclearReactors;
+}
+
+// Linux XP2 RVA 0x2cb1c30
+void Manager::SetFalloutDamageOverride(int newOverride) {
+    m_damageOverride = newOverride;
+}
+
+} // namespace GameCore::Game::Fallout
+
+// Linux XP2 RVA 0x29aa440
+bool GameCore::Game::Fallout::Manager::InitializeVisualState(Component::VisualStateSequence sequence) {
+    return RestoreVisualState(sequence);
+}
+
+// Linux XP2 RVA 0x29aa2c0
+bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualStateSequence sequence) {
+    if (sequence != Component::VisualStateSequence::PrePlayer) return true;
+    const auto* map = Context::Globals::GetMap();
+    const int count = static_cast<int>(m_Plots.get().size());
+    for (int i = 0; i < count; ++i) {
+        const int turns = m_Plots.get()[i].iTurnsRemaining;
+        if (turns <= 0) continue;
+        const int prevent = m_Plots.get()[i].bPreventWork;
+        const auto location = map->GetPlotXY(i);
+        Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
+        Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
+        const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+        const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
+        if (state == RevealedState::VISIBLE)
+            Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), map->GetPlotXY(i), static_cast<int>(state));
+    }
+    return true;
+}

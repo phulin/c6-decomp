@@ -1,4 +1,0 @@
-#include "GameCore/Reporting/Notification/GiveInfluenceToken.hpp"
-
-// XP2 test 0x2d2ccd0 GiveInfluenceToken::GiveInfluenceToken
-// XP2 test 0x2d2ce70 GiveInfluenceToken::~GiveInfluenceToken

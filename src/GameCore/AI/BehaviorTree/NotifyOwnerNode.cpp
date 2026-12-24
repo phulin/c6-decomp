@@ -1,29 +1,25 @@
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Signals/Collectors.hpp"
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
 
 namespace GameCore::AI::BehaviorTree {
-using enum ACTION_STATE;
 
 // Linux XP2 RVA 0x26b23b0
-ACTION_STATE NotifyOwnerNode::Update(NodeData & data, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
-    return BT_SUCCESS;
-}
-
-// XP2 pending 0x26b23c0
-const char * NotifyOwnerNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26b23c0: lea    rax,[rip+0x74a98b]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26b23c7: ret
-    */
-    xp2::unimplemented(0x26b23c0);
+ACTION_STATE NotifyOwnerNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree &) {
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 // Linux XP2 RVA 0x26b23d0
-void NotifyOwnerNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager & manager, GameCore::Player::Instance & player) {
-    const auto* extra = data.get<NotifyOwnerData>().ExtraData.Get();
-    player.GetSignals().behavior_tree_notification.Emit(currentTree.GetTreeId(), extra ? *extra : 0);
+void NotifyOwnerNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
+    const NotifyOwnerData & myData = data.NotifyOwner;
+    int extraData = 0;
+    if (myData.ExtraData.Get() != nullptr) {
+        extraData = *myData.ExtraData.Get();
+    }
+    player.GetSignals().BehaviorTreeNotification.Dispatch(currentTree.GetTreeId(), extraData);
 }
 
 } // namespace GameCore::AI::BehaviorTree

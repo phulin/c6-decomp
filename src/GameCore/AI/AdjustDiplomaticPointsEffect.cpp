@@ -1,75 +1,84 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "Simulation/Diplomacy/DiplomacyState.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDiplomaticPointsEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "Serialization/GameStream.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "TrackedValue.inl"
+#include "Types/Vector.inl"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c7870
 GameEffectAnalysis::AnalysisData* AdjustDiplomaticPointsEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
-    auto data = std::make_unique<DiploPointsData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3300, 0x33, 0) DiploPointsData;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    data->m_amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
-    return data.release();
+    data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c7960
-bool AdjustDiplomaticPointsEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+bool AdjustDiplomaticPointsEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const DiploPointsData*>(baseData);
     if (!data) return false;
     if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
-    const auto* world = Context::Globals::GetContext()->GetStream().elimination;
-    const Simulation::Victory::DiplomaticPoints defaults{};
-    const int required = (world ? world->diplomatic_points : defaults).DiplomaticVictoryPointsRequired();
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT")};
-    const auto point = ValueManager::NormalizePseudoYields(FixedPoint{1}, yield, analysis.Player, PlayerTypes{-1});
-    const int target = int(analysis.Opponent);
-    const int amount = data->m_amount;
-    int remaining;
-    if (analysis.Player->GetID() == target) {
-        if (amount <= 0) return true;
-        Simulation::YieldAnalysis::Accumulate(analysis, (point * FixedPoint{2} * FixedPoint{amount}).AsInt());
-        const auto* stats = analysis.Player->GetStats();
-        if (!stats) return false;
-        const int current = stats->GetDiplomaticVictoryPoints().Value().AsInt();
-        remaining = std::max(1, int(unsigned(required) - unsigned(current) - unsigned(amount)));
-    } else {
-        if (amount >= 0) return true;
-        const auto* game = analysis.Player->game;
-        const auto* other = game ? game->GetPlayer(target) : nullptr;
-        const auto* stats = other ? other->GetStats() : nullptr;
-        if (!stats) return false;
-        const int current = stats->GetDiplomaticVictoryPoints().Value().AsInt();
-        Simulation::YieldAnalysis::Accumulate(analysis, int(0u - unsigned((point * FixedPoint{amount}).AsInt())));
-        remaining = std::max(1, int(unsigned(required) - unsigned(current) + unsigned(amount)));
-        std::vector<const Emergency::Instance*> active;
-        const auto* manager = game->components ? Emergency::Manager::Get(*game->components) : nullptr;
-        if (manager) {
-            const auto& session = manager->Session();
-            session.emergencies.GetCurrentEmergencies(active, session.current_turn);
-        } else if (const auto* state = game->player_lifecycle.diplomacy; state && state->emergencies) {
-            state->emergencies->GetCurrentEmergencies(active, game->GetCurrentGameTurn());
+
+    const int required = Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+    const FixedPointT<8> baseValue = ValueManager::NormalizePseudoYields(
+        FixedPoint{1}, GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT,
+        analysis.Player, PlayerTypes{-1});
+
+    if (analysis.Player->GetID() == analysis.Opponent) {
+        if (data->m_amount > 0) {
+
+            analysis.ExpectedBonusValue +=
+                ((baseValue * FixedPoint{2}) * FixedPoint{data->m_amount}).AsInt();
+
+            int delta = static_cast<int>(static_cast<unsigned>(required) -
+                static_cast<unsigned>(analysis.Player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt()) -
+                static_cast<unsigned>(data->m_amount));
+            delta = std::max(1, delta);
+            analysis.ExpectedBonusValue += (baseValue * FixedPoint{required} /
+                FixedPoint{static_cast<int>(static_cast<unsigned>(delta) * static_cast<unsigned>(delta))}).AsInt();
         }
-        for (const auto* emergency : active)
-            if (emergency->IsPlayerInTopScoreBracket(target)) remaining = std::max(1, remaining - 1);
+    } else if (data->m_amount < 0) {
+
+        const auto& opponent = Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
+        const int opponentPoints = opponent.GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+        analysis.ExpectedBonusValue -= (baseValue * FixedPoint{data->m_amount}).AsInt();
+        int delta = static_cast<int>(static_cast<unsigned>(required) -
+            static_cast<unsigned>(opponentPoints) + static_cast<unsigned>(data->m_amount));
+        delta = std::max(1, delta);
+
+        ::Types::Vector<const Emergency::Instance*, ::Types::LinearAlloc::Default<1, 0>> activeEmergencies;
+        Emergency::Manager::Get().GetCurrentEmergencies(activeEmergencies);
+        for (const Emergency::Instance* curEmergency : activeEmergencies) {
+            if (curEmergency->IsPlayerInTopScoreBracket(analysis.Opponent)) {
+                delta = static_cast<int>(static_cast<unsigned>(delta) - 1u);
+                delta = std::max(1, delta);
+            }
+        }
+
+        analysis.ExpectedBonusValue += (baseValue * FixedPoint{required} /
+            FixedPoint{static_cast<int>(static_cast<unsigned>(delta) * static_cast<unsigned>(delta))}).AsInt();
     }
-    const FixedPoint square{int(unsigned(remaining) * unsigned(remaining))};
-    Simulation::YieldAnalysis::Accumulate(analysis, (point * FixedPoint{required} / square).AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20de930
-AdjustDiplomaticPointsEffect::DiploPointsData::DiploPointsData() = default;
-
-// Linux XP2 RVA 0x20e15d0
-AdjustDiplomaticPointsEffect::DiploPointsData::~DiploPointsData() = default;
 
 } // namespace GameCore::AI

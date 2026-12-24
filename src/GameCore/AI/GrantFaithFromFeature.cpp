@@ -1,14 +1,26 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantFaithFromFeature.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "Simulation/YieldAnalysis.hpp"
+namespace GameCore {
+extern YieldTypes YIELD_FAITH;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d5830
-GameEffectAnalysis::AnalysisData* GrantFaithFromFeature::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &FaithData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFaithFromFeature::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7021, 0x33, 0) FaithData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d5920
@@ -16,17 +28,11 @@ bool GrantFaithFromFeature::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
     const auto* data = static_cast<const FaithData*>(baseData);
-    const auto faith = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_FAITH"));
-    const auto amount = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, faith, analysis.Player);
-    const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    const auto value = ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(FixedPoint{data->m_amount}, YIELD_FAITH, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20e00d0
-GrantFaithFromFeature::FaithData::FaithData() = default;
-
-// Linux XP2 RVA 0x20e21a0
-GrantFaithFromFeature::FaithData::~FaithData() = default;
 
 } // namespace GameCore::AI

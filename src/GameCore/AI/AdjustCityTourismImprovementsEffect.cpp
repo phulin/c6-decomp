@@ -1,51 +1,45 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityTourismImprovementsEffect.hpp"
-
-#include "GameCore/City/Culture.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "Simulation/CityEffectAnalysis.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-namespace Simulation::AICities {
-
-void AddTourism(GameCore::AI::GameModifierAnalysis& analysis, GameCore::FixedPoint amount) {
-    using namespace GameCore;
-    using AI::ValueManager;
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_TOURISM")};
-    const auto income = ValueManager::NormalizePseudoYields(amount, yield, analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    YieldAnalysis::Accumulate(analysis, value.AsInt());
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
 }
-
-} // namespace Simulation::AICities
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c2bc0
-GameEffectAnalysis::AnalysisData* AdjustCityTourismImprovementsEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &CityTourismImprovementData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTourismImprovementsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1918, 0x33, 0) CityTourismImprovementData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20c2cb0
 bool AdjustCityTourismImprovementsEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const CityTourismImprovementData*>(baseData);
-    if (!data) return false;
-    if (!analysis.City || !analysis.Player) return true;
-    const auto& rates = analysis.City->yields;
-    const auto* source = rates ? rates->great_work_source : nullptr;
-    if (!source) return false;
-    const unsigned current = source->GetTourismFromImprovements();
-    Simulation::AICities::AddTourism(analysis, FixedPoint{int(current + unsigned(data->m_amount))});
+    if (!baseData) return false;
+    if (analysis.City && analysis.Player) {
+        const auto* data = static_cast<const CityTourismImprovementData*>(baseData);
+        FixedPoint tourism{0};
+        tourism += FixedPoint{analysis.City->GetCulture().GetTourismFromImprovements() + data->m_amount};
+        const auto income = ValueManager::NormalizePseudoYields(
+            tourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20de130
-AdjustCityTourismImprovementsEffect::CityTourismImprovementData::CityTourismImprovementData() = default;
-
-// Linux XP2 RVA 0x20e11d0
-AdjustCityTourismImprovementsEffect::CityTourismImprovementData::~CityTourismImprovementData() = default;
 
 } // namespace GameCore::AI

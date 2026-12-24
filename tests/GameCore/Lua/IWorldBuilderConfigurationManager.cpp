@@ -1,5 +1,0 @@
-#include "GameCore/Lua/IWorldBuilderConfigurationManager.hpp"
-
-// XP2 test 0x2d40430 IWorldBuilderConfigurationManager::lGetMapValues
-// XP2 test 0x2d40720 IWorldBuilderConfigurationManager::lGetMapValue
-// XP2 test 0x2d407e0 IWorldBuilderConfigurationManager::lSetMapValue

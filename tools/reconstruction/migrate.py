@@ -150,7 +150,7 @@ def linkage_at(method, names):
 
 
 def collect(audit, tree, ports, source_ast):
-    manual = reserved(ROOT / "native/src")
+    manual = reserved(ROOT / "src")
     original = original_symbols()
     headers = {r["header"] for r in rows(tree / "declarations.jsonl")}
     homes = {r["name"]: r["header"] for r in rows(tree / "coverage.jsonl") if r["header"]}
@@ -323,7 +323,7 @@ def rejected(log, locations):
 def publish(out, dest):
     """Install only verified, currently listed definitions and preserve existing edits."""
     by_path = defaultdict(list)
-    table = dest / "ports.tsv"
+    table = dest / "data/ports.tsv"
     previous = []
     if table.exists():
         with table.open() as stream:
@@ -356,6 +356,7 @@ def publish(out, dest):
     for target, text in files.items():
         target.parent.mkdir(parents=True, exist_ok=True)
         update(target, text)
+    table.parent.mkdir(parents=True, exist_ok=True)
     with table.open("w") as stream:
         writer = csv.DictWriter(stream, fields, delimiter="\t", lineterminator="\n")
         writer.writeheader()
@@ -388,7 +389,7 @@ def migrate(jobs, reuse=False, install=False, owners=None, source_ast=BASE / "so
                                     stdout=stream, stderr=subprocess.STDOUT)
         if result.returncode == 0:
             if install:
-                publish(out, ROOT / "native")
+                publish(out, ROOT)
             print(Counter(r["evidence"] if r["status"] == "staged" else r["status"]
                           for r in candidates.values()))
             return
@@ -408,7 +409,7 @@ if __name__ == "__main__":
     parser.add_argument("-j", type=int, default=3)
     parser.add_argument("--reuse-rejections", action="store_true",
                         help="do not retry previously rejected addresses")
-    parser.add_argument("--install", action="store_true", help="write accepted definitions to native/src")
+    parser.add_argument("--install", action="store_true", help="write accepted definitions to src")
     parser.add_argument("--owners", help="restrict to a native owner regex and stage under filtered/")
     parser.add_argument("--source-ast", type=Path, default=BASE / "source-ast")
     args = parser.parse_args()

@@ -1,10 +1,9 @@
-"""Index definitions, layouts and Simulation dependencies via libclang 18.
+"""Index XP2 definitions and layouts via libclang 18.
 
-Run at repository root with --out target/ast. Default input is the configured
-Ninja production build with unity files. --file uses C++20 library flags.
---umbrella parses a generated translation unit under C++17 and indexes its
-parent and --include roots. Set C6_CLANG6_ROOT for isolated libc++ 6 headers
-(default target/clang6/root if present). No compilation or linking is performed.
+Run at the repository root with --out target/ast. The default input is the
+XP2 Ninja build, including its source batches and template instantiations.
+--file and --umbrella select specific files. All modes use C++17 and the
+isolated libc++ 6 headers when configured. No compilation or linking is performed.
 
 Each output is JSONL. File offsets are bytes, end exclusive. Negative layout
 values are Clang layout errors (e.g. dependent types). Each explicit definition
@@ -22,7 +21,6 @@ from contextlib import ExitStack
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import re
-import shlex
 import subprocess
 import sys
 
@@ -353,29 +351,14 @@ def parse(job):
 
 
 def production():
-    commands = subprocess.check_output(['ninja', '-C', 'target/cpp', '-t', 'commands', 'c6-decomp'], text=True)
-    covered = set()
-    library_flags = None
-    for line in commands.splitlines():
-        if ' -c ' in line and re.search(r'CMakeFiles/c6(?:_lua|-decomp)?\.dir/', line):
-            parts = shlex.split(line)
-            path = Path(parts[-1])
-            # GCC accepts narrowing initializers with a warning in this build.
-            flags = parts[1:parts.index('-MD')] + ['-Wno-error=c++11-narrowing']
-            if '/c6.dir/' in str(path):
-                library_flags = flags
-            if path.parent.name == 'Unity':
-                covered.update(Path(f) for f in re.findall(r'#include "(.+)"', path.read_text()))
-            else:
-                covered.add(path)
-            yield str(path), flags
-
-    # New files after a branch switch may not yet be listed by Ninja.
-    if not library_flags:
-        raise ValueError('Missing c6 target in target/cpp')
-    for path in sorted(set((Path.cwd() / 'src').rglob('*.cpp')) - covered):
-        print(f'Using library flags for unlisted source {path}', file=sys.stderr)
-        yield str(path), library_flags
+    """Read the same translation units as the archive, excluding tests and EASTL."""
+    commands = subprocess.check_output(
+        ['ninja', '-C', 'target/cpp', '-f', 'reconstruction.ninja', '-t', 'compdb', 'object'], text=True)
+    for row in json.loads(commands):
+        obj = Path(row['output'])
+        if obj.is_relative_to('reconstruction/src') or (
+                obj.parent == Path('reconstruction') and not obj.name.startswith('candidate_')):
+            yield (Path(row['directory']) / row['file']).resolve()
 
 
 def emit(out, results):
@@ -396,23 +379,9 @@ def emit(out, results):
     return int(errors != 0)
 
 
-def uncovered_headers(indexed):
-    # Some templates are exercised only by checks or have no active callers.
-    for path in sorted(Path('include').rglob('*.hpp')):
-        if str(path) not in indexed and '// Linux XP2 ' in path.read_text():
-            yield path
-
-
-def results(pool, jobs, supplement):
-    indexed = set()
+def results(pool, jobs):
     for i, rows in enumerate(pool.map(parse, jobs), 1):
-        indexed.update(row['file'] for kind, row in rows if kind not in ('diagnostics', 'namespaces'))
         yield f'{i}/{len(jobs)} {jobs[i - 1][0]}', rows
-    if supplement:
-        flags = next(flags for path, flags in jobs if '/c6.dir/' in path)
-        headers = [(str(path.resolve()), ['-x', 'c++', *flags]) for path in uncovered_headers(indexed)]
-        for job, rows in zip(headers, pool.map(parse, headers)):
-            yield job[0], rows
 
 
 def main():
@@ -426,36 +395,36 @@ def main():
     p.add_argument('--include', action='append', type=Path, default=[])
     a = p.parse_args()
     directories = [r.resolve() for r in a.include]
+    flags = ['-x', 'c++', '-std=c++17', '-ferror-limit=0']
     if a.umbrella:
-        directories.append(a.umbrella.resolve().parent)
-        flags = ['-x', 'c++', '-std=c++17']
-        flags.append('-I' + str(a.umbrella.resolve().parent))
-        eastl = Path('target/cpp/eastl-probe-flags.txt')
-        if eastl.is_file() and EASTL_INCLUDE.is_dir():
-            flags.extend(eastl_flags(eastl.parent))
-        root = Path(os.environ.get('C6_CLANG6_ROOT', 'target/clang6/root')).resolve()
-        if root.exists() or 'C6_CLANG6_ROOT' in os.environ:
-            libcxx = root / 'usr/include/c++/v1'
-            if not libcxx.is_dir():
-                p.error(f'Missing Clang 6 libc++ headers at {libcxx}')
-            flags += [f'--sysroot={root}', '-nostdinc++', '-isystem', str(libcxx)]
-        jobs = [(str(a.umbrella.resolve()), flags)]
+        paths = [a.umbrella.resolve()]
+        directories.append(paths[0].parent)
     else:
-        directories.extend([Path.cwd() / 'src', Path.cwd() / 'include'])
-        jobs = list(production())
+        paths = [p.resolve() for p in a.file] if a.file else list(production())
+        if not paths:
+            p.error('Build the XP2 archive before indexing its sources')
+        directories.extend([Path.cwd() / 'src', Path.cwd() / 'target/reconstruction/generated/include'])
         if a.file:
-            flags = next(flags for path, flags in jobs if '/c6.dir/' in path)
-            directories.extend(f.resolve().parent for f in a.file)
-            jobs = [(str(f.resolve()), ['-x', 'c++', *flags]) for f in a.file]
-    extra = ['-I' + str(d) for d in a.include] + ['-ferror-limit=0']
-    jobs = [(path, flags + extra) for path, flags in jobs]
+            directories.extend(path.parent for path in paths)
+        flags.append('-fPIC')
+    flags.extend('-I' + str(d) for d in directories)
+    eastl = Path('target/cpp/eastl-probe-flags.txt')
+    if eastl.is_file() and EASTL_INCLUDE.is_dir():
+        flags.extend(eastl_flags(eastl.parent))
+    root = Path(os.environ.get('C6_CLANG6_ROOT', 'target/clang6/root')).resolve()
+    if root.exists() or 'C6_CLANG6_ROOT' in os.environ:
+        libcxx = root / 'usr/include/c++/v1'
+        if not libcxx.is_dir():
+            p.error(f'Missing Clang 6 libc++ headers at {libcxx}')
+        flags += [f'--sysroot={root}', '-nostdinc++', '-isystem', str(libcxx)]
+    jobs = [(str(path), flags) for path in paths]
     a.out.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
         outputs = {k: stack.enter_context((a.out / (k + '.jsonl')).open('w'))
                    for k in ('functions', 'classes', 'diagnostics', 'declarations', 'namespaces')}
         with ProcessPoolExecutor(min(a.j, len(jobs)), initializer=init,
                                  initargs=(a.libclang, directories)) as pool:
-            return emit(outputs, results(pool, jobs, not (a.file or a.umbrella)))
+            return emit(outputs, results(pool, jobs))
 
 
 if __name__ == '__main__':

@@ -1,66 +1,80 @@
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Economic.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Commands/Delete.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26d98a0
-ACTION_STATE UpgradeUnitsNode::Update(NodeData&, const Player::Instance& owner, BehaviorTree& tree) {
-    std::vector<unsigned> ids;
-    owner.GetAiControlManager().GetMyUnits(tree.GetControlId(), ids);
-    return ids.empty() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
-}
-
-// XP2 pending 0x26d9920
-const char * UpgradeUnitsNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26d9920: mov    rdi,rcx
-    0x26d9923: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26d9920);
+ACTION_STATE UpgradeUnitsNode::Update(
+    NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
+    GameCore::IdList unitIds;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), unitIds);
+    return unitIds.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
 }
 
 // Linux XP2 RVA 0x26d9930
-void UpgradeUnitsNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Player::Instance& player) {
-    const auto* flag = data.get<UpgradeUnitsData>().CanDelete.Get();
-    const bool canDelete = !flag || *flag;
-    auto& game = *player.game;
-    if (!player.IsAI(game.config)) return;
-    auto& control = player.GetAiControlManager();
-    std::vector<unsigned> ids;
-    control.GetMyUnits(tree.GetControlId(), ids);
-    for (auto id : ids) {
-        auto& roster = player.roster->grants;
-        auto* unit = roster.FindByID(id);
+void UpgradeUnitsNode::Execute(
+    NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
+    const UpgradeUnitsData & myData = data.UpgradeUnits;
+    const bool canDelete = !myData.CanDelete.Get() || *myData.CanDelete.Get();
+    if (player.IsHuman()) return;
+
+    GameCore::IdList myUnits;
+    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    for (unsigned int unitId : myUnits) {
+        GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
         if (!unit) continue;
-        auto& upgrades = *GameCore::Unit::Upgrade::Manager::Edit(*game.components);
-        if (upgrades.CanUpgrade(unit, false, nullptr)) {
+
+        if (GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(unit, false, nullptr)) {
             if (player.GetEconomicAI().TryUpgradeUnit(unit) || !canDelete) continue;
-            if (upgrades.ResourceForUpgrade(unit) != -1 &&
-                (upgrades.experience(*unit).GetLevel() > 1 || roster.GetNumUnitsOfType(unit->GetType()) < 11))
-                continue;
-        } else if (upgrades.CanUpgrade(unit, true, nullptr)) {
+
+            if (GameCore::Unit::Upgrade::Manager::Get().ResourceForUpgrade(unit) !=
+                    static_cast<GameCore::ResourceTypes>(-1)) {
+                if (unit->GetExperience().GetLevel() > 1) continue;
+                if (player.GetUnits().GetNumUnitsOfType(unit->GetType()) < 11) continue;
+            }
+
+            GameCore::Unit::Commands::Request req =
+                GameCore::Unit::Commands::Delete::MakeRequest();
+            if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+                GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+            }
+        } else if (GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(unit, true, nullptr)) {
             if (!canDelete) continue;
-            const auto* plot = game.map ? unit->GetPlot(*game.map) : nullptr;
-            if (!plot || upgrades.lifetime.world.plots.at(plot->index).owner != unit->GetOwner() ||
-                upgrades.ResourceForUpgrade(unit) != -1) continue;
+            if (!unit->GetPlot()) continue;
+            if (unit->GetPlot()->GetOwner() != unit->GetOwner()) continue;
+            if (GameCore::Unit::Upgrade::Manager::Get().ResourceForUpgrade(unit) !=
+                    static_cast<GameCore::ResourceTypes>(-1)) continue;
+
+            GameCore::Unit::Commands::Request req =
+                GameCore::Unit::Commands::Delete::MakeRequest();
+            if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+                GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+            }
         } else {
-            control.findUnit(id)->controller = unit->controller = UINT32_MAX;
-            player.roster->manager.SetProcessedTurn(id, true);
+            unit->SetAiController(0xffffffffu);
+            unit->SetProcessedTurn(true);
             if (!canDelete) continue;
+
+            GameCore::Unit::Commands::Request req =
+                GameCore::Unit::Commands::Delete::MakeRequest();
+            if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
+                GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
+            }
         }
-        auto request = GameCore::Unit::Commands::Delete::MakeRequest(*game.commands);
-        Simulation::UnitCommands::TryUpgradeCommand(upgrades, *unit, request);
     }
 }
 

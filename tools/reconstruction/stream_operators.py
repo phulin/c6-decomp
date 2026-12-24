@@ -663,7 +663,7 @@ def main():
     subprocess.run([sys.executable, "-B", Path(__file__).with_name("check.py"),
                     "--ports", out, "-j", str(args.j)], cwd=ROOT, check=True)
     if args.install:
-        install(out, ROOT / "native", items)
+        install(out, ROOT, items)
 
 
 if __name__ == "__main__":

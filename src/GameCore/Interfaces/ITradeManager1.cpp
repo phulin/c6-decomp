@@ -1,9 +1,10 @@
 #include "GameCore/Interfaces/ITradeManager1.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/TradeManager/Reflection/Constants1.hpp"
+#include "GameCore/TradeManager/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c93600
-ITradeManager1::ITradeManager1() = default;
 
 // Linux XP2 RVA 0x2c93620
 ::Types::GUID ITradeManager1::GetInterfaceId() {

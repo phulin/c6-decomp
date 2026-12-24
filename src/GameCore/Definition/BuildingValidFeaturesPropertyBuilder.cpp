@@ -1,10 +1,12 @@
+#include <utility>
 #include "GameCore/Definition/BuildingValidFeaturesPropertyBuilder.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Feature.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2286640
-const char* BuildingValidFeaturesPropertyBuilder::GetPropertySql() {
+const char * BuildingValidFeaturesPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from Features as T1 "
            "inner join Building_ValidFeatures as T2 on T2.FeatureType = T1.FeatureType "
            "inner join Buildings as T3 on T3.BuildingType = T2.BuildingType "
@@ -12,9 +14,8 @@ const char* BuildingValidFeaturesPropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x2286650
-void BuildingValidFeaturesPropertyBuilder::AssignProperty(
-    Building* row, FeatureReferenceCollection&& value) {
-    row->SetValidFeatures(std::move(value));
+void BuildingValidFeaturesPropertyBuilder::AssignProperty(Building * building, FeatureReferenceCollection && validFeatures) {
+    building->SetValidFeatures(std::move(validFeatures));
 }
 
 } // namespace GameCore::Definition

@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IGameGreatPeople1.hpp"
+#include "GameCore/GameGreatPeople/Reflection/TimelineEntry1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c88450
-IGameGreatPeople1::IGameGreatPeople1() = default;
 
 // Linux XP2 RVA 0x2c88470
 ::Types::GUID IGameGreatPeople1::GetInterfaceId() {

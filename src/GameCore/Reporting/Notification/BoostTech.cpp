@@ -1,55 +1,37 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/BoostTech.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d29210
-BoostTech::BoostTech() {
-    /* XP2 assembly
-    0x2d29210: push   rbx
-    0x2d29211: mov    rbx,rdi
-    0x2d29214: mov    esi,0x223fbe46
-    0x2d29219: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2921e: mov    rax,QWORD PTR [rip+0xdf474b]        # 3b1d970 <vtable for GameCore::Reporting::Notification::BoostTech+0x29070>
-    0x2d29225: add    rax,0x10
-    0x2d29229: mov    QWORD PTR [rbx],rax
-    0x2d2922c: pop    rbx
-    0x2d2922d: ret
-    */
-    xp2::unimplemented(0x2d29210);
-}
+static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d292a0
-Instance BoostTech::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    auto record = Instance::Create(pool, definition, player, true, request);
-    record.duplicate_check = &IsDuplicate;
-    return record;
+// Linux XP2 RVA 0x2d29230
+bool BoostTech::IsDuplicate(const Instance& kCompareTo) const {
+    return GetType() == kCompareTo.GetType() &&
+        int(GetParameters().GetVariant(0x772a31a3)) == int(kCompareTo.GetParameters().GetVariant(0x772a31a3));
 }
 
 // Linux XP2 RVA 0x2d292c0
-void BoostTech::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x223fbe46});
+void BoostTech::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_TECH_BOOST, &Create);
 }
 
-// XP2 pending 0x2d29380
-BoostTech::~BoostTech() {
-    /* XP2 assembly
-    0x2d29380: push   rbx
-    0x2d29381: mov    rbx,rdi
-    0x2d29384: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d29389: mov    rdi,rbx
-    0x2d2938c: pop    rbx
-    0x2d2938d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d29380);
+// Linux XP2 RVA 0x2d292f0
+void BoostTech::Unregister() {
+    ms_InstancePool.Clear();
 }
 
-// Linux XP2 RVA 0x2d29230
-bool BoostTech::IsDuplicate(const Instance& candidate, const Instance& other) {
-    return candidate.type == other.type && candidate.Integer(0x772a31a3) == other.Integer(0x772a31a3);
+// Linux XP2 RVA 0x2d292a0
+Instance* BoostTech::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_BoostTech.cpp",
+            46, 51, 0) BoostTech();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

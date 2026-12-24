@@ -1,10 +1,12 @@
+#include <utility>
 #include "GameCore/Definition/AllianceActionCollectionPropertyBuilder.hpp"
 #include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2282fa0
-const char* AllianceActionCollectionPropertyBuilder::GetPropertySql() {
+const char * AllianceActionCollectionPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from DiplomaticActions as T1 "
            "inner join DiplomaticActions_XP1 as T2 on T2.DiplomaticActionType = T1.DiplomaticActionType "
            "inner join Alliances as T3 on T3.AllianceType = T2.AllianceType "
@@ -12,9 +14,8 @@ const char* AllianceActionCollectionPropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x2283000
-void AllianceActionCollectionPropertyBuilder::AssignProperty(
-    Alliance* row, DiplomaticActionReferenceCollection&& value) {
-    row->SetActionCollection(std::move(value));
+void AllianceActionCollectionPropertyBuilder::AssignProperty(Alliance * alliance, DiplomaticActionReferenceCollection && actionCollection) {
+    alliance->SetActionCollection(std::move(actionCollection));
 }
 
 } // namespace GameCore::Definition

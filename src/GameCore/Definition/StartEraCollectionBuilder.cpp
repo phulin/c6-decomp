@@ -1,13 +1,28 @@
-#include "Database/Interfaces.hpp"
-#include "GameCore/Definition/StartEra.hpp"
-#include <memory>
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartEraCollectionBuilder.hpp"
+#include "GameCore/Definition/StartEra.hpp"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x22183c0
+const char * StartEraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartEras";
+}
+
+// Linux XP2 RVA 0x22183d0
+const char * StartEraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictProductionRate, EraType, Faith, FirstTurnCivicChange, Gold, GrowthRate, "
+           "IgnoreGoodyHutTurn, ObsoleteReligion, ProductionRate, StartingAmenitiesCapital, "
+           "StartingAmenitiesOtherCities, StartingHousingCapital, StartingHousingOtherCities, "
+           "StartingMeleeStrengthMajor, StartingMeleeStrengthMinor, StartingPopulationCapital, "
+           "StartingPopulationOtherCities, StartingRangedStrengthMajor, StartingRangedStrengthMinor, Tiles, Year"
+           " FROM StartEras ORDER BY rowid";
+}
+
 // Linux XP2 RVA 0x2218100
-StartEra* StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = StartEra::Create();
+StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x226edf0
+    auto* row = new StartEra();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictProductionRate(query->GetInt(1));
     row->SetEraType(query->GetText(2));
@@ -30,22 +45,7 @@ StartEra* StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* 
     row->SetStartingRangedStrengthMinor(query->GetInt(19));
     row->SetTiles(query->GetInt(20));
     row->SetYear(query->GetInt(21));
-    return row.release();
-}
-
-// Linux XP2 RVA 0x22183c0
-const char* StartEraCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from StartEras";
-}
-
-// Linux XP2 RVA 0x22183d0
-const char* StartEraCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DistrictProductionRate, EraType, Faith, FirstTurnCivicChange, Gold, GrowthRate, "
-           "IgnoreGoodyHutTurn, ObsoleteReligion, ProductionRate, StartingAmenitiesCapital, "
-           "StartingAmenitiesOtherCities, StartingHousingCapital, StartingHousingOtherCities, "
-           "StartingMeleeStrengthMajor, StartingMeleeStrengthMinor, StartingPopulationCapital, "
-           "StartingPopulationOtherCities, StartingRangedStrengthMajor, StartingRangedStrengthMinor, Tiles, Year"
-           " FROM StartEras ORDER BY rowid";
+    return row;
 }
 
 } // namespace GameCore::Definition

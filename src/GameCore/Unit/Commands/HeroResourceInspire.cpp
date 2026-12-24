@@ -1,173 +1,191 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Unit/Commands/HeroResourceInspire.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/UnitCommandCollection.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 
-#include "HeroCommandState.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
+namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_SCIENCE; }
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d88ac0
-void HeroResourceInspire::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
-    registry.Register(Create(state));
+void HeroResourceInspire::Register() {
+    Manager{}.Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d88b40
-std::unique_ptr<HeroResourceInspire> HeroResourceInspire::Create(HeroCommands& state) {
-    return std::make_unique<HeroResourceInspire>(state);
+HeroResourceInspire* HeroResourceInspire::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_ResourceInspire.cpp",
+        34, 51, 0) HeroResourceInspire();
 }
 
 // Linux XP2 RVA 0x2d88bb0
-HeroResourceInspire::HeroResourceInspire(HeroCommands& state)
-    : HeroBaseHandler(state, 0x5ea3895f) {
-    m_iRewardScience = state.science;
-    m_iRewardCulture = state.culture;
+HeroResourceInspire::HeroResourceInspire() {
+    m_uiCommandTypeHash = Types::RESOURCE_INSPIRE;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iRewardScience = static_cast<int>(command->GetProperty(0xb831a0ccu));
+        m_iRewardCulture = static_cast<int>(command->GetProperty(0x698f0d8fu));
+    }
     Initialize();
 }
 
 // Linux XP2 RVA 0x2d88c40
-bool HeroResourceInspire::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
-    const auto* plot = current(actor);
+bool HeroResourceInspire::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                   bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
     if (!plot) return false;
-    return PlotHasValidTarget(actor, *plot, results) || preview;
+
+    return PlotHasValidTarget(pkUnit, *plot, pkResults) || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d88cc0
-bool HeroResourceInspire::PlotHasValidTarget(const Actor& actor, const HeroPlot& plot, Values* results) const {
-    if (!visible(actor, plot)) return false;
-    const auto& rules = state.resources->build.yields;
-    const auto& tile = rules.plots.at(plot.index);
-    if (tile.resource == -1)
-        return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
-    bool allowed = true;
-    if (tile.IsCity(rules.defs)) allowed = failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_ON_CITY_CENTER");
-    if (std::size_t(tile.resource) >= rules.defs.resources.size()) return false;
-    const auto type = rules.defs.resources[tile.resource].class_hash;
-    if (type != 0xa3fcd07b && type != 0xa9f06a65)
-        allowed = failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
-    if (tile.owner != -1) {
-        const auto& relations = state.relations;
-        const auto& player = relations.player(actor.unit.owner);
-        if (player.HasAllied(tile.owner, relations) || player.HasPermanentAlliance(tile.owner, relations))
-            allowed = failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_ON_ALLIED_PLOT");
+bool HeroResourceInspire::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
+                                             const GameCore::Map::Plot::Instance& kPlot,
+                                             ResultsType* pkResults) {
+    const auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& visibility = player.GetVisibility();
+    if (!visibility.IsVisible(kPlot.GetLocation())) return false;
+
+    eastl::vector<Localization::String> errors;
+    const auto resourceType = kPlot.GetResourceType();
+    bool canStart = true;
+    if (resourceType != static_cast<GameCore::ResourceTypes>(-1)) {
+        if (kPlot.IsCity()) {
+            if (pkResults) {
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_CITY_CENTER");
+                errors.push_back(error);
+            }
+            canStart = false;
+        }
+
+        const auto* resource = Definitions::GetResourceDefinitions().At(
+            static_cast<unsigned int>(resourceType));
+        if (!resource) return false;
+        const auto resourceClass = resource->GetResourceClassTypeHash();
+        if (resourceClass != 0xa3fcd07bu && resourceClass != 0xa9f06a65u) {
+            if (pkResults) {
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
+                errors.push_back(error);
+            }
+            canStart = false;
+        }
+
+        if (kPlot.GetOwner() != static_cast<GameCore::PlayerTypes>(-1) &&
+            (player.GetDiplomacy().HasAllied(kPlot.GetOwner()) ||
+             player.GetDiplomacy().HasPermanentAlliance(kPlot.GetOwner()))) {
+            if (pkResults) {
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_ALLIED_PLOT");
+                errors.push_back(error);
+            }
+            canStart = false;
+        }
+    } else {
+        if (pkResults) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_LUXURY_OR_BONUS_RESOURCE");
+            errors.push_back(error);
+        }
+        canStart = false;
     }
-    return allowed;
+
+    if (!canStart && pkResults && errors.size()) {
+        auto error = errors.begin();
+        const auto end = errors.end();
+        for (; error != end; ++error) {
+            Localization::String text(*error);
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+    }
+    return canStart;
 }
 
 // Linux XP2 RVA 0x2d88f50
-void HeroResourceInspire::Start(Actor& actor, const Command& command) {
-    const auto* plot = current(actor);
-    if (!plot) return;
-    auto& build = state.resources->build;
-    const auto& tile = build.yields.plots.at(plot->index);
-    state.resources->SetResourceType(*plot, -1, 0);
-    if (tile.improvement != -1) build.SetImprovementType(plot, -1, -1, -1, false);
-    const int owner = actor.unit.owner;
-    const int science = GetCurrentScaledValue(owner, m_iRewardScience, true);
-    const int culture = GetCurrentScaledValue(owner, m_iRewardCulture, true);
-    const auto& types = build.yields.defs.types;
-    if (science > 0) grant(actor, types.science, science);
-    if (culture > 0) grant(actor, types.culture, culture);
-    report(actor, 0x81748a58, actor.unit, actor.unit.GetLocation());
-    const auto at = plot->location;
-    actor.operations.Send({Simulation::SkipTurn::EventType(0x1f1c4132), 0, at.x, at.y, at});
-    if (m_iGrievances > 0 && tile.owner != -1 && tile.owner != owner)
-        state.relations.player(tile.owner).ApplyGrievancesFromPlayer(owner, m_iGrievances, state.relations,
-            units().game.GetCurrentGameTurn(), "LOC_DIPLO_GRIEVANCE_LOG_HERO_ACTION_TERRITORY");
-    HeroBaseHandler::Start(actor, command);
-}
+void HeroResourceInspire::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
 
-// XP2 pending 0x2d892e0
-Localization::String HeroResourceInspire::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    /* XP2 assembly
-    0x2d892e0: push   rbp
-    0x2d892e1: push   r15
-    0x2d892e3: push   r14
-    0x2d892e5: push   r13
-    0x2d892e7: push   r12
-    0x2d892e9: push   rbx
-    0x2d892ea: push   rax
-    0x2d892eb: mov    r14,rcx
-    0x2d892ee: mov    ebp,edx
-    0x2d892f0: mov    rbx,rsi
-    0x2d892f3: mov    r12,rdi
-    0x2d892f6: mov    rax,QWORD PTR [rbx]
-    0x2d892f9: mov    edx,DWORD PTR [rbx+0x24]
-    0x2d892fc: mov    ecx,0x1
-    0x2d89301: mov    rdi,rbx
-    0x2d89304: mov    esi,ebp
-    0x2d89306: call   QWORD PTR [rax+0x50]
-    0x2d89309: mov    r13d,eax
-    0x2d8930c: mov    rax,QWORD PTR [rbx]
-    0x2d8930f: mov    edx,DWORD PTR [rbx+0x28]
-    0x2d89312: mov    ecx,0x1
-    0x2d89317: mov    rdi,rbx
-    0x2d8931a: mov    esi,ebp
-    0x2d8931c: call   QWORD PTR [rax+0x50]
-    0x2d8931f: mov    r15d,eax
-    0x2d89322: mov    rdi,r12
-    0x2d89325: mov    rsi,rbx
-    0x2d89328: mov    edx,ebp
-    0x2d8932a: mov    rcx,r14
-    0x2d8932d: call   1ec0ff0 <GameCore::Unit::Commands::BaseHandler::GetCommandHelpText(GameCore::PlayerTypes, GameCore::Unit::Instance const*) const@plt>
-    0x2d89332: mov    rdi,r12
-    0x2d89335: mov    esi,r13d
-    0x2d89338: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2d8933d: mov    rdi,r12
-    0x2d89340: mov    esi,r15d
-    0x2d89343: call   1f688c0 <Localization::String& operator<< <int>(Localization::String&, int)@plt>
-    0x2d89348: mov    rax,r12
-    0x2d8934b: add    rsp,0x8
-    0x2d8934f: pop    rbx
-    0x2d89350: pop    r12
-    0x2d89352: pop    r13
-    0x2d89354: pop    r14
-    0x2d89356: pop    r15
-    0x2d89358: pop    rbp
-    0x2d89359: ret
-    0x2d8935a: mov    rbx,rax
-    0x2d8935d: mov    rdi,r12
-    0x2d89360: call   1e2f960 <Localization::String::~String()@plt>
-    0x2d89365: mov    rdi,rbx
-    0x2d89368: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d892e0);
-}
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
 
-// XP2 pending 0x2d89370
-GameCore::Unit::Commands::Request HeroResourceInspire::MakeRequest() {
-    /* XP2 assembly
-    0x2d89370: push   r14
-    0x2d89372: push   rbx
-    0x2d89373: push   rax
-    0x2d89374: mov    rbx,rdi
-    0x2d89377: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x2d8937c: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d89381: mov    rcx,QWORD PTR [rax]
-    0x2d89384: mov    esi,0x5ea3895f
-    0x2d89389: mov    rdi,rax
-    0x2d8938c: call   QWORD PTR [rcx+0x90]
-    0x2d89392: mov    DWORD PTR [rbx],eax
-    0x2d89394: mov    rax,rbx
-    0x2d89397: add    rsp,0x8
-    0x2d8939b: pop    rbx
-    0x2d8939c: pop    r14
-    0x2d8939e: ret
-    0x2d8939f: mov    r14,rax
-    0x2d893a2: mov    rdi,rbx
-    0x2d893a5: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2d893aa: mov    rdi,r14
-    0x2d893ad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d89370);
-}
+    auto* map = Context::Globals::EditMap();
+    auto* plot = map->EditPlot(location);
+    map->GetResourceBuilder().SetResourceType(plot, static_cast<GameCore::ResourceTypes>(-1), 0);
+    if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+        map->GetImprovementBuilder().SetImprovementType(
+            plot, static_cast<GameCore::ImprovementTypes>(-1), static_cast<GameCore::PlayerTypes>(-1),
+            static_cast<GameCore::DirectionTypes>(-1), false);
+    }
 
-// Linux XP2 RVA 0x2d893c0
-HeroResourceInspire::~HeroResourceInspire() = default;
+    const int science = GetCurrentScaledValue(pkUnit->GetOwner(), m_iRewardScience, true);
+    const int culture = GetCurrentScaledValue(pkUnit->GetOwner(), m_iRewardCulture, true);
+    auto& player = Context::Globals::EditPlayer(pkUnit->GetOwner());
+    if (science > 0) {
+        player.GrantYield(GameCore::YIELD_SCIENCE, FixedPointT<8>(science));
+        Localization::String floater = Localization::Lookup("LOC_WORLD_SCIENCE_INCREASE_FLOATER");
+        floater << science;
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, 0), pkUnit->GetComponentID(),
+                               pkUnit->GetLocation(), floater);
+    }
+
+    if (culture > 0) {
+        player.GrantYield(GameCore::YIELD_CULTURE, FixedPointT<8>(culture));
+        Localization::String floater = Localization::Lookup("LOC_WORLD_CULTURE_INCREASE_FLOATER");
+        floater << culture;
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u, 0), pkUnit->GetComponentID(),
+                               pkUnit->GetLocation(), floater);
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+                           pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    Reporting::Event::Send(Reporting::Event::Type(0x1f1c4132u), location,
+                           pkUnit->GetX(), pkUnit->GetY());
+
+    if (m_iGrievances > 0) {
+        const auto plotOwner = plot->GetOwner();
+        if (plotOwner != static_cast<GameCore::PlayerTypes>(-1) && plotOwner != pkUnit->GetOwner()) {
+            auto& diplomacy = Context::Globals::EditPlayer(plot->GetOwner()).EditDiplomacy();
+            const auto owner = pkUnit->GetOwner();
+            diplomacy.ApplyGrievancesFromPlayer(owner, m_iGrievances,
+                                                "LOC_DIPLO_GRIEVANCE_LOG_HERO_ACTION_TERRITORY",
+                                                pkUnit->GetName(), false);
+        }
+    }
+
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
 
 } // namespace GameCore::Unit::Commands

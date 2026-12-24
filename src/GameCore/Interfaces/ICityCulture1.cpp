@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICityCulture1.hpp"
+#include "GameCore/CityCulture/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7b700
-ICityCulture1::ICityCulture1() = default;
 
 // Linux XP2 RVA 0x2c7b720
 ::Types::GUID ICityCulture1::GetInterfaceId() {

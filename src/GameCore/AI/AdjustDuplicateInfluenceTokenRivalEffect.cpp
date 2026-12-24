@@ -1,40 +1,63 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDuplicateInfluenceTokenRivalEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "GameCore/AI/InfluenceAnalysis.hpp"
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d8a10
-GameEffectAnalysis::AnalysisData* AdjustDuplicateInfluenceTokenRivalEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &TokenData::m_Amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDuplicateInfluenceTokenRivalEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7878, 0x33, 0) TokenData;
+    data->m_Amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d8b00
 bool AdjustDuplicateInfluenceTokenRivalEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
     const auto* data = static_cast<const TokenData*>(baseData);
-    if (!data) return false;
     if (!analysis.Player) return true;
-    const auto* giver = Simulation::InfluenceAnalysis::Giver(*analysis.Player);
-    if (!giver) return true;
-    const int threshold = giver->GetPointsThreshold();
-    const auto* orders = Simulation::InfluenceAnalysis::Orders(*analysis.Player);
-    if (!orders) return true;
-    for (const auto minor : analysis.Player->game->GetPlayerManager().GetAliveMinors()) {
-        const int suzerain = orders->GetSuzerain(minor);
-        if (suzerain == -1) continue;
-        if (orders->GetCurrentGovernment(analysis.Player->GetID()) == orders->GetCurrentGovernment(suzerain))
-            continue;
-        Simulation::InfluenceAnalysis::AddTokens(analysis, int(unsigned(data->m_Amount) * unsigned(threshold)));
+    if (!analysis.Player->GetInfluence().CanGiveInfluence()) return true;
+
+    int pointsThreshold = 30;
+    if (analysis.Player) pointsThreshold = analysis.Player->GetInfluence().GetPointsThreshold();
+
+    for (GameCore::Player::Instance* MinorCiv :
+         GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
+        if (MinorCiv->GetInfluence().GetSuzerain() == GameCore::PlayerTypes{-1}) continue;
+
+        const GameCore::Player::Instance& suz = GameCore::Context::Globals::GetPlayer(
+            MinorCiv->GetInfluence().GetSuzerain());
+        if (analysis.Player->GetCulture().GetCurrentGovernment() ==
+            suz.GetCulture().GetCurrentGovernment()) continue;
+
+        const int estimatedTokenValueAsGold = data->m_Amount * pointsThreshold;
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{estimatedTokenValueAsGold}, GameCore::PSEUDOYIELD_INFLUENCE,
+                analysis.Player, GameCore::PlayerTypes{-1}),
+            GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20e0690
-AdjustDuplicateInfluenceTokenRivalEffect::TokenData::TokenData() = default;
-
-// Linux XP2 RVA 0x20e2890
-AdjustDuplicateInfluenceTokenRivalEffect::TokenData::~TokenData() = default;
 
 } // namespace GameCore::AI

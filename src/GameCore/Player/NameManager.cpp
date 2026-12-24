@@ -1,122 +1,129 @@
-#include "GameCore/Player/NameManager.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
-#include "Serialization/ArrayStream.hpp"
-
-#include <algorithm>
+#include "GameCore/Definition/CivilizationCitizenNames.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Context/Instance.inl"
+#include "Types/Vector.inl"
 #include <cstring>
-#include <stdexcept>
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "String/BasicT.inl"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/NameManager.hpp"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b550f0
-NameManager::NameManager(Simulation::Initialization::StartingGrants& source, Simulation::Initialization::Id player,
-                         Instance* parent, Simulation::ArchiveSync* sync)
-    : m_syncArchive(*this, "PlayerNameManager", sync), m_pPlayer(parent), grants(source), owner(player) {}
-
-// Linux XP2 RVA 0x2b33f50
-NameManager::~NameManager() = default;
-
-const NameManager::Counts& NameManager::UsageCounts() const { return m_aiCitizenNameUsageCount.m_value; }
-NameManager::Counts& NameManager::EditUsageCounts() { return m_aiCitizenNameUsageCount.edit(); }
-
-// Linux XP2 RVA 0x2b551b0
-void NameManager::Initialize() {
-    m_syncArchive.SetID(ComponentID{GameCore::PlayerTypes(m_pPlayer->GetID()), 0, ComponentID::PLAYER_CITYNAMEMANAGER}.GetBits());
-    EditUsageCounts().clear();
-    PadNameUsageCount();
-}
-
-// Linux XP2 RVA 0x2b55210
-void NameManager::Uninitialize() { m_syncArchive.SetID(Simulation::Initialization::none); }
-
-// Linux XP2 RVA 0x2b55040
-void NameManager::PadNameUsageCount() {
-    const auto& config = grants.game.GetConfiguration(owner);
-    if (config.civilization == Simulation::Initialization::none || !config.IsMajor()) return;
-    auto& state = grants.State(owner);
-    if (UsageCounts().size() < state.names.size())
-        EditUsageCounts().resize(state.names.size());
-}
-
 // Linux XP2 RVA 0x2b55220
-Simulation::Initialization::Id NameManager::GetNextCitizenNameIndex(Simulation::Initialization::Id source) {
-    using Simulation::Initialization::Id;
-    using Simulation::Initialization::WeightedChoice;
-    const auto& state = grants.State(owner);
-    if (state.names.empty()) return -1;
-    const auto count = std::min<std::size_t>(state.names.size(), UsageCounts().size());
-    std::vector<WeightedChoice> pool;
-    Id minimum = INT32_MAX;
-    // Equivalent to trying successive use counts from zero, preserving row order.
-    for (std::size_t i = 0; i < count; ++i) {
-        const auto [female, modern] = state.names[i];
-        const bool eligible = source == 0 || (source == 1 && female) || (source == 2 && !female) ||
-            (source == 3 && female && !modern) || (source == 4 && !female && !modern) ||
-            (source == 5 && female && modern) || (source == 6 && !female && modern);
-        const Id uses = UsageCounts()[i];
-        if (!eligible || uses < 0 || uses > minimum) continue;
-        if (uses < minimum) {
-            pool.clear();
-            minimum = uses;
+int NameManager::GetNextCitizenNameIndex(Random::RandomNumberDelegate* rndFcn, DiplomaticSourceTypes eSourceType) {
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> name;
+    const auto& config = Context::Globals::GetContext()->GetConfiguration();
+    const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
+    const auto& kCivs = Definitions::GetCivilizationDefinitions();
+    const auto* const civilization = kCivs.Find(uint(type));
+    const auto& names = civilization->GetCitizenNameCollection();
+    int usage = 0;
+    bool found = false;
+    Utilities::WeightedVector<int, 50> candidates;
+    uint count = names.GetCount();
+    if (!count) return -1;
+
+    count = count < m_aiCitizenNameUsageCount.get().size() ? count : m_aiCitizenNameUsageCount.get().size();
+    while (!found) {
+        for (uint i = 0; i < count; ++i) {
+            if (m_aiCitizenNameUsageCount.get()[i] == usage) {
+                if (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_ALL_NAMES ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_ONLY && names.At(i)->IsFemale()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_MALE_ONLY && !names.At(i)->IsFemale()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_ANCIENT &&
+                     names.At(i)->IsFemale() && !names.At(i)->IsModern()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_MALE_ANCIENT &&
+                     !names.At(i)->IsFemale() && !names.At(i)->IsModern()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_FEMALE_MODERN &&
+                     names.At(i)->IsFemale() && names.At(i)->IsModern()) ||
+                    (eSourceType == DiplomaticSourceTypes::DIPLO_SOURCE_MALE_MODERN &&
+                     !names.At(i)->IsFemale() && names.At(i)->IsModern())) {
+                    candidates.push_back(static_cast<int>(i), 1);
+                    found = true;
+                }
+            }
         }
-        pool.push_back({static_cast<Id>(i), 1});
+        if (!found) ++usage;
     }
-    if (pool.empty()) throw std::invalid_argument("no eligible citizen names");
-    const Id index = grants.ChooseByWeight(pool);
-    EditUsageCounts()[index] = static_cast<std::int16_t>(UsageCounts()[index] + 1);
-    return index;
-}
-
-// Linux XP2 RVA 0x2b55510
-const char* NameManager::GetNextCitizenName(Simulation::Initialization::Id source) {
-    const auto index = GetNextCitizenNameIndex(source);
-    return index < 0 ? "" : GetCitizenNameFromIndex(index);
-}
-
-// Linux XP2 RVA 0x2b55540
-const char* NameManager::GetCitizenNameFromIndex(Simulation::Initialization::Id index) const {
-    return Simulation::Initialization::Hash(index) < keys.size() ? keys[index].c_str() : "";
-}
-
-// Linux XP2 RVA 0x2b555d0
-Simulation::Initialization::Id NameManager::GetIndexFromCitizenName(const char* key) const {
-    if (!key) throw std::invalid_argument("missing citizen name key");
-    for (std::size_t i = 0; i < keys.size(); ++i)
-        if (!std::strcmp(key, keys[i].c_str())) return Simulation::Initialization::Id(i);
+    if (candidates.size() > 0) {
+        const int result = candidates.ChooseByWeight(rndFcn, "Choosing a Citizen Name");
+        ++m_aiCitizenNameUsageCount.edit()[result];
+        return result;
+    }
     return -1;
 }
 
-// Linux XP2 RVA 0x2b54eb0
-std::ostream& operator<<(std::ostream& out, const NameManager& names) {
-    const auto& values = names.UsageCounts();
-    if (values.size() > INT32_MAX) throw std::length_error("too many citizen name counters");
-    Simulation::MessageStream::Write(out, Simulation::Initialization::Id{2});
-    Simulation::MessageStream::Write(out, Simulation::Initialization::Hash(values.size()));
-    Simulation::MessageStream::WriteArray(out, values);
-    return out;
+// Linux XP2 RVA 0x2b550f0
+NameManager::NameManager(Instance* pPlayer)
+    : m_syncArchive(*this, "PlayerNameManager", AutoVariable::GetSyncManager()),
+      m_aiCitizenNameUsageCount("m_aiCitizenNameUsageCount", m_syncArchive) {
+    m_pPlayer = pPlayer;
 }
 
-// Linux XP2 RVA 0x2b54f20
-std::istream& operator>>(std::istream& in, NameManager& names) {
-    auto& values = names.EditUsageCounts();
-    values.clear();
-    Simulation::Initialization::Id version;
-    Simulation::MessageStream::Read(in, version);
-    Simulation::Initialization::Id count;
-    if (version == 1) {
-        // XP2 consumes the old short array into temporary storage and discards it.
-        Simulation::MessageStream::Read(in, count);
-        if (count < 0) throw std::invalid_argument("negative legacy name count");
-        Simulation::MessageStream::ReadArray(in, std::span<std::int16_t>{});
-    }
-    Simulation::MessageStream::Read(in, count);
-    if (count < 0) throw std::invalid_argument("negative citizen name count");
-    values.resize(count);
-    Simulation::MessageStream::ReadArray(in, values);
-    names.PadNameUsageCount();
-    return in;
+// Linux XP2 RVA 0x2b55210
+void NameManager::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+}
+
+// Linux XP2 RVA 0x2b551b0
+void NameManager::Initialize() {
+    const ComponentID id(m_pPlayer->GetID(), 0, ComponentID::PLAYER_CITYNAMEMANAGER);
+    m_syncArchive.SetID(id.GetBits());
+    m_aiCitizenNameUsageCount.edit().clear();
+    PadNameUsageCount();
+}
+
+// Linux XP2 RVA 0x2b55040
+void NameManager::PadNameUsageCount() {
+    const auto& config = Context::Globals::GetContext()->GetConfiguration();
+    const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
+    const auto* civ = Definitions::GetCivilizationDefinitions().Find(uint(type));
+    if (!civ || !m_pPlayer->IsMajor()) return;
+    const uint count = civ->GetCitizenNameCollection().GetCount();
+    const uint used = m_aiCitizenNameUsageCount.get().size();
+    if (count > used) m_aiCitizenNameUsageCount.edit().push_back_copy(0, count - used);
+}
+
+// Linux XP2 RVA 0x2b55510
+const char* NameManager::GetNextCitizenName(Random::RandomNumberDelegate* rndFcn, DiplomaticSourceTypes eSourceType) {
+    const int index = GetNextCitizenNameIndex(rndFcn, eSourceType);
+    if (index < 0) return "";
+    return GetCitizenNameFromIndex(index);
+}
+
+// Linux XP2 RVA 0x2b55540
+const char * NameManager::GetCitizenNameFromIndex(int iIndex) const {
+    const auto& config = Context::Globals::GetContext()->GetConfiguration();
+    const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
+    const auto* civ = Definitions::GetCivilizationDefinitions().Find(uint(type));
+    const auto& names = civ->GetCitizenNameCollection();
+    if (iIndex < 0 || iIndex >= int(names.GetCount())) return "";
+    return names.At(iIndex)->GetCitizenName();
+}
+
+// Linux XP2 RVA 0x2b555d0
+int NameManager::GetIndexFromCitizenName(const char * szName) const {
+    const auto& definitions = Definitions::GetCivilizationDefinitions();
+    const auto* config = Context::Globals::GetConfiguration();
+    const auto type = config->GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
+    const auto& names = definitions.Find(uint(type))->GetCitizenNameCollection();
+    for (int i = 0; i < int(names.GetCount()); ++i)
+        if (std::strcmp(szName, names.At(i)->GetCitizenName()) == 0) return i;
+    return -1;
 }
 
 } // namespace GameCore::Player

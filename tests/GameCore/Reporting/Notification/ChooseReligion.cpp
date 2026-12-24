@@ -1,4 +1,0 @@
-#include "GameCore/Reporting/Notification/ChooseReligion.hpp"
-
-// XP2 test 0x2d2a0d0 ChooseReligion::ChooseReligion
-// XP2 test 0x2d2a2b0 ChooseReligion::~ChooseReligion

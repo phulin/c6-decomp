@@ -1,356 +1,481 @@
-#include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "Simulation/Diplomacy/DiplomacyState.hpp"
-#include "Simulation/CityTransfer/Player.hpp"
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Targets.hpp"
-#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/WMDs.hpp"
-#include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Messages/Manager.hpp"
-#include "GameCore/Game/Instance.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "FixedPointT.inl"
+#include <algorithm>
+#include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+
+namespace GameCore {
+
+PseudoYieldTypes PSEUDOYIELD_CLEAR_BANDIT_CAMPS;
+PseudoYieldTypes PSEUDOYIELD_CITY_BASE;
+PseudoYieldTypes PSEUDOYIELD_CITY_DEFENSES;
+PseudoYieldTypes PSEUDOYIELD_CITY_DEFENDING_UNITS;
+PseudoYieldTypes PSEUDOYIELD_CITY_ORIGINAL_CAPITAL;
+PseudoYieldTypes PSEUDOYIELD_CITY_POPULATION;
+PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;
+PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
+PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+PseudoYieldTypes PSEUDOYIELD_GOVERNOR;
+PseudoYieldTypes PSEUDOYIELD_GPP_GENERAL;
+PseudoYieldTypes PSEUDOYIELD_GPP_ADMIRAL;
+PseudoYieldTypes PSEUDOYIELD_GPP_ENGINEER;
+PseudoYieldTypes PSEUDOYIELD_GPP_MERCHANT;
+PseudoYieldTypes PSEUDOYIELD_GPP_PROPHET;
+PseudoYieldTypes PSEUDOYIELD_GPP_SCIENTIST;
+PseudoYieldTypes PSEUDOYIELD_GPP_WRITER;
+PseudoYieldTypes PSEUDOYIELD_GPP_ARTIST;
+PseudoYieldTypes PSEUDOYIELD_GPP_MUSICIAN;
+PseudoYieldTypes PSEUDOYIELD_HAPPINESS;
+PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+PseudoYieldTypes PSEUDOYIELD_IMPROVEMENT;
+PseudoYieldTypes PSEUDOYIELD_ENVIRONMENT;
+PseudoYieldTypes PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE;
+PseudoYieldTypes PSEUDOYIELD_UNIT_ARCHAEOLOGIST;
+PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
+PseudoYieldTypes PSEUDOYIELD_UNIT_AIR_COMBAT;
+PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
+PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;
+PseudoYieldTypes PSEUDOYIELD_UNIT_RELIGIOUS;
+PseudoYieldTypes PSEUDOYIELD_UNIT_TRADE;
+PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+PseudoYieldTypes PSEUDOYIELD_DISTRICT;
+PseudoYieldTypes PSEUDOYIELD_WONDER;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_SCULPTURE;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_PORTRAIT;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_LANDSCAPE;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_RELIGIOUS;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_ARTIFACT;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_WRITING;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_MUSIC;
+PseudoYieldTypes PSEUDOYIELD_GREATWORK_RELIC;
+PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_BONUS;
+PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
+PseudoYieldTypes PSEUDOYIELD_RESOURCE_LUXURY;
+PseudoYieldTypes PSEUDOYIELD_CIVIC;
+PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
+PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_NUMBER;
+PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_VALUE;
+PseudoYieldTypes PSEUDOYIELD_TECHNOLOGY;
+PseudoYieldTypes PSEUDOYIELD_TOURISM;
+UnitTypes UNIT_BUILDER;
+
+} // namespace GameCore
 
 namespace GameCore::AI {
 
+AiEvent AI_EVENT_GAIN_TECH;
+AiEvent AI_EVENT_GAIN_CIVIC;
+AiEvent AI_EVENT_UNIT_CAPTURED;
+AiEvent AI_EVENT_DESIRE_SETTLE;
+AiEvent AI_EVENT_MANAGE_GREAT_PERSON;
+AiEvent AI_EVENT_MANAGE_SPY;
+AiEvent AI_EVENT_MANAGE_ARCHAEOLOGIST;
+AiEvent AI_EVENT_NEEDS_RAILROAD;
+AiEvent AI_EVENT_RELIGIOUS_CITY_CONVERTED;
+AiEvent AI_EVENT_FOUNDED_RELIGION;
+CitySiteConditions NEAREST_ENEMY_CITY;
+CitySiteConditions NEAREST_FRIENDLY_CITY;
+CitySiteConditions NEW_RESOURCES;
+CitySiteConditions YIELD_INNER;
+CitySiteConditions YIELD_TOTAL;
+CitySiteConditions COAST;
+CitySiteConditions FRESH_WATER;
+CitySiteConditions SPECIFIC_RESOURCE;
+CitySiteConditions SPECIFIC_FEATURE;
+CitySiteConditions RESOURCE_CLASS;
+CitySiteConditions FOREIGN_CONTINENT;
+CitySiteConditions CULTURAL_PRESSURE;
+CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
+CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
+CitySettlementPreferences SETTLEMENT_DECAY_TURNS;
+CitySettlementPreferences SETTLEMENT_DECAY_AMOUNT;
+CitySettlementPreferences SETTLEMENT_CITY_MINIMUM_VALUE;
+CitySettlementPreferences SETTLEMENT_CITY_VALUE_MULTIPLIER;
+MoveType MOVE_FIRST_TURN_SETTLER;
+MoveType MOVE_TO_SAFETY;
+MoveType MOVE_EXPLORE;
+MoveType MOVE_END_TURN;
+MoveType MOVE_ATTACK_HIGH_PRIORITY;
+MoveType MOVE_ATTACK_MEDIUM_PRIORITY;
+MoveType MOVE_ATTACK_LOW_PRIORITY;
+MoveType MOVE_ATTACK_CIVILIANS;
+MoveType MOVE_ATTACK_ENEMY_DISTRICT;
+MoveType MOVE_ATTACK_LEADER_FORMATION;
+MoveType MOVE_ATTACK_SUPPORT_FORMATION;
+MoveType MOVE_BUILDER_OUTSIDE_RING;
+MoveType MOVE_DEFEND_CAMP;
+MoveType MOVE_ATTACK_CAMP;
+MoveType MOVE_HEAL;
+MoveType MOVE_MAKE_MILITARY_FORMATION;
+MoveType MOVE_CHASE_TARGET;
+MoveType MOVE_WANDER;
+MoveType MOVE_PILLAGE_IMPROVEMENT;
+MoveType MOVE_PILLAGE_DISTRICT;
+MoveType MOVE_PLUNDER_TRADER;
+MoveType MOVE_GATHER_GOODY_HUT;
+MoveType MOVE_GREAT_PERSON;
+MoveType MOVE_PROMOTE_UNIT;
+MoveType MOVE_ROCKBAND;
+MoveType MOVE_MISSIONARIES;
+MoveType MOVE_WANDER_NEAR_CAMP;
+MoveType MOVE_RELIGIOUS_COMBAT;
+MoveType MOVE_RELIGIOUS_HEAL;
+MoveType MOVE_WANDER_NEAR_CITY;
+MoveType MOVE_COASTAL_RAID;
+MoveType MOVE_FOUND_NATIONAL_PARK;
+MoveType MOVE_AIR_DEPLOY;
+MoveType MOVE_AIR_ASSAULT;
+MoveType MOVE_AIR_REBASE;
+MoveType MOVE_BARBARIAN_RAMPAGE;
+MoveType MOVE_ZOMBIE_HORDE;
+AiScoutUseType DEFAULT_LAND_SCOUTS;
+AiScoutUseType DEFAULT_NAVAL_SCOUTS;
+AiScoutUseType LAND_SCOUTS_PER_PRIMARY_REGION;
+AiScoutUseType LAND_SCOUTS_PER_SECONDARY_REGION;
+AiScoutUseType NAVAL_SCOUTS_FOR_WORLD_EXPLORATION;
+AiTargetType TARGET_MY_CITY;
+AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
+AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
+AiTargetType TARGET_NEUTRAL_CITY;
+AiTargetType TARGET_BARBARIAN_CAMP;
+AiTargetType TARGET_NEUTRAL_CIVILIAN;
+AiTargetType TARGET_RELIGIOUS_UNIT;
+AiTargetType TARGET_TRADER;
+AiTargetType TARGET_CIVILIAN;
+AiTargetType TARGET_LOW_PRIORITY_UNIT;
+AiTargetType TARGET_MEDIUM_PRIORITY_UNIT;
+AiTargetType TARGET_HIGH_PRIORITY_UNIT;
+AiTargetType TARGET_ENEMY_IMPROVEMENT;
+AiTargetType TARGET_SETTLE_LOCATION;
+AiTargetType TARGET_GOODY_HUT;
+AiTargetType TARGET_ALLY_SUPPORT;
+AiTargetType TARGET_AIR_UNIT;
+AiTargetType TARGET_NAVAL_SUPERIORITY;
+AiTargetType TARGET_SCRIPT_SUPPLIED;
+AiTargetType TARGET_DISASTER_CAPABLE;
+GameCore::RouteTypes ROUTE_RAILROAD;
+
 // Linux XP2 RVA 0x1fc84a0
 void InitializeIndices() {
-    auto& indices = Context::Globals::GetGame()->GetGlobalAi().indices;
-    const auto resolve = []<class T>(T& index, const char* name) {
+    const auto resolve = [](auto& index, const char* name) {
+        using T = std::remove_reference_t<decltype(index)>;
         index = Types::GetIndex(static_cast<T>(Utilities::MakeHash(name)));
     };
 
-    auto& pseudo_yields = indices.pseudo_yields;
-    resolve(pseudo_yields.PSEUDOYIELD_CLEAR_BANDIT_CAMPS, "PSEUDOYIELD_CLEAR_BANDIT_CAMPS");
-    resolve(pseudo_yields.PSEUDOYIELD_CITY_BASE, "PSEUDOYIELD_CITY_BASE");
-    resolve(pseudo_yields.PSEUDOYIELD_CITY_DEFENSES, "PSEUDOYIELD_CITY_DEFENSES");
-    resolve(pseudo_yields.PSEUDOYIELD_CITY_DEFENDING_UNITS, "PSEUDOYIELD_CITY_DEFENDING_UNITS");
-    resolve(pseudo_yields.PSEUDOYIELD_CITY_ORIGINAL_CAPITAL, "PSEUDOYIELD_CITY_ORIGINAL_CAPITAL");
-    resolve(pseudo_yields.PSEUDOYIELD_CITY_POPULATION, "PSEUDOYIELD_CITY_POPULATION");
-    resolve(pseudo_yields.PSEUDOYIELD_DIPLOMATIC_FAVOR, "PSEUDOYIELD_DIPLOMATIC_FAVOR");
-    resolve(pseudo_yields.PSEUDOYIELD_DIPLOMATIC_GRIEVANCE, "PSEUDOYIELD_DIPLOMATIC_GRIEVANCE");
-    resolve(pseudo_yields.PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT, "PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT");
-    resolve(pseudo_yields.PSEUDOYIELD_GOLDENAGE_POINT, "PSEUDOYIELD_GOLDENAGE_POINT");
-    resolve(pseudo_yields.PSEUDOYIELD_GOVERNOR, "PSEUDOYIELD_GOVERNOR");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_GENERAL, "PSEUDOYIELD_GPP_GENERAL");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_ADMIRAL, "PSEUDOYIELD_GPP_ADMIRAL");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_ENGINEER, "PSEUDOYIELD_GPP_ENGINEER");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_MERCHANT, "PSEUDOYIELD_GPP_MERCHANT");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_PROPHET, "PSEUDOYIELD_GPP_PROPHET");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_SCIENTIST, "PSEUDOYIELD_GPP_SCIENTIST");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_WRITER, "PSEUDOYIELD_GPP_WRITER");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_ARTIST, "PSEUDOYIELD_GPP_ARTIST");
-    resolve(pseudo_yields.PSEUDOYIELD_GPP_MUSICIAN, "PSEUDOYIELD_GPP_MUSICIAN");
-    resolve(pseudo_yields.PSEUDOYIELD_HAPPINESS, "PSEUDOYIELD_HAPPINESS");
-    resolve(pseudo_yields.PSEUDOYIELD_INFLUENCE, "PSEUDOYIELD_INFLUENCE");
-    resolve(pseudo_yields.PSEUDOYIELD_IMPROVEMENT, "PSEUDOYIELD_IMPROVEMENT");
-    resolve(pseudo_yields.PSEUDOYIELD_ENVIRONMENT, "PSEUDOYIELD_ENVIRONMENT");
-    resolve(pseudo_yields.PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE, "PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_ARCHAEOLOGIST, "PSEUDOYIELD_UNIT_ARCHAEOLOGIST");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_COMBAT, "PSEUDOYIELD_UNIT_COMBAT");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_NAVAL_COMBAT, "PSEUDOYIELD_UNIT_NAVAL_COMBAT");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_AIR_COMBAT, "PSEUDOYIELD_UNIT_AIR_COMBAT");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_EXPLORER, "PSEUDOYIELD_UNIT_EXPLORER");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_SETTLER, "PSEUDOYIELD_UNIT_SETTLER");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_RELIGIOUS, "PSEUDOYIELD_UNIT_RELIGIOUS");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_TRADE, "PSEUDOYIELD_UNIT_TRADE");
-    resolve(pseudo_yields.PSEUDOYIELD_UNIT_SPY, "PSEUDOYIELD_UNIT_SPY");
-    resolve(pseudo_yields.PSEUDOYIELD_DISTRICT, "PSEUDOYIELD_DISTRICT");
-    resolve(pseudo_yields.PSEUDOYIELD_WONDER, "PSEUDOYIELD_WONDER");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_SCULPTURE, "PSEUDOYIELD_GREATWORK_SCULPTURE");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_PORTRAIT, "PSEUDOYIELD_GREATWORK_PORTRAIT");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_LANDSCAPE, "PSEUDOYIELD_GREATWORK_LANDSCAPE");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_RELIGIOUS, "PSEUDOYIELD_GREATWORK_RELIGIOUS");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_ARTIFACT, "PSEUDOYIELD_GREATWORK_ARTIFACT");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_WRITING, "PSEUDOYIELD_GREATWORK_WRITING");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_MUSIC, "PSEUDOYIELD_GREATWORK_MUSIC");
-    resolve(pseudo_yields.PSEUDOYIELD_GREATWORK_RELIC, "PSEUDOYIELD_GREATWORK_RELIC");
-    resolve(pseudo_yields.PSEUDOYIELD_DIPLOMATIC_BONUS, "PSEUDOYIELD_DIPLOMATIC_BONUS");
-    resolve(pseudo_yields.PSEUDOYIELD_NUCLEAR_WEAPON, "PSEUDOYIELD_NUCLEAR_WEAPON");
-    resolve(pseudo_yields.PSEUDOYIELD_RESOURCE_LUXURY, "PSEUDOYIELD_RESOURCE_LUXURY");
-    resolve(pseudo_yields.PSEUDOYIELD_CIVIC, "PSEUDOYIELD_CIVIC");
-    resolve(pseudo_yields.PSEUDOYIELD_SPACE_RACE, "PSEUDOYIELD_SPACE_RACE");
-    resolve(pseudo_yields.PSEUDOYIELD_STANDING_ARMY_NUMBER, "PSEUDOYIELD_STANDING_ARMY_NUMBER");
-    resolve(pseudo_yields.PSEUDOYIELD_STANDING_ARMY_VALUE, "PSEUDOYIELD_STANDING_ARMY_VALUE");
-    resolve(pseudo_yields.PSEUDOYIELD_TECHNOLOGY, "PSEUDOYIELD_TECHNOLOGY");
-    resolve(pseudo_yields.PSEUDOYIELD_TOURISM, "PSEUDOYIELD_TOURISM");
+    PSEUDOYIELD_CLEAR_BANDIT_CAMPS = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CLEAR_BANDIT_CAMPS)>(Utilities::MakeHash("PSEUDOYIELD_CLEAR_BANDIT_CAMPS")));
+    PSEUDOYIELD_CITY_BASE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CITY_BASE)>(Utilities::MakeHash("PSEUDOYIELD_CITY_BASE")));
+    PSEUDOYIELD_CITY_DEFENSES = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CITY_DEFENSES)>(Utilities::MakeHash("PSEUDOYIELD_CITY_DEFENSES")));
+    PSEUDOYIELD_CITY_DEFENDING_UNITS = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CITY_DEFENDING_UNITS)>(Utilities::MakeHash("PSEUDOYIELD_CITY_DEFENDING_UNITS")));
+    PSEUDOYIELD_CITY_ORIGINAL_CAPITAL = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CITY_ORIGINAL_CAPITAL)>(Utilities::MakeHash("PSEUDOYIELD_CITY_ORIGINAL_CAPITAL")));
+    PSEUDOYIELD_CITY_POPULATION = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CITY_POPULATION)>(Utilities::MakeHash("PSEUDOYIELD_CITY_POPULATION")));
+    PSEUDOYIELD_DIPLOMATIC_FAVOR = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_DIPLOMATIC_FAVOR)>(Utilities::MakeHash("PSEUDOYIELD_DIPLOMATIC_FAVOR")));
+    PSEUDOYIELD_DIPLOMATIC_GRIEVANCE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_DIPLOMATIC_GRIEVANCE)>(Utilities::MakeHash("PSEUDOYIELD_DIPLOMATIC_GRIEVANCE")));
+    PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT)>(Utilities::MakeHash("PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT")));
+    PSEUDOYIELD_GOLDENAGE_POINT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GOLDENAGE_POINT)>(Utilities::MakeHash("PSEUDOYIELD_GOLDENAGE_POINT")));
+    PSEUDOYIELD_GOVERNOR = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GOVERNOR)>(Utilities::MakeHash("PSEUDOYIELD_GOVERNOR")));
+    PSEUDOYIELD_GPP_GENERAL = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_GENERAL)>(Utilities::MakeHash("PSEUDOYIELD_GPP_GENERAL")));
+    PSEUDOYIELD_GPP_ADMIRAL = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_ADMIRAL)>(Utilities::MakeHash("PSEUDOYIELD_GPP_ADMIRAL")));
+    PSEUDOYIELD_GPP_ENGINEER = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_ENGINEER)>(Utilities::MakeHash("PSEUDOYIELD_GPP_ENGINEER")));
+    PSEUDOYIELD_GPP_MERCHANT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_MERCHANT)>(Utilities::MakeHash("PSEUDOYIELD_GPP_MERCHANT")));
+    PSEUDOYIELD_GPP_PROPHET = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_PROPHET)>(Utilities::MakeHash("PSEUDOYIELD_GPP_PROPHET")));
+    PSEUDOYIELD_GPP_SCIENTIST = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_SCIENTIST)>(Utilities::MakeHash("PSEUDOYIELD_GPP_SCIENTIST")));
+    PSEUDOYIELD_GPP_WRITER = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_WRITER)>(Utilities::MakeHash("PSEUDOYIELD_GPP_WRITER")));
+    PSEUDOYIELD_GPP_ARTIST = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_ARTIST)>(Utilities::MakeHash("PSEUDOYIELD_GPP_ARTIST")));
+    PSEUDOYIELD_GPP_MUSICIAN = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GPP_MUSICIAN)>(Utilities::MakeHash("PSEUDOYIELD_GPP_MUSICIAN")));
+    PSEUDOYIELD_HAPPINESS = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_HAPPINESS)>(Utilities::MakeHash("PSEUDOYIELD_HAPPINESS")));
+    PSEUDOYIELD_INFLUENCE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_INFLUENCE)>(Utilities::MakeHash("PSEUDOYIELD_INFLUENCE")));
+    PSEUDOYIELD_IMPROVEMENT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_IMPROVEMENT)>(Utilities::MakeHash("PSEUDOYIELD_IMPROVEMENT")));
+    PSEUDOYIELD_ENVIRONMENT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_ENVIRONMENT)>(Utilities::MakeHash("PSEUDOYIELD_ENVIRONMENT")));
+    PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE)>(Utilities::MakeHash("PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE")));
+    PSEUDOYIELD_UNIT_ARCHAEOLOGIST = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_ARCHAEOLOGIST)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_ARCHAEOLOGIST")));
+    PSEUDOYIELD_UNIT_COMBAT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_COMBAT)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_COMBAT")));
+    PSEUDOYIELD_UNIT_NAVAL_COMBAT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_NAVAL_COMBAT)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_NAVAL_COMBAT")));
+    PSEUDOYIELD_UNIT_AIR_COMBAT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_AIR_COMBAT)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_AIR_COMBAT")));
+    PSEUDOYIELD_UNIT_EXPLORER = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_EXPLORER)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_EXPLORER")));
+    PSEUDOYIELD_UNIT_SETTLER = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_SETTLER)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_SETTLER")));
+    PSEUDOYIELD_UNIT_RELIGIOUS = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_RELIGIOUS)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_RELIGIOUS")));
+    PSEUDOYIELD_UNIT_TRADE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_TRADE)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_TRADE")));
+    PSEUDOYIELD_UNIT_SPY = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_UNIT_SPY)>(Utilities::MakeHash("PSEUDOYIELD_UNIT_SPY")));
+    PSEUDOYIELD_DISTRICT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_DISTRICT)>(Utilities::MakeHash("PSEUDOYIELD_DISTRICT")));
+    PSEUDOYIELD_WONDER = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_WONDER)>(Utilities::MakeHash("PSEUDOYIELD_WONDER")));
+    PSEUDOYIELD_GREATWORK_SCULPTURE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_SCULPTURE)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_SCULPTURE")));
+    PSEUDOYIELD_GREATWORK_PORTRAIT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_PORTRAIT)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_PORTRAIT")));
+    PSEUDOYIELD_GREATWORK_LANDSCAPE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_LANDSCAPE)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_LANDSCAPE")));
+    PSEUDOYIELD_GREATWORK_RELIGIOUS = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_RELIGIOUS)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_RELIGIOUS")));
+    PSEUDOYIELD_GREATWORK_ARTIFACT = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_ARTIFACT)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_ARTIFACT")));
+    PSEUDOYIELD_GREATWORK_WRITING = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_WRITING)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_WRITING")));
+    PSEUDOYIELD_GREATWORK_MUSIC = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_MUSIC)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_MUSIC")));
+    PSEUDOYIELD_GREATWORK_RELIC = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_GREATWORK_RELIC)>(Utilities::MakeHash("PSEUDOYIELD_GREATWORK_RELIC")));
+    PSEUDOYIELD_DIPLOMATIC_BONUS = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_DIPLOMATIC_BONUS)>(Utilities::MakeHash("PSEUDOYIELD_DIPLOMATIC_BONUS")));
+    PSEUDOYIELD_NUCLEAR_WEAPON = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_NUCLEAR_WEAPON)>(Utilities::MakeHash("PSEUDOYIELD_NUCLEAR_WEAPON")));
+    PSEUDOYIELD_RESOURCE_LUXURY = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_RESOURCE_LUXURY)>(Utilities::MakeHash("PSEUDOYIELD_RESOURCE_LUXURY")));
+    PSEUDOYIELD_CIVIC = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_CIVIC)>(Utilities::MakeHash("PSEUDOYIELD_CIVIC")));
+    PSEUDOYIELD_SPACE_RACE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_SPACE_RACE)>(Utilities::MakeHash("PSEUDOYIELD_SPACE_RACE")));
+    PSEUDOYIELD_STANDING_ARMY_NUMBER = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_STANDING_ARMY_NUMBER)>(Utilities::MakeHash("PSEUDOYIELD_STANDING_ARMY_NUMBER")));
+    PSEUDOYIELD_STANDING_ARMY_VALUE = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_STANDING_ARMY_VALUE)>(Utilities::MakeHash("PSEUDOYIELD_STANDING_ARMY_VALUE")));
+    PSEUDOYIELD_TECHNOLOGY = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_TECHNOLOGY)>(Utilities::MakeHash("PSEUDOYIELD_TECHNOLOGY")));
+    PSEUDOYIELD_TOURISM = Types::GetIndex(static_cast<decltype(PSEUDOYIELD_TOURISM)>(Utilities::MakeHash("PSEUDOYIELD_TOURISM")));
 
-    resolve(indices.UNIT_BUILDER, "UNIT_BUILDER");
+    UNIT_BUILDER = Types::GetIndex(static_cast<decltype(UNIT_BUILDER)>(Utilities::MakeHash("UNIT_BUILDER")));
 
-    auto& events = indices.events;
-    resolve(events.AI_EVENT_GAIN_TECH, "AI_EVENT_GAIN_TECH");
-    resolve(events.AI_EVENT_GAIN_CIVIC, "AI_EVENT_GAIN_civic");
-    resolve(events.AI_EVENT_UNIT_CAPTURED, "AI_EVENT_UNIT_CAPTURED");
-    resolve(events.AI_EVENT_DESIRE_SETTLE, "AI_EVENT_DESIRE_SETTLE");
-    resolve(events.AI_EVENT_MANAGE_GREAT_PERSON, "AI_EVENT_GREAT_PERSON_GAINED");
-    resolve(events.AI_EVENT_MANAGE_SPY, "AI_EVENT_MANAGE_SPY");
-    resolve(events.AI_EVENT_MANAGE_ARCHAEOLOGIST, "AI_EVENT_MANAGE_ARCHAEOLOGIST");
-    resolve(events.AI_EVENT_NEEDS_RAILROAD, "AI_EVENT_NEEDS_RAILROAD");
-    resolve(events.AI_EVENT_RELIGIOUS_CITY_CONVERTED, "AI_EVENT_RELIGIOUS_CITY_CONVERTED");
-    resolve(events.AI_EVENT_FOUNDED_RELIGION, "AI_EVENT_FOUNDED_RELIGION");
+    AI_EVENT_GAIN_TECH = Types::GetIndex(static_cast<decltype(AI_EVENT_GAIN_TECH)>(Utilities::MakeHash("AI_EVENT_GAIN_TECH")));
+    AI_EVENT_GAIN_CIVIC = Types::GetIndex(static_cast<decltype(AI_EVENT_GAIN_CIVIC)>(Utilities::MakeHash("AI_EVENT_GAIN_civic")));
+    AI_EVENT_UNIT_CAPTURED = Types::GetIndex(static_cast<decltype(AI_EVENT_UNIT_CAPTURED)>(Utilities::MakeHash("AI_EVENT_UNIT_CAPTURED")));
+    AI_EVENT_DESIRE_SETTLE = Types::GetIndex(static_cast<decltype(AI_EVENT_DESIRE_SETTLE)>(Utilities::MakeHash("AI_EVENT_DESIRE_SETTLE")));
+    AI_EVENT_MANAGE_GREAT_PERSON = Types::GetIndex(static_cast<decltype(AI_EVENT_MANAGE_GREAT_PERSON)>(Utilities::MakeHash("AI_EVENT_GREAT_PERSON_GAINED")));
+    AI_EVENT_MANAGE_SPY = Types::GetIndex(static_cast<decltype(AI_EVENT_MANAGE_SPY)>(Utilities::MakeHash("AI_EVENT_MANAGE_SPY")));
+    AI_EVENT_MANAGE_ARCHAEOLOGIST = Types::GetIndex(static_cast<decltype(AI_EVENT_MANAGE_ARCHAEOLOGIST)>(Utilities::MakeHash("AI_EVENT_MANAGE_ARCHAEOLOGIST")));
+    AI_EVENT_NEEDS_RAILROAD = Types::GetIndex(static_cast<decltype(AI_EVENT_NEEDS_RAILROAD)>(Utilities::MakeHash("AI_EVENT_NEEDS_RAILROAD")));
+    AI_EVENT_RELIGIOUS_CITY_CONVERTED = Types::GetIndex(static_cast<decltype(AI_EVENT_RELIGIOUS_CITY_CONVERTED)>(Utilities::MakeHash("AI_EVENT_RELIGIOUS_CITY_CONVERTED")));
+    AI_EVENT_FOUNDED_RELIGION = Types::GetIndex(static_cast<decltype(AI_EVENT_FOUNDED_RELIGION)>(Utilities::MakeHash("AI_EVENT_FOUNDED_RELIGION")));
 
-    auto& settlement = indices.settlement;
-    resolve(settlement.NEAREST_ENEMY_CITY, "Nearest Enemy City");
-    resolve(settlement.NEAREST_FRIENDLY_CITY, "Nearest Friendly City");
-    resolve(settlement.NEW_RESOURCES, "New Resources");
-    resolve(settlement.YIELD_INNER, "Inner Ring Yield");
-    resolve(settlement.YIELD_TOTAL, "Total Yield");
-    resolve(settlement.COAST, "Coastal");
-    resolve(settlement.FRESH_WATER, "Fresh Water");
-    resolve(settlement.SPECIFIC_RESOURCE, "Specific Resource");
-    resolve(settlement.SPECIFIC_FEATURE, "Specific Feature");
-    resolve(settlement.RESOURCE_CLASS, "Resource Class");
-    resolve(settlement.FOREIGN_CONTINENT, "Foreign Continent");
-    resolve(settlement.CULTURAL_PRESSURE, "Cultural Pressure");
+    NEAREST_ENEMY_CITY = Types::GetIndex(static_cast<decltype(NEAREST_ENEMY_CITY)>(Utilities::MakeHash("Nearest Enemy City")));
+    NEAREST_FRIENDLY_CITY = Types::GetIndex(static_cast<decltype(NEAREST_FRIENDLY_CITY)>(Utilities::MakeHash("Nearest Friendly City")));
+    NEW_RESOURCES = Types::GetIndex(static_cast<decltype(NEW_RESOURCES)>(Utilities::MakeHash("New Resources")));
+    YIELD_INNER = Types::GetIndex(static_cast<decltype(YIELD_INNER)>(Utilities::MakeHash("Inner Ring Yield")));
+    YIELD_TOTAL = Types::GetIndex(static_cast<decltype(YIELD_TOTAL)>(Utilities::MakeHash("Total Yield")));
+    COAST = Types::GetIndex(static_cast<decltype(COAST)>(Utilities::MakeHash("Coastal")));
+    FRESH_WATER = Types::GetIndex(static_cast<decltype(FRESH_WATER)>(Utilities::MakeHash("Fresh Water")));
+    SPECIFIC_RESOURCE = Types::GetIndex(static_cast<decltype(SPECIFIC_RESOURCE)>(Utilities::MakeHash("Specific Resource")));
+    SPECIFIC_FEATURE = Types::GetIndex(static_cast<decltype(SPECIFIC_FEATURE)>(Utilities::MakeHash("Specific Feature")));
+    RESOURCE_CLASS = Types::GetIndex(static_cast<decltype(RESOURCE_CLASS)>(Utilities::MakeHash("Resource Class")));
+    FOREIGN_CONTINENT = Types::GetIndex(static_cast<decltype(FOREIGN_CONTINENT)>(Utilities::MakeHash("Foreign Continent")));
+    CULTURAL_PRESSURE = Types::GetIndex(static_cast<decltype(CULTURAL_PRESSURE)>(Utilities::MakeHash("Cultural Pressure")));
 
-    resolve(settlement.SETTLEMENT_MIN_VALUE_NEEDED, "SETTLEMENT_MIN_VALUE_NEEDED");
-    resolve(settlement.SETTLEMENT_ADDITIONAL_VALUE_PER_CITY, "SETTLEMENT_ADDITIONAL_VALUE_PER_CITY");
-    resolve(settlement.SETTLEMENT_DECAY_TURNS, "SETTLEMENT_DECAY_TURNS");
-    resolve(settlement.SETTLEMENT_DECAY_AMOUNT, "SETTLEMENT_DECAY_AMOUNT");
-    resolve(settlement.SETTLEMENT_CITY_MINIMUM_VALUE, "SETTLEMENT_CITY_MINIMUM_VALUE");
-    resolve(settlement.SETTLEMENT_CITY_VALUE_MULTIPLIER, "SETTLEMENT_CITY_VALUE_MULTIPLIER");
+    SETTLEMENT_MIN_VALUE_NEEDED = Types::GetIndex(static_cast<decltype(SETTLEMENT_MIN_VALUE_NEEDED)>(Utilities::MakeHash("SETTLEMENT_MIN_VALUE_NEEDED")));
+    SETTLEMENT_ADDITIONAL_VALUE_PER_CITY = Types::GetIndex(static_cast<decltype(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)>(Utilities::MakeHash("SETTLEMENT_ADDITIONAL_VALUE_PER_CITY")));
+    SETTLEMENT_DECAY_TURNS = Types::GetIndex(static_cast<decltype(SETTLEMENT_DECAY_TURNS)>(Utilities::MakeHash("SETTLEMENT_DECAY_TURNS")));
+    SETTLEMENT_DECAY_AMOUNT = Types::GetIndex(static_cast<decltype(SETTLEMENT_DECAY_AMOUNT)>(Utilities::MakeHash("SETTLEMENT_DECAY_AMOUNT")));
+    SETTLEMENT_CITY_MINIMUM_VALUE = Types::GetIndex(static_cast<decltype(SETTLEMENT_CITY_MINIMUM_VALUE)>(Utilities::MakeHash("SETTLEMENT_CITY_MINIMUM_VALUE")));
+    SETTLEMENT_CITY_VALUE_MULTIPLIER = Types::GetIndex(static_cast<decltype(SETTLEMENT_CITY_VALUE_MULTIPLIER)>(Utilities::MakeHash("SETTLEMENT_CITY_VALUE_MULTIPLIER")));
 
-    auto& tactics = indices.tactics;
-    resolve(tactics.MOVE_FIRST_TURN_SETTLER, "First Turn Settler");
-    resolve(tactics.MOVE_TO_SAFETY, "Move to Safety");
-    resolve(tactics.MOVE_EXPLORE, "Explore Land");
-    resolve(tactics.MOVE_END_TURN, "End Turn");
-    resolve(tactics.MOVE_ATTACK_HIGH_PRIORITY, "Attack High Priority");
-    resolve(tactics.MOVE_ATTACK_MEDIUM_PRIORITY, "Attack Medium Priority");
-    resolve(tactics.MOVE_ATTACK_LOW_PRIORITY, "Attack Low Priority");
-    resolve(tactics.MOVE_ATTACK_CIVILIANS, "Attack Civilians");
-    resolve(tactics.MOVE_ATTACK_ENEMY_DISTRICT, "Attack District");
-    resolve(tactics.MOVE_ATTACK_LEADER_FORMATION, "Leader Formation");
-    resolve(tactics.MOVE_ATTACK_SUPPORT_FORMATION, "Support Formation");
-    resolve(tactics.MOVE_BUILDER_OUTSIDE_RING, "Builder Outside Ring");
-    resolve(tactics.MOVE_DEFEND_CAMP, "Defend Camps");
-    resolve(tactics.MOVE_ATTACK_CAMP, "Attack Camps");
-    resolve(tactics.MOVE_HEAL, "Heal");
-    resolve(tactics.MOVE_MAKE_MILITARY_FORMATION, "Make Military Formation");
-    resolve(tactics.MOVE_CHASE_TARGET, "Chase Target");
-    resolve(tactics.MOVE_WANDER, "Wander");
-    resolve(tactics.MOVE_PILLAGE_IMPROVEMENT, "Pillage Improvement");
-    resolve(tactics.MOVE_PILLAGE_DISTRICT, "Pillage District");
-    resolve(tactics.MOVE_PLUNDER_TRADER, "Plunder Trader");
-    resolve(tactics.MOVE_GATHER_GOODY_HUT, "Gather Goody Hut");
-    resolve(tactics.MOVE_GREAT_PERSON, "Great Person Move");
-    resolve(tactics.MOVE_PROMOTE_UNIT, "Promotion");
-    resolve(tactics.MOVE_ROCKBAND, "Rock Band Move");
-    resolve(tactics.MOVE_MISSIONARIES, "Missionary Move");
-    resolve(tactics.MOVE_WANDER_NEAR_CAMP, "Wander Near Camp");
-    resolve(tactics.MOVE_RELIGIOUS_COMBAT, "Religious Combat");
-    resolve(tactics.MOVE_RELIGIOUS_HEAL, "Charge Heal");
-    resolve(tactics.MOVE_WANDER_NEAR_CITY, "Wander Near City");
-    resolve(tactics.MOVE_COASTAL_RAID, "Coastal Raid");
-    resolve(tactics.MOVE_FOUND_NATIONAL_PARK, "Found Park");
-    resolve(tactics.MOVE_AIR_DEPLOY, "Air Deploy");
-    resolve(tactics.MOVE_AIR_ASSAULT, "Air Assault");
-    resolve(tactics.MOVE_AIR_REBASE, "Air Rebase");
-    resolve(tactics.MOVE_BARBARIAN_RAMPAGE, "Barbarian Rampage");
-    resolve(tactics.MOVE_ZOMBIE_HORDE, "Zombie Horde Attack");
+    MOVE_FIRST_TURN_SETTLER = Types::GetIndex(static_cast<decltype(MOVE_FIRST_TURN_SETTLER)>(Utilities::MakeHash("First Turn Settler")));
+    MOVE_TO_SAFETY = Types::GetIndex(static_cast<decltype(MOVE_TO_SAFETY)>(Utilities::MakeHash("Move to Safety")));
+    MOVE_EXPLORE = Types::GetIndex(static_cast<decltype(MOVE_EXPLORE)>(Utilities::MakeHash("Explore Land")));
+    MOVE_END_TURN = Types::GetIndex(static_cast<decltype(MOVE_END_TURN)>(Utilities::MakeHash("End Turn")));
+    MOVE_ATTACK_HIGH_PRIORITY = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_HIGH_PRIORITY)>(Utilities::MakeHash("Attack High Priority")));
+    MOVE_ATTACK_MEDIUM_PRIORITY = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_MEDIUM_PRIORITY)>(Utilities::MakeHash("Attack Medium Priority")));
+    MOVE_ATTACK_LOW_PRIORITY = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_LOW_PRIORITY)>(Utilities::MakeHash("Attack Low Priority")));
+    MOVE_ATTACK_CIVILIANS = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_CIVILIANS)>(Utilities::MakeHash("Attack Civilians")));
+    MOVE_ATTACK_ENEMY_DISTRICT = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_ENEMY_DISTRICT)>(Utilities::MakeHash("Attack District")));
+    MOVE_ATTACK_LEADER_FORMATION = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_LEADER_FORMATION)>(Utilities::MakeHash("Leader Formation")));
+    MOVE_ATTACK_SUPPORT_FORMATION = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_SUPPORT_FORMATION)>(Utilities::MakeHash("Support Formation")));
+    MOVE_BUILDER_OUTSIDE_RING = Types::GetIndex(static_cast<decltype(MOVE_BUILDER_OUTSIDE_RING)>(Utilities::MakeHash("Builder Outside Ring")));
+    MOVE_DEFEND_CAMP = Types::GetIndex(static_cast<decltype(MOVE_DEFEND_CAMP)>(Utilities::MakeHash("Defend Camps")));
+    MOVE_ATTACK_CAMP = Types::GetIndex(static_cast<decltype(MOVE_ATTACK_CAMP)>(Utilities::MakeHash("Attack Camps")));
+    MOVE_HEAL = Types::GetIndex(static_cast<decltype(MOVE_HEAL)>(Utilities::MakeHash("Heal")));
+    MOVE_MAKE_MILITARY_FORMATION = Types::GetIndex(static_cast<decltype(MOVE_MAKE_MILITARY_FORMATION)>(Utilities::MakeHash("Make Military Formation")));
+    MOVE_CHASE_TARGET = Types::GetIndex(static_cast<decltype(MOVE_CHASE_TARGET)>(Utilities::MakeHash("Chase Target")));
+    MOVE_WANDER = Types::GetIndex(static_cast<decltype(MOVE_WANDER)>(Utilities::MakeHash("Wander")));
+    MOVE_PILLAGE_IMPROVEMENT = Types::GetIndex(static_cast<decltype(MOVE_PILLAGE_IMPROVEMENT)>(Utilities::MakeHash("Pillage Improvement")));
+    MOVE_PILLAGE_DISTRICT = Types::GetIndex(static_cast<decltype(MOVE_PILLAGE_DISTRICT)>(Utilities::MakeHash("Pillage District")));
+    MOVE_PLUNDER_TRADER = Types::GetIndex(static_cast<decltype(MOVE_PLUNDER_TRADER)>(Utilities::MakeHash("Plunder Trader")));
+    MOVE_GATHER_GOODY_HUT = Types::GetIndex(static_cast<decltype(MOVE_GATHER_GOODY_HUT)>(Utilities::MakeHash("Gather Goody Hut")));
+    MOVE_GREAT_PERSON = Types::GetIndex(static_cast<decltype(MOVE_GREAT_PERSON)>(Utilities::MakeHash("Great Person Move")));
+    MOVE_PROMOTE_UNIT = Types::GetIndex(static_cast<decltype(MOVE_PROMOTE_UNIT)>(Utilities::MakeHash("Promotion")));
+    MOVE_ROCKBAND = Types::GetIndex(static_cast<decltype(MOVE_ROCKBAND)>(Utilities::MakeHash("Rock Band Move")));
+    MOVE_MISSIONARIES = Types::GetIndex(static_cast<decltype(MOVE_MISSIONARIES)>(Utilities::MakeHash("Missionary Move")));
+    MOVE_WANDER_NEAR_CAMP = Types::GetIndex(static_cast<decltype(MOVE_WANDER_NEAR_CAMP)>(Utilities::MakeHash("Wander Near Camp")));
+    MOVE_RELIGIOUS_COMBAT = Types::GetIndex(static_cast<decltype(MOVE_RELIGIOUS_COMBAT)>(Utilities::MakeHash("Religious Combat")));
+    MOVE_RELIGIOUS_HEAL = Types::GetIndex(static_cast<decltype(MOVE_RELIGIOUS_HEAL)>(Utilities::MakeHash("Charge Heal")));
+    MOVE_WANDER_NEAR_CITY = Types::GetIndex(static_cast<decltype(MOVE_WANDER_NEAR_CITY)>(Utilities::MakeHash("Wander Near City")));
+    MOVE_COASTAL_RAID = Types::GetIndex(static_cast<decltype(MOVE_COASTAL_RAID)>(Utilities::MakeHash("Coastal Raid")));
+    MOVE_FOUND_NATIONAL_PARK = Types::GetIndex(static_cast<decltype(MOVE_FOUND_NATIONAL_PARK)>(Utilities::MakeHash("Found Park")));
+    MOVE_AIR_DEPLOY = Types::GetIndex(static_cast<decltype(MOVE_AIR_DEPLOY)>(Utilities::MakeHash("Air Deploy")));
+    MOVE_AIR_ASSAULT = Types::GetIndex(static_cast<decltype(MOVE_AIR_ASSAULT)>(Utilities::MakeHash("Air Assault")));
+    MOVE_AIR_REBASE = Types::GetIndex(static_cast<decltype(MOVE_AIR_REBASE)>(Utilities::MakeHash("Air Rebase")));
+    MOVE_BARBARIAN_RAMPAGE = Types::GetIndex(static_cast<decltype(MOVE_BARBARIAN_RAMPAGE)>(Utilities::MakeHash("Barbarian Rampage")));
+    MOVE_ZOMBIE_HORDE = Types::GetIndex(static_cast<decltype(MOVE_ZOMBIE_HORDE)>(Utilities::MakeHash("Zombie Horde Attack")));
 
-    resolve(tactics.DEFAULT_LAND_SCOUTS, "DEFAULT_LAND_SCOUTS");
-    resolve(tactics.DEFAULT_NAVAL_SCOUTS, "DEFAULT_NAVAL_SCOUTS");
-    resolve(tactics.LAND_SCOUTS_PER_PRIMARY_REGION, "LAND_SCOUTS_PER_PRIMARY_REGION");
-    resolve(tactics.LAND_SCOUTS_PER_SECONDARY_REGION, "LAND_SCOUTS_PER_SECONDARY_REGION");
-    resolve(tactics.NAVAL_SCOUTS_FOR_WORLD_EXPLORATION, "NAVAL_SCOUTS_FOR_WORLD_EXPLORATION");
+    DEFAULT_LAND_SCOUTS = Types::GetIndex(static_cast<decltype(DEFAULT_LAND_SCOUTS)>(Utilities::MakeHash("DEFAULT_LAND_SCOUTS")));
+    DEFAULT_NAVAL_SCOUTS = Types::GetIndex(static_cast<decltype(DEFAULT_NAVAL_SCOUTS)>(Utilities::MakeHash("DEFAULT_NAVAL_SCOUTS")));
+    LAND_SCOUTS_PER_PRIMARY_REGION = Types::GetIndex(static_cast<decltype(LAND_SCOUTS_PER_PRIMARY_REGION)>(Utilities::MakeHash("LAND_SCOUTS_PER_PRIMARY_REGION")));
+    LAND_SCOUTS_PER_SECONDARY_REGION = Types::GetIndex(static_cast<decltype(LAND_SCOUTS_PER_SECONDARY_REGION)>(Utilities::MakeHash("LAND_SCOUTS_PER_SECONDARY_REGION")));
+    NAVAL_SCOUTS_FOR_WORLD_EXPLORATION = Types::GetIndex(static_cast<decltype(NAVAL_SCOUTS_FOR_WORLD_EXPLORATION)>(Utilities::MakeHash("NAVAL_SCOUTS_FOR_WORLD_EXPLORATION")));
 
-    resolve(tactics.TARGET_MY_CITY, "TARGET_FRIENDLY_CITY");
-    resolve(tactics.TARGET_ENEMY_COMBAT_DISTRICT, "TARGET_ENEMY_COMBAT_DISTRICT");
-    resolve(tactics.TARGET_ENEMY_PASSIVE_DISTRICT, "TARGET_ENEMY_PASSIVE_DISTRICT");
-    resolve(tactics.TARGET_NEUTRAL_CITY, "TARGET_NEUTRAL_CITY");
-    resolve(tactics.TARGET_BARBARIAN_CAMP, "TARGET_BARBARIAN_CAMP");
-    resolve(tactics.TARGET_NEUTRAL_CIVILIAN, "TARGET_NEUTRAL_CIVILIAN_UNIT");
-    resolve(tactics.TARGET_RELIGIOUS_UNIT, "TARGET_RELIGIOUS_CIVILIAN");
-    resolve(tactics.TARGET_TRADER, "TARGET_TRADER");
-    resolve(tactics.TARGET_CIVILIAN, "TARGET_CIVILIAN_UNIT");
-    resolve(tactics.TARGET_LOW_PRIORITY_UNIT, "TARGET_LOW_PRIORITY_UNIT");
-    resolve(tactics.TARGET_MEDIUM_PRIORITY_UNIT, "TARGET_MEDIUM_PRIORITY_UNIT");
-    resolve(tactics.TARGET_HIGH_PRIORITY_UNIT, "TARGET_HIGH_PRIORITY_UNIT");
-    resolve(tactics.TARGET_ENEMY_IMPROVEMENT, "TARGET_ENEMY_IMPROVEMENT");
-    resolve(tactics.TARGET_SETTLE_LOCATION, "TARGET_SETTLE_LOCATION");
-    resolve(tactics.TARGET_GOODY_HUT, "TARGET_GOODY_HUT");
-    resolve(tactics.TARGET_ALLY_SUPPORT, "TARGET_ALLY_SUPPORT");
-    resolve(tactics.TARGET_AIR_UNIT, "TARGET_AIR_UNIT");
-    resolve(tactics.TARGET_NAVAL_SUPERIORITY, "TARGET_NAVAL_SUPERIORITY");
-    resolve(tactics.TARGET_SCRIPT_SUPPLIED, "TARGET_SCRIPT_SUPPLIED");
-    resolve(tactics.TARGET_DISASTER_CAPABLE, "TARGET_DISASTER_CAPABLE");
+    TARGET_MY_CITY = Types::GetIndex(static_cast<decltype(TARGET_MY_CITY)>(Utilities::MakeHash("TARGET_FRIENDLY_CITY")));
+    TARGET_ENEMY_COMBAT_DISTRICT = Types::GetIndex(static_cast<decltype(TARGET_ENEMY_COMBAT_DISTRICT)>(Utilities::MakeHash("TARGET_ENEMY_COMBAT_DISTRICT")));
+    TARGET_ENEMY_PASSIVE_DISTRICT = Types::GetIndex(static_cast<decltype(TARGET_ENEMY_PASSIVE_DISTRICT)>(Utilities::MakeHash("TARGET_ENEMY_PASSIVE_DISTRICT")));
+    TARGET_NEUTRAL_CITY = Types::GetIndex(static_cast<decltype(TARGET_NEUTRAL_CITY)>(Utilities::MakeHash("TARGET_NEUTRAL_CITY")));
+    TARGET_BARBARIAN_CAMP = Types::GetIndex(static_cast<decltype(TARGET_BARBARIAN_CAMP)>(Utilities::MakeHash("TARGET_BARBARIAN_CAMP")));
+    TARGET_NEUTRAL_CIVILIAN = Types::GetIndex(static_cast<decltype(TARGET_NEUTRAL_CIVILIAN)>(Utilities::MakeHash("TARGET_NEUTRAL_CIVILIAN_UNIT")));
+    TARGET_RELIGIOUS_UNIT = Types::GetIndex(static_cast<decltype(TARGET_RELIGIOUS_UNIT)>(Utilities::MakeHash("TARGET_RELIGIOUS_CIVILIAN")));
+    TARGET_TRADER = Types::GetIndex(static_cast<decltype(TARGET_TRADER)>(Utilities::MakeHash("TARGET_TRADER")));
+    TARGET_CIVILIAN = Types::GetIndex(static_cast<decltype(TARGET_CIVILIAN)>(Utilities::MakeHash("TARGET_CIVILIAN_UNIT")));
+    TARGET_LOW_PRIORITY_UNIT = Types::GetIndex(static_cast<decltype(TARGET_LOW_PRIORITY_UNIT)>(Utilities::MakeHash("TARGET_LOW_PRIORITY_UNIT")));
+    TARGET_MEDIUM_PRIORITY_UNIT = Types::GetIndex(static_cast<decltype(TARGET_MEDIUM_PRIORITY_UNIT)>(Utilities::MakeHash("TARGET_MEDIUM_PRIORITY_UNIT")));
+    TARGET_HIGH_PRIORITY_UNIT = Types::GetIndex(static_cast<decltype(TARGET_HIGH_PRIORITY_UNIT)>(Utilities::MakeHash("TARGET_HIGH_PRIORITY_UNIT")));
+    TARGET_ENEMY_IMPROVEMENT = Types::GetIndex(static_cast<decltype(TARGET_ENEMY_IMPROVEMENT)>(Utilities::MakeHash("TARGET_ENEMY_IMPROVEMENT")));
+    TARGET_SETTLE_LOCATION = Types::GetIndex(static_cast<decltype(TARGET_SETTLE_LOCATION)>(Utilities::MakeHash("TARGET_SETTLE_LOCATION")));
+    TARGET_GOODY_HUT = Types::GetIndex(static_cast<decltype(TARGET_GOODY_HUT)>(Utilities::MakeHash("TARGET_GOODY_HUT")));
+    TARGET_ALLY_SUPPORT = Types::GetIndex(static_cast<decltype(TARGET_ALLY_SUPPORT)>(Utilities::MakeHash("TARGET_ALLY_SUPPORT")));
+    TARGET_AIR_UNIT = Types::GetIndex(static_cast<decltype(TARGET_AIR_UNIT)>(Utilities::MakeHash("TARGET_AIR_UNIT")));
+    TARGET_NAVAL_SUPERIORITY = Types::GetIndex(static_cast<decltype(TARGET_NAVAL_SUPERIORITY)>(Utilities::MakeHash("TARGET_NAVAL_SUPERIORITY")));
+    TARGET_SCRIPT_SUPPLIED = Types::GetIndex(static_cast<decltype(TARGET_SCRIPT_SUPPLIED)>(Utilities::MakeHash("TARGET_SCRIPT_SUPPLIED")));
+    TARGET_DISASTER_CAPABLE = Types::GetIndex(static_cast<decltype(TARGET_DISASTER_CAPABLE)>(Utilities::MakeHash("TARGET_DISASTER_CAPABLE")));
 
-    resolve(indices.ROUTE_RAILROAD, "ROUTE_RAILROAD");
+    ROUTE_RAILROAD = Types::GetIndex(static_cast<decltype(ROUTE_RAILROAD)>(Utilities::MakeHash("ROUTE_RAILROAD")));
 }
 
 // Linux XP2 RVA 0x1fc9480
 bool IsActive() {
-    return !Simulation::Messages::IsWorldBuilderActive(Context::Globals::GetConfiguration());
+    return !WorldBuilder::Manager::GetInstance().IsActive();
 }
 
-// XP2 pending 0x20601d0
-void LogIt(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes ePlayer, const char * pszMsg) {
-    /* XP2 assembly
-    0x20601d0: push   rbp
-    0x20601d1: push   r15
-    0x20601d3: push   r14
-    0x20601d5: push   r12
-    0x20601d7: push   rbx
-    0x20601d8: sub    rsp,0x10
-    0x20601dc: mov    rbp,rdx
-    0x20601df: mov    r14d,esi
-    0x20601e2: mov    rbx,rdi
-    0x20601e5: test   rbx,rbx
-    0x20601e8: je     2060261
-    0x20601ea: mov    rax,QWORD PTR [rbx]
-    0x20601ed: mov    rdi,rbx
-    0x20601f0: call   QWORD PTR [rax+0x38]
-    0x20601f3: test   al,al
-    0x20601f5: je     2060261
-    0x20601f7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20601fc: mov    rdi,rax
-    0x20601ff: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2060204: mov    r15d,eax
-    0x2060207: lea    r12,[rsp+0x8]
-    0x206020c: mov    rdi,r12
-    0x206020f: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2060214: test   rbp,rbp
-    0x2060217: lea    r8,[rip+0xd9cb34]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x206021e: cmovne r8,rbp
-    0x2060222: lea    rsi,[rip+0xda3f74]        # 2e0419d <typeinfo name for GameCore::AI::Diplomatic::InitializeLists(GameCore::Player::Instance const*)::$_7+0x5fd>
-    0x2060229: xor    eax,eax
-    0x206022b: mov    rdi,r12
-    0x206022e: mov    edx,r15d
-    0x2060231: mov    ecx,r14d
-    0x2060234: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2060239: mov    rax,QWORD PTR [rbx]
-    0x206023c: mov    rbp,QWORD PTR [rax+0x10]
-    0x2060240: lea    rdi,[rsp+0x8]
-    0x2060245: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x206024a: mov    rcx,rax
-    0x206024d: xor    eax,eax
-    0x206024f: mov    rdi,rbx
-    0x2060252: mov    rsi,rcx
-    0x2060255: call   rbp
-    0x2060257: lea    rdi,[rsp+0x8]
-    0x206025c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2060261: add    rsp,0x10
-    0x2060265: pop    rbx
-    0x2060266: pop    r12
-    0x2060268: pop    r14
-    0x206026a: pop    r15
-    0x206026c: pop    rbp
-    0x206026d: ret
-    0x206026e: mov    rbx,rax
-    0x2060271: lea    rdi,[rsp+0x8]
-    0x2060276: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x206027b: mov    rdi,rbx
-    0x206027e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20601d0);
-}
 
 // Linux XP2 RVA 0x2086db0
-GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    const auto& game = *owner.game;
-    const auto* diplomacy = owner.GetDiplomacy();
-    const auto opponent = PlayerTypes{other.GetID()};
-    const auto* state = game.player_lifecycle.diplomacy;
-    const auto* emergency = state && state->emergencies ?
-        state->emergencies->GetEmergency(other.GetID(), -1) : nullptr;
-    const auto cityValue = [&](Player::ComponentID id) {
-        const auto* known = owner.GetTargets().GetKnowledgeBase().GetKnownCity(
-            Player::CityID(PlayerTypes{id.GetOwner()}, id.GetID()));
-        if (!known) return FixedPoint(0);
-        return ValueManager::CityValue(*known, &owner);
-    };
+GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner,
+                                    const GameCore::Player::Instance & other,
+                                    const GameCore::AI::Diplomatic * diplo) {
+    GameCore::FixedPoint peaceValue(0);
+    const GameCore::Emergency::Instance *const currentEmergency =
+        GameCore::Emergency::Manager::Get().GetEmergency(
+            other.GetID(), static_cast<GameCore::EmergencyTypes>(-1));
 
-    FixedPoint value(0);
-    if (emergency && !emergency->IsComplete()) {
-        bool ignoreFavored = false;
-        value -= ValueManager::Value(EmergencyTypes{emergency->GetType()},
-            owner.GetGrandStrategicAI().GetPlayerDiscount(), 0,
-            emergency->GetTurnsRemaining(game.GetCurrentGameTurn()), owner, opponent, ignoreFavored);
-    } else if (owner.GetMilitaryAI().HasActiveOperationAgainst(opponent, true, PlotCoord{}, 5)) {
-        for (const auto& operation : owner.GetMilitaryAI().GetAllOperations()) {
-            if (operation.GetEnemyPlayer() != opponent ||
-                operation.GetTargetType() != GlobalAi::Get().indices.tactics.TARGET_ENEMY_COMBAT_DISTRICT) continue;
-            const auto& plots = game.map_instance->GetImprovementYields().plots;
-            const auto city = Simulation::TeleportOperations::GetOwningCity(
-                plots.at(game.map->GetPlotIndex(operation.GetTargetPoint())));
-            if (city.IsValid()) value -= cityValue(city);
+    if (currentEmergency != nullptr && !currentEmergency->IsComplete()) {
+        const GameCore::FixedPoint discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
+        bool ignoreFavoredEmergency = false;
+        peaceValue -= GameCore::AI::ValueManager::Value(
+            currentEmergency->GetType(), discount, 0,
+            currentEmergency->GetTurnsRemaining(), owner, other.GetID(), ignoreFavoredEmergency);
+    } else if (owner.GetMilitaryAI().HasActiveOperationAgainst(
+                   other.GetID(), true, GameCore::PlotCoord(), 5)) {
+        for (const auto & operation : owner.GetMilitaryAI().GetAllOperations()) {
+            if (operation.GetEnemyPlayer() != other.GetID()) continue;
+            if (operation.GetTargetType() != TARGET_ENEMY_COMBAT_DISTRICT) continue;
+
+            const GameCore::Map::Plot::Instance *targetPoint =
+                GameCore::Context::Globals::GetMap()->GetPlot(operation.GetTargetPoint());
+            const GameCore::Player::CityID enemyCityId =
+                targetPoint->GetCityAttributes().GetOwningCity();
+            if (!enemyCityId.IsValid()) continue;
+
+            const GameCore::AI::CityKnowledge *const cityKnowledge =
+                owner.GetTargets().GetKnowledgeBase().GetKnownCity(enemyCityId);
+            if (!cityKnowledge) continue;
+
+            peaceValue -=
+                GameCore::AI::ValueManager::CityValue(*cityKnowledge, &owner);
         }
     }
-    const auto countWars = [&](const auto& players, int bonus) {
-        for (int player : players)
-            if (player != owner.GetID() && player != other.GetID() && DiplomaticRelationsFor(owner)->IsAtWar(owner.GetID(), player))
-                value += FixedPoint(bonus);
-    };
-    countWars(game.GetAliveMajorIDs(), 10);
-    countWars(game.GetAliveMinorIDs(), 5);
 
-    auto score = owner.GetTargets().GetKnowledgeBase().GetWarKnowledge(opponent).CurrentWarScore();
-    if (emergency && !emergency->IsComplete() && score < FixedPoint(0)) score = FixedPoint(0);
-    auto magnitude = score;
-    if (magnitude.raw < 0) magnitude *= FixedPoint(-1);
-    if (FixedPoint(50) < magnitude) value -= score;
-
-    const int points = diplomacy->GetWarWearinessFrom(other.GetID());
-    const auto& parameters = *Context::Globals::GetParameters();
-    const int perLoss = parameters.WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
-    const auto* cities = owner.GetCities();
-    if (perLoss > 0 && points / perLoss > 0 && cities) {
-        const int after = std::max(0, int(unsigned(points) -
-            unsigned(parameters.WAR_WEARINESS_DECAY_PEACE_DECLARED()))) / perLoss;
-        const auto addAmenities = [&](int count, int start) {
-            if (count <= 0) return;
-            FixedPoint best(0);
-            for (const auto& [id, city] : cities->GetList())
-                best = std::max(best, ValueManager::AmenityValue(owner, city, count,
-                    owner.GetGrandStrategicAI().GetPlayerDiscount(), start, 75));
-            value += best;
-        };
-        addAmenities(after, 0);
-        addAmenities(points / perLoss - after, 37);
+    const int MAJOR_WAR_BIAS = 10;
+    const int MINOR_WAR_BIAS = 5;
+    for (const auto & player : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (player != owner.GetID() && player != other.GetID() && owner.IsAtWarWith(player)) {
+            peaceValue += GameCore::FixedPoint(MAJOR_WAR_BIAS);
+        }
+    }
+    for (const auto & player : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
+        if (player != owner.GetID() && player != other.GetID() && owner.IsAtWarWith(player)) {
+            peaceValue += GameCore::FixedPoint(MINOR_WAR_BIAS);
+        }
     }
 
-    if (cities) {
-        for (const auto& [id, city] : cities->GetList())
-            if (Simulation::CityTransfer::GetOriginalOwner(city) == other.GetID() &&
-                owner.roster->player.world.IsOccupied(city, true))
-                value += cityValue(city.GetComponentID());
+    const int MINIMUM_SCORE = 50;
+    GameCore::FixedPoint warTrack = owner.GetTargets().GetKnowledgeBase()
+        .GetWarKnowledge(other.GetID()).CurrentWarScore();
+    if (currentEmergency != nullptr && !currentEmergency->IsComplete()) {
+        warTrack = std::max(warTrack, GameCore::FixedPoint(0));
     }
-    bool lostCity = false;
-    if (const auto* theirs = other.GetCities()) {
-        for (const auto& [id, city] : theirs->GetList()) {
-            if (Simulation::CityTransfer::GetOriginalOwner(city) == owner.GetID() &&
-                other.roster->player.world.IsOccupied(city, true)) {
-                lostCity = true;
-                break;
+    if (warTrack.Abs() > GameCore::FixedPoint(MINIMUM_SCORE)) {
+        peaceValue -= warTrack;
+    }
+
+    const int currentWeariness = owner.GetDiplomacy().GetWarWearinessFrom(other.GetID());
+    if (GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS() > 0) {
+        const int currentLostAmenities = currentWeariness /
+            GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
+        if (currentLostAmenities > 0) {
+            const int postPeaceWeariness =
+                std::max(0, currentWeariness -
+                    GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_DECAY_PEACE_DECLARED()) /
+                GameCore::Context::Globals::GetParameters()->WAR_WEARINESS_POINTS_FOR_AMENITY_LOSS();
+            if (postPeaceWeariness > 0) {
+                GameCore::FixedPoint amenityValue(0);
+                for (const auto & city : owner.GetCities()) {
+                    amenityValue = std::max(amenityValue,
+                        GameCore::AI::ValueManager::AmenityValue(
+                            owner, city, postPeaceWeariness,
+                            owner.GetGrandStrategicAI().GetPlayerDiscount(), 0, 75));
+                }
+                peaceValue += amenityValue;
+            }
+            const int instantGainAmenities = currentLostAmenities - postPeaceWeariness;
+            if (instantGainAmenities > 0) {
+                GameCore::FixedPoint amenityValue(0);
+                for (const auto & city : owner.GetCities()) {
+                    amenityValue = std::max(amenityValue,
+                        GameCore::AI::ValueManager::AmenityValue(
+                            owner, city, instantGainAmenities,
+                            owner.GetGrandStrategicAI().GetPlayerDiscount(), 37, 75));
+                }
+                peaceValue += amenityValue;
             }
         }
     }
-    if (!lostCity) value = std::min(value, score < FixedPoint(0) ? magnitude : FixedPoint(0));
 
-    const auto* stats = owner.GetStats();
-    if (stats->GetOtherPlayerKnownWMDCount(other.GetID()) > 0 ||
-        diplomacy->NukesUsedAgainstMe(other.GetID()) > 0) {
-        if (owner.GetWMDs().GetAllWMDCounts() == 0) value += FixedPoint(1000);
-        value = std::max(value, FixedPoint(0));
-    } else if (owner.GetWMDs().GetAllWMDCounts() > 0 &&
-               stats->GetOtherPlayerKnownWMDCount(other.GetID()) == 0) {
-        value = std::min(value, FixedPoint(0));
+    for (const auto & city : owner.GetCities()) {
+        if (city.GetOriginalOwner() == other.GetID() && city.IsOccupied(true)) {
+            const GameCore::AI::CityKnowledge *const cityKnowledge =
+                owner.GetTargets().GetKnowledgeBase().GetKnownCity(city.GetComponentID());
+            if (cityKnowledge) {
+                peaceValue += GameCore::AI::ValueManager::CityValue(*cityKnowledge, &owner);
+            }
+        }
     }
-    return value;
+
+    bool occupiesMyCity = false;
+    for (const auto & city : other.GetCities()) {
+        if (city.GetOriginalOwner() == owner.GetID() && city.IsOccupied(true)) {
+            occupiesMyCity = true;
+            break;
+        }
+    }
+    if (!occupiesMyCity) {
+        if (warTrack < GameCore::FixedPoint(0))
+            peaceValue = std::min(peaceValue, warTrack.Abs());
+        else
+            peaceValue = std::min(peaceValue, GameCore::FixedPoint(0));
+    }
+
+    const int NO_NUKE_PENALTY = 1000;
+    if (owner.GetStats().GetOtherPlayerKnownWMDCount(other.GetID()) > 0 ||
+        owner.GetDiplomacy().NukesUsedAgainstMe(other.GetID()) > 0) {
+        if (owner.GetWMDs().GetAllWMDCounts() == 0) {
+            peaceValue += GameCore::FixedPoint(NO_NUKE_PENALTY);
+        }
+        peaceValue = std::max(GameCore::FixedPoint(0), peaceValue);
+    } else if (owner.GetWMDs().GetAllWMDCounts() > 0 &&
+               owner.GetStats().GetOtherPlayerKnownWMDCount(other.GetID()) == 0) {
+        peaceValue = std::min(GameCore::FixedPoint(0), peaceValue);
+    }
+    return peaceValue;
 }
 
 } // namespace GameCore::AI

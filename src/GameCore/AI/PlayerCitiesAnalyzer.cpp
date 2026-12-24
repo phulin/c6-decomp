@@ -1,13 +1,13 @@
 #include "GameCore/AI/PlayerCitiesAnalyzer.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bca60
-void PlayerCitiesAnalyzer::Reset(GameModifierAnalysis& analysis) const {
+void PlayerCitiesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.City = nullptr;
     if (analysis.Player) {
         analysis.CollectionIndex.IteratorIndex = 0;
@@ -16,25 +16,30 @@ void PlayerCitiesAnalyzer::Reset(GameModifierAnalysis& analysis) const {
 }
 
 // Linux XP2 RVA 0x20bca80
-bool PlayerCitiesAnalyzer::GetNext(GameModifierAnalysis& analysis) const {
-    if (!analysis.Player) return false;
-    const auto* cities = analysis.Player->GetCities();
-    if (!cities) return false;
-    auto& index = analysis.CollectionIndex;
-    while (index.IteratorIndex <= cities->GetLastIndex()) {
-        analysis.City = cities->GetAtIndex(index.IteratorIndex++);
-        if (!analysis.City || analysis.City->IsDelayedDeath()) continue;
-        ++index.IteratorIndex2;
-        return true;
+bool PlayerCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (analysis.Player) {
+        while (analysis.CollectionIndex.IteratorIndex <=
+               analysis.Player->GetCities().GetList().GetLastIndex()) {
+            analysis.City = analysis.Player->GetCities().GetList().GetAtIndex(
+                analysis.CollectionIndex.IteratorIndex++);
+            if (analysis.City && !analysis.City->IsDelayedDeath()) {
+                ++analysis.CollectionIndex.IteratorIndex2;
+                return true;
+            }
+        }
+
+        const int DESIRED_NUM_CITIES = 5;
+        if (analysis.CollectionIndex.IteratorIndex2++ < DESIRED_NUM_CITIES) {
+            analysis.City = nullptr;
+            return true;
+        }
     }
-    // XP2 pads smaller empires to five subjects, with a null city.
-    if (index.IteratorIndex2++ > 4) return false;
-    analysis.City = nullptr;
-    return true;
+
+    return false;
 }
 
 // Linux XP2 RVA 0x20bcb40
-void PlayerCitiesAnalyzer::ClearCollection(GameModifierAnalysis& analysis) const {
+void PlayerCitiesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.City = nullptr;
 }
 

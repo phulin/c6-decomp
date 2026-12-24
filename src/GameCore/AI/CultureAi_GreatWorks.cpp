@@ -1,36 +1,70 @@
+#include "RecycledIDContainer.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/CultureAi_GreatWorks.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/GreatWorkBuildingInfo.hpp"
 #include "GameCore/AI/GreatWorkComboInfo.hpp"
-#include "GameCore/BoundedKnapsack.hpp"
-#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/ValueHorizon.hpp"
+#include "GameCore/City/Buildings.inl"
+#include "GameCore/City/GreatWorkBuilding.hpp"
+#include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Building_GreatWork.hpp"
-#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Building_GreatWork.inl"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/GreatPersonIndividual.inl"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
-#include "GameCore/Game/Instance.hpp"
-#include "GreatWorkScores.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatWork.hpp"
+#include "GameCore/Game/GreatWorkList.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Messages/PlayerOperation.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Operations/Manager.hpp"
+#include "GameCore/Player/Operations/ParameterMap.hpp"
+#include "GameCore/Player/Operations/Types/TypeHash.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameCore/PseudoYieldTypes.hpp"
+#include "GameCore/BoundedKnapsack.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+
+#include <algorithm>
+
+// XP2 unwinds the artifact vector if constructing the art vector throws at 0x20559d2.
+extern template Types::LinearAlloc::Default<1, 0>::Default();
+
+namespace GameCore {
+extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+extern GreatWorkObjectTypes GREATWORKOBJECT_HERO;
+extern GreatWorkObjectTypes GREATWORKOBJECT_LANDSCAPE;
+extern GreatWorkObjectTypes GREATWORKOBJECT_PORTRAIT;
+extern GreatWorkObjectTypes GREATWORKOBJECT_SCULPTURE;
+extern GreatWorkObjectTypes GREATWORKOBJECT_RELIGIOUS;
+extern GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
+extern GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
+extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
+extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
-
-// Linux XP2 RVA 0x203de40
-GameCore::AI::CultureAi_GreatWorks & CultureAi_GreatWorks::operator=(const GameCore::AI::CultureAi_GreatWorks &) = default;
-
-// Linux XP2 RVA 0x2059b20
-// Linux XP2 RVA 0x2046c80
-CultureAi_GreatWorks::~CultureAi_GreatWorks() = default;
-
-// Linux XP2 RVA 0x2046d00
-GameCore::AI::CultureAi_GreatWorks & CultureAi_GreatWorks::operator=(GameCore::AI::CultureAi_GreatWorks &&) = default;
 
 // Linux XP2 RVA 0x2051800
 void CultureAi_GreatWorks::ResetTurn() {
@@ -46,7 +80,8 @@ AutoVariableString CultureAi_GreatWorks::toString() const {
 }
 
 // Linux XP2 RVA 0x2053f80
-CultureAi_GreatWorks::CultureAi_GreatWorks() : m_doneOffTurn(false) {}
+CultureAi_GreatWorks::CultureAi_GreatWorks()
+    : m_doneOffTurn(false) {}
 
 // Linux XP2 RVA 0x2054010
 void CultureAi_GreatWorks::Initialize(GameCore::Player::Instance * player) {
@@ -60,213 +95,308 @@ void CultureAi_GreatWorks::DoTurnActivate() {
     m_greatWorkValues = m_workingGreatWorkValues;
 }
 
-::Types::Vector<GameCore::Player::Operations::Request, ::Types::LinearAlloc::Default<1, 0>>& CultureAi_GreatWorks::requests() {
-    return m_requests;
-}
-
 // Linux XP2 RVA 0x2054060
 void CultureAi_GreatWorks::ExecuteRequests() {
-    auto* player = m_player.get();
-    auto* game = player ? player->game : nullptr;
-    const auto* operations = game && game->messages
-        ? game->messages->FindPlayerOperations(player->GetID())
-        : nullptr;
-    if (operations) {
-        for (const auto& request : m_requests) {
-            if (operations->CanStart(request, false)) {
-                Messages::PlayerOperation{player->GetID(), request}.Execute(*operations);
-            }
+    for (const auto& request : m_requests) {
+        if (GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), request, false, nullptr)) {
+            GameCore::Messages::PlayerOperation operation(m_player->GetID(), request);
+            operation.Execute();
         }
     }
     m_requests.clear();
 }
 
 // Linux XP2 RVA 0x2054130
-FixedPointT<8> CultureAi_GreatWorks::GetGreatWorkValue(GameCore::GreatWorkListIndex index) const {
+GameCore::FixedPoint CultureAi_GreatWorks::GetGreatWorkValue(
+        GameCore::GreatWorkListIndex index) const {
     const int i = static_cast<int>(index);
-    if (i < 0 || i >= static_cast<int>(m_greatWorkValues.size())) return FixedPointT<8>{100000};
-    return m_greatWorkValues[i];
+    if (i >= 0 && i < static_cast<int>(m_greatWorkValues.size()))
+        return m_greatWorkValues[i];
+    return GameCore::FixedPoint{100000};
 }
-
-namespace {
-
-template<class Visit>
-void visitGreatWorkBuildings(const Player::Instance& player, Visit visit) {
-    const auto* cities = player.GetCities();
-    if (!cities) return;
-    for (const auto& [id, city] : cities->GetList()) {
-        const auto* production = city.GetBuildQueue().effects.buildings;
-        if (!production || !production->great_works) continue;
-        for (const auto& building : production->great_works->GetGreatWorkBuildings())
-            visit(city, *production->great_works, building, Definitions::GetBuildingDefinitions().At(building.building));
-    }
-}
-
-} // namespace
 
 // Linux XP2 RVA 0x2054d10
-void CultureAi_GreatWorks::Execute(const uint32_t) {
-    using namespace GENERALIZEDASSIGNMENT_ALGORITHM;
-    using Combo = GreatWorkComboInfo;
-    Combo::Vector<GreatWorkBuildingInfo> buildings;
-    Combo::Vector<Combo> works;
-    const auto* culture = civicRules(*m_player).works;
-    if (const auto* cities = m_player->GetCities()) buildings.reserve(cities->Size() * 5);
-    const unsigned count = culture ? culture->works.size() : 0;
-    works.reserve(count * count);
-    visitGreatWorkBuildings(*m_player, [&](const auto& city, const auto&, const auto& building, const auto* def) {
-        unsigned offset = 0;
-        for (const auto* row : def->GetGreatWorkCollection()) {
-            const int index = buildings.size();
-            auto& info = buildings.emplace_back(BuildingTypes(building.building), city.GetID(), index, row, m_player.get());
-            for (int i = 0; i < row->GetNumSlots(); ++i) {
-                const unsigned slot = offset + i;
-                const int work = building.slots.at(slot).work;
-                if (work == -1) info.EmptySlots.push_back(slot);
-                else works.emplace_back(GreatWorkListIndex(work), works.size(), index, slot, m_player.get());
-            }
-            offset += row->GetNumSlots();
-        }
-    });
+void CultureAi_GreatWorks::Execute(const uint32) {
+    using namespace GameCore::GENERALIZEDASSIGNMENT_ALGORITHM;
+    using Combo = GameCore::AI::GreatWorkComboInfo;
+    using BuildingVector = ::Types::Vector<GameCore::AI::GreatWorkBuildingInfo,
+        ::Types::LinearAlloc::Default<1, 0>>;
+    using ComboVector = ::Types::Vector<Combo, ::Types::LinearAlloc::Default<1, 0>>;
+    BuildingVector buildings;
+    ComboVector works;
 
-    const unsigned originalSize = works.size();
-    for (unsigned i = 0; i < originalSize; ++i) {
-        for (unsigned j = i + 1; j < originalSize; ++j) {
-            if (!works[i].CanCombine(works[j])) continue;
-            works.emplace_back(works[i] + works[j]);
-            works.back().Index = works.size() - 1;
-            const auto pair = works.back();
-            for (unsigned k = j + 1; k < originalSize; ++k) {
-                if (!pair.CanCombine(works[k])) continue;
-                works.emplace_back(pair + works[k]);
+    buildings.reserve(m_player->GetCities().GetCount() * 5);
+    works.reserve(GameCore::Game::Culture::Get().GetGreatWorks().size() *
+                  GameCore::Game::Culture::Get().GetGreatWorks().size());
+
+    for (const auto& city : m_player->GetCities()) {
+        for (const auto& greatWorkBuilding : city.GetBuildings().GetGreatWorkBuildings()) {
+            uint slotIndex = 0;
+            for (const auto* const& slotDefinition : GameCore::Definitions::GetBuildingDefinitions()
+                     .At(static_cast<uint>(greatWorkBuilding.m_eBuilding))->GetGreatWorkCollection()) {
+                uint buildingIndex = buildings.size();
+                buildings.emplace_back(greatWorkBuilding.m_eBuilding, city.GetID(), buildingIndex,
+                                       slotDefinition, m_player.get());
+                for (uint slot = 0; slot < slotDefinition->GetNumSlots(); ++slot) {
+                    const auto& currentSlot = greatWorkBuilding.m_kSlots[slotIndex + slot];
+                    if (currentSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+                        uint workIndex = works.size();
+                        works.emplace_back(currentSlot.m_eGreatWorkIndex, workIndex, buildingIndex,
+                                           slotIndex + slot, m_player.get());
+                    } else {
+                        buildings.back().EmptySlots.push_back(slotIndex + slot);
+                    }
+                }
+                slotIndex += slotDefinition->GetNumSlots();
+            }
+        }
+    }
+
+    const uint originalSize = works.size();
+    for (uint i = 0; i < originalSize; ++i) {
+        for (uint j = i + 1; j < originalSize; ++j) {
+            const uint combinedIndex = works.size();
+            if (!works[i].CanCombine(works[j]))
+                continue;
+            works.push_back(works[i] + works[j]);
+            works.back().Index = combinedIndex;
+            const Combo combinedWork = works.back();
+            for (uint k = j + 1; k < originalSize; ++k) {
+                if (!combinedWork.CanCombine(works[k]))
+                    continue;
+                works.push_back(combinedWork + works[k]);
                 works.back().Index = works.size() - 1;
             }
         }
     }
 
     // Linux XP2 RVA 0x2056a10
-    const auto profit = [&](unsigned i, unsigned j, unsigned) {
-        const auto& b = buildings[j];
-        const auto& w = works[i];
-        for (auto object : w.ObjectTypes) {
+    const auto profit = [&works, &buildings](uint workIndex, uint buildingIndex, uint) {
+        const auto& building = buildings[buildingIndex];
+        const auto& work = works[workIndex];
+        bool validObjects = true;
+        for (const auto& object : work.ObjectTypes) {
             bool valid = false;
-            for (const auto& rule : Definitions::GetGreatWork_ValidSubTypeDefinitions()) {
-                if (GreatWorkSlotTypes(rule->GetSlotReference()->GetCollectionIndex()) == b.SlotType &&
-                    GreatWorkObjectTypes(rule->GetObjectReference()->GetCollectionIndex()) == object) {
+            for (const auto& rule :
+                    GameCore::Definitions::GetGreatWork_ValidSubTypeDefinitions()) {
+                if (GameCore::GreatWorkSlotTypes(rule->GetSlotReference()->GetCollectionIndex()) ==
+                        building.SlotType &&
+                    GameCore::GreatWorkObjectTypes(rule->GetObjectReference()->GetCollectionIndex()) ==
+                        object) {
                     valid = true;
                     break;
                 }
             }
-            if (!valid) return -1000;
+            validObjects &= valid;
         }
-        const int n = w.GreatWorkListIndices.size();
-        FixedPoint score{std::max(0, n - 1)};
-        if (w.Building == int(j)) score += FixedPoint{1};
-        const bool themed = b.ThemedByCreator ? w.ThemedByCreator : b.ThemedByEra && w.ThemedByEra;
-        const int duplicates = b.ThemedByCreator ? w.DuplicateCreators : w.DuplicateEras;
-        if (themed && n == 3) {
-            const auto tourism = w.BaseTourismScore.ScaleByPercentage(FixedPoint{100 + b.ThemedTourismBonus}, nullptr);
-            const auto yields = w.BaseYieldScore.ScaleByPercentage(FixedPoint{100 + b.ThemedYieldBonus}, nullptr);
-            score += (tourism + yields) * FixedPoint{n};
-        } else if (!themed && (b.ThemedByCreator || b.ThemedByEra)) {
-            score += (w.BaseTourismScore + w.BaseYieldScore) * FixedPoint{n - duplicates} +
-                     (b.NonUniqueTourismScore + b.NonUniqueYieldScore) * FixedPoint{duplicates};
+        if (!validObjects)
+            return -1000;
+
+        GameCore::FixedPoint score{std::max(
+            0, static_cast<int>(work.GreatWorkListIndices.size()) - 1)};
+        if (work.Building >= 0 && work.Building == static_cast<int>(buildingIndex))
+            score += GameCore::FixedPoint{1};
+
+        if (building.ThemedByCreator) {
+            if (work.ThemedByCreator) {
+                if (work.GreatWorkListIndices.size() == 3) {
+                    score += (work.BaseTourismScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr) +
+                              work.BaseYieldScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr)) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                } else {
+                    score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                }
+            } else {
+                score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(
+                                 work.GreatWorkListIndices.size()) -
+                                 static_cast<int>(work.DuplicateCreators)} +
+                         (building.NonUniqueTourismScore + building.NonUniqueYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.DuplicateCreators)};
+            }
+        } else if (building.ThemedByEra) {
+            if (work.ThemedByEra) {
+                if (work.GreatWorkListIndices.size() == 3) {
+                    score += (work.BaseTourismScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr) +
+                              work.BaseYieldScore.ScaleByPercentage(
+                                  GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr)) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                } else {
+                    score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.GreatWorkListIndices.size())};
+                }
+            } else {
+                score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(
+                                 work.GreatWorkListIndices.size()) -
+                                 static_cast<int>(work.DuplicateEras)} +
+                         (building.NonUniqueTourismScore + building.NonUniqueYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.DuplicateEras)};
+            }
         } else {
-            score += (w.BaseTourismScore + w.BaseYieldScore) * FixedPoint{n};
+            score += (work.BaseTourismScore + work.BaseYieldScore) *
+                     GameCore::FixedPoint{static_cast<int>(
+                         work.GreatWorkListIndices.size())};
         }
-        return (score - w.AssignedScore).AsInt();
+        return (score - work.AssignedScore).AsInt();
     };
+
     // Linux XP2 RVA 0x2056fa0
-    const auto weight = [&](unsigned i, unsigned) { return works[i].GreatWorkListIndices.size(); };
+    const auto weight = [&](uint workIndex, uint) {
+        return works[workIndex].GreatWorkListIndices.size();
+    };
     // Linux XP2 RVA 0x2057090
-    const auto capacity = [&](unsigned j) { return buildings[j].Capacity; };
+    const auto capacity = [&](uint buildingIndex) {
+        return buildings[buildingIndex].Capacity;
+    };
     // Linux XP2 RVA 0x2057170
-    const auto assign = [&](unsigned i, unsigned j, unsigned, int) {
-        const auto& w = works[i];
-        const auto& b = buildings[j];
-        const bool themed = w.GreatWorkListIndices.size() == 3 && (w.ThemedByCreator || w.ThemedByEra);
-        const bool duplicate = !themed && (w.DuplicateCreators || w.DuplicateEras);
-        FixedPoint delta{1};
-        if (themed) {
-            delta = (w.BaseTourismScore * FixedPoint{3}).ScaleByPercentage(FixedPoint{b.ThemedTourismBonus}, nullptr) +
-                    (w.BaseYieldScore * FixedPoint{3}).ScaleByPercentage(FixedPoint{b.ThemedYieldBonus}, nullptr);
-        } else if (duplicate) {
-            delta = (b.NonUniqueTourismScore - w.BaseTourismScore) + (b.NonUniqueYieldScore - w.BaseYieldScore);
-        }
-        for (unsigned k = 0; k < w.GreatWorkListIndices.size(); ++k) {
-            const auto repeated = [k](const auto& rows) {
-                return std::find(rows.begin(), rows.begin() + k, rows[k]) != rows.begin() + k;
-            };
-            if (duplicate && !repeated(w.Creators) && !repeated(w.Civilizations)) continue;
-            for (auto& other : works) {
-                const auto& ids = other.GreatWorkListIndices;
-                if (std::ranges::find(ids, w.GreatWorkListIndices[k]) != ids.end()) other.AssignedScore += delta;
+    const auto assign = [&](uint workIndex, uint buildingIndex, uint, int) {
+        const auto& work = works[workIndex];
+        if (work.GreatWorkListIndices.size() == 3 &&
+            (work.ThemedByCreator || work.ThemedByEra)) {
+            const auto& building = buildings[buildingIndex];
+            const auto delta =
+                (work.BaseTourismScore * GameCore::FixedPoint{3}).ScaleByPercentage(
+                    GameCore::FixedPoint{building.ThemedTourismBonus}, nullptr) +
+                (work.BaseYieldScore * GameCore::FixedPoint{3}).ScaleByPercentage(
+                    GameCore::FixedPoint{building.ThemedYieldBonus}, nullptr);
+            for (const auto& index : work.GreatWorkListIndices) {
+                for (auto& other : works) {
+                    auto& indices = other.GreatWorkListIndices;
+                    if (std::find(indices.begin(), indices.end(), index) != indices.end())
+                        other.AssignedScore += delta;
+                }
+            }
+        } else if (work.DuplicateCreators || work.DuplicateEras) {
+            const auto& building = buildings[buildingIndex];
+            const auto delta =
+                (building.NonUniqueTourismScore - work.BaseTourismScore) +
+                (building.NonUniqueYieldScore - work.BaseYieldScore);
+            for (uint i = 0; i < work.GreatWorkListIndices.size(); ++i) {
+                if (i != 0) {
+                    const auto creator = std::find(work.Creators.begin(), work.Creators.end(),
+                                                   work.Creators[i]);
+                    const auto civilization = std::find(work.Civilizations.begin(),
+                                                        work.Civilizations.end(),
+                                                        work.Civilizations[i]);
+                    if (i <= static_cast<uint>(creator - work.Creators.begin()) &&
+                        i <= static_cast<uint>(civilization - work.Civilizations.begin()))
+                        continue;
+                } else {
+                    continue;
+                }
+                for (auto& other : works) {
+                    auto& indices = other.GreatWorkListIndices;
+                    if (std::find(indices.begin(), indices.end(), work.GreatWorkListIndices[i]) !=
+                        indices.end())
+                        other.AssignedScore += delta;
+                }
+            }
+        } else {
+            for (uint i = 0; i < work.GreatWorkListIndices.size(); ++i) {
+                for (auto& other : works) {
+                    auto& indices = other.GreatWorkListIndices;
+                    if (std::find(indices.begin(), indices.end(), work.GreatWorkListIndices[i]) !=
+                        indices.end())
+                        other.AssignedScore += GameCore::FixedPoint{1};
+                }
             }
         }
-        // The function adapter at 0x205712a clears eax after the callback.
         return 0;
     };
+
     // Linux XP2 RVA 0x20577d0
-    const auto knapsack = [&](IntVector, IntVector profits, unsigned limit) {
-        for (unsigned i = 0; i < profits.size(); ++i) works[i].WorkingScore = profits[i];
+    const auto knapsack = [&](IntVector weights, IntVector profits, uint limit) {
+        for (uint i = 0; i < works.size(); ++i)
+            works[i].WorkingScore = profits[i];
         auto candidates = works;
         // Linux XP2 RVA 0x2057f30
-        const auto better = [](const Combo& a, const Combo& b) { return a.WorkingScore > b.WorkingScore; };
+        const auto better = [](const Combo& first, const Combo& second) {
+            return first.WorkingScore > second.WorkingScore;
+        };
         // Linux XP2 RVA 0x2057f10
-        const auto size = [](const Combo& item) { return item.GreatWorkListIndices.size(); };
-        const auto last = BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
+        const auto size = [](const Combo& work) {
+            return work.GreatWorkListIndices.size();
+        };
+        const auto last = GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
             candidates.begin(), candidates.end(), limit, better, size);
-        IntVector selected(works.size(), 0);
-        int order = 0;
-        for (auto it = candidates.begin(); it != last; ++it) {
+        IntVector selected;
+        selected.assign(weights.size(), 0);
+        int order = 1;
+        for (auto candidate = candidates.begin(); candidate != last; ++candidate) {
             // Linux XP2 RVA 0x2058a70
-            const auto matches = [it](const Combo& item) { return item.Index == it->Index; };
+            const auto matches = [candidate](const Combo& work) {
+                return work.Index == candidate->Index;
+            };
             const auto found = std::find_if(works.begin(), works.end(), matches);
-            selected[found - works.begin()] = ++order;
+            const auto index = found - works.begin();
+            selected[index] = order++;
         }
         return selected;
     };
-    const auto assignments = generalized_assignment(works.size(), buildings.size(), [](IntVector&) {},
-        profit, weight, capacity, assign, knapsack, 1);
-    for (unsigned i = 0; i < assignments.size(); ++i) {
-        if (assignments[i] < 0) continue;
-        for (auto id : works[i].GreatWorkListIndices)
-            for (unsigned k = 0; k < originalSize; ++k)
-                if (works[k].GreatWorkListIndices[0] == id) works[k].GoalBuilding = assignments[i];
-    }
 
-    namespace ops = Simulation::PlayerOperations;
-    for (unsigned i = 0; i < originalSize; ++i) {
-        auto& work = works[i];
-        if (work.GoalBuilding < 0 || work.GoalBuilding == work.Building) continue;
-        auto& from = buildings[work.Building];
-        auto& to = buildings[work.GoalBuilding];
-        ops::Parameters params{
-            {ops::Key::player_one, unsigned(m_player->GetID()), {}, true},
-            {ops::Key::city_src, from.CityId}, {ops::Key::building_src, unsigned(from.BuildingType), {}, true},
-            {ops::Key::city_dest, to.CityId}, {ops::Key::building_dest, unsigned(to.BuildingType), {}, true},
-            {ops::Key::great_work, unsigned(work.GreatWorkListIndices[0]), {}, true}};
-        if (!to.EmptySlots.empty()) {
-            const int slot = to.EmptySlots.back();
-            params.set({ops::Key::slot, unsigned(slot), {}, true});
-            to.EmptySlots.resize(to.EmptySlots.size() - 1);
-            from.EmptySlots.push_back(work.OriginalSlot);
-            work.OriginalSlot = slot;
-            work.Building = work.GoalBuilding;
-        } else {
-            for (unsigned k = 0; k < originalSize; ++k) {
-                auto& other = works[k];
-                if (other.Building != work.GoalBuilding || other.GoalBuilding == work.GoalBuilding) continue;
-                params.set({ops::Key::slot, unsigned(other.OriginalSlot), {}, true});
-                std::swap(other.Building, work.Building);
-                std::swap(other.OriginalSlot, work.OriginalSlot);
-                break;
+    auto assignments = GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+        works.size(), buildings.size(), [](IntVector&) {}, profit, weight, capacity,
+        assign, knapsack, 1);
+    for (uint i = 0; i < assignments.size(); ++i) {
+        if (assignments[i] < 0)
+            continue;
+        const int toBuilding = assignments[i];
+        auto& greatWork = works[i];
+        for (auto& workIndex : greatWork.GreatWorkListIndices) {
+            for (auto& ownedWork : works) {
+                if (ownedWork.GreatWorkListIndices.size() > 1) break;
+                if (ownedWork.GreatWorkListIndices.size() && ownedWork.GreatWorkListIndices[0] == workIndex)
+                    ownedWork.GoalBuilding = toBuilding;
             }
         }
-        auto& request = m_requests.emplace_back();
-        if (auto* messages = m_player->game->messages)
-            if (const auto* manager = messages->FindPlayerOperations(m_player->GetID()))
-                (void)manager->MakeRequest(ops::Operation::move_great_work, params, request);
+    }
+
+    for (auto& work : works) {
+        if (work.GreatWorkListIndices.size() > 1) break;
+        if (work.GoalBuilding < 0 || work.GoalBuilding == work.Building) continue;
+
+        GameCore::Player::Operations::Request request;
+        Data::TypedVariantVectorMap greatWorkData;
+        greatWorkData.SetVariant(0x0483191c, static_cast<int>(m_player->GetID()));
+        greatWorkData.SetVariant(0x262cb79e, buildings[work.Building].CityId);
+        greatWorkData.SetVariant(0x84dbad68, static_cast<int>(buildings[work.Building].BuildingType));
+        greatWorkData.SetVariant(0xe5f2cf9b, buildings[work.GoalBuilding].CityId);
+        greatWorkData.SetVariant(0xb18e6fa8, static_cast<int>(buildings[work.GoalBuilding].BuildingType));
+        greatWorkData.SetVariant(0xdc6e26b0,
+            static_cast<int>(work.GreatWorkListIndices[0]));
+
+        if (!buildings[work.GoalBuilding].EmptySlots.empty()) {
+            const int goalSlot = buildings[work.GoalBuilding].EmptySlots.back();
+            greatWorkData.SetVariant(0x2baddf94, goalSlot);
+            buildings[work.GoalBuilding].EmptySlots.resize(buildings[work.GoalBuilding].EmptySlots.size() - 1);
+            buildings[work.Building].EmptySlots.push_back(work.OriginalSlot);
+            work.OriginalSlot = goalSlot;
+            work.Building = work.GoalBuilding;
+        } else {
+            for (auto& otherWork : works) {
+                if (otherWork.GreatWorkListIndices.size() > 1) break;
+                if (otherWork.Building == work.GoalBuilding && otherWork.GoalBuilding != work.GoalBuilding) {
+                    greatWorkData.SetVariant(0x2baddf94, otherWork.OriginalSlot);
+                    const int otherWorkSlot = otherWork.OriginalSlot;
+                    otherWork.Building = work.Building;
+                    otherWork.OriginalSlot = work.OriginalSlot;
+                    work.Building = work.GoalBuilding;
+                    work.OriginalSlot = otherWorkSlot;
+                    break;
+                }
+            }
+        }
+
+        m_requests.push_back();
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::MOVE_GREAT_WORK,
+            greatWorkData, &m_requests.back());
     }
     CalculateGreatWorkValues();
     m_doneOffTurn = true;
@@ -274,114 +404,202 @@ void CultureAi_GreatWorks::Execute(const uint32_t) {
 
 // Linux XP2 RVA 0x2055950
 void CultureAi_GreatWorks::CalculateGreatWorkValues() {
-    using namespace Definitions;
-    using Counts = GreatWorkComboInfo::Vector<int>;
+    using namespace GameCore::Definitions;
+    using Counts = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
     struct OwnedArtifacts {
-        int NumFromEra = 0;
+        int NumFromEra;
         Counts NumFromCiv;
+
         // Linux XP2 RVA 0x2058c10
-        OwnedArtifacts() { NumFromCiv.assign(64, 0); }
+        OwnedArtifacts() : NumFromEra(0) {
+            NumFromCiv.assign(64, 0);
+        }
         // Linux XP2 RVA 0x2058cc0
         OwnedArtifacts(OwnedArtifacts&&) = default;
         // Linux XP2 RVA 0x2058b30
         ~OwnedArtifacts() = default;
     };
     struct OwnedArt {
-        int NumOfType = 0;
+        int NumOfType;
         Counts NumFromCreator;
+
         // Linux XP2 RVA 0x2058e70
-        OwnedArt() { NumFromCreator.assign(GetGreatPersonIndividualDefinitions().GetCount(), 0); }
+        OwnedArt() : NumOfType(0) {
+            NumFromCreator.assign(GetGreatPersonIndividualDefinitions().GetCount(), 0);
+        }
         // Linux XP2 RVA 0x2058f30
         OwnedArt(OwnedArt&&) = default;
         // Linux XP2 RVA 0x2058d90
         ~OwnedArt() = default;
     };
-    const auto* culture = civicRules(*m_player).works;
-    auto& values = m_workingGreatWorkValues;
-    values.assign(culture ? culture->works.size() : 0, FixedPoint{0});
-    if (!culture) return;
-    GreatWorkComboInfo::Vector<OwnedArtifacts> artifacts;
-    const auto eras = GetEraDefinitions().GetCount();
-    artifacts.reserve(eras);
-    while (artifacts.size() < eras) artifacts.emplace_back();
-    const auto& objects = GetGreatWorkObjectTypeDefinitions();
-    GreatWorkComboInfo::Vector<OwnedArt> art;
-    const auto types = objects.GetCount();
-    art.reserve(types);
-    while (art.size() < types) art.emplace_back();
-    const auto isArtifact = [&](int type) {
-        return type == objects.FindIndex("GREATWORKOBJECT_ARTIFACT") || type == objects.FindIndex("GREATWORKOBJECT_HERO");
-    };
-    const auto isArt = [&](int type) {
-        return type == objects.FindIndex("GREATWORKOBJECT_LANDSCAPE") || type == objects.FindIndex("GREATWORKOBJECT_PORTRAIT") ||
-               type == objects.FindIndex("GREATWORKOBJECT_SCULPTURE") || type == objects.FindIndex("GREATWORKOBJECT_RELIGIOUS");
-    };
-    visitGreatWorkBuildings(*m_player, [&](const auto&, const auto& slots, const auto& building, const auto* def) {
-        FixedPoint yields{1}, tourism{1};
-        if (def) {
-            for (const auto* row : def->GetGreatWorkCollection()) {
-                if (!row) continue;
-                yields += FixedPoint{row->GetThemingYieldMultiplier() * 0.01f};
-                tourism += FixedPoint{row->GetThemingTourismMultiplier() * 0.01f};
-            }
-        }
-        const bool themed = slots.IsBuildingThemedCorrectly(building.building, *culture, m_player->GetCulture());
-        for (const auto& slot : building.slots) {
-            if (slot.work == -1) continue;
-            const auto& work = culture->works.at(slot.work);
-            const auto& row = *GetGreatWorkDefinitions().At(work.type);
-            auto& value = values[slot.work];
-            GreatWorkScores::addYields(value, row, m_player.get(), themed ? yields : FixedPoint{1});
-            value += GreatWorkScores::tourism(row.GetTourism(), m_player.get()) * (themed ? tourism : FixedPoint{1});
-            if (themed) continue;
-            const int type = row.GetGreatWorkObjectReference()->GetCollectionIndex();
-            if (isArtifact(type)) {
-                const auto* era = row.GetEraReference();
-                if (!era || int(era->GetCollectionIndex()) == -1) continue;
-                auto& group = artifacts[era->GetCollectionIndex()];
-                ++group.NumFromEra;
-                ++group.NumFromCiv.at(work.player);
-            } else if (isArt(type)) {
-                const auto* creator = row.GetGreatPersonReference();
-                if (!creator || int(creator->GetCollectionIndex()) == -1) continue;
-                ++art[type].NumOfType;
-                ++art[type].NumFromCreator[creator->GetCollectionIndex()];
-            }
-        }
-    });
 
-    const auto discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
-    const int horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD);
-    for (unsigned i = 0; i < values.size(); ++i) {
-        auto& value = values[i];
-        if (value <= FixedPoint{0}) {
-            const auto& work = culture->works[i];
-            const auto* row = GetGreatWorkDefinitions().At(work.type);
-            if (!row) continue;
-            const int type = row->GetGreatWorkObjectReference()->GetCollectionIndex();
-            GreatWorkScores::addYields(value, *row, m_player.get());
-            value += GreatWorkScores::tourism(row->GetTourism(), m_player.get());
-            const auto adjust = [&](int count, const Counts& seen, int index) {
-                if (!count || seen.at(index) > 0) value *= FixedPoint{0.5f};
-                else if (count >= 2) value *= FixedPoint{2};
-            };
-            if (isArtifact(type)) {
-                const auto* era = row->GetEraReference();
-                if (era && int(era->GetCollectionIndex()) != -1) {
-                    const auto& group = artifacts[era->GetCollectionIndex()];
-                    adjust(group.NumFromEra, group.NumFromCiv, work.player);
+    const auto& gameGreatWorks = GameCore::Game::Culture::Get().GetGreatWorks();
+    m_workingGreatWorkValues.assign(gameGreatWorks.size(), GameCore::FixedPoint{0});
+
+    ::Types::Vector<OwnedArtifacts, ::Types::LinearAlloc::Default<1, 0>> artifacts;
+    artifacts.resize(GetEraDefinitions().GetCount());
+    ::Types::Vector<OwnedArt, ::Types::LinearAlloc::Default<1, 0>> art;
+    art.resize(GetGreatWorkObjectTypeDefinitions().GetCount());
+
+    for (const auto& city : m_player->GetCities()) {
+        for (const auto& greatWorkBuilding : city.GetBuildings().GetGreatWorkBuildings()) {
+            const auto* const& buildingDefinition = GetBuildingDefinitions().At(
+                static_cast<uint>(greatWorkBuilding.m_eBuilding));
+            GameCore::FixedPoint themedYieldBonus{1};
+            GameCore::FixedPoint themedTourismBonus{1};
+            if (buildingDefinition) {
+                for (const auto* const& slotDefinition :
+                        buildingDefinition->GetGreatWorkCollection()) {
+                    if (!slotDefinition)
+                        continue;
+                    themedYieldBonus += GameCore::FixedPoint{
+                        slotDefinition->GetThemingYieldMultiplier() * 0.01f};
+                    themedTourismBonus += GameCore::FixedPoint{
+                        slotDefinition->GetThemingTourismMultiplier() * 0.01f};
                 }
-            } else if (type != objects.FindIndex("GREATWORKOBJECT_WRITING") && type != objects.FindIndex("GREATWORKOBJECT_MUSIC") &&
-                       type != objects.FindIndex("GREATWORKOBJECT_RELIC") && type != objects.FindIndex("GREATWORKOBJECT_PRODUCT")) {
-                const auto* creator = row->GetGreatPersonReference();
-                if (creator && int(creator->GetCollectionIndex()) != -1)
-                    adjust(art[type].NumOfType, art[type].NumFromCreator, creator->GetCollectionIndex());
+            }
+
+            const bool isThemed = city.GetBuildings().IsBuildingThemedCorrectly(
+                greatWorkBuilding.m_eBuilding);
+            for (const auto& greatWorkSlot : greatWorkBuilding.m_kSlots) {
+                const GameCore::GreatWorkListIndex workIndex = greatWorkSlot.m_eGreatWorkIndex;
+                if (static_cast<int>(workIndex) == -1)
+                    continue;
+                const auto& gameGreatWork = gameGreatWorks[static_cast<uint>(workIndex)];
+                const auto& greatWorkDefinition = GetGreatWorkDefinitions().At(
+                    static_cast<uint>(gameGreatWork.m_eType));
+                for (const auto* const& yieldChange :
+                        greatWorkDefinition->GetYieldChanges()) {
+                    if (!yieldChange)
+                        continue;
+                    m_workingGreatWorkValues[static_cast<int>(workIndex)] +=
+                        GameCore::AI::ValueManager::NormalizeYields(
+                            GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                            GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()),
+                            m_player.get()) *
+                        (isThemed ? themedYieldBonus : GameCore::FixedPoint{1});
+                }
+
+                m_workingGreatWorkValues[static_cast<int>(workIndex)] +=
+                    GameCore::AI::ValueManager::NormalizePseudoYields(
+                        GameCore::FixedPoint{greatWorkDefinition->GetTourism()},
+                        GameCore::PSEUDOYIELD_TOURISM, m_player.get(), GameCore::PlayerTypes(-1)) *
+                    (isThemed ? themedTourismBonus : GameCore::FixedPoint{1});
+
+                if (isThemed)
+                    continue;
+                const int objectType = static_cast<int>(
+                    greatWorkDefinition->GetGreatWorkObjectReference()->GetCollectionIndex());
+                if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_ARTIFACT) ||
+                    objectType == static_cast<int>(GameCore::GREATWORKOBJECT_HERO)) {
+                    const auto artifactCiv = gameGreatWork.m_ePlayer;
+                    if (!greatWorkDefinition->GetEraReference())
+                        continue;
+                    const int eraIndex = static_cast<int>(
+                        greatWorkDefinition->GetEraReference()->GetCollectionIndex());
+                    if (eraIndex == -1)
+                        continue;
+                    ++artifacts[eraIndex].NumFromEra;
+                    ++artifacts[eraIndex].NumFromCiv[static_cast<int>(artifactCiv)];
+                } else if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_LANDSCAPE) ||
+                           objectType == static_cast<int>(GameCore::GREATWORKOBJECT_PORTRAIT) ||
+                           objectType == static_cast<int>(GameCore::GREATWORKOBJECT_SCULPTURE) ||
+                           objectType == static_cast<int>(GameCore::GREATWORKOBJECT_RELIGIOUS)) {
+                    if (!greatWorkDefinition->GetGreatPersonReference())
+                        continue;
+                    const int creatorIndex = static_cast<int>(
+                        greatWorkDefinition->GetGreatPersonReference()->GetCollectionIndex());
+                    if (creatorIndex == -1)
+                        continue;
+                    ++art[objectType].NumOfType;
+                    ++art[objectType].NumFromCreator[creatorIndex];
+                }
             }
         }
-        value = ValueManager::DiscountTimedIncomeStream(value, discount, 0, horizon);
+    }
+
+    const GameCore::FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    const int horizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+        GameCore::AI::ValueHorizon::STANDARD);
+    for (uint i = 0; i < gameGreatWorks.size(); ++i) {
+        if (m_workingGreatWorkValues[i] > GameCore::FixedPoint{0}) {
+            m_workingGreatWorkValues[i] = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
+                m_workingGreatWorkValues[i], discount, 0, horizon);
+            continue;
+        }
+
+        const auto& gameGreatWork = gameGreatWorks[i];
+        const auto* greatWorkDefinition = GetGreatWorkDefinitions().At(
+            static_cast<uint>(gameGreatWork.m_eType));
+        if (!greatWorkDefinition)
+            continue;
+        const int objectType = static_cast<int>(
+            greatWorkDefinition->GetGreatWorkObjectReference()->GetCollectionIndex());
+
+        if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_WRITING) ||
+            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_MUSIC) ||
+            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_RELIC) ||
+            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_PRODUCT)) {
+            for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
+                if (!yieldChange)
+                    continue;
+                m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                    GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()), m_player.get());
+            }
+            m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{greatWorkDefinition->GetTourism()}, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+                GameCore::PlayerTypes(-1));
+        } else if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_ARTIFACT) ||
+                   objectType == static_cast<int>(GameCore::GREATWORKOBJECT_HERO)) {
+            for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
+                if (!yieldChange)
+                    continue;
+                m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                    GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()), m_player.get());
+            }
+            m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{greatWorkDefinition->GetTourism()}, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+                GameCore::PlayerTypes(-1));
+            const auto artifactCiv = gameGreatWork.m_ePlayer;
+            if (greatWorkDefinition->GetEraReference()) {
+                const int eraIndex = static_cast<int>(
+                    greatWorkDefinition->GetEraReference()->GetCollectionIndex());
+                if (eraIndex != -1) {
+                    if (!artifacts[eraIndex].NumFromEra ||
+                        artifacts[eraIndex].NumFromCiv[static_cast<int>(artifactCiv)] > 0)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{0.5f};
+                    else if (artifacts[eraIndex].NumFromEra >= 2)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{2};
+                }
+            }
+        } else {
+            for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
+                if (!yieldChange)
+                    continue;
+                m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{yieldChange->GetYieldChange()},
+                    GameCore::YieldTypes(yieldChange->GetYieldReference()->GetCollectionIndex()), m_player.get());
+            }
+            m_workingGreatWorkValues[i] += GameCore::AI::ValueManager::NormalizePseudoYields(
+                GameCore::FixedPoint{greatWorkDefinition->GetTourism()}, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+                GameCore::PlayerTypes(-1));
+            if (greatWorkDefinition->GetGreatPersonReference()) {
+                const int creatorIndex = static_cast<int>(
+                    greatWorkDefinition->GetGreatPersonReference()->GetCollectionIndex());
+                if (creatorIndex != -1) {
+                    if (!art[objectType].NumOfType || art[objectType].NumFromCreator[creatorIndex] > 0)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{0.5f};
+                    else if (art[objectType].NumOfType >= 2)
+                        m_workingGreatWorkValues[i] *= GameCore::FixedPoint{2};
+                }
+            }
+        }
+
+        m_workingGreatWorkValues[i] = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
+            m_workingGreatWorkValues[i], discount, 0, horizon);
     }
 }
-
-::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& CultureAi_GreatWorks::workingGreatWorkValues() { return m_workingGreatWorkValues; }
 
 } // namespace GameCore::AI

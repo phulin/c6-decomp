@@ -1,6 +1,0 @@
-#include "GameCore/AI/DeclareWarEvaluator.hpp"
-
-// XP2 test 0x2086ba0 DeclareWarEvaluator::IsReady
-// XP2 test 0x2086c40 DeclareWarEvaluator::PrepareAction
-// XP2 test 0x2086d70 DeclareWarEvaluator::TakeAction
-// XP2 test 0x2092a30 DeclareWarEvaluator::EvaluateDeal

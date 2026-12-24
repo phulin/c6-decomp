@@ -1,5 +1,6 @@
 #include "GameCore/Definition/Adjacency_YieldChangeDistrictReferencePropertyBuilder.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
+#include "GameCore/Definition/District.hpp"
 
 namespace GameCore::Definition {
 

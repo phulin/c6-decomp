@@ -1,25 +1,18 @@
 # City and district ranged strikes
 
 The [function records](functions/city_range_attack.tsv) cover the RangeAttack
-handler and the district attacker path. The [tests](../tests/GameCore/City/Commands/RangeAttack.cpp)
-use both [city command requests](city_command_requests.md) and direct calls.
+handler and the district attacker path.
 
-## Live bindings
+## State
 
-Set `CityCommandContext::range_attack` and `center_district`. Resolve district
+Resolve district
 IDs in the command world and the range manager against the same live city.
 A city target selects its center. A district target selects that district.
-Each `District` borrows the city's buildings, combat, defense inputs and the
-`GameCore::District::Combat` restored by [activation](city_turn.md). Keep the owner’s
-trained ranged statistic, district status, definition range, range modifier
-and garrison current. Include the minimum strike strength in the statistic.
 
-Use one map and unit roster for the sight and placement managers. Supply
-placement plot attributes (including district defensibility), war and
-alliance tables, sight layers and the team visibility query. Resolve each
+Resolve each
 defender's operations and experience to the live unit. Damage and death use
 the existing [combat](combat.md) manager and its effects. The death request
-is delayed. Keep unit references valid through the final combat signal.
+is delayed.
 
 ## Admission and attack
 
@@ -43,21 +36,16 @@ is delayed. Keep unit references valid through the final combat signal.
 
 ## Results and effects
 
-Use stock combat parameters. The attack base and modifier each include the
+The attack base and modifier each include the
 city ranged strength adjustment. Damage to outer defenses, or to the garrison
 if there are no outer hit points, reduces the attack using the garrison's
 reduction modifier. Unit defense uses the district wound multiplier, then
 fuel. An embarked defender unable to fight stops there. Ranged attacks skip
-river and support bonuses. Bind [strength queries](combat.md#district-strength-and-diplomatic-bonuses)
-in `Modifiers::terrain`. Supply other additive bonuses in `other_defense_q8`.
-Proposal adjustments can use an active ID or supplied whole points. Forget the proposal before the
+river and support bonuses. Forget the proposal before the
 single damage roll. The public average calculation skips the draw.
 
-The district overload first binds the source and defender, overwrites the
-target with the defender's current location and stores the requested type.
 Bit `0x80` preserves existing support members. Otherwise both support
-references clear. The district versus unit case adds no new support even
-for a supplied special generator. A missing combat type invokes inference.
+references clear. A missing combat type invokes inference.
 An ordinary district needs positive strength and range to infer ranged
 combat. The inference step ignores spent attacks. Supplying an explicit
 type skips inference.
@@ -68,27 +56,16 @@ experience manager can still reject the award. The city retreat lookup
 distinguishes missing rows from failed and successful searches. The
 [shared generation pass](ranged_operations.md#shared-combat-dispatch)
 checks all four members even on failed dispatch. A valid retreat plot caps
-damage at one remaining hit point. Lookup and relocation remain external.
+damage at one remaining hit point.
 
 Resolution cancels automation, reports the combat, consumes a district attack,
-applies damage, then awards experience including joint war sharing. The last
-eligible major supplies the joint war bonuses. That major and its allied
-cobelligerents compete for a single award to the closest combat unit in
-range, excluding the original player and promotion-ready units. Supply
-per-player plunder and experience range values. Absence means no bonuses.
+applies damage, then awards experience including joint war sharing. Absence means no bonuses.
 
-Death, relic, notification and district events use supplied subscribers. The
-defender queue clears before the district event. District strikes skip the
-unit-only post-combat awards. Bind `weariness` for major pairs to supply live
-diplomacy, declaration points and multiplier adjustments. Also supply the
-world era warmonger points. A district attacker always pays the foreign rate.
+The defender queue clears before the district event. A district attacker always pays the foreign rate.
 The defender can receive the domestic adjustment and incurs additional
 weariness on death. Sentry wakes before statistics and the global combat
 signal. The defender's player signal requires two units, so a district
 strike omits it. A location-only result uses the owner of the target plot.
-The ICBM generation and resolution callees use optional bindings. Generation
-fails without its binding. Reports, subscribers and battle history remain
-external. The simulator omits presentation.
 
 ## Evidence
 
@@ -106,16 +83,10 @@ come from the Linux Base gameplay global parameters.
 
 The archived case comes from `c6-re/native/linux/small_fixture_city_strike.h`
 and `c6-re/artifacts/linux-small-city-strike/native-small-city-strike-1/action`.
-The test checks `command.bin` by length 36 and FNV-1a fingerprint `0xba1130f3`.
+The captured `command.bin` is 36 bytes long and has FNV-1a fingerprint `0xba1130f3`.
 It compares `city-strike.jsonl` and the phase 1 and 4 gameplay RNG fields.
 City 65536 at (18, 11) has walls at index 6 and range 2. The strike against
 player 63's Warrior 65536 at (19, 12) is legal. Attacks fall from one to zero,
 damage rises from zero to 11, and experience stays zero. The gameplay seed
 changes from 3017048674 to 184651763 and calls from 601 to 602. Resets and
 locks remain zero and the synchronous byte remains one.
-
-The test constructs its own city, district and unit state. The +3 plot defense
-is a supplied value consistent with the damage. The archived terrain remains
-unverified. Other checks, including
-the event order, lethal outcomes and major-player diplomacy, are synthetic.
-No engine ran.

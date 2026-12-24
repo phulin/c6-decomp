@@ -1,3 +1,5 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Reporting/Notification/AcknowledgeEmergency.hpp"
 #include "GameCore/Reporting/Notification/BoostCivic.hpp"
 #include "GameCore/Reporting/Notification/BoostTech.hpp"
@@ -10,6 +12,8 @@
 #include "GameCore/Reporting/Notification/ChoosePantheon.hpp"
 #include "GameCore/Reporting/Notification/ChooseReligion.hpp"
 #include "GameCore/Reporting/Notification/ChooseTech.hpp"
+#include "GameCore/Reporting/Notification/CityRangeAttack.hpp"
+#include "GameCore/Reporting/Notification/CommemorationAvailable.hpp"
 #include "GameCore/Reporting/Notification/CivicDiscovered.hpp"
 #include "GameCore/Reporting/Notification/ClaimGreatPerson.hpp"
 #include "GameCore/Reporting/Notification/CommandUnits.hpp"
@@ -17,128 +21,123 @@
 #include "GameCore/Reporting/Notification/CongressResults.hpp"
 #include "GameCore/Reporting/Notification/ConsiderCongress.hpp"
 #include "GameCore/Reporting/Notification/ConsiderDisloyalCity.hpp"
+#include "GameCore/Reporting/Notification/ConsiderGovernmentChange.hpp"
 #include "GameCore/Reporting/Notification/ConsiderRazeCity.hpp"
 #include "GameCore/Reporting/Notification/DedicationQuest.hpp"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "GameCore/Reporting/Notification/EmergencyHappenings.hpp"
+#include "GameCore/Reporting/Notification/FillCivicSlot.hpp"
+#include "GameCore/Reporting/Notification/ForeignCityBecameFreeCity.hpp"
 #include "GameCore/Reporting/Notification/GiveInfluenceToken.hpp"
 #include "GameCore/Reporting/Notification/GovernorAppointment.hpp"
 #include "GameCore/Reporting/Notification/GovernorIdleNotification.hpp"
 #include "GameCore/Reporting/Notification/GovernorOpportunity.hpp"
 #include "GameCore/Reporting/Notification/GovernorPromotionNotification.hpp"
 #include "GameCore/Reporting/Notification/PlayerDefeated.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "GameCore/Reporting/Notification/PrideMomentRecorded.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
 #include "GameCore/Reporting/Notification/TechDiscovered.hpp"
-#include "GameCore/Quests/Manager.hpp"
-#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
-#include "GameCore/Reporting/Notification/Decisions.hpp"
-#include "GameCore/Reporting/Notification/PoolType.hpp"
-#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
-#include "Simulation/NotificationPools.hpp"
-#include "Simulation/PlayerDecisions.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::XP2::Reporting::Notification {
 
+constexpr const char * source =
+    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Target/Target_Notification_Manager.cpp";
+
 // Linux XP2 RVA 0x2d7bbf0
-std::unique_ptr<Manager> Manager::CreateComponent() {
-    return std::make_unique<Manager>();
+Manager * Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(), source, 54, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2d7bc60
 Manager::Manager() = default;
 
-// Linux XP2 RVA 0x2d7be20
-Manager::~Manager() = default;
-
 // Linux XP2 RVA 0x2d7bc80
 void Manager::RegisterNotifications() {
-    namespace N = GameCore::Reporting::Notification;
-    N::Manager::RegisterNotifications();
-    N::ChooseArtifactPlayer::Register(*this);
-    N::ChooseBelief::Register(*this);
-    N::ChooseCityProduction::Register(*this);
-    N::ChooseDragnetPriority::Register(*this);
-    N::ChooseEscapeRoute::Register(*this);
-    N::ChoosePantheon::Register(*this);
-    N::ChooseReligion::Register(*this);
-    N::ChooseTech::Register(*this);
-    N::ClaimGreatPerson::Register(*this);
-    N::CommandUnits::Register(*this);
-    N::CityRangeAttack::Register(*this);
-    N::FillCivicSlot::Register(*this);
-    N::ConsiderGovernmentChange::Register(*this);
-    N::ConsiderRazeCity::Register(*this);
-    N::ChooseCivic::Register(*this);
-    N::GiveInfluenceToken::Register(*this);
-    N::PromoteUnit::Register(*this);
-    N::DiplomacySession::Register(*this);
-    N::PlayerDefeated::Register(*this);
-    N::ReciprocalPlayer::Register(*this);
-    N::BoostCivic::Register(*this);
-    N::BoostTech::Register(*this);
-    N::CivicDiscovered::Register(*this);
-    N::TechDiscovered::Register(*this);
-    N::PrideMomentRecorded::Register(*this);
-    N::GovernorAppointment::Register(*this);
-    N::GovernorOpportunity::Register(*this);
-    N::GovernorPromotionNotification::Register(*this);
-    N::GovernorIdleNotification::Register(*this);
-    N::ConsiderDisloyalCity::Register(*this);
-    N::AcknowledgeEmergency::Register(*this);
-    N::EmergencyHappenings::Register(*this);
-    N::CommemorationAvailable::Register(*this);
-    N::DedicationQuest::Register(*this);
-    N::ForeignCityBecameFreeCity::Register(*this);
-    N::ConsiderCongress::Register(*this);
-    N::CongressInSession::Register(*this);
-    N::CongressResults::Register(*this);
+    GameCore::Reporting::Notification::Manager::RegisterNotifications();
+    GameCore::Reporting::Notification::ChooseArtifactPlayer::Register();
+    GameCore::Reporting::Notification::ChooseBelief::Register();
+    GameCore::Reporting::Notification::ChooseCityProduction::Register();
+    GameCore::Reporting::Notification::ChooseDragnetPriority::Register();
+    GameCore::Reporting::Notification::ChooseEscapeRoute::Register();
+    GameCore::Reporting::Notification::ChoosePantheon::Register();
+    GameCore::Reporting::Notification::ChooseReligion::Register();
+    GameCore::Reporting::Notification::ChooseTech::Register();
+    GameCore::Reporting::Notification::ClaimGreatPerson::Register();
+    GameCore::Reporting::Notification::CommandUnits::Register();
+    GameCore::Reporting::Notification::CityRangeAttack::Register();
+    GameCore::Reporting::Notification::FillCivicSlot::Register();
+    GameCore::Reporting::Notification::ConsiderGovernmentChange::Register();
+    GameCore::Reporting::Notification::ConsiderRazeCity::Register();
+    GameCore::Reporting::Notification::ChooseCivic::Register();
+    GameCore::Reporting::Notification::GiveInfluenceToken::Register();
+    GameCore::Reporting::Notification::PromoteUnit::Register();
+    GameCore::Reporting::Notification::DiplomacySession::Register();
+    GameCore::Reporting::Notification::PlayerDefeated::Register();
+    GameCore::Reporting::Notification::ReciprocalPlayer::Register();
+    GameCore::Reporting::Notification::BoostCivic::Register();
+    GameCore::Reporting::Notification::BoostTech::Register();
+    GameCore::Reporting::Notification::CivicDiscovered::Register();
+    GameCore::Reporting::Notification::TechDiscovered::Register();
+    GameCore::Reporting::Notification::PrideMomentRecorded::Register();
+    GameCore::Reporting::Notification::GovernorAppointment::Register();
+    GameCore::Reporting::Notification::GovernorOpportunity::Register();
+    GameCore::Reporting::Notification::GovernorPromotionNotification::Register();
+    GameCore::Reporting::Notification::GovernorIdleNotification::Register();
+    GameCore::Reporting::Notification::ConsiderDisloyalCity::Register();
+    GameCore::Reporting::Notification::AcknowledgeEmergency::Register();
+    GameCore::Reporting::Notification::EmergencyHappenings::Register();
+    GameCore::Reporting::Notification::CommemorationAvailable::Register();
+    GameCore::Reporting::Notification::DedicationQuest::Register();
+    GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Register();
+    GameCore::Reporting::Notification::ConsiderCongress::Register();
+    GameCore::Reporting::Notification::CongressInSession::Register();
+    GameCore::Reporting::Notification::CongressResults::Register();
 }
 
 // Linux XP2 RVA 0x2d7bd50
 void Manager::UnregisterNotifications() {
     GameCore::Reporting::Notification::Manager::UnregisterNotifications();
-    const auto clear = [this](Simulation::DecisionType kind, void (*release)(GameCore::Reporting::Notification::PoolType&)) {
-        if (const auto it = pools.find(kind); it != pools.end() && it->second) release(*it->second);
-    };
-    clear(Simulation::DecisionType::ChooseArtifactPlayer, Simulation::NotificationPools::ChooseArtifactPlayer::Unregister);
-    clear(Simulation::DecisionType::ChooseBelief, Simulation::NotificationPools::ChooseBelief::Unregister);
-    clear(Simulation::DecisionType::ChooseCivic, Simulation::NotificationPools::ChooseCivic::Unregister);
-    clear(Simulation::DecisionType::ChooseDragnetPriority, Simulation::NotificationPools::ChooseDragnetPriority::Unregister);
-    clear(Simulation::DecisionType::ChooseEscapeRoute, Simulation::NotificationPools::ChooseEscapeRoute::Unregister);
-    clear(Simulation::DecisionType::ChooseCityProduction, Simulation::NotificationPools::ChooseCityProduction::Unregister);
-    clear(Simulation::DecisionType::ChoosePantheon, Simulation::NotificationPools::ChoosePantheon::Unregister);
-    clear(Simulation::DecisionType::ChooseReligion, Simulation::NotificationPools::ChooseReligion::Unregister);
-    clear(Simulation::DecisionType::ChooseTech, Simulation::NotificationPools::ChooseTech::Unregister);
-    clear(Simulation::DecisionType::ClaimGreatPerson, Simulation::NotificationPools::ClaimGreatPerson::Unregister);
-    clear(Simulation::DecisionType::ConsiderGovernmentChange, Simulation::NotificationPools::ConsiderGovernmentChange::Unregister);
-    clear(Simulation::DecisionType::ConsiderRazeCity, Simulation::NotificationPools::ConsiderRazeCity::Unregister);
-    clear(Simulation::DecisionType::CommandUnits, Simulation::NotificationPools::CommandUnits::Unregister);
-    clear(Simulation::DecisionType::CityRangeAttack, Simulation::NotificationPools::CityRangeAttack::Unregister);
-    clear(Simulation::DecisionType::FillCivicSlot, Simulation::NotificationPools::FillCivicSlot::Unregister);
-    clear(Simulation::DecisionType::GiveInfluenceToken, Simulation::NotificationPools::GiveInfluenceToken::Unregister);
-    clear(Simulation::DecisionType::PromoteUnit, Simulation::NotificationPools::PromoteUnit::Unregister);
-    clear(Simulation::DecisionType::DiplomacySession, Simulation::NotificationPools::DiplomacySession::Unregister);
-    clear(Simulation::DecisionType::PlayerDefeated, Simulation::NotificationPools::PlayerDefeated::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x492b0432u), Simulation::NotificationPools::ReciprocalPlayer::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xf94c970du), Simulation::NotificationPools::BoostCivic::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x223fbe46u), Simulation::NotificationPools::BoostTech::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xb73826b0u), Simulation::NotificationPools::CivicDiscovered::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x715a6581u), Simulation::NotificationPools::TechDiscovered::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x0c19b649u), Simulation::NotificationPools::PrideMomentRecorded::Unregister);
-    clear(Simulation::DecisionType::GovernorAppointment, Simulation::NotificationPools::GovernorAppointment::Unregister);
-    clear(Simulation::DecisionType::GovernorOpportunity, Simulation::NotificationPools::GovernorOpportunity::Unregister);
-    clear(Simulation::DecisionType::GovernorPromotionNotification, Simulation::NotificationPools::GovernorPromotionNotification::Unregister);
-    clear(Simulation::DecisionType::GovernorIdleNotification, Simulation::NotificationPools::GovernorIdleNotification::Unregister);
-    clear(Simulation::DecisionType::ConsiderDisloyalCity, Simulation::NotificationPools::ConsiderDisloyalCity::Unregister);
-    clear(Simulation::DecisionType::AcknowledgeEmergency, Simulation::NotificationPools::AcknowledgeEmergency::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xb5dc4ce3u), Simulation::NotificationPools::EmergencyHappenings::Unregister);
-    clear(Simulation::DecisionType::CommemorationAvailable, GameCore::Reporting::Notification::CommemorationAvailable::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xb620cc6au), Simulation::NotificationPools::DedicationQuest::Unregister);
-    clear(Simulation::DecisionType::ForeignCityBecameFreeCity, GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Unregister);
-    clear(Simulation::DecisionType::ConsiderCongress, Simulation::NotificationPools::ConsiderCongress::Unregister);
-    clear(Simulation::DecisionType::CongressInSession, Simulation::NotificationPools::CongressInSession::Unregister);
-    clear(Simulation::DecisionType::CongressResults, Simulation::NotificationPools::CongressResults::Unregister);
+    GameCore::Reporting::Notification::ChooseArtifactPlayer::Unregister();
+    GameCore::Reporting::Notification::ChooseBelief::Unregister();
+    GameCore::Reporting::Notification::ChooseCivic::Unregister();
+    GameCore::Reporting::Notification::ChooseDragnetPriority::Unregister();
+    GameCore::Reporting::Notification::ChooseEscapeRoute::Unregister();
+    GameCore::Reporting::Notification::ChooseCityProduction::Unregister();
+    GameCore::Reporting::Notification::ChoosePantheon::Unregister();
+    GameCore::Reporting::Notification::ChooseReligion::Unregister();
+    GameCore::Reporting::Notification::ChooseTech::Unregister();
+    GameCore::Reporting::Notification::ClaimGreatPerson::Unregister();
+    GameCore::Reporting::Notification::ConsiderGovernmentChange::Unregister();
+    GameCore::Reporting::Notification::ConsiderRazeCity::Unregister();
+    GameCore::Reporting::Notification::CommandUnits::Unregister();
+    GameCore::Reporting::Notification::CityRangeAttack::Unregister();
+    GameCore::Reporting::Notification::FillCivicSlot::Unregister();
+    GameCore::Reporting::Notification::GiveInfluenceToken::Unregister();
+    GameCore::Reporting::Notification::PromoteUnit::Unregister();
+    GameCore::Reporting::Notification::DiplomacySession::Unregister();
+    GameCore::Reporting::Notification::PlayerDefeated::Unregister();
+    GameCore::Reporting::Notification::ReciprocalPlayer::Unregister();
+    GameCore::Reporting::Notification::BoostCivic::Unregister();
+    GameCore::Reporting::Notification::BoostTech::Unregister();
+    GameCore::Reporting::Notification::CivicDiscovered::Unregister();
+    GameCore::Reporting::Notification::TechDiscovered::Unregister();
+    GameCore::Reporting::Notification::PrideMomentRecorded::Unregister();
+    GameCore::Reporting::Notification::GovernorAppointment::Unregister();
+    GameCore::Reporting::Notification::GovernorOpportunity::Unregister();
+    GameCore::Reporting::Notification::GovernorPromotionNotification::Unregister();
+    GameCore::Reporting::Notification::GovernorIdleNotification::Unregister();
+    GameCore::Reporting::Notification::ConsiderDisloyalCity::Unregister();
+    GameCore::Reporting::Notification::AcknowledgeEmergency::Unregister();
+    GameCore::Reporting::Notification::EmergencyHappenings::Unregister();
+    GameCore::Reporting::Notification::CommemorationAvailable::Unregister();
+    GameCore::Reporting::Notification::DedicationQuest::Unregister();
+    GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Unregister();
+    GameCore::Reporting::Notification::ConsiderCongress::Unregister();
+    GameCore::Reporting::Notification::CongressInSession::Unregister();
+    GameCore::Reporting::Notification::CongressResults::Unregister();
 }
 
 } // namespace GameCore::XP2::Reporting::Notification

@@ -1,25 +1,15 @@
 #include "GameCore/Lua/IMapAreas.hpp"
 #include "GameCore/Lua/IMapArea.hpp"
-#include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cc5600
-GameCore::Map::Area::Container * IMapAreas::GetInstance(lua_State *, int) {
-    /* XP2 assembly
-    0x2cc5600: push   rax
-    0x2cc5601: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc5606: mov    rcx,QWORD PTR [rax]
-    0x2cc5609: mov    rdi,rax
-    0x2cc560c: call   QWORD PTR [rcx+0xe0]
-    0x2cc5612: pop    rcx
-    0x2cc5613: ret
-    */
-    xp2::unimplemented(0x2cc5600);
-}
-
 // Linux XP2 RVA 0x2cc5620
-void IMapAreas::RegisterMembers(lua_State* L) {
+void IMapAreas::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lMembers, "Members");
     RegisterMethod(L, lMembersAux, "MembersAux");
     RegisterMethod(L, lGetArea, "GetArea");
@@ -28,162 +18,16 @@ void IMapAreas::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lGetLandCount, "GetLandCount");
 }
 
-// XP2 pending 0x2cc56b0
-int32_t IMapAreas::lMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc56b0: push   rax
-    0x2cc56b1: mov    rsi,QWORD PTR [rip+0xe40878]        # 3b05f30 <GameCore::Lua::IMapAreas::lMembersAux(lua_State*)+0xe40860>
-    0x2cc56b8: lea    rcx,[rip+0x2bb264]        # 2f80923 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x163>
-    0x2cc56bf: xor    edx,edx
-    0x2cc56c1: xor    r8d,r8d
-    0x2cc56c4: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc56c9: mov    eax,0x1
-    0x2cc56ce: pop    rcx
-    0x2cc56cf: ret
-    */
-    xp2::unimplemented(0x2cc56b0);
-}
-
-// XP2 pending 0x2cc56d0
-int32_t IMapAreas::lMembersAux(lua_State * L) {
-    /* XP2 assembly
-    0x2cc56d0: push   r14
-    0x2cc56d2: push   rbx
-    0x2cc56d3: push   rax
-    0x2cc56d4: mov    r14,rdi
-    0x2cc56d7: mov    DWORD PTR [rsp+0x4],0x0
-    0x2cc56df: mov    esi,0x2
-    0x2cc56e4: call   1eed1b0 <lua_type(lua_State*, int)@plt>
-    0x2cc56e9: test   eax,eax
-    0x2cc56eb: jle    2cc5720
-    0x2cc56ed: mov    esi,0x2
-    0x2cc56f2: mov    rdi,r14
-    0x2cc56f5: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc56fa: mov    DWORD PTR [rsp+0x4],eax
-    0x2cc56fe: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc5703: mov    rcx,QWORD PTR [rax]
-    0x2cc5706: mov    rdi,rax
-    0x2cc5709: call   QWORD PTR [rcx+0xe0]
-    0x2cc570f: lea    rsi,[rsp+0x4]
-    0x2cc5714: xor    edx,edx
-    0x2cc5716: mov    rdi,rax
-    0x2cc5719: call   1e1b590 <GameCore::Map::Area::Container::Next(int*, bool) const@plt>
-    0x2cc571e: jmp    2cc5740
-    0x2cc5720: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc5725: mov    rcx,QWORD PTR [rax]
-    0x2cc5728: mov    rdi,rax
-    0x2cc572b: call   QWORD PTR [rcx+0xe0]
-    0x2cc5731: lea    rsi,[rsp+0x4]
-    0x2cc5736: xor    edx,edx
-    0x2cc5738: mov    rdi,rax
-    0x2cc573b: call   1e885f0 <GameCore::Map::Area::Container::First(int*, bool) const@plt>
-    0x2cc5740: mov    rbx,rax
-    0x2cc5743: test   rbx,rbx
-    0x2cc5746: je     2cc5766
-    0x2cc5748: mov    esi,DWORD PTR [rsp+0x4]
-    0x2cc574c: mov    rdi,r14
-    0x2cc574f: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5754: mov    rdi,r14
-    0x2cc5757: mov    rsi,rbx
-    0x2cc575a: call   1f308c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::Push(lua_State*, GameCore::Map::Area::Instance*)@plt>
-    0x2cc575f: mov    eax,0x2
-    0x2cc5764: jmp    2cc5768
-    0x2cc5766: xor    eax,eax
-    0x2cc5768: add    rsp,0x8
-    0x2cc576c: pop    rbx
-    0x2cc576d: pop    r14
-    0x2cc576f: ret
-    */
-    xp2::unimplemented(0x2cc56d0);
-}
-
-// XP2 pending 0x2cc5770
-int32_t IMapAreas::lGetArea(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5770: push   rbp
-    0x2cc5771: push   r14
-    0x2cc5773: push   rbx
-    0x2cc5774: mov    rbx,rdi
-    0x2cc5777: mov    r14d,0x1
-    0x2cc577d: mov    esi,0x1
-    0x2cc5782: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc5787: mov    ebp,eax
-    0x2cc5789: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc578e: mov    rcx,QWORD PTR [rax]
-    0x2cc5791: mov    rdi,rax
-    0x2cc5794: call   QWORD PTR [rcx+0xe0]
-    0x2cc579a: mov    rdi,rax
-    0x2cc579d: mov    esi,ebp
-    0x2cc579f: call   1f1dbb0 <GameCore::Map::Area::Container::Get(int) const@plt>
-    0x2cc57a4: test   rax,rax
-    0x2cc57a7: je     2cc57b6
-    0x2cc57a9: mov    rdi,rbx
-    0x2cc57ac: mov    rsi,rax
-    0x2cc57af: call   1f308c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::Push(lua_State*, GameCore::Map::Area::Instance*)@plt>
-    0x2cc57b4: jmp    2cc57b9
-    0x2cc57b6: xor    r14d,r14d
-    0x2cc57b9: mov    eax,r14d
-    0x2cc57bc: pop    rbx
-    0x2cc57bd: pop    r14
-    0x2cc57bf: pop    rbp
-    0x2cc57c0: ret
-    */
-    xp2::unimplemented(0x2cc5770);
-}
+// Linux XP2 RVA 0x2ce90e0
+const char * IMapAreas::GetInstanceName() { return "Areas"; }
 
 // Linux XP2 RVA 0x2cc57d0
-int32_t IMapAreas::lFindBiggestArea(lua_State* L) {
+int32 IMapAreas::lFindBiggestArea(lua_State* L) {
     const bool water = lua_toboolean(L, 1);
-    auto& areas = ScriptMapBindings::Get(L).map.world.EditAreas();
-    const auto* area = areas.FindBiggestArea(water);
+    const auto* area = Context::Globals::GetMap()->GetAreas().FindBiggestArea(water);
     if (!area) return 0;
-    IMapArea::Push(L, areas.Get(area->GetID()));
+    IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
     return 1;
 }
-
-// XP2 pending 0x2cc5830
-int32_t IMapAreas::lGetCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5830: push   rbx
-    0x2cc5831: mov    rbx,rdi
-    0x2cc5834: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc5839: mov    rcx,QWORD PTR [rax]
-    0x2cc583c: mov    rdi,rax
-    0x2cc583f: call   QWORD PTR [rcx+0xe0]
-    0x2cc5845: mov    rdi,rax
-    0x2cc5848: call   1e9cbd0 <GameCore::Map::Area::Container::GetCount() const@plt>
-    0x2cc584d: mov    rdi,rbx
-    0x2cc5850: mov    esi,eax
-    0x2cc5852: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5857: mov    eax,0x1
-    0x2cc585c: pop    rbx
-    0x2cc585d: ret
-    */
-    xp2::unimplemented(0x2cc5830);
-}
-
-// XP2 pending 0x2cc5860
-int32_t IMapAreas::lGetLandCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5860: push   rbx
-    0x2cc5861: mov    rbx,rdi
-    0x2cc5864: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc5869: mov    rcx,QWORD PTR [rax]
-    0x2cc586c: mov    rdi,rax
-    0x2cc586f: call   QWORD PTR [rcx+0xe0]
-    0x2cc5875: mov    rdi,rax
-    0x2cc5878: call   1f44eb0 <GameCore::Map::Area::Container::GetLandCount() const@plt>
-    0x2cc587d: mov    rdi,rbx
-    0x2cc5880: mov    esi,eax
-    0x2cc5882: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc5887: mov    eax,0x1
-    0x2cc588c: pop    rbx
-    0x2cc588d: ret
-    */
-    xp2::unimplemented(0x2cc5860);
-}
-
-// Linux XP2 RVA 0x2ce90e0
-const char* IMapAreas::GetInstanceName() { return "Areas"; }
 
 } // namespace GameCore::Lua

@@ -1,92 +1,96 @@
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameEffects/Collections/PlayerImprovements.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Improvement/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameEffects/ExternalTypes.hpp"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/ImprovementReference.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/TypeInfo.hpp"
 
 namespace GameEffects::Collections {
-namespace ev = Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x23418a0
 const char* PlayerImprovements::GetTypeName() { return "COLLECTION_PLAYER_IMPROVEMENTS"; }
 
 // Linux XP2 RVA 0x23418b0
-void PlayerImprovements::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2463180
-PlayerImprovements::PlayerImprovements(ev::SocietyBindings& data) : data_(data) {}
+void PlayerImprovements::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x2341790
 // Linux XP2 RVA 0x2341880
-PlayerImprovements::~PlayerImprovements() { Disconnect(); }
-
-void PlayerImprovements::Disconnect() {
-    for (auto& handle : handles_)
-        if (auto stop = std::exchange(handle, {})) stop();
+PlayerImprovements::~PlayerImprovements() {
+    OnImprovementConstructedEventHandle.Unsubscribe();
+    OnImprovementPillagedEventHandle.Unsubscribe();
+    OnImprovementRepairedEventHandle.Unsubscribe();
+    OnImprovementDestroyedEventHandle.Unsubscribe();
+    OnTileAnnexedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23418c0
-bool PlayerImprovements::GetItems(Simulation::Modifiers::Objects& items) {
-    const auto* owner = dynamic_cast<const ev::PlayerInterface*>(GetOwner().get());
+bool PlayerImprovements::GetItems(ModifierObjectReferenceList& items) {
+    const auto* map = GameCore::Context::Globals::GetMap();
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto* player = owner->GetPlayer();
     if (!player) return true;
-    const auto it = data_.builder.players.find(player->GetID());
-    if (it == data_.builder.players.end()) return true;
-    const auto& plots = data_.objects.plots;
-    for (const auto id : it->second.Plots()) {
-        const auto* plot = plots.map.GetPlot(id);
-        if (!plot) continue;
-        const auto& tile = plots.plots.at(plot->index);
-        if (tile.GetImprovementType() == -1 || tile.IsImprovementPillaged()) continue;
-        items.push_back(ev::MakeObject(data_.objects,
-            GameEffects::ImprovementReference(data_.objects.world, plot, tile.GetImprovementType())));
+    for (int index : player->GetImprovements().GetImprovementPlots()) {
+        const auto* plot = map->GetPlot(index);
+        if (!plot || plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT ||
+            plot->GetImprovement().IsPillaged()) continue;
+        items.emplace_back(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2341a30
-bool PlayerImprovements::OnInitialize() {
-    Disconnect();
-    const auto* owner = dynamic_cast<const ev::PlayerInterface*>(GetOwner().get());
+bool PlayerImprovements::OnInitialize(const CollectionParameters& parameters) {
+    auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
-    auto& signals = data_.Signals();
-    const auto player = int(owner->GetPlayerId());
-    handles_[0] = signals.improvement_constructed.Subscribe(
+    const auto id = owner->GetPlayerId();
+    auto& signals = parameters.GameEffects.GetSignals();
+    OnImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(
         // Linux XP2 RVA 0x23fb9b0
-        [this, player](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
-            if (int(params.m_eBuilder) == player)
-                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, int(params.m_eType))));
+        [this, id](GameCore::Map::Plot::Instance* plot,
+                   const GameCore::ImprovementInitializationParameters& params) {
+            if (params.m_eBuilder == id) SimpleCollection::AddItem(MakeObject(ImprovementReference(plot, params.m_eType)));
         });
-    handles_[1] = signals.improvement_pillaged.Subscribe(
+    OnImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(
         // Linux XP2 RVA 0x23fbaf0
-        [this, player](const GameCore::Map::IInstance::Plot* plot, int type) {
-            if (data_.objects.world.plots.at(plot->index).GetImprovementOwner() == player)
-                RemoveItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, type)));
+        [this, id](GameCore::Map::Plot::Instance* plot,
+                   GameCore::ImprovementTypes type) {
+            if (plot->GetImprovementOwner() == id) SimpleCollection::RemoveItem(MakeObject(ImprovementReference(plot, type)));
         });
-    handles_[2] = signals.improvement_repaired.Subscribe(
+    OnImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(
         // Linux XP2 RVA 0x23fbc40
-        [this, player](const GameCore::Map::IInstance::Plot* plot, int type) {
-            if (data_.objects.world.plots.at(plot->index).GetImprovementOwner() == player)
-                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, type)));
+        [this, id](GameCore::Map::Plot::Instance* plot,
+                   GameCore::ImprovementTypes type) {
+            if (plot->GetImprovementOwner() == id) SimpleCollection::AddItem(MakeObject(ImprovementReference(plot, type)));
         });
-    handles_[3] = signals.improvement_destroyed.Subscribe(
+    OnImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fbd90
-        [this, player](const GameCore::Map::IInstance::Plot* plot, int previous, int type, bool pillaged) {
-            if (player == previous && !pillaged)
-                RemoveItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, type)));
+        [this, id](GameCore::Map::Plot::Instance* plot,
+                   GameCore::PlayerTypes previous, GameCore::ImprovementTypes type, bool pillaged) {
+            if (previous == id && !pillaged) SimpleCollection::RemoveItem(MakeObject(ImprovementReference(plot, type)));
         });
-    handles_[4] = signals.plot_annexed.Subscribe(
+    OnTileAnnexedEventHandle = signals.OnPlotAnnexed.Subscribe(
         // Linux XP2 RVA 0x23fbef0
-        [this, player](int, ev::City*, const GameCore::Map::IInstance::Plot* plot, Simulation::WorkerCityID) {
-            if (data_.objects.world.plots.at(plot->index).GetImprovementOwner() != player) return;
-            const auto& tile = data_.objects.plots.plots.at(plot->index);
-            if (tile.GetImprovementType() != -1 && !tile.IsImprovementPillaged())
-                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, tile.GetImprovementType())));
+        [this, id](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
+                   GameCore::Player::CityID) {
+            if (plot->GetImprovementOwner() != id) return;
+            if (plot->GetImprovement().IsValid() && !plot->GetImprovement().IsPillaged())
+                SimpleCollection::AddItem(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
         });
     return true;
 }

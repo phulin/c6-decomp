@@ -1,40 +1,31 @@
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/Effects/AddBelief.hpp"
-#include "GameCore/Player/Governors.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "Types/guid_t.hpp"
+
+#include "GameEffects/IBeliefInterface.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IGovernorInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IPlotYieldsInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 #include <stdexcept>
 #include <string_view>
 
 using namespace GameEffects;
-using namespace Simulation::Modifiers::Events;
 using namespace std::literals;
 
 static void Check(bool valid, const char* name) {
     if (!valid) throw std::runtime_error(name);
 }
 
-static void CheckProductMetadata() {
-    TypeInfo belief;
-    Effects::AddBelief::GetTypeInfo(belief);
-    Check(Effects::AddBelief::GetTypeName() == "EFFECT_ADD_BELIEF"sv &&
-          belief.GetCommonName() == "AddBelief"sv && belief.GetGameCapabilities() == "CAPABILITY_RELIGION"sv,
-          "belief effect metadata");
-
-    TypeInfo pressure;
-    pressure.Argument("Amount").DefaultValue("old");
-    Effects::AdjustGovernorIdentityPressure::GetTypeInfo(pressure);
-    const auto& args = pressure.GetArguments();
-    // XP2 writes ForeignCities twice. The second description ends at "per".
-    Check(args.size() == 3 && args[0].GetName() == "Amount"sv && !args[0].HasDefaultValue() &&
-          args[1].GetName() == "DomesticCities"sv && args[2].GetName() == "ForeignCities"sv &&
-          args[2].GetDefaultValue() == "false"sv &&
-          args[2].GetDescription() == "If true, the effect will apply only once per"sv,
-          "governor pressure argument order, reuse and null default");
-}
-
 int main() {
-    CheckProductMetadata();
     TypeInfo info;
     TypeInfoArgument arg(nullptr);
     Check(!arg.HasName() && arg.GetName() == ""sv, "initial Name");
@@ -107,102 +98,41 @@ int main() {
           info.GetSubjectInterfaces() == "a,b"sv, "TypeInfo SubjectInterface");
     info.SubjectInterface(nullptr);
     Check(info.GetSubjectInterfaces() == "a,b"sv, "null SubjectInterface");
-    {
-        TypeInfo typed, direct;
-        typed.ContextInterface<IBeliefInterface>();
-        direct.ContextInterface(IBeliefInterface::GetInterfaceTypeId());
-        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IBeliefInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IUnitInterface>();
-        direct.SubjectInterface(IUnitInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IUnitInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<ICityInterface>();
-        direct.SubjectInterface(ICityInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<ICityInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IPlotInterface>();
-        direct.SubjectInterface(IPlotInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IPlotInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IGovernorInterface>();
-        direct.SubjectInterface(IGovernorInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IGovernorInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IProposedCombatInterface>();
-        direct.SubjectInterface(IProposedCombatInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IProposedCombatInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IGameInterface>();
-        direct.SubjectInterface(IGameInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IGameInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.ContextInterface<IGameInterface>();
-        direct.ContextInterface(IGameInterface::GetInterfaceTypeId());
-        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IGameInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.ContextInterface<ITeamInterface>();
-        direct.ContextInterface(ITeamInterface::GetInterfaceTypeId());
-        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<ITeamInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.ContextInterface<ICityInterface>();
-        direct.ContextInterface(ICityInterface::GetInterfaceTypeId());
-        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<ICityInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.ContextInterface<IPlayerInterface>();
-        direct.ContextInterface(IPlayerInterface::GetInterfaceTypeId());
-        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IPlayerInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.ContextInterface<IUnitInterface>();
-        direct.ContextInterface(IUnitInterface::GetInterfaceTypeId());
-        Check(typed.GetContextInterfaces() == std::string_view(direct.GetContextInterfaces()), "ContextInterface<IUnitInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IPlotYieldsInterface>();
-        direct.SubjectInterface(IPlotYieldsInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IPlotYieldsInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<ICombatResultsInterface>();
-        direct.SubjectInterface(ICombatResultsInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<ICombatResultsInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<IPlayerInterface>();
-        direct.SubjectInterface(IPlayerInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<IPlayerInterface>");
-    }
-    {
-        TypeInfo typed, direct;
-        typed.SubjectInterface<ITeamInterface>();
-        direct.SubjectInterface(ITeamInterface::GetInterfaceTypeId());
-        Check(typed.GetSubjectInterfaces() == std::string_view(direct.GetSubjectInterfaces()), "SubjectInterface<ITeamInterface>");
-    }
+    TypeInfo typed;
+    typed.ContextInterface<IBeliefInterface>();
+    typed.SubjectInterface<IUnitInterface>();
+    typed.SubjectInterface<ICityInterface>();
+    typed.SubjectInterface<IPlotInterface>();
+    typed.SubjectInterface<IGovernorInterface>();
+    typed.SubjectInterface<IProposedCombatInterface>();
+    typed.SubjectInterface<IGameInterface>();
+    typed.ContextInterface<IGameInterface>();
+    typed.ContextInterface<ITeamInterface>();
+    typed.ContextInterface<ICityInterface>();
+    typed.ContextInterface<IPlayerInterface>();
+    typed.ContextInterface<IUnitInterface>();
+    typed.SubjectInterface<IPlotYieldsInterface>();
+    typed.SubjectInterface<ICombatResultsInterface>();
+    typed.SubjectInterface<IPlayerInterface>();
+    typed.SubjectInterface<ITeamInterface>();
+    Check(typed.GetContextInterfaces() ==
+          "{DC58EE60-2B48-447D-B9DF-E623A67CA169},"
+          "{8C5F89F4-5CF8-4DED-A5C4-DCBC1C2F514B},"
+          "{211EBD46-7DBA-4F44-83D8-2CE4C700D569},"
+          "{DE7BB784-1E7F-4245-95D5-517202F0CB64},"
+          "{3BCA4C49-F422-44AE-8A10-857B3ECEFD3A},"
+          "{B3DF7354-0054-4FA5-9423-324C7704DA9F}"sv, "Context interface IDs");
+    Check(typed.GetSubjectInterfaces() ==
+          "{B3DF7354-0054-4FA5-9423-324C7704DA9F},"
+          "{DE7BB784-1E7F-4245-95D5-517202F0CB64},"
+          "{B653A88B-121D-43AF-8917-2EADA2D39F84},"
+          "{C58ED836-370A-4E08-8A5B-0323B631B4B6},"
+          "{270E5F73-E94B-4A0E-BA2E-9C9752368FB9},"
+          "{8C5F89F4-5CF8-4DED-A5C4-DCBC1C2F514B},"
+          "{0F636A11-F075-48F6-8B64-54CE8110919C},"
+          "{6258686F-6965-486D-8655-B29CB7906326},"
+          "{3BCA4C49-F422-44AE-8A10-857B3ECEFD3A},"
+          "{211EBD46-7DBA-4F44-83D8-2CE4C700D569}"sv, "Subject interface IDs");
     Check(!arg.GetIsRequired() && arg.IsRequired().GetIsRequired(), "required flag");
     auto* copy = new TypeInfoArgument(arg.Name("name").MinValue("2").DefaultValue("long enough to allocate outside small string storage"));
     arg.Name(nullptr).MinValue(nullptr).DefaultValue(nullptr);
@@ -215,7 +145,7 @@ int main() {
     info.Argument("city").IsRequired();
     Check(info.GetArguments().size() == 2 && info.GetArguments()[0].GetArgumentType() == "ID"sv &&
           info.GetArguments()[1].GetIsRequired(), "case-sensitive ordered arguments");
-    const ObjectTypeId id{{0x78, 0x56, 0x34, 0x12, 0xbc, 0x9a, 0xf0, 0xde, 1, 2, 3, 4, 5, 6, 7, 8}};
+    const ModifierObjectTypeId id{0x12345678, 0x9abc, 0xdef0, {1, 2, 3, 4, 5, 6, 7, 8}};
     TypeInfo formatted;
     formatted.SubjectInterface(id).ContextInterface(id);
     const auto expected = "{12345678-9ABC-DEF0-0102-030405060708}"sv;

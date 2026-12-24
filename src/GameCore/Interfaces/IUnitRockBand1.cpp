@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IUnitRockBand1.hpp"
+#include "GameCore/UnitRockBand/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c944f0
-IUnitRockBand1::IUnitRockBand1() = default;
 
 // Linux XP2 RVA 0x2c94510
 ::Types::GUID IUnitRockBand1::GetInterfaceId() {

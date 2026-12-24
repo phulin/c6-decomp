@@ -1,10 +1,12 @@
+#include <utility>
 #include "GameCore/Definition/NamedDesertDesertCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/NamedDesert.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2299ef0
-const char* NamedDesertDesertCivilizationsPropertyBuilder::GetPropertySql() {
+const char * NamedDesertDesertCivilizationsPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from Civilizations as T1 "
            "inner join NamedDesertCivilizations as T2 on T2.CivilizationType = T1.CivilizationType "
            "inner join NamedDeserts as T3 on T3.NamedDesertType = T2.NamedDesertType "
@@ -12,9 +14,8 @@ const char* NamedDesertDesertCivilizationsPropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x2299f30
-void NamedDesertDesertCivilizationsPropertyBuilder::AssignProperty(
-    NamedDesert* row, CivilizationReferenceCollection&& value) {
-    row->SetDesertCivilizations(std::move(value));
+void NamedDesertDesertCivilizationsPropertyBuilder::AssignProperty(NamedDesert * namedDesert, CivilizationReferenceCollection && desertCivilizations) {
+    namedDesert->SetDesertCivilizations(std::move(desertCivilizations));
 }
 
 } // namespace GameCore::Definition

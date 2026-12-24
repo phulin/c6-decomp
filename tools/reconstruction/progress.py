@@ -23,7 +23,7 @@ def records(path):
 
 
 def function_tables(root):
-    """Include native work that has no implementation in the older simulator tree."""
+    """Read the full set of original and supplemental XP2 function notes."""
     folder = root / "docs/functions"
     return sorted(folder.glob("*.tsv")) + sorted((folder / "native").glob("*.tsv"))
 
@@ -31,7 +31,7 @@ def function_tables(root):
 def sites(root):
     """Treat related template and direct markers as one covered address."""
     direct, operations = {}, {}
-    for path in sorted((root / "native/src").rglob("*")):
+    for path in sorted((root / "src").rglob("*")):
         if path.suffix not in {".hpp", ".inl", ".cpp"}:
             continue
         for line in path.read_text().splitlines():
@@ -40,7 +40,7 @@ def sites(root):
                 if m:
                     if m[1] in index:
                         raise ValueError(f"duplicate native marker {m[1]} in {path} and {index[m[1]]}")
-                    index[m[1]] = str(path.relative_to(root / "native"))
+                    index[m[1]] = str(path.relative_to(root))
     problems = []
     by_file = defaultdict(list)
     for address, path in direct.items():
@@ -117,20 +117,21 @@ def annotate(root, direct, original, strong):
         file.write_text(text)
 
 
-def register(table, direct, original, strong, install, weak=()):
+def register(root, direct, original, strong, install, weak=()):
     """Keep the compiler manifest limited to actually emitted, unambiguous symbols."""
+    table = root / "data/ports.tsv"
     rows = {row["rva"]: row for row in records(table)}
     for rva, row in rows.items():
         inline = row["evidence"] in {"inline", "source-inline"}
         marker = str(Path(row["output"]).with_suffix(".inl")) if inline else row["output"]
-        if inline and not (table.parent / marker).is_file():
+        if inline and not (root / marker).is_file():
             # When only a consumer emits the symbol, the body still belongs
             # to the generated header it includes, e.g. PlotCoord.hpp.
             owner = Path(direct.get(rva, ""))
             if owner.suffix != ".inl":
                 raise ValueError(f"{rva} missing inline body for {row['output']}")
             header = owner.relative_to("src").with_suffix(".hpp")
-            if f'#include "{header}"' not in (table.parent / row["output"]).read_text().splitlines():
+            if f'#include "{header}"' not in (root / row["output"]).read_text().splitlines():
                 raise ValueError(f"{rva} missing inline owner {header} in {row['output']}")
             marker = str(owner)
         if row["evidence"] == "included":
@@ -140,7 +141,7 @@ def register(table, direct, original, strong, install, weak=()):
             marker = direct.get(rva, "")
             include = marker.removeprefix("src/")
             if (not marker.startswith("src/") or not marker.endswith(".inl")
-                    or f'#include "{include}"' not in (table.parent / row["output"]).read_text().splitlines()):
+                    or f'#include "{include}"' not in (root / row["output"]).read_text().splitlines()):
                 raise ValueError(f"{rva} missing direct inline include in {row['output']}")
         if marker != direct.get(rva):
             raise ValueError(f"{rva} marker missing from {row['output']}")
@@ -173,7 +174,7 @@ def register(table, direct, original, strong, install, weak=()):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--register", action="store_true", help="record new strong native symbols in ports.tsv")
+    p.add_argument("--register", action="store_true", help="record new strong native symbols in data/ports.tsv")
     p.add_argument("--pair-destructors", action="store_true", help="annotate confirmed destructor variants")
     args = p.parse_args()
     base = ROOT / "target/reconstruction"
@@ -182,9 +183,9 @@ def main():
     direct, shared, operations = sites(ROOT)
     original, strong, weak = symbols(ROOT / "target/cpp/reconstruction/libxp2.a")
     if args.pair_destructors:
-        annotate(ROOT / "native", direct, original, strong)
+        annotate(ROOT, direct, original, strong)
         direct, shared, operations = sites(ROOT)
-    added = register(ROOT / "native/ports.tsv", direct, original, strong, args.register, weak)
+    added = register(ROOT, direct, original, strong, args.register, weak)
     print(f"{added} new strong symbols " + ("registered" if args.register else "available"))
     catalog = {}
     for path in function_tables(ROOT):
@@ -211,7 +212,7 @@ def main():
                     if row["header"]:
                         headers[addr].add(row["header"])
     implicit = defaultdict(set)
-    with (base / "audit/methods.jsonl").open() as f:
+    with (base / "native-audit/methods.jsonl").open() as f:
         for line in f:
             r = json.loads(line)
             addr = r["rva"]
@@ -229,8 +230,6 @@ def main():
                 if r["owner"] in homes:
                     implicit[addr].update(names & original[addr] & weak)
                 reason = "compiler_generated"
-            elif any(a["body_simulation"] or a["simulation"] for a in r["ast"]):
-                reason = "simulation_dependency"
             else:
                 reason = r["signature"]
             reasons[addr] = reason

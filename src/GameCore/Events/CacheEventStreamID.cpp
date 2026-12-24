@@ -3,7 +3,7 @@
 namespace GameCore::Events {
 
 // Linux XP2 RVA 0x2707010
-CacheEventStreamID::CacheEventStreamID(unsigned int hTypeIn, unsigned int uiIDIn) {
+CacheEventStreamID::CacheEventStreamID(uint hTypeIn, uint uiIDIn) {
     hType = hTypeIn;
     uiID = uiIDIn;
 }

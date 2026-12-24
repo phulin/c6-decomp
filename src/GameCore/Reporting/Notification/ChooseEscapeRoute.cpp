@@ -1,48 +1,58 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/ChooseEscapeRoute.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d29d80
-ChooseEscapeRoute::ChooseEscapeRoute() {
-    /* XP2 assembly
-    0x2d29d80: push   rbx
-    0x2d29d81: mov    rbx,rdi
-    0x2d29d84: mov    esi,0x23d49db5
-    0x2d29d89: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d29d8e: mov    rax,QWORD PTR [rip+0xdf6713]        # 3b204a8 <vtable for GameCore::Reporting::Notification::ChooseEscapeRoute+0x2b6c8>
-    0x2d29d95: add    rax,0x10
-    0x2d29d99: mov    QWORD PTR [rbx],rax
-    0x2d29d9c: pop    rbx
-    0x2d29d9d: ret
-    */
-    xp2::unimplemented(0x2d29d80);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d29e10
+bool ChooseEscapeRoute::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d29e20
-Instance ChooseEscapeRoute::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d29da0
+void ChooseEscapeRoute::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = false;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_SPY_CHOOSE_ESCAPE_ROUTE;
 }
 
 // Linux XP2 RVA 0x2d29e40
-void ChooseEscapeRoute::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x23d49db5});
+void ChooseEscapeRoute::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_SPY_CHOOSE_ESCAPE_ROUTE, &Create);
 }
 
-// XP2 pending 0x2d29f00
-ChooseEscapeRoute::~ChooseEscapeRoute() {
-    /* XP2 assembly
-    0x2d29f00: push   rbx
-    0x2d29f01: mov    rbx,rdi
-    0x2d29f04: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d29f09: mov    rdi,rbx
-    0x2d29f0c: pop    rbx
-    0x2d29f0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d29f00);
+// Linux XP2 RVA 0x2d29e70
+void ChooseEscapeRoute::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d29e20
+Instance* ChooseEscapeRoute::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseEscapeRoute.cpp",
+            67, 51, 0) ChooseEscapeRoute();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d29dd0
+bool ChooseEscapeRoute::IsExpired() const {
+    const auto& player = GetPlayer();
+    if (player.IsHuman() && player.GetEspionage().HasEscapingSpy()) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

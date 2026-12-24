@@ -1,48 +1,64 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Reporting/Notification/ConsiderCongress.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2b0b0
-ConsiderCongress::ConsiderCongress() {
-    /* XP2 assembly
-    0x2d2b0b0: push   rbx
-    0x2d2b0b1: mov    rbx,rdi
-    0x2d2b0b4: mov    esi,0x35600c64
-    0x2d2b0b9: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2b0be: mov    rax,QWORD PTR [rip+0xdee5eb]        # 3b196b0 <vtable for GameCore::Reporting::Notification::ConsiderCongress+0x23fe0>
-    0x2d2b0c5: add    rax,0x10
-    0x2d2b0c9: mov    QWORD PTR [rbx],rax
-    0x2d2b0cc: pop    rbx
-    0x2d2b0cd: ret
-    */
-    xp2::unimplemented(0x2d2b0b0);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d2b1e0
+bool ConsiderCongress::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d2b1f0
-Instance ConsiderCongress::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
+// Linux XP2 RVA 0x2d2b0d0
+void ConsiderCongress::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = true;
+    m_bBlocksTurnAdvancement = true;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_WORLD_CONGRESS_LOOK;
 }
 
 // Linux XP2 RVA 0x2d2b210
-void ConsiderCongress::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x35600c64});
+void ConsiderCongress::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_WORLD_CONGRESS_SPECIAL_SESSION_BLOCKING, &Create);
 }
 
-// XP2 pending 0x2d2b2e0
-ConsiderCongress::~ConsiderCongress() {
-    /* XP2 assembly
-    0x2d2b2e0: push   rbx
-    0x2d2b2e1: mov    rbx,rdi
-    0x2d2b2e4: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2b2e9: mov    rdi,rbx
-    0x2d2b2ec: pop    rbx
-    0x2d2b2ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d2b2e0);
+// Linux XP2 RVA 0x2d2b240
+void ConsiderCongress::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2b1f0
+Instance* ConsiderCongress::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ConsiderCongress.cpp",
+            66, 51, 0) ConsiderCongress();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+}
+
+// Linux XP2 RVA 0x2d2b100
+bool ConsiderCongress::IsExpired() const {
+    using Alloc = ::Types::LinearAlloc::Default<1, 0>;
+    ::Types::Vector<DiscussionTypes, Alloc> discussions;
+    ::Types::Vector<PlayerTypes, Alloc> targets;
+    ::Types::Vector<ProposalRestrictionReasons, Alloc> reasons;
+    return Player::Congress::Get(GetPlayerID()).GetLastTurnConsideredCongress() ==
+            Context::Globals::GetGame()->GetCurrentGameTurn() ||
+        !Congress::Manager::Get().GetDiscussionsToDecideOn(discussions, targets, reasons, GetPlayerID());
 }
 
 } // namespace GameCore::Reporting::Notification

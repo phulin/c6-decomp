@@ -1,43 +1,52 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AttachModifierEffect.hpp"
-
-#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.inl"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/Instance.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd430
 GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    ModifierData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto id = processor.GetStringValue("ModifierId", nullptr);
-    if (id.empty()) return nullptr;
-    auto data = std::make_unique<ModifierData>();
-    auto* game = Context::Globals::GetGame();
-    if (auto definition = game->effects->GetModifierSystem().GetModifierDefinition(id))
-        game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
-            std::make_shared<Simulation::Modifiers::DefinitionRef>(definition), data->m_subModifier);
-    return data.release();
+    if (!id.empty()) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            355, 0x33, 0) ModifierData;
+        const auto definition = Context::Globals::GetGame()->GetGameEffects()
+            ->GetModifierSystem().GetModifierDefinition(id);
+        if (definition) {
+            Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+                definition, data->m_subModifier);
+        }
+    }
+    return data;
 }
 
 // Linux XP2 RVA 0x20bd5d0
 bool AttachModifierEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
     if (!baseData) return false;
-    GameModifierAnalysis nested(analysis);
-    const auto& modifier = static_cast<const ModifierData*>(baseData)->m_subModifier;
-    if (!GameEffectAnalyzer::AnalyzeModifier(nested, modifier, changes)) return false;
-    analysis.ExpectedBonusValue = nested.ExpectedBonusValue;
-    return true;
+    const auto* data = static_cast<const ModifierData*>(baseData);
+    GameModifierAnalysis newModifierAnalysis(analysis);
+    if (Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+            .AnalyzeModifier(newModifierAnalysis, data->m_subModifier, changes)) {
+        analysis.ExpectedBonusValue = newModifierAnalysis.ExpectedBonusValue;
+        return true;
+    }
+    return false;
 }
-
-// Linux XP2 RVA 0x20dd330
-AttachModifierEffect::ModifierData::ModifierData() = default;
-
-// Linux XP2 RVA 0x20e0c80
-// Linux XP2 RVA 0x20e0cb0
-AttachModifierEffect::ModifierData::~ModifierData() = default;
 
 } // namespace GameCore::AI

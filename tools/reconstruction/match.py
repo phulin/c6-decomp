@@ -1,4 +1,4 @@
-"""Compare native C++ functions against Linux XP2 without linking the simulator."""
+"""Compare native C++ functions against Linux XP2 without linking the library."""
 import argparse
 from collections import Counter, defaultdict
 import csv
@@ -22,20 +22,20 @@ MATCHES = {"exact", "relocated"}
 
 
 def select(args):
-    with (ROOT / "native/ports.tsv").open() as stream:
+    with (ROOT / "data/ports.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     if args.calibrate:
         files = sample(args.loops)
         selected = [dict(r, split=files[r["output"]]) for r in rows if r["output"] in files]
         if {r["output"] for r in selected} != set(files):
-            raise ValueError("calibration files missing from native/ports.tsv")
+            raise ValueError("calibration files missing from data/ports.tsv")
         return selected
     if args.file or args.all:
         if args.all:
             return [dict(row, split="registered") for row in rows]
         files = defaultdict(list)
         for filename, *addresses in args.file:
-            output = str(Path(filename).resolve().relative_to(ROOT / "native"))
+            output = str(Path(filename).resolve().relative_to(ROOT))
             files[output].extend(hex(int(address, 16)) for address in addresses)
         if args.rvas:
             if len(files) != 1:
@@ -265,9 +265,9 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
     if not needed:
         return {}
     definitions = defaultdict(list)
-    with (ROOT / "native/ports.tsv").open() as stream:
+    with (ROOT / "data/ports.tsv").open() as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
-            definitions[row["linkage"]].append(ROOT / "native" / row["output"])
+            definitions[row["linkage"]].append(ROOT / row["output"])
 
     # Only a full catalog build includes all template instantiation units.
     weak = {peer: name for peer, name in needed.items() if peer not in definitions}
@@ -361,7 +361,7 @@ def run(args):
     rows = select(args)
     groups = defaultdict(list)
     for row in rows:
-        source = args.source or args.object or ROOT / "native" / row["output"]
+        source = args.source or args.object or ROOT / row["output"]
         groups[source].append(row)
     if args.catalog:
         from match_catalog import catalog, coverage, sources

@@ -1,10 +1,12 @@
+#include <utility>
 #include "GameCore/Definition/GovernorPromotionGovernorCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Governor.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2295630
-const char* GovernorPromotionGovernorCollectionPropertyBuilder::GetPropertySql() {
+const char * GovernorPromotionGovernorCollectionPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from Governors as T1 "
            "inner join GovernorPromotionSets as T2 on T2.GovernorType = T1.GovernorType "
            "inner join GovernorPromotions as T3 on T3.GovernorPromotionType = T2.GovernorPromotion "
@@ -12,9 +14,8 @@ const char* GovernorPromotionGovernorCollectionPropertyBuilder::GetPropertySql()
 }
 
 // Linux XP2 RVA 0x22956e0
-void GovernorPromotionGovernorCollectionPropertyBuilder::AssignProperty(
-    GovernorPromotion* row, GovernorReferenceCollection&& value) {
-    row->SetGovernorCollection(std::move(value));
+void GovernorPromotionGovernorCollectionPropertyBuilder::AssignProperty(GovernorPromotion * governorPromotion, GovernorReferenceCollection && governorCollection) {
+    governorPromotion->SetGovernorCollection(std::move(governorCollection));
 }
 
 } // namespace GameCore::Definition

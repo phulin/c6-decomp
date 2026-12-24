@@ -1,3 +1,0 @@
-#include "GameCore/Barbarian/UniqueUnitClaimData.hpp"
-
-// XP2 test 0x263c800 UniqueUnitClaimData::toString

@@ -1,51 +1,56 @@
-#include "GameCore/Definition/GreatWork_YieldChange.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Yield.hpp"
+
+// Linux XP2 RVA 0x22396a0
+void GameCore::Definition::GreatWork_YieldChange::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22396b0
+void GameCore::Definition::GreatWork_YieldChange::SetYieldChange(int32 yieldChange) {
+    this->m_YieldChange = yieldChange;
+}
+
+// Linux XP2 RVA 0x22965a0
+int32 GameCore::Definition::GreatWork_YieldChange::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22da3b0
+void GameCore::Definition::GreatWork_YieldChange::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fe280
-void GreatWork_YieldChange::SetGreatWorkType(const char* greatWorkType) {
-    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+void GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+    } else {
+        m_GreatWorkType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fe2a0
-void GreatWork_YieldChange::SetYieldType(const char* yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+void GreatWork_YieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
-// Linux XP2 RVA 0x2239640
-GreatWork_YieldChange::GreatWork_YieldChange() = default;
+// Linux XP2 RVA 0x2296a30
+void GreatWork_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
+
+// Linux XP2 RVA 0x231c850
+void GreatWork_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227d090
 // Linux XP2 RVA 0x227d0c0
 GreatWork_YieldChange::~GreatWork_YieldChange() = default;
 
-// Linux XP2 RVA 0x231c850
-void GreatWork_YieldChange::ResolveProperties(Database::IDatabaseQuery1*) {}
-
 } // namespace GameCore::Definition
-
-
-namespace GameCore::Definition {
-
-    // Linux XP2 RVA 0x22965a0
-    [[nodiscard]] std::int32_t GreatWork_YieldChange::GetDatabaseRowId() const { return m_DatabaseRowId; }
-
-    // Linux XP2 RVA 0x22396a0
-    void GreatWork_YieldChange::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-
-    // Linux XP2 RVA 0x22da3b0
-    void GreatWork_YieldChange::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-
-    // Linux XP2 RVA 0x22396b0
-    void GreatWork_YieldChange::SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
-
-    // Linux XP2 RVA 0x2296a30
-    void GreatWork_YieldChange::SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
-
-    // Linux XP2 RVA 0x2059300
-    [[nodiscard]] const Yield* GreatWork_YieldChange::GetYieldReference() const { return m_YieldReference; }
-
-    // Linux XP2 RVA 0x20592f0
-    [[nodiscard]] std::int32_t GreatWork_YieldChange::GetYieldChange() const { return m_YieldChange; }
-
-}

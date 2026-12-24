@@ -4,36 +4,15 @@ The [function records](functions/training.tsv) cover 15 distinct Linux XP2
 addresses, all implemented. The city manager at `0x28b9740`
 uses the same [unit roster and map](starting_grants.md) as starting grants.
 
-## Binding the city
+## City state
 
-Set `UnitTraining::creation` on the [production queue](production.md) to a
-`CityTraining` for the current owner, city ID and center. Bind the owner's
-[statistics](stats.md) with its player pointer, definition table and counts.
-Use the same collection indices, combat, domain and speed in the grants and
-training catalogs. The queue now borrows a mutable player cost cache.
 The ordinary training and [purchase](purchase.md) paths both pass the city
 center and disable player replacement. District completion enables it and
 uses formation zero. An explicit district grant handler still takes priority.
-Omitting the binding keeps the existing creation and purchase callbacks.
 
-* Initialize the placement map, grant player, terrain queries, prior occupants
-  and formation locations. Supply the city's districts in order. Their military
-  domains may use the definition name or the existing resolved integer.
-  Bind the [founding world](found_city.md) for coastal and city-domain checks.
-  Without it, supply `coastal` and the purchase's `center_allows_domain_zero`.
-* For aircraft, bind `TrainingDistricts` with one key per plot and the current
-  [district records](improvement_capture.md) grouped by valid player. Supply
-  the same `ObjectPairing` used for rebase. Keep district keys, state and
-  spans current across ownership, completion and capacity changes.
-* Religious units read the queue's city religion, then the explicit training
-  binding if the queue has none. A bound founding world can supply the
-  city's religion by owner and ID, and the game religion manager. The
+* The
   [unit religion](religious_units.md) setter takes the training or game
-  manager's `religion_hashes` in definition order. Without this lookup,
-  use resolved collection indices. A positive extra promotion
-  count on that same city religion becomes stored unit promotions. Supply the ordered prerequisite buildings for
-  archaeologists, using −1 for unresolved references. Bind subscribers
-  without invalidating the active objects, district traversal or definitions.
+  manager's `religion_hashes` in definition order.
 
 ## Native ordering
 
@@ -44,8 +23,7 @@ the decoded command has its own coordinate.
 1. Resolve an optional replacement, then the definition. A positive combat
    value enables the military district pass. Every qualifying district
    replaces the current destination. The code checks occupation twice for
-   a matching military domain. Fallout and pillage checks apply to the
-   district type. A missing district ends the type lookup at 0x288535f,
+   a matching military domain. A missing district ends the type lookup at 0x288535f,
    but the outer loop skips that entry and continues. A nonstackable
    unit scans all residents on its layer using the low 16 bits of each
    slot ID to look up the current unit.
@@ -71,7 +49,7 @@ the decoded command has its own coordinate.
    the new unit unplaced. Religious promotions, archaeology home city
    and the first resolved prerequisite building follow. Changing the
    building replaces its subscription.
-4. Call placement with validation and ignore its result. A rejection can
+4. A rejection can
    leave a live unplaced unit. Dispatch the city creation signal when the
    owner is at most 63 and differs from −1. Record statistics and recompute
    the cost, even after failed placement. Queue completion runs its own
@@ -82,7 +60,7 @@ the decoded command has its own coordinate.
    reads a fresh roster view including the new unit. Other models use the
    base cost. Speed scaling precedes the cache write in every case.
 
-## Evidence and limits
+## Evidence
 
 The disassembly and local inventory edges use the pinned Linux XP2 library
 with SHA-256 prefix `a0b6611f45ed28fa`. The two archived Scout regressions in
@@ -99,18 +77,10 @@ specific version 28 unit records, offsets 4, 8, 28, 32 and 49 give ID 196610,
 hash `0x6f961899`, coordinates (18, 11) and formation 196610. The version 1
 formation records give ID at 4, location at 8 and 12, moves at 20, domain 2
 at 24 and one member at 48 and 52. The selected and completed random
-components are byte-identical for both actions. The test checks gameplay
-seed 3017048674, 601 calls, zero resets and synchronous byte 1. The lock
-count stays at its supplied zero and is absent from the serialized RNG.
+components are byte-identical for both actions.
 The training amounts come from `city-batch.jsonl`. The purchase balance and
 admission sequence come from `c6-re/evidence/linux/city-purchase-native-50818.json`.
 
-The initial two roster slots, definition views and placement queries are
-supplied. These checks compare selected fields only. The other cases use
-synthetic inputs, including the single gameplay draw for a named archaeologist.
-No engine ran. Keep the training and grant catalogs aligned. The city uses
+The city uses
 the training definition's hash when provided and otherwise reads the grant
-definition's hash. The live player manager must have allocated the owner.
-Synthetic fixtures without a player manager supply the grant roster.
-Placement and component subscriptions depend on their bindings. The caller
-maintains external turn and stats views. Subscribers may draw RNG.
+definition's hash. The live player manager must have allocated the owner. Subscribers may draw RNG.

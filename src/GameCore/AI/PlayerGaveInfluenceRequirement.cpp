@@ -1,10 +1,9 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlayerGaveInfluenceRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
 
 namespace GameCore::AI {
@@ -12,35 +11,37 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20f0720
 GameRequirementAnalysis::DataPtr PlayerGaveInfluenceRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    const auto found = arguments.find("MinimumTokens");
-    if (found == arguments.end()) return nullptr;
-    auto data = std::make_unique<InfluenceTypeData>();
-    GameEffects::LexicalConversion::Convert(found->second, data->m_requiredAmount);
-    return data.release();
+    InfluenceTypeData* data = nullptr;
+    const auto tokensIt = arguments.find("MinimumTokens");
+    if (tokensIt != arguments.end()) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            1267, 0x33, 0) InfluenceTypeData;
+        GameEffects::LexicalConversion::Convert(tokensIt->second, data->m_requiredAmount);
+    }
+    return data;
 }
 
 // Linux XP2 RVA 0x20f07f0
-bool PlayerGaveInfluenceRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (analysis.Opponent == PlayerTypes{-1} || !data || !analysis.Player) return false;
-    const auto* envoys = analysis.Player->game->GetSignals().envoys;
-    const int recipient = int(analysis.Opponent);
-    if (!envoys || !envoys->players.contains(recipient)) return false;
-    const int received = envoys->GetTokensReceived(recipient, analysis.Player->GetID());
-    return int(unsigned(received) + analysis.Count) >= static_cast<const InfluenceTypeData*>(data)->m_requiredAmount;
+bool PlayerGaveInfluenceRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Opponent != GameCore::PlayerTypes::NO_PLAYER && analysis.Player != nullptr && data != nullptr) {
+        const int& influenceNeeded = static_cast<const InfluenceTypeData*>(data)->m_requiredAmount;
+        const GameCore::Player::Instance& opponent =
+            GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
+        return influenceNeeded <=
+            opponent.GetInfluence().GetTokensReceived(analysis.Player->GetID()) + analysis.Count;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20f0860
 GameRequirementAnalysis::DataPtr PlayerGaveInfluenceRequirement::clone(DataPtr data) const {
-    if (!data) return nullptr;
-    auto* copy = new InfluenceTypeData;
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1286, 0x33, 0) InfluenceTypeData;
     copy->m_requiredAmount = static_cast<const InfluenceTypeData*>(data)->m_requiredAmount;
     return copy;
 }
-
-// Linux XP2 RVA 0x20f34f0
-PlayerGaveInfluenceRequirement::InfluenceTypeData::InfluenceTypeData() = default;
-
-// Linux XP2 RVA 0x20f3bc0
-PlayerGaveInfluenceRequirement::InfluenceTypeData::~InfluenceTypeData() = default;
 
 } // namespace GameCore::AI

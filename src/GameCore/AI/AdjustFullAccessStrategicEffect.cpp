@@ -1,45 +1,52 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustFullAccessStrategicEffect.hpp"
-
-#include "GameCore/City/GrowthSources.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d8cc0
-GameEffectAnalysis::AnalysisData* AdjustFullAccessStrategicEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustFullAccessStrategicEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    FullAccessData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool access = processor.GetBooleanValue("Access", true);
-    auto data = std::make_unique<FullAccessData>();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7925, 0x33, 0) FullAccessData;
     data->m_Access = access;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d8d80
 bool AdjustFullAccessStrategicEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
     const auto* data = static_cast<const FullAccessData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player) return true;
-    for (const auto& row : Definitions::GetResourceDefinitions()) {
-        if (Simulation::GrowthPlots::GetResourceClassTypeHash(*row) != Utilities::MakeHash("RESOURCECLASS_STRATEGIC"))
-            continue;
-        if (!analysis.Player->GetResources()) return false;
-        const auto gain = ValueManager::GainResourceValue(*analysis.Player, ResourceTypes(row->GetCollectionIndex()),
-            data->m_Access ? 1 : -1, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        const auto value = ValueManager::DiscountFixedAmount(FixedPoint{gain.AsInt()},
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    if (analysis.Player) {
+        for (const auto& resource : Definitions::GetResourceDefinitions()) {
+            if (resource->GetResourceClassTypeHash() !=
+                Utilities::MakeHash("RESOURCECLASS_STRATEGIC"))
+                continue;
+
+            const int eachValue = ValueManager::GainResourceValue(
+                *analysis.Player,
+                static_cast<ResourceTypes>(resource->GetCollectionIndex()),
+                data->m_Access * 2 - 1, FixedPoint{analysis.DiscountRate},
+                analysis.StartTurn, analysis.TimeHorizon).AsInt();
+            analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+                FixedPoint{eachValue}, FixedPoint{analysis.DiscountRate},
+                analysis.StartTurn).AsInt();
+        }
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20e06b0
-AdjustFullAccessStrategicEffect::FullAccessData::FullAccessData() = default;
-
-// Linux XP2 RVA 0x20e28b0
-AdjustFullAccessStrategicEffect::FullAccessData::~FullAccessData() = default;
 
 } // namespace GameCore::AI

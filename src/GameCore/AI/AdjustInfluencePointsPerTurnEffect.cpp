@@ -1,13 +1,26 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustInfluencePointsPerTurnEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "GameCore/AI/InfluenceAnalysis.hpp"
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c9af0
-GameEffectAnalysis::AnalysisData* AdjustInfluencePointsPerTurnEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &InfluenceData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustInfluencePointsPerTurnEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3788, 0x33, 0) InfluenceData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20c9be0
@@ -16,15 +29,17 @@ bool AdjustInfluencePointsPerTurnEffect::Analyze(
     const auto* data = static_cast<const InfluenceData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    const auto income = Simulation::InfluenceAnalysis::Normalize(analysis, data->m_amount);
-    Simulation::YieldAnalysis::AddIncome(analysis, income);
+
+    const auto income = ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint{data->m_amount}, GameCore::PSEUDOYIELD_INFLUENCE,
+        analysis.Player, GameCore::PlayerTypes{-1});
+    const auto value =
+        ValueManager::DiscountIncomeStream(
+            income, GameCore::FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+        ValueManager::DiscountIncomeStream(
+            income, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20deb00
-AdjustInfluencePointsPerTurnEffect::InfluenceData::InfluenceData() = default;
-
-// Linux XP2 RVA 0x20e16d0
-AdjustInfluencePointsPerTurnEffect::InfluenceData::~InfluenceData() = default;
 
 } // namespace GameCore::AI

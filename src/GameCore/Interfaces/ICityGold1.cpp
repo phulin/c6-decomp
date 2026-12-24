@@ -1,9 +1,9 @@
 #include "GameCore/Interfaces/ICityGold1.hpp"
+#include "GameCore/CityGold/Reflection/Variants1.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7bc40
-ICityGold1::ICityGold1() = default;
 
 // Linux XP2 RVA 0x2c7bc60
 ::Types::GUID ICityGold1::GetInterfaceId() {

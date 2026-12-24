@@ -1,85 +1,114 @@
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/Commands/HeroCompleteDistrict.hpp"
-#include "GameCore/Unit/Commands/Handlers.hpp"
-
-#include "HeroCommandState.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d84650
-void HeroCompleteDistrict::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
-    registry.Register(Create(state));
+void HeroCompleteDistrict::Register() {
+    Manager{}.Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d846d0
-std::unique_ptr<HeroCompleteDistrict> HeroCompleteDistrict::Create(HeroCommands& state) {
-    return std::make_unique<HeroCompleteDistrict>(state);
+HeroCompleteDistrict* HeroCompleteDistrict::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CompleteDistrict.cpp",
+        34, 51, 0) HeroCompleteDistrict();
 }
 
 // Linux XP2 RVA 0x2d84740
-HeroCompleteDistrict::HeroCompleteDistrict(HeroCommands& state)
-    : HeroBaseHandler(state, 0xcc3352ac) {
+HeroCompleteDistrict::HeroCompleteDistrict() {
+    m_uiCommandTypeHash = Types::COMPLETE_DISTRICT;
     m_iChargesRequired = 2;
     Initialize();
 }
 
 // Linux XP2 RVA 0x2d84790
-bool HeroCompleteDistrict::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
-    const auto* plot = current(actor);
+bool HeroCompleteDistrict::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                    bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    bool bValidTarget = false;
+    eastl::vector<Localization::String> errors;
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
     if (!plot) return false;
-    const int owner = state.manager.world->cities.plots.at(plot->index).owner;
-    if (owner != -1 && state.relations.IsAtWar(actor.unit.owner, owner))
-        return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_AT_WAR") || preview;
-    const auto* record = city(*plot);
-    const auto* districts = record ? record->queue.effects.districts : nullptr;
-    const auto* district = districts ? districts->GetDistrictAt(plot->index) : nullptr;
-    if (!district || district->IsComplete())
-        return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_INCOMPLETE_DISTRICT") || preview;
-    return true;
+
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (kPlayer.GetDiplomacy().IsAtWarWith(plot->GetOwner())) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_AT_WAR");
+        errors.push_back(error);
+    } else {
+        const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+        if (district == nullptr || district->IsComplete()) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_INCOMPLETE_DISTRICT");
+            errors.push_back(error);
+        } else {
+            bValidTarget = true;
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+        }
+    }
+
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d84980
-void HeroCompleteDistrict::Start(Actor& actor, const Command& command) {
-    const auto* plot = current(actor);
-    auto* record = plot ? city(*plot) : nullptr;
-    if (!record || !record->queue.effects.districts) return;
-    const auto* district = record->queue.effects.districts->GetDistrictAt(plot->index);
-    if (!district || district->GetType() == -1) return;
-    record->EditBuildQueue().CreateDistrict(district->GetType(), plot->index, 100);
-    finish(actor, command);
-}
+void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
 
-// XP2 pending 0x2d84af0
-GameCore::Unit::Commands::Request HeroCompleteDistrict::MakeRequest() {
-    /* XP2 assembly
-    0x2d84af0: push   r14
-    0x2d84af2: push   rbx
-    0x2d84af3: push   rax
-    0x2d84af4: mov    rbx,rdi
-    0x2d84af7: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x2d84afc: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d84b01: mov    rcx,QWORD PTR [rax]
-    0x2d84b04: mov    esi,0xcc3352ac
-    0x2d84b09: mov    rdi,rax
-    0x2d84b0c: call   QWORD PTR [rcx+0x90]
-    0x2d84b12: mov    DWORD PTR [rbx],eax
-    0x2d84b14: mov    rax,rbx
-    0x2d84b17: add    rsp,0x8
-    0x2d84b1b: pop    rbx
-    0x2d84b1c: pop    r14
-    0x2d84b1e: ret
-    0x2d84b1f: mov    r14,rax
-    0x2d84b22: mov    rdi,rbx
-    0x2d84b25: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2d84b2a: mov    rdi,r14
-    0x2d84b2d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d84af0);
-}
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
 
-// Linux XP2 RVA 0x2d84b40
-HeroCompleteDistrict::~HeroCompleteDistrict() = default;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return;
+
+    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+
+    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (!district) return;
+
+    if (district->GetType() == GameCore::DistrictTypes{-1}) return;
+
+    city->EditBuildQueue().CreateDistrict(district->GetType(), location, 100);
+
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
 
 } // namespace GameCore::Unit::Commands

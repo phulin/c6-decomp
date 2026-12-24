@@ -1,8 +1,8 @@
 #include "GameCore/Rules/Civics/Shared/Instance.hpp"
 
-namespace GameCore::Rules::Civics {
+namespace GameCore::Rules::Civics::Shared {
 
 // Linux XP2 RVA 0x26ac6e0
-Shared::Instance::Instance() = default;
+Instance::Instance() = default;
 
-}
+} // namespace GameCore::Rules::Civics::Shared

@@ -25,8 +25,7 @@ and unpacks it into `target/reconstruction`. For offline setup, place the
 archive at `target/reconstruction/EASTL-3.05.02.tar.gz` before running it.
 
 The check, standalone, layout and umbrella AST tools share the configured
-EABase headers and select open-source EASTL 3.05.02 separately from the
-simulator. This release has the [XP2 three-pointer vector and string
+EABase headers and use open-source EASTL 3.05.02. This release has the [XP2 three-pointer vector and string
 layouts](../../docs/templates/eastl/VectorBase.md) with an empty allocator,
 32-bit container sizes and uncached lists. The XP2 hash map of two unsigned
 integers occupies 40 bytes (DWARF DIE `0x80d60`). These checks establish

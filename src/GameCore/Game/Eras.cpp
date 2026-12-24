@@ -1,104 +1,464 @@
-#include "Simulation/CityTransfer/Player.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "Serialization/SaveLabel.hpp"
-#include "Simulation/GameplayNotifications.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Game/Eras.hpp"
-#include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Game/Religion.hpp"
-#include "GameCore/City/Religion.hpp"
-#include "GameCore/Player/Culture.hpp"
-#include "GameCore/Unit/Instance.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Context/Instance.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Definition/CommemorationType.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/Era_XP2.hpp"
+#include "GameCore/Definition/Era_XP1.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Moment.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/Properties/Types.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/EraParameters.inl"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Game/Initializer.hpp"
+#include "GameCore/Optional.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Game/EraThreshold.inl"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Game/EraAccess.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/InstanceLiberator.inl"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/History/Manager.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/CityID.hpp"
-
-#include <EASTL/sort.h>
-#include <algorithm>
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Localization/Functions.hpp"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Context/EditGame.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/TurnManager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/MilitaryFormationTypes.hpp"
+#include "GameCore/Combat/CombatMemberTypes.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Definition/Building_GreatWork.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Formation/Instance.hpp"
 #include <cmath>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <utility>
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "Platform/Memory.hpp"
+#include <EASTL/algorithm.h>
+#include <EASTL/sort.h>
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "Types/Vector.inl"
+#include "String/Basic.hpp"
 
-namespace Simulation::Eras {
-namespace {
-
-constexpr Int maximum = std::numeric_limits<Int>::max();
-constexpr Hash age_report = 0x2c333ac8;
-bool valid(const auto& rows, Int i) {
-    return i >= 0 && static_cast<std::size_t>(i) < rows.size();
-}
-
-Int add(Int a, Int b) {
-    return static_cast<Int>(static_cast<std::uint32_t>(a) + b);
-}
-
-Int subtract(Int a, Int b) {
-    return static_cast<Int>(static_cast<std::uint32_t>(a) - b);
-}
-
-Int multiply(Int a, Int b) {
-    return static_cast<Int>(static_cast<std::uint32_t>(a) * b);
-}
-
-Int starting_era(const GameCore::Configuration::Game::Instance& config) {
-    if (config.start_era < config.eras.size()) return static_cast<Int>(config.start_era);
-    auto it = std::ranges::find(config.eras, config.start_era, &Initialization::Era::type);
-    return it == config.eras.end() ? -1 : static_cast<Int>(it - config.eras.begin());
-}
-
-void report(const Effects& effects, Hash type, Int first, std::optional<Int> second = {}) {
-    if (effects.report) effects.report(type, first, second);
-}
-
-} // namespace
-
-// Linux XP2 RVA 0x2d578f0
-Int ClampToInt(std::int64_t value) {
-    return static_cast<Int>(std::clamp<std::int64_t>(value, -maximum, maximum));
-}
-
-// Linux XP2 RVA 0x2d57930
-Int ScaleByPercentageClamped(Int value, Int percent) {
-    return ClampToInt(static_cast<std::int64_t>(value) * percent / 100);
-}
-
-// Linux XP2 RVA 0x2be3980
-Int Speed::GameSpeedScalingMultiplier(Int value, Hash type) const {
-    for (const auto& row : scaling) {
-        if (row.type != type) continue;
-        for (const auto& [standard, scaled] : row.durations) {
-            if (standard == value) return scaled;
-        }
-        return ScaleByPercentageClamped(value, row.percent);
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2be3a70
-Int Speed::AdjustForGameSpeed(Int value, Hash type) const {
-    if (cost_percent) {
-        const Int adjusted = GameSpeedScalingMultiplier(value, type);
-        if (adjusted != 0) return adjusted;
-    }
-    return ScaleByPercentageClamped(value, cost_percent.value_or(100));
-}
-
-void EraListeners::Clear() {
-    for (auto& remove : handles) remove();
-    handles.clear();
-}
-
-}
+namespace GameCore { extern YieldTypes YIELD_SCIENCE; }
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29946a0
+Eras::PlayerThresholds::PlayerThresholds() {
+    Reset();
+}
+
+// Linux XP2 RVA 0x29946e0
+void Eras::PlayerThresholds::Reset() {
+    SetBaseline(0);
+    vThresholdShifts.clear();
+    vThresholdShifts.resize(11, 0);
+}
+
+// Linux XP2 RVA 0x2994720
+void Eras::PlayerThresholds::SetBaseline(int iValue) {
+    iBaseline = iValue;
+    iGoldenAgeBaseThreshold = iValue;
+    iGoldenAgeBaseThreshold += Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->GOLDEN_AGE_SCORE_BASE_THRESHOLD(),
+        GameCore::GameSpeed_ScalingTypes::SCALING_SLIGHT);
+    iDarkAgeBaseThreshold = iBaseline;
+    iDarkAgeBaseThreshold += Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD(),
+        GameCore::GameSpeed_ScalingTypes::SCALING_SLIGHT);
+}
+
+// Linux XP2 RVA 0x2994970
+GameCore::Game::Eras* Eras::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Eras.cpp",
+        0x1c4, 0x33, 0) Eras();
+}
+
+// Linux XP2 RVA 0x29949e0
+Eras::Eras()
+    : GameCore::Game::Component::IInstance(),
+      m_syncArchive(*this, AutoVariableString("GameEras"), AutoVariable::GetSyncManager()),
+      m_eCurrentGameEra(AutoVariableString("m_eCurrentGameEra"), m_syncArchive, GameCore::EraTypes(-1), false),
+      m_iCurrentEraStartTurn(AutoVariableString("m_iCurrentEraStartTurn"), m_syncArchive, -1, false),
+      m_iNextEraCountdown(AutoVariableString("m_iNextEraCountdown"), m_syncArchive, -1, false),
+      m_bPlayerErasChanged(AutoVariableString("m_bPlayerErasChanged"), m_syncArchive, false, false),
+      m_bStartingThresholdsCalculated(AutoVariableString("m_bStartingThresholdsCalculated"), m_syncArchive, false, false),
+      m_vCurrentGoldenAges(AutoVariableString("m_vCurrentGoldenAges"), m_syncArchive),
+      m_vCurrentDarkAges(AutoVariableString("m_vCurrentDarkAges"), m_syncArchive),
+      m_vSuperGoldenAgeCredits(AutoVariableString("m_vSuperGoldenAgeCredits"), m_syncArchive),
+      m_vAlwaysAllowCommemorationQuestCounts(AutoVariableString("m_vAlwaysAllowCommemorationQuestCounts"), m_syncArchive),
+      m_vExtraEraScorePerPrideMoment(AutoVariableString("m_vExtraEraScorePerPrideMoment"), m_syncArchive),
+      m_vMinScoreForExtraEraScore(AutoVariableString("m_vMinScoreForExtraEraScore"), m_syncArchive),
+      m_vCurrentScores(AutoVariableString("m_vCurrentScores"), m_syncArchive),
+      m_vPreviousScores(AutoVariableString("m_vPreviousScores"), m_syncArchive),
+      m_vPreviousPreviousScores(AutoVariableString("m_vPreviousPreviousScores"), m_syncArchive),
+      m_vCurrentChoices(AutoVariableString("m_vCurrentChoices"), m_syncArchive),
+      m_vCurrentThresholds(AutoVariableString("m_vCurrentThresholds"), m_syncArchive),
+      m_vPreviousThresholds(AutoVariableString("m_vPreviousThresholds"), m_syncArchive) {}
+
+// Linux XP2 RVA 0x29967e0
+void Eras::GetPlayerCommemorateChoices(GameCore::PlayerTypes ePlayer, CommemorateOptions& vChoices) const {
+    vChoices.clear();
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    vChoices = m_vCurrentChoices.get()[iPlayer].vCommemorateOptions;
+}
+
+// Linux XP2 RVA 0x2996880
+int Eras::GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[iPlayer].GetTotalScore();
+}
+
+// Linux XP2 RVA 0x29968d0
+int Eras::GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vPreviousScores.get().size())) return 0;
+    return m_vPreviousScores.get()[iPlayer].GetTotalScore();
+}
+
+// Linux XP2 RVA 0x2996920
+bool Eras::HasActiveCommemoration(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTypes eCommemoration) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || eCommemoration == static_cast<GameCore::CommemorationTypes>(-1)) return false;
+    if (iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return false;
+    const auto& vActive = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
+    for (GameCore::CommemorationTypes eActiveCommemoration : vActive) {
+        if (eActiveCommemoration == eCommemoration) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29969a0
+void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, ActiveCommemorations& vCommemorations) const {
+    vCommemorations.clear();
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    vCommemorations = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
+}
+
+// Linux XP2 RVA 0x2996a30
+int Eras::GetPlayerGoldenAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentThresholds.get().size()))
+        return m_vCurrentThresholds.get()[iPlayer].GetGoldenAgeThreshold();
+    return Context::Globals::GetParameters()->GOLDEN_AGE_SCORE_BASE_THRESHOLD();
+}
+
+// Linux XP2 RVA 0x2996a80
+int Eras::GetPlayerDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentThresholds.get().size()))
+        return m_vCurrentThresholds.get()[iPlayer].GetDarkAgeThreshold();
+    return Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD();
+}
+
+// Linux XP2 RVA 0x2996ad0
+int Eras::GetPlayerPreviousGoldenAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vPreviousThresholds.get().size()))
+        return m_vPreviousThresholds.get()[iPlayer].GetGoldenAgeThreshold();
+    return Context::Globals::GetParameters()->GOLDEN_AGE_SCORE_BASE_THRESHOLD();
+}
+
+// Linux XP2 RVA 0x2996b20
+int Eras::GetPlayerPreviousDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vPreviousThresholds.get().size()))
+        return m_vPreviousThresholds.get()[iPlayer].GetDarkAgeThreshold();
+    return Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD();
+}
+
+// Linux XP2 RVA 0x2996bb0
+void Eras::ChangeExtraScorePerPrideMoment(GameCore::PlayerTypes ePlayer, int iDelta) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vExtraEraScorePerPrideMoment.get().size())) return;
+    m_vExtraEraScorePerPrideMoment.edit()[iPlayer] += iDelta;
+}
+
+// Linux XP2 RVA 0x2996c00
+int Eras::GetExtraScorePerPrideMoment(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vExtraEraScorePerPrideMoment.get().size())) return 0;
+    return m_vExtraEraScorePerPrideMoment.get()[iPlayer];
+}
+
+// Linux XP2 RVA 0x2996c40
+void Eras::SetMinScoreForExtraEraScore(GameCore::PlayerTypes ePlayer, int iNewValue) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vMinScoreForExtraEraScore.get().size())) return;
+    m_vMinScoreForExtraEraScore.edit()[iPlayer] = iNewValue;
+}
+
+// Linux XP2 RVA 0x2996c90
+int Eras::GetMinScoreForExtraEraScore(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vMinScoreForExtraEraScore.get().size())) return 0;
+    return m_vMinScoreForExtraEraScore.get()[iPlayer];
+}
+
+// Linux XP2 RVA 0x29961d0
+void Eras::SetCurrentEra(GameCore::EraTypes eEra) {
+    if (m_eCurrentGameEra != eEra) {
+        const GameCore::EraTypes eOldEra = m_eCurrentGameEra.get();
+        m_eCurrentGameEra = eEra;
+        GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
+        if (!pkGame) return;
+        const GameCore::Configuration::Game::Instance* const pkGameConfig = Context::Globals::GetConfiguration();
+        if (!pkGameConfig) return;
+        const GameCore::EraTypes eStartingGameEra = Types::GetIndex(pkGameConfig->GetStartEra());
+        m_iCurrentEraStartTurn = eEra == eStartingGameEra
+            ? pkGameConfig->GetStartTurn() : pkGame->GetCurrentGameTurn();
+        pkGame->GetSignals().OnGameEraChanged.Dispatch(eOldEra, eEra);
+        Reporting::Event::Send(Reporting::Event::Type(0xf50673b7u),
+            static_cast<int>(eOldEra), static_cast<int>(eEra));
+    }
+}
+
+// Linux XP2 RVA 0x2996730
+bool Eras::HasHeroicGoldenAge(GameCore::PlayerTypes ePlayer) const {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return false;
+    if (HasGoldenAge(ePlayer)) {
+        const int iActiveCommemorations = static_cast<int>(
+            m_vCurrentChoices.get()[iPlayer].vActiveCommemorations.size());
+        const int iTotalCommemorations = iActiveCommemorations +
+            m_vCurrentChoices.get()[iPlayer].iNumAllowedCommemorations;
+        if (iTotalCommemorations > 1) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x299a2a0
+void Eras::SetGoldenAge(GameCore::PlayerTypes ePlayer, bool bIsGoldenAge) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentGoldenAges.get().size())) return;
+    if (HasGoldenAge(ePlayer) == bIsGoldenAge) return;
+    m_vCurrentGoldenAges.edit()[iPlayer] = bIsGoldenAge;
+    if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
+        pkGame->GetSignals().OnPlayerGoldenAgeChanged.Dispatch(ePlayer, bIsGoldenAge);
+}
+
+// Linux XP2 RVA 0x299a320
+void Eras::SetDarkAge(GameCore::PlayerTypes ePlayer, bool bIsDarkAge) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentGoldenAges.get().size())) return;
+    if (HasDarkAge(ePlayer) == bIsDarkAge) return;
+    m_vCurrentDarkAges.edit()[iPlayer] = bIsDarkAge;
+    if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
+        pkGame->GetSignals().OnPlayerDarkAgeChanged.Dispatch(ePlayer, bIsDarkAge);
+}
+
+// Linux XP2 RVA 0x2999b40
+void Eras::Commemorate(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTypes eCommemoration) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    if (!Definitions::GetCommemorationTypeDefinitions().At(static_cast<uint>(eCommemoration))) return;
+    if (m_vCurrentChoices.get()[iPlayer].iNumAllowedCommemorations <= 0) return;
+    --m_vCurrentChoices.edit()[iPlayer].iNumAllowedCommemorations;
+    m_vCurrentChoices.edit()[iPlayer].vActiveCommemorations.push_back(eCommemoration);
+
+    GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
+    if (!pkGame) return;
+    pkGame->GetSignals().OnCommemorationBegun.Dispatch(eCommemoration, ePlayer);
+    Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+
+    GameCore::Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
+    if (!pLog || !pLog->IsEnabled()) return;
+    const auto eCurrentEra = GetCurrentEra();
+    const GameCore::Definition::Era* const pkEraInfo =
+        Definitions::GetEraDefinitions().At(static_cast<uint>(eCurrentEra));
+    if (!pkEraInfo) return;
+    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+    ::String::Basic sLogString("");
+    const GameCore::Definition::CommemorationType* const pkCommemorationInfo =
+        Definitions::GetCommemorationTypeDefinitions().Find(static_cast<uint>(eCommemoration));
+    if (!pkCommemorationInfo) return;
+    sLogString.Format("%d, %s, %s, %s", GetParent()->GetCurrentGameTurn(), pkEraInfo->GetName(),
+        kPlayer.GetCivilizationDescription(), pkCommemorationInfo->GetCommemorationType());
+    pLog->Message(sLogString.c_str());
+}
+
+// Linux XP2 RVA 0x2997ad0
+void Eras::UncommemorateAll(GameCore::PlayerTypes ePlayer) {
+    GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer < 0 || !pkGame || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    for (uint i = 0; i < m_vCurrentChoices.get()[iPlayer].vActiveCommemorations.size(); ++i) {
+        const GameCore::CommemorationTypes eOldCommemoration =
+            m_vCurrentChoices.get()[iPlayer].vActiveCommemorations[i];
+        if (eOldCommemoration == static_cast<GameCore::CommemorationTypes>(-1)) continue;
+        m_vCurrentChoices.edit()[iPlayer].vActiveCommemorations[i] =
+            static_cast<GameCore::CommemorationTypes>(-1);
+        pkGame->GetSignals().OnCommemorationEnded.Dispatch(eOldCommemoration, ePlayer);
+    }
+    m_vCurrentChoices.edit()[iPlayer].vActiveCommemorations.clear();
+}
+
+// Linux XP2 RVA 0x2999d50
+void Eras::ComplimentPrideMoment(GameCore::PlayerTypes ePlayer, int iMomentID) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    const auto& vChoices = m_vCurrentChoices.get()[iPlayer].vComplimentOptions;
+    bool bValidMoment = false;
+    for (int iValidID : vChoices) {
+        if (iValidID == iMomentID) {
+            bValidMoment = true;
+            break;
+        }
+    }
+    if (!bValidMoment) return;
+    m_vCurrentChoices.edit()[iPlayer].vComplimentOptions.clear();
+    GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
+    if (!pkGame) return;
+    const GameCore::Game::History::Moment* const pkMoment =
+        GameCore::Game::History::Manager::Get().GetMomentByID(iMomentID);
+    if (!pkMoment) return;
+    GameCore::PlayerTypes eRecipient = pkMoment->GetActingPlayerID();
+    if (eRecipient == GameCore::PlayerTypes::NO_PLAYER) return;
+    pkGame->GetSignals().OnPrideMomentComplimented.Dispatch(
+        iMomentID, pkMoment->GetType(), ePlayer, eRecipient);
+}
+
+// Linux XP2 RVA 0x2999e70
+void Eras::ChangePlayerAlwaysAllowedCommemorationQuestCount(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int iPlayer = static_cast<int>(ePlayer);
+    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vAlwaysAllowCommemorationQuestCounts.get().size())) return;
+    m_vAlwaysAllowCommemorationQuestCounts.edit()[iPlayer] += iAmount;
+}
+
+// Linux XP2 RVA 0x2994250
+int Eras::PlayerScores::GetTotalScore() const {
+    unsigned total = 0;
+    for (int score : vEraScores) total += score;
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2994790
+int Eras::PlayerThresholds::GetGoldenAgeThreshold() const {
+    unsigned total = iGoldenAgeBaseThreshold;
+    for (int shift : vThresholdShifts) total += shift;
+    const int result = static_cast<int>(total);
+    return result < 0 ? 0 : result;
+}
+
+// Linux XP2 RVA 0x29947e0
+int Eras::PlayerThresholds::GetDarkAgeThreshold() const {
+    unsigned total = iDarkAgeBaseThreshold;
+    for (int shift : vThresholdShifts) total += shift;
+    const int result = static_cast<int>(total);
+    return result < 0 ? 0 : result;
+}
+
+// Linux XP2 RVA 0x29962e0
+void Eras::UnsubscribeFromSignals() {
+    if (!GetParent()) return;
+    m_kOnTechnologyBoostTriggeredHandle.Unsubscribe();
+    m_kOnCivicBoostTriggeredHandle.Unsubscribe();
+    m_kOnTechnologyResearchedHandle.Unsubscribe();
+    m_kOnCivicCulturevatedHandle.Unsubscribe();
+    m_kOnCityChangesReligionHandle.Unsubscribe();
+    m_kOnDistrictConstructedHandle.Unsubscribe();
+    m_kOnCombatOccurredHandle.Unsubscribe();
+    m_kOnTradeRouteEndedHandle.Unsubscribe();
+    m_kOnFindNewContinentHandle.Unsubscribe();
+    m_kOnFindWonderHandle.Unsubscribe();
+    m_kOnAchieveMomentHandle.Unsubscribe();
+    m_kOnBuildingConstructedHandle.Unsubscribe();
+    m_kOnSpyDisruptRocketry.Unsubscribe();
+    m_kOnSpyGreatWorkHeist.Unsubscribe();
+    m_kOnSpyRecruitPartisans.Unsubscribe();
+    m_kOnSpySabotageProduction.Unsubscribe();
+    m_kOnSpySiphonFunds.Unsubscribe();
+    m_kOnSpyStealTechBoost.Unsubscribe();
+    m_kOnSpyFabricateScandal.Unsubscribe();
+    m_kOnSpyFomentUnrest.Unsubscribe();
+    m_kOnSpyNeutralizeGovernor.Unsubscribe();
+    m_kOnSpyBreachDam.Unsubscribe();
+    m_kOnArtifactExtracted.Unsubscribe();
+    m_kOnGreatPersonCreated.Unsubscribe();
+    m_kOnTeamVictorious.Unsubscribe();
+    m_kOnPromotionEarned.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2996610
+int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
+    if (GetCurrentEra() == EraTypes::NO_ERA) return 0;
+    int count = 0;
+    for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (!player) continue;
+        const auto era = player->GetEra();
+        if (GetCurrentEra() != era && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
+            ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x29966c0
+int Eras::GetCurrentEraNumPlayersAsOrLessAdvanced() const {
+    const int alive = Context::Globals::GetPlayerManager().GetAliveMajorsCount();
+    return alive - GetCurrentEraNumPlayersMoreAdvanced();
+}
+
+// Linux XP2 RVA 0x2996830
+void Eras::GetPlayerComplimentChoices(PlayerTypes player, eastl::vector<int>& choices) const {
+    choices.clear();
+    const int index = static_cast<int>(player);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    choices = m_vCurrentChoices.get()[index].vComplimentOptions;
+}
+
+uint Eras::ms_uiComponentIndex = ~0u;
+uint Eras::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x29941d0
 Eras::PlayerScores::PlayerScores() {
@@ -133,49 +493,18 @@ void Eras::PlayerScores::Reset() {
     iEraScorePerUnitPromotionEarned = 0;
 }
 
-// Linux XP2 RVA 0x2994250
-int Eras::PlayerScores::GetTotalScore() const {
-    int total = 0;
-    for (int value : vEraScores) total = Simulation::Eras::add(total, value);
-    return total;
-}
-
-// Linux XP2 RVA 0x29946a0
-Eras::PlayerThresholds::PlayerThresholds(const Simulation::Eras::Rules& rules) {
-    Reset(rules);
-}
-
-// Linux XP2 RVA 0x29946e0
-void Eras::PlayerThresholds::Reset(const Simulation::Eras::Rules& rules) {
-    SetBaseline(0, rules);
-    vThresholdShifts.clear();
-    vThresholdShifts.resize(11, 0);
-}
-
-// Linux XP2 RVA 0x2994720
-void Eras::PlayerThresholds::SetBaseline(int score, const Simulation::Eras::Rules& rules) {
-    iBaseline = score;
-    iGoldenAgeBaseThreshold = Simulation::Eras::add(score, rules.speed.AdjustForGameSpeed(rules.golden, 0x50b150fa));
-    iDarkAgeBaseThreshold = Simulation::Eras::add(score, rules.speed.AdjustForGameSpeed(rules.dark, 0x50b150fa));
-}
-
-// Linux XP2 RVA 0x2994830
-int Eras::PlayerThresholds::GetBaseline() const {
-    return iBaseline;
-}
-
-// Linux XP2 RVA 0x2994790
-int Eras::PlayerThresholds::GetGoldenAgeThreshold() const {
-    int result = iGoldenAgeBaseThreshold;
-    for (int shift : vThresholdShifts) result = Simulation::Eras::add(result, shift);
-    return std::max(0, result);
-}
-
-// Linux XP2 RVA 0x29947e0
-int Eras::PlayerThresholds::GetDarkAgeThreshold() const {
-    int result = iDarkAgeBaseThreshold;
-    for (int shift : vThresholdShifts) result = Simulation::Eras::add(result, shift);
-    return std::max(0, result);
+// Linux XP2 RVA 0x2994290
+::String::Basic Eras::PlayerScores::GetLogString() const {
+    if (vEraScores.size() != 22) return String::Basic("");
+    String::Basic result("");
+    String::Basic item("");
+    for (int i = 0; i < 22; ++i) {
+        item.Format("%d, ", vEraScores[i]);
+        result += item;
+    }
+    item.Format("%d", GetTotalScore());
+    result += item;
+    return result;
 }
 
 // Linux XP2 RVA 0x2994540
@@ -191,99 +520,9 @@ void Eras::PlayerChoices::Reset() {
     iNumAllowedCommemorations = 0;
 }
 
-// Linux XP2 RVA 0x29948f0
-void Eras::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                GameCore::Game::CreateComponentFunc factory) {
-    game.eras_index = game.RegisterComponent(name, std::move(factory));
-    game.eras_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2994970
-std::unique_ptr<Eras> Eras::CreateComponent(Simulation::Initialization::Initializer& game, GreatPeople& people,
-                                            Simulation::Initialization::ResearchComponents* graphs) {
-    return std::make_unique<Eras>(game, people, graphs);
-}
-
-// Linux XP2 RVA 0x29949e0
-Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people,
-           Simulation::Initialization::ResearchComponents* graphs)
-    : game(game), people(people),
-      owned_scores(std::make_unique<Simulation::Score::Eras>()), scores(*owned_scores) {
-    scores.is_human = [this](int player) { return this->game.IsHuman(player); };
-    scores.quest_recorded = [this](int player, int score) {
-        // ChangeEraScore's relative jump table at 0x2f38e80.
-        static constexpr const char* keys[] = {
-            nullptr, "LOC_TECH_BOOST_DEDICATION_NOTIFICATION", "LOC_CIVIC_BOOST_DEDICATION_NOTIFICATION",
-            "LOC_RELIGIOUS_CONVERSION_DEDICATION_NOTIFICATION", "LOC_DISTRICT_COMPLETION_DEDICATION_NOTIFICATION",
-            "LOC_CORPS_KILL_DEDICATION_NOTIFICATION", "LOC_ARMY_KILL_DEDICATION_NOTIFICATION", nullptr,
-            "LOC_TRADE_ROUTE_DEDICATION_NOTIFICATION", "LOC_MAP_DISCOVERY_DEDICATION_NOTIFICATION",
-            "LOC_NAVAL_UNIT_KILL_DEDICATION_NOTIFICATION", "LOC_SCIENCE_BUILDING_DEDICATION_NOTIFICATION",
-            "LOC_CULTURE_BUILDING_DEDICATION_NOTIFICATION", "LOC_AERODROME_BUILDING_DEDICATION_NOTIFICATION",
-            "LOC_INDUSTRIAL_BUILDING_DEDICATION_NOTIFICATION", "LOC_SPY_MISSION_DEDICATION_NOTIFICATION",
-            "LOC_ARTIFACT_EXTRACTION_DEDICATION_NOTIFICATION", "LOC_GREATPERSON_EARNED_NOTIFICATION",
-            nullptr, nullptr, "LOC_GDR_KILL_OPPONENT_NOTIFICATION"};
-        if (unsigned(score) < std::size(keys) && keys[score])
-            SendQuestRecordedNotification(PlayerTypes(player), Localization::Lookup(keys[score]), EraScoreTypes(score));
-    };
-    people.current_era = -1;
-    if (graphs) {
-        technologies = &graphs->techs;
-        civics = &graphs->culture;
-        technologies->current_era = civics->current_era = -1;
-    }
-}
-
-// Standalone scenarios provide existing score rows and research state.
-Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people, Techs& techs,
-           Culture& culture, Simulation::Score::Eras& scores)
-    : game(game), people(people), technologies(&techs), civics(&culture), scores(scores) {}
-
-// Linux XP2 RVA 0x299e4d0
-// Linux XP2 RVA 0x299e700
-Eras::~Eras() = default;
-
-Eras* Eras::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Eras*>(game.EditComponentByIndex(game.eras_index));
-}
-
-// Linux XP2 RVA 0x29948d0
-Eras& Eras::Edit() {
-    auto* registry = GetInstance().components;
-    auto* eras = registry ? Edit(*registry) : nullptr;
-    if (!eras) throw std::logic_error("missing game eras component");
-    return *eras;
-}
-
-// Linux XP2 RVA 0x29948b0
-const Eras* Eras::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Eras*>(game.GetComponentByIndex(game.eras_index));
-}
-
-// Linux XP2 RVA 0x299aa40
-Simulation::Components::Game* Eras::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
-
-// Linux XP2 RVA 0x2996600
-const Simulation::Components::Game* Eras::GetParent() const { return static_cast<const Simulation::Components::Game*>(parent); }
-
-// Linux XP2 RVA 0x2995540
-void Eras::Initialize(GameCore::Game::IInstance* owner) {
-    parent = owner;
-    if (auto* registry = EditParent()) {
-        if (auto* techs = Techs::Edit(*registry)) technologies = techs;
-        if (auto* culture = Culture::Edit(*registry)) civics = culture;
-    }
-    if (!technologies || !civics) throw std::logic_error("GameEras requires Culture and Techs");
-    Initialize(events);
-}
-
-void Eras::Initialize(Simulation::Eras::EraSignals& signals) {
-    Reset();
-    SubscribeToSignals(signals);
-    if (configuration_present) SetCurrentEra(Simulation::Eras::starting_era(game.config), game.processor.turn);
-}
-
-void Eras::Award(Simulation::Eras::Int player, Simulation::Eras::Int amount, Simulation::Eras::Int type) {
-    if (amount) scores.ChangeEraScore(player, amount, type);
+// Linux XP2 RVA 0x2994830
+int Eras::PlayerThresholds::GetBaseline() const {
+    return iBaseline;
 }
 
 // Linux XP2 RVA 0x29962c0
@@ -292,1691 +531,1182 @@ void Eras::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x29962e0
-void Eras::UnsubscribeFromSignals() {
-    if (game.game_attached) listeners.Clear();
+// Linux XP2 RVA 0x29948b0
+const GameCore::Game::Eras & Eras::Get() {
+    return *static_cast<const Eras*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2995590
-void Eras::SubscribeToSignals(Simulation::Eras::EraSignals& signals) {
-    listeners.Clear();
-    if (!game.game_attached) return;
-    auto& handles = listeners.handles;
-    handles.push_back(signals.tech_boost.Subscribe(
-        // Linux XP2 RVA 0x299b970
-        [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerTechBoost(id), 1); }));
-    handles.push_back(signals.civic_boost.Subscribe(
-        // Linux XP2 RVA 0x299bad0
-        [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerCivicBoost(id), 2); }));
-    handles.push_back(signals.technology.Subscribe(
-        // Linux XP2 RVA 0x299bc30
-        [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerCurrentTech(id), 18); }));
-    handles.push_back(signals.civic.Subscribe(
-        // Linux XP2 RVA 0x299bd90
-        [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerCurrentCivic(id), 19); }));
-    handles.push_back(signals.religion_changed.Subscribe(
-        // Linux XP2 RVA 0x299bef0
-        [this](const Religion& faith, const GameCore::City::Religion& city, Simulation::Eras::Int type) {
-            const auto* row = faith.GetReligion(type);
-            if (!row || city.HasBeenInitiated(type)) return;
-            Award(row->founder, GetPlayerEraScorePerCityReligionConversion(row->founder), 3);
-        }));
-    handles.push_back(signals.district.Subscribe(
-        // Linux XP2 RVA 0x299c050
-        [this](const Simulation::Eras::ScoreDistrict* d, bool built) {
-            if (!d || !built || d->pillaged || d->center || d->internal || !d->specialty) return;
-            Award(d->owner, GetPlayerEraScorePerDistrictConstructed(d->owner), 4);
-        }));
-    handles.push_back(signals.combat.Subscribe([this](const Simulation::Eras::ScoreCombat& c) { OnCombatOccurred(c); }));
-    // Linux XP2 RVA 0x299c670
-    const auto trade_ended = [this](Simulation::Eras::Int id, bool completed) {
-        if (completed) Award(id, GetPlayerEraScorePerTradeRouteCompleted(id), 8);
-    };
-    if (parent) {
-        handles.push_back(game.GetSignals().route_ended.Subscribe(
-            [trade_ended](Simulation::WorkerCityID from, Simulation::WorkerCityID, bool completed) {
-                trade_ended(from.owner, completed);
-            }));
-    } else handles.push_back(signals.trade_ended.Subscribe(trade_ended));
-    handles.push_back(signals.continent.Subscribe(
-        // Linux XP2 RVA 0x299c7a0
-        [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerContinentDiscovered(id), 9); }));
-    handles.push_back(signals.wonder.Subscribe(
-        // Linux XP2 RVA 0x299c8e0
-        [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerNaturalWonderDiscovered(id), 9); }));
-    // XP2 also hooks OnMomentRecorded to a logging-only subscriber here.
-    handles.push_back(signals.building.Subscribe(
-        [this](Simulation::Eras::Int id, const Simulation::Eras::ScoreBuilding& b) { OnBuildingConstructed(id, b); }));
-    for (auto& mission : signals.spy) {
-        handles.push_back(mission.Subscribe(
-            [this](Simulation::Eras::Int id, const Simulation::City* city, bool detected) { OnSpySuccessfulMission(id, city, detected); }));
-    }
-    handles.push_back(signals.artifact.Subscribe(
-        // Linux XP2 RVA 0x299ce60
-        [this](Simulation::Eras::Int owner) { Award(owner, GetPlayerEraScorePerArtifactExtracted(owner), 16); }));
-    // Linux XP2 RVA 0x299cf90
-    const auto person_score = [this](Simulation::Eras::Int owner) { Award(owner, GetPlayerEraScorePerGreatPersonEarned(owner), 17); };
-    handles.push_back(signals.great_person.Subscribe(person_score));
-    handles.push_back(game.GetSignals().great_person_created.Subscribe(
-        [person_score](const GameCore::Unit::Instance* unit, Simulation::Eras::Int, Simulation::Eras::Int, Simulation::Eras::Int) {
-            if (unit) person_score(unit->GetOwner());
-        }));
-    handles.push_back(game.GetSignals().team_victorious.Subscribe(
-        [this](Simulation::Eras::Int, Simulation::Eras::Int) { OnTeamVictorious(); }));
-    handles.push_back(signals.promotion.Subscribe(
-        // Linux XP2 RVA 0x299d270
-        [this](Simulation::Eras::Int owner, Simulation::Eras::Int level, bool combat) {
-            if (level >= 3 && combat) Award(owner, GetPlayerEraScorePerUnitPromotionEarned(owner), 21);
-        }));
+// Linux XP2 RVA 0x29948d0
+GameCore::Game::Eras & Eras::Edit() {
+    return *static_cast<Eras*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x299c1d0
-void Eras::OnCombatOccurred(const Simulation::Eras::ScoreCombat& result) {
-    const auto credit = [&](const Simulation::Eras::ScoreCombatant* victim, const Simulation::Eras::ScoreCombatant* other, Simulation::Eras::Int district) {
-        if (!victim || !victim->dead || victim->barbarian) return;
-        const auto player = other ? other->owner : district;
-        if (!Simulation::Eras::valid(scores.current, player)) return;
-        if (victim->formation == 1) Award(player, GetPlayerEraScorePerCorpsKilled(player), 5);
-        if (victim->formation == 2) Award(player, GetPlayerEraScorePerArmyKilled(player), 6);
-        if (victim->domain == 0) Award(player, GetPlayerEraScorePerNonBarbarianUnitSeaKilled(player), 10);
-        // Both XP2 branches test the attacker's type, including when the attacker dies.
-        if (result.attacker && result.attacker->giant_death_robot)
-            Award(player, GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(player), 20);
-    };
-    credit(result.attacker, result.defender, result.defending_district_owner);
-    credit(result.defender, result.attacker, result.attacking_district_owner);
+// Linux XP2 RVA 0x29948f0
+void Eras::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x299ca00
-void Eras::OnBuildingConstructed(Simulation::Eras::Int player, const Simulation::Eras::ScoreBuilding& building) {
-    if (!Simulation::Eras::valid(scores.current, player) || building.wonder) return;
-    // The listener uses the writer offsets. The named getters read the opposite slots.
-    for (const auto& yield : building.yield_changes) {
-        if (yield && *yield == building.science)
-            Award(player, Modifier(player, &PlayerScores::iEraScorePerScienceBuildingConstructed), 11);
-    }
-    if (building.work_collections)
-        Award(player, Modifier(player, &PlayerScores::iEraScorePerCultureBuildingConstructed), 12);
-    if (building.district_domain == 1) Award(player, GetPlayerEraScorePerAerodromeBuildingConstructed(player), 13);
-    if (std::max(building.civic_chronology, building.tech_chronology) >= 5)
-        Award(player, GetPlayerEraScorePerIndustrialBuildingConstructed(player), 14);
+// Linux XP2 RVA 0x2996600
+const GameCore::Game::Instance * Eras::GetParent() const {
+    return static_cast<Game::Instance*>(m_pkParent);
 }
 
-// Linux XP2 RVA 0x299d0c0
-void Eras::OnTeamVictorious() {
-    if (int(GetCurrentEra()) != people.GetLastEra()) return;
-    for (auto id : game.GetAliveMajorIDs()) {
-        if (!Simulation::Eras::valid(choices, id)) continue;
-        UncommemorateAll(id);
-        SetGoldenAge(id, false);
-        SetDarkAge(id, false);
-        Simulation::Eras::report(effects, Simulation::Eras::age_report, id);
-    }
+// Linux XP2 RVA 0x299aa40
+GameCore::Game::Instance * Eras::EditParent() {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
+
+// Linux XP2 RVA 0x29966f0
+bool Eras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    const auto& values = m_vCurrentGoldenAges.get();
+    if (index == -1 || index >= static_cast<int>(values.size())) return false;
+    return values[index];
+}
+
+// Linux XP2 RVA 0x29967a0
+bool Eras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    const auto& values = m_vCurrentDarkAges.get();
+    if (index == -1 || index >= static_cast<int>(values.size())) return false;
+    return values[index];
+}
+
+// Linux XP2 RVA 0x29969f0
+int Eras::GetPlayerNumAllowedCommemorations(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    const auto& values = m_vCurrentChoices.get();
+    if (index == -1 || index >= static_cast<int>(values.size())) return 0;
+    return values[index].iNumAllowedCommemorations;
+}
+
+// Linux XP2 RVA 0x2996b70
+bool Eras::IsPlayerAlwaysAllowedCommemorationQuest(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    const auto& values = m_vAlwaysAllowCommemorationQuestCounts.get();
+    if (index == -1 || index >= static_cast<int>(values.size())) return false;
+    return values[index] > 0;
+}
+
+// Linux XP2 RVA 0x2998cd0
+void Eras::ChangePlayerEraScorePerTechBoost(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerTechBoost += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998d40
+void Eras::ChangePlayerEraScorePerCivicBoost(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerCivicBoost += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998db0
+void Eras::ChangePlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerCurrentTech += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998e20
+void Eras::ChangePlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerCurrentCivic += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998e90
+void Eras::ChangePlayerEraScorePerCityReligionConversion(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerCityReligionConversion += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998f00
+void Eras::ChangePlayerEraScorePerDistrictConstructed(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerDistrictConstructed += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998f70
+void Eras::ChangePlayerEraScorePerCorpsKilled(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerCorpsKilled += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2998fe0
+void Eras::ChangePlayerEraScorePerArmyKilled(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerArmyKilled += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x29990c0
+void Eras::ChangePlayerEraScorePerTradeRouteCompleted(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerTradeRouteCompleted += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999130
+void Eras::ChangePlayerEraScorePerContinentDiscovered(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerContinentDiscovered += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x29991a0
+void Eras::ChangePlayerEraScorePerNaturalWonderDiscovered(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerNaturalWonderDiscovered += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999050
+void Eras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerNonBarbarianUnitSeaKilled += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999210
+void Eras::ChangePlayerEraScorePerScienceBuildingConstructed(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerScienceBuildingConstructed += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999280
+void Eras::ChangePlayerEraScorePerCultureBuildingConstructed(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerCultureBuildingConstructed += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x29992f0
+void Eras::ChangePlayerEraScorePerAerodromeBuildingConstructed(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerAerodromeBuildingConstructed += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999360
+void Eras::ChangePlayerEraScorePerIndustrialBuildingConstructed(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerIndustrialBuildingConstructed += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x29993d0
+void Eras::ChangePlayerEraScorePerSpySuccessfulMission(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerSpySuccessfulMission += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999440
+void Eras::ChangePlayerEraScorePerArtifactExtracted(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerArtifactExtracted += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x29994b0
+void Eras::ChangePlayerEraScorePerGreatPersonEarned(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerGreatPersonEarned += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999520
+void Eras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerNonBarbarianUnitKilledByGDR += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999590
+void Eras::ChangePlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer, int iAmount) {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
+    m_vCurrentScores.edit()[index].iEraScorePerUnitPromotionEarned += iAmount;
+    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+}
+
+// Linux XP2 RVA 0x2999600
+int Eras::GetPlayerEraScorePerTechBoost(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerTechBoost;
+}
+
+// Linux XP2 RVA 0x2999640
+int Eras::GetPlayerEraScorePerCivicBoost(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCivicBoost;
+}
+
+// Linux XP2 RVA 0x2999680
+int Eras::GetPlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCurrentTech;
+}
+
+// Linux XP2 RVA 0x29996c0
+int Eras::GetPlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCurrentCivic;
+}
+
+// Linux XP2 RVA 0x2999700
+int Eras::GetPlayerEraScorePerCityReligionConversion(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCityReligionConversion;
+}
+
+// Linux XP2 RVA 0x2999740
+int Eras::GetPlayerEraScorePerDistrictConstructed(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerDistrictConstructed;
+}
+
+// Linux XP2 RVA 0x2999780
+int Eras::GetPlayerEraScorePerCorpsKilled(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCorpsKilled;
+}
+
+// Linux XP2 RVA 0x29997c0
+int Eras::GetPlayerEraScorePerArmyKilled(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerArmyKilled;
+}
+
+// Linux XP2 RVA 0x2999840
+int Eras::GetPlayerEraScorePerTradeRouteCompleted(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerTradeRouteCompleted;
+}
+
+// Linux XP2 RVA 0x2999880
+int Eras::GetPlayerEraScorePerContinentDiscovered(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerContinentDiscovered;
+}
+
+// Linux XP2 RVA 0x29998c0
+int Eras::GetPlayerEraScorePerNaturalWonderDiscovered(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerNaturalWonderDiscovered;
+}
+
+// Linux XP2 RVA 0x2999800
+int Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerNonBarbarianUnitSeaKilled;
+}
+
+// Linux XP2 RVA 0x2999940
+int Eras::GetPlayerEraScorePerCultureBuildingConstructed(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerScienceBuildingConstructed;
+}
+
+// Linux XP2 RVA 0x2999900
+int Eras::GetPlayerEraScorePerScienceBuildingConstructed(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCultureBuildingConstructed;
+}
+
+// Linux XP2 RVA 0x2999980
+int Eras::GetPlayerEraScorePerAerodromeBuildingConstructed(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerAerodromeBuildingConstructed;
+}
+
+// Linux XP2 RVA 0x29999c0
+int Eras::GetPlayerEraScorePerIndustrialBuildingConstructed(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerIndustrialBuildingConstructed;
+}
+
+// Linux XP2 RVA 0x2999a00
+int Eras::GetPlayerEraScorePerSpySuccessfulMission(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerSpySuccessfulMission;
+}
+
+// Linux XP2 RVA 0x2999a40
+int Eras::GetPlayerEraScorePerArtifactExtracted(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerArtifactExtracted;
+}
+
+// Linux XP2 RVA 0x2999a80
+int Eras::GetPlayerEraScorePerGreatPersonEarned(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerGreatPersonEarned;
+}
+
+// Linux XP2 RVA 0x2999ac0
+int Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerNonBarbarianUnitKilledByGDR;
+}
+
+// Linux XP2 RVA 0x2999b00
+int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerUnitPromotionEarned;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2996140
+void Eras::InitializeLogging() {
+    ::String::Basic header("Turn,Era,Player,DarkAge,GoldenAge, Commemoration(s),TotalScore,Pride Moments,Tech Boosts,Civic Boosts,Conversions,Districts,Corps Kills,Army Kills,Unit Kills,Trade Routes,Discoveries,Sea Kills,Science Bldgs,Culture Bldgs,Air Bldgs,Industry Bldgs,Spy MIssions,Artifacts,Grt People");
+    Context::Globals::GetLogging()->SetLogFileName(0x40c815e3u, L"DynamicEmpires.csv", 0, header.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x40c815e3u, true);
+}
+
+// Linux XP2 RVA 0x2995540
+void Eras::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+    if (const auto* config = Context::Globals::GetConfiguration())
+        SetCurrentEra(Types::GetIndex(config->GetStartEra()));
 }
 
 // Linux XP2 RVA 0x2999ec0
 void Eras::Reset() {
-    people.current_era = technologies->current_era = civics->current_era = -1;
-    start_turn = countdown = -1;
-    player_eras_changed = thresholds_calculated = false;
-    golden.assign(64, false);
-    dark.assign(64, false);
-    credits.assign(64, 0);
-    always_allowed.assign(64, 0);
-    scores.extra_per_pride_moment.assign(64, 0);
-    scores.minimum_for_extra.assign(64, 1);
-    scores.current.clear();
-    scores.current.resize(64, PlayerScores{});
-    scores.previous.clear();
-    scores.previous.resize(64, PlayerScores{});
-    older_scores.clear();
-    older_scores.resize(64, PlayerScores{});
-    choices.clear();
-    choices.resize(64, PlayerChoices{});
-    thresholds.clear();
-    thresholds.resize(64, PlayerThresholds{rules});
-    previous_thresholds.clear();
-    previous_thresholds.resize(64, PlayerThresholds{rules});
-}
-
-// Linux XP2 RVA 0x26adc20
-Simulation::Eras::Int Eras::GetFirstEra() const {
-    Simulation::Eras::Int first = -1, lowest = Simulation::Eras::maximum;
-    for (Simulation::Eras::Int era = 0; Simulation::Eras::valid(people.eras, era); ++era) {
-        if (people.eras[era].chronology < lowest) {
-            lowest = people.eras[era].chronology;
-            first = era;
-        }
-    }
-    return first;
-}
-
-// Linux XP2 RVA 0x20de3f0
-GameCore::EraTypes Eras::GetCurrentEra() const {
-    return GameCore::EraTypes(people.current_era);
-}
-
-// Linux XP2 RVA 0x29961d0
-void Eras::SetCurrentEra(Simulation::Eras::Int era, Simulation::Eras::Int turn) {
-    const Simulation::Eras::Int previous = int(GetCurrentEra());
-    if (era == previous) return;
-    people.current_era = technologies->current_era = civics->current_era = era;
-    if (!game.game_attached || !configuration_present) return;
-    start_turn = era == Simulation::Eras::starting_era(game.config) ? game.config.GetStartTurn() : turn;
-    game.GetSignals().game_era_changed.Emit(previous, era);
-    if (effects.era_changed) effects.era_changed(previous, era);
-    Simulation::Eras::report(effects, 0xf50673b7, previous, era);
-}
-
-// Linux XP2 RVA 0x274c3c0
-Simulation::Eras::Int Eras::GetCurrentEraStartTurn() const {
-    return start_turn;
+    m_eCurrentGameEra = EraTypes::NO_ERA;
+    m_iCurrentEraStartTurn = -1;
+    m_iNextEraCountdown = -1;
+    m_bPlayerErasChanged = false;
+    m_bStartingThresholdsCalculated = false;
+    m_vCurrentGoldenAges.edit().clear();
+    m_vCurrentGoldenAges.edit().resize(64, false);
+    m_vCurrentDarkAges.edit().clear();
+    m_vCurrentDarkAges.edit().resize(64, false);
+    m_vSuperGoldenAgeCredits.edit().clear();
+    m_vSuperGoldenAgeCredits.edit().resize(64, 0);
+    m_vAlwaysAllowCommemorationQuestCounts.edit().clear();
+    m_vAlwaysAllowCommemorationQuestCounts.edit().resize(64, 0);
+    m_vExtraEraScorePerPrideMoment.edit().clear();
+    m_vExtraEraScorePerPrideMoment.edit().resize(64, 0);
+    m_vMinScoreForExtraEraScore.edit().clear();
+    m_vMinScoreForExtraEraScore.edit().resize(64, 1);
+    m_vCurrentScores.edit().clear();
+    m_vCurrentScores.edit().resize(64, PlayerScores{});
+    m_vPreviousScores.edit().clear();
+    m_vPreviousScores.edit().resize(64, PlayerScores{});
+    m_vPreviousPreviousScores.edit().clear();
+    m_vPreviousPreviousScores.edit().resize(64, PlayerScores{});
+    m_vCurrentChoices.edit().clear();
+    m_vCurrentChoices.edit().resize(64, PlayerChoices{});
+    m_vCurrentThresholds.edit().clear();
+    m_vCurrentThresholds.edit().resize(64, PlayerThresholds{});
+    m_vPreviousThresholds.edit().clear();
+    m_vPreviousThresholds.edit().resize(64, PlayerThresholds{});
 }
 
 // Linux XP2 RVA 0x2996430
-Simulation::Eras::Int Eras::GetCurrentEraMinimumEndTurn() const {
-    const auto era = int(GetCurrentEra());
-    if (GetCurrentEraStartTurn() < 0 || !Simulation::Eras::valid(people.eras, era) || !Simulation::Eras::valid(durations, era)
-        || !durations[era].minimum) return 0;
-    return Simulation::Eras::add(start_turn, people.AdjustForGameSpeed(*durations[era].minimum));
+int Eras::GetCurrentEraMinimumEndTurn() const {
+    int endTurn = 0;
+    if (GetCurrentEraStartTurn() >= 0) {
+        const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+        if (era) {
+            const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+            if (xp1 && xp1->GetGameEraMinimumTurns().IsValid()) {
+                const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+                endTurn = GetCurrentEraStartTurn() + duration;
+            }
+        }
+    }
+    return endTurn;
 }
 
 // Linux XP2 RVA 0x29964f0
-Simulation::Eras::Int Eras::GetCurrentEraMaximumEndTurn() const {
-    if (!game.game_attached) return Simulation::Eras::maximum;
-    const auto era = int(GetCurrentEra());
-    if (GetCurrentEraStartTurn() < 0 || !Simulation::Eras::valid(people.eras, era) || !Simulation::Eras::valid(durations, era)
-        || !durations[era].maximum) return game.GetGameEndTurn();
-    return Simulation::Eras::add(start_turn, people.AdjustForGameSpeed(*durations[era].maximum));
-}
-
-// Linux XP2 RVA 0x2996610
-Simulation::Eras::Int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
-    const auto era = int(GetCurrentEra());
-    if (era == -1) return 0;
-    Simulation::Eras::Int count = 0;
-    for (Simulation::Eras::Int id : game.lists.majors) {
-        if (!Simulation::Eras::valid(game.players, id)) continue;
-        const auto other = game.players[id].era;
-        if (era != other && Simulation::GreatPeople::GetMaxEra(people.eras, era, other) == other) ++count;
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x29966c0
-Simulation::Eras::Int Eras::GetCurrentEraNumPlayersAsOrLessAdvanced() const {
-    return static_cast<Simulation::Eras::Int>(game.lists.majors.size()) - GetCurrentEraNumPlayersMoreAdvanced();
-}
-
-// Linux XP2 RVA 0x2997890
-bool Eras::IsReadyForTransition(Simulation::Eras::Int turn) const {
-    if (!game.game_attached || turn < Simulation::Eras::subtract(GetCurrentEraMinimumEndTurn(), rules.countdown))
-        return false;
-    if (turn >= Simulation::Eras::subtract(GetCurrentEraMaximumEndTurn(), rules.countdown)) return true;
-    return GetCurrentEraNumPlayersMoreAdvanced() >= GetCurrentEraNumPlayersAsOrLessAdvanced();
-}
-
-// Linux XP2 RVA 0x29966f0
-bool Eras::HasGoldenAge(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(golden, player) && golden[player];
-}
-
-// Linux XP2 RVA 0x29967a0
-bool Eras::HasDarkAge(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(dark, player) && dark[player];
-}
-
-// Linux XP2 RVA 0x2996730
-bool Eras::HasHeroicGoldenAge(Simulation::Eras::Int player) const {
-    if (!Simulation::Eras::valid(choices, player) || !HasGoldenAge(player)) return false;
-    const auto& row = choices[player];
-    return Simulation::Eras::add(static_cast<Simulation::Eras::Int>(row.vActiveCommemorations.size()), row.iNumAllowedCommemorations) > 1;
-}
-
-// Linux XP2 RVA 0x299a2a0
-void Eras::SetGoldenAge(Simulation::Eras::Int player, bool value) {
-    if (!Simulation::Eras::valid(golden, player) || HasGoldenAge(player) == value) return;
-    golden[player] = value;
-    if (game.game_attached && effects.golden_changed) effects.golden_changed(player, value);
-}
-
-// Linux XP2 RVA 0x299a320
-void Eras::SetDarkAge(Simulation::Eras::Int player, bool value) {
-    if (!Simulation::Eras::valid(golden, player) || HasDarkAge(player) == value) return;
-    dark.at(player) = value;
-    if (game.game_attached && effects.dark_changed) effects.dark_changed(player, value);
-}
-
-// Linux XP2 RVA 0x2996a30
-Simulation::Eras::Int Eras::GetPlayerGoldenAgeThreshold(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(thresholds, player) ? thresholds[player].GetGoldenAgeThreshold() : rules.golden;
-}
-
-// Linux XP2 RVA 0x2996a80
-Simulation::Eras::Int Eras::GetPlayerDarkAgeThreshold(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(thresholds, player) ? thresholds[player].GetDarkAgeThreshold() : rules.dark;
-}
-
-// Linux XP2 RVA 0x2996ad0
-Simulation::Eras::Int Eras::GetPlayerPreviousGoldenAgeThreshold(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(previous_thresholds, player)
-        ? previous_thresholds[player].GetGoldenAgeThreshold() : rules.golden;
-}
-
-// Linux XP2 RVA 0x2996b20
-Simulation::Eras::Int Eras::GetPlayerPreviousDarkAgeThreshold(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(previous_thresholds, player)
-        ? previous_thresholds[player].GetDarkAgeThreshold() : rules.dark;
-}
-
-// Linux XP2 RVA 0x21d5c00
-Simulation::Eras::Int Eras::GetThresholdShiftFromGovernment(Simulation::Eras::Int) {
-    return 0;
-}
-
-// Linux XP2 RVA 0x29972b0
-void Eras::RecalculateThresholdShifts(Simulation::Eras::Int player, Simulation::Eras::Int era) {
-    if (!Simulation::Eras::valid(thresholds, player) || thresholds[player].vThresholdShifts.size() != 11) return;
-    auto& shifts = thresholds[player].vThresholdShifts;
-    const auto& p = players.at(player);
-    const auto& order = game.players[player].city_order;
-    shifts[0] = Simulation::Eras::multiply(std::max(0, static_cast<Simulation::Eras::Int>(order.size()) - 1), rules.per_city);
-    shifts[1] = 0;
-    for (Simulation::Eras::Int city : order) {
-        const auto& view = p.cities.at(city);
-        const auto amenities = GameCore::City::Growth::GetAmenities(view.growth, people.economic);
-        const auto needed = people.economic.GetAmenitiesNeeded(view.identity.city.GetPopulation());
-        const auto surplus = Simulation::Eras::subtract(amenities, needed);
-        if (surplus < 0) shifts[1] = Simulation::Eras::subtract(shifts[1], Simulation::Eras::multiply(rules.per_missing_amenity, surplus));
-    }
-    shifts[2] = GetThresholdShiftFromGovernment(p.government);
-    shifts[3] = shifts[5] = 0;
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(technologies->definitions, i); ++i) {
-        const auto ref = technologies->definitions[i].era;
-        if (!Simulation::Eras::valid(people.eras, ref) || (p.techs && p.techs->HasTech(*technologies, i))) continue;
-        if (ref == era) shifts[3] = Simulation::Eras::add(shifts[3], rules.era_tech);
-        else if (Simulation::GreatPeople::GetMaxEra(people.eras, era, ref) == era)
-            shifts[5] = Simulation::Eras::add(shifts[5], rules.old_tech);
-    }
-    shifts[4] = shifts[6] = 0;
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(civics->definitions, i); ++i) {
-        const auto ref = civics->definitions[i].era;
-        if (!Simulation::Eras::valid(people.eras, ref) || (p.culture && p.culture->HasCivic(*civics, i))) continue;
-        if (ref == era) shifts[4] = Simulation::Eras::add(shifts[4], rules.era_civic);
-        else if (Simulation::GreatPeople::GetMaxEra(people.eras, era, ref) == era)
-            shifts[6] = Simulation::Eras::add(shifts[6], rules.old_civic);
-    }
-    shifts[10] = Simulation::Eras::valid(people.eras, era) && Simulation::Eras::valid(durations, era) ? durations[era].threshold_shift : 0;
-    Simulation::Eras::report(effects, 0x788b7534, player);
-}
-
-// Linux XP2 RVA 0x29967e0
-void Eras::GetPlayerCommemorateChoices(GameCore::PlayerTypes player, CommemorateOptions& result) const {
-    result.clear();
-    if (Simulation::Eras::valid(choices, int(player))) result = choices[int(player)].vCommemorateOptions;
-}
-
-// Linux XP2 RVA 0x2996830
-void Eras::GetPlayerComplimentChoices(GameCore::PlayerTypes player, ComplimentOptions& result) const {
-    result.clear();
-    if (Simulation::Eras::valid(choices, int(player))) result = choices[int(player)].vComplimentOptions;
-}
-
-// Linux XP2 RVA 0x29969a0
-void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes player, ActiveCommemorations& result) const {
-    result.clear();
-    if (Simulation::Eras::valid(choices, int(player))) result = choices[int(player)].vActiveCommemorations;
-}
-
-// Linux XP2 RVA 0x29969f0
-Simulation::Eras::Int Eras::GetPlayerNumAllowedCommemorations(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(choices, player) ? choices[player].iNumAllowedCommemorations : 0;
-}
-
-// Linux XP2 RVA 0x2996920
-bool Eras::HasActiveCommemoration(Simulation::Eras::Int player, Simulation::Eras::Int choice) const {
-    if (choice == -1 || !Simulation::Eras::valid(choices, player)) return false;
-    const auto& active = choices[player].vActiveCommemorations;
-    return std::ranges::find(active, CommemorationTypes(choice)) != active.end();
-}
-
-// Linux XP2 RVA 0x2996b70
-bool Eras::IsPlayerAlwaysAllowedCommemorationQuest(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(always_allowed, player) && always_allowed[player] > 0;
-}
-
-// Linux XP2 RVA 0x2999e70
-void Eras::ChangePlayerAlwaysAllowedCommemorationQuestCount(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    if (Simulation::Eras::valid(always_allowed, player)) always_allowed[player] = Simulation::Eras::add(always_allowed[player], delta);
-}
-
-void Eras::ChangeModifier(Simulation::Eras::Int player, int PlayerScores::*member, Simulation::Eras::Int delta) {
-    if (!Simulation::Eras::valid(scores.current, player)) return;
-    auto& value = scores.current[player].*member;
-    value = Simulation::Eras::add(value, delta);
-    if (scores.report) scores.report(player, delta);
-}
-
-Simulation::Eras::Int Eras::Modifier(Simulation::Eras::Int player, int PlayerScores::*member) const {
-    return Simulation::Eras::valid(scores.current, player) ? scores.current[player].*member : 0;
-}
-
-// Linux XP2 RVA 0x2998cd0
-void Eras::ChangePlayerEraScorePerTechBoost(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerTechBoost, delta);
-}
-
-// Linux XP2 RVA 0x2999600
-Simulation::Eras::Int Eras::GetPlayerEraScorePerTechBoost(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerTechBoost);
-}
-
-// Linux XP2 RVA 0x2998d40
-void Eras::ChangePlayerEraScorePerCivicBoost(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerCivicBoost, delta);
-}
-
-// Linux XP2 RVA 0x2999640
-Simulation::Eras::Int Eras::GetPlayerEraScorePerCivicBoost(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerCivicBoost);
-}
-
-// Linux XP2 RVA 0x2998db0
-void Eras::ChangePlayerEraScorePerCurrentTech(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerCurrentTech, delta);
-}
-
-// Linux XP2 RVA 0x2999680
-Simulation::Eras::Int Eras::GetPlayerEraScorePerCurrentTech(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerCurrentTech);
-}
-
-// Linux XP2 RVA 0x2998e20
-void Eras::ChangePlayerEraScorePerCurrentCivic(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerCurrentCivic, delta);
-}
-
-// Linux XP2 RVA 0x29996c0
-Simulation::Eras::Int Eras::GetPlayerEraScorePerCurrentCivic(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerCurrentCivic);
-}
-
-// Linux XP2 RVA 0x2998e90
-void Eras::ChangePlayerEraScorePerCityReligionConversion(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerCityReligionConversion, delta);
-}
-
-// Linux XP2 RVA 0x2999700
-Simulation::Eras::Int Eras::GetPlayerEraScorePerCityReligionConversion(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerCityReligionConversion);
-}
-
-// Linux XP2 RVA 0x2998f00
-void Eras::ChangePlayerEraScorePerDistrictConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerDistrictConstructed, delta);
-}
-
-// Linux XP2 RVA 0x2999740
-Simulation::Eras::Int Eras::GetPlayerEraScorePerDistrictConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerDistrictConstructed);
-}
-
-// Linux XP2 RVA 0x2998f70
-void Eras::ChangePlayerEraScorePerCorpsKilled(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerCorpsKilled, delta);
-}
-
-// Linux XP2 RVA 0x2999780
-Simulation::Eras::Int Eras::GetPlayerEraScorePerCorpsKilled(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerCorpsKilled);
-}
-
-// Linux XP2 RVA 0x2998fe0
-void Eras::ChangePlayerEraScorePerArmyKilled(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerArmyKilled, delta);
-}
-
-// Linux XP2 RVA 0x29997c0
-Simulation::Eras::Int Eras::GetPlayerEraScorePerArmyKilled(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerArmyKilled);
-}
-
-// Linux XP2 RVA 0x29990c0
-void Eras::ChangePlayerEraScorePerTradeRouteCompleted(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerTradeRouteCompleted, delta);
-}
-
-// Linux XP2 RVA 0x2999840
-Simulation::Eras::Int Eras::GetPlayerEraScorePerTradeRouteCompleted(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerTradeRouteCompleted);
-}
-
-// Linux XP2 RVA 0x2999130
-void Eras::ChangePlayerEraScorePerContinentDiscovered(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerContinentDiscovered, delta);
-}
-
-// Linux XP2 RVA 0x2999880
-Simulation::Eras::Int Eras::GetPlayerEraScorePerContinentDiscovered(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerContinentDiscovered);
-}
-
-// Linux XP2 RVA 0x29991a0
-void Eras::ChangePlayerEraScorePerNaturalWonderDiscovered(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerNaturalWonderDiscovered, delta);
-}
-
-// Linux XP2 RVA 0x29998c0
-Simulation::Eras::Int Eras::GetPlayerEraScorePerNaturalWonderDiscovered(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerNaturalWonderDiscovered);
-}
-
-// Linux XP2 RVA 0x2999050
-void Eras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitSeaKilled, delta);
-}
-
-// Linux XP2 RVA 0x2999800
-Simulation::Eras::Int Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitSeaKilled);
-}
-
-// Linux XP2 RVA 0x2999210
-void Eras::ChangePlayerEraScorePerScienceBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerScienceBuildingConstructed, delta);
-}
-
-// Linux XP2 RVA 0x2999900
-Simulation::Eras::Int Eras::GetPlayerEraScorePerScienceBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerCultureBuildingConstructed);
-}
-
-// Linux XP2 RVA 0x2999280
-void Eras::ChangePlayerEraScorePerCultureBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerCultureBuildingConstructed, delta);
-}
-
-// Linux XP2 RVA 0x2999940
-Simulation::Eras::Int Eras::GetPlayerEraScorePerCultureBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerScienceBuildingConstructed);
-}
-
-// Linux XP2 RVA 0x29992f0
-void Eras::ChangePlayerEraScorePerAerodromeBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerAerodromeBuildingConstructed, delta);
-}
-
-// Linux XP2 RVA 0x2999980
-Simulation::Eras::Int Eras::GetPlayerEraScorePerAerodromeBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerAerodromeBuildingConstructed);
-}
-
-// Linux XP2 RVA 0x2999360
-void Eras::ChangePlayerEraScorePerIndustrialBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerIndustrialBuildingConstructed, delta);
-}
-
-// Linux XP2 RVA 0x29999c0
-Simulation::Eras::Int Eras::GetPlayerEraScorePerIndustrialBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerIndustrialBuildingConstructed);
-}
-
-// Linux XP2 RVA 0x2999440
-void Eras::ChangePlayerEraScorePerArtifactExtracted(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerArtifactExtracted, delta);
-}
-
-// Linux XP2 RVA 0x2999a40
-Simulation::Eras::Int Eras::GetPlayerEraScorePerArtifactExtracted(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerArtifactExtracted);
-}
-
-// Linux XP2 RVA 0x29994b0
-void Eras::ChangePlayerEraScorePerGreatPersonEarned(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerGreatPersonEarned, delta);
-}
-
-// Linux XP2 RVA 0x2999a80
-Simulation::Eras::Int Eras::GetPlayerEraScorePerGreatPersonEarned(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerGreatPersonEarned);
-}
-
-// Linux XP2 RVA 0x2999520
-void Eras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitKilledByGDR, delta);
-}
-
-// Linux XP2 RVA 0x2999ac0
-Simulation::Eras::Int Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitKilledByGDR);
-}
-
-// Linux XP2 RVA 0x2999590
-void Eras::ChangePlayerEraScorePerUnitPromotionEarned(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerUnitPromotionEarned, delta);
-}
-
-// Linux XP2 RVA 0x2999b00
-Simulation::Eras::Int Eras::GetPlayerEraScorePerUnitPromotionEarned(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerUnitPromotionEarned);
-}
-
-// Linux XP2 RVA 0x29993d0
-void Eras::ChangePlayerEraScorePerSpySuccessfulMission(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, &PlayerScores::iEraScorePerSpySuccessfulMission, delta);
-}
-
-// Linux XP2 RVA 0x2999a00
-Simulation::Eras::Int Eras::GetPlayerEraScorePerSpySuccessfulMission(Simulation::Eras::Int player) const {
-    return Modifier(player, &PlayerScores::iEraScorePerSpySuccessfulMission);
-}
-
-// Linux XP2 RVA 0x299cd40
-void Eras::OnSpySuccessfulMission(Simulation::Eras::Int player, const Simulation::City* city, bool /*detected*/) {
-    if (!city) return;
-    const Simulation::Eras::Int amount = GetPlayerEraScorePerSpySuccessfulMission(player);
-    if (amount) scores.ChangeEraScore(player, amount, 15);
-}
-
-// Linux XP2 RVA 0x2999b40
-void Eras::Commemorate(Simulation::Eras::Int player, Simulation::Eras::Int choice) {
-    if (!Simulation::Eras::valid(choices, player) || !Simulation::Eras::valid(commemorations, choice)
-        || choices[player].iNumAllowedCommemorations <= 0)
-        return;
-    --choices[player].iNumAllowedCommemorations;
-    choices[player].vActiveCommemorations.push_back(CommemorationTypes(choice));
-    if (!game.game_attached) return;
-    if (effects.commemorated) effects.commemorated(choice, player);
-    Simulation::Eras::report(effects, Simulation::Eras::age_report, player);
-}
-
-// Linux XP2 RVA 0x2997ad0
-void Eras::UncommemorateAll(Simulation::Eras::Int player) {
-    if (!game.game_attached || !Simulation::Eras::valid(choices, player)) return;
-    auto& active = choices[player].vActiveCommemorations;
-    for (std::size_t i = 0; i < active.size(); ++i) {
-        if (active[i] == CommemorationTypes(-1)) continue;
-        const int choice = int(std::exchange(active[i], CommemorationTypes(-1)));
-        if (effects.uncommemorated) effects.uncommemorated(choice, player);
-    }
-    active.clear();
-}
-
-// Linux XP2 RVA 0x2999d50
-void Eras::ComplimentPrideMoment(Simulation::Eras::Int player, Simulation::Eras::Int moment) {
-    if (!Simulation::Eras::valid(choices, player)) return;
-    auto& offered = choices[player].vComplimentOptions;
-    if (std::ranges::find(offered, moment) == offered.end()) return;
-    offered.clear();
-    if (!game.game_attached) return;
-    if (live_history) {
-        const auto* entry = live_history->GetMomentByID(moment);
-        if (entry && entry->actor != -1 && effects.complimented)
-            effects.complimented(moment, Simulation::Eras::Int(entry->type), player, entry->actor);
-        return;
-    }
-    const auto it = moments.find(moment);
-    if (it != moments.end() && it->second.actor != -1 && effects.complimented)
-        effects.complimented(moment, it->second.type, player, it->second.actor);
-}
-
-// Linux XP2 RVA 0x299b4e0
-bool Eras::LessPressure(Simulation::Eras::Int player, Simulation::Eras::Int first, Simulation::Eras::Int second) const {
-    const auto& cities = players.at(player).cities;
-    const auto a = cities.find(first), b = cities.find(second);
-    if (a == cities.end() || b == cities.end()) return false;
-    if (!pressure) throw std::logic_error("dark age city loss requires identity pressure");
-    const auto raw = [&](const GameCore::City::CulturalIdentity& city) {
-        Simulation::Identity::PressureQuery query{*pressure, city.owner, city.location, city.liberator, false};
-        return query.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true);
-    };
-    const Simulation::Eras::Int left = raw(a->second.identity);
-    return left < raw(b->second.identity);
-}
-
-// Linux XP2 RVA 0x299a3a0
-void Eras::HandleDarkAgeCityLoss(Simulation::Eras::Int player) {
-    if (!Simulation::Eras::valid(players, player)) return;
-    const auto& owner = game.processor.players[player];
-    if (!owner.alive || !owner.major) return;
-    const auto& state = game.players[player];
-    if (!Simulation::Eras::valid(difficulties, state.difficulty)) return;
-    const auto& difficulty = difficulties[state.difficulty];
-    const Simulation::Eras::Int percent = owner.human ? difficulty.human_loss_percent : difficulty.ai_loss_percent;
-    if (!percent || game.lists.free.empty() || game.lists.free.front() == -1) return;
-    const Simulation::Eras::Int target = game.lists.free.front();
-    const auto& p = players[player];
-    eastl::vector<GameCore::Player::CityID> eligible;
-    for (Simulation::Eras::Int city : state.city_order) {
-        if (!p.cities.at(city).identity.capital) eligible.emplace_back(GameCore::PlayerTypes(player), city);
-    }
-    eastl::quick_sort(eligible.begin(), eligible.end(), [&](const auto& a, const auto& b) {
-        return LessPressure(player, a.GetID(), b.GetID());
-    });
-    const auto product = static_cast<std::uint32_t>(eligible.size()) * static_cast<Simulation::Eras::Hash>(percent);
-    const auto count = std::max(1u, static_cast<unsigned>(std::round(static_cast<float>(product) / 100.f)));
-    for (std::size_t i = 0; i < eligible.size() && i < count; ++i) {
-        const Simulation::Eras::Int city = eligible[i].GetID();
-        if (!p.cities.contains(city)) continue;
-        if (!game.game_attached) break;
-        if (!p.city_transfers && !p.transfers)
-            throw std::logic_error("dark age city loss requires a transfer manager");
-        if (effects.city_lost) effects.city_lost(player, city);
-        if (p.city_transfers) p.city_transfers->TransferCityByCulturalIdentity(city, target);
-        else p.transfers->TransferCityByCulturalIdentity(city, target);
-    }
-}
-
-// Linux XP2 RVA 0x2997bf0
-void Eras::DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::Eras::Int next) {
-    if (!Simulation::Eras::valid(people.eras, previous) || !Simulation::Eras::valid(people.eras, next)) return;
-    for (Simulation::Eras::Int id : game.lists.majors) {
-        const bool was_dark = HasDarkAge(id);
-        SetDarkAge(id, false);
-        SetGoldenAge(id, false);
-        const Simulation::Eras::Int score = scores.GetPlayerCurrentScore(id);
-        if (score >= GetPlayerGoldenAgeThreshold(id)) {
-            SetGoldenAge(id, true);
-            Simulation::Eras::report(effects, Simulation::Eras::age_report, id);
-            if (was_dark) {
-                if (!Simulation::Eras::valid(choices, id)) continue;
-                auto& row = choices[id];
-                row.iNumAllowedCommemorations = std::min(int(row.vCommemorateOptions.size()), rules.maximum_choices);
+int Eras::GetCurrentEraMaximumEndTurn() const {
+    if (!GetParent()) return 0x7fffffff;
+    if (GetCurrentEraStartTurn() >= 0) {
+        GetParent()->GetCurrentGameTurn();
+        GetCurrentEraStartTurn();
+        const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+        if (era) {
+            const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+            if (xp1 && xp1->GetGameEraMaximumTurns().IsValid()) {
+                const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
+                return GetCurrentEraStartTurn() + duration;
             }
-            const auto excess = Simulation::Eras::subtract(score, GetPlayerGoldenAgeThreshold(id));
-            players.at(id).excess_score = excess;
-            if (players[id].loyalty) players[id].loyalty->excess_score = excess;
-        } else if (score < GetPlayerDarkAgeThreshold(id)) {
-            SetDarkAge(id, true);
-            Simulation::Eras::report(effects, 0xa7e78c7a, id);
-            Simulation::Eras::report(effects, Simulation::Eras::age_report, id);
-            HandleDarkAgeCityLoss(id);
         }
-        if (!Simulation::Eras::valid(thresholds, id) || thresholds[id].vThresholdShifts.size() != 11) continue;
-        auto& row = thresholds[id];
-        row.vThresholdShifts[9] = 0;
-        row.SetBaseline(score, rules);
-        RecalculateThresholdShifts(id, next);
-        if (HasGoldenAge(id)) row.vThresholdShifts[7] = Simulation::Eras::add(row.vThresholdShifts[7], rules.past_golden);
-        else if (HasDarkAge(id)) row.vThresholdShifts[8] = Simulation::Eras::add(row.vThresholdShifts[8], rules.past_dark);
-        Simulation::Eras::report(effects, Simulation::Eras::age_report, id);
     }
+    return GetParent()->GetGameEndTurn();
+}
+
+// Linux XP2 RVA 0x2998b70
+void Eras::SendQuestRecordedNotification(PlayerTypes player, Localization::String era, EraScoreTypes score) {
+    auto message = Localization::Lookup("LOC_NOTIFICATION_QUEST_RECORDED_MESSAGE");
+    auto summary = Localization::Lookup("LOC_NOTIFICATION_QUEST_RECORDED_SUMMARY");
+    summary << era;
+    Reporting::Notification::Send(player, Reporting::Notification::Type(0xb620cc6au), message, summary,
+        Reporting::Value(0xf06a2af2u, static_cast<int>(player)), Reporting::Value(0x876d1a64u, static_cast<int>(score)));
 }
 
 // Linux XP2 RVA 0x2996cd0
 void Eras::DoTurn() {
-    if (!enabled) return;
-    const auto turn = game.GetCurrentGameTurn();
-    if (int(GetCurrentEra()) == -1 || !thresholds_calculated) {
-        Simulation::Eras::Int first = int(GetCurrentEra());
-        if (first == -1) first = configuration_present ? Simulation::Eras::starting_era(game.config) : GetFirstEra();
-        if (!thresholds_calculated) {
-            for (Simulation::Eras::Int id : game.lists.majors) RecalculateThresholdShifts(id, first);
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xf10572beu)) return;
+    if (GetCurrentEra() == EraTypes::NO_ERA || !m_bStartingThresholdsCalculated.get()) {
+        auto first = GetCurrentEra();
+        if (first == EraTypes::NO_ERA) {
+            const auto* config = Context::Globals::GetConfiguration();
+            first = config ? Types::GetIndex(config->GetStartEra()) : Rules::Era::Get().GetFirstEra();
         }
-        thresholds_calculated = true;
-        if (int(GetCurrentEra()) == -1) SetCurrentEra(first, turn);
+        if (!m_bStartingThresholdsCalculated.get()) {
+            for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs())
+                RecalculateThresholdShifts(player, first);
+        }
+        m_bStartingThresholdsCalculated = true;
+        if (GetCurrentEra() == EraTypes::NO_ERA) SetCurrentEra(first);
     }
-    if (int(GetCurrentEra()) == people.GetLastEra()) return;
-    if (countdown == -1 && IsReadyForTransition(turn)) {
-        countdown = rules.countdown;
-        for (Simulation::Eras::Int id : game.lists.majors) {
-            if (id != -1) Simulation::Eras::report(effects, 0xa47d34e3, id, countdown);
+    if (GetCurrentEra() == Rules::Era::Get().GetLastEra()) return;
+    if (m_iNextEraCountdown == -1 && IsReadyForTransition()) {
+        m_iNextEraCountdown = Context::Globals::GetParameters()->NEXT_ERA_TURN_COUNTDOWN();
+        for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            if (player != PlayerTypes::NO_PLAYER)
+                Reporting::Event::Send(Reporting::Event::Type(0xa47d34e3u), static_cast<int>(player), m_iNextEraCountdown.get());
         }
     }
-    if (countdown < 0 || countdown-- > 0) return;
-    countdown = -1;
-    const Simulation::Eras::Int previous = int(GetCurrentEra());
-    const Simulation::Eras::Int next = people.GetNextEra(previous);
+    if (m_iNextEraCountdown.get() < 0) return;
+    --m_iNextEraCountdown;
+    if (m_iNextEraCountdown.get() >= 0) return;
+    m_iNextEraCountdown = -1;
+    const auto previous = GetCurrentEra();
+    const auto next = Rules::Era::Get().GetNextEra(GetCurrentEra());
     if (previous == next) return;
-    older_scores = scores.previous;
-    scores.previous = scores.current;
-    previous_thresholds = thresholds;
-
-    // The global top-six moments feed logging only.
-    for (Simulation::Eras::Int id : game.lists.majors) {
-        if (!Simulation::Eras::valid(choices, id)) continue;
-        UncommemorateAll(id);
-        PlayerChoices row;
-        for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(commemorations, i); ++i) {
-            const auto [minimum, maximum] = commemorations[i];
-            if (minimum != -1 && minimum != next
-                && Simulation::GreatPeople::GetMaxEra(people.eras, minimum, next) == minimum) continue;
-            if (maximum != -1 && maximum != next
-                && Simulation::GreatPeople::GetMaxEra(people.eras, maximum, next) == next) continue;
-            row.vCommemorateOptions.push_back(CommemorationTypes(i));
+    auto& previousScores = m_vPreviousScores;
+    CopyAssignment(m_vPreviousPreviousScores, previousScores.get());
+    CopyAssignment(previousScores, m_vCurrentScores.get());
+    CopyAssignment(m_vPreviousThresholds, m_vCurrentThresholds.get());
+    History::MomentList moments;
+    History::Manager::Get().FindGlobalTopMoments(GetCurrentEra(), 6, moments);
+    LogTopGlobalMoments(GetCurrentEra(), moments);
+    for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        const int index = static_cast<int>(player);
+        if (index < 0 || index >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
+        UncommemorateAll(player);
+        PlayerChoices choices;
+        for (const auto* entry : Definitions::GetCommemorationTypeDefinitions()) {
+            const auto type = static_cast<CommemorationTypes>(entry->GetCollectionIndex());
+            if (entry->GetMinimumGameEraReference()) {
+                const auto minEra = static_cast<EraTypes>(entry->GetMinimumGameEraReference()->GetCollectionIndex());
+                if (minEra != next && Rules::Era::Get().GetMaxEra(minEra, next) == minEra) continue;
+            }
+            if (entry->GetMaximumGameEraReference()) {
+                const auto maxEra = static_cast<EraTypes>(entry->GetMaximumGameEraReference()->GetCollectionIndex());
+                if (maxEra != next && Rules::Era::Get().GetMaxEra(maxEra, next) == next) continue;
+            }
+            choices.vCommemorateOptions.push_back(type);
         }
-        row.iNumAllowedCommemorations = std::min(int(row.vCommemorateOptions.size()), rules.base_choices);
-        choices[id] = row;
-        if (game.processor.players[id].human && effects.notify) {
-            effects.notify(id, 0x403ba153);
-            effects.notify(id, 0x23ec7eff);
+        const auto& options = choices.vCommemorateOptions;
+        choices.iNumAllowedCommemorations =
+            static_cast<int>(options.size()) < Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED()
+                ? static_cast<int>(options.size()) : Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED();
+        m_vCurrentChoices.edit()[index] = choices;
+        const Player::Instance& kPlayer = Context::Globals::GetPlayer(player);
+        if (kPlayer.IsHuman()) {
+            Reporting::Notification::Send(player, Reporting::Notification::Type(0x403ba153u));
+            Reporting::Notification::Send(player, Reporting::Notification::Type(0x23ec7effu));
         }
     }
-    if (ages_enabled) {
+    if (Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xfbe05539u)) {
         DoGoldenAgesAndDarkAges(previous, next);
-        game.InitializePlayerRandomAgendasForEra(next);
+        Initializer::InitializePlayerRandomAgendasForEra(next);
     }
-    SetCurrentEra(next, turn);
+    SetCurrentEra(next);
 }
 
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-Eras::Eras(GameCore::Game::Eras& world, Simulation::Eras::Int player)
-    : world(world), id(player) {}
-
-void Eras::BindFields() {
-    auto& game = world.game;
-    m_pkPlayer = id == -1 ? nullptr : id == game.scratch_id ? &game.scratch_player : &game.players.at(id);
-    auto* owner = m_pkPlayer.edit();
-    auto* current = owner ? &owner->era : &detached_era;
-    auto* previous = owner ? &owner->game_era : &detached_game_era;
-    if (m_syncArchive->variables.empty()) {
-        *current = *previous = -1;
-        m_syncArchive->Register("m_eEra", current);
-        m_syncArchive->Register("m_eGameEra", previous);
-    } else {
-        m_syncArchive->variables[0].value = current;
-        m_syncArchive->variables[1].value = previous;
-    }
-}
-
-// Linux XP2 RVA 0x2aee4c0
-Eras::Eras(GameCore::Game::Eras& world, Simulation::Eras::Int player, Simulation::ArchiveSync* sync)
-    : world(world), id(player), m_syncArchive(std::in_place, *this, "PlayerEras", sync) {
-    BindFields();
-}
-
-Eras Eras::Construct(GameCore::Game::Eras& world, Simulation::Eras::Int player, Simulation::ArchiveSync* sync) {
-    return Eras(world, player, sync);
-}
-
-// Linux XP2 RVA 0x2aee600
-Eras::~Eras() {
-    if (!m_syncArchive) return;
-    Uninitialize();
-    m_syncArchive->ReleaseLast();
-    m_syncArchive->ReleaseLast();
-}
-
-// Linux XP2 RVA 0x2aee6c0
-void Eras::Initialize(const Instance& player) {
-    id = player.GetID();
-    if (m_syncArchive) BindFields();
-    archive_id = player.IsParticipant()
-        ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_ERAS}.GetBits() : UINT32_MAX;
-    if (m_syncArchive) m_syncArchive->SetID(archive_id);
-}
-
-// Linux XP2 RVA 0x2aee680
-void Eras::Uninitialize() {
-    archive_id = UINT32_MAX;
-    if (m_syncArchive) m_syncArchive->SetID(archive_id);
-    Reset();
-}
-
-// Linux XP2 RVA 0x2aee750
-void Eras::Reset() {
-    if (m_syncArchive) {
-        m_syncArchive->variables[0].dirty = true;
-        if (auto* owner = m_pkPlayer.edit()) owner->era = -1;
-        else detached_era = -1;
+// Linux XP2 RVA 0x2997910
+void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoments) {
+    Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
+    if (!pLog || !pLog->IsEnabled() || Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) != 0)
         return;
+    const auto* const pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+    if (!pkEraInfo) return;
+
+    ::String::Basic sLogString("");
+    for (const History::Moment& kMoment : vMoments) {
+        const Player::Instance& kPlayer = Context::Globals::GetPlayer(kMoment.GetActingPlayerID());
+        const auto* const pkMomentInfo = Definitions::GetMomentDefinitions().Find(static_cast<uint>(kMoment.GetType()));
+        if (!pkMomentInfo) continue;
+        sLogString.Format("%d, %s, %s, %s, %d", kMoment.GetTurn(), pkEraInfo->GetName(),
+                          kPlayer.GetCivilizationDescription(), pkMomentInfo->GetName(),
+                          History::Manager::Get().GetEraScore(
+                              static_cast<MomentTypes>(pkMomentInfo->GetCollectionIndex()), kPlayer.GetID()));
+        pLog->Message("%s", sLogString.c_str());
     }
-    auto& game = world.game;
-    (id == game.scratch_id ? game.scratch_player : game.players.at(id)).era = -1;
 }
 
-// Linux XP2 RVA 0x24235f0
-Simulation::Eras::Int Eras::GetEra() const {
-    const auto& game = world.game;
-    return (id == game.scratch_id ? game.scratch_player : game.players.at(id)).era;
-}
+ // Linux XP2 RVA 0x29972b0
+ void Eras::RecalculateThresholdShifts(GameCore::PlayerTypes ePlayer, GameCore::EraTypes eCurrentEra) {
+     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+     const int iPlayer = static_cast<int>(ePlayer);
+     if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) return;
+     if (m_vCurrentThresholds.get()[iPlayer].vThresholdShifts.size() != 11) return;
 
-// Linux XP2 RVA 0x2036940
-Simulation::Eras::Int Eras::GetGameEra() const {
-    const auto& game = world.game;
-    return (id == game.scratch_id ? game.scratch_player : game.players.at(id)).game_era;
-}
+     int iNonCapitalCitiesCount;
+     if (static_cast<int>(kPlayer.GetCities().GetCount()) <= 0)
+         iNonCapitalCitiesCount = 0;
+     else
+         iNonCapitalCitiesCount = kPlayer.GetCities().GetCount() - 1;
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[0] = iNonCapitalCitiesCount *
+         Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY();
 
-// Linux XP2 RVA 0x2aee980
-bool Eras::HasGoldenAge() const {
-    return world.game.game_attached && id != -1 && world.HasGoldenAge(id);
-}
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[1] = 0;
+     for (const auto& kCity : kPlayer.GetCities()) {
+         int iNetAmenities = kCity.GetGrowth().GetAmenities() -
+             Rules::Economic::Get().GetAmenitiesNeeded(kCity.GetPopulation());
+         if (iNetAmenities < 0)
+             m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[1] -=
+                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_MISSING_AMENITY() * iNetAmenities;
+     }
 
-// Linux XP2 RVA 0x2aeea00
-bool Eras::HasDarkAge() const {
-    return world.game.game_attached && id != -1 && world.HasDarkAge(id);
-}
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[2] =
+         GetThresholdShiftFromGovernment(kPlayer.GetCulture().GetCurrentGovernment());
 
-// Linux XP2 RVA 0x2aeead0
-Simulation::Eras::Int Eras::CalculateEra() const {
-    Simulation::Eras::Int tech = world.GetFirstEra();
-    if (id == -1) return tech;
-    const auto& p = world.players.at(id);
-    const auto& eras = world.people.eras;
-    Simulation::Eras::Int highest = std::numeric_limits<Simulation::Eras::Int>::min();
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(world.technologies->definitions, i); ++i) {
-        if (!p.techs || !p.techs->HasTech(*world.technologies, i)) continue;
-        const auto era = world.technologies->definitions[i].era;
-        if (!Simulation::Eras::valid(eras, era) || eras[era].chronology <= highest) continue;
-        highest = eras[era].chronology;
-        tech = era;
-    }
-    Simulation::Eras::Int civic = world.GetFirstEra();
-    highest = std::numeric_limits<Simulation::Eras::Int>::min();
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(world.civics->definitions, i); ++i) {
-        if (!p.culture || !p.culture->HasCivic(*world.civics, i)) continue;
-        const auto era = world.civics->definitions[i].era;
-        if (!Simulation::Eras::valid(eras, era) || eras[era].chronology <= highest) continue;
-        highest = eras[era].chronology;
-        civic = era;
-    }
-    return Simulation::GreatPeople::GetMaxEra(eras, tech, civic);
-}
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[3] = 0;
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[5] = 0;
+     for (const auto* pkTechInfo : Definitions::GetTechnologyDefinitions()) {
+         if (!pkTechInfo) continue;
+         const GameCore::Definition::Era* const pkTechEraInfo = pkTechInfo->GetEraReference();
+         if (!pkTechEraInfo) continue;
+         const GameCore::EraTypes eTechEra =
+             static_cast<GameCore::EraTypes>(pkTechEraInfo->GetCollectionIndex());
+         const GameCore::TechTypes eTech =
+             static_cast<GameCore::TechTypes>(pkTechInfo->GetCollectionIndex());
+         if (kPlayer.GetTechs().HasTech(eTech)) continue;
+         if (eTechEra == eCurrentEra) {
+             m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[3] +=
+                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_INCOMPLETE_ERA_TECH();
+         } else if (Rules::Era::Get().GetMaxEra(eCurrentEra, eTechEra) == eCurrentEra) {
+             m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[5] +=
+                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_INCOMPLETE_OLD_TECH();
+         }
+     }
 
-// Linux XP2 RVA 0x2aeea80
-void Eras::DoTurnActivate() {
-    world.game.SetEra(id, static_cast<Simulation::Eras::Hash>(CalculateEra()));
-    world.game.players.at(id).game_era = int(world.GetCurrentEra());
-}
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[4] = 0;
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[6] = 0;
+     for (const auto* pkCivicInfo : Definitions::GetCivicDefinitions()) {
+         if (!pkCivicInfo) continue;
+         const GameCore::Definition::Era* const pkCivicEraInfo = pkCivicInfo->GetEraReference();
+         if (!pkCivicEraInfo) continue;
+         const GameCore::EraTypes eCivicEra =
+             static_cast<GameCore::EraTypes>(pkCivicEraInfo->GetCollectionIndex());
+         const GameCore::CivicTypes eCivic =
+             static_cast<GameCore::CivicTypes>(pkCivicInfo->GetCollectionIndex());
+         if (kPlayer.GetCulture().HasCivic(eCivic)) continue;
+         if (eCivicEra == eCurrentEra) {
+             m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[4] +=
+                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_INCOMPLETE_ERA_CIVIC();
+         } else if (Rules::Era::Get().GetMaxEra(eCurrentEra, eCivicEra) == eCurrentEra) {
+             m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[6] +=
+                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_INCOMPLETE_OLD_CIVIC();
+         }
+     }
 
-} // namespace GameCore::Player
+     m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[10] = 0;
+     const GameCore::Definition::Era* const pkCurrentEraInfo =
+         Definitions::GetEraDefinitions().Find(static_cast<uint>(eCurrentEra));
+     if (pkCurrentEraInfo) {
+         const GameCore::Definition::Era_XP2* const pkCurrentEraXP2Info =
+             Definitions::GetEra_XP2Definitions().Find(pkCurrentEraInfo->GetEraTypeHash());
+         if (pkCurrentEraXP2Info) {
+             if (pkCurrentEraXP2Info->GetEraScoreThresholdShift().IsValid())
+                 m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[10] +=
+                     pkCurrentEraXP2Info->GetEraScoreThresholdShift().Get();
+         }
+     }
+     Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), iPlayer);
+ }
 
-namespace GameCore::Game {
+ // Linux XP2 RVA 0x2997890
+ bool Eras::IsReadyForTransition() {
+     const GameCore::Game::Instance* const pkGame = GetParent();
+     if (!pkGame) return false;
+     const int iGameTurn = pkGame->GetCurrentGameTurn();
+     const int iMinimumEndTurn = GetCurrentEraMinimumEndTurn() -
+         Context::Globals::GetParameters()->NEXT_ERA_TURN_COUNTDOWN();
+     if (iGameTurn < iMinimumEndTurn) return false;
+     const int iMaximumEndTurn = GetCurrentEraMaximumEndTurn() -
+         Context::Globals::GetParameters()->NEXT_ERA_TURN_COUNTDOWN();
+     if (iGameTurn >= iMaximumEndTurn) return true;
+     return GetCurrentEraNumPlayersMoreAdvanced() >= GetCurrentEraNumPlayersAsOrLessAdvanced();
+ }
 
-// XP2 pending 0x2996140
-void Eras::InitializeLogging() {
-    /* XP2 assembly
-    0x2996140: push   r15
-    0x2996142: push   r14
-    0x2996144: push   rbx
-    0x2996145: sub    rsp,0x10
-    0x2996149: lea    rsi,[rip+0x5a4394]        # 2f3a4e4 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x904>
-    0x2996150: lea    r14,[rsp+0x8]
-    0x2996155: mov    rdi,r14
-    0x2996158: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299615d: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2996162: mov    rbx,rax
-    0x2996165: mov    rax,QWORD PTR [rbx]
-    0x2996168: mov    r15,QWORD PTR [rax+0x40]
-    0x299616c: mov    rdi,r14
-    0x299616f: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2996174: lea    rdx,[rip+0x5a4521]        # 2f3a69c <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xabc>
-    0x299617b: mov    esi,0x40c815e3
-    0x2996180: xor    ecx,ecx
-    0x2996182: mov    rdi,rbx
-    0x2996185: mov    r8,rax
-    0x2996188: call   r15
-    0x299618b: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2996190: mov    rcx,QWORD PTR [rax]
-    0x2996193: mov    esi,0x40c815e3
-    0x2996198: mov    edx,0x1
-    0x299619d: mov    rdi,rax
-    0x29961a0: call   QWORD PTR [rcx+0x28]
-    0x29961a3: lea    rdi,[rsp+0x8]
-    0x29961a8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29961ad: add    rsp,0x10
-    0x29961b1: pop    rbx
-    0x29961b2: pop    r14
-    0x29961b4: pop    r15
-    0x29961b6: ret
-    0x29961b7: mov    rbx,rax
-    0x29961ba: lea    rdi,[rsp+0x8]
-    0x29961bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29961c4: mov    rdi,rbx
-    0x29961c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2996140);
-}
+ // Linux XP2 RVA 0x299a3a0
+ void Eras::HandleDarkAgeCityLoss(GameCore::PlayerTypes ePlayer) {
+     if (!Context::Globals::IsPlayerAlive(ePlayer)) return;
+     GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+     if (!kPlayer.IsMajor()) return;
+     const GameCore::Definition::Difficulty* pDifficultyDef =
+         Definitions::GetDifficultyDefinitions().At(static_cast<uint>(kPlayer.GetHandicap()));
+     if (!pDifficultyDef) return;
+     const uint uiProperty = static_cast<uint>(kPlayer.IsHuman()
+         ? GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_PLAYER
+         : GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_AI);
+     const int numCities = pDifficultyDef->GetProperty(uiProperty);
+     const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
+     GameCore::PlayerTypes eFreeCitiesPlayer = GameCore::PlayerTypes::NO_PLAYER;
+     for (auto freeCityPlayer : kPlayerManager.GetAliveFreeCityIDs()) {
+         eFreeCitiesPlayer = freeCityPlayer;
+         break;
+     }
+     if (!numCities || eFreeCitiesPlayer == GameCore::PlayerTypes::NO_PLAYER) return;
 
-// XP2 pending 0x2997910
-void Eras::LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::History::MomentList & vMoments) {
-    /* XP2 assembly
-    0x2997910: push   rbp
-    0x2997911: push   r15
-    0x2997913: push   r14
-    0x2997915: push   r13
-    0x2997917: push   r12
-    0x2997919: push   rbx
-    0x299791a: sub    rsp,0x48
-    0x299791e: mov    r14,rdx
-    0x2997921: mov    ebp,esi
-    0x2997923: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2997928: mov    rcx,QWORD PTR [rax]
-    0x299792b: mov    esi,0x40c815e3
-    0x2997930: mov    rdi,rax
-    0x2997933: call   QWORD PTR [rcx+0x48]
-    0x2997936: mov    rbx,rax
-    0x2997939: test   rbx,rbx
-    0x299793c: je     2997962
-    0x299793e: mov    rax,QWORD PTR [rbx]
-    0x2997941: mov    rdi,rbx
-    0x2997944: call   QWORD PTR [rax+0x38]
-    0x2997947: test   al,al
-    0x2997949: je     2997962
-    0x299794b: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2997950: mov    rcx,QWORD PTR [rax]
-    0x2997953: mov    esi,0xb10225be
-    0x2997958: mov    rdi,rax
-    0x299795b: call   QWORD PTR [rcx+0x38]
-    0x299795e: test   eax,eax
-    0x2997960: je     2997971
-    0x2997962: add    rsp,0x48
-    0x2997966: pop    rbx
-    0x2997967: pop    r12
-    0x2997969: pop    r13
-    0x299796b: pop    r14
-    0x299796d: pop    r15
-    0x299796f: pop    rbp
-    0x2997970: ret
-    0x2997971: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x2997976: mov    rdi,rax
-    0x2997979: mov    esi,ebp
-    0x299797b: call   1e4cae0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::At(unsigned int) const@plt>
-    0x2997980: mov    QWORD PTR [rsp+0x40],rax
-    0x2997985: test   rax,rax
-    0x2997988: je     2997962
-    0x299798a: lea    rsi,[rip+0x4653c1]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2997991: lea    rdi,[rsp+0x10]
-    0x2997996: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299799b: mov    rdi,r14
-    0x299799e: call   1f4f1b0 <eastl::vector<GameCore::Game::History::Moment, eastl::allocator>::begin() const@plt>
-    0x29979a3: mov    r15,rax
-    0x29979a6: mov    rdi,r14
-    0x29979a9: call   1e05c70 <eastl::vector<GameCore::Game::History::Moment, eastl::allocator>::end() const@plt>
-    0x29979ae: mov    QWORD PTR [rsp+0x38],rax
-    0x29979b3: cmp    r15,rax
-    0x29979b6: je     2997aa5
-    0x29979bc: mov    rdi,r15
-    0x29979bf: call   1f3e640 <GameCore::Game::History::Moment::GetActingPlayerID() const@plt>
-    0x29979c4: mov    edi,eax
-    0x29979c6: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x29979cb: mov    r13,rax
-    0x29979ce: call   1f25ae0 <GameCore::Definitions::GetMomentDefinitions()@plt>
-    0x29979d3: mov    rbp,rax
-    0x29979d6: mov    rdi,r15
-    0x29979d9: call   1e7ad80 <GameCore::Game::History::Moment::GetType() const@plt>
-    0x29979de: mov    rdi,rbp
-    0x29979e1: mov    esi,eax
-    0x29979e3: call   1e54e20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Moment>::Find(unsigned int) const@plt>
-    0x29979e8: mov    r12,rax
-    0x29979eb: test   r12,r12
-    0x29979ee: je     2997a96
-    0x29979f4: mov    rdi,r15
-    0x29979f7: call   1f8f190 <GameCore::Game::History::Moment::GetTurn() const@plt>
-    0x29979fc: mov    DWORD PTR [rsp+0x1c],eax
-    0x2997a00: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2997a05: call   1f96a20 <GameCore::Definition::Era::GetName() const@plt>
-    0x2997a0a: mov    QWORD PTR [rsp+0x30],rax
-    0x2997a0f: mov    rdi,r13
-    0x2997a12: call   1e06ed0 <GameCore::Player::Instance::GetCivilizationDescription() const@plt>
-    0x2997a17: mov    QWORD PTR [rsp+0x28],rax
-    0x2997a1c: mov    rdi,r12
-    0x2997a1f: call   1eedca0 <GameCore::Definition::Moment::GetName() const@plt>
-    0x2997a24: mov    QWORD PTR [rsp+0x20],rax
-    0x2997a29: call   1ef1b30 <GameCore::Game::History::Manager::Get()@plt>
-    0x2997a2e: mov    r14,rax
-    0x2997a31: mov    rdi,r12
-    0x2997a34: call   1e9fb00 <GameCore::Definition::Moment::GetCollectionIndex() const@plt>
-    0x2997a39: mov    ebp,eax
-    0x2997a3b: mov    rdi,r13
-    0x2997a3e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2997a43: mov    rdi,r14
-    0x2997a46: mov    esi,ebp
-    0x2997a48: mov    edx,eax
-    0x2997a4a: call   1fa6400 <GameCore::Game::History::Manager::GetEraScore(GameCore::MomentTypes, GameCore::PlayerTypes) const@plt>
-    0x2997a4f: mov    DWORD PTR [rsp],eax
-    0x2997a52: xor    eax,eax
-    0x2997a54: lea    rdi,[rsp+0x10]
-    0x2997a59: mov    r8,QWORD PTR [rsp+0x28]
-    0x2997a5e: lea    rsi,[rip+0x5a2799]        # 2f3a1fe <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x61e>
-    0x2997a65: mov    edx,DWORD PTR [rsp+0x1c]
-    0x2997a69: mov    rcx,QWORD PTR [rsp+0x30]
-    0x2997a6e: mov    r9,QWORD PTR [rsp+0x20]
-    0x2997a73: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2997a78: mov    rax,QWORD PTR [rbx]
-    0x2997a7b: mov    rbp,QWORD PTR [rax+0x10]
-    0x2997a7f: lea    rdi,[rsp+0x10]
-    0x2997a84: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2997a89: mov    rcx,rax
-    0x2997a8c: xor    eax,eax
-    0x2997a8e: mov    rdi,rbx
-    0x2997a91: mov    rsi,rcx
-    0x2997a94: call   rbp
-    0x2997a96: add    r15,0x60
-    0x2997a9a: cmp    QWORD PTR [rsp+0x38],r15
-    0x2997a9f: jne    29979bc
-    0x2997aa5: lea    rdi,[rsp+0x10]
-    0x2997aaa: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2997aaf: jmp    2997962
-    0x2997ab4: jmp    2997ab6
-    0x2997ab6: mov    rbx,rax
-    0x2997ab9: lea    rdi,[rsp+0x10]
-    0x2997abe: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2997ac3: mov    rdi,rbx
-    0x2997ac6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2997910);
-}
+     ::Types::Vector<GameCore::Player::CityID, ::Types::LinearAlloc::Default<1, 0>> kCities;
+     for (GameCore::City::Instance& kCity : kPlayer.EditCities()) {
+         if (!kCity.IsCapital()) kCities.push_back(kCity.GetComponentID());
+     }
+     // Linux XP2 RVA 0x299b4e0
+    eastl::sort(kCities.begin(), kCities.end(), [](
+         GameCore::Player::CityID kFirstID, GameCore::Player::CityID kSecondID) {
+         const GameCore::City::Instance* const pkFirstCity = GameCore::City::CManager::GetCity(kFirstID);
+         const GameCore::City::Instance* const pkSecondCity = GameCore::City::CManager::GetCity(kSecondID);
+         if (!pkFirstCity || !pkSecondCity) return false;
+         (void)pkFirstCity->GetCulturalIdentity();
+         const GameCore::FixedPoint xFirstLoyalty =
+             GameCore::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio(
+                 pkFirstCity->GetOwner(), pkFirstCity->GetLocation(), pkFirstCity->GetLiberator(), nullptr, false, true);
+         (void)pkSecondCity->GetCulturalIdentity();
+         const GameCore::FixedPoint xSecondLoyalty =
+             GameCore::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio(
+                 pkSecondCity->GetOwner(), pkSecondCity->GetLocation(), pkSecondCity->GetLiberator(), nullptr, false, true);
+         return xFirstLoyalty < xSecondLoyalty;
+     });
 
-// Linux XP2 RVA 0x2998b70
-void Eras::SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, GameCore::Game::Eras::EraScoreTypes eScore) {
-    if (Reporting::Notification::ActiveGame() != &game) return;
-    Reporting::Notification::Send(ePlayer, {0xb620cc6a},
-        {"LOC_NOTIFICATION_QUEST_RECORDED_MESSAGE", {}},
-        {"LOC_NOTIFICATION_QUEST_RECORDED_SUMMARY", {{::Serialization::SaveLabel(szEra)}}},
-        {0xf06a2af2, int(ePlayer)}, {0x876d1a64, int(eScore)});
-}
+     uint iCityToFlip = static_cast<int>(std::round(
+         static_cast<float>(kCities.size() * numCities) / 100.0f));
+     if (iCityToFlip == 0 && kCities.size() != 0) iCityToFlip = 1;
+     for (unsigned long iCity = 0; iCity < static_cast<unsigned long>(iCityToFlip) && iCity < kCities.size(); ++iCity) {
+         GameCore::City::Instance* pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCity]);
+         if (!pFlippingCity) continue;
+         GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
+         if (!pkGame) break;
+         pkGame->GetSignals().OnCityLostToDarkAge.Dispatch(pFlippingCity);
+         kPlayer.EditTurnManager().TransferCityByCulturalIdentity(pFlippingCity, eFreeCitiesPlayer);
+     }
+ }
 
-// XP2 pending 0x299a620
-void Eras::LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool> & vPreviousGoldenAges, const eastl::vector<bool> & vPreviousDarkAges) {
-    /* XP2 assembly
-    0x299a620: push   rbp
-    0x299a621: push   r15
-    0x299a623: push   r14
-    0x299a625: push   r13
-    0x299a627: push   r12
-    0x299a629: push   rbx
-    0x299a62a: sub    rsp,0x88
-    0x299a631: mov    r13,rcx
-    0x299a634: mov    r12,rdx
-    0x299a637: mov    ebp,esi
-    0x299a639: mov    rbx,rdi
-    0x299a63c: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x299a641: mov    rcx,QWORD PTR [rax]
-    0x299a644: mov    esi,0x40c815e3
-    0x299a649: mov    rdi,rax
-    0x299a64c: call   QWORD PTR [rcx+0x48]
-    0x299a64f: mov    r15,rax
-    0x299a652: test   r15,r15
-    0x299a655: je     299a9b7
-    0x299a65b: mov    rax,QWORD PTR [r15]
-    0x299a65e: mov    rdi,r15
-    0x299a661: call   QWORD PTR [rax+0x38]
-    0x299a664: test   al,al
-    0x299a666: je     299a9b7
-    0x299a66c: mov    rdi,rbx
-    0x299a66f: call   1f11ab0 <GameCore::Game::Eras::GetParent() const@plt>
-    0x299a674: mov    rdi,rax
-    0x299a677: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x299a67c: mov    r14d,eax
-    0x299a67f: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x299a684: mov    rdi,rax
-    0x299a687: mov    esi,ebp
-    0x299a689: call   1e4cae0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::At(unsigned int) const@plt>
-    0x299a68e: test   rax,rax
-    0x299a691: je     299a9b7
-    0x299a697: mov    QWORD PTR [rsp+0x40],r13
-    0x299a69c: mov    QWORD PTR [rsp+0x78],rax
-    0x299a6a1: mov    DWORD PTR [rsp+0x34],r14d
-    0x299a6a6: mov    QWORD PTR [rsp+0x18],rbx
-    0x299a6ab: lea    rsi,[rip+0x4626a0]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x299a6b2: lea    rdi,[rsp+0x8]
-    0x299a6b7: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299a6bc: call   1f1a120 <GameCore::Context::Globals::GetPlayerManager()@plt>
-    0x299a6c1: mov    rdi,rax
-    0x299a6c4: call   1f67580 <GameCore::Player::Manager::GetAliveMajorIDs() const@plt>
-    0x299a6c9: mov    rbp,rax
-    0x299a6cc: mov    rdi,rbp
-    0x299a6cf: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x299a6d4: mov    r13,rax
-    0x299a6d7: mov    rdi,rbp
-    0x299a6da: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x299a6df: mov    rbp,rax
-    0x299a6e2: cmp    r13,rbp
-    0x299a6e5: je     299a9ad
-    0x299a6eb: mov    rax,QWORD PTR [rsp+0x18]
-    0x299a6f0: lea    rbx,[rax+0x258]
-    0x299a6f7: lea    rax,[rax+0x2e8]
-    0x299a6fe: mov    QWORD PTR [rsp+0x70],rax
-    0x299a703: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x299a710: mov    r14d,DWORD PTR [r13+0x0]
-    0x299a714: cmp    r14d,0xffffffff
-    0x299a718: je     299a9a0
-    0x299a71e: mov    rdi,r12
-    0x299a721: call   1f045f0 <eastl::vector<bool, eastl::allocator>::size() const@plt>
-    0x299a726: cmp    eax,r14d
-    0x299a729: jle    299a9a0
-    0x299a72f: mov    rdi,QWORD PTR [rsp+0x40]
-    0x299a734: call   1f045f0 <eastl::vector<bool, eastl::allocator>::size() const@plt>
-    0x299a739: cmp    eax,r14d
-    0x299a73c: jle    299a9a0
-    0x299a742: mov    rdi,rbx
-    0x299a745: call   1e99810 <eastl::vector<GameCore::Game::Eras::PlayerScores, eastl::allocator>::size() const@plt>
-    0x299a74a: cmp    eax,r14d
-    0x299a74d: jle    299a9a0
-    0x299a753: mov    edi,r14d
-    0x299a756: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x299a75b: mov    QWORD PTR [rsp+0x10],rax
-    0x299a760: mov    rdi,QWORD PTR [rsp+0x18]
-    0x299a765: mov    esi,r14d
-    0x299a768: call   1efa460 <GameCore::Game::Eras::HasDarkAge(GameCore::PlayerTypes) const@plt>
-    0x299a76d: lea    rsi,[rip+0x4624dd]        # 2dfcc51 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x481>
-    0x299a774: test   al,al
-    0x299a776: je     299a79a
-    0x299a778: mov    rdi,QWORD PTR [rsp+0x40]
-    0x299a77d: mov    esi,r14d
-    0x299a780: call   1ebecd0 <eastl::vector<bool, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x299a785: cmp    BYTE PTR [rax],0x0
-    0x299a788: lea    rsi,[rip+0x59fe6d]        # 2f3a5fc <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xa1c>
-    0x299a78f: lea    rax,[rip+0x573258]        # 2f0d9ee <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1ce>
-    0x299a796: cmove  rsi,rax
-    0x299a79a: lea    rdi,[rsp+0x28]
-    0x299a79f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299a7a4: mov    rdi,QWORD PTR [rsp+0x18]
-    0x299a7a9: mov    esi,r14d
-    0x299a7ac: call   1f608b0 <GameCore::Game::Eras::HasGoldenAge(GameCore::PlayerTypes) const@plt>
-    0x299a7b1: lea    rsi,[rip+0x462499]        # 2dfcc51 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x481>
-    0x299a7b8: test   al,al
-    0x299a7ba: je     299a7dc
-    0x299a7bc: mov    rdi,r12
-    0x299a7bf: mov    esi,r14d
-    0x299a7c2: call   1ebecd0 <eastl::vector<bool, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x299a7c7: cmp    BYTE PTR [rax],0x0
-    0x299a7ca: lea    rsi,[rip+0x59fe3f]        # 2f3a610 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xa30>
-    0x299a7d1: lea    rax,[rip+0x573208]        # 2f0d9e0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1c0>
-    0x299a7d8: cmove  rsi,rax
-    0x299a7dc: lea    rdi,[rsp+0x20]
-    0x299a7e1: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299a7e6: mov    rdi,rsp
-    0x299a7e9: lea    rsi,[rip+0x462562]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x299a7f0: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299a7f5: mov    QWORD PTR [rsp+0x38],rbx
-    0x299a7fa: mov    QWORD PTR [rsp+0x68],r12
-    0x299a7ff: call   1faa020 <GameCore::Definitions::GetCommemorationTypeDefinitions()@plt>
-    0x299a804: mov    rbx,rax
-    0x299a807: mov    QWORD PTR [rsp+0x60],rbp
-    0x299a80c: mov    rdi,QWORD PTR [rsp+0x70]
-    0x299a811: mov    esi,r14d
-    0x299a814: call   1f93e80 <eastl::vector<GameCore::Game::Eras::PlayerChoices, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x299a819: mov    rbp,rax
-    0x299a81c: add    rbp,0x40
-    0x299a820: mov    rdi,rbp
-    0x299a823: call   1f52240 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::begin() const@plt>
-    0x299a828: mov    r12,rax
-    0x299a82b: mov    rdi,rbp
-    0x299a82e: call   1ef2070 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::end() const@plt>
-    0x299a833: mov    rbp,rax
-    0x299a836: cmp    r12,rbp
-    0x299a839: je     299a883
-    0x299a83b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x299a840: mov    rdi,rsp
-    0x299a843: call   1f86640 <String::Base<(String::Encoding)0>::IsEmpty() const@plt>
-    0x299a848: test   al,al
-    0x299a84a: jne    299a85b
-    0x299a84c: mov    rdi,rsp
-    0x299a84f: lea    rsi,[rip+0x59fdd0]        # 2f3a626 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xa46>
-    0x299a856: call   1f2b2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=(char const*)@plt>
-    0x299a85b: mov    esi,DWORD PTR [r12]
-    0x299a85f: mov    rdi,rbx
-    0x299a862: call   1e77920 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CommemorationType>::At(unsigned int) const@plt>
-    0x299a867: mov    rdi,rax
-    0x299a86a: call   1e4e0c0 <GameCore::Definition::CommemorationType::GetCommemorationType() const@plt>
-    0x299a86f: mov    rdi,rsp
-    0x299a872: mov    rsi,rax
-    0x299a875: call   1f2b2f0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=(char const*)@plt>
-    0x299a87a: add    r12,0x4
-    0x299a87e: cmp    rbp,r12
-    0x299a881: jne    299a840
-    0x299a883: mov    rdi,QWORD PTR [rsp+0x78]
-    0x299a888: call   1f96a20 <GameCore::Definition::Era::GetName() const@plt>
-    0x299a88d: mov    r12,rax
-    0x299a890: mov    rdi,QWORD PTR [rsp+0x10]
-    0x299a895: call   1e06ed0 <GameCore::Player::Instance::GetCivilizationDescription() const@plt>
-    0x299a89a: mov    rbp,rax
-    0x299a89d: lea    rdi,[rsp+0x28]
-    0x299a8a2: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x299a8a7: mov    rbx,rax
-    0x299a8aa: lea    rdi,[rsp+0x20]
-    0x299a8af: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x299a8b4: mov    QWORD PTR [rsp+0x10],rax
-    0x299a8b9: mov    rdi,rsp
-    0x299a8bc: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x299a8c1: mov    QWORD PTR [rsp+0x48],rax
-    0x299a8c6: mov    QWORD PTR [rsp+0x50],rbx
-    0x299a8cb: mov    QWORD PTR [rsp+0x58],rbp
-    0x299a8d0: mov    rbp,QWORD PTR [rsp+0x38]
-    0x299a8d5: mov    rdi,rbp
-    0x299a8d8: mov    esi,r14d
-    0x299a8db: call   1f7be50 <eastl::vector<GameCore::Game::Eras::PlayerScores, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x299a8e0: mov    rdi,rax
-    0x299a8e3: call   1ee2fc0 <GameCore::Game::Eras::PlayerScores::GetTotalScore() const@plt>
-    0x299a8e8: mov    ebx,eax
-    0x299a8ea: mov    rdi,rbp
-    0x299a8ed: mov    esi,r14d
-    0x299a8f0: call   1f7be50 <eastl::vector<GameCore::Game::Eras::PlayerScores, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x299a8f5: lea    r14,[rsp+0x80]
-    0x299a8fd: mov    rdi,r14
-    0x299a900: mov    rsi,rax
-    0x299a903: call   1eb0660 <GameCore::Game::Eras::PlayerScores::GetLogString() const@plt>
-    0x299a908: mov    rdi,r14
-    0x299a90b: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x299a910: mov    rbp,rax
-    0x299a913: mov    eax,0x0
-    0x299a918: lea    rdi,[rsp+0x8]
-    0x299a91d: lea    rsi,[rip+0x59fd06]        # 2f3a62a <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0xa4a>
-    0x299a924: mov    edx,DWORD PTR [rsp+0x34]
-    0x299a928: mov    rcx,r12
-    0x299a92b: mov    r8,QWORD PTR [rsp+0x58]
-    0x299a930: mov    r9,QWORD PTR [rsp+0x50]
-    0x299a935: push   rbp
-    0x299a936: push   rbx
-    0x299a937: push   QWORD PTR [rsp+0x58]
-    0x299a93b: push   QWORD PTR [rsp+0x28]
-    0x299a93f: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x299a944: add    rsp,0x20
-    0x299a948: mov    rdi,r14
-    0x299a94b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299a950: mov    rax,QWORD PTR [r15]
-    0x299a953: mov    rbp,QWORD PTR [rax+0x10]
-    0x299a957: lea    rdi,[rsp+0x8]
-    0x299a95c: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x299a961: mov    rcx,rax
-    0x299a964: xor    eax,eax
-    0x299a966: mov    rdi,r15
-    0x299a969: mov    rsi,rcx
-    0x299a96c: call   rbp
-    0x299a96e: mov    rdi,rsp
-    0x299a971: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299a976: lea    rdi,[rsp+0x20]
-    0x299a97b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299a980: lea    rdi,[rsp+0x28]
-    0x299a985: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299a98a: mov    r12,QWORD PTR [rsp+0x68]
-    0x299a98f: mov    rbp,QWORD PTR [rsp+0x60]
-    0x299a994: mov    rbx,QWORD PTR [rsp+0x38]
-    0x299a999: nop    DWORD PTR [rax+0x0]
-    0x299a9a0: add    r13,0x4
-    0x299a9a4: cmp    r13,rbp
-    0x299a9a7: jne    299a710
-    0x299a9ad: lea    rdi,[rsp+0x8]
-    0x299a9b2: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299a9b7: add    rsp,0x88
-    0x299a9be: pop    rbx
-    0x299a9bf: pop    r12
-    0x299a9c1: pop    r13
-    0x299a9c3: pop    r14
-    0x299a9c5: pop    r15
-    0x299a9c7: pop    rbp
-    0x299a9c8: ret
-    0x299a9c9: mov    rbx,rax
-    0x299a9cc: jmp    299aa19
-    0x299a9ce: jmp    299a9fa
-    0x299a9d0: mov    rbx,rax
-    0x299a9d3: lea    rdi,[rsp+0x80]
-    0x299a9db: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299a9e0: jmp    299a9fd
-    0x299a9e2: jmp    299a9fa
-    0x299a9e4: mov    rbx,rax
-    0x299a9e7: jmp    299aa05
-    0x299a9e9: mov    rbx,rax
-    0x299a9ec: jmp    299aa0f
-    0x299a9ee: mov    rbx,rax
-    0x299a9f1: jmp    299aa19
-    0x299a9f3: mov    rbx,rax
-    0x299a9f6: jmp    299aa19
-    0x299a9f8: jmp    299a9fa
-    0x299a9fa: mov    rbx,rax
-    0x299a9fd: mov    rdi,rsp
-    0x299aa00: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299aa05: lea    rdi,[rsp+0x20]
-    0x299aa0a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299aa0f: lea    rdi,[rsp+0x28]
-    0x299aa14: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299aa19: lea    rdi,[rsp+0x8]
-    0x299aa1e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299aa23: mov    rdi,rbx
-    0x299aa26: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x299a620);
-}
+ // Linux XP2 RVA 0x2997bf0
+ void Eras::DoGoldenAgesAndDarkAges(GameCore::EraTypes eOldEra, GameCore::EraTypes eNewEra) {
+     const GameCore::Definition::Era* const pkOldEra = Definitions::GetEraDefinitions().At(static_cast<uint>(eOldEra));
+     const GameCore::Definition::Era* const pkNewEra = Definitions::GetEraDefinitions().At(static_cast<uint>(eNewEra));
+     if (!pkOldEra || !pkNewEra) return;
 
-// XP2 pending 0x299ab90
-void Eras::LogPrideMoment(int momentId, GameCore::MomentTypes momentType, GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x299ab90: push   rbp
-    0x299ab91: push   r15
-    0x299ab93: push   r14
-    0x299ab95: push   r13
-    0x299ab97: push   r12
-    0x299ab99: push   rbx
-    0x299ab9a: sub    rsp,0x28
-    0x299ab9e: mov    ebp,ecx
-    0x299aba0: mov    r12d,edx
-    0x299aba3: mov    r14,rdi
-    0x299aba6: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x299abab: mov    rcx,QWORD PTR [rax]
-    0x299abae: mov    esi,0x40c815e3
-    0x299abb3: mov    rdi,rax
-    0x299abb6: call   QWORD PTR [rcx+0x48]
-    0x299abb9: mov    rbx,rax
-    0x299abbc: test   rbx,rbx
-    0x299abbf: je     299acfd
-    0x299abc5: mov    rax,QWORD PTR [rbx]
-    0x299abc8: mov    rdi,rbx
-    0x299abcb: call   QWORD PTR [rax+0x38]
-    0x299abce: test   al,al
-    0x299abd0: je     299acfd
-    0x299abd6: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x299abdb: mov    rcx,QWORD PTR [rax]
-    0x299abde: mov    esi,0xb10225be
-    0x299abe3: mov    rdi,rax
-    0x299abe6: call   QWORD PTR [rcx+0x38]
-    0x299abe9: test   eax,eax
-    0x299abeb: je     299acfd
-    0x299abf1: mov    rdi,r14
-    0x299abf4: call   1fb9098 <GameCore::Game::Eras::GetCurrentEra() const@plt>
-    0x299abf9: mov    r15d,eax
-    0x299abfc: call   1f0c300 <GameCore::Definitions::GetEraDefinitions()@plt>
-    0x299ac01: mov    rdi,rax
-    0x299ac04: mov    esi,r15d
-    0x299ac07: call   1e4cae0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::At(unsigned int) const@plt>
-    0x299ac0c: mov    r13,rax
-    0x299ac0f: test   r13,r13
-    0x299ac12: je     299acfd
-    0x299ac18: mov    edi,ebp
-    0x299ac1a: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x299ac1f: mov    r15,rax
-    0x299ac22: lea    rsi,[rip+0x462129]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x299ac29: lea    rdi,[rsp+0x8]
-    0x299ac2e: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299ac33: call   1f25ae0 <GameCore::Definitions::GetMomentDefinitions()@plt>
-    0x299ac38: mov    rdi,rax
-    0x299ac3b: mov    esi,r12d
-    0x299ac3e: call   1e54e20 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Moment>::Find(unsigned int) const@plt>
-    0x299ac43: mov    r12,rax
-    0x299ac46: test   r12,r12
-    0x299ac49: je     299acf3
-    0x299ac4f: mov    rdi,r14
-    0x299ac52: call   1f11ab0 <GameCore::Game::Eras::GetParent() const@plt>
-    0x299ac57: mov    rdi,rax
-    0x299ac5a: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x299ac5f: mov    DWORD PTR [rsp+0x14],eax
-    0x299ac63: mov    rdi,r13
-    0x299ac66: call   1f96a20 <GameCore::Definition::Era::GetName() const@plt>
-    0x299ac6b: mov    QWORD PTR [rsp+0x20],rax
-    0x299ac70: mov    rdi,r15
-    0x299ac73: call   1e06ed0 <GameCore::Player::Instance::GetCivilizationDescription() const@plt>
-    0x299ac78: mov    QWORD PTR [rsp+0x18],rax
-    0x299ac7d: mov    rdi,r12
-    0x299ac80: call   1eedca0 <GameCore::Definition::Moment::GetName() const@plt>
-    0x299ac85: mov    r13,rax
-    0x299ac88: call   1ef1b30 <GameCore::Game::History::Manager::Get()@plt>
-    0x299ac8d: mov    r14,rax
-    0x299ac90: mov    rdi,r12
-    0x299ac93: call   1e9fb00 <GameCore::Definition::Moment::GetCollectionIndex() const@plt>
-    0x299ac98: mov    ebp,eax
-    0x299ac9a: mov    rdi,r15
-    0x299ac9d: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x299aca2: mov    rdi,r14
-    0x299aca5: mov    esi,ebp
-    0x299aca7: mov    edx,eax
-    0x299aca9: call   1fa6400 <GameCore::Game::History::Manager::GetEraScore(GameCore::MomentTypes, GameCore::PlayerTypes) const@plt>
-    0x299acae: mov    DWORD PTR [rsp],eax
-    0x299acb1: lea    rsi,[rip+0x59f546]        # 2f3a1fe <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x61e>
-    0x299acb8: lea    rdi,[rsp+0x8]
-    0x299acbd: xor    eax,eax
-    0x299acbf: mov    edx,DWORD PTR [rsp+0x14]
-    0x299acc3: mov    rcx,QWORD PTR [rsp+0x20]
-    0x299acc8: mov    r8,QWORD PTR [rsp+0x18]
-    0x299accd: mov    r9,r13
-    0x299acd0: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x299acd5: mov    rax,QWORD PTR [rbx]
-    0x299acd8: mov    rbp,QWORD PTR [rax+0x10]
-    0x299acdc: lea    rdi,[rsp+0x8]
-    0x299ace1: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x299ace6: mov    rcx,rax
-    0x299ace9: xor    eax,eax
-    0x299aceb: mov    rdi,rbx
-    0x299acee: mov    rsi,rcx
-    0x299acf1: call   rbp
-    0x299acf3: lea    rdi,[rsp+0x8]
-    0x299acf8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299acfd: add    rsp,0x28
-    0x299ad01: pop    rbx
-    0x299ad02: pop    r12
-    0x299ad04: pop    r13
-    0x299ad06: pop    r14
-    0x299ad08: pop    r15
-    0x299ad0a: pop    rbp
-    0x299ad0b: ret
-    0x299ad0c: mov    rbx,rax
-    0x299ad0f: lea    rdi,[rsp+0x8]
-    0x299ad14: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299ad19: mov    rdi,rbx
-    0x299ad1c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x299ab90);
-}
+     eastl::vector<bool, eastl::allocator> vPreviousGoldenAges;
+     eastl::vector<bool, eastl::allocator> vPreviousDarkAges;
+     vPreviousGoldenAges.resize(64, false);
+     vPreviousDarkAges.resize(64, false);
+     for (GameCore::PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+         const int iPlayer = static_cast<int>(ePlayer);
+         vPreviousGoldenAges[iPlayer] = HasGoldenAge(ePlayer);
+         vPreviousDarkAges[iPlayer] = HasDarkAge(ePlayer);
+         SetDarkAge(ePlayer, false);
+         SetGoldenAge(ePlayer, false);
+         const int iScore = GetPlayerCurrentScore(ePlayer);
+         if (iScore >= GetPlayerGoldenAgeThreshold(ePlayer)) {
+             SetGoldenAge(ePlayer, true);
+             Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+             if (vPreviousDarkAges[iPlayer]) {
+                 if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
+                 m_vCurrentChoices.edit()[iPlayer].iNumAllowedCommemorations =
+                     static_cast<int>(m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size()) <
+                             Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX()
+                         ? static_cast<int>(m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size())
+                         : Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX();
+             }
+             GameCore::Player::Instance& kPlayer = Context::Globals::EditPlayer(ePlayer);
+             kPlayer.EditDynamicProperties().SetVariant(0xdee04aeeu,
+                 iScore - GetPlayerGoldenAgeThreshold(ePlayer));
+         } else if (iScore < GetPlayerDarkAgeThreshold(ePlayer)) {
+             SetDarkAge(ePlayer, true);
+             Reporting::Event::Send(Reporting::Event::Type(0xa7e78c7au), iPlayer);
+             Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+             HandleDarkAgeCityLoss(ePlayer);
+         }
+         if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) continue;
+         if (m_vCurrentThresholds.get()[iPlayer].vThresholdShifts.size() != 11) continue;
+         m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[9] = 0;
+         m_vCurrentThresholds.edit()[iPlayer].SetBaseline(iScore);
+         RecalculateThresholdShifts(ePlayer, eNewEra);
+         if (HasGoldenAge(ePlayer)) {
+             int iThresholdShift =
+                Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE();
+            m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[7] += iThresholdShift;
+         } else if (HasDarkAge(ePlayer)) {
+             int iThresholdShift =
+                Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_DARK_AGE();
+            m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[8] += iThresholdShift;
+         }
+         Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+     }
+     LogGoldenAgesAndDarkAges(eNewEra, vPreviousGoldenAges, vPreviousDarkAges);
+ }
 
-// XP2 pending 0x29945c0
-AutoVariableString Eras::PlayerChoices::toString() const {
-    /* XP2 assembly
-    0x29945c0: push   r14
-    0x29945c2: push   rbx
-    0x29945c3: sub    rsp,0x28
-    0x29945c7: mov    r14,rsi
-    0x29945ca: mov    rbx,rdi
-    0x29945cd: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x29945d2: mov    esi,0x200
-    0x29945d7: mov    rdi,rbx
-    0x29945da: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x29945df: lea    rsi,[rip+0x46876c]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x29945e6: lea    rdi,[rsp+0x8]
-    0x29945eb: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x29945f0: lea    rsi,[rsp+0x8]
-    0x29945f5: mov    rdi,rbx
-    0x29945f8: call   1f1c8b0 <AutoVariableString::operator=(AutoVariableString const&)@plt>
-    0x29945fd: lea    rdi,[rsp+0x8]
-    0x2994602: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2994607: lea    rsi,[rip+0x5a5931]        # 2f39f3f <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x35f>
-    0x299460e: mov    rdi,rbx
-    0x2994611: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2994616: mov    rdi,rbx
-    0x2994619: mov    rsi,r14
-    0x299461c: call   1e836e0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<GameCore::CommemorationTypes, eastl::allocator> >(AutoVariableString&, eastl::vector<GameCore::CommemorationTypes, eastl::allocator> const&)@plt>
-    0x2994621: lea    rsi,[rip+0x5a592e]        # 2f39f56 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x376>
-    0x2994628: mov    rdi,rbx
-    0x299462b: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2994630: lea    rsi,[r14+0x20]
-    0x2994634: mov    rdi,rbx
-    0x2994637: call   1f35ba0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<int, eastl::allocator> >(AutoVariableString&, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x299463c: lea    rsi,[rip+0x5a592b]        # 2f39f6e <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x38e>
-    0x2994643: mov    rdi,rbx
-    0x2994646: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x299464b: lea    rsi,[r14+0x40]
-    0x299464f: mov    rdi,rbx
-    0x2994652: call   1e836e0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<GameCore::CommemorationTypes, eastl::allocator> >(AutoVariableString&, eastl::vector<GameCore::CommemorationTypes, eastl::allocator> const&)@plt>
-    0x2994657: mov    edx,DWORD PTR [r14+0x60]
-    0x299465b: lea    rsi,[rip+0x5a5927]        # 2f39f89 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x3a9>
-    0x2994662: xor    eax,eax
-    0x2994664: mov    rdi,rbx
-    0x2994667: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x299466c: mov    rax,rbx
-    0x299466f: add    rsp,0x28
-    0x2994673: pop    rbx
-    0x2994674: pop    r14
-    0x2994676: ret
-    0x2994677: mov    r14,rax
-    0x299467a: lea    rdi,[rsp+0x8]
-    0x299467f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2994684: jmp    299468b
-    0x2994686: jmp    2994688
-    0x2994688: mov    r14,rax
-    0x299468b: mov    rdi,rbx
-    0x299468e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2994693: mov    rdi,r14
-    0x2994696: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29945c0);
-}
 
-// Linux XP2 RVA 0x2994290
-String::Basic Eras::PlayerScores::GetLogString() const {
-    if (vEraScores.size() != 22) return String::Basic("");
-    std::string result;
-    for (std::size_t i = 0; i < 22; ++i) {
-        result += std::to_string(vEraScores[i]);
-        result += ", ";
-    }
-    result += std::to_string(GetTotalScore());
-    return String::Basic(result.c_str());
-}
+ // Linux XP2 RVA 0x2995590
+ void Eras::SubscribeToSignals() {
+     if (!GetParent()) return;
+     GameCore::Game::Signals& kSignals = EditParent()->GetSignals();
 
-// XP2 pending 0x29943c0
-AutoVariableString Eras::PlayerScores::toString() const {
-    /* XP2 assembly
-    0x29943c0: push   rbp
-    0x29943c1: push   r15
-    0x29943c3: push   r14
-    0x29943c5: push   r13
-    0x29943c7: push   r12
-    0x29943c9: push   rbx
-    0x29943ca: sub    rsp,0x78
-    0x29943ce: mov    rbx,rsi
-    0x29943d1: mov    r14,rdi
-    0x29943d4: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x29943d9: mov    esi,0x200
-    0x29943de: mov    rdi,r14
-    0x29943e1: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x29943e6: lea    rsi,[rip+0x468965]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x29943ed: lea    rdi,[rsp+0x58]
-    0x29943f2: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x29943f7: lea    rsi,[rsp+0x58]
-    0x29943fc: mov    rdi,r14
-    0x29943ff: call   1f1c8b0 <AutoVariableString::operator=(AutoVariableString const&)@plt>
-    0x2994404: lea    rdi,[rsp+0x58]
-    0x2994409: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x299440e: lea    rsi,[rip+0x5a57fc]        # 2f39c11 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x31>
-    0x2994415: mov    rdi,r14
-    0x2994418: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x299441d: mov    rdi,r14
-    0x2994420: mov    rsi,rbx
-    0x2994423: call   1f35ba0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<int, eastl::allocator> >(AutoVariableString&, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2994428: mov    edx,DWORD PTR [rbx+0x30]
-    0x299442b: mov    ecx,DWORD PTR [rbx+0x20]
-    0x299442e: mov    r8d,DWORD PTR [rbx+0x24]
-    0x2994432: mov    r9d,DWORD PTR [rbx+0x28]
-    0x2994436: mov    eax,DWORD PTR [rbx+0x2c]
-    0x2994439: mov    QWORD PTR [rsp+0x50],rax
-    0x299443e: mov    eax,DWORD PTR [rbx+0x34]
-    0x2994441: mov    QWORD PTR [rsp+0x48],rax
-    0x2994446: mov    eax,DWORD PTR [rbx+0x38]
-    0x2994449: mov    QWORD PTR [rsp+0x40],rax
-    0x299444e: mov    eax,DWORD PTR [rbx+0x3c]
-    0x2994451: mov    QWORD PTR [rsp+0x38],rax
-    0x2994456: mov    eax,DWORD PTR [rbx+0x40]
-    0x2994459: mov    QWORD PTR [rsp+0x30],rax
-    0x299445e: mov    eax,DWORD PTR [rbx+0x44]
-    0x2994461: mov    QWORD PTR [rsp+0x28],rax
-    0x2994466: mov    eax,DWORD PTR [rbx+0x48]
-    0x2994469: mov    QWORD PTR [rsp+0x20],rax
-    0x299446e: mov    eax,DWORD PTR [rbx+0x4c]
-    0x2994471: mov    QWORD PTR [rsp+0x18],rax
-    0x2994476: mov    eax,DWORD PTR [rbx+0x50]
-    0x2994479: mov    QWORD PTR [rsp+0x10],rax
-    0x299447e: mov    eax,DWORD PTR [rbx+0x54]
-    0x2994481: mov    QWORD PTR [rsp+0x8],rax
-    0x2994486: mov    r13d,DWORD PTR [rbx+0x58]
-    0x299448a: mov    ebp,DWORD PTR [rbx+0x5c]
-    0x299448d: mov    r10d,DWORD PTR [rbx+0x60]
-    0x2994491: mov    r11d,DWORD PTR [rbx+0x64]
-    0x2994495: mov    r15d,DWORD PTR [rbx+0x68]
-    0x2994499: mov    r12d,DWORD PTR [rbx+0x6c]
-    0x299449d: mov    ebx,DWORD PTR [rbx+0x70]
-    0x29944a0: sub    rsp,0x8
-    0x29944a4: lea    rsi,[rip+0x5a5774]        # 2f39c1f <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x3f>
-    0x29944ab: mov    eax,0x0
-    0x29944b0: mov    rdi,r14
-    0x29944b3: push   rbx
-    0x29944b4: push   r12
-    0x29944b6: push   r15
-    0x29944b8: push   r11
-    0x29944ba: push   r10
-    0x29944bc: push   rbp
-    0x29944bd: push   r13
-    0x29944bf: push   QWORD PTR [rsp+0x48]
-    0x29944c3: push   QWORD PTR [rsp+0x58]
-    0x29944c7: push   QWORD PTR [rsp+0x68]
-    0x29944cb: push   QWORD PTR [rsp+0x78]
-    0x29944cf: push   QWORD PTR [rsp+0x88]
-    0x29944d6: push   QWORD PTR [rsp+0x98]
-    0x29944dd: push   QWORD PTR [rsp+0xa8]
-    0x29944e4: push   QWORD PTR [rsp+0xb8]
-    0x29944eb: push   QWORD PTR [rsp+0xc8]
-    0x29944f2: push   QWORD PTR [rsp+0xd8]
-    0x29944f9: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
-    0x29944fe: add    rsp,0x90
-    0x2994505: mov    rax,r14
-    0x2994508: add    rsp,0x78
-    0x299450c: pop    rbx
-    0x299450d: pop    r12
-    0x299450f: pop    r13
-    0x2994511: pop    r14
-    0x2994513: pop    r15
-    0x2994515: pop    rbp
-    0x2994516: ret
-    0x2994517: mov    rbx,rax
-    0x299451a: lea    rdi,[rsp+0x58]
-    0x299451f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2994524: jmp    299452b
-    0x2994526: jmp    2994528
-    0x2994528: mov    rbx,rax
-    0x299452b: mov    rdi,r14
-    0x299452e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2994533: mov    rdi,rbx
-    0x2994536: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29943c0);
-}
+     m_kOnTechnologyBoostTriggeredHandle = kSignals.OnTechnologyBoostTriggered.Subscribe(
+         // Linux XP2 RVA 0x299b970
+         [this](const GameCore::Player::Instance* pkPlayer, GameCore::TechTypes) {
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerTechBoost;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::TECH_BOOST);
+         });
+     m_kOnCivicBoostTriggeredHandle = kSignals.OnCivicBoostTriggered.Subscribe(
+         // Linux XP2 RVA 0x299bad0
+         [this](const GameCore::Player::Instance* pkPlayer, GameCore::CivicTypes) {
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerCivicBoost;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::CIVIC_BOOST);
+         });
+     m_kOnTechnologyResearchedHandle = kSignals.OnTechnologyResearched.Subscribe(
+         // Linux XP2 RVA 0x299bc30
+         [this](const GameCore::Player::Instance* pkPlayer, GameCore::TechTypes) {
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerCurrentTech;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::CURRENT_TECH);
+         });
+     m_kOnCivicCulturevatedHandle = kSignals.OnCivicCulturevated.Subscribe(
+         // Linux XP2 RVA 0x299bd90
+         [this](const GameCore::Player::Instance* pkPlayer, GameCore::CivicTypes) {
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerCurrentCivic;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::CURRENT_CIVIC);
+         });
+     m_kOnCityChangesReligionHandle = kSignals.OnCityChangesReligion.Subscribe(
+         // Linux XP2 RVA 0x299bef0
+         [this](const GameCore::City::Instance* pkCity, GameCore::ReligionTypes, GameCore::ReligionTypes eReligion) {
+             const GameCore::Game::ReligionData* const pkReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
+             if (!pkReligion) return;
+             const GameCore::PlayerTypes eFounder = pkReligion->m_eFounder;
+             if (pkCity->GetReligion().HasBeenInitiated(eReligion)) return;
+             if (eFounder == GameCore::PlayerTypes::NO_PLAYER) return;
+             const int iPlayer = static_cast<int>(eFounder);
+             if (iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerCityReligionConversion;
+             if (iAmount) ChangeEraScore(eFounder, iAmount, EraScoreTypes::CITY_RELIGION_CONVERSIONS);
+         });
+     m_kOnDistrictConstructedHandle = kSignals.OnDistrictConstructed.Subscribe(
+         // Linux XP2 RVA 0x299c050
+         [this](const GameCore::District::Instance* pkDistrict, bool bBuilt) {
+             if (!pkDistrict || !bBuilt || pkDistrict->IsPillaged()) return;
+             const GameCore::PlayerTypes ePlayer = pkDistrict->GetOwner();
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const GameCore::Definition::District* const pkDefinition = pkDistrict->GetDefinition();
+             if (pkDefinition->IsCityCenter() || pkDefinition->IsInternalOnly() ||
+                 !pkDistrict->IsSpecialty()) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerDistrictConstructed;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::DISTRICT_CONSTRUCTIONS);
+         });
+     m_kOnCombatOccurredHandle = kSignals.OnCombatOccurred.Subscribe(
+         // Linux XP2 RVA 0x299c1d0
+         [this](const GameCore::Combat::Results& kResults) {
+             GameCore::Unit::Instance* const pkAttacker = kResults.GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+             GameCore::Unit::Instance* const pkDefender = kResults.GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+             if (pkAttacker && pkAttacker->IsDead() && !pkAttacker->IsBarbarian()) {
+                 GameCore::PlayerTypes ePlayer = GameCore::PlayerTypes::NO_PLAYER;
+                 if (pkDefender) ePlayer = pkDefender->GetOwner();
+                 else if (GameCore::District::Instance* pkDistrict = kResults.GetDistrict(GameCore::Combat::MEMBER_DEFENDER))
+                     ePlayer = pkDistrict->GetOwner();
+                 const int iPlayer = static_cast<int>(ePlayer);
+                 if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentScores.get().size())) {
+                     const int iScore1 = m_vCurrentScores.get()[iPlayer].iEraScorePerCorpsKilled;
+                     if (iScore1 &&
+                         pkAttacker->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION)
+                         ChangeEraScore(ePlayer, iScore1, EraScoreTypes::CORPS_KILLED);
+                     const int iScore2 = m_vCurrentScores.get()[iPlayer].iEraScorePerArmyKilled;
+                     if (iScore2 &&
+                         pkAttacker->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
+                         ChangeEraScore(ePlayer, iScore2, EraScoreTypes::ARMY_KILLED);
+                     const int iScore3 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitSeaKilled;
+                     if (iScore3 &&
+                         pkAttacker->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA)
+                         ChangeEraScore(ePlayer, iScore3,
+                             EraScoreTypes::NON_BARBARIAN_UNIT_SEA_KILLS);
+                     const int iScore4 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitKilledByGDR;
+                     if (iScore4) {
+                         const uint gdrHash = Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT");
+                         const GameCore::Definition::Unit* const pGDRInfo =
+                             Definitions::GetUnitDefinitions().Find(gdrHash);
+                         if (pGDRInfo) {
+                             const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+                             const GameCore::Definition::Unit* const definition =
+                                 unitDefinitions.Find(static_cast<uint>(pkAttacker->GetType()));
+                             if (definition) {
+                                 const uint typeHash = definition->GetTypeHash();
+                                 if (typeHash == pGDRInfo->GetTypeHash())
+                                     ChangeEraScore(ePlayer, iScore4,
+                                         EraScoreTypes::NON_BARBARIAN_UNITS_KILLED_BY_GDR);
+                             }
+                         }
+                     }
+                 }
+             }
+             if (pkDefender && pkDefender->IsDead() && !pkDefender->IsBarbarian()) {
+                 GameCore::PlayerTypes ePlayer = GameCore::PlayerTypes::NO_PLAYER;
+                 if (pkAttacker) ePlayer = pkAttacker->GetOwner();
+                 else if (GameCore::District::Instance* pkDistrict = kResults.GetDistrict(GameCore::Combat::MEMBER_ATTACKER))
+                     ePlayer = pkDistrict->GetOwner();
+                 const int iPlayer = static_cast<int>(ePlayer);
+                 if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentScores.get().size())) {
+                     const int iScore1 = m_vCurrentScores.get()[iPlayer].iEraScorePerCorpsKilled;
+                     if (iScore1 &&
+                         pkDefender->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION)
+                         ChangeEraScore(ePlayer, iScore1, EraScoreTypes::CORPS_KILLED);
+                     const int iScore2 = m_vCurrentScores.get()[iPlayer].iEraScorePerArmyKilled;
+                     if (iScore2 &&
+                         pkDefender->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
+                         ChangeEraScore(ePlayer, iScore2, EraScoreTypes::ARMY_KILLED);
+                     const int iScore3 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitSeaKilled;
+                     if (iScore3 &&
+                         pkDefender->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA)
+                         ChangeEraScore(ePlayer, iScore3,
+                             EraScoreTypes::NON_BARBARIAN_UNIT_SEA_KILLS);
+                     const int iScore4 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitKilledByGDR;
+                     if (iScore4) {
+                         const uint gdrHash = Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT");
+                         const GameCore::Definition::Unit* const pGDRInfo =
+                             Definitions::GetUnitDefinitions().Find(gdrHash);
+                         if (pkAttacker && pGDRInfo) {
+                             const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+                             const GameCore::Definition::Unit* const definition =
+                                 unitDefinitions.Find(static_cast<uint>(pkAttacker->GetType()));
+                             if (definition) {
+                                 const uint typeHash = definition->GetTypeHash();
+                                 if (typeHash == pGDRInfo->GetTypeHash())
+                                     ChangeEraScore(ePlayer, iScore4,
+                                         EraScoreTypes::NON_BARBARIAN_UNITS_KILLED_BY_GDR);
+                             }
+                         }
+                     }
+                 }
+             }
+         });
+     m_kOnTradeRouteEndedHandle = kSignals.OnTradeRouteEnded.Subscribe(
+         // Linux XP2 RVA 0x299c670
+         [this](const GameCore::Player::Instance* pkPlayer, const GameCore::Player::Instance*,
+             GameCore::Player::CityID, GameCore::Player::CityID, bool completed) {
+             if (!pkPlayer || !completed) return;
+             const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerTradeRouteCompleted;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::TRADE_ROUTE_COMPLETIONS);
+         });
+     m_kOnFindNewContinentHandle = kSignals.OnFindNewContinent.Subscribe(
+         // Linux XP2 RVA 0x299c7a0
+         [this](GameCore::PlayerTypes ePlayer, GameCore::ContinentTypes) {
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerContinentDiscovered;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::MAP_DISCOVERIES);
+         });
+     m_kOnFindWonderHandle = kSignals.OnFindWonder.Subscribe(
+         // Linux XP2 RVA 0x299c8e0
+         [this](GameCore::PlayerTypes ePlayer, GameCore::FeatureTypes, GameCore::PlotCoord) {
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerNaturalWonderDiscovered;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::MAP_DISCOVERIES);
+         });
+     m_kOnAchieveMomentHandle = kSignals.OnMomentRecorded.Subscribe(
+         GameCore::Message::Slot(this, &Eras::LogPrideMoment));
+     m_kOnBuildingConstructedHandle = kSignals.OnBuildingConstructed.Subscribe(
+         // Linux XP2 RVA 0x299ca00
+         [this](GameCore::City::Instance* pkCity, GameCore::BuildingTypes eBuilding, int, bool) {
+             const GameCore::PlayerTypes ePlayer = pkCity->GetOwner();
+             if (!pkCity || static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const GameCore::Definition::Building* const pkBuildingInfo =
+                 Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+             if (pkBuildingInfo->IsIsWonder()) return;
+             for (const auto* pkYieldChange : pkBuildingInfo->GetYieldChanges()) {
+                 if (!pkYieldChange) continue;
+                 const GameCore::Definition::Yield* const pkYieldInfo = pkYieldChange->GetYieldReference();
+                 if (pkYieldInfo->GetCollectionIndex() !=
+                     static_cast<uint>(GameCore::YIELD_SCIENCE)) continue;
+                 const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                     .iEraScorePerScienceBuildingConstructed;
+                 if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::SCIENCE_BUILDING_CONSTRUCTIONS);
+             }
+             if (pkBuildingInfo->GetGreatWorkCollection().GetCount() > 0) {
+                 const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                     .iEraScorePerCultureBuildingConstructed;
+                 if (iAmount && !pkBuildingInfo->IsIsWonder())
+                     ChangeEraScore(ePlayer, iAmount, EraScoreTypes::CULTURE_BUILDING_CONSTRUCTIONS);
+             }
+             const GameCore::Definition::District* const pkPrereqDistrict = pkBuildingInfo->GetPrereqDistrictReference();
+             if (pkPrereqDistrict) {
+                 const GameCore::DistrictTypes eDistrict =
+                     static_cast<GameCore::DistrictTypes>(pkPrereqDistrict->GetCollectionIndex());
+                 if (eDistrict != GameCore::DistrictTypes(-1)) {
+                     const GameCore::Definition::District* const pkDistrictInfo =
+                         Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eDistrict));
+                     if (GameCore::Definition::Utility::NameToDomainType(
+                         static_cast<int>(pkDistrictInfo->GetMilitaryDomainHash())) == GameCore::DomainTypes::DOMAIN_AIR) {
+                         const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                             .iEraScorePerAerodromeBuildingConstructed;
+                         if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::AERODROME_BUILDING_CONSTRUCTIONS);
+                     }
+                 }
+             }
+             int iEraMax = 0;
+             if (pkBuildingInfo->GetPrereqCivicReference()) {
+                 iEraMax = pkBuildingInfo->GetPrereqCivicReference()
+                     ->GetEraReference()->GetChronologyIndex();
+                 if (iEraMax < 0) iEraMax = 0;
+             }
+             if (pkBuildingInfo->GetPrereqTechReference()) {
+                 const int iTechEraChronology = pkBuildingInfo->GetPrereqTechReference()
+                     ->GetEraReference()->GetChronologyIndex();
+                 if (iEraMax < iTechEraChronology) iEraMax = iTechEraChronology;
+             }
+             if (iEraMax >= 5) {
+                 const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                     .iEraScorePerIndustrialBuildingConstructed;
+                 if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::INDUSTRIAL_BUILDING_CONSTRUCTIONS);
+             }
+         });
 
-// XP2 pending 0x2994840
-AutoVariableString Eras::PlayerThresholds::toString() const {
-    /* XP2 assembly
-    0x2994840: push   r14
-    0x2994842: push   rbx
-    0x2994843: push   rax
-    0x2994844: mov    r14,rsi
-    0x2994847: mov    rbx,rdi
-    0x299484a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x299484f: mov    esi,0x80
-    0x2994854: mov    rdi,rbx
-    0x2994857: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x299485c: mov    edx,DWORD PTR [r14]
-    0x299485f: mov    ecx,DWORD PTR [r14+0x4]
-    0x2994863: lea    rsi,[rip+0x5a5740]        # 2f39faa <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x3ca>
-    0x299486a: xor    eax,eax
-    0x299486c: mov    rdi,rbx
-    0x299486f: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2994874: lea    rsi,[rip+0x5a5768]        # 2f39fe3 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x403>
-    0x299487b: mov    rdi,rbx
-    0x299487e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
-    0x2994883: add    r14,0x10
-    0x2994887: mov    rdi,rbx
-    0x299488a: mov    rsi,r14
-    0x299488d: call   1f35ba0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<int, eastl::allocator> >(AutoVariableString&, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2994892: mov    rax,rbx
-    0x2994895: add    rsp,0x8
-    0x2994899: pop    rbx
-    0x299489a: pop    r14
-    0x299489c: ret
-    0x299489d: mov    r14,rax
-    0x29948a0: mov    rdi,rbx
-    0x29948a3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x29948a8: mov    rdi,r14
-    0x29948ab: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2994840);
-}
+     // Linux XP2 RVA 0x299cd40
+     const auto kSpyCallback = [this](GameCore::PlayerTypes ePlayer, GameCore::City::Instance* pkCity, bool) {
+         if (!pkCity) return;
+         const int iPlayer = static_cast<int>(ePlayer);
+         if (iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+         const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerSpySuccessfulMission;
+         if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::SPY_SUCCESSFUL_MISSIONS);
+     };
+     m_kOnSpyDisruptRocketry = kSignals.OnSpyDisruptRocketry.Subscribe(kSpyCallback);
+     m_kOnSpyGreatWorkHeist = kSignals.OnSpyGreatWorkHeist.Subscribe(kSpyCallback);
+     m_kOnSpyRecruitPartisans = kSignals.OnSpyRecruitPartisans.Subscribe(kSpyCallback);
+     m_kOnSpySabotageProduction = kSignals.OnSpySabotageProduction.Subscribe(kSpyCallback);
+     m_kOnSpySiphonFunds = kSignals.OnSpySiphonFunds.Subscribe(kSpyCallback);
+     m_kOnSpyStealTechBoost = kSignals.OnSpyStealTechBoost.Subscribe(kSpyCallback);
+     m_kOnSpyFabricateScandal = kSignals.OnSpyFabricateScandal.Subscribe(kSpyCallback);
+     m_kOnSpyNeutralizeGovernor = kSignals.OnSpyNeutralizeGovernor.Subscribe(kSpyCallback);
+     m_kOnSpyFomentUnrest = kSignals.OnSpyFomentUnrest.Subscribe(kSpyCallback);
+     m_kOnSpyBreachDam = kSignals.OnSpyBreachDam.Subscribe(kSpyCallback);
+     m_kOnArtifactExtracted = kSignals.OnArtifactExtracted.Subscribe(
+         // Linux XP2 RVA 0x299ce60
+         [this](GameCore::Unit::Instance* pkUnit, GameCore::Map::Plot::Instance*, GameCore::GreatWorkTypes) {
+             const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerArtifactExtracted;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::ARTIFACT_EXTRACTIONS);
+         });
+     m_kOnGreatPersonCreated = kSignals.OnGreatPersonCreated.Subscribe(
+         // Linux XP2 RVA 0x299cf90
+         [this](GameCore::Unit::Instance* pkUnit, GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes, int) {
+             const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerGreatPersonEarned;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::GREAT_PEOPLE_EARNED);
+         });
+     m_kOnTeamVictorious = kSignals.TeamVictorious.Subscribe(
+         // Linux XP2 RVA 0x299d0c0
+         [this](GameCore::TeamTypes, GameCore::VictoryTypes) {
+             if (GetCurrentEra() != Rules::Era::Get().GetLastEra()) return;
+             for (GameCore::PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+                 const int iPlayer = static_cast<int>(ePlayer);
+                 if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
+                 UncommemorateAll(ePlayer);
+                 SetGoldenAge(ePlayer, false);
+                 SetDarkAge(ePlayer, false);
+                 Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+             }
+         });
+     m_kOnPromotionEarned = kSignals.OnUnitPromoted.Subscribe(
+         // Linux XP2 RVA 0x299d270
+         [this](const auto* pkUnit, int iLevel) {
+             if (!pkUnit) return;
+             const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+             const int iPlayer = static_cast<int>(ePlayer);
+             if (iLevel < 3 || iPlayer == -1 ||
+                 iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             if (!pkUnit->IsCombat()) return;
+             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerUnitPromotionEarned;
+             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::UNIT_PROMOTIONS_EARNED);
+         });
+ }
+
+
+ // Linux XP2 RVA 0x2998080
+ void Eras::ChangeEraScore(GameCore::PlayerTypes ePlayer, int iAmount, EraScoreTypes eScoreType) {
+     const int iPlayer = static_cast<int>(ePlayer);
+     if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+     const int iScoreType = static_cast<int>(eScoreType);
+     if (iScoreType >= static_cast<int>(m_vCurrentScores.get()[iPlayer].vEraScores.size())) return;
+     m_vCurrentScores.edit()[iPlayer].vEraScores[iScoreType] += iAmount;
+     Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), iPlayer, iAmount);
+
+     if (Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) != 0 && iScoreType != 0) {
+         GameCore::Interfaces::ILogFile1* pLog =
+             Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
+         if (pLog && pLog->IsEnabled()) {
+             const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+             const GameCore::Definition::Era* const pkEraInfo =
+                 Definitions::GetEraDefinitions().At(static_cast<uint>(GetCurrentEra()));
+             if (pkEraInfo) {
+                 static const char* const ScoreNames[] = {
+                     "PRIDE_MOMENT", "TECH_BOOST", "CIVIC_BOOST", "CITY_RELIGION_CONVERSIONS",
+                     "DISTRICT_CONSTRUCTIONS", "CORPS_KILLED", "ARMY_KILLED", "NON_BARBARIAN_UNIT_KILLS",
+                     "TRADE_ROUTE_COMPLETIONS", "MAP_DISCOVERIES", "NON_BARBARIAN_UNIT_SEA_KILLS",
+                     "SCIENCE_BUILDING_CONSTRUCTIONS", "CULTURE_BUILDING_CONSTRUCTIONS",
+                     "AERODROME_BUILDING_CONSTRUCTIONS", "INDUSTRIAL_BUILDING_CONSTRUCTIONS",
+                     "SPY_SUCCESSFUL_MISSIONS", "ARTIFACT_EXTRACTIONS", "GREAT_PEOPLE_EARNED",
+                     "CURRENT_TECH", "CURRENT_CIVIC", "NON_BARBARIAN_UNITS_KILLED_BY_GDR",
+                     "UNIT_PROMOTIONS_EARNED"
+                 };
+                 ::String::Basic sLogString("");
+                 sLogString.Format("%d, %s, %s, %s, %d", GetParent()->GetCurrentGameTurn(),
+                     pkEraInfo->GetName(), kPlayer.GetCivilizationDescription(), ScoreNames[iScoreType], iAmount);
+                 pLog->Message(sLogString.c_str());
+             }
+         }
+     }
+
+     if (iAmount <= 0 || !Context::Globals::GetPlayer(ePlayer).IsHuman()) return;
+     Localization::String szString("");
+     switch (iScoreType) {
+     case 1:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_TECH_BOOST_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 2:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_CIVIC_BOOST_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 3:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_RELIGIOUS_CONVERSION_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 4:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_DISTRICT_COMPLETION_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 8:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_TRADE_ROUTE_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 9:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_MAP_DISCOVERY_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 5:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_CORPS_KILL_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 6:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_ARMY_KILL_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 10:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_NAVAL_UNIT_KILL_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 11:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_SCIENCE_BUILDING_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 12:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_CULTURE_BUILDING_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 13:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_AERODROME_BUILDING_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 14:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_INDUSTRIAL_BUILDING_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 15:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_SPY_MISSION_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 16:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_ARTIFACT_EXTRACTION_DEDICATION_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 17:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_GREATPERSON_EARNED_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     case 20:
+         szString = static_cast<const Localization::String&>(Localization::Lookup("LOC_GDR_KILL_OPPONENT_NOTIFICATION"));
+         SendQuestRecordedNotification(ePlayer, szString, eScoreType);
+         break;
+     default:
+         break;
+     }
+ }
 
 } // namespace GameCore::Game
-
-
-
-namespace Simulation::Eras {
-
-EraListeners::~EraListeners() { Clear(); }
-
-} // namespace Simulation::Eras

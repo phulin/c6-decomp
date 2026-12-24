@@ -1,394 +1,533 @@
-#include "GameCore/Lua/GameSignals.hpp"
-#include "GameCore/Unit/Experience.hpp"
-
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Combat/Results.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/Combat/Ranged.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Instance.hpp"
-#include "FixedPointT.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/GameSignals.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/GreatPerson.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "FixedPointT.hpp"
+
+#include <utility>
+
+GameCore::Message::Handle g_OnGameTurnStarted;
+GameCore::Message::Handle g_OnGameTurnEnded;
+GameCore::Message::Handle g_OnPlayerTurnActivated;
+GameCore::Message::Handle g_OnPlayerTurnStartComplete;
+GameCore::Message::Handle g_OnCityAddedToMap;
+GameCore::Message::Handle g_OnCityConquered;
+GameCore::Message::Handle g_OnGreatPersonActivated;
+GameCore::Message::Handle g_OnPillage;
+GameCore::Message::Handle g_OnCityPopulationChanged;
+GameCore::Message::Handle g_OnNewMajorityReligion;
+GameCore::Message::Handle g_OnFaithEarned;
+GameCore::Message::Handle g_OnUnitCreated;
+GameCore::Message::Handle g_OnUnitInitialized;
+GameCore::Message::Handle g_OnUnitRetreated;
+GameCore::Message::Handle g_OnDistrictConstructed;
+GameCore::Message::Handle g_OnTechResearched;
+GameCore::Message::Handle g_OnCivicCulturevated;
+GameCore::Message::Handle g_OnPlayerGaveInfluenceToken;
+GameCore::Message::Handle g_OnBuildingPillageChanged;
+GameCore::Message::Handle g_OnBuildingConstructed;
+GameCore::Message::Handle g_OnPolicyEnacted;
+GameCore::Message::Handle g_OnPolicyRetracted;
+GameCore::Message::Handle g_OnPolicyObsoleted;
+GameCore::Message::Handle g_OnPlotPropertyChanged;
+GameCore::Message::Handle g_OnNuclearWeaponDetonated;
+GameCore::Message::Handle g_OnWMDCountChanged;
+GameCore::Message::Handle g_OnUnitMoved;
+GameCore::Message::Handle g_OnUnitTriggerGoodyHut;
+GameCore::Message::Handle g_PostUnitPromotionEarned;
+GameCore::Message::Handle g_OnCombatOccurred;
+GameCore::Message::Handle g_OnTradeRoutePlundered;
+GameCore::Message::Handle g_OnImprovementPillaged;
+GameCore::Message::Handle g_OnPlayerTurnEnded;
 
 namespace GameCore::Lua {
 namespace {
-struct Services final : Host {
-    Interfaces::IScriptSystem1& GetScriptSystem() override { return *Context::Globals::GetScriptSystem(); }
-    Interfaces::IEngineUtility1& GetEngineUtility() override { return *Context::Globals::GetEngineUtility(); }
-};
 
-struct Subscription {
-    std::shared_ptr<Message::ISignal> endpoint;
-    Message::Handle handle;
-};
-// XP2 stores one handle per subscription, in file scope. Keep the local
-// signal endpoint alive until the handle is cleared, even across map reset.
-Subscription subscriptions[33];
-
-void callHook(const char* name, auto push) {
-    Services services;
-    auto& scripts = services.GetScriptSystem();
-    auto* args = scripts.CreateArgs();
-    push(*args);
-    bool result = false;
-    Utility::CallHook(services, scripts, name, args, result);
-    scripts.DestroyArgs(args);
-}
-
-void pushIdentity(Interfaces::IScriptSystemArgs1& args, const auto* object) {
-    args.Push(object->GetOwner());
-    args.Push(static_cast<int>(object->GetID()));
-}
-
-// Linux XP2 RVA 0x2c9c5b0
-void onGameTurnStarted(unsigned int turn) {
-    callHook("OnGameTurnStarted", [&](auto& args) {
-        args.Push(static_cast<int>(turn));
-    });
-}
-
-// Linux XP2 RVA 0x2c9c6c0
-void onGameTurnEnded(unsigned int turn) {
-    callHook("OnGameTurnEnded", [&](auto& args) {
-        args.Push(static_cast<int>(turn));
-    });
-}
-
-// Linux XP2 RVA 0x2c9c7d0
-void playerTurnStarted(int player) {
-    callHook("PlayerTurnStarted", [&](auto& args) {
-        args.Push(player);
-    });
-}
-
-// Linux XP2 RVA 0x2c9c8f0
-void playerTurnStartComplete(Player::Instance* player) {
-    callHook("PlayerTurnStartComplete", [&](auto& args) {
-        args.Push(player->GetID());
-    });
-}
-
-// Linux XP2 RVA 0x2c9ca10
-void cityBuilt(City::Instance* city, bool) {
-    callHook("CityBuilt", [&](auto& args) {
-        pushIdentity(args, city);
-        args.Push(city->GetX());
-        args.Push(city->GetY());
-    });
-}
-
-// Linux XP2 RVA 0x2c9cb70
-void cityConquered(int previous, const City::Instance* city) {
-    callHook("CityConquered", [&](auto& args) {
-        args.Push(city->GetOwner());
-        args.Push(previous);
-        args.Push(static_cast<int>(city->GetID()));
-        args.Push(city->GetX());
-        args.Push(city->GetY());
-    });
-}
-
-// Linux XP2 RVA 0x2c9cce0
-void onGreatPersonActivated(const Unit::Instance* unit, int individual) {
-    callHook("OnGreatPersonActivated", [&](auto& args) {
-        pushIdentity(args, unit);
-        args.Push(individual);
-        args.Push(static_cast<int>(unit->GetGreatPerson().GetClass()));
-    });
-}
-
-// Linux XP2 RVA 0x2c9ce60
-void onPillage(const Unit::Instance* unit, int improvement, int building, int district, int amount) {
-    callHook("OnPillage", [&](auto& args) {
-        pushIdentity(args, unit);
-        args.Push(improvement);
-        args.Push(building);
-        args.Push(district);
-        args.Push(amount);
-    });
-}
-
-// Linux XP2 RVA 0x2c9cfe0
-void onCityPopulationChanged(const City::Instance* city, int population) {
-    callHook("OnCityPopulationChanged", [&](auto& args) {
-        pushIdentity(args, city);
-        args.Push(population);
-    });
-}
-
-// Linux XP2 RVA 0x2c9d130
-void onNewMajorityReligion(int player, int religion) {
-    callHook("OnNewMajorityReligion", [&](auto& args) {
-        args.Push(player);
-        args.Push(religion);
-    });
-}
-
-// Linux XP2 RVA 0x2c9d3a0
-void unitCreated(Unit::Instance* unit, const City::Instance* city) {
-    callHook("UnitCreated", [&](auto& args) {
-        pushIdentity(args, unit);
-        if (city) pushIdentity(args, city);
-    });
-}
-
-// Linux XP2 RVA 0x2c9d510
-void unitInitialized(Unit::Instance* unit, const City::Instance* city) {
-    callHook("UnitInitialized", [&](auto& args) {
-        pushIdentity(args, unit);
-        if (city) pushIdentity(args, city);
-    });
-}
-
-// Linux XP2 RVA 0x2c9d680
-void onUnitRetreated(const Unit::Instance* unit) {
-    callHook("OnUnitRetreated", [&](auto& args) {
-        pushIdentity(args, unit);
-    });
-}
-
-// Linux XP2 RVA 0x2c9d940
-void onTechnologyResearched(int player, int tech) {
-    callHook("OnTechnologyResearched", [&](auto& args) {
-        args.Push(player);
-        args.Push(tech);
-    });
-}
-
-// Linux XP2 RVA 0x2c9da70
-void onCivicCulturevated(int player, int civic) {
-    callHook("OnCivicCulturevated", [&](auto& args) {
-        args.Push(player);
-        args.Push(civic);
-    });
-}
-
-// Linux XP2 RVA 0x2c9e410
-void plotPropertyChanged(PlotCoord plot, unsigned int key, int change) {
-    callHook("PlotPropertyChanged", [&](auto& args) {
-        args.Push(plot.x);
-        args.Push(plot.y);
-        args.Push(static_cast<int>(key));
-        args.Push(change);
-    });
-}
-
-// Linux XP2 RVA 0x2c9e6a0
-void onWMDCountChanged(const Player::Instance* player, int first, int second) {
-    callHook("OnWMDCountChanged", [&](auto& args) {
-        args.Push(player->GetID());
-        args.Push(first);
-        args.Push(second);
-    });
-}
-
-// Linux XP2 RVA 0x2c9e7e0
-void onUnitMoved(const Unit::Instance* unit, const PlotCoord& from, const PlotCoord& to) {
-    callHook("OnUnitMoved", [&](auto& args) {
-        pushIdentity(args, unit);
-        args.Push(from.x);
-        args.Push(from.y);
-        args.Push(to.x);
-        args.Push(to.y);
-    });
-}
-
-// Linux XP2 RVA 0x2c9e950
-void unitTriggerGoodyHut(const Unit::Instance* unit, int hut) {
-    callHook("UnitTriggerGoodyHut", [&](auto& args) {
-        pushIdentity(args, unit);
-        args.Push(hut);
-    });
-}
-
-// Linux XP2 RVA 0x2c9eaa0
-void postUnitPromotionEarned(const Unit::Instance* unit, int promotion) {
-    callHook("PostUnitPromotionEarned", [&](auto& args) {
-        pushIdentity(args, unit);
-        args.Push(promotion);
-    });
-}
-
-// Linux XP2 RVA 0x2c9edd0
-void tradeRoutePlundered(const Unit::Instance* first, const Unit::Instance* second, PlotCoord location) {
-    callHook("TradeRoutePlundered", [&](auto& args) {
-        pushIdentity(args, first);
-        pushIdentity(args, second);
-        args.Push(location.x);
-        args.Push(location.y);
-    });
-}
-
-// Linux XP2 RVA 0x2c9f080
-void onPlayerTurnEnded(const Player::Instance* player) {
-    callHook("OnPlayerTurnEnded", [&](auto& args) {
-        args.Push(player->GetID());
-    });
-}
-
-// Linux XP2 RVA 0x2c9d270
-void onFaithEarned(int player, int raw) {
-    callHook("OnFaithEarned", [&](auto& args) {
-        args.Push(player);
-        args.Push(FixedPointT<8>::FromRaw(raw).AsInt());
-    });
-}
-
-// Linux XP2 RVA 0x2c9d7c0
-void onDistrictConstructed(const Simulation::DistrictWork* district, bool notify, const Map::Instance& map) {
-    callHook("OnDistrictConstructed", [&](auto& args) {
-        args.Push(district->GetOwner(map.build.yields));
-        args.Push(district->GetType());
-        args.Push(district->GetX(map));
-        args.Push(district->GetY(map));
-        args.Push(notify);
-    });
-}
-
-// Linux XP2 RVA 0x2c9dbb0
-void onPlayerGaveInfluenceToken(int giver, int recipient, int amount, int previous, bool flag) {
-    callHook("OnPlayerGaveInfluenceToken", [&](auto& args) {
-        args.Push(giver);
-        args.Push(recipient);
-        args.Push(amount);
-        args.Push(previous);
-        args.Push(flag);
-    });
-}
-
-// Linux XP2 RVA 0x2c9dd20
-void buildingPillageStateChanged(const City::Instance* city, int building, bool pillaged) {
-    callHook("BuildingPillageStateChanged", [&](auto& args) {
-        pushIdentity(args, city);
-        args.Push(building);
-        args.Push(pillaged);
-    });
-}
-
-// Linux XP2 RVA 0x2c9de80
-void buildingConstructed(City::Instance* city, int building, int plot, bool notify) {
-    callHook("BuildingConstructed", [&](auto& args) {
-        pushIdentity(args, city);
-        args.Push(building);
-        args.Push(plot);
-        args.Push(notify);
-    });
-}
-
-void policyChanged(const Player::Instance* player, int policy, bool enacted, bool obsolete) {
-    callHook("PolicyChanged", [&](auto& args) {
-        args.Push(player->GetID());
-        args.Push(policy);
-        args.Push(enacted);
-        args.Push(obsolete);
-    });
-}
-
-// Linux XP2 RVA 0x2c9dff0
-void policyEnacted(const Player::Instance* player, int policy) { policyChanged(player, policy, true, false); }
-
-// Linux XP2 RVA 0x2c9e140
-void policyRetracted(const Player::Instance* player, int policy) { policyChanged(player, policy, false, false); }
-
-// Linux XP2 RVA 0x2c9e290
-void policyObsoleted(const Player::Instance* player, int policy) { policyChanged(player, policy, false, true); }
-
-// Linux XP2 RVA 0x2c9e550
-void onNuclearWeaponDetonated(int player, const PlotCoord& location, int type) {
-    callHook("OnNuclearWeaponDetonated", [&](auto& args) {
-        args.Push(player);
-        args.Push(location.x);
-        args.Push(location.y);
-        args.Push(type);
-    });
-}
-
-// Linux XP2 RVA 0x2c9ebf0
-void onCombatOccurred(const Combat::Results& results) {
-    callHook("OnCombatOccurred", [&](auto& args) {
-        using Simulation::RangedOperations::Slot;
-        auto identity = [&](Slot slot) -> std::pair<int, int> {
-            if (auto* actor = results.GetUnit(slot)) {
-                auto& unit = actor->xp.state.unit;
-                return {unit.GetOwner(), static_cast<int>(unit.GetID())};
-            }
-            return {-1, -1};
-        };
-        const auto attacker = identity(Slot::attacker);
-        const auto defender = identity(Slot::defender);
-        args.Push(attacker.first);
-        args.Push(attacker.second);
-        args.Push(defender.first);
-        args.Push(defender.second);
-    });
-}
-
-// Linux XP2 RVA 0x2c9ef50
-void onImprovementPillaged(const Map::IInstance::Plot* plot, int type) {
-    callHook("OnImprovementPillaged", [&](auto& args) {
-        args.Push(plot ? plot->index : -1);
-        args.Push(type);
-    });
-}
 
 } // namespace
 
 // Linux XP2 RVA 0x2c9b320
-void GameSignals::Subscribe(Simulation::Initialization::Initializer* game) {
+void GameSignals::Subscribe() {
+    Game::Instance* game = Context::Globals::GetGame();
     if (!game) return;
-    auto& signals = game->GetSignals();
-    auto bind = [](int index, auto& signal, auto fn) {
-        auto& slot = subscriptions[index];
-        slot.handle = signal.SubscribeHandle(fn, &slot.endpoint);
-    };
-    bind(0, signals.turn_started, onGameTurnStarted);
-    bind(1, signals.turn_ended, onGameTurnEnded);
-    bind(2, signals.player_turn_start, playerTurnStarted);
-    bind(3, signals.player_turn_initialization_complete, playerTurnStartComplete);
-    bind(4, signals.city_built, cityBuilt);
-    bind(5, signals.city_conquered, cityConquered);
-    bind(6, signals.great_person_activated, onGreatPersonActivated);
-    bind(7, signals.unit_pillaged, onPillage);
-    bind(8, signals.city_population_changed, onCityPopulationChanged);
-    bind(9, signals.new_majority_religion, onNewMajorityReligion);
-    bind(10, signals.faith_earned, onFaithEarned);
-    bind(11, signals.unit_created, unitCreated);
-    bind(12, signals.unit_initialized, unitInitialized);
-    bind(13, signals.unit_retreated, onUnitRetreated);
-    bind(14, signals.district_constructed, [game](auto* district, bool notify) {
-        onDistrictConstructed(district, notify, *game->GetMap());
+    Game::Signals& signals = game->GetSignals();
+
+    // Linux XP2 RVA 0x2c9c5b0
+    g_OnGameTurnStarted = signals.OnGameTurnStarted.Subscribe([](unsigned int turn) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(turn));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnGameTurnStarted", args, dummy);
+        scriptSystem->DestroyArgs(args);
     });
-    bind(15, signals.tech_researched, onTechnologyResearched);
-    bind(16, signals.civic_culturevated, onCivicCulturevated);
-    bind(17, signals.gave_influence_token, onPlayerGaveInfluenceToken);
-    bind(18, signals.building_pillage_changed, buildingPillageStateChanged);
-    bind(19, signals.building_constructed, buildingConstructed);
-    bind(20, signals.policy_enacted, policyEnacted);
-    bind(21, signals.policy_retracted, policyRetracted);
-    bind(22, signals.policy_obsoleted, policyObsoleted);
-    bind(23, signals.plot_property_changed, plotPropertyChanged);
-    bind(24, signals.nuke_used, onNuclearWeaponDetonated);
-    bind(25, signals.wmd_count_changed, onWMDCountChanged);
-    bind(26, signals.unit_moved, onUnitMoved);
-    bind(27, signals.unit_trigger_goody_hut, unitTriggerGoodyHut);
-    bind(28, signals.post_unit_promotion_earned, postUnitPromotionEarned);
-    bind(29, signals.combat_occurred, onCombatOccurred);
-    bind(30, signals.trade_route_plundered, tradeRoutePlundered);
-    bind(31, signals.improvement_pillaged, onImprovementPillaged);
-    bind(32, signals.player_turn_ended, onPlayerTurnEnded);
+    // Linux XP2 RVA 0x2c9c6c0
+    g_OnGameTurnEnded = signals.OnGameTurnEnded.Subscribe([](unsigned int turn) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(turn));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnGameTurnEnded", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9c7d0
+    g_OnPlayerTurnActivated = signals.OnPlayerTurnStarted.Subscribe([](Player::Instance* player) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PlayerTurnStarted", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9c8f0
+    g_OnPlayerTurnStartComplete = signals.OnPlayerTurnInitializationComplete.Subscribe([](Player::Instance* player) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PlayerTurnStartComplete", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9ca10
+    g_OnCityAddedToMap = signals.OnCityBuilt.Subscribe([](City::Instance* city, bool) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(city->GetID()));
+                    pushedArgs.Push(city->GetX());
+                    pushedArgs.Push(city->GetY());
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "CityBuilt", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9cb70
+    g_OnCityConquered = signals.OnCityConquered.Subscribe([](PlayerTypes previous, const City::Instance* city) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(previous));
+                    pushedArgs.Push(static_cast<int>(city->GetID()));
+                    pushedArgs.Push(city->GetX());
+                    pushedArgs.Push(city->GetY());
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "CityConquered", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9cce0
+    g_OnGreatPersonActivated = signals.OnGreatPersonActivated.Subscribe([](Unit::Instance* unit, GreatPersonIndividualTypes individual) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    pushedArgs.Push(static_cast<int>(individual));
+                    pushedArgs.Push(static_cast<int>(unit->GetGreatPerson().GetClass()));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnGreatPersonActivated", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9ce60
+    g_OnPillage = signals.OnPillage.Subscribe([](const Unit::Instance* unit, ImprovementTypes improvement, BuildingTypes building, DistrictTypes district, int amount) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    pushedArgs.Push(static_cast<int>(improvement));
+                    pushedArgs.Push(static_cast<int>(building));
+                    pushedArgs.Push(static_cast<int>(district));
+                    pushedArgs.Push(amount);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnPillage", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9cfe0
+    g_OnCityPopulationChanged = signals.OnCityPopulationChanged.Subscribe([](const City::Instance* city, int population) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(city->GetID()));
+                    pushedArgs.Push(population);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnCityPopulationChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d130
+    g_OnNewMajorityReligion = signals.OnNewMajorityReligion.Subscribe([](PlayerTypes player, ReligionTypes religion) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player));
+                    pushedArgs.Push(static_cast<int>(religion));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnNewMajorityReligion", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d270
+    g_OnFaithEarned = signals.OnFaithEarned.Subscribe([](PlayerTypes player, FixedPointT<8> faith) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player));
+                    pushedArgs.Push(faith.AsInt());
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnFaithEarned", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d3a0
+    g_OnUnitCreated = signals.OnUnitCreated.Subscribe([](Unit::Instance* unit, const City::Instance* city) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    if (city) {
+                        pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                        pushedArgs.Push(static_cast<int>(city->GetID()));
+                    }
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "UnitCreated", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d510
+    g_OnUnitInitialized = signals.OnUnitInitialized.Subscribe([](Unit::Instance* unit, const City::Instance* city) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    if (city) {
+                        pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                        pushedArgs.Push(static_cast<int>(city->GetID()));
+                    }
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "UnitInitialized", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d680
+    g_OnUnitRetreated = signals.OnUnitRetreated.Subscribe([](const Unit::Instance* unit) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnUnitRetreated", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d7c0
+    g_OnDistrictConstructed = signals.OnDistrictConstructed.Subscribe([](const District::Instance* district, bool notify) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(district->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(district->GetType()));
+                    pushedArgs.Push(district->GetX());
+                    pushedArgs.Push(district->GetY());
+                    pushedArgs.Push(notify);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnDistrictConstructed", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9d940
+    g_OnTechResearched = signals.OnTechnologyResearched.Subscribe([](const Player::Instance* player, TechTypes tech) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(static_cast<int>(tech));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnTechnologyResearched", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9da70
+    g_OnCivicCulturevated = signals.OnCivicCulturevated.Subscribe([](const Player::Instance* player, CivicTypes civic) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(static_cast<int>(civic));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnCivicCulturevated", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9dbb0
+    g_OnPlayerGaveInfluenceToken = signals.OnPlayerGaveInfluenceToken.Subscribe([](Player::Instance* giver, Player::Instance* recipient, int amount, PlayerTypes previous, bool flag) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(giver->GetID()));
+                    pushedArgs.Push(static_cast<int>(recipient->GetID()));
+                    pushedArgs.Push(amount);
+                    pushedArgs.Push(static_cast<int>(previous));
+                    pushedArgs.Push(flag);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnPlayerGaveInfluenceToken", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9dd20
+    g_OnBuildingPillageChanged = signals.OnBuildingPillageChanged.Subscribe([](const City::Instance* city, BuildingTypes building, bool pillaged) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(city->GetID()));
+                    pushedArgs.Push(static_cast<int>(building));
+                    pushedArgs.Push(pillaged);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "BuildingPillageStateChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9de80
+    g_OnBuildingConstructed = signals.OnBuildingConstructed.Subscribe([](City::Instance* city, BuildingTypes building, int plot, bool notify) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(city->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(city->GetID()));
+                    pushedArgs.Push(static_cast<int>(building));
+                    pushedArgs.Push(plot);
+                    pushedArgs.Push(notify);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "BuildingConstructed", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9dff0
+    g_OnPolicyEnacted = signals.OnPolicyEnacted.Subscribe([](Player::Instance* player, PolicyTypes policy) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(static_cast<int>(policy));
+                    pushedArgs.Push(true);
+                    pushedArgs.Push(false);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PolicyChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e140
+    g_OnPolicyRetracted = signals.OnPolicyRetracted.Subscribe([](Player::Instance* player, PolicyTypes policy) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(static_cast<int>(policy));
+                    pushedArgs.Push(false);
+                    pushedArgs.Push(false);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PolicyChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e290
+    g_OnPolicyObsoleted = signals.OnPolicyObsoleted.Subscribe([](Player::Instance* player, PolicyTypes policy) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(static_cast<int>(policy));
+                    pushedArgs.Push(false);
+                    pushedArgs.Push(true);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PolicyChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e410
+    g_OnPlotPropertyChanged = signals.OnPlotPropertyChanged.Subscribe([](PlotCoord plot, unsigned int key, int change) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(plot.x);
+                    pushedArgs.Push(plot.y);
+                    pushedArgs.Push(static_cast<int>(key));
+                    pushedArgs.Push(change);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PlotPropertyChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e550
+    g_OnNuclearWeaponDetonated = signals.OnNuclearWeaponDetonated.Subscribe([](const Player::Instance* player, const PlotCoord& location, WMDTypes type) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(location.x);
+                    pushedArgs.Push(location.y);
+                    pushedArgs.Push(static_cast<int>(type));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnNuclearWeaponDetonated", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e6a0
+    g_OnWMDCountChanged = signals.OnWMDCountChanged.Subscribe([](const Player::Instance* player, int first, int second) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+                    pushedArgs.Push(first);
+                    pushedArgs.Push(second);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnWMDCountChanged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e7e0
+    g_OnUnitMoved = signals.OnUnitMoved.Subscribe([](const Unit::Instance* unit, const PlotCoord& from, const PlotCoord& to) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    pushedArgs.Push(from.x);
+                    pushedArgs.Push(from.y);
+                    pushedArgs.Push(to.x);
+                    pushedArgs.Push(to.y);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnUnitMoved", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9e950
+    g_OnUnitTriggerGoodyHut = signals.OnUnitTriggerGoodyHut.Subscribe([](const Unit::Instance* unit, GoodyHutTypes hut) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    pushedArgs.Push(static_cast<int>(hut));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "UnitTriggerGoodyHut", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9eaa0
+    g_PostUnitPromotionEarned = signals.PostUnitPromotionEarned.Subscribe([](const Unit::Instance* unit, UnitPromotionTypes promotion) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(unit->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(unit->GetID()));
+                    pushedArgs.Push(static_cast<int>(promotion));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "PostUnitPromotionEarned", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9ebf0
+    g_OnCombatOccurred = signals.OnCombatOccurred.Subscribe([](const Combat::Results& results) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        GameCore::PlayerTypes attackerID = static_cast<GameCore::PlayerTypes>(-1);
+        int attackerUnitID = -1;
+        int defenderUnitID = -1;
+        GameCore::PlayerTypes defenderID = static_cast<GameCore::PlayerTypes>(-1);
+        const Unit::Instance* attackingUnit = results.GetUnit(Combat::MEMBER_ATTACKER);
+        if (attackingUnit) {
+            attackerID = attackingUnit->GetOwner();
+            attackerUnitID = attackingUnit->GetID();
+        }
+        const Unit::Instance* defendingUnit = results.GetUnit(Combat::MEMBER_DEFENDER);
+        if (defendingUnit) {
+            defenderID = defendingUnit->GetOwner();
+            defenderUnitID = defendingUnit->GetID();
+        }
+        args->Push(static_cast<int>(attackerID));
+        args->Push(attackerUnitID);
+        args->Push(static_cast<int>(defenderID));
+        args->Push(defenderUnitID);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnCombatOccurred", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9edd0
+    g_OnTradeRoutePlundered = signals.TradeRoutePlundered.Subscribe([](const Unit::Instance* first, const Unit::Instance* second, PlotCoord location) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(first->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(first->GetID()));
+                    pushedArgs.Push(static_cast<int>(second->GetOwner()));
+                    pushedArgs.Push(static_cast<int>(second->GetID()));
+                    pushedArgs.Push(location.x);
+                    pushedArgs.Push(location.y);
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "TradeRoutePlundered", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9ef50
+    g_OnImprovementPillaged = signals.OnImprovementPillaged.Subscribe([](const Map::Plot::Instance* plot, ImprovementTypes type) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        int plotIndex = -1;
+        if (plot) {
+            plotIndex = plot->GetIndex();
+        }
+        args->Push(plotIndex);
+        args->Push(static_cast<int>(type));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnImprovementPillaged", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
+    // Linux XP2 RVA 0x2c9f080
+    g_OnPlayerTurnEnded = signals.OnPlayerTurnEnded.Subscribe([](const Player::Instance* player) {
+                auto* scriptSystem = Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        auto& pushedArgs = *args;
+                    pushedArgs.Push(static_cast<int>(player->GetID()));
+        bool dummy = false;
+        Utility::CallHook(scriptSystem, "OnPlayerTurnEnded", args, dummy);
+        scriptSystem->DestroyArgs(args);
+    });
 }
 
 // Linux XP2 RVA 0x2c9c370
 void GameSignals::Unsubscribe() {
-    // XP2 removes the civic listener before technology.
-    for (int i = 0; i < 33; ++i) {
-        auto& slot = subscriptions[i == 15 ? 16 : i == 16 ? 15 : i];
-        slot.handle.Unsubscribe();
-        slot.endpoint.reset();
-    }
+    g_OnGameTurnStarted.Unsubscribe();
+    g_OnGameTurnEnded.Unsubscribe();
+    g_OnPlayerTurnActivated.Unsubscribe();
+    g_OnPlayerTurnStartComplete.Unsubscribe();
+    g_OnCityAddedToMap.Unsubscribe();
+    g_OnCityConquered.Unsubscribe();
+    g_OnGreatPersonActivated.Unsubscribe();
+    g_OnPillage.Unsubscribe();
+    g_OnCityPopulationChanged.Unsubscribe();
+    g_OnNewMajorityReligion.Unsubscribe();
+    g_OnFaithEarned.Unsubscribe();
+    g_OnUnitCreated.Unsubscribe();
+    g_OnUnitInitialized.Unsubscribe();
+    g_OnUnitRetreated.Unsubscribe();
+    g_OnDistrictConstructed.Unsubscribe();
+    g_OnCivicCulturevated.Unsubscribe();
+    g_OnTechResearched.Unsubscribe();
+    g_OnPlayerGaveInfluenceToken.Unsubscribe();
+    g_OnBuildingPillageChanged.Unsubscribe();
+    g_OnBuildingConstructed.Unsubscribe();
+    g_OnPolicyEnacted.Unsubscribe();
+    g_OnPolicyRetracted.Unsubscribe();
+    g_OnPolicyObsoleted.Unsubscribe();
+    g_OnPlotPropertyChanged.Unsubscribe();
+    g_OnNuclearWeaponDetonated.Unsubscribe();
+    g_OnWMDCountChanged.Unsubscribe();
+    g_OnUnitMoved.Unsubscribe();
+    g_OnUnitTriggerGoodyHut.Unsubscribe();
+    g_PostUnitPromotionEarned.Unsubscribe();
+    g_OnCombatOccurred.Unsubscribe();
+    g_OnTradeRoutePlundered.Unsubscribe();
+    g_OnImprovementPillaged.Unsubscribe();
+    g_OnPlayerTurnEnded.Unsubscribe();
 }
 
 } // namespace GameCore::Lua

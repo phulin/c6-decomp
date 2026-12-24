@@ -1,4 +1,0 @@
-#include "GameCore/Reporting/Notification/CongressResults.hpp"
-
-// XP2 test 0x2d2af50 CongressResults::CongressResults
-// XP2 test 0x2d2b090 CongressResults::~CongressResults

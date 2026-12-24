@@ -1,129 +1,138 @@
 #include "GameCore/Lua/IFractal.hpp"
-#include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/API.hpp"
 #include "GameCore/Fractal/Instance.hpp"
-
-#include <memory>
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include <new>
 
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cb1cd0
 void IFractal::Register(lua_State* L) {
-    GameCore::Lua::detail::registerProtected(L, pRegister);
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
 }
 
 // Linux XP2 RVA 0x2cb1ce0
 int IFractal::pRegister(lua_State* L) {
-    GameCore::Lua::detail::pushGlobalTable(L, "Fractal", 3);
-    GameCore::Lua::detail::setMethod(L, -2, "Create", lCreate);
-    GameCore::Lua::detail::setMethod(L, -2, "CreateRifts", lCreateRifts);
+    lua_getglobal(L, "Fractal");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 3);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Fractal");
+    }
+    hks_pushnamedcclosure(L, lCreate, 0, "lCreate", 0);
+    lua_setfield(L, -2, "Create");
+    hks_pushnamedcclosure(L, lCreateRifts, 0, "lCreateRifts", 0);
+    lua_setfield(L, -2, "CreateRifts");
     return 0;
 }
 
-GameCore::Fractal::Instance* IFractal::fractalAt(lua_State* L, int index) {
-    using Fractal = GameCore::Fractal::Instance;
-    luaL_checktype(L, index, detail::userdata);
-    if (lua_objlen(L, index) == sizeof(Fractal) && lua_getmetatable(L, index)) {
-        lua_getfield(L, -1, "__gc");
-        const bool match = lua_tocfunction(L, -1) == lDestroy;
-        lua_settop(L, -3);
-        if (match) return static_cast<Fractal*>(lua_touserdata(L, index));
-    }
-    luaL_error(L, "Invalid fractal.");
-    return nullptr;
+// Linux XP2 RVA 0x2cb2310
+static bool HasFlag(lua_State* L, int idx, const char* flag) {
+    lua_getfield(L, idx, flag);
+    return !lua_isnil(L, -1);
 }
 
-int IFractal::initializeFractal(lua_State* L, bool withRifts) {
-    auto* result = CreateFractal(L);
-    const int width = int(lua_tointeger(L, 1));
-    const int height = int(lua_tointeger(L, 2));
-    const int grain = int(lua_tointeger(L, 3));
-    auto& random = ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().GetRandom();
-    const int flags = GetFractalFlags(L, 4);
-    GameCore::Fractal::Instance* rift = nullptr;
-    int x, y;
-    if (withRifts) {
-        if (lua_touserdata(L, 5)) rift = fractalAt(L, 5);
-        x = int(luaL_optinteger(L, 6, 7));
-        y = int(luaL_optinteger(L, 7, 6));
-    } else {
-        // Create checks nil specifically, after pushing the new userdata.
-        x = lua_type(L, 5) == detail::nil ? 7 : int(lua_tointeger(L, 5));
-        y = lua_type(L, 6) == detail::nil ? 6 : int(lua_tointeger(L, 6));
-    }
-    try {
-        result->Initialize(width, height, grain, random, flags, rift, x, y);
-        return 1;
-    } catch (const std::logic_error&) {
-        // The simulator bounds the lattice and rift accesses.
-    }
-    return luaL_error(L, "Invalid fractal dimensions.");
+// Linux XP2 RVA 0x2cb2040
+static int GetFractalFlags(lua_State* L, int idx) {
+    luaL_checktype(L, idx, detail::table);
+    const int top = lua_gettop(L);
+    int flags = 0;
+    if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= 1;
+    if (HasFlag(L, idx, "FRAC_WRAP_Y")) flags |= 2;
+    if (HasFlag(L, idx, "FRAC_PERCENT")) flags |= 4;
+    if (HasFlag(L, idx, "FRAC_POLAR")) flags |= 8;
+    if (HasFlag(L, idx, "FRAC_CENTER_RIFT")) flags |= 16;
+    if (HasFlag(L, idx, "FRAC_INVERT_HEIGHTS")) flags |= 32;
+    lua_settop(L, top);
+    return flags;
 }
 
 // Linux XP2 RVA 0x2cb1da0
-int32_t IFractal::lCreate(lua_State* L) {
-    return initializeFractal(L, false);
+int32 IFractal::lCreate(lua_State* L) {
+    auto* value = CreateFractal(L);
+    const int width = lua_tointeger(L, 1);
+    const int height = lua_tointeger(L, 2);
+    const int grain = lua_tointeger(L, 3);
+    auto& random = Context::Globals::EditMap()->GetTerrainBuilder().GetRandom();
+    const int flags = GetFractalFlags(L, 4);
+    const int x = lua_isnil(L, 5) ? 7 : lua_tointeger(L, 5);
+    const int y = lua_isnil(L, 6) ? 6 : lua_tointeger(L, 6);
+    value->Initialize(width, height, grain, random, flags, nullptr, x, y);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cb1ea0
-int32_t IFractal::lCreateRifts(lua_State* L) {
-    return initializeFractal(L, true);
+int32 IFractal::lCreateRifts(lua_State* L) {
+    auto* value = CreateFractal(L);
+    const int width = lua_tointeger(L, 1);
+    const int height = lua_tointeger(L, 2);
+    const int grain = lua_tointeger(L, 3);
+    auto& random = Context::Globals::EditMap()->GetTerrainBuilder().GetRandom();
+    const int flags = GetFractalFlags(L, 4);
+    auto* rifts = static_cast<Fractal::Instance*>(lua_touserdata(L, 5));
+    const int x = luaL_optinteger(L, 6, 7);
+    const int y = luaL_optinteger(L, 7, 6);
+    value->Initialize(width, height, grain, random, flags, rifts, x, y);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cb1f90
-int32_t IFractal::lBuildRidges(lua_State* L) {
-    auto* fractal = fractalAt(L, 1);
-    auto& random = ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().GetRandom();
-    const int count = int(lua_tointeger(L, 2));
+int32 IFractal::lBuildRidges(lua_State* L) {
+    luaL_checktype(L, 1, 7);
+    auto* fractal = static_cast<Fractal::Instance*>(lua_touserdata(L, 1));
+    auto& random = Context::Globals::EditMap()->GetTerrainBuilder().GetRandom();
+    const int count = lua_tointeger(L, 2);
     const int flags = GetFractalFlags(L, 3);
-    const int ridgeWeight = int(lua_tointeger(L, 4));
-    const int fractalWeight = int(lua_tointeger(L, 5));
-    try {
-        fractal->RidgeBuilder(random, count, flags, ridgeWeight, fractalWeight);
-        return 0;
-    } catch (const std::domain_error&) {
-        // Reject a saturated lattice after the builder's last retry.
+    const int ridgeWeight = lua_tointeger(L, 4);
+    const int fractalWeight = lua_tointeger(L, 5);
+    fractal->RidgeBuilder(random, count, flags, ridgeWeight, fractalWeight);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cb22e0
+int32 IFractal::lDestroy(lua_State* L) {
+    luaL_checktype(L, 1, 7);
+    static_cast<Fractal::Instance*>(lua_touserdata(L, 1))->~Instance();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cb2240
+int32 IFractal::lGetHeight(lua_State* L) {
+    luaL_checktype(L, 1, 7);
+    auto* fractal = static_cast<Fractal::Instance*>(lua_touserdata(L, 1));
+    const int top = lua_gettop(L);
+    if (top == 2) {
+        lua_pushinteger(L, fractal->GetHeightFromPercent(lua_tointeger(L, 2)));
+    } else if (top == 3) {
+        const int x = lua_tointeger(L, 2);
+        const int y = lua_tointeger(L, 3);
+        lua_pushinteger(L, fractal->GetHeight(x, y));
+    } else {
+        luaL_error(L, "Invalid number of arguments.");
     }
-    return luaL_error(L, "No separated ridge seed available.");
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cb2130
 GameCore::Fractal::Instance* IFractal::CreateFractal(lua_State* L) {
     using Fractal = GameCore::Fractal::Instance;
-    auto* value = std::construct_at(static_cast<Fractal*>(lua_newuserdata(L, sizeof(Fractal))));
+    auto* value = new (lua_newuserdata(L, sizeof(Fractal))) Fractal();
     lua_createtable(L, 0, 0);
     lua_createtable(L, 0, 0);
     lua_pushvalue(L, -3);
-    detail::setMethod(L, -2, "GetHeight", lGetHeight, 1);
+    hks_pushnamedcclosure(L, lGetHeight, 1, "lGetHeight", 0);
+    lua_setfield(L, -2, "GetHeight");
     lua_pushvalue(L, -3);
-    detail::setMethod(L, -2, "BuildRidges", lBuildRidges, 1);
+    hks_pushnamedcclosure(L, lBuildRidges, 1, "lBuildRidges", 0);
+    lua_setfield(L, -2, "BuildRidges");
     lua_setfield(L, -2, "__index");
-    detail::setMethod(L, -2, "__gc", lDestroy);
+    hks_pushnamedcclosure(L, lDestroy, 0, "lDestroy", 0);
+    lua_setfield(L, -2, "__gc");
     lua_setmetatable(L, -2);
     return value;
-}
-
-// Linux XP2 RVA 0x2cb2240
-int32_t IFractal::lGetHeight(lua_State* L) {
-    auto* fractal = fractalAt(L, 1);
-    if (lua_gettop(L) == 2) {
-        lua_pushinteger(L, fractal->GetHeightFromPercent(int(lua_tointeger(L, 2))));
-    } else if (lua_gettop(L) == 3) {
-        const int x = int(lua_tointeger(L, 2));
-        const int y = int(lua_tointeger(L, 3));
-        lua_pushinteger(L, fractal->GetHeight(x, y));
-    } else {
-        return luaL_error(L, "Invalid number of arguments.");
-    }
-    return 1;
-}
-
-// Linux XP2 RVA 0x2cb22e0
-int32_t IFractal::lDestroy(lua_State* L) {
-    std::destroy_at(fractalAt(L, 1));
-    lua_pushnil(L);
-    lua_setmetatable(L, 1);
-    return 0;
 }
 
 } // namespace GameCore::Lua

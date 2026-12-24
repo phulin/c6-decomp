@@ -1,116 +1,86 @@
 # Reconstructing the XP2 library
 
-Run `python3 -B tools/reconstruct.py -j 4` from the repository root. This writes
-generated headers, audits and staged definitions under `target/reconstruction`.
-Clang 6 compiles the installed sources into `target/cpp/reconstruction/libxp2.a`
-using C++17 and libc++ 6 with optimization disabled.
+The library uses Clang 6, libc++ 6 and C++17. Builds and tests use `-O0 -g0`.
+Machine-code comparisons have a [separate configuration](matching.md).
 
-Use the [pinned game image and graph](../../docs/graph.md), the existing
-`target/classes` indexes from `python3 -B tools/classes.py`, and the persistent
-[Debug Ninja configuration](../../AGENTS.md). The tools use Python 3.12,
-LLVM 18 development files, libclang 18, GNU binutils and the
-[isolated Clang 6 compiler](clang6.md). Set up the compiler once per checkout
-with `tools/reconstruction/clang6.sh --setup`. Then run
-`python3 -B tools/reconstruction/eastl_flags.py` to install the pinned EASTL headers and runtime sources.
-The extractor and AST reader are host tools. The generated C++ is checked by the actual target compiler.
+## First build
 
-## Development
-
-* `--headers-only` stops after checking generated declarations and measuring
-  layouts. Add `--standalone` to check each header as a separate translation unit.
-* `--reuse-dwarf` reuses the expanded DWARF index. Extract again after changing
-  the reader. Use `--source-ast target/reconstruction/source-ast` only while the
-  production sources, build inputs and indexer are unchanged.
-* `--strict-layout` makes measured layout differences fail the command.
-  Missing compiler output, a missing declaration marker on a mapped method,
-  unclassified record omissions, compiler errors and missing or duplicate
-  expected archive symbols always fail.
-* Run `python3 -B -m unittest discover -s tools/reconstruction` for tool tests.
-  Tests depending on local evidence require the generated indexes and dumps.
-
-## Native builds and migration
-
-For a header-only setup run
-`python3 -B tools/reconstruct.py --headers-only --standalone --strict-layout -j 6`.
-Generated files belong under `target/reconstruction`. Change the generator
-or the host declarations when a declaration needs correction.
-
-Run `cmake --build target/cpp --target xp2` to compile all of `native/src`
-and verify every strong linkage listed in `native/ports.tsv`. The
-`check_xp2` target also links and runs all native tests. For a focused test,
-run `python3 -B tools/reconstruction/check.py --test native/tests/Example.cpp`
-with the actual test path. Use `--tests` to select all tests. Include the
-corresponding `.inl` definitions where a translation unit instantiates
-templates. `instantiate.py` generates explicit instantiations from DWARF
-under `target/cpp/reconstruction`, including factory registrations, signals,
-cache nodes, gossip and definition collections. It creates no startup objects.
-Check for missing includes hidden by source batches with
-`python3 -B tools/reconstruction/standalone.py --sources -j 6`.
-Use `python3 -B tools/rebuild_cost.py --native` for this Ninja log.
-
-To refresh the source audit and candidate list with unchanged indexes, run
-`python3 -B tools/reconstruct.py --reuse-dwarf --source-ast target/reconstruction/source-ast -j 6`.
-Omit the reuse options when their inputs have changed. With a current
-audit, `python3 -B tools/reconstruction/migrate.py -j 6` stages additional
-definitions under `migration`. Use `--owners '^GameCore::City::'` to restrict
-the run and write to `filtered`. Inspect the decision log `ports.jsonl` and
-candidate sources there. Use `--install` to add accepted definitions.
-The installed tree remains the source of truth for manually migrated methods.
-
-### Replacing simulator dependencies
-
-After refreshing the source audit and running `progress.py`, use the family rules
-on the remaining compatible signatures.
+Run from the repository root. The extractor reads the
+[pinned XP2 image](../../HANDOFF.md#evidence-and-local-research) at
+`../c6-assets-linux/libGameCore_XP2.so`. Use Python 3.12, CMake, Ninja,
+GNU binutils, LLVM 18 development files and the
+[isolated Clang 6 compiler](clang6.md).
 
 ~~~sh
-python3 -B tools/reconstruction/transform.py --preview
-python3 -B tools/reconstruction/transform.py --owners '^GameEffects::Objects::' -j 4
-python3 -B tools/reconstruction/transform.py --install -j 4
-python3 -B tools/reconstruction/transform.py --replay
+cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug -DC6_CHECKS=ON \
+  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
+tools/reconstruction/clang6.sh --setup
+python3 -B tools/reconstruction/eastl_flags.py
+python3 -B tools/classes.py --reconstruction
+python3 -B tools/reconstruction/generate.py
+cmake --build target/cpp
 ~~~
 
-The preview writes decisions and staged sources under `target/reconstruction/transform`.
-Use `ports.jsonl` to identify files in the current run. Earlier files can remain on
-disk. The `worklist.tsv` report groups skipped methods by owner. Instruction and
-indirect call or jump counts come from the original GNU listing. Short functions
-can still require manual work, especially when the indirect target is unknown.
+CMake fetches EABase. For offline builds, set `FETCHCONTENT_SOURCE_DIR_EABASE`
+to the unpacked source directory. The EASTL installer uses its own pinned
+archive and applies the XP2 layout adjustments under `target/reconstruction`.
+Generated headers go in `target/reconstruction/generated/include`. Edit the
+generator or its inputs when a declaration needs correction.
 
-Each rule takes one audited method, its source body and the pinned instruction
-sequence. It returns a rule name, a native body and required includes, or
-declines the method. The driver restores the DWARF signature, preserves source
-parameter names and skips ambiguous, partial or already installed definitions.
-A nested address may represent a callback that needs separate handling.
-Use the installed archive and focused tests after publication, then refresh
-the progress report. Replay regenerates bodies marked `transform` in the manifest
-and checks them against the installed method at each address. It leaves the
-source tree untouched. A successful replay establishes reproducibility only.
+## Incremental builds and tests
 
-### Accessors and streams
+The default `xp2` target compiles [src/](../../src/) into
+`target/cpp/reconstruction/libxp2.a`. It verifies the expected strong and
+weak symbols listed in [data/ports.tsv](../../data/ports.tsv). Manifest paths
+are relative to the repository root. Keep the same `target/cpp` directory
+for subsequent builds.
 
-Run `python3 -B tools/reconstruction/member_access.py -j 6` to recover simple
-accessors that depend on simulator types or have different field names.
-It checks the full original leaf body, declaration, symbol, field type and
-DWARF offset, including the inner offset for tracked values. It stages
-results under `accessors` and verifies the candidate archive. Use `--owners`
-to restrict the pass and `--install` to publish verified results. Check
-the installed library and individual source files after adding methods.
-For containers with type-dependent operations the generator records only
-observed member signatures in `generated/member-instances.jsonl`.
+~~~sh
+cmake --build target/cpp --target check_xp2
+python3 -B tools/reconstruction/check.py --test tests/GameCore/Player/PlayerGrants.cpp
+python3 -B tools/rebuild_cost.py --native
+~~~
 
-The stream pass in `tools/reconstruction/stream_operators.py` handles
-straight-line member transfers, fixed versions, reads and writes delegated
-to the owner, and selected enum conversions. Run with `--infer-friends`
-to review nonpublic access under `stream-operators/friends.tsv`. Merge any
-confirmed new entries into `tools/reconstruction/stream_friends.tsv` and
-regenerate declarations before using `--install`. The generator uses the
-original overload signature and checks that the named members still exist.
+`check_xp2` links and runs all tests. Use `--test` for an individual test.
+Files in `tests/support/` supply host functions to the test executables only.
+For the Python tool tests, run
+`python3 -B -m unittest discover -s tools/reconstruction`. Some tests need the
+local indexes and an explicit `C6_CLANG6_ROOT`.
+
+Include the corresponding `.inl` definitions in each translation unit that
+instantiates templates. `instantiate.py` generates explicit instantiations
+from DWARF under `target/cpp/reconstruction`, including factory registrations,
+signals, cache nodes, gossip and definition collections. Check for missing
+includes hidden by source batches with
+`python3 -B tools/reconstruction/standalone.py --sources -j 6`.
+
+## Declaration and symbol audits
+
+For the full audit, install libclang 18 and prepare the
+[game graph](../../docs/graph.md#reproduce-and-inspect) and class index with
+`python3 -B tools/classes.py`. Then run
+
+~~~sh
+python3 -B tools/reconstruct.py --reuse-dwarf -j 4
+~~~
+
+This regenerates headers, builds the archive, checks layouts, indexes the
+generated declarations and checks the symbols against the original image.
+Omit `--reuse-dwarf` to refresh the expanded DWARF extraction. Use
+`--headers-only` to skip the archive and its checks, `--standalone` to check
+every generated header separately and `--strict-layout` to fail on measured
+layout differences.
+
+Run `python3 -B tools/reconstruction/ast_index.py --file src/GameCore/City/Growth.cpp
+--out target/reconstruction/growth-ast` to inspect one file. Without `--file`
+or `--umbrella`, the indexer reads the source batches and individual files
+from the configured XP2 build.
 
 After a successful build, run `python3 -B tools/reconstruction/progress.py`.
 It checks the archive against the pinned ELF and writes `progress/addresses.tsv`,
 `progress/remaining.tsv` and `progress/summary.json`. Add `--register` to
 record newly confirmed strong symbols in the manifest. Use the `native`
-and `header` columns to recover original names when the simulator used a
-different owner. The `implicit_linkage` column identifies compiler-generated
+and `header` columns to find original names and owning declarations. The `implicit_linkage` column identifies compiler-generated
 methods emitted by Clang at the same symbol as the original address. These
 remain separate from the source count. Add
 `--pair-destructors` to annotate alternate destructor entry points when the
@@ -155,15 +125,9 @@ bit widths and vptr locations against DWARF for top-level non-template records.
 Unmeasured virtual base locations remain unverified.
 
 `native-audit` compares generated declarations with the original method
-inventory. `audit` compares the existing simulator's definitions and tracks
-Simulation dependencies. Each directory contains a summary, per-owner facts
-and per-method results. A matching declaration does not establish behavior.
-
-[Port staging](port.md) logs each accepted and rejected method in
-`ports/ports.jsonl`. The migration tool considers these
-verified leaves alongside the source audit and skips installed addresses. Remaining externals
-can be unresolved in a static archive. Linking, runtime behavior and matching
-the original machine code are separate checks.
+inventory. It contains a summary, per-owner facts and per-method results.
+The library builds directly from `src/`. The [source staging tools](port.md)
+are optional.
 
 ## Namespace functions
 

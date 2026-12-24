@@ -1,48 +1,74 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Reporting/Notification/PlayerDefeated.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d313d0
-PlayerDefeated::PlayerDefeated() {
-    /* XP2 assembly
-    0x2d313d0: push   rbx
-    0x2d313d1: mov    rbx,rdi
-    0x2d313d4: mov    esi,0x85ace716
-    0x2d313d9: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d313de: mov    rax,QWORD PTR [rip+0xdd49f3]        # 3b05dd8 <vtable for GameCore::Reporting::Notification::PlayerDefeated+0xf988>
-    0x2d313e5: add    rax,0x10
-    0x2d313e9: mov    QWORD PTR [rbx],rax
-    0x2d313ec: pop    rbx
-    0x2d313ed: ret
-    */
-    xp2::unimplemented(0x2d313d0);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d31430
+bool PlayerDefeated::IsValidForPhase() const {
+    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
 }
 
-// Linux XP2 RVA 0x2d31520
-Instance PlayerDefeated::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, request);
+// Linux XP2 RVA 0x2d313f0
+void PlayerDefeated::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = true;
+    m_bBlocksTurnAdvancement = false;
+    m_iExpireOnTurnDelta = 0;
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+}
+
+// Linux XP2 RVA 0x2d31440
+bool PlayerDefeated::IsDuplicate(const Instance& kCompareTo) const {
+    return int(m_kParameters.GetVariant(0xf06a2af2)) == int(kCompareTo.GetParameters().GetVariant(0xf06a2af2)) &&
+        Instance::IsDuplicate(kCompareTo);
 }
 
 // Linux XP2 RVA 0x2d31540
-void PlayerDefeated::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x85ace716});
+void PlayerDefeated::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_PLAYER_DEFEATED, &Create);
 }
 
-// XP2 pending 0x2d31600
-PlayerDefeated::~PlayerDefeated() {
-    /* XP2 assembly
-    0x2d31600: push   rbx
-    0x2d31601: mov    rbx,rdi
-    0x2d31604: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d31609: mov    rdi,rbx
-    0x2d3160c: pop    rbx
-    0x2d3160d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d31600);
+// Linux XP2 RVA 0x2d31570
+void PlayerDefeated::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d31520
+Instance* PlayerDefeated::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_PlayerDefeated.cpp",
+            90, 51, 0) PlayerDefeated();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
+}
+
+// Linux XP2 RVA 0x2d31420
+bool PlayerDefeated::IsExpired() const {
+    return m_bIsExpired;
+}
+
+// Linux XP2 RVA 0x2d314a0
+void PlayerDefeated::Activate(bool) {
+    if (m_bIsExpired) return;
+    m_bIsExpired = true;
+    if (bool(m_kParameters.GetVariant(0x2c48e22f))) {
+        const auto player = PlayerTypes(int(m_kParameters.GetVariant(0xf06a2af2)));
+        if (player != PlayerTypes::NO_PLAYER)
+            Diplomacy::Manager::RequestSession(player, Context::Globals::GetLocalPlayer(),
+                Diplomacy::Statement::Types::Type(0x7ad627c), nullptr);
+    }
+    Dismiss();
 }
 
 } // namespace GameCore::Reporting::Notification

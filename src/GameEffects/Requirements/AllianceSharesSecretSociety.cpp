@@ -1,44 +1,26 @@
-#include "GameEffects/Requirements/SecretSociety.hpp"
-#include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23afda0
-const char* AllianceSharesSecretSociety::GetTypeName() { return "REQUIREMENT_ALLIANCE_SHARES_SECRET_SOCIETY"; }
+const char * AllianceSharesSecretSociety::GetTypeName() { return "REQUIREMENT_ALLIANCE_SHARES_SECRET_SOCIETY"; }
 
 // Linux XP2 RVA 0x23afdb0
-void AllianceSharesSecretSociety::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23afdc0
-bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnSecretSocietyJoinedHandle.Unsubscribe();
-    m_OnSecretSocietyLeftHandle.Unsubscribe();
-    // Linux XP2 RVA 0x240f250
-    const auto changed = [this](int player, int society) {
-        OnSecretSocietyChanged(GameCore::PlayerTypes(player), GameCore::SecretSocietyTypes(society));
-    };
-    m_OnSecretSocietyJoinedHandle = signals.society_joined.SubscribeHandle(changed);
-    m_OnSecretSocietyLeftHandle = signals.society_left.SubscribeHandle(changed);
-    return true;
-}
-
-// Linux XP2 RVA 0x23afed0
-RequirementState AllianceSharesSecretSociety::Test() {
-    auto* context = const_cast<IModifierObject*>(GetContext().get());
-    auto* alliance = context ? context->QueryInterface<IAllianceInterface>() : nullptr;
-    if (!alliance) return RequirementState::NotMet;
-    const auto [first, second, type] = alliance->GetAlliance();
-    const auto* manager = Simulation::SecretSocieties::CurrentManager();
-    return manager && manager->AreMembersOfSameSociety(int(first), int(second)) != -1
-        ? RequirementState::Met : RequirementState::NotMet;
-}
+void AllianceSharesSecretSociety::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23aff20
 void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes player, GameCore::SecretSocietyTypes) {
     auto* context = const_cast<IModifierObject*>(GetContext().get());
-    auto* alliance = context ? context->QueryInterface<IAllianceInterface>() : nullptr;
+    auto* alliance = context->QueryInterface<IAllianceInterface>();
     if (!alliance) return;
     const auto [first, second, type] = alliance->GetAlliance();
     if (player == first || player == second) Invalidate();
@@ -51,7 +33,27 @@ AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
     m_OnSecretSocietyJoinedHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x25a5810
-AllianceSharesSecretSociety::AllianceSharesSecretSociety() = default;
+// Linux XP2 RVA 0x23afdc0
+bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x240f250
+    const auto changed = [this](GameCore::PlayerTypes player, GameCore::SecretSocietyTypes eSecretSociety) {
+        OnSecretSocietyChanged(player, eSecretSociety);
+    };
+    m_OnSecretSocietyJoinedHandle = signals.OnPlayerJoinedSecretSociety.Subscribe(changed);
+    m_OnSecretSocietyLeftHandle = signals.OnPlayerLeftSecretSociety.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x23afed0
+RequirementState AllianceSharesSecretSociety::Test() {
+    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
+    if (alliance) {
+        const auto [first, second, type] = alliance->GetAlliance();
+        const auto society = GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(first, second);
+        if (society != GameCore::SecretSocietyTypes::NO_SECRET_SOCIETY) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
 
 } // namespace GameEffects::Requirements

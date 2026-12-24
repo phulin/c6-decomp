@@ -1,27 +1,19 @@
 #include "GameCore/AI/PlayerIsBarbarianRequirement.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20f0040
-GameCore::AI::GameRequirementAnalysis::DataPtr PlayerIsBarbarianRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20f0040: xor    eax,eax
-    0x20f0042: ret
-    */
-    xp2::unimplemented(0x20f0040);
+// Linux XP2 RVA 0x20f0040
+GameRequirementAnalysis::DataPtr PlayerIsBarbarianRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20f0050
-bool PlayerIsBarbarianRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20f0050: mov    rdi,QWORD PTR [rsi+0x80]
-    0x20f0057: test   rdi,rdi
-    0x20f005a: je     20f0061
-    0x20f005c: jmp    1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20f0061: xor    eax,eax
-    0x20f0063: ret
-    */
-    xp2::unimplemented(0x20f0050);
+// Linux XP2 RVA 0x20f0050
+bool PlayerIsBarbarianRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    return analysis.Player && analysis.Player->IsBarbarian();
 }
 
 } // namespace GameCore::AI

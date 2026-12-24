@@ -15,22 +15,22 @@ rva	implementation	test	status	limits
 0x20e09b0	GameEffects::ArgumentProcessor::GetDefinitionIndex (UnitOperation)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20e0c60	GameEffects::ArgumentProcessor::~ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp processor_lifetime	implemented	Deleting entry calls 0x20dd310 then operator delete. Exercised through a base unique_ptr.
 0x241f7b0	GameEffects::ArgumentProcessor::GetDefinitionIndex (DiplomaticVisibilitySource)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
-0x241fb30	GameEffects::ArgumentProcessor::GetDefinitionIndices (Building)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
-0x241fca0	GameEffects::ArgumentProcessor::GetDefinitionIndices (District)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x241fb30	GameEffects::ArgumentProcessor::GetDefinitionIndices (Building)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x241fca0	GameEffects::ArgumentProcessor::GetDefinitionIndices (District)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
 0x2420120	GameEffects::ArgumentProcessor::GetDefinitionIndex (Happiness)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
-0x24205b0	GameEffects::ArgumentProcessor::GetDefinitionIndices (Yield)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x24205b0	GameEffects::ArgumentProcessor::GetDefinitionIndices (Yield)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
 0x2420990	GameEffects::ArgumentProcessor::GetDefinitionIndex (Technology)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
-0x2420ac0	GameEffects::ArgumentProcessor::GetDefinitionIndices (DiplomaticAction)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
-0x2421c80	GameEffects::ArgumentProcessor::GetDefinitionIndices (Improvement)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
-0x2422df0	GameEffects::ArgumentProcessor::GetDefinitionIndices (Unit)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
-0x2423fd0	GameEffects::ArgumentProcessor::GetDefinitionIndices (UnitPromotion)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x2420ac0	GameEffects::ArgumentProcessor::GetDefinitionIndices (DiplomaticAction)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x2421c80	GameEffects::ArgumentProcessor::GetDefinitionIndices (Improvement)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x2422df0	GameEffects::ArgumentProcessor::GetDefinitionIndices (Unit)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x2423fd0	GameEffects::ArgumentProcessor::GetDefinitionIndices (UnitPromotion)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
 0x2425220	GameEffects::ArgumentProcessor::GetDefinitionHash (Victory)	tests/GameEffects/ArgumentProcessor.cpp hash_lookup	implemented	Supplied definition collection.
 0x24255e0	GameEffects::ArgumentProcessor::GetDefinitionIndex (Belief)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x2425740	GameEffects::ArgumentProcessor::GetDefinitionIndex (Difficulty)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x2426380	GameEffects::ArgumentProcessor::GetDefinitionIndex (Leader)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x2426630	GameEffects::ArgumentProcessor::GetDefinitionHash (Civilization)	tests/GameEffects/ArgumentProcessor.cpp hash_lookup	implemented	Supplied definition collection.
 0x2426740	GameEffects::ArgumentProcessor::GetDefinitionHash (Leader)	tests/GameEffects/ArgumentProcessor.cpp hash_lookup	implemented	Supplied definition collection.
-0x2426f40	GameEffects::ArgumentProcessor::GetDefinitionIndices (Resource)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x2426f40	GameEffects::ArgumentProcessor::GetDefinitionIndices (Resource)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
 0x2427160	GameEffects::ArgumentProcessor::GetDefinitionHash (TerrainClass)	tests/GameEffects/ArgumentProcessor.cpp hash_lookup	implemented	Supplied definition collection.
 0x2427970	GameEffects::ArgumentProcessor::GetDefinitionIndex (UnitPromotion)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x2428190	GameEffects::ArgumentProcessor::GetDefinitionIndex (DiplomaticAction)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
@@ -40,7 +40,7 @@ rva	implementation	test	status	limits
 0x242b0e0	GameEffects::ArgumentProcessor::GetDefinitionIndex (Civilization)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x242b740	GameEffects::ArgumentProcessor::GetDefinitionHash (RealismSetting)	tests/GameEffects/ArgumentProcessor.cpp hash_lookup	implemented	Supplied definition collection.
 0x242b8e0	GameEffects::ArgumentProcessor::GetDefinitionIndex (Government)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
-0x242b9d0	GameEffects::ArgumentProcessor::GetDefinitionIndices (GovernmentSlot)	native/tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
+0x242b9d0	GameEffects::ArgumentProcessor::GetDefinitionIndices (GovernmentSlot)	tests/GameCore/OtherTemplates.cpp definitions	implemented	XP2 requires at most 32 tokens and at most 32 total matches, including duplicate names.
 0x242bc10	GameEffects::ArgumentProcessor::GetDefinitionIndex (Governor)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x242c090	GameEffects::ArgumentProcessor::GetDefinitionIndex (Policy)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x242c370	GameEffects::ArgumentProcessor::GetDefinitionIndex (Resolution)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.

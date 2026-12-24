@@ -1,61 +1,17 @@
 # City growth in Gathering Storm
 
-`GameCore::City::Growth::DoCityGrowth(city, inputs, economic)` applies one growth step to the
-city's population and stored food. Supply current values after production has
-resolved and before the population changes. For example, on Standard speed a
-city of population two consumes four food. Five food produced with one spare
-housing and Content happiness adds half a food.
+`GameCore::City::Growth::DoCityGrowth` updates population and stored food.
+Food and loyalty use signed Q8 values with 256 units per point. Housing
+and amenities use whole points.
 
-```cpp
-Simulation::City city{2, 0};
-Simulation::GrowthInputs inputs{5 * 256, 3, 1};
-GameCore::City::Growth::DoCityGrowth(city, inputs, Simulation::Economic{100});
-// Population stays at two. Stored food is now 128 in Q8.
-```
-
-`GrowthInputs` holds resolved food yield, housing, net amenities, loyalty, the
-accumulated city growth adjustment and the starting era growth rate. Defaults
-assume full loyalty, zero city adjustment and an Ancient start. Loyalty and food
-use signed Q8 units, with 256 units per point. The city adjustment is a Q8
-fraction. The starting era rate is a whole percentage. Housing and amenities are
-whole points. Existing `AddGrowth` and CLI commands take an already adjusted Q8
-delta and remain independent of these inputs.
-
-Bind `GrowthInputs::start_era_rates` or `CityTurnInputs::start_era_rates` to
-read the configured starting era at each modifier query. `GrowthRates` borrows
-the initialization configuration and a signed rate column aligned with its
-`start_eras`. The lookup at `0x2b2be90` resolves the configured era as an
+The lookup at `0x2b2be90` resolves the configured era as an
 Era index or hash, then uses that **index** to find a StartEra. The second
 lookup at `0x28e5c10` accepts an in-range index before looking for a matching
 type hash. No matching StartEra gives one percent. A present zero rate stays
-zero. Supplying a row without its rate is an input error. Without this binding
-the resolved `start_era_growth_percent` applies.
+zero.
 
 `GameCore::City::Growth::ChangeOtherGrowthModifier` at `0x2420100` adds a signed Q8
-fraction to the city's persistent adjustment. Overall growth includes that
-field plus any supplied `city_modifier_q8`. Supply only adjustments that the
-city has yet to accumulate.
-
-## Definition inputs
-
-Growth and production can borrow one array of project definitions.
-`ProjectDefinition` aliases `GameCore::Definition::Project`. Set `.while_active` by name
-for a growth-only row. The queue reads the base project fields from this same
-row. Supplied prerequisite pointers and nonempty reference collections take
-precedence over the compact indices and spans. Populate collection indices on
-the referenced rows and keep the targets alive through all queries.
-`model` still supplies the resolved cost progression enum independently of the
-raw model hash. The base building prerequisite and the XP2 building requirement
-apply at different stages of admission.
-
-`BuildingDefinition::BindXP2` copies the two flood barrier cost factors and
-the coastal flooding and reactor flags from an initialized `GameCore::Definition::Building_XP2`.
-The definition's pillage flag is independent of the city's current damage.
-The resource and StartEra catalogs use dense rows. Their `At` queries accept
-only positions, and `GrowthPlots::FindIndex` returns the matched resource's
-stored collection index. These lookups and the production bindings have
-synthetic tests. Database resolution and live engine comparisons for the new
-accessors remain outside those tests.
+fraction to the city's persistent adjustment.
 
 ## Evidence and calculation
 
@@ -65,7 +21,6 @@ The addresses below are RVAs in Linux `libGameCore_XP2.so`, Steam build
 The stock rules come from
 `c6-re/artifacts/linux-granary-growth/native-1/rules/gameplay.sqlite`,
 SHA-256 `c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e`.
-The city production fixture below has the same gameplay database.
 
 | Step | Linux RVAs | Behavior |
 |---|---|---|
@@ -93,40 +48,32 @@ adjustment saturates separately at `0x2b9c990`.
 
 ## Food sources
 
-`GameCore::City::Growth::ResolveInputs(city, sources, citizens, economic)` queries food,
-housing and amenities together. The returned inputs use the usual defaults for
+The returned inputs use the usual defaults for
 loyalty and other growth modifiers. Refresh these inputs after completion or
-assignment changes. The caller owns the worker state and borrowed source rows.
-Neither these rows nor the worker array is stored in the game snapshot.
+assignment changes.
 
-This section describes the food-only projection used by the growth helpers.
 The [city yield calculation](city_yield.md) also accepts live plots, regional
-buildings and the other yield types. The [function inventory](functions/food.tsv)
-links the shared addresses to those expanded implementations and direct tests.
+buildings and the other yield types.
 
 | Query | Linux RVAs | Behavior |
 |---|---|---|
 | Plot workers | `0x286f480`, `0x286ec00` | Out-of-range indices read as zero and ignore assignments. Add ordinary and forced workers for yield. Checked assignment compares **ordinary** workers to capacity, increments ordinary workers and, away from the center, increments assigned and decrements unassigned. Unchecked assignment skips the capacity test and the decrement. |
-| Tiles | `0x2895950` | For each valid plot with a positive combined count, multiply whole owner food by workers and convert to Q8. Missing plots use zero food. The stock fixture has no `Improvement_YieldsOutsideTerritories` rows for the capital pass. |
+| Tiles | `0x2895950` | For each valid plot with a positive combined count, multiply whole owner food by workers and convert to Q8. Missing plots use zero food. |
 | Building type | `0x28969f0` | Start with the sum of matching base food rows. If fully powered, add each matching powered row and the city's bonus once per row. Power uses the same flag as entertainment. |
 | Owned building and modifiers | `0x2897020`, `0x2896bb0` | Skip absent or pillaged buildings. Add food per elapsed era for positive age, local adjustment and applicable feature change. Multiply by 100 plus the signed percent, narrow to Q8, divide by 100, then add the city-state change. |
-| Building sum | `0x2895b60` | Sum signed local contributions in definition order. Regional types are rejected even when absent locally because another city can supply them. |
+| Building sum | `0x2895b60` | Sum signed local contributions in definition order. |
 | Population | `0x2895f50` | For food, multiply the extra Q8 yield per citizen by population. The science, culture and gold branches do not run. |
 | Total food | `0x2897270`, `0x2894ee0`, `0x289575a` | Use the uncached yield path. Sum tile, building, population and other base steps. Food skips the non-food happiness and loyalty adjustments. Clamp the summed modifier to at least −100 percent. |
 | Attribute value | `0x1fe53a0`, `0x1fe7310` | Multiply base Q8 and percentage Q8 in 64 bits, divide by 25600 toward zero and add the change to the original base. Whole-to-Q8 conversion at `0x1fcdc10` and yield sums retain the low 32 bits. |
 
-Callers supply valid definitions with rows selected for food, map queries, plot
-capacity, district and trade contributions, other base steps and the aggregate
-city yield modifier. The stock `GlobalParameters` row
+The stock `GlobalParameters` row
 `CITY_FOOD_CONSUMPTION_PER_POPULATION` is 2. Consumption follows the yield
-modifier and precedes the positive-surplus growth multiplier. City yield
-tracking and locked caches are omitted.
+modifier and precedes the positive-surplus growth multiplier.
 
 ## Growth lifetime and ownership
 
 A new `GameCore::City::Growth` starts without a parent, with empty feature appeal, zero
 food, adjustments and flags, and all four notification turns at `INT32_MIN`.
-The [founding record](found_city.md) binds the city through `Initialize`.
 Destroying Growth releases the appeal vector and leaves the city alone.
 The constructor and destructor at `0x288a180` and `0x288a250` use a
 non-owning parent pointer. Its constructor at `0x2868ff0` writes null and
@@ -135,33 +82,24 @@ its destructor at `0x20e2450` immediately returns.
 Assignment at `0x28ada90` copies the parent, the feature vector by value,
 the stored modifiers, Q8 fields, clocks and counters. The native archive
 reset at `0x28ad800` assigns a freshly constructed value. A reset component
-needs its parent initialized again. The archive manager itself is outside
-this reconstruction. A local value copy uses the same assignment on a
+needs its parent initialized again. A local value copy uses the same assignment on a
 fresh component.
 
-`Record::growth` views the component's own sources. Only `HousingModifiers`
+Only `HousingModifiers`
 and `AmenityModifiers` within those sources belong to the growth record
-written at `0x2889970`. Assignment preserves external query data, including
-spans, the live queue, housing per district and the city resource bonus per
-local luxury. The city fresh-water flag belongs to Growth and travels with
+written at `0x2889970`. The city fresh-water flag belongs to Growth and travels with
 [city saves](city_stream.md). The water query at `0x288b250` separately
 reads the player's bonus.
 
 ## Population and citizen assignment
 
-Pass `&effects` as the fourth argument of `DoCityGrowth` or `AddGrowth` to bind
-a `PopulationEffects` record for one step. The caller owns its `GameCore::City::Citizens`
-component and all referenced plot and yield data. A city bound to a founding
-world also sends the shared population signal to [History](history.md), even
-when the caller omits these effects. The CLI only updates population and food.
 Snapshots exclude workers, growth modifiers and notification clocks.
 
 `AddGrowth` at `0x288a900` subtracts the old threshold before calling
 `City::ChangePopulation(+1)`. Subscribers see the carryover before any cap.
 After they return, carryover strictly above the new threshold becomes one
 whole food less than that threshold. Both population changes go through
-`EditCity` at `0x288c5d0` on a bound component. The parent supplies population
-and Growth keeps the food. Standalone calculations use their supplied city.
+`EditCity` at `0x288c5d0` on a bound component.
 On starvation at population two or above,
 `ChangePopulation(-1)` sees negative food. The refill uses the threshold of the
 resulting population plus the original delta, floored at zero. Population one
@@ -171,26 +109,13 @@ clears the deficit without calling any subscriber.
 at positive population still runs the sequence. First store population, then
 change the citizen count, invoke religion and dispatch the signal with the
 delta. Finally report event `0x10419f1f` with the city ID and **current**
-population, read after the signal. The caller can supply an additional signal
-handler that runs between the shared signal and the report.
+population, read after the signal.
 
-Bind `Record::population_report` to receive the hash, current component ID
-and absolute population even when the caller omits `PopulationEffects`.
-The scoped observer receives the same ID and population. Standalone cities
-use the scoped worker ID. `BroadcastPopulationChange` at `0x288c1c0` reads
+`BroadcastPopulationChange` at `0x288c1c0` reads
 the bound city and sends just the report. Its only direct caller in the
 pinned binary restores visual state and is excluded. The gameplay path
 builds the same event independently after the signal. Neither path draws
-RNG directly. Unbound access through `EditCity` or the broadcast raises
-a local logic error.
-
-The Granary replay in `tests/Serialization/CityStream.cpp` checks the report payload
-against the saved city's ID and population after growth. The number of
-reports and subscriber ordering are simulator assertions. The archive
-provides city state only.
-
-The simulator checks the supported game speed before writing food.
-Exceptions from external handlers propagate with preceding writes intact.
+RNG directly.
 
 ### Growth notifications
 
@@ -205,18 +130,8 @@ following conditions in order. The first two are mutually exclusive.
 | `0xffad0d16` | Available amenities now fall below population demand. |
 
 The constructor at `0x288a180` initializes four last-sent turns to the
-signed 32-bit minimum. Each check requires the current turn to reach
-the corresponding last turn plus ten, with signed 32-bit wrapping.
+signed 32-bit minimum.
 The city updates that clock before dispatch, even without a subscriber.
-
-Supply the turn number, city ID with owner and a delivery callback through
-`GrowthTurn`, the fifth parameter of `DoCityGrowth`, or through
-`CityTurnInputs::growth_turn`. The default is turn zero with no delivery.
-The bound worker food row supplies focus when present. Otherwise
-`GrowthTurn::food_favored` applies. Housing and amenities use the resulting
-population. City activation refreshes each supply separately so the second
-query can observe a change made by the first callback. Direct callers can
-bind the same queries or reuse the initial supply values.
 
 The archived evidence in `c6-re/evidence/linux/native-arena-city-player-profile/`
 includes `city_growth.asm`, `city_food.asm`, `city_growthmod.asm` and
@@ -225,17 +140,8 @@ establishes the initial clocks, start-era fallback and fixed-point arithmetic.
 
 ### Worker queries and effects
 
-Use matching `WorkerInputs::plots` and `GameCore::City::Citizens::plots` in city index order.
-Index zero holds the center location. Mark missing plots with `present = false`.
-Supply all yield definitions in collection order, including each preference
-and numeric yield index. The defaults use food index 0, gold index 2 and
-`CITY_NORMAL_PLOT_WORKER_CAPACITY` 1 from the stock Granary rules. Bind
-`food_surplus_q8` to read the current city and worker counts and `get_yield`
-to read whole plot yields. Both yield paths use the native false flag.
-The optional appeal callback runs before each workability check, including
-for missing plots. It receives a predicate that accepts a different owning
-city by owner or ID. The caller supplies map resolution, appeal effects,
-permissions, slot definitions and subscribers.
+Index zero holds the center location. Mark missing plots with `present = false`. The defaults use food index 0, gold index 2 and
+`CITY_NORMAL_PLOT_WORKER_CAPACITY` 1 from the stock Granary rules.
 
 | Linux RVAs | Behavior |
 |---|---|
@@ -247,29 +153,12 @@ permissions, slot definitions and subscribers.
 | `0x286ec00`, `0x286f2b0` | Recheck capacity and assign in traceback order. Changed counts on valid plots report `0x67001fe1` with city, location, new count and zero. An improvement belonging to the city owner also reports `0x30ae2a3d` when work starts or stops. Typed callbacks distinguish these events. |
 
 The static evidence includes `c6-re/docs/native-arena-citizen-reallocate-yield.md`,
-the corresponding Linux evidence directory and direct XP2 disassembly. The
-[city function records](functions/cities.tsv) identify the unit tests.
-No RNG draws appear in the reconstructed bodies. External callbacks may
-have effects of their own.
+the corresponding Linux evidence directory and direct XP2 disassembly.
+No RNG draws appear in the reconstructed bodies.
 
 ## Housing and amenity sources
 
-`GrowthSources` borrows the building, plot, district and other query results for
-one city. Array storage must remain valid through the calls. The same building
-definition supplies housing and entertainment. Use one row per type.
-
-```cpp
-const Simulation::Economic economic{100};
-const GameCore::Definition::Building_XP2 buildings[] = {
-    {.housing = 1, .entertainment = 2, .present = true},  // Palace
-    {.housing = 2, .present = true},                      // Granary
-};
-Simulation::GrowthSources sources{buildings};
-sources.housing.fresh_water = true;
-Simulation::GrowthInputs inputs{1792, GameCore::City::Growth::GetHousing(sources),
-    GameCore::City::Growth::GetAmenities(sources, economic)};
-// Eight housing, two amenities before population demand.
-```
+Array storage must remain valid through the calls.
 
 | Query | Linux RVAs | Behavior |
 |---|---|---|
@@ -290,44 +179,26 @@ The queries consume no RNG and leave their inputs untouched. The Linux source
 observations include `c6-re/evidence/linux/granary-turn-source.asm`,
 `native-arena-city-player-profile/city_{amenities,entertainment}.asm` and
 `native-arena-gpp-zero-happiness/luxury-ring-visitor.asm` under the same evidence
-directory. Direct inspection of the XP2 binary supplied the remaining branches.
+directory.
 
 ### Live contributions
 
-Supply `AmenitySources::projects` in project index order. City activation
-binds its own build queue. Direct queries use `AmenitySources::queue`.
-Regional rows refer to the building plot's distance from the receiving city.
-An absent or pillaged copy contributes nothing. With no district on the
-source plot, both regional extras are zero and source power still applies.
 Supply a zero power bonus for a missing XP2 building row.
 
-Pass the same `GrowthPlots` through `housing.area` and `amenities.area` to
-query improvements and luxuries on the map. This view borrows the founding
-record and plot array, the plot yield rules and the housing values by
-improvement type. Keep the player slots, city roster, plot arrays and
-definitions aligned. Each query reads the current state. An omitted binding
-uses the corresponding resolved rows or counts.
-
 - `0x2143460` and `0x2a41d20` resolve the working city from the plot owner and
-  working ID. Resolution uses the owner's recycled city slot, then the caller
-  compares the returned city's full ID. Housing also checks its owner.
+  working ID. Housing also checks its owner.
 - The ring visitor at `0x288c450` counts each raw luxury plot at radius one,
   including hidden, foreign and pillaged copies. Resource class hash
   `0xa9f06a65` selects a luxury. The local count at `0x28c68f0` scans the
   city's full radius including the center, compares only the working city's
   ID, and asks the receiving owner's visibility rules. The bonus requires
   any intact improvement. It applies once per qualifying type.
-- Set `amenities.city_id` and bind the owner's `resources` for current
-  [luxury assignments](luxury.md) and `diplomacy` for [weariness](diplomacy.md).
-  At `0x288bf80` and `0x2aaebc0` every matching city row contributes, including
-  signed duplicates. Distribution of player weariness into these rows remains
-  external. Bind `treasury` for current bankruptcy penalties at `0x271a2d0`.
-- Bind `faith` and `religion_types` for live follower queries in definition
-  order. The city demand wrapper at `0x288bfe0` reads current population
+- At `0x288bf80` and `0x2aaebc0` every matching city row contributes, including
+  signed duplicates. Bind `treasury` for current bankruptcy penalties at `0x271a2d0`.
+- The city demand wrapper at `0x288bfe0` reads current population
   before asking the economic rules. Happiness calls those rules directly.
 
-The [growth function records](functions/growth.tsv) list the gameplay
-getters, modifier changes and direct checks. The stored contributions at
+The stored contributions at
 `0x271a210` through `0x271a310` are signed values on gameplay objects. The
 nearby `Cache::City::Growth` accessors have separate addresses. Existing
 [founding](found_city.md) methods update the two era fields. The housing
@@ -342,18 +213,9 @@ the scaled fractional part. The getter has no city occupation test.
 
 ## Growth and power effects
 
-The [effect records](functions/growth_effects.tsv) map the Linux XP2 methods
-to direct checks in `tests/GameEffects/Effects/Growth.cpp`. The host resolves definition
-indices, numeric arguments in signed Q8 and subject interfaces. It also
-controls modifier lifetimes and supplies population and power subscribers.
-The effects write the same city, player and district components used for
-growth, founding, conquest, regional bonuses and power recalculation.
-
-Bind `UnitTraining::population_source` to the record that owns the training
-city to read current settler and per-unit population modifiers. In XP2 the
+In XP2 the
 purchase path checks the per-unit adjustment before the settler cost. Normal
-production does this after the cost. Unbound training uses the existing
-standalone fields.
+production does this after the cost.
 
 Several effects have observable behavior on removal.
 
@@ -368,10 +230,6 @@ Several effects have observable behavior on removal.
 - Happiness yield removal forwards the original percentage. Positive values
   leave the row in the shared city happiness list.
 
-These effect checks use synthetic state and expectations from the pinned
-Linux XP2 disassembly. The archived Granary and Tobacco fixtures below cover
-growth inputs and totals independently of these modifier calls.
-
 ## Forecasts
 
 `GetTurnsUntilGrowth` at `0x288ac90` returns −1 for a nonpositive surplus or
@@ -382,67 +240,31 @@ one. Otherwise it divides stored food by the magnitude of the deficit.
 
 Both forecasts first truncate the quotient to Q8 and then take its ceiling
 at `0x20de330`. For example, one Q8 tick remaining at a rate of 512 ticks per
-turn produces a zero-turn estimate. The estimates do not simulate future turns.
+turn produces a zero-turn estimate.
 A deficit that exactly empties the store leaves the population intact until a
 subsequent deficit takes food below zero.
 
-## Checks and limits
+## Evidence
 
-- The neutral case in `tests/GameCore/City/Growth.cpp` uses the archived native observations
-  at `c6-re/artifacts/linux-city-production/frozen-0308dce/source/artifacts/native-city-production-1/action/city-batch.jsonl`.
-  Food yield 1024, population 1, housing 6 and two amenities give 512 surplus,
-  Content happiness and a multiplier of 256. The player record changes by a
-  single byte consistent with stored food going from 0 to 512. The archived
-  18-byte random records before and after growth are identical. This check
-  establishes neither callback behavior nor a complete RNG inventory.
-- The existing carryover test follows the food and population endpoints in
-  `c6-re/artifacts/linux-granary-growth/native-1/action/granary-turn-*.json`.
-  In `tests/GameCore/Game/Instance.cpp`, the stock `Buildings` and `Building_YieldChanges`
-  rows supply Palace housing 1 and entertainment 2, Granary housing 2 and food
-  1. The test follows the order in `c6-re/evidence/linux/granary-turn-source.asm`
-  at `0x28c8f64` and `0x28c8f74`, activating production before growth.
+- At `0x28c8f64` and `0x28c8f74`, production activates before growth. See `c6-re/evidence/linux/granary-turn-source.asm`.
   [Building completion](production.md#ordinary-building-completion) moves
   the Granary from construction on plot 502 to an intact building there in
-  era 0. Before each growth query the fixture reads ownership, pillage and
-  creation era from `GameCore::City::Buildings` for the Palace and Granary. This connection
-  is local to the test. The game snapshot still excludes building records.
-  Fresh water, a two-food center, two selected two-food plots and otherwise
-  neutral sources are fixture assumptions consistent with the totals. Before
-  completion the test checks yield 1024 and surplus 512. The inferred yield
+  era 0. The game snapshot still excludes building records. The inferred yield
   just before growth is 1280, an intermediate value absent from the capture.
-  After worker assignment the recorded yield is 1792 and surplus 768.
-  The game test supplies the worker choice. In `tests/GameCore/City/Growth.cpp`,
-  `CheckPopulationEffects` instead runs selection using the assumed two-food
-  plots and the Granary contribution. It matches both food endpoints and
-  the recorded population. These totals do not identify the native plot
-  selection or validate subscriber effects.
-  The test checks stored food 3839→767→1535, population 1→2→2 and housing
-  6→8→8, including building housing 1→3. It supplies the next order and
-  production rates of 1024 and 1280 Q8. With neutral production modifiers,
+  After worker assignment the recorded yield is 1792 and surplus 768. With neutral production modifiers,
   the second rate follows from the recorded Monument progress of 2303 Q8
   less the first round's 1023 Q8 overflow. In the same capture's final
   `action/after-player-0-0.bin`, bytes at offsets 7797 and 8673 following
   Monument hash `0x874bf3a0` give progress 2303 and construction plot 502.
-  These offsets are specific to this fixture.
 - The Tobacco records at `c6-re/artifacts/linux-plantation-luxury/native-1/action/plantation-{before-build,after-build,after-round}.json`
   give assigned luxuries 1→2 for both cities. With Palace entertainment in the
-  first city, amenities match 3→4 and 1→2. The tests supply the recorded
-  assignments. The separate [luxury](luxury.md) checks exercise allocation.
-  `CheckLiveAmenities` in `tests/GameCore/City/Growth.cpp` uses a synthetic allocation,
-  treasury penalty, religion changes and weariness rows through a growth
-  step. `CheckGrowthPlots` exercises a wrapping map with mixed working cities,
-  visibility and pillage. Both checks use instruction-derived expectations.
-- `CheckGrowthRates`, `CheckGrowthNotifications`, `CheckEntertainment` and
-  `test_growth_activation` use instruction-derived expectations. No live
-  engine run was made for these cases. Consumption, demand and growth
+  first city, amenities match 3→4 and 1→2. `CheckGrowthPlots` exercises a wrapping map with mixed working cities,
+  visibility and pillage.
+- Consumption, demand and growth
   thresholds accept signed 32-bit inputs. Demand wraps before dividing and
   clamps to zero. Thresholds use host `powf` with the XP2 Q8 conversion.
-  The five supported speeds remain 50, 67, 100, 150 and 300 percent. The CLI
-  requires positive population and nonnegative initial food, and rejects
-  overflowing food additions. The native arithmetic wraps.
-- Callers still supply initialized map layers, water flags, district counts,
-  regional copies with distances, power, project definitions and stored adjustments.
-  The map queries assume dense resource indices and unique type hashes. Missing
+  The five supported speeds remain 50, 67, 100, 150 and 300 percent. The native arithmetic wraps.
+- The map queries assume dense resource indices and unique type hashes. Missing
   adjacent resource definitions and missing housing rows for intact improvements
-  raise input errors. Loyalty changes and effect lifetimes remain external. Religion changes, signal subscribers and event
-  delivery require callbacks. The host handles growth notification delivery.
+  raise input errors. Religion changes, signal subscribers and event
+  delivery require callbacks.

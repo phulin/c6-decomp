@@ -1,26 +1,27 @@
 #include "GameCore/Definition/GovernmentSlotCollectionBuilder.hpp"
-#include "Database/Interfaces.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21faf90
-GovernmentSlot* GovernmentSlotCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<GovernmentSlot>();
+GameCore::Definition::GovernmentSlot * GovernmentSlotCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x2236350
+    auto* row = new GovernmentSlot();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAllowsAnyPolicy(query->GetBool(1));
     row->SetGovernmentSlotType(query->GetText(2));
     row->SetName(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fb050
-const char* GovernmentSlotCollectionBuilder::GetBuilderCountSql() {
+const char * GovernmentSlotCollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from GovernmentSlots";
 }
 
 // Linux XP2 RVA 0x21fb060
-const char* GovernmentSlotCollectionBuilder::GetBuilderSql() {
+const char * GovernmentSlotCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, AllowsAnyPolicy, GovernmentSlotType, Name FROM GovernmentSlots ORDER BY rowid";
 }
 

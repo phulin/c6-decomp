@@ -1,48 +1,56 @@
 #include "GameEffects/Requirements/CombatOtherPlayerIsHuman.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2377d10
-const char* CombatOtherPlayerIsHuman::GetTypeName() { return "REQUIREMENT_COMBAT_OTHER_PLAYER_IS_HUMAN"; }
+const char * CombatOtherPlayerIsHuman::GetTypeName() { return "REQUIREMENT_COMBAT_OTHER_PLAYER_IS_HUMAN"; }
 
 // Linux XP2 RVA 0x2377d20
-void CombatOtherPlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x2506920
-CombatOtherPlayerIsHuman::CombatOtherPlayerIsHuman(Simulation::Modifiers::Events::PlotEvents& data)
-    : data_(data) {}
-
-// Linux XP2 RVA 0x2377d40
-CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman() = default;
+void CombatOtherPlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2377d30
-bool CombatOtherPlayerIsHuman::OnInitialize(const Simulation::Requirements::Parameters&) {
+bool CombatOtherPlayerIsHuman::OnInitialize(const GameEffects::RequirementParameters &) {
     return true;
 }
 
 // Linux XP2 RVA 0x2377d60
-GameEffects::RequirementState CombatOtherPlayerIsHuman::Test() {
-    const auto context = data_.Resolve(GetContext());
-    const auto* view = context ? context->QueryInterface<IPlayerInterface>() : nullptr;
-    const auto subject = data_.Resolve(GetSubject());
-    auto* proposal = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    const auto* record = proposal ? proposal->GetCombat() : nullptr;
-    if (!player || !record) return GameEffects::RequirementState::NotMet;
-    const auto& combat = *record;
-    if (!combat.HasPlayer(player->GetID())) return GameEffects::RequirementState::NotMet;
-    const bool attacking = combat.PlayerIsAttacking(player->GetID());
-    const auto district = attacking ? combat.defending_district_owner : combat.attacking_district_owner;
-    const auto* unit = attacking ? combat.defender : combat.attacker;
-    const auto other = district.value_or(unit ? unit->owner : -1);
-    const auto& game = data_.Grants().game;
-    if (std::uint32_t(other) > Simulation::Initialization::Initializer::scratch_id) return GameEffects::RequirementState::NotMet;
-    const auto* opponent = game.GetPlayer(other);
-    return opponent && opponent->IsValid(game.config) && game.IsHuman(other)
-        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState CombatOtherPlayerIsHuman::Test() {
+    auto state = RequirementState::NotMet;
+    auto* ownerPlayerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    if (ownerPlayerInterface && combatInterface) {
+        const auto* ownerPlayer = ownerPlayerInterface->GetPlayer();
+        const auto* combat = combatInterface->GetCombat();
+        auto otherPlayer = GameCore::PlayerTypes::NO_PLAYER;
+        if (ownerPlayer && combat) {
+            if ((combat->AttackingDistrict && combat->AttackingDistrict->GetOwner() == ownerPlayer->GetID()) ||
+                (combat->AttackingUnit && combat->AttackingUnit->GetOwner() == ownerPlayer->GetID())) {
+                otherPlayer = combat->DefendingDistrict ? combat->DefendingDistrict->GetOwner() :
+                    (combat->DefendingUnit ? combat->DefendingUnit->GetOwner() : GameCore::PlayerTypes::NO_PLAYER);
+            } else if ((combat->DefendingDistrict && combat->DefendingDistrict->GetOwner() == ownerPlayer->GetID()) ||
+                       (combat->DefendingUnit && combat->DefendingUnit->GetOwner() == ownerPlayer->GetID())) {
+                otherPlayer = combat->AttackingDistrict ? combat->AttackingDistrict->GetOwner() :
+                    (combat->AttackingUnit ? combat->AttackingUnit->GetOwner() : GameCore::PlayerTypes::NO_PLAYER);
+            }
+        }
+        if (otherPlayer != GameCore::PlayerTypes::NO_PLAYER &&
+            GameCore::Context::Globals::GetPlayer(otherPlayer).IsValid() &&
+            GameCore::Context::Globals::GetPlayer(otherPlayer).IsHuman()) {
+            state = RequirementState::Met;
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements

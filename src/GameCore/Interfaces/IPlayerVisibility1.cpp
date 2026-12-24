@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerVisibility1.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c91800
-IPlayerVisibility1::IPlayerVisibility1() = default;
 
 // Linux XP2 RVA 0x2c91820
 ::Types::GUID IPlayerVisibility1::GetInterfaceId() {

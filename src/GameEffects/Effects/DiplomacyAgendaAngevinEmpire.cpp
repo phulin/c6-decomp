@@ -1,66 +1,25 @@
-#include "Simulation/Score/Player.hpp"
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaAngevinEmpire.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "GameCore/Player/Stats/Score.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d9e10
-const char* DiplomacyAgendaAngevinEmpire::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_ANGEVIN_EMPIRE"; }
+const char * DiplomacyAgendaAngevinEmpire::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_ANGEVIN_EMPIRE"; }
 
 // Linux XP2 RVA 0x23d9e20
-void DiplomacyAgendaAngevinEmpire::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23d9e30
-bool DiplomacyAgendaAngevinEmpire::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_HighPopulationThreshold = GameCore::FixedPoint::AsInt(args.GetNumericValue("HighPopulationThreshold", 110 * 256)) * 0.01f;
-    m_LowPopulationThreshold = GameCore::FixedPoint::AsInt(args.GetNumericValue("LowPopulationThreshold", 70 * 256)) * 0.01f;
-    m_TopRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopRankingDiploMod", 8 * 256));
-    m_BottomRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomRankingDiploMod", -8 * 256));
-    return true;
-}
-
-// Linux XP2 RVA 0x23d9fc0
-bool DiplomacyAgendaAngevinEmpire::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    int value = 0;
-    if (object->game->GetPlayerManager().IsMajor(object->GetID()) && GetOwner()->GetCities()->Size()) {
-        const auto& params = *GameCore::Context::Globals::GetParameters();
-        const int range = params.DIPLOMACY_ADJACENT_EMPIRE_RANGE();
-        const int required = params.DIPLOMACY_ADJACENT_EMPIRE_CITIES_REQUIRED();
-        const auto& ours = *GetOwner()->GetCities();
-        const int average = int(unsigned(GetOwner()->GetStats()->score->GetPopulation()) / ours.Size());
-        int count = 0;
-        unsigned population = 0;
-        const auto& theirs = *object->GetCities();
-        for (auto city = theirs.Begin(); city != theirs.End(); ++city) {
-            int nearby = 0;
-            for (auto home = ours.Begin(); home != ours.End(); ++home) {
-                nearby += GameCore::Context::Globals::GetMap()->GetPlotDistance(
-                    home->second.GetLocation(), city->second.GetLocation()) <= range;
-            }
-            if (nearby >= required) {
-                ++count;
-                population += city->second.city.GetPopulation();
-            }
-        }
-        if (count) {
-            const float ratio = float(int(population) / count) / average;
-            if (ratio > m_HighPopulationThreshold) value = m_TopRankingDiploMod;
-            else if (ratio < m_LowPopulationThreshold) value = m_BottomRankingDiploMod;
-        }
-    }
-    SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
-}
+void DiplomacyAgendaAngevinEmpire::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23da260
 bool DiplomacyAgendaAngevinEmpire::Remove(const GameEffects::PlayerReference &, int) { return true; }
@@ -68,6 +27,53 @@ bool DiplomacyAgendaAngevinEmpire::Remove(const GameEffects::PlayerReference &, 
 // Linux XP2 RVA 0x24388c0
 const char * DiplomacyAgendaAngevinEmpire::GetEffectNameTextKey(GameCore::PlayerTypes) const {
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ANGEVIN_EMPIRE";
+}
+
+// Linux XP2 RVA 0x23d9e30
+bool DiplomacyAgendaAngevinEmpire::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_HighPopulationThreshold = args.GetNumericValue("HighPopulationThreshold", 110).AsInt() * 0.01f;
+    m_LowPopulationThreshold = args.GetNumericValue("LowPopulationThreshold", 70).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d9fc0
+bool DiplomacyAgendaAngevinEmpire::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
+        const int iRange = GameCore::Context::Globals::GetParameters()->DIPLOMACY_ADJACENT_EMPIRE_RANGE();
+        const int iNumCitiesNearUs =
+            GameCore::Context::Globals::GetParameters()->DIPLOMACY_ADJACENT_EMPIRE_CITIES_REQUIRED();
+        const int iOurAveragePop =
+            GetOwner()->GetStats().GetPopulation() / GetOwner()->GetCities().GetCount();
+
+        int iNumCitiesNearOpponent = 0;
+        int iTotalNearbyPopulation = 0;
+        for (const GameCore::City::Instance & kEnemyCity : object->GetCities()) {
+            int iNumNearbyCitiesFound = 0;
+            for (const GameCore::City::Instance & kCity : GetOwner()->GetCities()) {
+                const int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                    kCity.GetLocation(), kEnemyCity.GetLocation());
+                if (iDistance <= iRange) ++iNumNearbyCitiesFound;
+            }
+            if (iNumNearbyCitiesFound >= iNumCitiesNearUs) {
+                ++iNumCitiesNearOpponent;
+                iTotalNearbyPopulation += kEnemyCity.GetPopulation();
+            }
+        }
+
+        if (iNumCitiesNearOpponent > 0) {
+            const int iTheirNearbyAveragePop = iTotalNearbyPopulation / iNumCitiesNearOpponent;
+            const float fRatio = float(iTheirNearbyAveragePop) / float(iOurAveragePop);
+            if (fRatio > m_HighPopulationThreshold) diploAdjustment = m_TopRankingDiploMod;
+            else if (fRatio < m_LowPopulationThreshold) diploAdjustment = m_BottomRankingDiploMod;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
 } // namespace GameEffects::Effects

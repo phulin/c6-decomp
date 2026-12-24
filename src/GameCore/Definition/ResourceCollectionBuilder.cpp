@@ -1,13 +1,16 @@
-#include "Database/Interfaces.hpp"
-#include "GameCore/Definition/Resource.hpp"
-#include <memory>
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/ResourceCollectionBuilder.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Resource.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22152e0
-Resource* ResourceCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
-    auto row = std::make_unique<Resource>();
+GameCore::Definition::Resource * ResourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    // Linux XP2 RVA 0x226b500
+    auto* row = new Resource();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAdjacentToLand(query->GetBool(1));
     row->SetIsClumped(query->GetBool(2));
@@ -17,23 +20,31 @@ Resource* ResourceCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* 
     row->SetName(query->GetText(6));
     row->SetIsNoRiver(query->GetBool(7));
     row->SetPeakEra(query->GetText(8));
-    row->SetPrereqCivic(query->ColumnType(9) == Database::Null ? nullptr : query->GetText(9));
-    row->SetPrereqTech(query->ColumnType(10) == Database::Null ? nullptr : query->GetText(10));
+    if (query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetPrereqCivic(nullptr);
+    } else {
+        row->SetPrereqCivic(query->GetText(9));
+    }
+    if (query->ColumnType(10) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetPrereqTech(nullptr);
+    } else {
+        row->SetPrereqTech(query->GetText(10));
+    }
     row->SetIsRequiresRiver(query->GetBool(11));
     row->SetResourceClassType(query->GetText(12));
     row->SetResourceType(query->GetText(13));
     row->SetRevealedEra(query->GetInt(14));
     row->SetSeaFrequency(query->GetInt(15));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2215520
-const char* ResourceCollectionBuilder::GetBuilderCountSql() {
+const char * ResourceCollectionBuilder::GetBuilderCountSql() {
     return "SELECT count(*) from Resources";
 }
 
 // Linux XP2 RVA 0x2215530
-const char* ResourceCollectionBuilder::GetBuilderSql() {
+const char * ResourceCollectionBuilder::GetBuilderSql() {
     return "SELECT rowid, AdjacentToLand, Clumped, Frequency, Happiness, LakeEligible, Name, NoRiver, PeakEra, "
            "PrereqCivic, PrereqTech, RequiresRiver, ResourceClassType, ResourceType, RevealedEra, SeaFrequency "
            "FROM Resources ORDER BY rowid";

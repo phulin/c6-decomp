@@ -1,45 +1,49 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitUpgradeDiscountEffect.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
-
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ce640
 GameEffectAnalysis::AnalysisData* AdjustUnitUpgradeDiscountEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    DiscountData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    auto data = std::make_unique<DiscountData>();
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
-    data->m_amount = float(amount) * 0.01f;
-    return data.release();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5050, 0x33, 0) DiscountData;
+    data->m_amount = float(processor.GetNumericValue("Amount", 0).AsInt()) * 0.01f;
+    return data;
 }
 
 // Linux XP2 RVA 0x20ce770
-bool AdjustUnitUpgradeDiscountEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+bool AdjustUnitUpgradeDiscountEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const AnalysisData* baseData,
+    AiMapChanges&) const {
     const auto* data = static_cast<const DiscountData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player) return true;
-    for (const auto& unit : analysis.Player->GetUnits()->units.Native()) {
-        const auto* components = analysis.Player->game->components;
-        const auto* upgrades = components ? Unit::Upgrade::Manager::Get(*components) : nullptr;
-        if (!upgrades) throw std::logic_error("upgrade discount analysis needs the active upgrade manager");
-        if (!upgrades->CanUpgrade(&unit, true, nullptr)) continue;
-        const auto savings = data->m_amount * FixedPoint{upgrades->GetUpgradeCost(&unit)};
-        const auto gold = Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD");
-        const auto value = ValueManager::NormalizeYields(savings, YieldTypes(gold), analysis.Player);
-        Simulation::YieldAnalysis::Accumulate(analysis, (value * FixedPoint{0.75f}).AsInt());
+    if (analysis.Player) {
+        for (const auto& unit : analysis.Player->GetUnits()) {
+            if (GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(&unit, true, nullptr)) {
+                int upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(&unit);
+                FixedPoint discount = data->m_amount * upgradeCost;
+                analysis.ExpectedBonusValue +=
+                    (ValueManager::NormalizeYields(discount, GameCore::YIELD_GOLD, analysis.Player) * 0.75f).AsInt();
+            }
+        }
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20df140
-AdjustUnitUpgradeDiscountEffect::DiscountData::DiscountData() = default;
-
-// Linux XP2 RVA 0x20e1a80
-AdjustUnitUpgradeDiscountEffect::DiscountData::~DiscountData() = default;
 
 } // namespace GameCore::AI

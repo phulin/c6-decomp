@@ -1,18 +1,36 @@
 #include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
-#include "GameEffects/ObjectInterfaces.hpp"
-#include "GameEffects/Objects/PlotUnits.hpp"
+#include <algorithm>
+
+// Linux XP2 RVA 0x23ab6e0
+bool GameEffects::Effects::AttachModifierPlotUnitsEffect::SupportsRemove() const {
+    return false;
+}
 
 namespace GameEffects::Effects {
-namespace mod = Simulation::Modifiers;
 
 // Linux XP2 RVA 0x23ab240
-const char* AttachModifierPlotUnitsEffect::GetTypeName() { return "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_PLOT_UNITS"; }
+const char * AttachModifierPlotUnitsEffect::GetTypeName() { return "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_PLOT_UNITS"; }
 
 // Linux XP2 RVA 0x23ab250
-void AttachModifierPlotUnitsEffect::GetTypeInfo(GameEffects::TypeInfo& info) {
+void AttachModifierPlotUnitsEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.CommonName("Attach Modifier");
     info.Description("Attach a modifier of the specified ID to units in the supplied plot.");
     info.Argument("ModifierId")
@@ -20,44 +38,48 @@ void AttachModifierPlotUnitsEffect::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// Linux XP2 RVA 0x259af80
-AttachModifierPlotUnitsEffect::AttachModifierPlotUnitsEffect(Simulation::Modifiers::AttachmentBindings& data)
-    : data_(data) {}
-
-// Linux XP2 RVA 0x24369d0
-// Linux XP2 RVA 0x2436a00
-AttachModifierPlotUnitsEffect::~AttachModifierPlotUnitsEffect() = default;
-
 // Linux XP2 RVA 0x23ab2a0
-bool AttachModifierPlotUnitsEffect::Initialize(const mod::Definition& definition) {
-    system_ = data_.system;
-    m_ModifierId = GameEffects::ArgumentProcessor(definition, context).GetStringValue("ModifierId", "");
-    m_Arguments = definition->GetArguments();
-    std::erase_if(m_Arguments,
+bool AttachModifierPlotUnitsEffect::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = args.GetStringValue("ModifierId", "");
+    m_Arguments = parameters.Definition->GetArguments();
+    const auto end = std::remove_if(m_Arguments.begin(), m_Arguments.end(),
         // Linux XP2 RVA 0x240ecf0
-        [](const GameEffects::ArgumentDefinition& argument) { return argument.name == "ModifierId"; });
-    return system_ && !m_ModifierId.empty();
+        [](const GameEffects::ArgumentDefinition & argument) { return argument.Name == "ModifierId"; });
+    m_Arguments.erase(end, m_Arguments.end());
+    return m_pGameEffects && !m_ModifierId.empty();
 }
 
 // Linux XP2 RVA 0x23ab480
-bool AttachModifierPlotUnitsEffect::Apply(const mod::Object& object) {
-    const auto* plot = object ? object->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
-    const auto* map = data_.grants.game.map;
-    if (!plot || !system_ || !plot->GetPlotLocation().IsValid() || !map) return false;
+bool AttachModifierPlotUnitsEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    const auto * plot = object->QueryInterface<GameEffects::IPlotInterface>();
+    const auto * map = GameCore::Context::Globals::GetMap();
+    if (plot == nullptr || m_pGameEffects == nullptr || !plot->GetPlotLocation().IsValid() || map == nullptr) {
+        return false;
+    }
 
+    const auto & units = GameCore::Context::Globals::GetMap()->GetUnits();
     bool attached = false;
-    const auto& occupants = data_.grants.occupants;
-    for (int layer = 0; layer < occupants.GetLayerCount(); ++layer)
-        attached |= AttachLayer(data_, *system_, plot->GetPlotLocation(), layer, m_ModifierId, m_Arguments);
+    for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+        const auto & ids = units.GetUnitsByIndex(plot->GetPlotLocation(), layer);
+        for (auto id = ids.begin(); id != ids.end(); ++id) {
+            if (id->IsValid()) {
+                GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(id->GetOwner());
+                GameCore::Unit::Instance * unit = player.GetUnits().Find(id->GetID());
+                if (unit != nullptr) {
+                    GameEffects::ModifierSystem & system = m_pGameEffects->GetModifierSystem();
+                    const GameEffects::AttachModifierResult result = system.AttachModifier(
+                        GameEffects::MakeObject(unit), m_ModifierId, m_Arguments, true);
+                    attached |= result.Code == GameEffects::AttachModifierResultCode::Success;
+                }
+            }
+        }
+    }
     return attached;
 }
 
 // Linux XP2 RVA 0x23ab6d0
-bool AttachModifierPlotUnitsEffect::Remove(const mod::Object&) { return false; }
-
-// Linux XP2 RVA 0x23ab6e0
-bool AttachModifierPlotUnitsEffect::SupportsRemove() const {
-    return false;
-}
+bool AttachModifierPlotUnitsEffect::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
 
 } // namespace GameEffects::Effects

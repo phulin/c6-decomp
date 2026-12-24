@@ -67,7 +67,7 @@ def last_compile_windows(lines, since):
 
 
 def group(obj):
-    if obj.startswith("reconstruction/tests/"):
+    if obj.startswith(("reconstruction/tests/", "reconstruction/test_support/")):
         return "tests"
     if obj.startswith("reconstruction/"):
         return "library"

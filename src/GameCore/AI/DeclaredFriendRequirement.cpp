@@ -1,8 +1,6 @@
 #include "GameCore/AI/DeclaredFriendRequirement.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
@@ -15,10 +13,8 @@ GameRequirementAnalysis::DataPtr DeclaredFriendRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20ef2d0
 bool DeclaredFriendRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return false;
-    const auto* diplomacy = analysis.Player->GetDiplomacy();
-    const auto* relations = analysis.Player->game ? DiplomaticRelationsFor(*analysis.Player) : nullptr;
-    return diplomacy && relations && diplomacy->HasDeclaredFriendship(int(analysis.Opponent), *relations);
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return false;
+    return analysis.Player->GetDiplomacy().HasDeclaredFriendship(analysis.Opponent);
 }
 
 } // namespace GameCore::AI

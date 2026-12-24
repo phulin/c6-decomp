@@ -1,90 +1,100 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
-#include "Simulation/Movement/Unit.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/UnitActivityTypes.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/ProcessingData.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
-#include <algorithm>
+namespace GameCore::Unit::Operations {
 
-namespace Simulation::Fortify {
-
-bool IsCombat(const Simulation::Movement::Unit& unit) {
-    return unit.combat > 0 || unit.ranged_combat > 0 || unit.bombard_combat > 0;
+// Linux XP2 RVA 0x2d9ddf0
+void Fortify::Register() {
+    Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2c28df0
-bool NoDefensiveBonus(const Simulation::Movement::Unit& unit) {
-    return unit.domain == 0;
+// Linux XP2 RVA 0x2d9de20
+Fortify * Fortify::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.cpp",
+        21, 51, 0) Fortify();
 }
 
-// Linux XP2 RVA 0x2c28db0
-bool IsEverFortifyable(const Simulation::Movement::Unit& unit) {
-    return IsCombat(unit) && !NoDefensiveBonus(unit) && (unit.domain == 2 || unit.domain == 3);
+// Linux XP2 RVA 0x2d9de60
+UnitOperationTypes Fortify::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2c28da0
-bool IsFortifyable(const Simulation::Movement::Unit& unit) {
-    return IsEverFortifyable(unit);
-}
-
-// Linux XP2 RVA 0x2c12cc0
-bool IsWaiting(const Simulation::Movement::Unit& unit) {
-    return unit.activity == SkipTurn::sleep || unit.activity == SkipTurn::hold ||
-           unit.activity == SkipTurn::intercept || unit.activity == heal || unit.activity == sentry;
-}
-
-// Linux XP2 RVA 0x20f33b0
-std::int32_t GetFortifyTurns(const SkipTurn::Operations& operations) {
-    return operations.fortify_turns;
-}
-
-// Linux XP2 RVA 0x2c29020
-void SetFortifyTurns(SkipTurn::Operations& operations, std::int32_t turns) {
-    operations.fortify_turns = std::max(turns, 0);
+// Linux XP2 RVA 0x2d9de90
+Fortify::Fortify() {
+    m_uiOperationTypeHash = GetOperationHash();
 }
 
 // Linux XP2 RVA 0x2d9dec0
-bool Handler::CanStart() const {
-    if (!unit.formation) {
+bool Fortify::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    if (!pkUnit->GetFormation()) {
         return false;
     }
-    if (context.unit_human && GetFortifyTurns(operations) == 0 &&
-        (manager ? manager->FormationFriendlyCount() : context.friendly_count) > context.plot_unit_limit) {
+
+    if (pkUnit->IsHuman() && pkUnit->GetFortifyTurns() == 0) {
+        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
+        const auto * formation = pkUnit->GetFormation();
+        const auto unitCount = Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
+        if (unitCount > Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
+            return false;
+        }
+    }
+
+    if (!pkUnit->IsFortifyable() || pkUnit->IsWaiting()) {
         return false;
     }
-    return IsFortifyable(unit) && !IsWaiting(unit) && !unit.embarked;
+    return !pkUnit->IsEmbarked();
 }
 
 // Linux XP2 RVA 0x2d9df90
-void Handler::Start() {
-    effects.Send(context.owner, context.unit_id, {SkipTurn::EventType::started, fortify_hash});
+void Fortify::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2d9dfe0
-bool Handler::Update(ProcessingData& data) {
-    if (!unit.HasMoved()) {
-        // Native addition wraps before the setter clamps negative results.
-        const auto turns = static_cast<std::uint32_t>(GetFortifyTurns(operations)) + 1u;
-        SetFortifyTurns(operations, static_cast<std::int32_t>(turns));
-        if (combat_turns) *combat_turns = GetFortifyTurns(operations);
+bool Fortify::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    if (!pkUnit->HasMoved()) {
+        pkUnit->SetFortifyTurns(pkUnit->GetFortifyTurns() + 1);
     }
-    data.done = false;
+    kCallerData.bDone = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2d9e020
-bool Handler::CheckComplete(ProcessingData& data, std::int32_t turn_max) {
-    if (GetFortifyTurns(operations) < turn_max) {
-        data.done = false;
-        data.segment_done = true;
+bool Fortify::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    const int fortifyTurnMax = Context::Globals::GetParameters()->FORTIFY_TURN_MAX();
+    if (pkUnit->GetFortifyTurns() < fortifyTurnMax) {
+        kCallerData.bDone = false;
+        kCallerData.bSegmentDone = true;
         return true;
     }
-    SetFortifyTurns(operations, turn_max);
-    if (combat_turns) *combat_turns = GetFortifyTurns(operations);
-    data.done = true;
-    if (unit.activity != sentry) {
-        unit.activity = sentry;
-        effects.Send(context.owner, context.unit_id,
-            {SkipTurn::EventType::activity, 0, static_cast<std::int32_t>(sentry)});
-    }
+    pkUnit->SetFortifyTurns(fortifyTurnMax);
+    kCallerData.bDone = true;
+    Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SENTRY);
     return false;
 }
 
-}  // namespace Simulation::Fortify
+// Linux XP2 RVA 0x2d9e080
+Request Fortify::MakeRequest() {
+    return Request(GetOperationType());
+}
+
+} // namespace GameCore::Unit::Operations

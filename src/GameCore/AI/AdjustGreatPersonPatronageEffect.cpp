@@ -1,10 +1,16 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGreatPersonPatronageEffect.hpp"
-
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
@@ -12,45 +18,47 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustGreatPersonPatronageEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<PatronageData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6349, 0x33, 0) PatronageData;
     data->yieldType = YieldTypes(int(processor.GetDefinitionIndex(
         "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX)));
     data->m_amount = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d3740
 bool AdjustGreatPersonPatronageEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    const auto& data = *static_cast<const PatronageData*>(baseData);
-    const auto yield = data.yieldType == YieldTypes{-1} ? analysis.Yield : data.yieldType;
-    if (yield == YieldTypes{-1}) return false;
-    const auto* game = analysis.Player ? analysis.Player->game : nullptr;
-    if (!game || !game->components) return false;
-    const auto* people = Game::GreatPeople::Get(*game->components);
-    if (!people) return false;
-    FixedPoint best{-1};
-    for (const auto& row : Definitions::GetGreatPersonClassDefinitions()) {
-        const int person = people->GetAvailablePersonByClass(row->GetCollectionIndex());
-        if (person == -1) continue;
-        const auto* points = analysis.Player->GetGreatPeoplePoints();
-        if (!points) return false;
-        const FixedPoint cost{people->GetPatronizeCost(*points, person, int(yield))};
-        if (best < cost) best = cost;
+
+    const PatronageData* const data = static_cast<const PatronageData*>(baseData);
+    YieldTypes yieldType = data->yieldType;
+    if (yieldType == static_cast<YieldTypes>(-1)) yieldType = analysis.Yield;
+    if (yieldType == static_cast<YieldTypes>(-1)) return false;
+
+    const Definition::DefinitionCollectionWithTypeIndex<Definition::GreatPersonClass>& greatPeople =
+        Definitions::GetGreatPersonClassDefinitions();
+    const Game::GreatPeople& timeline = Game::GreatPeople::Get();
+    FixedPoint bestCostPerson{-1};
+    for (Definition::GreatPersonClass* const& greatPersonClass : greatPeople) {
+        const GreatPersonClassTypes gpClass =
+            static_cast<GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
+        const GreatPersonIndividualTypes gpIndividual = timeline.GetAvailablePersonByClass(gpClass);
+        if (gpIndividual == static_cast<GreatPersonIndividualTypes>(-1)) continue;
+
+        const FixedPoint patronCost{timeline.GetPatronizeCost(
+            analysis.Player->GetID(), gpIndividual, yieldType)};
+        bestCostPerson = bestCostPerson < patronCost ? patronCost : bestCostPerson;
     }
-    const auto amount = best.ScaleByPercentage(FixedPoint{data.m_amount}, nullptr) * FixedPoint{0.5f};
-    const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    const FixedPoint bonus = bestCostPerson.ScaleByPercentage(
+        FixedPoint{data->m_amount}, nullptr);
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        bonus * FixedPoint{0.5f}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dfd80
-AdjustGreatPersonPatronageEffect::PatronageData::PatronageData() = default;
-
-// Linux XP2 RVA 0x20e1fa0
-AdjustGreatPersonPatronageEffect::PatronageData::~PatronageData() = default;
 
 } // namespace GameCore::AI

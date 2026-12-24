@@ -1,306 +1,250 @@
-#include "GameCore/Game/Initialization.hpp"
-#include "Simulation/TurnUnit.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/District/Instance.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "Simulation/Components/Game.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Unit/Manager.hpp"
-
-#include <algorithm>
-#include <stdexcept>
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "Platform/Functions.hpp"
+#include "Serialization/Functions.hpp"
+#include "Serialization/Sequence.inl"
 
 namespace GameCore::ObjectPairing {
 
+uint Manager::ms_uiComponentIndex;
+uint Manager::ms_uiComponentID;
+
+} // namespace GameCore::ObjectPairing
+
+namespace Serialization {
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x26961a0
+OStream& operator<<(OStream& saveTo, const GameCore::ObjectPairing::Manager& readFrom) {
+    saveTo << CurrentVersion;
+
+    const auto& childLists = readFrom.m_ChildLists.get();
+    saveTo << static_cast<unsigned int>(childLists.size());
+    for (const auto& it : childLists) {
+        saveTo << it.first;
+        saveTo << it.second;
+    }
+
+    const auto& parents = readFrom.m_Parents.get();
+    saveTo << static_cast<unsigned int>(parents.size());
+    for (const auto& it : parents) {
+        saveTo << it.first;
+        saveTo << it.second;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26962f0
+IStream& operator>>(IStream& loadFrom, GameCore::ObjectPairing::Manager& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+
+    int iChildListSize;
+    loadFrom >> iChildListSize;
+    if (iChildListSize > 0) {
+        for (int i = 0; i < iChildListSize; ++i) {
+            GameCore::Player::ComponentID parentID;
+            GameCore::ObjectPairing::IDArray childArray;
+            loadFrom >> parentID;
+            loadFrom >> childArray;
+            writeTo.m_ChildLists.edit()[parentID] = childArray;
+        }
+    }
+
+    int iParentListSize;
+    loadFrom >> iParentListSize;
+    if (iParentListSize > 0) {
+        for (int i = 0; i < iParentListSize; ++i) {
+            GameCore::Player::ComponentID childID;
+            GameCore::Player::ComponentID parentID;
+            loadFrom >> childID;
+            loadFrom >> parentID;
+            writeTo.m_Parents.edit()[childID] = parentID;
+        }
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+namespace GameCore::ObjectPairing {
+
+// Linux XP2 RVA 0x2696440
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2696460
+Manager& Manager::Edit() {
+    return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
 // Linux XP2 RVA 0x2696480
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
-    game.pairing_index = game.RegisterComponent(name, std::move(create));
-    game.pairing_hash = GameCore::Utilities::MakeHash(name);
+void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
 // Linux XP2 RVA 0x2696500
-std::unique_ptr<Manager> Manager::CreateComponent() {
-    return std::make_unique<Manager>();
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/ObjectPairingManager.cpp",
+        80, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2696570
-Manager::Manager() = default;
+Manager::Manager()
+    : m_syncArchive(*this, "ObjectPairing_Manager", AutoVariable::GetSyncManager()),
+      m_ChildLists("m_ChildLists", m_syncArchive),
+      m_Parents("m_Parents", m_syncArchive) {
+    m_syncArchive.SetID(GameCore::Player::ComponentID(
+        GameCore::PlayerTypes(-1), 0,
+        GameCore::Player::ComponentID::OBJECTPAIRING_MANAGER).GetBits());
+}
 
 // Linux XP2 RVA 0x26966e0
 // Linux XP2 RVA 0x2696720
 Manager::~Manager() = default;
 
-// Linux XP2 RVA 0x2696440
-const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.pairing_index));
-}
-
-// Linux XP2 RVA 0x2696460
-Manager* Manager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.pairing_index));
-}
-
 // Linux XP2 RVA 0x2696740
-void Manager::Initialize(GameCore::Game::IInstance* game) { parent = game; }
+void Manager::Initialize(Game::IInstance* pkParent) {
+    m_pkParent = pkParent;
+}
 
 // Linux XP2 RVA 0x2696760
 void Manager::Reset() {
-    children.clear();
-    parents.clear();
+    m_ChildLists.edit().clear();
+    m_Parents.edit().clear();
+}
+
+// Linux XP2 RVA 0x2696750
+void Manager::Uninitialize() {
+    Reset();
 }
 
 // Linux XP2 RVA 0x2696790
-void Manager::DoTurn() noexcept {}
+void Manager::DoTurn() {
+}
 
 // Linux XP2 RVA 0x26967b0
-bool Manager::AddChild(Key parent, Key child) {
-    if (parent == invalid || child == invalid) return false;
-    auto& list = children[parent];
-    if (std::ranges::find(list, child) != list.end()) return false;
-    list.push_back(child);
-    parents[child] = parent;
-    if (report) report(GameCore::ObjectPairing::Manager::added, parent, child);
-    return true;
+bool Manager::AddChild(const GameCore::Player::ComponentID& kParent,
+                       const GameCore::Player::ComponentID& kChild) {
+    bool added = false;
+    if (kParent != GameCore::Player::ComponentID(nullptr) &&
+        kChild != GameCore::Player::ComponentID(nullptr)) {
+        auto childList = m_ChildLists.edit().find(kParent);
+        if (childList == m_ChildLists.edit().end()) {
+            m_ChildLists.edit()[kParent] = IDArray();
+            childList = m_ChildLists.edit().find(kParent);
+        }
+        bool alreadyChild = false;
+        if (childList != m_ChildLists.get().end()) {
+            for (uint i = 0; i < childList->second.size(); ++i) {
+                if (childList->second[i] == kChild) {
+                    alreadyChild = true;
+                    break;
+                }
+            }
+        }
+        if (!alreadyChild) {
+            childList->second.push_back(kChild);
+            m_Parents.edit()[kChild] = kParent;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x65f98bc8, 0x9442ce92),
+                kParent, kChild, kParent.GetType(), kChild.GetType());
+            added = true;
+        }
+    }
+    return added;
 }
 
 // Linux XP2 RVA 0x26969d0
-bool Manager::RemoveChild(Key parent, Key child) {
-    if (parent == invalid || child == invalid) return false;
-    auto row = children.find(parent);
-    if (row == children.end()) return false;
-    auto& list = row->second;
-    const auto it = std::ranges::find(list, child);
-    if (it == list.end()) return false;
-    list.erase(it);
-    parents.erase(child);
-    if (report) report(GameCore::ObjectPairing::Manager::removed, parent, child);
-    return true;
+bool Manager::RemoveChild(const GameCore::Player::ComponentID& kParent,
+                          const GameCore::Player::ComponentID& kChild) {
+    GameCore::Player::ComponentID parent(kParent);
+    bool removed = false;
+    if (kParent != GameCore::Player::ComponentID(nullptr) &&
+        kChild != GameCore::Player::ComponentID(nullptr)) {
+        auto childList = m_ChildLists.edit().find(kParent);
+        if (childList == m_ChildLists.get().end()) return false;
+        {
+            auto& children = childList->second;
+            for (auto child = children.begin(); child != children.end(); ++child) {
+                if (*child == kChild) {
+                    children.erase(child);
+                    m_Parents.edit().erase(kChild);
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x65f98bc8, 0x67872549),
+                        parent, kChild, parent.GetType(), kChild.GetType());
+                    removed = true;
+                    break;
+                }
+            }
+        }
+    }
+    return removed;
 }
 
 // Linux XP2 RVA 0x2696b40
-bool Manager::MoveChild(Key parent, Key child) {
-    const auto previous = GetParent(child);
-    if (previous == parent) return false;
-    RemoveChild(previous, child);
-    return AddChild(parent, child);
-}
-
-// Linux XP2 RVA 0x2696bb0
-Manager::Key Manager::GetParent(Key child) const {
-    if (child == invalid) return invalid;
-    const auto it = parents.find(child);
-    return it == parents.end() ? invalid : it->second;
-}
-
-// Linux XP2 RVA 0x2696c70
-const std::vector<Manager::Key>& Manager::GetChildren(Key parent) const {
-    static const std::vector<Key> empty;
-    if (parent == invalid) return empty;
-    const auto it = children.find(parent);
-    return it == children.end() ? empty : it->second;
-}
-
-// Linux XP2 RVA 0x2696d60
-std::int32_t Manager::GetNumChildren(Key parent) const {
-    return static_cast<std::int32_t>(GetChildren(parent).size());
-}
-
-} // namespace GameCore::ObjectPairing
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x20bcfa0
-bool CaptureDistrict::IsMarkedForDelete() const noexcept {
-    return marked_for_delete;
-}
-
-// Linux XP2 RVA 0x291f5a0
-std::int32_t CaptureDistrict::GetAirSlots() const noexcept {
-    const auto modifier = district && district->native ? district->native->GetAirSlotsModifier() : extra_air_slots;
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(air_slots) + modifier);
-}
-
-// Linux XP2 RVA 0x26b11a0
-std::int32_t CaptureDefinition::GetAirSlots() const noexcept {
-    return air_slots;
-}
-
-// Linux XP2 RVA 0x20e0990
-std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots() const noexcept {
-    return improvements ? std::span<const int>(improvements->Plots()) : improvement_plots;
-}
-
-void ImprovementCapture::BindUnits(GameCore::Unit::Manager& manager) {
-    if (&map != manager.world.grants.game.map || &pairing != &manager.GetPairings())
-        throw std::invalid_argument("capture requires the unit manager's map and pairings");
-    units = &manager;
-}
-
-namespace {
-// Both occupation queries read the live layer each time, including after rebase.
-template<class Visitor>
-bool visit_occupants(const ImprovementCapture& capture, std::int32_t index, Visitor visit) {
-    const auto* plot = capture.map.GetPlot(index);
-    if (!plot) return false;
-    if (auto* manager = capture.units) {
-        const auto& grants = manager->world.grants;
-        for (auto key : grants.occupants.GetUnits(plot->location)) {
-            const auto* unit = manager->EditUnit(key);
-            if (!unit || unit->health.delayed_death) continue;
-            const auto& player = grants.players.at(unit->GetOwner());
-            if (visit(unit->GetOwner(), player.movement.units.at(unit->GetID()))) return true;
-        }
-    } else if (auto it = capture.plots.find(index); it != capture.plots.end()) {
-        for (const auto* unit : it->second.layer_zero) {
-            if (unit && !unit->IsDelayedDeath() && visit(unit->health.owner, unit->movement)) return true;
-        }
+bool Manager::MoveChild(const GameCore::Player::ComponentID& kNewParent,
+                        const GameCore::Player::ComponentID& kChild) {
+    GameCore::Player::ComponentID parent(GetParent(kChild));
+    if (kNewParent != parent) {
+        RemoveChild(parent, kChild);
+        return AddChild(kNewParent, kChild);
     }
     return false;
 }
-} // namespace
 
-// Linux XP2 RVA 0x2bee850
-bool ImprovementCapture::IsOccupiedByEnemy(Id index, bool major_only) const {
-    return visit_occupants(*this, index, [&](Id owner, const Simulation::Movement::Unit& unit) {
-        return Fortify::IsCombat(unit) && at_war(owner) && (!major_only || major);
-    });
-}
-
-// Linux XP2 RVA 0x2b1d1d0
-bool ImprovementCapture::IsOccupiedByEnemy(Id index) const {
-    const bool owns = improvements ? improvements->OwnsImprovementAtPlot(index)
-                                   : std::ranges::find(improvement_plots, index) != improvement_plots.end();
-    return owns && IsOccupiedByEnemy(index, true);
-}
-
-// Linux XP2 RVA 0x2b1d270
-ImprovementCapture::Id ImprovementCapture::GetOccupyingPlayer(Id index) const {
-    Id result = -1;
-    for (auto plot : GetImprovementPlots()) {
-        if (plot != index) continue;
-        visit_occupants(*this, index, [&](Id owner, const Simulation::Movement::Unit&) {
-            result = owner;
-            return false;
-        });
+// Linux XP2 RVA 0x2696bb0
+const GameCore::Player::ComponentID& Manager::GetParent(
+    const GameCore::Player::ComponentID& kChild) const {
+    if (kChild != GameCore::Player::ComponentID(nullptr)) {
+        const auto& parents = m_Parents.get();
+        auto parent = parents.find(kChild);
+        if (parent != parents.end()) return parent->second;
     }
-    return result;
+    static const GameCore::Player::ComponentID kEmpty;
+    return kEmpty;
 }
 
-// Linux XP2 RVA 0x2bebea0
-void ImprovementCapture::HandleImprovementVisResets(Id) noexcept {}
-
-// Linux XP2 RVA 0x2bef760
-void ImprovementCapture::ExecuteForcedUnitRebase(std::span<const GameCore::Player::ComponentID> children,
-                                                PlotCoord location) {
-    for (auto child : children) {
-        if (child.GetType() != 1) continue;
-        auto* live = units ? units->EditUnit(child) : nullptr;
-        if (units && !live) continue;
-        auto* unit = find_unit(live ? UnitLifetime::GetComponentID(*live) : child);
-        if (live && (!unit || &unit->health != &live->health || &unit->operations != &live->operations ||
-                     &unit->movement != &units->world.grants.players.at(live->owner).movement.units.at(live->id)))
-            throw std::invalid_argument("rebase requires the live child and its movement state");
-        if (!unit) continue;
-        const auto* plot = map.GetPlot(location);
-        if (!plot) throw std::invalid_argument("invalid aircraft base location");
-        if (try_rebase(*unit, *plot, true)) continue;
-        notify(unit->health.owner, 0xf9daff70, location);
-        if (live) {
-            units->Kill(live, true, -1);
-            unit->location = live->GetLocation();
-            if (!unit->location.IsValid()) unit->plot = nullptr;
-        } else {
-            kill(*unit, true, -1);
-        }
+// Linux XP2 RVA 0x2696c70
+const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent) const {
+    if (kParent != GameCore::Player::ComponentID(nullptr)) {
+        const auto& childLists = m_ChildLists.get();
+        auto childList = childLists.find(kParent);
+        if (childList != childLists.end()) return childList->second;
     }
+    static const IDArray kEmpty;
+    return kEmpty;
 }
 
-// Linux XP2 RVA 0x2bef910
-void ImprovementCapture::ExecuteForcedUnitRebase(GameCore::Player::ComponentID parent, PlotCoord location) {
-    const auto snapshot = pairing.GetChildren(parent);
-    ExecuteForcedUnitRebase(snapshot, location);
-}
-
-// Linux XP2 RVA 0x2bef9a0
-void ImprovementCapture::ExecuteForcedUnitRebase() {
-    for (const auto& district : districts) {
-        if (!district.complete || district.GetAirSlots() <= 0 || !district.has_city) continue;
-        if (!district.pillaged && !IsOccupiedByEnemy(district.plot, true)) continue;
-        ExecuteForcedUnitRebase(district.key, map.GetPlotXY(district.plot));
+// Linux XP2 RVA 0x2696d60
+int Manager::GetNumChildren(const GameCore::Player::ComponentID& kParent) const {
+    if (kParent != GameCore::Player::ComponentID(nullptr)) {
+        const auto& childLists = m_ChildLists.get();
+        auto childList = childLists.find(kParent);
+        if (childList != childLists.end()) return childList->second.size();
     }
-    for (auto index : GetImprovementPlots()) {
-        const auto* plot = map.GetPlot(index);
-        auto it = plots.find(index);
-        if (!plot || it == plots.end()) continue;
-        const auto& site = it->second;
-        const auto def = definitions.find(site.type);
-        if (def == definitions.end() || def->second.GetAirSlots() <= 0) continue;
-        if (!site.pillaged && !IsOccupiedByEnemy(index)) continue;
-        const auto key = site.GetImprovementID(index);
-        if (key != pairing.GetParent(key)) ExecuteForcedUnitRebase(key, plot->location);
-    }
+    return 0;
 }
-
-// Linux XP2 RVA 0x2beb930
-void ImprovementCapture::ExecuteImprovementCaptures() {
-    // XP2 saves the original end once. Builder writes can erase a plot and
-    // shift the rest down. Reacquire the storage instead of reading past it.
-    const auto count = GetImprovementPlots().size();
-    for (std::size_t i = 0; i < count && i < GetImprovementPlots().size(); ++i) {
-        const auto index = GetImprovementPlots()[i];
-        const auto* plot = map.GetPlot(index);
-        const auto it = plots.find(index);
-        if (!plot || it == plots.end()) continue;
-        auto& site = it->second;
-        const Id type = site.type;
-        const auto def = definitions.find(type);
-        if (def == definitions.end() || !def->second.outside_territory ||
-            !def->second.capturable || !IsOccupiedByEnemy(index)) continue;
-
-        if (def->second.GetAirSlots() > 0) {
-            const auto key = site.GetImprovementID(index);
-            if (key != pairing.GetParent(key)) ExecuteForcedUnitRebase(key, plot->location);
-        }
-        const auto owner = GetOccupyingPlayer(index);
-        if (site.has_owning_city || owner == -1) continue;
-        site.type = site.improvement_owner = -1;
-        if (set_improvement) set_improvement(plot->location, -1, -1, -1, false);
-        site.type = type;
-        site.improvement_owner = owner;
-        if (set_improvement) set_improvement(plot->location, type, owner, -1, false);
-    }
-}
-
-} // namespace Simulation
-
-namespace GameCore::ObjectPairing {
-
-// Linux XP2 RVA 0x2696750
-void Manager::Uninitialize() { Reset(); }
 
 // Linux XP2 RVA 0x26967a0
-Manager& Manager::GetInstance(Simulation::Components::Game& game) {
-    auto* manager = Edit(game);
-    if (!manager) throw std::logic_error("missing ObjectPairing component");
-    return *manager;
-}
-
-// XP2 pending 0x2696df0
-AutoVariableString Manager::toString() const {
-    /* XP2 assembly
-    0x2696df0: push   rbx
-    0x2696df1: mov    rbx,rdi
-    0x2696df4: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2696df9: mov    rax,rbx
-    0x2696dfc: pop    rbx
-    0x2696dfd: ret
-    */
-    ::xp2::unimplemented(0x2696df0);
+Manager& Manager::GetInstance() {
+    return Edit();
 }
 
 } // namespace GameCore::ObjectPairing

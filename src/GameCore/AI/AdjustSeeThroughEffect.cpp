@@ -1,39 +1,45 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustSeeThroughEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "Simulation/UnitModifierValue.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ce8f0
-GameEffectAnalysis::AnalysisData* AdjustSeeThroughEffect::InitializeData(const GameEffects::ArgumentList&) const {
-    return new AnalysisData;
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustSeeThroughEffect::InitializeData(const GameEffects::ArgumentList &) const {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5084, 0x33, 0) AnalysisData;
 }
 
 // Linux XP2 RVA 0x20ce930
 bool AdjustSeeThroughEffect::Analyze(
-    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData*, AiMapChanges&) const {
-    if (!analysis.Unit) return true;
-    const auto cost = Simulation::UnitModifierValue::Cost(analysis);
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto value = ValueManager::NormalizeYields(FixedPoint{float(cost) * 0.25f}, production, nullptr);
-    auto& bonus = analysis.ExpectedBonusValue;
-    bonus = int(unsigned(bonus) + unsigned(value.AsInt()));
-    const auto* map = Context::Globals::GetMap();
-    const auto* plot = map ? analysis.Unit->GetPlot(map->grid) : nullptr;
-    const auto* area = plot ? map->View(plot->index).GetArea() : nullptr;
-    if (!area) throw std::logic_error("unit feature analysis needs the current area");
-    if (analysis.Player->GetTargets().GetAreaPercentRevealed(area->first) > 0.75f)
-        bonus = int(unsigned(bonus) * 2u);
+    GameModifierAnalysis & analysis, const GameEffectAnalysis::AnalysisData *, AiMapChanges &) const {
+    if (analysis.Unit) {
+        const FixedPoint cost{
+            float(analysis.Player->GetUnits().GetCost(analysis.Unit->GetType())) * 0.25f};
+        analysis.ExpectedBonusValue += ValueManager::NormalizeYields(
+            cost, YIELD_PRODUCTION, nullptr).AsInt();
+
+        if (analysis.Player && analysis.Player->GetTargets().GetAreaPercentRevealed(
+                analysis.Unit->GetPlot()->GetArea()->GetID()) > 0.75f) {
+            analysis.ExpectedBonusValue <<= 1;
+        }
+    }
     return true;
 }
 

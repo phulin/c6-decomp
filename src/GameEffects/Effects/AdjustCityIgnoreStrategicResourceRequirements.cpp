@@ -1,36 +1,35 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a3490
-const char* AdjustCityIgnoreStrategicResourceRequirements::GetTypeName() { return "EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"; }
+const char * AdjustCityIgnoreStrategicResourceRequirements::GetTypeName() { return "EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"; }
 
 // Linux XP2 RVA 0x23a34a0
-void AdjustCityIgnoreStrategicResourceRequirements::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x257bd70
-AdjustCityIgnoreStrategicResourceRequirements::AdjustCityIgnoreStrategicResourceRequirements() = default;
-
-// Linux XP2 RVA 0x2435b70
-AdjustCityIgnoreStrategicResourceRequirements::~AdjustCityIgnoreStrategicResourceRequirements() = default;
+void AdjustCityIgnoreStrategicResourceRequirements::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23a34b0
-bool AdjustCityIgnoreStrategicResourceRequirements::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
+bool AdjustCityIgnoreStrategicResourceRequirements::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
     m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3510
-bool AdjustCityIgnoreStrategicResourceRequirements::Apply(GameCore::City::Instance& object) {
-    object.EditBuildQueue().SetIgnoreStrategicResourceRequirements(m_Ignore);
+bool AdjustCityIgnoreStrategicResourceRequirements::Apply(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetIgnoreStrategicResourceRequirements(m_Ignore);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3530
-bool AdjustCityIgnoreStrategicResourceRequirements::Remove(GameCore::City::Instance& object) {
-    object.EditBuildQueue().SetIgnoreStrategicResourceRequirements(!m_Ignore);
+bool AdjustCityIgnoreStrategicResourceRequirements::Remove(GameEffects::CityReference object) {
+    object->EditBuildQueue().SetIgnoreStrategicResourceRequirements(!m_Ignore);
     return true;
 }
 

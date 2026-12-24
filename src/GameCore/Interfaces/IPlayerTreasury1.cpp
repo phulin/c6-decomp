@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerTreasury1.hpp"
+#include "GameCore/PlayerTreasury/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c91080
-IPlayerTreasury1::IPlayerTreasury1() = default;
 
 // Linux XP2 RVA 0x2c910a0
 ::Types::GUID IPlayerTreasury1::GetInterfaceId() {

@@ -1,30 +1,26 @@
 #include "GameEffects/Requirements/PlayerIsMajor.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
-namespace ev = Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x2386400
-const char* PlayerIsMajor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MAJOR"; }
+const char * PlayerIsMajor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MAJOR"; }
 
 // Linux XP2 RVA 0x2386410
-void PlayerIsMajor::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x252e540
-PlayerIsMajor::PlayerIsMajor(ev::SocietyBindings& data) : data_(data) {}
-
-// Linux XP2 RVA 0x2435280
-PlayerIsMajor::~PlayerIsMajor() = default;
+void PlayerIsMajor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2386420
-bool PlayerIsMajor::OnInitialize(const Simulation::Requirements::Parameters&) {
-    const auto* interface = dynamic_cast<const ev::PlayerInterface*>(data_.Resolve(GetSubject()).get());
-    if (!interface) interface = dynamic_cast<const ev::PlayerInterface*>(data_.Resolve(GetContext()).get());
-    const auto* player = interface ? interface->GetPlayer() : nullptr;
-    SetState(player && data_.objects.world.grants.game.IsMajor(player->GetID()) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+bool PlayerIsMajor::OnInitialize(const RequirementParameters&) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    SetState(player && player->IsMajor() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 

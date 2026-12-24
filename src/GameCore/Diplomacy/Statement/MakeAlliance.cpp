@@ -1,58 +1,48 @@
 #include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
 #include "GameCore/Diplomacy/Action/SetAllied.hpp"
-#include "GameCore/Diplomacy/Statement/Greeting.hpp"
-#include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
-#include "Localization/String.hpp"
-#include "Simulation/Diplomacy/MessageRegistry.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 
-// Linux XP2 RVA 0x291a6f0
-MakeAlliance::MakeAlliance(Simulation::Diplomacy::Id id) : ProposeAction(id) {}
-
-// Linux XP2 RVA 0x291a710
-MakeAlliance::MakeAlliance(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : ProposeAction(id, sender, recipient) {
-    proposed_action = Action::SetAllied::CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
-}
-
-// Linux XP2 RVA 0x291a7a0
-void MakeAlliance::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
-    if (!s.proposed_action)
-        s.proposed_action = Action::SetAllied::CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+// Linux XP2 RVA 0x291a780
+bool MakeAlliance::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("MAKE_ALLIANCE", kMessage, kSummary);
 }
 
 // Linux XP2 RVA 0x291a7f0
-std::unique_ptr<Instance> MakeAlliance::Create(Simulation::Diplomacy::Id id) { return std::make_unique<MakeAlliance>(id); }
+Instance* MakeAlliance::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.cpp",
+        56, 51, 0) MakeAlliance(eStatementTypeID);
+}
 
 // Linux XP2 RVA 0x291a860
-MakeAlliance MakeAlliance::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return MakeAlliance{statement_type, from, to}; }
+MakeAlliance* MakeAlliance::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeAlliance.cpp",
+        64, 51, 0) MakeAlliance(Types::Type::MAKE_ALLIANCE, eFromPlayer, eToPlayer);
+}
+
+// Linux XP2 RVA 0x291a7a0
+void MakeAlliance::FromVariants(const ParameterMap& kMap) {
+    ProposeAction::FromVariants(kMap);
+    if (!m_pkProposedAction) {
+        m_pkProposedAction = Action::SetAllied::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+    }
+}
 
 // Linux XP2 RVA 0x291a8f0
-void MakeAlliance::Register(Simulation::Diplomacy::StatementRegistry& registry) {
-    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
-}
+void MakeAlliance::Register() { Manager::Register(Types::Type::MAKE_ALLIANCE, &MakeAlliance::Create); }
 
-// XP2 pending 0x291a780
-bool MakeAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
-    /* XP2 assembly
-    0x291a780: mov    r8,rdx
-    0x291a783: mov    rcx,rsi
-    0x291a786: mov    rdx,QWORD PTR [rdi]
-    0x291a789: mov    rax,QWORD PTR [rdx+0x68]
-    0x291a78d: lea    rsi,[rip+0x615dd5]        # 2f30569 <typeinfo name for GameCore::Diplomacy::Statement::Greeting+0x29>
-    0x291a794: mov    rdx,rcx
-    0x291a797: mov    rcx,r8
-    0x291a79a: jmp    rax
-    */
-    xp2::unimplemented(0x291a780);
-}
+// Linux XP2 RVA 0x291a6f0
+MakeAlliance::MakeAlliance(Types::Type eType)
+    : ProposeAction(eType) {}
 
-// Linux XP2 RVA 0x291a910
-MakeAlliance::~MakeAlliance() = default;
-
-void MakeAlliance::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
-    FromVariants(*this, fields, wars);
+// Linux XP2 RVA 0x291a710
+MakeAlliance::MakeAlliance(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::SetAllied::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
 }
 
 } // namespace GameCore::Diplomacy::Statement

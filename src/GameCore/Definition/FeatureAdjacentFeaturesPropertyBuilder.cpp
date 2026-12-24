@@ -1,10 +1,11 @@
+#include <utility>
 #include "GameCore/Definition/FeatureAdjacentFeaturesPropertyBuilder.hpp"
 #include "GameCore/Definition/Feature.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22929e0
-const char* FeatureAdjacentFeaturesPropertyBuilder::GetPropertySql() {
+const char * FeatureAdjacentFeaturesPropertyBuilder::GetPropertySql() {
     return "SELECT T1.rowid from Features as T1 "
            "inner join Feature_AdjacentFeatures as T2 on T2.FeatureTypeAdjacent = T1.FeatureType "
            "inner join Features as T3 on T3.FeatureType = T2.FeatureType "
@@ -12,9 +13,8 @@ const char* FeatureAdjacentFeaturesPropertyBuilder::GetPropertySql() {
 }
 
 // Linux XP2 RVA 0x22929f0
-void FeatureAdjacentFeaturesPropertyBuilder::AssignProperty(
-    Feature* row, FeatureReferenceCollection&& value) {
-    row->SetAdjacentFeatures(std::move(value));
+void FeatureAdjacentFeaturesPropertyBuilder::AssignProperty(Feature * feature, FeatureReferenceCollection && adjacentFeatures) {
+    feature->SetAdjacentFeatures(std::move(adjacentFeatures));
 }
 
 } // namespace GameCore::Definition

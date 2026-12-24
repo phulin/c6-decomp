@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICityCitizens1.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7b1e0
-ICityCitizens1::ICityCitizens1() = default;
 
 // Linux XP2 RVA 0x2c7b200
 ::Types::GUID ICityCitizens1::GetInterfaceId() {

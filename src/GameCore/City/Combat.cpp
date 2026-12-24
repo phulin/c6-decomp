@@ -1,155 +1,226 @@
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Combat.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/FreeCities/Instance.hpp"
+#include "GameCore/FreeCities/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/ParentPtr.inl"
 
-#include <stdexcept>
+namespace GameCore::City {
 
-namespace Simulation {
-namespace {
-using Int = std::int32_t;
-
-Int add(Int a, Int b) noexcept { return Int(std::uint32_t(a) + std::uint32_t(b)); }
-Int q8(Int value) noexcept { return Int(std::uint32_t(value) << 8); }
-
-const GameCore::City::Instance* resolve(const GameCore::City::Placement& world, WorkerCityID key) {
-    const auto player = world.players.find(key.owner);
-    if (player == world.players.end()) return nullptr;
-    return TeleportOperations::FindCity(player->second, key.id);
+// Linux XP2 RVA 0x28720e0
+GameCore::City::Instance & Combat::EditCity() {
+    return *m_pkCity;
 }
-} // namespace
 
+// Linux XP2 RVA 0x28720f0
+const GameCore::City::Instance & Combat::GetCity() const {
+    return *m_pkCity;
+}
+
+} // namespace GameCore::City
+
+#include "GameCore/District/Instance.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/Instance.hpp"
+
+// Linux XP2 RVA 0x2872100
+int GameCore::City::Combat::GetHitPointsModifier() const {
+    return m_iHitPointsModifier;
+}
+
+// Linux XP2 RVA 0x2921ab0
+int GameCore::City::Combat::GetRangedStrikeStrengthModifier() const {
+    return m_iRangedStrikeStrengthModifier;
+}
+
+// Linux XP2 RVA 0x2921ac0
+bool GameCore::City::Combat::HasSiegeProtection() const {
+    return m_bSiegeProtection;
 }
 
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x2871b60
-void Combat::Initialize(Instance* city) {
-    parent = city;
-    // The attack allowance belongs to the city instance and is reset separately.
-    outer_strength = inner_strength = ranged_modifier = hit_points_modifier = 0;
-    siege_protection = false;
-    anti_air = city_bonus = friendly_bonus = attack_range_modifier = 0;
+void Combat::Initialize(GameCore::City::Instance * pkCity) {
+    m_pkCity = pkCity;
+    m_iOuterDefenseStrengthModifier = 0;
+    m_iInnerDefenseStrengthModifier = 0;
+    m_iRangedStrikeStrengthModifier = 0;
+    m_iHitPointsModifier = 0;
+    m_bSiegeProtection = false;
+    m_iAntiAirDefenseBonus = 0;
+    m_iCityCombatBonus = 0;
+    m_iCityFriendlyCombatBonus = 0;
+    m_iAttackRangeModifier = 0;
 }
 
-// Linux XP2 RVA 0x28720e0
-Instance& Combat::EditCity() {
-    if (parent.IsNULL()) throw std::logic_error("City combat requires a parent city");
-    return *parent;
+// Linux XP2 RVA 0x2871ba0
+void Combat::Restore() {
+    auto & districts = EditCity().EditDistricts();
+    auto & player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    for (auto district = districts.Begin(); district != districts.End(); ++district) {
+        auto * pDistrict = player.GetDistricts().Find(*district);
+        if (pDistrict) pDistrict->GetCombat().Restore();
+    }
 }
 
-// Linux XP2 RVA 0x28720f0
-const Instance& Combat::GetCity() const {
-    if (parent.IsNULL()) throw std::logic_error("City combat requires a parent city");
-    return *parent;
+// Linux XP2 RVA 0x2871c20
+int Combat::GetOuterDefenseHitPoints() const {
+    auto & player = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    int hitPoints = 0;
+    if (player.IsFreeCities()) {
+        auto * freeCity = GameCore::FreeCities::Manager::Get().GetFreeCityAt(m_pkCity->GetLocation());
+        if (freeCity && freeCity->GetUrbanDefenses() > 0) {
+            hitPoints = freeCity->GetUrbanDefenses();
+        }
+    } else {
+        if (player.GetCities().GetCityUrbanDefenses() > 0) {
+            hitPoints = player.GetCities().GetCityUrbanDefenses();
+        }
+    }
+    if (hitPoints == 0) {
+        const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+        const int count = static_cast<int>(buildings.GetCount());
+        if (count > 0) {
+            hitPoints = 0;
+            int i = 0;
+            do {
+                const auto type = static_cast<GameCore::BuildingTypes>(i);
+                if (GetCity().GetBuildings().HasBuilding(type)) {
+                    auto outerDefenseHitPoints = buildings.At(static_cast<uint32_t>(i))->GetOuterDefenseHitPoints();
+                    if (outerDefenseHitPoints.IsValid()) {
+                        hitPoints += outerDefenseHitPoints.Get();
+                    }
+                }
+                ++i;
+            } while (i < static_cast<int>(buildings.GetCount()));
+        } else {
+            hitPoints = 0;
+        }
+    }
+    hitPoints += GetHitPointsModifier();
+    return hitPoints > 0 ? hitPoints : 0;
 }
 
-// Linux XP2 RVA 0x2420270
-void Combat::ChangeInnerDefenseStrengthModifier(Simulation::Int delta) noexcept {
-    inner_strength = Simulation::add(inner_strength, delta);
+// Linux XP2 RVA 0x2871d60
+int Combat::GetHighestOuterDefenseDamage() const {
+    int highest = 0;
+    for (auto district = GetCity().GetDistricts().Begin(); district != GetCity().GetDistricts().End(); ++district) {
+        auto * pDistrict = GetCity().GetDistricts().Find(*district);
+        if (pDistrict && pDistrict->IsComplete()) {
+            const int damage = pDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER);
+            if (damage > highest) highest = damage;
+        }
+    }
+    return highest;
+}
+
+// Linux XP2 RVA 0x2871e30
+int Combat::GetLastTurnAnyDistrictDamaged() const {
+    int latest = -100;
+    for (auto district = GetCity().GetDistricts().Begin(); district != GetCity().GetDistricts().End(); ++district) {
+        auto * pDistrict = GetCity().GetDistricts().Find(*district);
+        if (pDistrict && pDistrict->IsComplete()) {
+            const int lastTurn = pDistrict->GetLastTurnDamaged();
+            if (lastTurn > latest) latest = lastTurn;
+        }
+    }
+    return latest;
+}
+
+// Linux XP2 RVA 0x2871ef0
+bool Combat::ApplyOuterDefenseHealing(GameCore::FixedPoint iHPHealed) {
+    bool finished = true;
+    for (auto district = GetCity().GetDistricts().Begin(); district != GetCity().GetDistricts().End(); ++district) {
+        auto * pDistrict = GetCity().GetDistricts().Find(*district);
+        if (pDistrict && pDistrict->IsComplete()) {
+            pDistrict->ChangeDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER,
+                -iHPHealed.AsInt(), static_cast<GameCore::PlayerTypes>(-1));
+            if (pDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0) finished = false;
+        }
+    }
+    return finished;
 }
 
 // Linux XP2 RVA 0x2420290
-void Combat::ChangeOuterDefenseStrengthModifier(Simulation::Int delta) noexcept {
-    outer_strength = Simulation::add(outer_strength, delta);
-}
-
-// Linux XP2 RVA 0x2428440
-void Combat::ChangeAntiAirDefenseBonus(Simulation::Int delta) noexcept {
-    anti_air = Simulation::add(anti_air, delta);
-}
-
-// Linux XP2 RVA 0x2428520
-void Combat::ChangeCityCombatBonus(Simulation::Int delta) noexcept {
-    city_bonus = Simulation::add(city_bonus, delta);
-}
-
-// Linux XP2 RVA 0x242b330
-void Combat::ChangeCityFriendlyCombatBonus(Simulation::Int delta) noexcept {
-    friendly_bonus = Simulation::add(friendly_bonus, delta);
-}
-
-// Linux XP2 RVA 0x242b690
-void Combat::ChangeAttackRangeModifier(Simulation::Int delta) noexcept {
-    attack_range_modifier = Simulation::add(attack_range_modifier, delta);
+void Combat::ChangeOuterDefenseStrengthModifier(int iDelta) {
+    m_iOuterDefenseStrengthModifier += iDelta;
 }
 
 // Linux XP2 RVA 0x2921a70
-Simulation::Int Combat::GetOuterDefenseStrengthModifier() const noexcept { return outer_strength; }
+int Combat::GetOuterDefenseStrengthModifier() const {
+    return m_iOuterDefenseStrengthModifier;
+}
+
+// Linux XP2 RVA 0x2420270
+void Combat::ChangeInnerDefenseStrengthModifier(int iDelta) {
+    m_iInnerDefenseStrengthModifier += iDelta;
+}
 
 // Linux XP2 RVA 0x2921aa0
-Simulation::Int Combat::GetInnerDefenseStrengthModifier() const noexcept { return inner_strength; }
+int Combat::GetInnerDefenseStrengthModifier() const {
+    return m_iInnerDefenseStrengthModifier;
+}
 
-// Linux XP2 RVA 0x2921ac0
-bool Combat::HasSiegeProtection() const noexcept { return siege_protection; }
+// Linux XP2 RVA 0x2420410
+void Combat::ChangeRangedStrikeStrengthModifier(int iDelta) {
+    m_iRangedStrikeStrengthModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x241f760
+void Combat::ChangeHitPointsModifier(int iDelta) {
+    m_iHitPointsModifier += iDelta;
+}
+
+// Linux XP2 RVA 0x242b690
+void Combat::ChangeAttackRangeModifier(int iDelta) {
+    m_iAttackRangeModifier += iDelta;
+}
 
 // Linux XP2 RVA 0x2921b00
-Simulation::Int Combat::GetAttackRangeModifier() const noexcept { return attack_range_modifier; }
-
-// Linux XP2 RVA 0x2be23a0
-Simulation::Int Combat::GetAntiAirDefenseBonus() const noexcept { return anti_air; }
-
-// Linux XP2 RVA 0x2be23f0
-Simulation::Int Combat::GetCityCombatBonus() const noexcept { return city_bonus; }
-
-// Linux XP2 RVA 0x2be2430
-Simulation::Int Combat::GetCityFriendlyCombatBonus() const noexcept { return friendly_bonus; }
+int Combat::GetAttackRangeModifier() const {
+    return m_iAttackRangeModifier;
+}
 
 // Linux XP2 RVA 0x2871fe0
-void Combat::SetSiegeProtection(bool value) {
-    siege_protection = value;
-    // The simulation stores center siege state in the game's unit manager.
-    auto* world = EditCity().EditDistricts().world;
-    auto* game = world ? world->grants.game.components : nullptr;
-    auto* manager = game ? GameCore::Unit::Manager::Edit(*game) : nullptr;
-    if (!manager || &manager->world != world) throw std::logic_error("Missing city siege manager");
-    const auto location = GetCity().GetLocation();
-    auto& center = manager->districts.at(world->grants.game.map->GetPlotIndex(location));
-    manager->SetSiegeStatus(center, manager->IsBesieged(center, location));
+void Combat::SetSiegeProtection(bool bProtected) {
+    m_bSiegeProtection = bProtected;
+    m_pkCity->EditDistrict().SetSiegeStatus(m_pkCity->GetDistrict().IsBesieged());
+}
+
+// Linux XP2 RVA 0x2428440
+void Combat::ChangeAntiAirDefenseBonus(int iDelta) {
+    m_iAntiAirDefenseBonus += iDelta;
+}
+
+// Linux XP2 RVA 0x2be23a0
+int Combat::GetAntiAirDefenseBonus() const {
+    return m_iAntiAirDefenseBonus;
+}
+
+// Linux XP2 RVA 0x2428520
+void Combat::ChangeCityCombatBonus(int iDelta) {
+    m_iCityCombatBonus += iDelta;
+}
+
+// Linux XP2 RVA 0x2be23f0
+int Combat::GetCityCombatBonus() const {
+    return m_iCityCombatBonus;
+}
+
+// Linux XP2 RVA 0x242b330
+void Combat::ChangeCityFriendlyCombatBonus(int iDelta) {
+    m_iCityFriendlyCombatBonus += iDelta;
+}
+
+// Linux XP2 RVA 0x2be2430
+int Combat::GetCityFriendlyCombatBonus() const {
+    return m_iCityFriendlyCombatBonus;
 }
 
 } // namespace GameCore::City
-
-namespace Simulation {
-
-namespace Combat {
-
-const GameCore::City::Instance* CityCombatPlots::WorkingCity() const {
-    const auto* plot = world.grants.game.map->GetPlot(defender);
-    return plot ? resolve(world, GrowthPlots::GetWorkingCity(world.GetCityAttributes(*plot))) : nullptr;
-}
-
-const GameCore::City::Instance* CityCombatPlots::OwningCity() const {
-    const auto* plot = world.grants.game.map->GetPlot(target);
-    if (!plot) return nullptr;
-    const auto& tile = world.GetCityAttributes(*plot);
-    return tile.purchased ? resolve(world, {tile.GetPlayer(), tile.purchased->id}) : nullptr;
-}
-
-// Linux XP2 RVA 0x2bdbed0
-Int GetCityCombatBonus(const MeleeUnit& unit, const MeleeContext& context) {
-    if (unit.religious_strength > 0 || !context.has_defender_plot || !context.cities) return 0;
-    const auto* city = context.cities->WorkingCity();
-    if (!city || city->GetOwner() != unit.owner) return 0;
-    return q8(city->GetCombat().GetCityCombatBonus());
-}
-
-// Linux XP2 RVA 0x2bdc590
-Int GetCityFriendlyCombatBonus(const MeleeUnit& unit, const MeleeContext& context) {
-    if (unit.religious_strength > 0 || !context.has_defender_plot || !context.cities) return 0;
-    const auto& plots = *context.cities;
-    const auto* city = plots.WorkingCity();
-    if (!city) return 0;
-    const auto owner = city->GetOwner();
-    const auto suzerain = plots.suzerain(owner);
-    if (owner != unit.owner && !plots.teams_friendly(owner, unit.owner) && suzerain != unit.owner)
-        return 0;
-    return q8(city->GetCombat().GetCityFriendlyCombatBonus());
-}
-
-} // namespace Combat
-
-}

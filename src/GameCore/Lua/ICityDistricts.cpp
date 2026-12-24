@@ -1,367 +1,43 @@
 #include "GameCore/Lua/ICityDistricts.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca4720
-void ICityDistricts::PushMethods(lua_State* L, int t) {
-    GameCore::Lua::detail::setMethod(L, t, "GetPrereqDistrictPlotID", lGetPrereqDistrictPlotID);
-    GameCore::Lua::detail::setMethod(L, t, "GetDistrictLocation", lGetDistrictLocation);
-    GameCore::Lua::detail::setMethod(L, t, "GetNumDistricts", lGetNumDistricts);
-    GameCore::Lua::detail::setMethod(L, t, "GetNumDistrictsOfType", lGetNumDistrictsOfType);
-    GameCore::Lua::detail::setMethod(L, t, "HasDistrict", lHasDistrict);
-    GameCore::Lua::detail::setMethod(L, t, "GetDistrict", lGetDistrict);
-    GameCore::Lua::detail::setMethod(L, t, "GetDistrictByType", lGetDistrictByType);
-    GameCore::Lua::detail::setMethod(L, t, "GetDistrictByIndex", lGetDistrictByIndex);
-    GameCore::Lua::detail::setMethod(L, t, "GetDistrictByID", lGetDistrictByID);
-    GameCore::Lua::detail::setMethod(L, t, "GetDistrictAtLocation", lGetDistrictAtLocation);
-    GameCore::Lua::detail::setMethod(L, t, "RemoveDistrict", lRemoveDistrict);
-    GameCore::Lua::detail::setMethod(L, t, "SetDistrictPillaged", lSetDistrictPillaged);
-}
-
-// XP2 pending 0x2ca4940
-int32_t ICityDistricts::lGetDistrictLocation(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4940: push   rbp
-    0x2ca4941: push   r15
-    0x2ca4943: push   r14
-    0x2ca4945: push   r12
-    0x2ca4947: push   rbx
-    0x2ca4948: mov    r12,rdi
-    0x2ca494b: mov    esi,0x1
-    0x2ca4950: mov    edx,0x1
-    0x2ca4955: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca495a: mov    r14,rax
-    0x2ca495d: mov    rdi,r12
-    0x2ca4960: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ca4965: mov    ebx,eax
-    0x2ca4967: xor    ebp,ebp
-    0x2ca4969: cmp    ebx,0x2
-    0x2ca496c: jl     2ca49d5
-    0x2ca496e: mov    esi,0x2
-    0x2ca4973: mov    rdi,r12
-    0x2ca4976: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2ca497b: mov    r15d,eax
-    0x2ca497e: xor    ebp,ebp
-    0x2ca4980: mov    edx,0x0
-    0x2ca4985: cmp    ebx,0x2
-    0x2ca4988: je     2ca4999
-    0x2ca498a: mov    esi,0x3
-    0x2ca498f: mov    rdi,r12
-    0x2ca4992: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca4997: mov    edx,eax
-    0x2ca4999: mov    rdi,r14
-    0x2ca499c: mov    esi,r15d
-    0x2ca499f: call   1e76640 <GameCore::City::Districts::GetNext(GameCore::DistrictTypes, unsigned int) const@plt>
-    0x2ca49a4: mov    rbx,rax
-    0x2ca49a7: test   rbx,rbx
-    0x2ca49aa: je     2ca49d5
-    0x2ca49ac: mov    rdi,rbx
-    0x2ca49af: call   1fb8b90 <GameCore::District::Instance::GetX() const@plt>
-    0x2ca49b4: mov    rdi,r12
-    0x2ca49b7: mov    esi,eax
-    0x2ca49b9: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca49be: mov    rdi,rbx
-    0x2ca49c1: call   1fb8e38 <GameCore::District::Instance::GetY() const@plt>
-    0x2ca49c6: mov    rdi,r12
-    0x2ca49c9: mov    esi,eax
-    0x2ca49cb: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca49d0: mov    ebp,0x2
-    0x2ca49d5: mov    eax,ebp
-    0x2ca49d7: pop    rbx
-    0x2ca49d8: pop    r12
-    0x2ca49da: pop    r14
-    0x2ca49dc: pop    r15
-    0x2ca49de: pop    rbp
-    0x2ca49df: ret
-    */
-    xp2::unimplemented(0x2ca4940);
-}
-
-// XP2 pending 0x2ca49e0
-int32_t ICityDistricts::lGetDistrict(lua_State * L) {
-    /* XP2 assembly
-    0x2ca49e0: jmp    1fb8dc0 <GameCore::Lua::ICityDistricts::lGetDistrictByType(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ca49e0);
-}
-
-// XP2 pending 0x2ca49f0
-int32_t ICityDistricts::lGetDistrictByType(lua_State * L) {
-    /* XP2 assembly
-    0x2ca49f0: push   rbp
-    0x2ca49f1: push   r15
-    0x2ca49f3: push   r14
-    0x2ca49f5: push   r12
-    0x2ca49f7: push   rbx
-    0x2ca49f8: mov    rbx,rdi
-    0x2ca49fb: mov    esi,0x1
-    0x2ca4a00: mov    edx,0x1
-    0x2ca4a05: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4a0a: mov    r14,rax
-    0x2ca4a0d: mov    rdi,rbx
-    0x2ca4a10: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ca4a15: mov    ebp,eax
-    0x2ca4a17: xor    r12d,r12d
-    0x2ca4a1a: cmp    ebp,0x2
-    0x2ca4a1d: jl     2ca4a6c
-    0x2ca4a1f: mov    esi,0x2
-    0x2ca4a24: mov    rdi,rbx
-    0x2ca4a27: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2ca4a2c: mov    r15d,eax
-    0x2ca4a2f: xor    r12d,r12d
-    0x2ca4a32: mov    edx,0x0
-    0x2ca4a37: cmp    ebp,0x2
-    0x2ca4a3a: je     2ca4a4b
-    0x2ca4a3c: mov    esi,0x3
-    0x2ca4a41: mov    rdi,rbx
-    0x2ca4a44: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca4a49: mov    edx,eax
-    0x2ca4a4b: mov    rdi,r14
-    0x2ca4a4e: mov    esi,r15d
-    0x2ca4a51: call   1f22c70 <GameCore::City::Districts::EditNext(GameCore::DistrictTypes, unsigned int)@plt>
-    0x2ca4a56: test   rax,rax
-    0x2ca4a59: je     2ca4a6c
-    0x2ca4a5b: mov    rdi,rbx
-    0x2ca4a5e: mov    rsi,rax
-    0x2ca4a61: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ca4a66: mov    r12d,0x1
-    0x2ca4a6c: mov    eax,r12d
-    0x2ca4a6f: pop    rbx
-    0x2ca4a70: pop    r12
-    0x2ca4a72: pop    r14
-    0x2ca4a74: pop    r15
-    0x2ca4a76: pop    rbp
-    0x2ca4a77: ret
-    */
-    xp2::unimplemented(0x2ca49f0);
-}
-
-// XP2 pending 0x2ca4a80
-int32_t ICityDistricts::lGetDistrictByIndex(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4a80: push   r14
-    0x2ca4a82: push   rbx
-    0x2ca4a83: push   rax
-    0x2ca4a84: mov    rbx,rdi
-    0x2ca4a87: mov    esi,0x1
-    0x2ca4a8c: mov    edx,0x1
-    0x2ca4a91: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4a96: mov    r14,rax
-    0x2ca4a99: mov    esi,0x2
-    0x2ca4a9e: mov    rdi,rbx
-    0x2ca4aa1: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca4aa6: mov    rdi,r14
-    0x2ca4aa9: mov    esi,eax
-    0x2ca4aab: call   1eff8f0 <GameCore::City::Districts::EditDistrictByIndex(unsigned int)@plt>
-    0x2ca4ab0: mov    rdi,rbx
-    0x2ca4ab3: mov    rsi,rax
-    0x2ca4ab6: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ca4abb: mov    eax,0x1
-    0x2ca4ac0: add    rsp,0x8
-    0x2ca4ac4: pop    rbx
-    0x2ca4ac5: pop    r14
-    0x2ca4ac7: ret
-    */
-    xp2::unimplemented(0x2ca4a80);
-}
-
-// XP2 pending 0x2ca4ad0
-int32_t ICityDistricts::lGetDistrictByID(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4ad0: push   r14
-    0x2ca4ad2: push   rbx
-    0x2ca4ad3: push   rax
-    0x2ca4ad4: mov    rbx,rdi
-    0x2ca4ad7: mov    esi,0x1
-    0x2ca4adc: mov    edx,0x1
-    0x2ca4ae1: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4ae6: mov    r14,rax
-    0x2ca4ae9: mov    esi,0x2
-    0x2ca4aee: mov    rdi,rbx
-    0x2ca4af1: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca4af6: mov    rdi,r14
-    0x2ca4af9: mov    esi,eax
-    0x2ca4afb: call   1eeb780 <GameCore::City::Districts::EditDistrictByID(unsigned int)@plt>
-    0x2ca4b00: mov    rdi,rbx
-    0x2ca4b03: mov    rsi,rax
-    0x2ca4b06: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ca4b0b: mov    eax,0x1
-    0x2ca4b10: add    rsp,0x8
-    0x2ca4b14: pop    rbx
-    0x2ca4b15: pop    r14
-    0x2ca4b17: ret
-    */
-    xp2::unimplemented(0x2ca4ad0);
-}
-
-// XP2 pending 0x2ca4b20
-int32_t ICityDistricts::lGetDistrictAtLocation(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4b20: push   r15
-    0x2ca4b22: push   r14
-    0x2ca4b24: push   rbx
-    0x2ca4b25: sub    rsp,0x10
-    0x2ca4b29: mov    rbx,rdi
-    0x2ca4b2c: mov    esi,0x1
-    0x2ca4b31: mov    edx,0x1
-    0x2ca4b36: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4b3b: mov    r14,rax
-    0x2ca4b3e: lea    r15,[rsp+0x8]
-    0x2ca4b43: mov    rdi,r15
-    0x2ca4b46: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ca4b4b: mov    edx,0x2
-    0x2ca4b50: xor    ecx,ecx
-    0x2ca4b52: xor    r8d,r8d
-    0x2ca4b55: mov    rdi,rbx
-    0x2ca4b58: mov    rsi,r15
-    0x2ca4b5b: call   1e51eb0 <GameCore::Lua::Utility::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2ca4b60: test   al,al
-    0x2ca4b62: je     2ca4b7c
-    0x2ca4b64: lea    rsi,[rsp+0x8]
-    0x2ca4b69: mov    rdi,r14
-    0x2ca4b6c: call   1e84470 <GameCore::City::Districts::EditDistrictAt(GameCore::PlotCoord const&)@plt>
-    0x2ca4b71: mov    rdi,rbx
-    0x2ca4b74: mov    rsi,rax
-    0x2ca4b77: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ca4b7c: mov    eax,0x1
-    0x2ca4b81: add    rsp,0x10
-    0x2ca4b85: pop    rbx
-    0x2ca4b86: pop    r14
-    0x2ca4b88: pop    r15
-    0x2ca4b8a: ret
-    */
-    xp2::unimplemented(0x2ca4b20);
-}
-
-// XP2 pending 0x2ca4b90
-int32_t ICityDistricts::lRemoveDistrict(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4b90: push   r14
-    0x2ca4b92: push   rbx
-    0x2ca4b93: push   rax
-    0x2ca4b94: mov    rbx,rdi
-    0x2ca4b97: mov    esi,0x1
-    0x2ca4b9c: mov    edx,0x1
-    0x2ca4ba1: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4ba6: mov    r14,rax
-    0x2ca4ba9: call   1fa0ff0 <GameCore::Lua::IDistrict::GetTypeName()@plt>
-    0x2ca4bae: mov    esi,0x2
-    0x2ca4bb3: mov    rdi,rbx
-    0x2ca4bb6: mov    rdx,rax
-    0x2ca4bb9: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2ca4bbe: mov    esi,0x2
-    0x2ca4bc3: test   al,al
-    0x2ca4bc5: je     2ca4bde
-    0x2ca4bc7: mov    edx,0x1
-    0x2ca4bcc: mov    rdi,rbx
-    0x2ca4bcf: call   1e71be0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4bd4: mov    rdi,rax
-    0x2ca4bd7: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x2ca4bdc: jmp    2ca4bf7
-    0x2ca4bde: mov    rdi,rbx
-    0x2ca4be1: call   1eb9780 <lua_isnumber(lua_State*, int)@plt>
-    0x2ca4be6: test   eax,eax
-    0x2ca4be8: je     2ca4c01
-    0x2ca4bea: mov    esi,0x2
-    0x2ca4bef: mov    rdi,rbx
-    0x2ca4bf2: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca4bf7: mov    rdi,r14
-    0x2ca4bfa: mov    esi,eax
-    0x2ca4bfc: call   1e83050 <GameCore::City::Districts::RemoveDistrict(GameCore::DistrictTypes)@plt>
-    0x2ca4c01: xor    eax,eax
-    0x2ca4c03: add    rsp,0x8
-    0x2ca4c07: pop    rbx
-    0x2ca4c08: pop    r14
-    0x2ca4c0a: ret
-    */
-    xp2::unimplemented(0x2ca4b90);
-}
-
-// XP2 pending 0x2ca4c10
-int32_t ICityDistricts::lSetDistrictPillaged(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4c10: push   r15
-    0x2ca4c12: push   r14
-    0x2ca4c14: push   rbx
-    0x2ca4c15: mov    rbx,rdi
-    0x2ca4c18: mov    esi,0x1
-    0x2ca4c1d: mov    edx,0x1
-    0x2ca4c22: call   1e8efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4c27: mov    r14,rax
-    0x2ca4c2a: call   1fa0ff0 <GameCore::Lua::IDistrict::GetTypeName()@plt>
-    0x2ca4c2f: mov    esi,0x2
-    0x2ca4c34: mov    rdi,rbx
-    0x2ca4c37: mov    rdx,rax
-    0x2ca4c3a: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2ca4c3f: test   al,al
-    0x2ca4c41: je     2ca4c7e
-    0x2ca4c43: mov    esi,0x2
-    0x2ca4c48: mov    edx,0x1
-    0x2ca4c4d: mov    rdi,rbx
-    0x2ca4c50: call   1e71be0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca4c55: mov    r15,rax
-    0x2ca4c58: mov    esi,0x3
-    0x2ca4c5d: mov    rdi,rbx
-    0x2ca4c60: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ca4c65: movzx  edx,al
-    0x2ca4c68: mov    ecx,0xffffffff
-    0x2ca4c6d: mov    r8d,0xffffffff
-    0x2ca4c73: mov    rdi,r14
-    0x2ca4c76: mov    rsi,r15
-    0x2ca4c79: call   1f19b20 <GameCore::City::Districts::SetPillaged(GameCore::District::Instance*, bool, GameCore::PlayerTypes, GameCore::CityTransferTypes)@plt>
-    0x2ca4c7e: xor    eax,eax
-    0x2ca4c80: pop    rbx
-    0x2ca4c81: pop    r14
-    0x2ca4c83: pop    r15
-    0x2ca4c85: ret
-    */
-    xp2::unimplemented(0x2ca4c10);
-}
-
-// XP2 pending 0x2ca4ca0
-int32_t ICityDistricts::lGetPrereqDistrictPlotID(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4ca0: mov    rsi,QWORD PTR [rip+0xe67ae1]        # 3b0c788 <GameCore::City::Districts::GetPrereqDistrictPlotID(GameCore::DistrictTypes) const+0x12873c8>
-    0x2ca4ca7: xor    edx,edx
-    0x2ca4ca9: jmp    1eea7f0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::BasicLuaMethod<int, GameCore::DistrictTypes>(lua_State*, int (GameCore::City::Districts::*)(GameCore::DistrictTypes) const)@plt>
-    */
-    xp2::unimplemented(0x2ca4ca0);
-}
-
-// XP2 pending 0x2ca4cb0
-int32_t ICityDistricts::lGetNumDistricts(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4cb0: mov    rsi,QWORD PTR [rip+0xe64cd9]        # 3b09990 <GameCore::City::Districts::GetNumDistricts(bool, bool, bool, bool, bool) const+0x12844b0>
-    0x2ca4cb7: xor    edx,edx
-    0x2ca4cb9: jmp    1e89070 <int GameCore::Lua::MethodWrapper<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::BasicLuaMethod<int, bool, bool, bool, bool, bool>(lua_State*, int (GameCore::City::Districts::*)(bool, bool, bool, bool, bool) const)@plt>
-    */
-    xp2::unimplemented(0x2ca4cb0);
-}
-
-// XP2 pending 0x2ca4cc0
-int32_t ICityDistricts::lGetNumDistrictsOfType(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4cc0: mov    rsi,QWORD PTR [rip+0xe71b89]        # 3b16850 <GameCore::City::Districts::GetNumDistrictsOfType(GameCore::DistrictTypes, bool, bool) const+0x12911e0>
-    0x2ca4cc7: xor    edx,edx
-    0x2ca4cc9: jmp    1f0d260 <int GameCore::Lua::MethodWrapper<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::BasicLuaMethod<int, GameCore::DistrictTypes, bool, bool>(lua_State*, int (GameCore::City::Districts::*)(GameCore::DistrictTypes, bool, bool) const)@plt>
-    */
-    xp2::unimplemented(0x2ca4cc0);
-}
-
-// XP2 pending 0x2ca4cd0
-int32_t ICityDistricts::lHasDistrict(lua_State * L) {
-    /* XP2 assembly
-    0x2ca4cd0: mov    rsi,QWORD PTR [rip+0xe7a681]        # 3b1f358 <GameCore::City::Districts::HasDistrict(GameCore::DistrictTypes, bool, bool) const+0x1299bc8>
-    0x2ca4cd7: xor    edx,edx
-    0x2ca4cd9: jmp    1f59f00 <int GameCore::Lua::MethodWrapper<GameCore::Lua::ICityDistricts, GameCore::City::Districts>::BasicLuaMethod<bool, GameCore::DistrictTypes, bool, bool>(lua_State*, bool (GameCore::City::Districts::*)(GameCore::DistrictTypes, bool, bool) const)@plt>
-    */
-    xp2::unimplemented(0x2ca4cd0);
-}
-
 // Linux XP2 RVA 0x2ca30b0
-const char* ICityDistricts::GetTypeName() { return "CityDistricts"; }
+const char * ICityDistricts::GetTypeName() { return "CityDistricts"; }
 
 // Linux XP2 RVA 0x2ca4c90
-void ICityDistricts::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca4720
+void ICityDistricts::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lGetPrereqDistrictPlotID, 0, "lGetPrereqDistrictPlotID", 0);
+    lua_setfield(L, t, "GetPrereqDistrictPlotID");
+    hks_pushnamedcclosure(L, lGetDistrictLocation, 0, "lGetDistrictLocation", 0);
+    lua_setfield(L, t, "GetDistrictLocation");
+    hks_pushnamedcclosure(L, lGetNumDistricts, 0, "lGetNumDistricts", 0);
+    lua_setfield(L, t, "GetNumDistricts");
+    hks_pushnamedcclosure(L, lGetNumDistrictsOfType, 0, "lGetNumDistrictsOfType", 0);
+    lua_setfield(L, t, "GetNumDistrictsOfType");
+    hks_pushnamedcclosure(L, lHasDistrict, 0, "lHasDistrict", 0);
+    lua_setfield(L, t, "HasDistrict");
+    hks_pushnamedcclosure(L, lGetDistrict, 0, "lGetDistrict", 0);
+    lua_setfield(L, t, "GetDistrict");
+    hks_pushnamedcclosure(L, lGetDistrictByType, 0, "lGetDistrictByType", 0);
+    lua_setfield(L, t, "GetDistrictByType");
+    hks_pushnamedcclosure(L, lGetDistrictByIndex, 0, "lGetDistrictByIndex", 0);
+    lua_setfield(L, t, "GetDistrictByIndex");
+    hks_pushnamedcclosure(L, lGetDistrictByID, 0, "lGetDistrictByID", 0);
+    lua_setfield(L, t, "GetDistrictByID");
+    hks_pushnamedcclosure(L, lGetDistrictAtLocation, 0, "lGetDistrictAtLocation", 0);
+    lua_setfield(L, t, "GetDistrictAtLocation");
+    hks_pushnamedcclosure(L, lRemoveDistrict, 0, "lRemoveDistrict", 0);
+    lua_setfield(L, t, "RemoveDistrict");
+    hks_pushnamedcclosure(L, lSetDistrictPillaged, 0, "lSetDistrictPillaged", 0);
+    lua_setfield(L, t, "SetDistrictPillaged");
+}
 
 } // namespace GameCore::Lua

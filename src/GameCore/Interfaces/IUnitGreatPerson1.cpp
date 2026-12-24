@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IUnitGreatPerson1.hpp"
+#include "GameCore/UnitGreatPerson/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c94210
-IUnitGreatPerson1::IUnitGreatPerson1() = default;
 
 // Linux XP2 RVA 0x2c94230
 ::Types::GUID IUnitGreatPerson1::GetInterfaceId() {

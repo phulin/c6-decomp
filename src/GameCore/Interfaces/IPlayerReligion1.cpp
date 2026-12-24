@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerReligion1.hpp"
+#include "GameCore/PlayerReligion/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c902f0
-IPlayerReligion1::IPlayerReligion1() = default;
 
 // Linux XP2 RVA 0x2c90310
 ::Types::GUID IPlayerReligion1::GetInterfaceId() {

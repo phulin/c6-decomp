@@ -12,6 +12,8 @@ from eastl_flags import INCLUDE, eastl_flags
 from instantiate import instances
 
 ROOT = Path(__file__).resolve().parents[2]
+TESTS = ROOT / "tests"
+SUPPORT = TESTS / "support"
 
 
 def quote(path):
@@ -72,17 +74,17 @@ def check(tree, build, ports=None, jobs=3, tests=(), headers_only=False):
     tree, build = tree.resolve(), build.resolve()
     wrapper = Path(__file__).with_name("clang6.sh").resolve()
     flags = eastl_flags(build)
-    native = ROOT / "native"
+    source_dir = ROOT / "src"
     runtime = Path(os.environ.get("C6_CLANG6_ROOT", ROOT / "target/clang6/root")).resolve()
     libs = [runtime / "usr/lib/x86_64-linux-gnu" / name for name in ("libc++.a", "libc++abi.a")]
-    flags.append("-I" + str(native / "src"))
+    flags.append("-I" + str(source_dir))
     options = shlex.join([str(wrapper), *flags, "-I" + str(tree / "include"),
                           "-ferror-limit=0", "-fno-color-diagnostics", "-x", "c++"])
     manifest = build / "reconstruction.ninja"
     src = tree / "include/XP2.hpp"
     work = build / "reconstruction"
     work.mkdir(exist_ok=True)
-    # Keep both Ninja logs independent of the CMake library.
+    # Keep the Clang 6 Ninja log separate from the top-level build.
     ninja = f"""builddir = reconstruction
 compiler = {options.replace('$', '$$')}
 rule declarations
@@ -115,23 +117,23 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     standalone = {
         # CityKnowledge's sequence operators would instantiate the wrong
         # stream overloads for GrandStrategic's archived region evaluators.
-        native / "src/GameCore/AI/CityKnowledge.cpp",
+        source_dir / "GameCore/AI/CityKnowledge.cpp",
         # The file-local variant manager requires host startup support.
-        native / "src/GameCore/AI/Operation/OperationEvaluator.cpp",
-        native / "src/GameCore/Map/Instance.cpp",
-        native / "src/GameCore/Map/Territory/Instance.cpp",
-        native / "src/GameCore/Reporting/Notification/Instance.cpp",
+        source_dir / "GameCore/AI/Operation/OperationEvaluator.cpp",
+        source_dir / "GameCore/Map/Instance.cpp",
+        source_dir / "GameCore/Map/Territory/Instance.cpp",
+        source_dir / "GameCore/Reporting/Notification/Instance.cpp",
     }
     # Command, operation and deal serializers use the same name for their file-local
     # version. Keep these translation units independent as more are recovered.
     for directory in ("City/Commands", "Unit/Commands", "Unit/Operations", "Diplomacy/Deal/Item"):
-        for path in (native / "src/GameCore" / directory).glob("*.cpp"):
+        for path in (source_dir / "GameCore" / directory).glob("*.cpp"):
             if "const int CurrentVersion" in path.read_text():
                 standalone.add(path)
     expected = {}
     inline = set()
-    table = native / "ports.tsv"
-    if not headers_only and table.exists():
+    table = ROOT / "data/ports.tsv"
+    if not headers_only:
         # The last batched getters in these files moved into .inl files
         # and now emit in callers. Keep the remaining code in its original
         # batches to avoid rebuilding all later translation units.
@@ -139,13 +141,13 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                      "GameCore/Emergency/Instance.cpp",
                      "GameCore/ImprovementInitializationParameters.cpp",
                      "GameCore/Lua/Args/Handle.cpp", "GameCore/Reporting/Value.cpp"):
-            owner = native / "src" / name
+            owner = source_dir / name
             if owner.is_file():
                 paths.add(owner)
         with table.open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
-                path = (native / row["output"]).resolve()
-                if not path.is_relative_to(native / "src") or path.suffix != ".cpp":
+                path = (ROOT / row["output"]).resolve()
+                if not path.is_relative_to(source_dir) or path.suffix != ".cpp":
                     raise ValueError(f"invalid native source {path}")
                 # Adding an independently checked symbol must not reshuffle
                 # batches or combine previously separate translation units.
@@ -158,12 +160,12 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                 expected[row["linkage"]] = row["rva"]
     # MergeRegion::CreateDualGraph uses the file-local CircumCircleFunc
     # selected by MapAnalysis. Keep the two together without shifting batches.
-    map_analysis = native / "src/GameCore/Map/MapAnalysis.cpp"
-    merge_region = native / "src/GameCore/Map/MergeRegion.cpp"
-    for path in ([] if headers_only else sorted((native / "src").rglob("*.cpp"))):
+    map_analysis = source_dir / "GameCore/Map/MapAnalysis.cpp"
+    merge_region = source_dir / "GameCore/Map/MergeRegion.cpp"
+    for path in ([] if headers_only else sorted(source_dir.rglob("*.cpp"))):
         if path == merge_region or (path in paths and path not in standalone):
             continue
-        obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
+        obj = "reconstruction/src/" + str(path.relative_to(source_dir).with_suffix(".o"))
         objects.append(quote(obj))
         ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     if not headers_only:
@@ -226,18 +228,18 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         ninja += f"build {test_archive}: test_archive {' '.join(members)}\n"
     # Host imports needed by native tests stay outside the XP2 archive.
     support = []
-    for path in sorted((native / "test_support").rglob("*.cpp")):
-        obj = "reconstruction/test_support/" + str(path.relative_to(native / "test_support").with_suffix(".o"))
+    for path in sorted(SUPPORT.rglob("*.cpp")):
+        obj = "reconstruction/test_support/" + str(path.relative_to(SUPPORT).with_suffix(".o"))
         support.append(quote(obj))
         ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     binaries = []
     for test in sorted(set(tests)):
         file = test.resolve()
-        if not file.is_file() or file.suffix != ".cpp" or not file.is_relative_to(native / "tests"):
-            raise ValueError(f"expected a C++ test under native/tests: {file}")
+        if not file.is_file() or file.suffix != ".cpp" or not file.is_relative_to(TESTS) or file.is_relative_to(SUPPORT):
+            raise ValueError(f"expected a C++ test under tests: {file}")
         # A test file and a directory can share a stem, e.g. Requirements.cpp
         # and Requirements/Victory.cpp. Give every executable a suffix.
-        stem = "reconstruction/tests/bin/" + str(file.relative_to(native / "tests").with_suffix(""))
+        stem = "reconstruction/tests/bin/" + str(file.relative_to(TESTS).with_suffix(""))
         binary = stem + ".test"
         obj = quote(stem + ".o")
         inputs = [obj] + support + ([test_archive] if objects else []) + [quote(lib) for lib in libs]
@@ -262,12 +264,12 @@ if __name__ == "__main__":
     p.add_argument("--build", type=Path, default=ROOT / "target/cpp")
     p.add_argument("--ports", type=Path)
     p.add_argument("-j", type=int, default=3)
-    p.add_argument("--test", type=Path, action="append", default=[], help="test file under native/tests")
+    p.add_argument("--test", type=Path, action="append", default=[], help="test file under tests")
     p.add_argument("--tests", action="store_true", help="build and run every native test")
     p.add_argument("--headers-only", action="store_true")
     args = p.parse_args()
     if args.headers_only and (args.test or args.tests or args.ports):
         p.error("headers-only cannot include tests or staged definitions")
     if args.tests:
-        args.test.extend((ROOT / "native/tests").rglob("*.cpp"))
+        args.test.extend(path for path in TESTS.rglob("*.cpp") if not path.is_relative_to(SUPPORT))
     raise SystemExit(check(args.tree, args.build, args.ports, args.j, args.test, args.headers_only))

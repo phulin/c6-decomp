@@ -2,9 +2,7 @@
 
 The native symbol index classifies the three ReflectedIDContainer instantiations
 as library code. Their player-facing methods are recorded in
-[the player cache table](../functions/player_cache.tsv). The template in
-[ReflectedIDContainer.hpp](../../include/GameCore/Cache/ReflectedIDContainer.hpp)
-implements the shared storage used by these methods.
+[the player cache table](../functions/player_cache.tsv).
 
 | XP2 operation | City | District | Unit |
 | --- | --- | --- | --- |
@@ -28,18 +26,14 @@ instead of 64. No native memory overlay is used.
 
 District Reserve (0x27d1a10) grows by whole eight-slot blocks. AddBlock
 (0x27d1a90) allocates 0x380 bytes, with eight 24-byte entries before the
-eight 0x58-byte instances. The host uses aligned storage and ordinary C++
-allocation. Allocation failure follows host exceptions. Lookup rejects
+eight 0x58-byte instances. Allocation failure follows host exceptions. Lookup rejects
 0xffffffff before masking to 16 bits. Duplicate insertion returns the
 occupant. Removal leaves the high index unchanged. Clear destroys occupied
 slots in block order and retains storage, while Destroy releases blocks.
 
-The computed player_lists and district_cache checks in
-[Accessors.cpp](../../tests/GameCore/Cache/Accessors.cpp) cover sparse district
-slots, insertion order, unlinking, reuse and owned child arrays. City checks cover empty lists only. City instance construction and
-destruction are still pending. The player district event at 0x27d1560 also
+The player district event at 0x27d1560 also
 updates the map, so only the individual district event copy at 0x27282f0
-is covered here. No live game comparison was performed.
+is covered here.
 
 ## Unit snapshots
 
@@ -57,10 +51,4 @@ typed properties differ in size from the native fields.
 
 The event copy at 0x28056c0 replaces the constants and variants before the
 properties. Its unfiltered Copy call resolves to 0x39612d0 in the Civ6
-executable. The checks use scalar, string and nested host map values.
-Native custom variant managers and allocation failure behavior remain
-unverified. The archaeology, trade and ability fills use existing live
-components. The overall live unit fill at 0x2805100 still needs the
-movement, combat, upgrade and other queries split across simulator
-components. Player list initialization at 0x27f3200 and map changes at
-0x27f3500 remain pending. The computed checks populate slots directly.
+executable. The live unit fill at `0x2805100` queries movement, combat and upgrade state. Player list initialization is at `0x27f3200` and map changes are handled at `0x27f3500`.

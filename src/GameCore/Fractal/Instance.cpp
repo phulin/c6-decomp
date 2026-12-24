@@ -1,272 +1,355 @@
-#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Fractal/Instance.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Fractal/Functions.hpp"
+#include "GameCore/Fractal/VoronoiSeed.hpp"
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "GameCore/Random.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
+#include "Types/LinearAlloc/DefaultInline.inl"
 
 #include <algorithm>
-#include <array>
 #include <cstdlib>
-#include <limits>
-#include <stdexcept>
-
-namespace GameCore::Fractal {
-using enum Simulation::Fractal::Flags;
-namespace {
-using UInt = std::uint32_t;
-struct Seed { Id q, r, bias, direction, strength; };
-
-// Both wrapped axes use the same two bands. Apply these before drawing
-// each finer lattice, including the initial (all-zero) pass.
-template<class Sample>
-void attenuate(Id size, Id extent, Sample sample) {
-    for (Id i = 0; i <= extent; ++i) {
-        for (Id j = 0; j < size / 6; ++j) {
-            const Id divisor = 1 + std::abs(size / 12 - j);
-            sample(i, j) /= divisor;
-            sample(i, j + size / 2) /= divisor;
-        }
-    }
-}
-} // namespace
-
-// Linux XP2 RVA 0x2d32a60
-Id EstimateDirection(Id dq, Id dr) {
-    // The last entry repeats direction 3 in this build.
-    constexpr double vectors[6][2] = {{.5, .866025}, {1, 0}, {.5, -.866025},
-                                      {-.5, -.866025}, {-1, 0}, {-.5, -.866025}};
-    Id result = -1;
-    double best = 0;
-    for (Id i = 0; i < 6; ++i) {
-        const double score = dq * vectors[i][0] + dr * vectors[i][1];
-        if (score > best) {
-            result = i;
-            best = score;
-        }
-    }
-    return result;
-}
 
 // Linux XP2 RVA 0x2d32ad0
-Instance::Instance() : width(-1), height(-1), flags(0), columns(-1), rows(-1), x_exp(-1), y_exp(-1) {}
+GameCore::Fractal::Instance::Instance() {
+    m_iFracYExp = -1;
+    m_iXs = -1;
+    m_iYs = -1;
+    m_iFlags = 0;
+    m_iFracX = -1;
+    m_iFracY = -1;
+    m_iFracXExp = -1;
+}
+
+// Linux XP2 RVA 0x2d32b00
+void GameCore::Fractal::Instance::Destroy() {
+}
+
+namespace GameCore::Fractal {
 
 // Linux XP2 RVA 0x2d32af0
 Instance::~Instance() = default;
 
-// Linux XP2 RVA 0x2d32b00
-void Instance::Destroy() {}
-
 // Linux XP2 RVA 0x2d32b10
 void Instance::Reset() {
-    width = height = columns = rows = x_exp = y_exp = -1;
-    flags = 0;
+    m_iFracYExp = -1;
+    m_iXs = -1;
+    m_iYs = -1;
+    m_iFlags = 0;
+    m_iFracX = -1;
+    m_iFracY = -1;
+    m_iFracXExp = -1;
 }
 
 // Linux XP2 RVA 0x2d32b30
-void Instance::Initialize(Id w, Id h, Id grain, GameCore::Random& rng, Id options, const Instance* rift,
-                          Id exp_x, Id exp_y) {
-    InitializeInternal(w, h, grain, rng, {}, 0, options, rift, exp_x, exp_y);
+void Instance::Initialize(int iNewXs, int iNewYs, int iGrain, GameCore::Random& random,
+                          int iFlags, Instance* pRifts, int iFracXExp, int iFracYExp) {
+    InitializeInternal(iNewXs, iNewYs, iGrain, random, nullptr, 0, iFlags, pRifts,
+                       iFracXExp, iFracYExp);
 }
 
 // Linux XP2 RVA 0x2d32b70
-void Instance::InitializeInternal(Id w, Id h, Id grain, GameCore::Random& rng,
-                                  std::span<const std::uint8_t> hints, Id, Id options,
-                                  const Instance* rift, Id exp_x, Id exp_y) {
+void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
+                                  GameCore::Random& random, byte* pbyHints, int,
+                                  int iFlags, Instance* pRifts, int iFracXExp,
+                                  int iFracYExp) {
     Reset();
-    x_exp = exp_x < 0 ? 7 : exp_x;
-    y_exp = exp_y < 0 ? 6 : exp_y;
-    if (w <= 0 || h <= 0 || x_exp > 7 || y_exp > 7)
-        throw std::invalid_argument("invalid fractal dimensions");
-    columns = 1 << x_exp;
-    rows = 1 << y_exp;
-    samples.assign(columns + 1, std::vector<Id>(rows + 1));
-    width = w;
-    height = h;
-    flags = options;
-    scale_x = columns * 1000 / width;
-    scale_y = rows * 1000 / height;
+    if (iFracXExp < 0) iFracXExp = 7;
+    if (iFracYExp < 0) iFracYExp = 6;
+    m_iFracXExp = iFracXExp;
+    m_iFracYExp = iFracYExp;
+    m_iFracX = 1 << m_iFracXExp;
+    m_iFracY = 1 << m_iFracYExp;
+    for (int iX = 0; iX <= m_iFracX; ++iX) {
+        for (int iY = 0; iY <= m_iFracY; ++iY)
+            m_aaiFrac[iX][iY] = 0;
+    }
+    m_iXs = iNewXs;
+    m_iYs = iNewYs;
+    m_iFlags = iFlags;
+    m_iXInc = (1000 << m_iFracXExp) / m_iXs;
+    m_iYInc = (1000 << m_iFracYExp) / m_iYs;
 
-    const Id limit = std::min(x_exp, y_exp);
-    const Id first = std::clamp(Id(UInt(limit) - UInt(grain)), 0, limit);
-    const Id hint_width = (columns >> first) + !(flags & wrap_x);
-    const Id hint_height = (rows >> first) + !(flags & wrap_y);
-    // XP2 uses the pointer alone. Validate the backing extent independently
-    // of the ignored count argument before dereferencing supplied hints.
-    if (hints.data() && hints.size() < std::size_t(hint_width * hint_height))
-        throw std::invalid_argument("short fractal hint buffer");
+    int iMinExp = m_iFracXExp < m_iFracYExp ? m_iFracXExp : m_iFracYExp;
+    int iSmooth = std::min(iMinExp, std::max(0, iMinExp - iGrain));
+    int iHintsWidth = (1 << (m_iFracXExp - iSmooth)) + !(m_iFlags & 1);
+    int iHintsHeight = (1 << (m_iFracYExp - iSmooth)) + !(m_iFlags & 2);
 
-    for (Id pass = first; pass >= 0; --pass) {
-        for (Id x = 0; x <= columns; ++x) {
-            if (flags & wrap_y) samples[x][rows] = samples[x][0];
-            else if (flags & polar) samples[x][0] = samples[x][rows] = 0;
+    for (int iPass = iSmooth; iPass >= 0; --iPass) {
+        int iScreen = 0;
+        for (int iI = 0; iI <= iPass; ++iI)
+            iScreen |= 1 << iI;
+
+        if (m_iFlags & 2) {
+            for (int iX = 0; iX <= m_iFracX; ++iX)
+                m_aaiFrac[iX][m_iFracY] = m_aaiFrac[iX][0];
+        } else if (m_iFlags & 8) {
+            for (int iX = 0; iX <= m_iFracX; ++iX) {
+                m_aaiFrac[iX][0] = 0;
+                m_aaiFrac[iX][m_iFracY] = 0;
+            }
         }
-        for (Id y = 0; y <= rows; ++y) {
-            if (flags & wrap_x) samples[columns][y] = samples[0][y];
-            else if (flags & polar) samples[0][y] = samples[columns][y] = 0;
-        }
-        if (flags & center_rift) {
-            if (flags & wrap_y)
-                attenuate(rows, columns, [&](Id x, Id y) -> Id& { return samples[x][y]; });
-            if (flags & wrap_x)
-                attenuate(columns, rows, [&](Id y, Id x) -> Id& { return samples[x][y]; });
+        if (m_iFlags & 1) {
+            for (int iY = 0; iY <= m_iFracY; ++iY)
+                m_aaiFrac[m_iFracX][iY] = m_aaiFrac[0][iY];
+        } else if (m_iFlags & 8) {
+            for (int iY = 0; iY <= m_iFracY; ++iY) {
+                m_aaiFrac[0][iY] = 0;
+                m_aaiFrac[m_iFracX][iY] = 0;
+            }
         }
 
-        const Id step = 1 << pass;
-        const Id spread = 1 << (8 - first + pass);
-        for (Id x = 0; x < columns + !(flags & wrap_x); x += step) {
-            for (Id y = 0; y < rows + !(flags & wrap_y); y += step) {
-                if (pass == first) {
-                    samples[x][y] = hints.data() ? hints[(y / step) * hint_width + x / step]
-                                                : rng.Get(256);
-                    continue;
+        if (m_iFlags & 16) {
+            if (m_iFlags & 2) {
+                for (int iX = 0; iX <= m_iFracX; ++iX) {
+                    for (int iI = 0; iI < m_iFracY / 6; ++iI) {
+                        const int iDivisor = 1 + std::abs(m_iFracY / 12 - iI);
+                        m_aaiFrac[iX][iI] /= iDivisor;
+                        m_aaiFrac[iX][iI + m_iFracY / 2] /= iDivisor;
+                    }
                 }
-                Id average;
-                if ((x & step) && (y & step)) {
-                    average = (samples[x-step][y-step] + samples[x+step][y-step] +
-                               samples[x-step][y+step] + samples[x+step][y+step]) >> 2;
-                } else if (x & step) {
-                    average = (samples[x-step][y] + samples[x+step][y]) >> 1;
-                } else if (y & step) {
-                    average = (samples[x][y-step] + samples[x][y+step]) >> 1;
-                } else continue;
-                samples[x][y] = std::clamp(average + rng.Get(spread) - spread / 2, 0, 255);
+            }
+            if (m_iFlags & 1) {
+                for (int iY = 0; iY <= m_iFracY; ++iY) {
+                    for (int iI = 0; iI < m_iFracX / 6; ++iI) {
+                        const int iDivisor = 1 + std::abs(m_iFracX / 12 - iI);
+                        m_aaiFrac[iI][iY] /= iDivisor;
+                        m_aaiFrac[iI + m_iFracX / 2][iY] /= iDivisor;
+                    }
+                }
+            }
+        }
+
+        for (int iX = 0;
+             iX < (m_iFracX >> iPass) + !(m_iFlags & 1); ++iX) {
+            for (int iY = 0;
+                 iY < (m_iFracY >> iPass) + !(m_iFlags & 2); ++iY) {
+                if (iPass == iSmooth) {
+                    if (!pbyHints) {
+                        m_aaiFrac[iX << iPass][iY << iPass] = random.Get(256, "Fractal Gen");
+                    } else {
+                        int iXX = iX % iHintsWidth;
+                        int iYY = iY % iHintsHeight;
+                        int iHintsI = iYY * iHintsWidth + iXX;
+                        m_aaiFrac[iX << iPass][iY << iPass] = pbyHints[iHintsI];
+                    }
+                } else {
+                    int iSum;
+                    if ((iX << iPass) & iScreen) {
+                        if ((iY << iPass) & iScreen) {
+                            iSum = (m_aaiFrac[(iX - 1) << iPass][(iY - 1) << iPass] +
+                                    m_aaiFrac[(iX + 1) << iPass][(iY - 1) << iPass] +
+                                    m_aaiFrac[(iX - 1) << iPass][(iY + 1) << iPass] +
+                                    m_aaiFrac[(iX + 1) << iPass][(iY + 1) << iPass]) >> 2;
+                            iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 2");
+                            iSum -= 1 << (7 - iSmooth + iPass);
+                            iSum = std::min(255, std::max(0, iSum));
+                            m_aaiFrac[iX << iPass][iY << iPass] = iSum;
+                        } else {
+                            iSum = (m_aaiFrac[(iX - 1) << iPass][iY << iPass] +
+                                    m_aaiFrac[(iX + 1) << iPass][iY << iPass]) >> 1;
+                            iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 3");
+                            iSum -= 1 << (7 - iSmooth + iPass);
+                            iSum = std::min(255, std::max(0, iSum));
+                            m_aaiFrac[iX << iPass][iY << iPass] = iSum;
+                        }
+                    } else if ((iY << iPass) & iScreen) {
+                        iSum = (m_aaiFrac[iX << iPass][(iY - 1) << iPass] +
+                                m_aaiFrac[iX << iPass][(iY + 1) << iPass]) >> 1;
+                        iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 4");
+                        iSum -= 1 << (7 - iSmooth + iPass);
+                        iSum = std::min(255, std::max(0, iSum));
+                        m_aaiFrac[iX << iPass][iY << iPass] = static_cast<byte>(iSum);
+                    }
+                }
             }
         }
     }
-    if (rift) TectonicAction(*rift);
-    if (flags & invert)
-        for (Id x = 0; x < columns; ++x)
-            for (Id y = 0; y < rows; ++y) samples[x][y] = 255 - samples[x][y];
+
+    if (pRifts) TectonicAction(pRifts);
+    if (m_iFlags & 32) {
+        for (int iX = 0; iX < m_iFracX; ++iX) {
+            for (int iY = 0; iY < m_iFracY; ++iY) {
+                m_aaiFrac[iX][iY] = 255 - m_aaiFrac[iX][iY];
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2d33430
-void Instance::InitializeHinted(Id w, Id h, Id grain, GameCore::Random& rng, std::span<const std::uint8_t> hints,
-                                Id count, Id options, const Instance* rift, Id exp_x, Id exp_y) {
-    InitializeInternal(w, h, grain, rng, hints, count, options & ~polar, rift, exp_x, exp_y);
+void Instance::InitializeHinted(int iNewXs, int iNewYs, int iGrain,
+                                GameCore::Random& random, byte* pbyHints,
+                                int iHintsLength, int iFlags, Instance* pRifts,
+                                int iFracXExp, int iFracYExp) {
+    InitializeInternal(iNewXs, iNewYs, iGrain, random, pbyHints, iHintsLength,
+                       iFlags & ~8, pRifts, iFracXExp, iFracYExp);
 }
 
 // Linux XP2 RVA 0x2d33470
-void Instance::TectonicAction(const Instance& rift) {
-    for (Id y = 0; y <= rows; ++y) {
-        for (Id i = 0; i < 16; ++i) {
-            const Id center = Id(UInt(rift.samples.at(3 * (columns / 4)).at(y)) * UInt(columns)
-                                 - 128u * UInt(columns)) / 1024;
-            const Id right = YieldX(center + i);
-            const Id left = YieldX(center - i);
-            auto& a = samples.at(right)[y];
-            a = Id(UInt(a) * UInt(i)) / 16;
-            auto& b = samples.at(left)[y];
-            b = Id(UInt(b) * UInt(i)) / 16;
+void Instance::TectonicAction(Instance* pRifts) {
+    const int* riftColumn = pRifts->m_aaiFrac[3 * (m_iFracX / 4)];
+    for (int y = 0; y <= m_iFracY; ++y) {
+        for (int j = 0, i = 0; j > -16; ++i, --j) {
+            const int center = ((riftColumn[y] - 128) * m_iFracX) / 1024;
+            const int right = YieldX(center + i);
+            const int left = YieldX(center + j);
+            m_aaiFrac[right][y] = (m_aaiFrac[right][y] * i) / 16;
+            m_aaiFrac[left][y] = (m_aaiFrac[left][y] * i) / 16;
         }
     }
-    for (Id y = 0; y <= rows; ++y) samples[columns][y] = samples[0][y];
+    for (int y = 0; y <= m_iFracY; ++y) {
+        m_aaiFrac[m_iFracX][y] = m_aaiFrac[0][y];
+    }
 }
 
 // Linux XP2 RVA 0x2d335d0
-Id Instance::GetHeight(Id x, Id y) const {
-    if (x < 0 || y < 0 || x >= width || y >= height) return 0;
-    const Id sx = x * scale_x, sy = y * scale_y;
-    const Id i = std::min(sx / 1000, columns - 1);
-    const Id j = std::min(sy / 1000, rows - 1);
-    if (UInt(i | j) > 255) return 0;
-    const UInt dx = sx - i * 1000, dy = sy - j * 1000;
-    const auto row = [&](Id r) {
-        return (1000 - dx) * UInt(samples[i][r]) + dx * UInt(samples[i+1][r]);
-    };
-    const Id value = Id(row(j) * (1000 - dy) + row(j+1) * dy) / 1000000;
-    const Id clipped = std::clamp(value, 0, 255);
-    return flags & percent ? clipped * 100 >> 8 : clipped;
+int Instance::GetHeight(int iX, int iY) {
+    if (iX < 0 || iX >= m_iXs) return 0;
+    if (iY < 0 || iY >= m_iYs) return 0;
+
+    const int iScaledX = iX * m_iXInc;
+    int iLowX = iScaledX / 1000;
+    if (iLowX >= m_iFracX) iLowX = m_iFracX - 1;
+    const int iScaledY = iY * m_iYInc;
+    int iLowY = iScaledY / 1000;
+    if (iLowY >= m_iFracY) iLowY = m_iFracY - 1;
+    if (static_cast<unsigned int>(iLowX | iLowY) > 255) return 0;
+
+    int iErrX = iScaledX - iLowX * 1000;
+    int iErrY = iScaledY - iLowY * 1000;
+    int iSum = (1000 - iErrX) * (1000 - iErrY) * m_aaiFrac[iLowX][iLowY];
+    iSum += iErrX * (1000 - iErrY) * m_aaiFrac[iLowX + 1][iLowY];
+    iSum += (1000 - iErrX) * iErrY * m_aaiFrac[iLowX][iLowY + 1];
+    iSum += iErrX * iErrY * m_aaiFrac[iLowX + 1][iLowY + 1];
+    int iHeight = iSum / 1000000;
+    iHeight = std::min(255, std::max(0, iHeight));
+    if (m_iFlags & 4) {
+        return iHeight * 100 / 256;
+    } else {
+        return iHeight;
+    }
 }
 
 // Linux XP2 RVA 0x2d33700
-Id Instance::GetHeightFromPercent(Id value) const {
-    value = std::clamp(value, 0, 100);
-    Id low = 0, high = 255, probe = value * 255 / 100;
-    while (probe != low) {
-        Id below = 0;
-        for (Id x = 0; x < columns; ++x)
-            for (Id y = 0; y < rows; ++y) below += samples[x][y] < probe;
-        if (below * 100 / (columns * rows) > value) high = probe;
-        else low = probe;
-        probe = (low + high) / 2;
+int Instance::GetHeightFromPercent(int iPercent) {
+    if (iPercent < 0) iPercent = 0;
+    if (iPercent > 100) iPercent = 100;
+    int iLow = 0;
+    int iHigh = 255;
+    int iProbe = iPercent * 255 / 100;
+    while (iProbe != iLow) {
+        int iBelow = 0;
+        for (int iX = 0; iX < m_iFracX; ++iX) {
+            for (int iY = 0; iY < m_iFracY; ++iY) {
+                iBelow += m_aaiFrac[iX][iY] < iProbe;
+            }
+        }
+        const bool bAbove = iBelow * 100 / (m_iFracX * m_iFracY) > iPercent;
+        const int iMidpointBound = bAbove ? iLow : iHigh;
+        if (!bAbove) iLow = iProbe;
+        if (bAbove) iHigh = iProbe;
+        iProbe = (iMidpointBound + iProbe) / 2;
     }
-    return probe;
+    return iProbe;
 }
 
 // Linux XP2 RVA 0x2d33810
-Id Instance::YieldX(Id x) const {
-    if (x < 0) return x + columns;
-    return x >= columns ? x - columns : x;
+int Instance::YieldX(int iBadX) {
+    if (iBadX < 0) return iBadX + m_iFracX;
+    if (iBadX >= m_iFracX) return iBadX - m_iFracX;
+    return iBadX;
 }
 
 // Linux XP2 RVA 0x2d33830
-void Instance::RidgeBuilder(GameCore::Random& rng, Id seed_count, Id ridge_flags, Id ridge_weight,
-                            Id fractal_weight) {
-    if (columns <= 0 || rows <= 0) throw std::logic_error("ridges require an initialized fractal");
-    std::vector<Seed> seeds;
-    seed_count = std::max(seed_count, 3);
-    seeds.reserve(seed_count);
-    const auto crowded = [&](Id q, Id r) {
-        return std::ranges::any_of(seeds, [&](const Seed& other) {
-            return Simulation::Hexspace::Distance(q - other.q, r - other.r) <= 6;
-        });
-    };
-    for (Id i = 0; i < seed_count; ++i) {
-        const Id r = rng.Get(rows);
-        Seed seed{Simulation::Hexspace::PlotXToX(rng.Get(columns), r), r, 0, 0, 0};
-        if (rng.Get(7) >= 3) seed.bias = rng.Get(7) - 3;
-        seed.direction = rng.Get(6);
-        if (rng.Get(8) >= 4) seed.strength = rng.Get(8) - 4;
-        Id retries = 0;
-        while (crowded(seed.q, seed.r)) {
-            // XP2 would loop forever on a saturated grid. Only reject when
-            // no legal retry coordinate exists, never cap a feasible search.
-            if (++retries == columns * rows) {
-                bool available = false;
-                for (Id x = 0; !available && x < columns; ++x)
-                    for (Id y = 0; !available && y < rows; ++y) available = !crowded(x, y);
-                if (!available) throw std::domain_error("no separated ridge seed available");
-                retries = 0;
-            }
-            // Retries draw X first and use the raw draw as axial X.
-            seed.q = rng.Get(columns);
-            seed.r = rng.Get(rows);
-        }
-        seeds.push_back(seed);
-    }
+void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
+                            int iRidgeFlags, int iBlendRidge, int iBlendFract) {
+    if (iNumVoronoiSeeds < 3) iNumVoronoiSeeds = 3;
+    using Allocator = ::Types::LinearAlloc::DefaultInline<VoronoiSeed, 256, 51, 0>;
+    ::Types::Vector<VoronoiSeed, Allocator> vVoronoiSeeds;
+    vVoronoiSeeds.reserve(iNumVoronoiSeeds);
 
-    const Id weight = std::max(Id(UInt(ridge_weight) + UInt(fractal_weight)), 1);
-    for (Id x = 0; x < columns; ++x) {
-        for (Id y = 0; y < rows; ++y) {
-            const Id q = Simulation::Hexspace::PlotXToX(x, y);
-            Id nearest = std::numeric_limits<Id>::max(), second = nearest;
-            for (const Seed& seed : seeds) {
-                Id distance = Simulation::Hexspace::Distance(q - seed.q, y - seed.r);
-                if (ridge_flags) {
-                    distance += seed.bias + rng.Get(3);
-                    const Id dir = EstimateDirection(seed.q - q, seed.r - y);
-                    if (dir == seed.direction) distance -= seed.strength;
-                    else if (dir == (seed.direction + 3) % 6) distance += seed.strength;
-                    distance = std::max(distance, 1);
+    for (int iThisVoronoiSeedIndex = 0;
+         iThisVoronoiSeedIndex < iNumVoronoiSeeds;
+         ++iThisVoronoiSeedIndex) {
+        VoronoiSeed thisVoronoiSeed;
+        thisVoronoiSeed.m_iHexspaceY = random.Get(m_iFracY, "Ridge Gen 1");
+        thisVoronoiSeed.m_iHexspaceX = GameCore::Map::Hexspace::PlotXToX(
+            random.Get(m_iFracX, "Ridge Gen 2"), thisVoronoiSeed.m_iHexspaceY);
+
+        thisVoronoiSeed.m_iWeakness = random.Get(7, "Ridge Gen 3") < 3
+            ? 0 : random.Get(7, "Ridge Gen 3") - 3;
+        thisVoronoiSeed.m_eBiasDirection = random.Get(6, "Ridge Gen 4");
+        thisVoronoiSeed.m_iDirectionalBiasStrength = random.Get(8, "Ridge Gen 5") < 4
+            ? 0 : random.Get(8, "Ridge Gen 5") - 4;
+
+        bool bNeedToRecheck = true;
+        while (bNeedToRecheck) {
+            bNeedToRecheck = false;
+            for (int iThatVoronoiSeedIndex = 0;
+                 iThatVoronoiSeedIndex < iThisVoronoiSeedIndex;
+                 ++iThatVoronoiSeedIndex) {
+                int iDistanceBetweenVoronoiSeeds =
+                    GameCore::Map::Hexspace::Distance(
+                        thisVoronoiSeed.m_iHexspaceX -
+                            vVoronoiSeeds[iThatVoronoiSeedIndex].m_iHexspaceX,
+                        thisVoronoiSeed.m_iHexspaceY -
+                            vVoronoiSeeds[iThatVoronoiSeedIndex].m_iHexspaceY);
+                if (iDistanceBetweenVoronoiSeeds <= 6) {
+                    thisVoronoiSeed.m_iHexspaceX =
+                        random.Get(m_iFracX, "Ridge Gen 6");
+                    thisVoronoiSeed.m_iHexspaceY =
+                        random.Get(m_iFracY, "Ridge Gen 7");
+                    bNeedToRecheck = true;
+                    break;
                 }
-                if (distance < nearest) {
-                    second = nearest;
-                    nearest = distance;
-                } else second = std::min(second, distance);
             }
-            const Id ridge = nearest * 255 / second;
-            samples[x][y] = Id(UInt(ridge) * UInt(ridge_weight) +
-                               UInt(samples[x][y]) * UInt(fractal_weight)) / weight;
+        }
+        vVoronoiSeeds.push_back(thisVoronoiSeed);
+    }
+
+    for (int iX = 0; iX < m_iFracX; ++iX) {
+        for (int iY = 0; iY < m_iFracY; ++iY) {
+            int iThisHexX = GameCore::Map::Hexspace::PlotXToX(iX, iY);
+            int iClosestSeed = 0x7fffffff;
+            int iNextClosestSeed = 0x7fffffff;
+            for (int iThisVoronoiSeedIndex = 0;
+                 iThisVoronoiSeedIndex < iNumVoronoiSeeds;
+                 ++iThisVoronoiSeedIndex) {
+                int iModifiedHexspaceDistance = GameCore::Map::Hexspace::Distance(
+                    iThisHexX - vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceX,
+                    iY - vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceY);
+                if (iRidgeFlags) {
+                    iModifiedHexspaceDistance +=
+                        vVoronoiSeeds[iThisVoronoiSeedIndex].m_iWeakness;
+                    iModifiedHexspaceDistance += random.Get(3, "Ridge Gen 8");
+                    GameCore::DirectionTypes eRelativeDirection =
+                        GameCore::Fractal::EstimateDirection(
+                            vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceX - iThisHexX,
+                            vVoronoiSeeds[iThisVoronoiSeedIndex].m_iHexspaceY - iY);
+                    if (eRelativeDirection == static_cast<GameCore::DirectionTypes>(
+                                                  vVoronoiSeeds[iThisVoronoiSeedIndex].m_eBiasDirection)) {
+                        iModifiedHexspaceDistance -=
+                            vVoronoiSeeds[iThisVoronoiSeedIndex].m_iDirectionalBiasStrength;
+                    } else if (eRelativeDirection == static_cast<GameCore::DirectionTypes>(
+                                                         (vVoronoiSeeds[iThisVoronoiSeedIndex].m_eBiasDirection + 3) % 6)) {
+                        iModifiedHexspaceDistance +=
+                            vVoronoiSeeds[iThisVoronoiSeedIndex].m_iDirectionalBiasStrength;
+                    }
+                    if (iModifiedHexspaceDistance < 1) iModifiedHexspaceDistance = 1;
+                }
+                if (iModifiedHexspaceDistance < iClosestSeed) {
+                    iNextClosestSeed = iClosestSeed;
+                    iClosestSeed = iModifiedHexspaceDistance;
+                } else if (iModifiedHexspaceDistance < iNextClosestSeed) {
+                    iNextClosestSeed = iModifiedHexspaceDistance;
+                }
+            }
+            int iRidgeHeight = iClosestSeed * 255 / iNextClosestSeed;
+            m_aaiFrac[iX][iY] = (iRidgeHeight * iBlendRidge +
+                                 m_aaiFrac[iX][iY] * iBlendFract) /
+                                (iBlendRidge + iBlendFract > 0 ? iBlendRidge + iBlendFract : 1);
         }
     }
 }
-
 } // namespace GameCore::Fractal
-
-namespace Simulation::Fractal {
-void InitializeMap(GameCore::Fractal::Instance& fractal, GameCore::Map::Terrain::Builder& terrain, Id grain, Id extra_flags,
-                   const GameCore::Fractal::Instance* rift, Id exp_x, Id exp_y) {
-    const auto [width, height] = terrain.world.build.yields.map.GetGridDimensions();
-    fractal.Initialize(width, height, grain, terrain.GetRandom(), terrain.GetFractalFlags() | extra_flags,
-                       rift, exp_x, exp_y);
-}
-
-} // namespace Simulation::Fractal

@@ -1,523 +1,508 @@
-#include "Simulation/CityTransfer/Roster.hpp"
+#include "ASL/StdLib/Sort.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameCore/Map/Plot/GeographyAccess.inl"
+#include "GameCore/Map/Region/Instance.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "FixedPointT.inl"
+#include "Types/VectorEraseRange.inl"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
-#include "GameCore/Rules/Players/Shared/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "Simulation/OperationActors.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.inl"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationTeamMovement.inl"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
-#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Game/WaterDamageParameters.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/CoordRange.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Unit/Commands/Relocation.hpp"
-#include "GameCore/Unit/Operations/Movement.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "Hex/GridPolicy_Base.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Paradrop.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/Commands/ResultsType.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/MoveTo.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/IdList.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "HEXVec_i.inl"
+#include "HEXVecConstructors.inl"
 
 #include <algorithm>
+#include <climits>
+
+// The equality operation is visible when XP2 instantiates inequality.
+template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
 
 namespace GameCore::AI::BehaviorTree {
-namespace {
-bool pastRally(const PlotCoord& unit, const PlotCoord& rally, const PlotCoord& target) {
-    const auto hex = [](const PlotCoord& p) { return HEXVec_i(Simulation::Hexspace::PlotXToX(p), p.y); };
-    const auto a = hex(unit), b = hex(rally), c = hex(target);
-    const auto product = [](unsigned x, unsigned y, unsigned z) { return (x - y) * (y - z); };
-    return int(product(a.i, b.i, c.i) + product(a.j, b.j, c.j) + product(a.k, b.k, c.k)) < 0;
-}
-
-using MoveCandidates = std::vector<const Unit::Instance*>;
-
-// XP2 expands the connected group one band at a time. Only the most recent
-// band participates in ordering and admitting the next one.
-MoveCandidates::iterator connectedEnd(MoveCandidates& units, const Map::IInstance& map,
-                                      PlotCoord point, int spacing, bool first) {
-    auto start = units.begin();
-    auto end = std::find_if_not(start, units.end(), [&](auto* u) {
-        return map.GetPlotDistance(u->GetLocation(), point) <= spacing;
-    });
-    while (first && spacing > 0 && start != end) {
-        const auto nearest = [&](auto* unit) {
-            int best = -1;
-            for (auto it = start; it != end; ++it) {
-                const auto d = map.GetPlotDistance(unit->GetLocation(), (*it)->GetLocation());
-                if (best < 0 || d < best) best = d;
-            }
-            return best;
-        };
-        std::sort(end, units.end(), [&](auto* a, auto* b) { return nearest(a) < nearest(b); });
-        // The scan at 0x26fb2cd starts at the beginning of the current band.
-        auto next = std::find_if_not(start, units.end(), [&](auto* unit) { return nearest(unit) <= spacing; });
-        start = end;
-        end = next;
-    }
-    return end;
-}
-
-unsigned operationRegion(const Player::Instance& player, const Map::IInstance::Plot* plot) {
-    if (!plot || !player.game->map_instance) return UINT32_MAX;
-    const auto* region = player.game->map_instance->View(plot->index).GetRegion();
-    return region ? region->GetID() : UINT32_MAX;
-}
-
-void alternateDestination(Player::Instance& player, Unit::Instance& unit, PlotCoord& destination, int radius) {
-    const auto& map = *player.game->map;
-    const auto& occupants = player.game->grants->occupants;
-    const auto& formations = *player.game->commands->worlds.formation;
-    const auto region = operationRegion(player, map.GetPlot(destination));
-    const auto center = destination;
-    int best = -1;
-    bool sameRegion = false;
-    map.IterateNeighbors(center, radius, [&](const auto* plot) {
-        const auto candidate = operationRegion(player, plot);
-        const bool same = candidate != UINT32_MAX && candidate == region;
-        const auto distance = map.GetPlotDistance(unit.GetLocation(), plot->location);
-        if (best != -1 && (same == sameRegion ? distance >= best : !same)) return;
-        if (unit.GetPlot(map) != plot) {
-            const auto layer = unit.GetLocationLayer(occupants);
-            for (const auto& other : occupants.GetUnits(plot->location, layer)) {
-                if (int(other.GetOwner()) == unit.GetOwner() &&
-                    !formations.CanAddUnit(unit.GetOwner(), unit.GetFormationID(*player.game->grants), other.GetID())) return;
-            }
-        }
-        if (!player.game->grants->IsValidLocation(unit, plot->location, 0, nullptr, INT32_MAX)) return;
-        best = distance;
-        destination = plot->location;
-        sameRegion = same;
-    });
-}
-
-void operationParadrop(Player::Instance& player, Unit::Instance& unit, PlotCoord destination) {
-    auto& commands = *player.game->commands;
-    Simulation::UnitCommands::Actor actor{commands.worlds.formation->operations(unit), unit, nullptr,
-                                          &player.game->processor};
-    Unit::Commands::Request request;
-    Simulation::UnitCommands::Values results;
-    if (!Unit::Commands::Paradrop::MakeRequests(commands, PlotCoord::Default(), request) ||
-        !commands.CanStart(actor, request, false, &results)) return;
-    const auto& map = *player.game->map;
-    const auto* plot = map.GetPlot(destination);
-    int best = -1, selected = -1;
-    for (auto index : results.arrays[Simulation::RelocationCommands::targets]) {
-        const auto distance = map.GetPlotDistance(plot ? plot->index : -1, index);
-        if (best < 0 || distance < best) {
-            best = distance;
-            selected = index;
-        }
-    }
-    if (selected >= 0 && Unit::Commands::Paradrop::MakeRequests(commands, map.GetPlotXY(selected), request))
-        commands.Execute(actor, request);
-}
-} // namespace
 
 // Linux XP2 RVA 0x26fa1d0
-GameCore::AI::BehaviorTree::ACTION_STATE OperationMoveNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    using enum ACTION_STATE;
-    auto& state = data.get<OperationMoveData>();
-    state.GoodPosition = false;
-    if (!Simulation::operationNpc(owner.game->GetConfiguration(owner.id))) return BT_FAILURE;
-    auto* operation = currentTree.EditOperation();
-    if (!operation) return BT_ERROR;
-    const auto& map = *owner.game->map;
-    const int spacing = state.InterUnitDistance.Get() ? *state.InterUnitDistance.Get() : 1;
-    const int near = state.NearestUnit.Get() ? *state.NearestUnit.Get() : 0;
-    if (near < 0) return BT_ERROR;
-    if (state.LeaderAiType == UnitAITypes{0}) {
-        state.LeaderAiType = UnitAITypes{-1};
-        if (const auto* tag = state.LeaderUnitTag.Get()) {
-            const auto hash = Utilities::MakeHash(tag->c_str());
-            for (const auto& type : Definitions::GetUnitAiTypeDefinitions()) {
-                if (type->GetAiTypeHash() != hash) continue;
-                state.LeaderAiType = UnitAITypes(type->GetCollectionIndex());
-                break;
-            }
+ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
+    OperationMoveData & myData = data.OperationMove;
+    myData.GoodPosition = false;
+    Operation::Operation * op = currentTree.EditOperation();
+    const Map::Instance * map = Context::Globals::GetMap();
+
+    int groupingDistance = myData.InterUnitDistance.Get() ? *myData.InterUnitDistance.Get() : 1;
+    int goalDistance = myData.NearestUnit.Get() ? *myData.NearestUnit.Get() : 0;
+    if (goalDistance < 0) return ACTION_STATE::BT_ERROR;
+
+    if (myData.LeaderAiType == static_cast<UnitAITypes>(0)) {
+        myData.LeaderAiType = static_cast<UnitAITypes>(-1);
+        if (myData.LeaderUnitTag.Get()) {
+            uint leaderHash = myData.LeaderUnitTag.Get()
+                ? Utilities::MakeHash(myData.LeaderUnitTag.Get()->c_str()) : static_cast<uint>(-1);
+            const auto & aiTypes = Definitions::GetUnitAiTypeDefinitions();
+            auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(),
+                [&leaderHash](const Definition::UnitAiType * const & aiType) {
+                    return aiType->GetAiTypeHash() == leaderHash;
+                });
+            if (aiTypeRef != aiTypes.end())
+                myData.LeaderAiType = static_cast<UnitAITypes>((*aiTypeRef)->GetCollectionIndex());
         }
     }
-    if (!state.VerifyRequestId)
-        for (auto& team : *operation) state.VerifyRequestId = team.AddUnitList();
-    if (!state.RequestId)
-        for (auto& team : *operation) state.RequestId = team.AddUnitList();
 
-    const auto find = [&](unsigned id) { return owner.roster->grants.FindByID(id); };
-    const auto leader = [&](const Unit::Instance* unit) {
-        return UnitProduction::HasUnitAiType(UnitTypes(unit->GetType()), state.LeaderAiType);
-    };
-    const bool needLeader = state.LeaderAiType != UnitAITypes{-1};
-    bool first = true, waitingForLeader = false;
-    for (auto& team : *operation) {
-        if (team.IsReady(&owner, operation->IsEmergencyOperation()) && !team.size()) continue;
-        const int position = state.MovePosition.Get() ? *state.MovePosition.Get() : 1;
-        if (unsigned(position) >= team.m_opPositions.size()) return BT_ERROR;
-        auto point = team.GetOpPosition(Operation::OPERATION_POINTS(position));
-        if (!point.IsValid()) return position == 0 ? BT_SUCCESS : BT_FAILURE;
-        IdList verify;
-        if (state.VerifyRequestId && team.HasUnitList(state.VerifyRequestId)) {
-            verify = team.GetUnitList(state.VerifyRequestId);
-            if (team.GetUnitListLocation(state.VerifyRequestId) != point) verify.clear();
+    bool nonverifyingLeader = false;
+    if (!myData.VerifyRequestId) {
+        for (auto & team : *op) myData.VerifyRequestId = team.AddUnitList();
+    }
+    if (!myData.RequestId) {
+        for (auto & team : *op) myData.RequestId = team.AddUnitList();
+    }
+
+    bool isFirstTeam = true;
+    for (auto & team : *op) {
+        if (team.IsReady(&owner, op->IsEmergencyOperation()) && !team.size()) continue;
+
+        // XP2 assumes that a supplied position indexes the operation points for this team.
+        PlotCoord goal = team.GetOpPosition(myData.MovePosition.Get()
+            ? static_cast<Operation::OPERATION_POINTS>(*myData.MovePosition.Get()) : Operation::OP_TARGET_POSITION);
+        if (!goal.IsValid()) {
+            return myData.MovePosition.Get() && *myData.MovePosition.Get() == Operation::OP_RALLY_POSITION
+                ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
+        }
+
+        IdList nonVerifyingUnits;
+        if (myData.VerifyRequestId && team.HasUnitList(static_cast<uint>(myData.VerifyRequestId))) {
+            nonVerifyingUnits = team.GetUnitList(static_cast<uint>(myData.VerifyRequestId));
+            if (team.GetUnitListLocation(static_cast<uint>(myData.VerifyRequestId)) != goal)
+                nonVerifyingUnits.clear();
         } else {
-            for (auto id : team) verify.push_back(id);
+            for (unsigned int unitId : team) nonVerifyingUnits.push_back(unitId);
         }
-        if (!state.IgnoreNewRecruits.Get() || !*state.IgnoreNewRecruits.Get()) {
-            const auto& recruits = team.GetNewUnits();
-            verify.insert(verify.end(), recruits.begin(), recruits.end());
+        if (!myData.IgnoreNewRecruits.Get() || !*myData.IgnoreNewRecruits.Get()) {
+            nonVerifyingUnits.push_back(team.GetNewUnits().data(), static_cast<unsigned int>(team.GetNewUnits().size()));
         }
 
-        bool hasLeader = !needLeader;
-        MoveCandidates units;
+        bool hasLeader = myData.LeaderAiType == UnitAITypes::NO_UNIT_AI;
+        using UnitVector = Types::Vector<const Unit::Instance *, Types::LinearAlloc::Default<1, 0>>;
+        UnitVector units;
         units.reserve(team.size());
-        for (auto id : team) {
-            auto* unit = find(id);
-            if (!unit || owner.GetUnits()->movement.units.at(unit->GetID()).GetMovementModifiers().CanParadrop()) continue;
-            if (std::find(verify.begin(), verify.end(), id) == verify.end()) {
-                units.push_back(unit);
-            } else {
-                if (!needLeader || !leader(unit)) continue;
-                std::erase(verify, unit->GetID());
-                waitingForLeader = true;
-            }
-            if (!needLeader || !leader(unit)) continue;
-            const auto canMove = [&](unsigned flags) {
-                const Simulation::SkipTurn::MoveExecution preview(owner.game->commands->worlds.formation->operations(*unit));
-                return preview.TestMoveTo(point, flags) != 0;
-            };
-            if (unit->GetLocation() == point || canMove(0x14)) {
-                if (position == 0 && pastRally(unit->GetLocation(), point,
-                                             team.GetOpPosition(Operation::OPERATION_POINTS{1}))) return BT_SUCCESS;
-            } else {
-                if (position != 1) return BT_SUCCESS;
-                bool reachable = false;
-                if (operation->HasBackupTarget()) {
-                    operation->SwitchToBackupTarget();
-                    point = operation->GetTargetPoint();
-                    reachable = canMove(0);
+        for (unsigned int unitId : team) {
+            const Unit::Instance * unit = owner.GetUnits().Find(unitId);
+            if (unit && !unit->GetMovementModifiers().CanParadrop()) {
+                if (std::find(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), unitId) != nonVerifyingUnits.end()) {
+                    if (myData.LeaderAiType != UnitAITypes::NO_UNIT_AI &&
+                        UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
+                        nonVerifyingUnits.erase(
+                            std::remove(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), unit->GetID()),
+                            nonVerifyingUnits.end());
+                        nonverifyingLeader = true;
+                    }
+                } else {
+                    units.push_back(unit);
                 }
-                // XP2 tests the resolved role index, including zero after tag lookup.
-                if (!reachable) {
-                    if (state.LeaderAiType != UnitAITypes{0}) return BT_FAILURE;
-                    const auto* plot = unit->GetPlot(map);
-                    const auto* world = Context::Globals::GetMap();
-                    if (!plot || !world || !owner.grand_strategic_ai) return BT_FAILURE;
-                    const auto* area = world->View(plot->index).GetArea();
-                    if (!area || owner.GetGrandStrategicAI().GetBestSettleLocationInArea(point, area->first) <= 0 ||
-                        !canMove(0)) return BT_FAILURE;
-                    operation->SetTargetAndRallyPoints(point, point);
-                }
-            }
-            hasLeader = true;
-        }
-        if (!currentTree.CanRecruit() && !hasLeader) return BT_FAILURE;
 
-        const auto distance = [&](const Unit::Instance* unit) { return map.GetPlotDistance(unit->GetLocation(), point); };
-        const auto closer = [&](auto* a, auto* b) { return distance(a) < distance(b); };
-        std::stable_sort(units.begin(), units.end(), closer);
-        bool reachable = false;
-        if (first && !units.empty()) {
-            state.GoodPosition = distance(units.front()) <= near;
-            reachable = state.GoodPosition;
-            if (!state.GoodPosition) {
-                auto* selected = units.front();
-                if (hasLeader) {
-                    auto it = std::find_if(units.begin(), units.end(), leader);
-                    if (it != units.end()) selected = *it;
+                if (myData.LeaderAiType != UnitAITypes::NO_UNIT_AI &&
+                    UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
+                    if (unit->GetLocation() != goal &&
+                        Formation::Movement::TestMoveTo(unit->GetFormation(), goal, 0x14) == 0) {
+                        if (myData.MovePosition.Get() && *myData.MovePosition.Get() != Operation::OP_TARGET_POSITION)
+                            return ACTION_STATE::BT_SUCCESS;
+                        bool hasGoodTarget = false;
+                        if (op->HasBackupTarget()) {
+                            op->SwitchToBackupTarget();
+                            goal = op->GetTargetPoint();
+                            hasGoodTarget = Formation::Movement::TestMoveTo(unit->GetFormation(), goal, 0) != 0;
+                        }
+                        if (!hasGoodTarget && myData.LeaderAiType == UnitAITypes::UNITAI_SETTLE && unit->GetPlot()) {
+                            // XP2 expects the settler plot to have an area.
+                            int currentArea = unit->GetPlot()->GetArea()->GetID();
+                            if (owner.GetGrandStrategicAI().GetBestSettleLocationInArea(goal, currentArea) > 0 &&
+                                Formation::Movement::TestMoveTo(unit->GetFormation(), goal, 0) != 0) {
+                                op->SetTargetAndRallyPoints(goal, goal);
+                                hasGoodTarget = true;
+                            }
+                        }
+                        if (!hasGoodTarget) return ACTION_STATE::BT_FAILURE;
+                    } else if (myData.MovePosition.Get() && *myData.MovePosition.Get() == Operation::OP_RALLY_POSITION) {
+                        const PlotCoord targetPos = team.GetOpPosition(Operation::OP_TARGET_POSITION);
+                        const HEXVec_i unitPosHex(Map::Hexspace::PlotXToX(unit->GetLocation()), unit->GetLocation().y);
+                        const HEXVec_i goalPosHex(Map::Hexspace::PlotXToX(goal), goal.y);
+                        const HEXVec_i targetPosHex(Map::Hexspace::PlotXToX(targetPos), targetPos.y);
+                        if ((unitPosHex - goalPosHex).dot(goalPosHex - targetPosHex) < 0)
+                            return ACTION_STATE::BT_SUCCESS;
+                    }
+                    hasLeader = true;
                 }
-                if (const auto* planner = selected->GetAiPlanner())
-                    reachable = planner->CanReach(point, 1, true, near, nullptr);
-                IdList dead;
-                for (auto id : verify) {
-                    const auto* unit = find(id);
-                    if (!unit || unit->operations.IsDelayedDeath()) dead.push_back(id);
-                    else if (distance(unit) <= near) {
-                        reachable = state.GoodPosition = true;
-                        units.push_back(unit);
+            }
+        }
+        if (!currentTree.CanRecruit() && !hasLeader) return ACTION_STATE::BT_FAILURE;
+
+        std::stable_sort(units.begin(), units.end(),
+            [&map, &goal](const Unit::Instance * a, const Unit::Instance * b) {
+                return map->GetPlotDistance(a->GetLocation(), goal) <
+                       map->GetPlotDistance(b->GetLocation(), goal);
+            });
+        bool willReachThisTurn = false;
+        if (units.size() && isFirstTeam) {
+            myData.GoodPosition = map->GetPlotDistance(units[0]->GetLocation(), goal) <= goalDistance;
+            willReachThisTurn = myData.GoodPosition;
+            if (!myData.GoodPosition) {
+                const Unit::Instance * unit = units[0];
+                if (hasLeader) {
+                    auto leader = std::find_if(units.begin(), units.end(), [&myData](const Unit::Instance * unit) {
+                        return UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType);
+                    });
+                    if (leader != units.end()) unit = *leader;
+                }
+                if (unit->GetAiPlanner() &&
+                    unit->GetAiPlanner()->CanReach(goal, 1, true, static_cast<uint>(goalDistance), nullptr)) {
+                    willReachThisTurn = true;
+                }
+            }
+            if (!myData.GoodPosition && nonVerifyingUnits.size()) {
+                IdList deadUnits;
+                for (const unsigned int & unitId : nonVerifyingUnits) {
+                    Unit::Instance * const nonVerifyingUnit = owner.GetUnits().Find(unitId);
+                    if (!nonVerifyingUnit || nonVerifyingUnit->IsDelayedDeath()) {
+                        deadUnits.push_back(unitId);
+                    } else if (map->GetPlotDistance(nonVerifyingUnit->GetLocation(), goal) <= goalDistance) {
+                        willReachThisTurn = myData.GoodPosition = true;
+                        units.push_back(nonVerifyingUnit);
                     }
                 }
-                std::erase_if(verify, [&](auto id) { return std::find(dead.begin(), dead.end(), id) != dead.end(); });
-                if (state.GoodPosition) {
-                    std::stable_sort(units.begin(), units.end(), closer);
-                    std::erase_if(verify, [&](auto id) {
-                        return std::ranges::any_of(units, [&](auto* unit) { return unit->GetID() == id; });
+                auto removePt = std::remove_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(),
+                    [&](unsigned int unitId) {
+                        return std::find(deadUnits.begin(), deadUnits.end(), unitId) != deadUnits.end();
                     });
+                nonVerifyingUnits.erase(removePt, nonVerifyingUnits.end());
+                if (myData.GoodPosition) {
+                    std::stable_sort(units.begin(), units.end(),
+                        [&map, &goal](const Unit::Instance * a, const Unit::Instance * b) {
+                            return map->GetPlotDistance(a->GetLocation(), goal) <
+                                   map->GetPlotDistance(b->GetLocation(), goal);
+                        });
+                    auto removePt = std::remove_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(),
+                        [&](unsigned int unitId) {
+                            return std::find_if(units.begin(), units.end(), [unitId](const Unit::Instance * unit) {
+                                return unit->GetID() == unitId;
+                            }) != units.end();
+                        });
+                    nonVerifyingUnits.erase(removePt, nonVerifyingUnits.end());
                 }
             }
-        } else if (!verify.empty()) {
-            MoveCandidates saved;
-            for (auto id : verify)
-                if (auto* unit = find(id)) saved.push_back(unit);
-            if (!saved.empty()) {
-                std::stable_sort(saved.begin(), saved.end(), closer);
-                units.push_back(saved.front());
-                const auto promoted = std::find(verify.begin(), verify.end(), saved.front()->GetID());
-                if (promoted != verify.end()) verify.erase(promoted);
-                reachable = state.GoodPosition = distance(units.front()) <= near;
+        } else if (nonVerifyingUnits.size()) {
+            Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0>> nonVerUnits;
+            for (auto it = nonVerifyingUnits.begin(); it != nonVerifyingUnits.end(); ++it) {
+                Unit::Instance * unit = owner.GetUnits().Find(*it);
+                if (unit) nonVerUnits.push_back(unit);
+            }
+            if (nonVerUnits.size()) {
+                std::stable_sort(nonVerUnits.begin(), nonVerUnits.end(),
+                    [&map, &goal](const Unit::Instance * a, const Unit::Instance * b) {
+                        return map->GetPlotDistance(a->GetLocation(), goal) <
+                               map->GetPlotDistance(b->GetLocation(), goal);
+                    });
+                units.push_back(*nonVerUnits.begin());
+                IDType promotedId = (*nonVerUnits.begin())->GetID();
+                nonVerifyingUnits.erase(std::find_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(),
+                    [promotedId](unsigned int id) { return id == promotedId; }));
+                willReachThisTurn = myData.GoodPosition = map->GetPlotDistance(units[0]->GetLocation(), goal) <= goalDistance;
             }
         }
-        if (state.AlwaysRunning.Get() && *state.AlwaysRunning.Get()) {
-            state.GoodPosition = false;
-            return BT_RUNNING;
-        }
-        if (!waitingForLeader && (reachable || state.GoodPosition) && position == 1) return BT_SUCCESS;
 
-        auto connected = connectedEnd(units, map, point, spacing, first);
-        if (first && spacing && 2 * (units.end() - connected) >= std::ssize(units)) state.GoodPosition = false;
-        if (team.HasUnitList(state.RequestId)) team.GetUnitList(state.RequestId).clear();
-        waitingForLeader = false;
-        if (spacing > 0 && !verify.empty()) {
-            // XP2 scans the tail before erasing it. Copy retained IDs forward
-            // explicitly so the values left in that tail are well-defined.
-            auto removed = verify.begin();
-            for (auto id : verify) {
-                const auto* unit = find(id);
-                if (!unit) continue;
-                if (std::none_of(units.begin(), connected, [&](auto* member) {
-                    return map.GetPlotDistance(unit->GetLocation(), member->GetLocation()) <= spacing;
-                })) *removed++ = id;
+        if (myData.AlwaysRunning.Get() && *myData.AlwaysRunning.Get()) {
+            myData.GoodPosition = false;
+            return ACTION_STATE::BT_RUNNING;
+        }
+        if (!nonverifyingLeader && (willReachThisTurn || myData.GoodPosition) &&
+            (!myData.MovePosition.Get() || *myData.MovePosition.Get() == Operation::OP_TARGET_POSITION))
+            return ACTION_STATE::BT_SUCCESS;
+
+        auto start = units.begin();
+        auto connected = std::find_if_not(units.begin(), units.end(), [groupingDistance, goal, &map](const Unit::Instance * unit) {
+            return map->GetPlotDistance(unit->GetLocation(), goal) <= groupingDistance;
+        });
+        const auto coherenceSort = [&start, &connected, &map](const Unit::Instance * a, const Unit::Instance * b) {
+            int bestA = -1;
+            for (auto it = start; it != connected; ++it) {
+                const int distance = map->GetPlotDistance(a->GetLocation(), (*it)->GetLocation());
+                if (bestA < 0 || distance <= bestA) bestA = distance;
             }
-            for (auto it = removed; it != verify.end(); ++it) {
-                if (auto* unit = find(*it); unit && distance(unit) <= near) {
-                    state.GoodPosition = true;
+            int bestB = -1;
+            for (auto it = start; it != connected; ++it) {
+                const int distance = map->GetPlotDistance(b->GetLocation(), (*it)->GetLocation());
+                if (bestB < 0 || distance <= bestB) bestB = distance;
+            }
+            return bestA < bestB;
+        };
+        const auto inFlock = [&start, &connected, &groupingDistance, &map](const Unit::Instance * unit) {
+            for (auto it = start; it != connected; ++it) {
+                if (map->GetPlotDistance(unit->GetLocation(), (*it)->GetLocation()) <= groupingDistance)
+                    return true;
+            }
+            return false;
+        };
+        if (isFirstTeam && groupingDistance > 0) {
+            while (start != connected) {
+                const auto endIndex = std::distance(start, connected);
+                ASL::StdLib::Sort::sort(connected, units.end(), coherenceSort);
+                connected = start + endIndex;
+                auto next = std::find_if_not(start, units.end(), inFlock);
+                start = connected;
+                connected = next;
+            }
+        }
+        const uint numOutsideFlock = static_cast<uint>(std::distance(connected, units.end()));
+        myData.GoodPosition &= !isFirstTeam || !groupingDistance || 2 * numOutsideFlock < units.size();
+        if (team.HasUnitList(static_cast<uint>(myData.RequestId)))
+            team.GetUnitList(static_cast<uint>(myData.RequestId)).clear();
+        nonverifyingLeader = false;
+        if (groupingDistance > 0 && nonVerifyingUnits.size()) {
+            start = units.begin();
+            auto nonVerifyingSort =
+                [&start, &connected, &groupingDistance, &map, &owner](const unsigned int & unitId) {
+                    const Unit::Instance * unit = owner.GetUnits().Find(unitId);
+                    if (!unit) return true;
+                    for (auto member = start; member != connected; ++member) {
+                        if (*member && map->GetPlotDistance(unit->GetLocation(), (*member)->GetLocation()) <= groupingDistance)
+                            return true;
+                    }
+                    return false;
+                };
+            auto removePt = std::remove_if(nonVerifyingUnits.begin(), nonVerifyingUnits.end(), nonVerifyingSort);
+            for (auto it = removePt; it != nonVerifyingUnits.end(); ++it) {
+                Unit::Instance * unit = owner.GetUnits().Find(*it);
+                if (unit && map->GetPlotDistance(unit->GetLocation(), goal) <= goalDistance) {
+                    myData.GoodPosition = true;
                     break;
                 }
             }
-            verify.erase(removed, verify.end());
-            if (needLeader)
-                for (auto id : verify)
-                    if (auto* unit = find(id); unit && leader(unit)) waitingForLeader = true;
-            if (team.HasUnitList(state.VerifyRequestId)) team.GetUnitList(state.VerifyRequestId) = verify;
-            if (team.HasUnitListLocation(state.VerifyRequestId)) team.GetUnitListLocation(state.VerifyRequestId) = point;
+            nonVerifyingUnits.erase(removePt, nonVerifyingUnits.end());
+            if (myData.LeaderAiType != UnitAITypes::NO_UNIT_AI) {
+                for (unsigned int & unitId : nonVerifyingUnits) {
+                    Unit::Instance * unit = owner.GetUnits().Find(unitId);
+                    if (unit && UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType))
+                        nonverifyingLeader = true;
+                }
+            }
+            if (team.HasUnitList(static_cast<uint>(myData.VerifyRequestId)))
+                team.GetUnitList(static_cast<uint>(myData.VerifyRequestId)) = nonVerifyingUnits;
+            if (team.HasUnitListLocation(static_cast<uint>(myData.VerifyRequestId)))
+                team.GetUnitListLocation(static_cast<uint>(myData.VerifyRequestId)) = goal;
         }
-        first = false;
+        isFirstTeam = false;
     }
-    return !waitingForLeader && state.GoodPosition ? BT_SUCCESS : BT_RUNNING;
-}
-
-// XP2 pending 0x26fb920
-const char * OperationMoveNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26fb920: push   rbp
-    0x26fb921: push   r15
-    0x26fb923: push   r14
-    0x26fb925: push   r13
-    0x26fb927: push   r12
-    0x26fb929: push   rbx
-    0x26fb92a: push   rax
-    0x26fb92b: mov    r14,rcx
-    0x26fb92e: mov    rbp,rdx
-    0x26fb931: mov    r12d,esi
-    0x26fb934: mov    rbx,rdi
-    0x26fb937: call   1f6cfd0 <GameCore::AI::BehaviorTree::SharedData<int const>::Get() const@plt>
-    0x26fb93c: test   rax,rax
-    0x26fb93f: je     26fb94e
-    0x26fb941: mov    rdi,rbx
-    0x26fb944: call   1f6cfd0 <GameCore::AI::BehaviorTree::SharedData<int const>::Get() const@plt>
-    0x26fb949: mov    r13d,DWORD PTR [rax]
-    0x26fb94c: jmp    26fb951
-    0x26fb94e: xor    r13d,r13d
-    0x26fb951: mov    rdi,rbp
-    0x26fb954: call   1e0f690 <GameCore::AI::BehaviorTree::BehaviorTree::GetOperation() const@plt>
-    0x26fb959: mov    r15,rax
-    0x26fb95c: test   r15,r15
-    0x26fb95f: je     26fb98a
-    0x26fb961: lea    rbp,[rip+0x81d974]        # 2f192dc <typeinfo name for GameCore::AI::PlayerComponent+0x8c>
-    0x26fb968: test   r12d,r12d
-    0x26fb96b: je     26fbaae
-    0x26fb971: cmp    r12d,0x5
-    0x26fb975: je     26fbaae
-    0x26fb97b: cmp    BYTE PTR [rbx+0x70],0x0
-    0x26fb97f: je     26fb996
-    0x26fb981: lea    rsi,[rip+0x80b7b3]        # 2f0713b <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x13b>
-    0x26fb988: jmp    26fb99d
-    0x26fb98a: lea    rbp,[rip+0x80b79d]        # 2f0712e <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x12e>
-    0x26fb991: jmp    26fbaae
-    0x26fb996: lea    rsi,[rip+0x80b7b2]        # 2f0714f <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x14f>
-    0x26fb99d: mov    rdi,r14
-    0x26fb9a0: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26fb9a5: mov    rdi,rsp
-    0x26fb9a8: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x26fb9ad: mov    rdi,r15
-    0x26fb9b0: call   1e00fd0 <GameCore::AI::Operation::Operation::begin() const@plt>
-    0x26fb9b5: mov    rbx,rax
-    0x26fb9b8: mov    rdi,r15
-    0x26fb9bb: call   1f57870 <GameCore::AI::Operation::Operation::end() const@plt>
-    0x26fb9c0: mov    r15,rax
-    0x26fb9c3: cmp    rbx,r15
-    0x26fb9c6: je     26fba9b
-    0x26fb9cc: mov    ebp,r13d
-    0x26fb9cf: lea    r12,[rip+0x80b52a]        # 2f06f00 <typeinfo name for GameCore::AI::BehaviorTree::OperationSiegeCityNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_7+0x90>
-    0x26fb9d6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26fb9e0: mov    rdi,rbx
-    0x26fb9e3: mov    esi,r13d
-    0x26fb9e6: call   1eafe00 <GameCore::AI::Operation::OperationTeam::GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS) const@plt>
-    0x26fb9eb: cmp    r13d,0x5
-    0x26fb9ef: ja     26fba80
-    0x26fb9f5: movsxd rcx,DWORD PTR [r12+rbp*4]
-    0x26fb9f9: add    rcx,r12
-    0x26fb9fc: jmp    rcx
-    0x26fb9fe: mov    edx,DWORD PTR [rax]
-    0x26fba00: mov    ecx,DWORD PTR [rax+0x4]
-    0x26fba03: xor    eax,eax
-    0x26fba05: mov    rdi,rsp
-    0x26fba08: lea    rsi,[rip+0x80b74b]        # 2f0715a <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x15a>
-    0x26fba0f: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26fba14: jmp    26fba80
-    0x26fba16: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26fba20: mov    edx,DWORD PTR [rax]
-    0x26fba22: mov    ecx,DWORD PTR [rax+0x4]
-    0x26fba25: xor    eax,eax
-    0x26fba27: mov    rdi,rsp
-    0x26fba2a: lea    rsi,[rip+0x80b75e]        # 2f0718f <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x18f>
-    0x26fba31: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26fba36: jmp    26fba80
-    0x26fba38: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26fba40: mov    edx,DWORD PTR [rax]
-    0x26fba42: mov    ecx,DWORD PTR [rax+0x4]
-    0x26fba45: xor    eax,eax
-    0x26fba47: mov    rdi,rsp
-    0x26fba4a: lea    rsi,[rip+0x80b71f]        # 2f07170 <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x170>
-    0x26fba51: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26fba56: jmp    26fba80
-    0x26fba58: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26fba60: mov    edx,DWORD PTR [rax]
-    0x26fba62: mov    ecx,DWORD PTR [rax+0x4]
-    0x26fba65: xor    eax,eax
-    0x26fba67: mov    rdi,rsp
-    0x26fba6a: lea    rsi,[rip+0x80b717]        # 2f07188 <typeinfo name for GameCore::AI::BehaviorTree::OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData&, GameCore::AI::BehaviorTree::BehaviorTree&, GameCore::AI::BehaviorTree::Manager&, GameCore::Player::Instance&)::$_13+0x188>
-    0x26fba71: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26fba76: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26fba80: mov    rdi,r14
-    0x26fba83: mov    rsi,rsp
-    0x26fba86: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x26fba8b: add    rbx,0x118
-    0x26fba92: cmp    r15,rbx
-    0x26fba95: jne    26fb9e0
-    0x26fba9b: mov    rdi,r14
-    0x26fba9e: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26fbaa3: mov    rbp,rax
-    0x26fbaa6: mov    rdi,rsp
-    0x26fbaa9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26fbaae: mov    rax,rbp
-    0x26fbab1: add    rsp,0x8
-    0x26fbab5: pop    rbx
-    0x26fbab6: pop    r12
-    0x26fbab8: pop    r13
-    0x26fbaba: pop    r14
-    0x26fbabc: pop    r15
-    0x26fbabe: pop    rbp
-    0x26fbabf: ret
-    0x26fbac0: jmp    26fbac6
-    0x26fbac2: jmp    26fbac6
-    0x26fbac4: jmp    26fbac6
-    0x26fbac6: mov    rbx,rax
-    0x26fbac9: mov    rdi,rsp
-    0x26fbacc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26fbad1: mov    rdi,rbx
-    0x26fbad4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26fb920);
+    return !nonverifyingLeader && myData.GoodPosition ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
 }
 
 // Linux XP2 RVA 0x26fbae0
-void OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance & player) {
-    if (!Simulation::operationNpc(player.game->GetConfiguration(player.id))) return;
-    auto& state = data.get<OperationMoveData>();
-    const int position = state.MovePosition.Get() ? *state.MovePosition.Get() : 0;
-    const auto* operation = currentTree.GetOperation();
-    if (!operation) return;
-    const auto& map = *player.game->map;
-    const auto find = [&](unsigned id) { return player.EditUnits()->FindByID(id); };
-    for (const auto& team : *operation) {
-        for (auto id : team) {
-            auto* unit = find(id);
-            if (unit && unit->operations.HasPendingOperations())
-                player.game->commands->worlds.formation->operations(*unit).Clear();
+void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    OperationMoveData & myData = data.OperationMove;
+    Operation::OPERATION_POINTS movePoint = myData.MovePosition.Get()
+        ? static_cast<Operation::OPERATION_POINTS>(*myData.MovePosition.Get()) : Operation::OP_RALLY_POSITION;
+    const Map::Instance * map = Context::Globals::GetMap();
+    const Operation::Operation * op = currentTree.GetOperation();
+
+    for (const auto & team : *op) {
+        for (unsigned int unitId : team) {
+            Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (unit && unit->HasPendingOperations()) Unit::Operations::Manager::Edit().Clear(unit);
         }
     }
-    if (operation->IsReady() && state.GoodPosition && state.LeaderAiType == UnitAITypes{-1}) return;
-    if (!player.IsAI(player.game->config)) return;
-    const bool weaker = operation->GetCombatStrength() < operation->GetTargetStrength();
-    const int spacing = state.InterUnitDistance.Get() ? *state.InterUnitDistance.Get() : 1;
-    for (const auto& team : *operation) {
-        if (unsigned(position) >= team.m_opPositions.size()) continue;
-        const auto& point = team.GetOpPosition(Operation::OPERATION_POINTS(position));
+    if ((op->IsReady() && myData.GoodPosition && myData.LeaderAiType == UnitAITypes::NO_UNIT_AI) ||
+        player.IsHuman()) return;
+
+    const bool moveThroughDanger = op->GetCombatStrength() >= op->GetTargetStrength();
+    int groupingDistance = myData.InterUnitDistance.Get() ? *myData.InterUnitDistance.Get() : 1;
+    for (const auto & team : *op) {
+        const PlotCoord & point = team.GetOpPosition(movePoint);
         if (!point.IsValid()) continue;
-        IdList held;
-        if (state.RequestId && !team.m_memberStorage.empty()) held = team.GetUnitList(state.RequestId);
-        std::vector<Unit::Instance*> moving;
-        for (auto id : team) {
-            auto* unit = find(id);
-            if (!unit || unit->operations.IsDelayedDeath()) continue;
-            const auto moves = FixedPointT<8>::FromRaw(player.GetUnits()->movement.units.at(unit->GetID()).GetMovesRemaining());
-            if (moves == FixedPointT<8>{}) continue;
-            if (std::find(held.begin(), held.end(), id) != held.end()) {
-                player.game->commands->worlds.formation->lifetime.FinishMoves(*unit);
-                player.roster->manager.SetProcessedTurn(unit->GetID(), true);
+        Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0x52137a3f);
+
+        IdList nonMovingUnits;
+        if (myData.RequestId)
+            nonMovingUnits = team.GetUnitList(static_cast<uint>(myData.RequestId));
+        using UnitVector = Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0>>;
+        UnitVector mobileUnits;
+        for (unsigned int unitId : team) {
+            Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath() || unit->GetMovesRemaining() == FixedPoint(0)) continue;
+            if (std::find(nonMovingUnits.begin(), nonMovingUnits.end(), unitId) != nonMovingUnits.end()) {
+                unit->FinishMoves();
+                unit->SetProcessedTurn(true);
+                if (!log) continue;
+                log->Message("%d, %d, %s, Operation Move Nonmoving unit, %s, %d:%d",
+                             Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                             op->GetOpDef().OpName.c_str(),
+                             Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                             unit->GetLocation().x, unit->GetLocation().y);
             } else {
-                moving.push_back(unit);
+                mobileUnits.push_back(unit);
             }
         }
-        std::stable_sort(moving.begin(), moving.end(), [&](auto* a, auto* b) {
-            return map.GetPlotDistance(a->GetLocation(), point) < map.GetPlotDistance(b->GetLocation(), point);
+        std::stable_sort(mobileUnits.begin(), mobileUnits.end(), [&](const Unit::Instance * a, const Unit::Instance * b) {
+            return map->GetPlotDistance(a->GetLocation(), point) < map->GetPlotDistance(b->GetLocation(), point);
         });
-        for (auto* unit : moving) {
-            const auto* planner = unit->GetAiPlanner();
-            const auto* plot = map.GetPlot(point);
-            auto destination = plot ? plot->location : PlotCoord::Default();
-            const bool explore = state.CanExplore.Get() && *state.CanExplore.Get() &&
-                                 !player.game->IsBarbarian(player.id);
-            unsigned flags = explore ? 0x1000 : 0x1001;
-            if (const auto* parameters = Context::Globals::GetParameters();
-                parameters && parameters->PLOT_WATER_DAMAGE_BASE() > 0) flags |= 0x80;
-            if (unit->operations.IsDelayedDeath()) continue;
-            auto& grants = *player.game->grants;
-            auto& orders = player.game->commands->worlds.formation->operations(*unit);
-            if (!orders.formation || !orders.moves || !orders.moves->placement_rules)
-                throw std::logic_error("operation movement requires formation and placement bindings");
-            const auto& group = orders.formation->formation;
-            const auto count = Simulation::FormationCommands::GetUnitCount(group);
-            const auto& rules = *orders.moves->placement_rules;
-            const auto occupants = rules.occupants(point, unit->GetLocationLayer(grants.occupants));
-            const bool unarmed = !unit->health.GetCombat(false);
-            if ((weaker && (unarmed || group.IncludesUnitOfClass(grants, 2))) ||
-                (unarmed && count == 1)) flags |= 8;
-            if (orders.unit.GetDomain() == 2 && !group.IncludesUnitOfClass(grants, 3)) flags |= 0x8000;
-            const bool leader = count <= 1 && UnitProduction::HasUnitAiType(UnitTypes(unit->GetType()), state.LeaderAiType);
-            int radius = std::min(spacing, count > 1 || leader ? 0 : unit->range);
-            if (unit->GetLocation() != destination &&
-                (!grants.IsValidLocation(*unit, destination, 0x40, nullptr, INT32_MAX) ||
-                 rules.HasVisibleEnemyUnit(player.id, occupants) ||
-                 rules.GetFriendlyUnitsOfTypeCount(occupants, false))) {
-                radius = std::max(radius, 1);
-            } else if (spacing > 0 && state.LeaderAiType != UnitAITypes{-1} && count == 1 && !leader) {
-                radius = std::max(radius, 1);
-            }
-            const auto original = destination;
-            const bool reached = planner && planner->CanReach(point, 2, false, radius, &destination);
-            if (radius > 0) {
-                const auto region = operationRegion(player, map.GetPlot(destination));
-                const auto goal = operationRegion(player, plot);
-                if (!reached || (region != UINT32_MAX && goal != UINT32_MAX && region != goal)) {
-                    destination = original;
-                    alternateDestination(player, *unit, destination, radius);
-                    if (!destination.IsValid()) {
-                        destination = point;
-                        flags |= 0x10;
+        for (Unit::Instance * unit : mobileUnits) {
+            const AI::Planning::Instance * unitPlanning = unit->GetAiPlanner();
+            const int pointX = point.x;
+            const int pointY = point.y;
+            const int mapWidth = map->GetGridWidth();
+            const int mapHeight = map->GetGridHeight();
+            const bool wrapX = map->IsWrapX();
+            const bool wrapY = map->IsWrapY();
+            const int goalX = Map::CoordRange(pointX, mapWidth, wrapX);
+            const int goalY = Map::CoordRange(pointY, mapHeight, wrapY);
+            PlotCoord goalPos = goalX >= 0 && goalY < mapHeight && goalX < mapWidth && goalY >= 0
+                ? PlotCoord(goalX, goalY) : PlotCoord();
+            int flags = 0x1000;
+            if (!myData.CanExplore.Get() || !*myData.CanExplore.Get() || player.IsBarbarian())
+                flags |= 1;
+            if (Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE() > 0) flags |= 0x80;
+            if (unit != nullptr && !unit->IsDelayedDeath()) {
+                const Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(
+                    point, unit->GetLocationLayer());
+                if (!moveThroughDanger && (!unit->GetCombat(false) ||
+                    unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
+                    flags |= 8;
+                else if (!unit->GetCombat(false) && unit->GetFormation()->GetUnitCount() == 1) flags |= 8;
+                if (unit->GetDomain() == DomainTypes::DOMAIN_LAND &&
+                    !unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_NAVAL)) flags |= 0x8000;
+                int range = unit->GetFormation()->GetUnitCount() > 1 ||
+                    UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType) ? 0 : unit->GetRange();
+                range = std::min(range, groupingDistance);
+                if (unit->GetLocation() != goalPos &&
+                    (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40, nullptr, INT_MAX, {}) ||
+                     Unit::Placement::HasVisibleEnemyUnit(player.GetID(), plotUnits) ||
+                     Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))) {
+                    range = std::max(range, 1);
+                } else if (groupingDistance > 0 && myData.LeaderAiType != static_cast<UnitAITypes>(-1) &&
+                           unit->GetFormation()->GetUnitCount() == 1 &&
+                           !UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
+                    range = std::max(range, 1);
+                }
+
+                const PlotCoord originalGoalPos = goalPos;
+                if (!unitPlanning || !unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), &goalPos) ||
+                    (map->GetPlot(goalPos)->GetRegion() && map->GetPlot(point)->GetRegion() &&
+                     map->GetPlot(goalPos)->GetRegion()->GetID() != map->GetPlot(point)->GetRegion()->GetID())) {
+                    if (range > 0) {
+                        goalPos = originalGoalPos;
+                        int closestValidDistance = -1;
+                        const IDType goalRegion = map->GetPlot(goalPos)->GetRegion() ?
+                            map->GetPlot(goalPos)->GetRegion()->GetID() : static_cast<IDType>(-1);
+                        bool hasGoalInRegion = false;
+                        // Linux XP2 RVA 0x2702910
+                        const auto validLocationFcn = [&closestValidDistance, &hasGoalInRegion, &map, &goalPos,
+                                                   goalRegion, unit](const Map::Plot::Instance * candidate) {
+                            const bool candidateInRegion =
+                                candidate->GetRegion() && candidate->GetRegion()->GetID() == goalRegion;
+                            if (closestValidDistance != -1 &&
+                                !(candidateInRegion == hasGoalInRegion &&
+                                  map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation()) < closestValidDistance) &&
+                                !(candidateInRegion && !hasGoalInRegion)) return;
+                            if (unit->GetPlot() != candidate) {
+                                const Map::ComponentIDFixedVector & candidateUnits =
+                                    map->GetUnits().GetUnits(candidate->GetLocation(), unit->GetLocationLayer());
+                                for (Player::ComponentID other : candidateUnits) {
+                                    if (other.GetPlayer() == unit->GetOwner() &&
+                                    !unit->GetFormation()->CanAddUnit(other.GetID())) return;
+                                }
+                            }
+                            if (!Unit::Placement::IsValidLocation(unit, candidate->GetLocation(), 0, nullptr, INT_MAX, {})) return;
+                            closestValidDistance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
+                            goalPos = candidate->GetLocation();
+                            hasGoalInRegion = candidateInRegion;
+                        };
+                        map->IterateNeighbors(goalPos, static_cast<uint>(range), validLocationFcn);
+                        if (!goalPos.IsValid()) {
+                            goalPos = point;
+                            flags |= 0x10;
+                        }
                     }
                 }
-            }
-            player.roster->manager.SetProcessedTurn(unit->GetID(), true);
-            if (orders.unit.GetMovementModifiers().CanParadrop() && count == 1 && planner &&
-                !planner->CanReach(point, 2, false, radius, nullptr)) {
-                operationParadrop(player, *unit, destination);
-            } else {
-                orders.Add(Unit::Operations::MoveTo::MakeRequest(orders.context, destination.x, destination.y, flags));
+
+                const PlotCoord startPosition = unit->GetLocation();
+                unit->SetProcessedTurn(true);
+                if (unit->GetMovementModifiers().CanParadrop() && unit->GetFormation()->GetUnitCount() == 1 && unitPlanning &&
+                    !unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), nullptr)) {
+                    Unit::Commands::Request paradropRequest;
+                    Unit::Commands::ResultsType results;
+                    Unit::Commands::Paradrop::MakeRequests(PlotCoord(), &paradropRequest);
+                    if (Unit::Commands::Manager::Edit().CanStart(unit, paradropRequest, false, &results)) {
+                        const uint targetArrayId = 0x7341ab55;
+                        const int * const & targetPlots = results.GetVariant(targetArrayId).GetAs<int>();
+                        int numTargetPlots = results.GetVariant(targetArrayId).GetElementCount();
+                        int goalIndex = map->GetPlot(goalPos) ? map->GetPlot(goalPos)->GetIndex() : -1;
+                        int bestRange = -1;
+                        int bestPlot = -1;
+                        for (int i = 0; i < numTargetPlots; ++i) {
+                            const int & currentTarget = targetPlots[i];
+                            int distToGoal = map->GetPlotDistance(goalIndex, currentTarget);
+                            if (bestRange < 0 || distToGoal < bestRange) {
+                                bestPlot = currentTarget;
+                                bestRange = distToGoal;
+                            }
+                        }
+                        if (bestPlot >= 0) {
+                            PlotCoord setLocation = map->GetPlot(bestPlot)->GetLocation();
+                            Unit::Commands::Paradrop::MakeRequests(setLocation, &paradropRequest);
+                            Unit::Commands::Manager::Edit().Execute(unit, paradropRequest);
+                        }
+                    }
+                } else {
+                    Unit::Operations::Manager::Edit().Add(
+                        unit, Unit::Operations::MoveTo::MakeRequest(goalPos.x, goalPos.y, flags),
+                        Unit::Operations::USE_REQUEST);
+                }
+                if (log) {
+                    log->Message("%d, %d, %s, Operation Move, %s, %d:%d, %d:%d, %d:%d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                                 op->GetOpDef().OpName.c_str(),
+                                 Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                                 startPosition.x, startPosition.y, goalPos.x, goalPos.y,
+                                 unit->GetLocation().x, unit->GetLocation().y);
+                }
             }
         }
     }

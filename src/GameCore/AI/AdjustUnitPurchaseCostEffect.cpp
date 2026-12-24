@@ -1,44 +1,51 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitPurchaseCostEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cf820
-GameEffectAnalysis::AnalysisData* AdjustUnitPurchaseCostEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &UnitPurchaseData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitPurchaseCostEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5345, 0x33, 0) UnitPurchaseData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20cf910
 bool AdjustUnitPurchaseCostEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const UnitPurchaseData*>(baseData);
-    if (!data) return false;
+    if (!baseData) return false;
     if (!analysis.Player) return true;
-    const auto* treasury = analysis.Player->GetTreasury();
-    const auto* upkeep = analysis.Player->active_upkeep();
-    if (!treasury || !upkeep) return false;
-    const auto balance = FixedPoint::FromRaw(treasury->GetGoldBalance()) * FixedPoint{0.25f};
-    const auto income = FixedPoint::FromRaw(treasury->GetGoldYield(upkeep->gold)) * FixedPoint{0.25f};
-    const auto gold = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD"));
-    const FixedPoint multiplier{data->m_amount}, rate{analysis.DiscountRate};
-    auto value = ValueManager::DiscountFixedAmount(
-        ValueManager::NormalizeYields(balance * multiplier, gold, analysis.Player), rate, analysis.StartTurn);
-    value += ValueManager::DiscountTimedIncomeStream(
-        ValueManager::NormalizeYields(income * multiplier, gold, analysis.Player),
-        rate, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    const auto* data = static_cast<const UnitPurchaseData*>(baseData);
+    FixedPoint expectedValue{0};
+    const FixedPoint halfTreasury =
+        analysis.Player->GetTreasury().GetGoldBalance() * FixedPoint{0.25f};
+    const FixedPoint halfIncome =
+        analysis.Player->GetTreasury().GetGoldYield() * FixedPoint{0.25f};
+
+    expectedValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(
+            halfTreasury * FixedPoint{data->m_amount}, YIELD_GOLD, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    expectedValue += ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizeYields(
+            halfIncome * FixedPoint{data->m_amount}, YIELD_GOLD, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += expectedValue.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20df360
-AdjustUnitPurchaseCostEffect::UnitPurchaseData::UnitPurchaseData() = default;
-
-// Linux XP2 RVA 0x20e1b60
-AdjustUnitPurchaseCostEffect::UnitPurchaseData::~UnitPurchaseData() = default;
 
 } // namespace GameCore::AI

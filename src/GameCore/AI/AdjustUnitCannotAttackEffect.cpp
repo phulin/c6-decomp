@@ -1,42 +1,56 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/TargetList.inl"
 #include "GameCore/AI/AdjustUnitCannotAttackEffect.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Religious.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/TargetType.hpp"
-#include "GameCore/Types/Functions.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 
+extern AiTargetType TARGET_RELIGIOUS_UNIT;
+
 // Linux XP2 RVA 0x20cd3a0
-GameEffectAnalysis::AnalysisData* AdjustUnitCannotAttackEffect::InitializeData(
-    const GameEffects::ArgumentList&) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitCannotAttackEffect::InitializeData(const GameEffects::ArgumentList &) const {
     return nullptr;
 }
 
 // Linux XP2 RVA 0x20cd3b0
 bool AdjustUnitCannotAttackEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    if ((!analysis.Unit && int(analysis.Unit1) == -1) || !analysis.Player) return false;
-    const auto religion = analysis.Player->GetReligiousAI().GetFavoredReligion();
-    if (int(religion) == -1) return true;
-    const auto& targets = analysis.Player->GetTargets();
-    unsigned cities = 0;
-    for (const auto& city : targets.GetKnowledgeBase().GetKnownCities())
-        if (city.TimeSinceSeen() <= 2 && city.GetReligion() != religion) ++cities;
-    const auto key = AiTargetType(Utilities::MakeHash("TARGET_RELIGIOUS_CIVILIAN"));
-    const auto type = targets.targetTypes ? Types::GetTypeIndexT(*targets.targetTypes, key) : Types::GetIndex(key);
-    // Linux XP2 RVA 0x20dc8d0
-    const auto religious = targets.GetTargetList().Filter([type](const AiTarget& target) {
-        return target.TargetType == type;
-    });
-    if (religious.size() >= cities / 2) {
-        const FixedPoint ratio{float(religious.size()) / float(cities)};
-        const auto penalty = ValueManager::DiscountTimedIncomeStream(ratio, FixedPoint{analysis.DiscountRate},
-                                                                     analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) - unsigned(penalty.AsInt()));
+    if (!analysis.Unit && analysis.Unit1 == static_cast<GameCore::UnitTypes>(-1)) {
+        return false;
+    }
+    if (!analysis.Player) return false;
+
+    const GameCore::ReligionTypes myReligion =
+        analysis.Player->GetReligiousAI().GetFavoredReligion();
+    if (myReligion == static_cast<GameCore::ReligionTypes>(-1)) return true;
+
+    const auto& cities = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCities();
+    unsigned numUnconvertedCities = 0;
+    for (const GameCore::AI::CityKnowledge& cityKnowledge : cities) {
+        if (cityKnowledge.TimeSinceSeen() <= 2 &&
+            cityKnowledge.GetReligion() != myReligion) {
+            ++numUnconvertedCities;
+        }
+    }
+
+    const GameCore::AI::TargetList targets =
+        analysis.Player->GetTargets().GetTargetList().Filter(
+            // Linux XP2 RVA 0x20dc8d0
+            [](const GameCore::AI::AiTarget& target) {
+                return target.TargetType == TARGET_RELIGIOUS_UNIT;
+            });
+    if (targets.size() >= (numUnconvertedCities >> 1)) {
+        const GameCore::FixedPoint valueReduction{
+            float(targets.size()) / float(numUnconvertedCities)};
+        analysis.ExpectedBonusValue -= ValueManager::DiscountTimedIncomeStream(
+            valueReduction, GameCore::FixedPoint{analysis.DiscountRate},
+            analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;
 }

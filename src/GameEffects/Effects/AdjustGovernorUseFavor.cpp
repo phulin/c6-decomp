@@ -1,26 +1,26 @@
 #include "GameEffects/Effects/AdjustGovernorUseFavor.hpp"
-#include "GameEffects/TypeInfo.hpp"
-
-#include "GameCore/Player/Instance.hpp"
-#include "FixedPointT.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
-namespace {
-void change_favor(GameCore::Player::Governors& governors, int owner, int amount) {
-    governors.ChangeDiplomaticFavor(amount);
-    if (governors.events.report) governors.events.report(0x68e7d3da, owner, amount, 4, {});
-}
-} // namespace
-
 // Linux XP2 RVA 0x23d0f80
-const char* AdjustGovernorUseFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNOR_FAVOR"; }
+const char * AdjustGovernorUseFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNOR_FAVOR"; }
 
 // Linux XP2 RVA 0x23d0f90
-void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo& info) {
+void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.CommonName("AdjustGovernorUseFavor");
     info.SubjectInterface<GameEffects::IPlayerInterface>();
     info.Description("Game Effect for granting Favor through promoting the specified governor type OR neutralizing all governors of the specified type");
@@ -39,51 +39,50 @@ void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x23d1070
-bool AdjustGovernorUseFavor::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    args.functions = data_.functions;
-    m_GovernorType = GameCore::GovernorTypes(args.GetDefinitionIndex("GovernorType", data_.governors, UINT32_MAX));
+bool AdjustGovernorUseFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_GovernorType = static_cast<GameCore::GovernorTypes>(args.GetDefinitionIndex(
+        "GovernorType", GameCore::Definitions::GetGovernorDefinitions(), 0xffffffffu));
     m_bNeutralize = args.GetBooleanValue("Neutralize", false);
-    m_iFavorAmount = FixedPointT<8>::AsInt(args.GetNumericValue("FavorAmount", 0));
+    m_iFavorAmount = args.GetNumericValue("FavorAmount", 0).AsInt();
     return true;
 }
 
 // Linux XP2 RVA 0x23d1160
-bool AdjustGovernorUseFavor::Apply(const Player& subject) {
-    const int type = int(m_GovernorType);
-    if (type == -1) return true;
-    auto* player = data_.EditSubject(subject);
-    auto* upkeep = player ? player->active_upkeep() : nullptr;
-    if (!upkeep || !upkeep->governors) return false;
-    auto& governors = *upkeep->governors;
-    if (m_bNeutralize && !data_.spy_rules && governors.HasGovernor(type)) return false;
-    governors.SetTargetGovernor(type);
-    if (!m_bNeutralize) {
-        change_favor(governors, player->GetID(), m_iFavorAmount);
-    } else if (governors.HasGovernor(type)) {
-        if (auto* governor = governors.EditGovernor(type))
-            governors.NeutralizeGovernor(governor, data_.spy_rules->NeutralizeGovernorBaseTurns());
+bool AdjustGovernorUseFavor::Apply(GameEffects::PlayerReference object) {
+    if (m_GovernorType == GameCore::GovernorTypes::NO_GOVERNOR) return true;
+
+    auto & governors = GameCore::Player::Governors::Edit(object->GetID());
+    governors.SetTargetGovernor(m_GovernorType);
+    if (m_bNeutralize) {
+        if (governors.HasGovernor(m_GovernorType)) {
+            auto * governor = governors.EditGovernor(m_GovernorType);
+            if (governor) {
+                const auto * parameters = GameCore::Context::Globals::GetParameters();
+                governors.NeutralizeGovernor(
+                    governor, parameters->ESPIONAGE_NEUTRALIZE_GOVERNOR_BASE_TURNS());
+            }
+        }
+    } else {
+        governors.ChangeDiplomaticFavor(m_iFavorAmount);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x68e7d3dau),
+                                         static_cast<int>(object->GetID()), m_iFavorAmount, 4);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23d1220
-bool AdjustGovernorUseFavor::Remove(const Player& subject) {
-    auto* player = data_.EditSubject(subject);
-    auto* upkeep = player ? player->active_upkeep() : nullptr;
-    if (!upkeep || !upkeep->governors) return false;
-    auto& governors = *upkeep->governors;
-    if (int(m_GovernorType) == -1) return true;
-    governors.SetTargetGovernor(-1);
-    change_favor(governors, player->GetID(), int(0u - m_iFavorAmount));
+bool AdjustGovernorUseFavor::Remove(GameEffects::PlayerReference object) {
+    auto & governors = GameCore::Player::Governors::Edit(object->GetID());
+    if (m_GovernorType != GameCore::GovernorTypes::NO_GOVERNOR) {
+        governors.SetTargetGovernor(GameCore::GovernorTypes::NO_GOVERNOR);
+        governors.ChangeDiplomaticFavor(
+            static_cast<int>(0u - static_cast<unsigned int>(m_iFavorAmount)));
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x68e7d3dau),
+                                         static_cast<int>(object->GetID()),
+                                         static_cast<int>(0u - static_cast<unsigned int>(m_iFavorAmount)), 4);
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x2437a20
-AdjustGovernorUseFavor::~AdjustGovernorUseFavor() = default;
-
-// Linux XP2 RVA 0x25f4db0
-AdjustGovernorUseFavor::AdjustGovernorUseFavor(Simulation::Modifiers::WorldBindings& bindings)
-    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

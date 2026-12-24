@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerUnits1.hpp"
+#include "GameCore/Interfaces/IUnit1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c91430
-IPlayerUnits1::IPlayerUnits1() = default;
 
 // Linux XP2 RVA 0x2c91450
 ::Types::GUID IPlayerUnits1::GetInterfaceId() {

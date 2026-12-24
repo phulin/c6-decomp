@@ -1,99 +1,157 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Unit/Commands/HeroForceLevyMilitary.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Unit/Commands/Command.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
+#include "Types/Vector.inl"
 
-#include "HeroCommandState.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
-#include "GameCore/Unit/Commands/Dismissal.hpp"
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d85e90
-void HeroForceLevyMilitary::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
-    registry.Register(Create(state));
+void HeroForceLevyMilitary::Register() {
+    Manager{}.Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d85f10
-std::unique_ptr<HeroForceLevyMilitary> HeroForceLevyMilitary::Create(HeroCommands& state) {
-    return std::make_unique<HeroForceLevyMilitary>(state);
+HeroForceLevyMilitary* HeroForceLevyMilitary::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_ForceLevyMilitary.cpp",
+        35, 51, 0) HeroForceLevyMilitary();
 }
 
 // Linux XP2 RVA 0x2d85f80
-HeroForceLevyMilitary::HeroForceLevyMilitary(HeroCommands& state)
-    : HeroBaseHandler(state, 0xe6a84cbe) {
+HeroForceLevyMilitary::HeroForceLevyMilitary() {
+    m_uiCommandTypeHash = Types::FORCE_LEVY_MILITARY;
     Initialize();
 }
 
 // Linux XP2 RVA 0x2d85fd0
-bool HeroForceLevyMilitary::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!HeroBaseHandler::CanStart(actor, command, preview, results)) return false;
-    const auto* plot = current(actor);
+bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
+                                     const Command& kRequest, bool bIsExclusionTest,
+                                     ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    eastl::vector<Localization::String> errors;
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
     if (!plot) return false;
-    const int minor = state.manager.world->cities.plots.at(plot->index).owner;
-    if (minor == -1 || !units().game.IsMinor(minor))
-        return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY") || preview;
-    return CanLevyPlayerMilitary(actor.unit.owner, minor, results) || preview;
+
+    bool bValidTarget = false;
+    if (plot->GetOwner() == GameCore::PlayerTypes{-1}) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
+        errors.push_back(error);
+    } else {
+        const auto& minorPlayer = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
+        if (!minorPlayer.IsMinor()) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
+            errors.push_back(error);
+        } else {
+            bValidTarget = CanLevyPlayerMilitary(pkUnit->GetOwner(), minorPlayer.GetID(), pkResults);
+        }
+    }
+
+    if (!bValidTarget && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+        }
+    }
+
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d861b0
-bool HeroForceLevyMilitary::CanLevyPlayerMilitary(int owner, int minor, Values* results) const {
-    if (owner == -1 || minor == -1) return false;
-    const auto& player = state.envoys->players.at(minor).levy;
-    if (player.GetSuzerain() != owner)
-        return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NOT_SUZERAIN_OF_CITY");
-    if (player.HasLevyActive())
-        return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_LEVY_ACTIVE");
-    for (const auto& [id, unit] : units().players.at(minor).GetList())
-        if (Simulation::DismissalCommands::CanBeLevied(units(), unit, minor)) return true;
-    return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NO_LEVY_AVAILABLE");
+bool HeroForceLevyMilitary::CanLevyPlayerMilitary(GameCore::PlayerTypes eMyPlayer,
+                                                  GameCore::PlayerTypes eSubjectPlayer,
+                                                  ResultsType* pkResults) const {
+    if (eMyPlayer == GameCore::PlayerTypes{-1} || eSubjectPlayer == GameCore::PlayerTypes{-1})
+        return false;
+
+    GameCore::Context::Globals::GetPlayer(eMyPlayer);
+    const auto& subjectPlayer = GameCore::Context::Globals::GetPlayer(eSubjectPlayer);
+    if (subjectPlayer.GetInfluence().GetSuzerain() != eMyPlayer) {
+        if (!pkResults) return false;
+        const auto* capital = subjectPlayer.GetCities().GetCapitalCity();
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_SUZERAIN_OF_CITY");
+        error << capital->GetName();
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+        return false;
+    }
+
+    if (subjectPlayer.GetInfluence().HasLevyActive()) {
+        if (pkResults) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_LEVY_ACTIVE");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+        }
+        return false;
+    }
+
+    const auto& units = subjectPlayer.GetUnits().GetList();
+    bool bHasUnitsToLevy = false;
+    for (const auto& kUnit : units) {
+        if (kUnit.CanBeLevied(eSubjectPlayer)) {
+            bHasUnitsToLevy = true;
+            break;
+        }
+    }
+    if (bHasUnitsToLevy) return bHasUnitsToLevy;
+
+    if (pkResults) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_LEVY_AVAILABLE");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return bHasUnitsToLevy;
 }
 
 // Linux XP2 RVA 0x2d86390
-void HeroForceLevyMilitary::Start(Actor& actor, const Command& command) {
-    const auto* plot = current(actor);
+void HeroForceLevyMilitary::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto* plot = map->GetPlot(location);
     if (!plot) return;
-    const auto& cities = state.manager.world->cities;
-    const int minor = cities.plots.at(plot->index).owner;
-    const auto owner = actor.unit.owner;
-    auto& levies = *state.envoys->levies;
-    const auto cost = levies.GetLevyMilitaryCost(owner, minor);
-    const auto& types = cities.yield_rules->defs.types;
-    units().GrantYield(owner, types.gold, static_cast<int>(std::uint32_t(cost) << 8), types);
-    levies.LevyMilitary(owner, minor);
-    finish(actor, command, 0xfe5ae7d7);
-}
 
-// XP2 pending 0x2d864f0
-GameCore::Unit::Commands::Request HeroForceLevyMilitary::MakeRequest() {
-    /* XP2 assembly
-    0x2d864f0: push   r14
-    0x2d864f2: push   rbx
-    0x2d864f3: push   rax
-    0x2d864f4: mov    rbx,rdi
-    0x2d864f7: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x2d864fc: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d86501: mov    rcx,QWORD PTR [rax]
-    0x2d86504: mov    esi,0xe6a84cbe
-    0x2d86509: mov    rdi,rax
-    0x2d8650c: call   QWORD PTR [rcx+0x90]
-    0x2d86512: mov    DWORD PTR [rbx],eax
-    0x2d86514: mov    rax,rbx
-    0x2d86517: add    rsp,0x8
-    0x2d8651b: pop    rbx
-    0x2d8651c: pop    r14
-    0x2d8651e: ret
-    0x2d8651f: mov    r14,rax
-    0x2d86522: mov    rdi,rbx
-    0x2d86525: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2d8652a: mov    rdi,r14
-    0x2d8652d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d864f0);
-}
+    auto& ownerPlayer = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner());
+    const auto cost = ownerPlayer.GetInfluence().GetLevyMilitaryCost(plot->GetOwner());
+    const GameCore::FixedPoint amount(cost);
+    ownerPlayer.GrantYield(GameCore::YIELD_GOLD, amount);
+    ownerPlayer.EditInfluence().LevyMilitary(plot->GetOwner());
 
-// Linux XP2 RVA 0x2d86540
-HeroForceLevyMilitary::~HeroForceLevyMilitary() = default;
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xfe5ae7d7u), pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
 
 } // namespace GameCore::Unit::Commands

@@ -1,6 +1,0 @@
-#include "GameCore/Lua/IPlayerDistricts.hpp"
-
-// XP2 test 0x2cd98d0 IPlayerDistricts::lMembersAux
-// XP2 test 0x2cd9960 IPlayerDistricts::lMembers
-// XP2 test 0x2cd9990 IPlayerDistricts::lGetCount
-// XP2 test 0x2cd99d0 IPlayerDistricts::lFindID

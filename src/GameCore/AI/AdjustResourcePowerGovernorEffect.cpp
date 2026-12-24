@@ -1,48 +1,60 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustResourcePowerGovernorEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_Consumption.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Resources.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cb990
-GameEffectAnalysis::AnalysisData* AdjustResourcePowerGovernorEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &ResourcePowerGovernorData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustResourcePowerGovernorEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4303, 0x33, 0) ResourcePowerGovernorData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20cba80
 bool AdjustResourcePowerGovernorEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const ResourcePowerGovernorData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return false;
+    GameModifierAnalysis & analysis,
+    const GameEffectAnalysis::AnalysisData * baseData,
+    AiMapChanges &) const {
+    const auto * const data = static_cast<const ResourcePowerGovernorData *>(baseData);
+    if (!data || !analysis.Player) return false;
     if (!analysis.City) return true;
-    const auto& area = analysis.City->GetResources().area;
-    for (const auto& fuel : Definitions::GetResource_ConsumptionDefinitions()) {
-        if (!fuel || fuel->GetPowerProvided() <= 0) continue;
-        const auto* resource = Definitions::GetResourceDefinitions().Find(fuel->GetResourceTypeHash());
-        if (!resource) continue;
-        if (!area) return false;
-        const int type = int(resource->GetCollectionIndex());
-        if (area->CountLocalResourceTypes(type, true) <= 0) continue;
-        const int count = area->CountLocalResourceTypes(type, true);
-        const int power = int(unsigned(count) * unsigned(data->m_amount));
-        const auto value = ValueManager::PowerValue(*analysis.Player, *analysis.City, power,
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        if (value.raw == Simulation::AICities::invalid_value) return false;
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+    const City::Resources & cityResources = analysis.City->GetResources();
+    for (auto * const pkResourceConsumptionInfo :
+         Definitions::GetResource_ConsumptionDefinitions()) {
+        if (pkResourceConsumptionInfo == nullptr) continue;
+        if (pkResourceConsumptionInfo->GetPowerProvided() <= 0) continue;
+        const auto * const pkResourceInfo = Definitions::GetResourceDefinitions().Find(
+            pkResourceConsumptionInfo->GetResourceTypeHash());
+        if (pkResourceInfo == nullptr) continue;
+        if (cityResources.CountLocalResourceTypes(
+                static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()), true) <= 0)
+            continue;
+
+        const int iBonus = cityResources.CountLocalResourceTypes(
+            static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex()), true) *
+            data->m_amount;
+        analysis.ExpectedBonusValue += ValueManager::PowerValue(
+            *analysis.Player, *analysis.City, iBonus, FixedPoint{analysis.DiscountRate},
+            analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20ded00
-AdjustResourcePowerGovernorEffect::ResourcePowerGovernorData::ResourcePowerGovernorData() = default;
-
-// Linux XP2 RVA 0x20e1870
-AdjustResourcePowerGovernorEffect::ResourcePowerGovernorData::~ResourcePowerGovernorData() = default;
 
 } // namespace GameCore::AI

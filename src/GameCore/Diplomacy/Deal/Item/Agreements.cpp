@@ -1,954 +1,812 @@
-#include "Simulation/Diplomacy/WarContext.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
+#include "Data/TypedVariant.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/AI/DiplomaticActions.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Definition/Alliance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/War.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "Platform/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
+#include "RecycledIDContainer.inl"
+#include "Serialization/Enum.inl"
+#include "String/Buffer.hpp"
+#include "String/Buffer.inl"
+#include "GameCore/Diplomacy/Deal/Item/Cities.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
-#include "GameCore/City/Transfer.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
-#include "Serialization/MessageStream.hpp"
-#include "GameCore/District/Pillage.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DiplomaticAction.inl"
+#include "GameCore/Definition/DiplomaticActionReference.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
-#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/DiplomaticAction.hpp"
-#include "GameCore/Definition/Repository.hpp"
-#include "GameCore/Types/Functions.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "lua_State.hpp"
 
-#include <algorithm>
-#include <cstring>
-#include <stdexcept>
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2aa6f90
-Simulation::Diplomacy::Int Diplomacy::GetAtWarChangeTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& relations) const {
-    return relations.GetWarChangedTurn(player, other);
+namespace Data {
+Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
+Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&);
 }
 
-// Linux XP2 RVA 0x2aa6dd0
-void Diplomacy::ResetOccupiedCities(Simulation::Diplomacy::Int other, Simulation::CityTransfer::World& transfers) const {
-    auto& cities = transfers.cities;
-    for (Simulation::Diplomacy::Int id : cities.grants.game.players.at(player).city_order) {
-        auto& city = cities.players.at(player).cities.at(id);
-        if (transfers.IsOccupied(city, true) && Simulation::CityTransfer::GetOwnerBeforeOccupation(city) == other)
-            transfers.SetOccupied(city, false);
-    }
+namespace GameCore::Diplomacy::Deal::Item {
+bool IsActionTypeAlliance(ActionTypes);
 }
 
-} // namespace GameCore::Player
-
-namespace Simulation::Deals {
-
-bool Context::AtWar(Int first, Int second) const {
-    return treaties && treaties->relations.IsAtWar(first, second);
-}
-
-namespace {
-const GameCore::Game::Techs& Graph(const GameCore::Game::DiplomaticRelations& game) {
-    if (!game.technologies) throw std::logic_error("missing treaty technologies");
-    return *game.technologies;
-}
-
-GameCore::Player::Techs& Research(const GameCore::Game::DiplomaticRelations& game, Int player) {
-    auto* techs = game.sources.at(player).techs;
-    if (!techs) throw std::logic_error("missing treaty player research");
-    return *techs;
-}
-
-Int Resolve(std::span<const Id> hashes, Id value) {
-    if (value < hashes.size()) return Int(value);
-    if (!IsHash(value) || value == UINT32_MAX) return -1;
-    const auto found = std::ranges::find(hashes, value);
-    return found == hashes.end() ? -1 : Int(found - hashes.begin());
-}
-} // namespace
-
-Int Treaties::TechIndex(Id value) const { return Resolve(technologies, value); }
-
-Id Treaties::TechHash(Id value) const {
-    if (value < technologies.size()) return technologies[value];
-    return IsHash(value) ? value : UINT32_MAX;
-}
-
-Int Treaties::AllianceIndex(Id value) const { return Resolve(alliances, value); }
-
-// Linux XP2 RVA 0x2aa8840
-Int Treaties::GetPlayerWithAllianceType(Int player, Int type) const {
-    for (Int other : relations.player(player).alive_majors)
-        if (other != player && relations.GetAllianceType(player, other) == type) return other;
-    return -1;
-}
-
-// Linux XP2 RVA 0x2aabc10
-Int Treaties::ComputeResearchAgreementTurns(Int a, Int b, Int tech) const {
-    const Int first = science_q8(a);
-    const Int second = science_q8(b);
-    const auto& game = Graph(relations);
-    Id total = 0;
-    for (const auto& boost : game.boosts)
-        if (boost.technology == tech) total += Id(game.GetBoostValue(boost));
-    const Int combined = Int(Id(first) + Id(second));
-    if (combined <= 0) return 100;
-    const Int rate = Int(Id(beaker_percentage) * Id(combined));
-    if (!rate) throw std::domain_error("zero research agreement rate");
-    const Int cost = Int(100u * total * 256u);
-    return Int(std::int64_t{cost} * 256 / rate) >> 8;
-}
-
-// Linux XP2 RVA 0x2aa9390
-bool Treaties::IsDealItemValid(Int actor, const GameCore::Diplomacy::Deal::Item::Instance& item) const {
-    const auto& context = item.context;
-    if (item.GetType() != GameCore::Diplomacy::Deal::Item::Agreements::type || !context.Valid(item.to)) return false;
-    const auto& agreement = dynamic_cast<const GameCore::Diplomacy::Deal::Item::Agreements&>(item);
-    const Int other = item.to;
-    const Id action = agreement.GetAgreementType();
-    const Int value = Int(agreement.Value());
-    if (action == GameCore::Diplomacy::Deal::Item::Agreements::alliance) {
-        // This player-level check receives the raw alliance index, unlike IsValid.
-        return !relations.IsAllied(actor, other) && GetPlayerWithAllianceType(actor, value) == -1 &&
-               GetPlayerWithAllianceType(other, value) == -1;
-    }
-    if (action == GameCore::Diplomacy::Deal::Item::Agreements::research) {
-        const Int tech = TechIndex(value);
-        const auto& graph = Graph(relations);
-        const auto& receiver = Research(relations, other);
-        const auto& sender = Research(relations, actor);
-        if (receiver.HasBoostBeenTriggered(graph, tech) || sender.HasBoostBeenTriggered(graph, tech) ||
-            receiver.HasTech(graph, tech) || sender.HasTech(graph, tech) ||
-            !(receiver.CanResearch(graph, tech) || sender.CanResearch(graph, tech))) return false;
-        for (Int player : relations.player(actor).alive_majors)
-            if (relations.GetResearchAgreementTech(actor, player) == tech) return false;
-        return true;
-    }
-    const bool joint = action == GameCore::Diplomacy::Deal::Item::Agreements::joint_war;
-    if (!joint && action != GameCore::Diplomacy::Deal::Item::Agreements::third_party_war) return false;
-    const Int target = value;
-    if (!actions) throw std::logic_error("missing war context for deal validation");
-    const auto allowed = [&](Id war) {
-        const auto& owner = relations.player(actor);
-        return joint ? owner.IsJointWarTypeAllowed(war, other, target, *actions)
-                     : owner.IsThirdPartyWarTypeAllowed(war, other, target, *actions);
-    };
-    Id war = allowed(0xd75800ed) ? 0xd75800ed : 0x73b8c966;
-    if (auto it = item.parameters.find(GameCore::Diplomacy::Deal::Item::Agreements::war_type_key); it != item.parameters.end())
-        war = it->second.AsUnsigned();
-    if (!context.Valid(target) || !context.Alive(target) || !context.players.at(target).major)
-        return false;
-    if (!joint && !context.AtWar(other, target)) return false;
-    const auto same_team = [&](Int player) {
-        const Int team = context.players.at(player).team;
-        return player == target || (team != -1 && team == context.players.at(target).team);
-    };
-    if (same_team(actor) || (joint && same_team(other)) ||
-        relations.IsAllied(actor, target) || (joint && relations.IsAllied(other, target)) ||
-        relations.HasDeclaredFriendship(actor, target) ||
-        (joint && relations.HasDeclaredFriendship(other, target)) ||
-        context.AtWar(actor, target) || (joint && context.AtWar(other, target)) ||
-        !relations.player(actor).HasMet(target, relations) ||
-        !relations.player(other).HasMet(target, relations) || !allowed(war)) return false;
-    return relations.player(actor).CanDeclareWarOn(target, 0x1d3fe969, true, false, -1, *actions) &&
-           (!joint || relations.player(other).CanDeclareWarOn(target, 0x1d3fe969, true, false, -1, *actions));
-}
-
-// Linux XP2 RVA 0x2984860
-void Treaties::SetAtWar(Context& context, Int a, Int b, Int war_type) {
-    const bool war = war_type != -1;
-    if (!relations.HasMet(a, b) && war) {
-        if (meet) meet(a, b);
-        else relations.SetHasMet(a, b, context.turn);
-    }
-    const auto slot = relations.index(a, b);
-    auto& pair = relations.pairs.at(slot);
-    relations.war_types.at(slot) = war_type;
-    pair.war_turn = context.turn;
-    pair.aggressor_turn = context.turn;
-    pair.aggressor = war ? a : -1;
-    // The player-side weariness adapter also reads this symmetric value.
-    auto& first = relations.player(a);
-    auto& second = relations.player(b);
-    first.at_war.at(b) = second.at_war.at(a) = war;
-    if (war) {
-        first.ResetDenouncement(b);
-        second.ResetDenouncement(a);
-    }
-    if (!context.Alive(a) || !context.Alive(b)) return;
-    if (expel) {
-        expel(a, b, war ? 3 : 4);
-        expel(b, a, war ? 3 : 4);
-    }
-    const auto block = [&](Int source, Int recipient) {
-        if (auto* sight = relations.effects.sight) {
-            if (war) sight->AddOutgoingVisibilityBlocker(source, recipient);
-            else sight->RemoveOutgoingVisibilityBlocker(source, recipient);
-        } else if (visibility_blocker) visibility_blocker(source, recipient, war);
-    };
-    block(b, a);
-    block(b, a);
-    block(a, b);
-}
-
-// Linux XP2 RVA 0x2aa6ba0
-bool Treaties::CanMakePeaceWith(const Context& context, Int a, Int b, bool ignore_duration,
-                                 const char** failure) const {
-    if (permanent_war) {
-        if (failure) *failure = "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_WITHOUT_END";
-        return false;
-    }
-    const Int scaled = relations.speed.AdjustForGameSpeed(min_war_turns, 0xafc894aa);
-    const Int limit = ignore_duration ? 0 : scaled;
-    const auto& target = context.players.at(b);
-    if (!target.major && target.suzerain != -1 && context.AtWar(a, target.suzerain)) return false;
-    const Int changed = relations.player(a).GetAtWarChangeTurn(b, relations);
-    if (changed == -1 || relations.GetWarType(a, b) == 0x5064ce64) return true;
-    if (Int(Id(changed) + Id(limit)) <= context.turn) return true;
-    if (failure) *failure = "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_TOO_RECENT";
+// Linux XP2 RVA 0x2c6d440
+bool GameCore::Diplomacy::Deal::Item::Agreements::HasPossibleDurations() const {
     return false;
 }
 
-// Linux XP2 RVA 0x2aa67b0
-void Treaties::IndividualMakePeaceWith(Context& context, Int a, Int b, bool ignore_duration) {
-    if (!CanMakePeaceWith(context, a, b, ignore_duration || context.players.at(a).suzerain != -1))
-        return;
-    SetAtWar(context, a, b, -1);
-    if (can_receive_influence && can_receive_influence(b) && unblock_influence)
-        unblock_influence(b, a);
-    if (transfers) {
-        relations.player(a).ResetOccupiedCities(b, *transfers);
-        relations.player(b).ResetOccupiedCities(a, *transfers);
-    } else if (reset_occupied) {
-        reset_occupied(a, b);
-        reset_occupied(b, a);
-    }
-    relations.player(a).ChangeWarWearinessFrom(b, Int(0u - Id(peace_decay)));
-    relations.player(b).ChangeWarWearinessFrom(a, Int(0u - Id(peace_decay)));
-    const auto& effects = relations.effects;
-    if (actions && actions->contacts)
-        actions->contacts->game.GetSignals().peace_declared.Emit(a, b);
-    if (effects.signal) effects.signal(Diplomacy::RelationSignal::peace, a, b, 0);
-    for (Int recipient : alive) {
-        if (recipient != a && recipient != b &&
-            (!relations.HasMet(recipient, a) || !relations.HasMet(recipient, b))) continue;
-        const Id type = context.players.at(b).major && context.players.at(a).major
-            ? 0x492b0432 : 0xab7dbb2e;
-        if (notify_peace) notify_peace(type, recipient, a, b);
-    }
-    if (effects.report) effects.report(0x41d2c9c0, a, b, 0);
-}
-
-// Linux XP2 RVA 0x2aa6610
-void Treaties::MakePeaceWith(Context& context, Int a, Int b, bool ignore_duration) {
-    const Int left = context.players.at(a).team;
-    const Int right = context.players.at(b).team;
-    if (left == -1 || right == -1)
-        return IndividualMakePeaceWith(context, a, b, ignore_duration);
-    if (!ignore_duration && !CanMakePeaceWith(context, a, b, false)) return;
-    for (Int first : alive) {
-        if (context.players.at(first).team != left) continue;
-        for (Int second : alive)
-            if (first != second && context.players.at(second).team == right)
-                IndividualMakePeaceWith(context, first, second, true);
-    }
-}
-
-}
-
-namespace GameCore::Diplomacy::Deal {
-
-// Linux XP2 RVA 0x2c68a70
-const GameCore::Diplomacy::Deal::Item::Instance* Instance::FindItemByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype) const {
-    for (const auto& item : items) {
-        if (item->GetType() != type) continue;
-        if ((item->from != from || item->to != to) &&
-            (!item->IsBidirectional() || item->GetOtherPlayer(from) != to)) continue;
-        if (!subtype || item->subtype == subtype) return item.get();
-    }
-    return nullptr;
-}
-
-} // namespace GameCore::Diplomacy::Deal
-
-namespace Simulation::Deals {
-
-// Linux XP2 RVA 0x2c6da40
-bool IsActionTypeAlliance(Id action) {
-    switch (action) {
-    case 0x8b40aa67:
-    case 0x955d33b6:
-    case 0x0c2ac2e9:
-    case 0x19af6f33:
-    case 0x55d1522d:
-    case GameCore::Diplomacy::Deal::Item::Agreements::alliance: return true;
-    default: return false;
-    }
-}
-
+// Linux XP2 RVA 0x2c6d450
+bool GameCore::Diplomacy::Deal::Item::Agreements::HasPossibleAmounts() const {
+    return false;
 }
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-// Linux XP2 RVA 0x2c6b0a0
-Agreements::Agreements(Simulation::Deals::Context& context) : Instance(context) { subtype = UINT32_MAX; }
+// Linux XP2 RVA 0x2c6b260
+// Linux XP2 RVA 0x2c6b0c0
+Agreements::~Agreements() { Revoke(); }
 
-// Linux XP2 RVA 0x2c6bf60
-std::unique_ptr<Agreements> Agreements::Create(Simulation::Deals::Context& context) {
-    return std::make_unique<Agreements>(context);
-}
-
-// Linux XP2 RVA 0x2c6db20
-Simulation::Deals::Id Agreements::GetType() const { return type; }
-
-// Linux XP2 RVA 0x206f6f0
-Simulation::Deals::Id Agreements::GetAgreementType() const { return subtype; }
-
-// Linux XP2 RVA 0x2c6bf10
-void Agreements::SetAgreementType(Simulation::Deals::Id action) { subtype = action; }
-
-Simulation::Deals::Id Agreements::Value() const {
-    const auto it = parameters.find(value_key);
-    return it != parameters.end() ? it->second.AsUnsigned() : UINT32_MAX;
-}
-
-Simulation::Deals::Treaties& Agreements::State() const {
-    if (!context.treaties) throw std::logic_error("missing treaty bindings");
-    return *context.treaties;
-}
-
-// Linux XP2 RVA 0x2c6bc90
-bool Agreements::IsBidirectional() const {
-    return GetAgreementType() != open_borders && GetAgreementType() != third_party_war;
-}
-
-// Linux XP2 RVA 0x2c6bcc0
-bool Agreements::IsEquivalent(const Instance& other) const {
-    return Instance::IsEquivalent(other) ||
-        (IsBidirectional() && GetType() == other.GetType() && subtype == other.subtype);
-}
-
-// Linux XP2 RVA 0x2c6bd30
-bool Agreements::IsMutuallyExclusiveWith(const Instance& other) const {
-    return IsBidirectional() && IsEquivalent(other) && other.subtype != peace;
-}
-
-} // namespace GameCore::Diplomacy::Deal::Item
-
-namespace Simulation::Deals {
-
-namespace {
-bool OccupiedCity(const GameCore::Diplomacy::Deal::Item::Instance& term) {
-    const auto* city = dynamic_cast<const GameCore::Diplomacy::Deal::Item::Cities*>(&term);
-    if (!city) return false;
-    const auto* record = city->GetCity();
-    return record && term.context.city_trade->world.IsOccupied(*record, true);
-}
-} // namespace
-
-}
-
-namespace GameCore::Diplomacy::Deal::Item {
-
-// Linux XP2 RVA 0x2c6d840
-bool Agreements::IsAssociatedWith(const Instance& other) const {
-    if (other.GetType() == type && other.IsBidirectional() &&
-        other.to == from && other.from == to && other.subtype == GetAgreementType()) return true;
-    return GetAgreementType() == peace && Simulation::Deals::OccupiedCity(other);
-}
-
-// Linux XP2 RVA 0x2c6d900
-bool Agreements::ValidateAssociated(Instance& other) const {
-    if (other.GetType() != type) return GetAgreementType() == peace && Simulation::Deals::OccupiedCity(other);
-    auto& reverse = dynamic_cast<Agreements&>(other);
-    reverse.from = to;
-    reverse.to = from;
-    reverse.parameters.Copy(parameters);
-    reverse.SetAgreementType(GetAgreementType());
-    if (!parameters.contains(value_key)) reverse.parameters[value_key] = {2, UINT32_MAX};
-    reverse.duration = duration;
-    reverse.locked = locked;
-    return true;
-}
-
-// Linux XP2 RVA 0x2c6d460
-void Agreements::MakeAssociated(std::vector<std::unique_ptr<Instance>>& out) const {
-    if (IsBidirectional()) {
-        if (auto reverse = GameCore::Diplomacy::Deal::Manager::CreateDealItem(context, GetType())) {
-            reverse->from = to;
-            reverse->to = from;
-            ValidateAssociated(*reverse);
-            out.push_back(std::move(reverse));
-        }
-    }
-    if (GetAgreementType() != peace || !context.city_trade) return;
-    auto& world = context.city_trade->world;
-    const auto append = [&](Simulation::Deals::Int owner, Simulation::Deals::Int previous) {
-        for (Simulation::Deals::Int id : world.cities.grants.game.players.at(owner).city_order) {
-            const auto& city = world.cities.players.at(owner).cities.at(id);
-            if (!world.IsOccupied(city, true) || Simulation::CityTransfer::GetOwnerBeforeOccupation(city) != previous)
-                continue;
-            auto cession = Cities::Create(context);
-            cession->from = previous;
-            cession->to = owner;
-            cession->SetCityID(city.key.id);
-            cession->subtype = Cities::cede;
-            out.push_back(std::move(cession));
-        }
-    };
-    append(from, to);
-    append(to, from);
-}
-
-// Linux XP2 RVA 0x2c6bf20
-Agreements& Agreements::Assign(const Instance& other) {
-    if (this != &other && GetType() == other.GetType()) Instance::Assign(other);
-    return *this;
-}
-
-// Linux XP2 RVA 0x2c6bfd0
-const Agreements* Agreements::Find(const GameCore::Diplomacy::Deal::Manager& manager, Simulation::Deals::Int a, Simulation::Deals::Int b, Simulation::Deals::Id action) {
-    for (const auto* deal : manager.GetPlayerDeals(a)) {
-        for (const auto& term : deal->items) {
-            if (term->GetType() != type || !term->IsEnacted() || term->IsExpired()) continue;
-            const auto& agreement = dynamic_cast<const Agreements&>(*term);
-            if (agreement.GetOtherPlayer(a) == b && agreement.GetAgreementType() == action)
-                return &agreement;
-        }
-    }
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2c6bde0
-void Agreements::ReadParameters(std::istream& in) {
-    Instance::ReadParameters(in);
-    if (GetAgreementType() == research) parameters[value_key] = {2, Simulation::Deals::Id(State().TechIndex(Value()))};
-}
-
-// Linux XP2 RVA 0x2c6be80
-void Agreements::WriteParameters(std::ostream& out) const {
-    if (GetAgreementType() != research) return Instance::WriteParameters(out);
-    Agreements copy{context};
-    copy.parameters.Copy(parameters);
-    copy.parameters[value_key] = {2, State().TechHash(Value())};
-    copy.Instance::WriteParameters(out);
-}
-
-// Linux XP2 RVA 0x2c6bd80
-void Agreements::Read(std::istream& in) {
-    Instance::Read(in);
-    Simulation::Deals::Int version;
-    Simulation::MessageStream::Read(in, version);
-    if (version == 1) Simulation::MessageStream::Read(in, subtype);
-}
-
-// Linux XP2 RVA 0x2c6bdc0
-void Agreements::Write(std::ostream& out) const {
-    Instance::Write(out);
-    Simulation::MessageStream::Write(out, 2);
-}
-
-// Linux XP2 RVA 0x2c6b7c0
-Simulation::Deals::Int Agreements::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
-    const Simulation::Deals::Int result = Instance::IsValid(proposal, results);
-    if (result != 1) return result;
-    const Simulation::Deals::Id action = GetAgreementType();
-    if (action == research) return State().TechIndex(Value()) == -1 ? 2 : 1;
-    if (Simulation::Deals::IsActionTypeAlliance(action)) {
-        const Simulation::Deals::Int kind = State().AllianceIndex(Value());
-        if (kind == -1) return 2;
-        if (State().GetPlayerWithAllianceType(from, kind) != -1 ||
-            State().GetPlayerWithAllianceType(to, kind) != -1) return 0;
-        return State().relations.HasDeclaredFriendship(from, to);
-    }
-    if (action == joint_war || action == third_party_war) {
-        const Simulation::Deals::Int target = Simulation::Deals::Int(Value());
-        if (!context.Valid(target) || !context.Alive(target) || !context.players.at(target).major) return 2;
-        if (context.AtWar(from, target) || context.AtWar(to, target) != (action == third_party_war))
-            return 0;
-        return State().IsDealItemValid(from, *this);
-    }
-    return result;
-}
-
-// Linux XP2 RVA 0x2c6bad0
-bool Agreements::IsStillValid() const {
-    const Simulation::Deals::Id action = GetAgreementType();
-    if (action == research) {
-        const auto& game = State().relations;
-        const Simulation::Deals::Int tech = State().TechIndex(Value());
-        for (Simulation::Deals::Int player : {from, to}) {
-            const auto& techs = Simulation::Deals::Research(game, player);
-            if (techs.HasBoostBeenTriggered(Simulation::Deals::Graph(game), tech) ||
-                techs.HasTech(Simulation::Deals::Graph(game), tech)) return false;
-        }
-    } else if (action == joint_war || action == third_party_war) {
-        const Simulation::Deals::Int target = Simulation::Deals::Int(Value());
-        return context.Valid(target) && context.Alive(target) &&
-               context.AtWar(from, target) && context.AtWar(to, target);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2c6b380
-void Agreements::Enact(Simulation::Deals::Id deal_id) {
-    const Simulation::Deals::Id action = GetAgreementType();
-    switch (action) {
-    case open_borders: {
-        auto& game = State().relations;
-        game.player(to).SetHasOpenBordersFrom(from, true, game, context.turn);
-        break;
-    }
-    case defensive_pact:
-        State().relations.SetIsInDefensivePact(to, from, true, context.turn);
-        break;
-    case peace:
-        if (context.Alive(to) && context.AtWar(from, to))
-            State().MakePeaceWith(context, from, to, false);
-        break;
-    case alliance: {
-        auto& game = State().relations;
-        game.player(to).SetHasAllied(from, State().AllianceIndex(Value()), game, context.turn);
-        break;
-    }
-    case research: {
-        const Simulation::Deals::Int tech = State().TechIndex(Value());
-        State().relations.SetResearchAgreementTech(from, to, tech, context.turn);
-        duration = State().ComputeResearchAgreementTurns(from, to, tech);
-        break;
-    }
-    case joint_war:
-    case third_party_war: {
-        const Simulation::Deals::Int target = Simulation::Deals::Int(Value());
-        if (action == joint_war) {
-            State().relations.SetJointWarTarget(from, to, target, context.turn);
-            State().relations.SetJointWarTarget(to, from, target, context.turn);
-        }
-        const auto it = parameters.find(war_type_key);
-        const Simulation::Deals::Id war = it != parameters.end() ? it->second.AsUnsigned() :
-                       action == joint_war ? 0x1d3fe969 : 0x4396d725;
-        State().send_war_action(from, target, war, true);
-        if (action == joint_war) State().send_war_action(to, target, war, true);
-        break;
-    }
-    }
-    Instance::Enact(deal_id);
+// Linux XP2 RVA 0x2c6d3f0
+bool Agreements::HasPossibleValues() const {
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT ||
+        GetAgreementType() == AgreementTypes::JOINT_WAR ||
+        GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR ||
+        GetAgreementType() == AgreementTypes::ALLIANCE)
+        return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c6b100
 void Agreements::Revoke() {
-    if (!context.initialized || !IsEnacted()) return;
-    enacted_turn = -1;
-    switch (GetAgreementType()) {
-    case open_borders: {
-        auto& game = State().relations;
-        game.player(to).SetHasOpenBordersFrom(from, false, game, context.turn);
-        break;
+    if (!Game::GetInstance().IsInitialized() || m_iEnactTurn < 0) return;
+    m_iEnactTurn = -1;
+    auto& from = Context::Globals::GetPlayer(GetFromPlayer());
+    auto& to = Context::Globals::GetPlayer(GetToPlayer());
+    const auto type = GetAgreementType();
+    if (type == AgreementTypes::RESEARCH_AGREEMENT) {
+        to.EditDiplomacy().SetResearchAgreementTech(from.GetID(), TechTypes::NO_TECH);
+        return;
     }
-    case defensive_pact:
-        State().relations.SetIsInDefensivePact(to, from, false, context.turn);
-        break;
-    case research:
-        State().relations.SetResearchAgreementTech(to, from, -1, context.turn);
-        break;
-    case third_party_war:
-        State().relations.SetJointWarTarget(from, -1, Simulation::Deals::Int(Value()), context.turn);
-        [[fallthrough]];
-    case joint_war:
-        State().relations.SetJointWarTarget(to, -1, Simulation::Deals::Int(Value()), context.turn);
-        break;
+    if (type == AgreementTypes::JOINT_WAR) {
+        const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+        to.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        return;
     }
+    if (type == AgreementTypes::DEFENSIVE_PACT) {
+        to.EditDiplomacy().SetHasDefensivePact(from.GetID(), false);
+        return;
+    }
+    if (type == AgreementTypes::THIRD_PARTY_WAR) {
+        const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+        from.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        to.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        return;
+    }
+    if (type == AgreementTypes::OPEN_BORDERS)
+        to.EditDiplomacy().SetHasOpenBordersFrom(from.GetID(), false);
 }
 
+// Linux XP2 RVA 0x2c6bcc0
+bool Agreements::IsEquivalent(const Instance& other) const {
+    bool equivalent = true;
+    if (!Instance::IsEquivalent(other) &&
+        (!IsBidirectional() || GetType() != other.GetType() || GetSubType() != other.GetSubType()))
+        equivalent = false;
+    return equivalent;
+}
+
+// Linux XP2 RVA 0x2c6bd30
+bool Agreements::IsMutuallyExclusiveWith(const Instance& other) const {
+    return IsBidirectional() && IsEquivalent(other) &&
+           other.GetSubType() != static_cast<uint>(AgreementTypes::MAKE_PEACE);
+}
+
+// Linux XP2 RVA 0x2c6d840
+bool Agreements::IsAssociatedWith(const Instance& other) const {
+    if (other.GetType() == GetType() && other.IsBidirectional() &&
+        other.GetToPlayer() == GetFromPlayer() && other.GetFromPlayer() == GetToPlayer() &&
+        static_cast<const Agreements&>(other).GetAgreementType() == GetAgreementType())
+        return true;
+
+    if (GetAgreementType() == AgreementTypes::MAKE_PEACE &&
+        other.GetType() == static_cast<uint>(Types::CITIES)) {
+        if (static_cast<const Cities&>(other).GetCity()->IsOccupied(true)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c6d900
+bool Agreements::ValidateAssociated(Instance& other) const {
+    if (other.GetType() != GetType())
+        return GetAgreementType() == AgreementTypes::MAKE_PEACE &&
+               other.GetType() == static_cast<uint>(Types::CITIES) &&
+               static_cast<const Cities&>(other).GetCity()->IsOccupied(true);
+
+    auto& reverse = static_cast<Agreements&>(other);
+    reverse.SetPlayers(GetToPlayer(), GetFromPlayer());
+    reverse.EditParameters().Copy(GetParameters(), nullptr, false);
+    reverse.SetAgreementType(GetAgreementType());
+    reverse.SetValueType(GetValueType());
+    reverse.SetDuration(GetDuration());
+    reverse.SetLocked(IsLocked());
+    return true;
+}
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+const int CurrentVersion = 2;
+const int CurrentParameterVersion = 1;
+
 // Linux XP2 RVA 0x2c6b280
-void Agreements::DoTurn(Simulation::Deals::Id) {
+void Agreements::DoTurn(uint dealId) {
     if (IsStillValid()) {
         if (!IsExpired()) return;
-        if (GetAgreementType() == research) {
-            const auto& game = State().relations;
-            const Simulation::Deals::Int tech = State().TechIndex(Value());
-            for (Simulation::Deals::Int player : {from, to}) {
-                auto& techs = Simulation::Deals::Research(game, player);
-                if (!techs.HasBoostBeenTriggered(Simulation::Deals::Graph(game), tech))
-                    techs.TriggerBoost(Simulation::Deals::Graph(game), tech, 5, game.sources.at(player).research_effects);
-            }
+        if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+            GameCore::Player::Instance& kFromPlayer =
+                Context::Globals::GetPlayer(GetFromPlayer());
+            const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
+                GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(static_cast<int>(GetValueType()))));
+            if (!kFromPlayer.GetTechs().HasBoostBeenTriggered(eTech))
+                kFromPlayer.EditTechs().TriggerBoost(eTech, GameCore::BOOST_SOURCE_RESEARCH_AGREEMENT);
+
+            GameCore::Player::Instance& kToPlayer =
+                Context::Globals::GetPlayer(GetToPlayer());
+            if (!kToPlayer.GetTechs().HasBoostBeenTriggered(eTech))
+                kToPlayer.EditTechs().TriggerBoost(eTech, GameCore::BOOST_SOURCE_RESEARCH_AGREEMENT);
         }
     }
     Revoke();
+    (void)dealId;
 }
 
-// Linux XP2 RVA 0x2c6b0c0
-// Linux XP2 RVA 0x2c6b260
-Agreements::~Agreements() { Revoke(); }
+// Linux XP2 RVA 0x2c6b380
+void Agreements::Enact(uint dealId) {
+    GameCore::Player::Instance& kFromPlayer =
+        Context::Globals::GetPlayer(GetFromPlayer());
+    GameCore::Player::Instance& kToPlayer =
+        Context::Globals::GetPlayer(GetToPlayer());
+
+    switch (GetAgreementType()) {
+    case AgreementTypes::DEFENSIVE_PACT:
+        kToPlayer.EditDiplomacy().SetHasDefensivePact(kFromPlayer.GetID(), true);
+        break;
+    case AgreementTypes::MAKE_PEACE:
+        if (kFromPlayer.GetDiplomacy().IsAtWarWith(kToPlayer.GetID()))
+            kFromPlayer.EditDiplomacy().MakePeaceWith(kToPlayer.GetID(), false);
+        break;
+    case AgreementTypes::ALLIANCE: {
+        GameCore::Player::Diplomacy& kDiplomacy = kToPlayer.EditDiplomacy();
+        const GameCore::PlayerTypes eFromPlayer = kFromPlayer.GetID();
+        const GameCore::AllianceTypes iIndex = static_cast<GameCore::AllianceTypes>(
+            GameCore::Types::GetIndex(static_cast<GameCore::AllianceTypes>(
+                static_cast<int>(GetValueType()))));
+        kDiplomacy.SetHasAllied(eFromPlayer, iIndex);
+        break;
+    }
+    case AgreementTypes::JOINT_WAR: {
+        const GameCore::PlayerTypes eTargetPlayer =
+            static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
+        kFromPlayer.EditDiplomacy().SetFightingJointWar(eTargetPlayer, kToPlayer.GetID());
+        kToPlayer.EditDiplomacy().SetFightingJointWar(eTargetPlayer, kFromPlayer.GetID());
+        GameCore::WarTypes JointWarType;
+        if (GetParameters().FindVariant(0xc9f3bfe3u))
+            JointWarType = static_cast<GameCore::WarTypes>(static_cast<uint>(
+                GetParameters().GetVariant(0xc9f3bfe3u)));
+        else
+            JointWarType = static_cast<GameCore::WarTypes>(0x1d3fe969u);
+        GameCore::Diplomacy::Manager::SendAction(
+            GameCore::Diplomacy::Action::SetWarState::Create(
+                kFromPlayer.GetID(), eTargetPlayer, JointWarType, true));
+        GameCore::Diplomacy::Manager::SendAction(
+            GameCore::Diplomacy::Action::SetWarState::Create(
+                kToPlayer.GetID(), eTargetPlayer, JointWarType, true));
+        break;
+    }
+    case AgreementTypes::THIRD_PARTY_WAR: {
+        const GameCore::PlayerTypes eWarTargetPlayer =
+            static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
+        GameCore::WarTypes ThirdPartyWarType;
+        if (GetParameters().FindVariant(0xc9f3bfe3u))
+            ThirdPartyWarType = static_cast<GameCore::WarTypes>(static_cast<uint>(
+                GetParameters().GetVariant(0xc9f3bfe3u)));
+        else
+            ThirdPartyWarType = static_cast<GameCore::WarTypes>(0x4396d725u);
+        GameCore::Diplomacy::Manager::SendAction(
+            GameCore::Diplomacy::Action::SetWarState::Create(
+                kFromPlayer.GetID(), eWarTargetPlayer, ThirdPartyWarType, true));
+        break;
+    }
+    case AgreementTypes::OPEN_BORDERS:
+        kToPlayer.EditDiplomacy().SetHasOpenBordersFrom(kFromPlayer.GetID(), true);
+        break;
+    case AgreementTypes::RESEARCH_AGREEMENT: {
+        const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
+            GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(
+                static_cast<int>(GetValueType()))));
+        kFromPlayer.EditDiplomacy().SetResearchAgreementTech(kToPlayer.GetID(), eTech);
+        const int iDuration = kFromPlayer.GetDiplomacy().ComputeResearchAgreementTurns(
+            kToPlayer.GetID(), eTech);
+        SetDuration(iDuration);
+        break;
+    }
+    default:
+        break;
+    }
+    Instance::Enact(dealId);
+}
+
+// Linux XP2 RVA 0x2c6b7c0
+GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
+    const GameCore::Diplomacy::Deal::Instance* pkDeal,
+    GameCore::Diplomacy::Deal::ResultsType* pkResults) const {
+    auto eResult = Instance::IsValid(pkDeal, pkResults);
+    if (eResult == ValidationResult::VALID) {
+        if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+            if (GameCore::Types::GetIndex(static_cast<TechTypes>(static_cast<int>(GetValueType()))) ==
+                TechTypes::NO_TECH) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
+            }
+        } else if (IsActionTypeAlliance(GetAgreementType())) {
+            AllianceTypes iIndex = GameCore::Types::GetIndex(
+                static_cast<AllianceTypes>(static_cast<int>(GetValueType())));
+            if (iIndex == AllianceTypes::NO_ALLIANCE) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
+            } else {
+                Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
+                Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+                if (kFromPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) != PlayerTypes::NO_PLAYER ||
+                    kToPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) != PlayerTypes::NO_PLAYER ||
+                    !kFromPlayer.GetDiplomacy().HasDeclaredFriendship(GetToPlayer())) {
+                    eResult = ValidationResult::INVALID;
+                }
+            }
+        } else if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
+            PlayerTypes eWarWithPlayer = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+            const auto& gameDiplomacy = Game::DiplomaticRelations::Get();
+
+            if (!Player::Manager::GetInstance().IsValid(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
+            } else if (gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
+                       gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
+                eResult = ValidationResult::INVALID;
+            } else {
+                const Player::Instance& kFromPlayer =
+                    Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
+                if (!kFromPlayer.GetDiplomacy().IsDealItemValid(*this)) {
+                    eResult = ValidationResult::INVALID;
+                }
+            }
+        } else if (GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
+            PlayerTypes eWarWithPlayer = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+            const auto& gameDiplomacy = Game::DiplomaticRelations::Get();
+
+            if (!Player::Manager::GetInstance().IsValid(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
+            } else if (gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
+                       !gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
+                eResult = ValidationResult::INVALID;
+            } else {
+                const Player::Instance& kFromPlayer =
+                    Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
+                const Player::Instance& kToPlayer =
+                    Player::Manager::GetInstance().GetPlayer(GetToPlayer());
+                (void)kToPlayer;
+                if (!kFromPlayer.GetDiplomacy().IsDealItemValid(*this)) {
+                    eResult = ValidationResult::INVALID;
+                }
+            }
+        }
+    }
+    return eResult;
+}
+
+// Linux XP2 RVA 0x2c6bad0
+bool Agreements::IsStillValid() const {
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        GameCore::Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
+        GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
+            GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(
+                static_cast<int>(GetValueType()))));
+        if (kFromPlayer.GetTechs().HasBoostBeenTriggered(eTech) || kFromPlayer.GetTechs().HasTech(eTech))
+            return false;
+        GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+        if (kToPlayer.GetTechs().HasBoostBeenTriggered(eTech) || kToPlayer.GetTechs().HasTech(eTech))
+            return false;
+    } else if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
+        const GameCore::PlayerTypes eWarWithPlayer =
+            static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
+        GameCore::Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
+        if (!kFromPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+        GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+        if (!kToPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+    } else if (GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
+        const GameCore::PlayerTypes eWarWithPlayer =
+            static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
+        GameCore::Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
+        if (!kFromPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+        GameCore::Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+        if (!kToPlayer.GetDiplomacy().IsAtWarWith(eWarWithPlayer)) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2c6bd80
+void Agreements::Read(Serialization::IStream& kLoadFrom) {
+    Instance::Read(kLoadFrom);
+    int iVersion;
+    kLoadFrom >> iVersion;
+    if (iVersion == 1) {
+        AgreementTypes eAgreementType;
+        Serialization::EnumFromStream(kLoadFrom, eAgreementType);
+        m_uiSubType = static_cast<uint>(eAgreementType);
+    }
+}
+
+// Linux XP2 RVA 0x2c6bdc0
+void Agreements::Write(Serialization::OStream& kSaveTo) {
+    Instance::Write(kSaveTo);
+    kSaveTo << CurrentVersion;
+}
+
+// Linux XP2 RVA 0x2c6bde0
+void Agreements::ReadParameters(Serialization::IStream& kLoadFrom) {
+    int iVersion;
+    kLoadFrom >> iVersion;
+    kLoadFrom >> m_kParameters;
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        SetValueType(Data::TypedVariant(static_cast<int>(GameCore::Types::GetIndex(
+            static_cast<GameCore::TechTypes>(static_cast<int>(GetValueType()))))));
+    }
+}
+
+// Linux XP2 RVA 0x2c6be80
+void Agreements::WriteParameters(Serialization::OStream& kSaveTo) {
+    Data::TypedVariantMap kTemp(m_kParameters);
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        kTemp.SetVariant(0x234988cfu, static_cast<int>(GameCore::Types::GetHash(
+            static_cast<GameCore::TechTypes>(static_cast<int>(GetValueType())))));
+    }
+    kSaveTo << CurrentParameterVersion;
+    Data::operator<<(kSaveTo, kTemp);
+}
+
+// Linux XP2 RVA 0x2c6bf60
+Agreements* Agreements::Create() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Agreements.cpp",
+                0x1e4, 0x33, 0) Agreements();
+}
+
+// Linux XP2 RVA 0x2c6bfd0
+const Agreements* Agreements::Find(GameCore::PlayerTypes eFromPlayer,
+                                   GameCore::PlayerTypes eToPlayer,
+                                   AgreementTypes eAgreementType) {
+    const GameCore::Diplomacy::Deal::DealArray& kDeals =
+        GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(eFromPlayer);
+    for (GameCore::Diplomacy::Deal::DealArray::const_iterator itrDeal = kDeals.begin();
+         itrDeal != kDeals.end(); ++itrDeal) {
+        const GameCore::Diplomacy::Deal::Instance* pkDeal = *itrDeal;
+        const GameCore::Diplomacy::Deal::ItemArray& kItems = pkDeal->GetItems();
+        for (const auto& rItem : kItems) {
+            if (rItem->GetType() != static_cast<uint>(GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS) ||
+                !rItem->IsEnacted() || rItem->IsExpired())
+                continue;
+            Agreements* pkAgreement = static_cast<Agreements*>(rItem.get());
+            if (pkAgreement->GetOtherPlayer(eFromPlayer) == eToPlayer &&
+                pkAgreement->GetAgreementType() == eAgreementType) return pkAgreement;
+        }
+    }
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x2c6c0f0
-void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to,
-                                 Simulation::Deals::Id subtype, Simulation::Deals::Items& out) {
-    auto& c = manager.GetContext();
-    if (!c.Alive(from) || !c.Alive(to)) return;
-    if (subtype && subtype != research && subtype != alliance &&
-        subtype != joint_war && subtype != third_party_war) return;
-    if (!c.treaties || !c.treaties->actions) throw std::logic_error("missing agreement actions");
-    auto& treaties = *c.treaties;
-    const auto& actions = *treaties.actions;
-    auto& actor = treaties.relations.player(from);
-    const auto candidate = [&](Simulation::Deals::Id kind) {
-        auto item = Create(c);
-        item->SetPlayers(from, to);
-        item->duration = treaties.relations.speed.AdjustForGameSpeed(actions.rules.at(kind).duration,
-                                                                    0xafc894aa);
-        item->SetAgreementType(kind);
-        return item;
-    };
-    const auto eligible = [&](Agreements& trial, Simulation::Deals::Id value) {
-        trial.SetValueType({3, value});
-        return treaties.IsDealItemValid(from, trial);
-    };
+void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkForDeal,
+                                GameCore::PlayerTypes eFromPlayer,
+                                GameCore::PlayerTypes eToPlayer,
+                                uint uiSubType,
+                                GameCore::Diplomacy::Deal::ItemArray& kItems) {
+    const GameCore::Definition::DiplomaticActionCollection& kDiploActions =
+        GameCore::Definitions::GetDiplomaticActionDefinitions();
+    if (!GameCore::Player::Manager::GetInstance().IsAlive(eFromPlayer) ||
+        !GameCore::Player::Manager::GetInstance().IsAlive(eToPlayer)) return;
 
-    if (!subtype) {
-        for (Simulation::Deals::Id kind : treaties.agreement_actions) {
-            if (manager.FindDealItemByType(from, to, type, kind)) continue;
-            const auto& rule = actions.rules.at(kind);
-            const bool human = actor.manager && !actor.manager->IsAI(from);
-            if (!actions.action_valid(from, rule.index, to, human, false, false, nullptr, true)) continue;
-            if (kind == alliance) continue;
-            if (kind == research || kind == joint_war || kind == third_party_war) {
-                Agreements trial{c};
-                trial.SetPlayers(from, to);
-                trial.SetAgreementType(kind);
-                bool found = false;
-                if (kind == research) {
-                    for (Simulation::Deals::Id index = 0; index < treaties.technologies.size(); ++index) {
-                        if (eligible(trial, index)) { found = true; break; }
-                    }
-                } else {
-                    for (Simulation::Deals::Int target : actor.alive_majors) {
-                        if (target != from && target != to && eligible(trial, Simulation::Deals::Id(target))) {
-                            found = true;
-                            break;
-                        }
+    const GameCore::Player::Instance& kFromPlayer =
+        GameCore::Player::Manager::GetInstance().GetPlayer(eFromPlayer);
+    const GameCore::Player::Instance& kToPlayer =
+        GameCore::Player::Manager::GetInstance().GetPlayer(eToPlayer);
+
+    switch (uiSubType) {
+    case 0: {
+        for (auto itr = kDiploActions.begin(); itr != kDiploActions.end(); ++itr) {
+            GameCore::Definition::DiplomaticActionReference kAction = *itr;
+            if (!kAction->IsAgreement()) continue;
+            AgreementTypes eType = static_cast<AgreementTypes>(kAction->GetTypeHash());
+            if (GameCore::Diplomacy::Deal::Manager::FindDealItemByType(
+                    eFromPlayer, eToPlayer, GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS,
+                    static_cast<uint>(eType)))
+                continue;
+            if (!kFromPlayer.GetDiplomacy().IsDiplomaticActionValid(
+                    static_cast<GameCore::AI::DiplomaticActions>(kAction->GetCollectionIndex()),
+                    eToPlayer, kFromPlayer.IsHuman(), false, false, nullptr, true))
+                continue;
+
+            bool bAdd = true;
+            switch (eType) {
+            case AgreementTypes::RESEARCH_AGREEMENT: {
+                Agreements kTemp;
+                kTemp.SetAgreementType(AgreementTypes::RESEARCH_AGREEMENT);
+                kTemp.SetPlayers(eFromPlayer, eToPlayer);
+                bAdd = false;
+                const GameCore::Definition::TechnologyCollection& kTechnologies =
+                    GameCore::Definitions::GetTechnologyDefinitions();
+                for (const auto* kTech : kTechnologies) {
+                    kTemp.SetValueType(Data::TypedVariant(kTech->GetCollectionIndex()));
+                    if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                        bAdd = true;
+                        break;
                     }
                 }
-                if (!found) continue;
+                break;
             }
-            out.push_back(candidate(kind));
+            case AgreementTypes::JOINT_WAR: {
+                Agreements kTemp;
+                kTemp.SetAgreementType(AgreementTypes::JOINT_WAR);
+                kTemp.SetPlayers(eFromPlayer, eToPlayer);
+                bAdd = false;
+                const GameCore::Player::List& kAliveMajors =
+                    GameCore::Player::Manager::GetInstance().GetAliveMajors();
+                for (GameCore::Player::Instance* pkPlayer : kAliveMajors) {
+                    if (pkPlayer->GetID() == eFromPlayer || pkPlayer->GetID() == eToPlayer) continue;
+                    kTemp.SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+                    if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                        bAdd = true;
+                        break;
+                    }
+                }
+                break;
+            }
+            case AgreementTypes::THIRD_PARTY_WAR: {
+                Agreements kTemp;
+                kTemp.SetAgreementType(AgreementTypes::THIRD_PARTY_WAR);
+                kTemp.SetPlayers(eFromPlayer, eToPlayer);
+                bAdd = false;
+                const GameCore::Player::List& kAliveMajors =
+                    GameCore::Player::Manager::GetInstance().GetAliveMajors();
+                for (GameCore::Player::Instance* pkPlayer : kAliveMajors) {
+                    if (pkPlayer->GetID() == eFromPlayer || pkPlayer->GetID() == eToPlayer) continue;
+                    kTemp.SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+                    if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                        bAdd = true;
+                        break;
+                    }
+                }
+                break;
+            }
+            case AgreementTypes::ALLIANCE:
+                bAdd = false;
+                break;
+            default:
+                break;
+            }
+            if (bAdd) {
+                Agreements* pkItem = Create();
+                pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                    kAction->GetDuration(), static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                pkItem->SetAgreementType(eType);
+                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            }
         }
-        return;
+        break;
     }
-
-    Agreements trial{c};
-    trial.SetPlayers(from, to);
-    trial.SetAgreementType(subtype);
-    if (subtype == alliance || subtype == research) {
-        const auto hashes = subtype == alliance ? treaties.alliances : treaties.technologies;
-        for (Simulation::Deals::Id index = 0; index < hashes.size(); ++index) {
-            if (!eligible(trial, index)) continue;
-            auto item = candidate(subtype);
-            item->SetValueType({3, hashes[index]});
-            out.push_back(std::move(item));
+    case static_cast<uint>(AgreementTypes::RESEARCH_AGREEMENT): {
+        Agreements kTemp;
+        kTemp.SetAgreementType(AgreementTypes::RESEARCH_AGREEMENT);
+        kTemp.SetPlayers(eFromPlayer, eToPlayer);
+        const GameCore::Definition::TechnologyCollection& kTechnologies =
+            GameCore::Definitions::GetTechnologyDefinitions();
+        for (const auto* kTech : kTechnologies) {
+            kTemp.SetValueType(Data::TypedVariant(kTech->GetCollectionIndex()));
+            if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                Agreements* pkItem = Create();
+                pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                    kDiploActions.Find(uiSubType)->GetDuration(),
+                    static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                pkItem->SetValueType(Data::TypedVariant(kTech->GetTypeHash()));
+                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            }
         }
-        return;
+        break;
     }
-    for (Simulation::Deals::Int target : actor.alive_majors) {
-        if (target == from || target == to) continue;
-        trial.SetValueType({3, Simulation::Deals::Id(target)});
-        for (Simulation::Deals::Id war : treaties.wars) {
-            trial.EditParameters()[war_type_key] = {3, war};
-            if (!treaties.IsDealItemValid(from, trial)) continue;
-            auto item = candidate(subtype);
-            item->SetValueType({3, Simulation::Deals::Id(target)});
-            item->EditParameters()[war_type_key] = {3, war};
-            out.push_back(std::move(item));
+    case static_cast<uint>(AgreementTypes::JOINT_WAR): {
+        Agreements kTemp;
+        kTemp.SetAgreementType(AgreementTypes::JOINT_WAR);
+        kTemp.SetPlayers(eFromPlayer, eToPlayer);
+        const GameCore::Player::List& kAliveMajors =
+            GameCore::Player::Manager::GetInstance().GetAliveMajors();
+        for (GameCore::Player::Instance* pkPlayer : kAliveMajors) {
+            if (pkPlayer->GetID() == eFromPlayer || pkPlayer->GetID() == eToPlayer) continue;
+            kTemp.SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+            const auto& kWars = GameCore::Definitions::GetWarDefinitions();
+            for (auto* const& kWar : kWars) {
+                kTemp.EditParameters().SetVariant(
+                    0xc9f3bfe3u, kWar->GetWarTypeHash());
+                if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                    Agreements* pkItem = Create();
+                    pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                    pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                        kDiploActions.Find(uiSubType)->GetDuration(),
+                        static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                    pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                    pkItem->SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+                    pkItem->EditParameters().SetVariant(
+                        0xc9f3bfe3u, kWar->GetWarTypeHash());
+                    kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+                }
+            }
         }
+        break;
     }
+    case static_cast<uint>(AgreementTypes::THIRD_PARTY_WAR): {
+        Agreements kTemp;
+        kTemp.SetAgreementType(AgreementTypes::THIRD_PARTY_WAR);
+        kTemp.SetPlayers(eFromPlayer, eToPlayer);
+        const GameCore::Player::List& kAliveMajors =
+            GameCore::Player::Manager::GetInstance().GetAliveMajors();
+        for (GameCore::Player::Instance* pkPlayer : kAliveMajors) {
+            if (pkPlayer->GetID() == eFromPlayer || pkPlayer->GetID() == eToPlayer) continue;
+            kTemp.SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+            const auto& kWars = GameCore::Definitions::GetWarDefinitions();
+            for (auto* const& kWar : kWars) {
+                kTemp.EditParameters().SetVariant(
+                    0xc9f3bfe3u, kWar->GetWarTypeHash());
+                if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                    Agreements* pkItem = Create();
+                    pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                    pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                        kDiploActions.Find(uiSubType)->GetDuration(),
+                        static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                    pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                    pkItem->SetValueType(Data::TypedVariant(static_cast<uint>(pkPlayer->GetID())));
+                    pkItem->EditParameters().SetVariant(
+                        0xc9f3bfe3u, kWar->GetWarTypeHash());
+                    kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+                }
+            }
+        }
+        break;
+    }
+    case static_cast<uint>(AgreementTypes::ALLIANCE): {
+        Agreements kTemp;
+        kTemp.SetAgreementType(AgreementTypes::ALLIANCE);
+        kTemp.SetPlayers(eFromPlayer, eToPlayer);
+        const GameCore::Definition::AllianceCollection& kAlliances =
+            GameCore::Definitions::GetAllianceDefinitions();
+        for (auto* const kDiploAction : kAlliances) {
+            kTemp.SetValueType(Data::TypedVariant(kDiploAction->GetCollectionIndex()));
+            if (kFromPlayer.GetDiplomacy().IsDealItemValid(kTemp)) {
+                Agreements* pkItem = Create();
+                pkItem->SetPlayers(eFromPlayer, eToPlayer);
+                pkItem->m_iDuration = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                    kDiploActions.Find(uiSubType)->GetDuration(),
+                    static_cast<GameCore::GameSpeed_ScalingTypes>(0xafc894aa));
+                pkItem->SetAgreementType(static_cast<AgreementTypes>(uiSubType));
+                pkItem->SetValueType(Data::TypedVariant(kDiploAction->GetTypeHash()));
+                kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            }
+        }
+        break;
+    }
+    }
+    (void)pkForDeal;
 }
 
-// Linux XP2 RVA 0x2c6cf40
-void Agreements::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simulation::Deals::Int viewer) const {
-    Instance::SetPossibleTableItems(row, viewer);
-    row.subtype_name = row.action_name(GetSubType());
-    row.WriteText("SubTypeName", row.subtype_name);
-    const auto value = GetValueType();
-    row.SetForType(Simulation::Deals::Id(value.AsInt()));
-
-    char buffer[512]{};
-    const auto read = [&](const auto& resolve) -> Simulation::Deals::PossibleTable::Text {
-        const char* text = resolve(*this, buffer);
-        if (!text || !*text) return std::nullopt;
-        return std::string(text);
-    };
-    row.for_type_name = read(row.value_id);
-    row.WriteText("ForTypeName", row.for_type_name);
-    row.display_name = read(row.value_name_id);
-    row.WriteText("ForTypeDisplayName", row.display_name);
-    const auto& values = GetParameters();
-    row.parameters.Copy(values);
-    row.Write("Parameters", Simulation::Deals::PossibleTable::ParameterTable{values, true});
-}
-
-// XP2 pending 0x2c6b6e0
-const char * Agreements::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
-    /* XP2 assembly
-    0x2c6b6e0: push   r15
-    0x2c6b6e2: push   r14
-    0x2c6b6e4: push   rbx
-    0x2c6b6e5: mov    r14,rdx
-    0x2c6b6e8: mov    r15,rsi
-    0x2c6b6eb: mov    rbx,rdi
-    0x2c6b6ee: test   r15,r15
-    0x2c6b6f1: je     2c6b7ad
-    0x2c6b6f7: mov    BYTE PTR [r15],0x0
-    0x2c6b6fb: mov    rdi,rbx
-    0x2c6b6fe: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6b703: cmp    eax,0x236dda89
-    0x2c6b708: jle    2c6b728
-    0x2c6b70a: cmp    eax,0x607fb414
-    0x2c6b70f: jg     2c6b746
-    0x2c6b711: cmp    eax,0x236dda8a
-    0x2c6b716: je     2c6b777
-    0x2c6b718: cmp    eax,0x580f9d64
-    0x2c6b71d: jne    2c6b79b
-    0x2c6b71f: lea    rdx,[rip+0x2cc7cc]        # 2f37ef2 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x352>
-    0x2c6b726: jmp    2c6b7a2
-    0x2c6b728: cmp    eax,0xb4f62da2
-    0x2c6b72d: je     2c6b780
-    0x2c6b72f: cmp    eax,0xf18dfd9a
-    0x2c6b734: je     2c6b789
-    0x2c6b736: cmp    eax,0x209afa81
-    0x2c6b73b: jne    2c6b79b
-    0x2c6b73d: lea    rdx,[rip+0x2eeb49]        # 2f5a28d <typeinfo name for GameCore::Player::Diplomacy::ExpelFromTerritory(GameCore::PlayerTypes, GameCore::Player::Diplomacy::ExpelReason, GameCore::PlotCoord*)::$_1+0x7fd>
-    0x2c6b744: jmp    2c6b7a2
-    0x2c6b746: cmp    eax,0x607fb415
-    0x2c6b74b: je     2c6b792
-    0x2c6b74d: cmp    eax,0x6932036b
-    0x2c6b752: jne    2c6b79b
-    0x2c6b754: mov    rax,QWORD PTR [rbx]
-    0x2c6b757: mov    rdi,rbx
-    0x2c6b75a: call   QWORD PTR [rax+0x58]
-    0x2c6b75d: mov    rdi,rax
-    0x2c6b760: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2c6b765: mov    edi,eax
-    0x2c6b767: call   1f6cb00 <GameCore::Types::GetDisplayName(GameCore::AllianceTypes)@plt>
-    0x2c6b76c: mov    rdi,r15
-    0x2c6b76f: mov    rsi,r14
-    0x2c6b772: mov    rdx,rax
-    0x2c6b775: jmp    2c6b7a8
-    0x2c6b777: lea    rdx,[rip+0x2cccda]        # 2f38458 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x8b8>
-    0x2c6b77e: jmp    2c6b7a2
-    0x2c6b780: lea    rdx,[rip+0x309e19]        # 2f755a0 <Serialization::CurrentVersion+0xd8>
-    0x2c6b787: jmp    2c6b7a2
-    0x2c6b789: lea    rdx,[rip+0x309e03]        # 2f75593 <Serialization::CurrentVersion+0xcb>
-    0x2c6b790: jmp    2c6b7a2
-    0x2c6b792: lea    rdx,[rip+0x2cc77c]        # 2f37f15 <typeinfo name for GameCore::Game::DiplomaticRelations::Initialize(GameCore::Game::IInstance*)::$_5+0x375>
-    0x2c6b799: jmp    2c6b7a2
-    0x2c6b79b: lea    rdx,[rip+0x309e0e]        # 2f755b0 <Serialization::CurrentVersion+0xe8>
-    0x2c6b7a2: mov    rdi,r15
-    0x2c6b7a5: mov    rsi,r14
-    0x2c6b7a8: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
-    0x2c6b7ad: mov    rax,r15
-    0x2c6b7b0: pop    rbx
-    0x2c6b7b1: pop    r14
-    0x2c6b7b3: pop    r15
-    0x2c6b7b5: ret
-    */
-    ::xp2::unimplemented(0x2c6b6e0);
-}
-
-// XP2 pending 0x2c6d1b0
-const char * Agreements::GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const {
-    /* XP2 assembly
-    0x2c6d1b0: push   r14
-    0x2c6d1b2: push   rbx
-    0x2c6d1b3: push   rax
-    0x2c6d1b4: mov    r14,rdx
-    0x2c6d1b7: mov    rbx,rsi
-    0x2c6d1ba: test   rbx,rbx
-    0x2c6d1bd: je     2c6d1e1
-    0x2c6d1bf: mov    BYTE PTR [rbx],0x0
-    0x2c6d1c2: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d1c7: mov    edi,eax
-    0x2c6d1c9: call   1f4c7e0 <GameCore::Types::GetName(GameCore::AI::DiplomaticActions)@plt>
-    0x2c6d1ce: test   rax,rax
-    0x2c6d1d1: je     2c6d1e1
-    0x2c6d1d3: mov    rdi,rbx
-    0x2c6d1d6: mov    rsi,r14
-    0x2c6d1d9: mov    rdx,rax
-    0x2c6d1dc: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
-    0x2c6d1e1: mov    rax,rbx
-    0x2c6d1e4: add    rsp,0x8
-    0x2c6d1e8: pop    rbx
-    0x2c6d1e9: pop    r14
-    0x2c6d1eb: ret
-    */
-    ::xp2::unimplemented(0x2c6d1b0);
-}
 
 // Linux XP2 RVA 0x2c6d1f0
 const char* Agreements::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer && uiBufferSize) {
-        *pszBuffer = '\0';
-        if (GameCore::Context::Globals::GetContext()) {
-            if (const auto* definitions = GameCore::Context::Globals::GetDefinitions()) {
-                if (const char* name = GameCore::Types::GetTypeDisplayNameT(
-                        definitions->GetDiplomaticActionDefinitions(),
-                        static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()))) {
-                    const std::size_t length = std::min(std::strlen(name), uiBufferSize - 1);
-                    std::memcpy(pszBuffer, name, length);
-                    pszBuffer[length] = '\0';
-                }
-            }
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = GameCore::Types::GetDisplayName(
+        static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6cf40
+void Agreements::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes aiPlayer) {
+    Instance::SetPossibleTableItems(L, aiPlayer);
+    const GameCore::Definition::DiplomaticAction* rAgreementType =
+        GameCore::Definitions::GetDiplomaticActionDefinitions().Find(GetSubType());
+    if (rAgreementType)
+        lua_pushstring(L, rAgreementType->GetName());
+    else
+        lua_pushnil(L);
+    lua_setfield(L, -2, "SubTypeName");
+
+    lua_pushinteger(L, static_cast<int>(GetValueType()));
+    lua_setfield(L, -2, "ForType");
+
+    String::Buffer<512, String::ASCII> szTemp;
+    const char* pszName;
+    pszName = GetValueTypeID(szTemp.GetBufferWriter(), szTemp.GetBufferSize());
+    if (pszName && *pszName)
+        lua_pushstring(L, pszName);
+    else
+        lua_pushnil(L);
+    lua_setfield(L, -2, "ForTypeName");
+
+    pszName = GetValueTypeNameID(szTemp.GetBufferWriter(), szTemp.GetBufferSize());
+    if (pszName && *pszName)
+        lua_pushstring(L, pszName);
+    else
+        lua_pushnil(L);
+    lua_setfield(L, -2, "ForTypeDisplayName");
+
+    Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, GetParameters(), true);
+    lua_setfield(L, -2, "Parameters");
+}
+
+// Linux XP2 RVA 0x2c6d460
+void Agreements::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
+    if (IsBidirectional()) {
+        GameCore::Diplomacy::Deal::ItemRef kItem =
+            GameCore::Diplomacy::Deal::Manager::CreateDealItem(
+                static_cast<GameCore::Diplomacy::Deal::Item::Types>(GetType()));
+        if (kItem) {
+            kItem->SetPlayers(GetToPlayer(), GetFromPlayer());
+            ValidateAssociated(*kItem);
+            GameCore::Diplomacy::Deal::ItemRef kNewItem(std::move(kItem));
+            kList.push_back(std::move(kNewItem));
         }
+    }
+
+    if (GetAgreementType() != AgreementTypes::MAKE_PEACE) return;
+    const GameCore::Player::Instance& fromPlayer =
+        GameCore::Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
+    for (const GameCore::City::Instance& fromPlayerCity : fromPlayer.GetCities().GetList()) {
+        if (!fromPlayerCity.IsOccupied(true) ||
+            fromPlayerCity.GetOwnerBeforeOccupation() != GetToPlayer())
+            continue;
+        Cities* cedeCity = Cities::Create();
+        cedeCity->SetPlayers(GetToPlayer(), GetFromPlayer());
+        cedeCity->SetCityID(fromPlayerCity.GetID());
+        cedeCity->SetSubType(1);
+        kList.push_back(GameCore::Diplomacy::Deal::ItemRef(cedeCity));
+    }
+
+    const GameCore::Player::Instance& toPlayer =
+        GameCore::Player::Manager::GetInstance().GetPlayer(GetToPlayer());
+    for (const GameCore::City::Instance& toPlayerCity : toPlayer.GetCities().GetList()) {
+        if (!toPlayerCity.IsOccupied(true) ||
+            toPlayerCity.GetOwnerBeforeOccupation() != GetFromPlayer())
+            continue;
+        Cities* cedeCity = Cities::Create();
+        cedeCity->SetPlayers(GetFromPlayer(), GetToPlayer());
+        cedeCity->SetCityID(toPlayerCity.GetID());
+        cedeCity->SetSubType(1);
+        kList.push_back(GameCore::Diplomacy::Deal::ItemRef(cedeCity));
+    }
+}
+
+// Linux XP2 RVA 0x2c6d1b0
+const char* Agreements::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = GameCore::Types::GetName(
+        static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
+}
+
+// Linux XP2 RVA 0x2c6d230
+const char* Agreements::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        const auto tech = static_cast<TechTypes>(static_cast<int>(GetValueType()));
+        const char* pszName = GameCore::Types::GetName(tech);
+        if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    }
+    if (GetAgreementType() == AgreementTypes::ALLIANCE) {
+        const auto alliance = static_cast<AllianceTypes>(static_cast<int>(GetValueType()));
+        const char* pszName = GameCore::Types::GetName(alliance);
+        if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
     }
     return pszBuffer;
 }
 
-// XP2 pending 0x2c6d230
-const char * Agreements::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
-    /* XP2 assembly
-    0x2c6d230: push   r15
-    0x2c6d232: push   r14
-    0x2c6d234: push   rbx
-    0x2c6d235: mov    r14,rdx
-    0x2c6d238: mov    r15,rsi
-    0x2c6d23b: mov    rbx,rdi
-    0x2c6d23e: test   r15,r15
-    0x2c6d241: je     2c6d2bb
-    0x2c6d243: mov    BYTE PTR [r15],0x0
-    0x2c6d247: mov    rdi,rbx
-    0x2c6d24a: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d24f: cmp    eax,0x607fb415
-    0x2c6d254: jne    2c6d281
-    0x2c6d256: mov    rax,QWORD PTR [rbx]
-    0x2c6d259: mov    rdi,rbx
-    0x2c6d25c: call   QWORD PTR [rax+0x58]
-    0x2c6d25f: mov    rdi,rax
-    0x2c6d262: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2c6d267: mov    edi,eax
-    0x2c6d269: call   1e08c50 <GameCore::Types::GetName(GameCore::TechTypes)@plt>
-    0x2c6d26e: test   rax,rax
-    0x2c6d271: je     2c6d281
-    0x2c6d273: mov    rdi,r15
-    0x2c6d276: mov    rsi,r14
-    0x2c6d279: mov    rdx,rax
-    0x2c6d27c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
-    0x2c6d281: mov    rdi,rbx
-    0x2c6d284: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d289: cmp    eax,0x6932036b
-    0x2c6d28e: jne    2c6d2bb
-    0x2c6d290: mov    rax,QWORD PTR [rbx]
-    0x2c6d293: mov    rdi,rbx
-    0x2c6d296: call   QWORD PTR [rax+0x58]
-    0x2c6d299: mov    rdi,rax
-    0x2c6d29c: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2c6d2a1: mov    edi,eax
-    0x2c6d2a3: call   1f5e420 <GameCore::Types::GetName(GameCore::AllianceTypes)@plt>
-    0x2c6d2a8: test   rax,rax
-    0x2c6d2ab: je     2c6d2bb
-    0x2c6d2ad: mov    rdi,r15
-    0x2c6d2b0: mov    rsi,r14
-    0x2c6d2b3: mov    rdx,rax
-    0x2c6d2b6: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
-    0x2c6d2bb: mov    rax,r15
-    0x2c6d2be: pop    rbx
-    0x2c6d2bf: pop    r14
-    0x2c6d2c1: pop    r15
-    0x2c6d2c3: ret
-    */
-    ::xp2::unimplemented(0x2c6d230);
+// Linux XP2 RVA 0x2c6d2d0
+const char* Agreements::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    const char* pszName = nullptr;
+    if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
+        const auto tech = static_cast<TechTypes>(static_cast<int>(GetValueType()));
+        pszName = GameCore::Types::GetDisplayName(tech);
+    } else if (GetAgreementType() == AgreementTypes::JOINT_WAR ||
+               GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
+        const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+        if (Player::Manager::GetInstance().IsValid(target)) {
+            const auto& player = Player::Manager::GetInstance().GetPlayer(target);
+            pszName = player.GetConfiguration().GetPlayerName();
+            if (!pszName) pszName = GameCore::Types::GetName(player.GetConfiguration().GetLeaderTypeID());
+        }
+    } else if (GetAgreementType() == AgreementTypes::ALLIANCE) {
+        const auto alliance = static_cast<AllianceTypes>(static_cast<int>(GetValueType()));
+        pszName = GameCore::Types::GetDisplayName(alliance);
+    }
+    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    return pszBuffer;
 }
 
-// XP2 pending 0x2c6d2d0
-const char * Agreements::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
-    /* XP2 assembly
-    0x2c6d2d0: push   r15
-    0x2c6d2d2: push   r14
-    0x2c6d2d4: push   rbx
-    0x2c6d2d5: mov    r14,rdx
-    0x2c6d2d8: mov    r15,rsi
-    0x2c6d2db: mov    rbx,rdi
-    0x2c6d2de: test   r15,r15
-    0x2c6d2e1: je     2c6d3e3
-    0x2c6d2e7: mov    BYTE PTR [r15],0x0
-    0x2c6d2eb: mov    rdi,rbx
-    0x2c6d2ee: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d2f3: cmp    eax,0x607fb415
-    0x2c6d2f8: jne    2c6d320
-    0x2c6d2fa: mov    rax,QWORD PTR [rbx]
-    0x2c6d2fd: mov    rdi,rbx
-    0x2c6d300: call   QWORD PTR [rax+0x58]
-    0x2c6d303: mov    rdi,rax
-    0x2c6d306: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2c6d30b: mov    edi,eax
-    0x2c6d30d: call   1ecfdd0 <GameCore::Types::GetDisplayName(GameCore::TechTypes)@plt>
-    0x2c6d312: test   rax,rax
-    0x2c6d315: jne    2c6d3d5
-    0x2c6d31b: jmp    2c6d3e3
-    0x2c6d320: mov    rdi,rbx
-    0x2c6d323: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d328: cmp    eax,0x236dda8a
-    0x2c6d32d: je     2c6d33e
-    0x2c6d32f: mov    rdi,rbx
-    0x2c6d332: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d337: cmp    eax,0xb4f62da2
-    0x2c6d33c: jne    2c6d3a9
-    0x2c6d33e: mov    rax,QWORD PTR [rbx]
-    0x2c6d341: mov    rdi,rbx
-    0x2c6d344: call   QWORD PTR [rax+0x58]
-    0x2c6d347: mov    rdi,rax
-    0x2c6d34a: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2c6d34f: mov    ebx,eax
-    0x2c6d351: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2c6d356: mov    rdi,rax
-    0x2c6d359: mov    esi,ebx
-    0x2c6d35b: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2c6d360: test   al,al
-    0x2c6d362: je     2c6d3e3
-    0x2c6d364: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2c6d369: mov    rdi,rax
-    0x2c6d36c: mov    esi,ebx
-    0x2c6d36e: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2c6d373: mov    rbx,rax
-    0x2c6d376: mov    rdi,rbx
-    0x2c6d379: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x2c6d37e: mov    rdi,rax
-    0x2c6d381: call   1fb9510 <GameCore::Configuration::Player::Instance::GetPlayerName() const@plt>
-    0x2c6d386: test   rax,rax
-    0x2c6d389: jne    2c6d3d5
-    0x2c6d38b: mov    rdi,rbx
-    0x2c6d38e: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x2c6d393: mov    rdi,rax
-    0x2c6d396: call   1fb8a60 <GameCore::Configuration::Player::Instance::GetLeaderTypeID() const@plt>
-    0x2c6d39b: mov    edi,eax
-    0x2c6d39d: call   1f6e1b0 <GameCore::Types::GetName(GameCore::LeaderTypes)@plt>
-    0x2c6d3a2: test   rax,rax
-    0x2c6d3a5: jne    2c6d3d5
-    0x2c6d3a7: jmp    2c6d3e3
-    0x2c6d3a9: mov    rdi,rbx
-    0x2c6d3ac: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d3b1: cmp    eax,0x6932036b
-    0x2c6d3b6: jne    2c6d3e3
-    0x2c6d3b8: mov    rax,QWORD PTR [rbx]
-    0x2c6d3bb: mov    rdi,rbx
-    0x2c6d3be: call   QWORD PTR [rax+0x58]
-    0x2c6d3c1: mov    rdi,rax
-    0x2c6d3c4: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x2c6d3c9: mov    edi,eax
-    0x2c6d3cb: call   1f6cb00 <GameCore::Types::GetDisplayName(GameCore::AllianceTypes)@plt>
-    0x2c6d3d0: test   rax,rax
-    0x2c6d3d3: je     2c6d3e3
-    0x2c6d3d5: mov    rdi,r15
-    0x2c6d3d8: mov    rsi,r14
-    0x2c6d3db: mov    rdx,rax
-    0x2c6d3de: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
-    0x2c6d3e3: mov    rax,r15
-    0x2c6d3e6: pop    rbx
-    0x2c6d3e7: pop    r14
-    0x2c6d3e9: pop    r15
-    0x2c6d3eb: ret
-    */
-    ::xp2::unimplemented(0x2c6d2d0);
+// Linux XP2 RVA 0x2c6b6e0
+const char* Agreements::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
+    if (!pszBuffer) return pszBuffer;
+    *pszBuffer = '\0';
+    switch (GetAgreementType()) {
+    case AgreementTypes::MAKE_PEACE:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Peace");
+        break;
+    case AgreementTypes::OPEN_BORDERS:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Open Borders");
+        break;
+    case AgreementTypes::DEFENSIVE_PACT:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Defensive Pact");
+        break;
+    case AgreementTypes::RESEARCH_AGREEMENT:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Research Agreement");
+        break;
+    case AgreementTypes::JOINT_WAR:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Joint War");
+        break;
+    case AgreementTypes::THIRD_PARTY_WAR:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Third-Party War");
+        break;
+    case AgreementTypes::ALLIANCE: {
+        const auto alliance = static_cast<AllianceTypes>(static_cast<int>(GetValueType()));
+        Platform::strcpy_s(pszBuffer, uiBufferSize, GameCore::Types::GetDisplayName(alliance));
+        break;
+    }
+    default:
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Unknown agreement");
+        break;
+    }
+    return pszBuffer;
 }
 
 } // namespace GameCore::Diplomacy::Deal::Item

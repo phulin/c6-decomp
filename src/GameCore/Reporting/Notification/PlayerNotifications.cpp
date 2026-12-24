@@ -1,150 +1,153 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Notification.hpp"
-#include "GameCore/Definition/Repository.hpp"
-#include "Serialization/Stream.hpp"
-#include "Serialization/MessageStream.hpp"
-#include "Simulation/NotificationUpdate.hpp"
-#include "Simulation/PlayerDecisions.hpp"
-#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
-#include "XP2/Types.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Reporting/Notification/PlayerNotifications.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2fa80
-void PlayerNotifications::Construct() {
-    /* XP2 assembly
-    0x2d2fa80: add    rdi,0x8
-    0x2d2fa84: jmp    1e2d200 <eastl::fixed_list<GameCore::Reporting::Notification::Instance*, 32ul, true, eastl::allocator>::fixed_list()@plt>
-    */
-    ::xp2::unimplemented(0x2d2fa80);
+// Linux XP2 RVA 0x2d30cd0
+const Instance* PlayerNotifications::Find(uint uiID) const {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetID().GetID() == uiID) return entry;
+    return nullptr;
 }
 
-// XP2 pending 0x2d2fe90
-void PlayerNotifications::Destruct() {
-    /* XP2 assembly
-    0x2d2fe90: add    rdi,0x8
-    0x2d2fe94: jmp    1f07720 <eastl::ListBase<GameCore::Reporting::Notification::Instance*, eastl::fixed_node_allocator<24ul, 32ul, 8ul, 0ul, true, eastl::allocator> >::~ListBase()@plt>
-    */
-    ::xp2::unimplemented(0x2d2fe90);
+// Linux XP2 RVA 0x2d30940
+Instance* PlayerNotifications::Find(uint uiID) {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetID().GetID() == uiID) return entry;
+    return nullptr;
 }
 
-// XP2 pending 0x2d312b0
-void PlayerNotifications::RestoreVisualState() {
-    /* XP2 assembly
-    0x2d312b0: push   r15
-    0x2d312b2: push   r14
-    0x2d312b4: push   r12
-    0x2d312b6: push   rbx
-    0x2d312b7: sub    rsp,0x28
-    0x2d312bb: mov    r14,rdi
-    0x2d312be: lea    rdi,[rsp+0x20]
-    0x2d312c3: mov    esi,0xb93df1b5
-    0x2d312c8: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2d312cd: mov    rdi,QWORD PTR [rsp+0x20]
-    0x2d312d2: call   1ef19d0 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type)@plt>
-    0x2d312d7: add    r14,0x8
-    0x2d312db: lea    r15,[rsp+0x18]
-    0x2d312e0: mov    rdi,r15
-    0x2d312e3: mov    rsi,r14
-    0x2d312e6: call   1e2e4f0 <eastl::list<GameCore::Reporting::Notification::Instance*, eastl::fixed_node_allocator<24ul, 32ul, 8ul, 0ul, true, eastl::allocator> >::begin()@plt>
-    0x2d312eb: lea    rbx,[rsp+0x10]
-    0x2d312f0: mov    rdi,rbx
-    0x2d312f3: mov    rsi,r14
-    0x2d312f6: call   1edb300 <eastl::list<GameCore::Reporting::Notification::Instance*, eastl::fixed_node_allocator<24ul, 32ul, 8ul, 0ul, true, eastl::allocator> >::end()@plt>
-    0x2d312fb: mov    rdi,r15
-    0x2d312fe: mov    rsi,rbx
-    0x2d31301: call   1f4c1b0 <bool eastl::operator!=<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&>(eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&> const&, eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&> const&)@plt>
-    0x2d31306: test   al,al
-    0x2d31308: je     2d31383
-    0x2d3130a: lea    rbx,[rsp+0x18]
-    0x2d3130f: lea    r15,[rsp+0x10]
-    0x2d31314: lea    r12,[rsp+0x8]
-    0x2d31319: nop    DWORD PTR [rax+0x0]
-    0x2d31320: mov    rdi,rbx
-    0x2d31323: call   1ea37f0 <eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&>::operator*() const@plt>
-    0x2d31328: mov    rdi,QWORD PTR [rax]
-    0x2d3132b: call   1fb8d00 <GameCore::Reporting::Notification::Instance::IsDismissed() const@plt>
-    0x2d31330: test   al,al
-    0x2d31332: jne    2d31361
-    0x2d31334: mov    esi,0xf26f3acf
-    0x2d31339: mov    rdi,r12
-    0x2d3133c: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2d31341: mov    rdi,rbx
-    0x2d31344: call   1ea37f0 <eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&>::operator*() const@plt>
-    0x2d31349: mov    rsi,QWORD PTR [rax]
-    0x2d3134c: mov    rdi,r15
-    0x2d3134f: call   1e413a0 <GameCore::Reporting::Notification::Instance::GetID() const@plt>
-    0x2d31354: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2d31359: mov    rsi,r15
-    0x2d3135c: call   1eaf290 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&)@plt>
-    0x2d31361: mov    rdi,rbx
-    0x2d31364: call   1eca170 <eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&>::operator++()@plt>
-    0x2d31369: mov    rdi,r15
-    0x2d3136c: mov    rsi,r14
-    0x2d3136f: call   1edb300 <eastl::list<GameCore::Reporting::Notification::Instance*, eastl::fixed_node_allocator<24ul, 32ul, 8ul, 0ul, true, eastl::allocator> >::end()@plt>
-    0x2d31374: mov    rdi,rbx
-    0x2d31377: mov    rsi,r15
-    0x2d3137a: call   1f4c1b0 <bool eastl::operator!=<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&>(eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&> const&, eastl::ListIterator<GameCore::Reporting::Notification::Instance*, GameCore::Reporting::Notification::Instance**, GameCore::Reporting::Notification::Instance*&> const&)@plt>
-    0x2d3137f: test   al,al
-    0x2d31381: jne    2d31320
-    0x2d31383: add    rsp,0x28
-    0x2d31387: pop    rbx
-    0x2d31388: pop    r12
-    0x2d3138a: pop    r14
-    0x2d3138c: pop    r15
-    0x2d3138e: ret
-    */
-    ::xp2::unimplemented(0x2d312b0);
+// Linux XP2 RVA 0x2d30d80
+Instance* PlayerNotifications::FindEndTurnBlocking(EndTurnBlockingTypes eBlockingType) {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetEndTurnBlocking() == eBlockingType) return entry;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d30e20
+bool PlayerNotifications::HasEndTurnBlocking(EndTurnBlockingTypes eBlockingType) const {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetEndTurnBlocking() == eBlockingType) return entry != nullptr;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d30ec0
+Instance* PlayerNotifications::FindAutoActivate(Notifications::Severity::Types eAtOrAbove) {
+    Instance* first = nullptr;
+    for (auto* entry : m_lstNotifications) {
+        if (!entry || !entry->IsAutoActivate()) continue;
+        const auto* value = Utilities::FindVariant(entry->GetParameters(), 0xc362976f);
+        const bool force = value && bool(*value);
+        if (int(entry->GetSeverity()) < int(eAtOrAbove) && !force) continue;
+        if (entry->IsLocked()) return entry;
+        if (!first && !entry->HasBeenActivated()) first = entry;
+    }
+    return first;
+}
+
+// Linux XP2 RVA 0x2d30fd0
+Instance* PlayerNotifications::FindType(Notifications::Types eType) {
+    for (auto* entry : m_lstNotifications)
+        if (entry->GetType() == eType) return entry;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2d31060
+EndTurnBlockingTypes PlayerNotifications::GetEndTurnBlocking() const {
+    Instance* best = nullptr;
+    for (auto* entry : m_lstNotifications) {
+        if (!entry->IsValidForPhase() ||
+            entry->GetEndTurnBlocking() == EndTurnBlockingTypes::NO_ENDTURN_BLOCKING) continue;
+        if (!best || entry->GetSeverity() > best->GetSeverity()) best = entry;
+    }
+    return best ? best->GetEndTurnBlocking() : EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+}
+
+// Linux XP2 RVA 0x2d30840
+void PlayerNotifications::Initialize(PlayerTypes ePlayer) {
+    m_ePlayer = ePlayer;
+    m_uiNextID = 0;
+}
+
+// Linux XP2 RVA 0x2d307a0
+void PlayerNotifications::Uninitialize() {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
+        (*it)->Release();
+    m_lstNotifications.clear();
+}
+
+// Linux XP2 RVA 0x2d30850
+bool PlayerNotifications::Dismiss(uint uiID) {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
+        if ((*it)->GetID().GetID() != uiID) continue;
+        if (!(*it)->IsDismissed()) (*it)->Dismiss();
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d30920
+bool PlayerNotifications::CanUserDismiss(uint uiID) {
+    auto* entry = Find(uiID);
+    return entry && entry->CanUserDismiss();
+}
+
+// Linux XP2 RVA 0x2d309f0
+bool PlayerNotifications::Activate(uint uiID, bool bByUser) {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
+        if ((*it)->GetID().GetID() != uiID) continue;
+        if (!(*it)->IsDismissed()) (*it)->Activate(bByUser);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d30ad0
+bool PlayerNotifications::IsRedundant(const Instance& kEntry) const {
+    if (!kEntry.IsNeeded()) return true;
+    for (auto* entry : m_lstNotifications)
+        if (!entry->IsDismissed() && kEntry.IsDuplicate(*entry)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d30b90
+Player::ComponentID PlayerNotifications::Add(Instance* pkEntry) {
+    if (pkEntry->GetAddedTurn() == -1) pkEntry->SetAddedTurn();
+    pkEntry->SetID(m_ePlayer, m_uiNextID++);
+    m_lstNotifications.push_back(pkEntry);
+    pkEntry->OnAdd();
+    const auto id = pkEntry->GetID();
+    Event::Send(Event::Type(0xf26f3acf), id);
+    ExpireAllSupersededBy(*pkEntry);
+    return id;
+}
+
+// Linux XP2 RVA 0x2d31130
+void PlayerNotifications::DismissExpired() {
+    for (auto* entry : m_lstNotifications)
+        if (!entry->IsDismissed() && entry->IsExpired()) entry->Dismiss();
+}
+
+// Linux XP2 RVA 0x2d30c40
+void PlayerNotifications::ExpireAllSupersededBy(const Instance& kAddedEntry) {
+    for (auto* entry : m_lstNotifications)
+        if (entry != &kAddedEntry) entry->ExpireIfSupersededBy(kAddedEntry);
+}
+
+// Linux XP2 RVA 0x2d311e0
+void PlayerNotifications::Cleanup() {
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end();) {
+        if ((*it)->IsDismissed()) {
+            (*it)->Release();
+            it = m_lstNotifications.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 } // namespace GameCore::Reporting::Notification
-
-namespace Serialization {
-
-// Linux XP2 RVA 0x2d305c0
-OStream& operator<<(OStream& out, const GameCore::Reporting::Notification::PlayerNotifications& player) {
-    using Simulation::MessageStream::Write;
-    Write(out.bytes, 1);
-    Write(out.bytes, GameCore::PlayerTypes(player.owner));
-    Write(out.bytes, player.next_id);
-    Write(out.bytes, static_cast<int>(player.records.size()));
-    for (const auto& notice : player.records) {
-        Write(out.bytes, static_cast<unsigned>(notice.GetType()));
-        notice.Write(out);
-    }
-    return out;
-}
-
-// Linux XP2 RVA 0x2d306c0
-IStream& operator>>(IStream& in, GameCore::Reporting::Notification::PlayerNotifications& player) {
-    using Simulation::MessageStream::Read;
-    player.Uninitialize();
-    int version;
-    Read(in.bytes, version);
-    if (version != 1) throw std::runtime_error("unsupported player notifications version");
-    Read(in.bytes, player.owner);
-    Read(in.bytes, player.next_id);
-    unsigned count;
-    Read(in.bytes, count);
-    while (count--) {
-        unsigned type;
-        Read(in.bytes, type);
-        // The enclosing manager supplies the per-game equivalent of Manager::Edit().
-        if (!in.notifications) throw std::logic_error("missing notification factory");
-        Simulation::AutoDecision definition{Simulation::DecisionType(type), 0, false};
-        if (GameCore::Context::Globals::GetContext()) {
-            if (const auto* repo = GameCore::Context::Globals::GetDefinitions()) {
-                if (const auto* row = repo->GetNotificationDefinitions().Find(type))
-                    definition.group = row->GetGroupTypeHash();
-            }
-        }
-        auto notice = in.notifications->Create(definition, {}, {}, {.automatic = false});
-        if (!notice) throw std::logic_error("notification creation failed");
-        notice->Read(in);
-        player.records.push_back(std::move(*notice));
-    }
-    return in;
-}
-
-} // namespace Serialization

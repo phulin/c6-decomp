@@ -1,7 +1,15 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantInfluenceWonderEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "GameCore/AI/InfluenceAnalysis.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+}
 
 namespace GameCore::AI {
 
@@ -9,29 +17,30 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* GrantInfluenceWonderEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (amount <= 0) return nullptr;
-    auto data = std::make_unique<GrantInfluenceData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6729, 0x33, 0) GrantInfluenceData;
     data->m_amount = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d4ab0
 bool GrantInfluenceWonderEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const GrantInfluenceData*>(baseData);
-    if (!data) return false;
-    const auto* influence = analysis.Player ? analysis.Player->GetInfluence() : nullptr;
-    if (!influence) return false;
-    const int points = int(unsigned(data->m_amount) * unsigned(influence->GetPointsThreshold()));
-    Simulation::InfluenceAnalysis::AddTokens(analysis, points);
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    const auto* const data = static_cast<const GrantInfluenceData*>(baseData);
+    const int numInfluenceGained = static_cast<int>(
+        static_cast<unsigned int>(data->m_amount) *
+        static_cast<unsigned int>(analysis.Player->GetInfluence().GetPointsThreshold()));
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizePseudoYields(
+            FixedPoint{numInfluenceGained}, PSEUDOYIELD_INFLUENCE,
+            analysis.Player, PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20dffa0
-GrantInfluenceWonderEffect::GrantInfluenceData::GrantInfluenceData() = default;
-
-// Linux XP2 RVA 0x20e20a0
-GrantInfluenceWonderEffect::GrantInfluenceData::~GrantInfluenceData() = default;
 
 } // namespace GameCore::AI

@@ -1,60 +1,64 @@
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityTradeYieldPerDestLuxuryInternational.hpp"
-
-#include "GameCore/AI/TradeAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Utilities.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Trade/Route.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d81d0
-GameEffectAnalysis::AnalysisData* AdjustCityTradeYieldPerDestLuxuryInternational::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::Initialize(arguments, &CityTradeYieldChangeData::m_Amount,
-                                                 &CityTradeYieldChangeData::m_YieldType);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTradeYieldPerDestLuxuryInternational::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    CityTradeYieldChangeData* data = nullptr;
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto yield = processor.GetDefinitionIndex(
+        "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    if (!amount || yield == UINT32_MAX) return nullptr;
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7713, 0x33, 0) CityTradeYieldChangeData;
+    data->m_Amount = amount;
+    data->m_YieldType = static_cast<YieldTypes>(yield);
+    return data;
 }
 
 // Linux XP2 RVA 0x20d8300
 bool AdjustCityTradeYieldPerDestLuxuryInternational::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const CityTradeYieldChangeData*>(baseData);
-    if (!data) return false;
-    if (!analysis.City || (analysis.Yield != YieldTypes{-1} && analysis.Yield != data->m_YieldType)) return true;
-    const auto* routes = Simulation::TradeAnalysis::Routes(analysis);
-    if (!routes) return false;
-    const auto trade = analysis.City->GetTrade();
-    // Linux XP2 RVA 0x20dcca0
-    const auto visit = [&](const GameCore::Trade::Route& route) {
-        Simulation::TradeAnalysis::AddResourceYield(analysis, *routes, route,
-            Utilities::MakeHash("RESOURCECLASS_LUXURY"), data->m_YieldType, data->m_Amount);
-    };
-    trade.IterateOutgoingRoutes(routes, visit);
+    GameModifierAnalysis & analysis,
+    const GameEffectAnalysis::AnalysisData * baseData,
+    AiMapChanges & changes) const {
+    if (!baseData) return false;
+
+    const auto * data = static_cast<const CityTradeYieldChangeData *>(baseData);
+    if (analysis.City &&
+        (analysis.Yield == static_cast<YieldTypes>(-1) ||
+         analysis.Yield == data->m_YieldType)) {
+        GameCore::City::Trade CityTrade = analysis.City->GetTrade();
+        CityTrade.IterateOutgoingRoutes(std::function<void(const GameCore::Trade::Route&)>(
+            // Linux XP2 RVA 0x20dcca0
+            [&data, &analysis](const GameCore::Trade::Route& route) {
+                const GameCore::Player::CityID cityID = route.GetDestinationCity();
+                const GameCore::City::Instance* DestCity = GameCore::City::CManager::GetCity(cityID);
+                const int numLuxuries = DestCity->GetResources().CountLocalResources(
+                    GameCore::ResourceClassTypes::RESOURCECLASS_LUXURY);
+                const GameCore::FixedPoint value = GameCore::AI::ValueManager::NormalizeYields(
+                    GameCore::FixedPoint{numLuxuries * data->m_Amount}, data->m_YieldType, analysis.Player);
+                analysis.ExpectedBonusValue += GameCore::AI::ValueManager::DiscountTimedIncomeStream(
+                    value, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
+            }));
+    }
     return true;
 }
 
-// Linux XP2 RVA 0x20e0340
-AdjustCityTradeYieldPerDestLuxuryInternational::CityTradeYieldChangeData::CityTradeYieldChangeData() = default;
-
-// Linux XP2 RVA 0x20e2370
-AdjustCityTradeYieldPerDestLuxuryInternational::CityTradeYieldChangeData::~CityTradeYieldChangeData() = default;
-
 } // namespace GameCore::AI
-
-namespace Simulation::TradeAnalysis {
-
-void AddResourceYield(GameCore::AI::GameModifierAnalysis& analysis, const GameCore::Trade::Manager& routes,
-                      const GameCore::Trade::Route& route, unsigned resourceClass, GameCore::YieldTypes yield, int amount) {
-    const auto* destination = routes.FindCityTrade(route.GetDestinationCity());
-    if (!destination) throw std::logic_error("missing trade route destination");
-    const auto* resources = destination->m_pCity.IsNULL() ? destination->resources : &destination->GetCity().GetResources();
-    if (!resources || !resources->area) throw std::logic_error("missing destination resource area");
-    const int count = resources->CountLocalResources(resourceClass);
-    const GameCore::FixedPoint change{int(unsigned(count) * unsigned(amount))};
-    const auto income = GameCore::AI::ValueManager::NormalizeYields(change, yield, analysis.Player);
-    const auto value = GameCore::AI::ValueManager::DiscountTimedIncomeStream(
-        income, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    YieldAnalysis::Accumulate(analysis, value.AsInt());
-}
-
-} // namespace Simulation::TradeAnalysis

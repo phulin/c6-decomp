@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/ReligionInCity.hpp"
 
 namespace GameCore::City {
@@ -9,10 +10,5 @@ ReligionInCity::ReligionInCity() {
     m_xPressure = 0;
     m_bInitiationBonusPaid = false;
 }
-
-// Linux XP2 RVA 0x28c2bc0
-ReligionInCity::ReligionInCity(ReligionTypes eReligion, int iFollowers, FixedPoint xPressure, bool bInitiationBonusPaid)
-    : m_eReligion(eReligion), m_iFollowers(iFollowers), m_xPressure(xPressure),
-      m_xRemainder(), m_bInitiationBonusPaid(bInitiationBonusPaid) {}
 
 } // namespace GameCore::City

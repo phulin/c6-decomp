@@ -1,40 +1,23 @@
-# Whole-image XP2 address accounting
+# XP2 address classification
 
-For current counts, run `python3 -B tools/stitch_audit.py` with the
-[offline evidence](stitching.md#audit-and-checks).
-It verifies the pinned graph symbol table and writes
-`target/graph/classification.tsv`. Each distinct ELF function start gets
-one row with its status, reason, location and all symbol aliases. A location
-points to working C++ or, if unplaced, the corresponding line in
-`target/graph/symbols.tsv`. A closure with a verified parent points to
-the parent's C++ and gives its RVA.
+The [whole-image comparison](../tools/reconstruction/matching.md) enumerates
+each distinct function start in the pinned ELF file. Aliases can give the
+same address more than one symbol.
 
-## Historical snapshot
+| Scope | Addresses | Selection |
+|---|---:|---|
+| In scope | 81,027 | XP2 gameplay and the functions needed by those paths |
+| Library | 87,540 | Standard library, EASTL and other generic library functions |
+| Out of scope | 9,875 | Functions excluded by the scope decisions |
+| Total | 178,442 | Distinct function addresses |
 
-The table records an earlier revision. Run the audit above for your checkout.
+[Scope rules](../tools/reconstruction/match_scope.py) combine function
+records, the [runtime worklist](runtime_worklist.tsv), [exclusions](runtime_exclusions.tsv)
+and [Lua helper evidence](runtime_lua_helpers.tsv). A callback can inherit
+its enclosing function's scope. A game-specific specialization can belong
+to XP2 even when its template is a library type.
 
-| Status | Distinct RVAs | Basis |
-| --- | ---: | --- |
-| implemented | 20,556 | Function record and matching C++ provenance |
-| pending | 68,058 | 63,373 tagged C++ addresses, 2,522 unmapped bodies and 2,163 unresolved closures |
-| library code | 87,139 | Standard library, EASTL, other libraries and generic engine helpers |
-| out-of-scope | 2,689 | 1,863 startup and cleanup helpers, 243 ABI thunks, 279 closures assigned to parents and 304 strategy, editor or output functions |
-| Total | 178,442 | Pinned Linux XP2 image |
-
-## Reading the audit
-
-[The rules](../tools/classification.py) give existing records and pending
-C++ sites priority. Partial records count as pending. This is an address
-inventory, independent of scenario reachability. Pending includes scaffolds
-in areas outside the simulation goal. A pending test marker provides no
-behavioral coverage. The implementation count reflects the records and
-does not independently verify test quality or native equivalence.
-
-Library rules inspect the defining family, including engine containers,
-allocators and archive templates. Game logic that merely uses a library
-type stays eligible. Conflicting alias classifications and unknown bodies
-stay pending. Review unplaced entries by filtering pending rows with
-locations starting with `target/graph/`. Treat exclusions for compiler
-helpers as applying to the standalone entry only. Preserve observable
-initialization, pointer adjustments and closure behavior in the relevant
-owners. The [graph](graph.md) describes scenario-specific exclusions separately.
+In `target/reconstruction/match/registered.json`, the `scope` field gives
+the decision for each address, `reason` explains it and `status` gives the
+comparison result. An excluded function can still call an in-scope function.
+Use the [graph](graph.md) to inspect callers and virtual targets.

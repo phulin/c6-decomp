@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/IFeatureLayout1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c85c40
-IFeatureLayout1::IFeatureLayout1() = default;
 
 // Linux XP2 RVA 0x2c85c60
 ::Types::GUID IFeatureLayout1::GetInterfaceId() {

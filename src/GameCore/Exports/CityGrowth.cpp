@@ -1,17 +1,13 @@
+#include "GameCore/Exports/Context.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Exports/CityGrowth.hpp"
+#include "GameCore/Cache/City/Growth.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/CityGrowth/Reflection/Variants1.hpp"
 #include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Exports {
-
-// Linux XP2 RVA 0x2c7bcb0
-void CityGrowth::operator delete(void * p) {
-    Context::Free(p);
-}
-
-// Linux XP2 RVA 0x2c7bcc0
-void* CityGrowth::operator new(size_t bytes) {
-    return Context::Allocate(bytes);
-}
 
 // Linux XP2 RVA 0x2c7bcd0
 CityGrowth::CityGrowth(GameCore::City::Growth * pkGrowth)
@@ -21,38 +17,9 @@ CityGrowth::CityGrowth(GameCore::City::Growth * pkGrowth)
 CityGrowth::CityGrowth(const GameCore::Cache::City::Growth * pkGrowth)
     : m_pkGrowth(nullptr), m_pkCacheGrowth(pkGrowth), m_uiRefCount(1) {}
 
-// Linux XP2 RVA 0x2c7bd50
-CityGrowth::~CityGrowth() = default;
-
-// Linux XP2 RVA 0x2c7bd60
-void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {
-    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
-        guidInterface == Interfaces::ICityGrowth1::GetInterfaceId()) {
-        IncrementReference();
-        return static_cast<Interfaces::ICityGrowth1*>(this);
-    }
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x2c7bdc0
 void CityGrowth::Destroy() {
     DecrementReference();
-}
-
-// XP2 pending 0x2c7bdd0
-void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Constants1 * pkData) {
-    /* XP2 assembly
-    0x2c7bdd0: ret
-    */
-    xp2::unimplemented(0x2c7bdd0);
-}
-
-// XP2 pending 0x2c7bde0
-void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Variants1 * pkData, bool bOnlyChanged) {
-    /* XP2 assembly
-    0x2c7bde0: ret
-    */
-    xp2::unimplemented(0x2c7bde0);
 }
 
 // Linux XP2 RVA 0x2c7be30
@@ -65,6 +32,33 @@ unsigned int CityGrowth::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
     delete this;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7bcb0
+void CityGrowth::operator delete(void * p) {
+    Context::Free(p);
+}
+
+// Linux XP2 RVA 0x2c7bcc0
+void * CityGrowth::operator new(size_t bytes) {
+    return Context::Allocate(bytes);
+}
+
+// Linux XP2 RVA 0x2c7bd50
+CityGrowth::~CityGrowth() = default;
+
+// Linux XP2 RVA 0x2c7bd60
+void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == Interfaces::ICvUnknown::GetInterfaceId() ||
+        guidInterface == Interfaces::ICityGrowth1::GetInterfaceId()) {
+        IncrementReference();
+        return static_cast<Interfaces::ICityGrowth1*>(this);
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

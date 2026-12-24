@@ -1,74 +1,84 @@
 #include "GameEffects/Requirements/PlayerHasAtLeastNumBuildings.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameEffects/Requirements/Scenario.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
-
-PlayerHasAtLeastNumBuildings::PlayerHasAtLeastNumBuildings(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x237f540
-void PlayerHasAtLeastNumBuildings::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace GameEffects::Requirements
-
-namespace Simulation::Requirements {
-
-namespace scenario_events = Simulation::Modifiers::Events;
-
-}
-
-namespace GameEffects::Requirements {
+void PlayerHasAtLeastNumBuildings::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x237f7e0
 // Linux XP2 RVA 0x237f890
 PlayerHasAtLeastNumBuildings::~PlayerHasAtLeastNumBuildings() {
-    if (m_OnBuildingConstructed) m_OnBuildingConstructed();
-    if (m_OnBuildingDestroyed) m_OnBuildingDestroyed();
-    if (m_OnBuildingPillageChanged) m_OnBuildingPillageChanged();
+    m_OnBuildingConstructed.Unsubscribe();
+    m_OnBuildingDestroyed.Unsubscribe();
+    m_OnBuildingPillageChanged.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x237f550
-bool PlayerHasAtLeastNumBuildings::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    if (!data_) return false;
-    const auto args = data_->Arguments(parameters);
-    m_Amount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 0));
-    m_eBuilding = args.GetDefinitionIndex("BuildingType", data_->buildings, UINT32_MAX);
-    if (m_OnBuildingConstructed) m_OnBuildingConstructed();
-    if (m_OnBuildingDestroyed) m_OnBuildingDestroyed();
-    if (m_OnBuildingPillageChanged) m_OnBuildingPillageChanged();
-    auto& signals = data_->Game().GetSignals();
-    m_OnBuildingConstructed = signals.building_constructed.Subscribe(
-        // Linux XP2 RVA 0x2400eb0
-        [this](const GameCore::City::Instance* city, int type, auto...) { OnBuildingChanged(city, type); });
-    m_OnBuildingDestroyed = signals.building_destroyed.Subscribe(
-        // Linux XP2 RVA 0x2400f90
-        [this](const GameCore::City::Instance* city, int type, auto...) { OnBuildingChanged(city, type); });
-    m_OnBuildingPillageChanged = signals.building_pillage_changed.Subscribe(
-        // Linux XP2 RVA 0x2401070
-        [this](const GameCore::City::Instance* city, int type, auto...) { OnBuildingChanged(city, type); });
-    return true;
+// Linux XP2 RVA 0x237f530
+const char* PlayerHasAtLeastNumBuildings::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS";
 }
 
 // Linux XP2 RVA 0x237f8b0
-GameEffects::RequirementState PlayerHasAtLeastNumBuildings::Test() {
-    auto* view = data_->Query<Simulation::Modifiers::Events::PlayerInterface>(GetContext());
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    const auto* stats = player ? player->GetStats() : nullptr;
-    return stats && stats->score && stats->GetNumBuildingsOfType(m_eBuilding) >= m_Amount ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState PlayerHasAtLeastNumBuildings::Test() {
+    if (const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()) {
+        if (player->GetStats().GetNumBuildingsOfType(m_eBuilding) >= m_Amount)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237f550
+bool PlayerHasAtLeastNumBuildings::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_Amount = arguments.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
+    m_eBuilding = GameCore::BuildingTypes(
+        arguments.GetDefinitionIndex("BuildingType", buildingDefinitions, -1));
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructed = signals.OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x2400eb0
+        [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
+            OnBuildingChanged(city, building);
+        });
+    m_OnBuildingDestroyed = signals.OnBuildingDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2400f90
+        [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
+            OnBuildingChanged(city, building);
+        });
+    m_OnBuildingPillageChanged = signals.OnBuildingPillageChanged.Subscribe(
+        // Linux XP2 RVA 0x2401070
+        [this](const GameCore::City::Instance* city, GameCore::BuildingTypes building, bool) {
+            OnBuildingChanged(city, building);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x237f900
-void PlayerHasAtLeastNumBuildings::OnBuildingChanged(const GameCore::City::Instance* city, int) {
-    if (!city) return;
-    auto* view = data_->Query<Simulation::Modifiers::Events::PlayerInterface>(GetContext());
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    if (player && player->GetID() == city->GetOwner()) Invalidate();
+void PlayerHasAtLeastNumBuildings::OnBuildingChanged(
+    const GameCore::City::Instance* city,
+    GameCore::BuildingTypes) {
+    if (city) {
+        const auto* player = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+        if (player && player->GetID() == city->GetOwner()) Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements

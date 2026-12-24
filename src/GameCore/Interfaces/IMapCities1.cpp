@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IMapCities1.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8aa70
-IMapCities1::IMapCities1() = default;
 
 // Linux XP2 RVA 0x2c8aa90
 ::Types::GUID IMapCities1::GetInterfaceId() {

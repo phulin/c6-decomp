@@ -1,34 +1,43 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantSpyEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "Simulation/YieldAnalysis.hpp"
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d6280
-GameEffectAnalysis::AnalysisData* GrantSpyEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &SpyData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * GrantSpyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        7212, 0x33, 0) SpyData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d6370
 bool GrantSpyEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const SpyData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_SPY")};
-    const auto income = ValueManager::NormalizePseudoYields(FixedPoint{data->m_amount}, yield, analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    const auto* const data = static_cast<const SpyData*>(baseData);
+    if (analysis.Player) {
+        analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizePseudoYields(
+                FixedPoint{data->m_amount}, PSEUDOYIELD_UNIT_SPY,
+                analysis.Player, PlayerTypes{-1}),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon).AsInt();
+    }
     return true;
 }
-
-// Linux XP2 RVA 0x20e0160
-GrantSpyEffect::SpyData::SpyData() = default;
-
-// Linux XP2 RVA 0x20e2200
-GrantSpyEffect::SpyData::~SpyData() = default;
 
 } // namespace GameCore::AI

@@ -8,13 +8,13 @@ the reports under `target/reconstruction/match`. Native unit tests continue
 to use the unoptimized build.
 
 ~~~sh
-python3 -B tools/reconstruction/match.py --file native/src/GameCore/City/Commands/RangeAttack.cpp
+python3 -B tools/reconstruction/match.py --file src/GameCore/City/Commands/RangeAttack.cpp
 python3 -B tools/reconstruction/match.py --all -j 8
 python3 -B tools/reconstruction/match.py --all --catalog -j 8
 python3 -B tools/reconstruction/match.py 0x2bbaa50 0x2bbab40
 python3 -B tools/reconstruction/match.py --inlines 0x2422550
 python3 -B tools/reconstruction/match.py --profile O1 --profile O2-no-inline 0x2c0bac0
-python3 -B tools/reconstruction/match.py --source native/src/GameCore/Player/Units.cpp 0x2ba6270
+python3 -B tools/reconstruction/match.py --source src/GameCore/Player/Units.cpp 0x2ba6270
 python3 -B tools/reconstruction/match.py --calibrate -j 4
 python3 -B -m unittest discover -s tools/reconstruction -p test_match.py
 ~~~
@@ -60,7 +60,7 @@ passed that check. Object-only comparisons and calibration skip this step.
 Use `--file` for every registered address in a source, or `--all` to
 refresh the registered tree in `target/reconstruction/match/registered.json`.
 For a batch of edits in one file, list the new addresses after the filename.
-For example, `--file native/src/GameCore/Player/Units.cpp 0x2ba6270 --brief`
+For example, `--file src/GameCore/Player/Units.cpp 0x2ba6270 --brief`
 checks both the listed address and all existing registrations in one run.
 Repeated addresses are checked once. An address registered to another file
 is an error. Repeat `--file` to check several files together, placing each
@@ -69,8 +69,8 @@ the following checks both files with a single incremental build.
 
 ~~~sh
 python3 -B tools/reconstruction/match.py --brief \
-  --file native/src/GameEffects/Objects/City.cpp 0x23e8d70 0x23e8ee0 \
-  --file native/src/GameEffects/Objects/Unit.cpp 0x23f0b90 0x23f0d00
+  --file src/GameEffects/Objects/City.cpp 0x23e8d70 0x23e8ee0 \
+  --file src/GameEffects/Objects/Unit.cpp 0x23f0b90 0x23f0d00
 ~~~
 
 Add `--brief --diff-report target/cpp/mismatches.diff --limit 0` to see
@@ -96,7 +96,7 @@ review a group before the next compile. The separate catalog results
 for unregistered symbols remain in JSON.
 
 These modes count missing symbols as failures and keep comparing other bodies.
-They measure registered symbols in `native/ports.tsv`. For recovered inline
+They measure registered symbols in `data/ports.tsv`. For recovered inline
 methods the row still names the owning .cpp. The definition and its RVA live
 in the sibling .inl. Regenerate the headers after editing those definitions
 with `python3 -B tools/reconstruction/generate.py`. The generator places them
@@ -130,9 +130,9 @@ functions, the runtime worklist, its exclusions and helper ownership.
 `docs/runtime_lua_helpers.tsv` ties each local Lua helper to the callers in
 its original source file. Only copies whose known callers are all excluded
 inherit that exclusion. The tracked tables work without a local graph build.
-Use `docs/functions/native/` for notes on work specific to `native/src`.
+Use `docs/functions/native/` for notes on work specific to `src`.
 
-In-scope functions listed in `native/ports.tsv` retain their chosen source
+In-scope functions listed in `data/ports.tsv` retain their chosen source
 and result in the profile's detailed comparison.
 For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as
@@ -191,7 +191,7 @@ among copies are reported as `mixed` unless all are exact or relocated.
 A missing body means no comparable symbol was emitted in this build.
 An unmapped address lacks a source marker but can still match, for example
 through an implicitly generated member. The catalog includes AI and legacy
-source entries and does not establish simulator completeness.
+source entries and does not establish runtime coverage.
 
 Rows marked `inline`, `source-inline` or `defaulted` require weak emission.
 The `source-inline` flag keeps the existing Debug source batch. For
@@ -208,7 +208,7 @@ worktree specify `--image` and `--tree` for the primary checkout's XP2 shared
 object and generated declarations, and set `C6_CLANG6_ROOT` if needed.
 
 To narrow the comparison, supply one or more hexadecimal RVAs. Registered addresses use the file and
-mangled name in `native/ports.tsv`. To compare a new definition, pass a
+mangled name in `data/ports.tsv`. To compare a new definition, pass a
 complete candidate translation unit with `--source path.cpp` or an x86-64
 relocatable object with `--object path.o`. Unregistered addresses require
 a unique name shared by the object and XP2 at that address. Aliases for

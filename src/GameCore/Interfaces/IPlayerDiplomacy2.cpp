@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/IPlayerDiplomacy2.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8f150
-IPlayerDiplomacy2::IPlayerDiplomacy2() = default;
 
 // Linux XP2 RVA 0x2c8f1a0
 ::Types::GUID IPlayerDiplomacy2::GetInterfaceId() {

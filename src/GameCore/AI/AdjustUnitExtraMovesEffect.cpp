@@ -1,10 +1,18 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GrandStrategicUnitProduction.inl"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include "GameCore/AI/GrandStrategic.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -12,37 +20,38 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustUnitExtraMovesEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<MoveData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4803, 0x33, 0) MoveData;
     data->m_amount = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20cd700
-bool AdjustUnitExtraMovesEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const MoveData*>(baseData);
+bool AdjustUnitExtraMovesEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const MoveData* const data = static_cast<const MoveData*>(baseData);
     if (!data) return false;
-    if (!analysis.Unit || !analysis.Player) return true;
-    const auto& moving = analysis.Player->GetUnits()->movement.units.at(analysis.Unit->GetID());
-    FixedPoint income{};
-    if (moving.GetMaxMoves() > 0) {
-        const auto& production = analysis.Player->GetGrandStrategicAI().GetUnitProduction();
-        const auto efficiency = production.GetUnitEfficiency(UnitTypes(analysis.Unit->GetType()));
-        income = efficiency * FixedPoint{data->m_amount} / FixedPoint{moving.GetMaxMoves()};
+
+    if (analysis.Unit && analysis.Player) {
+        FixedPoint bonus{0};
+        if (analysis.Unit->GetMaxMoves() > 0) {
+            const FixedPoint unitEfficiency =
+                analysis.Player->GetGrandStrategicAI().GetUnitProduction().GetUnitEfficiency(
+                    analysis.Unit->GetType());
+            bonus = unitEfficiency * FixedPoint{data->m_amount} /
+                    FixedPoint{analysis.Unit->GetMaxMoves()};
+        }
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(bonus, YIELD_PRODUCTION, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
     }
-    const auto yield = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto bonus = ValueManager::NormalizeYields(income, yield, analysis.Player);
-    const auto value = ValueManager::DiscountTimedIncomeStream(bonus, FixedPoint{analysis.DiscountRate},
-                                                               analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20def60
-AdjustUnitExtraMovesEffect::MoveData::MoveData() = default;
-
-// Linux XP2 RVA 0x20e19c0
-AdjustUnitExtraMovesEffect::MoveData::~MoveData() = default;
 
 } // namespace GameCore::AI

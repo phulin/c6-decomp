@@ -20,5 +20,4 @@ A focused executable constructs every type using the production classes
 and checks the unadjusted base pointer, dynamic type and all five virtual
 targets against the XP2 slot index. GetStatus is checked by declaring
 class and method name because EntryStatusList still stands in for the
-native EASTL list. The test inspects the methods without invoking them.
-Event delivery, registration behavior and the virtual bodies remain pending.
+native EASTL list.

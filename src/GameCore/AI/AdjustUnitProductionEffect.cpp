@@ -1,69 +1,86 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitProductionEffect.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Player/Techs.hpp"
-#include "GameCore/Definition/Unit.hpp"
-#include "Simulation/UnitModifierValue.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cf3a0
 GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    UnitProductionData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const auto& units = Definitions::GetUnitDefinitions();
-    const auto type = processor.GetDefinitionIndex("UnitType", units, UINT32_MAX);
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
-    if (type == UINT32_MAX || !amount) return nullptr;
-    auto data = std::make_unique<UnitProductionData>();
-    data->m_multiplier = float(amount) * 0.01f;
-    data->m_unit = UnitTypes(int(type));
-    const auto* tech = units.At(type)->GetPrereqTechReference();
-    data->m_requiredTech = TechTypes(tech ? int(tech->GetCollectionIndex()) : -1);
-    return data.release();
+    const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (type != UINT32_MAX && amount != 0) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            5278, 0x33, 0) UnitProductionData;
+        data->m_multiplier = float(amount) * 0.01f;
+        data->m_unit = UnitTypes(int(type));
+
+        const auto& unit = Definitions::GetUnitDefinitions().At(type);
+        if (unit->GetPrereqTechReference()) {
+            data->m_requiredTech = TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex());
+        } else {
+            data->m_requiredTech = TechTypes::NO_TECH;
+        }
+    }
+    return data;
 }
 
 // Linux XP2 RVA 0x20cf560
-bool AdjustUnitProductionEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const UnitProductionData*>(baseData);
-    if (!data) return false;
+bool AdjustUnitProductionEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
     if (!analysis.Player) return true;
-    const int type = int(data->m_unit);
-    (void)Simulation::UnitModifierValue::Cost(analysis, type);
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    for (const auto& [id, city] : analysis.Player->GetCities()->GetList()) {
+
+    const auto* data = static_cast<const UnitProductionData*>(baseData);
+    const int cost = analysis.Player->GetUnits().GetCost(data->m_unit);
+    (void)cost;
+
+    for (const auto& city : analysis.Player->GetCities().GetList()) {
         if (analysis.City && analysis.City != &city) continue;
-        const auto* build = city.m_pCityBuildAI;
-        const auto* rates = city.yields ? &*city.yields : build ? build->yields : nullptr;
-        if (!build || !rates) throw std::logic_error("unit production analysis needs city AI and production rates");
-        const auto turns = [&](FixedPoint adjustment) {
-            const auto rate = rates->GetProductionYield(0x15d11e18u);
-            const auto cost = city.queue.GetUnitProductionCost(type, 0);
-            return city.queue.GetTurnsLeft({Simulation::ProductionKind::unit, type}, {.cost = cost},
-                                           rate, adjustment.GetRaw());
-        };
-        // The baseline query precedes the adjusted estimate. Only the latter limits the stream.
-        (void)turns(FixedPoint{});
-        const int finish = int(unsigned(analysis.StartTurn) + unsigned(turns(data->m_multiplier)));
-        const auto odds = build->OddsOfBuilding(data->m_unit, analysis.TimeHorizon);
-        const auto income = odds * build->GetCityYield(production) * data->m_multiplier;
-        const FixedPoint rate{analysis.DiscountRate};
-        const auto end = ValueManager::DiscountIncomeStream(income, rate, std::min(analysis.TimeHorizon, finish));
-        const auto start = ValueManager::DiscountIncomeStream(income, rate, analysis.StartTurn);
-        const auto value = ValueManager::NormalizeYields(end - start, production, nullptr);
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+
+        const int turnsToBuildWithout = city.GetBuildQueue().GetTurnsLeft(
+            data->m_unit, GameCore::MilitaryFormationTypes(0), FixedPoint{0});
+        (void)turnsToBuildWithout;
+        const int turnsToBuildWith = city.GetBuildQueue().GetTurnsLeft(
+            data->m_unit, GameCore::MilitaryFormationTypes(0), data->m_multiplier);
+        const int endTurn = analysis.TimeHorizon > analysis.StartTurn + turnsToBuildWith
+            ? analysis.StartTurn + turnsToBuildWith : analysis.TimeHorizon;
+
+        const auto& cityAi = city.GetCityBuildAI();
+        const auto baseOdds = cityAi.OddsOfBuilding(data->m_unit, analysis.TimeHorizon);
+        auto perTurnBonus = baseOdds * cityAi.GetCityYield(GameCore::YIELD_PRODUCTION) * data->m_multiplier;
+        const FixedPoint normalBonus =
+            ValueManager::DiscountIncomeStream(
+                perTurnBonus, FixedPoint{analysis.DiscountRate}, endTurn) -
+            ValueManager::DiscountIncomeStream(
+                perTurnBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue +=
+            ValueManager::NormalizeYields(normalBonus, GameCore::YIELD_PRODUCTION, nullptr).AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20df330
-AdjustUnitProductionEffect::UnitProductionData::UnitProductionData() = default;
-
-// Linux XP2 RVA 0x20e1b40
-AdjustUnitProductionEffect::UnitProductionData::~UnitProductionData() = default;
 
 } // namespace GameCore::AI

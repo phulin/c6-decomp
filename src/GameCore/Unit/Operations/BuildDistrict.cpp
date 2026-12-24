@@ -1,180 +1,205 @@
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Player/Districts/Production.hpp"
-#include "Serialization/Hash.hpp"
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-
-#include "GameCore/Messages/CityOperation.hpp"
+#include "AutoVariableString.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Districts.hpp"
-#include "Serialization/MessageStream.hpp"
-#include "GameCore/District/Pillage.hpp"
-#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "String/BasicT.inl"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
-namespace ops = Simulation::SkipTurn;
-namespace wire = Simulation::MessageStream;
-using Simulation::Builder::Id;
-using Simulation::Builder::Hash;
+
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d968a0
-bool BuildDistrict::Register(Simulation::UnitOperations::Registry& registry, World& sites) {
-    return registry.Register(Create(sites));
+void BuildDistrict::Register() {
+    Manager::Edit().Register(Create());
 }
 
 // Linux XP2 RVA 0x2d968d0
-std::unique_ptr<BuildDistrict> BuildDistrict::Create(World& sites) {
-    return std::make_unique<BuildDistrict>(sites);
+BuildDistrict * BuildDistrict::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
+        42, 51, 0) BuildDistrict();
 }
 
 // Linux XP2 RVA 0x2d96910
-Id BuildDistrict::GetOperationType(const ops::Context& context) {
-    return context.GetHandlerIDFromHash(Hash(GetOperationHash()));
+UnitOperationTypes BuildDistrict::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
-
-// Linux XP2 RVA 0x2d96a50
-BuildDistrict::BuildDistrict(World& sites) : GameCore::Unit::Operations::BaseHandler(0), sites(sites) {}
-
-// Linux XP2 RVA 0x2d96a70
-bool BuildDistrict::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation& request,
-                             std::optional<Simulation::PlotCoord> location, bool) const {
-    const auto& build = sites.terrain.builder;
-    const auto& grants = build.game.grants;
-    const auto& player = grants.players.at(manager.context.owner);
-    const auto& unit = player.units.at(manager.context.unit_id);
-    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove())
-        return false;
-    const auto* params = GetParameters(request.parameters.get());
-    if (!params || Hash(params->district) >= sites.definitions.size()) return false;
-    const auto& row = sites.definitions[params->district];
-    if (!row.present || (row.technology != -1 && !player.techs.HasTech(grants.techs, row.technology)) ||
-        (row.civic != -1 && !player.culture.HasCivic(grants.civics, row.civic))) return false;
-    const auto* plot = location ? build.yields.map.GetPlot(*location) : nullptr;
-    return sites.CanHaveDistrict(plot, params->district, unit.owner, {}, nullptr);
-}
-
-// Linux XP2 RVA 0x2d96bd0
-void BuildDistrict::Start(GameCore::Unit::Operations::Manager& manager, const Node& node, ops::StartData& data) const {
-    const auto* params = GetParameters(node.parameters.get());
-    if (!params || Simulation::DistrictTypeIndex(sites.definitions, params->district) == -1) return;
-    const Id type = params->district;
-    auto& build = sites.terrain.builder;
-    auto& grants = build.game.grants;
-    auto& player = grants.players.at(manager.context.owner);
-    auto& unit = player.units.at(manager.context.unit_id);
-    if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
-        throw std::invalid_argument("Build District requires the live unit and operation queue");
-    build.ReportObserver(manager, unit);
-    const auto& map = build.yields.map;
-    const auto* plot = map.GetPlot(unit.operations.location);
-    if (!plot) throw std::invalid_argument("Build District requires a placed unit");
-    const Id old = build.yields.plots.at(plot->index).improvement;
-    // The native operation ignores placement failure and looks up the district anew.
-    sites.SetDistrictType(plot, type, unit.owner);
-    manager.Send({ops::EventType::started, hash, type});
-    const auto* local = build.GetLocalPlayerVisibility();
-    const bool visible = local && local->IsVisible(unit.operations.location);
-    if (visible) manager.Send({ops::EventType(0x981a9186), 0xb164c04c});
-    if (auto* district = sites.EditDistrictAt(unit.operations.location)) {
-        sites.SetComplete(district, true, true);
-        const auto id = district->GetComponentID(build.yields);
-        manager.effects.Send(int(id.GetOwner()), id.GetID(), {ops::EventType(0xc3183902), 0, 100, 0, district->GetLocation(map)});
-        if (visible) manager.effects.Send(int(id.GetOwner()), id.GetID(), {ops::EventType(0x28d6ebbe), 0, 2});
-    }
-    if (old != -1 && build.plot_report) {
-        if (visible) build.plot_report(0xf391d7b3, unit.operations.location, 0);
-        build.plot_report(0xb1a27578, unit.operations.location, 0);
-    }
-    Simulation::Builder::ChangeBuildCharges(unit, -1, manager.effects);
-    if (Simulation::Builder::GetBuildCharges(unit) > 0) {
-        player.movement.FinishUnitMoves(unit.id, grants.reports);
-    } else {
-        manager.Send({ops::EventType(0xc1300ee7), 0, 0});
-        build.game.DelayedDestroy(&unit);
-    }
-    data.action = true;
-}
-
-// Linux XP2 RVA 0x2d96ed0
-Id BuildDistrict::GetRequestDistrictType(const std::shared_ptr<ops::Parameters>& parameters) {
-    return GetParameters(parameters.get())->district;
-}
-
-// Linux XP2 RVA 0x2d96ee0
-void BuildDistrict::SetAsRequestDistrictType(const std::shared_ptr<ops::Parameters>& parameters, Id type) {
-    EditParameters(parameters.get())->district = type;
-}
-
-// Linux XP2 RVA 0x2d96ef0
-std::shared_ptr<ops::Parameters> BuildDistrict::MakeParameters() const {
-    return std::make_shared<ClassParameters>(sites);
-}
-
-// Linux XP2 RVA 0x2d97060
-BuildDistrict::ClassParameters* BuildDistrict::EditParameters(ops::Parameters* parameters) {
-    return static_cast<ClassParameters*>(parameters);
-}
-
-// Linux XP2 RVA 0x2d97070
-const BuildDistrict::ClassParameters* BuildDistrict::GetParameters(const ops::Parameters* parameters) {
-    return static_cast<const ClassParameters*>(parameters);
-}
-
-namespace {
-using DistrictCodec = Simulation::CityOperations::ProductionHashes;
-
-std::vector<Hash> district_hashes(const Simulation::DistrictConstruction::World& sites) {
-    std::vector<Hash> hashes;
-    hashes.reserve(sites.definitions.size());
-    for (const auto& row : sites.definitions) hashes.push_back(row.present ? row.hash : UINT32_MAX);
-    return hashes;
-}
-} // namespace
 
 // Linux XP2 RVA 0x2d96940
-void BuildDistrict::ClassParameters::WriteStream(std::ostream& out) const {
-    wire::Write(out, Id{1});
-    wire::Write(out, modifiers);
-    Serialization::WriteIndexToHash(out, district, DistrictCodec{district_hashes(sites)});
-}
-
-// Linux XP2 RVA 0x2d96980
-void BuildDistrict::ClassParameters::ReadStream(std::istream& in) {
-    Id version;
-    wire::Read(in, version);
-    wire::Read(in, modifiers);
-    district = Serialization::ReadHashToIndex(in, DistrictCodec{district_hashes(sites)});
-}
-
-// Linux XP2 RVA 0x2d969c0
-bool BuildDistrict::ClassParameters::Read(const Simulation::UnitOperations::Arguments& args) {
-    if (const auto it = args.find(0x72206d37); it != args.end())
-        district = Simulation::DistrictTypeIndex(sites.definitions, Id(it->second));
+bool BuildDistrict::ClassParameters::Write(Serialization::OStream & saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << eDistrictType;
     return true;
 }
 
-// Linux XP2 RVA 0x2d96f90
-BuildDistrict::ClassParameters::ClassParameters(const World& sites) : sites(sites) {}
-
-// Linux XP2 RVA 0x2d97020
-BuildDistrict::ClassParameters::~ClassParameters() = default;
-
-// Linux XP2 RVA 0x2d96f80
-GameCore::Unit::Operations::Types::TypeHash BuildDistrict::GetOperationHash() {
-    return Types::TypeHash::INVALID;
+// Linux XP2 RVA 0x2d96980
+bool BuildDistrict::ClassParameters::Read(Serialization::IStream & loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> eDistrictType;
+    return true;
 }
 
-// Linux XP2 RVA 0x2d97040
-BuildDistrict::~BuildDistrict() = default;
+// Linux XP2 RVA 0x2d969c0
+bool BuildDistrict::ClassParameters::Read(const Data::TypedVariantMap & kParameters) {
+    if (const auto * district = kParameters.FindVariant(0x72206d37u))
+        eDistrictType = GameCore::Types::GetIndex(static_cast<DistrictTypes>(district->GetValue().m_iValue));
+    return true;
+}
 
 // Linux XP2 RVA 0x2d969f0
-std::string BuildDistrict::ClassParameters::toString() const {
-    const Id index = Simulation::DistrictTypeIndex(sites.definitions, district);
-    const auto& rows = sites.definitions;
-    const char* name = index != -1 && rows[index].present ? rows[index].type.c_str() : "";
-    return "district type: " + std::to_string(district) + " (" + name +
-           "), uiModifiers: " + std::to_string(Hash(modifiers));
+AutoVariableString BuildDistrict::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(0x80u);
+    result.sprintf("district type: %d (%s), uiModifiers: %u", static_cast<int>(eDistrictType),
+        GameCore::Types::GetName(eDistrictType), uiModifiers);
+    return result;
+}
+
+// Linux XP2 RVA 0x2d96a50
+BuildDistrict::BuildDistrict() {
+    m_uiOperationTypeHash = Types::TypeHash::INVALID;
+}
+
+// Linux XP2 RVA 0x2d96a70
+bool BuildDistrict::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
+    const Map::Plot::Instance * pkPlot, bool, ResultsType *) const {
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (pkUnit->IsGreatPerson()) return false;
+    if (!pkUnit->CanMove()) return false;
+
+    const auto * district = Definitions::GetDistrictDefinitions().At(
+        static_cast<uint>(GetParameters(kRequest.pkParameters.get())->eDistrictType));
+    if (!district) return false;
+
+    const auto * prereqTech = district->GetPrereqTechReference();
+    if (prereqTech) {
+        const auto owner = pkUnit->GetOwner();
+        auto & player = Context::Globals::GetPlayer(owner);
+        const auto tech = static_cast<TechTypes>(prereqTech->GetCollectionIndex());
+        if (!player.GetTechs().HasTech(tech)) return false;
+    }
+
+    const auto * prereqCivic = district->GetPrereqCivicReference();
+    if (prereqCivic) {
+        const auto owner = pkUnit->GetOwner();
+        auto & player = Context::Globals::GetPlayer(owner);
+        const auto civic = static_cast<CivicTypes>(prereqCivic->GetCollectionIndex());
+        if (!player.GetCulture().HasCivic(civic)) return false;
+    }
+
+    const auto & builder = Context::Globals::GetMap()->GetImprovementBuilder();
+    const auto type = static_cast<DistrictTypes>(district->GetCollectionIndex());
+    const auto owner = pkUnit->GetOwner();
+    return builder.CanHaveDistrict(pkPlot, type, owner, false, false, false, false, nullptr);
+}
+
+// Linux XP2 RVA 0x2d96bd0
+void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    const auto districtType = GetParameters(kNode.pkParameters.get())->eDistrictType;
+    if (GameCore::Types::GetIndex(districtType) == DistrictTypes{-1}) return;
+
+    if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+    }
+
+    auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto oldImprovement = pkUnit->GetPlot()->GetImprovementType();
+    Context::Globals::EditMap()->GetImprovementBuilder().SetDistrictType(
+        Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), districtType, pkUnit->GetOwner());
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(),
+        static_cast<int>(districtType));
+
+    const bool visible = Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation());
+    if (visible) {
+        Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0xb164c04cu), pkUnit->GetComponentID());
+    }
+
+    auto * district = City::CManager::EditDistrictAt(pkUnit->GetLocation());
+    if (district) {
+        City::Manager::SetComplete(district, true, true);
+        Reporting::Event::Send(Reporting::Event::Type(0xc3183902u), district->GetComponentID(),
+            district->GetLocation(), 100, 0);
+        if (visible) {
+            Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbeu), district->GetComponentID(), 2);
+        }
+    }
+
+    if (oldImprovement != ImprovementTypes{-1}) {
+        if (visible) {
+            Reporting::Event::Send(Reporting::Event::Type(0xf391d7b3u), pkUnit->GetLocation(), 0);
+        }
+        Reporting::Event::Send(Reporting::Event::Type(0xb1a27578u), pkUnit->GetLocation());
+    }
+
+    pkUnit->ChangeBuildCharges(-1);
+    if (pkUnit->GetBuildCharges() > 0) {
+        pkUnit->FinishMoves();
+    } else {
+        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+        player.EditUnits().DelayedDestroy(pkUnit);
+    }
+    kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2d96ed0
+DistrictTypes BuildDistrict::GetRequestDistrictType(const SharedParameters::InstanceRef pkOperationRequest) {
+    return static_cast<const ClassParameters *>(pkOperationRequest.get())->eDistrictType;
+}
+
+// Linux XP2 RVA 0x2d96ee0
+void BuildDistrict::SetAsRequestDistrictType(SharedParameters::InstanceRef pkOperationRequest, DistrictTypes eDistrictType) {
+    static_cast<ClassParameters *>(pkOperationRequest.get())->eDistrictType = eDistrictType;
+}
+
+// Linux XP2 RVA 0x2d96ef0
+SharedParameters::InstanceRef BuildDistrict::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
+        258, 51, 0) ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d97060
+BuildDistrict::ClassParameters * BuildDistrict::EditParameters(SharedParameters::Instance * pkParameters) const {
+    return static_cast<ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2d97070
+const BuildDistrict::ClassParameters * BuildDistrict::GetParameters(const SharedParameters::Instance * pkParameters) const {
+    return static_cast<const ClassParameters *>(pkParameters);
 }
 
 } // namespace GameCore::Unit::Operations

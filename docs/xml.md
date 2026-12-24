@@ -7,7 +7,6 @@ both `XML::Document` and `Database::XMLSerializer`. Its inline XML methods at
 and 785. XP2 DWARF describes the serializer at `0xb342a0e` but only forward
 declares the document at `0xb342edd`, `0xb4cec81` and `0xb9922c7`.
 
-The [document declaration](../include/XML/Document.hpp) models the wrapper.
 The executable allocates its RapidXML tree separately. Its parser returns
 `bool` and its error callback takes three arguments, whereas the
 [upstream RapidXML manual](https://rapidxml.sourceforge.net/manual.html)
@@ -32,6 +31,5 @@ document at offset zero.
 | `0x48`, `0x4c` | In `XMLSerializer::LoadFromMemory`, instructions at `0x3954df3` through `0x3954e13` test the error byte and format the two 32-bit values as line and column using `%d` at `0x4641c96`. |
 
 The document's private field names, access levels, pointer qualifiers and
-choice of `bool` and `int` are inferred from these uses. The declarations
-provide no parser implementation. Host standard-library containers and
+choice of `bool` and `int` are inferred from these uses. Host standard-library containers and
 strings can change the surrounding serializer and loader layouts.

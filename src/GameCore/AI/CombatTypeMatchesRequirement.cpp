@@ -1,46 +1,51 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CombatTypeMatchesRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20ef0f0
 GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
-    const auto found = arguments.find("CombatType");
-    if (found == arguments.end()) return nullptr;
-    auto data = std::make_unique<CombatTypeData>();
-    data->m_combatType = CombatTypes(Utilities::MakeHash(found->second.c_str()));
-    return data.release();
+    const auto combatTypeIt = arguments.find("CombatType");
+    if (combatTypeIt == arguments.end()) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        751, 0x33, 0) CombatTypeData;
+    data->m_combatType = CombatTypes(Utilities::MakeHash(combatTypeIt->second.c_str()));
+    return data;
 }
 
 // Linux XP2 RVA 0x20ef1d0
 bool CombatTypeMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data || analysis.Unit1 == UnitTypes{-1}) return false;
-    const auto* row = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
-    if (!row) return false;
-    const auto type = unsigned(static_cast<const CombatTypeData*>(data)->m_combatType);
-    if (type == Utilities::MakeHash("COMBAT_RANGED")) return row->GetRangedCombat() > 0;
-    if (type == Utilities::MakeHash("COMBAT_BOMBARD")) return row->GetBombard() > 0;
-    return type == Utilities::MakeHash("COMBAT_MELEE") && !row->GetRangedCombat() && !row->GetBombard();
+    if (analysis.Unit1 != UnitTypes::NO_UNIT && data != nullptr) {
+        const auto* const classData = static_cast<const CombatTypeData*>(data);
+        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
+        if (unitDef) {
+            if (classData->m_combatType == CombatTypes::COMBAT_RANGED && unitDef->GetRangedCombat() > 0) {
+                return true;
+            } else if (classData->m_combatType == CombatTypes::COMBAT_BOMBARD && unitDef->GetBombard() > 0) {
+                return true;
+            } else if (classData->m_combatType == CombatTypes::COMBAT_MELEE) {
+                if (unitDef->GetRangedCombat() == 0 && unitDef->GetBombard() == 0) return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20ef270
 GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<CombatTypeData>();
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        789, 0x33, 0) CombatTypeData;
     copy->m_combatType = static_cast<const CombatTypeData*>(data)->m_combatType;
-    return copy.release();
+    return copy;
 }
-
-// Linux XP2 RVA 0x20f3330
-CombatTypeMatchesRequirement::CombatTypeData::CombatTypeData() = default;
-
-// Linux XP2 RVA 0x20f3a40
-CombatTypeMatchesRequirement::CombatTypeData::~CombatTypeData() = default;
 
 } // namespace GameCore::AI

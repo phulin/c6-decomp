@@ -1,13 +1,32 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerYieldPerToken.hpp"
-
-#include "GameCore/AI/InfluenceAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d9e00
-GameEffectAnalysis::AnalysisData* AdjustPlayerYieldPerToken::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::Initialize(arguments, &PlayerYieldData::m_amount, &PlayerYieldData::m_Yield);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerYieldPerToken::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    PlayerYieldData* data = nullptr;
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const auto yield = processor.GetDefinitionIndex(
+        "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
+    if (!amount || yield == UINT32_MAX) return nullptr;
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8244, 0x33, 0) PlayerYieldData;
+    data->m_amount = amount;
+    data->m_Yield = static_cast<YieldTypes>(yield);
+    return data;
 }
 
 // Linux XP2 RVA 0x20d9f30
@@ -16,22 +35,14 @@ bool AdjustPlayerYieldPerToken::Analyze(
     const auto* data = static_cast<const PlayerYieldData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    if (analysis.Yield != YieldTypes{-1} && analysis.Yield != data->m_Yield) return true;
-    const auto* orders = Simulation::InfluenceAnalysis::Orders(*analysis.Player);
-    if (!orders) return true;
-    const int count = orders->CountTokensGivenToAnyPlayer(analysis.Player->GetID());
-    const int amount = int(unsigned(count) * unsigned(data->m_amount));
-    const auto income = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_Yield, analysis.Player);
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                               analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    if (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_Yield) return true;
+
+    const int amount = analysis.Player->GetInfluence().CountTokensGivenToAnyPlayer() * data->m_amount;
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizeYields(FixedPoint{amount}, data->m_Yield, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e0860
-AdjustPlayerYieldPerToken::PlayerYieldData::PlayerYieldData() = default;
-
-// Linux XP2 RVA 0x20e2990
-AdjustPlayerYieldPerToken::PlayerYieldData::~PlayerYieldData() = default;
 
 } // namespace GameCore::AI

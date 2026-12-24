@@ -1,15 +1,19 @@
+#include "GameCore/Cache/Unit/MovementNode.hpp"
 #include "GameCore/Cache/Unit/MovementNodeArray.hpp"
 
 namespace GameCore::Cache::Unit {
 
-// Linux XP2 RVA 0x27b3a90
-MovementNodeArray::MovementNodeArray() = default;
-
 // Linux XP2 RVA 0x2805f20
-const MovementNode* MovementNodeArray::GetTurnDest(int iTurn) const {
-    for (auto i = static_cast<unsigned int>(size()); i > 0; --i) {
-        if (at(i - 1).data2 == iTurn && (i == 1 || at(i - 2).data2 > iTurn)) {
-            return &at(i - 1);
+const GameCore::Cache::Unit::MovementNode * MovementNodeArray::GetTurnDest(int iTurn) const {
+    for (uint i = size(); i-- > 0;) {
+        const MovementNode& kNode = at(i);
+        if (i == 0) {
+            if (kNode.m_iData2 == iTurn)
+                return &kNode;
+            return nullptr;
+        } else {
+            if (kNode.m_iData2 == iTurn && at(i - 1).m_iData2 > iTurn)
+                return &kNode;
         }
     }
     return nullptr;

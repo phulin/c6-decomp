@@ -1,417 +1,268 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/LuaUtility.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Map/Generator.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Script.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Map.hpp"
+#include "GameCore/Game/InitialItemsOverrides.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Map/GetGameInitialItemsOverridesArgs.hpp"
+#include "GameCore/Map/GetMapInitDataArgs.hpp"
+#include "GameCore/Map/InitializationParameters.hpp"
+#include "GameCore/Random.hpp"
+#include "Platform/Functions.hpp"
+#include "String/Buffer.inl"
 
-#include <algorithm>
-#include <stdexcept>
-
-namespace Simulation::Initialization {
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d018a0
-Generator::Generator(Initializer& game, std::string_view path)
-    : game(game), host(game.map_scripts) {
-    if (!host) return;
-    state = &host->CreateLuaThread("Map Script", false);
-    if (!host->LoadFile(*state, path)) {
-        host->FreeLuaThread(*state);
-        state = nullptr;
+Generator::Generator(const Types::IOPath * szMapScriptName) {
+    m_pkLuaState = nullptr;
+    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    m_pkLuaState = pkScriptSystem->CreateLuaThread("Map Script", false);
+    if (!pkScriptSystem->LoadFile(m_pkLuaState, szMapScriptName)) {
+        pkScriptSystem->FreeLuaThread(m_pkLuaState);
+        m_pkLuaState = nullptr;
     }
 }
 
 // Linux XP2 RVA 0x2d01900
 Generator::~Generator() {
-    if (state) host->FreeLuaThread(*state);
+    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    if (m_pkLuaState) pkScriptSystem->FreeLuaThread(m_pkLuaState);
 }
 
 // Linux XP2 RVA 0x2d01930
-bool Generator::IsValid() const noexcept {
-    return state != nullptr;
-}
-
-// Linux XP2 RVA 0x29fb8d0
-GameCore::Random& Generator::GetRandom(Initializer& game) noexcept {
-    return game.map_random;
-}
-
-// Linux XP2 RVA 0x2cce2d0
-std::optional<Id> Generator::GetRandomNumber(Initializer& game, std::optional<Id> bound,
-                                              std::optional<std::string_view> reason) {
-    if (!bound || !reason) return std::nullopt;
-    return GetRandom(game).Get(static_cast<std::uint16_t>(*bound));
-}
-
-// Linux XP2 RVA 0x22e4100
-Hash MapScripts::size() const { return static_cast<Hash>(definitions.size()); }
-
-// Linux XP2 RVA 0x295bca0
-Hash MapScripts::GetCount() const { return size(); }
-
-// Linux XP2 RVA 0x295bcb0
-const MapDefinition* MapScripts::At(Hash index) const {
-    return index < definitions.size() ? &definitions[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x2974b70
-const MapDefinition* MapScripts::Find(const char* name) const {
-    return At(static_cast<Hash>(FindMap(GameCore::Utilities::MakeHash(name))));
-}
-
-// Linux XP2 RVA 0x29072c0
-Id MapScripts::FindMap(Hash key) const {
-    if (key < GetCount()) return static_cast<Id>(key);
-    const auto found = std::ranges::find(definitions, key, &MapDefinition::type);
-    return found == definitions.end() ? -1 : static_cast<Id>(found - definitions.begin());
+bool Generator::IsValid() {
+    return m_pkLuaState != nullptr;
 }
 
 // Linux XP2 RVA 0x2d01a00
-bool Generator::pGetMapInitData(MapLua& lua, const MapScripts& scripts, MapParameters& data,
-                                Hash index) {
-    if (lua.GetGlobal("GetMapInitData") != Global::function) return false;
-    const auto* found = scripts.At(static_cast<Hash>(scripts.FindMap(index)));
-    if (!found) throw std::logic_error("GetMapInitData requires a valid map definition");
-    lua.CallFunction(static_cast<Id>(found->type), 1);
-    if (!lua.IsTable()) return false;
-    if (auto value = lua.Integer("Width")) data.width = *value;
-    if (auto value = lua.Integer("Height")) data.height = *value;
-    if (auto value = lua.Boolean("WrapX")) data.wrap_x = *value;
-    if (auto value = lua.Boolean("WrapY")) data.wrap_y = *value;
-    if (auto value = lua.Integer("TopLatitude")) data.top_latitude = *value;
-    if (auto value = lua.Integer("BottomLatitude")) data.bottom_latitude = *value;
-    return true;
+static int pGetMapInitData(lua_State * L) {
+    auto * pkArgs = static_cast<GetMapInitDataArgs *>(lua_touserdata(L, 1));
+    pkArgs->bSuccess = false;
+    lua_getglobal(L, "GetMapInitData");
+    if (!lua_isfunction(L, -1)) return 0;
+
+    const auto * pkMap = GameCore::Definitions::GetMapDefinitions().Find(
+        static_cast<unsigned int>(pkArgs->eMapSize));
+    lua_pushinteger(L, pkMap->GetTypeHash());
+    pkArgs->pkScriptSystem->CallFunction(L, 1, 1);
+    const int iResult = lua_gettop(L);
+    if (!lua_istable(L, iResult)) return 0;
+
+    lua_getfield(L, iResult, "Width");
+    if (lua_type(L, -1) > 0)
+        pkArgs->pkMapInitData->m_iGridWidth = static_cast<int>(lua_tointeger(L, -1));
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "Height");
+    if (lua_type(L, -1) > 0)
+        pkArgs->pkMapInitData->m_iGridHeight = static_cast<int>(lua_tointeger(L, -1));
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "WrapX");
+    if (lua_type(L, -1) > 0)
+        pkArgs->pkMapInitData->m_bWrapX = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "WrapY");
+    if (lua_type(L, -1) > 0)
+        pkArgs->pkMapInitData->m_bWrapY = lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "TopLatitude");
+    if (lua_type(L, -1) > 0)
+        pkArgs->pkMapInitData->m_iTopLatitude = static_cast<int>(lua_tointeger(L, -1));
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "BottomLatitude");
+    if (lua_type(L, -1) > 0)
+        pkArgs->pkMapInitData->m_iBottomLatitude = static_cast<int>(lua_tointeger(L, -1));
+    lua_pop(L, 1);
+    pkArgs->bSuccess = true;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2d01940
-bool Generator::GetMapInitData(MapParameters& data, Hash size) {
-    if (!state) return false;
-    const Id index = host->FindMap(size);
-    const auto* definition = host->At(static_cast<Hash>(index));
-    data.height = definition ? definition->height : 32;
-    data.width = definition ? definition->width : 64;
-    data.size = static_cast<Hash>(index);
-    bool supplied = false;
-    host->CallCFunction(*state, [&] {
-        supplied = pGetMapInitData(*state, *host, data, static_cast<Hash>(index));
-        return true;
-    });
-    return supplied;
-}
+bool Generator::GetMapInitData(GameCore::Map::InitializationParameters & kData,
+                               GameCore::MapSizeTypes eMapSize) {
+    if (!m_pkLuaState) return false;
 
-static bool call_required(MapLua& lua, std::string_view name) {
-    if (lua.GetGlobal(name) == Global::nil) {
-        lua.Error(LuaError::missing_entry);
-        return false;
+    const auto * pkMap = GameCore::Definitions::GetMapDefinitions().Find(
+        static_cast<unsigned int>(eMapSize));
+    GetMapInitDataArgs kArgs;
+    if (pkMap) {
+        kData.m_iGridHeight = pkMap->GetGridHeight();
+        kData.m_iGridWidth = pkMap->GetGridWidth();
+        kData.m_eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
+        kArgs.eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
+    } else {
+        kData.m_iGridWidth = 64;
+        kData.m_iGridHeight = 32;
+        kData.m_eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
+        kArgs.eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
     }
-    if (lua.CallFunction(std::nullopt, 0)) return true;
-    lua.Error(LuaError::call_failed);
-    return false;
+
+    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    kArgs.pkScriptSystem = pkScriptSystem;
+    kArgs.pkMapInitData = &kData;
+    kArgs.bSuccess = false;
+    pkScriptSystem->CallCFunction(m_pkLuaState, pGetMapInitData, &kArgs);
+    return kArgs.bSuccess;
 }
 
 // Linux XP2 RVA 0x2d01d30
-bool Generator::pGenerateRandomMap(MapLua& lua) {
-    return call_required(lua, "GenerateMap");
-}
-
-// Linux XP2 RVA 0x2d01ea0
-bool Generator::pSetDefaultAssignedStartingPlots(MapLua& lua) {
-    return call_required(lua, "SetDefaultAssignedStartingPlots");
-}
-
-bool Generator::run(std::string_view name, bool (*callback)(MapLua&)) {
-    if (!game.map_scripts || !state) return false;
-    host->LogSeed(name, static_cast<Id>(GetRandom(game).GetSeed()));
-    const bool success = host->CallCFunction(*state, [&] { return callback(*state); });
-    host->Lock();
-    state->CollectGarbage();
-    host->Unlock();
-    return success;
+static int pGenerateRandomMap(lua_State * L) {
+    auto * pkScriptSystem = static_cast<GameCore::Interfaces::IScriptSystem1 *>(
+        lua_touserdata(L, 1));
+    lua_getglobal(L, "GenerateMap");
+    if (lua_isnil(L, -1)) {
+        luaL_error(L, "Cannot find map script entry point GenerateMap()");
+    } else if (!pkScriptSystem->CallFunction(L, 0, 0)) {
+        luaL_error(L, "Call to GenerateMap() had errors");
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2d01c30
 bool Generator::GenerateRandomMap() {
-    return run("GenerateRandomMap", pGenerateRandomMap);
+    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    if (!pkScriptSystem || !m_pkLuaState) return false;
+
+    String::Buffer<256, String::ASCII> kSeedLog;
+    kSeedLog.Format("GenerateRandomMap: Map Seed = %d", GetRandom().GetSeed());
+    Platform::dprintf("%s\n", kSeedLog.c_str());
+    pkScriptSystem->Log(kSeedLog.c_str());
+    const bool bResult = pkScriptSystem->CallCFunction(m_pkLuaState, pGenerateRandomMap,
+                                                       pkScriptSystem);
+    pkScriptSystem->LockAccess();
+    lua_gc(m_pkLuaState, 2, 0);
+    pkScriptSystem->UnlockAccess();
+    return bResult;
+}
+
+// Linux XP2 RVA 0x2d01ea0
+static int pSetDefaultAssignedStartingPlots(lua_State * L) {
+    auto * pkScriptSystem = static_cast<GameCore::Interfaces::IScriptSystem1 *>(
+        lua_touserdata(L, 1));
+    lua_getglobal(L, "SetDefaultAssignedStartingPlots");
+    if (lua_isnil(L, -1)) {
+        luaL_error(L, "Cannot find map script entry point SetDefaultAssignedStartingPlots()");
+    } else if (!pkScriptSystem->CallFunction(L, 0, 0)) {
+        luaL_error(L, "SetDefaultAssignedStartingPlots() had errors");
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2d01da0
 bool Generator::AssignStartingPositions() {
-    return run("SetDefaultAssignedStartingPlots", pSetDefaultAssignedStartingPlots);
+    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    if (!pkScriptSystem || !m_pkLuaState) return false;
+
+    String::Buffer<256, String::ASCII> kSeedLog;
+    kSeedLog.Format("SetDefaultAssignedStartingPlots: Map Seed = %d", GetRandom().GetSeed());
+    Platform::dprintf("%s\n", kSeedLog.c_str());
+    pkScriptSystem->Log(kSeedLog.c_str());
+    const bool bResult = pkScriptSystem->CallCFunction(m_pkLuaState,
+        pSetDefaultAssignedStartingPlots, pkScriptSystem);
+    pkScriptSystem->LockAccess();
+    lua_gc(m_pkLuaState, 2, 0);
+    pkScriptSystem->UnlockAccess();
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2d01f70
-bool Generator::pGetGameInitialItemsOverrides(MapLua& lua, InitialItemsOverrides& overrides) {
-    if (lua.GetGlobal("GetGameInitialItemsOverrides") != Global::function) return false;
-    lua.CallFunction(std::nullopt, 1);
-    if (!lua.IsTable()) return false;
-    const auto read = [&](std::string_view name, InitialItemsOverrides::Flags& flags) {
-        for (const auto& [key, value] : lua.Entries(name)) {
-            if (key && value && static_cast<Hash>(*key) < flags.size()) flags[*key] = *value;
+static int pGetGameInitialItemsOverrides(lua_State * L) {
+    auto * pkArgs = static_cast<GetGameInitialItemsOverridesArgs *>(lua_touserdata(L, 1));
+    pkArgs->bSuccess = false;
+    lua_getglobal(L, "GetGameInitialItemsOverrides");
+    if (!lua_isfunction(L, -1)) return 0;
+
+    pkArgs->pkScriptSystem->CallFunction(L, 0, 1);
+    const int iResult = lua_gettop(L);
+    if (!lua_istable(L, iResult)) return 0;
+
+    lua_getfield(L, iResult, "GrantInitialFreeTechsPerPlayer");
+    if (lua_istable(L, -1)) {
+        lua_pushnil(L);
+        while (lua_next(L, -2)) {
+            if (lua_isnumber(L, -2) && lua_isboolean(L, -1)) {
+                const int iIndex = static_cast<int>(lua_tointeger(L, -2));
+                const bool bValue = lua_toboolean(L, -1);
+                if (static_cast<unsigned int>(iIndex) < 64)
+                    pkArgs->pkOverrides->GrantInitialFreeTechsPerPlayer[
+                        static_cast<unsigned int>(iIndex)] = bValue;
+            }
+            lua_pop(L, 1);
         }
-    };
-    read("GrantInitialFreeTechsPerPlayer", overrides.free_techs);
-    read("GrantInitialGoldPerPlayer", overrides.gold);
-    read("GrantInitialCulturePerPlayer", overrides.culture);
-    read("ClearResearchQueuePerPlayer", overrides.clear_research_queue);
-    read("GrantInitialUnitsPerPlayer", overrides.units);
-    return true;
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "GrantInitialGoldPerPlayer");
+    if (lua_istable(L, -1)) {
+        lua_pushnil(L);
+        while (lua_next(L, -2)) {
+            if (lua_isnumber(L, -2) && lua_isboolean(L, -1)) {
+                const int iIndex = static_cast<int>(lua_tointeger(L, -2));
+                const bool bValue = lua_toboolean(L, -1);
+                if (static_cast<unsigned int>(iIndex) < 64)
+                    pkArgs->pkOverrides->GrantInitialGoldPerPlayer[
+                        static_cast<unsigned int>(iIndex)] = bValue;
+            }
+            lua_pop(L, 1);
+        }
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "GrantInitialCulturePerPlayer");
+    if (lua_istable(L, -1)) {
+        lua_pushnil(L);
+        while (lua_next(L, -2)) {
+            if (lua_isnumber(L, -2) && lua_isboolean(L, -1)) {
+                const int iIndex = static_cast<int>(lua_tointeger(L, -2));
+                const bool bValue = lua_toboolean(L, -1);
+                if (static_cast<unsigned int>(iIndex) < 64)
+                    pkArgs->pkOverrides->GrantInitialCulturePerPlayer[
+                        static_cast<unsigned int>(iIndex)] = bValue;
+            }
+            lua_pop(L, 1);
+        }
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "ClearResearchQueuePerPlayer");
+    if (lua_istable(L, -1)) {
+        lua_pushnil(L);
+        while (lua_next(L, -2)) {
+            if (lua_isnumber(L, -2) && lua_isboolean(L, -1)) {
+                const int iIndex = static_cast<int>(lua_tointeger(L, -2));
+                const bool bValue = lua_toboolean(L, -1);
+                if (static_cast<unsigned int>(iIndex) < 64)
+                    pkArgs->pkOverrides->ClearResearchQueuePerPlayer[
+                        static_cast<unsigned int>(iIndex)] = bValue;
+            }
+            lua_pop(L, 1);
+        }
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, iResult, "GrantInitialUnitsPerPlayer");
+    if (lua_istable(L, -1)) {
+        lua_pushnil(L);
+        while (lua_next(L, -2)) {
+            if (lua_isnumber(L, -2) && lua_isboolean(L, -1)) {
+                const int iIndex = static_cast<int>(lua_tointeger(L, -2));
+                const bool bValue = lua_toboolean(L, -1);
+                if (static_cast<unsigned int>(iIndex) < 64)
+                    pkArgs->pkOverrides->GrantInitialUnitsPerPlayer[
+                        static_cast<unsigned int>(iIndex)] = bValue;
+            }
+            lua_pop(L, 1);
+        }
+    }
+    lua_pop(L, 1);
+    pkArgs->bSuccess = true;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2d01f10
-bool Generator::GetGameInitialItemsOverrides(InitialItemsOverrides& overrides) {
-    if (!state) return false;
-    bool supplied = false;
-    host->CallCFunction(*state, [&] {
-        supplied = pGetGameInitialItemsOverrides(*state, overrides);
-        return true;
-    });
-    return supplied;
+bool Generator::GetGameInitialItemsOverrides(GameCore::Game::InitialItemsOverrides & kOverrides) {
+    if (!m_pkLuaState) return false;
+    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    GetGameInitialItemsOverridesArgs kArgs{pkScriptSystem, &kOverrides, false};
+    pkScriptSystem->CallCFunction(m_pkLuaState, pGetGameInitialItemsOverrides, &kArgs);
+    return kArgs.bSuccess;
 }
-
-namespace {
-// lua_tointeger on a scoped plot yields zero in a numeric coordinate slot.
-Id coordinate(const ScriptMap::Argument& arg) {
-    const auto* value = std::get_if<Id>(&arg);
-    return value ? *value : 0;
-}
-} // namespace
-
-// Linux XP2 RVA 0x2cc35f0
-std::array<Id, 2> ScriptMap::GetGridSize() const {
-    return {world.grid.GetGridWidth(), world.grid.GetGridHeight()};
-}
-
-// Linux XP2 RVA 0x2cc3640
-Id ScriptMap::GetPlotCount() const { return Id(world.grid.GetPlotCount()); }
-
-// Linux XP2 RVA 0x2cc3960
-Id ScriptMap::GetLandPlotCount() const { return world.GetLandPlotCount(); }
-
-// Linux XP2 RVA 0x2cc3670
-Id ScriptMap::GetResourceCount(Hash key) const { return world.GetResourceCount(key); }
-
-// Linux XP2 RVA 0x2cc36b0
-Id ScriptMap::GetLandResourceCount(Hash key) const { return world.GetLandResourceCount(key); }
-
-// Linux XP2 RVA 0x2cc36f0
-Id ScriptMap::GetFeatureCount(Hash key) const { return world.GetFeatureCount(key); }
-
-// Linux XP2 RVA 0x2cc3730
-const ScriptMap::Plot* ScriptMap::GetPlot(Id x, Id y) const {
-    return world.grid.GetPlot(x, y);
-}
-
-// Linux XP2 RVA 0x2cc37a0
-const ScriptMap::Plot* ScriptMap::GetPlotByIndex(Id index) const {
-    return world.grid.GetPlot(index);
-}
-
-// Linux XP2 RVA 0x2cc37f0
-const ScriptMap::Plot* ScriptMap::GetPlotXY(Arguments args) const {
-    const auto read = [&](std::size_t i) { return i < args.size() ? coordinate(args.begin()[i]) : 0; };
-    if (args.size() == 2) return world.grid.GetPlotFromDelta({0, 0}, read(0), read(1));
-    return world.grid.GetPlotFromDelta({read(0), read(1)}, read(2), read(3));
-}
-
-// Linux XP2 RVA 0x2cc3c40
-const ScriptMap::Plot* ScriptMap::GetAdjacentPlot(Id x, Id y, Id direction) const {
-    return world.grid.GetAdjacentPlot(x, y, direction);
-}
-
-// Linux XP2 RVA 0x2cc91b0
-bool ScriptMap::GetPlotLocation(Arguments args, PlotCoord& out, Id first, Id trailing, Id* next) const {
-    const auto count = std::ssize(args) + 1 - first - trailing;
-    if (next) *next = first;
-    if (first < 1 || trailing < 0 || count <= 0) return false;
-    const auto* value = args.begin() + (first - 1);
-    if (const auto* plot = std::get_if<const Plot*>(value)) {
-        out = *plot ? (*plot)->GetLocation() : PlotCoord{-1, -1};
-    } else if (count == 1) {
-        out = world.grid.GetPlotXY(coordinate(*value));
-    } else if (count == 2) {
-        out = {coordinate(value[0]), coordinate(value[1])};
-        if (next) *next = first + 2;
-        return true;
-    } else {
-        return false;
-    }
-    if (next) *next = first + 1;
-    return true;
-}
-
-// Linux XP2 RVA 0x2cc9390
-bool ScriptMap::EditPlotInstance(Arguments args, const Plot*& out, Id first, Id trailing, Id* next) const {
-    const auto count = std::ssize(args) + 1 - first - trailing;
-    if (next) *next = first;
-    if (first < 1 || trailing < 0 || (count != 1 && count != 2)) return false;
-    const auto* value = args.begin() + (first - 1);
-    if (count == 2) {
-        out = world.EditPlot(coordinate(value[0]), coordinate(value[1]));
-    } else if (const auto* plot = std::get_if<const Plot*>(value)) {
-        out = *plot;
-    } else {
-        out = world.EditPlot(coordinate(*value));
-    }
-    if (next) *next = first + Id(count);
-    return true;
-}
-
-// Linux XP2 RVA 0x2ccd900
-void ScriptMap::SetTerrainType(Arguments args) {
-    const Plot* plot;
-    Id next;
-    if (!EditPlotInstance(args, plot, 1, 1, &next)) return;
-    const auto* type = std::get_if<Id>(args.begin() + (next - 1));
-    if (!type) throw std::invalid_argument("expected terrain type");
-    world.GetTerrainBuilder().SetTerrainType(plot, *type);
-}
-
-// Linux XP2 RVA 0x2cc55a0
-void ScriptMap::CalculateAreas() {
-    world.GetAreaBuilder().Calculate();
-}
-
-// Linux XP2 RVA 0x2cc5580
-void ScriptMap::RecalculateAreas() {
-    world.GetAreaBuilder().Recalculate();
-}
-
-// Linux XP2 RVA 0x2cce4e0
-bool ScriptMap::GetFeatureParameters(const FeatureArgument& argument, Terrain::FeatureParam& param,
-                                     Terrain::FeatureCheckOptions& options) {
-    const auto* table = std::get_if<FeatureTable>(&argument);
-    if (!table) return false;
-    if (table->ignore_existing) options.ignore_existing = *table->ignore_existing;
-    if (table->check_multi_tiled) options.check_multi_tiled = *table->check_multi_tiled;
-    if (table->dont_check_multi_tiled) options.check_multi_tiled = !*table->dont_check_multi_tiled;
-    if (table->direction) param.direction = *table->direction;
-    if (table->feature) param.type = *table->feature;
-    return true;
-}
-
-// Linux XP2 RVA 0x2ccdb40
-bool ScriptMap::CanHaveFeature(const Plot& p, Id feature, const FeatureArgument& argument) const {
-    Terrain::FeatureParam param(feature, -1);
-    Terrain::FeatureCheckOptions options;
-    if (!GetFeatureParameters(argument, param, options)) {
-        const bool* skip = std::get_if<bool>(&argument);
-        options.check_multi_tiled = !GameCore::luaL_optbool(skip ? std::optional{*skip} : std::nullopt, true);
-    }
-    return world.GetTerrainBuilder().CanHaveFeature(p, param, options);
-}
-
-// Linux XP2 RVA 0x2ccdc10
-std::optional<std::vector<Id>> ScriptMap::GetFeaturePlacementPlotList(
-        const Plot& p, Id feature, const FeatureArgument& argument) const {
-    Terrain::FeatureParam param(feature, -1);
-    Terrain::FeatureCheckOptions options;
-    GetFeatureParameters(argument, param, options);
-    std::vector<Id> plots;
-    // XP2 tests the vector length even if the shape search failed.
-    (void)world.GetTerrainBuilder().GetFeaturePlacementPlotList(p, param, options, plots);
-    if (plots.empty()) return std::nullopt;
-    return plots;
-}
-
-// Linux XP2 RVA 0x2ccd960
-bool ScriptMap::SetFeatureType(const Plot& p, Id feature) {
-    return world.GetTerrainBuilder().SetFeatureType(p, feature, -1);
-}
-
-// Linux XP2 RVA 0x2ccd9c0
-bool ScriptMap::SetMultiPlotFeatureType(const std::vector<Id>* plots, Id feature) {
-    if (!plots) return false;
-    return world.GetTerrainBuilder().SetMultiTiledFeatureType(*plots, Terrain::FeatureParam(feature));
-}
-
-// Linux XP2 RVA 0x2ccdd40
-Id ScriptMap::GetAdjacentFeatureCount(const Plot* p, Id feature) const {
-    Id count = 0;
-    if (p) {
-        for (Id d = 0; d < 6; ++d) {
-            const auto* adjacent = world.grid.GetAdjacentPlot(p->GetLocation(), d);
-            if (!adjacent) continue;
-            const Id type = world.View(adjacent->index).GetFeature().GetType();
-            if (type != -1 && type == feature) ++count;
-        }
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2ccadf0
-Id ScriptMap::CanHaveResource(const Plot& p, Hash key, const std::function<void(bool)>& push_boolean) const {
-    const auto& rows = world.build.yields.defs.resources;
-    Id type = Id(key);
-    if (key >= rows.size()) {
-        // DefinitionCollection::Find accepts a hash even below the IsHash threshold.
-        auto it = std::ranges::find(rows, key, &GameCore::Definition::Resource::hash);
-        if (it == rows.end()) return 1; // The existing Lua stack top becomes the result.
-        type = Id(it - rows.begin());
-    }
-    push_boolean(world.GetResourceBuilder().CanHaveResource(
-        &p, type, false, world.GetTerrainBuilder().land));
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccac30
-void ScriptMap::SetResourceType(const Plot& p, Hash key, std::optional<Id> quantity) {
-    const Id type = TradeOperations::Resources{world.build.yields.defs}.GetIndex(key);
-    if (type != -1 && !quantity) throw std::invalid_argument("expected resource quantity");
-    world.GetTerrainBuilder().world.SetResourceType(p, type, type == -1 ? 0 : *quantity);
-}
-
-// Linux XP2 RVA 0x2ccaca0
-void ScriptMap::SetResourceCount(const Plot& p, Id quantity) {
-    world.GetTerrainBuilder().world.SetResourceCount(p, std::max(quantity, 0));
-}
-
-// Linux XP2 RVA 0x2ccada0
-void ScriptMap::ChangeResourceCount(const Plot& p, Id delta) {
-    world.GetTerrainBuilder().world.ChangeResourceCount(p, delta);
-}
-
-// Linux XP2 RVA 0x2ccad10
-Id ScriptMap::GetAdjacentResourceCount(Arguments args) const {
-    PlotCoord location;
-    if (!GetPlotLocation(args, location, 1, 0, nullptr)) return 0;
-    Id count = 0;
-    for (Id d = 0; d < 6; ++d) {
-        if (const auto* adjacent = world.grid.GetAdjacentPlot(location, d))
-            count += world.build.tiles.at(adjacent->index).GetResourceCount();
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2cd3130
-GameCore::Player::Instance* ScriptMap::GetPlayerInstance(std::optional<Id> reference) const {
-    if (!world.game.IsPlayerManagerInitialized() || !reference) return nullptr;
-    return world.game.EditValidPlayer(*reference);
-}
-
-// Linux XP2 RVA 0x2cd2900
-std::optional<const ScriptMap::Plot*> ScriptMap::GetStartingPlot(std::optional<Id> reference) const {
-    const auto* player = GetPlayerInstance(reference);
-    if (!player) return std::nullopt;
-    return world.grid.GetPlot(player->GetStartingValues().GetLocation());
-}
-
-// Linux XP2 RVA 0x2cd2960
-void ScriptMap::SetStartingPlot(std::optional<Id> reference, const Plot& p) {
-    if (auto* player = GetPlayerInstance(reference))
-        world.game.SetLocation(player->GetID(), p.GetLocation());
-}
-
-} // namespace Simulation::Initialization
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d134e0
-Simulation::Initialization::StartPosInfo StartPosInfo::None() {
-    return Info(Simulation::Initialization::StartType::empty);
-}
-
-// Linux XP2 RVA 0x2d14250
-StartPosInfo::StartPosInfo() : type(StartPosType::empty), m_ePlayer(PlayerTypes(-1)) {}
 
 } // namespace GameCore::Map

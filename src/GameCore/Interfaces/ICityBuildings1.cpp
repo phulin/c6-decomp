@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/ICityBuildings1.hpp"
+#include "GameCore/CityBuildings/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c7b010
-ICityBuildings1::ICityBuildings1() = default;
 
 // Linux XP2 RVA 0x2c7b030
 ::Types::GUID ICityBuildings1::GetInterfaceId() {

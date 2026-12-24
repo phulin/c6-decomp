@@ -1,20 +1,33 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustTradeRouteTourismEffect.hpp"
-
-#include "GameCore/AI/TradeAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
-#include <algorithm>
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d9670
-GameEffectAnalysis::AnalysisData* AdjustTradeRouteTourismEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &TradeData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8108, 0x33, 0) TradeData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20d9760
@@ -22,35 +35,21 @@ bool AdjustTradeRouteTourismEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const TradeData*>(baseData);
     if (!data) return false;
-    const auto* player = analysis.Player;
-    if (!player) return true;
-    if (!player->game) return false;
-    const auto* upkeep = player->active_upkeep();
-    const auto* routes = Simulation::TradeAnalysis::Routes(analysis);
-    for (const int id : player->game->GetAliveMajorIDs()) {
-        if (!routes) return false;
-        if (!Simulation::Diplomacy::CountOutgoingRoutesTo(*routes, player->GetID(), id) &&
-            !Simulation::Diplomacy::CountOutgoingRoutesTo(*routes, id, player->GetID())) continue;
-        if (!upkeep || !upkeep->culture_turn.tourism) return false;
-        const auto& world = *upkeep->culture_turn.tourism;
-        const auto target = std::ranges::find(world.alive_majors, id, &Simulation::Civics::Major::id);
-        if (target == world.alive_majors.end()) return false;
-        auto other = *target;
-        other.trade_route = true;
-        const auto tourism = FixedPoint::FromRaw(player->GetCulture()->ComputeTourismOn(upkeep->civic_rules, world, other));
-        const auto amount = tourism * FixedPoint{data->m_amount} * FixedPoint{0.01f};
-        const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_TOURISM")};
-        const auto normalized = ValueManager::NormalizePseudoYields(amount, yield, player, PlayerTypes{-1});
-        const auto value = ValueManager::DiscountFixedAmount(normalized, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    if (!analysis.Player) return true;
+
+    for (GameCore::Player::Instance* majorCiv :
+         GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMajors()) {
+        if (!GameCore::Trade::Manager::Get().HasAnyRoute(
+                analysis.Player->GetID(), majorCiv->GetID())) continue;
+
+        const FixedPoint tourismAmount = analysis.Player->GetCulture().ComputeTourismOn(majorCiv->GetID());
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizePseudoYields(
+                tourismAmount * FixedPoint{data->m_amount} * FixedPoint{0.01f},
+                GameCore::PSEUDOYIELD_TOURISM, analysis.Player, GameCore::PlayerTypes{-1}),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20e0780
-AdjustTradeRouteTourismEffect::TradeData::TradeData() = default;
-
-// Linux XP2 RVA 0x20e2930
-AdjustTradeRouteTourismEffect::TradeData::~TradeData() = default;
 
 } // namespace GameCore::AI

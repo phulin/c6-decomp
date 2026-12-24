@@ -1,45 +1,45 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCitySpyDefenseEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "Simulation/CityDefenseAnalysis.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c2670
-GameEffectAnalysis::AnalysisData* AdjustCitySpyDefenseEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySpyDefenseEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    CitySpyData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Protected", false);
     if (!amount) return nullptr;
-    auto data = std::make_unique<CitySpyData>();
-    data->m_amount = FixedPoint{0.01f};
-    return data.release();
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1828, 0x33, 0) CitySpyData;
+    data->m_amount = float(amount) * 0.01f;
+    return data;
 }
 
 // Linux XP2 RVA 0x20c2780
 bool AdjustCitySpyDefenseEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    const auto* known = Simulation::AICities::KnownCity(analysis);
+    if (!analysis.City) return true;
+    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
     if (!known) return true;
-    if (!analysis.City->HasCityBuildAI() || (!analysis.City->yields && !analysis.City->GetCityBuildAI().yields))
-        return false;
-    const auto* districts = analysis.City->GetDistricts().production;
-    if (!districts) return false;
-    const int count = districts->GetNumDistricts(true, true, false, true, false);
+    const int count = analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false);
     // The native 0.001f coefficient quantizes to zero in Q8.
-    const auto value = Simulation::AICities::ObservedCityValue(analysis, *known) *
+    const auto value = ValueManager::CityValue(*known, analysis.Player) *
                        FixedPoint{count} * FixedPoint{0.001f};
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
-
-// Linux XP2 RVA 0x20ddef0
-AdjustCitySpyDefenseEffect::CitySpyData::CitySpyData() = default;
-
-// Linux XP2 RVA 0x20e1190
-AdjustCitySpyDefenseEffect::CitySpyData::~CitySpyData() = default;
 
 } // namespace GameCore::AI

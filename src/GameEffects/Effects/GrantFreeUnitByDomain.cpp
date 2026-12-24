@@ -1,68 +1,71 @@
-#include "Simulation/Stats/Units.hpp"
-#include "GameCore/City/UnitTraining.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
-#include "GameCore/Unit/Promotions.hpp"
-#include "GameCore/City/Training.hpp"
+// Linux XP2 RVA 0x236b370
+bool GameEffects::Effects::GrantFreeUnitByDomain::SupportsRemove() const {
+    return false;
+}
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236b100
-const char* GrantFreeUnitByDomain::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_DOMAIN"; }
+const char * GrantFreeUnitByDomain::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_DOMAIN"; }
 
 // Linux XP2 RVA 0x236b110
-void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x24e7b10
-GrantFreeUnitByDomain::GrantFreeUnitByDomain() = default;
-
-// Linux XP2 RVA 0x2434570
-// Linux XP2 RVA 0x24345a0
-GrantFreeUnitByDomain::~GrantFreeUnitByDomain() = default;
+void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236b120
-bool GrantFreeUnitByDomain::Initialize(const EffectParameters& parameters) {
+bool GrantFreeUnitByDomain::Initialize(const GameEffects::EffectParameters & parameters) {
     m_Domain = GameEffects::ArgumentProcessor(parameters).GetStringValue("UnitDomain", "");
     return true;
 }
 
 // Linux XP2 RVA 0x236b210
-bool GrantFreeUnitByDomain::Apply(UnitReference object) {
-    auto services = object->unit_services.lock();
-    if (!services) return false;
-    const auto owner = object->GetOwner();
-    const auto& manager = Simulation::Initialization::UnitManager::ForPlayer(services->grants, owner);
-    const auto& training = manager.training;
-    const auto* live = training.creation;
-    if (!live || live->owner != owner || &live->grants != &services->grants)
-        throw std::logic_error("unbound unit creation for grant owner");
-
-    auto& grants = live->grants;
-    const auto domain = Simulation::NameToDomainType(GameCore::Utilities::MakeHash(m_Domain.c_str()));
-    const auto type = live->stats.GetBestUnitOfDomain(domain, {grants.techs, grants.civics,
-        [&training](int index) { return training.CanEverTrain(index); }});
-    if (type == -1) return true;
-    const auto* plot = object->GetPlot(*grants.game.map);
-    if (!plot || !plot->GetLocation().IsValid()) return true;
-    const auto* row = grants.At(type);
-    if (!row) throw std::logic_error("missing selected unit definition");
-    auto* unit = grants.InitUnit(owner, plot->GetLocation(), row->hash);
-    if (!unit) return false;
-    if (live->created) live->created(*unit, Simulation::Initialization::none);
-    const auto& moving = manager.owner.movement.units.at(unit->id);
-    live->stats.UnitConstructed({unit->health, unit->type, moving.domain, moving.ranged_combat,
-                                moving.bombard_combat, 0, 0, unit->levied, unit->military_formation == -1});
+bool GrantFreeUnitByDomain::Apply(GameEffects::UnitReference object) {
+    const GameCore::PlayerTypes owner = object->GetOwner();
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(owner);
+    const GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(
+        GameCore::Utilities::MakeHash(m_Domain.c_str()));
+    const GameCore::UnitTypes eBestUnit = kPlayer.GetStats().GetBestUnitOfDomain(eUnitDomain);
+    if (eBestUnit != GameCore::UnitTypes::NO_UNIT) {
+        const GameCore::Map::Plot::Instance * plot = object->GetPlot();
+        GameCore::PlotCoord spawnLocation = plot->GetLocation();
+        GameCore::Unit::Instance * pkUnit = nullptr;
+        if (spawnLocation.IsValid()) {
+            const GameCore::Definition::Unit * kUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+                static_cast<uint32_t>(eBestUnit));
+            GameCore::Unit::InitializationParameters params;
+            params.m_eUnitTypeHash = GameCore::Utilities::MakeHash(kUnitInfo->GetUnitType());
+            pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
+                &kPlayer, spawnLocation, params);
+            if (pkUnit != nullptr) {
+                GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+                kPlayer.EditStats().UnitConstructed(pkUnit);
+            } else {
+                return false;
+            }
+        }
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x236b360
-bool GrantFreeUnitByDomain::Remove(UnitReference) { return false; }
-
-// Linux XP2 RVA 0x236b370
-bool GrantFreeUnitByDomain::SupportsRemove() const {
-    return false;
-}
+bool GrantFreeUnitByDomain::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects

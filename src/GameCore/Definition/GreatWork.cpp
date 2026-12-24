@@ -1,144 +1,142 @@
-#include "GameCore/Definition/GreatWork.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Definition/GreatWorkIndex.inl"
+#include "GameCore/Definition/GreatWorkHash.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include <utility>
+#include "GameCore/Definition/GreatWork.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+
+// Linux XP2 RVA 0x22389a0
+void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22389b0
+void GameCore::Definition::GreatWork::SetTourism(int32 tourism) {
+    this->m_Tourism = tourism;
+}
+
+// Linux XP2 RVA 0x2296140
+int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22d8840
+void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fd440
-void GreatWork::SetAudio(const char* audio) {
+void GreatWork::SetAudio(const char * audio) {
     if (audio) m_Audio = audio;
-    else m_Audio.reset();
+    else m_Audio.Clear();
 }
 
 // Linux XP2 RVA 0x21fd4a0
-void GreatWork::SetEraType(const char* eraType) {
+void GreatWork::SetEraType(const char * eraType) {
     if (eraType) m_EraType = eraType;
-    else m_EraType.reset();
+    else m_EraType.Clear();
 }
 
 // Linux XP2 RVA 0x21fd500
-void GreatWork::SetGreatPersonIndividualType(const char* greatPersonIndividualType) {
+void GreatWork::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
     if (greatPersonIndividualType) m_GreatPersonIndividualType = greatPersonIndividualType;
-    else m_GreatPersonIndividualType.reset();
+    else m_GreatPersonIndividualType.Clear();
 }
 
 // Linux XP2 RVA 0x21fd560
-void GreatWork::SetGreatWorkObjectType(const char* greatWorkObjectType) {
-    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
+void GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fd5a0
-void GreatWork::SetGreatWorkType(const char* greatWorkType) {
-    m_GreatWorkType = greatWorkType ? greatWorkType : "";
-    m_GreatWorkTypeHash = greatWorkType ? GameCore::Utilities::MakeHash(greatWorkType) : 0;
+void GreatWork::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fd5e0
-void GreatWork::SetImage(const char* image) {
+void GreatWork::SetImage(const char * image) {
     if (image) m_Image = image;
-    else m_Image.reset();
+    else m_Image.Clear();
 }
 
 // Linux XP2 RVA 0x21fd640
-void GreatWork::SetName(const char* name) {
-    m_Name = name ? name : "";
+void GreatWork::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fd660
-void GreatWork::SetQuote(const char* quote) {
+void GreatWork::SetQuote(const char * quote) {
     if (quote) m_Quote = quote;
-    else m_Quote.reset();
+    else m_Quote.Clear();
 }
 
-// Linux XP2 RVA 0x2238860
-GreatWork::GreatWork() = default;
+// Linux XP2 RVA 0x2296490
+void GreatWork::SetEraReference(const GameCore::Definition::Era * eraReference) { m_EraReference = eraReference; }
+
+// Linux XP2 RVA 0x22964c0
+void GreatWork::SetGreatPersonReference(const GameCore::Definition::GreatPersonIndividual * greatPersonReference) { m_GreatPersonReference = greatPersonReference; }
+
+// Linux XP2 RVA 0x22964f0
+void GreatWork::SetGreatWorkObjectReference(const GameCore::Definition::GreatWorkObjectType * greatWorkObjectReference) { m_GreatWorkObjectReference = greatWorkObjectReference; }
+
+// Linux XP2 RVA 0x231c740
+void GreatWork::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231c770
+const char * GreatWork::GetTypeName() const { return m_GreatWorkType.c_str(); }
+
+// Linux XP2 RVA 0x242fb70
+const char * GreatWork::GetGreatWorkType() const {
+    return m_GreatWorkType.c_str();
+}
+
+// Linux XP2 RVA 0x264ce80
+const char * GreatWork::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x2869ba0
+const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
+
+// Linux XP2 RVA 0x2869c90
+const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x227cdb0
 // Linux XP2 RVA 0x227ce30
 GreatWork::~GreatWork() = default;
 
-// Linux XP2 RVA 0x231c740
-void GreatWork::ResolveProperties(Database::IDatabaseQuery1* query) {
-    _ResolveProperties(query, GetTypeName());
+// Linux XP2 RVA 0x2296460
+void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {
+    m_BuildingCollection = std::move(buildingCollection);
 }
 
-// Linux XP2 RVA 0x242fb70
-const char* GreatWork::GetGreatWorkType() const {
-    return m_GreatWorkType.c_str();
+// Linux XP2 RVA 0x22967e0
+void GreatWork::SetYieldChanges(GreatWork_YieldChangeReferenceCollection && yieldChanges) {
+    m_YieldChanges = std::move(yieldChanges);
 }
 
 } // namespace GameCore::Definition
-
-
-namespace GameCore::Definition {
-
-    // Linux XP2 RVA 0x2296140
-    [[nodiscard]] std::int32_t GreatWork::GetDatabaseRowId() const { return m_DatabaseRowId; }
-
-    // Linux XP2 RVA 0x22389a0
-    void GreatWork::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-
-    // Linux XP2 RVA 0x22d8840
-    void GreatWork::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-
-    // Linux XP2 RVA 0x22389b0
-    void GreatWork::SetTourism(std::int32_t tourism) { m_Tourism = tourism; }
-
-    // Linux XP2 RVA 0x26d7520
-    [[nodiscard]] const BuildingReferenceCollection& GreatWork::GetBuildingCollection() const { return m_BuildingCollection; }
-
-    // Linux XP2 RVA 0x2296460
-    void GreatWork::SetBuildingCollection(BuildingReferenceCollection&& buildingCollection) { m_BuildingCollection = std::move(buildingCollection); }
-
-    // Linux XP2 RVA 0x2296490
-    void GreatWork::SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
-
-    // Linux XP2 RVA 0x20591c0
-    [[nodiscard]] const GreatPersonIndividual* GreatWork::GetGreatPersonReference() const { return m_GreatPersonReference; }
-
-    // Linux XP2 RVA 0x22964c0
-    void GreatWork::SetGreatPersonReference(const GreatPersonIndividual* greatPersonReference) { m_GreatPersonReference = greatPersonReference; }
-
-    // Linux XP2 RVA 0x22964f0
-    void GreatWork::SetGreatWorkObjectReference(const GreatWorkObjectType* greatWorkObjectReference) { m_GreatWorkObjectReference = greatWorkObjectReference; }
-
-    // Linux XP2 RVA 0x22967e0
-    void GreatWork::SetYieldChanges(GreatWork_YieldChangeReferenceCollection&& yieldChanges) { m_YieldChanges = std::move(yieldChanges); }
-
-    // Linux XP2 RVA 0x2059230
-    [[nodiscard]] const Era* GreatWork::GetEraReference() const { return m_EraReference; }
-
-    // Linux XP2 RVA 0x2869c90
-    [[nodiscard]] const char* GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType ? m_GreatPersonIndividualType->c_str() : nullptr; }
-
-    // Linux XP2 RVA 0x203b8f0
-    [[nodiscard]] const GreatWorkObjectType* GreatWork::GetGreatWorkObjectReference() const { return m_GreatWorkObjectReference; }
-
-    // Linux XP2 RVA 0x2869ba0
-    [[nodiscard]] const char* GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
-
-    // Linux XP2 RVA 0x264ce80
-    [[nodiscard]] const char* GreatWork::GetName() const { return m_Name.c_str(); }
-
-    // Linux XP2 RVA 0x231c770
-    [[nodiscard]] const char* GreatWork::GetTypeName() const { return m_GreatWorkType.c_str(); }
-
-    // Linux XP2 RVA 0x20592c0
-    [[nodiscard]] const DefinitionReferenceCollection<GreatWork_YieldChange>& GreatWork::GetYieldChanges() const { return m_YieldChanges; }
-
-    // Linux XP2 RVA 0x264cd10
-    [[nodiscard]] std::uint32_t GreatWork::GetCollectionIndex() const { return m_CollectionIndex; }
-
-    // Linux XP2 RVA 0x264cd00
-    [[nodiscard]] std::uint32_t GreatWork::GetGreatWorkObjectTypeHash() const { return m_GreatWorkObjectTypeHash; }
-
-    // Linux XP2 RVA 0x297aa30
-    [[nodiscard]] std::uint32_t GreatWork::GetGreatWorkTypeHash() const { return m_GreatWorkTypeHash; }
-
-    // Linux XP2 RVA 0x2059310
-    [[nodiscard]] std::int32_t GreatWork::GetTourism() const { return m_Tourism; }
-
-    // Linux XP2 RVA 0x22d8d70
-    [[nodiscard]] std::uint32_t GreatWork::GetTypeHash() const { return m_GreatWorkTypeHash; }
-
-}

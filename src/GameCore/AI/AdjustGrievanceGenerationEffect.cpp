@@ -1,55 +1,78 @@
-#include "GameCore/AI/ValueManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGrievanceGenerationEffect.hpp"
-
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c8330
-GameEffectAnalysis::AnalysisData* AdjustGrievanceGenerationEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &GrievanceData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGrievanceGenerationEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3487, 0x33, 0) GrievanceData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20c8420
 bool AdjustGrievanceGenerationEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const GrievanceData*>(baseData);
-    if (!data) return false;
     if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
-    const auto* game = analysis.Player->game;
-    const auto* relations = game ? DiplomaticRelationsFor(*analysis.Player) : nullptr;
-    if (!relations) return false;
-    const int owner = analysis.Player->GetID();
-    const int target = int(analysis.Opponent);
-    FixedPoint total{0};
-    if (owner == target) {
-        const auto& diplomacy = relations->player(owner);
-        if (data->m_amount > 0)
-            for (int other : game->GetAliveMajorIDs())
-                total += FixedPoint{diplomacy.GetGrievancesFromPlayer(other, *relations)};
-        if (!(total > FixedPoint{0})) return true;
+
+    if (analysis.Player->GetID() == analysis.Opponent) {
+        const auto& diplo = analysis.Player->GetDiplomacy();
+        FixedPoint runningGrievances{0};
+        if (data->m_amount > 0) {
+            for (const auto& majorId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+                runningGrievances += FixedPoint{diplo.GetGrievancesFromPlayer(majorId)};
+            }
+        }
+
+        if (runningGrievances > FixedPoint{0}) {
+            FixedPoint grievances = ValueManager::NormalizePseudoYields(
+                runningGrievances.ScaleByPercentage(FixedPoint{data->m_amount}, nullptr),
+                PSEUDOYIELD_DIPLOMATIC_GRIEVANCE, analysis.Player,
+                static_cast<PlayerTypes>(-1));
+            const FixedPoint value = ValueManager::DiscountFixedAmount(
+                grievances, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+            grievances = value;
+            analysis.ExpectedBonusValue += grievances.AsInt();
+        }
     } else {
-        const auto& diplomacy = relations->player(target);
-        if (data->m_amount >= 0) return true;
-        total = FixedPoint{diplomacy.GetGrievancesFromPlayer(owner, *relations)};
+        const auto& opponent = Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
+        const auto& diplo = opponent.GetDiplomacy();
+        if (data->m_amount < 0) {
+            const int grievancesFromPlayer = diplo.GetGrievancesFromPlayer(analysis.Player->GetID());
+            const FixedPoint grievances{grievancesFromPlayer};
+            FixedPoint normalized = ValueManager::NormalizePseudoYields(
+                grievances.ScaleByPercentage(FixedPoint{data->m_amount}, nullptr),
+                PSEUDOYIELD_DIPLOMATIC_GRIEVANCE, analysis.Player,
+                static_cast<PlayerTypes>(-1));
+            const FixedPoint value = ValueManager::DiscountFixedAmount(
+                normalized, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+            normalized = value;
+            analysis.ExpectedBonusValue += normalized.AsInt();
+        }
     }
-    total = total.ScaleByPercentage(FixedPoint{data->m_amount}, nullptr);
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_GRIEVANCE")};
-    const auto amount = ValueManager::NormalizePseudoYields(total, yield, analysis.Player, PlayerTypes{-1});
-    const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
     return true;
 }
 
-// Linux XP2 RVA 0x20dea50
-AdjustGrievanceGenerationEffect::GrievanceData::GrievanceData() = default;
-
-// Linux XP2 RVA 0x20e1650
-AdjustGrievanceGenerationEffect::GrievanceData::~GrievanceData() = default;
-
 } // namespace GameCore::AI
+
+#include "FixedPointT.inl"

@@ -1,3 +1,0 @@
-#include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
-
-// XP2 test 0x2918ca0 DeclareFriend::GetNotificationText

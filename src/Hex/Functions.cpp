@@ -1,24 +1,58 @@
-#include "Math/Scalar.hpp"
+#include "HEXVecConstructors.inl"
 #include "Hex/Functions.hpp"
-#include "GameCore/Map/Region/RegionSplitter.hpp"
+
+#include "HEXVec.hpp"
+#include "HEXVec_i.hpp"
+#include "Math/Functions.hpp"
+
+// Imported from the host at XP2 PLT 0x1e4ef90.
+namespace Math { float round(float); }
 
 namespace Hex {
 
 // Linux XP2 RVA 0x2166be0
-HEXVec_i RoundToInt(const HEXVec& pIn) {
-    const Simulation::Regions::Cube input{pIn.x, pIn.y, pIn.z};
-    Simulation::Regions::Cube rounded;
-    Simulation::Regions::RoundArray({&rounded, 1}, {&input, 1});
-    return {Math::float_to_int(rounded[0]), Math::float_to_int(rounded[1])};
+HEXVec_i RoundToInt(const HEXVec& input) {
+    HEXVec rounded;
+    RoundArray(&rounded, &input, 1);
+    return HEXVec_i(Math::float_to_int(rounded.x), Math::float_to_int(rounded.y));
+}
+
+// Linux XP2 RVA 0x21679b0
+HEXVec* RoundArray(HEXVec* output, const HEXVec* input, unsigned count) {
+    for (unsigned i = 0; i < count; ++i) {
+        HEXVec rounded;
+        rounded.x = Math::round(input[i].x);
+        rounded.y = Math::round(input[i].y);
+        rounded.z = Math::round(input[i].z);
+        const float sum = rounded.x + rounded.y + rounded.z;
+        if (sum != 0.0f) {
+            // Correct the coordinate furthest from its input, breaking ties in x, y, z order.
+            HEXVec error;
+            if (sum > 0.0f) {
+                error.x = input[i].x - rounded.x;
+                error.y = input[i].y - rounded.y;
+                error.z = input[i].z - rounded.z;
+            } else {
+                error.x = rounded.x - input[i].x;
+                error.y = rounded.y - input[i].y;
+                error.z = rounded.z - input[i].z;
+            }
+            float smallest = error.x < error.y ? error.x : error.y;
+            if (error.z < smallest) smallest = error.z;
+            if (smallest == error.x) rounded.x = -(rounded.y + rounded.z);
+            else if (smallest == error.y) rounded.y = -(rounded.x + rounded.z);
+            else rounded.z = -(rounded.x + rounded.y);
+        }
+        output[i] = rounded;
+    }
+    return output;
+}
+
+// Linux XP2 RVA 0x2cfc3e0
+HEXVec Round(const HEXVec& input) {
+    HEXVec rounded;
+    RoundArray(&rounded, &input, 1);
+    return rounded;
 }
 
 } // namespace Hex
-
-// Linux XP2 RVA 0x21679a0
-HEXVec::HEXVec() : x(0), y(0), z(0), w(1) {}
-
-// Linux XP2 RVA 0x2166bb0
-HEXVec::HEXVec(float i, float j) : x(i), y(j), z(-i - j), w(1) {}
-
-// Linux XP2 RVA 0x2167980
-HEXVec::HEXVec(const HEXVec& other) : x(other.x), y(other.y), z(other.z), w(1) {}

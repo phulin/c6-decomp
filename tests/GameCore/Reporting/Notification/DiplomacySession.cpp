@@ -1,4 +1,0 @@
-// XP2 test 0x2d2bb10 DiplomacySession::DiplomacySession
-// XP2 test 0x2d2c0f0 DiplomacySession::GetActionType
-// XP2 test 0x2d2c160 DiplomacySession::GetSessionID
-// XP2 test 0x2d2c5a0 DiplomacySession::~DiplomacySession

@@ -1,374 +1,215 @@
 #include "GameEffects/Requirements/PlayerHasGoldenHordeVictory.hpp"
-
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Game/TeamVictory.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "fastdelegate/FastDelegate1.inl"
 #include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "Localization/String.hpp"
+#include <algorithm>
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x25248b0
-PlayerHasGoldenHordeVictory::PlayerHasGoldenHordeVictory(Simulation::Requirements::ScenarioBindings& data)
-    : Simulation::Requirements::ScenarioRequirement(data) {}
-
 // Linux XP2 RVA 0x2381f90
-void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2381fa0
-void PlayerHasGoldenHordeVictory::PushTextArguments(GameEffects::LocalizedString & str) const {
-    /* XP2 assembly
-    0x2381fa0: push   rbp
-    0x2381fa1: push   r15
-    0x2381fa3: push   r14
-    0x2381fa5: push   r13
-    0x2381fa7: push   r12
-    0x2381fa9: push   rbx
-    0x2381faa: sub    rsp,0xa8
-    0x2381fb1: mov    r15,rsi
-    0x2381fb4: mov    r13,rdi
-    0x2381fb7: call   1e0c690 <GameEffects::Requirements::SimpleRequirement::GetContext() const@plt>
-    0x2381fbc: mov    rdi,QWORD PTR [rax]
-    0x2381fbf: call   1f51c80 <GameEffects::IGameInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IGameInterface>()@plt>
-    0x2381fc4: mov    rbx,rax
-    0x2381fc7: test   rbx,rbx
-    0x2381fca: je     238228f
-    0x2381fd0: mov    rdi,r13
-    0x2381fd3: call   1f74420 <GameEffects::Requirements::SimpleRequirement::GetSubject() const@plt>
-    0x2381fd8: mov    r14,rax
-    0x2381fdb: mov    rdi,QWORD PTR [r14]
-    0x2381fde: call   1eafba0 <GameEffects::IPlayerInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>()@plt>
-    0x2381fe3: mov    rbp,rax
-    0x2381fe6: test   rbp,rbp
-    0x2381fe9: jne    2381fff
-    0x2381feb: mov    rdi,QWORD PTR [r14]
-    0x2381fee: call   1eafba0 <GameEffects::IPlayerInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>()@plt>
-    0x2381ff3: mov    rbp,rax
-    0x2381ff6: test   rbp,rbp
-    0x2381ff9: je     238228f
-    0x2381fff: mov    rax,QWORD PTR [rbp+0x0]
-    0x2382003: mov    rdi,rbp
-    0x2382006: call   QWORD PTR [rax+0x10]
-    0x2382009: mov    r14d,eax
-    0x238200c: mov    rax,QWORD PTR [rbx]
-    0x238200f: mov    rdi,rbx
-    0x2382012: call   QWORD PTR [rax+0x8]
-    0x2382015: mov    r12,rax
-    0x2382018: test   r12,r12
-    0x238201b: je     238228f
-    0x2382021: mov    rax,QWORD PTR [rbp+0x0]
-    0x2382025: mov    rdi,rbp
-    0x2382028: call   QWORD PTR [rax]
-    0x238202a: mov    rbx,rax
-    0x238202d: test   rbx,rbx
-    0x2382030: je     23820b7
-    0x2382036: mov    rdi,rbx
-    0x2382039: call   1f07490 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetBarbariansKilledNum(GameCore::Player::Instance const*)@plt>
-    0x238203e: mov    rdi,r15
-    0x2382041: mov    esi,eax
-    0x2382043: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
-    0x2382048: mov    rdi,r15
-    0x238204b: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x2382050: lea    rdx,[rip+0xb1a703]        # 2e9c75a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x702a>
-    0x2382057: mov    rdi,r15
-    0x238205a: mov    esi,eax
-    0x238205c: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x2382061: mov    rdi,rbx
-    0x2382064: call   1ed2360 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum(GameCore::Player::Instance const*)@plt>
-    0x2382069: mov    rdi,r15
-    0x238206c: mov    esi,eax
-    0x238206e: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
-    0x2382073: mov    rdi,r15
-    0x2382076: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x238207b: lea    rdx,[rip+0xb1a6e4]        # 2e9c766 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7036>
-    0x2382082: mov    rdi,r15
-    0x2382085: mov    esi,eax
-    0x2382087: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x238208c: mov    rdi,rbx
-    0x238208f: call   1eb9a50 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(GameCore::Player::Instance const*)@plt>
-    0x2382094: mov    rdi,r15
-    0x2382097: mov    esi,eax
-    0x2382099: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
-    0x238209e: mov    rdi,r15
-    0x23820a1: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x23820a6: lea    rdx,[rip+0xb1a6c3]        # 2e9c770 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7040>
-    0x23820ad: mov    rdi,r15
-    0x23820b0: mov    esi,eax
-    0x23820b2: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x23820b7: mov    rdi,r12
-    0x23820ba: call   1e18990 <GameCore::Game::Instance::GetPlayerManager() const@plt>
-    0x23820bf: mov    rdi,rax
-    0x23820c2: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x23820c7: mov    rbx,rax
-    0x23820ca: xorps  xmm0,xmm0
-    0x23820cd: movaps XMMWORD PTR [rsp],xmm0
-    0x23820d1: mov    QWORD PTR [rsp+0x10],0x0
-    0x23820da: mov    rsi,QWORD PTR [rip+0x1788147]        # 3b0a228 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetBarbariansKilledScore(GameCore::Player::Instance const*)+0x1787e68>
-    0x23820e1: lea    rdi,[rsp+0x90]
-    0x23820e9: call   1f101c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(int (*)(GameCore::Player::Instance const*))@plt>
-    0x23820ee: lea    rsi,[rip+0xb1a689]        # 2e9c77e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x704e>
-    0x23820f5: lea    r9,[rsp+0x90]
-    0x23820fd: mov    rdi,r13
-    0x2382100: mov    edx,r14d
-    0x2382103: mov    rcx,r15
-    0x2382106: mov    r8,rbx
-    0x2382109: call   1effe40 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::AddStatusIcon(char const*, GameCore::PlayerTypes, Localization::String&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x238210e: mov    rsi,QWORD PTR [rip+0x1785cc3]        # 3b07dd8 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedScore(GameCore::Player::Instance const*)+0x1785a08>
-    0x2382115: lea    rdi,[rsp+0x78]
-    0x238211a: call   1f101c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(int (*)(GameCore::Player::Instance const*))@plt>
-    0x238211f: lea    rsi,[rip+0xb1a668]        # 2e9c78e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x705e>
-    0x2382126: lea    r9,[rsp+0x78]
-    0x238212b: mov    rdi,r13
-    0x238212e: mov    edx,r14d
-    0x2382131: mov    rcx,r15
-    0x2382134: mov    r8,rbx
-    0x2382137: call   1effe40 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::AddStatusIcon(char const*, GameCore::PlayerTypes, Localization::String&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x238213c: mov    rsi,QWORD PTR [rip+0x1787c55]        # 3b09d98 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore(GameCore::Player::Instance const*)+0x17879b8>
-    0x2382143: lea    rdi,[rsp+0x60]
-    0x2382148: call   1f101c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(int (*)(GameCore::Player::Instance const*))@plt>
-    0x238214d: lea    rsi,[rip+0xb1a648]        # 2e9c79c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x706c>
-    0x2382154: lea    r9,[rsp+0x60]
-    0x2382159: mov    rdi,r13
-    0x238215c: mov    edx,r14d
-    0x238215f: mov    rcx,r15
-    0x2382162: mov    r8,rbx
-    0x2382165: call   1effe40 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::AddStatusIcon(char const*, GameCore::PlayerTypes, Localization::String&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x238216a: mov    rsi,QWORD PTR [rip+0x17880b7]        # 3b0a228 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetBarbariansKilledScore(GameCore::Player::Instance const*)+0x1787e68>
-    0x2382171: lea    rdi,[rsp+0x48]
-    0x2382176: call   1f101c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(int (*)(GameCore::Player::Instance const*))@plt>
-    0x238217b: mov    rsi,rsp
-    0x238217e: lea    rcx,[rsp+0x48]
-    0x2382183: mov    rdi,r13
-    0x2382186: mov    rdx,rbx
-    0x2382189: call   1e44070 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::CalculatePoints(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x238218e: mov    rsi,QWORD PTR [rip+0x1785c43]        # 3b07dd8 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedScore(GameCore::Player::Instance const*)+0x1785a08>
-    0x2382195: lea    rdi,[rsp+0x30]
-    0x238219a: call   1f101c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(int (*)(GameCore::Player::Instance const*))@plt>
-    0x238219f: mov    rsi,rsp
-    0x23821a2: lea    rcx,[rsp+0x30]
-    0x23821a7: mov    rdi,r13
-    0x23821aa: mov    rdx,rbx
-    0x23821ad: call   1e44070 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::CalculatePoints(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x23821b2: mov    rsi,QWORD PTR [rip+0x1787bdf]        # 3b09d98 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore(GameCore::Player::Instance const*)+0x17879b8>
-    0x23821b9: lea    rdi,[rsp+0x18]
-    0x23821be: call   1f101c0 <fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>::FastDelegate1(int (*)(GameCore::Player::Instance const*))@plt>
-    0x23821c3: mov    rsi,rsp
-    0x23821c6: lea    rcx,[rsp+0x18]
-    0x23821cb: mov    rdi,r13
-    0x23821ce: mov    rdx,rbx
-    0x23821d1: call   1e44070 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::CalculatePoints(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const&, fastdelegate::FastDelegate1<GameCore::Player::Instance const*, int>) const@plt>
-    0x23821d6: mov    rbp,QWORD PTR [rsp]
-    0x23821da: xor    ebx,ebx
-    0x23821dc: cmp    rbp,QWORD PTR [rsp+0x8]
-    0x23821e1: jne    23821fb
-    0x23821e3: jmp    238220c
-    0x23821e5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x23821f0: add    rbp,0x10
-    0x23821f4: cmp    rbp,QWORD PTR [rsp+0x8]
-    0x23821f9: je     238220c
-    0x23821fb: mov    rdi,QWORD PTR [rbp+0x0]
-    0x23821ff: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2382204: cmp    eax,r14d
-    0x2382207: jne    23821f0
-    0x2382209: mov    ebx,DWORD PTR [rbp+0x8]
-    0x238220c: mov    rdi,r15
-    0x238220f: mov    esi,ebx
-    0x2382211: call   1f7d3d0 <Localization::String::PushArgument(int)@plt>
-    0x2382216: mov    rdi,r15
-    0x2382219: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x238221e: lea    rdx,[rip+0xbe58a8]        # 2f67acd <Serialization::CurrentVersion+0x201>
-    0x2382225: mov    rdi,r15
-    0x2382228: mov    esi,eax
-    0x238222a: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x238222f: mov    rsi,rsp
-    0x2382232: call   1ebee60 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::FilterByHighestScore(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&) const@plt>
-    0x2382237: mov    rsi,rsp
-    0x238223a: mov    edx,r14d
-    0x238223d: call   1ea78e0 <GameEffects::Requirements::PlayerHasGoldenHordeVictory::ContainsPlayer(std::__1::vector<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >&, GameCore::PlayerTypes) const@plt>
-    0x2382242: xor    edi,edi
-    0x2382244: test   al,al
-    0x2382246: je     238225e
-    0x2382248: mov    rax,QWORD PTR [rsp+0x8]
-    0x238224d: sub    rax,QWORD PTR [rsp]
-    0x2382251: xor    edi,edi
-    0x2382253: cmp    rax,0x10
-    0x2382257: sete   dil
-    0x238225b: add    edi,0x1
-    0x238225e: call   1f95c20 <GameEffects::SubRequirementStateIcon(GameEffects::SubRequirementState)@plt>
-    0x2382263: mov    rdi,r15
-    0x2382266: mov    rsi,rax
-    0x2382269: call   1f91940 <Localization::String::PushArgument(char const*)@plt>
-    0x238226e: mov    rdi,r15
-    0x2382271: call   1ec0130 <Localization::String::GetArgumentCount() const@plt>
-    0x2382276: lea    rdx,[rip+0xb1a52e]        # 2e9c7ab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x707b>
-    0x238227d: mov    rdi,r15
-    0x2382280: mov    esi,eax
-    0x2382282: call   1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
-    0x2382287: mov    rdi,rsp
-    0x238228a: call   1f7aaf0 <std::__1::__vector_base<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >::~__vector_base()@plt>
-    0x238228f: add    rsp,0xa8
-    0x2382296: pop    rbx
-    0x2382297: pop    r12
-    0x2382299: pop    r13
-    0x238229b: pop    r14
-    0x238229d: pop    r15
-    0x238229f: pop    rbp
-    0x23822a0: ret
-    0x23822a1: jmp    23822a9
-    0x23822a3: jmp    23822a9
-    0x23822a5: jmp    23822a9
-    0x23822a7: jmp    23822a9
-    0x23822a9: mov    rbx,rax
-    0x23822ac: mov    rdi,rsp
-    0x23822af: call   1f7aaf0 <std::__1::__vector_base<std::__1::tuple<GameCore::Player::Instance*, int>, std::__1::allocator<std::__1::tuple<GameCore::Player::Instance*, int> > >::~__vector_base()@plt>
-    0x23822b4: mov    rdi,rbx
-    0x23822b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2381fa0);
-}
-
-// Linux XP2 RVA 0x23822c0
-int PlayerHasGoldenHordeVictory::GetBarbariansKilledNum(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    return data.Stats(player).GetBarbariansKilled();
-}
-
-// Linux XP2 RVA 0x23822d0
-int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    return data.Stats(player).GetBarbarianCampsCleared();
-}
-
-// Linux XP2 RVA 0x23822e0
-int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    const auto* builder = data.world.transfers.improvements;
-    if (!builder) throw std::logic_error("missing improvements manager");
-    const auto it = builder->players.find(player);
-    const std::span<const int> plots = it == builder->players.end()
-        ? std::span<const int>{} : it->second.Plots();
-    return data.Stats(player).GetNumUnpillagedImprovements(builder->yields, plots);
-}
-
-// Linux XP2 RVA 0x23822f0
-void PlayerHasGoldenHordeVictory::AddStatusIcon(const char* statusName, GameCore::PlayerTypes localPlayerID,
-    GameEffects::LocalizedString& str, const GameCore::Player::List& aliveMajorPlayers,
-    GetHordeScoreFunction scoringFunction) const {
-    Simulation::Requirements::PlayerStandings points;
-    CalculatePoints(points, aliveMajorPlayers, scoringFunction);
-    FilterByHighestScore(points);
-    Simulation::Requirements::AppendStatusIcon(str, statusName,
-        ContainsPlayer(points, int(localPlayerID)), points.size());
-}
-
-// Linux XP2 RVA 0x23823c0
-int PlayerHasGoldenHordeVictory::GetBarbariansKilledScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    return GetBarbariansKilledNum(data, player);
-}
-
-// Linux XP2 RVA 0x23823d0
-int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    return static_cast<int>(3u * GetBarbariansCampsClearedNum(data, player));
-}
-
-// Linux XP2 RVA 0x23823e0
-int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    return static_cast<int>(5u * GetUnpillagedImprovementNum(data, player));
-}
-
-// Linux XP2 RVA 0x23823f0
-void PlayerHasGoldenHordeVictory::CalculatePoints(Simulation::Requirements::PlayerStandings& points,
-    const GameCore::Player::List& players, GetHordeScoreFunction metric) const {
-    Simulation::Requirements::PlayerStandings scores;
-    scores.reserve(players.size());
-    std::ranges::transform(players, std::back_inserter(scores),
-        // Linux XP2 RVA 0x2402470
-        [&metric](auto* player) { return std::tuple{player, metric(player)}; });
-    AwardPoints(points, scores);
-}
-
-// Linux XP2 RVA 0x23824e0
-void PlayerHasGoldenHordeVictory::FilterByHighestScore(Simulation::Requirements::PlayerStandings& scores) const {
-    const auto best = std::ranges::max_element(scores,
-        // Linux XP2 RVA 0x23f8fe0
-        [](const auto& a, const auto& b) { return std::get<1>(a) < std::get<1>(b); });
-    if (best == scores.end()) return;
-    const int high = std::get<1>(*best);
-    std::erase_if(scores,
-        // Linux XP2 RVA 0x2402440
-        [&high](const auto& row) { return std::get<1>(row) != high; });
-}
-
-// Linux XP2 RVA 0x2382580
-bool PlayerHasGoldenHordeVictory::ContainsPlayer(const Simulation::Requirements::PlayerStandings& scores, int player) const {
-    return std::ranges::any_of(scores,
-        // Linux XP2 RVA 0x2402450
-        [player](const auto& row) { return std::get<0>(row)->GetID() == player; });
-}
-
-// Linux XP2 RVA 0x23825d0
-bool PlayerHasGoldenHordeVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect(handles_);
-    auto& signals = data_.world.game.GetSignals();
-    handles_[0] = signals.turn_started.Subscribe(
-        // Linux XP2 RVA 0x2402400
-        [this](std::uint32_t) { OnGameTurnStarted(); });
-    return true;
-}
-
-// Linux XP2 RVA 0x2382680
-// Linux XP2 RVA 0x23826e0
-PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVictory() { Disconnect(handles_); }
-
-// Linux XP2 RVA 0x2382700
-GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
-    if (!data_.IsGame(GetContext())) return GameEffects::RequirementState::NotMet;
-    const auto owner = data_.Player(GetSubject());
-    if (!owner) return GameEffects::RequirementState::NotMet;
-    const auto majors = AliveMajors();
-    if (!std::ranges::any_of(majors,
-        // Linux XP2 RVA 0x2402410
-        [&owner](const auto* p) { return p->GetID() == *owner; }))
-        return GameEffects::RequirementState::NotMet;
-    Simulation::Requirements::PlayerStandings points;
-    CalculatePoints(points, majors, BindScore<GetBarbariansKilledScore>());
-    CalculatePoints(points, majors, BindScore<GetBarbariansCampsClearedScore>());
-    CalculatePoints(points, majors, BindScore<GetUnpillagedImprovementScore>());
-    FilterByHighestScore(points);
-    if (!ContainsPlayer(points, *owner)) return GameEffects::RequirementState::NotMet;
-    if (points.size() == 1) return GameEffects::RequirementState::Met;
-    GameCore::Player::List tied;
-    std::ranges::for_each(points,
-        // Linux XP2 RVA 0x2402430
-        [&tied](const auto& row) { tied.push_back(std::get<0>(row)); });
-    Simulation::Requirements::PlayerStandings scores;
-    CalculatePoints(scores, tied, BindScore<GetPlayerScore>());
-    // XP2 does not filter the second vector before the ID comparison.
-    if (!ContainsPlayer(scores, *owner)) return GameEffects::RequirementState::NotMet;
-    const auto first = std::ranges::min_element(scores,
-        // Linux XP2 RVA 0x23f8fb0
-        [](const auto& a, const auto& b) { return std::get<0>(a)->GetID() < std::get<0>(b)->GetID(); });
-    return std::get<0>(*first)->GetID() == *owner ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x2382a50
-int PlayerHasGoldenHordeVictory::GetPlayerScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
-    return data.world.GetScore(player);
-}
+void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2382a60
 void PlayerHasGoldenHordeVictory::OnGameTurnStarted() { Invalidate(); }
 
+// Linux XP2 RVA 0x2382680
+// Linux XP2 RVA 0x23826e0
+PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVictory() {
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2381f80
+const char* PlayerHasGoldenHordeVictory::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_GOLDEN_HORDE_VICTORY";
+}
+
+// Linux XP2 RVA 0x23825d0
+bool PlayerHasGoldenHordeVictory::OnInitialize(const RequirementParameters& parameters) {
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2402400
+        [this](const int&) {
+            OnGameTurnStarted();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23822c0
+int PlayerHasGoldenHordeVictory::GetBarbariansKilledNum(const GameCore::Player::Instance* p) {
+    return p->GetStats().GetBarbariansKilled();
+}
+
+// Linux XP2 RVA 0x23822d0
+int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum(const GameCore::Player::Instance* p) {
+    return p->GetStats().GetBarbarianCampsCleared();
+}
+
+// Linux XP2 RVA 0x23822e0
+int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(const GameCore::Player::Instance* p) {
+    return p->GetStats().GetNumUnpillagedImprovements();
+}
+
+// Linux XP2 RVA 0x23822f0
+void PlayerHasGoldenHordeVictory::AddStatusIcon(const char* statusName,
+    GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString& str,
+    const GameCore::Player::List& aliveMajorPlayers,
+    GetHordeScoreFunction scoringFunction) const {
+    PlayerScoreVec points;
+    CalculatePoints(points, aliveMajorPlayers, scoringFunction);
+    FilterByHighestScore(points);
+    auto state = GameEffects::SubRequirementState::InProgress;
+    if (ContainsPlayer(points, localPlayerID)) {
+        state = points.size() == 1 ? GameEffects::SubRequirementState::Completed
+                                   : GameEffects::SubRequirementState::Tied;
+    }
+    str.PushArgument(GameEffects::SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), statusName);
+}
+
+// Linux XP2 RVA 0x23823c0
+int PlayerHasGoldenHordeVictory::GetBarbariansKilledScore(const GameCore::Player::Instance* p) {
+    return GetBarbariansKilledNum(p);
+}
+
+// Linux XP2 RVA 0x23823d0
+int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedScore(const GameCore::Player::Instance* p) {
+    return static_cast<int>(3u * GetBarbariansCampsClearedNum(p));
+}
+
+// Linux XP2 RVA 0x23823e0
+int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore(const GameCore::Player::Instance* p) {
+    return static_cast<int>(5u * GetUnpillagedImprovementNum(p));
+}
+
+// Linux XP2 RVA 0x2382a50
+int PlayerHasGoldenHordeVictory::GetPlayerScore(const GameCore::Player::Instance* p) {
+    return p->GetScore();
+}
+
+// Linux XP2 RVA 0x23824e0
+void PlayerHasGoldenHordeVictory::FilterByHighestScore(PlayerScoreVec& scores) const {
+    const auto best = std::max_element(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x23f8fe0
+        [](const PlayerScoreVec::value_type& a, const PlayerScoreVec::value_type& b) {
+            return std::get<1>(a) < std::get<1>(b);
+        });
+    if (best == scores.end()) return;
+    const int high = std::get<1>(*best);
+    scores.erase(std::remove_if(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x2402440
+        [&high](PlayerScoreVec::value_type& row) { return std::get<1>(row) != high; }), scores.end());
+}
+
+// Linux XP2 RVA 0x2382580
+bool PlayerHasGoldenHordeVictory::ContainsPlayer(PlayerScoreVec& scores, GameCore::PlayerTypes player) const {
+    return std::any_of(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x2402450
+        [player](const PlayerScoreVec::value_type& row) { return std::get<0>(row)->GetID() == player; });
+}
+
+// Linux XP2 RVA 0x23823f0
+void PlayerHasGoldenHordeVictory::CalculatePoints(PlayerScoreVec& points,
+    const GameCore::Player::List& players, GetHordeScoreFunction metric) const {
+    PlayerScoreVec scores;
+    scores.reserve(players.size());
+    std::transform(players.begin(), players.end(), std::back_inserter(scores),
+        // Linux XP2 RVA 0x2402470
+        [&metric](GameCore::Player::Instance* player) { return std::make_tuple(player, metric(player)); });
+    AwardPoints(points, scores);
+}
+
 // Linux XP2 RVA 0x2382b00
-void PlayerHasGoldenHordeVictory::AwardPoints(Simulation::Requirements::PlayerStandings& points,
-    const Simulation::Requirements::PlayerStandings& scores) const {
-    std::ranges::for_each(scores,
+void PlayerHasGoldenHordeVictory::AwardPoints(PlayerScoreVec& points,
+    PlayerScoreVec& scores) const {
+    std::for_each(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2402490
-        [&points](const auto& row) {
-            const auto it = std::ranges::find_if(points,
+        [&points](PlayerScoreVec::value_type& row) {
+            const auto it = std::find_if(points.begin(), points.end(),
                 // Linux XP2 RVA 0x2402530
-                [&row](const auto& other) { return std::get<0>(other) == std::get<0>(row); });
-            if (it == points.end()) points.push_back(row);
+                [&row](const PlayerScoreVec::value_type& other) {
+                    return std::get<0>(other) == std::get<0>(row);
+                });
+            if (it == points.end()) {
+                points.push_back(std::make_tuple(std::get<0>(row), std::get<1>(row)));
+            }
             else std::get<1>(*it) = static_cast<int>(static_cast<unsigned>(std::get<1>(*it)) + std::get<1>(row));
         });
+}
+
+// Linux XP2 RVA 0x2382700
+GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
+    GameEffects::IGameInterface* gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    if (gameInterface) {
+        GameEffects::IPlayerInterface* playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!playerInterface) playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            auto playerID = playerInterface->GetPlayerId();
+            const GameCore::Game::Instance* game = gameInterface->GetGame();
+            if (game) {
+                const auto& players = game->GetPlayerManager().GetAliveMajors();
+                const bool hasOurPlayer = std::any_of(players.begin(), players.end(),
+                    // Linux XP2 RVA 0x2402410
+                    [&playerID](const GameCore::Player::Instance* player) {
+                        return player->GetID() == playerID;
+                    });
+                if (hasOurPlayer) {
+                    PlayerScoreVec points;
+                    CalculatePoints(points, players, GetBarbariansKilledScore);
+                    CalculatePoints(points, players, GetBarbariansCampsClearedScore);
+                    CalculatePoints(points, players, GetUnpillagedImprovementScore);
+                    FilterByHighestScore(points);
+                    if (ContainsPlayer(points, playerID)) {
+                        if (points.size() == 1) {
+                            return GameEffects::RequirementState::Met;
+                        } else {
+                            PlayerScoreVec scores;
+                            GameCore::Player::List tied;
+                            GameCore::Player::List::base_type& tiedPlayers = tied;
+                            std::for_each(points.begin(), points.end(),
+                                // Linux XP2 RVA 0x2402430
+                                [&tiedPlayers](PlayerScoreVec::value_type& row) {
+                                    tiedPlayers.push_back(std::get<0>(row));
+                                });
+
+                            CalculatePoints(scores, tied, GetPlayerScore);
+                            if (ContainsPlayer(scores, playerID)) {
+                                // XP2 checks the original points again after calculating tie scores.
+                                if (points.size() == 1) {
+                                    return GameEffects::RequirementState::Met;
+                                } else {
+                                    const auto first = std::min_element(scores.cbegin(), scores.cend(),
+                                        // Linux XP2 RVA 0x23f8fb0
+                                        [](const PlayerScoreVec::value_type& a,
+                                           const PlayerScoreVec::value_type& b) {
+                                            return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
+                                        });
+                                    if (first != scores.cend()
+                                        && std::get<0>(*first)->GetID() == playerID)
+                                        return GameEffects::RequirementState::Met;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return GameEffects::RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

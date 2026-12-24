@@ -57,7 +57,7 @@ def _owners(result, symbols, parents):
         entry = result[rva]
         status, reason = classify(enumerate(aliases))
         if status == "library code":
-            # Defined in native/src/VertexToIndex.inl, outside EASTL.
+            # Defined in src/VertexToIndex.inl, outside EASTL.
             if not any(callable_name(name).startswith("eastl::hash<GameCore::Trade::Vertex>")
                        for name in aliases):
                 entry.update(scope="library", reason=reason)

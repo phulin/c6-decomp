@@ -1,77 +1,27 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaLawgiver.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/HappinessCollection.hpp"
 #include "GameCore/Definition/Happiness.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-
-#include <algorithm>
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23db3d0
-const char* DiplomacyAgendaLawgiver::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAWGIVER"; }
+const char * DiplomacyAgendaLawgiver::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAWGIVER"; }
 
 // Linux XP2 RVA 0x23db3e0
-void DiplomacyAgendaLawgiver::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x23db3f0
-bool DiplomacyAgendaLawgiver::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
-    const ArgumentProcessor args(parameters);
-    m_TopPercentage = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopPercentage", 70 * 256)) * 0.01f;
-    m_BottomPercentage = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomPercentage", 30 * 256)) * 0.01f;
-    m_TopRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("TopRankingDiploMod", 8 * 256));
-    m_BottomRankingDiploMod = GameCore::FixedPoint::AsInt(args.GetNumericValue("BottomRankingDiploMod", -8 * 256));
-    m_BonusIfNotOriginalOwner = GameCore::FixedPoint::AsInt(args.GetNumericValue("BonusIfNotOriginalOwner", 50 * 256));
-    return true;
-}
-
-// Linux XP2 RVA 0x23db5d0
-bool DiplomacyAgendaLawgiver::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    int value = 0;
-    const auto& manager = object->game->GetPlayerManager();
-    if (manager.IsMajor(object->GetID())) {
-        (void)ComputeLawgiverStatus(GetOwner());
-        const int status = ComputeLawgiverStatus(object);
-        int count = 1, rank = 1;
-        for (const int id : manager.GetAliveMajors()) {
-            if (id == object->GetID() || !manager.IsMajor(id)) continue;
-            ++count;
-            rank += ComputeLawgiverStatus(object->game->GetPlayer(id)) > status;
-        }
-        if (count > 1) {
-            if (rank <= std::max(1, int((1.f - m_TopPercentage) * count))) value = m_TopRankingDiploMod;
-            else if (status < 100 && rank >= (1.f - m_BottomPercentage) * count) value = m_BottomRankingDiploMod;
-        }
-    }
-    SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
-}
-
-// Linux XP2 RVA 0x23db790
-int DiplomacyAgendaLawgiver::ComputeLawgiverStatus(const GameEffects::PlayerReference & object) {
-    const auto& cities = *object->GetCities();
-    unsigned total = 0;
-    int count = 0;
-    for (auto it = cities.Begin(); it != cities.End(); ++it) {
-        const auto& city = it->second;
-        const auto& identity = city.GetCulturalIdentity();
-        total += GameCore::FixedPoint::AsInt(identity.GetLoyalty());
-        const auto& yields = city.yields.value();
-        using Growth = GameCore::City::Growth;
-        const auto mood = yields.economic
-            ? Growth::GetHappiness(city.city, Growth::GetAmenities(city.growth, *yields.economic), *yields.economic)
-            : yields.happiness;
-        const auto* row = GameCore::Definitions::GetHappinessDefinitions().At(unsigned(mood));
-        if (const auto modifier = row->GetNonFoodYieldModifier()) total += int(*modifier);
-        if (identity.original_owner != city.GetOwner()) total += m_BonusIfNotOriginalOwner;
-        ++count;
-    }
-    return count ? int(total) / count : 0;
-}
+void DiplomacyAgendaLawgiver::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23db8e0
 bool DiplomacyAgendaLawgiver::Remove(const GameEffects::PlayerReference &, int) { return true; }
@@ -79,6 +29,65 @@ bool DiplomacyAgendaLawgiver::Remove(const GameEffects::PlayerReference &, int) 
 // Linux XP2 RVA 0x24389b0
 const char * DiplomacyAgendaLawgiver::GetEffectNameTextKey(GameCore::PlayerTypes) const {
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_LAWGIVER";
+}
+
+// Linux XP2 RVA 0x23db3f0
+bool DiplomacyAgendaLawgiver::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
+    const ArgumentProcessor args(parameters);
+    m_TopPercentage = args.GetNumericValue("TopPercentage", 70).AsInt() * 0.01f;
+    m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
+    m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
+    m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    m_BonusIfNotOriginalOwner = args.GetNumericValue("BonusIfNotOriginalOwner", 50).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23db790
+int DiplomacyAgendaLawgiver::ComputeLawgiverStatus(const GameEffects::PlayerReference & object) {
+    int iTotalLawgiverPoints = 0;
+    int iNumCities = 0;
+    for (const GameCore::City::Instance & kCity : object->GetCities()) {
+        const GameCore::FixedPoint xLoyalty = kCity.GetCulturalIdentity().GetLoyalty();
+        iTotalLawgiverPoints += xLoyalty.AsInt();
+        const GameCore::HappinessTypes eHappiness = kCity.GetGrowth().GetHappiness();
+        const GameCore::Definition::Happiness * pkHappinessInfo =
+            GameCore::Definitions::GetHappinessDefinitions().At(static_cast<unsigned>(eHappiness));
+        if (pkHappinessInfo->GetNonFoodYieldModifier().IsValid()) {
+            iTotalLawgiverPoints += static_cast<int>(pkHappinessInfo->GetNonFoodYieldModifier().Get());
+        }
+        if (kCity.GetOriginalOwner() != kCity.GetOwner())
+            iTotalLawgiverPoints += m_BonusIfNotOriginalOwner;
+        ++iNumCities;
+    }
+    return iNumCities ? iTotalLawgiverPoints / iNumCities : 0;
+}
+
+// Linux XP2 RVA 0x23db5d0
+bool DiplomacyAgendaLawgiver::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        (void)ComputeLawgiverStatus(GetOwner());
+        const int mainPlayerLawgiver = ComputeLawgiverStatus(object);
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                if (ComputeLawgiverStatus(pkPlayer) > mainPlayerLawgiver) ++ranking;
+            }
+        }
+        if (numActivePlayers > 1) {
+            if (ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
+                diploAdjustment = m_TopRankingDiploMod;
+            } else if (mainPlayerLawgiver < 100 &&
+                       ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
+                diploAdjustment = m_BottomRankingDiploMod;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
 } // namespace GameEffects::Effects

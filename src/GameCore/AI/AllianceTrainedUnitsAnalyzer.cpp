@@ -1,17 +1,16 @@
 #include "GameCore/AI/AllianceTrainedUnitsAnalyzer.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bc0e0
-void AllianceTrainedUnitsAnalyzer::Reset(GameModifierAnalysis& analysis) const {
+void AllianceTrainedUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.Unit = nullptr;
     analysis.CollectionIndex.FoundItem = false;
 }
 
 // Linux XP2 RVA 0x20bc100
-bool AllianceTrainedUnitsAnalyzer::GetNext(GameModifierAnalysis& analysis) const {
+bool AllianceTrainedUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
     if (!analysis.Player || analysis.Opponent == PlayerTypes{-1} || analysis.CollectionIndex.FoundItem)
         return false;
     analysis.CollectionIndex.FoundItem = true;
@@ -19,6 +18,6 @@ bool AllianceTrainedUnitsAnalyzer::GetNext(GameModifierAnalysis& analysis) const
 }
 
 // Linux XP2 RVA 0x20bc130
-void AllianceTrainedUnitsAnalyzer::ClearCollection(GameModifierAnalysis&) const {}
+void AllianceTrainedUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
 
 } // namespace GameCore::AI

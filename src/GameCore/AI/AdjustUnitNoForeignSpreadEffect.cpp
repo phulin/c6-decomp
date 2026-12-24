@@ -1,50 +1,57 @@
+#include "Platform/Memory.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/AdjustUnitNoForeignSpreadEffect.hpp"
-
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Religion.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_RELIGIOUS;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20da5d0
-GameEffectAnalysis::AnalysisData* AdjustUnitNoForeignSpreadEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitNoForeignSpreadEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    ForeignSpreadData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    if (!processor.GetBooleanValue("NoSpread", false)) return nullptr;
-    auto data = std::make_unique<ForeignSpreadData>();
-    data->m_noSpread = true;
-    return data.release();
+    const bool value = processor.GetBooleanValue("NoSpread", false);
+    if (!value) return nullptr;
+    data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8371, 0x33, 0) ForeignSpreadData;
+    data->m_noSpread = value;
+    return data;
 }
+
 
 // Linux XP2 RVA 0x20da6a0
 bool AdjustUnitNoForeignSpreadEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
     if (!analysis.Player) return true;
-    const auto* cities = analysis.Player->GetCities();
-    if (!cities) return false;
-    const int count = cities->Size();
-    const auto* units = analysis.Player->GetUnits();
-    if (!units || !count) return false;
-    int blocked = 0;
-    for (const auto& unit : units->units.Native())
-        blocked += unit.GetReligion().IsNoForeignSpread();
-    const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_RELIGIOUS")};
-    const auto unitValue = ValueManager::NormalizePseudoYields(FixedPoint{3}, yield, analysis.Player, PlayerTypes{-1});
-    const auto income = unitValue * FixedPoint{blocked} / FixedPoint{count};
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    Simulation::YieldAnalysis::Accumulate(analysis, int(0u - unsigned(value.AsInt())));
+
+    const int numCities = analysis.Player->GetCities().GetCount();
+    int numNoSpreadUnits = 0;
+    for (const auto& unit : analysis.Player->GetUnits()) {
+        numNoSpreadUnits += unit.GetReligion().IsNoForeignSpread();
+    }
+
+    const FixedPoint baseValue = ValueManager::NormalizePseudoYields(
+        FixedPoint{3}, GameCore::PSEUDOYIELD_UNIT_RELIGIOUS, analysis.Player,
+        static_cast<PlayerTypes>(-1));
+    const FixedPoint expectedValue =
+        baseValue * FixedPoint{numNoSpreadUnits} / FixedPoint{numCities};
+    analysis.ExpectedBonusValue -= ValueManager::DiscountTimedIncomeStream(
+        expectedValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+        analysis.TimeHorizon).AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20e08e0
-AdjustUnitNoForeignSpreadEffect::ForeignSpreadData::ForeignSpreadData() = default;
-
-// Linux XP2 RVA 0x20e29f0
-AdjustUnitNoForeignSpreadEffect::ForeignSpreadData::~ForeignSpreadData() = default;
 
 } // namespace GameCore::AI

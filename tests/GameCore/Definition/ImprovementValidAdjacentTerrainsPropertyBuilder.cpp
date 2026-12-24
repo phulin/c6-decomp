@@ -1,1 +1,0 @@
-#include "GameCore/Definition/ImprovementValidAdjacentTerrainsPropertyBuilder.hpp"

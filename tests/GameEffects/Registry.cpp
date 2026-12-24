@@ -1,60 +1,81 @@
-#include "GameEffects/AutoRegister.hpp"
+#include "GameCore/GameSummary/AutoRegister.inl"
+#include "GameCore/GameSummary/GeneralPlayerDataProvider.hpp"
+#include "GameCore/GameSummary/XP1PlayerDataProvider.hpp"
+#include "GameCore/GameSummary/XP2PlayerDataProvider.hpp"
+#include "GameEffects/AutoRegister.inl"
 #include "GameEffects/IModifierCollectionFactory.hpp"
 #include "GameEffects/IModifierEffectFactory.hpp"
 #include "GameEffects/IRequirementFactory.hpp"
 #include "GameEffects/IRequirementSetFactory.hpp"
 
 #include <stdexcept>
-
-using namespace GameEffects;
+#include <type_traits>
 
 namespace {
-struct Factory {
+namespace Summary = GameCore::GameSummary;
+
+static_assert(std::is_base_of_v<Summary::IDataProvider, Summary::GeneralPlayerDataProvider>);
+static_assert(std::is_base_of_v<Summary::IDataProvider, Summary::XP1PlayerDataProvider>);
+static_assert(std::is_base_of_v<Summary::IDataProvider, Summary::XP2PlayerDataProvider>);
+static_assert(sizeof(Summary::GeneralPlayerDataProvider) == 40);
+static_assert(sizeof(Summary::XP1PlayerDataProvider) == 40);
+static_assert(sizeof(Summary::XP2PlayerDataProvider) == 40);
+
+struct Base {
     static inline int live = 0;
-    Factory() { ++live; }
-    virtual ~Factory() { --live; }
+    Base() { ++live; }
+    virtual ~Base() { --live; }
 };
-struct First : Factory {
-    int value;
-};
-struct Second : Factory {};
-struct Failure : Factory {
+struct First : Base { int value; };
+struct Second : Base {};
+struct Failure : Base {
     struct Error {};
     Failure() { throw Error{}; }
 };
-} // namespace
 
-int main() {
-    if (!Registry<IModifierCollectionFactory>::GetTypes().empty() ||
-        !Registry<IModifierEffectFactory>::GetTypes().empty() ||
-        !Registry<IRequirementFactory>::GetTypes().empty() ||
-        !Registry<IRequirementSetFactory>::GetTypes().empty())
-        throw std::runtime_error("unexpected initial registrations");
-
-    using Factories = Registry<Factory>;
-    auto& types = Factories::GetTypes();
-    Factories::Register<First>();
+template<template<class> class Registry, template<class, class> class AutoRegister>
+void checkRegistration() {
+    auto& types = Registry<Base>::GetTypes();
+    Registry<Base>::template Register<First>();
     auto* first = dynamic_cast<First*>(types.at(0).get());
     if (!first || first->value != 0)
-        throw std::runtime_error("registered factory was not value-initialized");
+        throw std::runtime_error("missing value initialization");
 
     types.reserve(3);
-    AutoRegister<Factory, Second>{};
-    AutoRegister<Factory, First>{};
+    AutoRegister<Base, Second>{};
+    AutoRegister<Base, First>{};
     if (types.size() != 3 || types[0].get() != first || !dynamic_cast<Second*>(types[1].get()) ||
-        !dynamic_cast<First*>(types[2].get()) || types[2].get() == first || Factory::live != 3)
+        !dynamic_cast<First*>(types[2].get()) || types[2].get() == first || Base::live != 3)
         throw std::runtime_error("registration order or duplicate ownership");
 
     try {
-        Factories::Register<Failure>();
+        Registry<Base>::template Register<Failure>();
         throw std::logic_error("constructor exception was swallowed");
     } catch (const Failure::Error&) {
-        if (types.size() != 3 || Factory::live != 3)
+        if (types.size() != 3 || Base::live != 3)
             throw std::runtime_error("failed registration changed registry");
     }
     if (!Registry<Second>::GetTypes().empty())
         throw std::runtime_error("separate base types share a registry");
     types.clear();
-    if (Factory::live != 0)
-        throw std::runtime_error("registry failed to release factories");
+    if (Base::live != 0)
+        throw std::runtime_error("registry failed to release objects");
+}
+} // namespace
+
+int main() {
+    using namespace GameEffects;
+    static_assert(std::is_same_v<decltype(Summary::Registry<Summary::IDataProvider>::GetTypes()),
+                                 std::vector<std::unique_ptr<Summary::IDataProvider>>&>);
+    if (!Registry<IModifierCollectionFactory>::GetTypes().empty() ||
+        !Registry<IModifierEffectFactory>::GetTypes().empty() ||
+        !Registry<IRequirementFactory>::GetTypes().empty() ||
+        !Registry<IRequirementSetFactory>::GetTypes().empty() ||
+        !Summary::Registry<Summary::IDataProvider>::GetTypes().empty())
+        throw std::runtime_error("unexpected startup registrations");
+
+    if (&Registry<Base>::GetTypes() == &Summary::Registry<Base>::GetTypes())
+        throw std::runtime_error("game effects and summary registries share storage");
+    checkRegistration<Registry, AutoRegister>();
+    checkRegistration<Summary::Registry, Summary::AutoRegister>();
 }

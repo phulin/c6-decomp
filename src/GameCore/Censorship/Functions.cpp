@@ -1,4 +1,5 @@
 #include "GameCore/Censorship/Functions.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Censorship {
 
@@ -8,7 +9,7 @@ bool IsCivilizationAllowed(GameCore::Definition::CivilizationReference hCiv) {
 }
 
 // Linux XP2 RVA 0x2d32210
-bool IsTargetedGUID(const ::Types::GUID&) {
+bool IsTargetedGUID(const ::Types::GUID &) {
     return false;
 }
 

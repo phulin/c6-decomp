@@ -1,48 +1,38 @@
+#include "FixedPointT.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
-
-#include "GameCore/Player/Instance.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cdb00
-const char* AdjustAnyonePlunderFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_FAVOR"; }
+const char * AdjustAnyonePlunderFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_FAVOR"; }
 
 // Linux XP2 RVA 0x23cdb10
-void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
+void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23cdb20
-bool AdjustAnyonePlunderFavor::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    args.functions = data_.functions;
-    m_iAmount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
+bool AdjustAnyonePlunderFavor::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", 1).AsInt();
     return true;
 }
 
 // Linux XP2 RVA 0x23cdbb0
-bool AdjustAnyonePlunderFavor::Apply(const Player& subject) {
-    auto* player = data_.EditSubject(subject);
-    auto* trade = player ? player->EditTrade() : nullptr;
-    if (!trade) return false;
-    trade->ChangeAnyonePlunderFavor(m_iAmount);
+bool AdjustAnyonePlunderFavor::Apply(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeAnyonePlunderFavor(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdbd0
-bool AdjustAnyonePlunderFavor::Remove(const Player& subject) {
-    auto* player = data_.EditSubject(subject);
-    auto* trade = player ? player->EditTrade() : nullptr;
-    if (!trade) return false;
-    trade->ChangeAnyonePlunderFavor(int(0u - m_iAmount));
+bool AdjustAnyonePlunderFavor::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeAnyonePlunderFavor(static_cast<int>(0u - m_iAmount));
     return false;
 }
-
-// Linux XP2 RVA 0x2437450
-AdjustAnyonePlunderFavor::~AdjustAnyonePlunderFavor() = default;
-
-// Linux XP2 RVA 0x25e5990
-AdjustAnyonePlunderFavor::AdjustAnyonePlunderFavor(Simulation::Modifiers::WorldBindings& bindings)
-    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

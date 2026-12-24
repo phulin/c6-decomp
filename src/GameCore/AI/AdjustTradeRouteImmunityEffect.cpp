@@ -1,31 +1,27 @@
-#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/AdjustTradeRouteImmunityEffect.hpp"
-
-#include "GameCore/Game/Initialization.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Units.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cc6f0
-GameEffectAnalysis::AnalysisData* AdjustTradeRouteImmunityEffect::InitializeData(
-    const GameEffects::ArgumentList&) const {
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteImmunityEffect::InitializeData(const GameEffects::ArgumentList &) const {
     return nullptr;
 }
 
 // Linux XP2 RVA 0x20cc700
 bool AdjustTradeRouteImmunityEffect::Analyze(
-    GameModifierAnalysis& analysis, const AnalysisData*, AiMapChanges&) const {
-    const auto* player = analysis.Player;
-    if (!player || analysis.Unit1 == UnitTypes{-1}) return true;
-    const auto* trade = player->GetTrade();
-    const auto* units = player->GetUnits();
-    if (!trade || !units) return false;
-    if (trade->GetOutgoingRouteCapacity() > units->GetNumUnitsOfType(int(analysis.Unit1))) {
-        const auto value = ValueManager::TradeRouteValue(player, FixedPoint{analysis.DiscountRate},
-                                                         analysis.StartTurn, analysis.TimeHorizon, 1);
-        Simulation::YieldAnalysis::Accumulate(analysis, (value * FixedPoint{0.01f}).AsInt());
+    GameModifierAnalysis & analysis, const GameEffectAnalysis::AnalysisData *, AiMapChanges &) const {
+    if (analysis.Player && analysis.Unit1 != GameCore::UnitTypes{-1} &&
+        analysis.Player->GetTrade().GetOutgoingRouteCapacity() >
+            analysis.Player->GetUnits().GetNumUnitsOfType(analysis.Unit1)) {
+        analysis.ExpectedBonusValue += unsigned((ValueManager::TradeRouteValue(
+            analysis.Player, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon, 1) * GameCore::FixedPoint{0.01f}).AsInt());
     }
     return true;
 }

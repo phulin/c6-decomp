@@ -1,9 +1,7 @@
 #include "GameCore/Interfaces/IYieldManager1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c94b40
-IYieldManager1::IYieldManager1() = default;
 
 // Linux XP2 RVA 0x2c94b60
 ::Types::GUID IYieldManager1::GetInterfaceId() {

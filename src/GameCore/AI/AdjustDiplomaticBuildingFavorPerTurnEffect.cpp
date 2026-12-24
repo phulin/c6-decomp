@@ -1,10 +1,21 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDiplomaticBuildingFavorPerTurnEffect.hpp"
-
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+}
 
 namespace GameCore::AI {
 
@@ -13,12 +24,16 @@ GameEffectAnalysis::AnalysisData* AdjustDiplomaticBuildingFavorPerTurnEffect::In
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (building == UINT32_MAX || !amount) return nullptr;
-    auto data = std::make_unique<BuildingFavorPerTurnData>();
-    data->m_amount = amount;
+    BuildingFavorPerTurnData* data = nullptr;
+    new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3207, 0x33, 0) BuildingFavorPerTurnData;
+    // XP2 stores through null at 0x20c728a and 0x20c7291. Stock data supplies Favor instead.
     data->m_building = BuildingTypes{int(building)};
-    return data.release();
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20c72e0
@@ -27,21 +42,17 @@ bool AdjustDiplomaticBuildingFavorPerTurnEffect::Analyze(
     const auto* data = static_cast<const BuildingFavorPerTurnData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    const auto* cities = analysis.Player->GetCities();
-    if (!cities) return false;
-    for (const auto& [id, city] : cities->GetList()) {
-        if (data->m_building == BuildingTypes{-1} || !city.GetBuildings().HasBuilding(int(data->m_building))) continue;
-        const auto yield = PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_FAVOR")};
-        const auto income = ValueManager::NormalizePseudoYields(FixedPoint{data->m_amount}, yield, analysis.Player, PlayerTypes{-1});
-        Simulation::YieldAnalysis::AddIncome(analysis, income);
+    for (const auto& city : analysis.Player->GetCities()) {
+        if (data->m_building == BuildingTypes{-1} || !city.GetBuildings().HasBuilding(data->m_building)) continue;
+        const auto income = ValueManager::NormalizePseudoYields(
+            FixedPoint{data->m_amount}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, analysis.Player, PlayerTypes{-1});
+        const auto value = ValueManager::DiscountIncomeStream(
+                               income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+                           ValueManager::DiscountIncomeStream(
+                               income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += value.AsInt();
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20de8d0
-AdjustDiplomaticBuildingFavorPerTurnEffect::BuildingFavorPerTurnData::BuildingFavorPerTurnData() = default;
-
-// Linux XP2 RVA 0x20e1570
-AdjustDiplomaticBuildingFavorPerTurnEffect::BuildingFavorPerTurnData::~BuildingFavorPerTurnData() = default;
 
 } // namespace GameCore::AI

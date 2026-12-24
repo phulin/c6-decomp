@@ -3,13 +3,8 @@
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26b3d20
-BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks(BehaviorTree * tree) : m_parent(tree) {
-
-}
-
 // Linux XP2 RVA 0x26b3d50
-const String::Basic& BehaviorTreeControlCallbacks::GetName() const {
+const ::String::Basic & BehaviorTreeControlCallbacks::GetName() const {
     return m_parent->GetTreeName();
 }
 

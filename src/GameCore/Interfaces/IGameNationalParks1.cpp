@@ -1,9 +1,10 @@
 #include "GameCore/Interfaces/IGameNationalParks1.hpp"
+#include "GameCore/GameNationalParks/Reflection/ParkData1.hpp"
+#include "GameCore/NationalParkID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c88a40
-IGameNationalParks1::IGameNationalParks1() = default;
 
 // Linux XP2 RVA 0x2c88a60
 ::Types::GUID IGameNationalParks1::GetInterfaceId() {

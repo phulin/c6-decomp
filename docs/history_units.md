@@ -1,23 +1,10 @@
 # Unit history events
 
-The [function records](functions/history_units.tsv) map the Linux XP2
-dispatchers and their callbacks to [direct tests](../tests/GameCore/Game/History/Units.cpp).
-The evidence is static disassembly of the pinned Linux library and synthetic
-simulation checks. No original game was run for this work.
+## Game state
 
-## Bindings
-
-Use the same unit roster, city world, terrain and player managers for
-[history](history.md) and the event producers. Load the unit definitions
-before subscribing. Supply the matching training definition span in
-`GameCore::Game::Signals::unit_definitions` for trait and strategic resource references,
-the player replacement table in `GrantPlayer::build_units`, and both
-civilization and leader definitions in `GameCore::Game::History::Manager::traits`.
 A missing trait reference or strategic resource skips that award.
 
-The dispatcher looks up `UNIT_SPY` once at registration. Bind
-`Simulation::UnitCommands::Promotions::signals` to the same game signals. Supply
-`GameCore::Game::Signals::citizen_names` in name index order for indexed veteran names.
+The dispatcher looks up `UNIT_SPY` once at registration.
 The stored string is used for an unindexed name. Only the spy level-four
 award includes a nonempty name. Other unit types trigger at level five.
 Each player has separate first and repeat awards.
@@ -40,5 +27,4 @@ Each player has separate first and repeat awards.
   of the performer. Only the first concert per player can earn a record.
 
 History itself consumes no RNG. Formation changes, experience updates and
-concerts can invoke other listeners. The relative ordering of unbound
-subscribers is unknown.
+concerts can invoke other listeners.

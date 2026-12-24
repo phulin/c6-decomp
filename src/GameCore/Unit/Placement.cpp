@@ -1,683 +1,701 @@
 #include "GameCore/Unit/Placement.hpp"
 
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "FixedPointT.hpp"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/BuildingTypeArray.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/BuildingGrantFortification.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Diplomacy/Contact.hpp"
-#include "GameCore/Player/Discovery.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Event/UnitMoved.inl"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Diplomacy/Instance.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Rules/Placement/Functions.inl"
 #include "GameCore/Rules/Placement/Instance.hpp"
-#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Unit/Rebase.hpp"
-#include "Simulation/ClanBribes.hpp"
-#include "Simulation/Diplomacy/DiplomacyState.hpp"
-#include "Simulation/TurnUnit.hpp"
-#include "Simulation/UnitPlacement.hpp"
+#include "GameCore/Unit/MovementModifiers.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/Sight/Manager.hpp"
+#include "GameCore/UnitStateTypes.hpp"
+#include "Types/Vector.inl"
 
-#include <algorithm>
-#include <stdexcept>
+namespace GameCore::Rules::Improvements { Instance& Get(); }
+namespace GameCore::Rules::Diplomacy { Instance& Get(); }
+namespace GameCore::Rules::Units { Instance& Get(); }
+namespace GameCore::Rules::Players { Instance& Get(); }
 
-namespace Simulation::Initialization {
-namespace {
-
-using GameCore::Unit::Placement;
-using Geometry = GameCore::Map::IInstance::Plot;
-
-const GameCore::Map::Instance* placementMap(const StartingGrants& grants) {
-    const auto* map = grants.game.GetMap();
-    return map && &map->grid == grants.game.map ? map : nullptr;
+// Linux XP2 RVA 0x2baa9e0
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
+    GameCore::Unit::Instance* unit, int x, int y, uint options, uint validation) {
+    const GameCore::PlotCoord where(x, y);
+    return Set(unit, where, options, validation);
 }
 
-PlacementPlot placementTile(const StartingGrants& grants, const GameCore::Unit::Instance& unit, const Geometry& target) {
-    auto tile = grants.plot ? grants.plot(unit, target) : PlacementPlot{};
-    if (const auto* world = placementMap(grants)) {
-        const auto& yields = world->build.yields;
-        const auto& current = yields.plots.at(target.index);
-        tile.impassable = current.impassable;
-        if (current.GetTerrainType() != -1) {
-            tile.terrain = current.GetTerrainType();
-            tile.water = current.IsWater(yields.defs);
-        }
-        tile.owner = current.GetOwner();
-        tile.district = current.GetDistrictType() != -1;
+// Linux XP2 RVA 0x2c41520
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
+    GameCore::Unit::Instance* unit, const GameCore::PlotCoord& where, uint options, uint validation) {
+    auto result = VALID_LOCATION;
+    const auto previous = unit->GetLocation();
+    if (options & PLACEMENT_MOVEMENT_IS_JUMP) options |= PLACEMENT_ADJACENT_IS_MOVE;
+    auto destination = where;
+    if (options & PLACEMENT_VALIDATE_LOCATION) {
+        GameCore::PlotCoord alternate;
+        result = IsValidLocation(unit, destination, validation, &alternate,
+                                 static_cast<int>(PLACEMENT_RANGES::NO_RANGE_LIMIT), {});
+        if (result == INVALID_LOCATION) return result;
+        if (result == VALID_ALTERNATE_LOCATION) destination = alternate;
     }
-    return tile;
+    const auto previousLocation = unit->GetLocation();
+    auto* map = GameCore::Context::Globals::EditMap();
+    if (map) {
+        auto& localVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility();
+        auto& mapUnits = map->EditUnits();
+        const auto unitID = unit->GetComponentID();
+        bool previousVisible = false;
+        const bool previousEmbarked = unit->IsEmbarked();
+        uint previousLayer = UINT_MAX;
+        if (previousLocation.IsValid()) {
+            if (localVisibility.IsVisible(previousLocation) && localVisibility.IsVisible(unit)) {
+                previousVisible = true;
+            }
+            previousLayer = mapUnits.RemoveUnit(unitID, previousLocation.x, previousLocation.y, UINT_MAX);
+            if (previousLayer != UINT_MAX) {
+                if (previousLayer == 0) {
+                    --map->EditPlot(previousLocation.x, previousLocation.y)->m_kVariants.m_cUnitCount;
+                }
+                if (!destination.IsValid())
+                    GameCore::Unit::Sight::Manager::UpdateMap(unit, previousLocation, false);
+            }
+        }
+        unit->SetLocation(destination);
+        if (unit->EditFormation()) unit->EditFormation()->m_kLocation = destination;
+        if (unit->GetLocation().IsValid()) {
+            auto stateChange = GameCore::UnitStateTypes::NO_UNIT_STATE;
+            {
+                const auto* destinationPlot = map->GetPlot(destination);
+                const bool newLocationIsWater = destinationPlot->IsWater() &&
+                    (!destinationPlot->HasCityAttributes() ||
+                     !destinationPlot->GetCityAttributes().IsDomainValid(unit->GetDomain()));
+                if (newLocationIsWater) {
+                    if (unit->CanEmbark() && !previousEmbarked)
+                        stateChange = GameCore::UnitStateTypes::UNIT_EMBARKED;
+                } else if (previousEmbarked) {
+                    stateChange = GameCore::UnitStateTypes::UNIT_DISEMBARKED;
+                }
+            }
+            const uint mapLayer = previousLayer != UINT_MAX ? previousLayer :
+                GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit);
+            mapUnits.AddUnit(unitID, destination.x, destination.y, mapLayer);
+            if (mapLayer == 0) ++map->EditPlot(destination)->m_kVariants.m_cUnitCount;
+
+            const int charges = unit->GetBuildCharges() > unit->GetReligion().GetSpreadCharges()
+                ? unit->GetBuildCharges()
+                : unit->GetReligion().GetSpreadCharges();
+            if (!previousLocation.IsValid()) {
+                bool observerCanSee = true;
+                if (unit->GetDefinition()->IsTeamVisibility()) {
+                    observerCanSee = GameCore::Rules::Players::Get().AreOnSameTeam(
+                        GameCore::Context::Globals::GetLocalObserver(), unit->GetOwner());
+                }
+                GameCore::Reporting::Event::Send(0xb8515a41,
+                    GameCore::Reporting::Value(0xf0548bb7, unitID),
+                    GameCore::Reporting::Value(0x8c468e3c, unit->GetLocation()),
+                    GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(mapLayer)),
+                    GameCore::Reporting::Value(0xa1fbc372, charges),
+                    GameCore::Reporting::Value(0x15808e44, static_cast<uint>(stateChange)),
+                    GameCore::Reporting::Value(0x6e3a8f43, observerCanSee));
+            }
+
+            bool currentlyVisible = false;
+            auto revealedState = GameCore::RevealedState::NOT_REVEALED;
+            const auto& ownerVisibility = GameCore::Context::Globals::GetPlayerVisibility(unitID.GetPlayer());
+            const auto localPlayer = GameCore::Context::Globals::GetLocalPlayer();
+            if (localPlayer == unitID.GetPlayer() ||
+                (ownerVisibility.HasOutgoingVisibilityTo(localPlayer) &&
+                 !ownerVisibility.HasOutgoingVisibilityBlocker(localPlayer))) {
+                currentlyVisible = true;
+                revealedState = GameCore::RevealedState::REVEALED_VISIBLE;
+            } else if (localVisibility.IsVisible(destination) && localVisibility.IsVisible(unit)) {
+                currentlyVisible = true;
+                revealedState = localVisibility.GetRevealedState(destination);
+            }
+            if (currentlyVisible != previousVisible && currentlyVisible) {
+                CompleteMovement(unit);
+                if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                    GameCore::Reporting::Event::Send(0xc1300ee7,
+                        GameCore::Reporting::Value(0xf0548bb7, unitID),
+                        GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(revealedState)),
+                        GameCore::Reporting::Value(0x6e05ff7, !previousLocation.IsValid()));
+                }
+            }
+
+            if (stateChange != GameCore::UnitStateTypes::NO_UNIT_STATE) {
+                CompleteMovement(unit);
+                const bool embarked = stateChange == GameCore::UnitStateTypes::UNIT_EMBARKED;
+                if (unit->IsEmbarked() != embarked) {
+                    unit->SetEmbarked(embarked);
+                    GameCore::Rules::Placement::GetInstance().EmbarkedStateChange(unit, embarked, previousLocation.IsValid());
+                }
+            }
+
+            if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR && previousLocation.IsValid()) {
+                if (options & PLACEMENT_ADJACENT_IS_MOVE) {
+                    unit->SetNeedsMovementCompletion(true);
+                    if (options & PLACEMENT_MOVEMENT_IS_CHILD) {
+                        const auto parent = GameCore::ObjectPairing::Manager::GetInstance().GetParent(
+                            unit->GetComponentID());
+                        GameCore::Reporting::Event::Send(0xbe121408, GameCore::Reporting::Event::UnitMoved(
+                            unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                            currentlyVisible, static_cast<uint>(stateChange), parent).Get());
+                    } else {
+                        GameCore::Reporting::Event::Send(0xbe121408, GameCore::Reporting::Event::UnitMoved(
+                            unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                            currentlyVisible, static_cast<uint>(stateChange), GameCore::Player::ComponentID()).Get());
+                    }
+                } else {
+                    CompleteMovement(unit);
+                    GameCore::Reporting::Event::Send(0x9deb82e7, unitID, unit->GetLocation());
+                }
+            } else if ((options & PLACEMENT_MOVEMENT_IS_JUMP) && previousLocation.IsValid()) {
+                unit->SetNeedsMovementCompletion(true);
+                GameCore::Reporting::Event::Send(0xcc6f2070, GameCore::Reporting::Event::UnitMoved(
+                    unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                    currentlyVisible, static_cast<uint>(stateChange), GameCore::Player::ComponentID()).Get());
+            } else if ((options & PLACEMENT_ADJACENT_IS_MOVE) &&
+                       previousLocation.IsValid() && GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                           previousLocation, unit->GetLocation()) == 1) {
+                unit->SetNeedsMovementCompletion(true);
+                GameCore::Reporting::Event::Send(0xbe121408, GameCore::Reporting::Event::UnitMoved(
+                    unitID, unit->GetLocation(), previousVisible || currentlyVisible,
+                    currentlyVisible, static_cast<uint>(stateChange), GameCore::Player::ComponentID()).Get());
+            } else {
+                CompleteMovement(unit);
+                GameCore::Reporting::Event::Send(0x9deb82e7, unitID, unit->GetLocation());
+            }
+            if (currentlyVisible != previousVisible && !currentlyVisible) {
+                CompleteMovement(unit);
+                if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                    GameCore::Reporting::Event::Send(0xc1300ee7, unitID, static_cast<int>(revealedState));
+                }
+            } else if (stateChange != GameCore::UnitStateTypes::NO_UNIT_STATE) {
+                CompleteMovement(unit);
+            }
+
+            GameCore::Unit::Sight::Manager::UpdateMap(unit, destination, true);
+            GameCore::Rules::Improvements::Get().UnitMoved(unit, previousLocation);
+            unit->SetFortifyTurns(0);
+            auto* postMovePlot = map->GetPlot(destination);
+            if (postMovePlot) {
+                if (postMovePlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+                    const auto& improvement = GameCore::Definitions::GetImprovementDefinitions().At(
+                        static_cast<uint>(postMovePlot->GetImprovementType()));
+                    if (improvement->GetGrantFortification() > 0 &&
+                        !postMovePlot->IsImprovementPillaged())
+                        unit->SetFortifyTurns(improvement->GetGrantFortification());
+                } else {
+                    GameCore::City::BuildingTypeArray buildings;
+                    const auto* city = GameCore::City::CManager::GetCity(postMovePlot->GetCityAttributes().GetOwningCity());
+                    if (city) {
+                        city->GetBuildings().GetBuildingsAtLocation(postMovePlot->GetIndex(), buildings);
+                        for (const auto buildingType : buildings) {
+                            const auto& building = GameCore::Definitions::GetBuildingDefinitions().At(
+                                static_cast<uint>(buildingType));
+                            if (building->GetGrantFortification() > 0)
+                                unit->SetFortifyTurns(building->GetGrantFortification());
+                        }
+                    }
+                }
+            }
+            GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(
+                unit, previousLocation, destination);
+            if (postMovePlot) {
+
+                const auto& destinationAttributes = postMovePlot->GetCityAttributes();
+                if (destinationAttributes.IsCity()) {
+                    if (auto* city = GameCore::City::CManager::EditCity(destinationAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0x89facdc3, unitID,
+                                                     destinationAttributes.GetOwningCity());
+                } else if (destinationAttributes.GetDistrictType() !=
+                           static_cast<GameCore::DistrictTypes>(-1)) {
+                    if (auto* city = GameCore::City::CManager::EditCity(destinationAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0xc1f57315, unitID,
+                                                     destinationAttributes.GetDistrict());
+                }
+                GameCore::Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
+            }
+            if (const auto* previousPlot = map->GetPlot(previousLocation)) {
+                const auto& previousAttributes = previousPlot->GetCityAttributes();
+                if (previousAttributes.IsCity()) {
+                    if (auto* city = GameCore::City::CManager::EditCity(previousAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0x8ee31e6f, unitID, previousAttributes.GetOwningCity());
+                } else if (previousAttributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+                    if (auto* city = GameCore::City::CManager::EditCity(previousAttributes.GetOwningCity()))
+                        city->EditCulturalIdentity().DoCityUnitChanged();
+                    GameCore::Reporting::Event::Send(0x4ce3627a, unitID, previousAttributes.GetDistrict());
+                }
+            }
+
+            GameCore::Rules::Placement::GetInstance().AwardPostMoveBonuses(unit, destination);
+            GameCore::Rules::Placement::GetInstance().NotifyBarbarianApproach(unit, destination);
+            GameCore::Rules::Diplomacy::Get().UnitMoved(unit, previousLocation);
+            GameCore::Rules::Units::Get().UnitMoved(unit, previousLocation);
+        }
+    } else {
+        unit->SetLocation(destination);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(unit, previousLocation, destination);
+    }
+    return result;
 }
 
-const GameCore::Game::DiplomaticRelations* placementRelations(const StartingGrants& grants, Id a, Id b) {
-    const auto* state = grants.game.player_lifecycle.diplomacy;
-    if (!state) return nullptr;
-    const auto& relations = state->contacts.relations;
-    return relations.valid(a) && relations.valid(b) ? &relations : nullptr;
+// Linux XP2 RVA 0x2c424c0
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLocation(
+    const GameCore::Unit::Instance* unit, const GameCore::PlotCoord& location, uint options,
+    GameCore::PlotCoord* output, int range, TerritoryCheckFunc check) {
+    auto* map = GameCore::Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(location);
+    const bool mustUseAlternate = options & VALIDATE_FIND_ALTERNATE;
+    const bool allowAlternate = options & VALIDATE_ALLOW_ALTERNATE;
+    const bool allowSeaOnLand = options & VALIDATE_LAND_SEA_FORMATION;
+    const bool ignoreStacking = options & VALIDATE_IGNORE_STACKING;
+    bool invalid = plot == nullptr;
+    if (!mustUseAlternate && plot) {
+        if (plot->IsImpassable()) invalid = true;
+        if (unit->GetInvalidTerrain(plot->GetTerrainType())) invalid = true;
+        const auto domain = unit->GetDomain();
+        if (domain == GameCore::DomainTypes::DOMAIN_SEA) {
+            if (!plot->IsWater() && !allowSeaOnLand) {
+                if (!plot->HasCityAttributes() || !plot->GetCityAttributes().IsDomainValid(domain)) invalid = true;
+            }
+        } else if (domain == GameCore::DomainTypes::DOMAIN_LAND) {
+            if (plot->IsWater() && !unit->CanEmbark()) {
+                if (!plot->HasCityAttributes() || !plot->GetCityAttributes().IsDomainValid(domain)) invalid = true;
+            }
+        }
+
+        const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
+        const auto* definition = definitions.At(static_cast<uint>(unit->GetType()));
+        if (definition && definition->IsSpy() &&
+            plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
+            invalid = true;
+        }
+        const auto plotOwner = plot->GetOwner();
+        const auto owner = unit->GetOwner();
+        if (!invalid && plotOwner != static_cast<GameCore::PlayerTypes>(-1) && plotOwner != owner) {
+            const auto type = unit->GetType();
+            const auto& destinationPlayer = GameCore::Context::Globals::GetPlayer(plotOwner);
+            if (destinationPlayer.GetDiplomacy().IsBlockedEntry(type)) invalid = true;
+        }
+        uint combatOptions = 0x108;
+        if (ignoreStacking) combatOptions |= 1;
+        const auto* defender = GameCore::Combat::Manager::GetBestDefender(
+            location, static_cast<GameCore::PlayerTypes>(-1), owner, unit, combatOptions);
+        if (defender) {
+            if (!(options & VALIDATE_ALLOW_ATTACK)) invalid = true;
+            if (unit->IsEmbarked() && defender->IsEmbarked()) invalid = true;
+        }
+        if (check) invalid |= check(plot, unit, definition);
+        if (!invalid && plotOwner != static_cast<GameCore::PlayerTypes>(-1) && plotOwner != owner &&
+            definition && !definition->IsSpy() && !definition->IsMakeTradeRoute()) {
+            const auto& player = GameCore::Context::Globals::GetPlayer(owner);
+            const bool atWar = player.GetDiplomacy().IsAtWarWith(plotOwner);
+            if ((options & (VALIDATE_ALLOW_ATTACK | VALIDATE_ALLOW_DECLARE_WAR)) !=
+                    (VALIDATE_ALLOW_ATTACK | VALIDATE_ALLOW_DECLARE_WAR) && !atWar) {
+                if (!unit->GetMovementModifiers().IsEnterForeignLands() &&
+                    !player.GetDiplomacy().HasOpenBordersFrom(plotOwner) &&
+                    GameCore::Context::Globals::GetPlayer(plotOwner).GetDiplomacy().CanEnforceBorders()) {
+                    invalid = true;
+                } else if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+                    const auto* district = GameCore::City::CManager::GetDistrict(plot->GetCityAttributes().GetDistrict());
+                    if (district && district->GetBaseDefenseStrength() > FixedPointT<8>(0)) invalid = true;
+                }
+            } else if (atWar) {
+                const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+                if (district && district->IsDefensible()) {
+                    if (unit->GetRangedCombat() > unit->GetCombat(false) ||
+                        unit->GetBombardCombat() > unit->GetCombat(false) ||
+                        (options & VALIDATE_NO_DEFENSIBLE_DISTRICTS)) {
+                        invalid = true;
+                    } else if (unit->IsCombat()) {
+                        if (!(options & VALIDATE_ALLOW_ATTACK)) invalid = true;
+                    }
+                }
+            }
+            if (unit->IsBarbarian() && unit->GetBarbarianTribeIndex() >= 0) {
+                const auto& manager = GameCore::Barbarian::Manager::Get();
+                const auto& clans = GameCore::Barbarian::Manager::Get().GetClansManager();
+                if (clans.IsActive()) {
+                    const auto* tribe = manager.GetTribe(unit->GetBarbarianTribeIndex());
+                    if (tribe && tribe->GetPlayerBribeTurnsRemaining(plotOwner) > 0 &&
+                        !clans.IsClanExcludeUnitType(unit->GetType())) {
+                        invalid = true;
+                    }
+                }
+            }
+        }
+    }
+
+    if (!mustUseAlternate && !allowAlternate && invalid) return INVALID_LOCATION;
+    if (mustUseAlternate || invalid) {
+        if (range == static_cast<int>(PLACEMENT_RANGES::NO_RANGE_LIMIT)) range = 10;
+        plot = FindAlternateLocation(unit, location, range, true, check);
+        if (!output || !plot) return INVALID_LOCATION;
+        *output = plot->GetLocation();
+        return VALID_ALTERNATE_LOCATION;
+    }
+    if (output) *output = plot->GetLocation();
+    return VALID_LOCATION;
 }
 
-const Movement::Unit* selectDefender(const auto& list, Id defender_owner, Id attacker_owner,
-                                     const Movement::Unit* attacker, Hash flags, auto resolve,
-                                     auto delayed_death, auto atWar, auto visible) {
-    const bool bypass = (flags & 0x20) && attacker && attacker->bypass_combat;
-    const Movement::Unit* best = nullptr;
-    for (const auto& entry : list) {
-        const auto* other = resolve(entry);
-        if (!other || delayed_death(*other) ||
-            (defender_owner != -1 && defender_owner != other->owner) ||
-            other->owner == attacker_owner ||
-            ((flags & 1) && attacker_owner != -1 && !atWar(other->owner, attacker_owner)) ||
-            (!(flags & 8) && !bypass && !Fortify::IsCombat(*other)) || other == attacker ||
-            !visible(*other) ||
-            ((flags & 4) && (!other->CanMove() || other->IsCargo())) ||
-            ((flags & 0x10) && other->domain == 1)) {
-            continue;
+// Linux XP2 RVA 0x2c42ab0
+void GameCore::Unit::Placement::CompleteMovement(GameCore::Unit::Instance* unit) {
+    if (unit->GetNeedsMovementCompletion()) {
+        unit->SetNeedsMovementCompletion(false);
+        GameCore::Reporting::Event::Send(0x6e7ef927, unit->GetComponentID(), unit->GetLocation());
+    }
+}
+
+// Linux XP2 RVA 0x2c42b10
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
+    GameCore::Formation::Instance* formation, const GameCore::PlotCoord& where,
+    uint options, uint validation) {
+    GameCore::Unit::Instance* unit = nullptr;
+    const auto owner = formation->GetOwner();
+    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    const uint count = formation->GetUnitCount();
+    for (uint index = 0; index < count; ++index) {
+        unit = player.GetUnits().Find(formation->GetUnitID(index));
+        if (unit) {
+            const auto result = Set(unit, where, options, validation);
+            if (result != VALID_LOCATION) return result;
         }
-        if ((attacker && attacker->religious_strength > 0 && other->religious_strength > 0)
-            || (bypass && (other->formation_class == 1 ||
-                           (other->embarked && !other->fight_while_embarked)))) {
-            return other;
+    }
+    return VALID_LOCATION;
+}
+
+// Linux XP2 RVA 0x2c42bb0
+void GameCore::Unit::Placement::Remove(GameCore::Unit::Instance* unit) {
+    GameCore::PlotCoord kLocation = unit->GetLocation();
+    if (!kLocation.IsValid()) return;
+    auto* map = GameCore::Context::Globals::EditMap();
+    if (!map) return;
+    auto& units = map->EditUnits();
+    GameCore::Player::UnitID kUnitID = unit->GetComponentID();
+    bool bWasOnLayer0 = units.IsUnitAt(kUnitID, kLocation.x, kLocation.y, 0);
+    if (units.RemoveUnit(kUnitID, kLocation.x, kLocation.y, UINT_MAX) == UINT_MAX) return;
+    if (bWasOnLayer0) {
+        --map->EditPlot(kLocation.x, kLocation.y)->m_kVariants.m_cUnitCount;
+    }
+    GameCore::Unit::Sight::Manager::UpdateMap(unit, kLocation, false);
+    unit->SetLocation(GameCore::PlotCoord());
+    GameCore::Reporting::Event::Send(0xd8adfd71, kUnitID);
+    const auto* plot = map->GetPlot(kLocation);
+    if (!plot) return;
+    const auto& attributes = plot->GetCityAttributes();
+    if (attributes.IsCity()) {
+        GameCore::Reporting::Event::Send(0x8ee31e6f, kUnitID, attributes.GetOwningCity());
+    } else if (attributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+        GameCore::Reporting::Event::Send(0x4ce3627a, kUnitID, attributes.GetDistrict());
+    }
+}
+
+// Linux XP2 RVA 0x2c42d50
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Validate(
+    const GameCore::Unit::Instance*, bool) {
+    return VALID_LOCATION;
+}
+
+// Linux XP2 RVA 0x2c42d60
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::ValidateRange(
+    const GameCore::Unit::Instance*, int, bool) {
+    return VALID_LOCATION;
+}
+
+// Linux XP2 RVA 0x2c42d70
+const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLocation(
+    const GameCore::Unit::Instance* unit, const GameCore::PlotCoord& center, int range,
+    bool notOriginalHex, TerritoryCheckFunc check) {
+    auto* map = GameCore::Context::Globals::GetMap();
+    const auto& visibility =
+        GameCore::Context::Globals::GetPlayerVisibility(unit->GetOwner());
+    uint layer = unit->GetLocationLayer();
+    if (layer == UINT_MAX) {
+        layer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit->GetType());
+    }
+    const auto* initialPlot = map->GetPlot(center);
+    if (!initialPlot) return nullptr;
+    int favorAreaID = initialPlot->GetArea()->GetID();
+    if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA && !initialPlot->IsWater()) {
+        const auto closestWater = map->GetTerrainBuilder().GetClosestWater(center,
+            GameCore::Map::Terrain::Builder::WaterSearchOptions::AnyWaterAnyDepthFavorOcean, -1);
+        const auto* waterPlot = map->GetPlot(closestWater);
+        if (waterPlot) favorAreaID = waterPlot->GetAreaID();
+    }
+    const GameCore::Map::Plot::Instance* bestPlot = nullptr;
+    int bestValue = INT_MAX;
+    for (int dx = -range; dx <= range; ++dx) {
+        for (int dy = -range; dy <= range; ++dy) {
+            const auto* plot = map->GetPlotFromDeltaWithRangeCheck(center, dx, dy, range);
+            if (plot && (!notOriginalHex || dx != 0 || dy != 0)) {
+                if (IsValidLocation(unit, plot->GetLocation(), VALIDATE_NO_DEFENSIBLE_DISTRICTS, nullptr,
+                                    INT_MAX, check) != INVALID_LOCATION) {
+                    if (visibility.IsRevealed(plot->GetLocation())) {
+                        const auto& plotUnits = map->GetUnits().GetUnits(plot->GetLocation(), layer);
+                        bool bIsValid = true;
+                        for (const auto& plotUnitId : plotUnits) {
+                            if (plotUnitId.GetOwner() != unit->GetOwner() ||
+                                (plotUnitId != unit->GetComponentID() &&
+                                 AreUnitsOfSameType(unit, GameCore::Unit::CManager::GetUnit(plotUnitId), false))) {
+                                bIsValid = false;
+                                break;
+                            }
+                        }
+                        if (bIsValid) {
+                            int value = map->GetPlotDistance(center, plot->GetLocation());
+                            if (plot->GetArea()->GetID() != favorAreaID) value *= 3;
+                            if (value < bestValue) {
+                                bestValue = value;
+                                bestPlot = plot;
+                            }
+                        }
+                    }
+                }
+            }
         }
-        if (Movement::IsBetterDefenderThan(other, best)) {
-            best = other;
+    }
+    return bestPlot;
+}
+
+// Linux XP2 RVA 0x2c43140
+GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLocation(
+    const GameCore::Formation::Instance* formation, const GameCore::PlotCoord& where,
+    uint options, GameCore::PlotCoord* output, int range, TerritoryCheckFunc check) {
+    GameCore::Unit::Instance* unit = nullptr;
+    const auto owner = formation->GetOwner();
+    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    const uint count = formation->GetUnitCount();
+    for (uint index = 0; index < count; ++index) {
+        unit = player.GetUnits().Find(formation->GetUnitID(index));
+        if (unit) {
+            const auto result = IsValidLocation(unit, where, options, output, range, check);
+            if (result != VALID_LOCATION) return result;
+        }
+    }
+    return VALID_LOCATION;
+}
+
+// Linux XP2 RVA 0x2c43240
+bool GameCore::Unit::Placement::AreUnitsOfSameType(
+    const GameCore::Unit::Instance* first, const GameCore::Unit::Instance* second, bool) {
+    auto& manager = GameCore::Unit::Manager::Edit();
+    return manager.AreTheSameType(first->GetType(), second->GetType());
+}
+
+// Linux XP2 RVA 0x2c432a0
+uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+    const GameCore::Unit::Instance* unit, const GameCore::Map::ComponentIDFixedVector& units,
+    bool pretendEmbarked) {
+    const auto owner = unit->GetOwner();
+    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(owner);
+    const auto& diplomacy = player.GetDiplomacy();
+    int numberOfSameType = 0;
+    for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = units.begin(); itr != units.end(); ++itr) {
+        const auto* loopUnit = GameCore::Unit::CManager::GetUnit(*itr);
+        if (!loopUnit) continue;
+        if (diplomacy.IsAtWarWith(loopUnit->GetOwner())) continue;
+        if (owner != loopUnit->GetOwner() || AreUnitsOfSameType(unit, loopUnit, pretendEmbarked)) {
+            if (loopUnit->IsCargo()) continue;
+            const auto* definition = loopUnit->GetDefinition();
+            if (definition && definition->IsMakeTradeRoute()) continue;
+            if (definition && definition->IsSpy()) continue;
+            if (!GameCore::Rules::Combat::Get().AreRivalUnits(unit, loopUnit))
+                ++numberOfSameType;
+        }
+    }
+    return numberOfSameType;
+}
+
+// Linux XP2 RVA 0x2c433f0
+uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+    const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
+    bool pretendEmbarked) {
+    const auto owner = formation->GetOwner();
+    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    const uint count = formation->GetUnitCount();
+    uint best = 0;
+    for (uint index = 0; index < count; ++index) {
+        const uint unitID = formation->GetUnitID(index);
+        const auto* unit = player.GetUnits().Find(unitID);
+        if (unit && !unit->IsDelayedDeath()) {
+            const uint current = GetFriendlyUnitsOfTypeCount(unit, units, pretendEmbarked);
+            if (current > best) best = current;
         }
     }
     return best;
 }
 
-const Movement::Unit* rosterDefender(const StartingGrants& grants, const GameCore::Unit::Instance& unit,
-                                     const Movement::Unit& moving, PlotCoord location, Hash flags,
-                                     const PlacementPlot& tile) {
-    // 0x28c9eb6..0x28c9eda forwards even the off-map layer unchanged.
-    const auto layer = unit.GetLocationLayer(grants.occupants);
-    const auto* sight = grants.game.visibility;
-    const bool check = sight && sight->IsValid(unit.owner);
-    return selectDefender(grants.occupants.GetUnits(location, layer), -1, unit.owner, &moving, flags,
-        [&](const auto& key) -> const Movement::Unit* {
-            const auto it = grants.players.find(int(key.GetOwner()));
-            if (it == grants.players.end() || !it->second.units.contains(key.GetID())) return nullptr;
-            return &it->second.movement.units.at(key.GetID());
-        },
-        [&](const auto& other) {
-            return grants.players.at(other.owner).units.at(other.combat_unit_id).operations.IsDelayedDeath();
-        },
-        [&](Id other, Id subject) {
-            if (const auto* relations = placementRelations(grants, other, subject))
-                return grants.game.processor.players.at(subject).alive && relations->IsAtWar(other, subject);
-            return other == tile.owner && tile.war;
-        },
-        [&](const auto& other) {
-            if (!check) return true;
-            // Both placement flag combinations bypass fog but retain the unit visibility gate.
-            const auto& record = grants.players.at(other.owner).units.at(other.combat_unit_id);
-            const auto* def = record.GetDefinition(grants);
-            return record.GetLocation().IsValid() && def && !def->team_visibility;
-        });
+// Linux XP2 RVA 0x2c434b0
+uint GameCore::Unit::Placement::GetVisibleOpposingUnits(
+    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
+    GameCore::Unit::ConstInstanceArray* output) {
+    output->clear();
+    const auto& players = GameCore::Player::Manager::GetInstance();
+    if (players.IsValid(player)) {
+        const auto& visibility = GameCore::Context::Globals::GetMap()->GetPlayerVisibility(player);
+        for (auto itr = units.begin(); itr != units.end(); ++itr) {
+            const auto* loopUnit = GameCore::Unit::CManager::GetUnit(*itr);
+            if (loopUnit && loopUnit->GetOwner() != player) {
+                if (!loopUnit->HasHiddenVisibility()) {
+                    output->push_back(loopUnit);
+                } else if (visibility.IsLayerVisible(loopUnit->GetLocation(),
+                               GameCore::Context::Globals::GetPlayerVisibility().GetHiddenVisibilityLayerID(
+                                   static_cast<GameCore::HiddenVisibilityTypes>(0)))) {
+                    output->push_back(loopUnit);
+                }
+            }
+        }
+    }
+    return output->size();
 }
 
-bool occupied(const StartingGrants& grants, const GameCore::Unit::Instance& unit, PlotCoord location, Id layer) {
-    for (const auto& other : grants.occupants.GetUnits(location, layer)) {
-        if (int(other.GetOwner()) != unit.owner) return true;
-        if (other.GetID() != unit.id &&
-            grants.AreUnitsOfSameType(unit, grants.players.at(unit.owner).units.at(other.GetID()), false)) return true;
+// Linux XP2 RVA 0x2c435a0
+uint GameCore::Unit::Placement::GetVisibleOpposingUnits(
+    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
+    GameCore::Unit::InstanceArray* output) {
+    output->clear();
+    const auto& players = GameCore::Player::Manager::GetInstance();
+    if (players.IsValid(player)) {
+        const auto& visibility = GameCore::Context::Globals::GetMap()->GetPlayerVisibility(player);
+        for (auto itr = units.begin(); itr != units.end(); ++itr) {
+            auto* loopUnit = GameCore::Unit::CManager::EditUnit(*itr);
+            if (loopUnit && loopUnit->GetOwner() != player) {
+                if (!loopUnit->HasHiddenVisibility()) {
+                    output->push_back(loopUnit);
+                } else if (visibility.IsLayerVisible(loopUnit->GetLocation(),
+                               GameCore::Context::Globals::GetPlayerVisibility().GetHiddenVisibilityLayerID(
+                                   static_cast<GameCore::HiddenVisibilityTypes>(0)))) {
+                    output->push_back(loopUnit);
+                }
+            }
+        }
+    }
+    return output->size();
+}
+
+// Linux XP2 RVA 0x2c43690
+bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
+    const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units) {
+    if (formation) {
+        GameCore::Unit::ConstInstanceArray opposing;
+        if (GetVisibleOpposingUnits(formation->GetOwner(), units, &opposing)) {
+            if (GameCore::Rules::Combat::Get().HasEnemyUnit(formation->GetOwner(), opposing)) return true;
+            if (GameCore::Rules::Combat::Get().HasRivalUnit(formation, opposing)) return true;
+        }
     }
     return false;
 }
 
-const Geometry* search(const StartingGrants& grants, const GameCore::Unit::Instance& unit, PlotCoord center,
-                       Id range, bool skip_center, auto valid) {
-    if (!grants.game.map || (!grants.plot && !placementMap(grants)))
-        throw std::logic_error("alternate placement requires map queries");
-    const auto& map = *grants.game.map;
-    const auto* world = placementMap(grants);
-    const auto* sight = grants.game.visibility;
-    const auto* viewer = sight && sight->IsValid(unit.owner) ? &sight->GetVisibility(unit.owner) : nullptr;
-    Id layer = unit.GetLocationLayer(grants.occupants);
-    if (layer == -1) layer = UnitPlacement::DefaultLayer(grants, unit);
-    const auto* origin = map.GetPlot(center);
-    if (!origin) return nullptr;
-    const auto areaOf = [&](const Geometry& p) {
-        if (world && Hash(p.index) < world->build.tiles.size()) {
-            if (const auto* area = world->BorrowPlot(p.index)->GetArea()) return area->first;
-        }
-        return grants.plot ? grants.plot(unit, p).area : -1;
-    };
-    Id area = areaOf(*origin);
-    const auto& moving = grants.players.at(unit.owner).movement.units.at(unit.id);
-    if (moving.GetDomain() == 0 && !placementTile(grants, unit, *origin).water) {
-        const auto closest = world ? world->GetTerrainBuilder().GetClosestWater(center, 31, -1)
-            : grants.closest_water ? grants.closest_water(center, 31, -1) : invalid;
-        if (const auto* water = map.GetPlot(closest)) area = areaOf(*water);
-    }
-    Id score = INT32_MAX;
-    const Geometry* best = nullptr;
-    for (std::int64_t q = -std::int64_t{range}; q <= range; ++q) {
-        for (std::int64_t r = -std::int64_t{range}; r <= range; ++r) {
-            const auto* candidate = map.GetPlotFromDeltaWithRangeCheck(center, q, r, range);
-            if (!candidate || (skip_center && q == 0 && r == 0)) continue;
-            const auto location = candidate->location;
-            if (!valid(location)) continue;
-            if (!(viewer ? viewer->IsRevealed(location) : grants.plot && grants.plot(unit, *candidate).revealed)) continue;
-            if (occupied(grants, unit, location, layer)) continue;
-            const auto distance = map.GetPlotDistance(center, location);
-            const Id cost = areaOf(*candidate) == area ? distance : static_cast<Id>(3u * distance);
-            if (cost < score) {
-                score = cost;
-                best = candidate;
-            }
+// Linux XP2 RVA 0x2c43730
+bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
+    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units) {
+    GameCore::Unit::ConstInstanceArray opposing;
+    if (GetVisibleOpposingUnits(player, units, &opposing) &&
+        GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c437b0
+bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
+    const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
+    bool* isCombatUnit) {
+    if (formation) {
+        GameCore::Unit::ConstInstanceArray opposing;
+        if (GetVisibleOpposingUnits(formation->GetOwner(), units, &opposing)) {
+            if (GameCore::Rules::Combat::Get().HasEnemyUnit(formation->GetOwner(), opposing, isCombatUnit)) return true;
+            if (GameCore::Rules::Combat::Get().HasRivalUnit(formation, opposing, isCombatUnit)) return true;
         }
     }
-    return best;
+    return false;
 }
 
-// Movement and starting-state queries expose different plot and definition stores.
-// Keep all rejection gates, including mandatory calls after rejection, in one order.
-struct LocationCheck {
-    const Movement::Unit& moving;
-    const StartingGrants* grants;
-    const GameCore::Unit::Instance* live;
-    const GameCore::Rules::Players::Shared::Instance* rules;
-    const Movement::UnitDefinition* definition;
-
-    bool accepts(const Geometry& target, Hash flags, auto filter) const {
-        const auto location = target.location;
-        const auto* p = rules ? &rules->plot(location) : nullptr;
-        const auto tile = rules ? PlacementPlot{} : placementTile(*grants, *live, target);
-        const auto* type = rules ? nullptr : live->GetDefinition(*grants);
-        const auto* world = live ? placementMap(*grants) : nullptr;
-        const auto* native = world && GameCore::Context::Globals::GetMap() == world &&
-            GameCore::Context::Globals::GetDefinitions()
-            ? GameCore::Definitions::GetUnitDefinitions().At(live->GetType()) : nullptr;
-        const bool spy = native ? native->m_Spy : type ? type->spy : definition && definition->spy;
-        const bool trader = native ? native->m_MakeTradeRoute : type ? type->trader : definition && definition->trader;
-        const bool district = p ? p->district_type != -1 : tile.district;
-        const auto domain = moving.GetDomain();
-        const bool water = p ? p->water : tile.water;
-        bool rejected = p ? p->impassable : tile.impassable;
-        rejected |= moving.GetInvalidTerrain(p ? p->terrain : tile.terrain);
-        if ((domain == 0 && !water && !(flags & 0x80)) ||
-            (domain == 2 && water && !(rules ? rules->CanEmbark(moving) : moving.can_embark))) {
-            rejected |= p ? !p->has_city_attributes || !p->IsDomainValid(domain) : !tile.city_domain_valid;
-        }
-        rejected |= spy && !district;
-        const auto territory = p ? p->owner : tile.owner;
-        const auto subject = moving.owner;
-        const bool foreign = territory != -1 && territory != subject;
-        if (!rejected && foreign) {
-            const auto* host = live && Hash(territory) < grants->game.players.size()
-                ? grants->game.players[territory].GetDiplomacy() : nullptr;
-            rejected = host && Hash(moving.type) < host->blocked_entry.size()
-                ? host->blocked_entry[moving.type]
-                : rules ? rules->players.at(territory).IsBlockedEntry(moving.type) : tile.blocked_entry;
-        }
-        const Hash options = 0x108 | ((flags >> 3) & 1);
-        std::optional<bool> defender;
-        if (rules) {
-            if (const auto* other = rules->GetBestDefender(location, -1, subject, &moving, options))
-                defender = other->IsEmbarked();
-        } else if (grants->defender) defender = grants->defender(*live, location, options);
-        else if (const auto* other = rosterDefender(*grants, *live, moving, location, options, tile))
-            defender = other->IsEmbarked();
-        else if (tile.defender) defender = tile.defender_embarked;
-        if (defender && (!(flags & 1) || (moving.IsEmbarked() && *defender))) rejected = true;
-        rejected |= filter(target, p, type, native);
-        if (rejected || !foreign || !(native || type || definition) || spy || trader) return !rejected;
-
-        const auto* relations = live ? placementRelations(*grants, subject, territory) : nullptr;
-        const bool war = relations ? grants->game.processor.players.at(territory).alive && relations->IsAtWar(subject, territory)
-            : rules ? rules->IsAtWarWith(subject, territory) : tile.war;
-        if (war) {
-            if (p ? p->district && p->district->defensible : tile.defensible)
-                rejected = moving.ranged_combat > moving.combat || moving.bombard_combat > moving.combat ||
-                    (flags & 0x40) || (Fortify::IsCombat(moving) && !(flags & 1));
-        } else if ((flags & 3) != 3) {
-            if (!moving.IsEnterForeignLands()) {
-                if (relations) {
-                    rejected = !relations->player(subject).open_borders_from.at(territory) &&
-                        !relations->IsAllied(subject, territory) && !relations->IsPermanentlyAllied(subject, territory) &&
-                        relations->player(territory).enforce_borders;
-                } else rejected = rules
-                    ? !rules->HasOpenBordersFrom(subject, territory) && rules->players.at(territory).enforces()
-                    : tile.borders_closed;
-            }
-            rejected |= district && (p ? p->district && p->district->base_defense_q8 > 0 : tile.district_defense_q8 > 0);
-        }
-        if (live) rejected |= ClanBribes::blocksPlacement(*grants, *live, territory);
-        else {
-            const auto* player = rules->players.at(subject).player;
-            if (!player) throw std::invalid_argument("foreign placement requires a unit owner");
-            if (player->civilization_level == 0xd959ec24 && moving.tribe >= 0 && rules->clans_active) {
-                const auto turns = rules->bribe_turns(moving.tribe, territory);
-                rejected |= turns && *turns > 0 && !rules->clan_excludes(moving.type);
-            }
-        }
-        return !rejected;
-    }
-
-    Placement::PLACEMENT_RESULT validate(const GameCore::Map::IInstance& map, PlotCoord location, Hash flags,
-                                         PlotCoord* output, Id range, auto filter, auto alternate) const {
-        const auto* target = map.GetPlot(location);
-        if (target && !(flags & 0x20) && accepts(*target, flags, filter)) {
-            if (output) *output = target->location;
-            return Placement::VALID_LOCATION;
-        }
-        if (flags & 0x30) {
-            const auto* best = alternate(range == INT32_MAX ? 10 : range);
-            if (output && best) {
-                *output = best->location;
-                return Placement::VALID_ALTERNATE_LOCATION;
-            }
-        }
-        return Placement::INVALID_LOCATION;
-    }
-};
-
-LocationCheck rosterCheck(const StartingGrants& grants, const GameCore::Unit::Instance& unit) {
-    if (!grants.game.map || (!grants.plot && !placementMap(grants)))
-        throw std::logic_error("placement requires map queries");
-    return {grants.players.at(unit.owner).movement.units.at(unit.id), &grants, &unit, nullptr, nullptr};
+// Linux XP2 RVA 0x2c43870
+bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
+    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
+    bool* isCombatUnit) {
+    if (isCombatUnit) *isCombatUnit = false;
+    GameCore::Unit::ConstInstanceArray opposing;
+    if (GetVisibleOpposingUnits(player, units, &opposing) &&
+        GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing, isCombatUnit)) return true;
+    return false;
 }
 
-} // namespace
-
-bool StartingGrants::Conflict(const GameCore::Unit::Instance& unit, PlotCoord location, Id layer) const {
-    return occupied(*this, unit, location, layer);
-}
-
-const Geometry* StartingGrants::FindAlternateLocation(const GameCore::Unit::Instance& unit, PlotCoord center,
-                                                        Id range, bool skip_center, LocationFilter filter) const {
-    if (unit.roster == this && !filter && placementMap(*this)) {
-        const auto* best = Placement::FindAlternateLocation(&unit, center, range, skip_center, {});
-        return best ? &best->plot : nullptr;
-    }
-    return search(*this, unit, center, range, skip_center, [&](PlotCoord at) {
-        return IsValidLocation(unit, at, 0x40, nullptr, INT32_MAX, filter);
-    });
-}
-
-Id StartingGrants::IsValidLocation(const GameCore::Unit::Instance& unit, PlotCoord location, Hash flags,
-                                    PlotCoord* result, Id range, LocationFilter filter) const {
-    if (unit.roster == this && !filter) return Placement::IsValidLocation(&unit, location, flags, result, range, {});
-    const auto check = rosterCheck(*this, unit);
-    return check.validate(*game.map, location, flags, result, range,
-        [&](const Geometry& target, auto*, const UnitType* type, auto*) { return filter && filter(&target, &unit, type); },
-        [&](Id radius) { return FindAlternateLocation(unit, location, radius, true, filter); });
-}
-
-} // namespace Simulation::Initialization
-
-namespace GameCore::Rules::Players::Shared {
-
-// Linux XP2 RVA 0x28c9e70
-const Simulation::Movement::Unit* Instance::GetBestDefender(Simulation::PlotCoord dest, int32_t defender_owner,
-        int32_t attacker_owner, const Simulation::Movement::Unit* attacker, uint32_t flags) const {
-    auto layer = attacker ? attacker->layer : 0;
-    if (attacker && unit_layer && attacker->combat_unit_id != UINT32_MAX)
-        layer = unit_layer(attacker->owner, attacker->combat_unit_id, location(*attacker));
-    const auto list = occupants(dest, layer);
-    const bool check = attacker_owner != -1 && players.at(attacker_owner).visibility;
-    return Simulation::Initialization::selectDefender(list, defender_owner, attacker_owner, attacker, flags,
-        [](const auto* other) { return other; },
-        [&](const auto& other) { return delayed_death(other); },
-        [&](int other, int subject) { return IsAtWarWith(other, subject); },
-        [&](const auto& other) { return !check || IsUnitVisible(attacker_owner, &other, flags); });
-}
-
-int32_t Instance::IsValidLocation(const Simulation::Movement::Unit& unit, Simulation::PlotCoord dest, uint32_t options,
-        Simulation::PlotCoord* result, int32_t range, Simulation::Movement::PlacementFilter filter) const {
-    const auto* roster = unit.movement_owner;
-    const auto* grants = roster ? roster->grants : nullptr;
-    const auto id = unit.combat_unit_id;
-    const auto* live = grants && id != UINT32_MAX && roster->units.contains(id) &&
-        &roster->movement.units.at(id) == &unit ? &roster->units.at(id) : nullptr;
-    Simulation::Initialization::LocationCheck check{unit, grants, live, this, Definition(unit.type)};
-    return check.validate(map(), dest, options, result, range,
-        [&](const auto&, auto* p, auto*, auto*) { return filter && filter(p, &unit, check.definition); },
-        [&](int radius) -> const GameCore::Map::IInstance::Plot* {
-            if (live && grants->game.map == &map() && (grants->plot || Simulation::Initialization::placementMap(*grants))) {
-                return Simulation::Initialization::search(*grants, *live, dest, radius, true, [&](PlotCoord at) {
-                    return IsValidLocation(unit, at, 0x40, nullptr, INT32_MAX, filter);
-                });
-            }
-            const auto* other = find_alternate(unit, dest, radius, true, filter);
-            return other ? map().GetPlot(other->location) : nullptr;
-        });
-}
-
-} // namespace GameCore::Rules::Players::Shared
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x2c424c0
-Placement::PLACEMENT_RESULT Placement::IsValidLocation(const Instance* unit, const PlotCoord& location, unsigned flags,
-                                                       PlotCoord* result, int range, TerritoryCheckFunc filter) {
-    if (!unit->roster) throw std::invalid_argument("unit placement requires a roster");
-    const auto& grants = *unit->roster;
-    const auto* world = Simulation::Initialization::placementMap(grants);
-    if (filter && !world) throw std::logic_error("territory check requires live map plots");
-    const auto check = Simulation::Initialization::rosterCheck(grants, *unit);
-    return check.validate(*grants.game.map, location, flags, result, range,
-        [&](const auto& target, auto*, auto*, const Definition::Unit* type) {
-            return filter && filter(world->BorrowPlot(target.index), unit, type);
-        },
-        [&](int radius) -> const Map::IInstance::Plot* {
-            if (!world) return grants.FindAlternateLocation(*unit, location, radius, true);
-            const auto* best = FindAlternateLocation(unit, location, radius, true, filter);
-            return best ? &best->plot : nullptr;
-        });
-}
-
-// Linux XP2 RVA 0x2c42d70
-const Map::Plot::Instance* Placement::FindAlternateLocation(const Instance* unit, const PlotCoord& center,
-                                                          int range, bool skip_center, TerritoryCheckFunc filter) {
-    if (!unit->roster) throw std::invalid_argument("unit placement requires a roster");
-    const auto* world = Simulation::Initialization::placementMap(*unit->roster);
-    if (!world) throw std::logic_error("alternate placement requires live map plots");
-    const auto* best = Simulation::Initialization::search(*unit->roster, *unit, center, range, skip_center,
-        [&](PlotCoord at) { return IsValidLocation(unit, at, 0x40, nullptr, INT32_MAX, filter); });
-    return best ? world->BorrowPlot(best->index) : nullptr;
-}
-
-// Linux XP2 RVA 0x2c41520
-Placement::PLACEMENT_RESULT Placement::Set(Instance* unit, const PlotCoord& where, unsigned int options,
-                                          unsigned int validation) {
-    if (!unit->roster) throw std::invalid_argument("unit placement requires a roster");
-    auto& grants = *unit->roster;
-    const auto initial = unit->GetLocation();
-    auto destination = where;
-    auto result = VALID_LOCATION;
-    if (options & PLACEMENT_VALIDATE_LOCATION) {
-        auto alternate = PlotCoord::Default();
-        result = IsValidLocation(unit, destination, validation, &alternate, INT32_MAX, {});
-        if (result == INVALID_LOCATION) return result;
-        if (result == VALID_ALTERNATE_LOCATION) destination = alternate;
-    }
-    Simulation::Initialization::UnitPlacement(grants, *unit).Apply(initial, destination, options);
-    return result;
-}
-
-} // namespace GameCore::Unit
-
-namespace Simulation::Initialization {
-
-Id UnitPlacement::DefaultLayer(const StartingGrants& grants, const GameCore::Unit::Instance& unit) {
-    // Retain a supplied nonzero layer on synthetic definitions.
-    const auto layer = grants.types.at(unit.GetType()).layer;
-    return layer ? layer : GameCore::Rules::Placement::Instance::GetDefaultMapLayer(grants, &unit);
-}
-
-UnitPlacement::UnitPlacement(StartingGrants& world, GameCore::Unit::Instance& subject)
-    : key(UnitLifetime::GetComponentID(subject)), operations(subject.operations), grants(&world), unit(&subject) {}
-
-UnitPlacement::UnitPlacement(GameCore::Unit::Operations::Manager& member, SkipTurn::MoveServices& world,
-                             StartingGrants* live)
-    : rules(world.placement_rules), key{GameCore::PlayerTypes(member.context.owner), member.context.unit_id, GameCore::Player::ComponentID::UNIT},
-      operations(member.operations), grants(live ? live : world.ordinary.grants),
-      actor(&member), services(&world) {}
-
-void UnitPlacement::Signal(GrantStep step, Id prior) const {
-    if (grants && grants->dispatch) grants->dispatch(step, int(key.GetOwner()), unit, prior);
-}
-
-Id UnitPlacement::LocalVisibility(Simulation::Movement::Unit& moving, PlotCoord location, bool arriving) const {
-    if (services && services->ordinary.visibility_state)
-        return services->ordinary.visibility_state(*actor, location, arriving);
-    if (!grants) return 0;
-    const auto& game = grants->game;
-    if (grants->locally_visible) {
-        if (!grants->locally_visible(*unit, location, arriving)) return 0;
-        const auto& revealed = grants->placement.revealed_state;
-        return arriving && revealed ? revealed(location) : 2;
-    }
-    auto* manager = game.visibility;
-    const auto local = game.processor.local_player;
-    const auto viewer = local == -1 ? game.local_observer : local;
-    if (!manager) return 0;
-    if (arriving && local != -1) {
-        if (local == int(key.GetOwner())) return 2;
-        const auto& owner = manager->GetVisibility(int(key.GetOwner()));
-        if (owner.HasOutgoingVisibilityTo(local) && !owner.HasOutgoingVisibilityBlocker(local)) return 2;
-    }
-    if (viewer != 1000 && !manager->IsValid(viewer)) return 0;
-    const auto& sight = manager->GetVisibility(viewer);
-    TurnUnit view{moving, unit->health, operations, {}, nullptr, location, unit->type,
-                  unit->hero_class, unit->IsHuman(game)};
-    return sight.IsVisible(location) && sight.IsVisible(&view)
-        ? static_cast<Id>(sight.GetRevealedState(location)) : 0;
-}
-
-void UnitPlacement::Report(const PlacementReport& report) const {
-    if (services && services->ordinary.report) services->ordinary.report(*actor, report);
-    else if (grants && grants->placement.report) grants->placement.report(*unit, report);
-}
-
-void UnitPlacement::CityChanged(const GameCore::Map::IInstance::Plot& p, bool arrival) const {
-    if (!grants || !grants->plot) return;
-    const auto& placement = grants->placement;
-    if (!placement.report && !placement.city_unit_changed && !(services && services->ordinary.report)) return;
-    const auto attributes = grants->plot(*unit, p);
-    if (!attributes.city && !attributes.district) return;
-    if (placement.city_unit_changed && attributes.owning_city.IsValid())
-        placement.city_unit_changed(attributes.owning_city);
-    const Hash event = attributes.city ? (arrival ? 0x89facdc3u : 0x8ee31e6fu)
-                                       : (arrival ? 0xc1f57315u : 0x4ce3627au);
-    Report({.event = event, .location = p.location,
-            .target = attributes.city ? attributes.owning_city : attributes.district_id});
-}
-
-Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
-    const auto initial = operations.location;
-    Id status = 1;
-    if (options & 1) {
-        PlotCoord alternate = invalid;
-        status = rules
-            ? rules->IsValidLocation(actor->unit, destination, validation, &alternate, INT32_MAX, {})
-            : services
-            ? services->validate(actor->unit, destination, validation, &alternate, INT32_MAX, {})
-            : grants->IsValidLocation(*unit, destination, validation, &alternate, INT32_MAX);
-        if (!status) return 0;
-        if (status == 2) destination = alternate;
-    }
-    Apply(initial, destination, options);
-    return status;
-}
-
-void UnitPlacement::Apply(PlotCoord initial, PlotCoord destination, Hash options) {
-    using enum GameCore::Unit::Placement::PLACEMENT_OPTIONS;
-    const auto from = operations.location;
-    if (!actor && !grants->game.map) {
-        operations.SetLocation(destination);
-        grants->game.GetSignals().unit_moved.Emit(unit, from, destination);
-        Signal(GrantStep::entry_effects, -1);
-        return;
-    }
-    if (actor && !actor->context.map) throw std::invalid_argument("missing operation map");
-    const auto& map = actor ? *actor->context.map : *grants->game.map;
-    const auto* dest = map.GetPlot(destination);
-    if (destination.IsValid() && (!dest || (!actor && !grants->plot && !placementMap(*grants))))
-        throw std::invalid_argument("missing placement destination");
-    if (actor && (!map.IsPlot(from) || !map.IsPlot(destination)))
-        throw std::invalid_argument("operation placement requires deployed units");
-
-    auto* effects = services ? &services->ordinary : nullptr;
-    auto* roster = bases ? bases->roster : nullptr;
-    auto* occupants = bases ? &bases->occupants : nullptr;
-    auto* counts = bases ? &bases->layer_zero_counts : nullptr;
-    if (grants) {
-        roster = actor ? &grants->players.at(int(key.GetOwner())) : &grants->State(int(key.GetOwner()));
-        occupants = &grants->occupants;
-        counts = &grants->layer_zero_counts;
-    }
-    auto& moving = actor ? actor->unit : roster->movement.units.at(key.GetID());
-    if (actor && roster) {
-        unit = &roster->units.at(key.GetID());
-        if (&unit->operations != &operations || &roster->movement.units.at(key.GetID()) != &moving)
-            throw std::invalid_argument("placement requires the live roster");
-    }
-    auto* sight = effects ? effects->unit_sight : nullptr;
-    if (!sight && grants) sight = grants->unit_sight;
-    const Id prior = from.IsValid() ? map.GetPlotIndex(from) : -1;
-    const bool was_embarked = moving.IsEmbarked();
-    const bool was_visible = from.IsValid() && LocalVisibility(moving, from, false);
-    Id layer = -1;
-    if (from.IsValid()) {
-        if (occupants) layer = occupants->RemoveUnit(key, from, -1);
-        else effects->remove(*actor, from);
-        if (layer == 0) {
-            --(*counts)[prior];
-            if (turn && !bases->owner.units) std::erase(bases->owner.plots[prior].layer_zero, turn);
-        }
-        if (layer != -1 && !destination.IsValid()) {
-            if (sight) sight->UpdateMap(*unit, from, false);
-            else Signal(GrantStep::remove_sight, prior);
-        }
-    }
-    operations.SetLocation(destination);
-    auto* formation = grants ? unit->EditFormation(*grants)
-        : roster && moving.formation ? roster->movement.formations.Find(*moving.formation) : nullptr;
-    if (formation) formation->location = destination;
-    if (actor && actor->formation && &actor->formation->formation != formation)
-        actor->formation->location = destination;
-    if (unit) unit->trade.plot = dest ? dest->index : -1;
-    if (!destination.IsValid()) return;
-    if (turn) {
-        turn->location = destination;
-        turn->plot = bases->end_plot ? bases->end_plot(dest->index) : nullptr;
-    }
-
-    bool open_water = false;
-    if (rules) {
-        const auto& tile = rules->plot(destination);
-        open_water = tile.water && !(tile.has_city_attributes && tile.IsDomainValid(moving.GetDomain()));
-    } else if (grants && (grants->plot || placementMap(*grants))) {
-        const auto tile = placementTile(*grants, *unit, *dest);
-        open_water = tile.water && !tile.city_domain_valid;
-    } else if (services && services->water) {
-        open_water = services->water(destination);
-    }
-    const bool transition = open_water
-        ? !was_embarked && (rules ? rules->CanEmbark(moving) : moving.can_embark) : was_embarked;
-    if (occupants) {
-        if (layer == -1) layer = grants ? DefaultLayer(*grants, *unit) : moving.layer;
-        moving.layer = layer;
-        if (unit) unit->layer = layer;
-        occupants->AddUnit(key, destination, layer, map);
-        if (layer == 0) {
-            ++(*counts)[map.GetPlotIndex(destination)];
-            if (turn && !bases->owner.units) bases->owner.plots[dest->index].layer_zero.push_back(turn);
-        }
-    } else effects->add(*actor, destination);
-
-    const Hash transition_type = !transition ? none : open_water ? 0x0fbb4f61u : 0x23c8f020u;
-    if (!from.IsValid() && grants && grants->placement.report) {
-        const auto& game = grants->game;
-        const Id observer = game.local_observer;
-        const bool team = !grants->types.at(unit->type).team_visibility ||
-            (static_cast<Hash>(observer) <= Initializer::scratch_id && game.GetPlayer(observer) &&
-             game.GetPlayer(int(key.GetOwner())) && (observer == int(key.GetOwner()) ||
-             (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(int(key.GetOwner())))));
-        Report({.event = 0xb8515a41, .location = destination, .transition = transition_type,
-            .charges = std::max(unit->build_charges, unit->GetReligion().GetSpreadCharges()),
-            .first_placement = true, .team_visible = team});
-    }
-    const auto complete = [&] {
-        if (actor) return actor->CompleteMovement();
-        if (!operations.GetNeedsMovementCompletion()) return;
-        operations.SetNeedsMovementCompletion(false);
-        Signal(GrantStep::movement_completed, prior);
-    };
-    const Id visibility_state = LocalVisibility(moving, destination, true);
-    const bool visible = visibility_state != 0;
-    auto* visibility = grants ? grants->game.visibility : nullptr;
-    const auto visibility_changed = [&] {
-        complete();
-        if (!(visibility && visibility->AreVisibilityUpdateMessagesDisabled()))
-            Report({.event = 0xc1300ee7, .location = destination, .visible = visible,
-                .was_visible = was_visible, .visibility_state = visibility_state, .first_placement = !from.IsValid()});
-    };
-    if (!was_visible && visible) visibility_changed();
-    if (transition) {
-        complete();
-        if (moving.IsEmbarked() != open_water) {
-            moving.embarked = open_water;
-            if (unit) unit->health.embarked = open_water;
-            if (turn) turn->health.embarked = open_water;
-            if (effects && effects->embark_changed) effects->embark_changed(*actor, open_water, from.IsValid());
-            else if (grants && grants->embark_changed) grants->embark_changed(*unit, open_water, from.IsValid());
-            GameCore::Rules::Placement::Instance::EmbarkedStateChange(
-                services ? services->player : roster->movement, key.GetID(), open_water, from.IsValid(),
-                services ? services->reports : grants->reports);
-        }
-    }
-    const bool air = moving.GetDomain() == 1;
-    const bool defer = from.IsValid() && ((options & PLACEMENT_MOVEMENT_IS_JUMP) || ((options & PLACEMENT_ADJACENT_IS_MOVE) &&
-        (air || map.GetPlotDistance(prior, dest->index) == 1)));
-    if (defer) {
-        operations.SetNeedsMovementCompletion(true);
-        PlacementReport moved{!air && (options & PLACEMENT_MOVEMENT_IS_JUMP) ? 0xcc6f2070u : 0xbe121408u,
-                              operations.location, transition_type, visible, was_visible};
-        if (air && (options & PLACEMENT_MOVEMENT_IS_CHILD)) {
-            if (grants && grants->placement.parent) moved.parent = grants->placement.parent(key);
-            else if (bases) moved.parent = bases->owner.pairing.GetParent(
-                {key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT});
-        }
-        if (moved.parent && !moved.parent->IsValid()) moved.parent.reset();
-        moved.moved.emplace(GameCore::Player::UnitID{key.GetOwner(), key.GetID()},
-                            moved.location, was_visible, visible, transition_type,
-                            moved.parent.value_or(GameCore::Player::ComponentID{}));
-        GameCore::Reporting::Event::Send(moved.event, moved.moved->Get());
-        Report(moved);
-    } else {
-        complete();
-        Report({0x9deb82e7, operations.location});
-    }
-    if (effects && effects->report_move) effects->report_move(*actor, from);
-    if (was_visible && !visible) visibility_changed();
-    else if (transition) complete();
-
-    if (sight) {
-        auto& subject = unit ? *unit : sight->units.State(int(key.GetOwner())).units.at(key.GetID());
-        sight->UpdateMap(subject, destination, true);
-    } else if (effects && effects->update_sight) effects->update_sight(*actor, destination);
-    else Signal(GrantStep::sight, prior);
-    if (effects && effects->entry) effects->entry->placed(int(key.GetOwner()), key.GetID(), from);
-    else if (grants && grants->entry) grants->entry->UnitMoved(*unit, from);
-    else if (effects && effects->improvement_moved) effects->improvement_moved(*actor, from);
-    else Signal(GrantStep::improvement_moved, prior);
-    Fortify::SetFortifyTurns(operations, 0);
-    PlacementPlot tile;
-    if (grants && grants->plot) tile = grants->plot(*unit, *dest);
-    if (tile.improvement || tile.fortification != 0) {
-        if (!tile.improvement_pillaged && tile.fortification > 0)
-            Fortify::SetFortifyTurns(operations, tile.fortification);
-    } else {
-        if (effects && effects->fortification_grants)
-            tile.building_fortification = effects->fortification_grants(destination);
-        for (const auto turns : tile.building_fortification)
-            if (turns > 0) Fortify::SetFortifyTurns(operations, turns);
-    }
-    if (grants && unit) grants->game.GetSignals().unit_moved.Emit(unit, from, destination);
-    if (effects && effects->aftermath) effects->aftermath(*actor, initial, from);
-    else Signal(GrantStep::entry_effects, prior);
-    CityChanged(*dest, true);
-    if (grants && grants->check_siege) grants->check_siege(operations.location, int(key.GetOwner()));
-    if (const auto* old = map.GetPlot(from)) CityChanged(*old, false);
-    auto* placement = grants ? &grants->placement : nullptr;
-    // XP2 vtable relocations 0x3ae3ab0 and 0x3ae3ab8.
-    if (placement && placement->rule_60) placement->rule_60(*unit, destination); // AwardPostMoveBonuses
-    if (placement && placement->rule_68) placement->rule_68(*unit, destination); // NotifyBarbarianApproach
-    auto* discovery = effects ? effects->discovery : nullptr;
-    if (!discovery && visibility) discovery = visibility->discovery;
-    if (discovery) discovery->after_placement(int(key.GetOwner()), key.GetID(), from);
-    else if (placement) {
-        if (placement->diplomacy) placement->diplomacy(*unit, from);
-        if (placement->units) placement->units(*unit, from);
+// Linux XP2 RVA 0x2c438f0
+void GameCore::Unit::Placement::CompleteMovement(GameCore::Formation::Instance* formation) {
+    const auto owner = formation->GetOwner();
+    auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    const uint count = formation->GetUnitCount();
+    for (uint index = 0; index < count; ++index) {
+        auto* unit = player.GetUnits().Find(formation->GetUnitID(index));
+        if (unit) CompleteMovement(unit);
     }
 }
 
-} // namespace Simulation::Initialization
+// Linux XP2 RVA 0x2c43960
+void GameCore::Unit::Placement::CompleteMovement(GameCore::Player::ComponentID id) {
+    if (id.IsValid() && id.GetType() == GameCore::Player::ComponentID::UNIT) {
+        auto* unit = GameCore::Unit::CManager::EditUnit(id);
+        if (unit) CompleteMovement(unit);
+    }
+}
+
+// Linux XP2 RVA 0x2c43290
+bool GameCore::Unit::Placement::CanShareLocation(
+    const GameCore::Unit::Instance* first, const GameCore::Unit::Instance* second) {
+    return false;
+}

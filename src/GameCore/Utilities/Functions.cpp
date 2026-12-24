@@ -1,83 +1,147 @@
+#include "FixedPointT.inl"
+
+#include "GameCore/Utilities/Functions.hpp"
+#include "Crypto/CRC.hpp"
 #include "Data/TypedVariant.hpp"
-#include "Database/Interfaces.hpp"
+#include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "GameCore/AI/Operation/OperationsListReader.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Utilities.hpp"
-#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Utilities/ShuffleArray.inl"
 
-#include <algorithm>
-#include <cstdint>
-#include <limits>
-#include <string>
+#include <EASTL/hash_map.h>
 
 namespace GameCore::Utilities {
-
-namespace {
-using GameCore::AI::Operation::OperationsListReader;
-
-int readOperationList(OperationList& list, const char* listName, int (*readBase)(OperationList&, const char*)) {
-    const unsigned capacity = list.capacity();
-    auto* db = Context::Globals::GetGameplayDatabase();
-    using Query = std::unique_ptr<Database::IDatabaseQuery1>;
-    Query count(db->Query(OperationsListReader::GetListSizeQuery(), -1));
-    if (count) {
-        count->Bind(1, listName, false);
-        count->Step();
-        list.reserve(static_cast<int>(capacity + count->GetInt(0)));
-    }
-    Query base(db->Query(OperationsListReader::GetBaseListQuery(), -1));
-    if (base) {
-        base->Bind(1, listName, false);
-        base->Step();
-        if (const char* parent = base->GetText(0)) readBase(list, parent);
-    }
-    if (!list.capacity()) return 0;
-
-    Query values(db->Query(OperationsListReader::GetValueQuery(), -1));
-    if (values) {
-        values->Bind(1, listName, false);
-        while (values->Step()) OperationsListReader::Apply(values.get(), list);
-    }
-    return static_cast<int>(list.size());
-}
-template<class Char>
-unsigned int hash_wide_string(const Char* text) {
-    if (!text) return UINT32_MAX;
-    const auto length = std::char_traits<Char>::length(text);
-    return GetLazyHasher().Calc(text, static_cast<std::int32_t>(length * sizeof(Char)), UINT32_MAX);
-}
-} // namespace
-
-// Linux XP2 RVA 0x2165f30
-template<> int LoadSortedList<OperationList, OperationsListReader>(OperationList& list, const char* listName) {
-    return readOperationList(list, listName, LoadSortedList<OperationList, OperationsListReader>);
-}
-
-// Linux XP2 RVA 0x2166120
-template<> int ModifySortedList<OperationList, OperationsListReader>(OperationList& list, const char* listName) {
-    return readOperationList(list, listName, ModifySortedList<OperationList, OperationsListReader>);
-}
-
-// Linux XP2 RVA 0x2d577c0
-Hash MakeHash(const char* name) {
-    return GetLazyHasher().CalcString(name, UINT32_MAX);
-}
+eastl::hash_map<uint, AliasArray> ms_KeyAliasMap;
+extern const AliasArray ms_kEmptyAliasArray{};
 
 // Linux XP2 RVA 0x2d577e0
-unsigned int MakeHash(const char16_t* pszString) {
-    return hash_wide_string(pszString);
+uint MakeHash(const char16 * pszString) {
+    return GetLazyHasher().CalcString(
+        reinterpret_cast<const unsigned short *>(pszString), UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2d57800
-unsigned int MakeHash(const wchar_t* pszString) {
-    return hash_wide_string(pszString);
+uint MakeHash(const wchar_t * pszString) {
+    return GetLazyHasher().CalcString(reinterpret_cast<const uint32_t *>(pszString), UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2d57890
+void MakeShuffledArray(int * piShuffle, int iNum, GameCore::Random & rand_wincompatible) {
+    if (iNum > 0) {
+        for (int i = 0; i < iNum; ++i) piShuffle[i] = i;
+    }
+    ShuffleArray<int>(piShuffle, iNum, rand_wincompatible);
+}
+
+// Linux XP2 RVA 0x2d578f0
+int ClampToInt(int64 iNum) {
+    if (iNum > INT_MAX) return INT_MAX;
+    if (iNum < -INT_MAX) return -INT_MAX;
+    return static_cast<int>(iNum);
+}
+
+// Linux XP2 RVA 0x2d57930
+int ScaleByPercentageClamped(int iNum, int iMultiplier) {
+    return ClampToInt(static_cast<int64>(iNum) * iMultiplier / 100);
+}
+
+// Linux XP2 RVA 0x2d57970
+int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
+    if (iDivisor == 0) return ClampToInt(iNum);
+    return ClampToInt(static_cast<int64>(iNum) * 100 / iDivisor);
+}
+
+// Linux XP2 RVA 0x2d57990
+int ComputeTurnsLeft(int iProgressRequired, GameCore::FixedPoint xProgressSoFar,
+                     GameCore::FixedPoint xProgressPerTurn) {
+    GameCore::FixedPoint xProductionLeft;
+    GameCore::FixedPoint xRequired(iProgressRequired);
+    xProductionLeft = xRequired - xProgressSoFar;
+
+    if (xProgressPerTurn <= GameCore::FixedPoint(0)) return -1;
+    if (xProductionLeft <= GameCore::FixedPoint(0)) return 1;
+
+    GameCore::FixedPoint xTurnsLeft = xProductionLeft / xProgressPerTurn;
+    if (xTurnsLeft.AsInt() * xProgressPerTurn.AsFloat() < xProductionLeft.AsFloat())
+        return xTurnsLeft.AsInt() + 1;
+    return xTurnsLeft.AsInt();
+}
+
+// Linux XP2 RVA 0x2d57aa0
+int ComputePercentComplete(int iProgressRequired, GameCore::FixedPoint xProgressSoFar) {
+    GameCore::FixedPoint xPercentComplete;
+    if (iProgressRequired <= 0) return -1;
+
+    xPercentComplete = (xProgressSoFar * GameCore::FixedPoint(100)) /
+        GameCore::FixedPoint(iProgressRequired);
+    const int iPercentComplete = xPercentComplete.AsInt();
+    return iPercentComplete < 100 ? iPercentComplete : 100;
+}
+
+// Linux XP2 RVA 0x2d57b40
+const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,
+                                       uint uiParamType, uint uiParamTypeAlias) {
+    const Data::TypedVariant * pkVariant = kParameters.FindVariant(uiParamType);
+    if (pkVariant) return pkVariant;
+    return kParameters.FindVariant(uiParamTypeAlias);
+}
+
+// Linux XP2 RVA 0x2d57b70
+const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,
+                                       uint uiParamType) {
+    const Data::TypedVariant * pkVariant = kParameters.FindVariant(uiParamType);
+    if (pkVariant) return pkVariant;
+    const AliasArray & aAliasArray = GetAliasArray(uiParamType);
+    for (uint key : aAliasArray) {
+        pkVariant = kParameters.FindVariant(key);
+        if (pkVariant) return pkVariant;
+    }
+    return pkVariant;
+}
+
+// Linux XP2 RVA 0x2d57c60
+void RegisterAlias(uint uiParamType, uint uiParamAlias) {
+    auto itr = ms_KeyAliasMap.find(uiParamType);
+    if (itr != ms_KeyAliasMap.end()) {
+        for (uint key : (*itr).second) {
+            if (key == uiParamAlias) return;
+        }
+    } else {
+        auto inserted = ms_KeyAliasMap.insert(uiParamType);
+        (*inserted.first).second.push_back(uiParamAlias);
+        return;
+    }
+    (*itr).second.push_back(uiParamAlias);
+}
+
+// Linux XP2 RVA 0x2d57dc0
+uint GetNumberOrHash(const Data::TypedVariant * pkVariant) {
+    if (!pkVariant) return 0;
+    const char * pszValue = static_cast<const char *>(*pkVariant);
+    if (!pszValue) return static_cast<uint>(*pkVariant);
+    if (*pszValue == '\0') return 0;
+    return MakeHash(pszValue);
+}
+
+// Linux XP2 RVA 0x2d57820
+uint GetChecksumSeed() { return UINT32_MAX; }
+
+// Linux XP2 RVA 0x2d57830
+uint MakeChecksum(const void * data, uint size, uint seed) {
+    return GetLazyHasher().Calc(data, static_cast<std::int32_t>(size), seed);
 }
 
 // Linux XP2 RVA 0x2d57860
-unsigned int MakeChecksum(const void* pvData, unsigned int uiSize) {
-    return MakeChecksum(pvData, uiSize, GetChecksumSeed());
+uint MakeChecksum(const void * pvData, uint uiSize) {
+    return GetLazyHasher().Calc(pvData, static_cast<std::int32_t>(uiSize), UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2d578c0
+int Range(int value, int low, int high) {
+    if (value < low) return low;
+    return value <= high ? value : high;
 }
 
 // Linux XP2 RVA 0x2d578d0
@@ -87,34 +151,28 @@ float Range(float fNum, float fLow, float fHigh) {
 }
 
 // Linux XP2 RVA 0x2d57910
-int ClampToPositveInt(int64_t iNum) {
-    return static_cast<int>(std::clamp<std::int64_t>(iNum, 0, std::numeric_limits<int>::max()));
+int ClampToPositveInt(int64 iNum) {
+    if (iNum <= std::numeric_limits<int>::max()) {
+        if (iNum <= 0) return 0;
+        return static_cast<int>(iNum);
+    }
+    return std::numeric_limits<int>::max();
 }
 
-// Linux XP2 RVA 0x2d57970
-int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
-    const std::int64_t value = iNum;
-    return Simulation::Eras::ClampToInt(iDivisor ? value * 100 / iDivisor : value);
-}
-
-// Linux XP2 RVA 0x2d57b40
-const ::Data::TypedVariant* FindVariant(const ::Data::TypedVariantKeyedContainer& kParameters,
-                                        unsigned int uiParamType,
-                                        unsigned int uiParamTypeAlias) {
-    if (const auto* variant = kParameters.FindVariant(uiParamType)) return variant;
-    return kParameters.FindVariant(uiParamTypeAlias);
+// Linux XP2 RVA 0x2d57bf0
+const AliasArray& GetAliasArray(uint uiParamType) {
+    const auto it = ms_KeyAliasMap.find(uiParamType);
+    if (it != ms_KeyAliasMap.end()) return (*it).second;
+    return ms_kEmptyAliasArray;
 }
 
 // Linux XP2 RVA 0x2d57d30
-unsigned int GetAlias(unsigned int uiParamType) {
-    const auto& aliases = GetAliasArray(uiParamType);
-    return aliases.empty() ? 0 : aliases.front();
+uint GetAlias(uint uiParamType) {
+    auto it = ms_KeyAliasMap.find(uiParamType);
+    const bool found = it != ms_KeyAliasMap.end();
+    uint alias = 0;
+    if (found && (*it).second.size()) alias = (*it).second.front();
+    return alias;
 }
 
-template<class Char>
-unsigned int hash_wide_string(const Char* text) {
-    if (!text) return UINT32_MAX;
-    const auto length = std::char_traits<Char>::length(text);
-    return GetLazyHasher().Calc(text, static_cast<std::int32_t>(length * sizeof(Char)), UINT32_MAX);
-}
 } // namespace GameCore::Utilities

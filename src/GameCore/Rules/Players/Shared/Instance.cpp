@@ -1,51 +1,64 @@
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
-#include "Database/Interfaces.hpp"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Agenda.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-
-#include <memory>
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Rules::Players::Shared {
 
 // Linux XP2 RVA 0x26ae6b0
 Instance::Instance() = default;
 
-const Simulation::Movement::Units& Instance::units() const { return bindings.value().units; }
+} // namespace GameCore::Rules::Players::Shared
 
-const GameCore::Formation::Instance& Instance::formation() const { return bindings.value().formation; }
+namespace GameCore::Rules::Players::Shared {
 
-const GameCore::Map::IInstance& Instance::map() const { return bindings.value().map; }
-
-Instance::Instance(const GameCore::Map::IInstance& map,
-                   const GameCore::Formation::Instance& formation,
-                   const Simulation::Movement::Units& units,
-                   int owner, int layer)
-    : bindings(Bindings{map, formation, units}),
-      owner(owner), layer(layer) {}
+// Linux XP2 RVA 0x26ae6c0
+bool Instance::AreOnSameTeam(PlayerTypes first, PlayerTypes second) {
+    const auto& players = Player::Manager::Get();
+    const auto* a = players.GetValidPlayer(first);
+    const auto* b = players.GetValidPlayer(second);
+    if (a && b) {
+        if (first == second) return true;
+        const auto teamA = a->GetTeam();
+        const auto teamB = b->GetTeam();
+        if (teamA != TeamTypes::NO_TEAM && teamB != TeamTypes::NO_TEAM && teamA == teamB)
+            return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x26ae740
 const char* Instance::GetAgendaName(const char* szAgendaModifierID) {
-    if (!szAgendaModifierID || !Context::Globals::GetContext()) return nullptr;
-    auto* db = Context::Globals::GetGameplayDatabase();
-    if (!db) return nullptr;
-    using Query = std::unique_ptr<Database::IDatabaseQuery1>;
-    Query traitQuery(db->Query("SELECT TraitType FROM TraitModifiers WHERE ModifierID = ?", -1));
-    if (!traitQuery) return nullptr;
-    traitQuery->Bind(1, szAgendaModifierID, false);
-    while (traitQuery->Step()) {
-        const char* trait = traitQuery->GetText(0);
-        if (!trait) continue;
-        Query agendaQuery(db->Query("SELECT AgendaType FROM AgendaTraits WHERE TraitType = ?", -1));
-        if (!agendaQuery) continue;
-        agendaQuery->Bind(1, trait, false);
-        while (agendaQuery->Step()) {
-            const char* agendaType = agendaQuery->GetText(0);
-            if (!agendaType || !Context::Globals::GetDefinitions()) continue;
-            if (const auto* agenda = Definitions::GetAgendaDefinitions().Find(Utilities::MakeHash(agendaType)))
-                return agenda->GetName();
+    if (szAgendaModifierID) {
+        auto* db = Context::Globals::GetGameplayDatabase();
+        Database::QueryPtr traitQuery(
+            db->Query("SELECT TraitType FROM TraitModifiers WHERE ModifierID = ?", -1));
+        if (traitQuery) {
+            traitQuery->BindText(1, szAgendaModifierID, -1);
+            while (traitQuery->Step()) {
+                const char* trait = traitQuery->GetText(0);
+                if (!trait) continue;
+
+                Database::QueryPtr agendaQuery(db->Query(
+                    "SELECT AgendaType FROM AgendaTraits WHERE TraitType = ?", -1));
+                if (agendaQuery) {
+                    agendaQuery->BindText(1, trait, -1);
+                    while (agendaQuery->Step()) {
+                        const char* agendaType = agendaQuery->GetText(0);
+                        if (!agendaType) continue;
+                        const auto& agendas = Definitions::GetAgendaDefinitions();
+                        const auto* agenda = agendas.Find(Utilities::MakeHash(agendaType));
+                        if (agenda) return agenda->GetName();
+                    }
+                    agendaQuery->Reset();
+                }
+            }
+            traitQuery->Reset();
         }
     }
     return nullptr;

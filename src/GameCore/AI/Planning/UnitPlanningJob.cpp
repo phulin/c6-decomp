@@ -1,32 +1,20 @@
-#include "GameCore/AI/Planning/UnitPlanningJob.hpp"
+#include "GameCore/AI/Planning/UnitPlanningJob.inl"
 #include "GameCore/AI/Planning/Instance.hpp"
 
-#include <atomic>
+extern "C" int _InterlockedCompareExchange(volatile int * destination, int exchange, int comparand);
 
 namespace GameCore::AI::Planning {
 
-// Linux XP2 RVA 0x21b9ce0
-void UnitPlanningJob::Intialize(InstanceArray* planners, PlannerInUseVector* availablePlanners) {
-    m_planners = planners;
-    m_availablePlanners = availablePlanners;
-}
-
 // Linux XP2 RVA 0x21bc630
-UnitPlanningJob::UnitPlanningJob() noexcept = default;
-
-// Linux XP2 RVA 0x21bc6c0
-UnitPlanningJob::UnitPlanningJob(UnitPlanningJob&&) noexcept = default;
-
-// Linux XP2 RVA 0x21bc6f0
-UnitPlanningJob::~UnitPlanningJob() = default;
+UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlanners(nullptr) {}
 
 // Linux XP2 RVA 0x21bc710
-void UnitPlanningJob::Execute(uint32_t) {
-    const auto count = m_availablePlanners->size();
-    for (unsigned i = 0; i < count; ++i) {
-        long expected = 0;
-        if (std::atomic_ref(m_availablePlanners->at(i)).compare_exchange_strong(expected, 1))
-            m_planners->at(i).Execute();
+void UnitPlanningJob::Execute(const uint32) {
+    const uint uiPlannerCount = m_availablePlanners->size();
+    for (uint uiIndex = 0; uiIndex < uiPlannerCount; ++uiIndex) {
+        if (_InterlockedCompareExchange(
+                reinterpret_cast<volatile int *>(&m_availablePlanners->at(uiIndex)), 1, 0) == 0)
+            m_planners->at(uiIndex).Execute();
     }
 }
 

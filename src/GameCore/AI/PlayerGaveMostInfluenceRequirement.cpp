@@ -1,9 +1,8 @@
 #include "GameCore/AI/PlayerGaveMostInfluenceRequirement.hpp"
-
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameCore::AI {
 
@@ -14,14 +13,13 @@ GameRequirementAnalysis::DataPtr PlayerGaveMostInfluenceRequirement::InitializeD
 }
 
 // Linux XP2 RVA 0x20f08c0
-bool PlayerGaveMostInfluenceRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (analysis.Opponent == PlayerTypes{-1} || !analysis.Player) return false;
-    const auto* envoys = analysis.Player->game->GetSignals().envoys;
-    const int recipient = int(analysis.Opponent);
-    if (!envoys || !envoys->players.contains(recipient)) return false;
-    const int most = envoys->GetMostTokensReceived(recipient);
-    const int received = envoys->GetTokensReceived(recipient, analysis.Player->GetID());
-    return int(unsigned(received) + analysis.Count) > most;
+bool PlayerGaveMostInfluenceRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Opponent == GameCore::PlayerTypes::NO_PLAYER || !analysis.Player) return false;
+    const GameCore::Player::Instance& opponent =
+        GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
+    return opponent.GetInfluence().GetMostTokensReceived() <
+        opponent.GetInfluence().GetTokensReceived(analysis.Player->GetID()) + analysis.Count;
 }
 
 } // namespace GameCore::AI

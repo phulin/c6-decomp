@@ -1,175 +1,25 @@
 #include "GameCore/Lua/IMapPlotUnitList.hpp"
+#include "GameCore/Map/ComponentIDFixedVector.hpp"
+#include "lua_State.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cca200
-void IMapPlotUnitList::PushMethods(lua_State* L, int t) {
-    GameCore::Lua::detail::setMethod(L, t, "Units", lUnits);
-    GameCore::Lua::detail::setMethod(L, t, "UnitsAux", lUnitsAux);
-    GameCore::Lua::detail::setMethod(L, t, "GetCount", lGetCount);
-}
-
-// XP2 pending 0x2cca290
-int32_t IMapPlotUnitList::lUnits(lua_State * L) {
-    /* XP2 assembly
-    0x2cca290: push   rbx
-    0x2cca291: mov    rbx,rdi
-    0x2cca294: mov    esi,0x1
-    0x2cca299: xor    edx,edx
-    0x2cca29b: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cca2a0: mov    rsi,QWORD PTR [rip+0xe50bd9]        # 3b1ae80 <GameCore::Lua::IMapPlotUnitList::lUnitsAux(lua_State*)+0xe50ba0>
-    0x2cca2a7: lea    rcx,[rip+0x245c67]        # 2f0ff15 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots>+0xb5>
-    0x2cca2ae: mov    edx,0x1
-    0x2cca2b3: xor    r8d,r8d
-    0x2cca2b6: mov    rdi,rbx
-    0x2cca2b9: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cca2be: mov    esi,0x1
-    0x2cca2c3: mov    rdi,rbx
-    0x2cca2c6: call   1e46800 <lua_pushvalue(lua_State*, int)@plt>
-    0x2cca2cb: mov    eax,0x2
-    0x2cca2d0: pop    rbx
-    0x2cca2d1: ret
-    */
-    xp2::unimplemented(0x2cca290);
-}
-
-// XP2 pending 0x2cca2e0
-int32_t IMapPlotUnitList::lUnitsAux(lua_State * L) {
-    /* XP2 assembly
-    0x2cca2e0: push   rbp
-    0x2cca2e1: push   r15
-    0x2cca2e3: push   r14
-    0x2cca2e5: push   r13
-    0x2cca2e7: push   r12
-    0x2cca2e9: push   rbx
-    0x2cca2ea: push   rax
-    0x2cca2eb: mov    r15,rdi
-    0x2cca2ee: mov    esi,0x1
-    0x2cca2f3: mov    edx,0x1
-    0x2cca2f8: call   1ea7570 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cca2fd: mov    r13,rax
-    0x2cca300: mov    esi,0xffffd8ed
-    0x2cca305: mov    rdi,r15
-    0x2cca308: call   1e46800 <lua_pushvalue(lua_State*, int)@plt>
-    0x2cca30d: mov    rdi,r15
-    0x2cca310: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cca315: mov    ebx,eax
-    0x2cca317: mov    edx,0x1
-    0x2cca31c: mov    rdi,r15
-    0x2cca31f: mov    esi,ebx
-    0x2cca321: call   1efc9c0 <lua_rawgeti(lua_State*, int, int)@plt>
-    0x2cca326: mov    esi,0xffffffff
-    0x2cca32b: mov    rdi,r15
-    0x2cca32e: call   1f263c0 <lua_isnil(lua_State*, int)@plt>
-    0x2cca333: test   eax,eax
-    0x2cca335: mov    DWORD PTR [rsp+0x4],ebx
-    0x2cca339: je     2cca34a
-    0x2cca33b: mov    esi,0x1
-    0x2cca340: mov    rdi,r15
-    0x2cca343: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2cca348: jmp    2cca36b
-    0x2cca34a: mov    esi,0xffffffff
-    0x2cca34f: mov    rdi,r15
-    0x2cca352: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cca357: mov    ebx,eax
-    0x2cca359: mov    esi,0x1
-    0x2cca35e: mov    rdi,r15
-    0x2cca361: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2cca366: cmp    ebx,0xffffffff
-    0x2cca369: jne    2cca378
-    0x2cca36b: mov    rdi,r13
-    0x2cca36e: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x2cca373: cmp    eax,0x1
-    0x2cca376: sbb    ebx,ebx
-    0x2cca378: mov    rdi,r13
-    0x2cca37b: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x2cca380: xor    r12d,r12d
-    0x2cca383: cmp    ebx,eax
-    0x2cca385: jae    2cca400
-    0x2cca387: movsxd rbx,ebx
-    0x2cca38a: nop    WORD PTR [rax+rax*1+0x0]
-    0x2cca390: mov    rdi,r13
-    0x2cca393: mov    rsi,rbx
-    0x2cca396: call   1ed8ec0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::at(unsigned long) const@plt>
-    0x2cca39b: mov    rbp,rax
-    0x2cca39e: mov    rdi,rbp
-    0x2cca3a1: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x2cca3a6: test   al,al
-    0x2cca3a8: je     2cca3f0
-    0x2cca3aa: mov    rdi,rbp
-    0x2cca3ad: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x2cca3b2: mov    edi,eax
-    0x2cca3b4: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2cca3b9: mov    rdi,rax
-    0x2cca3bc: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x2cca3c1: mov    r14,rax
-    0x2cca3c4: mov    rdi,rbp
-    0x2cca3c7: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2cca3cc: mov    rdi,r14
-    0x2cca3cf: mov    esi,eax
-    0x2cca3d1: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x2cca3d6: mov    rbp,rax
-    0x2cca3d9: add    rbx,0x1
-    0x2cca3dd: test   rbp,rbp
-    0x2cca3e0: je     2cca3f4
-    0x2cca3e2: jmp    2cca402
-    0x2cca3e4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2cca3f0: add    rbx,0x1
-    0x2cca3f4: mov    rdi,r13
-    0x2cca3f7: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x2cca3fc: cmp    eax,ebx
-    0x2cca3fe: ja     2cca390
-    0x2cca400: xor    ebp,ebp
-    0x2cca402: mov    rdi,r15
-    0x2cca405: mov    esi,ebx
-    0x2cca407: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cca40c: mov    edx,0x1
-    0x2cca411: mov    rdi,r15
-    0x2cca414: mov    esi,DWORD PTR [rsp+0x4]
-    0x2cca418: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cca41d: test   rbp,rbp
-    0x2cca420: je     2cca433
-    0x2cca422: mov    rdi,r15
-    0x2cca425: mov    rsi,rbp
-    0x2cca428: call   1f911e0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::Push(lua_State*, GameCore::Unit::Instance*)@plt>
-    0x2cca42d: mov    r12d,0x1
-    0x2cca433: mov    eax,r12d
-    0x2cca436: add    rsp,0x8
-    0x2cca43a: pop    rbx
-    0x2cca43b: pop    r12
-    0x2cca43d: pop    r13
-    0x2cca43f: pop    r14
-    0x2cca441: pop    r15
-    0x2cca443: pop    rbp
-    0x2cca444: ret
-    */
-    xp2::unimplemented(0x2cca2e0);
-}
-
-// XP2 pending 0x2cca450
-int32_t IMapPlotUnitList::lGetCount(lua_State * L) {
-    /* XP2 assembly
-    0x2cca450: push   rbx
-    0x2cca451: mov    rbx,rdi
-    0x2cca454: mov    esi,0x1
-    0x2cca459: mov    edx,0x1
-    0x2cca45e: call   1ea7570 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cca463: mov    rdi,rax
-    0x2cca466: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x2cca46b: mov    rdi,rbx
-    0x2cca46e: mov    esi,eax
-    0x2cca470: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cca475: mov    eax,0x1
-    0x2cca47a: pop    rbx
-    0x2cca47b: ret
-    */
-    xp2::unimplemented(0x2cca450);
-}
-
 // Linux XP2 RVA 0x2cc4d50
-const char* IMapPlotUnitList::GetTypeName() { return "PlotUnitList"; }
+const char * IMapPlotUnitList::GetTypeName() { return "PlotUnitList"; }
 
 // Linux XP2 RVA 0x2cca480
-void IMapPlotUnitList::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+void IMapPlotUnitList::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cca200
+void IMapPlotUnitList::PushMethods(lua_State* L, int t) {
+    hks_pushnamedcclosure(L, lUnits, 0, "lUnits", 0);
+    lua_setfield(L, t, "Units");
+    hks_pushnamedcclosure(L, lUnitsAux, 0, "lUnitsAux", 0);
+    lua_setfield(L, t, "UnitsAux");
+    hks_pushnamedcclosure(L, lGetCount, 0, "lGetCount", 0);
+    lua_setfield(L, t, "GetCount");
+}
 
 } // namespace GameCore::Lua

@@ -1,4 +1,7 @@
 #include "GameCore/Tutorial/Instance.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Tutorial {
 
@@ -7,16 +10,17 @@ Instance::Instance(GameCore::Context::Instance * m_pkParent) {
     m_bIsCombatWarned = false;
 }
 
+} // namespace GameCore::Tutorial
+
+namespace GameCore::Tutorial {
+
 // Linux XP2 RVA 0x2c11e10
 Instance::~Instance() = default;
 
-// XP2 pending 0x2c11e20
-GameCore::Tutorial::TutorialResults Instance::OnUnitMoveTo(GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation) {
-    /* XP2 assembly
-    0x2c11e20: xor    eax,eax
-    0x2c11e22: ret
-    */
-    xp2::unimplemented(0x2c11e20);
-}
-
 } // namespace GameCore::Tutorial
+
+// Linux XP2 RVA 0x2c11e20
+GameCore::Tutorial::TutorialResults GameCore::Tutorial::Instance::OnUnitMoveTo(
+    Unit::Instance*, const PlotCoord&) {
+    return TUTORIAL_NO_ACTION;
+}

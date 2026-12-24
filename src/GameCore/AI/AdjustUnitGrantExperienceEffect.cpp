@@ -1,15 +1,21 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitGrantExperienceEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Simulation/FoundCity/Player.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -17,9 +23,11 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustUnitGrantExperienceEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    auto data = std::make_unique<XpData>();
-    data->m_amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
-    return data.release();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4934, 0x33, 0) XpData;
+    data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
+    return data;
 }
 
 // Linux XP2 RVA 0x20cde80
@@ -27,43 +35,40 @@ bool AdjustUnitGrantExperienceEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const XpData*>(baseData);
     if (!data) return false;
-    const int type = analysis.Unit ? analysis.Unit->GetType() : int(analysis.Unit1);
-    if (!analysis.Player) return true;
-    const auto add = [&](int threshold, int level) {
-        const auto fraction = data->m_amount < FixedPoint{0} ? FixedPoint{1}
-            : std::min(FixedPoint{1}, data->m_amount / FixedPoint{threshold});
-        const auto value = ValueManager::DiscountFixedAmount(fraction * FixedPoint{level},
-                                                              FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
-    };
-    // The simulator's Experience component carries the multiplier on live units.
-    const auto firstLevel = [] {
-        return int(3u * Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER());
-    };
-    if (type != -1) {
-        if (analysis.Unit) {
-            const auto& xp = analysis.Unit->GetExperience();
-            const int threshold = xp.GetExperienceForNextLevel();
-            add(threshold, xp.GetLevel());
-        } else {
-            add(firstLevel(), 1);
-        }
-    } else {
-        for (const auto& row : Definitions::GetUnitDefinitions()) {
-            const auto candidate = UnitTypes(row->GetCollectionIndex());
-            FixedPoint best{0};
-            for (const auto& [id, city] : analysis.Player->GetCities()->GetList())
-                best = std::max(best, city.GetCityBuildAI().CachedPresentValueOf(candidate));
-            if (best > FixedPoint{0}) add(firstLevel(), 1);
+
+    const GameCore::UnitTypes unitType = analysis.Unit ? analysis.Unit->GetType() : analysis.Unit1;
+
+    if (unitType != GameCore::UnitTypes{-1} && analysis.Player) {
+        int xpNeededForLevel = analysis.Unit
+            ? analysis.Unit->GetExperience().GetExperienceForNextLevel()
+            : GameCore::Unit::Experience::GetExperienceForLevel(1);
+        int currentLevel = analysis.Unit ? analysis.Unit->GetExperience().GetLevel() : 1;
+        const FixedPoint xpValue = data->m_amount >= FixedPoint{0}
+            ? std::min(data->m_amount / FixedPoint{xpNeededForLevel}, FixedPoint{1})
+            : FixedPoint{1};
+        const FixedPoint value = xpValue * FixedPoint{currentLevel};
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    } else if (analysis.Player) {
+        for (GameCore::Definition::Unit* const& unit : GameCore::Definitions::GetUnitDefinitions()) {
+            const GameCore::UnitTypes unitType = static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex());
+            FixedPoint unitValue{0};
+            for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
+                unitValue = std::max(unitValue, city.GetCityBuildAI().CachedPresentValueOf(unitType));
+            }
+            if (unitValue > FixedPoint{0}) {
+                const int xpNeededForLevel = GameCore::Unit::Experience::GetExperienceForLevel(1);
+                const int currentLevel = 1;
+                const FixedPoint xpValue = data->m_amount >= FixedPoint{0}
+                    ? std::min(data->m_amount / FixedPoint{xpNeededForLevel}, FixedPoint{1})
+                    : FixedPoint{1};
+                const FixedPoint value = xpValue * FixedPoint{currentLevel};
+                analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+                    value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+            }
         }
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20df0e0
-AdjustUnitGrantExperienceEffect::XpData::XpData() = default;
-
-// Linux XP2 RVA 0x20e1a40
-AdjustUnitGrantExperienceEffect::XpData::~XpData() = default;
 
 } // namespace GameCore::AI

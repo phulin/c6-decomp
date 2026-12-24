@@ -25,10 +25,10 @@ unordered_set utility vector""".split()
 EASTL = """vector map fixed_vector list fixed_list hash_map hash_set string string_view""".split()
 
 
-def default_members(native):
+def default_members(root):
     """A builder can emit both the default constructor and a virtual destructor."""
     result = {}
-    with (native / "ports.tsv").open() as stream:
+    with (root / "data/ports.tsv").open() as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             if row["evidence"] != "defaulted":
                 continue
@@ -49,31 +49,31 @@ def default_members(native):
     return result
 
 
-def inline_definitions(native):
+def inline_definitions(root):
     """Place recovered inline definitions after their owning declarations."""
     result = {}
-    with (native / "ports.tsv").open() as stream:
+    with (root / "data/ports.tsv").open() as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             if row["evidence"] not in {"inline", "source-inline"}:
                 continue
             source = Path(row["output"]).relative_to("src")
             inl = source.with_suffix(".inl")
             marker = f"// Linux XP2 RVA {row['rva']}\n"
-            caller = native / row["output"]
-            if not (native / "src" / inl).is_file():
+            caller = root / row["output"]
+            if not (root / "src" / inl).is_file():
                 # A header-only method may be emitted in a consumer even if
                 # its own source file never calls it. Require a unique body
                 # belonging to a header that the consumer includes directly.
                 headers = re.findall(r'^#include "([^"]+\.hpp)"$', caller.read_text(), re.M)
                 candidates = {Path(h).with_suffix(".inl") for h in headers}
-                owners = [path for path in candidates if (native / "src" / path).is_file()
-                          and marker in (native / "src" / path).read_text()]
+                owners = [path for path in candidates if (root / "src" / path).is_file()
+                          and marker in (root / "src" / path).read_text()]
                 if len(owners) != 1:
                     raise ValueError(f"{row['rva']} expected a unique inline definition in {caller}")
                 inl, = owners
             header_path = str(inl.with_suffix(".hpp"))
             if header_path not in result:
-                body = (native / "src" / inl).read_text()
+                body = (root / "src" / inl).read_text()
                 # A separate include already supplies the definitions. Pasting
                 # them into a generated header defeats the file's pragma once.
                 if caller.is_file() and f'#include "{inl}"' in caller.read_text().splitlines():
@@ -454,8 +454,8 @@ class Tree:
         common.append('#include "EastlHashes.hpp"')
         write(dest / "Libraries.hpp", "\n".join(common) + "\n")
         index = []
-        inline = inline_definitions(ROOT / "native")
-        defaults = default_members(ROOT / "native")
+        inline = inline_definitions(ROOT)
+        defaults = default_members(ROOT)
         for name, o in sorted(self.nodes.items()):
             strong = sorted(self.dependencies[name])
             soft = sorted(self.soft[name].difference(strong))

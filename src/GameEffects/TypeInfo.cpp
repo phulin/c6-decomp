@@ -1,48 +1,43 @@
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "Types/guid_t.hpp"
 
-#include <cstdio>
+#include "GameEffects/IBeliefInterface.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IGovernorInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IPlotYieldsInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+
+#include "Platform/String.hpp"
 #include <cstring>
 
-namespace GameEffects {
-namespace {
-
 // Linux XP2 RVA 0x233cdc0
-void AssignOrClear(std::string& field, const char* text) {
+static void AssignOrClear(std::string& field, const char* text) {
     if (text) field.assign(text);
     else field.clear();
 }
 
-void Append(std::string& field, const char* text) {
-    if (!text) return;
-    if (!field.empty()) field += ',';
-    field += text;
-}
-
-std::string GuidString(const ObjectTypeId& id) {
-    const auto& b = id.bytes;
-    char text[39];
-    std::snprintf(text, sizeof text,
-        "{%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X}",
-        b[3], b[2], b[1], b[0], b[5], b[4], b[7], b[6], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]);
-    return text;
-}
-} // namespace
+namespace GameEffects {
 
 // Linux XP2 RVA 0x2456880
-TypeInfoArgument::TypeInfoArgument(const TypeInfoArgument&) = default;
+// TypeInfoArgument uses its implicit copy constructor.
 
 // Linux XP2 RVA 0x233ccc0
-TypeInfoArgument::TypeInfoArgument(const char* name) { AssignOrClear(m_Name, name); }
-
-// Linux XP2 RVA 0x2438e00
-TypeInfoArgument::~TypeInfoArgument() = default;
-
-// Linux XP2 RVA 0x2438e70
-void TypeInfoArgument::operator delete(TypeInfoArgument* value, std::destroying_delete_t) noexcept {
-    value->~TypeInfoArgument();
-    ::operator delete(value);
+TypeInfoArgument::TypeInfoArgument(const char* name) : m_Required(false) {
+    AssignOrClear(m_Name, name);
 }
+
+// Clang emits both the complete and deleting virtual destructors.
+// Linux XP2 RVA 0x2438e00
+// Linux XP2 RVA 0x2438e70
+TypeInfoArgument::~TypeInfoArgument() = default;
 
 // Linux XP2 RVA 0x233ce20
 TypeInfoArgument& TypeInfoArgument::Name(const char* value) {
@@ -147,10 +142,10 @@ const char* TypeInfoArgument::GetDatabaseKind() const { return m_DatabaseKind.c_
 bool TypeInfoArgument::HasDatabaseKind() const { return !m_DatabaseKind.empty(); }
 
 // Linux XP2 RVA 0x241b550
-TypeInfo::TypeInfo() = default;
+// TypeInfo uses its implicit default constructor.
 
 // Linux XP2 RVA 0x241b5a0
-TypeInfo::~TypeInfo() = default;
+// TypeInfo uses its implicit destructor.
 
 // Linux XP2 RVA 0x23376f0
 TypeInfo& TypeInfo::CommonName(const char* value) {
@@ -178,7 +173,10 @@ bool TypeInfo::HasDescription() const { return !m_Description.empty(); }
 
 // Linux XP2 RVA 0x233d050
 TypeInfo& TypeInfo::Tag(const char* value) {
-    Append(m_Tags, value);
+    if (value) {
+        if (!m_Tags.empty()) m_Tags.append(",");
+        m_Tags.append(value);
+    }
     return *this;
 }
 
@@ -190,7 +188,10 @@ bool TypeInfo::HasTags() const { return !m_Tags.empty(); }
 
 // Linux XP2 RVA 0x233d0c0
 TypeInfo& TypeInfo::GameCapability(const char* value) {
-    Append(m_GameCapabilities, value);
+    if (value) {
+        if (!m_GameCapabilities.empty()) m_GameCapabilities.append(",");
+        m_GameCapabilities.append(value);
+    }
     return *this;
 }
 
@@ -201,13 +202,21 @@ const char* TypeInfo::GetGameCapabilities() const { return m_GameCapabilities.c_
 bool TypeInfo::HasGameCapabilities() const { return !m_GameCapabilities.empty(); }
 
 // Linux XP2 RVA 0x233d130
-TypeInfo& TypeInfo::ContextInterface(const ObjectTypeId& id) {
-    return ContextInterface(GuidString(id).c_str());
+TypeInfo& TypeInfo::ContextInterface(const ModifierObjectTypeId& id) {
+    const auto& b = id.data4;
+    char text[64] = {};
+    Platform::sprintf(text,
+        "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
+        static_cast<unsigned long>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+    return ContextInterface(text);
 }
 
 // Linux XP2 RVA 0x233d1d0
 TypeInfo& TypeInfo::ContextInterface(const char* value) {
-    Append(m_ContextInterfaces, value);
+    if (value) {
+        if (!m_ContextInterfaces.empty()) m_ContextInterfaces.append(",");
+        m_ContextInterfaces.append(value);
+    }
     return *this;
 }
 
@@ -219,13 +228,21 @@ bool TypeInfo::HasContextInterfaces() const { return !m_ContextInterfaces.empty(
 
 // Linux XP2 RVA 0x233d2e0
 TypeInfo& TypeInfo::SubjectInterface(const char* value) {
-    Append(m_SubjectInterfaces, value);
+    if (value) {
+        if (!m_SubjectInterfaces.empty()) m_SubjectInterfaces.append(",");
+        m_SubjectInterfaces.append(value);
+    }
     return *this;
 }
 
 // Linux XP2 RVA 0x233d240
-TypeInfo& TypeInfo::SubjectInterface(const ObjectTypeId& id) {
-    return SubjectInterface(GuidString(id).c_str());
+TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
+    const auto& b = id.data4;
+    char text[64] = {};
+    Platform::sprintf(text,
+        "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
+        static_cast<unsigned long>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+    return SubjectInterface(text);
 }
 
 // Linux XP2 RVA 0x2327a30
@@ -242,70 +259,64 @@ TypeInfoArgument& TypeInfo::Argument(const char* value) {
 }
 
 // Linux XP2 RVA 0x2327a50
-const std::vector<TypeInfoArgument>& TypeInfo::GetArguments() const { return m_Arguments; }
+const TypeInfo::ArgumentList& TypeInfo::GetArguments() const { return m_Arguments; }
+
+template<class Interface>
+TypeInfo& TypeInfo::ContextInterface() {
+    return ContextInterface(Interface::GetInterfaceTypeId());
+}
+
+template<class Interface>
+TypeInfo& TypeInfo::SubjectInterface() {
+    return SubjectInterface(Interface::GetInterfaceTypeId());
+}
 
 // Linux XP2 RVA 0x2426070
-template<>
-TypeInfo& TypeInfo::ContextInterface<IBeliefInterface>() { return ContextInterface(IBeliefInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::ContextInterface<IBeliefInterface>();
 
 // Linux XP2 RVA 0x2422990
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IUnitInterface>() { return SubjectInterface(IUnitInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IUnitInterface>();
 
 // Linux XP2 RVA 0x2424f20
-template<>
-TypeInfo& TypeInfo::SubjectInterface<ICityInterface>() { return SubjectInterface(ICityInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<ICityInterface>();
 
 // Linux XP2 RVA 0x24268e0
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IPlotInterface>() { return SubjectInterface(IPlotInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IPlotInterface>();
 
 // Linux XP2 RVA 0x2428950
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IGovernorInterface>() { return SubjectInterface(IGovernorInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IGovernorInterface>();
 
 // Linux XP2 RVA 0x2429da0
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IProposedCombatInterface>() { return SubjectInterface(IProposedCombatInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IProposedCombatInterface>();
 
 // Linux XP2 RVA 0x2429dd0
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IGameInterface>() { return SubjectInterface(IGameInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IGameInterface>();
 
 // Linux XP2 RVA 0x241f070
-template<>
-TypeInfo& TypeInfo::ContextInterface<IGameInterface>() { return ContextInterface(IGameInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::ContextInterface<IGameInterface>();
 
 // Linux XP2 RVA 0x241f210
-template<>
-TypeInfo& TypeInfo::ContextInterface<ITeamInterface>() { return ContextInterface(ITeamInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::ContextInterface<ITeamInterface>();
 
 // Linux XP2 RVA 0x241f330
-template<>
-TypeInfo& TypeInfo::ContextInterface<ICityInterface>() { return ContextInterface(ICityInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::ContextInterface<ICityInterface>();
 
 // Linux XP2 RVA 0x241f370
-template<>
-TypeInfo& TypeInfo::ContextInterface<IPlayerInterface>() { return ContextInterface(IPlayerInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::ContextInterface<IPlayerInterface>();
 
 // Linux XP2 RVA 0x241f3f0
-template<>
-TypeInfo& TypeInfo::ContextInterface<IUnitInterface>() { return ContextInterface(IUnitInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::ContextInterface<IUnitInterface>();
 
 // Linux XP2 RVA 0x241f0a0
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IPlotYieldsInterface>() { return SubjectInterface(IPlotYieldsInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IPlotYieldsInterface>();
 
 // Linux XP2 RVA 0x241f1d0
-template<>
-TypeInfo& TypeInfo::SubjectInterface<ICombatResultsInterface>() { return SubjectInterface(ICombatResultsInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<ICombatResultsInterface>();
 
 // Linux XP2 RVA 0x241f240
-template<>
-TypeInfo& TypeInfo::SubjectInterface<IPlayerInterface>() { return SubjectInterface(IPlayerInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<IPlayerInterface>();
 
 // Linux XP2 RVA 0x241f2c0
-template<>
-TypeInfo& TypeInfo::SubjectInterface<ITeamInterface>() { return SubjectInterface(ITeamInterface::GetInterfaceTypeId()); }
+template TypeInfo& TypeInfo::SubjectInterface<ITeamInterface>();
 
 } // namespace GameEffects

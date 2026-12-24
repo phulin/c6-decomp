@@ -1,8 +1,14 @@
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Collections/AllArtifactExtractions.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameEffects/Objects/ArtifactExtraction.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
 namespace GameEffects::Collections {
 
@@ -10,31 +16,27 @@ namespace GameEffects::Collections {
 const char* AllArtifactExtractions::GetTypeName() { return "COLLECTION_ALL_ARTIFACT_EXTRACTIONS"; }
 
 // Linux XP2 RVA 0x233e050
-void AllArtifactExtractions::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// Linux XP2 RVA 0x233e060
-bool AllArtifactExtractions::GetItems(Simulation::Modifiers::Objects&) {
-    return true;
-}
-
-// Linux XP2 RVA 0x2457270
-AllArtifactExtractions::AllArtifactExtractions(Simulation::Modifiers::Events::PlotEvents& data)
-    : data_(data) {}
+void AllArtifactExtractions::GetTypeInfo(TypeInfo&) {}
 
 // Linux XP2 RVA 0x233dfc0
 // Linux XP2 RVA 0x233e020
 AllArtifactExtractions::~AllArtifactExtractions() {
-    if (m_OnExtraction) m_OnExtraction();
+    m_OnExtraction.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x233e060
+bool AllArtifactExtractions::GetItems(ModifierObjectReferenceList& items) {
+    return true;
 }
 
 // Linux XP2 RVA 0x233e070
-bool AllArtifactExtractions::OnInitialize() {
-    if (m_OnExtraction) m_OnExtraction();
-    m_OnExtraction = data_.Grants().game.GetSignals().artifact_extracted.Subscribe(
+bool AllArtifactExtractions::OnInitialize(const CollectionParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnExtraction = signals.OnArtifactExtracted.Subscribe(
         // Linux XP2 RVA 0x23f9e40
-        [this](const auto*, const GameCore::Map::IInstance::Plot* plot, int) {
-            if (plot) AddItem(Simulation::Modifiers::Events::MakeObject(
-                data_.objects, plot->location, data_.Grants().game.GetCurrentGameTurn()));
+        [this](GameCore::Unit::Instance*, GameCore::Map::Plot::Instance* plot, GameCore::GreatWorkTypes) {
+            if (plot == nullptr) return;
+            SimpleCollection::AddItem(MakeObject(plot->GetLocation(), GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()));
         });
     return true;
 }

@@ -1,59 +1,111 @@
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
-#include "XP2/Types.hpp"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Localization/Functions.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d317b0
-void PromoteUnit::Construct() {
-    /* XP2 assembly
-    0x2d317b0: push   r14
-    0x2d317b2: push   rbx
-    0x2d317b3: push   rax
-    0x2d317b4: mov    rbx,rdi
-    0x2d317b7: mov    esi,0x2ba6e111
-    0x2d317bc: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d317c1: mov    rax,QWORD PTR [rip+0xde4c68]        # 3b16430 <vtable for GameCore::Reporting::Notification::PromoteUnit+0x1fe40>
-    0x2d317c8: add    rax,0x10
-    0x2d317cc: mov    QWORD PTR [rbx],rax
-    0x2d317cf: lea    rdi,[rbx+0x1a0]
-    0x2d317d6: call   1f33080 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2d317db: add    rsp,0x8
-    0x2d317df: pop    rbx
-    0x2d317e0: pop    r14
-    0x2d317e2: ret
-    0x2d317e3: mov    r14,rax
-    0x2d317e6: mov    rdi,rbx
-    0x2d317e9: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d317ee: mov    rdi,r14
-    0x2d317f1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d317b0);
+static PoolType ms_InstancePool;
+
+// Linux XP2 RVA 0x2d31850
+bool PromoteUnit::IsDuplicate(const Instance& kCompareTo) const {
+    return Instance::IsDuplicate(kCompareTo) && GetCount() == kCompareTo.GetCount();
 }
 
-// XP2 pending 0x2d31df0
-// XP2 pending 0x2d31e20
-void PromoteUnit::Destruct() {
-    /* XP2 assembly
-    0x2d31df0: push   rbx
-    0x2d31df1: mov    rbx,rdi
-    0x2d31df4: mov    rax,QWORD PTR [rip+0xde4635]        # 3b16430 <vtable for GameCore::Reporting::Notification::PromoteUnit+0x1fe40>
-    0x2d31dfb: add    rax,0x10
-    0x2d31dff: mov    QWORD PTR [rbx],rax
-    0x2d31e02: lea    rdi,[rbx+0x1a0]
-    0x2d31e09: call   1f312c0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2d31e0e: mov    rdi,rbx
-    0x2d31e11: pop    rbx
-    0x2d31e12: jmp    1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x2d31e20: push   rbx
-    0x2d31e21: mov    rbx,rdi
-    0x2d31e24: call   1eeae40 <GameCore::Reporting::Notification::PromoteUnit::~PromoteUnit()@plt>
-    0x2d31e29: mov    rdi,rbx
-    0x2d31e2c: pop    rbx
-    0x2d31e2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d31df0);
+// Linux XP2 RVA 0x2d318b0
+bool PromoteUnit::IsValidForPhase() const {
+    return Phase::Processor::IsAllowTacticalCommands(GetPlayerID());
+}
+
+// Linux XP2 RVA 0x2d31800
+void PromoteUnit::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
+    m_bCanUserDismiss = true;
+    m_bBlocksTurnAdvancement = false;
+    m_iExpireOnTurnDelta = 0;
+    m_aPromotableUnits.clear();
+    m_aPromotableUnits.reserve(8);
+    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+}
+
+// Linux XP2 RVA 0x2d31c70
+void PromoteUnit::Register() {
+    Manager::Edit().Register(Notifications::Types::NOTIFICATION_UNIT_PROMOTION_AVAILABLE, &Create);
+}
+
+// Linux XP2 RVA 0x2d31ca0
+void PromoteUnit::Unregister() {
+    ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d31b70
+Instance* PromoteUnit::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer*) {
+    auto* entry = Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_PromoteUnit.cpp",
+            132, 51, 0) PromoteUnit();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
+    if (bIsAuto) {
+        const auto& units = Context::Globals::GetPlayer(ePlayer).GetUnits();
+        for (auto it = units.Begin(); it != units.End(); ++it) {
+            const auto& unit = *it;
+            if (unit.GetExperience().CanPromote())
+                static_cast<PromoteUnit*>(entry)->AddPromotableUnit(unit.GetComponentID());
+        }
+    }
+    return entry;
+}
+
+// Linux XP2 RVA 0x2d31890
+bool PromoteUnit::IsExpired() const {
+    return m_aPromotableUnits.size() == 0;
+}
+
+// Linux XP2 RVA 0x2d318c0
+void PromoteUnit::AddPromotableUnit(const Player::ComponentID& unitID) {
+    if (unitID != Player::ComponentID(nullptr)) {
+        bool found = false;
+        for (size_t i = 0; i < m_aPromotableUnits.size(); ++i)
+            if (m_aPromotableUnits[i] == unitID) found = true;
+        if (!found) {
+            m_aPromotableUnits.push_back(unitID);
+            if (GetTarget().IsInvalid()) {
+                SetTarget(unitID);
+                Localization::String unitName(Unit::CManager::GetUnit(unitID)->GetName());
+                Localization::String summary = Localization::Lookup(
+                    "LOC_NOTIFICATION_UNIT_PROMOTION_AVAILABLE_SUMMARY");
+                summary << unitName;
+                Localization::String localizedSummary(summary.toUTF8());
+                SetSummary(localizedSummary);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d31aa0
+void PromoteUnit::RemovePromotableUnit(const Player::ComponentID& unitID) {
+    if (!(unitID != Player::ComponentID(nullptr))) return;
+    for (auto it = m_aPromotableUnits.begin(); it != m_aPromotableUnits.end();) {
+        if (*it == unitID) {
+            it = m_aPromotableUnits.erase(it);
+            if (GetTarget() == unitID && m_aPromotableUnits.size()) SetTarget(m_aPromotableUnits[0]);
+        } else {
+            ++it;
+        }
+    }
 }
 
 } // namespace GameCore::Reporting::Notification

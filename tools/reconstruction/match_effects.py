@@ -45,7 +45,7 @@ def sources(ranges, rows):
 def main():
     image = Image(IMAGE, MODULE)
     info = subprocess.check_output(["llvm-dwarfdump-18", "--lookup=0x2343800", IMAGE], text=True)
-    with (ROOT / "native/ports.tsv").open() as stream:
+    with (ROOT / "data/ports.tsv").open() as stream:
         files, text = sources(ranges_for_unit(info), csv.DictReader(stream, delimiter="\t"))
     if "src/GameEffects/ArgumentProcessor.cpp" not in files:
         raise ValueError("missing XP2 effect processor")
@@ -58,7 +58,7 @@ def main():
         for row in rows:
             original, candidate = identify(image, obj, int(row["rva"], 16), row["linkage"])
             c = compare(image, original, obj, candidate)
-            results.append(dict(rva=row["rva"], source="native/" + path, linkage=original.name,
+            results.append(dict(rva=row["rva"], source=path, linkage=original.name,
                                 original_size=len(c.original), candidate_size=len(c.candidate),
                                 status=c.status, relocations=c.relocations, unresolved=c.unresolved))
     summary = summarize(results)

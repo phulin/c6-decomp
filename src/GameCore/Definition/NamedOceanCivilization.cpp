@@ -1,48 +1,54 @@
+#include "String/BasicT.inl"
 #include "GameCore/Definition/NamedOceanCivilization.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/NamedOcean.hpp"
+
+// Linux XP2 RVA 0x2240540
+void GameCore::Definition::NamedOceanCivilization::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x229a2b0
+int32 GameCore::Definition::NamedOceanCivilization::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22eb7f0
+void GameCore::Definition::NamedOceanCivilization::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203f70
-void NamedOceanCivilization::SetCivilizationType(const char* civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
+void NamedOceanCivilization::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203f90
-void NamedOceanCivilization::SetNamedOceanType(const char* namedOceanType) {
-    m_NamedOceanType = namedOceanType ? namedOceanType : "";
+void NamedOceanCivilization::SetNamedOceanType(const char * namedOceanType) {
+    if (namedOceanType) {
+        m_NamedOceanType = namedOceanType;
+    } else {
+        m_NamedOceanType.Empty();
+    }
 }
 
-// Linux XP2 RVA 0x22404e0
-NamedOceanCivilization::NamedOceanCivilization() = default;
+// Linux XP2 RVA 0x229a320
+void NamedOceanCivilization::SetNamedOceanReference(const GameCore::Definition::NamedOcean * namedOceanReference) { m_NamedOceanReference = namedOceanReference; }
+
+// Linux XP2 RVA 0x231d220
+void NamedOceanCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+
+// Linux XP2 RVA 0x2df2e10
+const char * NamedOceanCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 
 // Linux XP2 RVA 0x227e490
 // Linux XP2 RVA 0x227e4c0
 NamedOceanCivilization::~NamedOceanCivilization() = default;
 
-// Linux XP2 RVA 0x231d220
-void NamedOceanCivilization::ResolveProperties(Database::IDatabaseQuery1*) {}
-
 } // namespace GameCore::Definition
-
-
-namespace GameCore::Definition {
-
-    // Linux XP2 RVA 0x229a2b0
-    [[nodiscard]] std::int32_t NamedOceanCivilization::GetDatabaseRowId() const { return m_DatabaseRowId; }
-
-    // Linux XP2 RVA 0x2240540
-    void NamedOceanCivilization::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-
-    // Linux XP2 RVA 0x22eb7f0
-    void NamedOceanCivilization::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-
-    // Linux XP2 RVA 0x229a320
-    void NamedOceanCivilization::SetNamedOceanReference(const NamedOcean* namedOceanReference) { m_NamedOceanReference = namedOceanReference; }
-
-    // Linux XP2 RVA 0x2df2e10
-    [[nodiscard]] const char* NamedOceanCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
-
-    // Linux XP2 RVA 0x2df2e20
-    [[nodiscard]] const NamedOcean* NamedOceanCivilization::GetNamedOceanReference() const { return m_NamedOceanReference; }
-
-}

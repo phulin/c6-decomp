@@ -1,9 +1,9 @@
 #include "GameCore/Interfaces/IDiplomacyManager1.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c856e0
-IDiplomacyManager1::IDiplomacyManager1() = default;
 
 // Linux XP2 RVA 0x2c85700
 ::Types::GUID IDiplomacyManager1::GetInterfaceId() {

@@ -1,55 +1,77 @@
-#include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
+#include "Types/Vector.inl"
+
+#include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26d5220
-bool FindUnitsEvaluator::ChooseUnitsFrom(std::vector<Unit::Instance*>& availableUnits) {
-    if (!m_list.size() && !m_getUpgradeable) return false;
-    std::vector<Unit::Instance*> candidates;
-    candidates.reserve(availableUnits.size());
-    if (!m_list.size()) {
-        for (auto* unit : availableUnits)
-            if (Unit::Upgrade::Manager::Get(*game.components)->CanUpgrade(unit, true, nullptr))
-                candidates.push_back(unit);
-        availableUnits = candidates;
-        return !availableUnits.empty();
+bool FindUnitsEvaluator::ChooseUnitsFrom(
+    ::Types::Vector<GameCore::Unit::Instance *,
+                    ::Types::LinearAlloc::Default<1, 0> > & availableUnits) {
+    typedef ::Types::Vector<GameCore::Unit::Instance *,
+                            ::Types::LinearAlloc::Default<1, 0> > UnitVector;
+
+    if (m_list.size() != 0) {
+        UnitVector possibleUnits;
+        possibleUnits.reserve(availableUnits.size());
+
+        for (GameCore::Unit::Instance * unitIt : availableUnits) {
+            for (BehaviorTreePriority<GameCore::UnitTypes> listIt : m_list) {
+                if (listIt.Item == unitIt->GetType()) {
+                    possibleUnits.push_back(unitIt);
+                    break;
+                }
+            }
+        }
+
+        int bestDistance = 0;
+        BEHAVIOR_TREE_PRIORITY bestPriority = BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY;
+        GameCore::Unit::Instance * bestUnit = nullptr;
+
+        for (GameCore::Unit::Instance * it : possibleUnits) {
+            BEHAVIOR_TREE_PRIORITY curPriority =
+                BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY;
+            for (BehaviorTreePriority<GameCore::UnitTypes> listIt : m_list) {
+                if (listIt.Item == it->GetType()) {
+                    curPriority = listIt.Priority;
+                    break;
+                }
+            }
+
+            int curDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                m_location, it->GetLocation());
+            if (curPriority > bestPriority || bestUnit == nullptr ||
+                (curPriority == bestPriority && curDistance < bestDistance)) {
+                bestUnit = it;
+                bestPriority = curPriority;
+                bestDistance = curDistance;
+            }
+        }
+
+        availableUnits.clear();
+        availableUnits.push_back(bestUnit);
+        return bestUnit != nullptr;
     }
 
-    const std::span rows(m_list.data(), m_list.size());
-    for (auto* unit : availableUnits) {
-        for (const auto& row : rows) {
-            if (int(row.Item) != unit->GetType()) continue;
-            candidates.push_back(unit);
-            break;
+    if (m_getUpgradeable) {
+        UnitVector upgradeableUnits;
+        upgradeableUnits.reserve(availableUnits.size());
+        for (GameCore::Unit::Instance * unit : availableUnits) {
+            if (GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(
+                    unit, true, nullptr)) {
+                upgradeableUnits.push_back(unit);
+            }
         }
+        availableUnits = upgradeableUnits;
+        return availableUnits.size() != 0;
     }
-    Unit::Instance* best = nullptr;
-    BEHAVIOR_TREE_PRIORITY bestPriority{};
-    int bestDistance = 0;
-    for (auto* unit : candidates) {
-        BEHAVIOR_TREE_PRIORITY priority{};
-        for (const auto& row : rows) {
-            if (int(row.Item) != unit->GetType()) continue;
-            priority = row.Priority;
-            break;
-        }
-        const int distance = game.map->GetPlotDistance(m_location, unit->GetLocation());
-        if (!best || priority > bestPriority || (priority == bestPriority && distance < bestDistance)) {
-            best = unit;
-            bestPriority = priority;
-            bestDistance = distance;
-        }
-    }
-    availableUnits.clear();
-    availableUnits.push_back(best); // Even a failed type search leaves one null entry.
-    return best != nullptr;
+
+    return false;
 }
-
-// Linux XP2 RVA 0x26d7280
-FindUnitsEvaluator::FindUnitsEvaluator(const UnitPriorityList& list, const GameCore::PlotCoord& location,
-    bool getUpgradeable, const Simulation::Initialization::Initializer& game)
-    : m_list(list), m_location(location), m_getUpgradeable(getUpgradeable), game(game) {}
 
 } // namespace GameCore::AI::BehaviorTree

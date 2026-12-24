@@ -1,246 +1,360 @@
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "Simulation/Stats/Units.hpp"
-#include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
-#include "GameCore/Rules/Players/Shared/Instance.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/UnitPromotion.inl"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
+#include "Types/Vector.inl"
 
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/BehaviorTree/OperationProtectUnitsData.hpp"
+#include "GameCore/AI/GlobalAi.inl"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
-#include "GameCore/AI/Operation/Operation.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/Operation/OperationTargetPoint.inl"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Unit/Operations/Movement.hpp"
-#include "GameCore/Unit/Operations/RestRepair.hpp"
-#include "RecycledIDContainer.hpp"
-#include "Simulation/UnitPromotionChoice.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Promote.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/MoveTo.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "GameCore/Unit/Operations/SwapUnits.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierDefinitionReference.hpp"
+#include "GameCore/AI/ValueHorizon.hpp"
+
+// OperationAttack.cpp reads the archived target before copying the
+// destination at 0x26f3bdb. GetTargetPoint has no cleanup edge there.
+template const GameCore::AI::Operation::OperationTarget&
+FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::get() const;
 
 namespace GameCore::AI::BehaviorTree {
-namespace {
-bool protectionOwner(const Player::Instance& player) {
-    const auto& config = player.game->GetConfiguration(player.id);
-    return !config.IsHuman() && (config.IsMinor() || config.level == Simulation::Initialization::barbarian);
-}
-
-float protectionFraction(const OperationProtectUnitsData& fields) {
-    const auto* percent = fields.ProtectPercent.Get();
-    // Update's constant at 0x2f06164 is the rounded product, one ULP below 0.33f.
-    return float(percent ? *percent : 33) * 0.01f;
-}
-
-bool needsHealing(const Unit::Instance& unit, float fraction) {
-    return float(unit.health.damage) >= float(unit.health.max_damage) * fraction;
-}
-
-int protectionBombard(const Unit::Instance& unit, const Simulation::Initialization::StartingGrants& grants) {
-    const auto& row = grants.types.at(unit.GetType());
-    return Simulation::Stats::Unit{unit.health, unit.GetType(), row.domain, row.ranged, row.bombard,
-                                   unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()}.GetBombardCombat();
-}
-
-void promoteInOperation(Player::Instance& player, Unit::Instance& unit, std::optional<int> horizon) {
-    if (!unit.GetExperience().CanPromote()) return;
-    const auto choice = Simulation::ChooseUnitPromotion(player, unit, horizon);
-    if (choice == UnitPromotionTypes{-1}) return;
-
-    auto& commands = *player.game->commands;
-    Unit::Commands::Request command;
-    Unit::Commands::Promote::MakeRequests(commands, int(choice), command);
-    auto& state = *commands.worlds.formation;
-    Simulation::UnitCommands::Actor actor{state.operations(unit), unit};
-    actor.operations.Clear();
-    Simulation::UnitCommands::Promotions promotions{unit.EditExperience(), state.military(player.id).health,
-        Context::Globals::GetParameters()->EXPERIENCE_PROMOTE_HEALED()};
-    promotions.signals = player.game->signals.get();
-    actor.promotions = &promotions;
-    if (commands.CanStart(actor, command, false, nullptr)) commands.Start(actor, command);
-    player.roster->manager.SetProcessedTurn(unit.GetID(), true);
-}
-
-void protectionMove(Unit::Operations::Manager& orders, PlotCoord location, int layer) {
-    if (!orders.moves || !orders.moves->placement_rules)
-        throw std::logic_error("operation protection needs formation placement");
-    const auto& rules = *orders.moves->placement_rules;
-    if (rules.GetFriendlyUnitsOfTypeCount(rules.occupants(location, layer), false))
-        orders.Add(Unit::Operations::SwapUnits::MakeRequest(*orders.context.registry, location.x, location.y, 0));
-    else
-        orders.Add(Unit::Operations::MoveTo::MakeRequest(orders.context, location.x, location.y, 0));
-}
-
-void protectionPillage(Unit::Instance& unit, Unit::Operations::Manager& orders) {
-    using Unit::Operations::Pillage;
-    const auto request = Pillage::MakeRequest(orders.context);
-    if (request.runtime_id == -1 || !orders.CanStart(request)) return;
-    const auto& world = dynamic_cast<const Pillage&>(*orders.FindHandler(request.runtime_id)).world;
-    const auto& yields = world.build.yields;
-    const auto& tile = yields.plots.at(yields.map.GetPlotIndex(unit.GetLocation()));
-    const int district = tile.GetDistrictType(), improvement = tile.GetImprovementType();
-    if (district != -1 ? world.CalculateDistrictPlunder(&unit, district) > 0
-                       : improvement != -1 && world.CalculateImprovementPlunder(&unit, improvement) > 0)
-        orders.Add(Pillage::MakeRequest(orders.context));
-}
-} // namespace
-
 
 // Linux XP2 RVA 0x26f2f30
-GameCore::AI::BehaviorTree::ACTION_STATE OperationProtectUnits::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    using enum ACTION_STATE;
-    const auto* operation = currentTree.GetOperation();
-    if (!operation || !protectionOwner(owner)) return BT_FAILURE;
-    auto& fields = data.get<OperationProtectUnitsData>();
-    const float fraction = protectionFraction(fields);
-    fields.EndangeredUnits = false;
-    const auto& influence = owner.GetInfluenceMap();
-    for (const auto& team : *operation) {
-        if (!team.GetEndangeredMembers().empty()) {
-            fields.EndangeredUnits = true;
+ACTION_STATE OperationProtectUnits::Update(NodeData & data, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
+    OperationProtectUnitsData & myData = data.OperationProtectUnits;
+    const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
+    if (!op) return ACTION_STATE::BT_FAILURE;
+
+    const int * protectPercent = myData.ProtectPercent.Get();
+    float damageFraction;
+    if (protectPercent) {
+        damageFraction = static_cast<float>(*myData.ProtectPercent.Get()) * 0.01f;
+    } else {
+        damageFraction = 33 * 0.01f;
+    }
+    myData.EndangeredUnits = false;
+    const GameCore::AI::InfluenceMap & influenceMap = owner.GetInfluenceMap();
+    for (const GameCore::AI::Operation::OperationTeam & it : *op) {
+        if (it.GetEndangeredMembers().size()) {
+            myData.EndangeredUnits = true;
             continue;
         }
-        for (auto id : team) {
-            const auto& roster = *owner.GetUnits();
-            const auto* unit = roster.units.Slots().Find(id);
-            if (!unit || unit->operations.IsDelayedDeath() || !unit->GetLocation().IsValid()) continue;
-            const auto key = unit->GetID();
-            // Update tests exposed land units even on land. Execute also requires water.
-            if (!needsHealing(*unit, fraction)) {
-                if (roster.movement.units.at(key).GetDomain() != 2 ||
-                    roster.movement.GetFormation(key)->IncludesUnitOfClass(*owner.game->grants, 3)) continue;
-                const auto* plot = unit->GetPlot(*owner.game->map);
-                if (!plot || influence.GetInfluence(plot->index) <= 0) continue;
+        for (const unsigned int & unitId : it) {
+            GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
+            if (!unit) continue;
+            if (unit->IsDelayedDeath()) continue;
+            if (!unit->GetLocation().IsValid()) continue;
+
+            const float damage = static_cast<float>(unit->GetDamage());
+            const float damageNeeded = static_cast<float>(unit->GetMaxDamage()) * damageFraction;
+            if (damage >= damageNeeded) {
+                myData.EndangeredUnits = true;
+                break;
             }
-            fields.EndangeredUnits = true;
+
+            if (unit->GetDomain() != static_cast<GameCore::DomainTypes>(2)) continue;
+            if (unit->GetFormation()->IncludesUnitOfClass(static_cast<GameCore::FormationClassTypes>(3))) continue;
+            const GameCore::Map::Plot::Instance * plot = unit->GetPlot();
+            if (influenceMap.GetInfluence(plot->GetIndex()) <= 0) continue;
+            myData.EndangeredUnits = true;
             break;
         }
     }
-    return BT_SUCCESS;
-}
-
-// XP2 pending 0x26f3130
-const char * OperationProtectUnits::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26f3130: mov    rdi,rcx
-    0x26f3133: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26f3130);
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 // Linux XP2 RVA 0x26f3140
-void OperationProtectUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance & player) {
-    auto* operation = currentTree.EditOperation();
-    if (!operation || !protectionOwner(player)) return;
-    const auto& map = *player.game->map;
-    const auto& influence = player.GetInfluenceMap();
-    const auto& target = operation->GetTargetPoint();
-    const auto& fields = data.get<OperationProtectUnitsData>();
-    const float fraction = protectionFraction(fields);
-    const auto* range = fields.ProtectOutsideRange.Get();
-    const int minimum = range ? *range : -1;
-    if (!fields.EndangeredUnits) return;
-    // The mutable iterators dirty the team archive even for an empty operation.
-    auto teamIt = operation->begin();
-    const auto end = operation->end();
-    if (teamIt == end) return;
+void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
+    OperationProtectUnitsData & myData = data.OperationProtectUnits;
+    GameCore::AI::Operation::Operation * op = currentTree.EditOperation();
+    const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
+    const GameCore::AI::InfluenceMap & influenceMap = player.GetInfluenceMap();
+    const GameCore::PlotCoord & opTarget = op->GetTargetPoint();
+    GameCore::Interfaces::ILogFile1 * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
 
-    auto& roster = *player.EditUnits();
-    auto& grants = *player.game->grants;
-    auto& state = *player.game->commands->worlds.formation;
-    const auto& cities = state.lifetime.world;
-    const auto outside = [&](const Unit::Instance& unit) {
-        return minimum < 0 || map.GetPlotDistance(target, unit.GetLocation()) >= minimum;
-    };
-    const auto retreat = [&](Unit::Instance& unit, bool swap, PlotCoord goal, int reserve) {
-        const auto* formation = roster.movement.GetFormation(unit.GetID());
-        const auto moves = FixedPointT<8>::FromRaw(formation->GetMovesRemaining());
-        const auto* safest = influence.GetSafestMovePlotFor(&unit, moves, nullptr, swap, goal, reserve);
-        player.roster->manager.SetProcessedTurn(unit.GetID(), true);
-        return safest;
-    };
-    const auto moveTowardGoal = [&](Unit::Instance& unit, bool founder, int reserve) {
-        const auto* safest = retreat(unit, founder, operation->GetTargetPoint(), reserve);
-        const int layer = unit.GetLocationLayer(grants.occupants);
-        if (!safest) return;
-        const auto destination = safest->plot.GetLocation();
-        auto& orders = state.operations(unit);
-        protectionMove(orders, destination, layer);
-        if (!orders.unit.GetMovesRemaining() || destination == unit.GetLocation())
-            state.lifetime.FinishMoves(unit);
-    };
+    int damageNeededForProtection = myData.ProtectPercent.Get() ? *myData.ProtectPercent.Get() : 33;
+    int minRangeNeeded = myData.ProtectOutsideRange.Get() ? *myData.ProtectOutsideRange.Get() : -1;
+    if (!myData.EndangeredUnits) return;
+    for (GameCore::AI::Operation::OperationTeam & team : *op) {
+        int currentAdvantage = team.GetStrengthAdvantage();
+        for (const unsigned int & endangeredUnit : team.GetEndangeredMembers()) {
+            GameCore::Unit::Instance * unit = player.GetUnits().Find(endangeredUnit);
+            if (!unit) continue;
+            if (minRangeNeeded >= 0 && map->GetPlotDistance(opTarget, unit->GetLocation()) < minRangeNeeded) continue;
+            if (unit->GetBombardCombat() > 0) continue;
 
-    for (; teamIt != end; ++teamIt) {
-        auto& team = *teamIt;
-        (void)team.GetStrengthAdvantage();
-        for (auto id : team.GetEndangeredMembers()) {
-            auto* unit = roster.units.Slots().Find(id);
-            if (!unit || !outside(*unit) || protectionBombard(*unit, grants) > 0) continue;
-            const bool reserve = unit->GetExperience().CanPromote() && needsHealing(*unit, fraction);
-            const bool founder = cities.founders.contains(unit->GetType());
-            if ((founder && unit->GetLocation() == operation->GetTargetPoint()) ||
-                unit->operations.IsDelayedDeath() || roster.movement.units.at(unit->GetID()).GetMovesRemaining() <= 0) continue;
-            const auto* plot = unit->GetPlot(map);
-            if (!plot || cities.plots.at(plot->index).city) continue;
-            moveTowardGoal(*unit, founder, reserve);
+            int retainMoves = 0;
+            if (unit->GetExperience().CanPromote() && unit->GetDamage() >=
+                    (damageNeededForProtection * 0.01f) * unit->GetMaxDamage()) {
+                retainMoves = 1;
+            }
+            if (unit->GetDefinition()->IsFoundCity() && unit->GetLocation() == op->GetTargetPoint()) continue;
+            if (unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
+                !unit->GetPlot() || unit->GetPlot()->GetCityAttributes().IsCity()) continue;
+
+            bool allowSwap = unit->GetDefinition()->IsFoundCity();
+            const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
+                unit, unit->GetFormation()->GetMovesRemaining(), nullptr, allowSwap,
+                op->GetTargetPoint(), retainMoves);
+            unit->SetProcessedTurn(true);
+            const uint uiLayerID = unit->GetLocationLayer();
+            if (!bestPlot) continue;
+
+            const GameCore::Map::ComponentIDFixedVector & plotUnits =
+                map->GetUnits().GetUnits(bestPlot->GetLocation(), uiLayerID);
+            if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                    unit->GetFormation(), plotUnits, false)) {
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(
+                        bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                    GameCore::Unit::Operations::USE_REQUEST);
+            } else {
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                        bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                    GameCore::Unit::Operations::USE_REQUEST);
+            }
+
+            if (unit->GetMovesRemaining() == GameCore::FixedPoint(0) ||
+                bestPlot->GetLocation() == unit->GetLocation()) {
+                unit->FinishMoves();
+            }
+            if (log) {
+                log->Message("%d, %d, %s, Operation Protect Units, %s, Move %d %d",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                    op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                    bestPlot->GetLocation().x, bestPlot->GetLocation().y);
+            }
+            currentAdvantage = unit->GetCombat(false) > unit->GetRangedCombat()
+                ? unit->GetCombat(false) : unit->GetRangedCombat();
         }
 
-        std::optional<int> horizon;
-        if (auto* game = Context::Globals::GetGame(); game && game->global_ai)
-            horizon = game->GetGlobalAi().GetHorizon(ValueHorizon::SHORT);
-        std::vector<Unit::Instance*> release;
-        for (auto id : team) {
-            auto* unit = roster.units.Slots().Find(id);
-            if (!unit || unit->operations.IsDelayedDeath()) continue;
-            const auto key = unit->GetID();
-            const auto& moving = roster.movement.units.at(key);
-            if (moving.GetMovesRemaining() <= 0) continue;
-            const auto* plot = unit->GetPlot(map);
-            if (!plot || !outside(*unit)) continue;
-            const int layer = unit->GetLocationLayer(grants.occupants);
-            const auto& tile = cities.plots.at(plot->index);
-            const bool exposed = moving.GetDomain() == 2 && tile.water &&
-                !roster.movement.GetFormation(key)->IncludesUnitOfClass(grants, 3) &&
-                influence.GetInfluence(plot->index) > 0;
-            if (!needsHealing(*unit, fraction) && !exposed) continue;
+        int promotionHorizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+            GameCore::AI::ValueHorizon::SHORT);
+        ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > unitsToRemove;
+        for (unsigned int & unitId : team) {
+            GameCore::Unit::Instance * const & unit = player.GetUnits().Find(unitId);
+            if (!unit || unit->IsDelayedDeath() || !(unit->GetMovesRemaining() > GameCore::FixedPoint(0)) ||
+                !unit->GetPlot() || (minRangeNeeded >= 0 &&
+                    map->GetPlotDistance(opTarget, unit->GetLocation()) < minRangeNeeded)) continue;
 
-            promoteInOperation(player, *unit, horizon);
-            if (protectionBombard(*unit, grants) > 0) continue;
-            if (moving.GetDomain() == 0 && state.military(player.id).territory.GetDiplomaticTerritory(player.id, &tile) != 1) {
-                release.push_back(unit);
-                continue;
-            }
-            if (moving.GetDomain() == 2 && tile.water) {
-                moveTowardGoal(*unit, false, 0);
-                if (unit->operations.IsDelayedDeath()) continue;
-            }
-            auto& orders = state.operations(*unit);
-            if (moving.CanMove()) protectionPillage(*unit, orders);
-            if (unit->operations.IsDelayedDeath() || !moving.CanMove() || player.game->IsBarbarian(player.id)) continue;
+            const uint uiLayerID = unit->GetLocationLayer();
+            bool endangered = unit->GetDamage() >= (damageNeededForProtection * 0.01f) * unit->GetMaxDamage();
+            endangered |= unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && unit->GetPlot()->IsWater() &&
+                !unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes::FORMATION_CLASS_NAVAL) &&
+                influenceMap.GetInfluence(unit->GetPlot()->GetIndex()) > 0;
+            if (!endangered) continue;
 
-            const auto owner = cities.plots.at(unit->GetPlot(map)->index).owner;
-            if (owner != -1 && (!orders.moves || !orders.moves->placement_rules))
-                throw std::logic_error("operation protection needs live war relations");
-            if ((owner != -1 && orders.moves->placement_rules->IsAtWarWith(player.id, owner)) ||
-                influence.GetInfluence(unit->GetLocation()) > 0) {
-                const auto* safest = retreat(*unit, false, PlotCoord::Default(), 0);
-                if (safest && safest->plot.GetLocation() != unit->GetLocation()) {
-                    protectionMove(orders, safest->plot.GetLocation(), layer);
-                    state.lifetime.FinishMoves(*unit);
-                    if (unit->operations.IsDelayedDeath()) continue;
+            GameEffects::DatabaseUtility & databaseUtility = GameCore::Context::Globals::GetGame()
+                ->GetGameEffects()->GetDatabaseUtility();
+            const char * modQuery = GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
+            if (unit->GetExperience().CanPromote()) {
+                const GameCore::Unit::Experience & experience = unit->GetExperience();
+                GameCore::UnitPromotionTypes bestPromotion = static_cast<GameCore::UnitPromotionTypes>(-1);
+                GameCore::FixedPoint bestValue(0);
+                GameCore::FixedPoint discount = player.GetGrandStrategicAI().GetPlayerDiscount();
+                for (GameCore::Definition::UnitPromotion * const & promotion :
+                        GameCore::Definitions::GetUnitPromotionDefinitions()) {
+                    GameCore::UnitPromotionTypes promotionType =
+                        static_cast<GameCore::UnitPromotionTypes>(promotion->GetCollectionIndex());
+                    if (!experience.CanEarnPromotion(promotionType, false)) continue;
+                    auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotion->GetUnitPromotionType());
+                    ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> > modList;
+                    modList.reserve(static_cast<uint>(modifiers.size()));
+                    for (std::shared_ptr<GameEffects::IModifierDefinition> & mod : modifiers) {
+                        GameCore::AI::ModifierAnalyzer & modAnalyzer = modList.emplace_back();
+                        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+                            .InitializeModifierAnalysis(mod, modAnalyzer);
+                    }
+                    GameCore::FixedPoint promotionValue = GameCore::AI::ValueManager::Value(
+                        promotionType, discount, 0, promotionHorizon, *unit, &modList);
+                    if (promotionValue > bestValue) {
+                        bestValue = promotionValue;
+                        bestPromotion = promotionType;
+                    }
+                }
+                if (bestPromotion != static_cast<GameCore::UnitPromotionTypes>(-1)) {
+                    GameCore::Unit::Commands::Request request;
+                    GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
+                    GameCore::Unit::Operations::Manager::Edit().Clear(unit);
+                    if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                        GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
+                    unit->SetProcessedTurn(true);
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Protect Units, %s, Promote",
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                            op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType());
+                    }
                 }
             }
-            orders.Add(Simulation::Fortify::IsFortifyable(moving)
-                ? Unit::Operations::Fortify::MakeRequest(orders.context)
-                : Unit::Operations::SkipTurn::MakeRequest(orders.context));
-            player.roster->manager.SetProcessedTurn(key, true);
-            state.lifetime.FinishMoves(*unit);
+
+            if (unit->GetBombardCombat() > 0) continue;
+            if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA && unit->GetPlot() &&
+                GameCore::Rules::Movement::Get().GetDiplomaticTerritory(player.GetID(), unit->GetPlot()) !=
+                    GameCore::TerritoryTypes::FRIENDLY_TERRITORY) {
+                unitsToRemove.push_back(unit);
+                continue;
+            }
+
+            if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_LAND && unit->GetPlot()->IsWater()) {
+                const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
+                    unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false,
+                    op->GetTargetPoint(), 0);
+                unit->SetProcessedTurn(true);
+                const uint uiLayerID = unit->GetLocationLayer();
+                if (bestPlot) {
+                    const GameCore::Map::ComponentIDFixedVector & plotUnits =
+                        map->GetUnits().GetUnits(bestPlot->GetLocation(), uiLayerID);
+                    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                            unit->GetFormation(), plotUnits, false)) {
+                        GameCore::Unit::Operations::Manager::Edit().Add(
+                            unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(
+                                bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                            GameCore::Unit::Operations::USE_REQUEST);
+                    } else {
+                        GameCore::Unit::Operations::Manager::Edit().Add(
+                            unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                                bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                            GameCore::Unit::Operations::USE_REQUEST);
+                    }
+                    if (unit->GetMovesRemaining() == GameCore::FixedPoint(0) ||
+                        bestPlot->GetLocation() == unit->GetLocation()) {
+                        unit->FinishMoves();
+                    }
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Protect Units, %s, Move %d %d",
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                            op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                            bestPlot->GetLocation().x, bestPlot->GetLocation().y);
+                    }
+                    if (unit->IsDelayedDeath()) continue;
+                }
+            }
+
+            if (unit->CanMove() && GameCore::Unit::Operations::Manager::Edit().CanStart(
+                    unit, GameCore::Unit::Operations::Pillage::MakeRequest(), nullptr, false, nullptr)) {
+                const GameCore::Map::Plot::Instance * const unitPlot = unit->GetPlot();
+                GameCore::DistrictTypes eDistrict = unitPlot->GetCityAttributes().GetDistrictType();
+                GameCore::ImprovementTypes eImprovement = unitPlot->GetImprovementType();
+                int plunderAmt;
+                if (eDistrict != static_cast<GameCore::DistrictTypes>(-1)) {
+                    plunderAmt = GameCore::Rules::Combat::Get().CalculatePlunder(unit, eDistrict);
+                } else if (eImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
+                    plunderAmt = GameCore::Rules::Combat::Get().CalculatePlunder(unit, eImprovement);
+                } else {
+                    plunderAmt = 0;
+                }
+                if (plunderAmt > 0) {
+                    GameCore::Unit::Operations::Manager::Edit().Add(
+                        unit, GameCore::Unit::Operations::Pillage::MakeRequest(),
+                        GameCore::Unit::Operations::USE_REQUEST);
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Protect Units, %s, Plunder %d %d",
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                            op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                            unitPlot->GetLocation().x, unitPlot->GetLocation().y);
+                    }
+                }
+                if (unit->IsDelayedDeath()) continue;
+            }
+            if (!unit->CanMove()) continue;
+            if (player.IsBarbarian()) continue;
+
+            if ((unit->GetPlot()->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) &&
+                 player.IsAtWarWith(unit->GetPlot()->GetOwner())) ||
+                influenceMap.GetInfluence(unit->GetLocation()) > 0) {
+                const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
+                    unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false, GameCore::PlotCoord(), 0);
+                unit->SetProcessedTurn(true);
+                if (bestPlot && bestPlot->GetLocation() != unit->GetLocation()) {
+                    const GameCore::Map::ComponentIDFixedVector & plotUnits =
+                        map->GetUnits().GetUnits(bestPlot->GetLocation(), uiLayerID);
+                    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                            unit->GetFormation(), plotUnits, false)) {
+                        GameCore::Unit::Operations::Manager::Edit().Add(
+                            unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(
+                                bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                            GameCore::Unit::Operations::USE_REQUEST);
+                    } else {
+                        GameCore::Unit::Operations::Manager::Edit().Add(
+                            unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                                bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                            GameCore::Unit::Operations::USE_REQUEST);
+                    }
+                    unit->FinishMoves();
+                    if (log) {
+                        log->Message("%d, %d, %s, Operation Protect Units, %s, Move %d %d",
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                            op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                            bestPlot->GetLocation().x, bestPlot->GetLocation().y);
+                    }
+                    if (unit->IsDelayedDeath()) continue;
+                }
+            }
+
+            GameCore::Unit::Operations::Request request;
+            if (unit->IsFortifyable()) {
+                request = GameCore::Unit::Operations::Fortify::MakeRequest();
+            } else {
+                request = GameCore::Unit::Operations::SkipTurn::MakeRequest();
+            }
+            GameCore::Unit::Operations::Manager::Edit().Add(
+                unit, request, GameCore::Unit::Operations::USE_REQUEST);
+            unit->SetProcessedTurn(true);
+            unit->FinishMoves();
+            if (log) {
+                log->Message("%d, %d, %s, Operation Protect Units, %s, Fortify",
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                    op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType());
+            }
         }
-        for (auto* unit : release) operation->RemoveUnit(unit);
+        for (GameCore::Unit::Instance * unit : unitsToRemove) op->RemoveUnit(unit);
     }
 }
 

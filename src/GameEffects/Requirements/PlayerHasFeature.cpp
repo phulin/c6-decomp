@@ -1,100 +1,99 @@
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameEffects/Requirements/PlayerHasFeature.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/Requirements/Player.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2381a40
-void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-void PlayerHasFeature::Disconnect() {
-    for (auto* handle : {&m_OnFeaturePlacedHandle, &m_OnFeatureRemovedHandle, &m_OnPlotAnnexedHandle}) {
-        if (auto stop = std::exchange(*handle, {})) stop();
-    }
-}
+void PlayerHasFeature::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2381cd0
 // Linux XP2 RVA 0x2381d80
-PlayerHasFeature::~PlayerHasFeature() { Disconnect(); }
-
-void PlayerHasFeature::Bind(const Simulation::Requirements::PlayerQueries& players, const Simulation::Requirements::CityQueries& cities) {
-    Disconnect();
-    players_ = &players;
-    cities_ = &cities;
+PlayerHasFeature::~PlayerHasFeature() {
+    m_OnFeaturePlacedHandle.Unsubscribe();
+    m_OnFeatureRemovedHandle.Unsubscribe();
+    m_OnPlotAnnexedHandle.Unsubscribe();
 }
 
-const GameCore::Player::Instance* PlayerHasFeature::Subject() const {
-    if (!players_) return nullptr;
-    const auto id = players_->interface_id(GetSubject());
-    const auto* view = id ? players_->player(*id) : nullptr;
-    return view ? &view->player : nullptr;
+// Linux XP2 RVA 0x2381a30
+const char* PlayerHasFeature::GetTypeName() {
+    return "REQUIREMENT_PLAYER_HAS_FEATURE";
 }
 
 // Linux XP2 RVA 0x2381a50
-bool PlayerHasFeature::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    Disconnect();
-    const auto* player = Subject();
-    if (!player || !cities_->plots) return false;
-    GameEffects::ArgumentProcessor args(parameters.definition->GetArguments(), {});
-    m_PlayerId = player->GetID();
-    m_Feature = -1;
-    std::string type;
-    if (args.TryGetValue("FeatureType", type)) {
-        const auto& rows = cities_->plots->defs.features;
-        for (std::int32_t i = 0; i < std::ssize(rows); ++i) {
-            if (rows[i].name == type) {
-                m_Feature = i;
-                break;
-            }
-        }
+bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!subject) return false;
+
+    GameEffects::ArgumentProcessor processor(parameters);
+    m_PlayerId = subject->GetPlayer()->GetID();
+    m_Feature = static_cast<GameCore::FeatureTypes>(processor.GetDefinitionIndex(
+        "FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+
+    if (m_Feature != GameCore::FeatureTypes::NO_FEATURE && m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
+        m_OnFeaturePlacedHandle = parameters.GameEffects.GetSignals().OnFeaturePlaced.Subscribe(
+            // Linux XP2 RVA 0x2402120
+            [this](GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+                OnFeatureChanged(plot, feature);
+            });
+        m_OnFeatureRemovedHandle = parameters.GameEffects.GetSignals().OnFeatureRemoved.Subscribe(
+            // Linux XP2 RVA 0x2402200
+            [this](GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+                OnFeatureChanged(plot, feature);
+            });
+        m_OnPlotAnnexedHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+            // Linux XP2 RVA 0x2402300
+            [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
+                   GameCore::Player::CityID) {
+                OnFeatureChanged(plot, plot->GetFeatureType());
+            });
     }
-    if (m_Feature == -1 || m_PlayerId == -1) return true;
-    auto& signals = cities_->signals;
-    m_OnFeaturePlacedHandle = signals.feature_placed.Subscribe(
-        // Linux XP2 RVA 0x2402120
-        [this](const GameCore::Map::IInstance::Plot* plot, std::int32_t feature) { OnFeatureChanged(plot, feature); });
-    m_OnFeatureRemovedHandle = signals.feature_removed.Subscribe(
-        // Linux XP2 RVA 0x2402200
-        [this](const GameCore::Map::IInstance::Plot* plot, std::int32_t feature) { OnFeatureChanged(plot, feature); });
-    m_OnPlotAnnexedHandle = signals.plot_annexed.Subscribe(
-        // Linux XP2 RVA 0x2402300
-        [this](std::int32_t, const Simulation::Requirements::CityView*, const GameCore::Map::IInstance::Plot* plot, Simulation::WorkerCityID) {
-            if (plot) OnFeatureChanged(plot, Simulation::TeleportOperations::GetFeatureType(cities_->plots->plots.at(plot->index)));
-        });
     return true;
 }
 
-// Linux XP2 RVA 0x2381da0
-GameEffects::RequirementState PlayerHasFeature::Test() {
-    const auto* player = Subject();
-    if (!player || !cities_->world || !cities_->plots) return GameEffects::RequirementState::NotMet;
-    const auto& owners = cities_->world->cities.players;
-    const auto owner = owners.find(player->GetID());
-    if (owner == owners.end()) return GameEffects::RequirementState::NotMet;
-    const auto& rules = *cities_->plots;
-    for (const auto& [id, city] : owner->second.cities) {
-        std::vector<std::int32_t> purchased;
-        const auto key = city.GetComponentID();
-        cities_->world->GetPurchasedPlots({int(key.GetOwner()), key.GetID()}, purchased);
-        for (const auto index : purchased) {
-            if (rules.map.GetPlot(index) && Simulation::TeleportOperations::GetFeatureType(rules.plots.at(index)) == m_Feature)
-                return GameEffects::RequirementState::Met;
-        }
-    }
-    return GameEffects::RequirementState::NotMet;
+// Linux XP2 RVA 0x2381f40
+void PlayerHasFeature::OnFeatureChanged(GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
+    if (feature != m_Feature) return;
+    const auto playerId = m_PlayerId;
+    if (playerId == plot->GetOwner()) Invalidate();
 }
 
-// Linux XP2 RVA 0x2381f40
-void PlayerHasFeature::OnFeatureChanged(const GameCore::Map::IInstance::Plot* plot, std::int32_t feature) {
-    if (m_Feature == feature && plot && cities_->plots->plots.at(plot->index).GetOwner() == m_PlayerId)
-        Invalidate();
+// Linux XP2 RVA 0x2381da0
+RequirementState PlayerHasFeature::Test() {
+    const auto* playerObject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!playerObject) return RequirementState::NotMet;
+    const auto* player = playerObject->GetPlayer();
+    auto* kMap = GameCore::Context::Globals::EditMap();
+    auto& kMapCityPlots = kMap->GetCityPlots();
+    for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
+        GameCore::Map::CityPlotArray kPlots;
+        kMapCityPlots.GetPurchasedPlots(city->GetComponentID(), kPlots);
+        for (int kCityPlot : kPlots) {
+            const auto* pkPlot = kMap->GetPlot(kCityPlot);
+            if (pkPlot && pkPlot->GetFeatureType() == m_Feature) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

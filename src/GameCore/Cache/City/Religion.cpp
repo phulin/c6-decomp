@@ -1,58 +1,49 @@
+#include "FixedPointT.inl"
+#include "GameCore/CityReligion/Reflection/CityReligiousPressure.hpp"
 #include "GameCore/Cache/City/Religion.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Religion.hpp"
 
 namespace GameCore::Cache::City {
 
-// Linux XP2 RVA 0x271f670
-Religion::Religion(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
-
-// Linux XP2 RVA 0x271f680
-void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool,
-    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
-    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
-    Fill(pkCityReligion, m_kValues, world, game, players, treaties);
-}
-
 // Linux XP2 RVA 0x271f690
-void Religion::Fill(const GameCore::City::Religion * pkCityReligion, GameCore::Cache::City::Religion::Values & kValues,
-    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
-    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
-    auto& v = kValues.m_kVariants;
-    v.m_eMajorityReligion = ReligionTypes(pkCityReligion->GetMajorityReligion());
-    v.m_eActivePantheon = BeliefTypes(pkCityReligion->GetActivePantheon(world));
-    v.m_xPressureFromCity.raw = pkCityReligion->GetPressureFromCity(game);
-    v.m_eNextReligion = pkCityReligion->GetNextReligion();
-    v.m_iTurnsToNextReligion = pkCityReligion->GetTurnsToNextReligion();
+void Religion::Fill(const GameCore::City::Religion * pkCityReligion, Values & kValues) {
+    kValues.m_kVariants.m_eMajorityReligion = pkCityReligion->GetMajorityReligion();
+    kValues.m_kVariants.m_eActivePantheon = pkCityReligion->GetActivePantheon();
+    kValues.m_kVariants.m_xPressureFromCity = pkCityReligion->GetPressureFromCity();
+    kValues.m_kVariants.m_eNextReligion = pkCityReligion->GetNextReligion();
+    kValues.m_kVariants.m_iTurnsToNextReligion = pkCityReligion->GetTurnsToNextReligion();
+
     kValues.m_vkReligionsInCity.clear();
-    for (const auto& row : pkCityReligion->entries)
-        kValues.m_vkReligionsInCity.push_back(
-            {row.m_eReligion, row.m_iFollowers, row.m_xPressure});
+    for (const auto & row : pkCityReligion->m_ReligionStatus) {
+        GameCore::CityReligion::Reflection::ReligionInCity1 value;
+        value.m_eReligion = row.m_eReligion;
+        value.m_iFollowers = row.m_iFollowers;
+        value.m_xPressure = row.m_xPressure;
+        kValues.m_vkReligionsInCity.push_back(value);
+    }
+
     kValues.m_vkReligiousPressureSources.clear();
     eastl::vector<GameCore::City::CityReligiousPressure> sources;
-    pkCityReligion->GetReligiousPressureBreakdown(sources, game, players, treaties);
-    for (const auto& row : sources) {
-        kValues.m_vkReligiousPressureSources.push_back({row.kCityID, row.eReligionType,
-            row.GetReligiousPressureTotal(), row.xReligiousPressureFromCity, row.xReligiousPressureFromTrade});
+    pkCityReligion->GetReligiousPressureBreakdown(sources);
+    for (const auto & row : sources) {
+        GameCore::CityReligion::Reflection::CityReligiousPressure value;
+        value.kCityID = row.kCityID;
+        value.eReligionType = row.eReligionType;
+        value.xReligiousPressureTotal = row.GetReligiousPressureTotal();
+        value.xReligiousPressureFromCity = row.xReligiousPressureFromCity;
+        value.xReligiousPressureFromTrade = row.xReligiousPressureFromTrade;
+        kValues.m_vkReligiousPressureSources.push_back(value);
     }
 }
 
-// Linux XP2 RVA 0x271f860
-void Religion::Update(const GameCore::City::Religion * pkCityReligion, bool, bool bSyncCheck,
-    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
-    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
-    if (bSyncCheck) Check(pkCityReligion, m_kValues, world, game, players, treaties);
-    Fill(pkCityReligion, m_kValues, world, game, players, treaties);
-}
-
-// Linux XP2 RVA 0x271f890
-void Religion::Check(const GameCore::City::Religion * pkCityReligion, const GameCore::Cache::City::Religion::Values &,
-    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
-    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
-    Values scratch;
-    Fill(pkCityReligion, scratch, world, game, players, treaties);
-}
+// Linux XP2 RVA 0x271f670
+Religion::Religion(GameCore::Cache::City::Instance * pkParent)
+    : m_pkParent(pkParent) {}
 
 // Linux XP2 RVA 0x271f8e0
 void Religion::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
@@ -75,32 +66,6 @@ GameCore::BeliefTypes Religion::GetActivePantheon() const {
     return m_kValues.m_kVariants.m_eActivePantheon;
 }
 
-// Linux XP2 RVA 0x271f930
-void Religion::GetReligionsInCity(Religion::ReligionInCityVector & kReligionsInCity) const {
-    kReligionsInCity = m_kValues.m_vkReligionsInCity;
-}
-
-// Linux XP2 RVA 0x271f940
-FixedPointT<8> Religion::GetPressureFromCity() const {
-    return m_kValues.m_kVariants.m_xPressureFromCity;
-}
-
-// Linux XP2 RVA 0x271f960
-FixedPointT<8> Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eReligion) const {
-    unsigned total = 0;
-    for (const auto& row : m_kValues.m_vkReligiousPressureSources)
-        if (row.eReligionType == eReligion) total += row.xReligiousPressureTotal.raw;
-    return FixedPointT<8>::FromRaw(static_cast<int>(total));
-}
-
-// Linux XP2 RVA 0x271f9d0
-FixedPointT<8> Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const {
-    unsigned total = 0;
-    for (const auto& row : m_kValues.m_vkReligiousPressureSources)
-        if (row.kCityID == kSourceCityID && row.eReligionType == eReligion) total += row.xReligiousPressureTotal.raw;
-    return FixedPointT<8>::FromRaw(static_cast<int>(total));
-}
-
 // Linux XP2 RVA 0x271fa50
 GameCore::ReligionTypes Religion::GetNextReligion() const {
     return m_kValues.m_kVariants.m_eNextReligion;
@@ -111,9 +76,56 @@ int Religion::GetTurnsToNextReligion() const {
     return m_kValues.m_kVariants.m_iTurnsToNextReligion;
 }
 
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271f680
+void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool bInitailizeChildObjects) {
+    Fill(pkCityReligion, m_kValues);
+}
+
+// Linux XP2 RVA 0x271f860
+void Religion::Update(const GameCore::City::Religion * pkCityReligion, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCityReligion, m_kValues);
+    Fill(pkCityReligion, m_kValues);
+}
+
+// Linux XP2 RVA 0x271f930
+void Religion::GetReligionsInCity(GameCore::Cache::City::Religion::ReligionInCityVector & kReligionsInCity) const {
+    kReligionsInCity = m_kValues.m_vkReligionsInCity;
+}
+
+// Linux XP2 RVA 0x271f940
+GameCore::FixedPoint Religion::GetPressureFromCity() const {
+    return m_kValues.m_kVariants.m_xPressureFromCity;
+}
+
 // Linux XP2 RVA 0x271fa70
-const Religion::CityReligiousPressureVector & Religion::GetReligiousPressureSources() const {
+const GameCore::Cache::City::Religion::CityReligiousPressureVector & Religion::GetReligiousPressureSources() const {
     return m_kValues.m_vkReligiousPressureSources;
+}
+
+// Linux XP2 RVA 0x271f890
+void Religion::Check(const GameCore::City::Religion * pkCityReligion, const GameCore::Cache::City::Religion::Values & kValues) {
+    Values scratch;
+    Fill(pkCityReligion, scratch);
+}
+
+// Linux XP2 RVA 0x271f960
+GameCore::FixedPoint Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eReligion) const {
+    FixedPoint total(0.0f);
+    for (const auto& row : m_kValues.m_vkReligiousPressureSources)
+        if (row.eReligionType == eReligion) total += row.xReligiousPressureTotal;
+    return total;
+}
+
+// Linux XP2 RVA 0x271f9d0
+GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const {
+    FixedPoint total(0.0f);
+    for (const auto& row : m_kValues.m_vkReligiousPressureSources)
+        if (row.kCityID == kSourceCityID && row.eReligionType == eReligion) total += row.xReligiousPressureTotal;
+    return total;
 }
 
 } // namespace GameCore::Cache::City

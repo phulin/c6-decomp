@@ -1,14 +1,21 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustSpaceRaceProductionEffect.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Project.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;
+}
 
 namespace GameCore::AI {
 
@@ -16,51 +23,46 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustSpaceRaceProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<AdjustSpaceRaceData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4448, 0x33, 0) AdjustSpaceRaceData;
     data->m_amount = float(amount) * 0.01f;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20cc360
 bool AdjustSpaceRaceProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    if (!analysis.City) return true;
-    const auto& data = *static_cast<const AdjustSpaceRaceData*>(baseData);
-    const auto& city = *analysis.City;
-    const auto* owner = Context::Globals::GetMap()->game.GetPlayer(city.GetOwner());
-    const auto race = PseudoYieldTypes(Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_SPACE_RACE"));
-    const auto value = ValueManager::NormalizePseudoYields(FixedPoint{1}, race, owner, PlayerTypes{-1});
-    for (const auto& row : Definitions::GetProjectDefinitions()) {
-        const int index = row->GetCollectionIndex();
-        if (!row->IsSpaceRace()) continue;
-        if (owner->GetStats()->projects.GetNumProjectsAdvanced(index)) {
-            Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
-            continue;
+    const auto* data = static_cast<const AdjustSpaceRaceData*>(baseData);
+
+    if (analysis.City) {
+        const auto& cityOwner = Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
+        const FixedPoint spaceRaceProjectValue = ValueManager::NormalizePseudoYields(
+            1, GameCore::PSEUDOYIELD_SPACE_RACE, &cityOwner, PlayerTypes::NO_PLAYER);
+        const auto& buildQueue = analysis.City->GetBuildQueue();
+        for (const auto& projectDef : Definitions::GetProjectDefinitions()) {
+            const auto project = ProjectTypes(projectDef->GetCollectionIndex());
+            if (projectDef->IsSpaceRace()) {
+                if (cityOwner.GetStats().GetNumProjectsAdvanced(project) == 0) {
+                    const int numTurnsToComplete = buildQueue.GetTurnsLeft(project, 0);
+                    const int numTurnsToCompleteWithMod = buildQueue.GetTurnsLeft(project, data->m_amount);
+                    if (numTurnsToCompleteWithMod < analysis.TimeHorizon) {
+                        analysis.ExpectedBonusValue +=
+                            (ValueManager::DiscountFixedAmount(spaceRaceProjectValue, analysis.DiscountRate,
+                                                               numTurnsToCompleteWithMod) -
+                             ValueManager::DiscountFixedAmount(spaceRaceProjectValue, analysis.DiscountRate,
+                                                               numTurnsToComplete)).AsInt();
+                    }
+                } else {
+                    analysis.ExpectedBonusValue += spaceRaceProjectValue.AsInt();
+                }
+            }
         }
-        const auto* rates = city.yields ? &*city.yields : city.m_pCityBuildAI ? city.m_pCityBuildAI->yields : nullptr;
-        if (!rates || !city.queue.effects.projects) return false;
-        const auto turns = [&](FixedPoint bonus) {
-            return city.queue.GetTurnsLeft({Simulation::ProductionKind::project, index}, {},
-                                           rates->GetProductionYield(), bonus.GetRaw());
-        };
-        const int baseline = turns({});
-        const int adjusted = turns(data.m_amount);
-        if (adjusted >= analysis.TimeHorizon) continue;
-        const FixedPoint discount{analysis.DiscountRate};
-        const auto earlier = ValueManager::DiscountFixedAmount(value, discount, adjusted);
-        const auto original = ValueManager::DiscountFixedAmount(value, discount, baseline);
-        Simulation::YieldAnalysis::Accumulate(analysis, (earlier - original).AsInt());
     }
     return true;
 }
-
-// Linux XP2 RVA 0x20dedd0
-AdjustSpaceRaceProductionEffect::AdjustSpaceRaceData::AdjustSpaceRaceData() = default;
-
-// Linux XP2 RVA 0x20e18d0
-AdjustSpaceRaceProductionEffect::AdjustSpaceRaceData::~AdjustSpaceRaceData() = default;
 
 } // namespace GameCore::AI

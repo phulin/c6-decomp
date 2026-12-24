@@ -24,12 +24,12 @@ def factory_context(root, text):
     # The original unit sees its unconditional success in Create (0x24e1150).
     base = "GameEffects/Effects/BaseEffect.cpp"
     if ('#include "GameEffects/Factories/EffectFactory.inl"' in text
-            and (root / "native/src" / base).is_file()):
+            and (root / "src" / base).is_file()):
         includes.append(f'#include "{base}"')
     for line in text.splitlines():
         if line.startswith('#include "GameEffects/') and line.endswith('.hpp"'):
             path = line.split('"')[1].removesuffix(".hpp") + ".cpp"
-            if (root / "native/src" / path).is_file() and f'#include "{path}"' not in includes:
+            if (root / "src" / path).is_file() and f'#include "{path}"' not in includes:
                 includes.append(f'#include "{path}"')
     return "\n".join(includes + [text])
 
@@ -41,7 +41,7 @@ def definition_context(root, text):
     import re
     rows = set(re.findall(r"DefinitionCollectionWithTypeIndex<GameCore::Definition::(\w+)>", text))
     paths = [f"GameCore/Definition/{row}.cpp" for row in sorted(rows)]
-    includes = [f'#include "{path}"' for path in paths if (root / "native/src" / path).is_file()]
+    includes = [f'#include "{path}"' for path in paths if (root / "src" / path).is_file()]
     return "\n".join(includes + [text])
 
 
@@ -53,7 +53,7 @@ def lua_context(root, text):
     includes = []
     for owner in sorted(owners):
         path = owner.replace("::", "/") + ".cpp"
-        source = root / "native/src" / path
+        source = root / "src" / path
         cls = owner.split("::")[-1]
         getter = rf"\b{cls}::GetInstance\s*\(\s*lua_State\s*\*\s*,\s*int\s*\)\s*\{{"
         if source.is_file() and re.search(getter, source.read_text()):
@@ -65,7 +65,7 @@ def sources(root, tree):
     from instantiate import instances
     from match_build import update
 
-    yield from sorted((root / "native/src").rglob("*.cpp"))
+    yield from sorted((root / "src").rglob("*.cpp"))
     directory = root / "target/cpp/match/instances"
     directory.mkdir(parents=True, exist_ok=True)
     for name, text in instances(tree):

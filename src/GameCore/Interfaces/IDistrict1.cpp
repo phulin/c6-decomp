@@ -1,9 +1,13 @@
 #include "GameCore/Interfaces/IDistrict1.hpp"
+#include "GameCore/District/Reflection/Constants1.hpp"
+#include "GameCore/District/Reflection/Variants1.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/guid_t.hpp"
+#include "lua_State.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c85aa0
-IDistrict1::IDistrict1() = default;
 
 // Linux XP2 RVA 0x2c85ac0
 ::Types::GUID IDistrict1::GetInterfaceId() {

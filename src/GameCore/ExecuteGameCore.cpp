@@ -1,15 +1,7 @@
-#include "GameCore/ExecuteGameCore.hpp"
+#include "GameCore/Context/Globals.hpp"
 
-namespace GameCore::detail {
+namespace GameCore::Context {
 
-void GameCoreLock::lock() {
-    if (auto* engine = Context::Globals::GetEngineUtility()) engine->GetGameCoreLock();
-    else standalone.lock();
-}
+Interfaces::IEngineUtility1* Globals::ms_pkEngineUtility = nullptr;
 
-void GameCoreLock::unlock() {
-    if (auto* engine = Context::Globals::GetEngineUtility()) engine->ReleaseGameCoreLock();
-    else standalone.unlock();
-}
-
-} // namespace GameCore::detail
+} // namespace GameCore::Context

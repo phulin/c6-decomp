@@ -1,510 +1,255 @@
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "Simulation/NotificationUpdate.hpp"
-#include "Simulation/QuestText.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Utilities/WeightedVector.hpp"
-#include "GameCore/Reporting/Notification/PoolType.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/IndexList.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/Quest.hpp"
-#include "GameCore/Types/Functions.hpp"
-#include "GameCore/Quests/Manager.hpp"
-#include "GameCore/Player/Processor.hpp"
-#include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
-#include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
-#include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
-#include "GameCore/Quests/Logic/SendTradeRoute.hpp"
-#include "GameCore/Quests/Logic/TrainUnitType.hpp"
-#include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
-#include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
-#include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/IndexList.inl"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Quests/ManagerAccess.inl"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Player/Religion.hpp"
-
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Player/Culture.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Player/Trade.hpp"
-#include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/District/Pillage.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Quests/Logic/BaseQuest.hpp"
+#include "GameCore/Quests/Logic/ClearBarbarianCamp.inl"
+#include "GameCore/Quests/Logic/ConvertCapitalToReligion.inl"
+#include "GameCore/Quests/Logic/RecruitGreatPersonClass.inl"
+#include "GameCore/Quests/Logic/SendTradeRoute.inl"
+#include "GameCore/Quests/Logic/TrainUnitType.inl"
+#include "GameCore/Quests/Logic/TriggerCivicBoost.inl"
+#include "GameCore/Quests/Logic/TriggerTechBoost.inl"
+#include "GameCore/Quests/Logic/ZoneDistrictType.inl"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "Platform/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "fastdelegate/MakeDelegate.inl"
 
-#include <algorithm>
-#include <limits>
-#include <stdexcept>
-#include <string_view>
-
-namespace Simulation::Quests {
-namespace {
-
-constexpr std::array names{
-    "QUEST_CONVERT_CAPITAL_TO_RELIGION", "QUEST_SEND_TRADE_ROUTE",
-    "QUEST_CLEAR_BARBARIAN_CAMP", "QUEST_TRAIN_UNIT_TYPE", "QUEST_ZONE_DISTRICT_TYPE",
-    "QUEST_TRIGGER_TECH_BOOST", "QUEST_TRIGGER_CIVIC_BOOST", "QUEST_RECRUIT_GREAT_PERSON_CLASS"
-};
-
-Hash quest_hash(Kind kind) {
-    return GameCore::Utilities::MakeHash(names.at(static_cast<std::size_t>(kind)));
-}
-
-Kind quest_kind(const GameCore::Quests::Logic::BaseQuest& quest) {
-    const auto found = std::ranges::find(names, std::string_view(quest.GetTypeName()));
-    if (found == names.end()) throw std::logic_error("unknown quest type");
-    return static_cast<Kind>(found - names.begin());
-}
-
-bool valid(const auto& values, Id id) {
-    return id >= 0 && static_cast<std::size_t>(id) < values.size();
-}
-
-bool any_valid(std::size_t count, auto predicate) {
-    for (std::size_t i = 0; i < count; ++i)
-        if (predicate(static_cast<Id>(i))) return true;
-    return false;
-}
-
-std::vector<Id> collect(std::size_t count, auto predicate) {
-    std::vector<Id> result;
-    for (std::size_t i = 0; i < count; ++i)
-        if (predicate(static_cast<Id>(i))) result.push_back(static_cast<Id>(i));
-    return result;
-}
-
-bool matches(const GameCore::Quests::QuestData& q, Id type, Id actor, Id target) {
-    return q.m_eType == GameCore::QuestTypes(type) && q.m_eActor == GameCore::PlayerTypes(actor) &&
-           q.m_iPrimaryParameter == target;
-}
-
-} // namespace
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b5ccc0
-Quests::Quests(Simulation::ArchiveSync* sync)
-    : m_syncArchive(*this, "Player::Quests", sync) {
-    m_syncArchive.SetID(UINT32_MAX);
-}
-
-// Linux XP2 RVA 0x2b341c0
-Quests::~Quests() = default;
-
-// Linux XP2 RVA 0x2b5cc30
-void Quests::Initialize(Instance* player) {
-    m_pPlayer = player;
-    m_syncArchive.SetID(player->IsParticipant()
-        ? ComponentID{GameCore::PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_QUESTS}.GetBits()
-        : UINT32_MAX);
-}
-
-void Quests::Initialize(const Simulation::Influence::Player& owner, bool participant) {
-    m_pPlayer = nullptr;
-    influence = &owner;
-    m_syncArchive.SetID(participant
-        ? ComponentID{GameCore::PlayerTypes(owner.id), 0, ComponentID::PLAYER_QUESTS}.GetBits()
-        : UINT32_MAX);
-}
-
-// Linux XP2 RVA 0x2b5cd20
-void Quests::Reset() {}
-
-// Linux XP2 RVA 0x2b5cd30
-void Quests::Uninitialize() {
-    m_syncArchive.SetID(UINT32_MAX);
-}
-
-// Linux XP2 RVA 0x2b5cdb0
-const Instance& Quests::GetPlayer() const {
-    if (m_pPlayer.IsNULL()) throw std::logic_error("unbound player quests");
-    return *m_pPlayer;
-}
-
-Simulation::Influence::Player Quests::InfluenceRole() const {
-    return influence ? *influence : Simulation::Influence::Giver(GetPlayer());
-}
-
-// Linux XP2 RVA 0x2b5cd40
-void Quests::DoTurn() {}
-
-// Linux XP2 RVA 0x2b5cd50
-bool Quests::CanProposeQuests() const {
-    return Simulation::Influence::CanReceiveInfluence(InfluenceRole());
-}
-
-// Linux XP2 RVA 0x2b5cd70
-bool Quests::CanCompleteQuests() const {
-    return Simulation::Influence::CanGiveInfluence(InfluenceRole());
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Quests {
-
-Id SelectTarget(std::vector<Id> choices, GameCore::Random& gameplay) {
-    return choices.empty() ? none : RemoveAtRandom(choices, gameplay);
-}
-
-// Linux XP2 RVA 0x26a8d20
-Id RemoveAtRandom(std::vector<Id>& choices, GameCore::Random& gameplay) {
-    if (choices.empty()) throw std::invalid_argument("empty quest choices");
-    return GameCore::Utilities::WeightedVector<Id, 1>::RemoveAtRandom(choices, gameplay);
-}
-
-Listeners::~Listeners() { Clear(); }
-
-void Listeners::Clear(std::size_t first) {
-    for (std::size_t i = first; i < handles.size(); ++i)
-        if (auto stop = std::exchange(handles[i], {})) stop();
-}
-
+namespace GameCore {
+extern QuestTypes QUEST_CONVERT_CAPITAL_TO_RELIGION;
+extern QuestTypes QUEST_SEND_TRADE_ROUTE;
+extern QuestTypes QUEST_CLEAR_BARBARIAN_CAMP;
+extern QuestTypes QUEST_TRAIN_UNIT_TYPE;
+extern QuestTypes QUEST_ZONE_DISTRICT_TYPE;
+extern QuestTypes QUEST_TRIGGER_TECH_BOOST;
+extern QuestTypes QUEST_TRIGGER_CIVIC_BOOST;
+extern QuestTypes QUEST_RECRUIT_GREAT_PERSON_CLASS;
 }
 
 namespace GameCore::Quests {
 
-// Linux XP2 RVA 0x26a6f80
-Manager::Manager(GameCore::Random& random, Simulation::Influence::EnvoyEffects& effects)
-    : gameplay(random), envoys(effects) {}
-
-// Linux XP2 RVA 0x26a6e50
-const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.quests_index));
-}
-
-// Linux XP2 RVA 0x26a6e70
-Manager* Manager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.quests_index));
-}
-
-// Linux XP2 RVA 0x26a6e90
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                GameCore::Game::CreateComponentFunc factory) {
-    game.quests_index = game.RegisterComponent(name, std::move(factory));
-    game.quests_hash = GameCore::Utilities::MakeHash(name);
-}
-
 // Linux XP2 RVA 0x26a6f10
-std::unique_ptr<Manager> Manager::CreateComponent(GameCore::Random& gameplay,
-                                                  Simulation::Influence::EnvoyEffects& envoys) {
-    return std::make_unique<Manager>(gameplay, envoys);
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.cpp",
+        107, 51, 0) Manager();
+}
+
+// Linux XP2 RVA 0x26a6f80
+Manager::Manager()
+    : m_syncArchive(*this, AutoVariableString("Quests::Manager"), AutoVariable::GetSyncManager()),
+      m_iNumQuestsEverAssigned(AutoVariableString("m_iNumQuestsEverAssigned"), m_syncArchive, 0, false),
+      m_vCurrentQuestData(AutoVariableString("m_vCurrentQuestData"), m_syncArchive),
+      m_vCompletedQuestData(AutoVariableString("m_vCompletedQuestData"), m_syncArchive) {
+    GameCore::Player::ComponentID kComponentID(
+        GameCore::PlayerTypes(-1), 0,
+        GameCore::Player::ComponentID::GAME_QUESTMANAGER);
+    m_syncArchive.SetID(kComponentID.GetBits());
 }
 
 // Linux XP2 RVA 0x26a71e0
 // Linux XP2 RVA 0x26a7260
 Manager::~Manager() = default;
 
-// Linux XP2 RVA 0x26a8d10
-Simulation::Components::Game* Manager::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
-
-// Linux XP2 RVA 0x2c958b0
-std::vector<QuestData>& Manager::GetCurrentQuestData() { return current; }
-
-// Linux XP2 RVA 0x22f5950
-std::uint32_t Manager::size() const { return static_cast<std::uint32_t>(definitions.size()); }
-
-// Linux XP2 RVA 0x26ab520
-std::uint32_t Manager::GetCount() const { return size(); }
-
-GameCore::Game::Signals* Manager::game_signals() {
-    auto* game = EditParent();
-    return game && game->state ? game->state->game.signals.get() : nullptr;
-}
-
-// Convenience input for fixtures with a known collection order.
-void Manager::Initialize(std::vector<Simulation::Quests::Kind> collection) {
-    std::vector<Simulation::Quests::Hash> hashes;
-    for (const auto kind : collection) hashes.push_back(Simulation::Quests::quest_hash(kind));
-    Initialize(std::move(hashes), game_present, EditParent());
-}
-
-void Manager::Initialize(std::vector<Simulation::Quests::Hash> collection, bool present, Simulation::Components::Game* owner) {
-    game_present = present;
-    definitions = std::move(collection);
-    Initialize(owner);
-}
-
 // Linux XP2 RVA 0x26a7280
-void Manager::Initialize(GameCore::Game::IInstance* owner) {
-    parent = owner;
-    if (auto* registry = EditParent(); registry && registry->state) {
-        auto& game = registry->state->game;
-        if (game.graphs) {
-            techs = &game.graphs->techs;
-            culture = &game.graphs->culture;
-        }
-        if (game.map) map = game.map;
-        if (auto* live = GameCore::Game::GreatPeople::Get(*registry)) {
-            people = live;
-            eras = live->eras;
-        }
-    }
-    // The parameter runs in the save use the same indices as the active
-    // definition collection. Detached managers supply their own collection.
-    const bool catalog = owner && Context::Globals::GetGame() == owner &&
-                         Context::Globals::GetContext() && Context::Globals::GetDefinitions();
-    if (catalog) {
-        const auto& rows = Definitions::GetQuestDefinitions();
-        definitions.resize(rows.GetCount());
-        for (unsigned i = 0; i < rows.GetCount(); ++i)
-            definitions[i] = rows.At(i)->GetTypeHash();
-    }
-    Reset();
-    std::array<Simulation::Quests::Id, Simulation::Quests::names.size()> types;
-    for (std::size_t i = 0; i < types.size(); ++i) {
-        const auto hash = GameCore::Utilities::MakeHash(Simulation::Quests::names[i]);
-        types[i] = catalog ? int(Types::GetIndex(QuestTypes(hash))) : GetIndex(hash);
-    }
-    AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(QuestTypes(types[0]));
-    AllocateAndRegisterQuest<Logic::SendTradeRoute>(QuestTypes(types[1]));
-    AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(QuestTypes(types[2]));
-    AllocateAndRegisterQuest<Logic::TrainUnitType>(QuestTypes(types[3]));
-    AllocateAndRegisterQuest<Logic::ZoneDistrictType>(QuestTypes(types[4]));
-    AllocateAndRegisterQuest<Logic::TriggerTechBoost>(QuestTypes(types[5]));
-    AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(QuestTypes(types[6]));
-    AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(QuestTypes(types[7]));
+void Manager::Initialize(GameCore::Game::IInstance* pkParent) {
+    m_pkParent = pkParent;
+    Manager::Reset();
+
+    GameCore::QUEST_CONVERT_CAPITAL_TO_RELIGION = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_CONVERT_CAPITAL_TO_RELIGION")));
+    GameCore::QUEST_SEND_TRADE_ROUTE = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_SEND_TRADE_ROUTE")));
+    GameCore::QUEST_CLEAR_BARBARIAN_CAMP = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_CLEAR_BARBARIAN_CAMP")));
+    GameCore::QUEST_TRAIN_UNIT_TYPE = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_TRAIN_UNIT_TYPE")));
+    GameCore::QUEST_ZONE_DISTRICT_TYPE = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_ZONE_DISTRICT_TYPE")));
+    GameCore::QUEST_TRIGGER_TECH_BOOST = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_TRIGGER_TECH_BOOST")));
+    GameCore::QUEST_TRIGGER_CIVIC_BOOST = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_TRIGGER_CIVIC_BOOST")));
+    GameCore::QUEST_RECRUIT_GREAT_PERSON_CLASS = GameCore::Types::GetIndex(
+        GameCore::QuestTypes(GameCore::Utilities::MakeHash("QUEST_RECRUIT_GREAT_PERSON_CLASS")));
+
+    AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(GameCore::QUEST_CONVERT_CAPITAL_TO_RELIGION);
+    AllocateAndRegisterQuest<Logic::SendTradeRoute>(GameCore::QUEST_SEND_TRADE_ROUTE);
+    AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(GameCore::QUEST_CLEAR_BARBARIAN_CAMP);
+    AllocateAndRegisterQuest<Logic::TrainUnitType>(GameCore::QUEST_TRAIN_UNIT_TYPE);
+    AllocateAndRegisterQuest<Logic::ZoneDistrictType>(GameCore::QUEST_ZONE_DISTRICT_TYPE);
+    AllocateAndRegisterQuest<Logic::TriggerTechBoost>(GameCore::QUEST_TRIGGER_TECH_BOOST);
+    AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(GameCore::QUEST_TRIGGER_CIVIC_BOOST);
+    AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(GameCore::QUEST_RECRUIT_GREAT_PERSON_CLASS);
     SubscribeToSignals();
 }
 
-Simulation::Quests::Id Manager::GetIndex(Simulation::Quests::Hash type) const {
-    return GetTypeIndex(type);
-}
+template<class MethodT0>
+void Manager::AllocateAndRegisterQuest(GameCore::QuestTypes q) {
+    if (static_cast<int>(q) < 0) return;
+    if (static_cast<int>(m_vpQuestLogic.get().size()) < static_cast<int>(q)) return;
 
-// Linux XP2 RVA 0x2958ff0
-Simulation::Quests::Id Manager::GetTypeIndex(Simulation::Quests::Hash type) const {
-    if (type < size()) return static_cast<Simulation::Quests::Id>(type);
-    if (!Simulation::IsHash(type)) return Simulation::Quests::none;
-    const auto* found = Find(type);
-    return found ? static_cast<Simulation::Quests::Id>(found - definitions.data()) : Simulation::Quests::none;
-}
-
-// Linux XP2 RVA 0x295cda0
-const Simulation::Quests::Hash* Manager::Find(Simulation::Quests::Hash type) const {
-    if (type < definitions.size()) return &definitions[type];
-    const auto it = std::ranges::find(definitions, type);
-    return it == definitions.end() ? nullptr : &*it;
-}
-
-// Linux XP2 RVA 0x26a7400
-void Manager::Reset() {
-    assigned = 0;
-    current.clear();
-    completed.clear();
-    ResetLogic();
-}
-
-// Linux XP2 RVA 0x26ab430
-void Manager::ResetLogic() {
-    GameCore::IndexList<decltype(fallback)>::Reset(logic, fallback, [this] { return GetCount(); });
-}
-
-template<class T>
-void Manager::AllocateAndRegisterQuest(QuestTypes quest) {
-    const auto type = static_cast<int>(quest);
-    if (type < 0 || static_cast<std::size_t>(type) > logic.size()) return;
-    // IndexList has a separate default element for out-of-range indices.
-    auto& slot = static_cast<std::size_t>(type) == logic.size() ? fallback : logic[type];
-    slot.reset(new T);
-    slot->SubscribeToSignals(*this);
+    m_vpQuestLogic[static_cast<int>(q)].reset(new (Platform::GetMemBlockType(),
+        "../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.h",
+        119, 51, 0) MethodT0);
+    m_vpQuestLogic[static_cast<int>(q)]->SubscribeToSignals();
 }
 
 // Linux XP2 RVA 0x26a8510
-template void Manager::AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a85e0
-template void Manager::AllocateAndRegisterQuest<Logic::SendTradeRoute>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::SendTradeRoute>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a86b0
-template void Manager::AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a8780
-template void Manager::AllocateAndRegisterQuest<Logic::TrainUnitType>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::TrainUnitType>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a8850
-template void Manager::AllocateAndRegisterQuest<Logic::ZoneDistrictType>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::ZoneDistrictType>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a8920
-template void Manager::AllocateAndRegisterQuest<Logic::TriggerTechBoost>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::TriggerTechBoost>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a89f0
-template void Manager::AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(QuestTypes);
+template void Manager::AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a8ac0
-template void Manager::AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(QuestTypes);
-
-// Linux XP2 RVA 0x2c94f80
-void Logic::BaseQuest::SubscribeToSignals(Manager& manager) {
-    const auto kind = Simulation::Quests::quest_kind(*this);
-    auto* live = manager.game_signals();
-    if (live) {
-        m_OnWarDeclaredHandle = live->war_declared.SubscribeHandle(
-            [&manager, kind](int a, int b, std::uint32_t, bool) { manager.OnWarDeclared(kind, a, b); });
-    } else {
-        m_OnWarDeclaredHandle = manager.signals.war.SubscribeHandle(
-            [&manager, kind](int a, int b) { manager.OnWarDeclared(kind, a, b); });
-    }
-    m_OnPlayerDestroyedHandle = (live ? live->player_destroyed : manager.signals.destroyed).SubscribeHandle(
-        [&manager, kind](int player) { manager.OnPlayerDestroyed(kind, player); });
-    SubscribeToSignals_Impl(manager);
-}
-
-// Linux XP2 RVA 0x2c96590
-void Logic::ConvertCapitalToReligion::SubscribeToSignals_Impl(Manager& manager) {
-    if (auto* live = manager.game_signals()) {
-        m_OnCityChangesReligionHandle = live->city_changes_religion.SubscribeHandle(
-            [&manager](const GameCore::City::Instance* city, int, int current) {
-                if (city) manager.OnCityChangesReligion(city->GetOwner(), city->IsCapital(), current);
-            });
-        return;
-    }
-    m_OnCityChangesReligionHandle = manager.signals.religion.SubscribeHandle(
-        [&manager](int owner, bool capital, int religion) { manager.OnCityChangesReligion(owner, capital, religion); });
-}
-
-// Linux XP2 RVA 0x2c978a0
-void Logic::SendTradeRoute::SubscribeToSignals_Impl(Manager& manager) {
-    if (auto* live = manager.game_signals()) {
-        m_OnTradeRouteStartedHandle = live->route_started.SubscribeHandle(
-            [&manager](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { manager.OnTradeRouteStarted(from.owner, to.owner); });
-        return;
-    }
-    m_OnTradeRouteStartedHandle = manager.signals.trade_route.SubscribeHandle(
-        [&manager](int from, int to) { manager.OnTradeRouteStarted(from, to); });
-}
-
-// Linux XP2 RVA 0x2c95e50
-void Logic::ClearBarbarianCamp::SubscribeToSignals_Impl(Manager& manager) {
-    if (auto* live = manager.game_signals()) {
-        m_OnImprovementDestroyedByUnit = live->improvement_destroyed_by_unit.SubscribeHandle(
-            [&manager](int type, const GameCore::Unit::Instance* unit) {
-                if (unit) manager.OnImprovementDestroyedByUnit(type, unit->GetOwner(), unit->GetLocation());
-            });
-        return;
-    }
-    m_OnImprovementDestroyedByUnit = manager.signals.improvement.SubscribeHandle(
-        [&manager](int type, int owner, Simulation::PlotCoord location) { manager.OnImprovementDestroyedByUnit(type, owner, location); });
-}
-
-// Linux XP2 RVA 0x2c97f60
-void Logic::TrainUnitType::SubscribeToSignals_Impl(Manager& manager) {
-    auto* live = manager.game_signals();
-    if (live) {
-        m_OnUnitCreated = live->unit_created.SubscribeHandle(
-            [&manager](const GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
-                if (unit) manager.OnUnitCreated(unit->GetOwner(), unit->GetType());
-            });
-    } else {
-        m_OnUnitCreated = manager.signals.unit.SubscribeHandle([&manager](int actor, int unit) { manager.OnUnitCreated(actor, unit); });
-    }
-    m_OnTechnologyResearched = (live ? live->tech_researched : manager.signals.technology).SubscribeHandle(
-        [&manager](int actor, int tech) { manager.OnTrainUnitTechnologyResearched(actor, tech); });
-    m_OnCivicCulturevated = (live ? live->civic_culturevated : manager.signals.civic).SubscribeHandle(
-        [&manager](int actor, int civic) { manager.OnTrainUnitCivicCulturevated(actor, civic); });
-}
-
-// Linux XP2 RVA 0x2c9a240
-void Logic::ZoneDistrictType::SubscribeToSignals_Impl(Manager& manager) {
-    if (auto* live = manager.game_signals(); live && live->build) {
-        m_OnDistrictConstructed = live->district_constructed.SubscribeHandle(
-            [&manager, live](const Simulation::DistrictWork* district, bool) {
-                if (district) manager.OnDistrictConstructed(district->GetOwner(live->build->yields),
-                                                            district->GetType());
-            });
-        return;
-    }
-    m_OnDistrictConstructed = manager.signals.district.SubscribeHandle(
-        [&manager](int actor, int district) { manager.OnDistrictConstructed(actor, district); });
-}
-
-// Linux XP2 RVA 0x2c998f0
-void Logic::TriggerTechBoost::SubscribeToSignals_Impl(Manager& manager) {
-    auto* live = manager.game_signals();
-    m_OnTechnologyResearched = (live ? live->tech_researched : manager.signals.technology).SubscribeHandle(
-        [&manager](int actor, int tech) { manager.OnTechnologyResearched(actor, tech); });
-    if (live) {
-        m_OnTechnologyBoosted = live->technology_boost_triggered.SubscribeHandle(
-            [&manager](const GameCore::Player::Instance* actor, int target) {
-                if (actor) manager.OnTechnologyBoosted(actor->GetID(), target);
-            });
-        return;
-    }
-    m_OnTechnologyBoosted = manager.signals.tech_boost.SubscribeHandle(
-        [&manager](int actor, int tech) { manager.OnTechnologyBoosted(actor, tech); });
-}
-
-// Linux XP2 RVA 0x2c98fc0
-void Logic::TriggerCivicBoost::SubscribeToSignals_Impl(Manager& manager) {
-    auto* live = manager.game_signals();
-    m_OnCivicCulturevated = (live ? live->civic_culturevated : manager.signals.civic).SubscribeHandle(
-        [&manager](int actor, int civic) { manager.OnCivicCulturevated(actor, civic); });
-    if (live) {
-        m_OnCivicBoosted = live->civic_boost_triggered.SubscribeHandle(
-            [&manager](const GameCore::Player::Instance* actor, int target) {
-                if (actor) manager.OnCivicBoosted(actor->GetID(), target);
-            });
-        return;
-    }
-    m_OnCivicBoosted = manager.signals.civic_boost.SubscribeHandle(
-        [&manager](int actor, int civic) { manager.OnCivicBoosted(actor, civic); });
-}
-
-// Linux XP2 RVA 0x2c96c40
-void Logic::RecruitGreatPersonClass::SubscribeToSignals_Impl(Manager& manager) {
-    auto* live = manager.game_signals();
-    if (!live && manager.people && manager.people->session) live = manager.people->session->signals.get();
-    if (live) {
-        m_OnGreatPersonCreated = live->great_person_created.SubscribeHandle(
-            [&manager](const GameCore::Unit::Instance* unit, int, int, int) {
-                if (unit) manager.OnGreatPersonCreated(unit->GetOwner(), unit->IsGreatPerson(),
-                                                        int(unit->GetGreatPerson().GetClass()));
-            });
-    } else {
-        m_OnGreatPersonCreated = manager.signals.great_person.SubscribeHandle(
-            [&manager](int owner, bool person, int type) { manager.OnGreatPersonCreated(owner, person, type); });
-    }
-}
+template void Manager::AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(GameCore::QuestTypes);
 
 // Linux XP2 RVA 0x26a7460
 void Manager::SubscribeToSignals() {
-    if (world_builder || !game_present) return;
-    manager_listeners.Clear();
-    auto* live = game_signals();
-    manager_listeners.handles[0] = (live ? live->players_met : signals.met).Subscribe(
-        [this](Simulation::Quests::Id a, Simulation::Quests::Id b) { OnPlayersMet(a, b); });
-    if (parent) game_eras = parent->GetComponentByName("GameEras") != nullptr;
-    meeting_signal = true;
-    era_signal = game_eras ? Simulation::Quests::EraSignal::game : Simulation::Quests::EraSignal::player;
-    if (game_eras) {
-        manager_listeners.handles[2] = (live ? live->game_era_changed : signals.game_era).Subscribe(
-            [this](Simulation::Quests::Id previous, Simulation::Quests::Id next) { OnGameEraChanged(previous, next); });
+    if (Context::Globals::GetContext()->GetWorldBuilder().IsActive()) return;
+    auto* pGame = Context::Globals::EditGame();
+    if (!pGame) return;
+
+    m_onPlayersMet = pGame->GetSignals().OnPlayersMet.Subscribe(
+        Message::Slot(this, &Manager::OnPlayersMet));
+    if (pGame->GetComponentByName("GameEras")) {
+        m_onGameEraChanged = pGame->GetSignals().OnGameEraChanged.Subscribe(
+            Message::Slot(this, &Manager::OnGameEraChanged));
     } else {
-        manager_listeners.handles[1] = (live ? live->player_era_changed : signals.player_era).Subscribe(
-            [this](Simulation::Quests::Id actor, Simulation::Quests::Id previous, Simulation::Quests::Id next) { OnPlayerChangeEra(actor, previous, next); });
+        m_onPlayerChangeEra = pGame->GetSignals().OnPlayerChangeEra.Subscribe(
+            Message::Slot(this, &Manager::OnPlayerChangeEra));
     }
 }
 
-// Linux XP2 RVA 0x26a76c0
-void Manager::UnsubscribeFromSignals() {
-    if (world_builder) return;
-    manager_listeners.Clear();
-    meeting_signal = false;
-    era_signal = Simulation::Quests::EraSignal::disabled;
+// Linux XP2 RVA 0x26a78c0
+void Manager::GetActiveQuestName(PlayerTypes eActor, PlayerTypes eFromPlayer,
+                                 QuestTypes eQuest, String::Basic& sText) const {
+    sText = "";
+    auto itData = m_vCurrentQuestData.get().begin();
+    auto endData = m_vCurrentQuestData.get().end();
+    while (itData != endData) {
+        if (itData->m_eState == QuestStates::ACTIVE && itData->m_eActor == eActor &&
+            itData->m_eClient == eFromPlayer && itData->m_eType == eQuest) break;
+        ++itData;
+    }
+    if (itData == endData) return;
+
+    auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+        [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+            return quest && quest->GetType() == eQuest;
+        });
+    if (itQuest == m_vpQuestLogic.get().end() || !*itQuest) return;
+    (*itQuest)->GetName(*itData, sText);
 }
 
-// Linux XP2 RVA 0x26a7640
-void Manager::Uninitialize() {
-    archive_id = 0xffffffffu;
-    UnsubscribeFromSignals();
-    assigned = 0;
-    current.clear();
-    completed.clear();
-    logic.clear();
+// Linux XP2 RVA 0x26a7b60
+void Manager::GetActiveQuestReward(PlayerTypes eActor, PlayerTypes eFromPlayer,
+                                   QuestTypes eQuest, String::Basic& sText) const {
+    sText = "";
+    auto itData = m_vCurrentQuestData.get().begin();
+    auto endData = m_vCurrentQuestData.get().end();
+    while (itData != endData) {
+        if (itData->m_eState == QuestStates::ACTIVE && itData->m_eActor == eActor &&
+            itData->m_eClient == eFromPlayer && itData->m_eType == eQuest) break;
+        ++itData;
+    }
+    if (itData == endData) return;
+
+    auto itQuest = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+        [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+            return quest && quest->GetType() == eQuest;
+        });
+    if (itQuest == m_vpQuestLogic.get().end() || !*itQuest) return;
+    (*itQuest)->GetReward(*itData, sText);
+}
+
+// Linux XP2 RVA 0x26a7cb0
+void Manager::AttemptNewQuests(PlayerTypes eClient, PlayerTypes eActor) {
+    int iActiveQuests = CountActiveQuestsFromPlayer(eActor, eClient);
+    const int iAllowedQuests = 1;
+    int iMissingQuests = iAllowedQuests - iActiveQuests;
+    if (iMissingQuests > 0) {
+        QuestTypes eMostRecentCompleted = QuestTypes::NO_QUEST;
+        int iMostRecentCompletedTurn = static_cast<int>(0x80000000u);
+        for (const QuestData& kCompletedQuestData : m_vCompletedQuestData.get()) {
+            if (kCompletedQuestData.m_eClient == eClient && kCompletedQuestData.m_eActor == eActor &&
+                kCompletedQuestData.m_iTurnCompleted > iMostRecentCompletedTurn) {
+                iMostRecentCompletedTurn = kCompletedQuestData.m_iTurnCompleted;
+                eMostRecentCompleted = kCompletedQuestData.m_eType;
+            }
+        }
+
+        GameCore::Utilities::WeightedVector<QuestTypes, 1> vCandidates;
+        for (const auto& pQuestLogic : m_vpQuestLogic.get()) {
+            if (pQuestLogic->GetType() != eMostRecentCompleted &&
+                pQuestLogic->IsValidToStartQuest(eClient, eActor))
+                vCandidates.push_back(pQuestLogic->GetType(), 1);
+        }
+
+        if (vCandidates.size() <= 0) return;
+        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+            &EditParent(), &GameCore::Game::Instance::GetRandNum);
+        for (int i = 0; i < iMissingQuests && vCandidates.size() > 0; ++i) {
+            const QuestTypes eNewQuest = vCandidates.RemoveAtRandom(
+                &fcn, "Selecting a random new quest");
+            auto pQuestLogic = eastl::find_if(m_vpQuestLogic.get().begin(), m_vpQuestLogic.get().end(),
+                [eNewQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+                    return quest && quest->GetType() == eNewQuest;
+                });
+            if (pQuestLogic == m_vpQuestLogic.get().end() || !*pQuestLogic) break;
+            QuestData kData;
+            (*pQuestLogic)->StartQuest(kData, eClient, eActor, m_iNumQuestsEverAssigned++);
+            m_vCurrentQuestData.edit().push_back(kData);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x26a7710
@@ -512,694 +257,85 @@ void Manager::DoTurn() {
     CleanupFinishedQuests();
 }
 
-// Linux XP2 RVA 0x26a7720
-void Manager::CleanupFinishedQuests() {
-    for (auto it = current.begin(); it != current.end();) {
-        if (it->m_eState == QuestStates::COMPLETED) completed.push_back(*it);
-        if (it->m_eState == QuestStates::COMPLETED || it->m_eState == QuestStates::CANCELLED) it = current.erase(it);
-        else ++it;
-    }
+// Linux XP2 RVA 0x26a7400
+void Manager::Reset() {
+    m_iNumQuestsEverAssigned = 0;
+    m_vCurrentQuestData.edit().clear();
+    m_vCompletedQuestData.edit().clear();
+    m_vpQuestLogic.Reset();
 }
 
-Simulation::Quests::Id Manager::GetType(Simulation::Quests::Kind kind) const {
-    const auto* found = Find(Simulation::Quests::quest_hash(kind));
-    return found ? static_cast<Simulation::Quests::Id>(found - definitions.data()) : Simulation::Quests::none;
+// Linux XP2 RVA 0x26a7640
+void Manager::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    UnsubscribeFromSignals();
+    m_iNumQuestsEverAssigned = 0;
+    m_vCurrentQuestData.edit().clear();
+    m_vCompletedQuestData.edit().clear();
+    m_vpQuestLogic.edit().clear();
+}
+
+// Linux XP2 RVA 0x26a76c0
+void Manager::UnsubscribeFromSignals() {
+    if (Context::Globals::GetContext()->GetWorldBuilder().IsActive()) return;
+    EditParent();
+    m_onPlayersMet.Unsubscribe();
+    m_onPlayerChangeEra.Unsubscribe();
+    m_onGameEraChanged.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x26a7720
+void Manager::CleanupFinishedQuests() {
+    auto it = m_vCurrentQuestData.edit().begin();
+    while (it != m_vCurrentQuestData.edit().end()) {
+        if (it->m_eState != QuestStates::COMPLETED) {
+            if (it->m_eState != QuestStates::CANCELLED) {
+                ++it;
+                continue;
+            }
+        } else {
+            m_vCompletedQuestData.edit().push_back(*it);
+        }
+        it = m_vCurrentQuestData.edit().erase(it);
+    }
 }
 
 // Linux XP2 RVA 0x26a77d0
-bool Manager::HasActiveQuestFromPlayer(Simulation::Quests::Id actor, Simulation::Quests::Id client, Simulation::Quests::Id type) const {
-    return std::ranges::any_of(current, [&](const QuestData& q) {
-        return q.m_eState == QuestStates::ACTIVE && q.m_eActor == PlayerTypes(actor) &&
-               q.m_eClient == PlayerTypes(client) && q.m_eType == QuestTypes(type);
-    });
-}
-
-// Linux XP2 RVA 0x26a7850
-Simulation::Quests::Id Manager::CountActiveQuestsFromPlayer(Simulation::Quests::Id actor, Simulation::Quests::Id client) const {
-    return static_cast<Simulation::Quests::Id>(std::ranges::count_if(current, [&](const QuestData& q) {
-        return q.m_eState == QuestStates::ACTIVE && q.m_eActor == PlayerTypes(actor) &&
-               q.m_eClient == PlayerTypes(client);
-    }));
-}
-
-// Linux XP2 RVA 0x26a81b0
-bool Manager::MatchesType(Simulation::Quests::Id type, const std::unique_ptr<Logic::BaseQuest>& quest) const {
-    return quest && quest->GetType() == QuestTypes(type);
-}
-
-// Linux XP2 RVA 0x26a7cb0
-void Manager::AttemptNewQuests(Simulation::Quests::Id client, Simulation::Quests::Id actor) {
-    if (CountActiveQuestsFromPlayer(actor, client) >= 1) return;
-    Simulation::Quests::Id latest = std::numeric_limits<Simulation::Quests::Id>::min();
-    Simulation::Quests::Id previous = Simulation::Quests::none;
-    for (const auto& q : completed) {
-        if (q.m_eClient == PlayerTypes(client) && q.m_eActor == PlayerTypes(actor) && q.m_iTurnCompleted > latest) {
-            latest = q.m_iTurnCompleted;
-            previous = int(q.m_eType);
-        }
-    }
-    std::vector<Simulation::Quests::Id> choices;
-    for (const auto& quest : logic) {
-        if (!quest) throw std::logic_error("unregistered quest definition");
-        if (quest->GetType() != QuestTypes(previous) &&
-            quest->IsValidToStartQuest(PlayerTypes(client), PlayerTypes(actor)))
-            choices.push_back(int(quest->GetType()));
-    }
-    if (choices.empty()) return;
-    const auto type = Simulation::Quests::RemoveAtRandom(choices, gameplay);
-    const auto it = std::ranges::find_if(logic, [&](const auto& quest) { return MatchesType(type, quest); });
-    if (it == logic.end()) return;
-    QuestData q;
-    const auto id = assigned;
-    assigned = static_cast<Simulation::Quests::Id>(static_cast<std::uint32_t>(assigned) + 1u);
-    (*it)->StartQuest(q, PlayerTypes(client), PlayerTypes(actor), id);
-    GetCurrentQuestData().push_back(q);
-}
-
-// Linux XP2 RVA 0x26a7fc0
-void Manager::OnPlayersMet(Simulation::Quests::Id first, Simulation::Quests::Id second) {
-    if (first == Simulation::Quests::none || second == Simulation::Quests::none) return;
-    AttemptNewQuests(first, second);
-    AttemptNewQuests(second, first);
-}
-
-// Linux XP2 RVA 0x26a8030
-void Manager::OnGameEraChanged(Simulation::Quests::Id, Simulation::Quests::Id) {
-    auto* owner = EditParent();
-    const auto& roster = owner && owner->state ? owner->state->game.GetWasEverAliveIDs() : ever_alive;
-    for (const auto client : roster)
-        for (const auto actor : roster) AttemptNewQuests(client, actor);
-}
-
-// Linux XP2 RVA 0x26a80e0
-void Manager::OnPlayerChangeEra(Simulation::Quests::Id actor, Simulation::Quests::Id, Simulation::Quests::Id) {
-    auto* owner = EditParent();
-    const auto& roster = owner && owner->state ? owner->state->game.GetWasEverAliveIDs() : ever_alive;
-    for (const auto client : roster) AttemptNewQuests(client, actor);
-}
-
-int Manager::CurrentTurn() {
-    auto* owner = EditParent();
-    return owner && owner->state ? owner->state->game.GetCurrentGameTurn() : turn;
-}
-
-Logic::BaseQuest& Manager::RegisteredLogic(QuestTypes type) {
-    const auto& quest = logic.at(int(type));
-    if (!quest) throw std::logic_error("unregistered quest definition");
-    return *quest;
-}
-
-// Linux XP2 RVA 0x2c950f0
-void Manager::OnWarDeclared(Simulation::Quests::Kind kind, Simulation::Quests::Id first, Simulation::Quests::Id second) {
-    const auto type = GetType(kind);
-    for (auto& q : GetCurrentQuestData()) {
-        if (q.m_eType != QuestTypes(type)) continue;
-        if ((q.m_eActor == PlayerTypes(first) && q.m_eClient == PlayerTypes(second)) ||
-            (q.m_eClient == PlayerTypes(first) && q.m_eActor == PlayerTypes(second)))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-    }
-}
-
-// Linux XP2 RVA 0x2c951a0
-void Manager::OnPlayerDestroyed(Simulation::Quests::Kind kind, Simulation::Quests::Id player) {
-    const auto type = GetType(kind);
-    for (auto& q : GetCurrentQuestData())
-        if (q.m_eType == QuestTypes(type) &&
-            (q.m_eActor == PlayerTypes(player) || q.m_eClient == PlayerTypes(player)))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-}
-
-bool Manager::IsTradeRouteValid(Simulation::Quests::Id client, Simulation::Quests::Id actor) const {
-    if (!game_present) return false;
-    if (const auto* game = static_cast<const Simulation::Components::Game*>(parent)) {
-        if (const auto* trade = GameCore::Trade::Manager::Get(*game))
-            return Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, actor, client) == 0;
-    }
-    return !outgoing_routes || outgoing_routes(actor, client) == 0;
-}
-
-// Linux XP2 RVA 0x2c97960
-void Manager::OnTradeRouteStarted(Simulation::Quests::Id origin_owner, Simulation::Quests::Id destination_owner) {
-    if (origin_owner == Simulation::Quests::none || destination_owner == Simulation::Quests::none) return;
-    const auto type = GetType(Simulation::Quests::Kind::trade_route);
-    for (auto& q : GetCurrentQuestData())
-        if (q.m_eType == QuestTypes(type) && q.m_eActor == PlayerTypes(origin_owner) &&
-            q.m_eClient == PlayerTypes(destination_owner))
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-}
-
-// Linux XP2 RVA 0x2c96650
-void Manager::OnCityChangesReligion(Simulation::Quests::Id owner, bool capital, Simulation::Quests::Id religion) {
-    const auto type = GetType(Simulation::Quests::Kind::conversion);
-    for (auto& q : GetCurrentQuestData())
-        if (q.m_eType == QuestTypes(type) && q.m_eClient == PlayerTypes(owner) &&
-            capital && q.m_iPrimaryParameter == religion)
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-}
-
-// Linux XP2 RVA 0x2c961a0
-Simulation::Quests::Id Manager::GetMaximumCampDistance() const {
-    return 5;
-}
-
-// Linux XP2 RVA 0x2c961b0
-Simulation::PlotCoord Manager::GetClientLocation(Simulation::Quests::Id client) const {
-    const auto& capital = players.at(client).capital;
-    return capital ? capital->location : Simulation::PlotCoord{-9999, -9999};
-}
-
-// Linux XP2 RVA 0x2c96030
-bool Manager::IsAnyCampNearClient(Simulation::Quests::Id client) const {
-    if (!map || camp == Simulation::Quests::none) return false;
-    const auto center = GetClientLocation(client);
-    if (!center.IsValid()) return false;
-    bool found = false;
-    map->IterateNeighbors(center.x, center.y, GetMaximumCampDistance(), [&](const GameCore::Map::IInstance::Plot* plot) {
-        if (Simulation::Quests::valid(improvements, plot->index) && improvements[plot->index] == camp) found = true;
-    });
-    return found;
-}
-
-// Linux XP2 RVA 0x2c96130
-bool Manager::IsCampNearClient(Simulation::Quests::Id client, Simulation::PlotCoord location) const {
-    if (!map || camp == Simulation::Quests::none) return false;
-    const auto center = GetClientLocation(client);
-    return center.IsValid() && map->GetPlotDistance(map->GetPlotIndex(center),
-        map->GetPlotIndex(location)) <= GetMaximumCampDistance();
-}
-
-// Linux XP2 RVA 0x2c95ef0
-void Manager::OnImprovementDestroyedByUnit(Simulation::Quests::Id improvement, Simulation::Quests::Id owner, Simulation::PlotCoord location) {
-    if (camp == Simulation::Quests::none || improvement != camp || !location.IsValid()) return;
-    const auto type = GetType(Simulation::Quests::Kind::clear_camp);
-    for (auto& q : GetCurrentQuestData()) {
-        if (q.m_eType != QuestTypes(type)) continue;
-        if (q.m_eActor == PlayerTypes(owner) && IsCampNearClient(int(q.m_eClient), location))
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-        else if (!IsAnyCampNearClient(int(q.m_eClient)))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-    }
-}
-
-// Linux XP2 RVA 0x2c99d10
-bool Manager::IsTechBoostValid(Simulation::Quests::Id actor, Simulation::Quests::Id technology) const {
-    const auto& p = players.at(actor);
-    if (!techs || !p.techs || p.techs->HasTech(*techs, technology) ||
-        p.techs->HasBoostBeenTriggered(*techs, technology) ||
-        !Simulation::Quests::valid(techs->definitions, technology) ||
-        std::ranges::find(techs->boosts, technology, &GameCore::Definition::Boost::technology) ==
-            techs->boosts.end()) return false;
-    const auto era = techs->definitions[technology].era;
-    return era != Simulation::Quests::none && era == p.era;
-}
-
-// Linux XP2 RVA 0x2c99b50
-bool Manager::IsAnyTechBoostValid(Simulation::Quests::Id actor) const {
-    return techs && Simulation::Quests::any_valid(techs->definitions.size(),
-        [&](Simulation::Quests::Id id) { return IsTechBoostValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c99c50
-std::vector<Simulation::Quests::Id> Manager::FindValidTechBoosts(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::collect(techs ? techs->definitions.size() : 0,
-        [&](Simulation::Quests::Id id) { return IsTechBoostValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c99a80
-void Manager::OnTechnologyBoosted(Simulation::Quests::Id actor, Simulation::Quests::Id technology) {
-    const auto type = GetType(Simulation::Quests::Kind::tech_boost);
-    // This subscriber reacquires the current list after each successful award.
-    std::size_t i = 0;
-    while (i < GetCurrentQuestData().size()) {
-        auto& q = GetCurrentQuestData()[i];
-        if (Simulation::Quests::matches(q, type, actor, technology) &&
-            RegisteredLogic(q.m_eType).CompleteQuest(q)) i = 0;
-        else ++i;
-    }
-}
-
-// Linux XP2 RVA 0x2c999f0
-void Manager::OnTechnologyResearched(Simulation::Quests::Id actor, Simulation::Quests::Id technology) {
-    const auto type = GetType(Simulation::Quests::Kind::tech_boost);
-    for (auto& q : GetCurrentQuestData())
-        if (Simulation::Quests::matches(q, type, actor, technology))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-}
-
-// Linux XP2 RVA 0x2c993b0
-bool Manager::IsCivicBoostValid(Simulation::Quests::Id actor, Simulation::Quests::Id civic) const {
-    const auto& p = players.at(actor);
-    if (!culture || !p.culture || p.culture->HasCivic(*culture, civic) ||
-        p.culture->HasBoostBeenTriggered(*culture, civic) ||
-        !Simulation::Quests::valid(culture->definitions, civic) ||
-        std::ranges::find(culture->boosts, civic, &Simulation::Civics::Boost::civic) ==
-            culture->boosts.end()) return false;
-    const auto era = culture->definitions[civic].era;
-    return era != Simulation::Quests::none && era == p.era;
-}
-
-// Linux XP2 RVA 0x2c991f0
-bool Manager::IsAnyCivicBoostValid(Simulation::Quests::Id actor) const {
-    return culture && Simulation::Quests::any_valid(culture->definitions.size(),
-        [&](Simulation::Quests::Id id) { return IsCivicBoostValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c992f0
-std::vector<Simulation::Quests::Id> Manager::FindValidCivicBoosts(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::collect(culture ? culture->definitions.size() : 0,
-        [&](Simulation::Quests::Id id) { return IsCivicBoostValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c99150
-void Manager::OnCivicBoosted(Simulation::Quests::Id actor, Simulation::Quests::Id civic) {
-    const auto type = GetType(Simulation::Quests::Kind::civic_boost);
-    for (auto& q : GetCurrentQuestData())
-        if (Simulation::Quests::matches(q, type, actor, civic))
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-}
-
-// Linux XP2 RVA 0x2c990c0
-void Manager::OnCivicCulturevated(Simulation::Quests::Id actor, Simulation::Quests::Id civic) {
-    const auto type = GetType(Simulation::Quests::Kind::civic_boost);
-    for (auto& q : GetCurrentQuestData())
-        if (Simulation::Quests::matches(q, type, actor, civic))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-}
-
-// Linux XP2 RVA 0x2c984b0
-bool Manager::IsUnitUpgradeAvailable(Simulation::Quests::Id actor, Simulation::Quests::Id unit) const {
-    if (!Simulation::Quests::valid(units, unit)) return false;
-    const auto& p = players.at(actor);
-    for (const auto upgrade : units[unit].upgrades) {
-        if (!Simulation::Quests::valid(units, upgrade)) continue;
-        const auto& u = units[upgrade];
-        const bool has_tech = u.tech == Simulation::Quests::none || (p.techs && techs && p.techs->HasTech(*techs, u.tech));
-        const bool has_civic = u.civic == Simulation::Quests::none ||
-            (p.culture && culture && p.culture->HasCivic(*culture, u.civic));
-        if (has_tech && has_civic && Simulation::Quests::valid(p.trainable, upgrade) && p.trainable[upgrade])
-            return true;
-    }
+bool Manager::HasActiveQuestFromPlayer(PlayerTypes eActor, PlayerTypes eFromPlayer, QuestTypes eQuest) const {
+    for (const auto& q : m_vCurrentQuestData.get())
+        if (q.m_eState == QuestStates::ACTIVE && q.m_eActor == eActor &&
+            q.m_eClient == eFromPlayer && q.m_eType == eQuest) return true;
     return false;
 }
 
-// Linux XP2 RVA 0x2c98630
-bool Manager::IsUnitValid(Simulation::Quests::Id actor, Simulation::Quests::Id unit) const {
-    const auto& p = players.at(actor);
-    if (!Simulation::Quests::valid(p.trainable, unit) || !p.trainable[unit] || !Simulation::Quests::valid(units, unit)) return false;
-    const auto& u = units[unit];
-    return u.can_train && (u.combat > 0 || u.ranged > 0 || u.bombard > 0) &&
-        !IsUnitUpgradeAvailable(actor, unit) && u.prereq_era == p.era;
+// Linux XP2 RVA 0x26a7850
+int Manager::CountActiveQuestsFromPlayer(PlayerTypes eActor, PlayerTypes eFromPlayer) const {
+    int count = 0;
+    for (const auto& q : m_vCurrentQuestData.get())
+        if (q.m_eState == QuestStates::ACTIVE && q.m_eActor == eActor && q.m_eClient == eFromPlayer)
+            ++count;
+    return count;
 }
 
-// Linux XP2 RVA 0x2c982f0
-bool Manager::IsAnyUnitValid(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::any_valid(units.size(), [&](Simulation::Quests::Id id) { return IsUnitValid(actor, id); });
+// Linux XP2 RVA 0x26a7fc0
+void Manager::OnPlayersMet(Player::Instance * pFirstPlayer, Player::Instance * pSecondPlayer) {
+    if (!pFirstPlayer || !pSecondPlayer) return;
+    AttemptNewQuests(pFirstPlayer->GetID(), pSecondPlayer->GetID());
+    AttemptNewQuests(pSecondPlayer->GetID(), pFirstPlayer->GetID());
 }
 
-// Linux XP2 RVA 0x2c983f0
-std::vector<Simulation::Quests::Id> Manager::FindValidUnits(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::collect(units.size(), [&](Simulation::Quests::Id id) { return IsUnitValid(actor, id); });
+// Linux XP2 RVA 0x26a80e0
+void Manager::OnPlayerChangeEra(PlayerTypes ePlayer, EraTypes eOldEra, EraTypes eNewEra) {
+    for (auto client : Player::Manager::Get().GetWasEverAliveIDs())
+        AttemptNewQuests(client, ePlayer);
 }
 
-// Linux XP2 RVA 0x2c980e0
-void Manager::OnUnitCreated(Simulation::Quests::Id actor, Simulation::Quests::Id unit) {
-    const auto type = GetType(Simulation::Quests::Kind::train_unit);
-    for (auto& q : GetCurrentQuestData())
-        if (Simulation::Quests::matches(q, type, actor, unit))
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-}
-
-void Manager::cancel_upgraded_units(Simulation::Quests::Id actor) {
-    if (actor == Simulation::Quests::none) return;
-    const auto type = GetType(Simulation::Quests::Kind::train_unit);
-    for (auto& q : GetCurrentQuestData())
-        if (q.m_eType == QuestTypes(type) && q.m_eActor == PlayerTypes(actor) &&
-            IsUnitUpgradeAvailable(actor, q.m_iPrimaryParameter))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-}
-
-// Linux XP2 RVA 0x2c98180
-void Manager::OnTrainUnitTechnologyResearched(Simulation::Quests::Id actor, Simulation::Quests::Id) {
-    cancel_upgraded_units(actor);
-}
-
-// Linux XP2 RVA 0x2c98230
-void Manager::OnTrainUnitCivicCulturevated(Simulation::Quests::Id actor, Simulation::Quests::Id) {
-    cancel_upgraded_units(actor);
-}
-
-// Linux XP2 RVA 0x2c9a550
-bool Manager::IsDistrictValid(Simulation::Quests::Id actor, Simulation::Quests::Id district) const {
-    const auto& p = players.at(actor);
-    if (!Simulation::Quests::valid(p.zoneable, district) || !p.zoneable[district] || !Simulation::Quests::valid(districts, district))
-        return false;
-    const auto& d = districts[district];
-    if (!d.specialty || d.prereq_era == Simulation::Quests::none ||
-        Simulation::GreatPeople::GetMaxEra(eras, d.prereq_era, p.era) != p.era) return false;
-    return d.max_per_player < 0 ||
-        static_cast<float>(p.district_counts.at(district)) < d.max_per_player;
-}
-
-// Linux XP2 RVA 0x2c9a390
-bool Manager::IsAnyDistrictValid(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::any_valid(districts.size(), [&](Simulation::Quests::Id id) { return IsDistrictValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c9a490
-std::vector<Simulation::Quests::Id> Manager::FindValidDistricts(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::collect(districts.size(), [&](Simulation::Quests::Id id) { return IsDistrictValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c9a2e0
-void Manager::OnDistrictConstructed(Simulation::Quests::Id actor, Simulation::Quests::Id district) {
-    const auto type = GetType(Simulation::Quests::Kind::district);
-    for (auto& q : GetCurrentQuestData())
-        if (Simulation::Quests::matches(q, type, actor, district))
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-}
-
-// Linux XP2 RVA 0x2c96fa0
-bool Manager::IsClassValid(Simulation::Quests::Id actor, Simulation::Quests::Id person_class) const {
-    const auto& p = players.at(actor);
-    if (!game_present || !people || !Simulation::Quests::valid(people->classes, person_class) || !p.points ||
-        !people->CanEverEarnClass(*p.points, person_class, true)) return false;
-    const auto era = people->GetAvailablePersonEraByClass(person_class);
-    return p.era != Simulation::Quests::none && era != Simulation::Quests::none &&
-        (Simulation::GreatPeople::GetMaxEra(people->eras, p.era, era) == p.era ||
-         people->GetNextEra(p.era) == era);
-}
-
-// Linux XP2 RVA 0x2c96dd0
-bool Manager::IsAnyClassValid(Simulation::Quests::Id actor) const {
-    return people && Simulation::Quests::any_valid(people->classes.size(),
-        [&](Simulation::Quests::Id id) { return IsClassValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c96ed0
-std::vector<Simulation::Quests::Id> Manager::FindValidClasses(Simulation::Quests::Id actor) const {
-    return Simulation::Quests::collect(people ? people->classes.size() : 0,
-        [&](Simulation::Quests::Id id) { return IsClassValid(actor, id); });
-}
-
-// Linux XP2 RVA 0x2c96ce0
-void Manager::OnGreatPersonCreated(Simulation::Quests::Id owner, bool great_person, Simulation::Quests::Id person_class) {
-    if (owner == Simulation::Quests::none || !great_person || !game_present || !people) return;
-    const auto type = GetType(Simulation::Quests::Kind::great_person);
-    for (auto& q : GetCurrentQuestData()) {
-        if (q.m_eType != QuestTypes(type)) continue;
-        if (q.m_eActor == PlayerTypes(owner) && q.m_iPrimaryParameter == person_class)
-            RegisteredLogic(q.m_eType).CompleteQuest(q);
-        else if (!people->IsClassAvailable(GameCore::GreatPersonClassTypes(q.m_iPrimaryParameter)))
-            RegisteredLogic(q.m_eType).CancelQuest(q);
-    }
+// Linux XP2 RVA 0x26a8030
+void Manager::OnGameEraChanged(EraTypes eOldEra, EraTypes eNewEra) {
+    const auto& players = Player::Manager::Get();
+    for (auto client : players.GetWasEverAliveIDs())
+        for (auto actor : players.GetWasEverAliveIDs())
+            AttemptNewQuests(client, actor);
 }
 
 } // namespace GameCore::Quests
-
-namespace Simulation::Quests {
-
-// Linux XP2 RVA 0x295d410
-const CommemorationDefinition* CommemorationEffects::At(std::uint32_t index) const {
-    return index < definitions.size() ? &definitions[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x242ddb0
-const CommemorationDefinition* CommemorationEffects::Find(Hash type) const {
-    if (const auto* indexed = At(type)) return indexed;
-    const auto it = std::ranges::find(definitions, type, &CommemorationDefinition::hash);
-    return it == definitions.end() ? nullptr : &*it;
-}
-
-// Linux XP2 RVA 0x23ddd60
-Modifiers::Object CommemorationEffects::MakeObject(Id player, Id type) const {
-    const auto* row = Find(type);
-    return row ? player_object(player, 5, static_cast<Id>(row->hash)) : nullptr;
-}
-
-// Linux XP2 RVA 0x23e6b20
-void CommemorationEffects::OnCommemorationBegun_AttachGameEffects(Id type, Id player) {
-    if (type == none || player == none) return;
-    const auto* row = Find(type);
-    if (!row) return;
-    auto names = row->modifier_ids;
-    std::ranges::sort(names);
-    std::vector<Modifiers::Definition> selected;
-    for (const auto& name : names) {
-        if (name.empty()) continue;
-        if (auto definition = system.GetModifierDefinition(name)) selected.push_back(definition);
-    }
-    if (selected.empty()) return;
-    const auto owner = MakeObject(player, type);
-    for (const auto& definition : selected) system.AttachModifier(owner, definition, true);
-}
-
-// Linux XP2 RVA 0x23e6df0
-void CommemorationEffects::OnCommemorationEnded_DetachGameEffects(Id type, Id player) {
-    if (type == none || player == none) return;
-    system.ObjectDestroyed(MakeObject(player, type));
-}
-
-}
-
-namespace GameCore::Reporting::Notification {
-
-// Linux XP2 RVA 0x2d2acf0
-void CommemorationAvailable::Unregister(PoolType& pool) {
-    pool.Clear();
-}
-
-// Linux XP2 RVA 0x2d2ac40
-bool CommemorationAvailable::IsExpired(const GameCore::Game::Eras& world) const {
-    return !world.game.game_attached || world.GetPlayerNumAllowedCommemorations(player) <= 0;
-}
-
-// Linux XP2 RVA 0x2d2ac90
-bool CommemorationAvailable::IsValidForPhase(const GameCore::Phase::Processor& turns) const {
-    return turns.IsAllowTacticalCommands(player);
-}
-
-} // namespace GameCore::Reporting::Notification
-
-namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23b7190
-bool PlayerAlwaysAllowedCommemorationQuest::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = begun_.Subscribe(
-        // Linux XP2 RVA 0x24117d0
-        [this](std::int32_t type, std::int32_t player) { OnCommemorationBegun(type, player); });
-    return true;
-}
-
-// Linux XP2 RVA 0x23b72c0
-GameEffects::RequirementState PlayerAlwaysAllowedCommemorationQuest::Test() {
-    const auto* player = ResolvePlayer(GetContext());
-    const auto* game = queries_.game ? queries_.game(GetContext()) : nullptr;
-    return player && game && game->game.game_attached &&
-        game->IsPlayerAlwaysAllowedCommemorationQuest(player->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
-}
-
-// Linux XP2 RVA 0x23b7340
-void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(std::int32_t, std::int32_t player) {
-    const auto* context = ResolvePlayer(GetContext());
-    if (context && context->player.id == player) Invalidate();
-}
-
-} // namespace GameEffects::Requirements
-
-namespace GameCore::Quests {
-
-namespace {
-template<class Predicate>
-std::pair<const QuestData*, const Logic::BaseQuest*> FindActiveQuest(
-    const Manager& manager, GameCore::PlayerTypes actor, GameCore::PlayerTypes from, GameCore::QuestTypes type, Predicate matches) {
-    const auto q = std::ranges::find_if(manager.current, [&](const QuestData& item) {
-        return item.m_eState == QuestStates::ACTIVE && item.m_eActor == actor &&
-               item.m_eClient == from && item.m_eType == type;
-    });
-    if (q == manager.current.end()) return {nullptr, nullptr};
-    const auto logic = std::ranges::find_if(manager.logic, matches);
-    if (logic == manager.logic.end() || !*logic) return {nullptr, nullptr};
-    return {&*q, logic->get()};
-}
-} // namespace
-
-// Linux XP2 RVA 0x26a78c0
-void Manager::GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic& sText) const {
-    Simulation::Quests::questText.Clear(sText);
-    // Linux XP2 RVA 0x26a8150
-    const auto matches = [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-        return quest && quest->GetType() == eQuest;
-    };
-    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest, matches); data && quest)
-        quest->GetName(*data, sText);
-}
-
-// XP2 pending 0x26a7a10
-void Manager::GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {
-    /* XP2 assembly
-    0x26a7a10: push   rbp
-    0x26a7a11: push   r15
-    0x26a7a13: push   r14
-    0x26a7a15: push   r13
-    0x26a7a17: push   r12
-    0x26a7a19: push   rbx
-    0x26a7a1a: push   rax
-    0x26a7a1b: mov    r12d,ecx
-    0x26a7a1e: mov    r13d,edx
-    0x26a7a21: mov    ebp,esi
-    0x26a7a23: mov    r15,rdi
-    0x26a7a26: lea    rsi,[rip+0x755325]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26a7a2d: mov    QWORD PTR [rsp],r8
-    0x26a7a31: mov    rdi,r8
-    0x26a7a34: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26a7a39: lea    r14,[r15+0xd8]
-    0x26a7a40: mov    rdi,r14
-    0x26a7a43: call   1f70b50 <eastl::vector<GameCore::Quests::QuestData, eastl::allocator>::begin() const@plt>
-    0x26a7a48: mov    rbx,rax
-    0x26a7a4b: mov    rdi,r14
-    0x26a7a4e: call   1eaccb0 <eastl::vector<GameCore::Quests::QuestData, eastl::allocator>::end() const@plt>
-    0x26a7a53: cmp    rbx,rax
-    0x26a7a56: je     26a7a89
-    0x26a7a58: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26a7a60: cmp    DWORD PTR [rbx],0x1
-    0x26a7a63: jne    26a7a80
-    0x26a7a65: cmp    DWORD PTR [rbx+0x8],ebp
-    0x26a7a68: jne    26a7a80
-    0x26a7a6a: cmp    DWORD PTR [rbx+0x4],r13d
-    0x26a7a6e: jne    26a7a80
-    0x26a7a70: cmp    DWORD PTR [rbx+0xc],r12d
-    0x26a7a74: je     26a7a98
-    0x26a7a76: cs nop WORD PTR [rax+rax*1+0x0]
-    0x26a7a80: add    rbx,0x24
-    0x26a7a84: cmp    rax,rbx
-    0x26a7a87: jne    26a7a60
-    0x26a7a89: add    rsp,0x8
-    0x26a7a8d: pop    rbx
-    0x26a7a8e: pop    r12
-    0x26a7a90: pop    r13
-    0x26a7a92: pop    r14
-    0x26a7a94: pop    r15
-    0x26a7a96: pop    rbp
-    0x26a7a97: ret
-    0x26a7a98: add    r15,0x128
-    0x26a7a9f: mov    rdi,r15
-    0x26a7aa2: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7aa7: mov    rdi,rax
-    0x26a7aaa: call   1f8a820 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x26a7aaf: mov    rbp,rax
-    0x26a7ab2: mov    rdi,r15
-    0x26a7ab5: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7aba: mov    rdi,rax
-    0x26a7abd: call   1eda480 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26a7ac2: mov    rdi,rbp
-    0x26a7ac5: mov    rsi,rax
-    0x26a7ac8: mov    edx,r12d
-    0x26a7acb: call   26a7b10 <std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const* eastl::find_if<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, GameCore::Quests::Manager::GetActiveQuestDescription(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&) const::$_1>(std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> > const*, GameCore::Quests::Manager::GetActiveQuestDescription(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::QuestTypes, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&) const::$_1)>
-    0x26a7ad0: mov    rbp,rax
-    0x26a7ad3: mov    rdi,r15
-    0x26a7ad6: call   1f72170 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::get() const@plt>
-    0x26a7adb: mov    rdi,rax
-    0x26a7ade: call   1eda480 <Types::Vector<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x26a7ae3: cmp    rbp,rax
-    0x26a7ae6: je     26a7a89
-    0x26a7ae8: mov    rdi,QWORD PTR [rbp+0x0]
-    0x26a7aec: test   rdi,rdi
-    0x26a7aef: je     26a7a89
-    0x26a7af1: mov    rax,QWORD PTR [rdi]
-    0x26a7af4: mov    rax,QWORD PTR [rax+0x20]
-    0x26a7af8: mov    rsi,rbx
-    0x26a7afb: mov    rdx,QWORD PTR [rsp]
-    0x26a7aff: add    rsp,0x8
-    0x26a7b03: pop    rbx
-    0x26a7b04: pop    r12
-    0x26a7b06: pop    r13
-    0x26a7b08: pop    r14
-    0x26a7b0a: pop    r15
-    0x26a7b0c: pop    rbp
-    0x26a7b0d: jmp    rax
-    */
-    ::xp2::unimplemented(0x26a7a10);
-}
-
-// Linux XP2 RVA 0x26a7b60
-void Manager::GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic& sText) const {
-    Simulation::Quests::questText.Clear(sText);
-    // Linux XP2 RVA 0x26a8190
-    const auto matches = [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
-        return quest && quest->GetType() == eQuest;
-    };
-    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest, matches); data && quest)
-        quest->GetReward(*data, sText);
-}
-
-} // namespace GameCore::Quests
-
-namespace GameCore::Reporting::Notification {
-
-// XP2 pending 0x2d2abf0
-void CommemorationAvailable::Construct() {
-    /* XP2 assembly
-    0x2d2abf0: push   rbx
-    0x2d2abf1: mov    rbx,rdi
-    0x2d2abf4: mov    esi,0x403ba153
-    0x2d2abf9: call   1f0d3c0 <GameCore::Reporting::Notification::Instance::Instance(GameCore::Notifications::Types)@plt>
-    0x2d2abfe: mov    rax,QWORD PTR [rip+0xdede23]        # 3b18a28 <vtable for GameCore::Reporting::Notification::CommemorationAvailable+0x235c8>
-    0x2d2ac05: add    rax,0x10
-    0x2d2ac09: mov    QWORD PTR [rbx],rax
-    0x2d2ac0c: pop    rbx
-    0x2d2ac0d: ret
-    */
-    ::xp2::unimplemented(0x2d2abf0);
-}
-
-// Linux XP2 RVA 0x2d2aca0
-Instance CommemorationAvailable::Create(const std::shared_ptr<PoolType>& pool,
-    const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-    const Simulation::NotificationRequest& request) {
-    return Instance::Create(pool, definition, player, false, {.automatic = request.automatic});
-}
-
-// Linux XP2 RVA 0x2d2acc0
-void CommemorationAvailable::Register(Manager& manager) {
-    Simulation::Reporting::RegisterFactory(manager, &Create, {0x403ba153});
-}
-
-// XP2 pending 0x2d2ad80
-void CommemorationAvailable::Destruct() {
-    /* XP2 assembly
-    0x2d2ad80: push   rbx
-    0x2d2ad81: mov    rbx,rdi
-    0x2d2ad84: call   1e36190 <GameCore::Reporting::Notification::Instance::~Instance()@plt>
-    0x2d2ad89: mov    rdi,rbx
-    0x2d2ad8c: pop    rbx
-    0x2d2ad8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d2ad80);
-}
-
-} // namespace GameCore::Reporting::Notification
-
-namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x23b7170
-const char* PlayerAlwaysAllowedCommemorationQuest::GetTypeName() { return "REQUIREMENT_PLAYER_ALWAYS_ALLOWED_COMMEMORATION_QUEST"; }
-
-// Linux XP2 RVA 0x23b7180
-void PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace GameEffects::Requirements
-
-namespace Simulation::Quests {
-
-Listeners::Listeners(std::size_t count) : handles(count) {}
-
-} // namespace Simulation::Quests
-
-namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x25b90d0
-PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest(Simulation::Requirements::PlayerQueries queries, Begun& begun)
-    : Simulation::Requirements::PlayerRequirement(std::move(queries)), begun_(begun) {}
-
-} // namespace GameEffects::Requirements

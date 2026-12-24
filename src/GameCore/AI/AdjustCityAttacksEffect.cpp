@@ -1,60 +1,66 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityAttacksEffect.hpp"
-
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "Simulation/CityDefenseAnalysis.hpp"
-#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "Simulation/YieldAnalysis.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bfc60
-GameEffectAnalysis::AnalysisData* AdjustCityAttacksEffect::InitializeData(
-    const GameEffects::ArgumentList& arguments) const {
-    return Simulation::YieldAnalysis::InitializeAmount(arguments, &CityAttacksData::m_amount);
+GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityAttacksEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    if (!amount) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1038, 0x33, 0) CityAttacksData;
+    data->m_amount = amount;
+    return data;
 }
 
 // Linux XP2 RVA 0x20bfd50
 bool AdjustCityAttacksEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
-    const auto* known = Simulation::AICities::KnownCity(analysis);
-    if (!known) return true;
-    if (!analysis.City->HasCityBuildAI() || (!analysis.City->yields && !analysis.City->GetCityBuildAI().yields))
-        return false;
-    auto value = Simulation::AICities::ObservedCityValue(analysis, *known) * FixedPoint{0.01f};
+    if (!analysis.City) return true;
+
+    const auto* cityKnowledge = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCity(
+        analysis.City->GetComponentID());
+    if (!cityKnowledge) return true;
+
+    auto value = ValueManager::CityValue(*cityKnowledge, analysis.Player) * FixedPoint{0.01f};
     if (analysis.City->GetCityBuildAI().IsUnderThreat()) {
         value *= FixedPoint{20};
     } else {
-        const auto& player = *analysis.Player;
-        const auto& knowledge = player.GetTargets().GetKnowledgeBase();
-        const Simulation::Movement::Relations* wars = player.game ? DiplomaticRelationsFor(player) : nullptr;
-        if (!wars) wars = knowledge.relations;
-        int nearest = -1;
-        for (const auto& city : knowledge.GetKnownCities()) {
-            const int owner = int(city.GetOwner());
-            if (owner == player.GetID()) continue;
-            if (!wars || !player.game) return false;
-            if (!player.game->GetPlayer(owner) || !player.game->turn_state(owner).IsAlive() ||
-                !wars->IsAtWar(player.GetID(), owner)) continue;
-            const auto* map = player.game->map_instance;
-            if (!map) return false;
-            const int distance = map->grid.GetPlotDistance(analysis.City->GetLocation(), city.GetLocation());
-            if (nearest < 0 || distance < nearest) nearest = distance;
+        int nearestEnemyCityDistance = -1;
+        const auto& playerDiplomacy = analysis.Player->GetDiplomacy();
+        const auto* map = GameCore::Context::Globals::GetMap();
+        for (const auto& enemyCityKnowledge :
+             analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+            if (!playerDiplomacy.IsAtWarWith(enemyCityKnowledge.GetOwner())) continue;
+            const int distance = map->GetPlotDistance(
+                analysis.City->GetLocation(), enemyCityKnowledge.GetLocation());
+            if (nearestEnemyCityDistance < 0 || distance < nearestEnemyCityDistance)
+                nearestEnemyCityDistance = distance;
         }
-        if (nearest > 0 && nearest < 20) value *= FixedPoint{20 - nearest};
+        if (nearestEnemyCityDistance > 0 && nearestEnemyCityDistance < 20)
+            value *= FixedPoint{20 - nearestEnemyCityDistance};
     }
-    Simulation::YieldAnalysis::Accumulate(analysis, value.AsInt());
+    analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }
-
-// Linux XP2 RVA 0x20ddb80
-AdjustCityAttacksEffect::CityAttacksData::CityAttacksData() = default;
-
-// Linux XP2 RVA 0x20e0e70
-AdjustCityAttacksEffect::CityAttacksData::~CityAttacksData() = default;
 
 } // namespace GameCore::AI

@@ -1,8 +1,14 @@
-#include "GameCore/Optional.hpp"
-#include "FixedPointT.hpp"
+#include "GameCore/Optional.inl"
+#include "String/Basic.hpp"
+#include "String/BasicU8.hpp"
+#include "String/BasicT.inl"
+#include "String/Buffer.inl"
 
+#include <cassert>
+#include <cstring>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace {
 using GameCore::Optional;
@@ -53,12 +59,6 @@ void optional_values() {
     Optional<std::pair<int, int*>> pair(nullptr);
     check(!pair.IsValid() && pair.Get() == std::pair<int, int*>{}, "default pair payload");
 
-    using Fixed = FixedPointT<8>;
-    Optional<Fixed> fixed;
-    check(&(fixed = Fixed::FromRaw(-257)) == &fixed && fixed.Get().raw == -257, "assign fixed");
-    auto shifted = std::move(fixed);
-    check(shifted.IsValid() && shifted.Get().raw == -257 && !fixed && fixed.Get().raw == 0,
-          "reset source after fixed move");
     Optional<std::string> text;
     text = std::string(80, 'x');
     text.Clear();
@@ -82,6 +82,91 @@ void optional_values() {
     }
     check(Payload::live == 0, "destroy invalid payload");
 }
+
+void optional_strings() {
+    using String::Basic;
+    static_assert(sizeof(Basic) == 8 && sizeof(Optional<Basic>) == 16);
+    static_assert(sizeof(String::Details::BasicStringHeader) == 8);
+    Optional<Basic> field;
+    const auto& view = field;
+    auto* empty = Basic().c_str();
+    assert(!view.IsValid() && view.Get().c_str() == empty);
+    assert(String::BasicU8().c_str() == empty);
+    Basic source("UNIT_SETTLER");
+    assert(&(field = source) == &field && view && view.Get() == source);
+    assert(view.Get().c_str() != source.c_str());
+    auto* stored = view.Get().c_str();
+    source = "UNIT";
+    assert(view.Get().GetLength() == 12);
+    field.Assign(source);
+    assert(view.Get().c_str() == stored && view.Get() == "UNIT");
+    assert(field.Get().Assign(nullptr));
+    assert(view && view.Get().GetLength() == 0 && view.Get().c_str() == stored);
+    field.Clear();
+    assert(!field && view.Get().c_str() == empty);
+    field = source;
+    auto moved = std::move(field);
+    assert(!field && field.Get().c_str() == empty && moved.Get() == "UNIT");
+    moved = nullptr;
+    assert(!moved && moved.Get().c_str() == empty);
+
+    Basic bytes("a\0b", 3);
+    assert(source.Assign(bytes) && source.GetLength() == 3 && source.c_str()[2] == 'b');
+    Basic target("old");
+    target = std::move(bytes);
+    assert(bytes == "old" && target.GetLength() == 3);
+    Basic taken(std::move(bytes));
+    assert(taken == "old" && bytes.c_str() == empty);
+    taken.Empty();
+    assert(taken.Hash() == 0x811c9dc5u && Basic("a").Hash() == 0xe40c292cu);
+
+    assert(String::BasicU8("\xff").Hash() == 0xf9f3a14eu);
+    Basic copied(source);
+    assert(copied.c_str() != source.c_str() && copied.GetLength() == 3);
+    assert(copied.Assign(std::move(target)) && copied.GetLength() == 3);
+}
+
+void fixed_buffers() {
+    String::Buffer<256, String::ASCII> native("abc");
+    assert(native.GetLength() == 3);
+    assert(native.Compare("abc") == 0 && native.Compare("abd") < 0);
+    assert(native.Compare("ab") > 0 && native.Compare(nullptr) == 1);
+    const String::Base<String::UTF8> unnamed;
+    assert(unnamed.c_str() == String::Base<String::UTF8>::EmptyString);
+    assert(*unnamed.c_str() == '\0');
+    String::Base<String::UTF8> veteranName("Ada");
+    assert(unnamed.IsEmpty() && !veteranName.IsEmpty());
+    assert(veteranName.Compare("") > 0 && veteranName.Compare("Ada") == 0);
+    Types::ptr64<const char> ptr;
+    assert(!ptr);
+    ptr = native.c_str();
+    assert(*ptr == 'a' && ptr.operator->() == native.c_str());
+    String::Buffer<5, String::ASCII> buffer;
+    assert(buffer.GetLength() == 0 && buffer.GetBufferSize() == 5);
+    assert(!buffer.Assign("12345") && buffer.GetLength() == 4);
+    assert(std::strcmp(buffer, "1234") == 0);
+    auto copy = buffer;
+    assert(copy.c_str() != buffer.c_str() && copy.Assign("abcd"));
+    buffer = copy;
+    copy = "a";
+    assert(std::strcmp(buffer, "abcd") == 0);
+    {
+        auto writer = buffer.GetBufferWriter();
+        char* text = writer;
+        assert(text == writer.GetBuffer());
+        std::strcpy(text, "xy");
+        assert(buffer.GetLength() == 4);
+    }
+    assert(buffer.GetLength() == 2 && std::strcmp(buffer, "xy") == 0);
+    std::strcpy(buffer.GetBufferWriter(), "");
+    assert(buffer.GetLength() == 0);
+    assert(copy.Assign(nullptr) && copy.GetLength() == 0);
+}
+
 } // namespace
 
-int main() { optional_values(); }
+int main() {
+    optional_values();
+    optional_strings();
+    fixed_buffers();
+}

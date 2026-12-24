@@ -1,48 +1,112 @@
 #include "GameCore/AI/GameRequirementSetAnalyzer.hpp"
-
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Types/Vector.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/IRequirementSetDefinition.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "MSVC2012.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20e4080
-GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference& definition, std::unordered_map<unsigned, GameRequirementAnalysis*>& analyzers) {
-    static const auto testAny = Utilities::MakeHash("REQUIREMENTSET_TEST_ANY");
-    static const auto testNone = Utilities::MakeHash("REQUIREMENTSET_TEST_NONE");
-    const auto& system = Context::Globals::GetGame()->effects->GetRequirementSystem();
-    const auto type = definition->GetTypeId();
-    if (type == testAny) m_setType = TestType::ANY;
-    else if (type == testNone) m_setType = TestType::NONE;
+GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    GameEffects::RequirementSetDefinitionReference& definition,
+    std::MSVC2012::unordered_map<
+        unsigned int, GameCore::AI::GameRequirementAnalysis*,
+        std::MSVC2012::hash<unsigned int>, std::equal_to<unsigned int>,
+        std::allocator<std::pair<const unsigned int,
+                                 GameCore::AI::GameRequirementAnalysis*>>>& analyzers)
+    : m_setType(TestType::ALL) {
+    static const unsigned int testAll = Utilities::MakeHash("REQUIREMENTSET_TEST_ALL");
+    static const unsigned int testAny = Utilities::MakeHash("REQUIREMENTSET_TEST_ANY");
+    static const unsigned int testNone = Utilities::MakeHash("REQUIREMENTSET_TEST_NONE");
 
-    m_requirements.reserve(definition->GetRequirements().size());
-    for (const auto& id : definition->GetRequirements()) {
-        const auto leaf = system.GetRequirementDefinition(id);
-        if (!leaf) continue;
-        const auto found = analyzers.find(leaf->GetTypeId());
-        if (found == analyzers.end()) continue;
+    const auto& requirementSystem = Context::Globals::GetGame()->GetGameEffects()->GetRequirementSystem();
+    const auto testId = definition->GetTypeId();
+    static_cast<void>(testAll);
+    m_setType = testId == testAny ? TestType::ANY
+                                  : testId == testNone ? TestType::NONE : TestType::ALL;
 
-        const auto& ordered = leaf->GetArguments();
-        GameEffects::Arguments arguments;
-        arguments.reserve(ordered.size());
-        for (const auto& arg : ordered) arguments[arg.name] = arg.value;
+    m_requirements.reserve(
+        static_cast<unsigned int>(definition->GetRequirements().size()));
+    for (const auto& req : definition->GetRequirements()) {
+        const auto& requirementDef = requirementSystem.GetRequirementDefinition(req);
+        if (requirementDef) {
+            unsigned int requirementType = requirementDef->GetTypeId();
+            auto reqFcn = analyzers._Mybase::find(requirementType);
+            if (reqFcn != analyzers.end()) {
+                const auto& newArgs = requirementDef->GetArguments();
+                GameEffects::Arguments args;
+                args.reserve(newArgs.size());
+                for (const auto& arg : newArgs) {
+                    args[arg.Name] = arg.Value;
+                }
 
-        auto& info = m_requirements.emplace_back();
-        info.Requirement = found->second;
-        info.Data = info.Requirement->InitializeData(arguments, ordered);
-        info.InvertResult = leaf->IsInverse();
+                auto& singleRequirement = m_requirements.emplace_back();
+                singleRequirement.Requirement = reqFcn->second;
+                singleRequirement.Data = reqFcn->second->InitializeData(args, newArgs);
+                singleRequirement.InvertResult = requirementDef->IsInverse();
+            }
+        }
     }
 }
 
+// Linux XP2 RVA 0x20e4590
+bool GameRequirementSetAnalyzer::MeetsRequirements(GameModifierAnalysis& analysis,
+                                                    AiMapChanges& changes) const {
+    bool retValue = m_setType != TestType::ANY;
+    for (const auto& requirement : m_requirements) {
+        const bool invertResult = requirement.InvertResult;
+        bool meetsRequirement = requirement.Requirement->MeetsRequirement(
+            analysis, requirement.Data, changes);
+        if (invertResult) meetsRequirement = !meetsRequirement;
+        if (!meetsRequirement) {
+            if (m_setType == TestType::ALL) return false;
+        } else {
+            if (m_setType == TestType::ANY) return true;
+            if (m_setType == TestType::NONE) return false;
+        }
+    }
+    return retValue;
+}
+
 // Linux XP2 RVA 0x20e43e0
-GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(const GameRequirementSetAnalyzer& rhs) {
+GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    const GameCore::AI::GameRequirementSetAnalyzer& rhs)
+    : m_setType(TestType::ALL) {
     *this = rhs;
 }
 
+// Linux XP2 RVA 0x20e44c0
+GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    GameCore::AI::GameRequirementSetAnalyzer&& rhs)
+    : m_setType(TestType::ALL) {
+    *this = std::move(rhs);
+}
+
+// Linux XP2 RVA 0x20e4530
+GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer() {
+    for (auto& info : m_requirements) {
+        delete info.Data;
+        info.Data = nullptr;
+    }
+}
+
+// Linux XP2 RVA 0x20eb0a0
+GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo()
+    : Requirement(nullptr), Data(nullptr), InvertResult(false) {}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x20e4430
-GameRequirementSetAnalyzer& GameRequirementSetAnalyzer::operator=(const GameRequirementSetAnalyzer& rhs) {
-    if (this == &rhs) return *this;
+GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(const GameCore::AI::GameRequirementSetAnalyzer & rhs) {
     m_setType = rhs.m_setType;
     // XP2 appends clones and leaves each new inversion flag at its default.
     m_requirements.reserve(rhs.m_requirements.size());
@@ -54,44 +118,11 @@ GameRequirementSetAnalyzer& GameRequirementSetAnalyzer::operator=(const GameRequ
     return *this;
 }
 
-// Linux XP2 RVA 0x20e44c0
-GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(GameRequirementSetAnalyzer&& rhs) {
-    *this = std::move(rhs);
-}
-
 // Linux XP2 RVA 0x20e4510
-GameRequirementSetAnalyzer& GameRequirementSetAnalyzer::operator=(GameRequirementSetAnalyzer&& rhs) {
+GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::operator=(GameCore::AI::GameRequirementSetAnalyzer && rhs) {
     m_setType = rhs.m_setType;
     m_requirements = std::move(rhs.m_requirements);
     return *this;
 }
-
-// Linux XP2 RVA 0x20e4530
-GameRequirementSetAnalyzer::~GameRequirementSetAnalyzer() {
-    for (auto& info : m_requirements) {
-        delete info.Data;
-        info.Data = nullptr;
-    }
-}
-
-// Linux XP2 RVA 0x20e4590
-bool GameRequirementSetAnalyzer::MeetsRequirements(GameModifierAnalysis& analysis, AiMapChanges& changes) const {
-    for (const auto& info : m_requirements) {
-        const bool met = info.Requirement->MeetsRequirement(analysis, info.Data, changes) != info.InvertResult;
-        if (met && m_setType == TestType::ANY) return true;
-        if (met && m_setType == TestType::NONE) return false;
-        if (!met && m_setType == TestType::ALL) return false;
-    }
-    return m_setType != TestType::ANY;
-}
-
-// Linux XP2 RVA 0x20eb0a0
-GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo()
-    : Requirement(nullptr), Data(nullptr), InvertResult(false) {}
-
-GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo(RequirementInfo&& other) noexcept
-    : Requirement(other.Requirement), Data(std::exchange(other.Data, nullptr)), InvertResult(other.InvertResult) {}
-
-GameRequirementSetAnalyzer::RequirementInfo::~RequirementInfo() { delete Data; }
 
 } // namespace GameCore::AI

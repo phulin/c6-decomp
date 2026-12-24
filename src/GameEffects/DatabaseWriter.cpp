@@ -1,27 +1,31 @@
-#include "GameEffects/DatabaseWriter.hpp"
-
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/DatabaseWriter.inl"
+#include "Database/IDatabaseConnection1.hpp"
 #include "GameEffects/IModifierCollectionFactory.hpp"
 #include "GameEffects/IModifierEffectFactory.hpp"
 #include "GameEffects/IRequirementFactory.hpp"
 #include "GameEffects/IRequirementSetFactory.hpp"
 #include "GameEffects/Registry.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects {
 
 // Linux XP2 RVA 0x23273c0
-DatabaseWriter::DatabaseWriter(Connection* connection) : db(connection) {
+DatabaseWriter::DatabaseWriter(::Database::IDatabaseConnection1* db) : m_db(db) {
     if (!db) return;
-    types = Query(db->Query("INSERT OR IGNORE INTO Types(Type,Kind) VALUES(?,?)", -1));
-    effects = Query(db->Query("INSERT INTO GameEffects(Type, CommonName, Description, Tags, GameCapabilities, "
-                    "ContextInterfaces, SubjectInterfaces, SupportsRemove) VALUES(?,?,?,?,?,?,?,?)", -1));
-    arguments = Query(db->Query("INSERT INTO GameEffectArguments(Type, Name, CommonName, ArgumentType, DefaultValue, "
-                      "Required, MinValue, MaxValue, DatabaseKind, Description) VALUES(?,?,?,?,?,?,?,?,?,?)", -1));
+    m_qInsertType.reset(db->Query("INSERT OR IGNORE INTO Types(Type,Kind) VALUES(?,?)", -1));
+    m_qInsertTypeInfo.reset(db->Query(
+        "INSERT INTO GameEffects(Type, CommonName, Description, Tags, GameCapabilities, ContextInterfaces, SubjectInterfaces, SupportsRemove) VALUES(?,?,?,?,?,?,?,?)",
+        -1));
+    m_qInsertTypeInfoArgument.reset(db->Query(
+        "INSERT INTO GameEffectArguments(Type, Name, CommonName, ArgumentType, DefaultValue, Required, MinValue, MaxValue, DatabaseKind, Description) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        -1));
 }
 
 // Linux XP2 RVA 0x23274b0
 void DatabaseWriter::Write() {
-    if (!types || !effects || !arguments) return;
+    if (!m_qInsertType || !m_qInsertTypeInfo || !m_qInsertTypeInfoArgument) return;
     WriteCollectionData();
     WriteEffectData();
     WriteRequirementData();
@@ -46,8 +50,10 @@ void DatabaseWriter::WriteEffectData() {
         WriteType(type, "KIND_EFFECT");
         TypeInfo info;
         factory->GetTypeInfo(info);
-        // XP2 calls the getter but still passes a null pointer at 0x2327607.
-        (void)factory->GetSupportsRemove();
+        // XP2 records the result in this local but passes a null pointer to
+        // WriteTypeInfo at 0x2327607.
+        bool supportsRemove = factory->GetSupportsRemove();
+        (void)supportsRemove;
         WriteTypeInfo(type, info, nullptr);
     }
 }
@@ -76,50 +82,49 @@ void DatabaseWriter::WriteRequirementSetData() {
 
 // Linux XP2 RVA 0x23277b0
 void DatabaseWriter::WriteType(const char* type, const char* kind) {
-    types->Bind(1, type, true);
-    types->Bind(2, kind, true);
-    types->Step();
-    types->Reset();
+    m_qInsertType->BindText(1, type, -1);
+    m_qInsertType->BindText(2, kind, -1);
+    m_qInsertType->Execute();
+    m_qInsertType->Reset();
 }
 
 // Linux XP2 RVA 0x2327810
 void DatabaseWriter::WriteTypeInfo(const char* type, const TypeInfo& info, bool* supportsRemove) {
-    WriteNullOrString(effects, 1, type);
-    WriteNullOrString(effects, 2, info.GetCommonName());
-    WriteNullOrString(effects, 3, info.GetDescription());
-    WriteNullOrString(effects, 4, info.GetTags());
-    WriteNullOrString(effects, 5, info.GetGameCapabilities());
-    WriteNullOrString(effects, 6, info.GetContextInterfaces());
-    WriteNullOrString(effects, 7, info.GetSubjectInterfaces());
-    if (supportsRemove) effects->Bind(8, static_cast<int>(*supportsRemove));
-    else effects->Bind(8, nullptr, true);
-    effects->Step();
-    effects->Reset();
+    WriteNullOrString(m_qInsertTypeInfo, 1, type);
+    WriteNullOrString(m_qInsertTypeInfo, 2, info.GetCommonName());
+    WriteNullOrString(m_qInsertTypeInfo, 3, info.GetDescription());
+    WriteNullOrString(m_qInsertTypeInfo, 4, info.GetTags());
+    WriteNullOrString(m_qInsertTypeInfo, 5, info.GetGameCapabilities());
+    WriteNullOrString(m_qInsertTypeInfo, 6, info.GetContextInterfaces());
+    WriteNullOrString(m_qInsertTypeInfo, 7, info.GetSubjectInterfaces());
+    if (supportsRemove) m_qInsertTypeInfo->Bind(8, static_cast<int>(*supportsRemove));
+    else m_qInsertTypeInfo->BindNULL(8);
+    m_qInsertTypeInfo->Execute();
+    m_qInsertTypeInfo->Reset();
     for (const auto& argument : info.GetArguments()) WriteTypeInfoArgument(type, argument);
 }
 
 // Linux XP2 RVA 0x2327950
-void DatabaseWriter::WriteNullOrString(Query& query, unsigned index, const char* value) {
-    query->Bind(index, value && *value ? value : nullptr, true);
+void DatabaseWriter::WriteNullOrString(
+    std::unique_ptr<::Database::IDatabaseQuery1>& query, unsigned int index, const char* value) {
+    if (value && *value) query->BindText(index, value, -1);
+    else query->BindNULL(index);
 }
 
 // Linux XP2 RVA 0x2327a60
 void DatabaseWriter::WriteTypeInfoArgument(const char* type, const TypeInfoArgument& arg) {
-    WriteNullOrString(arguments, 1, type);
-    WriteNullOrString(arguments, 2, arg.GetName());
-    WriteNullOrString(arguments, 3, arg.GetCommonName());
-    WriteNullOrString(arguments, 4, arg.GetArgumentType());
-    WriteNullOrString(arguments, 5, arg.GetDefaultValue());
-    arguments->Bind(6, static_cast<int>(arg.GetIsRequired()));
-    WriteNullOrString(arguments, 7, arg.GetMinValue());
-    WriteNullOrString(arguments, 8, arg.GetMaxValue());
-    WriteNullOrString(arguments, 9, arg.GetDatabaseKind());
-    WriteNullOrString(arguments, 10, arg.GetDescription());
-    arguments->Step();
-    arguments->Reset();
+    WriteNullOrString(m_qInsertTypeInfoArgument, 1, type);
+    WriteNullOrString(m_qInsertTypeInfoArgument, 2, arg.GetName());
+    WriteNullOrString(m_qInsertTypeInfoArgument, 3, arg.GetCommonName());
+    WriteNullOrString(m_qInsertTypeInfoArgument, 4, arg.GetArgumentType());
+    WriteNullOrString(m_qInsertTypeInfoArgument, 5, arg.GetDefaultValue());
+    m_qInsertTypeInfoArgument->Bind(6, static_cast<int>(arg.GetIsRequired()));
+    WriteNullOrString(m_qInsertTypeInfoArgument, 7, arg.GetMinValue());
+    WriteNullOrString(m_qInsertTypeInfoArgument, 8, arg.GetMaxValue());
+    WriteNullOrString(m_qInsertTypeInfoArgument, 9, arg.GetDatabaseKind());
+    WriteNullOrString(m_qInsertTypeInfoArgument, 10, arg.GetDescription());
+    m_qInsertTypeInfoArgument->Execute();
+    m_qInsertTypeInfoArgument->Reset();
 }
-
-// Linux XP2 RVA 0x290d8f0
-DatabaseWriter::~DatabaseWriter() = default;
 
 } // namespace GameEffects

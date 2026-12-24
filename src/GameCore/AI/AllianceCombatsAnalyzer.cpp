@@ -1,52 +1,49 @@
 #include "GameCore/AI/AllianceCombatsAnalyzer.hpp"
-
+#include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Simulation/Movement/Relations.hpp"
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20bc070
+void AllianceCombatsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
+    analysis.Unit1 = UnitTypes{-1};
+    analysis.Count = 0;
+}
+
 // Linux XP2 RVA 0x20bbf00
-void AllianceCombatsAnalyzer::Reset(GameModifierAnalysis& analysis) const {
+void AllianceCombatsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     if (!analysis.Player && analysis.Unit)
-        analysis.Player = &Context::Globals::GetPlayer(PlayerTypes{analysis.Unit->GetOwner()});
+        analysis.Player = &Context::Globals::GetPlayer(analysis.Unit->GetOwner());
     analysis.CollectionIndex.IteratorIndex = -1;
 }
 
 // Linux XP2 RVA 0x20bbf40
-bool AllianceCombatsAnalyzer::GetNext(GameModifierAnalysis& analysis) const {
+bool AllianceCombatsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
     if (!analysis.Player) return false;
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    auto& index = analysis.CollectionIndex.IteratorIndex;
-    while (++index < int(Definitions::GetUnitDefinitions().GetCount())) {
-        // The cached hostile totals only include majors. This collection uses every living enemy.
-        if (!knowledge.game) throw std::logic_error("alliance combat analysis needs the player roster");
-        unsigned count = 0;
-        for (int other : knowledge.game->GetAliveIDs()) {
-            const int owner = analysis.Player->GetID();
-            if (other == owner) continue;
-            if (!knowledge.relations) throw std::logic_error("alliance combat analysis needs war relations");
-            if (knowledge.relations->IsAtWar(owner, other))
-                count += knowledge.GetArmyKnowledge(PlayerTypes{other})[index];
+
+    const GameCore::AI::CivKnowledge & knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    int & numUnits = analysis.CollectionIndex.IteratorIndex;
+    while (++numUnits < int(GameCore::Definitions::GetUnitDefinitions().GetCount())) {
+        int count = 0;
+        for (const GameCore::PlayerTypes & playerId : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+            if (playerId != analysis.Player->GetID() && analysis.Player->GetDiplomacy().IsAtWarWith(playerId))
+                count += knowledge.GetArmyKnowledge(playerId)[static_cast<unsigned int>(numUnits)];
         }
-        if (!count) continue;
-        analysis.Unit1 = UnitTypes{index};
-        analysis.Count = int(count);
-        return true;
+        if (count) {
+            analysis.Unit1 = UnitTypes(numUnits);
+            analysis.Count = count;
+            return true;
+        }
     }
     return false;
-}
-
-// Linux XP2 RVA 0x20bc070
-void AllianceCombatsAnalyzer::ClearCollection(GameModifierAnalysis& analysis) const {
-    analysis.Unit1 = UnitTypes{-1};
-    analysis.Count = 0;
 }
 
 } // namespace GameCore::AI

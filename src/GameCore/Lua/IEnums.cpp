@@ -1,15 +1,24 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/AdjacencyBonusTypes.hpp"
-#include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Lua/IEnums.hpp"
+#include "GameCore/Lua/API.hpp"
+
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "lua_State.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_PRODUCTION;
+extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_SCIENCE;
+extern YieldTypes YIELD_CULTURE;
+extern YieldTypes YIELD_FAITH;
+}
 
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cac3a0
 void IEnums::Register(lua_State* L) {
-    detail::registerProtected(L, pRegister);
+    ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
 }
 
 // Linux XP2 RVA 0x2cac3b0
@@ -557,13 +566,12 @@ int IEnums::pRegister(lua_State* L) {
     EnumEnd(L);
 
     EnumStart(L, "YieldTypes");
-    const auto& yields = ScriptMapBindings::Get(L).map.world.build.yields.defs.types;
-    pRegisterEnum(L, "FOOD", yields.food);
-    pRegisterEnum(L, "PRODUCTION", yields.production);
-    pRegisterEnum(L, "GOLD", yields.gold);
-    pRegisterEnum(L, "SCIENCE", yields.science);
-    pRegisterEnum(L, "CULTURE", yields.culture);
-    pRegisterEnum(L, "FAITH", yields.faith);
+    pRegisterEnum(L, "FOOD", static_cast<int>(YIELD_FOOD));
+    pRegisterEnum(L, "PRODUCTION", static_cast<int>(YIELD_PRODUCTION));
+    pRegisterEnum(L, "GOLD", static_cast<int>(YIELD_GOLD));
+    pRegisterEnum(L, "SCIENCE", static_cast<int>(YIELD_SCIENCE));
+    pRegisterEnum(L, "CULTURE", static_cast<int>(YIELD_CULTURE));
+    pRegisterEnum(L, "FAITH", static_cast<int>(YIELD_FAITH));
     EnumEnd(L);
 
     EnumStart(L, "UnitCommandTypes");
@@ -1175,31 +1183,28 @@ int IEnums::pRegister(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2cb14f0
-void IEnums::RegisterForUI(lua_State * L) {
-    /* XP2 assembly
-    0x2cb14f0: mov    rsi,QWORD PTR [rip+0xe5f7d9]        # 3b10cd0 <GameCore::Lua::IEnums::pRegister(lua_State*)+0xe64920>
-    0x2cb14f7: xor    edx,edx
-    0x2cb14f9: jmp    1f68dd0 <Lua::Details::CCallWithErrorHandling(lua_State*, int (*)(lua_State*), void*)@plt>
-    */
-    xp2::unimplemented(0x2cb14f0);
-}
-
 // Linux XP2 RVA 0x2cb1500
 void IEnums::EnumStart(lua_State* L, const char* enumType) {
-    detail::pushGlobalTable(L, enumType);
+    lua_getglobal(L, enumType);
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, enumType);
+    }
 }
 
 // Linux XP2 RVA 0x2cb1560
-void IEnums::pRegisterEnum(lua_State* L, const char* enumName, int enumVal) {
+void IEnums::pRegisterEnum(lua_State* L, const char* enumName, const int enumVal) {
     lua_pushinteger(L, enumVal);
     lua_setfield(L, -2, enumName);
 }
 
 // Linux XP2 RVA 0x2cb1590
 void IEnums::EnumEnd(lua_State* L) {
-    if (!lua_checkstack(L, 1)) luaL_error(L, "Lua stack overflow.");
-    lua_settop(L, -2);
+    if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
+        L->m_callStack.growApiStack(L, 1);
+    lua_pop(L, 1);
 }
 
 } // namespace GameCore::Lua

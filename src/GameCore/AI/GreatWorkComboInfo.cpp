@@ -1,71 +1,134 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/AI/GreatWorkComboInfo.hpp"
-#include "GreatWorkScores.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
+#include "GameCore/Definition/GreatPersonIndividual.inl"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
+#include "GameCore/Definition/Era.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatWork.hpp"
+#include "GameCore/Game/GreatWorkList.hpp"
+#include "GameCore/PseudoYieldTypes.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
+
 #include <algorithm>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20543e0
-GreatWorkComboInfo::GreatWorkComboInfo(GreatWorkListIndex gwIndex, int index, int building,
-        unsigned slot, const Player::Instance* player)
-    : Index(index), Building(building), OriginalSlot(slot) {
-    const auto& work = civicRules(*player).works->works.at(unsigned(gwIndex));
-    const auto& def = *Definitions::GetGreatWorkDefinitions().At(work.type);
-    GreatWorkListIndices.push_back(gwIndex);
-    ObjectTypes.push_back(GreatWorkObjectTypes(def.GetGreatWorkObjectReference()->GetCollectionIndex()));
-    const auto* creator = def.GetGreatPersonReference();
-    const auto* era = def.GetEraReference();
-    Creators.push_back(GreatPersonIndividualTypes(creator ? int(creator->GetCollectionIndex()) : -1));
-    Eras.push_back(EraTypes(era ? int(era->GetCollectionIndex()) : -1));
-    Civilizations.push_back(PlayerTypes(work.player));
-    ThemedByCreator = int(Creators[0]) != -1;
-    ThemedByEra = int(Eras[0]) != -1;
-    GreatWorkScores::addYields(BaseYieldScore, def, player);
-    BaseTourismScore = GreatWorkScores::tourism(def.GetTourism(), player);
-}
+GreatWorkComboInfo::GreatWorkComboInfo(GameCore::GreatWorkListIndex gwIndex, int index, int building,
+                                       uint slot, const GameCore::Player::Instance* player) {
+    Index = index;
 
-// Linux XP2 RVA 0x2054730
-bool GreatWorkComboInfo::CanCombine(const GreatWorkComboInfo& other) const {
-    if (GreatWorkListIndices.empty() || other.GreatWorkListIndices.empty()) return true;
-    const auto known = [](const auto& rows) {
-        return std::ranges::none_of(rows, [](auto id) { return int(id) == -1; });
-    };
-    return (known(Creators) && known(other.Creators)) || (known(Eras) && known(other.Eras)) ||
-           ObjectTypes[0] == other.ObjectTypes[0];
+    const GameCore::Game::GreatWork& gwItemDef =
+        GameCore::Game::Culture::Get().GetGreatWorks().at(static_cast<uint>(gwIndex));
+    const GameCore::Definition::GreatWork* const& gwDef =
+        GameCore::Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(gwItemDef.m_eType));
+
+    GreatWorkListIndices.push_back(gwIndex);
+    ObjectTypes.push_back(GameCore::GreatWorkObjectTypes(
+        gwDef->GetGreatWorkObjectReference()->GetCollectionIndex()));
+    Creators.push_back(GameCore::GreatPersonIndividualTypes(
+        gwDef->GetGreatPersonReference()
+            ? static_cast<int>(gwDef->GetGreatPersonReference()->GetCollectionIndex())
+            : -1));
+    Eras.push_back(GameCore::EraTypes(
+        gwDef->GetEraReference()
+            ? static_cast<int>(gwDef->GetEraReference()->GetCollectionIndex())
+            : -1));
+    Civilizations.push_back(gwItemDef.m_ePlayer);
+
+    Building = building;
+    OriginalSlot = slot;
+    ThemedByCreator = static_cast<int>(Creators[0]) != -1;
+    ThemedByEra = static_cast<int>(Eras[0]) != -1;
+    DuplicateCreators = 0;
+    DuplicateEras = 0;
+
+    BaseYieldScore = 0;
+    for (const GameCore::Definition::GreatWork_YieldChange* const& yieldChange : gwDef->GetYieldChanges()) {
+        if (yieldChange) {
+            BaseYieldScore += GameCore::AI::ValueManager::NormalizeYields(
+                GameCore::FixedPoint(yieldChange->GetYieldChange()),
+                static_cast<GameCore::YieldTypes>(yieldChange->GetYieldReference()->GetCollectionIndex()),
+                player);
+        }
+    }
+
+    BaseTourismScore = GameCore::AI::ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint(gwDef->GetTourism()), GameCore::PSEUDOYIELD_TOURISM, player,
+        GameCore::PlayerTypes(-1));
+    WorkingScore = 0;
+    AssignedScore = 0;
+    GoalBuilding = -1;
 }
 
 // Linux XP2 RVA 0x20548a0
 GreatWorkComboInfo GreatWorkComboInfo::operator+(const GreatWorkComboInfo& rhs) const {
-    auto result = *this;
+    auto retVal = *this;
     if (!CanCombine(rhs)) {
-        result.BaseTourismScore = result.BaseYieldScore = 0;
-        return result;
+        retVal.BaseTourismScore = 0;
+        retVal.BaseYieldScore = 0;
+        return retVal;
     }
-    result.Index = -1;
-    result.GreatWorkListIndices.push_back(rhs.GreatWorkListIndices.begin(), rhs.GreatWorkListIndices.size());
-    result.ObjectTypes.push_back(rhs.ObjectTypes.begin(), rhs.ObjectTypes.size());
-    result.Creators.push_back(rhs.Creators.begin(), rhs.Creators.size());
-    result.Eras.push_back(rhs.Eras.begin(), rhs.Eras.size());
-    result.Civilizations.push_back(rhs.Civilizations.begin(), rhs.Civilizations.size());
-    if (Building != rhs.Building) result.Building = -1;
-    result.OriginalSlot = -1;
-    const auto uniform = [](const auto& rows) {
-        return std::ranges::all_of(rows, [&](auto value) { return value == rows[0]; });
-    };
-    const auto missing = [](const auto& rows) {
-        return std::ranges::all_of(rows, [](auto value) { return int(value) == -1; });
-    };
-    // XP2 counts every occurrence of a duplicate, including its first occurrence.
-    const auto duplicates = [](const auto& rows) {
-        return std::ranges::count_if(rows, [&](auto value) {
-            return int(value) != -1 && std::ranges::count(rows, value) != 1;
-        });
-    };
-    result.DuplicateCreators = missing(result.Eras) ? duplicates(result.Creators) : 0;
-    result.ThemedByCreator = ThemedByCreator && rhs.ThemedByCreator && uniform(result.ObjectTypes) && !result.DuplicateCreators;
-    result.DuplicateEras = missing(result.Creators) ? duplicates(result.Civilizations) : 0;
-    result.ThemedByEra = ThemedByEra && rhs.ThemedByEra && uniform(result.Eras) && !result.DuplicateEras;
-    result.WorkingScore += rhs.WorkingScore;
-    return result;
+
+    retVal.Index = -1;
+    retVal.GreatWorkListIndices.push_back(rhs.GreatWorkListIndices.begin(), rhs.GreatWorkListIndices.size());
+    retVal.ObjectTypes.push_back(rhs.ObjectTypes.begin(), rhs.ObjectTypes.size());
+    retVal.Creators.push_back(rhs.Creators.begin(), rhs.Creators.size());
+    retVal.Eras.push_back(rhs.Eras.begin(), rhs.Eras.size());
+    retVal.Civilizations.push_back(rhs.Civilizations.begin(), rhs.Civilizations.size());
+
+    if (Building != rhs.Building) retVal.Building = -1;
+    retVal.OriginalSlot = -1;
+
+    retVal.ThemedByCreator = ThemedByCreator && rhs.ThemedByCreator;
+    if (retVal.ThemedByCreator &&
+        std::count(retVal.ObjectTypes.begin(), retVal.ObjectTypes.end(), retVal.ObjectTypes[0]) !=
+            retVal.ObjectTypes.size())
+        retVal.ThemedByCreator = false;
+
+    retVal.DuplicateCreators = 0;
+    if (std::count(retVal.Eras.begin(), retVal.Eras.end(), GameCore::EraTypes(-1)) ==
+        retVal.Eras.size()) {
+        for (const GameCore::GreatPersonIndividualTypes& creator : retVal.Creators) {
+            if (creator != GameCore::GreatPersonIndividualTypes(-1) &&
+                std::count(retVal.Creators.begin(), retVal.Creators.end(), creator) != 1) {
+                retVal.ThemedByCreator = false;
+                ++retVal.DuplicateCreators;
+            }
+        }
+    }
+
+    retVal.ThemedByEra = ThemedByEra && rhs.ThemedByEra;
+    if (retVal.ThemedByEra &&
+        std::count(retVal.Eras.begin(), retVal.Eras.end(), retVal.Eras[0]) != retVal.Eras.size())
+        retVal.ThemedByEra = false;
+
+    retVal.DuplicateEras = 0;
+    if (std::count(retVal.Creators.begin(), retVal.Creators.end(),
+                   GameCore::GreatPersonIndividualTypes(-1)) == retVal.Creators.size()) {
+        for (const GameCore::PlayerTypes& civ : retVal.Civilizations) {
+            if (civ != GameCore::PlayerTypes(-1) &&
+                std::count(retVal.Civilizations.begin(), retVal.Civilizations.end(), civ) != 1) {
+                retVal.ThemedByEra = false;
+                ++retVal.DuplicateEras;
+            }
+        }
+    }
+
+    retVal.WorkingScore += rhs.WorkingScore;
+    return retVal;
 }
 
 } // namespace GameCore::AI

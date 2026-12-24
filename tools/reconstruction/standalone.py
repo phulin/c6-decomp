@@ -28,7 +28,7 @@ def check(tree, build, jobs, functions_only=False, sources=False):
         headers = sorted({row["header"] for row in map(json.loads, rows)
                           if not functions_only or row["kind"] == "functions"})
     if sources:
-        source = ROOT / "native/src"
+        source = ROOT / "src"
         headers = sorted(str(p.relative_to(source)) for p in source.rglob("*.cpp"))
     if not headers:
         raise SystemExit("No declaration headers found")

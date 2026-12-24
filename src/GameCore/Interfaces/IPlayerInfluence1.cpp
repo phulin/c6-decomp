@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerInfluence1.hpp"
+#include "GameCore/PlayerInfluence/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c8fec0
-IPlayerInfluence1::IPlayerInfluence1() = default;
 
 // Linux XP2 RVA 0x2c8fee0
 ::Types::GUID IPlayerInfluence1::GetInterfaceId() {

@@ -1,9 +1,8 @@
 #include "GameCore/Interfaces/IPlayerTechs1.hpp"
+#include "GameCore/PlayerTechs/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Interfaces {
-
-// Linux XP2 RVA 0x2c90b50
-IPlayerTechs1::IPlayerTechs1() = default;
 
 // Linux XP2 RVA 0x2c90b70
 ::Types::GUID IPlayerTechs1::GetInterfaceId() {

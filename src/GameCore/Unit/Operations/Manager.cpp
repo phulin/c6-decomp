@@ -1,1268 +1,730 @@
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Unit/Operations/FoundCity.hpp"
-#include "GameCore/Unit/Operations/WMDStrike.hpp"
-#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/Unit/Operations/XP2/Repair.hpp"
-#include "GameCore/Unit/Operations/SpyZombify.hpp"
-#include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
-#include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
-#include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/IndexList.hpp"
-#include "GameCore/Utilities/Queue.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
-
-#include "GameCore/Unit/Operations/Apostle.hpp"
-#include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Map/Route/Builder.hpp"
-#include "GameCore/Player/CleanupOrders.hpp"
-#include "GameCore/Unit/Operations/CoastalRaid.hpp"
-#include "GameCore/Unit/RockBand.hpp"
-#include "GameCore/Unit/Operations/Deploy.hpp"
-#include "GameCore/Unit/Operations/FoundReligion.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Unit/Operations/Movement.hpp"
-#include "GameCore/District/Pillage.hpp"
-#include "GameCore/Combat/Ranged.hpp"
-#include "GameCore/Unit/Operations/ReligiousActions.hpp"
-#include "GameCore/Unit/Operations/RestRepair.hpp"
-#include "GameCore/Unit/Espionage.hpp"
-#include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
-#include "GameCore/Unit/Operations/Pillage.hpp"
-#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Unit/Operations/BaseHandler.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/Unit/Operations/ProcessingData.hpp"
+#include "GameCore/Unit/Operations/OperationQueue.hpp"
+#include "GameCore/Unit/Operations/InsertMode.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
+#include "GameCore/UnitOperationTypes.hpp"
+#include "GameCore/UnitActivityTypes.hpp"
+#include "GameCore/UnitAutomateTypes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Platform/Memory.hpp"
 
 #include <algorithm>
-#include <numeric>
-#include <stdexcept>
+#include <cstdint>
 
-namespace Simulation::UnitOperations {
-
-// Linux XP2 RVA 0x2da12a0
-void Registry::RegisterComponent(Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
-    game.unit_operations_index = game.RegisterComponent(name, std::move(create));
-    game.unit_operations_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2da1320
-std::unique_ptr<Registry> Registry::CreateComponent(const Definitions& rows) {
-    return std::make_unique<Registry>(rows);
-}
-
-// Linux XP2 RVA 0x2da3230
-// Linux XP2 RVA 0x2da3260
-Registry::~Registry() = default;
-
-// Linux XP2 RVA 0x2da2e10
-Registry::Registry(const Definitions& rows) : definitions(rows) {}
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da1260
-const Registry* Registry::Get(const Components::Game& game) {
-    return dynamic_cast<const Registry*>(game.GetComponentByIndex(game.unit_operations_index));
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(
+        GameCore::Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x2da1280
-Registry* Registry::Edit(Components::Game& game) {
-    return dynamic_cast<Registry*>(game.EditComponentByIndex(game.unit_operations_index));
+Manager& Manager::Edit() {
+    return *static_cast<Manager*>(
+        GameCore::Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x270bbb0
-bool IsIndex(Hash value) {
-    return value < 0x800;
+// Linux XP2 RVA 0x2da12a0
+void Manager::RegisterComponent(const char* pszComponentID,
+                                GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = GameCore::Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = GameCore::Utilities::MakeHash(pszComponentID);
 }
 
-}
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x2428e90
-bool UnitOperation::IsOffensive() const {
-    return offensive;
-}
-
-// Linux XP2 RVA 0x20b42c0
-Simulation::UnitOperations::Hash UnitOperation::GetCollectionIndex() const {
-    return index;
-}
-
-// Linux XP2 RVA 0x20b4900
-Simulation::UnitOperations::Hash UnitOperation::GetTypeHash() const {
-    return hash;
-}
-
-// Linux XP2 RVA 0x2da3220
-bool UnitOperation::IsHoldCycling() const {
-    return hold_cycling;
-}
-
-} // namespace GameCore::Definition
-
-namespace Simulation::UnitOperations {
-
-Definitions::Definitions(std::vector<GameCore::Definition::UnitOperation> input)
-    : rows(std::move(input)), by_hash(rows.size()) {
-    if (rows.size() > 0x800) throw std::invalid_argument("operation IDs must fit HashID indices");
-    for (Hash i = 0; i < rows.size(); ++i) rows[i].index = i;
-    std::iota(by_hash.begin(), by_hash.end(), 0u);
-    std::ranges::stable_sort(by_hash, {}, [&](Hash index) { return rows[index].hash; });
-}
-
-// Linux XP2 RVA 0x20e9bd0
-Hash Definitions::size() const {
-    return static_cast<Hash>(rows.size());
-}
-
-// Linux XP2 RVA 0x20b4030
-const GameCore::Definition::UnitOperation* Definitions::At(Hash index) const {
-    return index < rows.size() ? &rows[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x20b3d20
-const GameCore::Definition::UnitOperation* Definitions::Find(Hash value) const {
-    if (value < rows.size()) return &rows[value];
-    const auto matches = std::ranges::equal_range(by_hash, value, {},
-        [&](Hash index) { return rows[index].GetTypeHash(); });
-    return matches.empty() ? nullptr : &rows[matches.front()];
-}
-
-// Linux XP2 RVA 0x2c2c220
-Hash Definitions::FindIndex(Hash value) const {
-    const auto* row = Find(value);
-    return row ? row->GetCollectionIndex() : UINT32_MAX;
-}
-
-// Linux XP2 RVA 0x2c2c250
-bool Disabled::IsValidIndex(Hash index) const {
-    return GameCore::IndexList<decltype(values)::value_type>::IsValidIndex(values, index);
-}
-
-// Linux XP2 RVA 0x2c297e0
-bool Disabled::IsOperationDisabled(Id value) const {
-    const auto index = definitions.get().FindIndex(value);
-    return IsValidIndex(index) && values[index];
-}
-
-// Linux XP2 RVA 0x2c29830
-void Disabled::SetOperationDisabled(Id value, bool disabled) {
-    const auto index = definitions.get().FindIndex(value);
-    if (IsValidIndex(index)) values[index] = disabled;
+// Linux XP2 RVA 0x2da1320
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/UnitOperations/Unit_Operations_Manager.cpp",
+        37, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2da13b0
-void Registry::Initialize(GameCore::Game::IInstance*) {
+void Manager::Initialize(GameCore::Game::IInstance*) {
     Uninitialize();
-    handlers.resize(definitions.size());
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        0x7dcfa3eau, L"UnitOperations.log", 0,
+        "Game Turn, Mode, Player, Unit, Operation");
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(
+        0x7dcfa3eau,
+        GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+    const auto& definitions = GameCore::Definitions::GetUnitOperationDefinitions();
+    m_aHandlers.resize(definitions.size(), nullptr);
 }
 
 // Linux XP2 RVA 0x2da1450
-void Registry::Uninitialize() {
-    for (auto& handler : handlers) handler.reset();
-    handlers.clear();
-    ids.clear();
+void Manager::Uninitialize() {
+    for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it) {
+        if (*it) {
+            delete *it;
+        }
+    }
+    m_aHandlers.clear();
+    m_kHandlerMap.clear();
 }
 
 // Linux XP2 RVA 0x2da14b0
-void Registry::Reset() {}
+void Manager::Reset() {}
 
 // Linux XP2 RVA 0x2da14c0
-bool Registry::Register(std::unique_ptr<GameCore::Unit::Operations::BaseHandler> handler) {
-    if (!handler) return false;
-    const auto* definition = definitions.Find(handler->GetHash());
-    if (!definition) {
-        handler.reset();
+bool Manager::Register(BaseHandler* pkHandler) {
+    if (!pkHandler) {
         return false;
     }
+
+    const auto* definition =
+        GameCore::Definitions::GetUnitOperationDefinitions().Find(pkHandler->GetHash());
+    if (!definition) {
+        if (auto* logFile = GameCore::Context::Globals::GetLogging()->GetLogFile(0x7dcfa3eau)) {
+            if (logFile->IsEnabled()) {
+                logFile->Message("Unit operation handler %08x, is disabled", pkHandler->GetHash());
+            }
+        }
+        delete pkHandler;
+        return false;
+    }
+
     const auto index = definition->GetCollectionIndex();
-    if (index >= handlers.size()) handlers.resize(index + 1);
-    auto& slot = handlers[index];
-    slot.reset();
-    slot = std::move(handler);
-    ids[slot->GetHash()] = index;
-    slot->Register(index);
+    if (m_aHandlers.size() <= index) {
+        m_aHandlers.resize(index + 1, nullptr);
+    }
+    if (auto* oldHandler = m_aHandlers[index]) {
+        delete oldHandler;
+    }
+    m_aHandlers[index] = pkHandler;
+    m_kHandlerMap[static_cast<const uint&>(pkHandler->GetHash())] =
+        static_cast<GameCore::UnitOperationTypes>(index);
+    pkHandler->m_eOperationType = static_cast<GameCore::UnitOperationTypes>(index);
     return true;
 }
 
 // Linux XP2 RVA 0x2da15f0
-GameCore::Unit::Operations::BaseHandler* Registry::GetHandler(Id value) {
-    if (!IsIndex(value)) return GetHandlerFromHash(value);
-    return Hash(value) < handlers.size() ? handlers[value].get() : nullptr;
+BaseHandler* Manager::GetHandler(GameCore::UnitOperationTypes eOperation) {
+    const GameCore::HashID operation(static_cast<int>(eOperation));
+    if (operation.IsIndex()) {
+        return m_aHandlers[static_cast<uint>(eOperation)];
+    }
+    return GetHandlerFromHash(static_cast<GameCore::Unit::Operations::Types::TypeHash>(operation.ID));
 }
 
 // Linux XP2 RVA 0x2da1650
-const GameCore::Unit::Operations::BaseHandler* Registry::GetHandler(Id value) const {
-    if (!IsIndex(value)) return GetHandlerFromHash(value);
-    return Hash(value) < handlers.size() ? handlers[value].get() : nullptr;
+const BaseHandler* Manager::GetHandler(GameCore::UnitOperationTypes eOperation) const {
+    const GameCore::HashID operation(static_cast<int>(eOperation));
+    if (operation.IsIndex()) {
+        return m_aHandlers[static_cast<uint>(eOperation)];
+    }
+    return GetHandlerFromHash(static_cast<GameCore::Unit::Operations::Types::TypeHash>(operation.ID));
 }
 
 // Linux XP2 RVA 0x2da16c0
-GameCore::Unit::Operations::BaseHandler* Registry::GetHandlerFromHash(Hash hash) {
-    const auto id = GetHandlerIDFromHash(hash);
-    return id == -1 ? nullptr : GetHandler(id);
+BaseHandler* Manager::GetHandlerFromHash(GameCore::Unit::Operations::Types::TypeHash hOperation) {
+    const auto operation = GetHandlerIDFromHash(hOperation);
+    return operation == GameCore::UnitOperationTypes::NO_OPERATION ? nullptr : GetHandler(operation);
 }
 
 // Linux XP2 RVA 0x2da16f0
-const GameCore::Unit::Operations::BaseHandler* Registry::GetHandlerFromHash(Hash hash) const {
-    const auto id = GetHandlerIDFromHash(hash);
-    return id == -1 ? nullptr : GetHandler(id);
+const BaseHandler* Manager::GetHandlerFromHash(
+    GameCore::Unit::Operations::Types::TypeHash hOperation) const {
+    const auto operation = GetHandlerIDFromHash(hOperation);
+    return operation == GameCore::UnitOperationTypes::NO_OPERATION ? nullptr : GetHandler(operation);
 }
 
 // Linux XP2 RVA 0x2da1720
-Id Registry::GetHandlerIDFromHash(Hash hash) const {
-    const auto it = ids.find(hash);
-    return it == ids.end() ? -1 : it->second;
+GameCore::UnitOperationTypes Manager::GetHandlerIDFromHash(
+    GameCore::Unit::Operations::Types::TypeHash hOperation) const {
+    const auto it = m_kHandlerMap.find(hOperation);
+    return it != m_kHandlerMap.end() ? (*it).second : GameCore::UnitOperationTypes::NO_OPERATION;
 }
 
 // Linux XP2 RVA 0x2da1780
-Hash Registry::GetHandlerHash(Id value) const {
-    if (!IsIndex(value)) return value;
-    if (Hash(value) >= handlers.size()) return 0;
-    if (!handlers[value]) throw std::invalid_argument("unregistered operation index");
-    return handlers[value]->GetHash();
+GameCore::Unit::Operations::Types::TypeHash Manager::GetHandlerHash(
+    GameCore::UnitOperationTypes eOperation) const {
+    const GameCore::HashID operation(static_cast<int>(eOperation));
+    if (!operation.IsIndex()) {
+        return static_cast<GameCore::Unit::Operations::Types::TypeHash>(eOperation);
+    }
+
+    const auto index = static_cast<uint>(eOperation);
+    if (index >= m_aHandlers.size()) {
+        return static_cast<GameCore::Unit::Operations::Types::TypeHash>(0);
+    }
+    return static_cast<GameCore::Unit::Operations::Types::TypeHash>(m_aHandlers[index]->GetHash());
+}
+
+// Linux XP2 RVA 0x2da16b0
+const char* Manager::GetHandlerName(GameCore::UnitOperationTypes eOperation) const {
+    return GameCore::Types::GetName(eOperation);
+}
+
+// Linux XP2 RVA 0x2da24d0
+bool Manager::ShouldShowMoves(GameCore::Unit::Instance*) const {
+    GameCore::Context::Globals::GetConfiguration()->IsQuickMovement();
+    return false;
+}
+
+// Linux XP2 RVA 0x2da2ae0
+bool Manager::IsDoingPartialMove(GameCore::Unit::Instance*) const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2da17e0
+void Manager::SetAutomateType(GameCore::Unit::Instance* pkUnit,
+                              GameCore::UnitAutomateTypes eNewValue) {
+    if (pkUnit->GetAutomateType() == eNewValue) {
+        return;
+    }
+    CopyAssignment(pkUnit->m_eAutomation, eNewValue);
+    Clear(pkUnit);
+    SetActivityType(pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
+}
+
+// Linux XP2 RVA 0x2da1840
+void Manager::SetActivityType(GameCore::Unit::Instance* pkUnit,
+                              GameCore::UnitActivityTypes eNewValue) {
+    if (pkUnit->GetActivityType() == eNewValue) {
+        return;
+    }
+    CopyAssignment(pkUnit->m_eActivity, eNewValue);
+    Reporting::Event::Send(Reporting::Event::Type(0xe23b112du),
+                           pkUnit->GetComponentID(), static_cast<int>(eNewValue));
+}
+
+// Linux XP2 RVA 0x2da18b0
+void Manager::UpdateAutomation(GameCore::Unit::Instance* pkUnit) {
+    SetTimer(pkUnit, 0);
+    const auto* node = pkUnit->m_kOperations.get().Front();
+    if (!node || pkUnit->IsDelayedDeath()) {
+        return;
+    }
+
+    auto* handler = GetHandler(node->eOperation);
+    StartData data;
+    if (handler->CheckAutoStart(pkUnit, *node, data)) {
+        Activate(pkUnit);
+    } else if (data.bDelete) {
+        Clear(pkUnit);
+    }
+}
+
+// Linux XP2 RVA 0x2da1960
+void Manager::TurnStartCheck(GameCore::Unit::Instance* pkUnit) {
+    SetTimer(pkUnit, 0);
+    const auto* node = pkUnit->m_kOperations.get().Front();
+    if (!node || pkUnit->IsDelayedDeath()) {
+        return;
+    }
+
+    if (GetHandler(node->eOperation)->TurnStartCheck(pkUnit)) {
+        PopFront(pkUnit);
+    }
+}
+
+// Linux XP2 RVA 0x2da19e0
+void Manager::GetPushNodeDefaults(GameCore::Unit::Operations::Node& kOperationNode,
+                                  GameCore::Unit::Instance* pkUnit) const {
+    kOperationNode.iPushTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (pkUnit) {
+        kOperationNode.kPreOperationState.eActivity = pkUnit->GetActivityType();
+        kOperationNode.kPreOperationState.eAutomation = pkUnit->GetAutomateType();
+    }
+}
+
+// Linux XP2 RVA 0x2da1a20
+void Manager::Add(GameCore::Unit::Instance* pkUnit,
+                  const GameCore::Unit::Operations::Request& kInputRequest,
+                  GameCore::Unit::Operations::InsertMode eInsertMode) {
+    Node node;
+    const bool clear = eInsertMode == GameCore::Unit::Operations::CLEAR ||
+        (eInsertMode == GameCore::Unit::Operations::USE_REQUEST && !kInputRequest.bAppend);
+    if (clear) {
+        Clear(pkUnit);
+    }
+    if (kInputRequest.bFromUser) {
+        SetAutomateType(pkUnit, GameCore::UnitAutomateTypes::NO_AUTOMATE);
+    }
+
+    auto* pkHandler = GetHandler(kInputRequest.eOperation);
+    if (!pkHandler) {
+        return;
+    }
+
+    auto* pLog = GameCore::Context::Globals::GetLogging()->GetLogFile(0x7dcfa3eau);
+    if (pLog && pLog->IsEnabled()) {
+        pLog->Message("%03d, Adding, %d, %s (%d), %s (%d)",
+                      GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                      pkUnit->GetOwner(), GameCore::Types::GetName(pkUnit->GetType()),
+                      pkUnit->GetID(), GetHandlerName(kInputRequest.eOperation),
+                      static_cast<int>(kInputRequest.eOperation));
+    }
+
+    Request request(kInputRequest);
+    if (!pkHandler->CheckInsert(pkUnit, request)) {
+        return;
+    }
+    node.eOperation = request.eOperation;
+    node.eDirective = request.eDirective;
+    node.pkParameters = request.pkParameters;
+    node.iFlags = request.iFlags;
+    GetPushNodeDefaults(node, pkUnit);
+    InsertAtEnd(pkUnit, node, clear);
+    if (request.bFromUser &&
+        pkUnit->GetOwner() == GameCore::Context::Globals::GetGame()->GetLocalPlayer()) {
+        Reporting::Event::Send(Reporting::Event::Type(0x7b4264e9u), pkUnit->GetComponentID());
+    }
+}
+
+// Linux XP2 RVA 0x2da1cc0
+void Manager::PopFront(GameCore::Unit::Instance* pkUnit) {
+    const auto& queue = pkUnit->m_kOperations.get();
+    const auto* node = queue.Front();
+    if (!node) {
+        return;
+    }
+
+    auto* handler = GetHandler(node->eOperation);
+    const uint hOperation = handler->GetHash();
+    (void)hOperation;
+    if (!handler->Deactivate(pkUnit, *node)) {
+        DeleteNode(pkUnit, node);
+    }
+    if (queue.GetSize() == 0) {
+        Reporting::Event::Send(Reporting::Event::Type(0x383669f1u), pkUnit->GetComponentID());
+    }
+}
+
+// Linux XP2 RVA 0x2da1d70
+void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) {
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    (void)pkMap;
+    kData.iSteps = 0;
+    kData.iETA = -1;
+    kData.bDone = false;
+    kData.bAction = false;
+    auto* pkFormation = pkUnit->EditFormation();
+    if (pkFormation) {
+        pkFormation->ClearPathCache();
+        kData.kLastValidLocation = pkFormation->GetLocation();
+    }
+
+    bool bContinueMissionRestart;
+    do {
+        bContinueMissionRestart = false;
+        kData.bDone = false;
+        kData.bAction = false;
+        if (pkFormation) {
+            pkFormation->SetEvaluatingOperation(true);
+        }
+        const auto& queue = pkUnit->m_kOperations.get();
+        if (queue.IsEmpty()) {
+            SetActivityType(pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
+            break;
+        }
+        if (kData.iSteps > 99) {
+            break;
+        }
+
+        const auto* pkOperationData = queue.Front();
+        (void)pkOperationData;
+        if (!kData.bDone && (pkUnit->CanMove() || pkFormation->CanMove()) &&
+            !IsDoingPartialMove(pkUnit)) {
+            const auto& kNode = *queue.Front();
+            auto* pkHandler = GetHandler(kNode.eOperation);
+            if (pkHandler->Update(pkUnit, kNode, kData)) {
+                break;
+            }
+        }
+
+        if (!kData.bSegmentDone && !kData.bDone && !queue.IsEmpty()) {
+            const auto* currentNode = queue.Front();
+            GetHandler(currentNode->eOperation)->CheckComplete(pkUnit, *currentNode, kData);
+        }
+        if (queue.IsEmpty()) {
+            break;
+        }
+
+        if (kData.bAction &&
+            (kData.bDone || kData.bSegmentDone || !pkFormation->CanMove()) &&
+            GameCore::Context::Globals::GetPlayerVisibility().IsVisibleToAnyHuman(
+                pkUnit->GetLocation())) {
+            UpdateTimer(pkUnit, kData.iSteps);
+            if (ShouldShowMoves(pkUnit)) {
+                if (GameCore::Context::Globals::GetLocalObserver() !=
+                        GameCore::PlayerTypes::NO_PLAYER &&
+                    pkUnit->GetOwner() != GameCore::Context::Globals::GetLocalObserver() &&
+                    GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(
+                        pkUnit->GetLocation())) {
+                    Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu),
+                                           pkUnit->GetX(), pkUnit->GetY());
+                }
+            }
+        }
+        if (kData.bDone) {
+            const auto* currentNode = queue.Front();
+            auto* handler = GetHandler(currentNode->eOperation);
+            handler->TimerComplete(pkUnit, *currentNode, kData);
+            GameCore::Unit::Placement::CompleteMovement(pkUnit);
+            break;
+        }
+        if (!kData.bSegmentDone && pkFormation->CanMove() && !IsDoingPartialMove(pkUnit)) {
+            ++kData.iSteps;
+            bContinueMissionRestart = true;
+        } else {
+            GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
+            Reporting::Event::Send(Reporting::Event::Type(0xcb0345f1u), pkUnit->GetComponentID(),
+                                   GetHandler(queue.Front()->eOperation)->GetHash(), 0);
+        }
+    } while (bContinueMissionRestart);
+    if (pkFormation) {
+        pkFormation->SetEvaluatingOperation(false);
+    }
+}
+
+// Linux XP2 RVA 0x2da20f0
+bool Manager::CanStart(const GameCore::Unit::Instance* pkUnit,
+                       const GameCore::Unit::Operations::Operation& kOperation,
+                       const GameCore::Map::Plot::Instance* pkPlot, bool bIsExclusionTest,
+                       GameCore::Unit::Operations::ResultsType* pkResults) const {
+    if (pkUnit->IsBusy()) {
+        return false;
+    }
+    if (!bIsExclusionTest && !GameCore::Phase::Processor::IsAllowTacticalCommands(
+                                 pkUnit->GetOwner())) {
+        return false;
+    }
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (!bIsExclusionTest) {
+        if (!player.IsTurnActive() &&
+            GameCore::Player::Processor::GetPlayerProcessingAutomation() != player.GetID()) {
+            return false;
+        }
+    }
+
+    const auto& game = GameCore::Game::GetInstance();
+    if (!bIsExclusionTest) {
+        if (player.IsHuman() && game.IsPaused()) {
+            return false;
+        }
+    }
+
+    const auto& queue = pkUnit->GetOperationQueue();
+    if (queue.GetSize() != 0 &&
+        !CanCurrentOperationBeInterrupted(pkUnit, kOperation.eOperation)) {
+        return false;
+    }
+    if (pkUnit->IsOperationDisabled(kOperation.eOperation)) {
+        return false;
+    }
+
+    if (auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem()) {
+        GameCore::Lua::Args::Handle args;
+        args->Push(static_cast<int>(pkUnit->GetOwner()));
+        args->Push(static_cast<int>(pkUnit->GetID()));
+        args->Push(static_cast<int>(kOperation.eOperation));
+        bool result = false;
+        if (GameCore::Lua::Utility::CallTestAll(
+                scriptSystem, "CanStartOperation", args.get(), result) && !result) {
+            return false;
+        }
+    }
+
+    if (!pkPlot) {
+        pkPlot = pkUnit->GetPlot();
+        if (!pkPlot) {
+            return false;
+        }
+    }
+    return GetHandler(kOperation.eOperation)->CanStart(
+        pkUnit, kOperation, pkPlot, bIsExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x2da2340
+void Manager::Start(GameCore::Unit::Instance* pkUnit, StartData& kData) {
+    GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto origin = pkUnit->GetLocation();
+    SetActivityType(pkUnit, pkUnit->CanMove() ? GameCore::UnitActivityTypes::ACTIVITY_OPERATION
+                                              : GameCore::UnitActivityTypes::ACTIVITY_HOLD);
+    const auto* node = pkUnit->m_kOperations.get().Front();
+    GetHandler(node->eOperation)->Start(pkUnit, *node, kData);
+    if (!pkUnit->m_kOperations.get().IsEmpty() && kData.bAction && pkUnit->IsHuman() &&
+        origin.IsValid() &&
+        GameCore::Context::Globals::GetPlayerVisibility().IsVisibleToAnyHuman(origin)) {
+        UpdateTimer(pkUnit, 0);
+    }
+}
+
+// Linux XP2 RVA 0x2da2440
+const GameCore::Map::Plot::Instance* Manager::GetTargetPlot(
+    GameCore::Unit::Instance* pkUnit) const {
+    const auto& queue = pkUnit->m_kOperations.get();
+    uint index = queue.GetSize();
+    while (index > 0) {
+        --index;
+        const auto* node = queue.GetAt(index);
+        const auto* handler = GetHandler(node->eOperation);
+        if (const auto* plot = handler->GetTargetPlot(pkUnit, *node)) {
+            return plot;
+        }
+    }
+    return pkUnit->GetPlot();
+}
+
+// Linux XP2 RVA 0x2da24f0
+int Manager::CalculateTimer(GameCore::Unit::Instance* pkUnit, int iSteps) {
+    const auto& queue = pkUnit->m_kOperations.get();
+    if (!pkUnit->IsHuman() && !ShouldShowMoves(pkUnit)) {
+        return 0;
+    }
+
+    const auto* node = queue.Front();
+    if (!node) {
+        return 0;
+    }
+    auto timer = GetHandler(node->eOperation)->CalculateTimer(pkUnit, *node, 1, iSteps);
+    if (pkUnit->IsHuman() && pkUnit->IsAutomated()) {
+        return timer >= 2 ? 1 : timer;
+    }
+    return timer;
+}
+
+// Linux XP2 RVA 0x2da25a0
+void Manager::UpdateTimer(GameCore::Unit::Instance* pkUnit, int iSteps) {
+    SetTimer(pkUnit, CalculateTimer(pkUnit, iSteps));
+}
+
+// Linux XP2 RVA 0x2da25d0
+const Node* Manager::GetNodeData(GameCore::Unit::Instance* pkUnit, int iNodeIndex) const {
+    return pkUnit->m_kOperations.get().GetAt(static_cast<uint>(iNodeIndex));
+}
+
+// Linux XP2 RVA 0x2da25e0
+void Manager::InsertAtEnd(GameCore::Unit::Instance* pkUnit, const Node& kOperation, bool bStart) {
+    auto& queue = pkUnit->m_kOperations.edit();
+    queue.PushBack(kOperation);
+    Reporting::Event::Send(Reporting::Event::Type(0x15c35863u),
+                           pkUnit->GetComponentID(), static_cast<int>(kOperation.eOperation));
+    if (queue.GetSize() == 1 && bStart) {
+        Activate(pkUnit);
+    }
+}
+
+// Linux XP2 RVA 0x2da2680
+void Manager::DeleteNode(GameCore::Unit::Instance* pkUnit, const Node* pkNode) {
+    auto& queue = pkUnit->m_kOperations.edit();
+    if (queue.Front() == pkNode) {
+        Deactivate(pkUnit);
+    }
+    queue.Remove(pkNode);
+    if (queue.GetSize() == 0 && pkUnit->EditFormation()) {
+        pkUnit->EditFormation()->ClearPathCache();
+    }
+}
+
+// Linux XP2 RVA 0x2da2710
+void Manager::Clear(GameCore::Unit::Instance* pkUnit) {
+    const auto& queue = pkUnit->m_kOperations.get();
+    if (queue.GetSize() == 0) {
+        return;
+    }
+    Deactivate(pkUnit);
+    while (queue.GetSize() != 0) {
+        PopFront(pkUnit);
+    }
+    if (pkUnit->EditFormation()) {
+        pkUnit->EditFormation()->ClearPathCache();
+    }
+}
+
+// Linux XP2 RVA 0x2da2790
+void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
+    const auto& queue = pkUnit->m_kOperations.get();
+    if (queue.GetSize() == 0 || pkUnit->IsBusy()) {
+        return;
+    }
+
+    for (;;) {
+        const auto activity = pkUnit->GetActivityType();
+        if (activity == GameCore::UnitActivityTypes::ACTIVITY_OPERATION) {
+            ProcessingData data;
+            Continue(pkUnit, data);
+            if (data.bDone) {
+                PopFront(pkUnit);
+            } else {
+                return;
+            }
+        } else if (const auto* node = queue.Front();
+                   CanStart(pkUnit, *node, pkUnit->GetPlot(), false, nullptr)) {
+            StartData data;
+            Start(pkUnit, data);
+            if (data.bDelete) {
+                PopFront(pkUnit);
+            } else if (pkUnit->GetActivityType() != GameCore::UnitActivityTypes::ACTIVITY_OPERATION) {
+                return;
+            }
+        } else {
+            auto* pLog = GameCore::Context::Globals::GetLogging()->GetLogFile(0x7dcfa3eau);
+            if (pLog && pLog->IsEnabled()) {
+                pLog->Message("%03d, Can't Start, %d, %s (%d), %s (%d)",
+                              GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                              pkUnit->GetOwner(), GameCore::Types::GetName(pkUnit->GetType()),
+                              pkUnit->GetID(), GetHandlerName(node->eOperation),
+                              static_cast<int>(node->eOperation));
+            }
+            if (!pkUnit->HasMoved() || node->iPushTurn <
+                GameCore::Game::GetInstance().GetCurrentGameTurn()) {
+                PopFront(pkUnit);
+            } else {
+                return;
+            }
+        }
+
+        if (pkUnit->IsDelayedDeath() || pkUnit->GetOperationQueue().IsEmpty()) {
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2da29c0
+void Manager::Deactivate(GameCore::Unit::Instance* pkUnit) {
+    if (pkUnit->m_kOperations.get().GetSize() == 0) {
+        return;
+    }
+    if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_OPERATION) {
+        SetActivityType(pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
+    }
+    SetTimer(pkUnit, 0);
+}
+
+// Linux XP2 RVA 0x2da2a20
+void Manager::SetTimer(GameCore::Unit::Instance* pkUnit, int iValue) {
+    CopyAssignment(pkUnit->m_iOperationTimer, iValue);
+}
+
+// Linux XP2 RVA 0x2da2a40
+GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>& Manager::GetQueue(
+    GameCore::Unit::Instance* pkUnit) {
+    return pkUnit->m_kOperations.edit();
+}
+
+// Linux XP2 RVA 0x2da2a50
+const GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>& Manager::GetQueue(
+    GameCore::Unit::Instance* pkUnit) const {
+    return pkUnit->m_kOperations.get();
+}
+
+// Linux XP2 RVA 0x2da2a60
+bool Manager::CanCurrentOperationBeInterrupted(
+    const GameCore::Unit::Instance* pkUnit,
+    GameCore::UnitOperationTypes eInterruptingOperation) const {
+    if (pkUnit->GetOperationQueue().GetSize() == 0) {
+        return true;
+    }
+    if (!pkUnit->GetOperationQueue().GetAt(0)) {
+        return true;
+    }
+    const auto* node = pkUnit->GetOperationQueue().GetAt(0);
+    if (node->eOperation == eInterruptingOperation) {
+        return true;
+    }
+    const auto* handler = GetHandler(node->eOperation);
+    return !handler || handler->CanBeInterrupted();
 }
 
 // Linux XP2 RVA 0x2da2af0
-bool Registry::MakeRequest(Hash hash, const Arguments& args, ops::Request& out) const {
-    out.runtime_id = GetHandlerIDFromHash(hash);
-    if (out.runtime_id == -1) return false;
-    const auto* handler = GetHandler(out.runtime_id);
-    return handler && handler->MakeRequestFromArguments(args, out);
+bool Manager::MakeRequest(GameCore::Unit::Operations::Types::TypeHash hOperation,
+                          const ::Data::TypedVariantMap& kParameters,
+                          GameCore::Unit::Operations::Request* pkRequest) const {
+    pkRequest->eOperation = GetHandlerIDFromHash(hOperation);
+    if (pkRequest->eOperation == GameCore::UnitOperationTypes::NO_OPERATION) {
+        return false;
+    }
+    const auto* handler = GetHandler(pkRequest->eOperation);
+    return handler && handler->MakeRequest(kParameters, pkRequest);
 }
 
 // Linux XP2 RVA 0x2da2b50
-std::shared_ptr<ops::Parameters> Registry::MakeParameters(Id value) const {
-    const auto* handler = GetHandler(value);
-    return handler ? handler->MakeParameters() : nullptr;
+GameCore::SharedParameters::InstanceRef Manager::MakeParameters(
+    GameCore::UnitOperationTypes eOperation) const {
+    const auto* handler = GetHandler(eOperation);
+    return handler ? handler->MakeParameters() : GameCore::SharedParameters::InstanceRef{};
 }
 
 // Linux XP2 RVA 0x2da2b90
-bool Registry::HoldCycling(const GameCore::Unit::Operations::Manager& actor) const {
-    for (const auto& handler : handlers) {
-        if (!handler) continue;
-        const auto* row = definitions.Find(handler->GetHash());
-        if (!row || !row->IsHoldCycling()) continue;
-        ops::Operation operation;
-        Results results;
-        operation.runtime_id = GetHandlerIDFromHash(handler->GetHash());
-        if (actor.CanStart(operation, {}, false, &results)) return true;
+bool Manager::HoldCycling(const GameCore::Unit::Instance* pkUnit) {
+    const auto& definitions = GameCore::Definitions::GetUnitOperationDefinitions();
+    for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it) {
+        if (!*it) {
+            continue;
+        }
+        const auto* definition = definitions.Find((*it)->GetHash());
+        if (!definition || !definition->IsHoldCycling()) {
+            continue;
+        }
+
+        Operation operation;
+        Data::TypedVariantMap results;
+        operation.eOperation = GetHandlerIDFromHash(static_cast<GameCore::Unit::Operations::Types::TypeHash>((*it)->GetHash()));
+        if (CanStart(pkUnit, operation, nullptr, false, &results)) {
+            return true;
+        }
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2da2ce0
-Id Registry::GetTimeToComplete(Id index, const GameCore::Unit::Operations::Manager& actor) const {
-    const auto* row = definitions.At(index);
-    const auto* handler = row ? GetHandlerFromHash(row->GetTypeHash()) : nullptr;
-    if (!handler) throw std::invalid_argument("expected a registered operation index");
-    return handler->GetTimeToComplete(actor);
+int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation,
+                               GameCore::Unit::Instance* pkUnit) const {
+    const auto& definitions = GameCore::Definitions::GetUnitOperationDefinitions();
+    return GetHandlerFromHash(static_cast<GameCore::Unit::Operations::Types::TypeHash>(
+               definitions.At(static_cast<uint>(eOperation))->GetTypeHash()))
+        ->GetTimeToComplete(pkUnit);
 }
 
-namespace {
+// Linux XP2 RVA 0x2da30a0
+StartData::StartData() : bDelete(false), bAction(false) {}
 
-// Preserve the slot and replacement lifetime without accepting a request
-// whose gameplay handler or parameter reader is missing.
-struct UnboundOperation final : GameCore::Unit::Operations::BaseHandler {
-    using GameCore::Unit::Operations::BaseHandler::BaseHandler;
-    bool MakeRequestFromArguments(const Arguments&, ops::Request&) const override { return false; }
-    std::shared_ptr<ops::Parameters> MakeParameters() const override {
-        throw std::logic_error("missing unit operation parameter factory");
-    }
-};
-
-struct RegistrationPass {
-    Registry& registry;
-    const Worlds& worlds;
-    bool retain_unbound;
-    GameCore::Unit::Upgrade::Manager* upgrades = nullptr;
-
-    void external(Hash hash, bool replacement = false) const {
-        auto handler = worlds.factory ? worlds.factory(hash, replacement) : nullptr;
-        if (handler && handler->GetHash() != hash)
-            throw std::invalid_argument("unit operation factory hash mismatch");
-        if (!handler && retain_unbound) handler = std::make_unique<UnboundOperation>(hash);
-        if (handler) registry.Register(std::move(handler));
-    }
-
-    template<class Handler, class World, class... Args>
-    void bind(World* world, Args... args) const {
-        if (world) Handler::Register(registry, *world, args...);
-        else external(Hash(Handler::GetOperationHash()));
-    }
-
-    template<class Handler, class World>
-    void replace(World* world) const {
-        if (world) Handler::Register(registry, *world);
-        else external(Handler::GetOperationHash(), true);
-    }
-
-    // Unit operation portion of InitializeComponents. Registration failure
-    // for one definition does not prevent later calls.
-    void run() const;
-};
-
-// Linux XP2 RVA 0x2d77d80
-void RegistrationPass::run() const {
-    using namespace ReligiousUnits;
-    GameCore::Unit::Operations::MoveTo::Register(registry);
-    bind<GameCore::Unit::Operations::MoveToUnit>(worlds.movement);
-    GameCore::Unit::Operations::RouteTo::Register(registry);
-    bind<GameCore::Unit::Operations::SwapUnits>(worlds.movement);
-    GameCore::Unit::Operations::Embark::Register(registry);
-    GameCore::Unit::Operations::Disembark::Register(registry);
-    if (worlds.ranged && worlds.pillage) worlds.ranged->air_pillage = worlds.pillage;
-    bind<GameCore::Unit::Operations::RangeAttack>(worlds.ranged);
-    bind<GameCore::Unit::Operations::AirAttack>(worlds.ranged);
-    bind<GameCore::Unit::Operations::AutomateExplore>(worlds.exploration);
-    bind<GameCore::Unit::Operations::WMDStrike>(worlds.ranged);
-    bind<GameCore::Unit::Operations::CoastalRaid>(worlds.coastal_raid);
-    bind<GameCore::Unit::Operations::Deploy>(worlds.deploy);
-    bind<GameCore::Unit::Operations::ReBase>(worlds.teleport);
-    bind<GameCore::Unit::Operations::FoundCity>(worlds.cities);
-    bind<GameCore::Unit::Operations::FoundReligion>(worlds.founding);
-    bind<GameCore::Unit::Operations::RemoveHeresy>(worlds.spread);
-    bind<GameCore::Unit::Operations::SpreadReligion>(worlds.spread);
-    bind<GameCore::Unit::Operations::EvangelizeBelief>(worlds.apostles);
-    bind<GameCore::Unit::Operations::LaunchInquisition>(worlds.apostles);
-    bind<GameCore::Unit::Operations::ConvertBarbarians>(worlds.apostles);
-    auto* sites = worlds.archaeology;
-    if (worlds.harvest) {
-        if (auto* game = worlds.harvest->build.game.grants.game.components)
-            sites = GameCore::Game::Archaeology::Edit(*game);
-    }
-    if (sites) Archaeology::Register(registry, *sites);
-    else external(GameCore::Unit::Operations::ExtractArtifact::GetOperationHash());
-    bind<GameCore::Unit::Operations::WaitFor>(worlds.movement);
-    bind<GameCore::Unit::Operations::XP2::BuildImprovement>(worlds.build);
-    bind<GameCore::Unit::Operations::XP2::BuildImprovementAdjacent>(worlds.build, worlds.routes);
-    bind<GameCore::Unit::Operations::XP2::BuildRoute>(worlds.routes);
-    bind<GameCore::Unit::Operations::HarvestResource>(worlds.harvest);
-    bind<GameCore::Unit::Operations::PlantForest>(worlds.planting);
-    bind<Harvest::BaseRemoveFeature>(worlds.harvest);
-    bind<GameCore::Unit::Operations::XP2::RemoveImprovement>(worlds.build);
-    GameCore::Unit::Operations::Retrain::Register(registry);
-    GameCore::Unit::Operations::SkipTurn::Register(registry);
-    GameCore::Unit::Operations::Sleep::Register(registry);
-    if (worlds.upgrades) GameCore::Unit::Operations::Upgrade::Register(registry, worlds.upgrades);
-    else if (upgrades)
-        GameCore::Unit::Operations::Upgrade::Register(registry, [manager = upgrades](Id) -> auto& { return *manager; });
-    else external(GameCore::Unit::Operations::Upgrade::GetOperationHash());
-    bind<GameCore::Unit::Operations::Fortify>(worlds.rest);
-    bind<GameCore::Unit::Operations::RestRepair>(worlds.rest);
-    bind<GameCore::Unit::Operations::Heal>(worlds.rest);
-    bind<GameCore::Unit::Operations::Pillage>(worlds.pillage);
-    bind<GameCore::Unit::Operations::PillageRoute>(worlds.pillage);
-    replace<GameCore::Unit::Operations::XP2::RemoveFeature>(worlds.harvest);
-    bind<GameCore::Unit::Operations::XP2::Repair>(worlds.pillage);
-    bind<GameCore::Unit::Operations::RepairRoute>(worlds.pillage);
-    bind<GameCore::Unit::Operations::XP2::MakeTradeRoute>(worlds.trade);
-    bind<GameCore::Unit::Operations::TeleportTo>(worlds.teleport);
-    bind<GameCore::Unit::Operations::TeleportToCity>(worlds.teleport);
-    bind<GameCore::Unit::Operations::DesignatePark>(worlds.culture ? &worlds.culture->SharedParks() : nullptr);
-    bind<GameCore::Unit::Operations::XP1::SpyCounterspy>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyDisruptRocketry>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyGainSources>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyGreatWorkHeist>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyListeningPost>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyRecruitPartisans>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpySabotageProduction>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpySiphonFunds>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyStealTechBoost>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyTravelNewCity>(worlds.spies);
-    bind<GameCore::Unit::Operations::ClearContamination>(worlds.cleanup);
-    bind<GameCore::Unit::Operations::Alert>(worlds.rest);
-    bind<GameCore::Unit::Operations::ReligiousHeal>(worlds.religious);
-    external(0xa590ba46); // ExecuteScript
-    bind<GameCore::Unit::Operations::XP1::SpyFabricateScandal>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyFomentUnrest>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor>(worlds.spies);
-    replace<GameCore::Unit::Operations::XP2::CoastalRaid>(worlds.coastal_raid);
-    replace<GameCore::Unit::Operations::XP2::Pillage>(worlds.pillage);
-    replace<GameCore::Unit::Operations::XP2::SpreadReligion>(worlds.spread);
-    bind<GameCore::Unit::Operations::XP2::TourismBomb>(worlds.culture);
-    bind<GameCore::Unit::Operations::XP2::SpyBreachDam>(worlds.spies);
-    bind<GameCore::Unit::Operations::XP3::CauseDisaster>(worlds.disasters);
-    bind<GameCore::Unit::Operations::XP3::SacrificeUnit>(worlds.disasters);
-    bind<GameCore::Unit::Operations::SpyZombify>(worlds.spies);
-}
-
-} // namespace
-
-void Registry::RegisterXP2(const Worlds& worlds, GameCore::Unit::Upgrade::Manager* upgrades) {
-    RegistrationPass{*this, worlds, true, upgrades}.run();
-}
-
-void Registry::RegisterAvailable(const Worlds& worlds) {
-    RegistrationPass{*this, worlds, false}.run();
-}
-
-void Registry::Bind(ops::Context& context) const {
-    context.registry = this;
-    context.skip_id = GetHandlerIDFromHash(ops::skip_hash);
-    context.move_to_id = GetHandlerIDFromHash(ops::move_to_hash);
-    context.handlers.clear();
-    for (const auto& handler : handlers) {
-        if (handler) context.handlers.emplace(handler->GetType(), handler.get());
-    }
-}
-
-}
-
-namespace GameCore::SharedParameters {
-
-// Linux XP2 RVA 0x2d51d60
-bool SingleLocation::Read(const Simulation::UnitOperations::Arguments& args) {
-    Read(args, Simulation::UnitOperations::Key::x, Simulation::UnitOperations::Key::y, target);
-    return true;
-}
-
-// Linux XP2 RVA 0x2d51d80
-bool SingleLocation::Read(const Simulation::UnitOperations::Arguments& args, Simulation::UnitOperations::Hash key_x, Simulation::UnitOperations::Hash key_y, Simulation::PlotCoord& out) {
-    const auto x = args.find(key_x);
-    const auto y = args.find(key_y);
-    out = x != args.end() && y != args.end()
-        ? Simulation::PlotCoord{Simulation::UnitOperations::Id(x->second), Simulation::UnitOperations::Id(y->second)} : Simulation::PlotCoord{-9999, -9999};
-    return true;
-}
-
-} // namespace GameCore::SharedParameters
-
-namespace Simulation::UnitOperations {
-
-// Linux XP2 RVA 0x2954570
-Id Improvements::GetTypeIndex(Hash value) const {
-    return Lookup(world.yields.defs, value);
-}
-
-Id Improvements::Lookup(const GameCore::AI::ValueManager& definitions, Hash value) {
-    const auto& rows = definitions.improvements;
-    if (value < rows.size()) return Id(value);
-    if (!IsHash(value)) return -1;
-    const auto it = std::ranges::find(rows, value, &PlotYield::Improvement::hash);
-    return it == rows.end() ? -1 : Id(it - rows.begin());
-}
-
-Id Improvements::GetIndex(Hash value) const {
-    return GetTypeIndex(value);
-}
-
-// Linux XP2 RVA 0x2dc2140
-bool BuildParameters::Read(const Arguments& args) {
-    const auto it = args.find(Key::improvement);
-    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
-    return true;
-}
-
-// Linux XP2 RVA 0x2dc2180
-bool BuildParameters::Write(::Data::TypedVariantMap& values) const {
-    values.SetVariant(Key::improvement, Hash(improvement));
-    return true;
-}
-
-// Linux XP2 RVA 0x2da5320
-bool PillageParameters::Read(const Arguments& args) {
-    const auto it = args.find(Key::improvement);
-    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
-    return true;
-}
-
-// Linux XP2 RVA 0x2daa1e0
-bool RepairParameters::Read(const Arguments& args) {
-    const auto it = args.find(Key::improvement);
-    improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
-    return true;
-}
-
-// Linux XP2 RVA 0x2806020
-bool Cache::CanStartOperation(Id owner, Simulation::Movement::Id unit, Hash hash, std::optional<PlotCoord> plot,
-                              const Arguments& args, bool visible_only, Results* results) const {
-    if (Hash(owner) > 63) return false;
-    if (game_core_lock) game_core_lock(true);
-    bool allowed = false;
-    if (const auto* actor = find(owner, unit)) {
-        ops::Request request;
-        if (registry.MakeRequest(hash, args, request)) {
-            if (plot) {
-                if (!actor->context.map) throw std::invalid_argument("cached plot requires the live map");
-                const auto* resolved = actor->context.map->GetPlot(*plot);
-                if (resolved) plot = resolved->location;
-                else plot.reset();
-            }
-            allowed = actor->CanStart(request, plot, visible_only, results);
-        }
-    }
-    // XP2 releases after request destruction on normal exits only.
-    if (game_core_lock) game_core_lock(false);
-    return allowed;
-}
-
-// Linux XP2 RVA 0x28061a0
-void Cache::RequestOperation(Id owner, Simulation::Movement::Id unit, Hash hash, const Arguments& args) const {
-    if (Hash(owner) > 63 || !turn_active(owner)) return;
-    ops::Request request;
-    if (!registry.MakeRequest(hash, args, request)) return;
-    GameCore::Messages::UnitOperation message{};
-    message.Init(owner, unit, request, ops::InsertMode::use_request);
-    broadcast(message);
-}
-
-}
-
-namespace GameCore::Exports {
-
-// Linux XP2 RVA 0x2c94340
-bool UnitOperations::CanStart(Simulation::UnitOperations::Id owner, Simulation::Movement::Id unit, Simulation::UnitOperations::Hash hash, const Simulation::UnitOperations::Arguments& args,
-                              bool visible_only, Simulation::UnitOperations::Results* results) const {
-    return cache.CanStartOperation(owner, unit, hash, {}, args, visible_only, results);
-}
-
-// Linux XP2 RVA 0x2c94350
-void UnitOperations::Request(Simulation::UnitOperations::Id owner, Simulation::Movement::Id unit, Simulation::UnitOperations::Hash hash, const Simulation::UnitOperations::Arguments& args) const {
-    cache.RequestOperation(owner, unit, hash, args);
-}
-
-} // namespace GameCore::Exports
-
-namespace Simulation::UnitOperations {
-
-// Linux XP2 RVA 0x2c7e2c0
-void RequestUnitOperation(const Cache& cache, Id owner, Simulation::Movement::Id unit, Hash hash,
-                          const Arguments& args) {
-    cache.RequestOperation(owner, unit, hash, args);
-}
-
-} // namespace Simulation::UnitOperations
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d95610
-std::int32_t BaseHandler::GetType() const {
-    return runtime_id;
-}
-
-// Linux XP2 RVA 0x2d96490
-void BaseHandler::Register(std::int32_t id) {
-    runtime_id = id;
-}
-
-// Linux XP2 RVA 0x2d964a0
-bool BaseHandler::CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const {
-    return false;
-}
-
-// Linux XP2 RVA 0x2d96720
-bool BaseHandler::MakeRequestFromArguments(const Simulation::UnitOperations::Arguments& args, Simulation::SkipTurn::Request& out) const {
-    using namespace Simulation::UnitOperations;
-    out.parameters = MakeParameters();
-    if (const auto it = args.find(Simulation::UnitOperations::Key::flags); it != args.end()) out.flags = Simulation::UnitOperations::Id(it->second);
-    if (const auto it = args.find(Simulation::UnitOperations::Key::directive); it != args.end()) out.directive = Simulation::UnitOperations::Id(it->second);
-    if (out.parameters) {
-        if (const auto it = args.find(Simulation::UnitOperations::Key::modifiers); it != args.end())
-            out.parameters->modifiers = Simulation::UnitOperations::Id(it->second);
-        out.parameters->Read(args);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2d96820
-std::shared_ptr<Simulation::SkipTurn::Parameters> BaseHandler::MakeParameters() const {
-    return {};
-}
-
-// Linux XP2 RVA 0x2d956d0
-const GameCore::Map::IInstance::Plot* BaseHandler::GetTargetPlot(const Manager&, const Node&) const {
-    return nullptr;
-}
-
-// Linux XP2 RVA 0x2d96830
-std::int32_t BaseHandler::GetTimeToComplete(const Manager&) const {
-    return 0;
-}
-
-// Linux XP2 RVA 0x2dac810
-bool SkipTurn::Register(Simulation::UnitOperations::Registry& registry) {
-    return registry.Register(Create());
-}
-
-// Linux XP2 RVA 0x2dac840
-std::unique_ptr<SkipTurn> SkipTurn::Create() {
-    return std::make_unique<SkipTurn>();
-}
-
-// Linux XP2 RVA 0x2dac880
-std::int32_t SkipTurn::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2daca30
-Simulation::SkipTurn::Request SkipTurn::MakeRequest(const Simulation::SkipTurn::Context& context) {
-    return {{GetOperationType(context)}};
-}
-
-// Linux XP2 RVA 0x2da4240
-bool MoveTo::Register(Simulation::UnitOperations::Registry& registry) {
-    return registry.Register(Create());
-}
-
-// Linux XP2 RVA 0x2da4270
-std::unique_ptr<MoveTo> MoveTo::Create() {
-    return std::make_unique<MoveTo>();
-}
-
-// Linux XP2 RVA 0x2da42b0
-std::int32_t MoveTo::GetOperationType(const Simulation::SkipTurn::Context& context) {
-    return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2da4c70
-bool MoveTo::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::PlotCoord target, Simulation::SkipTurn::Request& out) {
-    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
-    if (!handler) return false;
-    out.runtime_id = registry.GetHandlerIDFromHash(GetOperationHash());
-    out.parameters = handler->MakeParameters();
-    out.parameters->target = target;
-    return true;
-}
-
-// Linux XP2 RVA 0x2da4d30
-std::shared_ptr<Simulation::SkipTurn::Parameters> MoveTo::MakeParameters() const {
-    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
-}
+// Linux XP2 RVA 0x2da3200
+ProcessingData::ProcessingData()
+    : iSteps(0), iETA(0), kLastValidLocation(), bDone(false), bSegmentDone(false), bAction(false),
+      bTeleported(false) {}
 
 } // namespace GameCore::Unit::Operations
-
-namespace GameCore::Messages {
-
-// Linux XP2 RVA 0x2d289d0
-void UnitOperation::Init(std::int32_t player, Simulation::Movement::Id id, const Simulation::SkipTurn::Request& order, Simulation::SkipTurn::InsertMode insert) {
-    owner = player;
-    component_type = 1;
-    unit = id;
-    request = order;
-    mode = insert;
-}
-
-// Linux XP2 RVA 0x2d28e00
-bool UnitOperation::GetUnreadiesTurn() const {
-    return true;
-}
-
-} // namespace GameCore::Messages
-
-namespace Simulation::SkipTurn {
-
-// Linux XP2 RVA 0x2da1050
-const GameCore::Unit::Operations::Node* Operations::GetAt(std::uint32_t index) const {
-    return GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::GetAt(queue, index);
-}
-
-}
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2da2440
-const GameCore::Map::IInstance::Plot* Manager::GetTargetPlot() const {
-    for (auto i = operations.queue.size(); i; --i) {
-        const auto& node = *operations.GetAt(i - 1);
-        const auto* handler = FindHandler(node.runtime_id);
-        if (!handler) throw std::invalid_argument("unregistered operation in queue");
-        if (const auto* plot = handler->GetTargetPlot(*this, node)) return plot;
-    }
-    if (!context.map) throw std::invalid_argument("current plot requires the live map");
-    return context.map->GetPlot(operations.location);
-}
-
-// Linux XP2 RVA 0x2da25d0
-const Node* Manager::GetNodeData(std::int32_t index) const {
-    return operations.GetAt(index);
-}
-
-// Linux XP2 RVA 0x2da2a40
-std::vector<Node>& Manager::GetQueue() {
-    return operations.queue;
-}
-
-// Linux XP2 RVA 0x2da2a50
-const std::vector<Node>& Manager::GetQueue() const {
-    return operations.queue;
-}
-
-// Linux XP2 RVA 0x2d9e100
-std::unique_ptr<FoundCity> FoundCity::Create(GameCore::City::Placement& world) {
-    return std::make_unique<FoundCity>(world);
-}
-
-// Linux XP2 RVA 0x2d9e0d0
-bool FoundCity::Register(Simulation::UnitOperations::Registry& registry, GameCore::City::Placement& world) {
-    return registry.Register(Create(world));
-}
-
-// Linux XP2 RVA 0x2d9e810
-std::unique_ptr<FoundReligion> FoundReligion::Create(Simulation::ReligiousUnits::FoundingRules& rules) {
-    return std::make_unique<FoundReligion>(rules);
-}
-
-// Linux XP2 RVA 0x2d9e7e0
-bool FoundReligion::Register(Simulation::UnitOperations::Registry& registry, Simulation::ReligiousUnits::FoundingRules& rules) {
-    return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2da9780
-std::unique_ptr<RemoveHeresy> RemoveHeresy::Create(Simulation::ReligiousUnits::SpreadRules& rules) {
-    return std::make_unique<RemoveHeresy>(rules);
-}
-
-// Linux XP2 RVA 0x2da9750
-bool RemoveHeresy::Register(Simulation::UnitOperations::Registry& registry, Simulation::ReligiousUnits::SpreadRules& rules) {
-    return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2dacd20
-std::unique_ptr<SpreadReligion> SpreadReligion::Create(Simulation::ReligiousUnits::SpreadRules& rules) {
-    return std::make_unique<SpreadReligion>(rules);
-}
-
-// Linux XP2 RVA 0x2daccf0
-bool SpreadReligion::Register(Simulation::UnitOperations::Registry& registry, Simulation::ReligiousUnits::SpreadRules& rules) {
-    return registry.Register(Create(rules));
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// Linux XP2 RVA 0x2dc2050
-std::unique_ptr<BuildImprovement> BuildImprovement::Create(GameCore::Map::Improvement::Builder& world) {
-    return std::make_unique<BuildImprovement>(world);
-}
-
-// Linux XP2 RVA 0x2dc2020
-bool BuildImprovement::Register(Simulation::UnitOperations::Registry& registry, GameCore::Map::Improvement::Builder& world) {
-    return registry.Register(Create(world));
-}
-
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d9f060
-std::unique_ptr<HarvestResource> HarvestResource::Create(Simulation::Harvest::World& world) {
-    return std::make_unique<HarvestResource>(world);
-}
-
-// Linux XP2 RVA 0x2d9f030
-bool HarvestResource::Register(Simulation::UnitOperations::Registry& registry, Simulation::Harvest::World& world) {
-    return registry.Register(Create(world));
-}
-
-// Linux XP2 RVA 0x2dacab0
-std::unique_ptr<Sleep> Sleep::Create() {
-    return std::make_unique<Sleep>();
-}
-
-// Linux XP2 RVA 0x2daca80
-bool Sleep::Register(Simulation::UnitOperations::Registry& registry) {
-    return registry.Register(Create());
-}
-
-// Linux XP2 RVA 0x2db8de0
-std::unique_ptr<Upgrade> Upgrade::Create(Resolver manager) {
-    return std::make_unique<Upgrade>(std::move(manager));
-}
-
-// Linux XP2 RVA 0x2db8db0
-bool Upgrade::Register(Simulation::UnitOperations::Registry& registry, Resolver manager) {
-    return registry.Register(Create(std::move(manager)));
-}
-
-// Linux XP2 RVA 0x2d9de20
-std::unique_ptr<Fortify> Fortify::Create(const Simulation::RestRepair::Rules& rules) {
-    return std::make_unique<Fortify>(rules);
-}
-
-// Linux XP2 RVA 0x2d9ddf0
-bool Fortify::Register(Simulation::UnitOperations::Registry& registry, const Simulation::RestRepair::Rules& rules) {
-    return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2daaab0
-std::unique_ptr<RestRepair> RestRepair::Create(const Simulation::RestRepair::Rules& rules) {
-    return std::make_unique<RestRepair>(rules);
-}
-
-// Linux XP2 RVA 0x2daaa80
-bool RestRepair::Register(Simulation::UnitOperations::Registry& registry, const Simulation::RestRepair::Rules& rules) {
-    return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2d9fbd0
-std::unique_ptr<Heal> Heal::Create(const Simulation::RestRepair::Rules& rules) {
-    return std::make_unique<Heal>(rules);
-}
-
-// Linux XP2 RVA 0x2d9fba0
-bool Heal::Register(Simulation::UnitOperations::Registry& registry, const Simulation::RestRepair::Rules& rules) {
-    return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2da5e60
-std::unique_ptr<PillageRoute> PillageRoute::Create(Simulation::UnitPillage::World& world) {
-    return std::make_unique<PillageRoute>(world);
-}
-
-// Linux XP2 RVA 0x2da5e30
-bool PillageRoute::Register(Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::World& world) {
-    return registry.Register(Create(world));
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// Linux XP2 RVA 0x2dc72e0
-std::unique_ptr<RemoveFeature> RemoveFeature::Create(World& world) {
-    return std::make_unique<RemoveFeature>(world);
-}
-
-// Linux XP2 RVA 0x2dc72b0
-bool RemoveFeature::Register(Simulation::UnitOperations::Registry& registry, World& world) {
-    return registry.Register(Create(world));
-}
-
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2daa890
-std::unique_ptr<RepairRoute> RepairRoute::Create(Simulation::UnitPillage::World& world) {
-    return std::make_unique<RepairRoute>(world);
-}
-
-// Linux XP2 RVA 0x2daa860
-bool RepairRoute::Register(Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::World& world) {
-    return registry.Register(Create(world));
-}
-
-// Linux XP2 RVA 0x2d95730
-std::unique_ptr<Alert> Alert::Create(const Simulation::RestRepair::Rules& rules) {
-    return std::make_unique<Alert>(rules);
-}
-
-// Linux XP2 RVA 0x2d95700
-bool Alert::Register(Simulation::UnitOperations::Registry& registry, const Simulation::RestRepair::Rules& rules) {
-    return registry.Register(Create(rules));
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Unit::Operations::XP2 {
-
-// Linux XP2 RVA 0x2dc8580
-std::unique_ptr<SpreadReligion> SpreadReligion::Create(Simulation::ReligiousUnits::SpreadRules& rules) {
-    return std::make_unique<SpreadReligion>(rules);
-}
-
-// Linux XP2 RVA 0x2dc8550
-bool SpreadReligion::Register(Simulation::UnitOperations::Registry& registry, Simulation::ReligiousUnits::SpreadRules& rules) {
-    return registry.Register(Create(rules));
-}
-
-// Linux XP2 RVA 0x2dc38b0
-std::shared_ptr<Simulation::SkipTurn::Parameters> BuildImprovement::MakeParameters() const {
-    auto result = std::make_shared<Simulation::UnitOperations::BuildParameters>(world);
-    result->improvement = 0;
-    return result;
-}
-
-} // namespace GameCore::Unit::Operations::XP2
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2da5be0
-std::shared_ptr<Simulation::SkipTurn::Parameters> Pillage::MakeParameters() const {
-    auto result = std::make_shared<Simulation::UnitOperations::PillageParameters>(world.build);
-    result->improvement = 0;
-    return result;
-}
-
-// Linux XP2 RVA 0x2daa660
-std::shared_ptr<Simulation::SkipTurn::Parameters> Repair::MakeParameters() const {
-    return std::make_shared<Simulation::UnitOperations::RepairParameters>(world.build);
-}
-
-} // namespace GameCore::Unit::Operations
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x221cfe0
-void UnitOperation::SetCategoryInUI(const char* value) {
-    if (value) category_in_ui = value;
-    else category_in_ui.reset();
-}
-
-// Linux XP2 RVA 0x221d040
-void UnitOperation::SetDescription(const char* value) {
-    description = value ? value : "";
-}
-
-// Linux XP2 RVA 0x221d060
-void UnitOperation::SetDisabledHelp(const char* value) {
-    if (value) disabled_help = value;
-    else disabled_help.reset();
-}
-
-// Linux XP2 RVA 0x221d0c0
-void UnitOperation::SetHelp(const char* value) {
-    if (value) help = value;
-    else help.reset();
-}
-
-// Linux XP2 RVA 0x221d120
-void UnitOperation::SetHotkeyId(const char* value) {
-    if (value) hotkey_id = value;
-    else hotkey_id.reset();
-}
-
-// Linux XP2 RVA 0x221d180
-void UnitOperation::SetIcon(const char* value) {
-    icon = value ? value : "";
-}
-
-// Linux XP2 RVA 0x221d1a0
-void UnitOperation::SetInterfaceMode(const char* value) {
-    if (value) interface_mode = value;
-    else interface_mode.reset();
-}
-
-// Linux XP2 RVA 0x221d210
-void UnitOperation::SetOperationType(const char* value) {
-    operation_type = value ? value : "";
-    hash = value ? GameCore::Utilities::MakeHash(operation_type.c_str()) : 0;
-}
-
-// Linux XP2 RVA 0x221d250
-void UnitOperation::SetPrereqCivic(const char* value) {
-    if (value) prereq_civic = value;
-    else prereq_civic.reset();
-}
-
-// Linux XP2 RVA 0x221d2c0
-void UnitOperation::SetPrereqTech(const char* value) {
-    if (value) prereq_tech = value;
-    else prereq_tech.reset();
-}
-
-// Linux XP2 RVA 0x221d330
-void UnitOperation::SetSound(const char* value) {
-    if (value) sound = value;
-    else sound.reset();
-}
-
-// Linux XP2 RVA 0x221d3a0
-void UnitOperation::SetTargetDistrict(const char* value) {
-    if (value) target_district_name = value;
-    else target_district_name.reset();
-}
-
-// Linux XP2 RVA 0x2275be0
-UnitOperation::UnitOperation() = default;
-
-UnitOperation::UnitOperation(std::uint32_t hash, bool hold, std::uint32_t index, bool offensive)
-    : hash(hash), hold_cycling(hold), index(index), offensive(offensive) {}
-
-// Linux XP2 RVA 0x2275d90
-void UnitOperation::SetDatabaseRowId(std::int32_t value) {
-    database_row_id = value;
-}
-
-// Linux XP2 RVA 0x2275da0
-void UnitOperation::SetBaseProbability(std::int32_t value) {
-    base_probability = value;
-}
-
-// Linux XP2 RVA 0x2275db0
-void UnitOperation::SetEnemyLevelProbChange(std::int32_t value) {
-    enemy_level_change = value;
-}
-
-// Linux XP2 RVA 0x2275dc0
-void UnitOperation::SetEnemyProbChange(std::int32_t value) {
-    enemy_change = value;
-}
-
-// Linux XP2 RVA 0x2275dd0
-void UnitOperation::SetIsHoldCycling(bool value) {
-    hold_cycling = value;
-}
-
-// Linux XP2 RVA 0x2275df0
-void UnitOperation::SetLevelProbChange(std::int32_t value) {
-    level_change = value;
-}
-
-// Linux XP2 RVA 0x2275e00
-void UnitOperation::SetIsOffensive(bool value) {
-    offensive = value;
-}
-
-// Linux XP2 RVA 0x2275e20
-void UnitOperation::SetTurns(std::int32_t value) {
-    turns = value;
-}
-
-// Linux XP2 RVA 0x2275e30
-void UnitOperation::SetIsVisibleInUI(bool value) {
-    visible_in_ui = value;
-}
-
-// Linux XP2 RVA 0x22816d0
-// Linux XP2 RVA 0x2281770
-UnitOperation::~UnitOperation() = default;
-
-// Linux XP2 RVA 0x2313ed0
-void UnitOperation::SetCollectionIndex(std::uint32_t value) {
-    index = value;
-}
-
-// Linux XP2 RVA 0x231f010
-void UnitOperation::ResolveProperties(Database::IDatabaseQuery1* query) {
-    _ResolveProperties(query, GetTypeName());
-}
-
-// Linux XP2 RVA 0x2324e50
-std::int32_t UnitOperation::GetDatabaseRowId() const {
-    return database_row_id;
-}
-
-// Linux XP2 RVA 0x2324e70
-void UnitOperation::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    prereq_civic_reference = prereqCivicReference;
-}
-
-// Linux XP2 RVA 0x2324ea0
-void UnitOperation::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    prereq_tech_reference = prereqTechReference;
-}
-
-// Linux XP2 RVA 0x2324ed0
-void UnitOperation::SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference) {
-    target_district = targetDistrictReference;
-}
-
-// Linux XP2 RVA 0x295c910
-const char* UnitOperation::GetDescription() const {
-    return description.c_str();
-}
-
-} // namespace GameCore::Definition
-
-namespace GameCore::Exports {
-
-// XP2 pending 0x2c94280
-void UnitOperations::Deallocate(void * p) {
-    /* XP2 assembly
-    0x2c94280: push   rax
-    0x2c94281: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c94286: pop    rax
-    0x2c94287: ret
-    0x2c94288: mov    rdi,rax
-    0x2c9428b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x2c94280);
-}
-
-// XP2 pending 0x2c94290
-void* UnitOperations::Allocate(size_t bytes) {
-    /* XP2 assembly
-    0x2c94290: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x2c94290);
-}
-
-// XP2 pending 0x2c942a0
-void UnitOperations::Construct() {
-    /* XP2 assembly
-    0x2c942a0: push   rbx
-    0x2c942a1: mov    rbx,rdi
-    0x2c942a4: call   1eba2a0 <GameCore::Interfaces::IUnitOperations1::IUnitOperations1()@plt>
-    0x2c942a9: mov    rax,QWORD PTR [rip+0xe7c8f0]        # 3b10ba0 <vtable for GameCore::Exports::UnitOperations+0x1ff30>
-    0x2c942b0: add    rax,0x10
-    0x2c942b4: mov    QWORD PTR [rbx],rax
-    0x2c942b7: mov    DWORD PTR [rbx+0x8],0x1
-    0x2c942be: pop    rbx
-    0x2c942bf: ret
-    */
-    ::xp2::unimplemented(0x2c942a0);
-}
-
-// XP2 pending 0x2c942c0
-void UnitOperations::Destruct() {
-    /* XP2 assembly
-    0x2c942c0: ret
-    */
-    ::xp2::unimplemented(0x2c942c0);
-}
-
-// XP2 pending 0x2c942d0
-void * UnitOperations::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c942d0: push   r15
-    0x2c942d2: push   r14
-    0x2c942d4: push   rbx
-    0x2c942d5: mov    r15,rdx
-    0x2c942d8: mov    rbx,rsi
-    0x2c942db: mov    r14,rdi
-    0x2c942de: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c942e3: mov    rcx,rdx
-    0x2c942e6: mov    rdi,rbx
-    0x2c942e9: mov    rsi,r15
-    0x2c942ec: mov    rdx,rax
-    0x2c942ef: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c942f4: test   al,al
-    0x2c942f6: jne    2c94312
-    0x2c942f8: call   1f825b0 <GameCore::Interfaces::IUnitOperations1::GetInterfaceId()@plt>
-    0x2c942fd: mov    rcx,rdx
-    0x2c94300: mov    rdi,rbx
-    0x2c94303: mov    rsi,r15
-    0x2c94306: mov    rdx,rax
-    0x2c94309: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c9430e: test   al,al
-    0x2c94310: je     2c9431c
-    0x2c94312: mov    rdi,r14
-    0x2c94315: call   1f91a70 <GameCore::Exports::UnitOperations::IncrementReference()@plt>
-    0x2c9431a: jmp    2c9431f
-    0x2c9431c: xor    r14d,r14d
-    0x2c9431f: mov    rax,r14
-    0x2c94322: pop    rbx
-    0x2c94323: pop    r14
-    0x2c94325: pop    r15
-    0x2c94327: ret
-    */
-    ::xp2::unimplemented(0x2c942d0);
-}
-
-// XP2 pending 0x2c94330
-void UnitOperations::Destroy() {
-    /* XP2 assembly
-    0x2c94330: jmp    1e2b750 <GameCore::Exports::UnitOperations::DecrementReference()@plt>
-    */
-    ::xp2::unimplemented(0x2c94330);
-}
-
-// XP2 pending 0x2c943a0
-unsigned int UnitOperations::IncrementReference() {
-    /* XP2 assembly
-    0x2c943a0: mov    eax,DWORD PTR [rdi+0x8]
-    0x2c943a3: add    eax,0x1
-    0x2c943a6: mov    DWORD PTR [rdi+0x8],eax
-    0x2c943a9: ret
-    */
-    ::xp2::unimplemented(0x2c943a0);
-}
-
-// XP2 pending 0x2c943b0
-unsigned int UnitOperations::DecrementReference() {
-    /* XP2 assembly
-    0x2c943b0: mov    eax,DWORD PTR [rdi+0x8]
-    0x2c943b3: cmp    eax,0x1
-    0x2c943b6: jne    2c943c5
-    0x2c943b8: push   rax
-    0x2c943b9: call   1e79120 <GameCore::Exports::UnitOperations::operator delete(void*)@plt>
-    0x2c943be: xor    eax,eax
-    0x2c943c0: add    rsp,0x8
-    0x2c943c4: ret
-    0x2c943c5: add    eax,0xffffffff
-    0x2c943c8: mov    DWORD PTR [rdi+0x8],eax
-    0x2c943cb: ret
-    */
-    ::xp2::unimplemented(0x2c943b0);
-}
-
-} // namespace GameCore::Exports
-
-namespace GameCore::SharedParameters {
-
-// XP2 pending 0x2d51df0
-AutoVariableString SingleLocation::toString() const {
-    /* XP2 assembly
-    0x2d51df0: push   r14
-    0x2d51df2: push   rbx
-    0x2d51df3: push   rax
-    0x2d51df4: mov    rbx,rsi
-    0x2d51df7: mov    r14,rdi
-    0x2d51dfa: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2d51dff: mov    esi,0x80
-    0x2d51e04: mov    rdi,r14
-    0x2d51e07: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2d51e0c: mov    r8d,DWORD PTR [rbx+0x8]
-    0x2d51e10: mov    edx,DWORD PTR [rbx+0xc]
-    0x2d51e13: mov    ecx,DWORD PTR [rbx+0x10]
-    0x2d51e16: lea    rsi,[rip+0x23711d]        # 2f88f3a <typeinfo name for GameCore::SharedParameters::SingleUnit+0x2a>
-    0x2d51e1d: xor    eax,eax
-    0x2d51e1f: mov    rdi,r14
-    0x2d51e22: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2d51e27: mov    rax,r14
-    0x2d51e2a: add    rsp,0x8
-    0x2d51e2e: pop    rbx
-    0x2d51e2f: pop    r14
-    0x2d51e31: ret
-    0x2d51e32: mov    rbx,rax
-    0x2d51e35: mov    rdi,r14
-    0x2d51e38: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2d51e3d: mov    rdi,rbx
-    0x2d51e40: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d51df0);
-}
-
-// Linux XP2 RVA 0x2d52030
-SingleLocation::~SingleLocation() = default;
-
-// Linux XP2 RVA 0x2d7e580
-SingleLocation::SingleLocation() = default;
-
-} // namespace GameCore::SharedParameters
-
-namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x20b3dd0
-const GameCore::Definition::District* UnitOperation::GetTargetDistrictReference() const { return target_district; }
-
-// Linux XP2 RVA 0x20b4050
-const char* UnitOperation::GetTypeName() const { return operation_type.c_str(); }
-
-// Linux XP2 RVA 0x2704a30
-const char* UnitOperation::GetOperationType() const { return operation_type.c_str(); }
-
-// Linux XP2 RVA 0x2bea350
-Simulation::UnitOperations::Id UnitOperation::GetBaseProbability() const { return base_probability; }
-
-// Linux XP2 RVA 0x2bea360
-Simulation::UnitOperations::Id UnitOperation::GetLevelProbChange() const { return level_change; }
-
-// Linux XP2 RVA 0x2bea3a0
-Simulation::UnitOperations::Id UnitOperation::GetEnemyProbChange() const { return enemy_change; }
-
-// Linux XP2 RVA 0x2bea3b0
-Simulation::UnitOperations::Id UnitOperation::GetEnemyLevelProbChange() const { return enemy_level_change; }
-
-// Linux XP2 RVA 0x2c60f70
-Simulation::UnitOperations::Hash UnitOperation::GetOperationTypeHash() const { return hash; }
-
-} // namespace GameCore::Definition
-
-namespace Simulation::UnitOperations {
-
-// Linux XP2 RVA 0x20e9bc0
-Hash Definitions::GetCount() const { return size(); }
-
-std::size_t Registry::SlotCount() const { return handlers.size(); }
-
-bool PreviewHandler::CanStart(const GameCore::Unit::Operations::Manager& actor, const ops::Operation& order,
-              std::optional<PlotCoord> plot, bool visible_only) const {
-    return CanStart(actor, order, plot, visible_only, nullptr);
-}
-
-} // namespace Simulation::UnitOperations

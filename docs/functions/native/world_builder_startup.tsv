@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
-0x2d5e4f0	GameCore::WorldBuilder::Manager::ReadGameStateFromSerializationDatabase	native/tests/GameCore/WorldBuilder/Startup.cpp unopened database	implemented	Calls all five readers in order and restores the prior visibility notification setting. State readers and a live map remain external.
+0x2d5e4f0	GameCore::WorldBuilder::Manager::ReadGameStateFromSerializationDatabase	tests/GameCore/WorldBuilder/Startup.cpp unopened database	implemented	Calls all five readers in order and restores the prior visibility notification setting. State readers and a live map remain external.
 0x2d5e5e0	GameCore::WorldBuilder::Manager::ReadRequiredConfigurationFromSerializationDatabase	tools/reconstruction/match.py 0x2d5e5e0	implemented	Requires the host database and delegates configuration to the player and map readers.
 0x2d5e620	GameCore::WorldBuilder::Manager::ResolvePlayerRemapping	tools/reconstruction/match.py 0x2d5e620	implemented	Delegates list clearing, loading and resolution to the player remapping manager.
-0x2d5e9f0	GameCore::WorldBuilder::Manager::GetSerializationDatabase	native/tests/GameCore/WorldBuilder/Startup.cpp unopened database	implemented	Returns the borrowed connection only after initialization. Opening a map requires host services.
-0x2d72c70	GameCore::WorldBuilder::SerializationDatabase::SerializationDatabase	native/tests/GameCore/WorldBuilder/Startup.cpp empty database	implemented	Initializes both connection owners.
-0x2d72c90	GameCore::WorldBuilder::SerializationDatabase::~SerializationDatabase	native/tests/GameCore/WorldBuilder/Startup.cpp shutdown	implemented	Releases the bootstrap connection before the primary connection. Requires host connection services.
-0x2d72d70	GameCore::WorldBuilder::SerializationDatabase::Uninitialize	native/tests/GameCore/WorldBuilder/Startup.cpp shutdown	implemented	Uses the host temporary string formatter and database logging, close and release services.
-0x2d72e60	GameCore::WorldBuilder::SerializationDatabase::~SerializationDatabase (deleting)	native/tests/GameCore/WorldBuilder/Startup.cpp shutdown	implemented	Compiler-emitted deleting destructor.
-0x2d72ea0	GameCore::WorldBuilder::SerializationDatabase::GetDatabaseConnection	native/tests/GameCore/WorldBuilder/Startup.cpp empty database	implemented	Borrows the primary connection.
-0x2d72fb0	GameCore::WorldBuilder::SerializationDatabase::IsIntialized	native/tests/GameCore/WorldBuilder/Startup.cpp empty database	implemented	Checks the primary connection only.
+0x2d5e9f0	GameCore::WorldBuilder::Manager::GetSerializationDatabase	tests/GameCore/WorldBuilder/Startup.cpp unopened database	implemented	Returns the borrowed connection only after initialization. Opening a map requires host services.
+0x2d72c70	GameCore::WorldBuilder::SerializationDatabase::SerializationDatabase	tests/GameCore/WorldBuilder/Startup.cpp empty database	implemented	Initializes both connection owners.
+0x2d72c90	GameCore::WorldBuilder::SerializationDatabase::~SerializationDatabase	tests/GameCore/WorldBuilder/Startup.cpp shutdown	implemented	Releases the bootstrap connection before the primary connection. Requires host connection services.
+0x2d72d70	GameCore::WorldBuilder::SerializationDatabase::Uninitialize	tests/GameCore/WorldBuilder/Startup.cpp shutdown	implemented	Uses the host temporary string formatter and database logging, close and release services.
+0x2d72e60	GameCore::WorldBuilder::SerializationDatabase::~SerializationDatabase (deleting)	tests/GameCore/WorldBuilder/Startup.cpp shutdown	implemented	Compiler-emitted deleting destructor.
+0x2d72ea0	GameCore::WorldBuilder::SerializationDatabase::GetDatabaseConnection	tests/GameCore/WorldBuilder/Startup.cpp empty database	implemented	Borrows the primary connection.
+0x2d72fb0	GameCore::WorldBuilder::SerializationDatabase::IsIntialized	tests/GameCore/WorldBuilder/Startup.cpp empty database	implemented	Checks the primary connection only.

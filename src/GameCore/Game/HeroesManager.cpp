@@ -1,265 +1,236 @@
-#include "Simulation/PlotYield/DistrictState.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "Simulation/CityTransfer/Roster.hpp"
-#include "GameCore/Player/Diplomacy/Contact.hpp"
-#include "Simulation/Diplomacy/DiplomacyState.hpp"
-#include "Simulation/Stats/Units.hpp"
-#include "Simulation/GameplayNotifications.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Quests/Upkeep.hpp"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/City/UnitTraining.hpp"
-#include "GameCore/City/BuildingProduction.hpp"
-#include "GameCore/City/Districts/Production.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Game/Religion.hpp"
-#include "Simulation/Components/Game.hpp"
-#include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Definition/HeroClass.inl"
+#include "GameCore/Player/HeroesAccess.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Context/Configuration.inl"
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "String/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/Game/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/HeroTrackingData.inl"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Gold.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/HeroClassProgression.hpp"
+#include "GameCore/Definition/HeroClassUnitCommand.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/Collections.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Definition/Unit_MODE.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/City/Transfer.hpp"
-#include "GameEffects/Effects/BuildingOverrides.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameEffects/Effects/PlayerGrants.hpp"
-#include "GameCore/City/Training.hpp"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Player/Heroes.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
+#include "GameCore/Unit/Commands/Command.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Archaeology.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Hero.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/UnitID.hpp"
 
-#include <EASTL/vector.h>
-#include <algorithm>
-#include <stdexcept>
+// XP2 looks up HeroClass definitions without an exception cleanup.
+template GameCore::Definition::HeroClass* const& std::vector<GameCore::Definition::HeroClass*>::operator[](size_t) const;
 
-namespace Simulation {
-
-static std::int32_t add_strength(std::int32_t old, std::int32_t delta) {
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(old) + delta);
-}
-
-}
-
-namespace Simulation::Heroes {
-namespace {
-
-auto& game(const GameCore::Game::HeroesManager& manager) {
-    auto* registry = static_cast<Components::Game*>(manager.parent);
-    if (registry && registry->state) return registry->state->game;
-    return manager.world->cities.grants.game;
-}
-
-} // namespace
-} // namespace Simulation::Heroes
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
+namespace GameCore { extern YieldTypes YIELD_FAITH; }
+namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_HERO; }
+namespace GameCore { extern GreatWorkSlotTypes GREATWORKSLOT_HERO; }
 
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2655200
-bool HeroesManager::IsActive() const {
-    if (parent && world) {
-        const auto* capabilities = Simulation::Heroes::game(*this).capability_manager;
-        if (capabilities) return capabilities->HasCapability(0x82ef2304);
-    }
-    return enabled;
-}
-
-// Linux XP2 RVA 0x26560b0
-bool HeroesManager::IsAllowedToUse(Simulation::Heroes::Int player) const {
-    if (!IsActive()) return false;
-    if (parent && world) {
-        const auto& game = Simulation::Heroes::game(*this);
-        if (const auto* capabilities = game.capability_manager) {
-            if (game.config.IsAnyMultiplayer()) {
-                if (!game.IsHuman(player)) return true;
-                const auto allowance = capabilities->GetAllowance(player, 0x82ef2304);
-                return allowance == 1 || allowance == 2;
-            }
-            return game.GetLocalPlayer() == -1 || capabilities->GetAllowance(player, 0x82ef2304) == 1;
-        }
-    }
-    if (multiplayer ? !human.contains(player) : local == -1) return true;
-    const auto it = allowances.find(player);
-    if (it == allowances.end()) return false;
-    return it->second == 1 || (multiplayer && it->second == 2);
-}
-
-// Linux XP2 RVA 0x2659b00
-Simulation::Heroes::Int HeroesManager::CalculateLoyaltyChangePerTurn(const GameCore::City::CulturalIdentity& city,
-                                           Simulation::TurnUnit* unit) const {
-    const auto* map = context.map;
-    if (!unit || !map || !IsAllowedToUse(unit->health.owner) || !unit->health.hero) return 0;
-    const auto* def = Simulation::Heroes::Hero{unit, *this}.GetClassDefinition();
-    if (!def || def->radius <= 0 || !def->loyalty) return 0;
-    const Simulation::Heroes::Int distance = map->GetPlotDistance(map->GetPlotIndex(unit->location),
-                                              map->GetPlotIndex(city.location));
-    if (distance > def->radius) return 0;
-    return static_cast<Simulation::Heroes::Int>(static_cast<std::uint32_t>(def->loyalty) << 8);
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Heroes {
-
-// Linux XP2 RVA 0x265afc0
-Int Hero::GetClass() const {
-    return unit->hero_class;
-}
-
-// Linux XP2 RVA 0x2c1bd10
-const Definition* Hero::GetClassDefinition() const {
-    const auto it = manager.classes.find(GetClass());
-    return it == manager.classes.end() ? nullptr : &it->second;
-}
-
-// Linux XP2 RVA 0x2c1bdc0
-void Hero::DoEndTurn() {
-    if (!unit) return;
-    const auto& ctx = manager.context;
-    const auto maximum = static_cast<Int>(static_cast<std::uint32_t>(ctx.rules.maximum) << 8);
-    for (const auto& player : ctx.alive) {
-        const auto it = manager.cities.find(player.id);
-        if (it == manager.cities.end()) continue;
-        for (auto* city : it->second) {
-            if (city->IsAlwaysFullyLoyal(ctx) || city->GetLoyalty() >= maximum) continue;
-            const auto change = manager.CalculateLoyaltyChangePerTurn(*city, unit);
-            if (!change) continue;
-            city->ChangeLoyalty(ctx, change);
-            if (manager.report) manager.report(*city, change >> 8);
-        }
-    }
-
-    if (const auto delta = unit->hero_strength_per_turn) {
-        unit->health.ChangeCombatStrengthModifier(delta);
-        if (unit->movement.ranged_combat > 0) unit->health.ChangeRangedStrengthModifier(delta);
-    }
-    if (unit->hero_fortify) Fortify::SetFortifyTurns(unit->operations, manager.fortify_max);
-}
-
-namespace {
-const GameCore::Game::HeroesManager& FromRegistry(const Components::Game* registry) {
-    const auto* slot = registry ? dynamic_cast<const GameCore::Game::HeroesManager*>(
-        registry->GetComponentByIndex(registry->heroes_index)) : nullptr;
-    if (!slot) throw std::logic_error("missing game heroes component");
-    return *slot;
-}
-
-constexpr std::uint32_t city_hero = 0x64a77ab9, lifespan = 0xb16c65f9;
-
-Int property(const PlotYield::PropertyMap& map, std::uint32_t key, Int fallback = 0) {
-    const auto pos = map.find(key);
-    return pos == map.end() ? fallback : pos->second.AsInt();
-}
-
-Int whole(Int value) {
-    return static_cast<Int>(static_cast<std::uint32_t>(value) << 8);
-}
-
-bool contains(const auto& rows, Int index) {
-    return static_cast<std::size_t>(index) < rows.size();
-}
-
-bool can_build(const CityRecord& city, Int domain) {
-    const auto& queue = city.queue.effects;
-    if (queue.units && queue.units->creation)
-        return queue.units->creation->CanBuildUnitsOfDomain(queue.districts, domain,
-                                                            queue.units->sea_domain_valid);
-    return domain == 2 || (queue.districts && queue.districts->HasDistrictOfMilitaryDomain(domain)) ||
-           (domain == 0 && queue.units && queue.units->sea_domain_valid);
-}
-
-bool attempt_discovery(const GameCore::Player::Heroes& player) {
-    return player.CanDiscoverHeroes() &&
-        (!player.manager.attempt || player.manager.attempt(player.id));
-}
-
-Int chance(const GameCore::Player::Heroes& player, Int percent) {
-    return player.manager.world->cities.religions.rules.AdjustForGameSpeedInverted(
-        whole(std::max(0, percent)));
-}
-
-Int discover_next(GameCore::Player::Heroes& player, Source source) {
-    const auto hero = player.GetNextHeroClassDiscovery();
-    if (hero != -1) player.SetHeroDiscovered(hero, true, source);
-    return hero;
-}
-} // namespace
-
-const GameCore::Game::HeroesManager* ForTraining(const Initialization::StartingGrants* grants) {
-    const auto* active = GameCore::Context::Globals::GetGame();
-    const auto* registry = grants ? grants->game.components : active ? active->components : nullptr;
-    if (registry && registry->heroes_index != UINT32_MAX) {
-        if (active && active->components == registry) return &GameCore::Game::HeroesManager::Get();
-        return &FromRegistry(registry);
-    }
-    return grants ? grants->hero_manager : nullptr;
-}
-
-} // namespace Simulation::Heroes
-
-namespace GameCore::Game {
-
-Simulation::Heroes::CityRecord* HeroesManager::FindCity(Simulation::Heroes::Int owner, std::uint32_t city) const {
-    return world && city != UINT32_MAX ? world->Find({owner, city}) : nullptr;
+bool HeroesManager::IsActive() {
+    return Capabilities::Manager::Get().HasCapability(0x82ef2304u);
 }
 
 // Linux XP2 RVA 0x2655280
-void HeroesManager::Reset(Simulation::Heroes::Int threshold) {
-    claimants.assign(classes.size(), -1);
-    valid.assign(classes.size(), true);
-    const auto& grants = world->cities.grants;
-    threshold = std::max(0, threshold);
-    low_lifespan_threshold = grants.duration_speed
-        ? grants.duration_speed->AdjustForGameSpeed(threshold, 0x50b150fa)
-        : Simulation::Eras::ScaleByPercentageClamped(threshold, grants.AdjustForGameSpeed(100));
+void HeroesManager::Reset() {
+    const int heroClassCount = static_cast<int>(Definitions::GetHeroClassDefinitions().GetCount());
+
+    m_abHeroClaimPlayers.edit().clear();
+    m_abHeroClaimPlayers.edit().resize(static_cast<uint>(heroClassCount), -1);
+
+    m_abValidHeroClasses.edit().clear();
+    m_abValidHeroClasses.edit().resize(static_cast<uint>(heroClassCount), true);
+
+    int lowLifespanThreshold =
+        Context::Globals::GetParameters()->HERO_NOTIFICATION_LOW_LIFESPAN_THRESHOLD();
+    if (lowLifespanThreshold < 0)
+        lowLifespanThreshold = 0;
+    else
+        lowLifespanThreshold =
+            Context::Globals::GetParameters()->HERO_NOTIFICATION_LOW_LIFESPAN_THRESHOLD();
+    m_iLowLifespanThreshold = lowLifespanThreshold;
+    m_iLowLifespanThreshold = Rules::Economic::Get().AdjustForGameSpeed(
+        m_iLowLifespanThreshold, GameSpeed_ScalingTypes(0x50b150fa));
 }
 
-} // namespace GameCore::Game
+// Linux XP2 RVA 0x2656140
+void HeroesManager::DoTurn() {
+    eastl::vector<HeroTrackingData, eastl::allocator> vHeroData;
+    eastl::vector<PlayerHeroesTrackingData, eastl::allocator> vPlayerData;
+    const Player::Manager& kPlayerManager = Player::Manager::GetInstance();
+    const auto& kHeroInfos = Definitions::GetHeroClassDefinitions();
+    const auto& kMajorIDs = kPlayerManager.GetAliveMajorIDs();
+    const int iGameTurn = GetParent()->GetCurrentGameTurn();
 
-namespace GameCore::Player {
+    for (const PlayerTypes ePlayer : kMajorIDs) {
+        PlayerHeroesTrackingData kNewPlayerData;
+        kNewPlayerData.ePlayer = ePlayer;
+        vPlayerData.push_back(kNewPlayerData);
+    }
 
-// Linux XP2 RVA 0x269ba50
-void Heroes::Reset() {
-    hut_chance = 0;
-    discovered.assign(manager.classes.size(), false);
-    influence_chance.assign(64, 0);
-    suzerain_count.assign(64, 0);
-    order.clear();
-    claims.clear();
+    for (const auto* pkHeroInfo : kHeroInfos) {
+        HeroClassTypes eHeroType = static_cast<HeroClassTypes>(
+            pkHeroInfo->GetCollectionIndex());
+        HeroTrackingData kNewHeroData;
+        kNewHeroData.eClass = eHeroType;
+        for (const PlayerTypes ePlayer : kMajorIDs) {
+            const Player::Instance* pkPlayer = kPlayerManager.GetValidPlayer(ePlayer);
+            if (!pkPlayer) continue;
+            int iPlayerDiscoveries = 0;
+            int iPlayerClaims = 0;
+            int iPlayerRecalls = 0;
+            if (pkPlayer->GetHeroes().IsHeroDiscovered(eHeroType)) {
+                ++iPlayerDiscoveries;
+                ++kNewHeroData.iNumDiscoveries;
+                if (GetHeroClaimPlayer(eHeroType) == ePlayer) {
+                    ++iPlayerClaims;
+                    int iNumAppearances = pkPlayer->GetStats().GetNumUnitsConstructed(
+                        UnitTypes(pkHeroInfo->GetUnitReference()->GetCollectionIndex()));
+                    iPlayerRecalls = iNumAppearances - 1;
+                    kNewHeroData.eClaimPlayer = ePlayer;
+                    kNewHeroData.iNumAppearances = iNumAppearances;
+                }
+            }
+
+            for (PlayerHeroesTrackingData& kPlayerTrackingData : vPlayerData) {
+                if (kPlayerTrackingData.ePlayer != ePlayer)
+                    continue;
+                kPlayerTrackingData.iNumDiscovered += iPlayerDiscoveries;
+                kPlayerTrackingData.iNumClaimed += iPlayerClaims;
+                kPlayerTrackingData.iNumRecalled += iPlayerRecalls;
+                break;
+            }
+        }
+        vHeroData.push_back(kNewHeroData);
+    }
+
+    // XP2 uses each completed log line as the format. Localized hero names and
+    // discovery strings must contain no unescaped format directives.
+    Interfaces::ILogFile1* pPlayerLog = Context::Globals::GetLogging()->GetLogFile(0x5ed607b8u);
+    if (pPlayerLog) {
+        for (const PlayerHeroesTrackingData kPlayerData : vPlayerData) {
+            const Player::Instance* pkPlayer = kPlayerManager.GetValidPlayer(kPlayerData.ePlayer);
+            String::Basic sControlString(pkPlayer->IsAI() ? "AI" : "Human");
+            String::Basic sDiscoveryOrderString = pkPlayer->GetHeroes().DiscoveryOrderToString();
+            String::Basic sLogString("");
+            sLogString.Format("%i, %i, %s, %i, %i, %i, %s", iGameTurn,
+                static_cast<int>(kPlayerData.ePlayer), sControlString.c_str(),
+                kPlayerData.iNumDiscovered, kPlayerData.iNumClaimed,
+                kPlayerData.iNumRecalled, sDiscoveryOrderString.c_str());
+            pPlayerLog->MessageV(sLogString.c_str());
+        }
+    }
+
+    Interfaces::ILogFile1* pHeroLog = Context::Globals::GetLogging()->GetLogFile(0x3eb5a126u);
+    if (pHeroLog) {
+        for (const HeroTrackingData kHeroData : vHeroData) {
+            const auto* pkHeroInfo = kHeroInfos.At(static_cast<uint>(kHeroData.eClass));
+            const char* strName = pkHeroInfo ? pkHeroInfo->GetName() : "None";
+            String::Basic sLogString("");
+            sLogString.Format("%i, %s, %i, %i", iGameTurn, Localization::Lookup(strName).toUTF8(),
+                kHeroData.iNumDiscoveries, kHeroData.iNumAppearances);
+            pHeroLog->MessageV(sLogString.c_str());
+        }
+    }
 }
-
-// Linux XP2 RVA 0x269bb60
-bool Heroes::IsAllowedToUse() const {
-    return manager.IsAllowedToUse(id);
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2655ee0
 void HeroesManager::RebuildValidHeroClasses() {
-    const auto& state = Simulation::Heroes::game(*this);
-    const float ratio = static_cast<float>(state.GetAliveMinorsCount()) / state.GetAliveMajorsCount();
-    for (const auto& [hero, def] : classes)
-        valid.at(hero) = !def.min_minor_ratio || !(*def.min_minor_ratio > ratio);
+    const float cityStateCount = static_cast<float>(Player::Manager::Get().GetAliveMinorsCount());
+    const float majorCount = static_cast<float>(Player::Manager::Get().GetAliveMajorsCount());
+    const float cityStateRatio = cityStateCount / majorCount;
+    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
+    for (const auto* heroClass : heroClasses) {
+        const Data::TypedVariant* cityStateRatioProperty = heroClass->FindProperty(0xab9cc543u);
+        const bool isValid = cityStateRatioProperty
+            ? !(static_cast<float>(*cityStateRatioProperty) > cityStateRatio)
+            : true;
+        m_abValidHeroClasses.edit()[heroClass->GetCollectionIndex()] = isValid;
+    }
 }
 
 // Linux XP2 RVA 0x2655ed0
@@ -268,1604 +239,1139 @@ void HeroesManager::InitializePostLoad() {
     ValidatePlayerHeroDiscoveryOrders(false);
 }
 
+// Linux XP2 RVA 0x2655fc0
+void HeroesManager::ValidatePlayerHeroDiscoveryOrders(const bool bForceRebuild) {
+    Player::Manager& kPlayerManager = Player::Manager::EditInstance();
+    for (const PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
+        Player::Instance* pkPlayer = kPlayerManager.EditValidPlayer(ePlayer);
+        if (!pkPlayer)
+            continue;
+        if (!bForceRebuild && pkPlayer->GetHeroes().GetDiscoveryOrder().size() != 0)
+            continue;
+        pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
+    }
+}
+
+// Linux XP2 RVA 0x2655df0
+void HeroesManager::UnsubscribeFromSignals() {
+    m_kOnGameStarted.Unsubscribe();
+    m_kOnUnitInitialized.Unsubscribe();
+    m_kOnUnitDestroyed.Unsubscribe();
+    m_kOnUnitTriggerGoodyHutHandle.Unsubscribe();
+    m_kOnUnitPropertyChanged.Unsubscribe();
+    m_kOnEncounterUnit.Unsubscribe();
+    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
+    m_kOnCityConquered.Unsubscribe();
+    m_kOnCombatOcurred.Unsubscribe();
+    m_kOnPlayerChangedEra.Unsubscribe();
+    m_kOnTechnologyResearched.Unsubscribe();
+    m_kOnDistrictConstructed.Unsubscribe();
+    m_kOnArtifactExtracted.Unsubscribe();
+    m_kOnFindWonder.Unsubscribe();
+    m_kOnFindNewContinent.Unsubscribe();
+    m_kOnUnitFindWonder.Unsubscribe();
+    m_kOnUnitFindNewContinent.Unsubscribe();
+    m_kOnCheckNewFaithPurchases.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2656770
+PlayerTypes HeroesManager::GetHeroClaimPlayer(const HeroClassTypes eHeroClassType) const {
+    if (static_cast<int>(eHeroClassType) < 0)
+        return PlayerTypes(-1);
+    const auto& claimPlayers = m_abHeroClaimPlayers.get();
+    if (static_cast<int>(claimPlayers.size()) <= static_cast<int>(eHeroClassType))
+        return PlayerTypes(-1);
+    return PlayerTypes(claimPlayers[static_cast<uint>(eHeroClassType)]);
+}
+
+// Linux XP2 RVA 0x26560b0
+bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
+    if (!IsActive())
+        return false;
+    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+        if (!Player::Manager::Get().IsHuman(ePlayer))
+            return true;
+        const int allowance = static_cast<int>(Capabilities::Manager::Get().GetAllowance(
+            ePlayer, 0x82ef2304u));
+        return allowance == 1 || allowance == 2;
+    }
+    if (Game::GetInstance().GetLocalPlayer() == PlayerTypes(-1))
+        return true;
+    return static_cast<int>(Capabilities::Manager::Get().GetAllowance(ePlayer, 0x82ef2304u)) == 1;
+}
+
+// Linux XP2 RVA 0x2658540
+HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
+    if (eUnitType == UnitTypes(-1))
+        return HeroClassTypes(-1);
+    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
+    const auto begin = heroClasses.begin();
+    const auto end = heroClasses.end();
+    for (auto it = begin; it != end; ++it) {
+        const auto* heroClass = *it;
+        const auto* unit = heroClass->GetUnitReference();
+        if (unit && unit->GetCollectionIndex() == static_cast<uint>(eUnitType))
+            return HeroClassTypes(heroClass->GetCollectionIndex());
+    }
+    return HeroClassTypes(-1);
+}
+
+// Linux XP2 RVA 0x2658620
+UnitTypes HeroesManager::GetHeroClassUnitType(const HeroClassTypes eHeroClass) {
+    if (eHeroClass == HeroClassTypes(-1))
+        return UnitTypes(-1);
+    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+    return heroClass ? UnitTypes(heroClass->GetUnitReference()->GetCollectionIndex()) : UnitTypes(-1);
+}
+
+// Linux XP2 RVA 0x2659990
+HeroClassTypes HeroesManager::GetProjectHeroClass(const ProjectTypes eProject) const {
+    const auto* project = Definitions::GetProjectDefinitions().At(static_cast<uint>(eProject));
+    if (!project)
+        return HeroClassTypes(-1);
+    for (const auto* heroClass : Definitions::GetHeroClassDefinitions()) {
+        if (heroClass && heroClass->GetCreationProjectTypeHash() == project->GetTypeHash())
+            return HeroClassTypes(heroClass->GetCollectionIndex());
+    }
+    return HeroClassTypes(-1);
+}
+
+// Linux XP2 RVA 0x2659bf0
+int HeroesManager::GetHeroClassBaseCharges(const HeroClassTypes eHeroClassType) {
+    if (eHeroClassType == HeroClassTypes(-1))
+        return 0;
+    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClassType));
+    if (!heroClass)
+        return 0;
+    const auto* unit = heroClass->GetUnitReference();
+    if (!unit)
+        return 0;
+    const auto* unitMode = Definitions::GetUnit_MODEDefinitions().Find(unit->GetTypeHash());
+    return unitMode ? unitMode->GetActionCharges() : 0;
+}
+
+// Linux XP2 RVA 0x2658660
+bool HeroesManager::CanResurrectKill(const Unit::Instance* pkHeroUnit, const Unit::Instance* pkVictimUnit) {
+    if (!pkHeroUnit || !pkVictimUnit)
+        return false;
+    if (pkHeroUnit->GetDomain() != pkVictimUnit->GetDomain() ||
+        pkVictimUnit->IsHero() || pkVictimUnit->IsGreatPerson())
+        return false;
+    const auto* pkUnitInfo = pkVictimUnit->GetDefinition();
+    if (pkUnitInfo) {
+        const auto* pkPromotionClass = pkUnitInfo->GetPromotionClassReference();
+        if (pkPromotionClass) {
+            const uint uiPromotionClassHash = pkPromotionClass->GetTypeHash();
+            if (uiPromotionClassHash == 0xf3d8b4e2u || uiPromotionClassHash == 0x0d3ca786u)
+                return false;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x26586f0
+void HeroesManager::ResurrectKill(const Unit::Instance* pkHeroUnit,
+                                  const Unit::Instance* pkVictimUnit,
+                                  const PlotCoord& kLocation,
+                                  const int iPreCombatDamage) {
+    if (!pkHeroUnit || !pkHeroUnit->IsHero() || !pkVictimUnit)
+        return;
+    if (!static_cast<bool>(pkHeroUnit->GetDynamicProperties().GetVariant(0xf989c41bu)))
+        return;
+
+    Player::Instance& kPlayer = Context::Globals::GetPlayer(pkHeroUnit->GetOwner());
+    Unit::InitializationParameters kUnitParameters;
+    UnitTypes eUnitType = pkVictimUnit->GetType();
+    Unit::Instance* pkNewUnit = Unit::Manager::Edit().InitUnit(&kPlayer, eUnitType, PlotCoord());
+    const auto* pkZombieInfo = Definitions::GetUnitDefinitions().Find("UNIT_MODE_ZOMBIE");
+    const bool bRestoreDamage = pkZombieInfo && pkZombieInfo->GetCollectionIndex() == static_cast<uint>(eUnitType);
+    if (!pkNewUnit)
+        return;
+    Unit::Placement::Set(pkNewUnit, kLocation, 0, 0);
+    if (bRestoreDamage && iPreCombatDamage >= 0)
+        pkNewUnit->SetDamage(iPreCombatDamage);
+    Unit::Manager::Edit().RestoreMovement(pkNewUnit);
+    kPlayer.EditStats().UnitConstructed(pkNewUnit);
+}
+
+// Linux XP2 RVA 0x2657100
+void HeroesManager::OnCombatOcurred(const Combat::Results& kResults) {
+    Unit::Instance* pkAttacker = kResults.GetUnit(Combat::MEMBER_ATTACKER);
+    Unit::Instance* pkDefender = kResults.GetUnit(Combat::MEMBER_DEFENDER);
+    if (!pkAttacker || !pkDefender)
+        return;
+
+    Unit::Instance* pkHeroUnit = nullptr;
+    Unit::Instance* pkVictimUnit = nullptr;
+    int iPreCombatDamage = 0;
+    if (pkAttacker->IsHero()) {
+        pkHeroUnit = pkAttacker;
+        pkVictimUnit = pkDefender;
+        iPreCombatDamage = kResults.GetFinalDamageTo(Combat::MEMBER_DEFENDER) -
+                           kResults.GetDamageTo(Combat::MEMBER_DEFENDER);
+    } else if (pkDefender->IsHero()) {
+        pkHeroUnit = pkDefender;
+        pkVictimUnit = pkAttacker;
+        iPreCombatDamage = kResults.GetFinalDamageTo(Combat::MEMBER_ATTACKER) -
+                           kResults.GetDamageTo(Combat::MEMBER_ATTACKER);
+    }
+
+    if (!pkHeroUnit || !pkVictimUnit)
+        return;
+    if (!pkHeroUnit->IsDead() && pkVictimUnit->IsDead()) {
+        const bool bResurrectKill = static_cast<bool>(
+            pkHeroUnit->GetDynamicProperties().GetVariant(0xf989c41bu));
+        if (bResurrectKill && CanResurrectKill(pkHeroUnit, pkVictimUnit))
+            ResurrectKill(pkHeroUnit, pkVictimUnit, kResults.GetLocation(), iPreCombatDamage);
+        return;
+    }
+
+    if (!pkHeroUnit->IsDead())
+        return;
+    HeroClassTypes eHeroClass = pkHeroUnit->GetHero().GetClass();
+    Context::Globals::GetGame()->GetSignals().OnHeroExpired.Dispatch(pkHeroUnit, eHeroClass);
+    SendHeroExpiredNotifications(*pkHeroUnit, kResults.GetLocation(), true);
+    LogEvent(eHeroClass, pkHeroUnit->GetOwner(), "Killed in combat");
+}
+
+// Linux XP2 RVA 0x2657b50
+void HeroesManager::ApplyHeroClassProgression(
+    Unit::Instance* pkUnit, const Definition::HeroClassProgression& kProgression) const {
+    if (!pkUnit)
+        return;
+
+    if (kProgression.GetCombatStrength().IsValid()) {
+        const int iDelta = kProgression.GetCombatStrength().Get() - pkUnit->GetCombat(false);
+        pkUnit->EditCombatModifiers().ChangeCombatStrengthModifier(iDelta);
+    }
+
+    if (kProgression.GetRangedCombatStrength().IsValid()) {
+        const int iDelta = kProgression.GetRangedCombatStrength().Get() - pkUnit->GetRangedCombat();
+        pkUnit->EditCombatModifiers().ChangeRangedStrengthModifier(iDelta);
+    }
+
+    if (kProgression.GetAbilityCharges().IsValid())
+        pkUnit->SetActionCharges(kProgression.GetAbilityCharges().Get());
+}
+
+// Linux XP2 RVA 0x26567c0
+void HeroesManager::OnUnitInitialized(Unit::Instance* pkUnit, const City::Instance* pkCity) {
+    if (!pkUnit)
+        return;
+    const auto& kHero = pkUnit->GetHero();
+    if (!kHero.IsHero())
+        return;
+    const auto* pkHeroInfo = pkUnit->GetHero().GetClassDefinition();
+    if (!pkHeroInfo)
+        return;
+
+    HeroClassTypes eHeroClass = static_cast<HeroClassTypes>(
+        pkHeroInfo->GetCollectionIndex());
+
+    Player::Instance& kPlayer = Context::Globals::EditPlayer(pkUnit->GetOwner());
+    if (!kPlayer.IsMajor() || !pkCity)
+        return;
+    const UnitTypes eUnitType = pkUnit->GetType();
+    if (eUnitType == UnitTypes(-1))
+        return;
+
+    pkUnit->EditHero().SetOriginCityID(pkCity->GetComponentID());
+    if (pkCity->GetGold().IsUnitFaithPurchaseEnabled(eUnitType)) {
+        auto* pkEditCity = City::CManager::EditCity(pkCity->GetComponentID());
+        pkEditCity->EditGold().SetUnitFaithPurchaseEnabled(eUnitType, false);
+    }
+
+    EraTypes eCurrentEra = kPlayer.GetHeroes().GetCurrentEra();
+    const auto& kEras = Definitions::GetEraDefinitions();
+    const auto* pkCurrentEra = kEras.At(static_cast<uint>(eCurrentEra));
+    if (pkCurrentEra) {
+        for (const auto* pkProgression : Definitions::GetHeroClassProgressionDefinitions()) {
+            if (!pkProgression) continue;
+            if (pkProgression->GetHeroClassTypeHash() != pkHeroInfo->GetTypeHash())
+                continue;
+            const auto* pkProgressionEra = kEras.Find(pkProgression->GetEraTypeHash());
+            if (pkProgressionEra &&
+                pkProgressionEra->GetChronologyIndex() == pkCurrentEra->GetChronologyIndex()) {
+                ApplyHeroClassProgression(pkUnit, *pkProgression);
+                break;
+            }
+        }
+    }
+
+    int iCurrentLifespan = static_cast<int>(pkUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
+    if (iCurrentLifespan > 0) {
+        const int iLifespanModifier = kPlayer.GetHeroes().GetHeroTotalLifespanMod(eHeroClass);
+        if (iLifespanModifier > 0) {
+            const FixedPoint xNewLifespan = FixedPoint(iCurrentLifespan).ScaleByPercentage(
+                FixedPoint(100 + iLifespanModifier), nullptr);
+            iCurrentLifespan = xNewLifespan.Round();
+            pkUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iCurrentLifespan);
+        }
+    }
+
+    int iNumAppearances = kPlayer.GetStats().GetNumUnitsConstructed(eUnitType);
+    if (iNumAppearances > 0)
+        kPlayer.EditHeroes().SetHeroLastAppearanceEra(eHeroClass, eCurrentEra);
+    SendHeroClaimedByPlayerNotifications(kPlayer, *pkHeroInfo, pkUnit->GetLocation());
+
+    String::Basic strLogString("");
+    strLogString.Format("Created, appearance %i", iNumAppearances);
+    LogEvent(eHeroClass, kPlayer.GetID(), String::Basic(strLogString.c_str()));
+    auto& kGameSignals = Context::Globals::GetGame()->GetSignals();
+    kGameSignals.OnHeroCreated.Dispatch(pkUnit, eHeroClass);
+    Reporting::Event::Send(Reporting::Event::Type(0x9b294d70u), pkUnit->GetComponentID(),
+                           static_cast<int>(eHeroClass));
+}
+
+// Linux XP2 RVA 0x2656d80
+void HeroesManager::OnUnitPropertyChanged(Unit::Instance* pkUnit, const uint uiKey) {
+    if (!pkUnit || !pkUnit->IsHero())
+        return;
+    const auto& kHero = pkUnit->GetHero();
+    if (uiKey != 0xb16c65f9u)
+        return;
+    const auto* pkLifespanProperty = pkUnit->GetDynamicProperties().FindVariant(0xb16c65f9u);
+    if (!pkLifespanProperty)
+        return;
+    const int iLifespan = static_cast<int>(*pkLifespanProperty);
+    if (iLifespan != 0) {
+        if (iLifespan != m_iLowLifespanThreshold - 1)
+            return;
+        Localization::String szMessage = Localization::Lookup(
+            "LOC_NOTIFICATION_HERO_LOW_LIFESPAN_MESSAGE");
+        Localization::String szSummary = Localization::Lookup(
+            "LOC_NOTIFICATION_HERO_LOW_LIFESPAN_SUMMARY");
+        szSummary << kHero.GetClassDefinition()->GetName();
+        szSummary << m_iLowLifespanThreshold;
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            Reporting::Notification::Type(0xf5ed3caau), pkUnit->GetLocation(), szMessage, szSummary);
+        return;
+    }
+    HeroClassTypes eHeroClass = kHero.GetClass();
+    Context::Globals::GetGame()->GetSignals().OnHeroExpired.Dispatch(pkUnit, eHeroClass);
+    SendHeroExpiredNotifications(*pkUnit, pkUnit->GetLocation(), false);
+    LogEvent(eHeroClass, pkUnit->GetOwner(), String::Basic("Lifespan expired"));
+}
+
+// Linux XP2 RVA 0x2658ed0
+bool HeroesManager::CreateHero(const PlayerTypes eRecipient, const HeroClassTypes eHeroClass,
+                               const PlotCoord& kLocation,
+                               const BuildingTypes eAtBuildingType) {
+    if (!IsAllowedToUse(eRecipient))
+        return false;
+    if (eRecipient == PlayerTypes(-1))
+        return false;
+    const auto* pGame = GetParent();
+    if (!pGame)
+        return false;
+    Player::Instance& kRecipient = Context::Globals::GetPlayer(eRecipient);
+    const auto* const pkHeroInfo = Definitions::GetHeroClassDefinitions().At(
+        static_cast<uint>(eHeroClass));
+    if (!pkHeroInfo)
+        return false;
+    const auto* const pkUnitInfo = pkHeroInfo->GetUnitReference();
+    if (!pkUnitInfo)
+        return false;
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    if (!pkMap)
+        return false;
+    const Map::Plot::Instance* pkStartPlot = pkMap->GetPlot(kLocation);
+    if (!pkStartPlot)
+        return false;
+    Player::CityID kPlotCityID = pkStartPlot->GetCityAttributes().GetOwningCity();
+    if (!kPlotCityID.IsValid())
+        return false;
+    City::Instance* pkCreatingCity = City::CManager::EditCity(kPlotCityID);
+    SetHeroClaimPlayer(eHeroClass, eRecipient);
+    if (pkCreatingCity) {
+        pkCreatingCity->EditDynamicProperties().SetVariant(0x64a77ab9u,
+            static_cast<int>(eHeroClass));
+        const BuildingTypes eBuildingType = kRecipient.GetCities().GetBuildBuilding(
+            eAtBuildingType);
+        if (eBuildingType != BuildingTypes(-1)) {
+            pkCreatingCity->EditBuildings().ChangeExtraGreatWorkSlots(
+                eBuildingType, GREATWORKSLOT_HERO, 2);
+            const auto* const pkBuildingInfo = Definitions::GetBuildingDefinitions().At(
+                static_cast<uint>(eBuildingType));
+            if (pkBuildingInfo) {
+                Localization::String szBuildingName = Localization::Lookup(
+                    "LOC_BUILDING_NAME_FOR_HERO");
+                szBuildingName << pkBuildingInfo->GetName();
+                szBuildingName << pkHeroInfo->GetName();
+                pkCreatingCity->EditBuildings().SetBuildingNameOverride(
+                    eBuildingType, Localization::String(szBuildingName));
+            }
+        }
+    }
+    UnitTypes eUnitType = static_cast<UnitTypes>(pkUnitInfo->GetCollectionIndex());
+    Unit::Instance* pkHeroUnit = City::Manager::CreateUnit(pkCreatingCity, eUnitType,
+        kLocation, MilitaryFormationTypes(0), false);
+    if (!pkHeroUnit)
+        return false;
+
+    ProjectTypes eHeroCreationProject = ProjectTypes(-1);
+    const auto* const pkCreationProjectInfo = Definitions::GetProjectDefinitions().Find(
+        pkHeroInfo->GetCreationProjectTypeHash());
+    if (pkCreationProjectInfo)
+        eHeroCreationProject = ProjectTypes(pkCreationProjectInfo->GetCollectionIndex());
+    Player::Manager& kPlayerManager = Player::Manager::EditInstance();
+    for (const PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
+        Player::Instance* pkPlayer = kPlayerManager.EditValidPlayer(ePlayer);
+        if (!pkPlayer)
+            continue;
+        pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
+        if (eHeroCreationProject != ProjectTypes(-1)) {
+            for (const City::Instance& kCity : pkPlayer->GetCities()) {
+                if (kCity.GetBuildQueue().HasProductionProgress(eHeroCreationProject)) {
+                    City::Instance* pkEditCity = City::CManager::EditCity(kCity.GetComponentID());
+                    FixedPoint xSalvagePercent(
+                        Context::Globals::GetParameters()->HERO_LOST_CLAIM_SALVAGE_PERCENT());
+                    FixedPoint xProjectProgress(
+                        pkEditCity->GetBuildQueue().GetProgress(eHeroCreationProject));
+                    FixedPoint xProductionSalvage =
+                        xProjectProgress * xSalvagePercent / FixedPoint(100);
+                    pkEditCity->EditBuildQueue().RemoveProject(eHeroCreationProject);
+                    if (ePlayer != eRecipient && xProductionSalvage > FixedPoint(0)) {
+                        pkEditCity->EditBuildQueue().AddSalvageProgress(xProductionSalvage);
+                        Localization::String szMessage;
+                        Localization::String szSummary;
+                        szMessage = Localization::Lookup(
+                            "LOC_NOTIFICATION_HERO_CLAIM_FAILED_MESSAGE");
+                        szSummary = Localization::Lookup(
+                            "LOC_NOTIFICATION_HERO_CLAIM_FAILED_SUMMARY");
+                        szSummary << pkHeroInfo->GetName();
+                        szSummary << xProductionSalvage.AsInt();
+                        szSummary << pkEditCity->GetName();
+                        Reporting::Notification::Send(pkPlayer->GetID(),
+                            Reporting::Notification::Type(0x78f4c1d1u), pkEditCity->GetLocation(),
+                            szMessage, szSummary);
+                    }
+                }
+            }
+            pkPlayer->RemoveSpecialAllowedProject(eHeroCreationProject);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2657370
+void HeroesManager::OnArtifactExtracted(Unit::Instance* pkUnit, Map::Plot::Instance*,
+                                        const GreatWorkTypes eGreatWork) {
+    const auto* const pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().At(
+        static_cast<uint>(eGreatWork));
+    if (!pkGreatWorkInfo)
+        return;
+    GreatWorkObjectTypes eObjectType = static_cast<GreatWorkObjectTypes>(
+        pkGreatWorkInfo->GetGreatWorkObjectReference()->GetCollectionIndex());
+    if (eObjectType != static_cast<GreatWorkObjectTypes>(GREATWORKOBJECT_HERO))
+        return;
+
+    HeroClassTypes eHeroClass = static_cast<HeroClassTypes>(-1);
+    for (auto* const pkHeroInfo : Definitions::GetHeroClassDefinitions()) {
+        if (pkHeroInfo->GetArtifactGreatWorkTypeHash() == pkGreatWorkInfo->GetTypeHash()) {
+            eHeroClass = static_cast<HeroClassTypes>(pkHeroInfo->GetCollectionIndex());
+            break;
+        }
+    }
+
+    String::Basic strLogString("");
+    if (eHeroClass != HeroClassTypes(-1)) {
+        strLogString.Format("Artifact extracted: %s", Localization::Lookup(pkGreatWorkInfo->GetName()).toUTF8());
+    } else {
+        strLogString.Format("Unknown Hero artifact extracted: %s", Localization::Lookup(pkGreatWorkInfo->GetName()).toUTF8());
+    }
+    LogEvent(eHeroClass, pkUnit->GetOwner(), String::Basic(strLogString.c_str()));
+}
+
+// Linux XP2 RVA 0x2657f80
+void HeroesManager::CreateHeroEpicGreatWork(const PlayerTypes eActingPlayer,
+                                             const Unit::Hero& kHero,
+                                             const PlotCoord& kLocation) {
+    if (!kHero.IsHero())
+        return;
+    const auto* pkHeroInfo = kHero.GetClassDefinition();
+    if (!pkHeroInfo || !pkHeroInfo->GetEpicGreatWorkType())
+        return;
+    const auto* pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().Find(
+        pkHeroInfo->GetEpicGreatWorkTypeHash());
+    if (!pkGreatWorkInfo)
+        return;
+    const GreatWorkTypes eGreatWorkType = static_cast<GreatWorkTypes>(
+        pkGreatWorkInfo->GetCollectionIndex());
+    Game::Culture& kCulture = Game::Culture::Edit();
+    const int iGreatWork = kCulture.FindOrAddGreatWork(eGreatWorkType);
+    kCulture.SetGreatWorkPlayer(iGreatWork, eActingPlayer);
+    TryPlaceHeroEpic(kHero, GreatWorkListIndex(iGreatWork));
+}
+
+// Linux XP2 RVA 0x26594f0
+bool HeroesManager::TryPlaceHeroEpic(const Unit::Hero& kHero,
+                                     const GreatWorkListIndex iGreatWorkIndex) {
+    const Unit::Instance* const pkUnit = kHero.GetUnit();
+    if (!pkUnit)
+        return false;
+    PlayerTypes eOwner = pkUnit->GetOwner();
+    Player::CityID kOriginCityID = kHero.GetOriginCityID();
+    const Map::Instance& kMap = Map::Get();
+    City::Instance* pkIdealCity = nullptr;
+    int iNearestDistance = 0x7fffffff;
+    BuildingTypes eBuildingType = static_cast<BuildingTypes>(-1);
+    int iFreeSlot = 0;
+    Player::Instance& kPlayer = Context::Globals::EditPlayer(eOwner);
+    for (City::Instance& kCity : kPlayer.EditCities()) {
+        if (kCity.GetBuildings().CanAddGreatWork(iGreatWorkIndex, &eBuildingType)) {
+            const int iCandidateSlot =
+                kCity.GetBuildings().GetFreeSlotOfType(eBuildingType, GREATWORKSLOT_HERO);
+            if (iCandidateSlot >= 0) {
+                if (kCity.GetID() == kOriginCityID.GetID()) {
+                    pkIdealCity = &kCity;
+                    iFreeSlot = iCandidateSlot;
+                    break;
+                }
+                int iDistance = kMap.GetPlotDistance(kCity.GetLocation(), pkUnit->GetLocation());
+                if (!pkIdealCity || iDistance < iNearestDistance) {
+                    pkIdealCity = &kCity;
+                    iFreeSlot = iCandidateSlot;
+                    iNearestDistance = iDistance;
+                }
+            }
+        }
+    }
+    if (pkIdealCity) {
+        pkIdealCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuildingType, iFreeSlot);
+        Player::UnitID kNoID(eOwner, 0xffffffffu);
+        Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0u),
+            kNoID, pkIdealCity->GetLocation(),
+            static_cast<int>(eBuildingType), static_cast<int>(iGreatWorkIndex));
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2659750
+bool HeroesManager::TryAddHeroArtifactToBuilding(Unit::Instance* pkUnit) {
+    Player::Instance& kPlayer = Context::Globals::EditPlayer(pkUnit->GetOwner());
+    GreatWorkListIndex iGreatWorkIndex = pkUnit->GetArchaeology().GetGreatWorkIndex();
+    const IDType kHomeCityID = pkUnit->GetArchaeology().GetHomeCityID();
+    const Map::Instance& kMap = Map::Get();
+    City::Instance* pkIdealCity = nullptr;
+    int iNearestDistance = 0x7fffffff;
+    BuildingTypes eBuildingType = static_cast<BuildingTypes>(-1);
+    int iFreeSlot = 0;
+    for (City::Instance& kCity : kPlayer.EditCities()) {
+        if (kCity.GetBuildings().CanAddGreatWork(iGreatWorkIndex, &eBuildingType)) {
+            int iSlot = kCity.GetBuildings().GetFreeSlotOfType(eBuildingType, GREATWORKSLOT_HERO);
+            if (iSlot >= 0) {
+                if (kCity.GetID() == kHomeCityID) {
+                    pkIdealCity = &kCity;
+                    iFreeSlot = iSlot;
+                    break;
+                } else {
+                    int iDistance = kMap.GetPlotDistance(kCity.GetLocation(), pkUnit->GetLocation());
+                    if (!pkIdealCity || iDistance < iNearestDistance) {
+                        pkIdealCity = &kCity;
+                        iNearestDistance = iDistance;
+                        iFreeSlot = iSlot;
+                    }
+                }
+            }
+        }
+    }
+    if (!pkIdealCity)
+        return false;
+    pkIdealCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuildingType, iFreeSlot);
+    Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0u), pkUnit->GetComponentID(),
+        pkIdealCity->GetLocation(), static_cast<int>(eBuildingType),
+        static_cast<int>(iGreatWorkIndex));
+    return true;
+}
+
+// Linux XP2 RVA 0x2658020
+void HeroesManager::CreateHeroAntiquitySite(const PlayerTypes eActingPlayer,
+                                             const Unit::Hero& kHero,
+                                             const PlotCoord& kLocation) {
+    if (!kHero.IsHero())
+        return;
+    const auto* pkHeroInfo = kHero.GetClassDefinition();
+    if (!pkHeroInfo || !pkHeroInfo->GetArtifactGreatWorkType())
+        return;
+    const Map::Instance* const pMap = Context::Globals::GetMap();
+    PlotCoord kAntiquitySiteLocation(kLocation);
+    Utilities::WeightedVector<int, 1> aWeightedValidLocations;
+    pMap->IterateNeighbors(kLocation, 10,
+        [&pMap, &kLocation, &aWeightedValidLocations](const Map::Plot::Instance* pkPlot) {
+            if (pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsWater() ||
+                pkPlot->IsCity() || pkPlot->GetResourceType() != ResourceTypes(-1))
+                return;
+            const int iDistance = pMap->GetPlotDistance(kLocation, pkPlot->GetLocation());
+            aWeightedValidLocations.push_back(pkPlot->GetIndex(), std::max(0, 10 - iDistance));
+        });
+
+    if (aWeightedValidLocations.size() > 0) {
+        auto kRandomNumber = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        int iPlotIndex = aWeightedValidLocations.ChooseByWeight(
+            &kRandomNumber,
+            "[HeroesManager::CreateHeroAntiquitySite] Choosing Weighted Hero Antiquity Plot");
+        const auto* pkPlot = pMap->GetPlot(iPlotIndex);
+        if (pkPlot)
+            kAntiquitySiteLocation = pkPlot->GetLocation();
+    }
+
+    auto& kArchaeology = Game::Archaeology::Edit();
+    if (!kArchaeology.CreateCustomAntiquitySite(
+            Game::ArtifactType::HERO_DIED, eActingPlayer, kAntiquitySiteLocation))
+        return;
+    Map::Plot::Instance* pkPlot = Context::Globals::EditMap()->EditPlot(kAntiquitySiteLocation);
+    if (pkPlot)
+        pkPlot->EditDynamicProperties().SetVariant(0x311d2410u,
+            pkHeroInfo->GetArtifactGreatWorkTypeHash());
+}
+
+// Linux XP2 RVA 0x2657840
+void HeroesManager::OnCheckNewFaithPurchases(const PlayerTypes ePlayer,
+                                              const FixedPoint xNewFaithTotal,
+                                              const FixedPoint xOldFaithTotal) {
+    if (ePlayer == PlayerTypes(-1) || !IsAllowedToUse(ePlayer))
+        return;
+    Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+    const auto& kHeroInfos = Definitions::GetHeroClassDefinitions();
+    for (const City::Instance& kCity : kPlayer.GetCities()) {
+        const auto* pkHeroClaimedProperty =
+            kCity.GetDynamicProperties().FindVariant(0x64a77ab9u);
+        if (!pkHeroClaimedProperty)
+            continue;
+        const int iHeroClass = static_cast<int>(*pkHeroClaimedProperty);
+        if (iHeroClass == -1)
+            continue;
+        const auto* pkHeroInfo = kHeroInfos.At(static_cast<uint>(iHeroClass));
+        if (!pkHeroInfo)
+            continue;
+        const auto* pkHeroUnitInfo = pkHeroInfo->GetUnitReference();
+        if (!pkHeroUnitInfo)
+            continue;
+        const UnitTypes eHeroUnitType = static_cast<UnitTypes>(
+            pkHeroUnitInfo->GetCollectionIndex());
+        if (!kCity.GetBuildQueue().CanTrain(eHeroUnitType, false, nullptr,
+                MilitaryFormationTypes(0), false, false))
+            continue;
+        const FixedPoint xFaithCost(kCity.GetGold().GetUnitPurchaseCost(
+            YIELD_FAITH, eHeroUnitType, MilitaryFormationTypes(0)));
+        if (xFaithCost > xOldFaithTotal && xFaithCost <= xNewFaithTotal)
+            SendCanFaithPurchaseHeroNotification(kCity, *pkHeroInfo);
+    }
+}
+
+// Linux XP2 RVA 0x2657c60
+void HeroesManager::SendHeroClaimedByPlayerNotifications(
+    const Player::Instance& kClaimingPlayer, const Definition::HeroClass& kHeroInfo,
+    const PlotCoord& kLocation) const {
+    Localization::String szMessage;
+    Localization::String szSummary;
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_HERO_CLAIMED_OTHER_MESSAGE");
+    for (Player::Instance* pkOtherPlayer : Player::Manager::GetInstance().GetAlive()) {
+        if (!pkOtherPlayer->IsHuman() || pkOtherPlayer->GetID() == kClaimingPlayer.GetID())
+            continue;
+        const HeroClassTypes eHeroClass = HeroClassTypes(kHeroInfo.GetCollectionIndex());
+        if (!pkOtherPlayer->GetHeroes().IsHeroDiscovered(eHeroClass))
+            continue;
+
+        if (pkOtherPlayer->GetDiplomacy().HasMet(kClaimingPlayer.GetID())) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_HERO_CLAIMED_OTHER_SUMMARY");
+            szSummary << Context::Globals::GetConfiguration()
+                ->GetPlayerConfiguration(static_cast<uint>(kClaimingPlayer.GetID())).GetPlayerName();
+            szSummary << kHeroInfo.GetName();
+        } else {
+            szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_HERO_CLAIMED_OTHER_UNMET_SUMMARY");
+            szSummary << kHeroInfo.GetName();
+        }
+
+        if (pkOtherPlayer->GetVisibility().IsVisible(kLocation)) {
+            Reporting::Notification::Send(pkOtherPlayer->GetID(),
+                Reporting::Notification::Type(0x7ac5d0d8u), kLocation, szMessage, szSummary);
+        } else {
+            Data::TypedVariantVectorMap kDummyValues;
+            Reporting::Notification::Send(pkOtherPlayer->GetID(),
+                Reporting::Notification::Type(0x7ac5d0d8u), szMessage, szSummary, kDummyValues);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2658210
+void HeroesManager::SendHeroExpiredNotifications(const Unit::Instance& kHeroUnit,
+                                                 const PlotCoord& kLocation,
+                                                 const bool bKilled) const {
+    Localization::String szMessage;
+    Localization::String szSummary;
+    uint uiNotificationType;
+    if (bKilled) {
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_HERO_KILLED_OTHER_MESSAGE");
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_HERO_KILLED_OTHER_SUMMARY");
+        uiNotificationType = 0xccbd79eeu;
+    } else {
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_HERO_EXPIRED_OTHER_MESSAGE");
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_HERO_EXPIRED_OTHER_SUMMARY");
+        uiNotificationType = 0x8f25ce4du;
+    }
+
+    const auto* const pkHeroInfo = kHeroUnit.GetHero().GetClassDefinition();
+    if (!pkHeroInfo)
+        return;
+    szSummary << pkHeroInfo->GetName();
+    for (Player::Instance* pkOtherPlayer : Player::Manager::GetInstance().GetAlive()) {
+        if (!pkOtherPlayer->IsHuman() || pkOtherPlayer->GetID() == kHeroUnit.GetOwner())
+            continue;
+        const HeroClassTypes eHeroClass = HeroClassTypes(pkHeroInfo->GetCollectionIndex());
+        if (!pkOtherPlayer->GetHeroes().IsHeroDiscovered(eHeroClass))
+            continue;
+        if (pkOtherPlayer->GetVisibility().IsVisible(kLocation)) {
+            Reporting::Notification::Send(pkOtherPlayer->GetID(),
+                Reporting::Notification::Type(uiNotificationType), kLocation, szMessage, szSummary);
+        } else {
+            Data::TypedVariantVectorMap kDummyValues;
+            Reporting::Notification::Send(pkOtherPlayer->GetID(),
+                Reporting::Notification::Type(uiNotificationType), szMessage, szSummary, kDummyValues);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2659c60
+bool HeroesManager::CanStartCommand(const uint32 uiCommandHash, const Unit::Instance* pkUnit,
+                                    const Unit::Commands::Command&, bool,
+                                    Unit::Commands::ResultsType*) {
+    if (!pkUnit || pkUnit->IsDelayedDeath())
+        return false;
+    if (pkUnit->IsHuman() && pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE)
+        return false;
+    const Unit::Hero& hero = pkUnit->GetHero();
+    if (!hero.IsHero())
+        return false;
+    const auto* heroClass = hero.GetClassDefinition();
+    for (const auto* command : Definitions::GetHeroClassUnitCommandDefinitions()) {
+        if (command->GetUnitCommandTypeHash() != uiCommandHash ||
+            command->GetHeroClassReference() != heroClass)
+            continue;
+        if (!command->IsPassive().IsValid())
+            return true;
+        return !command->IsPassive().Get();
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2658d70
+void HeroesManager::SetHeroClaimPlayer(const HeroClassTypes eHeroClassType, const PlayerTypes ePlayerType) {
+    if (static_cast<int>(eHeroClassType) < 0)
+        return;
+    const auto& oldClaimPlayers = m_abHeroClaimPlayers.get();
+    if (static_cast<int>(oldClaimPlayers.size()) <= static_cast<int>(eHeroClassType))
+        return;
+    auto& claimPlayers = m_abHeroClaimPlayers.edit();
+    claimPlayers[static_cast<uint>(eHeroClassType)] = static_cast<int>(ePlayerType);
+    Player::Instance& player = Context::Globals::EditPlayer(ePlayerType);
+    player.EditHeroes().RegisterClaimData(eHeroClassType);
+}
+
+// Linux XP2 RVA 0x26572d0
+void HeroesManager::OnPlayerChangedEra(const PlayerTypes ePlayer, const EraTypes, const EraTypes) {
+    auto& players = Player::Manager::EditInstance();
+    if (auto* player = players.EditValidPlayer(ePlayer))
+        player->EditHeroes().RebuildHeroDiscoveryOrder();
+}
+
+// Linux XP2 RVA 0x2657300
+void HeroesManager::OnTechnologyResearched(Player::Instance* pkPlayer, const TechTypes) {
+    if (pkPlayer)
+        pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
+}
+
+// Linux XP2 RVA 0x2657320
+void HeroesManager::OnDistrictConstructed(District::Instance* pkDistrict, bool) {
+    auto& players = Player::Manager::EditInstance();
+    if (auto* player = players.EditValidPlayer(pkDistrict->GetOwner()))
+        player->EditHeroes().RebuildHeroDiscoveryOrder();
+}
+
+// Linux XP2 RVA 0x2656f70
+void HeroesManager::OnEncounterUnit(const PlayerTypes ePlayer, const UnitTypes eEncounteredUnitType) {
+    if (eEncounteredUnitType == UnitTypes(-1))
+        return;
+    const HeroClassTypes eHeroClassType = GetUnitHeroClassType(eEncounteredUnitType);
+    if (eHeroClassType == HeroClassTypes(-1))
+        return;
+    if (!Context::Globals::GetPlayer(ePlayer).IsMajor())
+        return;
+    Player::Instance* player = Player::Manager::EditInstance().EditValidPlayer(ePlayer);
+    if (!player || player->GetHeroes().IsHeroDiscovered(eHeroClassType))
+        return;
+    player->EditHeroes().DiscoverHeroOnEncounter(eHeroClassType);
+}
+
+// Linux XP2 RVA 0x2656cf0
+void HeroesManager::OnUnitTriggerGoodyHut(const Unit::Instance* pkUnit, const GoodyHutTypes eGoodyHut) {
+    if (!pkUnit || eGoodyHut == GoodyHutTypes(-1))
+        return;
+    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (!player.IsMajor())
+        return;
+    const auto* plot = pkUnit->GetPlot();
+    const ImprovementTypes eImprovement = plot->GetImprovementType();
+    if (eImprovement == ImprovementTypes(-1))
+        return;
+    const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(eImprovement));
+    if (improvement && improvement->GetTypeHash() == m_uiGoodyHutImprovementHash)
+        player.EditHeroes().GoodyHutAttemptDiscoverHero(false);
+}
+
+// Linux XP2 RVA 0x2656bb0
+void HeroesManager::OnUnitDestroyed(Unit::Instance* pkUnit) {
+    if (!pkUnit || !pkUnit->IsHero())
+        return;
+    const UnitTypes eUnitType = pkUnit->GetType();
+    if (eUnitType == UnitTypes(-1))
+        return;
+    const PlotCoord& kLocation = pkUnit->GetLocation();
+    const PlayerTypes eOwner = pkUnit->GetOwner();
+    Player::Instance& kPlayer = Context::Globals::GetPlayer(eOwner);
+    const Unit::Hero kHero = pkUnit->GetHero();
+    const int iNumAppearances = kPlayer.GetStats().GetNumUnitsConstructed(eUnitType);
+    if (iNumAppearances == 1) {
+        CreateHeroEpicGreatWork(eOwner, kHero, kLocation);
+        CreateHeroAntiquitySite(eOwner, kHero, kLocation);
+    }
+    const Player::CityID& kOriginCityID = kHero.GetOriginCityID();
+    if (!kOriginCityID.IsValid())
+        return;
+    City::Instance* pkEditCity = City::CManager::EditCity(kOriginCityID);
+    if (pkEditCity && !pkEditCity->GetGold().IsUnitFaithPurchaseEnabled(eUnitType))
+        pkEditCity->EditGold().SetUnitFaithPurchaseEnabled(eUnitType, true);
+}
+
+// Linux XP2 RVA 0x2658dd0
+Player::CityID HeroesManager::GetHeroOriginCityID(const HeroClassTypes eHeroClassType) const {
+    if (eHeroClassType == HeroClassTypes(-1))
+        return Player::CityID();
+    const PlayerTypes eClaimPlayer = GetHeroClaimPlayer(eHeroClassType);
+    if (eClaimPlayer == PlayerTypes(-1))
+        return Player::CityID();
+    Player::Manager& players = Player::Manager::GetInstance();
+    const Player::Instance* player = players.GetValidPlayer(eClaimPlayer);
+    if (!player)
+        return Player::CityID();
+    for (const City::Instance& city : player->GetCities()) {
+        const auto* claimedHero = city.GetDynamicProperties().FindVariant(0x64a77ab9u);
+        if (claimedHero && static_cast<int>(*claimedHero) == static_cast<int>(eHeroClassType))
+            return city.GetComponentID();
+    }
+    return Player::CityID();
+}
+
+// Linux XP2 RVA 0x2657560
+void HeroesManager::OnFindWonder(const PlayerTypes ePlayer, const FeatureTypes eNaturalWonderFeature, PlotCoord) {
+    if (ePlayer == PlayerTypes(-1) || eNaturalWonderFeature == FeatureTypes(-1))
+        return;
+    Player::Instance& player = Context::Globals::GetPlayer(ePlayer);
+    if (player.IsMajor())
+        player.EditHeroes().NaturalWonderAttemptDiscoverHero(eNaturalWonderFeature, false);
+}
+
+// Linux XP2 RVA 0x26575b0
+void HeroesManager::OnFindNewContinent(const PlayerTypes ePlayer, const ContinentTypes eContinent) {
+    if (ePlayer == PlayerTypes(-1) || eContinent == ContinentTypes(-1))
+        return;
+    Player::Instance& player = Context::Globals::GetPlayer(ePlayer);
+    if (player.IsMajor())
+        player.EditHeroes().NewContinentAttemptDiscoverHero(eContinent, false);
+}
+
+// Linux XP2 RVA 0x2657010
+void HeroesManager::OnCityConquered(const PlayerTypes, const City::Instance* pkCity) {
+    if (!pkCity)
+        return;
+    RebuildValidHeroClasses();
+    const auto* pkCityHeroClaimedProp = pkCity->GetDynamicProperties().FindVariant(0x64a77ab9u);
+    if (!pkCityHeroClaimedProp)
+        return;
+    const HeroClassTypes eHeroClass = static_cast<HeroClassTypes>(static_cast<int>(*pkCityHeroClaimedProp));
+    if (eHeroClass == HeroClassTypes(-1))
+        return;
+    const PlayerTypes eHeroClaimPlayer = GetHeroClaimPlayer(eHeroClass);
+    if (pkCity->GetOwner() != eHeroClaimPlayer)
+        return;
+    const Player::Instance* pkPlayer = Player::Manager::GetInstance().GetValidPlayer(eHeroClaimPlayer);
+    if (pkPlayer->GetHeroes().IsHeroUnitAlive(eHeroClass))
+        return;
+    const UnitTypes eUnitType = GetHeroClassUnitType(eHeroClass);
+    if (pkCity->GetGold().IsUnitFaithPurchaseEnabled(eUnitType))
+        return;
+    City::Instance* pkEditCity = City::CManager::EditCity(pkCity->GetComponentID());
+    pkEditCity->EditGold().SetUnitFaithPurchaseEnabled(eUnitType, true);
+}
+
+// Linux XP2 RVA 0x2659d70
+void HeroesManager::OnCityBuildingOverrideAdded(City::Instance& kCity, const BuildingTypes eOldBuilding,
+                                                const BuildingTypes eNewBuilding) const {
+    Localization::String szOldBuildingName;
+    if (!kCity.EditBuildings().GetBuildingNameOverride(eOldBuilding, szOldBuildingName))
+        return;
+    const auto* pkCityHeroClaimedProp = kCity.GetDynamicProperties().FindVariant(0x64a77ab9u);
+    if (!pkCityHeroClaimedProp)
+        return;
+    const HeroClassTypes eCityHeroClaimed = static_cast<HeroClassTypes>(static_cast<int>(*pkCityHeroClaimedProp));
+    if (eCityHeroClaimed == HeroClassTypes(-1))
+        return;
+    const auto* pkHeroInfo = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eCityHeroClaimed));
+    const auto* pkNewBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eNewBuilding));
+    Localization::String szBuildingName = Localization::Lookup("LOC_BUILDING_NAME_FOR_HERO");
+    szBuildingName << pkNewBuildingInfo->GetName();
+    szBuildingName << pkHeroInfo->GetName();
+    kCity.EditBuildings().SetBuildingNameOverride(eNewBuilding, szBuildingName);
+}
+
+// Linux XP2 RVA 0x2658840
+void HeroesManager::SendCanFaithPurchaseHeroNotification(const City::Instance& kCity,
+                                                        const Definition::HeroClass& kHeroInfo) const {
+    Localization::String szMessage =
+        Localization::Lookup("LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_MESSAGE");
+    Localization::String szSummary =
+        Localization::Lookup("LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_SUMMARY");
+    szSummary << kHeroInfo.GetName();
+    szSummary << kCity.GetName();
+    Reporting::Notification::Send(kCity.GetOwner(), Reporting::Notification::Type(0xd705417au),
+                                  kCity.GetLocation(), szMessage, szSummary);
+}
+
+// Linux XP2 RVA 0x2657600
+void HeroesManager::OnUnitFindWonder(const Unit::Instance* pkViewingUnit, FeatureTypes, PlotCoord) {
+    if (!pkViewingUnit || !pkViewingUnit->IsHero())
+        return;
+    const int iGoldOnFindWonder = static_cast<int>(
+        pkViewingUnit->GetDynamicProperties().GetVariant(0x78610348u));
+    if (iGoldOnFindWonder <= 0)
+        return;
+    Player::Instance& kPlayer = Context::Globals::EditPlayer(pkViewingUnit->GetOwner());
+    kPlayer.GrantYield(YIELD_GOLD, FixedPointT<8>(iGoldOnFindWonder));
+    Localization::String szString = Localization::Lookup("LOC_WORLD_GOLD_INCREASE_FLOATER");
+    szString << iGoldOnFindWonder;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x45b517d6u, 0),
+                                     pkViewingUnit->GetComponentID(), pkViewingUnit->GetLocation(),
+                                     szString);
+}
+
+// Linux XP2 RVA 0x2657720
+void HeroesManager::OnUnitFindNewContinent(const Unit::Instance* pkViewingUnit, ContinentTypes) {
+    if (!pkViewingUnit || !pkViewingUnit->IsHero())
+        return;
+    const int iGoldOnFindNewContinent = static_cast<int>(
+        pkViewingUnit->GetDynamicProperties().GetVariant(0x3f3a5b90u));
+    if (iGoldOnFindNewContinent <= 0)
+        return;
+    Player::Instance& kPlayer = Context::Globals::EditPlayer(pkViewingUnit->GetOwner());
+    kPlayer.GrantYield(YIELD_GOLD, FixedPointT<8>(iGoldOnFindNewContinent));
+    Localization::String szString = Localization::Lookup("LOC_WORLD_GOLD_INCREASE_FLOATER");
+    szString << iGoldOnFindNewContinent;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x45b517d6u, 0),
+                                     pkViewingUnit->GetComponentID(), pkViewingUnit->GetLocation(),
+                                     szString);
+}
+
+// Linux XP2 RVA 0x26585d0
+void HeroesManager::OnPlayerGaveInfluenceToken(Player::Instance* pkFromPlayer,
+                                               Player::Instance* pkToPlayer,
+                                               int iTokensReceived) {
+    if (pkFromPlayer && pkToPlayer && iTokensReceived > 0 && pkFromPlayer->IsMajor())
+        pkFromPlayer->EditHeroes().InfluenceCityStateAttemptDiscoverHero(pkToPlayer, false);
+}
+
+// Linux XP2 RVA 0x2659a30
+bool HeroesManager::CanAdvanceProject(const City::Instance& kCity, const ProjectTypes eProject,
+                                      bool, City::Operations::ResultsType*) const {
+    const HeroClassTypes eHeroClassType = GetProjectHeroClass(eProject);
+    if (eHeroClassType == HeroClassTypes(-1))
+        return true;
+    if (!IsAllowedToUse(kCity.GetOwner()) ||
+        kCity.GetDynamicProperties().FindVariant(0x64a77ab9u))
+        return false;
+    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClassType));
+    if (!heroClass)
+        return false;
+    const auto* unit = heroClass->GetUnitReference();
+    if (!unit)
+        return false;
+    const DomainTypes eDomain = Definition::Utility::NameToDomainType(unit->GetDomainHash());
+    if (!kCity.CanBuildUnitsOfDomain(eDomain))
+        return false;
+    const Player::Instance& player = Context::Globals::GetPlayer(kCity.GetOwner());
+    if (player.IsAI()) {
+        if (!player.GetHeroes().CanAIClaimHeroNow(eHeroClassType)) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2658c10
+bool HeroesManager::CanTrain(const City::Instance& kCity, const UnitTypes eUnit,
+                             const bool bIsExclusionTest,
+                             City::Operations::ResultsType* pkResults) const {
+    const HeroClassTypes eHeroClassType = GetUnitHeroClassType(eUnit);
+    if (eHeroClassType == HeroClassTypes(-1))
+        return true;
+    const PlayerTypes eClaimPlayer = GetHeroClaimPlayer(eHeroClassType);
+    if (eClaimPlayer == PlayerTypes(-1))
+        return false;
+    const auto* claimedHero = kCity.GetDynamicProperties().FindVariant(0x64a77ab9u);
+    if (!claimedHero || static_cast<int>(*claimedHero) != static_cast<int>(eHeroClassType))
+        return false;
+    if (kCity.GetOwner() != eClaimPlayer || !kCity.GetGold().IsUnitFaithPurchaseEnabled(eUnit))
+        return false;
+    const Player::Instance& player = Context::Globals::GetPlayer(eClaimPlayer);
+    const EraTypes eCurrentEra = player.GetHeroes().GetCurrentEra();
+    const EraTypes eLastAppearanceEra = player.GetHeroes().GetHeroLastAppearanceEra(eHeroClassType);
+    if (eLastAppearanceEra != EraTypes(-1) && eCurrentEra != EraTypes(-1) &&
+        eCurrentEra == eLastAppearanceEra) {
+        const bool bCanTrainNow = bIsExclusionTest;
+        if (!bCanTrainNow && pkResults) {
+            const Localization::String message =
+                Localization::Lookup("LOC_CAN_TRAIN_FAILURE_SAME_ERA");
+            Reporting::AddString(*pkResults, 0x87150719u, message);
+        }
+        return bCanTrainNow;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2659b00
+FixedPoint HeroesManager::CalculateLoyaltyChangePerTurn(
+    const City::Instance& kCity, const Unit::Instance* pUnit) const {
+    if (!pUnit)
+        return FixedPoint(0);
+    const auto* map = Context::Globals::GetMap();
+    if (!map || !IsAllowedToUse(pUnit->GetOwner()) || !pUnit->IsHero())
+        return FixedPoint(0);
+    const auto* heroClass = pUnit->GetHero().GetClassDefinition();
+    if (!heroClass)
+        return FixedPoint(0);
+    const int loyaltyRange = heroClass->GetProperty(0x11953d5cu);
+    const int loyaltyChange = heroClass->GetProperty(0x86fe4a9du);
+    if (loyaltyRange <= 0 || loyaltyChange == 0)
+        return FixedPoint(0);
+    if (map->GetPlotDistance(pUnit->GetLocation(), kCity.GetLocation()) > loyaltyRange)
+        return FixedPoint(0);
+    return FixedPoint(loyaltyChange);
+}
+
+// Linux XP2 RVA 0x2659980
+bool HeroesManager::IsHeroProject(const ProjectTypes eProject) const {
+    return GetProjectHeroClass(eProject) != HeroClassTypes(-1);
+}
+
+// Linux XP2 RVA 0x2654c20
+HeroesManager* HeroesManager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp",
+        0x65, 0x33, 0) HeroesManager();
+}
+
+// Linux XP2 RVA 0x2654c90
+HeroesManager::HeroesManager()
+    : GameCore::Game::Component::IInstance(),
+      m_syncArchive(*this, AutoVariableString("Game::HeroesManager"), AutoVariable::GetSyncManager()),
+      m_abHeroClaimPlayers(AutoVariableString("m_abHeroClaimPlayers"), m_syncArchive),
+      m_abValidHeroClasses(AutoVariableString("m_abValidHeroClasses"), m_syncArchive),
+      m_iLowLifespanThreshold(10),
+      m_uiGoodyHutImprovementHash(Utilities::MakeHash("IMPROVEMENT_GOODY_HUT")) {}
+
+// Linux XP2 RVA 0x26550c0
+HeroesManager::~HeroesManager() = default;
+
+// Linux XP2 RVA 0x2655220
+void HeroesManager::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0,
+        Player::ComponentID::GAME_HEROESMANAGER).GetBits());
+    HeroesManager::Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+}
+
+// Linux XP2 RVA 0x2655c50
+void HeroesManager::InitializeLogging() {
+    ::String::Basic statsHeader(
+        "Turn, PlayerIndex, Control, HeroesDiscovered, HeroesClaimed, HeroesRecalled, DiscoveryOrder");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x5ed607b8u, L"Game_HeroesManager_PlayerStats.csv", 0, statsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x5ed607b8u, true);
+
+    statsHeader = "Turn, Hero, Discoveries, Appearances";
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x3eb5a126u, L"Game_HeroesManager_HeroStats.csv", 0, statsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x3eb5a126u, true);
+
+    ::String::Basic eventsHeader("Turn, Player, Hero, Event");
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x6f716dadu, L"Game_HeroesManager_Events.csv", 0, eventsHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x6f716dadu, true);
+}
+
+// Linux XP2 RVA 0x2655da0
+void HeroesManager::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    m_abHeroClaimPlayers.edit().clear();
+    m_abValidHeroClasses.edit().clear();
+    UnsubscribeFromSignals();
+}
+
+uint HeroesManager::ms_uiComponentIndex = ~0u;
+uint HeroesManager::ms_uiComponentID = 0;
+
 // Linux XP2 RVA 0x26567b0
 void HeroesManager::OnGameStarted() {
     RebuildValidHeroClasses();
 }
 
-// Linux XP2 RVA 0x269edc0
-bool HeroesManager::IsHeroClassValid(Simulation::Heroes::Int hero) const {
-    return Simulation::Heroes::contains(valid, hero) && valid[hero];
-}
-
-// Linux XP2 RVA 0x2656770
-Simulation::Heroes::Int HeroesManager::GetHeroClaimPlayer(Simulation::Heroes::Int hero) const {
-    return Simulation::Heroes::contains(claimants, hero) ? claimants[hero] : -1;
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269c8d0
-Simulation::Heroes::Int Heroes::GetCurrentEra() const {
-    if (const auto* eras = manager.world->eras) {
-        const Simulation::Heroes::Int current = int(eras->GetCurrentEra());
-        return current == -1 || current == 0 ? eras->GetFirstEra() : current;
-    }
-    const auto current = manager.world->cities.game_era;
-    if (current != -1 && current != 0) return current;
-    const auto& eras = Simulation::Heroes::game(manager).config.eras;
-    return eras.empty() ? -1 : static_cast<Simulation::Heroes::Int>(
-        std::ranges::min_element(eras, {}, &Simulation::Initialization::Era::chronology) - eras.begin());
-}
-
-// Linux XP2 RVA 0x269d790
-void Heroes::RegisterClaimData(Simulation::Heroes::Int hero) {
-    const auto turn = Simulation::Heroes::game(manager).GetCurrentGameTurn();
-    const auto era = GetCurrentEra();
-    claims.push_back({hero, era, turn, era});
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2658d70
-void HeroesManager::SetHeroClaimPlayer(Simulation::Heroes::Int hero, Simulation::Heroes::Int player) {
-    if (!Simulation::Heroes::contains(claimants, hero)) return;
-    claimants[hero] = player;
-    Simulation::Heroes::game(*this).players.at(player).EditHeroes().RegisterClaimData(hero);
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269d940
-Simulation::Heroes::Int Heroes::GetHeroLastAppearanceEra(Simulation::Heroes::Int hero) const {
-    const auto match = std::ranges::find(claims, hero, &HeroClaimData::hero);
-    return match == claims.end() ? -1 : match->last_era;
-}
-
-// Linux XP2 RVA 0x269d8e0
-void Heroes::SetHeroLastAppearanceEra(Simulation::Heroes::Int hero, Simulation::Heroes::Int era) {
-    const auto match = std::ranges::find(claims, hero, &HeroClaimData::hero);
-    if (match != claims.end()) match->last_era = era;
-}
-
-// Linux XP2 RVA 0x269be80
-bool Heroes::IsHeroDiscovered(Simulation::Heroes::Int hero) const {
-    return Simulation::Heroes::contains(discovered, hero) && discovered[hero];
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2656140
-void HeroesManager::DoTurn(Simulation::Heroes::Int turn, std::span<const Simulation::Heroes::Int> alive_majors) const {
-    eastl::vector<PlayerHeroesTrackingData> totals;
-    eastl::vector<HeroTrackingData> heroes;
-    for (int id : alive_majors) totals.emplace_back().ePlayer = PlayerTypes(id);
-    for (const auto& [hero, def] : classes) {
-        auto& row = heroes.emplace_back();
-        row.eClass = HeroClassTypes(hero);
-        for (auto& player : totals) {
-            const int id = int(player.ePlayer);
-            const auto it = players.find(id);
-            if (it == players.end() || !it->second.IsHeroDiscovered(hero)) continue;
-            ++row.iNumDiscoveries;
-            ++player.iNumDiscovered;
-            if (GetHeroClaimPlayer(hero) != id) continue;
-            row.eClaimPlayer = player.ePlayer;
-            row.iNumAppearances = it->second.stats.GetNumUnitsConstructed(def.unit);
-            ++player.iNumClaimed;
-            player.iNumRecalled = Simulation::add_strength(player.iNumRecalled,
-                Simulation::add_strength(row.iNumAppearances, -1));
-        }
-    }
-    if (track) track(turn, totals, heroes);
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269c320
-bool Heroes::CanDiscoverHeroes() const {
-    return IsAllowedToUse() && !order.empty();
-}
-
-// Linux XP2 RVA 0x269c350
-Simulation::Heroes::Int Heroes::GetNextHeroClassDiscovery() const {
-    if (IsAllowedToUse())
-        for (const auto& next : order)
-            if (next.hero != -1) return next.hero;
-    return -1;
-}
-
-// Linux XP2 RVA 0x269c290
-void Heroes::RefreshHeroDiscoveryProject() {
-    if (discovery_project == -1) return;
-    if (!CanDiscoverHeroes()) grants.RemoveSpecialAllowedProject(discovery_project);
-    else if (!grants.GetSpecialAllowedProject(discovery_project))
-        grants.AddSpecialAllowedProject(discovery_project);
-}
-
-// Linux XP2 RVA 0x269beb0
-void Heroes::SetHeroDiscovered(Simulation::Heroes::Int hero, bool value, Simulation::Heroes::Source source) {
-    if (!Simulation::Heroes::contains(discovered, hero) || !Simulation::Heroes::game(manager).IsMajor(id)) return;
-    const auto row = manager.classes.find(hero);
-    if (row == manager.classes.end()) return;
-    const auto entry = std::ranges::find(order, hero, &Simulation::Heroes::Weight::hero);
-    if (entry != order.end()) order.erase(entry);
-    const Simulation::Heroes::Int project = row->second.project;
-    if (discovered[hero] == value || project == -1) return;
-    discovered[hero] = value;
-    if (!value) {
-        grants.RemoveSpecialAllowedProject(project);
-        return;
-    }
-    grants.AddSpecialAllowedProject(project);
-    RefreshHeroDiscoveryProject();
-    Simulation::Heroes::game(manager).GetSignals().player_discovered_hero.Emit(&grants.player, hero);
-    if (manager.discovered_signal) manager.discovered_signal(id, hero);
-    if (manager.discovered_report) manager.discovered_report(id, hero, source);
-    if (manager.discovered_notice) manager.discovered_notice(id, hero, source);
-}
-
-// Linux XP2 RVA 0x269c900
-bool Heroes::CouldClaimHeroNow(Simulation::Heroes::Int hero) const {
-    if (!manager.IsHeroClassValid(hero) || manager.GetHeroClaimPlayer(hero) != -1) return false;
-    const auto row = manager.classes.find(hero);
-    if (row == manager.classes.end() || row->second.project == -1) return false;
-    const auto& def = row->second;
-    const auto& world = manager.world->cities;
-    if (!Simulation::Heroes::contains(world.grants.types, def.unit)) return false;
-    const Simulation::Heroes::Int domain = world.grants.types[def.unit].domain;
-    bool train = domain == 2, district = def.district == -1;
-    const auto player = world.players.find(id);
-    if (player != world.players.end()) {
-        for (const auto& [key, city] : player->second.cities) {
-            if (train && district) break;
-            const auto* districts = city.queue.effects.districts;
-            if (def.district != -1 && districts && districts->HasPrereqDistrict(def.district))
-                district = true;
-            if (domain != 2 && Simulation::Heroes::can_build(city, domain)) train = true;
-        }
-    }
-    return train && district;
-}
-
-// Linux XP2 RVA 0x269c6f0
-void Heroes::RebuildHeroDiscoveryOrder() {
-    order.clear();
-    auto& state = Simulation::Heroes::game(manager);
-    if (!state.IsMajor(id) || !IsAllowedToUse()) return;
-    const auto era = GetCurrentEra();
-    if (!Simulation::Heroes::contains(state.config.eras, era)) return;
-    const auto chronology = state.config.eras[era].chronology;
-    for (const auto& [hero, def] : manager.classes) {
-        if (IsHeroDiscovered(hero)) continue;
-        Simulation::Heroes::Int weight = 0;
-        if (CouldClaimHeroNow(hero) && (!def.min_chronology || *def.min_chronology <= chronology))
-            weight = 90 + state.gameplay.Get(20);
-        order.push_back({hero, weight});
-    }
-    // The native insertion-sort range covers up to 28 entries, including stock classes.
-    // Linux XP2 RVA 0x269e450
-    auto heavier = [](const Simulation::Heroes::Weight& lhs, const Simulation::Heroes::Weight& rhs) {
-        return lhs.weight > rhs.weight;
-    };
-    std::ranges::stable_sort(order, heavier);
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2655fc0
-void HeroesManager::ValidatePlayerHeroDiscoveryOrders(bool force) {
-    for (Simulation::Heroes::Int id : Simulation::Heroes::game(*this).GetAliveMajorIDs()) {
-        const auto it = players.find(id);
-        if (it != players.end() && (force || it->second.GetDiscoveryOrder().empty()))
-            it->second.RebuildHeroDiscoveryOrder();
-    }
-}
-
-// Linux XP2 RVA 0x26572d0
-void HeroesManager::OnPlayerChangedEra(Simulation::Heroes::Int player) {
-    const auto it = players.find(player);
-    if (it != players.end()) it->second.RebuildHeroDiscoveryOrder();
-}
-
-// Linux XP2 RVA 0x2657300
-void HeroesManager::OnTechnologyResearched(GameCore::Player::Heroes* player) {
-    if (player) player->RebuildHeroDiscoveryOrder();
-}
-
-// Linux XP2 RVA 0x2657320
-void HeroesManager::OnDistrictConstructed(Simulation::Heroes::Int owner) {
-    const auto it = players.find(owner);
-    if (it != players.end()) it->second.RebuildHeroDiscoveryOrder();
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269cc40
-void Heroes::DiscoverHeroOnEncounter(Simulation::Heroes::Int hero) {
-    if (Simulation::Heroes::game(manager).IsMajor(id) && !IsHeroDiscovered(hero))
-        SetHeroDiscovered(hero, true, {7});
-}
-
-// Linux XP2 RVA 0x269cd40
-Simulation::Heroes::Int Heroes::GoodyHutAttemptDiscoverHero(bool force) {
-    if (!Simulation::Heroes::attempt_discovery(*this)) return -1;
-    if (!force) {
-        hut_chance = Simulation::add_strength(Simulation::Heroes::whole(hut_chance), Simulation::Heroes::chance(*this, manager.hut_percent)) >> 8;
-        if (hut_chance < 100 && hut_chance < Simulation::Heroes::game(manager).gameplay.Get(100)) return -1;
-    }
-    const Simulation::Heroes::Int hero = Simulation::Heroes::discover_next(*this, {2});
-    if (hero != -1 && !force) hut_chance = 0;
-    return hero;
-}
-
-// Linux XP2 RVA 0x269d390
-Simulation::Heroes::Int Heroes::NewContinentAttemptDiscoverHero(Simulation::Heroes::Int continent, bool force) {
-    if (!Simulation::Heroes::attempt_discovery(*this) || Simulation::Heroes::game(manager).GetCurrentGameTurn() < 2) return -1;
-    if (!force) {
-        const Simulation::Heroes::Int roll = Simulation::Heroes::chance(*this, manager.continent_percent);
-        if (roll < Simulation::Heroes::whole(100) && (roll >> 8) < Simulation::Heroes::game(manager).gameplay.Get(100)) return -1;
-    }
-    return Simulation::Heroes::discover_next(*this, {5, continent});
-}
-
-// Linux XP2 RVA 0x269d590
-Simulation::Heroes::Int Heroes::NaturalWonderAttemptDiscoverHero(Simulation::Heroes::Int feature, bool force) {
-    if (!Simulation::Heroes::attempt_discovery(*this)) return -1;
-    if (!force) {
-        const Simulation::Heroes::Int roll = Simulation::Heroes::chance(*this, manager.wonder_percent);
-        if (roll < Simulation::Heroes::whole(100) && (roll >> 8) < Simulation::Heroes::game(manager).gameplay.Get(100)) return -1;
-    }
-    return Simulation::Heroes::discover_next(*this, {6, feature});
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2657560
-void HeroesManager::OnFindWonder(Simulation::Heroes::Int player, Simulation::Heroes::Int feature) {
-    if (player != -1 && feature != -1 && players.contains(player) && Simulation::Heroes::game(*this).IsMajor(player))
-        players.at(player).NaturalWonderAttemptDiscoverHero(feature, false);
-}
-
-// Linux XP2 RVA 0x26575b0
-void HeroesManager::OnFindNewContinent(Simulation::Heroes::Int player, Simulation::Heroes::Int continent) {
-    if (player != -1 && continent != -1 && players.contains(player) && Simulation::Heroes::game(*this).IsMajor(player))
-        players.at(player).NewContinentAttemptDiscoverHero(continent, false);
-}
-
-// Linux XP2 RVA 0x2658540
-Simulation::Heroes::Int HeroesManager::GetUnitHeroClassType(Simulation::Heroes::Int unit) const {
-    if (unit == -1) return -1;
-    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
-        for (const auto& row : Definitions::GetHeroClassDefinitions()) {
-            const auto* reference = row->GetUnitReference();
-            if (reference && reference->GetCollectionIndex() == static_cast<std::uint32_t>(unit))
-                return static_cast<int>(row->GetCollectionIndex());
-        }
-        return -1;
-    }
-    for (const auto& [id, def] : classes)
-        if (def.unit == unit) return id;
-    return -1;
-}
-
-// Linux XP2 RVA 0x2658620
-Simulation::Heroes::Int HeroesManager::GetHeroClassUnitType(Simulation::Heroes::Int hero) const {
-    if (hero == -1) return -1;
-    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
-        const auto* row = Definitions::GetHeroClassDefinitions().At(static_cast<std::uint32_t>(hero));
-        const auto* unit = row ? row->GetUnitReference() : nullptr;
-        return unit ? static_cast<int>(unit->GetCollectionIndex()) : -1;
-    }
-    const auto it = classes.find(hero);
-    return it == classes.end() ? -1 : it->second.unit;
-}
-
-// Linux XP2 RVA 0x2659bf0
-Simulation::Heroes::Int HeroesManager::GetHeroClassBaseCharges(Simulation::Heroes::Int hero) const {
-    const auto unit = GetHeroClassUnitType(hero);
-    const auto& types = world->cities.grants.types;
-    return Simulation::Heroes::contains(types, unit) ? types[unit].action_charges : 0;
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x2c1bc30
-void Hero::Reset() {
-    if (value) {
-        *value = {-1, {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY}};
-        return;
-    }
-    storage->hero_class = -1;
-    storage->hero_origin = {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
-    storage->health.hero = false;
-}
-
-// Linux XP2 RVA 0x2c1bc60
-void Hero::Initialize(Simulation::Heroes::Unit& parent) {
-    unit = storage = &parent;
-    value.reset();
-    Reset();
-}
-
-// Linux XP2 RVA 0x265ae40
-bool Hero::IsHero() const {
-    return GetClass() != -1;
-}
-
-Simulation::Heroes::Int Hero::GetClass() const {
-    return value ? value->hero : storage->hero_class;
-}
-
-// Linux XP2 RVA 0x2c1bca0
-void Hero::Set(Simulation::Heroes::Int hero, const GameCore::Game::HeroesManager& manager) {
-    if (!unit) return;
-    if (value) value->hero = hero;
-    else {
-        storage->hero_class = hero;
-        storage->health.hero = IsHero();
-    }
-    if (hero == -1) return;
-    const auto charges = manager.GetHeroClassBaseCharges(hero);
-    if (charges > 0) unit->SetActionCharges(charges);
-}
-
-// Linux XP2 RVA 0x265af90
-GameCore::Player::ComponentID Hero::GetOriginCityID() const {
-    return value ? value->origin : storage->hero_origin;
-}
-
-// Linux XP2 RVA 0x2c1bd90
-void Hero::SetOriginCityID(GameCore::Player::ComponentID city) {
-    if (!city.IsValid()) return;
-    if (value) value->origin = city;
-    else storage->hero_origin = city;
-}
-
-} // namespace GameCore::Unit
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2656cf0
-void HeroesManager::OnUnitTriggerGoodyHut(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int hut, const GameCore::Map::Improvement::Yields& tiles) {
-    if (!unit || hut == -1 || !Simulation::Heroes::game(*this).IsMajor(unit->owner)) return;
-    const auto* plot = tiles.map.GetPlot(unit->operations.location);
-    if (!plot) return;
-    const auto type = tiles.plots.at(plot->index).GetImprovementType();
-    if (Simulation::Heroes::contains(tiles.defs.improvements, type) &&
-        tiles.defs.improvements[type].hash == goody_hut)
-        players.at(unit->owner).GoodyHutAttemptDiscoverHero(false);
-}
-
-// Linux XP2 RVA 0x2656f70
-void HeroesManager::OnEncounterUnit(Simulation::Heroes::Int player, Simulation::Heroes::Int unit) {
-    const auto hero = GetUnitHeroClassType(unit);
-    if (hero == -1 || !Simulation::Heroes::game(*this).IsMajor(player)) return;
-    const auto it = players.find(player);
-    if (it != players.end() && !it->second.IsHeroDiscovered(hero))
-        it->second.DiscoverHeroOnEncounter(hero);
-}
-
-// Linux XP2 RVA 0x2659990
-Simulation::Heroes::Int HeroesManager::GetProjectHeroClass(Simulation::Heroes::Int project) const {
-    if (project != -1)
-        for (const auto& [id, def] : classes)
-            if (def.project == project) return id;
-    return -1;
-}
-
-// Linux XP2 RVA 0x2659980
-bool HeroesManager::IsHeroProject(Simulation::Heroes::Int project) const {
-    return GetProjectHeroClass(project) != -1;
-}
-
-// Linux XP2 RVA 0x2659a30
-bool HeroesManager::CanAdvanceProject(const Simulation::Heroes::CityRecord& city, Simulation::Heroes::Int project) const {
-    const auto hero = GetProjectHeroClass(project);
-    if (hero == -1) return true;
-    const auto owner = city.GetOwner();
-    if (!IsAllowedToUse(owner) || city.properties.contains(Simulation::Heroes::city_hero)) return false;
-    const auto unit = GetHeroClassUnitType(hero);
-    const auto& types = world->cities.grants.types;
-    if (!Simulation::Heroes::contains(types, unit) || !Simulation::Heroes::can_build(city, types[unit].domain)) return false;
-    return !claim_allowed || claim_allowed(owner, hero);
-}
-
-// Linux XP2 RVA 0x2658c10
-bool HeroesManager::CanTrain(const Simulation::Heroes::CityRecord& city, Simulation::Heroes::Int unit, bool preview,
-                       Simulation::ProductionDiagnostics* diagnostics) const {
-    const auto hero = GetUnitHeroClassType(unit);
-    if (hero == -1) return true;
-    const auto owner = GetHeroClaimPlayer(hero);
-    if (owner == -1 || Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1) != hero ||
-        city.GetOwner() != owner || !city.gold.IsUnitFaithPurchaseEnabled(unit)) return false;
-    const auto& player = Simulation::Heroes::game(*this).players.at(owner);
-    const auto era = player.GetHeroes().GetCurrentEra();
-    const auto last = player.GetHeroes().GetHeroLastAppearanceEra(hero);
-    if (era != last || era == -1) return true;
-    if (!preview && diagnostics)
-        diagnostics->AddString(Simulation::ProductionDiagnostics::failure, {"LOC_CAN_TRAIN_FAILURE_SAME_ERA"});
-    return preview;
-}
-
-// Linux XP2 RVA 0x2658dd0
-GameCore::Player::ComponentID HeroesManager::GetHeroOriginCityID(Simulation::Heroes::Int hero) const {
-    const auto owner = GetHeroClaimPlayer(hero);
-    if (owner == -1 || !players.contains(owner)) return {};
-    const auto roster = world->cities.players.find(owner);
-    if (roster != world->cities.players.end())
-        for (const auto& [id, city] : roster->second.cities)
-            if (Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1) == hero) return city.GetComponentID();
-    return {};
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269c620
-Simulation::Heroes::Int Heroes::GetHeroTotalLifespanMod(Simulation::Heroes::Int hero) const {
-    Simulation::Heroes::Int amount = Simulation::Heroes::property(grants.player.properties, 0x625f6199);
-    const auto origin = manager.GetHeroOriginCityID(hero);
-    if (origin.IsValid() && int(origin.GetOwner()) == id)
-        if (const auto* city = manager.FindCity(id, origin.GetID()))
-            amount = Simulation::add_strength(amount, Simulation::Heroes::property(city->properties, 0xabe36d13));
-    return amount;
-}
-
-// Linux XP2 RVA 0x269d990
-bool Heroes::IsHeroUnitAlive(Simulation::Heroes::Int hero) const {
-    const auto& roster = manager.world->cities.grants.players;
-    if (hero == -1 || !roster.contains(id)) return false;
-    for (const auto& [key, unit] : roster.at(id).units)
-        if (unit.hero_class == hero) return true;
-    return false;
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2659d70
-void HeroesManager::OnCityBuildingOverrideAdded(Simulation::Heroes::CityRecord& city, Simulation::Heroes::Int old_type, Simulation::Heroes::Int new_type) const {
-    std::string old_name;
-    if (!Simulation::CityTransfer::GetBuildingNameOverride(city.buildings, old_type, old_name)) return;
-    const Simulation::Heroes::Int hero = Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1);
-    if (hero != -1 && name_override) name_override(city, new_type, hero);
-}
-
-// Linux XP2 RVA 0x2657010
-void HeroesManager::OnCityConquered(Simulation::Heroes::CityRecord* city) {
-    if (!city) return;
-    RebuildValidHeroClasses();
-    const auto hero = Simulation::Heroes::property(city->properties, Simulation::Heroes::city_hero, -1);
-    const auto owner = city->GetOwner();
-    if (hero == -1 || GetHeroClaimPlayer(hero) != owner || players.at(owner).IsHeroUnitAlive(hero)) return;
-    const auto type = GetHeroClassUnitType(hero);
-    if (!city->gold.IsUnitFaithPurchaseEnabled(type)) city->gold.SetUnitFaithPurchaseEnabled(type, true);
-}
-
-Simulation::Heroes::Unit* HeroesManager::LoadTurnUnit(Simulation::TurnUnit& view) const {
-    if (!world || !view.health.hero) return nullptr;
-    auto& roster = world->cities.grants.players;
-    const auto owner = roster.find(view.health.owner);
-    if (owner == roster.end()) return nullptr;
-    auto* unit = owner->second.FindByID(view.health.id);
-    if (!unit || &unit->health != &view.health) return nullptr;
-    view.hero_class = unit->hero_class;
-    view.lifespan = unit->lifespan;
-    if (unit->properties.contains(Simulation::Heroes::lifespan)) view.lifespan = Simulation::Heroes::property(unit->properties, Simulation::Heroes::lifespan);
-    view.hero_strength_per_turn = Simulation::Heroes::property(unit->properties, 0xa5429035);
-    view.hero_fortify = Simulation::Heroes::property(unit->properties, 0xe222b493) != 0;
-    return unit;
-}
-
-// Linux XP2 RVA 0x2657b50
-void HeroesManager::ApplyHeroClassProgression(Simulation::Heroes::Unit* unit, const Simulation::Heroes::Progression& row) const {
-    if (!unit) return;
-    auto& moving = world->cities.grants.players.at(unit->owner).movement.units.at(unit->id);
-    if (row.melee)
-        unit->health.ChangeCombatStrengthModifier(static_cast<Simulation::Heroes::Int>(
-            static_cast<std::uint32_t>(*row.melee) - unit->health.GetCombat(false)));
-    if (row.ranged) {
-        const Simulation::Stats::Unit stats{unit->health, unit->type, moving.domain,
-                                moving.ranged_combat, moving.bombard_combat, unit->health.ranged_modifier, unit->health.GetBombardStrengthModifier()};
-        unit->health.ChangeRangedStrengthModifier(static_cast<Simulation::Heroes::Int>(
-            static_cast<std::uint32_t>(*row.ranged) - stats.GetRangedCombat()));
-    }
-    if (row.charges) unit->SetActionCharges(*row.charges);
-}
-
-static const Definition::HeroClass* hero_notice_class(int hero) {
-    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return nullptr;
-    return Definitions::GetHeroClassDefinitions().At(unsigned(hero));
-}
-
-// Linux XP2 RVA 0x26567c0
-void HeroesManager::OnUnitInitialized(Simulation::Heroes::Unit* unit, Simulation::Heroes::CityRecord* city) {
-    if (!unit || !unit->GetHero().IsHero() || !classes.contains(unit->hero_class)) return;
-    const auto hero = unit->hero_class;
-    if (!city || !Simulation::Heroes::game(*this).IsMajor(unit->owner) || unit->type == -1) return;
-    unit->EditHero().SetOriginCityID(city->GetComponentID());
-    if (city->gold.IsUnitFaithPurchaseEnabled(unit->type))
-        city->gold.SetUnitFaithPurchaseEnabled(unit->type, false);
-
-    auto& owner = Simulation::Heroes::game(*this).players.at(unit->owner);
-    const auto& player = owner.GetHeroes();
-    const auto era = player.GetCurrentEra();
-    const auto& eras = Simulation::Heroes::game(*this).config.eras;
-    if (Simulation::Heroes::contains(eras, era)) {
-        for (const auto& row : progression) {
-            if (row.hero != hero || !Simulation::Heroes::contains(eras, row.era) ||
-                eras[row.era].chronology != eras[era].chronology) continue;
-            ApplyHeroClassProgression(unit, row);
-            break;
-        }
-    }
-    const Simulation::Heroes::Int turns = Simulation::Heroes::property(unit->properties, Simulation::Heroes::lifespan);
-    if (turns > 0) {
-        const auto modifier = player.GetHeroTotalLifespanMod(hero);
-        if (modifier > 0) {
-            const auto scaled = static_cast<Simulation::Heroes::Int>(
-                std::int64_t{Simulation::Heroes::whole(turns)} * Simulation::Heroes::whole(Simulation::add_strength(100, modifier)) / Simulation::Heroes::whole(100));
-            unit->lifespan = (scaled >> 8) + ((scaled >> 7) & 1);
-            unit->EditDynamicProperties()[Simulation::Heroes::lifespan].Set(*unit->lifespan);
-        }
-    }
-    if (player.stats.GetNumUnitsConstructed(unit->type) > 0)
-        owner.EditHeroes().SetHeroLastAppearanceEra(hero, era);
-    if (const auto* row = hero_notice_class(hero))
-        SendHeroClaimedByPlayerNotifications(owner, *row, unit->GetLocation());
-    if (claimed_notice) claimed_notice(*unit, hero);
-    Simulation::Heroes::game(*this).GetSignals().hero_created.Emit(unit, hero);
-    if (initialized_signal) initialized_signal(*unit, hero);
-    if (initialized_report) initialized_report(*unit, hero);
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Heroes {
-
-static bool place_work(GameCore::Game::HeroesManager& manager, const Unit* unit, Int work, std::uint32_t home, std::uint32_t actor) {
-    auto* world = manager.world;
-    if (!world || !world->culture) return false;
-    auto& culture = *world->culture;
-    const auto roster = world->cities.players.find(unit->owner);
-    if (roster == world->cities.players.end()) return false;
-    CityRecord* best = nullptr;
-    Int best_distance = INT32_MAX, best_slot = -1, building = -1;
-    for (auto&& [id, city] : roster->second.cities) {
-        auto& slots = world->GreatWorks(city);
-        if (!slots.CanAddGreatWork(work, culture, &building)) continue;
-        const auto slot = slots.GetFreeSlotOfType(building, manager.hero_slot);
-        if (slot < 0) continue;
-        if (id == home) {
-            best = &city;
-            best_slot = slot;
-            break;
-        }
-        const auto distance = game(manager).map->GetPlotDistance(city.GetLocation(), unit->operations.location);
-        if (!best || distance < best_distance) {
-            best = &city;
-            best_slot = slot;
-            best_distance = distance;
-        }
-    }
-    if (!best) return false;
-    // XP2 retains the best city and slot, but reuses the last building output.
-    world->GreatWorks(*best).AddGreatWorkToSlot(work, building, best_slot, culture);
-    if (culture.report) culture.report({unit->owner, actor, best->GetLocation(), building, work});
-    return true;
-}
-
-} // namespace Simulation::Heroes
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x26594f0
-bool HeroesManager::TryPlaceHeroEpic(const GameCore::Unit::Hero& hero, Simulation::Heroes::Int work) {
-    const auto* unit = hero.GetUnit();
-    return unit && Simulation::Heroes::place_work(*this, unit, work, hero.GetOriginCityID().GetID(), UINT32_MAX);
-}
-
-// Linux XP2 RVA 0x2659750
-bool HeroesManager::TryAddHeroArtifactToBuilding(const Simulation::Heroes::Unit* unit) {
-    if (!unit) return false;
-    const auto& data = unit->GetArchaeology();
-    return Simulation::Heroes::place_work(*this, unit, data.GetGreatWorkIndex(), data.GetHomeCityID(), unit->id);
-}
-
-// Linux XP2 RVA 0x2657f80
-void HeroesManager::CreateHeroEpicGreatWork(const GameCore::Unit::Hero& hero) {
-    const auto* unit = hero.GetUnit();
-    if (!unit) return;
-    const auto row = classes.find(hero.GetClass());
-    if (row == classes.end() || row->second.epic == -1 || !world->culture) return;
-    auto& culture = *world->culture;
-    const auto work = culture.FindOrAddGreatWork(row->second.epic);
-    culture.works.at(work).player = unit->owner;
-    TryPlaceHeroEpic(hero, work);
-}
-
-// Linux XP2 RVA 0x265a0a0
-void HeroesManager::ConsiderAntiquitySite(Simulation::World::EventChoices& choices, Simulation::PlotCoord center,
-                                    const GameCore::Map::IInstance::Plot& plot) const {
-    const auto& rules = archaeology->harvest.build.yields;
-    const auto& tile = rules.plots.at(plot.index);
-    if (tile.impassable || Simulation::Stats::IsMountain(tile) || tile.IsWater(rules.defs) ||
-        tile.IsCity(rules.defs) || tile.resource != -1) return;
-    const auto distance = rules.map.GetPlotDistance(center, plot.location);
-    choices.weights.push_back({plot.index, std::max(0, 10 - distance)});
-}
-
-// Linux XP2 RVA 0x2658020
-void HeroesManager::CreateHeroAntiquitySite(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::PlotCoord center) {
-    const auto row = classes.find(hero);
-    if (row == classes.end() || !row->second.artifact_hash || !archaeology) return;
-    const auto& map = archaeology->harvest.build.yields.map;
-    auto location = center;
-    Simulation::World::EventChoices choices;
-    map.IterateNeighbors(center, 10, [&](const GameCore::Map::IInstance::Plot* plot) {
-        ConsiderAntiquitySite(choices, center, *plot);
-    });
-    if (!choices.weights.empty()) {
-        const auto selected = choices.ChooseByWeight(Simulation::Heroes::game(*this).gameplay);
-        if (const auto* plot = map.GetPlot(selected)) location = plot->location;
-    }
-    if (archaeology->CreateCustomAntiquitySite(5, player, location))
-        if (const auto* plot = map.GetPlot(location))
-            archaeology->plot_override[plot->index] = *row->second.artifact_hash;
-}
-
-// Low-lifespan notices and logging are presentation only.
-// Linux XP2 RVA 0x2656d80
-void HeroesManager::OnUnitPropertyChanged(Simulation::Heroes::Unit* unit, std::uint32_t key) const {
-    if (!unit || !unit->GetHero().IsHero() || key != Simulation::Heroes::lifespan) return;
-    const auto& properties = unit->GetDynamicProperties();
-    const auto it = properties.find(Simulation::Heroes::lifespan);
-    if (it != properties.end() && it->second.AsInt() == 0) {
-        Simulation::Heroes::game(*this).GetSignals().hero_expired.Emit(unit, unit->hero_class);
-        SendHeroExpiredNotifications(*unit, unit->GetLocation(), false);
-    }
-}
-
-// If both units are heroes, XP2 considers only the attacker.
-// Linux XP2 RVA 0x2657100
-void HeroesManager::OnCombatOcurred(const GameCore::Combat::Results& result) const {
-    using Simulation::RangedOperations::Slot;
-    const auto* source = result.GetUnit(Simulation::RangedOperations::Slot::attacker);
-    const auto* target = result.GetUnit(Simulation::RangedOperations::Slot::defender);
-    if (!source || !target) return;
-    auto* hero = &source->xp.state.unit;
-    auto* other = &target->xp.state.unit;
-    auto slot = Simulation::RangedOperations::Slot::defender;
-    if (!hero->GetHero().IsHero()) {
-        if (!other->GetHero().IsHero()) return;
-        std::swap(hero, other);
-        slot = Simulation::RangedOperations::Slot::attacker;
-    }
-    const Simulation::Heroes::Int final_damage = result.GetFinalDamageTo(slot);
-    const Simulation::Heroes::Int damage = result.GetDamageTo(slot);
-    if (!hero->health.IsDead() && other->health.IsDead()) {
-        const auto& properties = hero->GetDynamicProperties();
-        const auto ability = properties.find(0xf989c41b);
-        if (ability == properties.end()) return;
-        const auto& value = ability->second;
-        if (!value) return;
-        if (CanResurrectKill(hero, other))
-            ResurrectKill(hero, other, result.GetLocation(), final_damage - damage);
-    } else if (hero->health.IsDead()) {
-        Simulation::Heroes::game(*this).GetSignals().hero_expired.Emit(hero, hero->hero_class);
-        SendHeroExpiredNotifications(*hero, result.GetLocation(), true);
-    }
-}
-
-// Linux XP2 RVA 0x2656bb0
-void HeroesManager::OnUnitDestroyed(Simulation::Heroes::Unit* unit) {
-    if (!unit) return;
-    const auto& live = unit->GetHero();
-    if (!live.IsHero() || unit->type == -1) return;
-    const auto type = unit->type, owner = unit->owner;
-    const auto location = unit->operations.location;
-    const GameCore::Unit::Hero snapshot(live);
-    if (players.at(owner).stats.GetNumUnitsConstructed(type) == 1) {
-        CreateHeroEpicGreatWork(snapshot);
-        CreateHeroAntiquitySite(owner, snapshot.GetClass(), location);
-    }
-    const auto origin = snapshot.GetOriginCityID();
-    if (!origin.IsValid()) return;
-    auto* city = FindCity(int(origin.GetOwner()), origin.GetID());
-    if (city && !city->gold.IsUnitFaithPurchaseEnabled(type))
-        city->gold.SetUnitFaithPurchaseEnabled(type, true);
-}
-
-// Linux XP2 RVA 0x2658ed0
-bool HeroesManager::CreateHero(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::PlotCoord location, Simulation::Heroes::Int building) {
-    if (!IsAllowedToUse(player) || player == -1 || !GetParent() || !world || !players.contains(player)) return false;
-    const auto type = GetHeroClassUnitType(hero);
-    if (!Simulation::Heroes::contains(world->cities.grants.types, type)) return false;
-    auto& state = Simulation::Heroes::game(*this);
-    const auto* plot = state.map ? state.map->GetPlot(location) : nullptr;
-    if (!plot) return false;
-    const auto key = world->cities.plots.at(plot->index).purchased;
-    if (!key || key->owner == -1 || key->id == UINT32_MAX) return false;
-    auto* city = world->Find(*key);
-    SetHeroClaimPlayer(hero, player);
-    // The claim and building changes survive a failed unit allocation.
-    if (!city) return false;
-    city->properties[Simulation::Heroes::city_hero].Set(hero);
-    const auto& effects = city->queue.effects;
-    if (const auto* buildings = effects.buildings) {
-        const Simulation::Heroes::Int replacement = buildings->player ? buildings->player->GetBuildBuilding(building)
-            : buildings->build_building ? buildings->build_building(building) : building;
-        if (replacement != -1) {
-            const auto* rules = buildings->slot_rules;
-            if (!rules && world->culture) rules = &world->culture->rules;
-            if (!rules) throw std::logic_error("hero building needs Great Work rules");
-            world->GreatWorks(*city).ChangeExtraGreatWorkSlots(replacement, hero_slot, 2, *rules);
-            if (Simulation::Heroes::contains(buildings->definitions, replacement) && name_override)
-                name_override(*city, replacement, hero);
-        }
-    }
-    if (!effects.units || !effects.units->creation ||
-        !effects.units->creation->CreateUnit(effects.units, effects.districts, type, location, 0, false))
-        return false;
-
-    const auto project = classes.at(hero).project;
-    for (const auto id : state.GetAliveMajorIDs()) {
-        if (!players.contains(id)) continue;
-        auto& owner = state.players.at(id).EditHeroes();
-        owner.RebuildHeroDiscoveryOrder();
-        if (project == -1) continue;
-        const Simulation::ProductionItem item{Simulation::ProductionKind::project, project};
-        const auto roster = world->cities.players.find(id);
-        if (roster != world->cities.players.end()) {
-            for (auto& record : roster->second.cities.Native()) {
-                auto& queue = record.queue;
-                if (!queue.HasProductionProgress(item)) continue;
-                const auto product = static_cast<Simulation::Heroes::Int>(
-                    (std::int64_t{Simulation::Heroes::whole(queue.GetProgress(item))} * Simulation::Heroes::whole(lost_claim_percent)) >> 8);
-                const auto salvage = static_cast<Simulation::Heroes::Int>(std::int64_t{product} * 256 / Simulation::Heroes::whole(100));
-                owner.grants.RemoveProject(queue, project);
-                if (id == player || salvage <= 0) continue;
-                const auto active = state.turn_state(id).IsTurnActive();
-                const auto rules = active && queue.Front() && queue.effects.rules_for
-                    ? queue.effects.rules_for(*queue.Front()) : Simulation::ProductionRules{};
-                queue.AddSalvageProgress(rules, salvage, active ? Simulation::ProductionOwnerTurn::active
-                                                               : Simulation::ProductionOwnerTurn::inactive);
-                if (salvage_notice) salvage_notice(record, hero, salvage >> 8);
-            }
-        }
-        owner.grants.RemoveSpecialAllowedProject(project);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x2655220
-void HeroesManager::Initialize(GameCore::Game::IInstance* owner) {
-    if (!world) throw std::logic_error("HeroesManager requires city transfers");
-    auto& roster = world->cities.grants;
-    if (roster.hero_manager && roster.hero_manager != this)
-        throw std::logic_error("another hero manager owns the roster");
-    parent = owner;
-    roster.hero_manager = this;
-    archive_id = GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_HEROESMANAGER}.GetBits();
-    Reset(threshold);
-    SubscribeToSignals();
-}
-
-// Linux XP2 RVA 0x2655da0
-void HeroesManager::Uninitialize() {
-    archive_id = UINT32_MAX;
-    claimants.clear();
-    valid.clear();
-    UnsubscribeFromSignals();
-    if (world && world->cities.grants.hero_manager == this)
-        world->cities.grants.hero_manager = nullptr;
-}
-
 // Linux XP2 RVA 0x2655360
 void HeroesManager::SubscribeToSignals() {
-    if (!GetParent() || !IsActive() || !world) return;
-    auto& s = Simulation::Heroes::game(*this).GetSignals();
-    UnsubscribeFromSignals();
-    auto listen = [this](auto& signal, auto fn) { handles.emplace_back(signal.Subscribe(fn)); };
-    listen(s.game_started, [this] { OnGameStarted(); });
-    listen(s.unit_initialized, [this](Simulation::Heroes::Unit* unit, const Simulation::Heroes::CityRecord* city) {
-        OnUnitInitialized(unit, city ? FindCity(city->GetOwner(), city->key.id) : nullptr);
-    });
-    listen(s.unit_destroyed, [this](const Simulation::Heroes::Unit* unit) {
-        if (unit) OnUnitDestroyed(world->cities.grants.players.at(unit->owner).FindByID(unit->id));
-    });
-    listen(s.unit_trigger_goody_hut, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int hut) {
-        if (const auto* rules = world->cities.yield_rules) OnUnitTriggerGoodyHut(unit, hut, *rules);
-    });
-    listen(s.unit_property_changed, [this](Simulation::Heroes::Unit* unit, auto key) { OnUnitPropertyChanged(unit, key); });
-    listen(s.encounter_unit, [this](Simulation::Heroes::Int player, Simulation::Heroes::Int type) { OnEncounterUnit(player, type); });
-    // Linux XP2 RVA 0x2659fc0
-    listen(s.gave_influence_token, [this](Simulation::Heroes::Int from, Simulation::Heroes::Int to, Simulation::Heroes::Int count, Simulation::Heroes::Int, bool) {
-        auto& state = Simulation::Heroes::game(*this);
-        if (Simulation::Heroes::contains(state.players, from) && Simulation::Heroes::contains(state.players, to))
-            OnPlayerGaveInfluenceToken(state.GetPlayer(from), state.GetPlayer(to), count);
-    });
-    listen(s.city_conquered, [this](Simulation::Heroes::Int, const Simulation::Heroes::CityRecord* city) {
-        if (city) OnCityConquered(FindCity(city->GetOwner(), city->key.id));
-    });
-    listen(s.combat_occurred, [this](const auto& results) { OnCombatOcurred(results); });
-    listen(s.player_era_changed, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int, Simulation::Heroes::Int) { OnPlayerChangedEra(id); });
-    listen(s.tech_researched, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int) {
-        if (players.contains(id)) OnTechnologyResearched(&players.at(id));
-    });
-    listen(s.district_constructed, [this](const Simulation::DistrictWork* district, bool) {
-        if (!district) return;
-        if (district->state.owner) OnDistrictConstructed(*district->state.owner);
-        else if (const auto* rules = world->cities.yield_rules) OnDistrictConstructed(district->GetOwner(*rules));
-    });
-    listen(s.artifact_extracted, [this](const Simulation::Heroes::Unit* unit, const GameCore::Map::IInstance::Plot* plot, Simulation::Heroes::Int work) {
-        OnArtifactExtracted(unit, plot, work);
-    });
-    listen(s.find_wonder, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int feature, Simulation::PlotCoord) { OnFindWonder(id, feature); });
-    listen(s.find_new_continent, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int continent) { OnFindNewContinent(id, continent); });
-    listen(s.unit_find_wonder, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int feature, Simulation::PlotCoord p) { OnUnitFindWonder(unit, feature, p); });
-    listen(s.unit_find_new_continent, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int continent) { OnUnitFindNewContinent(unit, continent); });
-    listen(s.check_new_faith_purchases, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int current, Simulation::Heroes::Int previous) {
-        OnCheckNewFaithPurchases(id, current, previous);
-    });
-}
-
-// Linux XP2 RVA 0x2655df0
-void HeroesManager::UnsubscribeFromSignals() {
-    for (auto& release : handles) release();
-    handles.clear();
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269b9a0
-void Heroes::Initialize(Instance& parent) {
-    if (&parent != &grants.player || &Simulation::Heroes::game(manager).players.at(id) != &parent)
-        throw std::invalid_argument("heroes require their owning player");
-    if (parent.m_pkHeroes && parent.m_pkHeroes != this)
-        throw std::logic_error("another heroes component owns the player");
-    m_pkParent = &parent;
-    parent.m_pkHeroes = this;
-    archive_id = parent.IsParticipant()
-        ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_HEROES}.GetBits() : UINT32_MAX;
-    Reset();
-    if (!IsAllowedToUse()) return;
-    SubscribeToSignals();
-    const Simulation::Heroes::Int index = Simulation::ProjectDefinitions{manager.projects}.FindIndex("PROJECT_DISCOVER_NEXT_HERO");
-    if (index != -1) discovery_project = index;
-}
-
-// Linux XP2 RVA 0x269bb90
-void Heroes::SubscribeToSignals() {
-    if (!manager.world || !IsAllowedToUse()) return;
-    auto& s = Simulation::Heroes::game(manager).GetSignals();
-    UnsubscribeFromSignals();
-    handles.emplace_back(s.player_initialized.Subscribe([this](auto* player) { OnPlayerInitialized(player); }));
-    handles.emplace_back(s.player_property_changed.Subscribe(
-        [this](auto* player, auto key, Simulation::Heroes::Int delta) { OnPlayerPropertyChanged(player, key, delta); }));
-    handles.emplace_back(s.city_property_changed.Subscribe(
-        [this](auto* city, auto key, Simulation::Heroes::Int delta) { OnCityPropertyChanged(city, key, delta); }));
-    handles.emplace_back(s.building_constructed.Subscribe(
-        [this](auto* city, Simulation::Heroes::Int type, Simulation::Heroes::Int plot, bool original) { OnBuildingConstructed(city, type, plot, original); }));
-}
-
-// Linux XP2 RVA 0x269bdb0
-void Heroes::Uninitialize() {
-    archive_id = UINT32_MAX;
-    discovered.clear();
-    influence_chance.clear();
-    suzerain_count.clear();
-    order.clear();
-    claims.clear();
-    UnsubscribeFromSignals();
-}
-
-// Linux XP2 RVA 0x269be30
-void Heroes::UnsubscribeFromSignals() {
-    for (auto& release : handles) release();
-    handles.clear();
-}
-
-// Linux XP2 RVA 0x269da30
-void Heroes::OnPlayerInitialized(Instance* player) {
-    if (player == &grants.player && IsAllowedToUse() && order.empty()) RebuildHeroDiscoveryOrder();
-}
-
-// Linux XP2 RVA 0x269de80
-void Heroes::OnBuildingConstructed(Simulation::Heroes::CityRecord* city, Simulation::Heroes::Int building, Simulation::Heroes::Int, bool) {
-    if (!city || city->GetOwner() != id || building == -1 || discovery_project == -1) return;
-    const auto* def = Simulation::ProjectDefinitions::At(manager.projects, discovery_project);
-    if (def && def->required_building == building) RefreshHeroDiscoveryProject();
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Heroes {
-
-static void change_lifespan(GameCore::Player::Heroes& player, Int delta, const CityRecord* city) {
-    auto& manager = player.manager;
-    auto& roster = manager.world->cities.grants;
-    if (!roster.players.contains(player.id)) return;
-    for (auto& unit : roster.players.at(player.id).units.Native()) {
-        if (!unit.GetHero().IsHero()) continue;
-        if (city) {
-            const auto hero = manager.GetUnitHeroClassType(unit.type);
-            if (hero == -1 || manager.GetHeroOriginCityID(hero) != city->GetComponentID()) continue;
-        }
-        const auto base = whole(roster.GetUnitBaseLifespan(unit.type));
-        const auto amount = static_cast<Int>(std::int64_t{base} * whole(delta) / whole(100));
-        const auto turns = property(unit.properties, lifespan);
-        if (!turns) continue;
-        unit.lifespan = add_strength(turns, amount >> 8);
-        unit.EditDynamicProperties()[lifespan].Set(*unit.lifespan);
-        roster.game.GetSignals().unit_property_changed.Emit(&unit, lifespan);
-    }
-}
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269da70
-void Heroes::OnPlayerPropertyChanged(const Instance* player, std::uint32_t key, Simulation::Heroes::Int delta) {
-    if (player && player->GetID() == id && key == 0x625f6199) Simulation::Heroes::change_lifespan(*this, delta, nullptr);
-}
-
-// Linux XP2 RVA 0x269dc40
-void Heroes::OnCityPropertyChanged(const Simulation::Heroes::CityRecord* city, std::uint32_t key, Simulation::Heroes::Int delta) {
-    if (city && city->GetOwner() == id && key == 0xabe36d13) Simulation::Heroes::change_lifespan(*this, delta, city);
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x26585d0
-void HeroesManager::OnPlayerGaveInfluenceToken(const GameCore::Player::Instance* from,
-                                         const GameCore::Player::Instance* to, Simulation::Heroes::Int count) {
-    if (!from || !to || count <= 0 || !Simulation::Heroes::game(*this).IsMajor(from->GetID())) return;
-    if (auto it = players.find(from->GetID()); it != players.end())
-        it->second.InfluenceCityStateAttemptDiscoverHero(to, false);
-}
-
-} // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269cf90
-Simulation::Heroes::Int Heroes::InfluenceCityStateAttemptDiscoverHero(const Instance* to, bool force) {
-    if (!to || std::uint32_t(to->GetID()) >= 64 || !CanDiscoverHeroes()) return -1;
-    auto& state = Simulation::Heroes::game(manager);
-    if (grants.player.IsAI(state.config) && (!manager.attempt || !manager.attempt(id))) return -1;
-    const auto target = to->GetID();
-    const auto* orders = state.GetSignals().envoys;
-    if (!orders) throw std::logic_error("hero discovery requires live influence");
-    bool first = false;
-    if (orders->GetSuzerain(target) == id && Simulation::Heroes::contains(suzerain_count, target)) {
-        auto& count = suzerain_count[target];
-        count = Simulation::add_strength(count, 1);
-        first = count == 1;
-    }
-    if (!force) {
-        Simulation::Heroes::Int roll = Simulation::Heroes::chance(*this, first ? manager.suzerain_percent : manager.influence_percent);
-        if (!first) {
-            auto& progress = influence_chance.at(target);
-            roll = Simulation::add_strength(Simulation::Heroes::whole(progress), roll);
-            progress = roll >> 8;
-        }
-        if (roll < Simulation::Heroes::whole(100) && (roll >> 8) < state.gameplay.Get(100)) return -1;
-    }
-    const auto hero = Simulation::Heroes::discover_next(*this, {first ? 4 : 3, target});
-    if (hero != -1 && !first && !force) influence_chance.at(target) = 0;
-    return hero;
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::Heroes {
-
-static void discovery_gold(GameCore::Game::HeroesManager& manager, const Unit* unit, std::uint32_t key) {
-    if (!unit || unit->hero_class == -1) return;
-    const auto amount = property(unit->GetDynamicProperties(), key);
-    if (amount <= 0) return;
-    auto& cities = manager.world->cities;
-    const auto* rules = cities.yield_rules;
-    if (!rules) throw std::logic_error("hero discovery requires yield definitions");
-    const auto& types = rules->defs.types;
-    cities.grants.GrantYield(unit->owner, types.gold, whole(amount), types);
-}
-
-}
-
-namespace GameCore::Game {
-
-// Linux XP2 RVA 0x2657600
-void HeroesManager::OnUnitFindWonder(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int, Simulation::PlotCoord) {
-    Simulation::Heroes::discovery_gold(*this, unit, 0x78610348);
-}
-
-// Linux XP2 RVA 0x2657720
-void HeroesManager::OnUnitFindNewContinent(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int) {
-    Simulation::Heroes::discovery_gold(*this, unit, 0x3f3a5b90);
-}
-
-// Linux XP2 RVA 0x2658660
-bool HeroesManager::CanResurrectKill(const Simulation::Heroes::Unit* hero, const Simulation::Heroes::Unit* victim) const {
-    if (!hero || !victim) return false;
-    const auto& grants = world->cities.grants;
-    if (grants.players.at(hero->owner).movement.units.at(hero->id).GetDomain() !=
-        grants.players.at(victim->owner).movement.units.at(victim->id).GetDomain() ||
-        victim->hero_class != -1 || victim->IsGreatPerson()) return false;
-    const auto* def = victim->GetDefinition(grants);
-    if (!def || def->promotion_class.empty()) return true;
-    const auto hash = GameCore::Utilities::MakeHash(def->promotion_class.c_str());
-    return hash != 0xf3d8b4e2 && hash != 0x0d3ca786;
-}
-
-// Linux XP2 RVA 0x26586f0
-void HeroesManager::ResurrectKill(const Simulation::Heroes::Unit* hero, const Simulation::Heroes::Unit* victim, Simulation::PlotCoord location, Simulation::Heroes::Int damage) const {
-    if (!hero || !victim || hero->hero_class == -1) return;
-    const auto& props = hero->GetDynamicProperties();
-    const auto found = props.find(0xf989c41b);
-    if (found == props.end() || !found->second) return;
-    const auto owner = hero->owner, type = victim->type;
-    auto& grants = world->cities.grants;
-    auto* unit = grants.InitUnit(owner, type, Simulation::Initialization::invalid);
-    const auto zombie = grants.FindIndex("UNIT_MODE_ZOMBIE");
-    if (!unit) return;
-    grants.Set(*unit, location, 0, 0);
-    if (type == zombie && damage >= 0) {
-        auto* roster = grants.game.players.at(owner).roster;
-        if (!roster || !roster->manager.unit_end) throw std::logic_error("zombie requires health effects");
-        unit->health.SetDamage(damage, *roster->manager.unit_end);
-    }
-    auto& player = grants.players.at(owner);
-    player.movement.RestoreUnitMovement(unit->id, grants.reports);
-    const auto& moving = player.movement.units.at(unit->id);
-    players.at(owner).stats.UnitConstructed({unit->health, type, moving.domain, moving.ranged_combat,
-        moving.bombard_combat, unit->health.ranged_modifier, unit->health.GetBombardStrengthModifier(), unit->levied, unit->military_formation == -1});
-}
-
-// Linux XP2 RVA 0x2654b60
-const HeroesManager& HeroesManager::Get() {
-    return Simulation::Heroes::FromRegistry(GetInstance().components);
-}
-
-// Linux XP2 RVA 0x2654b80
-HeroesManager* HeroesManager::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<HeroesManager*>(game.EditComponentByIndex(game.heroes_index));
-}
-
-// Linux XP2 RVA 0x2654ba0
-void HeroesManager::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                      GameCore::Game::CreateComponentFunc factory) {
-    game.heroes_index = game.RegisterComponent(name, std::move(factory));
-    game.heroes_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2654c20
-std::unique_ptr<HeroesManager> HeroesManager::CreateComponent(const Simulation::Identity::Context& context) {
-    return std::make_unique<HeroesManager>(context);
-}
-
-// Linux XP2 RVA 0x2654c90
-HeroesManager::HeroesManager(const Simulation::Identity::Context& context)
-    : context(context), low_lifespan_threshold(10),
-      goody_hut(GameCore::Utilities::MakeHash("IMPROVEMENT_GOODY_HUT")) {}
-
-// Linux XP2 RVA 0x26550c0
-// Linux XP2 RVA 0x26551e0
-HeroesManager::~HeroesManager() {
-    UnsubscribeFromSignals();
-    if (world && world->cities.grants.hero_manager == this)
-        world->cities.grants.hero_manager = nullptr;
-}
-
-// XP2 pending 0x2655c50
-void HeroesManager::InitializeLogging() {
-    /* XP2 assembly
-    0x2655c50: push   r15
-    0x2655c52: push   r14
-    0x2655c54: push   rbx
-    0x2655c55: sub    rsp,0x10
-    0x2655c59: lea    rsi,[rip+0x89b6e7]        # 2ef1347 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x127>
-    0x2655c60: mov    r14,rsp
-    0x2655c63: mov    rdi,r14
-    0x2655c66: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2655c6b: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2655c70: mov    rbx,rax
-    0x2655c73: mov    rax,QWORD PTR [rbx]
-    0x2655c76: mov    r15,QWORD PTR [rax+0x40]
-    0x2655c7a: mov    rdi,r14
-    0x2655c7d: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2655c82: lea    rdx,[rip+0x89bb43]        # 2ef17cc <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x5ac>
-    0x2655c89: mov    esi,0x5ed607b8
-    0x2655c8e: xor    ecx,ecx
-    0x2655c90: mov    rdi,rbx
-    0x2655c93: mov    r8,rax
-    0x2655c96: call   r15
-    0x2655c99: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2655c9e: mov    rcx,QWORD PTR [rax]
-    0x2655ca1: mov    esi,0x5ed607b8
-    0x2655ca6: mov    edx,0x1
-    0x2655cab: mov    rdi,rax
-    0x2655cae: call   QWORD PTR [rcx+0x28]
-    0x2655cb1: lea    rsi,[rip+0x89b6eb]        # 2ef13a3 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x183>
-    0x2655cb8: mov    rdi,rsp
-    0x2655cbb: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2655cc0: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2655cc5: mov    rbx,rax
-    0x2655cc8: mov    rax,QWORD PTR [rbx]
-    0x2655ccb: mov    r14,QWORD PTR [rax+0x40]
-    0x2655ccf: mov    rdi,rsp
-    0x2655cd2: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2655cd7: lea    rdx,[rip+0x89bb7a]        # 2ef1858 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x638>
-    0x2655cde: mov    esi,0x3eb5a126
-    0x2655ce3: xor    ecx,ecx
-    0x2655ce5: mov    rdi,rbx
-    0x2655ce8: mov    r8,rax
-    0x2655ceb: call   r14
-    0x2655cee: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2655cf3: mov    rcx,QWORD PTR [rax]
-    0x2655cf6: mov    esi,0x3eb5a126
-    0x2655cfb: mov    edx,0x1
-    0x2655d00: mov    rdi,rax
-    0x2655d03: call   QWORD PTR [rcx+0x28]
-    0x2655d06: lea    rsi,[rip+0x89b6bb]        # 2ef13c8 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x1a8>
-    0x2655d0d: lea    rdi,[rsp+0x8]
-    0x2655d12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2655d17: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2655d1c: mov    rbx,rax
-    0x2655d1f: mov    rax,QWORD PTR [rbx]
-    0x2655d22: mov    r14,QWORD PTR [rax+0x40]
-    0x2655d26: lea    rdi,[rsp+0x8]
-    0x2655d2b: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2655d30: lea    rdx,[rip+0x89bba5]        # 2ef18dc <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x6bc>
-    0x2655d37: mov    esi,0x6f716dad
-    0x2655d3c: xor    ecx,ecx
-    0x2655d3e: mov    rdi,rbx
-    0x2655d41: mov    r8,rax
-    0x2655d44: call   r14
-    0x2655d47: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2655d4c: mov    rcx,QWORD PTR [rax]
-    0x2655d4f: mov    esi,0x6f716dad
-    0x2655d54: mov    edx,0x1
-    0x2655d59: mov    rdi,rax
-    0x2655d5c: call   QWORD PTR [rcx+0x28]
-    0x2655d5f: lea    rdi,[rsp+0x8]
-    0x2655d64: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2655d69: mov    rdi,rsp
-    0x2655d6c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2655d71: add    rsp,0x10
-    0x2655d75: pop    rbx
-    0x2655d76: pop    r14
-    0x2655d78: pop    r15
-    0x2655d7a: ret
-    0x2655d7b: jmp    2655d8c
-    0x2655d7d: mov    rbx,rax
-    0x2655d80: lea    rdi,[rsp+0x8]
-    0x2655d85: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2655d8a: jmp    2655d8f
-    0x2655d8c: mov    rbx,rax
-    0x2655d8f: mov    rdi,rsp
-    0x2655d92: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2655d97: mov    rdi,rbx
-    0x2655d9a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2655c50);
-}
-
-// Linux XP2 RVA 0x2656090
-const GameCore::Game::IInstance* HeroesManager::GetParent() const {
-    return parent;
-}
-
-// Linux XP2 RVA 0x26560a0
-GameCore::Game::IInstance* HeroesManager::EditParent() {
-    return parent;
-}
-
-// Linux XP2 RVA 0x2657370
-void HeroesManager::OnArtifactExtracted(const Simulation::Heroes::Unit* unit, const GameCore::Map::IInstance::Plot*, Simulation::Heroes::Int work) {
-    if (!archaeology || !archaeology->work_definitions || !archaeology->culture.objects) return;
-    const auto* row = archaeology->work_definitions->At(work);
-    if (!row || !row->GetGreatWorkObjectReference()) return;
-    const auto object = row->GetGreatWorkObjectReference()->GetCollectionIndex();
-    if (static_cast<Simulation::Heroes::Int>(object) != archaeology->culture.objects->hero) return;
-    Simulation::Heroes::Int hero = -1;
-    for (const auto& [index, def] : classes) {
-        if (def.artifact_hash == row->GetTypeHash()) {
-            hero = index;
-            break;
-        }
-    }
-    if (unit && artifact_log) artifact_log(hero, unit->GetOwner(), work);
-}
-
-// Linux XP2 RVA 0x2657840
-void HeroesManager::OnCheckNewFaithPurchases(Simulation::Heroes::Int player, Simulation::Heroes::Int new_q8, Simulation::Heroes::Int old_q8) {
-    if (player == -1 || !IsAllowedToUse(player) || !world) return;
-    const auto owner = world->cities.players.find(player);
-    if (owner == world->cities.players.end()) return;
-    for (const auto& [id, city] : owner->second.cities) {
-        const Simulation::Heroes::Int hero = Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1);
-        if (hero == -1) continue;
-        const Simulation::Heroes::Int type = GetHeroClassUnitType(hero);
-        if (type == -1 || !city.queue.CanTrain(type, 0, false)) continue;
-        const auto it = purchases.find({player, id});
-        if (it == purchases.end() || !it->second || &it->second->queue != &city.queue) continue;
-        const Simulation::Heroes::Int cost = Simulation::Heroes::whole(it->second->GetUnitPurchaseCost(Simulation::PurchaseYield::faith, type, 0));
-        if (cost > old_q8 && cost <= new_q8) {
-            if (const auto* row = hero_notice_class(hero)) SendCanFaithPurchaseHeroNotification(city, *row);
-            if (faith_notice) faith_notice(city, hero);
-        }
-    }
-}
-
-// XP2 pending 0x2657a00
-void HeroesManager::LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const {
-    /* XP2 assembly
-    0x2657a00: push   rbp
-    0x2657a01: push   r15
-    0x2657a03: push   r14
-    0x2657a05: push   r13
-    0x2657a07: push   r12
-    0x2657a09: push   rbx
-    0x2657a0a: sub    rsp,0x88
-    0x2657a11: mov    r15,rcx
-    0x2657a14: mov    r14d,edx
-    0x2657a17: mov    ebp,esi
-    0x2657a19: mov    r12,rdi
-    0x2657a1c: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x2657a21: mov    rcx,QWORD PTR [rax]
-    0x2657a24: mov    esi,0x6f716dad
-    0x2657a29: mov    rdi,rax
-    0x2657a2c: call   QWORD PTR [rcx+0x48]
-    0x2657a2f: mov    rbx,rax
-    0x2657a32: test   rbx,rbx
-    0x2657a35: je     2657b17
-    0x2657a3b: mov    rax,QWORD PTR [rbx]
-    0x2657a3e: mov    rdi,rbx
-    0x2657a41: call   QWORD PTR [rax+0x38]
-    0x2657a44: test   al,al
-    0x2657a46: je     2657b17
-    0x2657a4c: mov    rdi,r12
-    0x2657a4f: call   1e2b3b0 <GameCore::Game::HeroesManager::GetParent() const@plt>
-    0x2657a54: test   rax,rax
-    0x2657a57: je     2657b17
-    0x2657a5d: call   1ec1aa0 <GameCore::Definitions::GetHeroClassDefinitions()@plt>
-    0x2657a62: mov    rdi,rax
-    0x2657a65: mov    esi,ebp
-    0x2657a67: call   1f25f50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>::At(unsigned int) const@plt>
-    0x2657a6c: test   rax,rax
-    0x2657a6f: je     2657a7e
-    0x2657a71: mov    rdi,rax
-    0x2657a74: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x2657a79: mov    rbp,rax
-    0x2657a7c: jmp    2657a85
-    0x2657a7e: lea    rbp,[rip+0x928d77]        # 2f807fc <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x3c>
-    0x2657a85: mov    rdi,r12
-    0x2657a88: call   1e2b3b0 <GameCore::Game::HeroesManager::GetParent() const@plt>
-    0x2657a8d: mov    rdi,rax
-    0x2657a90: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x2657a95: mov    r12d,eax
-    0x2657a98: lea    rsi,[rip+0x7a52b3]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2657a9f: mov    rdi,rsp
-    0x2657aa2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2657aa7: lea    rdi,[rsp+0x8]
-    0x2657aac: mov    rsi,rbp
-    0x2657aaf: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2657ab4: lea    rdi,[rsp+0x8]
-    0x2657ab9: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2657abe: mov    r13,rax
-    0x2657ac1: mov    rdi,r15
-    0x2657ac4: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2657ac9: mov    rbp,rax
-    0x2657acc: lea    rsi,[rip+0x89990f]        # 2ef13e2 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x1c2>
-    0x2657ad3: mov    rdi,rsp
-    0x2657ad6: xor    eax,eax
-    0x2657ad8: mov    edx,r12d
-    0x2657adb: mov    ecx,r14d
-    0x2657ade: mov    r8,r13
-    0x2657ae1: mov    r9,rbp
-    0x2657ae4: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2657ae9: lea    rdi,[rsp+0x8]
-    0x2657aee: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657af3: mov    rax,QWORD PTR [rbx]
-    0x2657af6: mov    rbp,QWORD PTR [rax+0x20]
-    0x2657afa: mov    rdi,rsp
-    0x2657afd: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2657b02: mov    rcx,rax
-    0x2657b05: xor    eax,eax
-    0x2657b07: mov    rdi,rbx
-    0x2657b0a: mov    rsi,rcx
-    0x2657b0d: call   rbp
-    0x2657b0f: mov    rdi,rsp
-    0x2657b12: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2657b17: add    rsp,0x88
-    0x2657b1e: pop    rbx
-    0x2657b1f: pop    r12
-    0x2657b21: pop    r13
-    0x2657b23: pop    r14
-    0x2657b25: pop    r15
-    0x2657b27: pop    rbp
-    0x2657b28: ret
-    0x2657b29: jmp    2657b2b
-    0x2657b2b: mov    rbx,rax
-    0x2657b2e: jmp    2657b3d
-    0x2657b30: mov    rbx,rax
-    0x2657b33: lea    rdi,[rsp+0x8]
-    0x2657b38: call   1e2f960 <Localization::String::~String()@plt>
-    0x2657b3d: mov    rdi,rsp
-    0x2657b40: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2657b45: mov    rdi,rbx
-    0x2657b48: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2657a00);
-}
-
-static void send_hero_notice(const Simulation::Initialization::Initializer& game, int id, unsigned type,
-                             PlotCoord location, const Simulation::SavedText& message, const Simulation::SavedText& summary) {
-    if (game.visibility && game.visibility->GetVisibility(id).IsValid(location) &&
-        game.visibility->GetVisibility(id).IsVisible(location))
-        Reporting::Notification::Send(PlayerTypes(id), {type}, location, message, summary);
-    else
-        Reporting::Notification::Send(PlayerTypes(id), {type}, message, summary);
-}
-
-// Linux XP2 RVA 0x2657c60
-void HeroesManager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
-    auto* state = Reporting::Notification::ActiveGame();
-    if (!state || kClaimingPlayer.game != state) return;
-    const int owner = kClaimingPlayer.GetID();
-    for (int id : state->GetAlive()) {
-        if (!state->IsHuman(id) || id == owner || !players.contains(id) ||
-            !players.at(id).IsHeroDiscovered(kHeroInfo.GetCollectionIndex())) continue;
-        const auto* diplomacy = state->player_lifecycle.diplomacy;
-        const auto* relations = diplomacy ? &diplomacy->contacts.relations : nullptr;
-        Simulation::SavedText summary{"LOC_NOTIFICATION_HERO_CLAIMED_OTHER_UNMET_SUMMARY", {}};
-        if (relations && relations->player(id).HasMet(owner, *relations)) {
-            summary.key = "LOC_NOTIFICATION_HERO_CLAIMED_OTHER_SUMMARY";
-            const auto name = state->config.GetPlayerConfiguration(owner).GetPlayerName(state->config);
-            summary.arguments.push_back({Simulation::SavedText{std::string(name), {}}});
-        }
-        summary.arguments.push_back({Simulation::SavedText{kHeroInfo.GetName(), {}}});
-        send_hero_notice(*state, id, 0x7ac5d0d8, kLocation, {"LOC_NOTIFICATION_HERO_CLAIMED_OTHER_MESSAGE", {}}, summary);
-    }
-}
-
-// Linux XP2 RVA 0x2658210
-void HeroesManager::SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const {
-    auto* state = Reporting::Notification::ActiveGame();
-    if (!state || state != &Simulation::Heroes::game(*this)) return;
-    const auto* row = hero_notice_class(pkHeroUnit.GetHero().GetClass());
-    if (!row) return;
-    const std::string key = bKilled ? "LOC_NOTIFICATION_HERO_KILLED_OTHER" : "LOC_NOTIFICATION_HERO_EXPIRED_OTHER";
-    for (int id : state->GetAlive()) {
-        if (!state->IsHuman(id) || id == pkHeroUnit.GetOwner() || !players.contains(id) ||
-            !players.at(id).IsHeroDiscovered(row->GetCollectionIndex())) continue;
-        send_hero_notice(*state, id, bKilled ? 0xccbd79ee : 0x8f25ce4d, kLocation,
-            {key + "_MESSAGE", {}}, {key + "_SUMMARY", {{Simulation::SavedText{row->GetName(), {}}}}});
-    }
-}
-
-// XP2 pending 0x2658530
-void HeroesManager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer) {
-    /* XP2 assembly
-    0x2658530: ret
-    */
-    ::xp2::unimplemented(0x2658530);
-}
-
-// Linux XP2 RVA 0x2658840
-void HeroesManager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const {
-    using Simulation::SavedText;
-    Reporting::Notification::Send(PlayerTypes(kCity.GetOwner()), {0xd705417a}, kCity.GetLocation(),
-        {"LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_MESSAGE", {}},
-        {"LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_SUMMARY",
-            {{SavedText{kHeroInfo.GetName(), {}}}, {SavedText{kCity.GetName(), {}}}}});
-}
-
-// XP2 pending 0x2658930
-void HeroesManager::SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
-    /* XP2 assembly
-    0x2658930: push   rbp
-    0x2658931: push   r15
-    0x2658933: push   r14
-    0x2658935: push   r13
-    0x2658937: push   r12
-    0x2658939: push   rbx
-    0x265893a: sub    rsp,0x1a8
-    0x2658941: mov    QWORD PTR [rsp],rcx
-    0x2658945: mov    QWORD PTR [rsp+0x8],rdx
-    0x265894a: mov    r12,rsi
-    0x265894d: lea    rdi,[rsp+0x128]
-    0x2658955: call   1eeb740 <Localization::String::String()@plt>
-    0x265895a: lea    rdi,[rsp+0xa8]
-    0x2658962: call   1eeb740 <Localization::String::String()@plt>
-    0x2658967: lea    rsi,[rip+0x898bf7]        # 2ef1565 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x345>
-    0x265896e: lea    rdi,[rsp+0x28]
-    0x2658973: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2658978: lea    rdi,[rsp+0x128]
-    0x2658980: lea    rsi,[rsp+0x28]
-    0x2658985: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x265898a: lea    rdi,[rsp+0x28]
-    0x265898f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658994: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2658999: mov    rdi,rax
-    0x265899c: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x26589a1: mov    rbp,rax
-    0x26589a4: mov    rdi,rbp
-    0x26589a7: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x26589ac: mov    rbx,rax
-    0x26589af: mov    rdi,rbp
-    0x26589b2: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x26589b7: mov    r13,rax
-    0x26589ba: cmp    rbx,r13
-    0x26589bd: je     2658b7d
-    0x26589c3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x26589d0: mov    r15,QWORD PTR [rbx]
-    0x26589d3: mov    rdi,r15
-    0x26589d6: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x26589db: test   al,al
-    0x26589dd: je     2658b70
-    0x26589e3: mov    rdi,r15
-    0x26589e6: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26589eb: mov    ebp,eax
-    0x26589ed: mov    rdi,r12
-    0x26589f0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26589f5: cmp    ebp,eax
-    0x26589f7: je     2658b70
-    0x26589fd: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2658a02: call   1f87570 <GameCore::Definition::HeroClass::GetCollectionIndex() const@plt>
-    0x2658a07: mov    ebp,eax
-    0x2658a09: mov    rdi,r15
-    0x2658a0c: call   1e6a2b0 <GameCore::Player::Instance::GetHeroes() const@plt>
-    0x2658a11: mov    rdi,rax
-    0x2658a14: mov    esi,ebp
-    0x2658a16: call   1f042f0 <GameCore::Player::Heroes::IsHeroDiscovered(GameCore::HeroClassTypes) const@plt>
-    0x2658a1b: test   al,al
-    0x2658a1d: je     2658b70
-    0x2658a23: mov    rdi,r15
-    0x2658a26: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2658a2b: mov    r14,rax
-    0x2658a2e: mov    rdi,r12
-    0x2658a31: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2658a36: mov    rdi,r14
-    0x2658a39: mov    esi,eax
-    0x2658a3b: call   1fb9448 <GameCore::Player::Diplomacy::HasMet(GameCore::PlayerTypes) const@plt>
-    0x2658a40: test   al,al
-    0x2658a42: je     2658b70
-    0x2658a48: lea    rbp,[rsp+0x28]
-    0x2658a4d: mov    rdi,rbp
-    0x2658a50: lea    rsi,[rip+0x898b3b]        # 2ef1592 <typeinfo name for GameCore::Game::HeroesManager::CreateHeroAntiquitySite(GameCore::PlayerTypes, GameCore::Unit::Hero const&, GameCore::PlotCoord const&)::$_1+0x372>
-    0x2658a57: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2658a5c: lea    rdi,[rsp+0xa8]
-    0x2658a64: mov    rsi,rbp
-    0x2658a67: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
-    0x2658a6c: mov    rdi,rbp
-    0x2658a6f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658a74: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2658a79: mov    r14,rax
-    0x2658a7c: mov    rdi,r12
-    0x2658a7f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2658a84: mov    rdi,r14
-    0x2658a87: mov    esi,eax
-    0x2658a89: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x2658a8e: mov    rdi,rax
-    0x2658a91: call   1fb9510 <GameCore::Configuration::Player::Instance::GetPlayerName() const@plt>
-    0x2658a96: lea    rdi,[rsp+0xa8]
-    0x2658a9e: mov    rsi,rax
-    0x2658aa1: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2658aa6: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2658aab: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x2658ab0: lea    rdi,[rsp+0xa8]
-    0x2658ab8: mov    rsi,rax
-    0x2658abb: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2658ac0: mov    rdi,r15
-    0x2658ac3: call   1f22ca0 <GameCore::Player::Instance::GetVisibility() const@plt>
-    0x2658ac8: mov    rdi,rax
-    0x2658acb: mov    rsi,QWORD PTR [rsp]
-    0x2658acf: call   1f16c10 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::PlotCoord const&) const@plt>
-    0x2658ad4: test   al,al
-    0x2658ad6: je     2658b18
-    0x2658ad8: mov    rdi,r15
-    0x2658adb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2658ae0: mov    ebp,eax
-    0x2658ae2: mov    esi,0xbe951fe9
-    0x2658ae7: lea    rdi,[rsp+0x18]
-    0x2658aec: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2658af1: mov    rdx,QWORD PTR [rsp+0x18]
-    0x2658af6: lea    rdi,[rsp+0x28]
-    0x2658afb: mov    esi,ebp
-    0x2658afd: mov    rcx,QWORD PTR [rsp]
-    0x2658b01: lea    r8,[rsp+0x128]
-    0x2658b09: lea    r9,[rsp+0xa8]
-    0x2658b11: call   1f3f410 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, GameCore::PlotCoord const&, Localization::String&, Localization::String&)@plt>
-    0x2658b16: jmp    2658b70
-    0x2658b18: lea    rbp,[rsp+0x28]
-    0x2658b1d: mov    rdi,rbp
-    0x2658b20: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x2658b25: mov    rdi,r15
-    0x2658b28: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2658b2d: mov    r14,rbp
-    0x2658b30: mov    ebp,eax
-    0x2658b32: mov    esi,0xbe951fe9
-    0x2658b37: lea    rdi,[rsp+0x10]
-    0x2658b3c: call   1efc750 <GameCore::Reporting::Notification::Type::Type(unsigned int)@plt>
-    0x2658b41: mov    rdx,QWORD PTR [rsp+0x10]
-    0x2658b46: lea    rdi,[rsp+0x20]
-    0x2658b4b: mov    esi,ebp
-    0x2658b4d: lea    rcx,[rsp+0x128]
-    0x2658b55: lea    r8,[rsp+0xa8]
-    0x2658b5d: mov    r9,r14
-    0x2658b60: call   1eea650 <GameCore::Reporting::Notification::Send(GameCore::PlayerTypes, GameCore::Reporting::Notification::Type, Localization::String&, Localization::String&, Data::TypedVariantVectorMap const&)@plt>
-    0x2658b65: mov    rdi,r14
-    0x2658b68: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2658b6d: nop    DWORD PTR [rax]
-    0x2658b70: add    rbx,0x8
-    0x2658b74: cmp    r13,rbx
-    0x2658b77: jne    26589d0
-    0x2658b7d: lea    rdi,[rsp+0xa8]
-    0x2658b85: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658b8a: lea    rdi,[rsp+0x128]
-    0x2658b92: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658b97: add    rsp,0x1a8
-    0x2658b9e: pop    rbx
-    0x2658b9f: pop    r12
-    0x2658ba1: pop    r13
-    0x2658ba3: pop    r14
-    0x2658ba5: pop    r15
-    0x2658ba7: pop    rbp
-    0x2658ba8: ret
-    0x2658ba9: jmp    2658bd8
-    0x2658bab: jmp    2658bc5
-    0x2658bad: jmp    2658bd8
-    0x2658baf: mov    rbx,rax
-    0x2658bb2: jmp    2658be8
-    0x2658bb4: jmp    2658bd8
-    0x2658bb6: mov    rbx,rax
-    0x2658bb9: lea    rdi,[rsp+0x28]
-    0x2658bbe: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2658bc3: jmp    2658bdb
-    0x2658bc5: mov    rbx,rax
-    0x2658bc8: lea    rdi,[rsp+0x28]
-    0x2658bcd: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658bd2: jmp    2658bdb
-    0x2658bd4: jmp    2658bd8
-    0x2658bd6: jmp    2658bd8
-    0x2658bd8: mov    rbx,rax
-    0x2658bdb: lea    rdi,[rsp+0xa8]
-    0x2658be3: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658be8: lea    rdi,[rsp+0x128]
-    0x2658bf0: call   1e2f960 <Localization::String::~String()@plt>
-    0x2658bf5: mov    rdi,rbx
-    0x2658bf8: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2658930);
+    if (!GetParent() || !IsActive())
+        return;
+    auto& kSignals = EditParent()->GetSignals();
+    m_kOnGameStarted = kSignals.OnGameStarted.Subscribe(
+        Message::Slot(this, &HeroesManager::OnGameStarted));
+    m_kOnUnitInitialized = kSignals.OnUnitInitialized.Subscribe(
+        Message::Slot(this, &HeroesManager::OnUnitInitialized));
+    m_kOnUnitDestroyed = kSignals.OnUnitDestroyed.Subscribe(
+        Message::Slot(this, &HeroesManager::OnUnitDestroyed));
+    m_kOnUnitTriggerGoodyHutHandle = kSignals.OnUnitTriggerGoodyHut.Subscribe(
+        Message::Slot(this, &HeroesManager::OnUnitTriggerGoodyHut));
+    m_kOnUnitPropertyChanged = kSignals.OnUnitPropertyChanged.Subscribe(
+        Message::Slot(this, &HeroesManager::OnUnitPropertyChanged));
+    m_kOnEncounterUnit = kSignals.OnEncounterUnit.Subscribe(
+        Message::Slot(this, &HeroesManager::OnEncounterUnit));
+    m_kOnPlayerGaveInfluenceTokenHandle = kSignals.OnPlayerGaveInfluenceToken.Subscribe(
+        [this](Player::Instance* pkPlayer, Player::Instance* pkRecipient, int iTokensGiven,
+               PlayerTypes, bool) {
+            OnPlayerGaveInfluenceToken(pkPlayer, pkRecipient, iTokensGiven);
+        });
+    m_kOnCityConquered = kSignals.OnCityConquered.Subscribe(
+        Message::Slot(this, &HeroesManager::OnCityConquered));
+    m_kOnCombatOcurred = kSignals.OnCombatOccurred.Subscribe(
+        Message::Slot(this, &HeroesManager::OnCombatOcurred));
+    m_kOnPlayerChangedEra = kSignals.OnPlayerChangeEra.Subscribe(
+        Message::Slot(this, &HeroesManager::OnPlayerChangedEra));
+    m_kOnTechnologyResearched = kSignals.OnTechnologyResearched.Subscribe(
+        Message::Slot(this, &HeroesManager::OnTechnologyResearched));
+    m_kOnDistrictConstructed = kSignals.OnDistrictConstructed.Subscribe(
+        Message::Slot(this, &HeroesManager::OnDistrictConstructed));
+    m_kOnArtifactExtracted = kSignals.OnArtifactExtracted.Subscribe(
+        Message::Slot(this, &HeroesManager::OnArtifactExtracted));
+    m_kOnFindWonder = kSignals.OnFindWonder.Subscribe(
+        Message::Slot(this, &HeroesManager::OnFindWonder));
+    m_kOnFindNewContinent = kSignals.OnFindNewContinent.Subscribe(
+        Message::Slot(this, &HeroesManager::OnFindNewContinent));
+    m_kOnUnitFindWonder = kSignals.OnUnitFindWonder.Subscribe(
+        Message::Slot(this, &HeroesManager::OnUnitFindWonder));
+    m_kOnUnitFindNewContinent = kSignals.OnUnitFindNewContinent.Subscribe(
+        Message::Slot(this, &HeroesManager::OnUnitFindNewContinent));
+    m_kOnCheckNewFaithPurchases = kSignals.OnCheckNewFaithPurchases.Subscribe(
+        Message::Slot(this, &HeroesManager::OnCheckNewFaithPurchases));
 }
 
 // Linux XP2 RVA 0x2658c00
@@ -1873,537 +1379,30 @@ bool HeroesManager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2659c60
-bool HeroesManager::CanStartCommand(std::uint32_t hash, const Simulation::Heroes::Unit* unit, std::uint32_t activity) const {
-    if (!unit || unit->operations.IsDelayedDeath() ||
-        (human.contains(unit->owner) && activity != Simulation::SkipTurn::awake) ||
-        unit->hero_class == -1 || !classes.contains(unit->hero_class)) return false;
-    for (const auto& row : commands)
-        if (row.hash == hash && row.hero == unit->hero_class) return !row.passive.value_or(false);
-    return false;
+// Linux XP2 RVA 0x2654b60
+const GameCore::Game::HeroesManager & HeroesManager::Get() {
+    return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x265a630
-HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
-    : ePlayer(PlayerTypes(-1)), iNumDiscovered(0), iNumClaimed(0), iNumRecalled(0) {}
+// Linux XP2 RVA 0x2654b80
+GameCore::Game::HeroesManager & HeroesManager::Edit() {
+    return *static_cast<HeroesManager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
 
-// Linux XP2 RVA 0x265a670
-HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() = default;
+// Linux XP2 RVA 0x2654ba0
+void HeroesManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
 
-// Linux XP2 RVA 0x265a680
-HeroesManager::HeroTrackingData::HeroTrackingData()
-    : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
+// Linux XP2 RVA 0x2656090
+const GameCore::Game::Instance * HeroesManager::GetParent() const {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
 
-// Linux XP2 RVA 0x265a700
-HeroesManager::HeroTrackingData::~HeroTrackingData() = default;
+// Linux XP2 RVA 0x26560a0
+GameCore::Game::Instance * HeroesManager::EditParent() {
+    return static_cast<Game::Instance*>(m_pkParent);
+}
 
 } // namespace GameCore::Game
-
-namespace GameCore::Player {
-
-// XP2 pending 0x269df60
-AutoVariableString HeroClaimData::toString() const {
-    /* XP2 assembly
-    0x269df60: push   r14
-    0x269df62: push   rbx
-    0x269df63: push   rax
-    0x269df64: mov    rbx,rsi
-    0x269df67: mov    r14,rdi
-    0x269df6a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x269df6f: mov    esi,0x200
-    0x269df74: mov    rdi,r14
-    0x269df77: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x269df7c: mov    edx,DWORD PTR [rbx]
-    0x269df7e: mov    ecx,DWORD PTR [rbx+0x4]
-    0x269df81: mov    r8d,DWORD PTR [rbx+0x8]
-    0x269df85: lea    rsi,[rip+0x86476c]        # 2f026f8 <Serialization::CurrentVersion+0x34c>
-    0x269df8c: xor    eax,eax
-    0x269df8e: mov    rdi,r14
-    0x269df91: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x269df96: mov    rax,r14
-    0x269df99: add    rsp,0x8
-    0x269df9d: pop    rbx
-    0x269df9e: pop    r14
-    0x269dfa0: ret
-    0x269dfa1: mov    rbx,rax
-    0x269dfa4: mov    rdi,r14
-    0x269dfa7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x269dfac: mov    rdi,rbx
-    0x269dfaf: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x269df60);
-}
-
-// Linux XP2 RVA 0x265b010
-HeroDiscoveryWeightArray Heroes::GetDiscoveryOrder() const {
-    HeroDiscoveryWeightArray snapshot;
-    snapshot.reserve(order.size());
-    for (const auto& row : order) snapshot.push_back({HeroClassTypes(row.hero), row.weight});
-    return snapshot;
-}
-
-// Linux XP2 RVA 0x269b610
-Heroes::Heroes(GameCore::Game::HeroesManager& manager, Simulation::Heroes::Int owner, Simulation::PlayerEffects::Grants& grants, Stats& stats)
-    : manager(manager), id(owner), grants(grants), stats(stats), m_pkParent(&grants.player) {
-    if (m_pkParent->m_pkHeroes) throw std::logic_error("player already has a heroes component");
-    m_pkParent->m_pkHeroes = this;
-}
-
-// Linux XP2 RVA 0x269b910
-Heroes::~Heroes() {
-    if (m_pkParent && m_pkParent->m_pkHeroes == this) m_pkParent->m_pkHeroes = nullptr;
-    UnsubscribeFromSignals();
-}
-
-// XP2 pending 0x269c3c0
-String::Basic Heroes::DiscoveryOrderToString() const {
-    /* XP2 assembly
-    0x269c3c0: push   rbp
-    0x269c3c1: push   r15
-    0x269c3c3: push   r14
-    0x269c3c5: push   r13
-    0x269c3c7: push   r12
-    0x269c3c9: push   rbx
-    0x269c3ca: sub    rsp,0xa8
-    0x269c3d1: mov    rbx,rsi
-    0x269c3d4: lea    rsi,[rip+0x8660cb]        # 2f024a6 <Serialization::CurrentVersion+0xfa>
-    0x269c3db: mov    QWORD PTR [rsp+0x8],rdi
-    0x269c3e0: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x269c3e5: call   1ec1aa0 <GameCore::Definitions::GetHeroClassDefinitions()@plt>
-    0x269c3ea: mov    r13,rax
-    0x269c3ed: mov    QWORD PTR [rsp+0x18],rbx
-    0x269c3f2: lea    rbp,[rbx+0x158]
-    0x269c3f9: mov    rdi,rbp
-    0x269c3fc: call   1edb810 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::begin() const@plt>
-    0x269c401: mov    rbx,rax
-    0x269c404: mov    QWORD PTR [rsp+0x20],rbp
-    0x269c409: mov    rdi,rbp
-    0x269c40c: call   1ecb3a0 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::end() const@plt>
-    0x269c411: mov    rbp,rax
-    0x269c414: cmp    rbx,rbp
-    0x269c417: je     269c4b0
-    0x269c41d: lea    r14,[rsp+0x10]
-    0x269c422: lea    r15,[rsp+0x28]
-    0x269c427: nop    WORD PTR [rax+rax*1+0x0]
-    0x269c430: mov    esi,DWORD PTR [rbx]
-    0x269c432: mov    rdi,r13
-    0x269c435: call   1f25f50 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>::At(unsigned int) const@plt>
-    0x269c43a: lea    r12,[rip+0x761b30]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x269c441: test   rax,rax
-    0x269c444: je     269c451
-    0x269c446: mov    rdi,rax
-    0x269c449: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x269c44e: mov    r12,rax
-    0x269c451: mov    rdi,r14
-    0x269c454: lea    rsi,[rip+0x7608f7]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x269c45b: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x269c460: mov    rdi,r15
-    0x269c463: mov    rsi,r12
-    0x269c466: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x269c46b: mov    rdi,r15
-    0x269c46e: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x269c473: mov    rdx,rax
-    0x269c476: mov    ecx,DWORD PTR [rbx+0x4]
-    0x269c479: xor    eax,eax
-    0x269c47b: mov    rdi,r14
-    0x269c47e: lea    rsi,[rip+0x86603c]        # 2f024c1 <Serialization::CurrentVersion+0x115>
-    0x269c485: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x269c48a: mov    rdi,r15
-    0x269c48d: call   1e2f960 <Localization::String::~String()@plt>
-    0x269c492: mov    rdi,QWORD PTR [rsp+0x8]
-    0x269c497: mov    rsi,r14
-    0x269c49a: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x269c49f: mov    rdi,r14
-    0x269c4a2: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x269c4a7: add    rbx,0x8
-    0x269c4ab: cmp    rbx,rbp
-    0x269c4ae: jne    269c430
-    0x269c4b0: mov    rdi,r13
-    0x269c4b3: call   1e39800 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>::begin() const@plt>
-    0x269c4b8: mov    rbx,rax
-    0x269c4bb: mov    rdi,r13
-    0x269c4be: call   1ebac70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>::end() const@plt>
-    0x269c4c3: mov    r13,rax
-    0x269c4c6: cmp    rbx,r13
-    0x269c4c9: je     269c5c5
-    0x269c4cf: mov    r12,QWORD PTR [rsp+0x20]
-    0x269c4d4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x269c4e0: mov    r15,QWORD PTR [rbx]
-    0x269c4e3: test   r15,r15
-    0x269c4e6: je     269c5b8
-    0x269c4ec: mov    rdi,r15
-    0x269c4ef: call   1f87570 <GameCore::Definition::HeroClass::GetCollectionIndex() const@plt>
-    0x269c4f4: mov    ebp,eax
-    0x269c4f6: mov    rdi,r12
-    0x269c4f9: call   1edb810 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::begin() const@plt>
-    0x269c4fe: mov    r14,rax
-    0x269c501: mov    rdi,r12
-    0x269c504: call   1ecb3a0 <eastl::vector<GameCore::Player::HeroDiscoveryWeightData, eastl::allocator>::end() const@plt>
-    0x269c509: cmp    r14,rax
-    0x269c50c: je     269c53f
-    0x269c50e: add    r14,0x8
-    0x269c512: xor    ecx,ecx
-    0x269c514: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x269c520: lea    rsi,[r14+0x8]
-    0x269c524: cmp    DWORD PTR [r14-0x8],ebp
-    0x269c528: mov    dl,0x1
-    0x269c52a: je     269c52e
-    0x269c52c: mov    edx,ecx
-    0x269c52e: je     269c53a
-    0x269c530: cmp    rax,r14
-    0x269c533: mov    r14,rsi
-    0x269c536: mov    ecx,edx
-    0x269c538: jne    269c520
-    0x269c53a: test   dl,0x1
-    0x269c53d: jne    269c5b8
-    0x269c53f: mov    rdi,QWORD PTR [rsp+0x18]
-    0x269c544: mov    esi,ebp
-    0x269c546: call   1f042f0 <GameCore::Player::Heroes::IsHeroDiscovered(GameCore::HeroClassTypes) const@plt>
-    0x269c54b: mov    ebp,eax
-    0x269c54d: lea    r14,[rsp+0x10]
-    0x269c552: mov    rdi,r14
-    0x269c555: lea    rsi,[rip+0x7607f6]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x269c55c: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x269c561: mov    rdi,r15
-    0x269c564: call   1f56550 <GameCore::Definition::HeroClass::GetName() const@plt>
-    0x269c569: lea    r15,[rsp+0x28]
-    0x269c56e: mov    rdi,r15
-    0x269c571: mov    rsi,rax
-    0x269c574: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x269c579: mov    rdi,r15
-    0x269c57c: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x269c581: mov    rdx,rax
-    0x269c584: movzx  ecx,bpl
-    0x269c588: neg    ecx
-    0x269c58a: xor    eax,eax
-    0x269c58c: mov    rdi,r14
-    0x269c58f: lea    rsi,[rip+0x865f2b]        # 2f024c1 <Serialization::CurrentVersion+0x115>
-    0x269c596: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x269c59b: mov    rdi,r15
-    0x269c59e: call   1e2f960 <Localization::String::~String()@plt>
-    0x269c5a3: mov    rdi,QWORD PTR [rsp+0x8]
-    0x269c5a8: mov    rsi,r14
-    0x269c5ab: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x269c5b0: mov    rdi,r14
-    0x269c5b3: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x269c5b8: add    rbx,0x8
-    0x269c5bc: cmp    rbx,r13
-    0x269c5bf: jne    269c4e0
-    0x269c5c5: mov    rax,QWORD PTR [rsp+0x8]
-    0x269c5ca: add    rsp,0xa8
-    0x269c5d1: pop    rbx
-    0x269c5d2: pop    r12
-    0x269c5d4: pop    r13
-    0x269c5d6: pop    r14
-    0x269c5d8: pop    r15
-    0x269c5da: pop    rbp
-    0x269c5db: ret
-    0x269c5dc: jmp    269c5f1
-    0x269c5de: jmp    269c5ec
-    0x269c5e0: jmp    269c5f1
-    0x269c5e2: jmp    269c5f1
-    0x269c5e4: jmp    269c5f6
-    0x269c5e6: jmp    269c5ec
-    0x269c5e8: jmp    269c5f1
-    0x269c5ea: jmp    269c5ec
-    0x269c5ec: mov    rbx,rax
-    0x269c5ef: jmp    269c603
-    0x269c5f1: mov    rbx,rax
-    0x269c5f4: jmp    269c60d
-    0x269c5f6: mov    rbx,rax
-    0x269c5f9: lea    rdi,[rsp+0x28]
-    0x269c5fe: call   1e2f960 <Localization::String::~String()@plt>
-    0x269c603: lea    rdi,[rsp+0x10]
-    0x269c608: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x269c60d: mov    rdi,QWORD PTR [rsp+0x8]
-    0x269c612: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x269c617: mov    rdi,rbx
-    0x269c61a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x269c3c0);
-}
-
-// XP2 pending 0x269cad0
-bool Heroes::AIAttemptDiscoverHero() {
-    /* XP2 assembly
-    0x269cad0: push   rbp
-    0x269cad1: push   r15
-    0x269cad3: push   r14
-    0x269cad5: push   r13
-    0x269cad7: push   r12
-    0x269cad9: push   rbx
-    0x269cada: sub    rsp,0x28
-    0x269cade: mov    rdi,QWORD PTR [rdi+0x98]
-    0x269cae5: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x269caea: test   al,al
-    0x269caec: je     269cc1a
-    0x269caf2: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x269caf7: mov    r14,rax
-    0x269cafa: xor    ebp,ebp
-    0x269cafc: test   r14,r14
-    0x269caff: je     269cc21
-    0x269cb05: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269cb0a: mov    rdi,rax
-    0x269cb0d: call   1e6cc10 <GameCore::Game::GlobalParameters::HERO_AI_DISCOVERY_MIN_TURN_STANDARD() const@plt>
-    0x269cb12: test   eax,eax
-    0x269cb14: js     269cb25
-    0x269cb16: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269cb1b: mov    rdi,rax
-    0x269cb1e: call   1e6cc10 <GameCore::Game::GlobalParameters::HERO_AI_DISCOVERY_MIN_TURN_STANDARD() const@plt>
-    0x269cb23: mov    ebp,eax
-    0x269cb25: lea    rbx,[rsp+0x10]
-    0x269cb2a: mov    rdi,rbx
-    0x269cb2d: mov    esi,ebp
-    0x269cb2f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269cb34: lea    rbp,[rsp+0x8]
-    0x269cb39: xor    r15d,r15d
-    0x269cb3c: xor    esi,esi
-    0x269cb3e: mov    rdi,rbp
-    0x269cb41: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269cb46: mov    rdi,rbx
-    0x269cb49: mov    rsi,rbp
-    0x269cb4c: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x269cb51: test   al,al
-    0x269cb53: je     269cba6
-    0x269cb55: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x269cb5a: mov    rbx,rax
-    0x269cb5d: lea    r13,[rsp+0x20]
-    0x269cb62: lea    r12,[rsp+0x10]
-    0x269cb67: mov    rdi,r13
-    0x269cb6a: mov    rsi,r12
-    0x269cb6d: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x269cb72: lea    rbp,[rsp+0x8]
-    0x269cb77: mov    rdi,rbp
-    0x269cb7a: mov    rsi,rbx
-    0x269cb7d: mov    rdx,r13
-    0x269cb80: call   1fafe60 <GameCore::Rules::Economic::Instance::AdjustForGameSpeed(FixedPointT<8u>)@plt>
-    0x269cb85: mov    rdi,r12
-    0x269cb88: mov    rsi,rbp
-    0x269cb8b: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x269cb90: mov    rdi,r14
-    0x269cb93: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x269cb98: mov    ebx,eax
-    0x269cb9a: mov    rdi,r12
-    0x269cb9d: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269cba2: cmp    ebx,eax
-    0x269cba4: jl     269cc1a
-    0x269cba6: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269cbab: mov    rdi,rax
-    0x269cbae: call   1f025f0 <GameCore::Game::GlobalParameters::HERO_AI_DISCOVERY_OVERALL_CHANCE_STANDARD() const@plt>
-    0x269cbb3: test   eax,eax
-    0x269cbb5: js     269cbc7
-    0x269cbb7: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269cbbc: mov    rdi,rax
-    0x269cbbf: call   1f025f0 <GameCore::Game::GlobalParameters::HERO_AI_DISCOVERY_OVERALL_CHANCE_STANDARD() const@plt>
-    0x269cbc4: mov    r15d,eax
-    0x269cbc7: lea    rbx,[rsp+0x8]
-    0x269cbcc: mov    rdi,rbx
-    0x269cbcf: mov    esi,r15d
-    0x269cbd2: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269cbd7: lea    rbp,[rsp+0x18]
-    0x269cbdc: xor    esi,esi
-    0x269cbde: mov    rdi,rbp
-    0x269cbe1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269cbe6: mov    rdi,rbx
-    0x269cbe9: mov    rsi,rbp
-    0x269cbec: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x269cbf1: test   al,al
-    0x269cbf3: je     269cc1e
-    0x269cbf5: lea    rdx,[rip+0x865926]        # 2f02522 <Serialization::CurrentVersion+0x176>
-    0x269cbfc: mov    esi,0x64
-    0x269cc01: mov    rdi,r14
-    0x269cc04: call   1fb94d0 <GameCore::Game::Instance::GetRandNum(unsigned short, char const*)@plt>
-    0x269cc09: movzx  ebx,ax
-    0x269cc0c: lea    rdi,[rsp+0x8]
-    0x269cc11: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269cc16: cmp    eax,ebx
-    0x269cc18: jge    269cc1e
-    0x269cc1a: xor    ebp,ebp
-    0x269cc1c: jmp    269cc21
-    0x269cc1e: mov    bpl,0x1
-    0x269cc21: mov    eax,ebp
-    0x269cc23: add    rsp,0x28
-    0x269cc27: pop    rbx
-    0x269cc28: pop    r12
-    0x269cc2a: pop    r13
-    0x269cc2c: pop    r14
-    0x269cc2e: pop    r15
-    0x269cc30: pop    rbp
-    0x269cc31: ret
-    */
-    ::xp2::unimplemented(0x269cad0);
-}
-
-// XP2 pending 0x269d7f0
-bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
-    /* XP2 assembly
-    0x269d7f0: push   rbp
-    0x269d7f1: push   r15
-    0x269d7f3: push   r14
-    0x269d7f5: push   r13
-    0x269d7f7: push   r12
-    0x269d7f9: push   rbx
-    0x269d7fa: sub    rsp,0x18
-    0x269d7fe: mov    rbx,rdi
-    0x269d801: mov    rdi,QWORD PTR [rbx+0x98]
-    0x269d808: call   1f5f8e0 <GameCore::Player::Instance::IsAI() const@plt>
-    0x269d80d: mov    bpl,0x1
-    0x269d810: test   al,al
-    0x269d812: je     269d8cf
-    0x269d818: add    rbx,0x188
-    0x269d81f: mov    rdi,rbx
-    0x269d822: call   1e95fa0 <eastl::vector<GameCore::Player::HeroClaimData, eastl::allocator>::size() const@plt>
-    0x269d827: test   eax,eax
-    0x269d829: je     269d8cf
-    0x269d82f: mov    rdi,rbx
-    0x269d832: call   1e92bf0 <eastl::vector<GameCore::Player::HeroClaimData, eastl::allocator>::back() const@plt>
-    0x269d837: mov    r14,rax
-    0x269d83a: call   1e3f090 <GameCore::Player::Heroes::GetCurrentEra() const@plt>
-    0x269d83f: cmp    DWORD PTR [r14+0x4],eax
-    0x269d843: je     269d8cd
-    0x269d849: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269d84e: mov    rdi,rax
-    0x269d851: call   1e53f00 <GameCore::Game::GlobalParameters::HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() const@plt>
-    0x269d856: test   eax,eax
-    0x269d858: js     269d86b
-    0x269d85a: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x269d85f: mov    rdi,rax
-    0x269d862: call   1e53f00 <GameCore::Game::GlobalParameters::HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() const@plt>
-    0x269d867: mov    esi,eax
-    0x269d869: jmp    269d86d
-    0x269d86b: xor    esi,esi
-    0x269d86d: lea    r15,[rsp+0x10]
-    0x269d872: mov    rdi,r15
-    0x269d875: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x269d87a: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x269d87f: mov    rbx,rax
-    0x269d882: mov    r12,rsp
-    0x269d885: mov    rdi,r12
-    0x269d888: mov    rsi,r15
-    0x269d88b: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x269d890: lea    r13,[rsp+0x8]
-    0x269d895: mov    rdi,r13
-    0x269d898: mov    rsi,rbx
-    0x269d89b: mov    rdx,r12
-    0x269d89e: call   1fafe60 <GameCore::Rules::Economic::Instance::AdjustForGameSpeed(FixedPointT<8u>)@plt>
-    0x269d8a3: mov    rdi,r15
-    0x269d8a6: mov    rsi,r13
-    0x269d8a9: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x269d8ae: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x269d8b3: mov    rdi,rax
-    0x269d8b6: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x269d8bb: mov    ebx,eax
-    0x269d8bd: sub    ebx,DWORD PTR [r14+0x8]
-    0x269d8c1: mov    rdi,r15
-    0x269d8c4: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x269d8c9: cmp    ebx,eax
-    0x269d8cb: jge    269d8cf
-    0x269d8cd: xor    ebp,ebp
-    0x269d8cf: mov    eax,ebp
-    0x269d8d1: add    rsp,0x18
-    0x269d8d5: pop    rbx
-    0x269d8d6: pop    r12
-    0x269d8d8: pop    r13
-    0x269d8da: pop    r14
-    0x269d8dc: pop    r15
-    0x269d8de: pop    rbp
-    0x269d8df: ret
-    */
-    ::xp2::unimplemented(0x269d7f0);
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Unit {
-
-// Linux XP2 RVA 0x265af40
-Hero::Hero(const Hero& source)
-    : unit(source.unit), value(Value{source.GetClass(), source.GetOriginCityID()}) {}
-
-// Linux XP2 RVA 0x265afb0
-Hero::~Hero() = default;
-
-// Linux XP2 RVA 0x265b2c0
-const Simulation::Heroes::Unit* Hero::GetUnit() const {
-    return unit;
-}
-
-// Linux XP2 RVA 0x2c1bbe0
-Hero::Hero() : unit(nullptr), value(Value{}) {
-    Reset();
-}
-
-// XP2 pending 0x2c1bd40
-AutoVariableString Hero::toString() const {
-    /* XP2 assembly
-    0x2c1bd40: push   r14
-    0x2c1bd42: push   rbx
-    0x2c1bd43: push   rax
-    0x2c1bd44: mov    r14,rsi
-    0x2c1bd47: mov    rbx,rdi
-    0x2c1bd4a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2c1bd4f: mov    esi,0x200
-    0x2c1bd54: mov    rdi,rbx
-    0x2c1bd57: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2c1bd5c: mov    edx,DWORD PTR [r14+0x8]
-    0x2c1bd60: lea    rsi,[rip+0x355cd9]        # 2f71a40 <Serialization::CurrentVersion+0x4>
-    0x2c1bd67: xor    eax,eax
-    0x2c1bd69: mov    rdi,rbx
-    0x2c1bd6c: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2c1bd71: mov    rax,rbx
-    0x2c1bd74: add    rsp,0x8
-    0x2c1bd78: pop    rbx
-    0x2c1bd79: pop    r14
-    0x2c1bd7b: ret
-    0x2c1bd7c: mov    r14,rax
-    0x2c1bd7f: mov    rdi,rbx
-    0x2c1bd82: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2c1bd87: mov    rdi,r14
-    0x2c1bd8a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c1bd40);
-}
-
-// Linux XP2 RVA 0x2c2d5d0
-Hero& Hero::operator=(const Hero& source) {
-    AssignValue(source);
-    return *this;
-}
-
-void Hero::AssignValue(const Hero& source) {
-    unit = source.unit;
-    const Value next{source.GetClass(), source.GetOriginCityID()};
-    if (value) {
-        *value = next;
-    } else {
-        storage->hero_class = next.hero;
-        storage->hero_origin = next.origin;
-        storage->health.hero = next.hero != -1;
-    }
-}
-
-// Linux XP2 RVA 0x2c40820
-Hero& Hero::operator=(Hero&& source) {
-    AssignValue(source);
-    return *this;
-}
-
-} // namespace GameCore::Unit
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x269ee50
-HeroClaimData::HeroClaimData() : hero(-1), era(-1), turn(-1), last_era(-1) {}
-
-HeroClaimData::HeroClaimData(Simulation::Heroes::Int type, Simulation::Heroes::Int first,
-        Simulation::Heroes::Int when,
-        Simulation::Heroes::Int last)
-    : hero(type), era(first), turn(when), last_era(last) {}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Unit {
-
-Hero::Hero(Simulation::Heroes::Unit* parent) : unit(parent), storage(parent) {}
-
-} // namespace GameCore::Unit

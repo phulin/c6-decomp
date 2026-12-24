@@ -1,23 +1,24 @@
 #include "Platform/SimpleTimer.hpp"
+#include "Platform/Counter.hpp"
 
 namespace Platform {
 
 // Linux XP2 RVA 0x1fc9530
-SimpleTimer::SimpleTimer() : start_(std::chrono::steady_clock::now()) {}
+SimpleTimer::SimpleTimer() : m_mark(QueryPlatformCounter()) {}
 
 // Linux XP2 RVA 0x1fc9540
 void SimpleTimer::Reset() { Mark(); }
 
 // Linux XP2 RVA 0x1fc9550
 double SimpleTimer::Mark() {
-    const auto previous = start_;
-    start_ = std::chrono::steady_clock::now();
-    return std::chrono::duration<double>(start_ - previous).count();
+    const timestamp_t previous = m_mark;
+    m_mark = QueryPlatformCounter();
+    return CounterDeltaToSeconds(previous, m_mark);
 }
 
 // Linux XP2 RVA 0x2b5caf0
 double SimpleTimer::Peek() const {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now() - start_).count();
+    return CounterDeltaToSeconds(m_mark, QueryPlatformCounter());
 }
 
 } // namespace Platform

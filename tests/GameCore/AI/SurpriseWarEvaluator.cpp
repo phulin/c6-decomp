@@ -1,6 +1,0 @@
-#include "GameCore/AI/SurpriseWarEvaluator.hpp"
-
-// XP2 test 0x208b9c0 SurpriseWarEvaluator::IsReady
-// XP2 test 0x208ba50 SurpriseWarEvaluator::PrepareAction
-// XP2 test 0x208bb80 SurpriseWarEvaluator::TakeAction
-// XP2 test 0x20924b0 SurpriseWarEvaluator::EvaluateDeal

@@ -1,379 +1,169 @@
-#include "GameCore/Random.hpp"
-
-#include <charconv>
-#include <cstddef>
-#include <istream>
-#include <ostream>
-#include <sstream>
-#include <stdexcept>
-#include <string>
-
-namespace Simulation {
-namespace {
-
-using SerializedRandom = std::array<unsigned char, 18>;
-
-std::uint16_t next_value(std::uint32_t& seed, std::uint16_t bound) noexcept {
-    seed = seed * 0x41c64e6du + 0x3039u;
-    return static_cast<std::uint16_t>(((seed >> 16) * bound) >> 16);
-}
-
-void write_word(SerializedRandom& bytes, std::size_t offset, std::uint32_t word) noexcept {
-    for (unsigned index = 0; index < 4; ++index) {
-        bytes[offset + index] = static_cast<unsigned char>(word >> (8 * index));
-    }
-}
-
-std::uint8_t read_byte(std::istream& input) {
-    const auto byte = input.get();
-    if (byte == std::char_traits<char>::eof()) throw std::invalid_argument("truncated random state");
-    return static_cast<std::uint8_t>(byte);
-}
-
-std::uint32_t read_word(std::istream& input) {
-    std::uint32_t word = 0;
-    for (unsigned index = 0; index < 4; ++index) {
-        word |= std::uint32_t{read_byte(input)} << (8 * index);
-    }
-    return word;
-}
-
-std::uint32_t read_number(std::istream& input, const char* field) {
-    std::string token;
-    std::uint32_t value = 0;
-    if (input >> token) {
-        const char* end = token.data() + token.size();
-        const auto parsed = std::from_chars(token.data(), end, value);
-        if (parsed.ec == std::errc{} && parsed.ptr == end) {
-            return value;
-        }
-    }
-    throw std::invalid_argument(std::string("invalid random command field ") + field);
-}
-
-char read_hex_byte(std::istream& input) {
-    std::string token;
-    if (!(input >> token) || token.size() != 2) {
-        throw std::invalid_argument("expected a two-digit hexadecimal random byte");
-    }
-    unsigned byte = 0;
-    const char* end = token.data() + token.size();
-    const auto parsed = std::from_chars(token.data(), end, byte, 16);
-    if (parsed.ec != std::errc{} || parsed.ptr != end) {
-        throw std::invalid_argument("invalid hexadecimal random byte");
-    }
-    return static_cast<char>(byte);
-}
-
-std::string hex_bytes(const std::string& bytes) {
-    constexpr char digits[] = "0123456789abcdef";
-    std::string hex;
-    hex.reserve(bytes.size() * 2);
-    for (unsigned char byte : bytes) {
-        hex.push_back(digits[byte >> 4]);
-        hex.push_back(digits[byte & 15]);
-    }
-    return hex;
-}
-
-} // namespace
-
-}
-
-namespace GameCore {
-
-// Linux XP2 RVA 0x2d48c40
-Random::Random(bool) noexcept : resets(0) {}
-
-// Linux XP2 RVA 0x2d48c60
-Random::Random(const Random& other) noexcept
-    : seed(other.seed), calls(other.calls), resets(other.resets), sync(other.sync) {}
-
-// Linux XP2 RVA 0x2d48c90
-bool Random::operator==(const Random& other) const noexcept {
-    return seed == other.seed;
-}
-
-// Linux XP2 RVA 0x2d48c30
-void Random::Reset(std::uint32_t new_seed) noexcept {
-    seed = new_seed;
-    ++resets;
-}
-
-// Linux XP2 RVA 0x2d48e70
-void Random::Reseed(std::uint32_t new_seed) noexcept {
-    Reset(new_seed);
-}
-
-// Linux XP2 RVA 0x2d48cf0
-void Random::Initialize(std::uint32_t initial_seed) noexcept {
-    Reset(initial_seed);
-    calls = 0;
-    resets = 0;
-    locks = 0;
-}
-
-// Linux XP2 RVA 0x2d48ea0
-void Random::Lock() noexcept {
-    ++locks;
-}
-
-// Linux XP2 RVA 0x2d48eb0
-void Random::Unlock() noexcept {
-    if (locks != 0) {
-        --locks;
-    }
-}
-
-// Linux XP2 RVA 0x2d48e60
-std::uint32_t Random::GetSeed() const noexcept {
-    return seed;
-}
-
-// Linux XP2 RVA 0x2d48e80
-std::uint32_t Random::GetCallCount() const noexcept {
-    return calls;
-}
-
-// Linux XP2 RVA 0x2d48e90
-std::uint32_t Random::GetResetCount() const noexcept {
-    return resets;
-}
-
-// Linux XP2 RVA 0x2662080
-void Random::SetSynchronous(bool synchronous) noexcept {
-    sync = synchronous;
-}
-
-// Linux XP2 RVA 0x2d48d60
-std::uint16_t Random::Get(std::uint16_t bound) noexcept {
-    const auto value = Simulation::next_value(seed, bound);
-    ++calls;
-    return value;
-}
-
-} // namespace GameCore
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2d4d050
-std::uint16_t ScopedRandom::Get(std::uint16_t bound) noexcept {
-    return next_value(seed, bound);
-}
-
-}
-
-namespace GameCore {
+#include "GameCore/RandomAccess.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/ContainerStreams.hpp"
+#include "Serialization/OStream.hpp"
+#include "Types/Vector.inl"
 
 // Linux XP2 RVA 0x2d48a20
-void Random::Write(std::ostream& output) const {
-    Simulation::SerializedRandom bytes{};
-    Simulation::write_word(bytes, 0, 1);
-    Simulation::write_word(bytes, 4, seed);
-    Simulation::write_word(bytes, 8, calls);
-    Simulation::write_word(bytes, 12, resets);
-    bytes[16] = sync;
-    if (!output.write(reinterpret_cast<const char*>(bytes.data()), bytes.size())) {
-        throw std::ios_base::failure("could not write random state");
-    }
+void GameCore::Random::Write(Serialization::OStream& kStream) const {
+    const uint32 uiVersion = 1;
+    kStream << uiVersion;
+    kStream << m_ulRandomSeed;
+    kStream << m_ulCallCount;
+    kStream << m_ulResetCount;
+    kStream << m_bSynchronous;
+    const bool bHasSeedHistory = false;
+    kStream << bHasSeedHistory;
 }
 
 // Linux XP2 RVA 0x2d48ab0
-void Random::Read(std::istream& input) {
+void GameCore::Random::Read(Serialization::IStream& kStream) {
     Reset(0);
-    (void)Simulation::read_word(input); // Version is consumed but ignored.
-    seed = Simulation::read_word(input);
-    calls = Simulation::read_word(input);
-    resets = Simulation::read_word(input);
-    sync = Simulation::read_byte(input);
-    if (Simulation::read_byte(input)) {
-        // XP2 creates a temporary vector and destroys it immediately.
-        const auto count = Simulation::read_word(input);
-        for (std::uint32_t i = 0; i < count; ++i) (void)Simulation::read_word(input);
+    uint32 uiVersion;
+    kStream >> uiVersion;
+    kStream >> m_ulRandomSeed;
+    kStream >> m_ulCallCount;
+    kStream >> m_ulResetCount;
+    kStream >> m_bSynchronous;
+    bool bHasSeedHistory;
+    kStream >> bHasSeedHistory;
+    if (bHasSeedHistory) {
+        SeedHistory kSeedHistory;
+        kStream >> kSeedHistory;
     }
 }
 
-// Linux XP2 RVA 0x2d48a90
-std::istream& operator>>(std::istream& input, Random& random) {
-    random.Read(input);
-    return input;
+// Linux XP2 RVA 0x2d48c40
+GameCore::Random::Random(bool) : m_ulRandomSeed(0), m_ulCallCount(0), m_ulResetCount(0),
+                                 m_uiLockCount(0), m_bSynchronous(false) {}
+
+// Linux XP2 RVA 0x2d48c10
+GameCore::Random::Random() : m_ulRandomSeed(0), m_ulCallCount(0), m_ulResetCount(0),
+                             m_uiLockCount(0), m_bSynchronous(false) {
+    Reset(0);
 }
 
-// Linux XP2 RVA 0x2d48a00
-std::ostream& operator<<(std::ostream& output, const Random& random) {
-    random.Write(output);
-    return output;
+// Linux XP2 RVA 0x2d48c60
+GameCore::Random::Random(const Random& kSource)
+    : m_ulRandomSeed(kSource.m_ulRandomSeed), m_ulCallCount(kSource.m_ulCallCount),
+      m_ulResetCount(kSource.m_ulResetCount), m_uiLockCount(0),
+      m_bSynchronous(kSource.m_bSynchronous) {}
+
+// Linux XP2 RVA 0x2d48c30
+void GameCore::Random::Reset(SeedType ulSeed) {
+    m_ulRandomSeed = ulSeed;
+    ++m_ulResetCount;
 }
 
-} // namespace GameCore
-
-namespace Simulation {
-
-void random_command(std::istream& input, std::ostream& output, std::array<GameCore::Random, 4>& streams) {
-    const auto opcode = read_number(input, "op");
-    const auto stream_index = read_number(input, "stream");
-    const auto argument = read_number(input, "arg");
-    const auto supplied_seed = read_number(input, "seed");
-    const auto supplied_calls = read_number(input, "calls");
-    const auto supplied_resets = read_number(input, "resets");
-    const auto supplied_locks = read_number(input, "locks");
-    const auto supplied_sync = read_number(input, "sync");
-
-    if (stream_index >= streams.size() || supplied_sync > 255) {
-        throw std::invalid_argument("random stream index or sync byte out of range");
-    }
-    if (opcode > 6 && (opcode < 10 || opcode > 14)) {
-        throw std::invalid_argument("unsupported random command opcode");
-    }
-
-    GameCore::Random state;
-    if (opcode <= 6) {
-        state.seed = supplied_seed;
-        state.calls = supplied_calls;
-        state.resets = supplied_resets;
-        state.locks = supplied_locks;
-        state.sync = static_cast<std::uint8_t>(supplied_sync);
-    } else {
-        state = streams[stream_index];
-    }
-
-    unsigned result = 0;
-    std::size_t consumed = 0;
-    std::string hex;
-    const auto operation = opcode <= 6 ? opcode : opcode - 10;
-    switch (operation) {
-    case 0:
-        result = state.Get(static_cast<std::uint16_t>(argument));
-        break;
-    case 1:
-        state.Reset(argument);
-        break;
-    case 2:
-        state.Initialize(argument);
-        break;
-    case 3:
-        state.Lock();
-        break;
-    case 4:
-        state.Unlock();
-        break;
-    case 5: {
-        std::ostringstream binary;
-        state.Write(binary);
-        const auto bytes = binary.str();
-        consumed = bytes.size();
-        hex = hex_bytes(bytes);
-        break;
-    }
-    case 6: {
-        if (argument < SerializedRandom{}.size() || argument > 64) {
-            throw std::invalid_argument("random read byte count must be in 18..64");
-        }
-        std::string bytes;
-        bytes.reserve(argument);
-        for (std::uint32_t index = 0; index < argument; ++index) {
-            bytes.push_back(read_hex_byte(input));
-        }
-        std::istringstream binary(bytes);
-        state.Read(binary);
-        consumed = static_cast<std::size_t>(binary.tellg());
-        break;
-    }
-    }
-
-    std::string extra;
-    if (input >> extra || !input.eof() || input.bad()) {
-        throw std::invalid_argument("invalid trailing random command input");
-    }
-
-    streams[stream_index] = state;
-    output << result << ' ' << state.seed << ' ' << state.calls << ' ' << state.resets << ' '
-           << state.locks << ' ' << static_cast<unsigned>(state.sync) << ' ' << consumed << ' '
-           << hex << '\n';
-}
-
-} // namespace Simulation
-
-namespace GameCore {
-
-// XP2 pending 0x2d48bb0
-AutoVariableString Random::toString() const {
-    /* XP2 assembly
-    0x2d48bb0: push   r14
-    0x2d48bb2: push   rbx
-    0x2d48bb3: push   rax
-    0x2d48bb4: mov    rbx,rsi
-    0x2d48bb7: mov    r14,rdi
-    0x2d48bba: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
-    0x2d48bbf: mov    esi,0x100
-    0x2d48bc4: mov    rdi,r14
-    0x2d48bc7: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2d48bcc: mov    edx,DWORD PTR [rbx+0x8]
-    0x2d48bcf: mov    ecx,DWORD PTR [rbx+0xc]
-    0x2d48bd2: mov    r8d,DWORD PTR [rbx+0x10]
-    0x2d48bd6: movzx  r9d,BYTE PTR [rbx+0x18]
-    0x2d48bdb: lea    rsi,[rip+0x24019a]        # 2f88d7c <GameSummaryRepository_CurrentVersion+0x170c>
-    0x2d48be2: xor    eax,eax
-    0x2d48be4: mov    rdi,r14
-    0x2d48be7: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
-    0x2d48bec: mov    rax,r14
-    0x2d48bef: add    rsp,0x8
-    0x2d48bf3: pop    rbx
-    0x2d48bf4: pop    r14
-    0x2d48bf6: ret
-    0x2d48bf7: mov    rbx,rax
-    0x2d48bfa: mov    rdi,r14
-    0x2d48bfd: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2d48c02: mov    rdi,rbx
-    0x2d48c05: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d48bb0);
+// Linux XP2 RVA 0x2d48c90
+bool GameCore::Random::operator==(const Random& kSource) const {
+    return m_ulRandomSeed == kSource.m_ulRandomSeed;
 }
 
 // Linux XP2 RVA 0x2d48cb0
 // Linux XP2 RVA 0x2d48cd0
-Random::~Random() = default;
+GameCore::Random::~Random() { Uninitialize(); }
 
-// Linux XP2 RVA 0x2d48cc0
-void Random::Uninitialize() {}
+// Linux XP2 RVA 0x2d48cf0
+void GameCore::Random::Initialize(SeedType ulSeed) {
+    Reset(ulSeed);
+    m_ulCallCount = 0;
+    m_ulResetCount = 0;
+    m_uiLockCount = 0;
 
-// Linux XP2 RVA 0x2d48d50
-void Random::RecordCallStack() {}
+    auto* pkLogging = Context::Globals::GetLogging();
+    pkLogging->SetLogFileName(0xfcf144abu, L"RandCalls.csv", 0,
+                              "Game Turn, Range, Value, Seed, Type, Location");
+    Context::Globals::GetLogging()->SetTypeEnabled(0xfcf144abu, true);
+}
+
+// Linux XP2 RVA 0x2d48d60
+GameCore::Random::IntRange GameCore::Random::Get(IntRange usNum, const char* pszLog) {
+    ++m_ulCallCount;
+    const SeedType ulNextSeed = m_ulRandomSeed * 0x41c64e6du + 0x3039u;
+    const IntRange usValue = static_cast<IntRange>(((ulNextSeed >> 16) * usNum) >> 16);
+
+    auto* pkLogFile = Context::Globals::GetLogging()->GetLogFile(0xfcf144abu);
+    if (pkLogFile && pkLogFile->IsEnabled() && m_bSynchronous) {
+        auto* pkGame = Context::Globals::GetGame();
+        pkLogFile->Message("%d, %u, %u, %u, %s, %s\n",
+                           pkGame->GetCurrentGameTurn(), usNum, usValue, GetSeed(),
+                           m_bSynchronous ? "sync" : "async",
+                           pszLog ? pszLog : "Unknown");
+    }
+
+    m_ulRandomSeed = ulNextSeed;
+    return usValue;
+}
+
+// Linux XP2 RVA 0x2d48e60
+GameCore::Random::SeedType GameCore::Random::GetSeed() const {
+    return m_ulRandomSeed;
+}
+
+// Linux XP2 RVA 0x2d48e70
+void GameCore::Random::Reseed(SeedType ulNewValue) {
+    ++m_ulResetCount;
+    m_ulRandomSeed = ulNewValue;
+}
+
+// Linux XP2 RVA 0x2d48ea0
+void GameCore::Random::Lock() {
+    ++m_uiLockCount;
+}
+
+// Linux XP2 RVA 0x2d48eb0
+void GameCore::Random::Unlock() {
+    if (m_uiLockCount != 0) {
+        --m_uiLockCount;
+    }
+}
 
 // Linux XP2 RVA 0x2d48ec0
-const Random::SeedHistory& Random::GetSeedHistory() const {
+const GameCore::Random::SeedHistory& GameCore::Random::GetSeedHistory() const {
     static const SeedHistory empty{};
     return empty;
 }
 
+// Linux XP2 RVA 0x2d48cc0
+void GameCore::Random::Uninitialize() {
+}
+
+// Linux XP2 RVA 0x2d48d50
+void GameCore::Random::RecordCallStack() {
+}
+
+// Linux XP2 RVA 0x2d48e80
+uint32 GameCore::Random::GetCallCount() const {
+    return m_ulCallCount;
+}
+
+// Linux XP2 RVA 0x2d48e90
+uint32 GameCore::Random::GetResetCount() const {
+    return m_ulResetCount;
+}
+
 // Linux XP2 RVA 0x2d48f30
-bool Random::GetCallStackDebuggingEnabled() const {
+bool GameCore::Random::GetCallStackDebuggingEnabled() const {
     return false;
 }
 
 // Linux XP2 RVA 0x2d48f40
-void Random::SetCallStackDebuggingEnabled(bool) {}
+void GameCore::Random::SetCallStackDebuggingEnabled(bool enabled) {
+}
 
 // Linux XP2 RVA 0x2d48f50
-void Random::ClearCallstacks() {}
+void GameCore::Random::ClearCallstacks() {
+}
 
-// Linux XP2 RVA 0x2d48c10
-Random::Random() noexcept : resets(0) { Reset(0); }
+namespace GameCore {
 
 // Linux XP2 RVA 0x2d48ca0
-bool Random::operator!=(const Random& other) const noexcept { return !(*this == other); }
+bool Random::operator!=(const GameCore::Random & other) const { return !(*this == other); }
 
 } // namespace GameCore
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2d4d030
-ScopedRandom::ScopedRandom(std::uint32_t initial_seed) noexcept : seed(0) { Reset(initial_seed); }
-
-// Linux XP2 RVA 0x2d4d040
-void ScopedRandom::Reset(std::uint32_t value) noexcept { seed = value; }
-
-// Linux XP2 RVA 0x2d4d070
-std::uint32_t ScopedRandom::GetSeed() const noexcept { return seed; }
-
-} // namespace Simulation

@@ -1,103 +1,115 @@
-#include "Simulation/CityTransfer/Roster.hpp"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
-#include "Simulation/Initialization/GrantPlayer.hpp"
-#include "GameCore/Game/Initialization.hpp"
-
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/MakeFormationData.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Formation/Instance.hpp"
-#include "GameCore/Unit/Operations/Movement.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Unit/Commands/EnterFormation.hpp"
+#include "GameCore/Unit/Commands/ExitFormation.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/MoveTo.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
+#include "GameCore/Unit/Operations/SwapUnits.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/IdList.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26d9c50
-ACTION_STATE MakeFormationNode::Update(NodeData& data, const Player::Instance& owner, BehaviorTree& tree) {
-    using enum ACTION_STATE;
-    std::vector<unsigned> ids;
-    owner.GetAiControlManager().GetMyUnits(tree.GetControlId(), ids);
-    auto* operation = tree.EditOperation();
-    if (!operation) return BT_ERROR;
-    auto& fields = data.get<MakeFormationData>();
-    if (auto* destroy = fields.DestroyFormation.Get(); destroy && *destroy) return BT_SUCCESS;
-    const auto hash = [](const SharedData<const String::Basic>& field) {
-        const auto* value = field.Get();
-        return value ? Utilities::MakeHash(value->c_str()) : UINT32_MAX;
-    };
-    const auto combat = hash(fields.CombatUnitTag);
-    const auto civilian = hash(fields.CivilianUnitTag);
-    const auto support = hash(fields.SupportUnitTag);
-    const auto naval = hash(fields.NavalUnitTag);
-    return operation->MatchUnitsForFormation(-1, combat, civilian, support, naval) ? BT_SUCCESS : BT_RUNNING;
-}
+ACTION_STATE MakeFormationNode::Update(NodeData & data, const Player::Instance & owner, BehaviorTree & currentTree) {
+    MakeFormationData & myData = data.MakeFormation;
+    IdList myUnits;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    Operation::Operation * const op = currentTree.EditOperation();
+    if (!op) return ACTION_STATE::BT_ERROR;
 
-// XP2 pending 0x26d9e00
-const char * MakeFormationNode::Log(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output) {
-    /* XP2 assembly
-    0x26d9e00: push   rbx
-    0x26d9e01: mov    rbx,rcx
-    0x26d9e04: lea    rsi,[rip+0x722f47]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x26d9e0b: mov    rdi,rbx
-    0x26d9e0e: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26d9e13: mov    rdi,rbx
-    0x26d9e16: pop    rbx
-    0x26d9e17: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26d9e00);
+    bool destroyFormation = false;
+    if (myData.DestroyFormation.Get()) destroyFormation = *myData.DestroyFormation.Get();
+    if (destroyFormation) return ACTION_STATE::BT_SUCCESS;
+
+    uint combatTag = UINT32_MAX;
+    if (myData.CombatUnitTag.Get()) {
+        combatTag = Utilities::MakeHash(myData.CombatUnitTag.Get()->c_str());
+    }
+    uint civilianTag = UINT32_MAX;
+    if (myData.CivilianUnitTag.Get()) {
+        civilianTag = Utilities::MakeHash(myData.CivilianUnitTag.Get()->c_str());
+    }
+    uint supportTag = UINT32_MAX;
+    if (myData.SupportUnitTag.Get()) {
+        supportTag = Utilities::MakeHash(myData.SupportUnitTag.Get()->c_str());
+    }
+    uint navalTag = UINT32_MAX;
+    if (myData.NavalUnitTag.Get()) {
+        navalTag = Utilities::MakeHash(myData.NavalUnitTag.Get()->c_str());
+    }
+
+    return op->MatchUnitsForFormation(-1, combatTag, civilianTag, supportTag, navalTag)
+        ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_RUNNING;
 }
 
 // Linux XP2 RVA 0x26d9e20
-void MakeFormationNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Player::Instance& player) {
-    auto* operation = tree.EditOperation();
-    auto& game = *player.game;
-    if (!player.IsAI(game.config)) return;
-    std::vector<unsigned> ids;
-    player.GetAiControlManager().GetMyUnits(tree.GetControlId(), ids);
+void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
+    MakeFormationData & myData = data.MakeFormation;
+    Operation::Operation * op = currentTree.EditOperation();
+    if (player.IsHuman()) return;
 
-    auto operations = [&](Unit::Instance& unit) -> Unit::Operations::Manager& {
-        return game.commands->worlds.formation->operations(unit);
-    };
-    auto tryCommand = [&](Unit::Instance& unit, const Unit::Commands::Request& request) {
-        Simulation::UnitCommands::Actor actor{operations(unit), unit, nullptr, &game.processor};
-        if (game.commands->CanStart(actor, request, false, nullptr))
-            game.commands->Start(actor, request);
-    };
-    if (auto* destroy = data.get<MakeFormationData>().DestroyFormation.Get(); destroy && *destroy) {
-        Unit::Commands::Request request;
-        Unit::Commands::ExitFormation::MakeRequests(*game.commands, request);
-        for (unsigned id : ids) {
-            auto* unit = player.EditUnits()->FindByID(id);
-            const auto* group = player.GetUnits()->movement.GetFormation(unit->GetID());
-            if (Simulation::FormationCommands::GetUnitCount(*group) >= 2) tryCommand(*unit, request);
-        }
-        return;
-    }
+    IdList myUnits;
+    player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
 
-    unsigned partner = UINT32_MAX;
-    auto location = PlotCoord::Default();
-    for (unsigned id : ids) {
-        if (!operation->DoesUnitNeedFormation(id, partner, location)) continue;
-        auto* unit = player.EditUnits()->FindByID(id);
-        if (unit->GetLocation() != location) {
-            player.roster->manager.SetProcessedTurn(unit->GetID(), true);
-            auto& manager = operations(*unit);
-            manager.Add(Unit::Operations::MoveTo::MakeRequest(manager.context, location.x, location.y, 0));
+    bool destroyFormation = myData.DestroyFormation.Get() ? *myData.DestroyFormation.Get() : false;
+    if (destroyFormation) {
+        Unit::Commands::Request exitFormation;
+        Unit::Commands::ExitFormation::MakeRequests(&exitFormation);
+        for (unsigned int unitId : myUnits) {
+            Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (unit->GetFormation()->GetUnitCount() > 1 &&
+                Unit::Commands::Manager::Edit().CanStart(unit, exitFormation, false, nullptr)) {
+                Unit::Commands::Manager::Edit().Start(unit, exitFormation);
+            }
         }
-        auto* other = player.EditUnits()->FindByID(partner);
-        if (other->GetLocation() != unit->GetLocation()) {
-            player.roster->manager.SetProcessedTurn(other->GetID(), true);
-            const auto target = unit->GetLocation();
-            auto& swap = operations(*other);
-            swap.Add(Unit::Operations::SwapUnits::MakeRequest(*swap.context.registry, target.x, target.y, 0));
-            auto& move = operations(*other);
-            move.Add(Unit::Operations::MoveTo::MakeRequest(move.context, target.x, target.y, 0));
-        }
-        if (unit->GetLocation() == other->GetLocation()) {
-            Unit::Commands::Request request;
-            if (Unit::Commands::EnterFormation::MakeRequests(*game.commands, player.GetID(), partner, request))
-                tryCommand(*unit, request);
+    } else {
+        IDType unitPair = UINT32_MAX;
+        PlotCoord formationLocation;
+        for (unsigned int unitId : myUnits) {
+            if (op->DoesUnitNeedFormation(unitId, unitPair, formationLocation)) {
+                Unit::Instance * unit = player.GetUnits().Find(unitId);
+                if (unit->GetLocation() != formationLocation) {
+                    unit->SetProcessedTurn(true);
+                    Unit::Operations::Manager::Edit().Add(
+                        unit, Unit::Operations::MoveTo::MakeRequest(
+                            formationLocation.x, formationLocation.y, 0), Unit::Operations::USE_REQUEST);
+                }
+
+                Unit::Instance * partner = player.GetUnits().Find(unitPair);
+                if (partner->GetLocation() != unit->GetLocation()) {
+                    partner->SetProcessedTurn(true);
+                    PlotCoord unitLocation(unit->GetLocation());
+                    Unit::Operations::Manager::Edit().Add(
+                        partner, Unit::Operations::SwapUnits::MakeRequest(
+                            unitLocation.x, unitLocation.y, 0), Unit::Operations::USE_REQUEST);
+                    Unit::Operations::Manager::Edit().Add(
+                        partner, Unit::Operations::MoveTo::MakeRequest(
+                            unitLocation.x, unitLocation.y, 0), Unit::Operations::USE_REQUEST);
+                }
+
+                if (unit->GetLocation() == partner->GetLocation()) {
+                    Unit::Commands::Request enterFormation;
+                    if (Unit::Commands::EnterFormation::MakeRequests(
+                            player.GetID(), unitPair, &enterFormation) &&
+                        Unit::Commands::Manager::Edit().CanStart(unit, enterFormation, false, nullptr)) {
+                        Unit::Commands::Manager::Edit().Start(unit, enterFormation);
+                    }
+                }
+            }
         }
     }
 }
