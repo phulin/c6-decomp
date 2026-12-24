@@ -1,4 +1,6 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableArithmetic.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
@@ -93,6 +95,14 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Cities.inl"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/AI/GrandStrategic.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/Technology.inl"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
@@ -1171,6 +1181,8 @@ void Military::UpdateOps() {
 
 // Linux XP2 RVA 0x214a360
 void Military::AnalyzeForces() {
+    using Definitions::GetUnitDefinitions;
+
     const GameCore::Map::Instance* map = Context::Globals::GetMap();
     const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& primaryRegions =
         m_player->GetGrandStrategicAI().GetPrimaryRegions();
@@ -1178,7 +1190,7 @@ void Military::AnalyzeForces() {
 
     if (m_player->IsMajor()) {
         m_desiredNumExplorers =
-            m_scoutUsePreferences.get()[static_cast<unsigned long>(DEFAULT_LAND_SCOUTS)].AsInt();
+            m_scoutUsePreferences.get()[static_cast<int>(DEFAULT_LAND_SCOUTS)].AsInt();
         int underExploredPrimaryRegions = 0;
         bool isAreaUnderexplored = false;
         for (const unsigned int& regionId : primaryRegions) {
@@ -1191,151 +1203,161 @@ void Military::AnalyzeForces() {
                     isAreaUnderexplored = true;
             }
         }
-        m_desiredNumExplorers = m_desiredNumExplorers.get() +
-            (m_scoutUsePreferences.get()[static_cast<unsigned long>(LAND_SCOUTS_PER_PRIMARY_REGION)] *
+        m_desiredNumExplorers +=
+            (m_scoutUsePreferences.get()[static_cast<int>(LAND_SCOUTS_PER_PRIMARY_REGION)] *
              FixedPoint(underExploredPrimaryRegions)).AsInt();
         if (isAreaUnderexplored) ++m_desiredNumExplorers;
 
-        int underExploredSecondaryRegions = 0;
         const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& secondaryRegions =
             m_player->GetGrandStrategicAI().GetSecondaryRegions();
+        int underExploredSecondaryRegions = 0;
         for (const unsigned int& regionId : secondaryRegions) {
             if (targets.GetRegionPercentRevealed(regionId) <= 0.5f)
                 ++underExploredSecondaryRegions;
         }
-        m_desiredNumExplorers = m_desiredNumExplorers.get() +
-            (m_scoutUsePreferences.get()[static_cast<unsigned long>(LAND_SCOUTS_PER_SECONDARY_REGION)] *
+        m_desiredNumExplorers +=
+            (m_scoutUsePreferences.get()[static_cast<int>(LAND_SCOUTS_PER_SECONDARY_REGION)] *
              FixedPoint(underExploredSecondaryRegions)).AsInt();
 
         m_desiredNumNavalExplorers =
-            m_scoutUsePreferences.get()[static_cast<unsigned long>(DEFAULT_NAVAL_SCOUTS)].AsInt();
-        if (m_player->GetCities().GetCapitalCity()) {
-            if (m_player->GetCities().GetCapitalCity()->GetPlot()->GetArea()->GetID() != UINT32_MAX &&
-                targets.GetAreaPercentRevealed(
-                    m_player->GetCities().GetCapitalCity()->GetPlot()->GetArea()->GetID()) > 0.5f) {
-                m_desiredNumNavalExplorers = m_desiredNumNavalExplorers.get() +
-                    m_scoutUsePreferences.get()[
-                        static_cast<unsigned long>(NAVAL_SCOUTS_FOR_WORLD_EXPLORATION)].AsInt();
-            }
+            m_scoutUsePreferences.get()[static_cast<int>(DEFAULT_NAVAL_SCOUTS)].AsInt();
+        int homeArea = m_player->GetCities().GetCapitalCity()
+            ? static_cast<int>(m_player->GetCities().GetCapitalCity()->GetPlot()->GetArea()->GetID())
+            : -1;
+        if (homeArea != -1 && m_player->GetTargets().GetAreaPercentRevealed(homeArea) > 0.5f) {
+            m_desiredNumNavalExplorers += m_scoutUsePreferences.get()[
+                static_cast<int>(NAVAL_SCOUTS_FOR_WORLD_EXPLORATION)].AsInt();
         }
 
         const GameCore::Game::Eras& gameEras = GameCore::Game::Eras::Get();
-        m_desiredNumExplorers = m_desiredNumExplorers.get() +
-            gameEras.GetPlayerEraScorePerContinentDiscovered(m_player->GetID()) +
+        m_desiredNumExplorers += gameEras.GetPlayerEraScorePerContinentDiscovered(m_player->GetID()) +
             gameEras.GetPlayerEraScorePerNaturalWonderDiscovered(m_player->GetID());
-        m_desiredNumNavalExplorers = m_desiredNumNavalExplorers.get() +
+        m_desiredNumNavalExplorers +=
             (gameEras.GetPlayerEraScorePerContinentDiscovered(m_player->GetID()) +
-             gameEras.GetPlayerEraScorePerNaturalWonderDiscovered(m_player->GetID())) / 2;
+             gameEras.GetPlayerEraScorePerNaturalWonderDiscovered(m_player->GetID())) >> 1;
 
         AnalyzeExplorers();
         int maxNumExplorers = std::min(
             3, static_cast<int>(m_player->GetUnits().GetCount()) + 1 - m_currentExplorers.get());
         if (m_player->GetCities().GetList().Size() == 0) {
-            m_desiredNumExplorers = m_desiredNumExplorers.get() + 2;
+            m_desiredNumExplorers += 2;
             maxNumExplorers = m_desiredNumExplorers.get();
         }
-        m_currentExplorers = std::min(maxNumExplorers, m_desiredNumExplorers.get());
-        m_currentNavalExplorers = std::min(maxNumExplorers, m_desiredNumNavalExplorers.get());
+        m_desiredNumExplorers = std::min(m_desiredNumExplorers.get(), maxNumExplorers);
+        m_desiredNumNavalExplorers = std::min(m_desiredNumNavalExplorers.get(), maxNumExplorers);
     }
 
-    m_pseudoYieldPreferences.edit()[static_cast<unsigned long>(GameCore::PSEUDOYIELD_UNIT_EXPLORER)] =
-        m_desiredNumExplorers.get() - 1 - m_currentExplorers.get();
-    m_pseudoYieldPreferences.edit()[static_cast<unsigned long>(GameCore::PSEUDOYIELD_UNIT_NAVAL_COMBAT)] =
-        m_desiredNumNavalExplorers.get() - 1 - m_currentNavalExplorers.get();
+    m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_EXPLORER)] =
+        m_desiredNumExplorers - 1 - m_currentExplorers.get();
+    m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_NAVAL_COMBAT)] =
+        m_desiredNumNavalExplorers - 1 - m_currentNavalExplorers.get();
 
-    const GameCore::AI::CivKnowledge& knowledge = targets.GetKnowledgeBase();
+    const GameCore::AI::CivKnowledge& knowledge = m_player->GetTargets().GetKnowledgeBase();
     GameCore::AI::CivKnowledge::ArmyInfo playerArmy;
-    m_regionalCombatStrength = 0;
-    m_regionalEnemyStrength = 0;
-    m_regionalOtherStrength = 0;
+    m_regionalEnemyStrength = m_regionalCombatStrength = m_regionalOtherStrength = 0;
+
+    int numUnitTypes = GetUnitDefinitions().GetCount();
+    ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0>> unitEfficiencies;
+    m_mostDesiredTech = GameCore::TechTypes{-1};
+    FixedPoint bestEfficiency(0);
     const GameCore::AI::UnitProduction& efficiencies =
         m_player->GetGrandStrategicAI().GetUnitProduction();
-    const int maxMeleeStrength = m_player->GetStats().GetMaxMeleeStrengthTrained();
-    const int maxRangedStrength = m_player->GetStats().GetMaxRangedStrengthTrained();
-    const int referenceMilitaryStrength = std::max(1, std::max(maxMeleeStrength, maxRangedStrength));
-    const int numUnitTypes = Definitions::GetUnitDefinitions().GetCount();
-    ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0>> unitEfficiencies;
-    const int numCities = m_player->GetCities().GetCount();
+
+    const int OBSOLETE_STRENGTH_DELTA = 20;
+    int referenceMilitaryStrength = std::max(m_player->GetStats().GetMaxMeleeStrengthTrained(),
+                                             m_player->GetStats().GetMaxRangedStrengthTrained());
+    referenceMilitaryStrength = std::max(referenceMilitaryStrength, 1);
+    unsigned int desiredMilitaryStrength = referenceMilitaryStrength * m_player->GetCities().GetCount();
     FixedPoint minMilitaryPreference(-0.5f);
 
     for (GameCore::Player::Instance* const& livingPlayer :
          GameCore::Player::Manager::GetInstance().GetAlive()) {
         if (!livingPlayer->IsAlive()) continue;
-        const GameCore::PlayerTypes player = livingPlayer->GetID();
-        int& regionalStrength = m_regionalMilitaryStrength.edit()[
-            static_cast<unsigned long>(player)];
-        regionalStrength = 0;
+
+        GameCore::PlayerTypes player = livingPlayer->GetID();
         playerArmy.clear();
         unitEfficiencies.clear();
-        unitEfficiencies.assign(static_cast<unsigned int>(numUnitTypes), 0.0f);
-        for (const unsigned int& regionId : primaryRegions) {
-            knowledge.GetFullArmyIn(player, nullptr,
-                map->GetRegions().Get(static_cast<int>(regionId)), playerArmy, 2);
+        unitEfficiencies.assign(static_cast<unsigned>(numUnitTypes), 0.0f);
+        m_regionalMilitaryStrength.edit()[static_cast<size_t>(player)] = 0;
+        for (unsigned int regionId : primaryRegions) {
+            const auto* mapRegion = map->GetRegions().Get(static_cast<int>(regionId));
+            knowledge.GetFullArmyIn(player, nullptr, mapRegion, playerArmy, 2);
             for (const GameCore::AI::CivKnowledge::ArmyUnitInfo& unitInfo : playerArmy) {
-                const unsigned int unitType = static_cast<unsigned int>(unitInfo.UnitType);
-                if (std::max(
-                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
-                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat()) + 20 >
-                    referenceMilitaryStrength) {
-                    regionalStrength += static_cast<int>(unitInfo.Num * std::max(
-                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
-                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat()));
-                }
+                // XP2 reads the selected combat stat again after the comparison.
+                int unitCombatStrength =
+                    GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType))->GetCombat() >
+                    GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType))->GetRangedCombat()
+                        ? GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType))->GetCombat()
+                        : GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType))->GetRangedCombat();
+                if (unitCombatStrength + OBSOLETE_STRENGTH_DELTA > referenceMilitaryStrength)
+                    m_regionalMilitaryStrength.edit()[static_cast<size_t>(player)] +=
+                        unitInfo.Num * unitCombatStrength;
             }
         }
 
-        if (player == m_player->GetID()) {
-            m_regionalCombatStrength = regionalStrength;
-            for (const GameCore::City::Instance& city : m_player->GetCities()) {
-                const GameCore::UnitTypes buildingUnit =
-                    city.GetBuildQueue().GetCurrentProductionUnit();
-                if (buildingUnit == GameCore::UnitTypes{-1}) continue;
-                const unsigned int unitType = static_cast<unsigned int>(buildingUnit);
-                if (std::max(
-                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
-                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat()) + 20 >
-                    referenceMilitaryStrength) {
-                    m_regionalCombatStrength = m_regionalCombatStrength.get() + std::max(
-                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
-                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat());
+        if (m_player->IsAtWarWith(player) || m_playerRivals.get().at(static_cast<size_t>(player))) {
+            if (!livingPlayer->IsBarbarian()) minMilitaryPreference += FixedPoint(0.5f);
+            m_regionalEnemyStrength =
+                m_regionalEnemyStrength.get() > m_regionalMilitaryStrength.get()[static_cast<size_t>(player)]
+                    ? m_regionalEnemyStrength.get()
+                    : m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
+        } else if (m_player->GetID() == player) {
+            m_regionalCombatStrength = m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
+            for (const GameCore::City::Instance& city : m_player->GetCities().GetList()) {
+                GameCore::UnitTypes buildingUnit = city.GetBuildQueue().GetCurrentProductionUnit();
+                if (buildingUnit != GameCore::UnitTypes{-1}) {
+                    int unitCombatStrength =
+                        GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetCombat() >
+                        GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetRangedCombat()
+                            ? GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetCombat()
+                            : GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetRangedCombat();
+                    if (unitCombatStrength + OBSOLETE_STRENGTH_DELTA > referenceMilitaryStrength) {
+                        m_regionalCombatStrength +=
+                            (GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetCombat() >
+                             GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetRangedCombat()
+                                 ? GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetCombat()
+                                 : GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetRangedCombat());
+                    }
                 }
             }
-        } else if (m_player->IsAtWarWith(player) ||
-                   m_playerRivals.get().at(static_cast<unsigned long>(player))) {
-            if (!livingPlayer->IsBarbarian()) minMilitaryPreference += FixedPoint(0.5f);
-            if (regionalStrength > m_regionalEnemyStrength.get())
-                m_regionalEnemyStrength = regionalStrength;
         } else {
-            if (m_prepareForWarWith.get().at(static_cast<unsigned long>(player)))
+            if (m_prepareForWarWith.get()[static_cast<size_t>(player)])
                 minMilitaryPreference += FixedPoint(0.25f);
-            if (regionalStrength > m_regionalOtherStrength.get())
-                m_regionalOtherStrength = regionalStrength;
+            m_regionalOtherStrength =
+                m_regionalOtherStrength.get() > m_regionalMilitaryStrength.get()[static_cast<size_t>(player)]
+                    ? m_regionalOtherStrength.get()
+                    : m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
         }
     }
 
+    bool hasCityUnderThreat = false;
+    for (const GameCore::City::Instance& city : m_player->GetCities())
+        hasCityUnderThreat |= city.GetCityBuildAI().IsUnderThreat();
+
+    const int CITY_LOSS_TURNS = 15;
     m_onWarFooting = false;
-    if (!m_turnsCitiesTaken.get().empty() && m_player->IsMajor()) {
-        const int currentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        const int currentScale = Rules::Economic::Get().AdjustForGameSpeed(15);
-        int scaledCityLoss = currentScale;
+    if (m_turnsCitiesTaken.get().size() > 0 && m_player->IsMajor()) {
+        int currentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        int scaledCityLoss = Rules::Economic::Get().AdjustForGameSpeed(CITY_LOSS_TURNS);
+        int currentScale = scaledCityLoss;
         int numCitiesLost = 0;
         const int* lastCityLost = m_turnsCitiesTaken.get().end();
         while (lastCityLost != m_turnsCitiesTaken.get().begin()) {
             --lastCityLost;
-            if (*lastCityLost + scaledCityLoss > currentGameTurn) {
+            if (*lastCityLost + currentScale > currentGameTurn) {
                 ++numCitiesLost;
-                scaledCityLoss += currentScale;
+                currentScale += scaledCityLoss;
             }
         }
-        if (numCitiesLost && m_player->GetDiplomacy().NumMajorCivWars() > 0) {
-            const int baseline = m_player->GetStats().GetMaxMeleeStrengthTrained();
-            const int regionalStrengthNeeded = m_regionalEnemyStrength.get() -
-                baseline * (numCitiesLost * numCitiesLost + 1);
+        const auto& playerDiplo = m_player->GetDiplomacy();
+        const int referenceStrength = m_player->GetStats().GetMaxMeleeStrengthTrained();
+        int regionalStrengthNeeded = m_regionalCombatStrength.get() -
+            referenceStrength * (numCitiesLost * numCitiesLost + 1);
+        if (numCitiesLost > 0 && playerDiplo.NumMajorCivWars() > 0) {
             for (GameCore::Player::Instance* const& majorCiv :
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                const GameCore::PlayerTypes opponent = majorCiv->GetID();
-                if (m_player->GetDiplomacy().IsAtWarWith(opponent) &&
-                    m_regionalMilitaryStrength.get()[static_cast<unsigned long>(opponent)] >=
+                if (playerDiplo.IsAtWarWith(majorCiv->GetID()) &&
+                    m_regionalMilitaryStrength.get()[static_cast<size_t>(majorCiv->GetID())] >=
                         regionalStrengthNeeded) {
                     m_onWarFooting = true;
                     break;
@@ -1344,38 +1366,39 @@ void Military::AnalyzeForces() {
         }
     }
 
-    bool hasCityUnderThreat = false;
-    for (const GameCore::City::Instance& city : m_player->GetCities())
-        hasCityUnderThreat |= city.GetCityBuildAI().IsUnderThreat();
     m_genericUnitPreference = FixedPoint(0);
-    FixedPoint& combatPreference = m_pseudoYieldPreferences.edit()[
-        static_cast<unsigned long>(GameCore::PSEUDOYIELD_UNIT_COMBAT)];
-    combatPreference = 0;
+    m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] = 0;
 
-    const int ownStrength = m_regionalCombatStrength.get();
-    const int enemyStrength = m_regionalEnemyStrength.get();
-    const int otherStrength = m_regionalOtherStrength.get();
-    const int deficit = numCities * referenceMilitaryStrength - ownStrength;
-    if (enemyStrength > ownStrength) {
-        combatPreference = float(enemyStrength - ownStrength) * 0.05f;
-    } else if (deficit > 0) {
-        combatPreference = deficit / referenceMilitaryStrength;
-    } else if (ownStrength - 20 > enemyStrength) {
-        if (ownStrength + 60 < otherStrength) {
-            combatPreference = std::min(
-                float(otherStrength - ownStrength - 60) * 0.025f, 2.0f);
+    if (m_regionalCombatStrength.get() < m_regionalEnemyStrength.get()) {
+        m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] =
+            0.05f * (m_regionalEnemyStrength.get() - m_regionalCombatStrength.get());
+    } else if (m_regionalCombatStrength.get() < static_cast<int>(desiredMilitaryStrength)) {
+        m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] =
+            FixedPoint((static_cast<int>(desiredMilitaryStrength) - m_regionalCombatStrength.get()) /
+                       referenceMilitaryStrength);
+    } else if (m_regionalCombatStrength - 20 > m_regionalEnemyStrength.get()) {
+        if (m_regionalCombatStrength + 60 < m_regionalOtherStrength.get()) {
+            m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] =
+                std::min(2.0f, (m_regionalOtherStrength.get() - m_regionalCombatStrength.get() - 60) * 0.025f);
         } else {
-            combatPreference = std::min(
-                float(enemyStrength - std::max(ownStrength, otherStrength - 60)) * 0.025f,
-                3.0f);
+            int baseline = m_regionalCombatStrength.get() > m_regionalOtherStrength - 60
+                ? m_regionalCombatStrength.get() : m_regionalOtherStrength - 60;
+            m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] =
+                std::min(3.0f, (m_regionalEnemyStrength.get() - baseline) * 0.025f);
         }
     }
-    if (combatPreference < -minMilitaryPreference)
-        combatPreference = 0;
-    else if (combatPreference < minMilitaryPreference)
-        combatPreference = minMilitaryPreference;
-    if (!hasCityUnderThreat && !m_onWarFooting.get() && combatPreference > FixedPoint(2))
-        combatPreference = 2;
+    if (m_pseudoYieldPreferences.get()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] <
+        -minMilitaryPreference) {
+        m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] = 0;
+    } else {
+        m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] = std::max(
+            m_pseudoYieldPreferences.get()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)],
+            minMilitaryPreference);
+    }
+    if (!hasCityUnderThreat && !m_onWarFooting.get()) {
+        m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] = std::min(
+            m_pseudoYieldPreferences.get()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)], FixedPoint(2));
+    }
 
     int cityDefendersNeeded = 0;
     for (const GameCore::City::Instance& city : m_player->GetCities())
@@ -1383,42 +1406,42 @@ void Military::AnalyzeForces() {
     const FixedPointT<8> standingArmyValue = ValueManager::NormalizePseudoYields(
         FixedPoint(1), GameCore::PSEUDOYIELD_STANDING_ARMY_VALUE, m_player,
         GameCore::PlayerTypes{-1});
-    combatPreference += standingArmyValue * FixedPoint(cityDefendersNeeded);
-    const int numCurrentWars = m_player->GetDiplomacy().NumMajorCivWars();
-    m_pseudoYieldPreferences.edit()[static_cast<unsigned long>(GameCore::PSEUDOYIELD_NUCLEAR_WEAPON)] =
-        float(numCurrentWars) * 0.5f;
+    m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] +=
+        standingArmyValue * FixedPoint(cityDefendersNeeded);
+    m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_NUCLEAR_WEAPON)] =
+        0.5f * m_player->GetDiplomacy().NumMajorCivWars();
 
     m_mostDesiredTech = GameCore::TechTypes{-1};
-    FixedPoint bestEfficiency(0);
     for (const GameCore::AI::UnitEfficiencyInfo& unitEfficiency : efficiencies) {
-        if (unitEfficiency.CanBuild || !(unitEfficiency.EfficiencyAgainstAllEnemies > bestEfficiency) ||
-            unitEfficiency.IsNaval) continue;
-        const unsigned int unitType = static_cast<unsigned int>(unitEfficiency.UnitType);
-        const GameCore::Definition::Technology* prereqTech =
-            Definitions::GetUnitDefinitions().At(unitType)->GetPrereqTechReference();
-        if (!prereqTech) continue;
-        if (!m_player->GetTechs().CanResearch(
-                GameCore::TechTypes(prereqTech->GetCollectionIndex()))) continue;
-        m_mostDesiredTech = GameCore::TechTypes(Definitions::GetUnitDefinitions().At(
-            unitType)->GetPrereqTechReference()->GetCollectionIndex());
-        bestEfficiency = unitEfficiency.EfficiencyAgainstAllEnemies;
+        if (!unitEfficiency.CanBuild) {
+            FixedPoint eff = unitEfficiency.EfficiencyAgainstAllEnemies;
+            if (eff > bestEfficiency && !unitEfficiency.IsNaval) {
+                const auto& prereqTech = GetUnitDefinitions().At(
+                    static_cast<unsigned>(unitEfficiency.UnitType))->GetPrereqTechReference();
+                if (prereqTech && m_player->GetTechs().CanResearch(
+                        GameCore::TechTypes(prereqTech->GetCollectionIndex()))) {
+                    m_mostDesiredTech = GameCore::TechTypes(GetUnitDefinitions().At(
+                        static_cast<unsigned>(unitEfficiency.UnitType))->GetPrereqTechReference()->GetCollectionIndex());
+                    bestEfficiency = eff;
+                }
+            }
+        }
     }
 
     GameCore::Interfaces::ILogFile1* log =
         Context::Globals::GetLogging()->GetLogFile(0xad8594ccu);
     if (log && log->IsEnabled()) {
-        const GameCore::TechTypes desiredTech = m_mostDesiredTech.get();
-        const char* desiredTechName = "NO_TECH";
-        if (desiredTech != GameCore::TechTypes{-1})
-            desiredTechName = Definitions::GetTechnologyDefinitions().At(
-                static_cast<unsigned int>(desiredTech))->GetTechnologyType();
         log->Message("%d, %d, %d, %d, %d, %d:%d, %d:%d, %s, %3.1f",
                      Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
                      m_regionalCombatStrength.get(), m_regionalEnemyStrength.get(),
                      m_regionalOtherStrength.get(), m_currentExplorers.get(),
-                     m_desiredNumExplorers.get(), m_currentNavalExplorers.get(),
-                     m_desiredNumNavalExplorers.get(), desiredTechName,
-                     combatPreference.AsFloat());
+                     m_currentNavalExplorers.get(), m_desiredNumExplorers.get(),
+                     m_desiredNumNavalExplorers.get(),
+                     m_mostDesiredTech != GameCore::TechTypes{-1}
+                         ? Definitions::GetTechnologyDefinitions().At(
+                               static_cast<unsigned>(m_mostDesiredTech.get()))->GetTechnologyType()
+                         : "NO_TECH",
+                     m_pseudoYieldPreferences.get()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)].AsFloat());
         if (m_onWarFooting.get())
             log->Message("%d, %d, WAR FOOTING",
                          Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID());
