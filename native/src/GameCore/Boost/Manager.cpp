@@ -882,19 +882,11 @@ bool Manager::CanTriggerThisBoost(const GameCore::Definition::BoostReference& kB
     if (boostTech) {
         if (pkPlayer->GetTechs().HasTech(static_cast<TechTypes>(boostTech->GetCollectionIndex()))) return false;
         const auto& gameTechs = Game::Techs::Get();
-        const auto& prerequisites = gameTechs.GetTechPrerequisites(
-            static_cast<TechTypes>(boostTech->GetCollectionIndex()));
-        bool canTrigger = true;
-        for (const TechTypes prerequisite : prerequisites) {
-            if (!pkPlayer->GetTechs().HasTech(prerequisite)) {
-                canTrigger = false;
-                break;
-            }
+        for (const TechTypes prerequisite : gameTechs.GetTechPrerequisites(
+                 static_cast<TechTypes>(boostTech->GetCollectionIndex()))) {
+            if (!pkPlayer->GetTechs().HasTech(prerequisite)) return false;
         }
-        return canTrigger;
-    }
-
-    if (kBoost->GetBoostReference()->GetBoostValue() == 33) {
+    } else if (kBoost->GetBoostReference()->GetBoostValue() == 33) {
         const int iNum = kBoost->GetNumItems();
         return pkPlayer->GetStats().GetNumUniqueDistrictsAvailable(true) >= iNum;
     }
@@ -1026,12 +1018,13 @@ void Manager::CheckKillWith(const GameCore::Combat::Results& results,
     }
 
     const auto* defender = results.GetUnit(GameCore::Combat::MEMBER_DEFENDER);
-    if (!defender || !Rules::Units::Get().AreSameOrReplacement(
-                         defender->GetType(), static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex())))
-        return;
-    const auto* opponent = results.GetUnit(GameCore::Combat::MEMBER_ATTACKER);
-    if (opponent && opponent->IsDead())
-        TriggerBoost(kBoost, &Context::Globals::GetPlayer(defender->GetOwner()));
+    if (defender && Rules::Units::Get().AreSameOrReplacement(
+                        defender->GetType(), static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex()))) {
+        auto& player = Context::Globals::GetPlayer(defender->GetOwner());
+        const auto* attacker = results.GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+        if (attacker && attacker->IsDead())
+            TriggerBoost(kBoost, &player);
+    }
 }
 
 // Linux XP2 RVA 0x28433f0
