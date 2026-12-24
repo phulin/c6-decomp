@@ -65,6 +65,8 @@ public:
     // Civ6 VAs 0x3be1950, 0x3be1900 and 0x3be1dd0. XP2 0x23805f0
     // names the newly appended argument using its one-based index.
     bool PushArgument(const char*);
+    // Civ6 VA 0x3be19d0. String literals carry an explicit length.
+    bool PushArgument(const char*, unsigned int);
     unsigned int GetArgumentCount() const;
     void NameArgument(unsigned int, const char*);
 
