@@ -108,6 +108,20 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/AI/CultureAi.cpp"
                 and analyzer not in includes):
             context.extend(["-include", analyzer])
+        # Culture_GreatWorks.cpp defines CanCombine (0x2054730, line 252)
+        # before operator+ (0x20548a0) and Execute (0x2054d10, line 349).
+        combo = "GameCore/AI/GreatWorkComboInfoCombine.cpp"
+        if source.resolve() in {
+                ROOT / "native/src/GameCore/AI/CultureAi_GreatWorks.cpp",
+                ROOT / "native/src/GameCore/AI/GreatWorkComboInfo.cpp",
+        } and combo not in includes:
+            context.extend(["-include", combo])
+        # CultureAi.cpp defines Initialize (0x202b440, line 724)
+        # before RockBandAnalyzer::Execute (0x202b6d0, line 849).
+        analysis = "GameCore/AI/RockBandAnalysis.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/RockBandAnalyzer.cpp"
+                and analysis not in includes):
+            context.extend(["-include", analysis])
         # XP2 Operation.cpp (DWARF unit 0x012e1418) defines OperationTeam's
         # IsFullStrengfth (0x215e410) alongside IsFullStrength (0x2163060).
         # Clang omits the unused player argument when it sees both bodies.
