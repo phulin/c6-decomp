@@ -344,6 +344,10 @@ def xp2_list(header):
     # cleanup entries. Their iterator constructor must also permit
     # unwinding or Clang 6 infers that both accessors cannot throw.
     for signatures in (
+        # Gossip deserialization (0x29b11c0) covers clear, and its
+        # turn handler (0x29b1f60) covers size in a cleanup range.
+        ("void clear()", "void list<T, Allocator>::clear()"),
+        ("size_type size() const", "list<T, Allocator>::size() const"),
         ("iterator begin()", "list<T, Allocator>::begin()"),
         ("iterator end()", "list<T, Allocator>::end()"),
         ("const_iterator begin() const", "list<T, Allocator>::begin() const"),
@@ -371,6 +375,34 @@ def xp2_list(header):
         if old not in text and new not in text:
             raise ValueError(f"Unexpected EASTL list signature: {old}")
         text = text.replace(old, new)
+    # 0x29b2260 splits off two halves, sorts both recursively and
+    # merges by relinking nodes. Keep the in-place sort for fixed lists,
+    # whose embedded storage cannot safely be copied onto each frame.
+    signature = "void list<T, Allocator>::sort(Compare compare)\n\t{\n"
+    old = signature + "\t\tDoSort(begin(), end(), size(), compare);\n"
+    new = signature + r"""		if constexpr (!eastl::is_same<Allocator, eastl::allocator>::value)
+			DoSort(begin(), end(), size(), compare);
+		else if((mNode.mpNext != &mNode) && (mNode.mpPrev != mNode.mpNext))
+		{
+			this_type left(get_allocator());
+			this_type right(get_allocator());
+			iterator first(begin());
+			iterator last(end());
+
+			while((first != last) && (++first != last))
+				--last;
+
+			left.splice(left.begin(), *this, begin(), first);
+			right.splice(right.begin(), *this);
+			left.sort(compare);
+			right.sort(compare);
+			splice(begin(), left);
+			merge(right, compare);
+		}
+"""
+    if text.count(old) + text.count(new) != 1:
+        raise ValueError("Unexpected EASTL list comparator sort")
+    text = text.replace(old, new)
     if text != original:
         header.write_text(text)
 
