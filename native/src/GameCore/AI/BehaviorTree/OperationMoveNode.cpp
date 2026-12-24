@@ -19,12 +19,13 @@
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/WaterDamageParameters.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -369,13 +370,12 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
             if (std::find(nonMovingUnits.begin(), nonMovingUnits.end(), unitId) != nonMovingUnits.end()) {
                 unit->FinishMoves();
                 unit->SetProcessedTurn(true);
-                if (log) {
-                    log->Message("%d, %d, %s, Operation Move Nonmoving unit, %s, %d:%d",
-                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
-                                 op->GetOpDef().OpName.c_str(),
-                                 Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
-                                 unit->GetLocation().x, unit->GetLocation().y);
-                }
+                if (!log) continue;
+                log->Message("%d, %d, %s, Operation Move Nonmoving unit, %s, %d:%d",
+                             Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                             op->GetOpDef().OpName.c_str(),
+                             Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                             unit->GetLocation().x, unit->GetLocation().y);
             } else {
                 mobileUnits.push_back(unit);
             }
@@ -395,113 +395,114 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
             const int goalY = Map::CoordRange(pointY, mapHeight, wrapY);
             PlotCoord goalPos = goalX >= 0 && goalY < mapHeight && goalX < mapWidth && goalY >= 0
                 ? PlotCoord(goalX, goalY) : PlotCoord();
-            int flags = myData.CanExplore.Get() && *myData.CanExplore.Get() && !player.IsBarbarian()
-                ? 0x1000 : 0x1001;
+            int flags = 0x1000;
+            if (!myData.CanExplore.Get() || !*myData.CanExplore.Get() || player.IsBarbarian())
+                flags |= 1;
             if (Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE() > 0) flags |= 0x80;
-            if (!unit || unit->IsDelayedDeath()) continue;
+            if (unit != nullptr && !unit->IsDelayedDeath()) {
+                const Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(
+                    point, unit->GetLocationLayer());
+                if (!moveThroughDanger && (!unit->GetCombat(false) ||
+                    unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
+                    flags |= 8;
+                else if (!unit->GetCombat(false) && unit->GetFormation()->GetUnitCount() == 1) flags |= 8;
+                if (unit->GetDomain() == DomainTypes::DOMAIN_LAND &&
+                    !unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_NAVAL)) flags |= 0x8000;
+                int range = unit->GetFormation()->GetUnitCount() > 1 ||
+                    UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType) ? 0 : unit->GetRange();
+                range = std::min(range, groupingDistance);
+                if (unit->GetLocation() != goalPos &&
+                    (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40, nullptr, INT_MAX, {}) ||
+                     Unit::Placement::HasVisibleEnemyUnit(player.GetID(), plotUnits) ||
+                     Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))) {
+                    range = std::max(range, 1);
+                } else if (groupingDistance > 0 && myData.LeaderAiType != static_cast<UnitAITypes>(-1) &&
+                           unit->GetFormation()->GetUnitCount() == 1 &&
+                           !UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
+                    range = std::max(range, 1);
+                }
 
-            const Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(
-                point, unit->GetLocationLayer());
-            if (!moveThroughDanger && (!unit->GetCombat(false) ||
-                unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_CIVILIAN)))
-                flags |= 8;
-            else if (!unit->GetCombat(false) && unit->GetFormation()->GetUnitCount() == 1) flags |= 8;
-            if (unit->GetDomain() == DomainTypes::DOMAIN_LAND &&
-                !unit->GetFormation()->IncludesUnitOfClass(FormationClassTypes::FORMATION_CLASS_NAVAL)) flags |= 0x8000;
-            int range = unit->GetFormation()->GetUnitCount() > 1 ||
-                UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType) ? 0 : unit->GetRange();
-            range = std::min(range, groupingDistance);
-            if (unit->GetLocation() != goalPos &&
-                (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40, nullptr, INT_MAX, {}) ||
-                 Unit::Placement::HasVisibleEnemyUnit(player.GetID(), plotUnits) ||
-                 Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))) {
-                range = std::max(range, 1);
-            } else if (groupingDistance > 0 && myData.LeaderAiType != static_cast<UnitAITypes>(-1) &&
-                       unit->GetFormation()->GetUnitCount() == 1 &&
-                       !UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
-                range = std::max(range, 1);
-            }
-
-            const PlotCoord originalGoalPos = goalPos;
-            if (!unitPlanning || !unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), &goalPos) ||
-                (map->GetPlot(goalPos)->GetRegion() && map->GetPlot(point)->GetRegion() &&
-                 map->GetPlot(goalPos)->GetRegion()->GetID() != map->GetPlot(point)->GetRegion()->GetID())) {
-                if (range > 0) {
-                    goalPos = originalGoalPos;
-                    int closestValidDistance = -1;
-                    const IDType goalRegion = map->GetPlot(goalPos)->GetRegion() ?
-                        map->GetPlot(goalPos)->GetRegion()->GetID() : static_cast<IDType>(-1);
-                    bool hasGoalInRegion = false;
-                    // Linux XP2 RVA 0x2702910
-                    const auto validLocationFcn = [&closestValidDistance, &hasGoalInRegion, &map, &goalPos,
+                const PlotCoord originalGoalPos = goalPos;
+                if (!unitPlanning || !unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), &goalPos) ||
+                    (map->GetPlot(goalPos)->GetRegion() && map->GetPlot(point)->GetRegion() &&
+                     map->GetPlot(goalPos)->GetRegion()->GetID() != map->GetPlot(point)->GetRegion()->GetID())) {
+                    if (range > 0) {
+                        goalPos = originalGoalPos;
+                        int closestValidDistance = -1;
+                        const IDType goalRegion = map->GetPlot(goalPos)->GetRegion() ?
+                            map->GetPlot(goalPos)->GetRegion()->GetID() : static_cast<IDType>(-1);
+                        bool hasGoalInRegion = false;
+                        // Linux XP2 RVA 0x2702910
+                        const auto validLocationFcn = [&closestValidDistance, &hasGoalInRegion, &map, &goalPos,
                                                    goalRegion, unit](const Map::Plot::Instance * candidate) {
-                        const bool candidateInRegion =
-                            candidate->GetRegion() && candidate->GetRegion()->GetID() == goalRegion;
-                        if (closestValidDistance != -1 &&
-                            !(candidateInRegion == hasGoalInRegion &&
-                              map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation()) < closestValidDistance) &&
-                            !(candidateInRegion && !hasGoalInRegion)) return;
-                        if (unit->GetPlot() != candidate) {
-                            const Map::ComponentIDFixedVector & candidateUnits =
-                                map->GetUnits().GetUnits(candidate->GetLocation(), unit->GetLocationLayer());
-                            for (Player::ComponentID other : candidateUnits) {
-                                if (other.GetPlayer() == unit->GetOwner() &&
+                            const bool candidateInRegion =
+                                candidate->GetRegion() && candidate->GetRegion()->GetID() == goalRegion;
+                            if (closestValidDistance != -1 &&
+                                !(candidateInRegion == hasGoalInRegion &&
+                                  map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation()) < closestValidDistance) &&
+                                !(candidateInRegion && !hasGoalInRegion)) return;
+                            if (unit->GetPlot() != candidate) {
+                                const Map::ComponentIDFixedVector & candidateUnits =
+                                    map->GetUnits().GetUnits(candidate->GetLocation(), unit->GetLocationLayer());
+                                for (Player::ComponentID other : candidateUnits) {
+                                    if (other.GetPlayer() == unit->GetOwner() &&
                                     !unit->GetFormation()->CanAddUnit(other.GetID())) return;
+                                }
+                            }
+                            if (!Unit::Placement::IsValidLocation(unit, candidate->GetLocation(), 0, nullptr, INT_MAX, {})) return;
+                            closestValidDistance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
+                            goalPos = candidate->GetLocation();
+                            hasGoalInRegion = candidateInRegion;
+                        };
+                        map->IterateNeighbors(goalPos, static_cast<uint>(range), validLocationFcn);
+                        if (!goalPos.IsValid()) {
+                            goalPos = point;
+                            flags |= 0x10;
+                        }
+                    }
+                }
+
+                const PlotCoord startPosition = unit->GetLocation();
+                unit->SetProcessedTurn(true);
+                if (unit->GetMovementModifiers().CanParadrop() && unit->GetFormation()->GetUnitCount() == 1 && unitPlanning &&
+                    !unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), nullptr)) {
+                    Unit::Commands::Request paradropRequest;
+                    Unit::Commands::ResultsType results;
+                    Unit::Commands::Paradrop::MakeRequests(PlotCoord(), &paradropRequest);
+                    if (Unit::Commands::Manager::Edit().CanStart(unit, paradropRequest, false, &results)) {
+                        const uint targetArrayId = 0x7341ab55;
+                        const int * const & targetPlots = results.GetVariant(targetArrayId).GetAs<int>();
+                        int numTargetPlots = results.GetVariant(targetArrayId).GetElementCount();
+                        int goalIndex = map->GetPlot(goalPos) ? map->GetPlot(goalPos)->GetIndex() : -1;
+                        int bestRange = -1;
+                        int bestPlot = -1;
+                        for (int i = 0; i < numTargetPlots; ++i) {
+                            const int & currentTarget = targetPlots[i];
+                            int distToGoal = map->GetPlotDistance(goalIndex, currentTarget);
+                            if (bestRange < 0 || distToGoal < bestRange) {
+                                bestPlot = currentTarget;
+                                bestRange = distToGoal;
                             }
                         }
-                        if (!Unit::Placement::IsValidLocation(unit, candidate->GetLocation(), 0, nullptr, INT_MAX, {})) return;
-                        closestValidDistance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
-                        goalPos = candidate->GetLocation();
-                        hasGoalInRegion = candidateInRegion;
-                    };
-                    map->IterateNeighbors(goalPos, static_cast<uint>(range), validLocationFcn);
-                    if (!goalPos.IsValid()) {
-                        goalPos = point;
-                        flags |= 0x10;
-                    }
-                }
-            }
-
-            const PlotCoord startPosition = unit->GetLocation();
-            unit->SetProcessedTurn(true);
-            if (unit->GetMovementModifiers().CanParadrop() && unit->GetFormation()->GetUnitCount() == 1 && unitPlanning &&
-                !unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), nullptr)) {
-                Unit::Commands::Request paradropRequest;
-                Unit::Commands::ResultsType results;
-                Unit::Commands::Paradrop::MakeRequests(PlotCoord(), &paradropRequest);
-                if (Unit::Commands::Manager::Edit().CanStart(unit, paradropRequest, false, &results)) {
-                    const uint targetArrayId = 0x7341ab55;
-                    const int * const & targetPlots = results.GetVariant(targetArrayId).GetAs<int>();
-                    int numTargetPlots = results.GetVariant(targetArrayId).GetElementCount();
-                    int goalIndex = map->GetPlot(goalPos) ? map->GetPlot(goalPos)->GetIndex() : -1;
-                    int bestRange = -1;
-                    int bestPlot = -1;
-                    for (int i = 0; i < numTargetPlots; ++i) {
-                        const int & currentTarget = targetPlots[i];
-                        int distToGoal = map->GetPlotDistance(goalIndex, currentTarget);
-                        if (bestRange < 0 || distToGoal < bestRange) {
-                            bestPlot = currentTarget;
-                            bestRange = distToGoal;
+                        if (bestPlot >= 0) {
+                            PlotCoord setLocation = map->GetPlot(bestPlot)->GetLocation();
+                            Unit::Commands::Paradrop::MakeRequests(setLocation, &paradropRequest);
+                            Unit::Commands::Manager::Edit().Execute(unit, paradropRequest);
                         }
                     }
-                    if (bestPlot >= 0) {
-                        PlotCoord setLocation = map->GetPlot(bestPlot)->GetLocation();
-                        Unit::Commands::Paradrop::MakeRequests(setLocation, &paradropRequest);
-                        Unit::Commands::Manager::Edit().Execute(unit, paradropRequest);
-                    }
+                } else {
+                    Unit::Operations::Manager::Edit().Add(
+                        unit, Unit::Operations::MoveTo::MakeRequest(goalPos.x, goalPos.y, flags),
+                        Unit::Operations::USE_REQUEST);
                 }
-            } else {
-                Unit::Operations::Manager::Edit().Add(
-                    unit, Unit::Operations::MoveTo::MakeRequest(goalPos.x, goalPos.y, flags),
-                    Unit::Operations::USE_REQUEST);
-            }
-            if (log) {
-                log->Message("%d, %d, %s, Operation Move, %s, %d:%d, %d:%d, %d:%d",
-                             Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
-                             op->GetOpDef().OpName.c_str(),
-                             Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
-                             startPosition.x, startPosition.y, goalPos.x, goalPos.y,
-                             unit->GetLocation().x, unit->GetLocation().y);
+                if (log) {
+                    log->Message("%d, %d, %s, Operation Move, %s, %d:%d, %d:%d, %d:%d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
+                                 op->GetOpDef().OpName.c_str(),
+                                 Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unit->GetType()))->GetUnitType(),
+                                 startPosition.x, startPosition.y, goalPos.x, goalPos.y,
+                                 unit->GetLocation().x, unit->GetLocation().y);
+                }
             }
         }
     }

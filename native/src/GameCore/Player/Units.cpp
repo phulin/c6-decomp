@@ -61,7 +61,7 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/WaterDamageParameters.inl"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
