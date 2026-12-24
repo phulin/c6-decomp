@@ -5,7 +5,7 @@
 #include "FixedPointT.inl"
 #include "String/BasicT.inl"
 #include "GameCore/IndexList.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
@@ -723,53 +723,21 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
     FixedPoint otherPlayerDiscount = GetTradeDiscountValue(otherPlayer);
     FixedPoint myDiscount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
     switch (item.GetType()) {
-    case 0x89431d84u: {
-        if (item.GetFromPlayer() == curPlayer) {
-            if (int(unsigned(item.GetAmount()) + unsigned(GetFavorTradedThisTurn())) > 20) {
-                value = ValueManager::INVALID_PV;
-                break;
-            }
-            const int points = Player::Manager::GetInstance().GetPlayer(otherPlayer).GetStats()
-                .GetDiplomaticVictoryPoints().Value().AsInt();
-            if (points > Context::Globals::GetParameters()->DIPLOMATIC_VICTORY_POINTS_REQUIRED() / 2) {
-                value = ValueManager::INVALID_PV;
-                break;
-            }
-        }
-        value = ValueManager::NormalizePseudoYields(
-            FixedPoint{item.GetAmount()}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, m_pPlayer, PlayerTypes{-1});
-        value = item.GetFromPlayer() == curPlayer ? -(value * FixedPoint{10}) : value * FixedPoint{5};
-        break;
-    }
-    case 0x5eb0df7u: {
-        const bool outgoing = item.GetFromPlayer() == curPlayer;
-        if (outgoing && !isEmergency && item.GetDuration() > 0 &&
-            item.GetAmount() > m_pPlayer->GetTreasury().GetLastIncomeExcludingTrade().AsInt()) {
-            value = ValueManager::INVALID_PV;
-            break;
-        }
-        const auto normalized = ValueManager::NormalizeYields(
-            FixedPoint{item.GetAmount()}, GameCore::YIELD_GOLD, m_pPlayer);
-        value = ValueManager::DiscountTimedIncomeStream(
-            normalized, outgoing ? myDiscount : otherPlayerDiscount, 0, item.GetDuration());
-        if (outgoing) value = -value;
-        break;
-    }
     case 0x8bbf84ccu: {
         DiplomaticActions agreement = ConvertDealActionToDiplomaticAction(
             Diplomacy::Deal::Item::ActionTypes(static_cast<int>(item.GetSubType())));
         if (agreement != DiplomaticActions{-1}) {
             if (agreement == INDEX_DIPLOACTION_ALLIANCE) {
-                const auto * alliance = Definitions::GetAllianceDefinitions().Find(static_cast<uint>(dealValueItem));
+                const auto * const& alliance = Definitions::GetAllianceDefinitions().Find(static_cast<uint>(dealValueItem));
                 if (alliance && alliance->GetActionCollection().GetCount() == 1)
                     agreement = DiplomaticActions{
                         int(alliance->GetActionCollection().At(0)->GetCollectionIndex())};
             }
             if (item.GetFromPlayer() == curPlayer) {
-                value = -m_diploActionEvaluator.get()[static_cast<int>(otherPlayer)].Cost(
+                value -= m_diploActionEvaluator.get()[static_cast<int>(item.GetToPlayer())].Cost(
                     agreement, &dealValueItem, &dealSecondParam, DealDirection{0});
             } else {
-                value = m_diploActionEvaluator.get()[static_cast<int>(otherPlayer)].Desirability(
+                value += m_diploActionEvaluator.get()[static_cast<int>(item.GetFromPlayer())].Desirability(
                     agreement, &dealValueItem, &dealSecondParam, DealDirection{1});
             }
             if (item.IsBidirectional()) value *= FixedPoint{0.5f};
@@ -781,11 +749,10 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
             const auto * pkSpy = m_pPlayer->GetEspionage().GetCapturedSpy(
                 item.GetToPlayer(), static_cast<int>(item.GetValueType()));
             if (pkSpy) {
-                value = ValueManager::NormalizePseudoYields(
+                value -= ValueManager::NormalizePseudoYields(
                     FixedPoint{1}, GameCore::PSEUDOYIELD_UNIT_SPY, m_pPlayer,
                     PlayerTypes{-1}) * FixedPoint{7.5f};
-                value += FixedPoint{int(unsigned(pkSpy->m_iLevel) * 100u)};
-                value = -value;
+                value -= FixedPoint{int(unsigned(pkSpy->m_iLevel) * 100u)};
             }
         } else {
             const auto & otherPlayer =
@@ -793,59 +760,12 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
             const auto * pkSpy = otherPlayer.GetEspionage().GetCapturedSpy(
                 item.GetToPlayer(), static_cast<int>(item.GetValueType()));
             if (pkSpy) {
-                value = ValueManager::NormalizePseudoYields(
+                value += ValueManager::NormalizePseudoYields(
                     FixedPoint{1}, GameCore::PSEUDOYIELD_UNIT_SPY, m_pPlayer,
                     PlayerTypes{-1}) * FixedPoint{7.5f};
                 value += FixedPoint{int(unsigned(pkSpy->m_iLevel) * 100u)};
             }
         }
-        break;
-    }
-    case 0x7b595c2du: {
-        GreatWorkListIndex greatWorkIndex{static_cast<int>(item.GetValueType())};
-        if (greatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) break;
-        const auto & playerCulture = m_pPlayer->GetCultureAI();
-        const bool outgoing = item.GetFromPlayer() == curPlayer;
-        if (outgoing) {
-            if (IsMajorThreat(otherPlayer) && !isEmergency)
-                value = ValueManager::INVALID_PV;
-            else
-                value = -playerCulture.GetGreatWorkValue(greatWorkIndex, true);
-        } else {
-            value = playerCulture.GetGreatWorkValue(greatWorkIndex, false);
-        }
-        break;
-    }
-    case 0xc03f9783u: {
-        ResourceTypes resource{static_cast<int>(static_cast<uint>(item.GetValueType()))};
-        int turnsToNextCongress = Congress::Manager::Get().GetTurnsUntilNextNormalSession();
-        int startTurn = turnsToNextCongress;
-        if (!m_pPlayer->GetResources().IsBannedResource(resource)) startTurn = 0;
-        const PlayerTypes resourcePlayer = item.GetSubType() == 1 ? item.GetToPlayer() : item.GetFromPlayer();
-        if (resourcePlayer != curPlayer) {
-            if (item.GetDuration() &&
-                m_pPlayer->GetResources().GetAvailableResourceAmount(resource, true) &&
-                !m_pPlayer->GetResources().IsNoCapResource(resource) &&
-                !(m_pPlayer->GetGrandStrategicAI().PseudoYieldBonus(GameCore::PSEUDOYIELD_RESOURCE_LUXURY) > FixedPoint{0}))
-                break;
-            value = ValueManager::GainResourceValue(*m_pPlayer, resource, item.GetAmount(),
-                                                    otherPlayerDiscount, startTurn,
-                                                    item.GetDuration());
-            break;
-        }
-        FixedPointT<8> resourceValue = ValueManager::GainResourceValue(
-            *m_pPlayer, resource, -item.GetAmount(), myDiscount, startTurn,
-            item.GetDuration());
-        FixedPoint minValue{item.GetDuration() ? -25 : -5};
-        resourceValue = resourceValue < minValue ? resourceValue : minValue;
-        if (item.GetDuration() > 0 && !isEmergency &&
-            m_pPlayer->GetResources().GetResourceAmount(
-                ResourceTypes{static_cast<int>(static_cast<uint>(item.GetValueType()))},
-                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) ==
-                item.GetAmount())
-            value = ValueManager::INVALID_PV;
-        else
-            value = resourceValue;
         break;
     }
     case 0xd384eeb7u: {
@@ -856,7 +776,7 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
             const City::Instance * const& actualCity = City::CManager::GetCity(
                 Player::CityID(cityOwner, static_cast<uint>(item.GetValueType())));
             if (actualCity) {
-                for (const auto district : actualCity->GetDistricts())
+                for (const auto& district : actualCity->GetDistricts())
                     m_pPlayer->EditTargets().EditKnowledgeBase().UpdateCity(
                         Player::DistrictID{cityOwner, district});
             }
@@ -864,28 +784,99 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
                 Player::CityID(cityOwner, static_cast<uint>(item.GetValueType())));
             if (!city) break;
         }
-        const bool outgoing = item.GetFromPlayer() == curPlayer;
-        if (outgoing ? cityOwner != curPlayer : item.GetSubType() == 1) break;
-        const bool occupied = outgoing && city->IsOccupied();
-        if (outgoing && !occupied && !isEmergency) {
-            value = ValueManager::INVALID_PV;
-            break;
+        if (item.GetFromPlayer() == curPlayer) {
+            if (cityOwner != curPlayer) {
+                value -= FixedPoint{0};
+            } else if (!city->IsOccupied()) {
+                if (!isEmergency)
+                    value += ValueManager::INVALID_PV;
+                else
+                    value -= ValueManager::CityValue(*city, m_pPlayer) * FixedPoint{10};
+            } else {
+                auto cityValue = std::max(ValueManager::CityValue(*city, m_pPlayer), FixedPoint{0});
+                const int DEAL_CITY_VALUE_MULTIPLIER = 2;
+                value -= cityValue * FixedPoint{DEAL_CITY_VALUE_MULTIPLIER};
+                if (m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(otherPlayer)
+                        .CurrentWarScore() > FixedPoint{0})
+                    value -= cityValue;
+            }
+        } else if (item.GetSubType() != 1) {
+            value += ValueManager::CityValue(*city, m_pPlayer);
         }
-        if (!outgoing) {
-            value = ValueManager::CityValue(*city, m_pPlayer);
-            break;
+        break;
+    }
+    case 0x89431d84u: {
+        if (item.GetFromPlayer() == curPlayer) {
+            if (int(unsigned(item.GetAmount()) + unsigned(GetFavorTradedThisTurn())) > 20 ||
+                Player::Manager::GetInstance().GetPlayer(otherPlayer).GetStats()
+                    .GetDiplomaticVictoryPoints().Value().AsInt() >
+                    Context::Globals::GetParameters()->DIPLOMATIC_VICTORY_POINTS_REQUIRED() / 2) {
+                value += ValueManager::INVALID_PV;
+                break;
+            }
+            value -= ValueManager::NormalizePseudoYields(
+                FixedPoint{item.GetAmount()}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, m_pPlayer, PlayerTypes{-1}) * FixedPoint{10};
+        } else {
+            value += ValueManager::NormalizePseudoYields(
+                FixedPoint{item.GetAmount()}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, m_pPlayer, PlayerTypes{-1}) * FixedPoint{5};
         }
-        if (!occupied) {
-            value = -(ValueManager::CityValue(*city, m_pPlayer) * FixedPoint{10});
-            break;
+        break;
+    }
+    case 0x5eb0df7u: {
+        if (item.GetFromPlayer() == curPlayer) {
+            if (!isEmergency && item.GetDuration() > 0 &&
+                item.GetAmount() > m_pPlayer->GetTreasury().GetLastIncomeExcludingTrade().AsInt()) {
+                value += ValueManager::INVALID_PV;
+            } else {
+                value -= ValueManager::DiscountTimedIncomeStream(
+                    ValueManager::NormalizeYields(FixedPoint{item.GetAmount()}, GameCore::YIELD_GOLD, m_pPlayer),
+                    myDiscount, 0, item.GetDuration());
+            }
+        } else {
+            value += ValueManager::DiscountTimedIncomeStream(
+                ValueManager::NormalizeYields(FixedPoint{item.GetAmount()}, GameCore::YIELD_GOLD, m_pPlayer),
+                otherPlayerDiscount, 0, item.GetDuration());
         }
-        FixedPointT<8> cityValue = ValueManager::CityValue(*city, m_pPlayer);
-        cityValue = std::max(cityValue, FixedPoint{});
-        const int DEAL_CITY_VALUE_MULTIPLIER = 2;
-        value = -(cityValue * FixedPoint{DEAL_CITY_VALUE_MULTIPLIER});
-        if (m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(otherPlayer)
-                .CurrentWarScore() > FixedPoint{0})
-            value -= cityValue;
+        break;
+    }
+    case 0x7b595c2du: {
+        GreatWorkListIndex greatWorkIndex{static_cast<int>(item.GetValueType())};
+        if (greatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+            const auto & playerCulture = m_pPlayer->GetCultureAI();
+            if (item.GetFromPlayer() == curPlayer) {
+                if (IsMajorThreat(otherPlayer) && !isEmergency)
+                    value += ValueManager::INVALID_PV;
+                else
+                    value -= playerCulture.GetGreatWorkValue(greatWorkIndex, true);
+            } else {
+                value += playerCulture.GetGreatWorkValue(greatWorkIndex, false);
+            }
+        }
+        break;
+    }
+    case 0xc03f9783u: {
+        ResourceTypes resource{static_cast<int>(static_cast<uint>(item.GetValueType()))};
+        int turnsToNextCongress = Congress::Manager::Get().GetTurnsUntilNextNormalSession();
+        int startTurn = 0;
+        if (m_pPlayer->GetResources().IsBannedResource(resource)) startTurn = turnsToNextCongress;
+        if (item.GetFromPlayer() == curPlayer) {
+            const FixedPoint minValue = FixedPoint{item.GetDuration() == 0 ? 5 : 25} * FixedPoint{-1};
+            auto resourceValue = std::min(minValue, ValueManager::GainResourceValue(
+                *m_pPlayer, resource, int(0u - unsigned(item.GetAmount())), myDiscount, startTurn,
+                item.GetDuration()));
+            if (item.GetDuration() > 0 && !isEmergency &&
+                m_pPlayer->GetResources().GetResourceAmount(
+                    ResourceTypes{static_cast<int>(static_cast<uint>(item.GetValueType()))},
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) == item.GetAmount())
+                resourceValue = ValueManager::INVALID_PV;
+            value += resourceValue;
+        } else if (!item.GetDuration() ||
+                   !m_pPlayer->GetResources().GetAvailableResourceAmount(resource, true) ||
+                   m_pPlayer->GetResources().IsNoCapResource(resource) ||
+                   m_pPlayer->GetGrandStrategicAI().PseudoYieldBonus(GameCore::PSEUDOYIELD_RESOURCE_LUXURY) > FixedPoint{0}) {
+            value += ValueManager::GainResourceValue(*m_pPlayer, resource, item.GetAmount(),
+                                                     otherPlayerDiscount, startTurn, item.GetDuration());
+        }
         break;
     }
     default:
@@ -2036,15 +2027,13 @@ GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::Play
 
 // Linux XP2 RVA 0x205ef60
 void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
-    if (priority != m_priority.get() || !firstActivation) return;
+    if (m_priority != priority || !firstActivation) return;
 
     m_diploActionEvaluator.edit().Execute(0);
-    auto& states = m_diplomaticStates.edit();
-    states.Execute(0);
+    m_diplomaticStates.edit().Execute(0);
 
     using Progress = Control::Contract::ContractProgress;
-    auto& contracts = m_managedContracts.edit();
-    for (auto& contract : contracts) {
+    for (auto& contract : m_managedContracts.edit()) {
         if (!contract.get() || !contract->Validate(*this) ||
             (contract->GetProgress() != Progress::CP_IN_PROGRESS &&
              contract->GetProgress() != Progress::CP_ACCEPTED)) {
@@ -2053,94 +2042,88 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
             contract->Execute(*this);
         }
     }
-    auto* end = std::remove(contracts.begin(), contracts.end(), nullptr);
-    contracts.erase(end, contracts.end());
+    m_managedContracts.edit().erase(
+        std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
+        m_managedContracts.edit().end());
 
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
     const int cutoff = static_cast<int>(static_cast<unsigned>(turn) - 50u);
-    auto& requests = m_requestedItems.edit();
-    // Linux XP2 RVA 0x2069870
-    auto* expired = std::remove_if(requests.begin(), requests.end(), [cutoff](TradeItem& item) {
-        return item.GameTurn <= cutoff;
-    });
-    requests.erase(expired, requests.end());
-    m_favorTradedThisTurn.edit() = 0;
+    m_requestedItems.edit().erase(
+        std::remove_if(m_requestedItems.edit().begin(), m_requestedItems.edit().end(),
+            // Linux XP2 RVA 0x2069870
+            [cutoff](TradeItem& item) { return item.GameTurn <= cutoff; }),
+        m_requestedItems.edit().end());
+    m_favorTradedThisTurn = 0;
     AdjustAllianceCosts();
 
-    auto& minNotice = m_minForceToNotice.edit();
-    auto& minTroubling = m_minTroublingForce.edit();
-    minNotice = FixedPoint{};
-    minTroubling = FixedPoint{};
-    const auto& cities = m_pPlayer->GetCities();
-    for (auto it = cities.begin(); it != cities.end(); ++it) {
-        const auto& city = *it;
+    m_minTroublingForce = m_minForceToNotice = FixedPoint{0};
+    for (const auto& city : m_pPlayer->GetCities()) {
         const auto defense = city.GetDistrict().GetDefenseStrength(false);
-        if (minNotice.IsZero() || defense < minNotice) minNotice = defense;
-        if (defense > minTroubling) minTroubling = defense;
+        if (m_minForceToNotice.get() == FixedPoint{0} || defense < m_minForceToNotice.get())
+            m_minForceToNotice = defense;
+        if (defense > m_minTroublingForce.get()) m_minTroublingForce = defense;
     }
 
-    const auto& diplomacy = m_pPlayer->GetDiplomacy();
-    for (auto& state : states) {
+    for (auto& state : m_diplomaticStates.edit()) {
         state.UpdateState(this);
         if (!state.IsValid() && state.GetOpponent() != PlayerTypes{-1} &&
-            diplomacy.HasMet(state.GetOpponent()))
+            m_pPlayer->GetDiplomacy().HasMet(state.GetOpponent()))
             state.Activate(true);
     }
 
     if (!m_pPlayer->IsHuman()) {
-        std::array<bool, 64> acted{};
+        FixedPoint best{0};
+        ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> acted;
+        acted.assign(64, false);
         for (;;) {
-            FixedPoint best{};
             int bestPlayer = -1;
             DiplomaticActions bestAction{-1};
             bool bestFavored = false;
-            for (const auto* otherPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+            for (const auto* otherPlayer : Player::Manager::GetInstance().GetAlive()) {
                 if (!otherPlayer) continue;
                 const auto other = otherPlayer->GetID();
                 const int id = static_cast<int>(other);
-                if (id < 0 || id >= static_cast<int>(acted.size()) || acted[id]) continue;
-                const auto& state = states[id];
+                if (id < 0 || id >= 64 || acted[id]) continue;
+                const auto& state = m_diplomaticStates.get()[id];
                 if (!state.IsValid() || state.HasChangedState() ||
                     Diplomacy::Manager::HasPendingSessionStatements(
                         m_pPlayer->GetID(), other, static_cast<Diplomacy::DiplomacyDirection>(2)))
                     continue;
-                const auto& handler = m_diploActionEvaluator.get()[id];
-                if (!handler.IsInitialized()) continue;
-                for (const auto action : state.GetAllowedActions()) {
-                    const auto preference = GetActionDesirability(action);
-                    const auto partnerPreference = GetPartnerActionPreference(other, action);
-                    if (preference == DiplomaticPreference::DISFAVORED ||
-                        partnerPreference == DiplomaticPreference::DISFAVORED)
-                        continue;
+                for (const auto& action : state.GetAllowedActions()) {
+                    const auto& handler = m_diploActionEvaluator.get()[id];
+                    if (!handler.IsInitialized()) continue;
                     const auto value = handler.Desirability(action, nullptr, nullptr, DealDirection{0});
-                    if (value <= FixedPoint{} ||
-                        !diplomacy.IsDiplomaticActionValid(action, other, false, false, false, nullptr, true))
+                    if (m_actionPreference.get().size() <= static_cast<unsigned>(action) ||
+                        GetActionDesirability(action) == DiplomaticPreference::DISFAVORED ||
+                        GetPartnerActionPreference(other, action) == DiplomaticPreference::DISFAVORED ||
+                        !(value > FixedPoint{0}) ||
+                        !m_pPlayer->GetDiplomacy().IsDiplomaticActionValid(action, other, false, false, false, nullptr, true))
                         continue;
                     if (!handler.IsReady(action, true)) {
                         m_diploActionEvaluator.edit()[id].PrepareForAction(action);
                         continue;
                     }
-                    const bool favored = preference == DiplomaticPreference::FAVORED ||
-                                         partnerPreference == DiplomaticPreference::FAVORED;
-                    if (bestPlayer >= 0 &&
-                        ((!favored && bestFavored) || (favored == bestFavored && value <= best)))
-                        continue;
-                    best = value;
-                    bestPlayer = id;
-                    bestAction = action;
-                    bestFavored = favored;
+                    const bool favored = GetActionDesirability(action) == DiplomaticPreference::FAVORED ||
+                                         GetPartnerActionPreference(other, action) == DiplomaticPreference::FAVORED;
+                    if (bestPlayer == -1 || (favored && (!bestFavored || value > best)) ||
+                        (!bestFavored && value > best)) {
+                        best = value;
+                        bestPlayer = id;
+                        bestAction = action;
+                        bestFavored = favored;
+                    }
                 }
             }
             if (bestPlayer < 0) break;
-            acted[bestPlayer] = true;
             m_diploActionEvaluator.edit()[bestPlayer].TakeAction(bestAction);
+            acted[bestPlayer] = true;
+            best = 0;
         }
-    } else {
-        LogDiplomaticScores();
-        if (Context::Globals::GetLogging()->IsEnabled(0xddb0b817u)) LogActionScores();
     }
+    LogDiplomaticScores();
+    if (Context::Globals::GetLogging()->IsEnabled(0xddb0b817u)) LogActionScores();
     AnalyzeDiplomaticPartners();
-    for (auto& contract : contracts)
+    for (auto& contract : m_managedContracts.edit())
         if (contract.get()) contract->Update(*this);
 }
 
@@ -2182,12 +2165,14 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
     namespace Item = GameCore::Diplomacy::Deal::Item;
     using GameCore::AI::DiploActions::GetActionCost;
     using GameCore::AI::DiploActions::GetActionWorth;
+    const auto opponent = deal.GetOtherPlayer(m_pPlayer->GetID());
     const auto owner = m_pPlayer->GetID();
-    const auto opponent = deal.GetOtherPlayer(owner);
     const auto& other = Player::Manager::GetInstance().GetPlayer(opponent);
+    FixedPoint acceptanceValue{0};
     bool mixed = false;
     int frozen = -1;
     for (const auto& item : deal.GetItems()) {
+        if (!item) continue;
         if (frozen == -1) frozen = static_cast<int>(item->GetFromPlayer());
         else if (frozen != static_cast<int>(item->GetFromPlayer())) {
             mixed = true;
@@ -2196,19 +2181,33 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         }
     }
 
+    const bool modifiableDeal = mixed || (frozen == int(m_pPlayer->GetID()) && !deal.IsDemand());
     bool counter = false;
     bool goldFirst = false;
     auto reply = Deal::ProposalAction::ACCEPTED;
-    FixedPoint base{};
-    FixedPoint total{};
+    FixedPoint total{0};
+    FixedPoint base{0};
+    if (action != Deal::ProposalAction::DEMANDED) {
+        const auto& actionItem = deal.FindItemByType(
+            owner, opponent, Item::Types::AGREEMENTS, static_cast<uint>(Item::ActionTypes::MAKE_PEACE));
+        const auto tradeAction = actionItem ? INDEX_DIPLOACTION_MAKE_PEACE : INDEX_DIPLOACTION_PROPOSE_TRADE;
+        if (deal.GetPlayer1() == owner)
+            total += GetActionWorth(*m_pPlayer, other, this, tradeAction);
+        else
+            total -= GetActionCost(*m_pPlayer, other, this, tradeAction);
+        base = total;
+    }
+    if (action == Deal::ProposalAction::ACCEPTED) {
+        Deal::Manager::EnactWorkingDeal(opponent, owner, nullptr);
+        return Deal::ProposalAction::CLOSED;
+    }
     eastl::vector<int, eastl::allocator> invalidItems;
     if (action == Deal::ProposalAction::DEMANDED) {
         bool threatened = false;
-        const auto& cities = m_pPlayer->GetCities();
-        for (auto city = cities.begin(); city != cities.end(); ++city) {
-            const auto& current = *city;
-            if (!current.GetCityBuildAI().IsUnderThreat()) continue;
+        for (const auto& current : m_pPlayer->GetCities()) {
+            const auto& cityAi = current.GetCityBuildAI();
             CivKnowledge::ArmyInfo army;
+            if (!cityAi.IsUnderThreat()) continue;
             const int strength = m_pPlayer->GetTargets().GetKnowledgeBase().GetArmyAt(
                 opponent, current.GetLocation(), 5, army, 0, 2, false);
             if (strength > current.GetDistrict().GetBaseDefenseStrength().AsInt()) {
@@ -2219,25 +2218,24 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         const auto enemyStrength = other.GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
         const auto ownStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
         FixedPoint budget{std::max(50, int(unsigned(enemyStrength) - unsigned(ownStrength)))};
-        const FixedPoint forbidden = ValueManager::INVALID_PV;
         bool blocked = false;
-        for (const auto* active : Deal::Manager::GetPlayerDeals(owner)) {
-            if (active->GetOtherPlayer(owner) != opponent) continue;
+        for (const auto* const& active : Deal::Manager::GetPlayerDeals(m_pPlayer->GetID())) {
+            if (active->GetOtherPlayer(m_pPlayer->GetID()) != opponent) continue;
             for (const auto& item : active->GetItems()) {
-                if (!item->GetDuration()) budget = forbidden;
+                if (!item->GetDuration()) budget = ValueManager::INVALID_PV;
                 else if (item->GetToPlayer() == opponent) {
                     if (item->GetType() == static_cast<uint>(Item::Types::RESOURCES)) {
-                        const auto value = std::max(FixedPoint{10}, EvaluateDealItem(*item, false));
+                        auto value = std::max(FixedPoint{10}, EvaluateDealItem(*item, false));
                         const auto threshold = ValueManager::DiscountTimedIncomeStream(
                             FixedPoint{1.5f},
                             m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
                             item->GetDuration());
-                        budget -= value > threshold ? -forbidden : value;
+                        if (value > threshold) value = -ValueManager::INVALID_PV;
+                        budget -= value;
                     } else if (item->GetType() == static_cast<uint>(Item::Types::GOLD)) {
-                        const auto amount = ValueManager::NormalizeYields(
-                            item->GetAmount(), GameCore::YIELD_GOLD, m_pPlayer);
                         budget -= ValueManager::DiscountTimedIncomeStream(
-                            amount, m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
+                            ValueManager::NormalizeYields(item->GetAmount(), GameCore::YIELD_GOLD, m_pPlayer),
+                            m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
                             item->GetDuration());
                     } else {
                         budget -= EvaluateDealItem(*item, false);
@@ -2245,48 +2243,41 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
                 }
             }
         }
-        FixedPoint requested{};
+        FixedPoint requested{0};
         for (const auto& item : deal.GetItems()) {
             if (!item->GetDuration()) {
-                requested = forbidden;
+                requested = ValueManager::INVALID_PV;
                 blocked = true;
             } else if (item->GetToPlayer() == opponent) {
                 if (item->GetType() == static_cast<uint>(Item::Types::RESOURCES)) {
-                    const auto value = std::max(FixedPoint{10}, EvaluateDealItem(*item, false));
+                    auto value = std::max(FixedPoint{10}, EvaluateDealItem(*item, false));
                     const auto threshold = ValueManager::DiscountTimedIncomeStream(
                         FixedPoint{1.5f},
                         m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
                         item->GetDuration());
                     if (value > threshold) {
+                        value = ValueManager::INVALID_PV;
                         blocked = true;
-                        requested += forbidden;
-                    } else {
-                        requested += value;
                     }
+                    requested += value;
                 } else {
                     requested += EvaluateDealItem(*item, false);
                 }
             }
         }
-        if (!threatened || blocked || budget + requested <= FixedPoint{})
+        if (!threatened || blocked || !(budget + requested > FixedPoint{0}))
             reply = Deal::ProposalAction::REJECTED;
     } else {
-        const auto& actionItem = deal.FindItemByType(
-            owner, opponent, Item::Types::AGREEMENTS, static_cast<uint>(Item::ActionTypes::MAKE_PEACE));
-        const auto tradeAction = actionItem ? INDEX_DIPLOACTION_MAKE_PEACE : INDEX_DIPLOACTION_PROPOSE_TRADE;
-        base = deal.GetPlayer1() == owner
-            ? GetActionWorth(*m_pPlayer, other, this, tradeAction)
-            : -GetActionCost(*m_pPlayer, other, this, tradeAction);
-        if (action == Deal::ProposalAction::ACCEPTED) {
-            Deal::Manager::EnactWorkingDeal(opponent, owner, nullptr);
-            return Deal::ProposalAction::CLOSED;
-        }
-        total = base;
         switch (action) {
         case Deal::ProposalAction::REJECTED_PERMANENT:
             for (const auto& item : deal.GetItems()) {
-                if (item->GetFromPlayer() != owner && item->IsUnacceptable())
-                    SetExcludedItem(item->GetFromPlayer(), item->GetType(), item->GetSubType());
+                if (item->GetFromPlayer() != m_pPlayer->GetID() && item->IsUnacceptable()) {
+                    TradeItem tradeItem;
+                    tradeItem.OtherPlayer = item->GetFromPlayer();
+                    tradeItem.ItemType = item->GetType();
+                    tradeItem.ItemSubType = item->GetSubType();
+                    m_excludedItems.edit().push_back(tradeItem);
+                }
             }
             [[fallthrough]];
         case Deal::ProposalAction::REJECTED:
@@ -2294,29 +2285,19 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
             break;
         case Deal::ProposalAction::ADJUSTED:
             total += EvaluateDeal(deal, &invalidItems);
-            if (total <= FixedPoint{-5}) reply = Deal::ProposalAction::REJECTED;
+            if (total <= acceptanceValue - FixedPoint{5}) reply = Deal::ProposalAction::REJECTED;
             break;
         case Deal::ProposalAction::INSPECT:
             total += EvaluateDeal(deal, &invalidItems);
-            for (const auto& item : deal.GetItems()) {
-                if (item->GetFromPlayer() != owner && item->IsUnacceptable()) {
-                    TradeItem tradeItem;
-                    tradeItem.OtherPlayer = item->GetFromPlayer();
-                    tradeItem.ItemType = item->GetType();
-                    tradeItem.ItemSubType = item->GetSubType();
-                    m_requestedItems.edit().push_back(tradeItem);
-                }
-            }
-            if (total < FixedPoint{-0.5f}) reply = Deal::ProposalAction::REJECTED;
+            if (total < acceptanceValue - FixedPoint{0.5f}) reply = Deal::ProposalAction::REJECTED;
             break;
         case Deal::ProposalAction::PROPOSED:
             total += EvaluateDeal(deal, &invalidItems);
             for (const auto& item : deal.GetItems())
-                if (item->GetFromPlayer() != owner)
+                if (item->GetFromPlayer() != m_pPlayer->GetID())
                     ClearExcludedItem(item->GetFromPlayer(), item->GetType(), item->GetSubType());
-            if (total < FixedPoint{}) {
-                counter = total >= FixedPoint{-50} &&
-                          (mixed || (frozen == static_cast<int>(owner) && !deal.IsDemand()));
+            if (total < acceptanceValue) {
+                counter = !(total < acceptanceValue - FixedPoint{50}) && modifiableDeal;
                 if (!counter) reply = Deal::ProposalAction::REJECTED;
             }
             break;
@@ -2336,8 +2317,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
         }
     }
 
-    if (isEvaluation) return reply;
-    Deal::Manager::CopyIncomingToOutgoingWorkingDeal(owner, opponent);
+    Deal::Manager::CopyIncomingToOutgoingWorkingDeal(m_pPlayer->GetID(), opponent);
     auto* working = Deal::Manager::GetWorkingDeal(Deal::Direction::OUTGOING, owner, opponent);
     if (working) {
         working->SetIsDemand(deal.IsDemand() && !counter);
@@ -2345,12 +2325,13 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
     }
     if (counter) {
         if (!working) return Deal::ProposalAction::CLOSED;
-        if (!invalidItems.empty()) {
+        if (invalidItems.size()) {
             working->SetUnacceptableItems(invalidItems);
             Deal::Manager::SendWorkingDeal(
                 Deal::ProposalAction::REJECTED, owner, opponent, action, nullptr);
         } else {
-            const Deal::Instance original(*working);
+            Deal::Instance original;
+            original = *working;
             bool built = false;
             if (goldFirst) {
                 built = TryBuildDeal(*working, FixedPoint{50}, base, false, PlayerTypes{frozen}, true);
@@ -2364,31 +2345,35 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
             } else if (Deal::Manager::SendWorkingDeal(
                            Deal::ProposalAction::ADJUSTED, owner, opponent, action, nullptr) !=
                        Deal::ValidationResult::VALID) {
-                Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-                    m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
+                if (!isEvaluation)
+                    Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                        m_pPlayer, &other, Deal::ProposalAction::CLOSED, *working);
                 return Deal::ProposalAction::CLOSED;
             }
         }
-        reply = total >= FixedPoint{} ? Deal::ProposalAction::ADJUSTED : Deal::ProposalAction::REJECTED;
-        Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-            m_pPlayer, &other, reply, *working);
+        reply = total >= FixedPoint{0} ? Deal::ProposalAction::ADJUSTED : Deal::ProposalAction::REJECTED;
+        if (!isEvaluation)
+            Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
+                m_pPlayer, &other, reply, *working);
     } else if (reply == Deal::ProposalAction::REJECTED) {
         if (working) working->SetUnacceptableItems(invalidItems);
         Deal::Manager::SendWorkingDeal(reply, owner, opponent, action, nullptr);
-        if (action != Deal::ProposalAction::INSPECT) {
+        if (action != Deal::ProposalAction::INSPECT && !isEvaluation) {
+            auto& signals = Context::Globals::GetGame()->GetSignals();
+            const auto* from = m_pPlayer;
             const auto* proposal = Deal::Manager::GetWorkingDeal(
                 Deal::Direction::OUTGOING, owner, opponent);
             if (proposal)
-                Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-                    m_pPlayer, &other, reply, *proposal);
+                signals.OnDealOffered.Dispatch(from, &other, reply, *proposal);
         }
     } else {
-        if (action != Deal::ProposalAction::INSPECT) {
+        if (action != Deal::ProposalAction::INSPECT && !isEvaluation) {
+            auto& signals = Context::Globals::GetGame()->GetSignals();
+            const auto* from = m_pPlayer;
             const auto* proposal = Deal::Manager::GetWorkingDeal(
                 Deal::Direction::OUTGOING, owner, opponent);
             if (proposal)
-                Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
-                    m_pPlayer, &other, reply, *proposal);
+                signals.OnDealOffered.Dispatch(from, &other, reply, *proposal);
         }
         if (reply == Deal::ProposalAction::ACCEPTED)
             Deal::Manager::SendWorkingDeal(reply, owner, opponent, action, nullptr);
