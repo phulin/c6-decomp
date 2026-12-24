@@ -248,4 +248,32 @@ void MakeDeal::Register() {
     manager.RegisterKey("DealParameters", ::Data::VariantValueType::dvt_char8, ::Data::VariantModifierType::dvt_NoModifiers);
 }
 
+// Linux XP2 RVA 0x291afc0
+bool MakeDeal::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    const char* szSuffix = nullptr;
+    if (GetDealAction() == Deal::ProposalAction::ADJUSTED)
+        szSuffix = "ADJUSTED";
+    else if (GetDealAction() == Deal::ProposalAction::DEMANDED)
+        szSuffix = "DEMANDED";
+    else if (GetDealAction() == Deal::ProposalAction::PROPOSED)
+        szSuffix = "PROPOSED";
+    else if (GetDealAction() == Deal::ProposalAction::EQUALIZE)
+        szSuffix = "EQUALIZE";
+    else if (GetDealAction() == Deal::ProposalAction::INSPECT)
+        szSuffix = "INSPECT";
+    else if (GetDealAction() == Deal::ProposalAction::CLOSED)
+        szSuffix = "CLOSED";
+    else if (GetResponseType() == ResponseTypes::Type::INITIAL)
+        szSuffix = "INITIAL";
+    else if (GetDealAction() == Deal::ProposalAction::ACCEPTED ||
+             GetResponseType() == ResponseTypes::Type::POSITIVE)
+        szSuffix = "POSITIVE";
+    else if (GetDealAction() == Deal::ProposalAction::REJECTED ||
+             GetResponseType() == ResponseTypes::Type::NEGATIVE ||
+             GetDealAction() == Deal::ProposalAction::REJECTED_PERMANENT)
+        szSuffix = "NEGATIVE";
+
+    return GetDefaultNotificationText("MAKE_DEAL", szSuffix, kMessage, kSummary);
+}
+
 } // namespace GameCore::Diplomacy::Statement

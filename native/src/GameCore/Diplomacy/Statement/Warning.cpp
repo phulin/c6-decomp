@@ -192,4 +192,24 @@ Action::Types::Type Warning::GetActionType() const {
     return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE;
 }
 
+// Linux XP2 RVA 0x291c7d0
+bool Warning::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    if (GetType() == Types::Type::WARNING_DONT_SETTLE_NEAR_ME ||
+        GetType() == Types::Type::WARNING_TOO_MANY_TROOPS_NEAR_ME ||
+        GetType() == Types::Type::WARNING_STOP_SPYING_ON_ME ||
+        GetType() == Types::Type::WARNING_STOP_DIGGING_UP_ARTIFACTS ||
+        GetType() == Types::Type::WARNING_STOP_CONVERTING_MY_CITIES ||
+        GetType() == Types::Type::DIPLOMATIC_WARNING ||
+        GetType() == Types::Type::DIPLOMATIC_HIDDEN_AGENDA_WARNING ||
+        // XP2 repeats the conversion warning check at 0x291c847.
+        GetType() == Types::Type::WARNING_STOP_CONVERTING_MY_CITIES) {
+        return GetDefaultNotificationText("WARNING", kMessage, kSummary);
+    }
+    if (GetType() == Types::Type::DIPLOMATIC_HIDDEN_AGENDA_KUDO ||
+        GetType() == Types::Type::DIPLOMATIC_KUDO) {
+        return GetDefaultNotificationText("KUDO", kMessage, kSummary);
+    }
+    return GetDefaultNotificationText("DEFAULT", kMessage, kSummary);
+}
+
 } // namespace GameCore::Diplomacy::Statement

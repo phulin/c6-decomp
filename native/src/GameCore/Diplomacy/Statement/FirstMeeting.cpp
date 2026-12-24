@@ -1,5 +1,8 @@
 #include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.inl"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -157,5 +160,14 @@ PlotCoord FirstMeeting::GetHospitalityCityLocation() const { return m_Hospitalit
 
 // Linux XP2 RVA 0x291a340
 void FirstMeeting::SetHospitalityCityLocation(PlotCoord coord) { m_HospitalityCityCoord = coord; }
+
+// Linux XP2 RVA 0x291a180
+bool FirstMeeting::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    kMessage = Localization::Lookup("LOC_DIPLOMACY_FIRST_MEET_NOTIFICATION_MESSAGE_INITIAL");
+    kSummary = Localization::Lookup("LOC_DIPLOMACY_FIRST_MEET_NOTIFICATION_SUMMARY_INITIAL");
+    kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<uint>(GetFromPlayer())).GetCivilizationDescription();
+    return true;
+}
 
 } // namespace GameCore::Diplomacy::Statement
