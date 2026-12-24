@@ -59,6 +59,12 @@ T GetFormationsMoves(const GameCore::Player::Units & kUnits, const UnitIDList & 
     return minimum > escort ? minimum : escort;
 }
 
+// Linux XP2 RVA 0x2424880
+GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
+    const auto & kUnitIDList = m_kUnitIDList.get();
+    return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
+}
+
 // Linux XP2 RVA 0x293b6f0
 Instance::Instance()
     : m_syncArchive(*this, AutoVariableString("Formation"), AutoVariable::GetSyncManager()),
@@ -113,12 +119,6 @@ GameCore::IDType Instance::GetID() const { return m_id.get(); }
 
 // Linux XP2 RVA 0x213d320
 GameCore::FixedPoint Instance::GetMovesRemaining() const { return m_xMovesRemaining.get(); }
-
-// Linux XP2 RVA 0x2424880
-GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
-    const auto & kUnitIDList = m_kUnitIDList.get();
-    return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
-}
 
 // Linux XP2 RVA 0x293c150
 bool Instance::CanAddUnit(GameCore::IDType iUnitID) const {
