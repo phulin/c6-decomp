@@ -793,7 +793,57 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth, memo=None):
                             address=hex(peer.value), common_text=True, references=references)
 
 
-def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=None):
+def stable_sort_target(image, obj, sym, targets, aliases, depth):
+    """Prove libc++'s mutually recursive sort and sort_move as one pair.
+
+    The comparator and every other dependency must resolve independently.
+    Try each possible specialization without consulting the caller, requiring
+    the exact displacements of the reciprocal calls in both complete bodies.
+    """
+    prefix = "_ZNSt3__113__stable_sortI"
+    other = "_ZNSt3__118__stable_sort_moveI"
+
+    def companion(table, function):
+        if not function.name.endswith("l"):
+            return None
+        entries = table.get(other + function.name[len(prefix):-1], ())
+        if len(entries) == 1 and entries[0].info == 2 and entries[0].size:
+            return entries[0]
+        return None
+
+    move = companion(obj.functions, sym)
+    if not move:
+        return None
+    proofs = []
+    for target in targets:
+        peer = companion(image.functions, target)
+        if not peer or target.info != 2 or sym.size != target.size or move.size != peer.size:
+            continue
+        sort_body = compare(image, target, obj, sym, aliases, depth + 1, partner=(move, peer))
+        if sort_body.status != "relocated":
+            continue
+        move_body = compare(image, peer, obj, move, aliases, depth + 1, partner=(sym, target))
+        if move_body.status != "relocated":
+            continue
+        calls = [p for p in sort_body.evidence.values() if p.get("reciprocal")]
+        if not calls or not any(p.get("reciprocal") for p in move_body.evidence.values()):
+            continue
+
+        def predicates(body):
+            return {(p["symbol"], p["address"]) for p in body.evidence.values()
+                    if p["kind"] == "function" and p["symbol"].startswith("_ZZ")
+                    and "$_clE" in (closure_key(p["symbol"]) or "")}
+
+        if not predicates(sort_body).intersection(predicates(move_body)):
+            continue
+        for call in calls:
+            call["references"] = move_body.evidence
+        proofs.append((target.value, dict(kind="function", symbol=sym.name, peer=target.name,
+                                          address=hex(target.value), references=sort_body.evidence)))
+    return proofs[0] if len(proofs) == 1 else None
+
+
+def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=None, partner=None):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
     if sym.info == 3 and sym.value == 0:  # STT_SECTION, local binding
@@ -835,6 +885,10 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
         targets = [t for t in targets if image.local_files.get(t) == owner]
     if len(candidates) != 1 or candidates[0] != sym or not sym.size:
         return None
+    if kind == "function" and partner and sym == partner[0]:
+        peer = partner[1]
+        return peer.value, dict(kind=kind, symbol=sym.name, peer=peer.name,
+                                address=hex(peer.value), reciprocal=True)
     if kind in ("function", "vtable") and closure_key(sym.name):
         # Splitting a translation unit can give a later lambda the exact
         # ordinal of an earlier XP2 sibling. Identify the peer from its
@@ -856,6 +910,10 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
             proofs = [proof for t in targets
                       if (proof := shared_text_callee(image, obj, sym, t, aliases, depth, memo))]
             return proofs[0] if len(proofs) == 1 else None
+        if sym.name.startswith("_ZNSt3__113__stable_sortI") and closure_key(sym.name):
+            proof = stable_sort_target(image, obj, sym, targets, aliases, depth)
+            if proof:
+                return proof
         # Require one matching body even after filtering by compilation unit.
         # Never use the caller displacement to disambiguate.
         matches = []
@@ -971,7 +1029,7 @@ def jump_table(image, original, obj, candidate, rel, address):
     return None
 
 
-def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None):
+def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None, partner=None):
     """Relocate candidate bytes at the original RVA. Never wildcard unknown fixups."""
     expected = image.code(original)
     actual = bytearray(obj.code(candidate))
@@ -1044,9 +1102,10 @@ def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None):
                 if memo is None:
                     memo = {}
                 enclosing = (candidate.name, original.name)
-                key = (original.value, depth, rel.symbol, rel.addend, enclosing)
+                key = (original.value, depth, rel.symbol, rel.addend, enclosing, partner)
                 if key not in memo:
-                    memo[key] = local_target(image, obj, rel, aliases, depth, original.value, memo, enclosing)
+                    memo[key] = local_target(image, obj, rel, aliases, depth, original.value,
+                                             memo, enclosing, partner)
                 resolved = memo[key]
                 if resolved:
                     target, evidence[off] = resolved
