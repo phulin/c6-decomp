@@ -402,6 +402,67 @@ GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
         weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
 }
 
+// Linux XP2 RVA 0x2be6a80
+Localization::String Instance::BuildOperationConfirmationText(UnitOperationTypes eOperation,
+    Unit::Instance* pkSpy, Localization::String szRewardText) {
+    const auto& kOperations = Definitions::GetUnitOperationDefinitions();
+    Localization::String szReturnValue;
+    const auto* rOperationDef = kOperations.Find(static_cast<uint>(eOperation));
+    if (rOperationDef) {
+        Localization::String szMissionHeader;
+        Localization::String szYield;
+        Localization::String szChancesHeader;
+        Localization::String szSuccess;
+        Localization::String szSuccessEscape;
+        Localization::String szFailure;
+        Localization::String szFailureEscape;
+        Localization::String szCaptured;
+        Localization::String szKilled;
+        int iPercent;
+
+        const int iTurns = GetTimeToComplete(eOperation, pkSpy);
+        ResultsArray aResults = GetResultsArray(eOperation, pkSpy, nullptr, PlotCoord(pkSpy->GetLocation()));
+
+        szMissionHeader = Localization::Lookup("LOC_ESPIONAGE_MISSION_HEADER");
+        szMissionHeader << Localization::Lookup(rOperationDef->GetDescription());
+        szMissionHeader << iTurns;
+        szYield = Localization::Lookup("LOC_ESPIONAGE_OPERATION_YIELD");
+        szYield << szRewardText;
+        szChancesHeader = Localization::Lookup("LOC_ESPIONAGE_OPERATION_CHANCES");
+
+        // Round each result's share of the 216 possible rolls to a whole percent.
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED)] * 100 + 108) / 216;
+        szSuccess = Localization::Lookup("LOC_ESPIONAGE_SUCCESS");
+        szSuccess << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE)] * 100 + 108) / 216;
+        szSuccessEscape = Localization::Lookup("LOC_ESPIONAGE_SUCCESS_ESCAPE");
+        szSuccessEscape << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED)] * 100 + 108) / 216;
+        szFailure = Localization::Lookup("LOC_ESPIONAGE_FAILURE");
+        szFailure << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE)] * 100 + 108) / 216;
+        szFailureEscape = Localization::Lookup("LOC_ESPIONAGE_FAILURE_ESCAPE");
+        szFailureEscape << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_CAPTURED)] * 100 + 108) / 216;
+        szCaptured = Localization::Lookup("LOC_ESPIONAGE_CAPTURED");
+        szCaptured << iPercent;
+
+        iPercent = (aResults[static_cast<uint>(EspionageResultTypes::ESPIONAGE_KILLED)] * 100 + 108) / 216;
+        szKilled = Localization::Lookup("LOC_ESPIONAGE_KILLED");
+        szKilled << iPercent;
+
+        szReturnValue = Localization::Lookup("LOC_ESPIONAGE_CONFIRMATION");
+        szReturnValue << szMissionHeader << szYield << szChancesHeader
+                      << szSuccess << szSuccessEscape << szFailure << szFailureEscape
+                      << szCaptured << szKilled;
+    }
+    return szReturnValue;
+}
+
 // Linux XP2 RVA 0x2be6760
 int Instance::GetTimeToComplete(UnitOperationTypes operation, const Unit::Instance* spy) {
     const Definition::UnitOperation* definition =
