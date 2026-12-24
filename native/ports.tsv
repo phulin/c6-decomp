@@ -2127,7 +2127,7 @@ rva	output	evidence	linkage
 0x20deef0	src/GameCore/Unit/Instance.cpp	accessor	_ZNK8GameCore4Unit8Instance15GetBuildChargesEv
 0x20def20	src/GameCore/AI/CityKnowledge.cpp	instructions	_ZNK8GameCore2AI13CityKnowledge13TimeSinceSeenEv
 0x20def30	src/GameCore/AI/CityKnowledge.cpp	source	_ZNK8GameCore2AI13CityKnowledge11GetReligionEv
-0x20def40	src/GameCore/AI/Targets.cpp	accessor	_ZNK8GameCore2AI7Targets13GetTargetListEv
+0x20def40	src/GameCore/AI/TargetListAccess.cpp	accessor	_ZNK8GameCore2AI7Targets13GetTargetListEv
 0x20def50	src/GameCore/AI/TargetList.cpp	source	_ZNK8GameCore2AI10TargetList4sizeEv
 0x20def80	src/GameCore/AI/AdjustUnitExtraMovesEffect.cpp	included	_ZNK8GameCore2AI14GrandStrategic17GetUnitProductionEv
 0x20df190	src/GameCore/Unit/Instance.cpp	accessor	_ZNK8GameCore4Unit8Instance10IgnoresZOCEv
