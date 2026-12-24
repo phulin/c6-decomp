@@ -480,11 +480,6 @@ bool IInstance::IsPlot(const GameCore::PlotCoord & kLocation) const {
     return kLocation.x >= 0 && kLocation.x < GetGridWidth() && kLocation.y >= 0 && kLocation.y < GetGridHeight();
 }
 
-// Linux XP2 RVA 0x21436b0
-int IInstance::GetPlotIndex(int iX, int iY) const {
-    return iX + iY * GetGridWidth();
-}
-
 // Linux XP2 RVA 0x20a8e50
 int IInstance::GetPlotIndex(const GameCore::PlotCoord & kCoord) const {
     const int row = kCoord.y;
