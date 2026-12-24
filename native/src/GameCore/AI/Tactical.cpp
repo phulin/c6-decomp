@@ -702,21 +702,25 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
     const auto assign = [&](unsigned int unit, int plot, int oldPlot, int) {
         [[maybe_unused]] const auto& existingUnit = units[unit];
         if (oldPlot >= 0) {
-            PlotInfo& previous = potentialAttacks[static_cast<unsigned int>(oldPlot)];
-            for (const AttackInfo& attack : previous.attacks) {
-                if (attack.unit != static_cast<int>(unit)) continue;
-                TargetDamageInfo& goal = targetDamageInfo[attack.target];
+            PlotInfo& previous = potentialAttacks[oldPlot];
+            auto attack = std::find_if(previous.attacks.begin(), previous.attacks.end(),
+                [unit](const AttackInfo& info) { return info.unit == static_cast<int>(unit); });
+            while (attack != previous.attacks.end()) {
+                TargetDamageInfo& goal = targetDamageInfo[attack->target];
                 auto assigned = std::find(goal.assigned.begin(), goal.assigned.end(), static_cast<int>(unit));
-                if (assigned == goal.assigned.end()) continue;
-                goal.assigned.erase(std::remove(goal.assigned.begin(), goal.assigned.end(),
-                                                static_cast<int>(unit)), goal.assigned.end());
-                if (attack.turn == 1) goal.damage -= attack.damage;
+                if (assigned != goal.assigned.end()) {
+                    goal.assigned.erase(std::remove(goal.assigned.begin(), goal.assigned.end(),
+                                                    static_cast<int>(unit)), goal.assigned.end());
+                    if (attack->turn == 1) goal.damage -= attack->damage;
+                }
+                attack = std::find_if(attack + 1, previous.attacks.end(),
+                    [unit](const AttackInfo& info) { return info.unit == static_cast<int>(unit); });
             }
             previous.assignedUnit = -1;
             previous.assignedTarget = -1;
         }
 
-        PlotInfo& destination = potentialAttacks[static_cast<unsigned int>(plot)];
+        PlotInfo& destination = potentialAttacks[plot];
         const int displaced = destination.assignedUnit;
         if (displaced >= 0) {
             const int target = destination.assignedTarget;
@@ -733,9 +737,9 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
         }
         const auto bestAttack = std::max_element(destination.attacks.begin(), destination.attacks.end(),
             [unit](const AttackInfo& left, const AttackInfo& right) {
-                const bool leftMatches = left.unit == static_cast<int>(unit);
-                const bool rightMatches = right.unit == static_cast<int>(unit);
-                return leftMatches != rightMatches ? rightMatches : left.profit < right.profit;
+                const bool leftOther = left.unit != static_cast<int>(unit);
+                const bool rightOther = right.unit != static_cast<int>(unit);
+                return leftOther != rightOther ? leftOther : left.profit < right.profit;
             });
         if (bestAttack != destination.attacks.end() && bestAttack->unit == static_cast<int>(unit)) {
             TargetDamageInfo& goal = targetDamageInfo[bestAttack->target];
