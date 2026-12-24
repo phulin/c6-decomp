@@ -514,6 +514,19 @@ def instances(tree, batch_size=32):
                     definitions.append(f"template class {signal};")
             lines = [f'#include "{path}"' for path in sorted(headers)]
             lines.extend(f'#include "{path}"' for path in FAMILIES[key])
+            # Lua_ICityGrowth.cpp (0x2ca5650) and Lua_ICityReligion.cpp
+            # (0x2ca6370) own GetInstance alongside their GetTypeName bodies.
+            if key in ("GameCore::Lua::ScopedInstance", "GameCore::Lua::MethodWrapper"):
+                for city_type in ("Growth", "Religion"):
+                    if f"GameCore/Lua/ICity{city_type}.hpp" not in headers:
+                        continue
+                    instance = f"GameCore::City::{city_type}"
+                    owner = f"GameCore::Lua::ICity{city_type}"
+                    signature = (f"template {instance} * GameCore::Lua::ScopedInstance<{owner}, "
+                                 f"{instance}>::GetInstance(lua_State *, int, bool);")
+                    if key == "GameCore::Lua::ScopedInstance":
+                        definitions.remove(signature)
+                    lines.append("extern " + signature)
             if key == "GameCore::IndexList" and npc:
                 lines.append("extern template FixedPointT<8>::FixedPointT(const FixedPointT&);")
             stem = key.split("::")[-1]

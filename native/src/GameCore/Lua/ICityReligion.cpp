@@ -13,6 +13,8 @@ void ICityReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingI
 // Linux XP2 RVA 0x2ca6330
 const char * ICityReligion::GetTypeName() { return "CityReligion"; }
 
+template City::Religion* ScopedInstance<ICityReligion, City::Religion>::GetInstance(lua_State*, int, bool);
+
 // Linux XP2 RVA 0x2ca5f60
 void ICityReligion::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetMajorityReligion, 0, "lGetMajorityReligion", 0);
