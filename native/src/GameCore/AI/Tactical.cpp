@@ -146,6 +146,8 @@ Types::Vector<TacticalUnitPtr, Types::LinearAlloc::Default<1, 0>>::begin() const
 
 // The second local vector in PlanCombatMoves can unwind through the first.
 extern template Types::LinearAlloc::Default<1, 0>::Default();
+// PlotInfo releases its attack vector through the separately compiled default heap.
+extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
 // Tactical.cpp:755 sees the archived target list read before copying the filter.
 template const GameCore::AI::TargetList& FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>::get() const;
