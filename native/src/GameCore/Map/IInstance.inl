@@ -39,4 +39,14 @@ inline int IInstance::GetPlotIndex(int iX, int iY) const {
     return iX + iY * GetGridWidth();
 }
 
+// Linux XP2 RVA 0x2166e60
+inline bool IInstance::IsWrapY() const {
+    return m_kConstants.m_bWrapY;
+}
+
+// Linux XP2 RVA 0x2143670
+inline bool IInstance::IsPlot(int iX, int iY) const {
+    return iX >= 0 && iX < GetGridWidth() && iY >= 0 && iY < GetGridHeight();
+}
+
 } // namespace GameCore::Map

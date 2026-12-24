@@ -60,4 +60,9 @@ inline int Instance::GetResourceCount() const {
     return m_kVariants.m_iResourceNum;
 }
 
+// Linux XP2 RVA 0x20ded90
+inline bool Instance::IsRiver() const {
+    return m_kConstants.m_iRiverCrossingCount > 0;
+}
+
 } // namespace GameCore::Map::Plot

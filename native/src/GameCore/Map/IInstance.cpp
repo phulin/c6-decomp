@@ -456,11 +456,6 @@ GameCore::MapSizeTypes IInstance::GetMapSize() const {
     return m_kConstants.m_eMapSizeType;
 }
 
-// Linux XP2 RVA 0x2166e60
-bool IInstance::IsWrapY() const {
-    return m_kConstants.m_bWrapY;
-}
-
 // Linux XP2 RVA 0x2bd7bd0
 GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
     return EditAdjacentPlot(kLocation.x, kLocation.y, eDirection);
@@ -469,11 +464,6 @@ GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::Plot
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2143670
-bool IInstance::IsPlot(int iX, int iY) const {
-    return iX >= 0 && iX < GetGridWidth() && iY >= 0 && iY < GetGridHeight();
-}
 
 // Linux XP2 RVA 0x27993b0
 bool IInstance::IsPlot(const GameCore::PlotCoord & kLocation) const {

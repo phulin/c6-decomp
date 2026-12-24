@@ -1,3 +1,7 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameCore/PlotCoord.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
@@ -380,71 +384,60 @@ void Instance::ExpelFromPlot(const GameCore::PlotCoord kLocation, ExpelOptions* 
     for (int iLayerIndex = 0; iLayerIndex < kUnits.GetLayerCount(); ++iLayerIndex) {
         if (eWantLayer != GameCore::Map::UnitLayers::ANY_LAYER &&
             kUnits.GetLayerIndexID(iLayerIndex) != static_cast<uint>(eWantLayer)) continue;
-        const GameCore::Map::ComponentIDFixedVector& layerUnits = kUnits.GetUnitsByIndex(kLocation, iLayerIndex);
-        GameCore::Map::ComponentIDFixedVector plotUnits(layerUnits);
+        GameCore::Map::ComponentIDFixedVector plotUnits = kMap.GetUnits().GetUnitsByIndex(kLocation, iLayerIndex);
         GameCore::Map::ComponentIDFixedVector pass2PlotUnits;
         GameCore::ObjectPairing::Manager& kPairingMgr = GameCore::ObjectPairing::Manager::GetInstance();
         for (GameCore::Player::ComponentID& unitId : plotUnits) {
             GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(unitId);
-            if (!pkUnit) continue;
-            if (pkUnit->GetLocation() == kLocation) {
-                if (kPairingMgr.GetParent(pkUnit->GetComponentID()).IsValid()) {
+            if (pkUnit && pkUnit->GetLocation() == kLocation) {
+                if (!kPairingMgr.GetParent(pkUnit->GetComponentID()).IsValid()) {
+                    if (pkUnit->GetDomain() != GameCore::DomainTypes::DOMAIN_AIR) {
+                        GameCore::PlotCoord alternateLocation;
+                        const auto kResult = GameCore::Unit::Placement::IsValidLocation(
+                            pkUnit->GetFormation(), kLocation, 0x10, &alternateLocation,
+                            0x7fffffff, pCheckFunc);
+                        if (kResult == 2) {
+                            GameCore::Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
+                            GameCore::Unit::Operations::Manager::Edit().Clear(pkUnit);
+                            GameCore::Unit::Operations::Manager::Edit().SetActivityType(
+                                pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
+                        } else if (kResult == 0 && pkOptions) {
+                            ExpelOptions::FailureAction eAction;
+                            if (pkOptions->ExpelFailedHandler) eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
+                            else eAction = pkOptions->eOnFailureAction;
+                            if (eAction == ExpelOptions::KILL_ON_FAILURE)
+                                GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
+                        }
+                    } else {
+                        pass2PlotUnits.Add(unitId);
+                    }
+                } else {
                     pass2PlotUnits.Add(unitId);
-                    continue;
                 }
-                if (pkUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR) {
-                    pass2PlotUnits.Add(unitId);
-                    continue;
-                }
-                GameCore::PlotCoord alternateLocation;
-                const auto kResult = GameCore::Unit::Placement::IsValidLocation(
-                    pkUnit->GetFormation(), kLocation, 0x10, &alternateLocation,
-                    0x7fffffff, pCheckFunc);
-                if (kResult == 2) {
-                    GameCore::Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
-                    GameCore::Unit::Operations::Manager::Edit().Clear(pkUnit);
-                    GameCore::Unit::Operations::Manager::Edit().SetActivityType(
-                        pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
-                    continue;
-                }
-                if (kResult != 0 || !pkOptions) continue;
-                ExpelOptions::FailureAction eAction;
-                if (pkOptions->ExpelFailedHandler) eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
-                else eAction = pkOptions->eOnFailureAction;
-                if (eAction == ExpelOptions::KILL_ON_FAILURE)
-                    GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
             }
         }
         for (GameCore::Player::ComponentID& unitId : pass2PlotUnits) {
             GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(unitId);
-            if (!pkUnit) continue;
-            if (pkUnit->GetLocation() == kLocation) {
+            if (pkUnit && pkUnit->GetLocation() == kLocation) {
                 if (pkUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_AIR) {
-                    const auto kResult = GameCore::Unit::Placement::IsValidLocation(
-                        pkUnit->GetFormation(), pkUnit->GetLocation(), 0, nullptr, 0x7fffffff, pCheckFunc);
-                    if (kResult != 0) continue;
-                    const GameCore::Player::ComponentID kParentID = kPairingMgr.GetParent(pkUnit->GetComponentID());
-                    if (kParentID.GetType() == GameCore::Player::ComponentID::UNIT) {
-                        const GameCore::Unit::Instance* pkParent = GameCore::Unit::CManager::GetUnit(kParentID);
+                    if (GameCore::Unit::Placement::IsValidLocation(
+                            pkUnit->GetFormation(), pkUnit->GetLocation(), 0, nullptr, 0x7fffffff, pCheckFunc) == 0) {
+                        GameCore::Player::ComponentID kParentID = kPairingMgr.GetParent(pkUnit->GetComponentID());
+                        const GameCore::Unit::Instance* pkParent = kParentID.GetType() == GameCore::Player::ComponentID::UNIT
+                            ? GameCore::Unit::CManager::GetUnit(kParentID) : nullptr;
                         if (pkParent && pkParent->GetLocation().IsValid()) {
                             GameCore::Unit::Placement::Set(pkUnit->EditFormation(), pkParent->GetLocation(), 1, 0);
                             GameCore::Unit::Operations::Manager::Edit().Clear(pkUnit);
                             GameCore::Unit::Operations::Manager::Edit().SetActivityType(
                                 pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
-                            continue;
+                        } else if (!GameCore::Unit::Manager::Edit().TryReBase(pkUnit, pkUnit->GetPlot(), true) && pkOptions) {
+                            ExpelOptions::FailureAction eAction;
+                            if (pkOptions->ExpelFailedHandler) eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
+                            else eAction = pkOptions->eOnFailureAction;
+                            if (eAction == ExpelOptions::KILL_ON_FAILURE)
+                                GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
                         }
                     }
-                    if (GameCore::Unit::Manager::Edit().TryReBase(pkUnit, pkUnit->GetPlot(), true)) continue;
-                    if (!pkOptions) continue;
-                    ExpelOptions::FailureAction eAction;
-                    if (pkOptions->ExpelFailedHandler)
-                        eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
-                    else
-                        eAction = pkOptions->eOnFailureAction;
-                    if (eAction == ExpelOptions::KILL_ON_FAILURE)
-                        GameCore::Unit::Manager::Edit().Kill(
-                            pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
-                    continue;
                 } else {
                     GameCore::PlotCoord alternateLocation;
                     const auto kResult = GameCore::Unit::Placement::IsValidLocation(
@@ -455,16 +448,14 @@ void Instance::ExpelFromPlot(const GameCore::PlotCoord kLocation, ExpelOptions* 
                         GameCore::Unit::Operations::Manager::Edit().Clear(pkUnit);
                         GameCore::Unit::Operations::Manager::Edit().SetActivityType(
                             pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
-                        continue;
+                    } else if (kResult == 0 && pkOptions) {
+                        ExpelOptions::FailureAction eAction;
+                        if (pkOptions->ExpelFailedHandler) eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
+                        else eAction = pkOptions->eOnFailureAction;
+                        if (eAction == ExpelOptions::KILL_ON_FAILURE)
+                            GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
                     }
-                    if (kResult != 0) continue;
                 }
-                if (!pkOptions) continue;
-                ExpelOptions::FailureAction eAction;
-                if (pkOptions->ExpelFailedHandler) eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
-                else eAction = pkOptions->eOnFailureAction;
-                if (eAction == ExpelOptions::KILL_ON_FAILURE)
-                    GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
             }
         }
     }
