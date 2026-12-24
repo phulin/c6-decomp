@@ -76,9 +76,6 @@ void Resource_Harvest::SetPrereqTechReference(const GameCore::Definition::Techno
 // Linux XP2 RVA 0x2320570
 void Resource_Harvest::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
-// Linux XP2 RVA 0x26d1530
-const GameCore::Definition::Technology * Resource_Harvest::GetPrereqTechReference() const { return m_PrereqTechReference; }
-
 // Linux XP2 RVA 0x227fe40
 // Linux XP2 RVA 0x227fe80
 Resource_Harvest::~Resource_Harvest() = default;

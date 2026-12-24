@@ -158,13 +158,12 @@ ACTION_STATE DecodeTriggerNode::Update(
     if (improvements) {
         improvements->clear();
         if (trigger.Improvement != GameCore::ImprovementTypes(-1)) {
-            const GameCore::Map::Plot::Instance * plot = trigger.Plot;
             if (trigger.City) {
-                presentValue += trigger.City->GetCityBuildAI().PresentValueOf(trigger.Improvement, plot).AsInt();
+                presentValue += trigger.City->GetCityBuildAI().PresentValueOf(trigger.Improvement, trigger.Plot).AsInt();
             } else {
                 FixedPoint bestValue(0);
                 for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-                    FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(trigger.Improvement, plot);
+                    FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(trigger.Improvement, trigger.Plot);
                     const GameCore::Map::Plot::Instance * improvementPlot =
                         city.GetCityBuildAI().GetBestLocationFor(
                             trigger.Improvement, GameCore::ResourceTypes(-1), false);
@@ -187,10 +186,9 @@ ACTION_STATE DecodeTriggerNode::Update(
                 trigger.Improvement, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
             addedAnything = true;
         } else if (trigger.BestImprovement) {
-            GameCore::ImprovementTypes bestImprovement = static_cast<GameCore::ImprovementTypes>(-1);
             if (trigger.City) {
                 const GameCore::AI::CityBuild & cityAi = trigger.City->GetCityBuildAI();
-                bestImprovement = cityAi.GetBestImprovementToMake();
+                GameCore::ImprovementTypes bestImprovement = cityAi.GetBestImprovementToMake();
                 const GameCore::Map::Plot::Instance * bestPlot = cityAi.GetBestLocationFor(
                     bestImprovement, GameCore::ResourceTypes(-1), false);
                 if (bestImprovement != GameCore::ImprovementTypes(-1) && bestPlot) {
@@ -204,6 +202,7 @@ ACTION_STATE DecodeTriggerNode::Update(
                     addedAnything = true;
                 }
             } else {
+                GameCore::ImprovementTypes bestImprovement = GameCore::ImprovementTypes(-1);
                 FixedPoint bestValue(0);
                 for (const GameCore::City::Instance & city : owner.GetCities()) {
                     const GameCore::AI::CityBuild & cityAi = city.GetCityBuildAI();
@@ -313,12 +312,9 @@ ACTION_STATE DecodeTriggerNode::Update(
         for (const GameCore::IDType & unitId : trigger.UnitList) {
             GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
             if (unit && !unit->IsDelayedDeath()) {
-                const GameCore::Formation::Instance * formation = unit->GetFormation();
-                if (formation->GetUnitCount() >= 2) {
-                    if (GameCore::Unit::Commands::Manager::Edit().CanStart(
-                            unit, exitFormation, false, nullptr)) {
-                        GameCore::Unit::Commands::Manager::Edit().Start(unit, exitFormation);
-                    }
+                if (unit->GetFormation()->GetUnitCount() >= 2 &&
+                    GameCore::Unit::Commands::Manager::Edit().CanStart(unit, exitFormation, false, nullptr)) {
+                    GameCore::Unit::Commands::Manager::Edit().Start(unit, exitFormation);
                 }
                 unit->SetAiController(currentTree.GetControlId());
                 addedAnything = true;

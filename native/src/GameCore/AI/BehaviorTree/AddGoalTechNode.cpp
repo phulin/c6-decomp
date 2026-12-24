@@ -1,3 +1,7 @@
+#include "GameCore/Definition/HarvestPrerequisite.inl"
+#include "GameCore/Definition/FeatureRemovalTech.inl"
+#include "GameCore/Definition/Feature.inl"
+#include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/ImprovementBuild.inl"
 #include "GameCore/Player/InstanceResources.inl"
 #include "GameCore/Definition/Unit.inl"
