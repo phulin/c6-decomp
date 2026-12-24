@@ -144,17 +144,23 @@ int HeroBaseHandler::GetCurrentScaledValue(GameCore::PlayerTypes ePlayer, int iB
     const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
     if (command) {
         const int parameter = static_cast<int>(command->GetProperty(0x48b74aed));
-        if (m_eProgressionModel == GameCore::CostProgressionModels{7}) {
-            iBaseValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
-                m_eProgressionModel, iBaseValue, parameter, 0, &player);
-        } else if (m_eProgressionModel == GameCore::CostProgressionModels{1}) {
+        switch (m_eProgressionModel) {
+        case GameCore::CostProgressionModels::NO_COST_PROGRESSION:
+            break;
+        case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
             const int progress = player.GetTechs().GetPercentCompleteAllTechs() >
                                          player.GetCulture().GetPercentCompleteAllCivics()
                                      ? player.GetTechs().GetPercentCompleteAllTechs()
                                      : player.GetCulture().GetPercentCompleteAllCivics();
             iBaseValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
                 m_eProgressionModel, iBaseValue, parameter, progress, &player);
-        } else {
+            break;
+        }
+        case GameCore::CostProgressionModels::COST_PROGRESSION_ERA_FLAT:
+            iBaseValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+                m_eProgressionModel, iBaseValue, parameter, 0, &player);
+            break;
+        default:
             return iBaseValue;
         }
     }

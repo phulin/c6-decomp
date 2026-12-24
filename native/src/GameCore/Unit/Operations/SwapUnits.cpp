@@ -102,36 +102,33 @@ Request SwapUnits::MakeRequest(int iX, int iY, int iFlags) {
 // Linux XP2 RVA 0x2db7bc0
 Unit::Instance * SwapUnits::GetSwapUnit(const Unit::Instance * pkUnit,
     const PlotCoord & kTargetLocation) const {
-    if (!pkUnit || !pkUnit->CanMove() || pkUnit->HasMovedIntoZOC()) return nullptr;
-
-    const PlotCoord kStartLocation = pkUnit->GetLocation();
-    const Map::Plot::Instance * pTargetPlot = Context::Globals::GetMap()->GetPlot(kTargetLocation);
-    if (!pTargetPlot) return nullptr;
-    if (Context::Globals::GetMap()->GetPlotDistance(kStartLocation, kTargetLocation) != 1) {
-        return nullptr;
-    }
-    if (pkUnit->HasMoved() && !Formation::Movement::TestMoveTo(
-            pkUnit->GetFormation(), kTargetLocation, 4)) {
-        return nullptr;
-    }
-
-    const Map::Plot::Instance * pStartPlot = Context::Globals::GetMap()->GetPlot(kStartLocation);
-    const auto & kPlotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(
-        kTargetLocation, pkUnit->GetLocationLayer());
-    if (pStartPlot && kPlotUnits.size() != 0) {
-        auto itr = kPlotUnits.begin();
-        for (; itr != kPlotUnits.end(); ++itr) {
-            Unit::Instance * pkLoopUnit = Unit::CManager::EditUnit(*itr);
-            if (pkLoopUnit && pkLoopUnit->GetOwner() == pkUnit->GetOwner() &&
-                Unit::Manager::Get().AreSameFormationClass(pkLoopUnit->GetType(), pkUnit->GetType()) &&
-                pkLoopUnit->CanMove() && !pkLoopUnit->HasMovedIntoZOC() &&
-                (pkLoopUnit->GetMovesRemaining() >= FixedPoint(pStartPlot->GetMovementCost()) ||
-                    !pkLoopUnit->HasMoved())) {
-                Unit::Instance * thisUnit = const_cast<Unit::Instance *>(pkUnit);
-                if (Formation::Movement::TestMoveTo(
-                        thisUnit->EditFormation(), kTargetLocation, 4) &&
-                    Formation::Movement::TestMoveTo(pkLoopUnit->EditFormation(), kStartLocation, 4)) {
-                    return pkLoopUnit;
+    if (pkUnit && pkUnit->CanMove() && !pkUnit->HasMovedIntoZOC()) {
+        const PlotCoord kStartLocation = pkUnit->GetLocation();
+        const Map::Plot::Instance * pTargetPlot = Context::Globals::GetMap()->GetPlot(kTargetLocation);
+        if (!pTargetPlot) return nullptr;
+        if (Context::Globals::GetMap()->GetPlotDistance(kStartLocation, kTargetLocation) != 1) {
+            return nullptr;
+        }
+        if (!pkUnit->HasMoved() || Formation::Movement::TestMoveTo(
+                pkUnit->GetFormation(), kTargetLocation, 4)) {
+            const Map::Plot::Instance * pStartPlot = Context::Globals::GetMap()->GetPlot(kStartLocation);
+            const auto & kPlotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(
+                kTargetLocation, pkUnit->GetLocationLayer());
+            if (pStartPlot && kPlotUnits.size() != 0) {
+                for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+                    Unit::Instance * pkLoopUnit = Unit::CManager::EditUnit(*itr);
+                    if (pkLoopUnit && pkLoopUnit->GetOwner() == pkUnit->GetOwner() &&
+                        Unit::Manager::Get().AreSameFormationClass(pkLoopUnit->GetType(), pkUnit->GetType()) &&
+                        pkLoopUnit->CanMove() && !pkLoopUnit->HasMovedIntoZOC() &&
+                        (pkLoopUnit->GetMovesRemaining() >= FixedPoint(pStartPlot->GetMovementCost()) ||
+                            !pkLoopUnit->HasMoved())) {
+                        Unit::Instance * thisUnit = const_cast<Unit::Instance *>(pkUnit);
+                        if (Formation::Movement::TestMoveTo(
+                                thisUnit->EditFormation(), kTargetLocation, 4) &&
+                            Formation::Movement::TestMoveTo(pkLoopUnit->EditFormation(), kStartLocation, 4)) {
+                            return pkLoopUnit;
+                        }
+                    }
                 }
             }
         }
