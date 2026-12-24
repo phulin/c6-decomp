@@ -3,7 +3,8 @@
 #include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Civics/Instance.hpp"
 #include "GameCore/Rules/Manager.hpp"
-#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Rules/Placement/ExpelOptions.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include <cassert>
